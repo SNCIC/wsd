@@ -249,7 +249,7 @@ export class WorkOrderOverview extends Component {
             gapAutoFill: _t("Auto-fillable"),
             gapManualFill: _t("Manual"),
             gapDegraded:
-                _t("Degraded basis: no ledger link, compared against the collected interfaces only."),
+                _t("No ledger link or unmapped product: nothing to compare against. Link the work order in the ledger first."),
             gapUnlocated: _t("Packing rows without a machine SN"),
             gapNoBasis: _t(
                 "No packing-proved SN: nothing to diff against."
@@ -764,12 +764,7 @@ export class WorkOrderOverview extends Component {
         for (const row of gap.data.by_code) {
             const ids = gap.picked[code_safe(row.code)];
             if (ids && ids.length) {
-                items.push({
-                    code: row.code,
-                    mes_order_id: row.mes_order_id,
-                    route_operation_id: row.route_operation_id,
-                    sn_ids: ids,
-                });
+                items.push({code: row.code, sn_ids: ids});
             }
         }
         if (!items.length) {

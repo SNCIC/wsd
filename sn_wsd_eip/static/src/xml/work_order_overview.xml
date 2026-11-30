@@ -383,7 +383,7 @@
                                                        t-on-change="() => this.toggleGapCode(row)"/>
                                             </td>
                                             <td class="text-muted" t-esc="row.code"/>
-                                            <td t-esc="row.operation_name"/>
+                                            <td t-esc="row.interface_name"/>
                                             <td class="o_eip_num" t-esc="row.base"/>
                                             <td class="o_eip_num" t-esc="row.collected"/>
                                             <td class="o_eip_num">

@@ -1,8 +1,9 @@
 """Gap analysis and skeleton backfill tests: the packing-proved basis,
-the expected/collected diff (degraded fallback included), the
-auto-fillable hint and the one-click skeleton generator."""
+the fixed-interface expectation (the EIP process codes ARE the process
+set, user decision 2026-11-30), the auto-fillable hint and the
+one-click skeleton generator."""
 
-from odoo import Command, fields
+from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
@@ -19,19 +20,26 @@ class TestEipGap(EipCaptureCase):
             'sn_wsd_eip.group_eip_manager').id)]
         self.order = self._make_order_online()
         self.wcs = self._wcs()
-        # two machines passed station A (auto 1003 rows), the third
+        # two machines passed station A (auto 1002 rows), the third
         # never touched the system at all
         self.m1 = self._pass(self.order, self.wcs['a'], '210000000001', 'ok')
         self.m2 = self._pass(self.order, self.wcs['a'], '210000000002', 'ok')
         self.m3 = self.env['sn.wsd.serial.identity'].get_or_create(
             '210000000003', self.company, origin_type='external')
-        # meter product mapping: the packing capture needs the family
-        self.env['sn.wsd.eip.material.mapping'].create({
-            'company_id': self.company.id,
-            'material_code': 'DWG-EIP',
-            'eip_material_code': 'D1',
-            'subclass_id': self.env.ref('sn_wsd_eip.subclass_30002').id,
-        })
+        # meter product mapping: the family expectation needs it (the
+        # demo data may have committed one: reuse it then)
+        self.mapping = self.env['sn.wsd.eip.material.mapping'].search([
+            ('company_id', '=', self.company.id),
+            ('material_code', '=', 'DWG-EIP')], limit=1)
+        if not self.mapping:
+            self.mapping = self.env[
+                'sn.wsd.eip.material.mapping'].create({
+                    'company_id': self.company.id,
+                    'material_code': 'DWG-EIP',
+                    'eip_material_code': 'D1GAP',
+                    'subclass_id': self.env.ref(
+                        'sn_wsd_eip.subclass_30002').id,
+                })
         # basis: nameplate bindings for the two passed machines (the
         # capture hook lands the pack rows), a manual pack row for the
         # never-passed one and one row no machine SN can be located for
@@ -39,7 +47,12 @@ class TestEipGap(EipCaptureCase):
         self._bind_np('260000000002', self.m2)
         self._pack(self.m3, '260000000003')
         self._pack(None, '260000000099')
-        # the ledger link keeps the gap summary on the full basis
+        # the aging op also carries the 1007 detail interface (the
+        # one-operation-many-codes setup), so 1007 skeletons resolve
+        # their route anchor and the workcenter device chain
+        self.env['sn.wsd.eip.operation.mapping'].create({
+            'operation_id': self.op_b.id, 'info_code': '1007'})
+        # the ledger link anchors the skeleton generation
         self.env['sn.wsd.eip.work.order'].create({
             'company_id': self.company.id,
             'wo_no': self.order.name,
@@ -81,28 +94,37 @@ class TestEipGap(EipCaptureCase):
         return self.env['sn.wsd.eip.pass.record'].get_gap_summary(
             self.order.name)
 
+    def _items_for_m3_1002(self):
+        return [{'code': '1003', 'sn_ids': [self.m3.id]}]
+
     # ------------------------------------------------------------------
     # gap analysis
     # ------------------------------------------------------------------
 
-    def test_10_diff_by_code_and_sn(self):
-        """Basis 3 machines: 1003 collected twice -> one gap; 1011
-        collected nowhere -> three gaps; the by-SN view mirrors it."""
+    def test_10_expectation_is_the_fixed_interface_set(self):
+        """The active meter interfaces ARE the expectation: 1002
+        collected twice -> one gap, every other interface a full gap
+        of three; no order-route chain is involved."""
         data = self._summary()
         self.assertFalse(data['degraded'])
         self.assertEqual(data['basis_count'], 3)
+        self.assertEqual(
+            {row['code']: row for row in data['by_code']}[
+                '1003']['interface_name'],
+            'Board Test (FCT)')
         by_code = {row['code']: row for row in data['by_code']}
         self.assertEqual(by_code['1003']['collected'], 2)
         self.assertEqual(by_code['1003']['missing'], 1)
         self.assertEqual(
             [sn['name'] for sn in by_code['1003']['missing_sns']],
             [self.m3.name])
-        self.assertEqual(by_code['1011']['missing'], 3)
-        by_sn = {row['sn']: row for row in data['by_sn']}
-        self.assertEqual(
-            sorted(code['code'] for code in by_sn[self.m3.name][
-                'missing_codes']), ['1003', '1011'])
-        self.assertEqual(data['total_missing'], 4)
+        # every other active meter interface is a full gap
+        others = [row for code, row in by_code.items() if code != '1003']
+        self.assertTrue(others)
+        for row in others:
+            self.assertEqual(row['missing'], 3)
+        self.assertEqual(data['total_missing'],
+                         sum(row['missing'] for row in by_code.values()))
 
     def test_11_unlocated_packing_rows(self):
         """A manual pack row without a machine SN is listed, not
@@ -111,7 +133,6 @@ class TestEipGap(EipCaptureCase):
         self.assertEqual(len(data['unlocated']), 1)
         self.assertEqual(data['unlocated'][0]['nameplate_code'],
                          '260000000099')
-        # basis holds the three locatable machines only
         self.assertEqual(data['basis_count'], 3)
 
     def test_12_retests_count_as_collected(self):
@@ -123,8 +144,8 @@ class TestEipGap(EipCaptureCase):
         self.assertEqual(by_code['1003']['collected'], 2)
 
     def test_13_auto_fillable_hint(self):
-        """An unlinked device report under (SN, operation) marks the
-        gap auto-fillable: a device re-push would land real values."""
+        """An unlinked device report under the SN marks its gaps
+        auto-fillable: a device re-push would land real values."""
         route_op = self.order.x_mes_route_id.operation_ids.filtered(
             lambda op: op.operation_id == self.op_a)
         self.env['sn.wsd.mes.test.result'].create({
@@ -134,21 +155,17 @@ class TestEipGap(EipCaptureCase):
         })
         data = self._summary()
         by_code = {row['code']: row for row in data['by_code']}
-        sn = by_code['1003']['missing_sns'][0]
-        self.assertTrue(sn['auto'])
-        # the aging gap has no report: manual
-        aging_sn = by_code['1011']['missing_sns'][0]
-        self.assertFalse(aging_sn['auto'])
+        self.assertTrue(by_code['1003']['missing_sns'][0]['auto'])
+        self.assertFalse(by_code['1002']['missing_sns'][0]['auto'])
 
-    def test_14_degraded_basis(self):
-        """No ledger link: the expected set degrades to the collected
-        codes, flagged degraded, without order anchors."""
-        # a work order number with collected rows but no ledger entry
+    def test_14_no_ledger_link_is_degraded(self):
+        """No ledger entry: no family to expect against -- the view
+        shows the basis only and flags the degraded state."""
         self.env['sn.wsd.eip.pack.record'].create({
             'company_id': self.company.id,
             'info_type_code': '1090',
             'production_order_no': 'MO-DEG',
-            'work_order_no': 'W-DEGRADED',
+            'work_order_no': 'W-NOLEDGER',
             'serial_identity_id': self.m1.id,
             'test_code': 'PK-DEG-1',
             'model_code': 'DDS102 220V 5(60)A',
@@ -157,23 +174,12 @@ class TestEipGap(EipCaptureCase):
             'unit': '只',
             'storage_date': '2026-11-30',
         })
-        self.env['sn.wsd.eip.pass.record'].create({
-            'company_id': self.company.id,
-            'info_type_code': '1003',
-            'test_code': '1003-DEG-1',
-            'sn_name': '210000000077',
-            'work_order_no': 'W-DEGRADED',
-            'production_order_no': 'MO-DEG',
-            'conclusion': 0,
-        })
         data = self.env['sn.wsd.eip.pass.record'].get_gap_summary(
-            'W-DEGRADED')
+            'W-NOLEDGER')
         self.assertTrue(data['degraded'])
-        codes = [row['code'] for row in data['by_code']]
-        self.assertIn('1003', codes)
-        row = [item for item in data['by_code']
-               if item['code'] == '1003'][0]
-        self.assertFalse(row['mes_order_id'])
+        self.assertTrue(data['ledger_missing'])
+        self.assertEqual(data['basis_count'], 1)
+        self.assertEqual(data['by_code'], [])
 
     def test_15_summary_is_read_only(self):
         """The diff writes nothing."""
@@ -186,32 +192,26 @@ class TestEipGap(EipCaptureCase):
     # skeleton generation
     # ------------------------------------------------------------------
 
-    def _items_for_m3_1003(self):
-        data = self._summary()
-        row = [item for item in data['by_code']
-               if item['code'] == '1003'][0]
-        return [{
-            'code': '1003',
-            'mes_order_id': row['mes_order_id'],
-            'route_operation_id': row['route_operation_id'],
-            'sn_ids': [self.m3.id],
-        }]
-
     def test_20_generates_a_prefilled_skeleton(self):
         self.env['sn.wsd.eip.pass.record'].sudo().action_generate_gap_rows(
-            self.order.name, self._items_for_m3_1003())
+            self.order.name, self._items_for_m3_1002())
         row = self.env['sn.wsd.eip.pass.record'].search([
             ('sn_name', '=', self.m3.name),
             ('info_type_code', '=', '1003')])
         self.assertEqual(len(row), 1)
         self.assertTrue(row.is_manual_import)
         self.assertFalse(row.history_id)      # no pass anchor
+        self.assertTrue(row.route_operation_id)   # report-channel anchor
+        self.assertTrue(row.operation_id)
         self.assertEqual(row.test_code,
                          '1003-M%s' % row.id)  # anchor-free key
         self.assertEqual(row.work_order_no, self.order.name)
         self.assertEqual(row.mes_order_id, self.order)
         self.assertEqual(row.pcb_code, self.m3.name)
         self.assertEqual(row.model_code, 'DDS102 220V 5(60)A')
+        self.assertEqual(row.test_name, 'Board Test (FCT)')
+        self.assertTrue(row.check_time)   # prefilled, editable
+        self.assertTrue(row.device_no)    # workcenter chain resolved
         self.assertEqual(row.conclusion, 0)
         self.assertEqual(row.spec_family, 'meter')
         self.assertEqual(row.state, 'pending')
@@ -219,16 +219,9 @@ class TestEipGap(EipCaptureCase):
     def test_21_coexists_with_the_automatic_row(self):
         """The same (SN, code) may hold an automatic row and a skeleton
         at once: the re-test many-rows rule, no blocking."""
-        data = self._summary()
-        row = [item for item in data['by_code']
-               if item['code'] == '1003'][0]
         self.env['sn.wsd.eip.pass.record'].sudo().action_generate_gap_rows(
-            self.order.name, [{
-                'code': '1003',
-                'mes_order_id': row['mes_order_id'],
-                'route_operation_id': row['route_operation_id'],
-                'sn_ids': [self.m1.id],
-            }])
+            self.order.name,
+            [{'code': '1003', 'sn_ids': [self.m1.id]}])
         rows = self.env['sn.wsd.eip.pass.record'].search([
             ('sn_name', '=', self.m1.name),
             ('info_type_code', '=', '1003')])
@@ -239,7 +232,7 @@ class TestEipGap(EipCaptureCase):
         """The buckets and the cron never touch skeleton rows: a
         directly applied extraction writes nothing."""
         self.env['sn.wsd.eip.pass.record'].sudo().action_generate_gap_rows(
-            self.order.name, self._items_for_m3_1003())
+            self.order.name, self._items_for_m3_1002())
         row = self.env['sn.wsd.eip.pass.record'].search([
             ('sn_name', '=', self.m3.name),
             ('info_type_code', '=', '1003')])
@@ -252,7 +245,7 @@ class TestEipGap(EipCaptureCase):
         """A device report landing after the skeleton was generated
         links it and extracts -- the auto-fill path stays open."""
         self.env['sn.wsd.eip.pass.record'].sudo().action_generate_gap_rows(
-            self.order.name, self._items_for_m3_1003())
+            self.order.name, self._items_for_m3_1002())
         row = self.env['sn.wsd.eip.pass.record'].search([
             ('sn_name', '=', self.m3.name),
             ('info_type_code', '=', '1003')])
@@ -273,66 +266,74 @@ class TestEipGap(EipCaptureCase):
         with self.assertRaises(UserError):
             self.env['sn.wsd.eip.pass.record'].with_user(
                 plain).action_generate_gap_rows(
-                    self.order.name, self._items_for_m3_1003())
+                    self.order.name, self._items_for_m3_1002())
+
+    def test_25_generation_needs_the_ledger(self):
+        with self.assertRaises(UserError):
+            self.env['sn.wsd.eip.pass.record'].sudo(
+            ).action_generate_gap_rows(
+                'W-NOLEDGER', [{'code': '1003', 'sn_ids': [self.m1.id]}])
 
     # ------------------------------------------------------------------
     # online editing closure (fill -> re-clean -> snapshot)
     # ------------------------------------------------------------------
 
-    def test_30_fill_and_clean_ships_the_skeleton(self):
-        """The skeleton cells take the real paper values, the order
-        re-clean qualifies the row and the snapshot carries them."""
+    def test_30_zero_input_skeleton_ships(self):
+        """A value-less interface (1003) needs zero keystrokes: the
+        prefilled skeleton qualifies on the order re-clean and the
+        snapshot carries the prefilled device and time."""
         self.env['sn.wsd.eip.pass.record'].sudo().action_generate_gap_rows(
-            self.order.name, self._items_for_m3_1003())
+            self.order.name, self._items_for_m3_1002())
         row = self.env['sn.wsd.eip.pass.record'].search([
             ('sn_name', '=', self.m3.name),
             ('info_type_code', '=', '1003')])
-        check_time = fields.Datetime.now()
-        row.write({'device_no': 'DX01', 'check_time': check_time})
         self.env['sn.wsd.eip.clean.order.wizard'].create({
             'work_order_no': self.order.name,
         }).action_re_clean()
         self.assertEqual(row.state, 'qualified')
         payload = row.outbox_ids.payload
-        self.assertEqual(payload['DEVICE_NO'], 'DX01')
+        self.assertEqual(payload['DEVICE_NO'], row.device_no)
         self.assertEqual(payload['CHECK_TIME'],
-                         fields.Datetime.to_string(check_time).replace(
-                             'T', ' ')[:19])
+                         fields.Datetime.to_string(row.check_time)[:19])
 
-    def test_31_detail_lines_expand_to_snapshots(self):
-        """An expansion skeleton with detail lines expands: one
-        snapshot per line, type codes from the built-in name table."""
-        row = self.env['sn.wsd.eip.pass.record'].create({
-            'company_id': self.company.id,
-            'info_type_code': '1007',
-            'test_code': '1007-M-X1',
-            'sn_name': '210000000003',
-            'serial_identity_id': self.m3.id,
+    def test_305_measured_skeleton_takes_paper_values(self):
+        """A measured interface (1002) still needs its real paper
+        values: typed into the cells, the re-clean ships them."""
+        self.env['sn.wsd.eip.pass.record'].sudo().action_generate_gap_rows(
+            self.order.name, [{'code': '1002', 'sn_ids': [self.m3.id]}])
+        row = self.env['sn.wsd.eip.pass.record'].search([
+            ('sn_name', '=', self.m3.name),
+            ('info_type_code', '=', '1002')])
+        row.write({'device_no': 'DX01', 'check_duration': '60',
+                   'testing_voltage': '4200', 'leakage_current': 2.0})
+        self.env['sn.wsd.eip.clean.order.wizard'].create({
             'work_order_no': self.order.name,
-            'production_order_no': self.order.production_id.name,
-            'model_code': 'DDS102 220V 5(60)A',
-            'pcb_code': '210000000003',
-            'test_name': 'Basic Error',
-            'device_no': 'DX01',
-            'check_time': fields.Datetime.now(),
-            'conclusion': 0,
-            'is_manual_import': True,
-            'line_ids': [
-                Command.create({
-                    'line_type': 'test_detail',
-                    'project_name': '正向-有功-Ib1.0',
-                    'actual_value': '0.12',
-                }),
-                Command.create({
-                    'line_type': 'test_detail',
-                    'project_name': '正向-有功-Ib0.5L',
-                    'actual_value': '-0.08',
-                }),
-            ],
-        })
+        }).action_re_clean()
+        self.assertEqual(row.state, 'qualified')
+        self.assertEqual(row.outbox_ids.payload['LEAKAGE_CURRENT'], 2.0)
+
+    def test_31_prebuilt_field_table_expands(self):
+        """1007 skeletons carry the whole platform field table
+        pre-created: the human only types measured values into two
+        lines and the clean expands exactly those two snapshots."""
+        self.env['sn.wsd.eip.pass.record'].sudo().action_generate_gap_rows(
+            self.order.name, [{'code': '1007', 'sn_ids': [self.m3.id]}])
+        row = self.env['sn.wsd.eip.pass.record'].search([
+            ('sn_name', '=', self.m3.name),
+            ('info_type_code', '=', '1007')])
+        # every platform name, pre-created as a locked field row
+        self.assertEqual(len(row.line_ids), 23)
+        for line in row.line_ids:
+            line.actual_value = False
+        row.line_ids.filtered(
+            lambda line: line.project_name == '正向-有功-Ib1.0'
+        ).actual_value = '0.12'
+        row.line_ids.filtered(
+            lambda line: line.project_name == '正向-有功-Ib0.5L'
+        ).actual_value = '-0.08'
         row._eip_clean_rows()
         self.assertEqual(row.state, 'qualified')
-        self.assertEqual(len(row.outbox_ids), 2)
+        self.assertEqual(len(row.outbox_ids), 2)  # empty lines skip
         types = sorted(
             row.outbox_ids.mapped(
                 lambda snap: snap.payload['AVERAGE_ERROR_TYPE']))
@@ -342,7 +343,7 @@ class TestEipGap(EipCaptureCase):
         """In the inline-correction mode a skeleton row edits its
         columns directly (the values are human data, no fix record)."""
         self.env['sn.wsd.eip.pass.record'].sudo().action_generate_gap_rows(
-            self.order.name, self._items_for_m3_1003())
+            self.order.name, self._items_for_m3_1002())
         row = self.env['sn.wsd.eip.pass.record'].search([
             ('sn_name', '=', self.m3.name),
             ('info_type_code', '=', '1003')])
@@ -354,7 +355,7 @@ class TestEipGap(EipCaptureCase):
 
     def test_33_delivered_skeleton_is_frozen(self):
         self.env['sn.wsd.eip.pass.record'].sudo().action_generate_gap_rows(
-            self.order.name, self._items_for_m3_1003())
+            self.order.name, self._items_for_m3_1002())
         row = self.env['sn.wsd.eip.pass.record'].search([
             ('sn_name', '=', self.m3.name),
             ('info_type_code', '=', '1003')])

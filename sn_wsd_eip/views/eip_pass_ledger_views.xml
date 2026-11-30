@@ -1383,6 +1383,10 @@
     <record id="view_eip_pass_record_detail_form" model="ir.ui.view">
         <field name="name">sn.wsd.eip.pass.record.detail.form</field>
         <field name="model">sn.wsd.eip.pass.record</field>
+        <!-- dialog-only form: a high priority keeps it away from the
+             default form resolution (opened records keep the
+             governance form) -->
+        <field name="priority">99</field>
         <field name="arch" type="xml">
             <form string="Detail Lines">
                 <group>
@@ -1398,20 +1402,46 @@
                     </group>
                 </group>
                 <field name="line_ids">
-                    <list editable="bottom">
-                        <field name="line_type"/>
-                        <field name="project_name"
-                               invisible="line_type != 'test_detail'"/>
-                        <field name="lower_limit"
-                               invisible="line_type != 'test_detail'"/>
-                        <field name="upper_limit"
-                               invisible="line_type != 'test_detail'"/>
-                        <field name="point_time"
-                               invisible="line_type != 'aging_point'"/>
+                    <list editable="bottom" create="0" delete="0">
+                        <field name="line_type" column_invisible="1"/>
+                        <field name="project_name" readonly="1"/>
                         <field name="actual_value"/>
-                        <field name="item_result"
-                               invisible="line_type != 'test_detail'"
-                               optional="hide"/>
+                    </list>
+                </field>
+                <footer>
+                    <button string="Save &amp; Close" special="save"
+                            class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- aging-point dialog: a time series has no fixed field set,
+         so lines are added per collected point -->
+    <record id="view_eip_pass_record_point_form" model="ir.ui.view">
+        <field name="name">sn.wsd.eip.pass.record.point.form</field>
+        <field name="model">sn.wsd.eip.pass.record</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <form string="Aging Points">
+                <group>
+                    <group>
+                        <field name="sn_name" readonly="1"/>
+                        <field name="info_type_code" readonly="1"/>
+                        <field name="check_time" readonly="1"/>
+                    </group>
+                    <group>
+                        <field name="test_name" readonly="1"/>
+                        <field name="state" readonly="1"/>
+                        <field name="clean_note" readonly="1"/>
+                    </group>
+                </group>
+                <field name="line_ids" context="{'default_line_type': 'aging_point'}">
+                    <list editable="bottom">
+                        <field name="line_type" column_invisible="1"/>
+                        <field name="point_time"/>
+                        <field name="actual_value"/>
                     </list>
                 </field>
                 <footer>
