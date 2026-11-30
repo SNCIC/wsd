@@ -308,6 +308,10 @@ class ResPartner(models.Model):
         """
         partners = super().create(vals_list)
         for partner in partners:
+            if not partner.company_id:
+                # A customer belongs to a company: its Kingdee account is the one of
+                # that company, and a shared partner could not be pushed anywhere.
+                partner.company_id = self.env.company.id
             if not partner._kingdee_is_customer():
                 continue
             number = partner._kingdee_allocate_number()

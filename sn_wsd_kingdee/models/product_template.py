@@ -398,6 +398,10 @@ class ProductTemplate(models.Model):
         template reads the reference of its variant.
         """
         for vals in vals_list:
+            if not vals.get("company_id"):
+                # A material belongs to a company: its Kingdee account is the one of
+                # that company, and a shared product could not be pushed anywhere.
+                vals["company_id"] = self.env.company.id
             if (vals.get("default_code") or "").strip():
                 continue
             group = (vals.get("kingdee_material_group") or "").strip()
