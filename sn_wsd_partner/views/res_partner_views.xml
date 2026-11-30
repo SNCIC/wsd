@@ -13,6 +13,50 @@
         </field>
     </record>
 
+    <!-- Customer profile: the invoicing and delivery data a customer of this
+         account carries in Kingdee (invoice title, invoicing bank, delivery
+         code and site, receivable condition, settlement currency). Kept on a
+         page of its own: it is read by the sales, the delivery and the
+         invoicing documents, and it is what the Kingdee import fills. -->
+    <record id="view_partner_form_customer_profile" model="ir.ui.view">
+        <field name="name">res.partner.form.customer.profile</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Customer Profile" name="sn_customer_profile">
+                    <group>
+                        <group string="Delivery">
+                            <field name="sn_delivery_code"/>
+                            <field name="sn_delivery_address"/>
+                        </group>
+                        <group string="Invoicing">
+                            <field name="sn_invoice_title"/>
+                            <field name="sn_invoice_phone"/>
+                            <field name="sn_invoice_address"/>
+                            <field name="sn_invoice_bank_name"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Sales">
+                            <field name="user_id"
+                                   options="{'no_create': True}"/>
+                            <field name="sn_settlement_currency_id"
+                                   options="{'no_create': True}"/>
+                        </group>
+                        <group string="Receivable Condition">
+                            <field name="property_payment_term_id"
+                                   options="{'no_create': True}"/>
+                            <field name="sn_rec_condition_number"
+                                   placeholder="Kingdee condition number"/>
+                            <field name="sn_rec_condition_name"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
     <record id="view_res_partner_filter_supplier_code" model="ir.ui.view">
         <field name="name">res.partner.search.supplier.code</field>
         <field name="model">res.partner</field>
@@ -20,6 +64,46 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='name']" position="after">
                 <field name="supplier_categ_id" string="Supplier Group"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Vendor finance data: the payment terms and the bank accounts of a
+         vendor are read by everybody and written by the finance editors only.
+         The bank accounts get their own entry point next to the vendor name so
+         that a purchase manager reaches them without the accounting page. -->
+    <record id="action_sn_partner_bank_accounts" model="ir.actions.act_window">
+        <field name="name">Bank Accounts</field>
+        <field name="res_model">res.partner.bank</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('partner_id', '=', active_id)]</field>
+        <field name="context">{'default_partner_id': active_id,
+            'search_default_partner_id': active_id}</field>
+    </record>
+
+    <record id="view_partner_form_supplier_finance_rights" model="ir.ui.view">
+        <field name="name">res.partner.form.supplier.finance.rights</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="account.view_partner_property_form"/>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <field name="sn_can_edit_supplier_finance" invisible="1"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="%(action_sn_partner_bank_accounts)d" type="action"
+                        class="oe_stat_button" icon="fa-bank"
+                        groups="sn_wsd_partner.group_supplier_finance_editor"
+                        invisible="supplier_rank == 0 and commercial_partner_id.supplier_rank == 0">
+                    <field name="bank_account_count" widget="statinfo" string="Bank Accounts"/>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='property_supplier_payment_term_id']" position="attributes">
+                <attribute name="groups">account.group_account_invoice,account.group_account_readonly,sn_wsd_partner.group_supplier_finance_editor</attribute>
+                <attribute name="readonly">not sn_can_edit_supplier_finance</attribute>
+            </xpath>
+            <xpath expr="//field[@name='bank_ids']" position="attributes">
+                <attribute name="readonly">not sn_can_edit_supplier_finance</attribute>
             </xpath>
         </field>
     </record>

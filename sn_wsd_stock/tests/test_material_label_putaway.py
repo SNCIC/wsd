@@ -291,3 +291,64 @@ class TestMaterialLabelPutaway(TransactionCase):
         self.assertEqual(line.quantity, 10)
         self.assertEqual(lot.name, lot_name)
         self.assertEqual(lot.initial_quantity, 40)
+
+    def _outbound_move(self, lot, quantity):
+        stock_location = self.warehouse.lot_stock_id
+        self.env['stock.quant']._update_available_quantity(
+            self.product, stock_location, quantity, lot_id=lot,
+        )
+        picking = self.env['stock.picking'].create({
+            'picking_type_id': self.warehouse.pick_type_id.id,
+            'location_id': stock_location.id,
+            'location_dest_id': self.env['stock.location'].create({
+                'name': 'Label Destination', 'usage': 'internal',
+            }).id,
+        })
+        move = self.env['stock.move'].create({
+            'product_id': self.product.id,
+            'product_uom_qty': quantity,
+            'product_uom': self.product.uom_id.id,
+            'picking_id': picking.id,
+            'location_id': picking.location_id.id,
+            'location_dest_id': picking.location_dest_id.id,
+        })
+        move._action_confirm()
+        move._action_assign()
+        return move
+
+    def test_print_is_offered_on_every_document(self):
+        """The print button follows the reel batch, not the document type.
+
+        A delivery offers the label of the reel it moves, even though the
+        batches are only generated on the receipt or the storage transfer.
+        """
+        reel_sn = 'CAP-900$SUP-01$B909$40$000003'
+        reel = self.env['stock.lot'].create({
+            'name': reel_sn,
+            'product_id': self.product.id,
+            'company_id': self.env.company.id,
+            'material_sn_base': reel_sn,
+            'initial_quantity': 40,
+        })
+        move = self._outbound_move(reel, 40)
+
+        self.assertTrue(move.x_can_print_material_labels)
+        self.assertFalse(move.x_can_generate_material_labels)
+        action = move.action_print_material_labels()
+        self.assertEqual(
+            action['report_name'],
+            'sn_wsd_stock.report_incoming_material_label_zpl',
+        )
+
+    def test_print_stays_hidden_without_an_internal_batch(self):
+        """A legacy lot carries no material SN: there is nothing to print."""
+        legacy = self.env['stock.lot'].create({
+            'name': 'LEGACY-BATCH',
+            'product_id': self.product.id,
+            'company_id': self.env.company.id,
+        })
+        move = self._outbound_move(legacy, 40)
+
+        self.assertFalse(move.x_can_print_material_labels)
+        with self.assertRaises(UserError):
+            move.action_print_material_labels()

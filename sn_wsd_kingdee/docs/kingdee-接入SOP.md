@@ -54,6 +54,7 @@ class ResPartner(models.Model):
 | `_kingdee_number()` | ✅ | 决定幂等：同编码 `Save` 即更新 |
 | `_kingdee_payload(client)` | ✅ | 只放该账套**真能写**的字段；引用型一律 `{"FNumber": ...}` |
 | `_kingdee_apply_readback(data)` | ⭕ | 回读后把额外字段写回 Odoo |
+| `_kingdee_import_done(data)` | ⭕ | 导入/回写之后，写"落在**别的记录**上"的值（客户的开票银行账号是一条 `res.partner.bank`；税号要过 `base_vat` 校验，被拒只记日志不废整条） |
 
 自动获得：`kingdee_number / kingdee_name / kingdee_master_id / kingdee_sync_state /
 kingdee_last_sync_at / kingdee_sync_message / kingdee_log_ids` 状态字段、
@@ -118,7 +119,7 @@ PY
 | Odoo 模型 | formId | 必录 | 推送字段 | 默认值来源 |
 | :--- | :--- | :---: | :--- | :--- |
 | `product.template` | `BD_MATERIAL` | 35（账套版；平台版 36，多标 `FMaterialGroup`） | 最小集：组织 ×2、`FNumber`/`FName`、7 个计量单位、属性/类别/分组 + 20 项账套固定值 | `kingdee_client.DEFAULTS` + 设置页 + 物料级覆盖 |
-| `res.partner` | `BD_Customer` | **5**（账套版；平台版仅 3）。子实体 `FTTel` 虽标必录但**已实测不强制** | 组织 ×2、`FNumber`/`FName`、`FTRADINGCURRID`（结算币别）、`FSELLER`（销售员）、`FSALDEPTID`（销售部门） | `DEFAULTS.customer_*` + 设置页 + 伙伴级覆盖；销售员/销售部门须先配置，`_kingdee_check_ready()` 会提前报错 |
+| `res.partner` | `BD_Customer` | **5**（账套版；平台版仅 3）。子实体 `FTTel` 虽标必录但**已实测不强制** | **出站**：组织 ×2、`FNumber`/`FName`、`FTRADINGCURRID`（结算币别）、`FSELLER`（销售员）、`FSALDEPTID`（销售部门）。**入站**另读开票与发货块：`FINVOICETITLE`/`FINVOICEBANKNAME`/`FINVOICEBANKACCOUNT`/`FINVOICETEL`/`FINVOICEADDRESS`/`FTEL`/`FADDRESS`/`FTAXREGISTERCODE`/`F_QNBG_Text`/`F_QNBG_Remark`/`FRECCONDITIONID` | `DEFAULTS.customer_*` + 设置页 + 伙伴级覆盖；销售员/销售部门须先配置，`_kingdee_check_ready()` 会提前报错。入站落点见 §6.2 |
 | `res.partner` | `BD_Supplier` | **8**（账套版），其中 4 个在子实体 `FLocationInfo` | **仅入站**：编码/名称、禁用状态、`FPayCurrencyId`（结算币别），入站写 `supplier_rank` | 出站 payload 尚未在账套上实推验证，故控制台那一行标为未实现 |
 | `res.currency` | `BD_Currency` | **4**（`FName`/`FNumber`/`FCODE`/`FRoundType`） | **仅入站**：`FCODE`（ISO 码）、`FName`、`FSYSMBOL`（符号，Odoo 19 必填） | 按 ISO 码认领已有币别；`FRoundType` 是舍入模式，不映射 |
 | `hr.department` | `BD_Department` | **3** | **仅入站**：编码、名称 | 部门在 Odoo 无编码字段，仅按 `kingdee_number` 匹配 |
@@ -128,13 +129,62 @@ PY
 | `hr.employee` | `BD_Empinfo` | **7** | **仅入站**：编码、姓名、部门、岗位 | 部门/岗位用 `_kingdee_linked()` 按金蝶编码解析，解析不到留空 |
 | `hr.job` | `HR_ORG_HRPOST` | **9** | **仅入站**：编码、名称、所属部门 | 按名称认领；账套的生效/失效日期与角色实体不读 |
 | `res.bank` | `BD_BANK` | **3** | **仅入站**：编码、名称 | 按名称认领（同币别按 ISO 码、单位按名称） |
+| `account.payment.term` | `BD_RecCondition` | **2**（`FName`、`FCreateOrgId`；另有 `FUseOrgId`、`FAccountTimeJudge`、`FRECMETHOD`） | **仅入站**：编码、名称、分期（`FRate` 比例、`FISPREPAID` 预收、`FODMonth`/`FODDay` 到期日） | 先按 `kingdee_number`、再按**名称**认领已有条款（本账套 7 条中文条款已手工维护，不能建重复），缺的才新建：`rate`→百分比，预收→0 天，月→30 天；`SKTJ04_SYS` 按金额分期无法表达（百分比须合计 100%），跳过留人工 |
 
 > 同一模型同步多个对象时，调度键是 **(方向, 金蝶对象)**，字段也按对象分列
 > （见 `models/res_partner.py` 的 `_kingdee_form_fields`）：客户与供应商各有编码与状态，互不覆盖。
 
 > 基础资料的整体清单、被引用次数、实施顺序与方向策略见 `docs/基础资料同步清单.md`。
-> 单据类待接（按建议顺序）：`STK_InStock`（采购入库，对接现有三步入库/IQC）→ `SAL_SaleOrder` /
-> `PUR_PurchaseOrder` → `PRD_*` → 报表（`GetSysReportData` 需先在金蝶保存查询方案）。
+> 单据（出站）见下节；报表（`GetSysReportData`）仍需先在金蝶保存查询方案。
+
+## 6.1 单据推送（bill mixin）
+
+单据与基础资料走两条骨架，区别只有四点（其余全部复用）：
+`sn.wsd.kingdee.bill.mixin` 继承 `sn.wsd.kingdee.sync.mixin`。
+
+| 差异 | 基础资料 | 单据 |
+| :--- | :--- | :--- |
+| 幂等键 | `FNumber`，编码由模型推导 | `FBillNo` = **Odoo 单据号**，重复 Save 即更新 |
+| 生效方式 | 保存即生效 | 必须 `Submit → Audit` 才动库存与成本（映射行 `auto_audit`） |
+| 组织 | `FCreateOrgId` / `FUseOrgId` | 单据自己的组织字段（`FStockOrgId`/`FPrdOrgId`/`FSaleOrgId`/`FPurchaseOrgId`） |
+| 证明 | 回读编码/名称 | 回读 `FBillNo` + `FDocumentStatus` + 数量/金额，落 `kingdee_verified_at` |
+
+落一张新单据只需：① 在 `sn.wsd.kingdee.bill.map` 加一行（kind + formId + 单据类型）② 在对应模型实现
+`_kingdee_bill_kind()` 与 `_kingdee_bill_parts()` ③ 可选 `_kingdee_bill_required_settings()`。
+触发、重试、告警、回读、日志、日报全部已有。
+
+已接单据（映射数据见 `data/kingdee_bill_maps.xml`，单据类型来自本账套 `BOS_BillType` 实测）：
+
+| Odoo 锚点 | kind | formId | 单据类型 | 数量字段 |
+| :--- | :--- | :--- | :--- | :--- |
+| `purchase.order` | `purchase_order` | `PUR_PurchaseOrder` | `CGDD01_SYS` | `FQty` |
+| `stock.picking`（`store_type_id` 上架单） | `receipt` | `STK_InStock` | `RKD01_SYS` | `FRealQty` |
+| `stock.picking`（`sn_unstored_return_type_id`） | `vendor_return` | `PUR_MRB` | `TLD01_SYS` | `FRMREALQTY` |
+| `sale.order` | `sale_order` | `SAL_SaleOrder` | `XSDD01_SYS` | `FQty` |
+| `stock.picking`（`out_type_id`） | `delivery` | `SAL_OUTSTOCK` | `XSCKD01_SYS` | `FRealQty` |
+| `stock.picking`（`out_type_id` + 退货单） | `sale_return` | `SAL_RETURNSTOCK` | `XSTHD01_SYS` | `FRealQty` |
+| `stock.picking`（`other_in_type_id`） | `other_in` | `STK_MISCELLANEOUS` | `QTRKD01_SYS` | `FQty` |
+| `stock.picking`（`other_out_type_id`） | `other_out` | `STK_MisDelivery` | `QTCKD01_SYS` | `FQty` |
+| `stock.picking`（`int_type_id`） | `internal_transfer` | `STK_TransferDirect` | `ZJDB01_SYS` | `FQty` |
+| `mrp.production` | `production_order` | `PRD_MO` | `SCDD03_SYS` | `FQty` |
+| `stock.picking`（`picking_type_issue_id`） | `mes_issue` | `PRD_PickMtrl` | `SCLLD01_SYS` | `FActualQty` |
+| `stock.picking`（`picking_type_over_pick_id`） | `mes_over_pick` | `PRD_PickMtrl` | `SCLLD01_SYS` | `FActualQty` |
+| `stock.picking`（`picking_type_return_id`） | `mes_return` | `PRD_ReturnMtrl` | `SCTLD01_SYS` | `FQty` |
+| `stock.picking`（`picking_type_receipt_id`） | `mes_fg_receipt` | `PRD_INSTOCK` | `SCRKD02_SYS` | `FRealQty` |
+
+**数量字段不可猜**：`FRealQty`（实收/实发）、`FQty`、`FRMREALQTY`（实退）、`FActualQty`（实发）分属
+不同对象，传错字段金蝶照样返回成功但**不记账**。统一在 `kingdee_bill_mixin.QTY_FIELDS` 里维护。
+
+**三种情形会给出明确报错而不是静默失败**：单据类型未配置、生产类单据引用的 `PRD_MO` 尚未推送
+（`FMoBillNo` 必须是金蝶单号）、其他出入库没有业务类型映射（`F_QNBG_Combo` / `FBizType` 均必录）。
+
+**触发与重试**：`button_validate` / `button_confirm` 之后按映射行 `auto_push` 在**事务提交后**推送
+（`cr.postcommit` + 独立游标），业务单据不会因金蝶不可用而回滚；失败的按 10 分钟→30 分钟→2 小时→
+6 小时→1 天 退避，由 `Kingdee: retry failed documents` 定时任务重试（默认停用，开推前启用）。
+
+**日常入口**：`Kingdee → Documents`（每种单据一行：单据类型、待推/失败计数、一键 Push Pending）、
+`Kingdee → Push Report`（每日成功率，由同步日志生成）、`Kingdee → Stock Alignment`（与
+`STK_Inventory` 按物料/仓库/批次/库存状态对齐，兼作期初库存导入）。
 
 **同步控制台**：所有同步从 `Kingdee → Synchronization`（同步）进入，按方向分两个子菜单，
 页面是 `sn.wsd.kingdee.sync.target` 的清单，按模块分组，行内按钮点了直接同步（不弹向导）。
@@ -152,3 +202,35 @@ PY
 `_kingdee_value_map`（金蝶键→Odoo 字段）、`_kingdee_number_field`（除 `kingdee_number` 外的第二匹配键），
 外加可选钩子 `_kingdee_import_extra_values()`。入站**写的是「出站读得到的字段」**，
 故「导入后再推送」逐字段不变；记录名称只在新建时写入。
+
+## 6.2 客户资料入站（`BD_Customer` → `res.partner`）
+
+`docs/基础资料同步清单.md` 的客户行之外，这里记下每个业务字段落到哪、为什么这样落：
+
+| 金蝶字段（Key） | 中文 | Odoo 落点 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `FTRADINGCURRID.FCODE` | 结算币别 | `res.partner.sn_settlement_currency_id` | 按 **ISO 码**认领 `res.currency`；金蝶编码（`PRE001`）与 Odoo `res.currency.kingdee_number` 并不可靠对齐 |
+| `FRECCONDITIONID.FNumber/.FName` | 收款条件 | `property_payment_term_id` + `sn_rec_condition_number`/`sn_rec_condition_name` | 先按 `kingdee_number`、再按**名称**认领（本账套已有 7 条同名中文条款，认领后回写编码）；都没有时保留编码/名称，由控制台 `Receivable Conditions` 补齐（见 §6 表） |
+| `FINVOICETITLE` | 发票抬头 | `sn_invoice_title` | 直写 |
+| `FINVOICEBANKNAME` | 开户银行 | `sn_invoice_bank_name`（文本）+ `bank_ids.bank_id` | 银行名是"总行+支行"自由文本，只认**名称完全一致**的 `res.bank`，**不新建银行** |
+| `FINVOICEBANKACCOUNT` | 银行账号 | `res.partner.bank`（`bank_ids`） | 幂等键 = 客户 + 账号（Odoo 的 `sanitized_acc_number` 唯一约束）；`_kingdee_import_done()` 写入 |
+| `FINVOICETEL` / `FTEL` | 电话 | `phone` | `FTEL` 优先，空则 `FINVOICETEL`（实测 `FTEL` 大量为空） |
+| `FINVOICEADDRESS` / `FADDRESS` | 地址 | `street` | `FADDRESS` 优先，空则 `FINVOICEADDRESS`；整段写入，不拆省市 |
+| `FINVOICETEL` | 开票联系电话 | `sn_invoice_phone` | 直写，与 `phone` 并存 |
+| `FINVOICEADDRESS` | 开票通讯地址 | `sn_invoice_address` | 直写 |
+| `F_QNBG_Text` | 发货代号 | `sn_delivery_code` | **账套自定义字段**（不是平台字段），Key 来自表单元数据 |
+| `F_QNBG_Remark` | 发货地址 | `sn_delivery_address` | 同上 |
+| `FTAXREGISTERCODE` | 纳税登记号 | `vat` | 走 `_kingdee_import_done()`：`base_vat` 拒绝格式时只记日志 |
+| `FSELLER.FName` | 销售员 | `user_id`（仅当为空时） | 金蝶销售员≠Odoo 用户（本库 `胡茜茜` 无用户账号），按**姓名**认领，认不到留 `kingdee_salesman_*` |
+
+**四条实测边界（2026-11-25）**：
+
+1. **子实体字段用裸 FieldKey**：`FT_BD_CUSTBANK.FBANKCODE` 会报 `MsgCode 9`，要写 `FBANKCODE`；
+   一个客户多个银行账户会返回**多行**，与"一行一客户"的导入循环冲突，所以客户主查询只取单据头。
+2. **地址/电话主要在开票块**：抽样的 349 条客户里 `FTEL`/`FADDRESS` 多为空格，`FINVOICETEL`/`FINVOICEADDRESS` 才有值。
+3. **View 与 BillQuery 的键名不同**：`View` 返回表单属性名（`TRADINGCURRID.Number`、`INVOICETITLE`、`TEL`），
+   `BillQuery` 返回发送的 FieldKeys（`FTRADINGCURRID.FNumber`、`FINVOICETITLE`、`FTEL`）。
+   回读（`Refresh from Kingdee`）用 `KINGDEE_VIEW_KEYS` 做翻译，否则回读只会写同步状态。
+   `View` **不带币别 ISO 码**，所以回读不覆盖结算币别（保留导入值）。
+4. **出站 payload 不扩**：新增字段都是账套侧字段（`F_QNBG_*`）或开票块，可写性未实测；`Save`
+   只更新传入的字段，不传即不变，故 payload 维持最小集，回推不会改掉金蝶的值。

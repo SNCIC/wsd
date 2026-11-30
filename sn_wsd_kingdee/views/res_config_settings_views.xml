@@ -125,6 +125,11 @@
                                      help="Kingdee currency sent as the settlement currency of a customer, e.g. PRE001 (人民币).">
                                 <field name="kingdee_customer_currency_number" placeholder="PRE001"/>
                             </setting>
+                            <setting id="sn_wsd_kingdee_customer_prefix_setting"
+                                     string="Customer Code Prefix"
+                                     help="Prefix of the number given to a new customer: 09 counts a customer on its own (09.59), 01.10 counts the customers of one provincial company (01.10.05). Each partner can override it.">
+                                <field name="kingdee_customer_prefix" placeholder="09"/>
+                            </setting>
                             <setting id="sn_wsd_kingdee_customer_sales_setting"
                                      string="Customer Salesman &amp; Department"
                                      help="This account refuses a customer without a salesman (FSELLER) and a sales department (FSALDEPTID); they are not marked as mandatory in the interface metadata. Each partner can override these values.">

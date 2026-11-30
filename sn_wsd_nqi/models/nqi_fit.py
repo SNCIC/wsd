@@ -58,7 +58,7 @@ class NqiPcbMounting(models.Model):
     make_plan_code = fields.Char(index=True)
     para_index = fields.Char()
     procedure_code_id = fields.Many2one(
-        'sn.wsd.nqi.code', string='Procedure Code',
+        'sn.wsd.nqi.code', string='Procedure Code (Dictionary)',
         domain="[('code_type', '=', 'PCB_PRODUCING_PROCESS')]",
         ondelete='restrict')
     procedure_code = fields.Char()
@@ -92,7 +92,7 @@ class NqiMeterMounting(models.Model):
     make_plan_code = fields.Char(index=True)
     para_index = fields.Char()
     procedure_code_id = fields.Many2one(
-        'sn.wsd.nqi.code', string='Procedure Code',
+        'sn.wsd.nqi.code', string='Procedure Code (Dictionary)',
         domain="[('code_type', '=', 'METER_PRODUCING_PROCESS')]",
         ondelete='restrict')
     procedure_code = fields.Char()

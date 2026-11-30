@@ -13,6 +13,8 @@
                                 <field name="kingdee_number"
                                        placeholder="Defaults to the reference"/>
                                 <field name="kingdee_name"/>
+                                <field name="kingdee_customer_prefix"
+                                       placeholder="e.g. 09 or 01.10"/>
                                 <label for="kingdee_currency_number"/>
                                 <div class="o_row">
                                     <field name="kingdee_currency_number" nolabel="1"

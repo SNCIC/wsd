@@ -14,6 +14,16 @@ _logger = logging.getLogger(__name__)
 
 PARAM_PREFIX = "sn_wsd_kingdee"
 
+
+class KingdeeAuthenticationError(UserError):
+    """The account refused the credentials.
+
+    Its message claims the session was lost, which is misleading: with a valid
+    session the server does not check the credentials at all, so the credentials
+    themselves are wrong. Retrying the call cannot fix it, which is why the
+    automatic push does not schedule a retry for this failure.
+    """
+
 # Every default of this integration lives here: Settings → Kingdee only has to
 # store what differs from these values, and callers read them through
 # ``get_material_setting()`` / ``get_unit_number()`` instead of keeping their own
@@ -34,6 +44,10 @@ DEFAULTS = {
     "material_group": "",             # FMaterialGroup, empty = Kingdee default
     # Customer defaults (BD_Customer)
     "customer_currency_number": "PRE001",  # FTRADINGCURRID, 结算币别 人民币
+    # Prefix of a customer number, e.g. 09 (a customer counted on its own) or
+    # 01.10 (the customers of one provincial company). A new customer is numbered
+    # under it unless the partner carries another prefix.
+    "customer_prefix": "09",
     # This account also requires a salesman and a sales department on a customer
     # although the metadata marks neither as mandatory (verified on 2026-10-13,
     # see docs/kingdee-接入SOP.md). They stay empty on purpose: they are account
@@ -55,6 +69,7 @@ BATCH_FORM_ID = "BD_BatchMainFile"
 EMPLOYEE_FORM_ID = "BD_Empinfo"
 JOB_FORM_ID = "HR_ORG_HRPOST"
 BANK_FORM_ID = "BD_BANK"
+REC_CONDITION_FORM_ID = "BD_RecCondition"
 
 # Kingdee business object used for materials (basic data). It doubles as the
 # cheapest object to prove the credentials with: ``GetDataCenters`` is served
@@ -141,8 +156,17 @@ class SnWsdKingdeeClient(models.AbstractModel):
             _logger.warning("Invalid integer for parameter %s.%s: %r", PARAM_PREFIX, key, raw)
             return default
 
+    def _get_account(self):
+        """Kingdee account of the current company (empty when none is configured).
+
+        The credentials of a data center live on ``sn.wsd.kingdee.account``; the
+        system parameters are kept as the fallback of a database that was configured
+        before the model existed, so an upgrade never disconnects an account.
+        """
+        return self.env["sn.wsd.kingdee.account"].sudo()._for_company(self.env.company)
+
     def is_enabled(self):
-        return bool(self._get_param("enabled"))
+        return bool(self._get_param("enabled")) or bool(self._get_account())
 
     def get_default_org(self, kind):
         """Return the default organization number used to create/use a material.
@@ -175,19 +199,25 @@ class SnWsdKingdeeClient(models.AbstractModel):
         return DEFAULTS.get(key, "")
 
     def _get_config(self, override=None):
-        config = {
-            "server_url": (self._get_param("server_url") or "").strip(),
-            "acct_id": (self._get_param("acct_id") or "").strip(),
-            "user_name": (self._get_param("user_name") or "").strip(),
-            "app_id": (self._get_param("app_id") or "").strip(),
-            "app_secret": (self._get_param("app_secret") or "").strip(),
-            "lcid": self._get_int_param("lcid", DEFAULTS["lcid"]) or DEFAULTS["lcid"],
-            "org_num": self._get_int_param("org_num", DEFAULTS["org_num"]),
-            "connect_timeout": (self._get_int_param("connect_timeout", DEFAULTS["connect_timeout"])
-                                or DEFAULTS["connect_timeout"]),
-            "request_timeout": (self._get_int_param("request_timeout", DEFAULTS["request_timeout"])
-                                or DEFAULTS["request_timeout"]),
-        }
+        account = self._get_account()
+        if account:
+            config = account._to_config()
+        else:
+            config = {
+                "server_url": (self._get_param("server_url") or "").strip(),
+                "acct_id": (self._get_param("acct_id") or "").strip(),
+                "user_name": (self._get_param("user_name") or "").strip(),
+                "app_id": (self._get_param("app_id") or "").strip(),
+                "app_secret": (self._get_param("app_secret") or "").strip(),
+                "lcid": self._get_int_param("lcid", DEFAULTS["lcid"]) or DEFAULTS["lcid"],
+                "org_num": self._get_int_param("org_num", DEFAULTS["org_num"]),
+                "connect_timeout": (self._get_int_param(
+                    "connect_timeout", DEFAULTS["connect_timeout"])
+                    or DEFAULTS["connect_timeout"]),
+                "request_timeout": (self._get_int_param(
+                    "request_timeout", DEFAULTS["request_timeout"])
+                    or DEFAULTS["request_timeout"]),
+            }
         for key, value in (override or {}).items():
             if value not in (None, "", False):
                 config[key] = value
@@ -362,6 +392,11 @@ class SnWsdKingdeeClient(models.AbstractModel):
         is_success = status.get("IsSuccess")
         if is_success is None or is_success in (True, 1, "1", "true", "True"):
             return payload
+        if cls.is_authentication_error(status):
+            raise KingdeeAuthenticationError(
+                _("Kingdee %(api)s failed: %(message)s")
+                % {"api": api_name, "message": cls._error_message(status)}
+            )
         raise UserError(
             _("Kingdee %(api)s failed: %(message)s")
             % {"api": api_name, "message": cls._error_message(status)}
@@ -422,7 +457,10 @@ class SnWsdKingdeeClient(models.AbstractModel):
             record = res_record[:1]
             vals["res_model"] = record._name
             vals["res_id"] = record.id
-        env["sn.wsd.kingdee.sync.log"].create(vals)
+        # Written as superuser: the log is read only for an internal user, and a
+        # push started from a document must not lose its trail. ``user_id`` keeps
+        # the author of the call.
+        env["sn.wsd.kingdee.sync.log"].sudo().create(vals)
 
     def _store_log(self, api_name, *, form_id=None, direction="out", success=True, error=None,
                    payload=None, request_payload=None, duration_ms=0, res_record=None,

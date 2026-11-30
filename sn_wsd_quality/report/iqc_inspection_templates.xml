@@ -28,6 +28,16 @@
                        grows into the room that is left over, and nothing is
                        pushed onto a second page. */
                     .sn-iqc-record { page-break-inside: avoid; }
+                    /* The html preview opens the sheet in the backend iframe,
+                       where no paper format is applied: the record keeps the
+                       width of the printable area of A4 (210mm less the 10mm
+                       margins), so the preview reads like the page wkhtmltopdf
+                       prints instead of stretching across the window. */
+                    body.o_in_iframe .sn-iqc-record {
+                        width: 190mm;
+                        margin: 0 auto;
+                        background: #fff;
+                    }
                     /* Block heights are applied as symmetric cell padding by
                        the markup (see REPORT_HEIGHT_MM of the report helper):
                        wkhtmltopdf sizes a row from its content, and symmetric
@@ -88,7 +98,10 @@
                         font-weight: 700;
                         margin: 0 0 4px;
                     }
-                    .sn-iqc-record .logo { height: 34px; }
+                    /* The height is the printed height of the mark, in
+                       millimetres: the brand file is cropped tight, so 12 mm
+                       stands against the 5.6 mm of the 21 px sheet title. */
+                    .sn-iqc-record .logo { height: 12mm; width: auto; max-width: 100%; }
                     .sn-iqc-record .label { white-space: nowrap; }
                     .sn-iqc-record .center { text-align: center; }
                     .sn-iqc-record .test-data td {
