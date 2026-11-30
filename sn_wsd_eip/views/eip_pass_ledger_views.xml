@@ -105,6 +105,10 @@
                     <div class="oe_title">
                         <h1><field name="test_code" readonly="1"/></h1>
                     </div>
+                    <!-- manual-import rows carry human data: editable
+                         right here; automatic rows stay read-only and
+                         take the correction wizard instead -->
+                    <field name="is_manual_import" invisible="1"/>
                     <group>
                         <group string="Anchors">
                             <field name="company_id" readonly="1"/>
@@ -118,49 +122,64 @@
                             <field name="pcb_code" readonly="1"/>
                         </group>
                         <group string="Inspection">
-                            <field name="device_no" readonly="1"/>
-                            <field name="test_name" readonly="1"/>
-                            <field name="check_time" readonly="1"/>
+                            <field name="device_no" readonly="state == 'delivered' or not is_manual_import"/>
+                            <field name="test_name" readonly="state == 'delivered' or not is_manual_import"/>
+                            <field name="check_time" readonly="state == 'delivered' or not is_manual_import"/>
                             <field name="create_time" readonly="1"/>
-                            <field name="conclusion" readonly="1"/>
+                            <field name="conclusion" readonly="state == 'delivered' or not is_manual_import"/>
                             <field name="state" readonly="1"/>
                         </group>
                     </group>
+                    <!-- per-interface value columns: a row only
+                         shows the columns its interface carries
+                         (the spec field tables) -->
                     <group string="Value Columns">
                         <group>
-                            <field name="current_value" readonly="1"/>
-                            <field name="check_duration" readonly="1"/>
-                            <field name="testing_voltage" readonly="1"/>
-                            <field name="leakage_current" readonly="1"/>
-                            <field name="average_error_type" readonly="1"/>
-                            <field name="average_error" readonly="1"/>
+                            <field name="current_value" readonly="state == 'delivered' or not is_manual_import" invisible="info_type_code not in ('1005', '2007')"/>
+                            <field name="check_duration" readonly="state == 'delivered' or not is_manual_import" invisible="info_type_code not in ('1002', '2003')"/>
+                            <field name="testing_voltage" readonly="state == 'delivered' or not is_manual_import" invisible="info_type_code not in ('1002', '2003')"/>
+                            <field name="leakage_current" readonly="state == 'delivered' or not is_manual_import" invisible="info_type_code not in ('1002', '2003')"/>
+                            <field name="allowable_error" readonly="state == 'delivered' or not is_manual_import" invisible="info_type_code not in ('1004',)"/>
+                            <field name="real_error" readonly="state == 'delivered' or not is_manual_import" invisible="info_type_code not in ('1004',)"/>
                         </group>
                         <group>
-                            <field name="allowable_error" readonly="1"/>
-                            <field name="real_error" readonly="1"/>
-                            <field name="warming_zone" readonly="1"/>
-                            <field name="constant_temperature_zone" readonly="1"/>
-                            <field name="welding_zone" readonly="1"/>
-                            <field name="cooling_zone" readonly="1"/>
+                            <field name="standard_value" readonly="state == 'delivered' or not is_manual_import" invisible="info_type_code not in ('2006', '1011', '2010')"/>
+                            <field name="measured_value" readonly="state == 'delivered' or not is_manual_import" invisible="info_type_code not in ('2006',)"/>
+                            <field name="error_value" readonly="state == 'delivered' or not is_manual_import" invisible="info_type_code not in ('2006',)"/>
+                            <field name="warming_zone" readonly="state == 'delivered' or not is_manual_import" invisible="info_type_code not in ('1009', '2008')"/>
+                            <field name="constant_temperature_zone" readonly="state == 'delivered' or not is_manual_import" invisible="info_type_code not in ('1009', '2008')"/>
+                            <field name="cooling_zone" readonly="state == 'delivered' or not is_manual_import" invisible="info_type_code not in ('1009', '2008')"/>
                         </group>
                         <group>
-                            <field name="preheating_area" readonly="1"/>
-                            <field name="agingroom_temperature" readonly="1"/>
-                            <field name="standard_value" readonly="1"/>
-                            <field name="measured_value" readonly="1"/>
-                            <field name="error_value" readonly="1"/>
-                            <field name="logic_address" readonly="1"/>
-                            <field name="bureau_num" readonly="1"/>
+                            <field name="welding_zone" readonly="state == 'delivered' or not is_manual_import" invisible="info_type_code not in ('1009', '1010', '2008', '2009')"/>
+                            <field name="preheating_area" readonly="state == 'delivered' or not is_manual_import" invisible="info_type_code not in ('1010', '2009')"/>
+                            <field name="agingroom_temperature" readonly="state == 'delivered' or not is_manual_import" invisible="info_type_code not in ('1011', '2010')"/>
+                            <field name="logic_address" readonly="state == 'delivered' or not is_manual_import" invisible="info_type_code not in ('2004',)"/>
+                            <field name="bureau_num" readonly="state == 'delivered' or not is_manual_import" invisible="info_type_code not in ('2004',)"/>
                         </group>
                         <group>
-                            <field name="software_version" readonly="1"/>
-                            <field name="plant_code" readonly="1"/>
-                            <field name="nameplate_code" readonly="1"/>
-                            <field name="table_no" readonly="1"/>
-                            <field name="table_address" readonly="1"/>
-                            <field name="asset_management_no" readonly="1"/>
+                            <field name="software_version" readonly="state == 'delivered' or not is_manual_import" invisible="info_type_code not in ('1008',)"/>
+                            <field name="plant_code" readonly="state == 'delivered' or not is_manual_import" invisible="info_type_code not in ('1008', '2004')"/>
+                            <field name="nameplate_code" readonly="state == 'delivered' or not is_manual_import" invisible="info_type_code not in ('1008',)"/>
+                            <field name="table_no" readonly="state == 'delivered' or not is_manual_import" invisible="info_type_code not in ('1008',)"/>
+                            <field name="table_address" readonly="state == 'delivered' or not is_manual_import" invisible="info_type_code not in ('1008',)"/>
+                            <field name="asset_management_no" readonly="state == 'delivered' or not is_manual_import" invisible="info_type_code not in ('1008',)"/>
                         </group>
                     </group>
+                    <notebook>
+                        <page string="Detail Lines" invisible="info_type_code not in ('1007', '2006', '1011', '2010')">
+                            <field name="line_ids" readonly="state == 'delivered' or not is_manual_import">
+                                <list editable="bottom">
+                                    <field name="line_type" readonly="1"/>
+                                    <field name="project_name" readonly="1"/>
+                                    <field name="lower_limit" readonly="1"/>
+                                    <field name="upper_limit" readonly="1"/>
+                                    <field name="point_time" readonly="1"/>
+                                    <field name="actual_value"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
                 </sheet>
             </form>
         </field>
