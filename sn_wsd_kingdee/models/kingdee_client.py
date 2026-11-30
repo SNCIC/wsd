@@ -44,6 +44,10 @@ DEFAULTS = {
     "material_group": "",             # FMaterialGroup, empty = Kingdee default
     # Customer defaults (BD_Customer)
     "customer_currency_number": "PRE001",  # FTRADINGCURRID, 结算币别 人民币
+    # Prefix of a customer number, e.g. 09 (a customer counted on its own) or
+    # 01.10 (the customers of one provincial company). A new customer is numbered
+    # under it unless the partner carries another prefix.
+    "customer_prefix": "09",
     # This account also requires a salesman and a sales department on a customer
     # although the metadata marks neither as mandatory (verified on 2026-10-13,
     # see docs/kingdee-接入SOP.md). They stay empty on purpose: they are account

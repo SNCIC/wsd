@@ -108,6 +108,14 @@ class ResConfigSettings(models.TransientModel):
              "override it. Defaults to PRE001 when empty.",
     )
 
+    kingdee_customer_prefix = fields.Char(
+        string="Customer Code Prefix",
+        config_parameter="sn_wsd_kingdee.customer_prefix",
+        help="Prefix of the number given to a new customer: 09 counts a customer on "
+             "its own (09.59), 01.10 counts the customers of one provincial company "
+             "(01.10.05). Each partner can override it. Defaults to 09 when empty.",
+    )
+
     kingdee_customer_salesman_number = fields.Char(
         string="Customer Salesman",
         config_parameter="sn_wsd_kingdee.customer_salesman_number",

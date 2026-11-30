@@ -198,10 +198,13 @@ class ResPartner(models.Model):
 
     kingdee_customer_prefix = fields.Char(
         string="Customer Code Prefix", copy=False,
+        default=lambda self: self.env["sn.wsd.kingdee.client"].get_setting(
+            "customer_prefix"),
         help="Prefix of the customer number, the way the account groups its customers: "
              "09 for a customer counted on its own (09.59), 01.10 for the customers of "
-             "one provincial company (01.10.05). A customer created with a prefix and "
-             "no number takes the next two-digit serial of that prefix.",
+             "one provincial company (01.10.05). It defaults to the prefix configured "
+             "in Settings (Kingdee); a customer created with a prefix and no number "
+             "takes the next two-digit serial of that prefix.",
     )
     kingdee_currency_number = fields.Char(
         string="Kingdee Settle Currency", copy=False,
@@ -285,20 +288,20 @@ class ResPartner(models.Model):
     # ------------------------------------------------------------------
     @api.model_create_multi
     def create(self, vals_list):
-        """Give a new customer its Kingdee number when its prefix is known.
+        """Give a new customer its Kingdee number.
 
         The account numbers a customer ``<prefix>.<serial>`` with a two-digit
         serial, the prefix being the group the customer belongs to: 09 counts a
         customer on its own (09.59), 01.10 counts the customers of one provincial
-        company (01.10.05). A customer created with a prefix and no number takes
-        the next serial of that prefix; without a prefix it is left untouched, so
-        contacts, companies and vendors are never numbered as customers.
+        company (01.10.05). The prefix defaults to the one configured in Settings
+        (Kingdee), so a customer created from the form is numbered without typing
+        anything. A partner that already carries a reference or a supplier group
+        is left untouched, so vendors, addresses and hand-numbered records are
+        never numbered as customers.
         """
         partners = super().create(vals_list)
         for partner in partners:
-            if (partner.kingdee_number or "").strip():
-                continue
-            if not (partner.kingdee_customer_prefix or "").strip():
+            if not partner._kingdee_is_customer():
                 continue
             number = partner._kingdee_allocate_number()
             if number:
@@ -312,6 +315,9 @@ class ResPartner(models.Model):
         """Next customer number of this partner's prefix."""
         self.ensure_one()
         prefix = (self.kingdee_customer_prefix or "").strip().strip(".")
+        if not prefix:
+            prefix = (self.env["sn.wsd.kingdee.client"].get_setting("customer_prefix")
+                      or "").strip().strip(".")
         if not prefix:
             return False
         # One writer at a time per prefix: two customers created in parallel would
@@ -347,9 +353,22 @@ class ResPartner(models.Model):
     # Automatic push
     # ------------------------------------------------------------------
     def _kingdee_is_customer(self):
-        """Whether the partner is one this integration pushes as a customer."""
+        """Whether the partner is one this integration numbers and pushes.
+
+        A partner already carrying a number or a reference is taken as is; an
+        address (a contact under another partner) and a vendor filed under a
+        supplier group are not customers. Anything else is numbered, with the
+        prefix configured in Settings when the partner carries none.
+        """
         self.ensure_one()
         if (self.kingdee_number or "").strip():
+            return True
+        if (self.ref or "").strip():
+            # Already numbered, by hand or by the supplier rule.
+            return False
+        if self.parent_id or getattr(self, "supplier_categ_id", False):
+            return False
+        if (self.kingdee_customer_prefix or "").strip():
             return True
         return (self.customer_rank or 0) > 0
 
@@ -359,13 +378,27 @@ class ResPartner(models.Model):
                 "kingdee_salesman_number", "kingdee_sales_dept_number")
 
     def write(self, vals):
-        """Send the customer again when a field the account reads has changed."""
+        """Number a new customer, and send it again when a field changes."""
         result = super().write(vals)
+        if "customer_rank" in vals:
+            self._kingdee_number_new_customers()
         if any(field in vals for field in self._kingdee_watched_fields()):
             self.filtered(
                 lambda partner: partner._kingdee_is_customer()
             )._kingdee_auto_push_after_write(vals)
         return result
+
+    def _kingdee_number_new_customers(self):
+        """Number the partners that have just become customers."""
+        for partner in self:
+            if not partner._kingdee_is_customer():
+                continue
+            number = partner._kingdee_allocate_number()
+            if not number:
+                continue
+            partner.kingdee_number = number
+            if partner._kingdee_auto_push_enabled():
+                partner._kingdee_defer_save()
 
     # ------------------------------------------------------------------
     # Kingdee hooks

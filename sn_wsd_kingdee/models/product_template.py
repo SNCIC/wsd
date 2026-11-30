@@ -443,6 +443,19 @@ class ProductTemplate(models.Model):
         return ("name", "uom_id", "kingdee_material_group", "kingdee_unit_number",
                 "kingdee_erp_cls_id", "kingdee_category_number")
 
+    @api.onchange("kingdee_erp_cls_id")
+    def _onchange_kingdee_number_segment(self):
+        """Suggest the segment the account files a purchased material under.
+
+        Only when the segment still carries its default: a segment the
+        implementation team picked by hand is left alone. Self-made and the other
+        types keep 0, which is where the base serial of a group lives.
+        """
+        if (self.kingdee_number_segment or "0") != "0":
+            return
+        if self.kingdee_erp_cls_id == "1":
+            self.kingdee_number_segment = "4"
+
     def write(self, vals):
         """Send the material again when a field the account reads has changed."""
         result = super().write(vals)
