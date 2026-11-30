@@ -28,11 +28,24 @@
                             <field name="info_type_code" string="Info Type Code"/>
                             <field name="operation_ids" widget="many2many_tags"/>
                             <field name="eip_field"/>
+                            <field name="match_up_limit"/>
+                            <field name="target_type"/>
+                            <field name="target_test_name"/>
                         </group>
                         <group>
                             <field name="source_kind"/>
                             <field name="source_key"/>
                             <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <group string="Transform Code (Python)">
+                        <field name="transform_code" widget="ace"
+                               placeholder="def transform(value, low, up, name, seq, detail): return ..."/>
+                        <group>
+                            <field name="sample_value" placeholder="raw value to try"/>
+                            <button name="action_test_transform" type="object"
+                                    string="Trial" class="btn-primary"
+                                    icon="fa-play"/>
                         </group>
                     </group>
                 </sheet>
@@ -75,7 +88,7 @@
 
     <menuitem id="menu_eip_value_mapping"
               name="EIP Value Mappings"
-              parent="sn_wsd_mrp.menu_sn_mrp_base_config"
+              parent="menu_eip_pass_config"
               action="action_eip_value_mapping"
               sequence="21"/>
 

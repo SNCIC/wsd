@@ -76,14 +76,18 @@ class NqiStagingMixin(models.AbstractModel):
         Writes bypass the public ``write`` (hook would no-op anyway: the
         bookkeeping columns are not in NQI_REQUIRED).
         """
+        groups = {}
         for record in self:
-            missing = record._nqi_missing_columns()
-            if (missing != (record.missing_fields or [])
+            missing = tuple(record._nqi_missing_columns())
+            if (list(missing) != (record.missing_fields or [])
                     or record.missing_count != len(missing)):
-                super(NqiStagingMixin, record).write({
-                    'missing_fields': missing,
-                    'missing_count': len(missing),
-                })
+                key = (missing, len(missing))
+                groups[key] = groups.get(key, record.browse()) | record
+        for (missing, count), records in groups.items():
+            super(NqiStagingMixin, records).write({
+                'missing_fields': list(missing),
+                'missing_count': count,
+            })
         return True
 
     @api.model_create_multi
@@ -99,23 +103,33 @@ class NqiStagingMixin(models.AbstractModel):
         return result
 
     def action_try_auto_fill(self):
-        """Completion helper: re-run the chain enrichment on the selected
-        rows (plan code, nameplate barcode, test date/conclusion)."""
+        """Completion helper for asset rows: re-run the chain enrichment
+        (plan code, nameplate barcode, test date/conclusion) on the
+        selected rows that are still editable."""
         worker = self.env['sn.wsd.nqi.worker'].sudo()
-        enriched = 0
-        for record in self:
-            if record._name != 'sn.wsd.nqi.fit.meter.info':
-                continue
-            before = (
-                record.make_plan_no, record.barcode, record.test_date,
-                record.conc_code)
+        rows = self.filtered(
+            lambda record: record._name == 'sn.wsd.nqi.fit.meter.info'
+            and record.push_state != 'pushed')
+        filled = 0
+        for record in rows:
+            before = (record.make_plan_no, record.barcode,
+                      record.test_date, record.conc_code)
             worker._enrich_asset_row(record)
-            after = (
-                record.make_plan_no, record.barcode, record.test_date,
-                record.conc_code)
+            after = (record.make_plan_no, record.barcode,
+                     record.test_date, record.conc_code)
             if before != after:
-                enriched += 1
-        return enriched
+                filled += 1
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'title': _('NQI auto fill'),
+                'message': _('%(filled)s of %(total)s rows filled',
+                             filled=filled, total=len(rows)),
+                'type': 'success',
+                'sticky': False,
+            },
+        }
 
     # ----- push gate ----------------------------------------------------
 

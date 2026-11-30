@@ -6,6 +6,7 @@ watermark cron worker (nqi_worker). Idempotency uses event anchors
 (one mirror row per source event, unique constraint on the anchor), so
 replayed events and cron/hook races collapse to a single row.
 """
+import json
 import logging
 
 from odoo import api, fields, models
@@ -13,6 +14,19 @@ from odoo import api, fields, models
 _logger = logging.getLogger(__name__)
 
 DATETIME_FORMAT = '%Y-%m-%d %H:%M:%S'
+
+# bare-INSERT enqueue for the hot path (see hook docstring): no ORM
+# machinery, no flush pull-forward of the pending pass rows
+_ENQUEUE_SQL = (
+    "INSERT INTO sn_wsd_nqi_birth_queue "
+    "(company_id, source_model, source_ids, create_uid, create_date, "
+    " write_uid, write_date) VALUES (%s, %s, %s, %s, "
+    "now() AT TIME ZONE 'UTC', %s, now() AT TIME ZONE 'UTC')")
+
+
+def _enqueue_birth(cr, uid, company_id, source_model, source_ids):
+    cr.execute(_ENQUEUE_SQL, (
+        company_id, source_model, json.dumps(source_ids), uid, uid))
 
 
 def _fmt(dt):
@@ -36,19 +50,47 @@ class NqiGenerationIdempotency(models.AbstractModel):
         existing = target.search([(key_field, '=', vals[key_field])], limit=1)
         if existing:
             return existing
-        try:
-            with self.env.cr.savepoint():
-                return target.create(vals)
-        except Exception as exc:  # noqa: BLE001 -- deliberate tolerance
-            _logger.warning(
-                'NQI birth skipped for %s %s: %s',
-                model_name, vals.get(key_field), exc)
+        created = self.env['sn.wsd.nqi.worker']._nqi_guarded(
+            lambda: target.create(vals),
+            'birth row (%s %s)' % (model_name, vals.get(key_field)))
+        return target.browse() if isinstance(created, Exception) else created
+
+
+    @api.model
+    def _nqi_create_batch_if_new(self, model_name, vals_list, key_field):
+        """Batched idempotent create: one pre-filter search, one multi
+        insert, one savepoint; a rare race falls back to row-by-row
+        skipping (constraint collapses duplicates)."""
+        if not vals_list:
+            return self.env[model_name]
+        target = self.env[model_name].sudo()
+        keys = [vals[key_field] for vals in vals_list]
+        existing = set(target.search(
+            [(key_field, 'in', keys)]).mapped(key_field))
+        todo = [vals for vals in vals_list
+                if vals[key_field] not in existing]
+        if not todo:
             return target.browse()
+        created = self.env['sn.wsd.nqi.worker']._nqi_guarded(
+            lambda: target.create(todo),
+            'birth batch (%s, %s rows)' % (model_name, len(todo)))
+        if not isinstance(created, Exception):
+            return created
+        # something in the batch already exists (a concurrent creator):
+        # retry row by row
+        created = target.browse()
+        for vals in todo:
+            created |= self._nqi_create_if_new(
+                model_name, vals, key_field)
+        return created
 
     @api.model
     def _nqi_birth_mounting_rows(self, model_name, records):
         """One process row per judged station pass, axis by product kind."""
         board = model_name == 'sn.wsd.nqi.fit.pcb.mounting'
+        worker = self.env['sn.wsd.nqi.worker']
+        plan_codes = {}
+        batch = []
         for record in records.sudo():
             order = record.mes_order_id
             sn = record.serial_identity_id
@@ -60,16 +102,28 @@ class NqiGenerationIdempotency(models.AbstractModel):
             sequence = ''
             if record.route_operation_id:
                 sequence = str(record.route_operation_id.sequence or '')
+            # device chain: the equipment assigned to the work center
+            # (first by sequence), else the work center code
+            workcenter = record.workcenter_id
+            equipment = workcenter.sn_equipment_ids.sorted('sequence')[
+                :1].equipment_id
             values = {
                 'company_id': record.company_id.id,
                 'operation_history_id': record.id,
                 'para_index': sequence,
                 'operator_code': record.operator_code or '',
+                'device_code': (
+                    equipment.code or workcenter.code or '')
+                if workcenter else '',
                 'detect_date': _fmt(record.out_date or record.in_date),
             }
+            if order.production_id:
+                values['make_plan_code'] = worker._resolve_plan_code(
+                    order, plan_codes)
             values['pcb_code' if board else 'serial_no'] = sn.name
-            self._nqi_create_if_new(model_name, values,
-                                    'operation_history_id')
+            batch.append(values)
+        self._nqi_create_batch_if_new(
+            model_name, batch, 'operation_history_id')
 
 
 class NqiFitMeterInfoBirth(models.Model):
@@ -87,6 +141,9 @@ class NqiFitMeterInfoBirth(models.Model):
     def _nqi_birth_from_history(self, records):
         """Asset rows born when a machine-kind SN passes its output op."""
         helpers = self.env['sn.wsd.nqi.generation.mixin']
+        worker = self.env['sn.wsd.nqi.worker']
+        plan_codes = {}
+        batch = []
         for record in records.sudo():
             order = record.mes_order_id
             if not order or record.result != 'ok':
@@ -100,15 +157,19 @@ class NqiFitMeterInfoBirth(models.Model):
             sn = record.serial_identity_id
             if not sn:
                 continue
-            helpers._nqi_create_if_new(
-                'sn.wsd.nqi.fit.meter.info',
-                {
-                    'company_id': record.company_id.id,
-                    'operation_history_id': record.id,
-                    'serial_no': sn.name,
-                    'status': '1',
-                },
-                'operation_history_id')
+            values = {
+                'company_id': record.company_id.id,
+                'operation_history_id': record.id,
+                'serial_identity_id': sn.id,
+                'serial_no': sn.name,
+                'status': '1',
+            }
+            if order.production_id:
+                values['make_plan_no'] = worker._resolve_plan_code(
+                    order, plan_codes)
+            batch.append(values)
+        helpers._nqi_create_batch_if_new(
+            'sn.wsd.nqi.fit.meter.info', batch, 'operation_history_id')
 
 
 class NqiFitMountingBirthBoard(models.Model):
@@ -145,21 +206,78 @@ class NqiFitMountingBirthMachine(models.Model):
             'sn.wsd.nqi.fit.meter.mounting', records)
 
 
+class NqiFitBridgeBirthFromQueue(models.Model):
+    _inherit = 'sn.wsd.nqi.fit.pcb.serial.bind'
+
+    @api.model
+    def _nqi_birth_from_bindings(self, records):
+        helpers = self.env['sn.wsd.nqi.generation.mixin']
+        batch = []
+        for record in records.sudo():
+            if record.binding_type != 'machine':
+                continue
+            board_sn = record.serial_identity_id
+            machine_sn = record.bound_serial_identity_id
+            if not board_sn or not machine_sn:
+                continue
+            batch.append({
+                'company_id': record.company_id.id,
+                'binding_id': record.id,
+                'serial_no': machine_sn.name,
+                'pcb_code': board_sn.name,
+            })
+        helpers._nqi_create_batch_if_new(
+            'sn.wsd.nqi.fit.pcb.serial.bind', batch, 'binding_id')
+        # a nameplate mapping makes the barcode of its meter knowable:
+        # complete the asset rows that were still waiting for it
+        machines = records.sudo().filtered(
+            lambda record: record.binding_type == 'nameplate'
+        ).mapped('bound_serial_identity_id.name')
+        if machines:
+            worker = self.env['sn.wsd.nqi.worker']
+            assets = self.env['sn.wsd.nqi.fit.meter.info'].sudo().search([
+                ('serial_no', 'in', machines), ('barcode', '=', False),
+                ('push_state', '!=', 'pushed')])
+            for asset in assets:
+                worker._enrich_asset_row(asset)
+
+
+class NqiFitComponentBirthFromQueue(models.Model):
+    _inherit = 'sn.wsd.nqi.fit.component.bind'
+
+    @api.model
+    def _nqi_birth_from_component_bindings(self, records):
+        helpers = self.env['sn.wsd.nqi.generation.mixin']
+        batch = []
+        for record in records.sudo():
+            parent = record.serial_identity_id
+            if not parent:
+                continue
+            batch.append({
+                'company_id': record.company_id.id,
+                'component_binding_id': record.id,
+                'pcb_code': parent.name,
+            })
+        helpers._nqi_create_batch_if_new(
+            'sn.wsd.nqi.fit.component.bind', batch,
+            'component_binding_id')
+
+
 class SerialOperationHistoryNqi(models.Model):
     _inherit = 'sn.wsd.serial.operation.history'
 
     @api.model_create_multi
     def create(self, vals_list):
         records = super().create(vals_list)
+        if self.env.context.get('nqi_skip_birth'):
+            return records
         try:
-            self.env['sn.wsd.nqi.fit.meter.info'].sudo(
-            )._nqi_birth_from_history(records)
-            self.env['sn.wsd.nqi.fit.pcb.mounting'].sudo(
-            )._nqi_birth_mounting(records)
-            self.env['sn.wsd.nqi.fit.meter.mounting'].sudo(
-            )._nqi_birth_mounting(records)
+            # raw INSERT on the hot path: an ORM create here pulls the
+            # pending pass-row flushes into the transaction and costs
+            # ~0.5ms/pass; the queue row needs none of that machinery
+            _enqueue_birth(self.env.cr, self.env.uid, records[0].company_id.id, 'sn.wsd.serial.operation.history', records.ids)
         except Exception as exc:  # noqa: BLE001 -- never break a pass
-            _logger.warning('NQI station-pass birth failed: %s', exc)
+            _logger.warning('NQI birth enqueue failed: %s', exc)
         return records
 
 
@@ -182,25 +300,9 @@ class SerialBindingNqi(models.Model):
     def create(self, vals_list):
         records = super().create(vals_list)
         try:
-            helpers = self.env['sn.wsd.nqi.generation.mixin'].sudo()
-            for record in records.sudo():
-                if record.binding_type != 'machine':
-                    continue
-                board_sn = record.serial_identity_id
-                machine_sn = record.bound_serial_identity_id
-                if not board_sn or not machine_sn:
-                    continue
-                helpers._nqi_create_if_new(
-                    'sn.wsd.nqi.fit.pcb.serial.bind',
-                    {
-                        'company_id': record.company_id.id,
-                        'binding_id': record.id,
-                        'serial_no': machine_sn.name,
-                        'pcb_code': board_sn.name,
-                    },
-                    'binding_id')
+            _enqueue_birth(self.env.cr, self.env.uid, records[0].company_id.id, 'sn.wsd.serial.binding', records.ids)
         except Exception as exc:  # noqa: BLE001
-            _logger.warning('NQI binding birth failed: %s', exc)
+            _logger.warning('NQI binding enqueue failed: %s', exc)
         return records
 
 
@@ -223,19 +325,7 @@ class MeterComponentBindingNqi(models.Model):
     def create(self, vals_list):
         records = super().create(vals_list)
         try:
-            helpers = self.env['sn.wsd.nqi.generation.mixin'].sudo()
-            for record in records.sudo():
-                parent = record.serial_identity_id
-                if not parent:
-                    continue
-                helpers._nqi_create_if_new(
-                    'sn.wsd.nqi.fit.component.bind',
-                    {
-                        'company_id': record.company_id.id,
-                        'component_binding_id': record.id,
-                        'pcb_code': parent.name,
-                    },
-                    'component_binding_id')
+            _enqueue_birth(self.env.cr, self.env.uid, records[0].company_id.id, 'sn.wsd.meter.component.binding', records.ids)
         except Exception as exc:  # noqa: BLE001
-            _logger.warning('NQI component-binding birth failed: %s', exc)
+            _logger.warning('NQI component-binding enqueue failed: %s', exc)
         return records
