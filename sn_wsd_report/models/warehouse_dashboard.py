@@ -2,13 +2,15 @@ from odoo import api, fields, models, _
 
 from .demo_data import get_warehouse_demo_data
 
+# plain source terms: translating at import time has no language context
+# (startup warnings + untranslated values); usage sites translate via env._
 PICKING_STATE_LABELS = {
-    'draft': _('Draft'),
-    'waiting': _('Waiting'),
-    'confirmed': _('Waiting Availability'),
-    'assigned': _('Ready'),
-    'done': _('Done'),
-    'cancel': _('Cancelled'),
+    'draft': 'Draft',
+    'waiting': 'Waiting',
+    'confirmed': 'Waiting Availability',
+    'assigned': 'Ready',
+    'done': 'Done',
+    'cancel': 'Cancelled',
 }
 
 LOSS_ALERT_THRESHOLD = 10.0
