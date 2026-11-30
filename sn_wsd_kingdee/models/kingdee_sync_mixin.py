@@ -817,19 +817,24 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             return False
         return bool(self._kingdee_auto_push_target(form_id))
 
-    def _kingdee_defer_save(self):
+    def _kingdee_defer_save(self, force=False):
         """Save the records to Kingdee once the current transaction commits.
 
         Same rule as a document push: the account must never be able to roll back a
         business write, and a rolled back write must never leave a record behind in
         the account, so the push runs in its own transaction after the commit.
 
-        A record is scheduled once per transaction, and the run re-checks the state
-        it finds: a form save that creates a record and then writes it again used to
-        queue two pushes, and the second one sent a duplicate the account refused.
+        ``force`` is what a change of a synchronized field passes: the record is
+        already in sync, so it is not pending, and only an explicit push sends the
+        new values. A record is scheduled once per transaction, and the run
+        re-checks the state it finds: a form save that creates a record and then
+        writes it again used to queue two pushes, and the second one sent a
+        duplicate the account refused.
         """
-        records = self.filtered(
-            lambda record: record.kingdee_sync_state in KINGDEE_PENDING_STATES)
+        records = self
+        if not force:
+            records = self.filtered(
+                lambda record: record.kingdee_sync_state in KINGDEE_PENDING_STATES)
         if not records:
             return False
         model_name = self._name
@@ -847,8 +852,10 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             try:
                 with registry.cursor() as cr:
                     env = api.Environment(cr, SUPERUSER_ID, {})
-                    pending = env[model_name].browse(ids).filtered(
-                        lambda record: record.kingdee_sync_state in KINGDEE_PENDING_STATES)
+                    pending = env[model_name].browse(ids)
+                    if not force:
+                        pending = pending.filtered(
+                            lambda record: record.kingdee_sync_state in KINGDEE_PENDING_STATES)
                     if pending:
                         pending.action_kingdee_save()
             except Exception:  # noqa: BLE001 - never break the caller
@@ -867,7 +874,7 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             return False
         if not self._kingdee_auto_push_enabled():
             return False
-        return self._kingdee_defer_save()
+        return self._kingdee_defer_save(force=True)
 
     def _kingdee_apply_payload(self, payload):
         """Store what was actually sent, so the Kingdee tab shows it.

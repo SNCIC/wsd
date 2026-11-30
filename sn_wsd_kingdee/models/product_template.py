@@ -289,6 +289,13 @@ class ProductTemplate(models.Model):
             # the configured group; when nothing is configured it is left out and
             # Kingdee applies the default of the account.
             values["FMaterialGroup"] = {"FNumber": group}
+        # 规格型号: the header field the account shows beside the name. It is sent
+        # only when the material carries one, so a blank value never erases what the
+        # account already holds.
+        specification = (self.material_specification or "").strip() \
+            if "material_specification" in self._fields else ""
+        if specification:
+            values["FSpecification"] = specification
         payload = {}
         for field, value in values.items():
             entity = MATERIAL_FIELD_ENTITY.get(field)
@@ -466,7 +473,8 @@ class ProductTemplate(models.Model):
     def _kingdee_watched_fields(self):
         """Fields of a material the account reads (see ``_kingdee_payload``)."""
         return ("name", "uom_id", "kingdee_material_group", "kingdee_unit_number",
-                "kingdee_erp_cls_id", "kingdee_category_number")
+                "kingdee_erp_cls_id", "kingdee_category_number",
+                "material_specification")
 
     def _kingdee_apply_payload(self, payload):
         """Keep the values the run sent when the record left them empty.
