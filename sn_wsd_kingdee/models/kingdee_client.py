@@ -14,6 +14,19 @@ _logger = logging.getLogger(__name__)
 
 PARAM_PREFIX = "sn_wsd_kingdee"
 
+# Master data defaults that belong to an account rather than to the database: two
+# companies may push to two Kingdee accounts whose catalogues impose a different
+# material type, unit, category or customer prefix.
+ACCOUNT_SETTINGS = {
+    "erp_cls_id": "default_erp_cls_id",
+    "unit_number": "default_unit_number",
+    "category_number": "default_category_number",
+    "customer_currency_number": "default_currency_number",
+    "customer_salesman_number": "default_salesman_number",
+    "customer_sales_dept_number": "default_sales_dept_number",
+    "customer_prefix": "default_customer_prefix",
+}
+
 
 class KingdeeAuthenticationError(UserError):
     """The account refused the credentials.
@@ -175,6 +188,11 @@ class SnWsdKingdeeClient(models.AbstractModel):
         """
         if kind not in ("create", "use"):
             raise ValueError("kind must be 'create' or 'use'")
+        account = self._get_account()
+        if account:
+            value = (account._org_number(kind) or "").strip()
+            if value:
+                return value
         value = (self._get_param("%s_org_number" % kind) or "").strip()
         if kind == "use" and not value:
             value = (self._get_param("create_org_number") or "").strip()
@@ -187,10 +205,18 @@ class SnWsdKingdeeClient(models.AbstractModel):
     def get_setting(self, key, default=None):
         """Return a default of the integration (unit_number, erp_cls_id, ...).
 
-        The value configured in Settings wins, ``DEFAULTS`` is the fallback and an
-        explicit ``default`` overrides both, so a caller never needs its own copy
-        of a default.
+        The value configured on the account of the current company wins, then the
+        value configured in Settings, ``DEFAULTS`` is the fallback and an explicit
+        ``default`` overrides both, so a caller never needs its own copy of a
+        default and two accounts may impose different master data values.
         """
+        account = self._get_account()
+        if account:
+            field_name = ACCOUNT_SETTINGS.get(key)
+            if field_name:
+                value = (account[field_name] or "").strip()
+                if value:
+                    return value
         value = (self._get_param(key) or "").strip()
         if value:
             return value

@@ -139,6 +139,28 @@ class SnWsdKingdeeAccount(models.Model):
         help="Currency written on a document whose currency carries no Kingdee "
              "number (PRE001 is 人民币 in this account).",
     )
+    # ------------------------------------------------------------------
+    # Master data defaults of the catalogue
+    # ------------------------------------------------------------------
+    default_erp_cls_id = fields.Char(
+        string="Default Material Type",
+        help="FErpClsID written on a material this account creates (2 is 自制 in "
+             "this account). Each material can override it.",
+    )
+    default_unit_number = fields.Char(
+        string="Default Material Unit",
+        help="BD_UNIT number applied to the unit fields of a material (001 is 个 in "
+             "this account). Each material can override it.",
+    )
+    default_category_number = fields.Char(
+        string="Default Material Category",
+        help="BD_MATERIALCATEGORY number of a material (CHLB05_SYS is 外购件 in this "
+             "account).",
+    )
+    default_customer_prefix = fields.Char(
+        string="Default Customer Prefix",
+        help="Prefix given to the number of a new customer of this account, e.g. 09.",
+    )
     default_employee_number = fields.Char(
         string="Default Employee",
         help="BD_NEWSTAFF number used for the acceptance and picker fields when the "

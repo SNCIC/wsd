@@ -157,6 +157,13 @@ class ResPartner(models.Model):
     _kingdee_number_field = "ref"
     _kingdee_query_fields = KINGDEE_CUSTOMER_FIELDS
     _kingdee_value_map = KINGDEE_CUSTOMER_VALUE_MAP
+
+    # Two companies may push to two Kingdee accounts, whose customer files are
+    # independent: the same number can exist in both, so uniqueness is per company.
+    _kingdee_number_unique = models.Constraint(
+        "UNIQUE(company_id, kingdee_number)",
+        "The Kingdee number must be unique per company.",
+    )
     _kingdee_form_fields = {
         SUPPLIER_FORM_ID: {
             "number": "kingdee_supplier_number",

@@ -165,6 +165,13 @@ class ProductTemplate(models.Model):
     _kingdee_value_map = KINGDEE_MATERIAL_VALUE_MAP
     _kingdee_number_field = "default_code"
 
+    # Two companies may push to two Kingdee accounts, whose catalogues are
+    # independent: the same number can exist in both, so uniqueness is per company.
+    _kingdee_number_unique = models.Constraint(
+        "UNIQUE(company_id, kingdee_number)",
+        "The Kingdee number must be unique per company.",
+    )
+
     kingdee_material_group = fields.Char(
         string="Kingdee Material Group", copy=False,
         help="Optional material group number (FMaterialGroup) applied when saving to Kingdee.",

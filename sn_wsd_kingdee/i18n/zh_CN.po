@@ -4323,3 +4323,53 @@ msgstr "自动推送重试时间"
 msgid "A failed automatic push is retried by the scheduled action from this time. Empty means the record waits for its next change or for a human."
 msgstr "自动推送失败后，定时任务从该时间起重试。为空表示该记录等待下次修改或人工处理。"
 
+#. module: sn_wsd_kingdee
+#: model:ir.model.constraint,message:sn_wsd_kingdee.constraint_product_template_kingdee_number_unique
+msgid "The Kingdee number must be unique per company."
+msgstr "金蝶编号在同一公司内必须唯一。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__default_erp_cls_id
+msgid "Default Material Type"
+msgstr "默认物料属性"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__default_erp_cls_id
+msgid "FErpClsID written on a material this account creates (2 is 自制 in this account). Each material can override it."
+msgstr "新建物料时写入的物料属性（FErpClsID），本账套 2 为自制。每个物料可单独修改。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__default_unit_number
+msgid "Default Material Unit"
+msgstr "默认物料单位"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__default_unit_number
+msgid "BD_UNIT number applied to the unit fields of a material (001 is 个 in this account). Each material can override it."
+msgstr "物料单位字段使用的金蝶单位编码（BD_UNIT），本账套 001 为个。每个物料可单独修改。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__default_category_number
+msgid "Default Material Category"
+msgstr "默认物料类别"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__default_category_number
+msgid "BD_MATERIALCATEGORY number of a material (CHLB05_SYS is 外购件 in this account)."
+msgstr "物料的物料类别编码（BD_MATERIALCATEGORY），本账套 CHLB05_SYS 为外购件。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__default_customer_prefix
+msgid "Default Customer Prefix"
+msgstr "默认客户编码前缀"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__default_customer_prefix
+msgid "Prefix given to the number of a new customer of this account, e.g. 09."
+msgstr "本账套新建客户编号使用的前缀，例如 09。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_wsd_kingdee_account_form
+msgid "Catalogue Defaults"
+msgstr "目录默认值"
+
