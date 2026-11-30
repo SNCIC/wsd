@@ -6755,3 +6755,160 @@ msgstr "工序编码"
 #: model:ir.model,name:sn_wsd_eip.model_sn_wsd_eip_reserve_wizard
 msgid "EIP Collection Re-serve by Work Order and Interface"
 msgstr "EIP 按工单与工序重新抓取"
+
+# --- eip-full-field-correction (2026-11-30) ---
+#. module: sn_wsd_eip
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix__field_name__agingroom_temperature
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix_wizard__field_name__agingroom_temperature
+msgid "Aging Room Temperature"
+msgstr "老化房温度"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix__field_name__check_duration
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix_wizard__field_name__check_duration
+msgid "Check Duration"
+msgstr "检测时长"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix__field_name__constant_temperature_zone
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix_wizard__field_name__constant_temperature_zone
+msgid "Constant Temperature Zone"
+msgstr "恒温区"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix__field_name__cooling_zone
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix_wizard__field_name__cooling_zone
+msgid "Cooling Zone"
+msgstr "冷却区"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix__field_name__current_value
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix_wizard__field_name__current_value
+msgid "Current Value"
+msgstr "电流值"
+
+#. module: sn_wsd_eip
+#: model:ir.model,name:sn_wsd_eip.model_sn_wsd_eip_inline_fix_wizard
+msgid "EIP Inline Correction Mode"
+msgstr "EIP 行内修正模式"
+
+#. module: sn_wsd_eip
+#: model:ir.module.category,name:sn_wsd_eip.module_category_eip
+#: model:res.groups.privilege,name:sn_wsd_eip.res_groups_privilege_eip
+msgid "EIP Integration"
+msgstr "EIP 集成"
+
+#. module: sn_wsd_eip
+#: model:res.groups,name:sn_wsd_eip.group_eip_manager
+msgid "EIP Manager"
+msgstr "EIP 管理员"
+
+#. module: sn_wsd_eip
+#: model:res.groups,name:sn_wsd_eip.group_eip_user
+msgid "EIP User"
+msgstr "EIP 用户"
+
+#. module: sn_wsd_eip
+#. odoo-python
+#: code:addons/sn_wsd_eip/models/eip_clean_fix.py:0
+msgid "Field %s is not correctable."
+msgstr "字段 %s 不可修正。"
+
+#. module: sn_wsd_eip
+#: model:ir.actions.act_window,name:sn_wsd_eip.action_eip_inline_fix_wizard
+#: model_terms:ir.ui.view,arch_db:sn_wsd_eip.view_eip_inline_fix_wizard_form
+msgid "Inline Correction"
+msgstr "行内修正"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix__field_name__measured_value
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix_wizard__field_name__measured_value
+msgid "Measured Value"
+msgstr "测量值"
+
+#. module: sn_wsd_eip
+#: model_terms:ir.ui.view,arch_db:sn_wsd_eip.view_eip_inline_fix_wizard_form
+msgid "Open Editable Ledger"
+msgstr "打开可编辑台账"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_collect_outbox__production_order_no
+msgid "PRODUCTION_ORDER_ID of the payload."
+msgstr "报文的生产订单号。"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix__field_name__preheating_area
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix_wizard__field_name__preheating_area
+msgid "Preheating Area"
+msgstr "预热区"
+
+#. module: sn_wsd_eip
+#: model_terms:ir.ui.view,arch_db:sn_wsd_eip.view_eip_inline_fix_wizard_form
+msgid "Repair order / re-test sheet / issued list"
+msgstr "返修单 / 复测单 / 下发清单"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix__field_name__standard_value
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix_wizard__field_name__standard_value
+msgid "Standard Value"
+msgstr "标准值"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix__field_name__testing_voltage
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix_wizard__field_name__testing_voltage
+msgid "Testing Voltage"
+msgstr "测试电压"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_collect_outbox__work_order_no
+msgid "WORK_ORDER_CODE of the payload: look snapshots up by work order."
+msgstr "报文的工单号：按工单查快照。"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix__field_name__warming_zone
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix_wizard__field_name__warming_zone
+msgid "Warming Zone"
+msgstr "升温区"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix__field_name__welding_zone
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix_wizard__field_name__welding_zone
+msgid "Welding Zone"
+msgstr "焊接区"
+
+
+#. module: sn_wsd_eip
+#. odoo-python
+#: code:addons/sn_wsd_eip/models/eip_clean_fix.py:0
+msgid ""
+"Provide a correction basis (open the inline correction entry and type "
+"one) before editing cells."
+msgstr "编辑单元格前请先填写修改依据（从行内修正入口填写）。"
+
+#. module: sn_wsd_eip
+#. odoo-python
+#: code:addons/sn_wsd_eip/models/eip_clean_fix.py:0
+msgid "Collection Ledger (Inline Correction)"
+msgstr "数采台账（行内修正）"
+
+#. module: sn_wsd_eip
+#. odoo-python
+#: code:addons/sn_wsd_eip/models/eip_clean_fix.py:0
+msgid ""
+"Business column the correction supplies; row identity, work-order "
+"numbers and detail lines are never correctable."
+msgstr "修正提供的业务字段；行身份、工单号与明细行不可修正。"
+
+#. module: sn_wsd_eip
+#. odoo-python
+#: code:addons/sn_wsd_eip/models/eip_clean_fix.py:0
+msgid ""
+"Where the corrected values come from; every cell edited in this mode "
+"records it (repair order, re-test sheet...)."
+msgstr "修正值的来源；本模式下编辑的每个单元格都会记录（返修单、复测单…）。"
+
+#. module: sn_wsd_eip
+#. odoo-python
+#: code:addons/sn_wsd_eip/models/eip_clean_fix.py:0
+msgid "The corrected value \"%s\" does not parse as a valid %s."
+msgstr "修正值 \"%s\" 不是合法的 %s。"

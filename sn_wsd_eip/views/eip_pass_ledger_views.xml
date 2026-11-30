@@ -1133,7 +1133,7 @@
                 <header>
                     <button name="%(action_eip_pack_capture_wizard)d"
                             type="action" string="Capture by Work Order"
-                            groups="group_eip_manager"/>
+                            groups="sn_wsd_eip.group_eip_manager"/>
                 </header>
                 <sheet>
                     <group>
@@ -1268,6 +1268,106 @@
              of the packing-storage list -->
         <field name="binding_model_id"
                ref="model_sn_wsd_eip_pack_record"/>
+        <field name="binding_view_types">list</field>
+    </record>
+    <!-- Inline-correction view (user decision 2026-11-30): reached only
+         through the inline-fix mode action, whose context carries the
+         batch basis; cell edits become correction records, the raw
+         columns stay untouched. Delivered rows are read-only. -->
+    <record id="view_eip_pass_record_ledger_edit_list" model="ir.ui.view">
+        <field name="name">sn.wsd.eip.pass.record.ledger.edit.list</field>
+        <field name="model">sn.wsd.eip.pass.record</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="work_order_no" readonly="1"/>
+                <field name="sn_name" readonly="1"/>
+                <field name="info_type_code" readonly="1"/>
+                <field name="test_code" readonly="1"/>
+                <field name="state" readonly="1"/>
+                <field name="clean_note" readonly="1" optional="hide"/>
+                <field name="device_no" readonly="state == 'delivered'"/>
+                <field name="test_name" readonly="state == 'delivered'"/>
+                <field name="check_time" readonly="state == 'delivered'"/>
+                <field name="conclusion" readonly="state == 'delivered'"/>
+                <field name="model_code" readonly="state == 'delivered'"/>
+                <field name="pcb_code" readonly="state == 'delivered'"/>
+                <field name="current_value" readonly="state == 'delivered'"
+                       optional="hide"/>
+                <field name="check_duration" readonly="state == 'delivered'"
+                       optional="hide"/>
+                <field name="testing_voltage" readonly="state == 'delivered'"
+                       optional="hide"/>
+                <field name="leakage_current" readonly="state == 'delivered'"
+                       optional="hide"/>
+                <field name="allowable_error" readonly="state == 'delivered'"
+                       optional="hide"/>
+                <field name="real_error" readonly="state == 'delivered'"
+                       optional="hide"/>
+                <field name="warming_zone" readonly="state == 'delivered'"
+                       optional="hide"/>
+                <field name="constant_temperature_zone"
+                       readonly="state == 'delivered'" optional="hide"/>
+                <field name="welding_zone" readonly="state == 'delivered'"
+                       optional="hide"/>
+                <field name="cooling_zone" readonly="state == 'delivered'"
+                       optional="hide"/>
+                <field name="preheating_area" readonly="state == 'delivered'"
+                       optional="hide"/>
+                <field name="agingroom_temperature"
+                       readonly="state == 'delivered'" optional="hide"/>
+                <field name="standard_value" readonly="state == 'delivered'"
+                       optional="hide"/>
+                <field name="measured_value" readonly="state == 'delivered'"
+                       optional="hide"/>
+                <field name="error_value" readonly="state == 'delivered'"
+                       optional="hide"/>
+                <field name="software_version" readonly="state == 'delivered'"
+                       optional="hide"/>
+                <field name="plant_code" readonly="state == 'delivered'"
+                       optional="hide"/>
+                <field name="nameplate_code" readonly="state == 'delivered'"
+                       optional="hide"/>
+                <field name="table_no" readonly="state == 'delivered'"
+                       optional="hide"/>
+                <field name="table_address" readonly="state == 'delivered'"
+                       optional="hide"/>
+                <field name="asset_management_no"
+                       readonly="state == 'delivered'" optional="hide"/>
+                <field name="logic_address" readonly="state == 'delivered'"
+                       optional="hide"/>
+                <field name="bureau_num" readonly="state == 'delivered'"
+                       optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_eip_inline_fix_wizard_form" model="ir.ui.view">
+        <field name="name">sn.wsd.eip.inline.fix.wizard.form</field>
+        <field name="model">sn.wsd.eip.inline.fix.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Inline Correction">
+                <group>
+                    <field name="basis"
+                           placeholder="Repair order / re-test sheet / issued list"/>
+                </group>
+                <footer>
+                    <button name="action_open_ledger" type="object"
+                            string="Open Editable Ledger" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_eip_inline_fix_wizard" model="ir.actions.act_window">
+        <field name="name">Inline Correction</field>
+        <field name="res_model">sn.wsd.eip.inline.fix.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="group_ids"
+               eval="[(4, ref('sn_wsd_eip.group_eip_manager'))]"/>
+        <field name="binding_model_id"
+               ref="model_sn_wsd_eip_pass_record"/>
         <field name="binding_view_types">list</field>
     </record>
 </odoo>

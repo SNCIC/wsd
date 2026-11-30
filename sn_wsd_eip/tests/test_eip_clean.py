@@ -272,15 +272,129 @@ class TestEipClean(TransactionCase):
         self.assertEqual(action['context']['default_record_ids'],
                          str(row.id))
 
-    def test_81_measured_values_are_not_correctable(self):
+    def test_81_measured_value_correction_flows_through_the_gate(self):
+        """Measured values are correctable (user decision 2026-11-30):
+        the fix overlays the raw column, the limit gate judges the
+        composed value, the payload ships it, the raw column stays."""
+        self.Rule.search([
+            ('company_id', '=', self.company.id),
+            ('info_type_code', '=', '1002'),
+            ('field_name', '=', 'leakage_current')]).unlink()
+        self.Rule.create({
+            'company_id': self.company.id,
+            'info_type_code': '1002',
+            'field_name': 'leakage_current',
+            'lower_limit': 0.0,
+            'upper_limit': 3.0,
+        })
+        row = self._source(check_duration='60', testing_voltage='4200',
+                           leakage_current=5.2)
+        row._eip_clean_rows()
+        self.assertEqual(row.state, 'rejected')  # raw value over the limit
+        self.env['sn.wsd.eip.clean.fix'].create({
+            'source_id': row.id,
+            'field_name': 'leakage_current',
+            'value': '2.1',
+            'basis': 're-test sheet RX-1',
+        })
+        row._eip_clean_rows()
+        self.assertEqual(row.state, 'qualified')
+        self.assertEqual(row.leakage_current, 5.2)  # raw untouched
+        self.assertEqual(row.outbox_ids.payload['LEAKAGE_CURRENT'], 2.1)
+
+    def test_815_conclusion_correction_unships_and_reships(self):
+        """A documented repair flips the verdict: the conclusion gate
+        judges the composed value and the payload ships it."""
+        row = self._full_1002()
+        row.conclusion = 1
+        row._eip_clean_rows()
+        self.assertEqual(row.state, 'rejected')
+        self.assertIn('conclusion', row.clean_note)
+        self.env['sn.wsd.eip.clean.fix'].create({
+            'source_id': row.id,
+            'field_name': 'conclusion',
+            'value': '0',
+            'basis': 'repair order RX-2026-118',
+        })
+        row._eip_clean_rows()
+        self.assertEqual(row.state, 'qualified')
+        self.assertEqual(row.conclusion, 1)  # raw column keeps the NG
+        self.assertEqual(row.outbox_ids.payload['CONCLUSION'], 0)
+
+    def test_816_unparsable_fix_value_is_refused(self):
         row = self._full_1002()
         with self.assertRaises(UserError):
             self.env['sn.wsd.eip.clean.fix'].create({
                 'source_id': row.id,
-                'field_name': 'testing_voltage',
-                'value': '4400',
-                'basis': 'nope',
+                'field_name': 'leakage_current',
+                'value': 'abc',
+                'basis': 'typo',
             })
+        with self.assertRaises(UserError):
+            self.env['sn.wsd.eip.clean.fix'].create({
+                'source_id': row.id,
+                'field_name': 'check_time',
+                'value': 'not-a-date',
+                'basis': 'typo',
+            })
+
+    def test_817_row_identity_stays_uncorrectable(self):
+        row = self._full_1002()
+        for field_name in ('sn_name', 'work_order_no', 'info_type_code',
+                           'test_code'):
+            with self.assertRaises(UserError):
+                self.env['sn.wsd.eip.clean.fix'].create({
+                    'source_id': row.id,
+                    'field_name': field_name,
+                    'value': 'X',
+                    'basis': 'nope',
+                })
+
+    def test_85_inline_edit_writes_corrections(self):
+        """Cell edits in the inline-fix mode become corrections: the
+        raw column stays, the row goes back to pending, the batch
+        basis rides along (user decision 2026-11-30)."""
+        row = self._full_1002()
+        row._eip_clean_rows()
+        self.assertEqual(row.state, 'qualified')
+        row.with_context(
+            eip_inline_edit=True, eip_fix_basis='repair order RX-9',
+        ).write({'leakage_current': 1.4})
+        self.assertEqual(row.state, 'pending')
+        self.assertEqual(row.leakage_current, 2.0)  # raw untouched
+        fix = row.fix_ids.filtered(
+            lambda item: item.field_name == 'leakage_current')
+        self.assertEqual(fix.value, '1.4')
+        self.assertEqual(fix.basis, 'repair order RX-9')
+        self.assertEqual(fix.original_value, '2.0')
+        # clearing the cell retracts the correction
+        row.with_context(
+            eip_inline_edit=True, eip_fix_basis='repair order RX-9',
+        ).write({'leakage_current': False})
+        self.assertFalse(fix.exists())
+
+    def test_855_inline_edit_requires_a_basis(self):
+        row = self._full_1002()
+        with self.assertRaises(UserError):
+            row.with_context(eip_inline_edit=True).write(
+                {'leakage_current': 1.4})
+
+    def test_856_inline_edit_frozen_on_delivered(self):
+        row = self._full_1002()
+        row._eip_clean_rows()
+        row.state = 'delivered'
+        with self.assertRaises(UserError):
+            row.with_context(
+                eip_inline_edit=True, eip_fix_basis='late fix',
+            ).write({'leakage_current': 1.4})
+
+    def test_857_plain_writes_bypass_the_interceptor(self):
+        """The report channel / internal writes carry no mode context:
+        they keep writing the columns directly (no fix, no error)."""
+        row = self._full_1002()
+        row.write({'leakage_current': 1.4})
+        self.assertEqual(row.leakage_current, 1.4)
+        self.assertFalse(row.fix_ids)
 
     def test_82_re_clean_by_work_order(self):
         """The single cleansing trigger: type a work order number --
