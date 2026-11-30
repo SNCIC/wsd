@@ -106,9 +106,10 @@ class StockMove(models.Model):
     x_can_print_material_labels = fields.Boolean(
         string='Can Print Material Labels',
         compute='_compute_x_can_print_material_labels',
-        help='Gates the print button of the operation detail. Unlike the '
-             'generation, printing stays available once the operation is '
-             'done: a label can always be reprinted.',
+        help='Gates the print button of the operation detail. Offered on every '
+             'stock document: the operation generating the labels, and any '
+             'other operation carrying an internal batch, where printing the '
+             'reel label is a reprint.',
     )
 
     @api.depends('picking_id.picking_type_id', 'picking_id.state',
@@ -118,31 +119,35 @@ class StockMove(models.Model):
             move.x_can_generate_material_labels = move._is_material_label_picking()
 
     @api.depends('picking_id.picking_type_id', 'picking_id.state',
-                 'product_id.tracking', 'state', 'move_line_ids.lot_id')
+                 'product_id.tracking', 'state',
+                 'move_line_ids.lot_id',
+                 'move_line_ids.lot_id.material_sn_base')
     def _compute_x_can_print_material_labels(self):
         for move in self:
-            move.x_can_print_material_labels = (
-                move._is_material_label_picking()
-                or move._has_material_labels_to_reprint()
-            )
+            move.x_can_print_material_labels = move._can_print_material_labels()
 
-    def _has_material_labels_to_reprint(self):
-        """Whether a done operation still carries printed material batches.
+    def _can_print_material_labels(self):
+        """Whether the operation detail offers the material label print.
 
-        The generation and the revocation are closed once the operation is
-        done, but the operator must be able to reprint the labels of the
-        internal batches generated there.
+        The operation generating the labels keeps the button in every open
+        state; every other operation -- delivery, issue, return, quality
+        control, other receipt or delivery -- offers it as soon as it carries
+        an internal batch, printing the reel label being then a reprint.
+        Operation types without a reel batch have nothing to print and keep
+        the button hidden.
         """
         self.ensure_one()
         picking = self.picking_id
         if (
             not picking
-            or self.state != 'done'
+            or picking.state == 'cancel'
             or self.product_id.tracking != 'lot'
-            or not picking._is_final_receipt_picking()
         ):
             return False
-        return bool(self._material_label_lots())
+        return (
+            self._is_material_label_picking()
+            or bool(self._material_label_lots())
+        )
 
     def _material_label_lots(self):
         """Internal batches labelled by this move, done operations included.
