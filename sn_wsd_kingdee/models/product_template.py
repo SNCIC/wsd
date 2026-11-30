@@ -532,8 +532,26 @@ class ProductTemplate(models.Model):
     def write(self, vals):
         """Send the material again when a field the account reads has changed."""
         result = super().write(vals)
+        if "uom_id" in vals:
+            self._kingdee_carry_unit_number()
         self._kingdee_auto_push_after_write(vals)
         return result
+
+    def _kingdee_carry_unit_number(self):
+        """Follow a change of the Odoo unit of measure.
+
+        The account owns its unit list and the material keeps the number it holds
+        there (``001`` is 只, ``GE`` is 个). Picking another Odoo unit means picking
+        the account unit it converts to, so the number of the new unit replaces the
+        old one before the payload is built; a unit without a Kingdee number leaves
+        the material as it is.
+        """
+        for product in self:
+            number = (product.uom_id.kingdee_number or "").strip()
+            if number and (product.kingdee_unit_number or "").strip() != number:
+                product.with_context(sn_kingdee_syncing=True).write(
+                    {"kingdee_unit_number": number})
+        return True
 
     # ------------------------------------------------------------------
     # Scheduled job
