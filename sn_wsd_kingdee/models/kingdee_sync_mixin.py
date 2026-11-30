@@ -870,9 +870,10 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
 
     def action_kingdee_save(self):
         """Create or update the record in Kingdee."""
-        client = self.env[CLIENT_MODEL]
-
         def worker(record):
+            # The client of the record, not of the caller: the account follows the
+            # company of the record (see ``_kingdee_run``).
+            client = record.env[CLIENT_MODEL]
             number, model = record._kingdee_prepare_save()
             payload = client.save(record._kingdee_form_id, model, res_record=record)
             result = client.get_result(payload)
@@ -894,9 +895,8 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         return self._kingdee_bill_action("UnAudit", "saved", _("Un-audited in Kingdee."))
 
     def _kingdee_bill_action(self, api_name, state, message):
-        client = self.env[CLIENT_MODEL]
-
         def worker(record):
+            client = record.env[CLIENT_MODEL]
             number = record._kingdee_number()
             if not number:
                 raise UserError(_("The record has no Kingdee number to identify it in Kingdee."))
@@ -907,9 +907,8 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
 
     def action_kingdee_pull(self):
         """Refresh the values stored on the record from Kingdee."""
-        client = self.env[CLIENT_MODEL]
-
         def worker(record):
+            client = record.env[CLIENT_MODEL]
             number = record._kingdee_number()
             if not number:
                 raise UserError(_("The record has no Kingdee number to identify it in Kingdee."))
@@ -939,9 +938,8 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         record keeps its values so it can still be inspected, only the Kingdee
         state is reset.
         """
-        client = self.env[CLIENT_MODEL]
-
         def worker(record):
+            client = record.env[CLIENT_MODEL]
             number = record._kingdee_number()
             if not number:
                 raise UserError(_("The record has no Kingdee number to identify it in Kingdee."))

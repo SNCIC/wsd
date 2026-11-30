@@ -421,7 +421,9 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         self.ensure_one()
         map_row = self._kingdee_bill_map()
         self._kingdee_bill_check_ready()
-        client = self.env[CLIENT_MODEL]
+        # The client of the document, not of the caller: the account follows the
+        # company of the document.
+        client = self.env[CLIENT_MODEL].with_company(self.company_id or self.env.company)
         number = self._kingdee_number()
         if not number:
             raise UserError(_("%s has no number to identify it in Kingdee.")
