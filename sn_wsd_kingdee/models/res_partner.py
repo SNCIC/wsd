@@ -506,6 +506,16 @@ class ResPartner(models.Model):
             "FFinanceInfo": {"FPayCurrencyId": {"FNumber": currency}},
         }
 
+    def _kingdee_unlink_targets(self):
+        """A partner may hold a customer record and a vendor record in the account."""
+        self.ensure_one()
+        targets = []
+        if self.kingdee_master_id and self.kingdee_number:
+            targets.append((CUSTOMER_FORM_ID, self.kingdee_number, self.company_id))
+        if self.kingdee_supplier_master_id and self.kingdee_supplier_number:
+            targets.append((SUPPLIER_FORM_ID, self.kingdee_supplier_number, self.company_id))
+        return targets
+
     @api.model
     def _kingdee_target_domain(self, form_id=None):
         """Partners one console row applies to: a vendor is not a customer.

@@ -311,6 +311,12 @@ class ProductTemplate(models.Model):
             # A material read from the account of a company belongs to that company:
             # two accounts hold two independent catalogues.
             values["company_id"] = self.env.company.id
+        number = (data.get("FNumber") or "").strip()
+        parts = number.split(".")
+        if len(parts) == 4 and parts[3][:1].isdigit():
+            # The segment is the source digit of the fourth number segment, so an
+            # imported material shows the one its number already carries.
+            values["kingdee_number_segment"] = parts[3][0]
         # The Odoo category is a local catalogue: it is filled when the product has
         # none, never reassigned behind the back of whoever classified it.
         category = self._kingdee_category(data.get("FMaterialGroup.FNumber"))
@@ -461,6 +467,41 @@ class ProductTemplate(models.Model):
         """Fields of a material the account reads (see ``_kingdee_payload``)."""
         return ("name", "uom_id", "kingdee_material_group", "kingdee_unit_number",
                 "kingdee_erp_cls_id", "kingdee_category_number")
+
+    def _kingdee_apply_payload(self, payload):
+        """Keep the values the run sent when the record left them empty.
+
+        The unit, type, category and group of a material are sent with the default
+        of the account when the material carries none; writing them back is what
+        makes the Kingdee tab show what the account actually holds.
+        """
+        def sent(field):
+            entity = MATERIAL_FIELD_ENTITY.get(field)
+            value = (payload.get(entity) or {}).get(field) if entity else payload.get(field)
+            return (value or {}).get("FNumber") if isinstance(value, dict) else value
+
+        values = {}
+        for field, odoo_field in (
+                ("FMaterialGroup", "kingdee_material_group"),
+                ("FBaseUnitId", "kingdee_unit_number"),
+                ("FErpClsID", "kingdee_erp_cls_id"),
+                ("FCategoryID", "kingdee_category_number")):
+            value = sent(field)
+            if value and not (self[odoo_field] or "").strip():
+                values[odoo_field] = value
+        if not (self.kingdee_name or "").strip():
+            name = (payload.get("FName") or "").strip()
+            if name:
+                values["kingdee_name"] = name
+        number = (self.default_code or "").strip()
+        parts = number.split(".")
+        if (len(parts) == 4 and parts[3][:1].isdigit()
+                and parts[3][0] != "0"
+                and (self.kingdee_number_segment or "0") == "0"):
+            values["kingdee_number_segment"] = parts[3][0]
+        if values:
+            self.with_context(sn_kingdee_syncing=True).write(values)
+        return True
 
     @api.onchange("kingdee_erp_cls_id")
     def _onchange_kingdee_number_segment(self):

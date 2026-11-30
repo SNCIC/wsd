@@ -823,20 +823,34 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         Same rule as a document push: the account must never be able to roll back a
         business write, and a rolled back write must never leave a record behind in
         the account, so the push runs in its own transaction after the commit.
+
+        A record is scheduled once per transaction, and the run re-checks the state
+        it finds: a form save that creates a record and then writes it again used to
+        queue two pushes, and the second one sent a duplicate the account refused.
         """
         records = self.filtered(
             lambda record: record.kingdee_sync_state in KINGDEE_PENDING_STATES)
         if not records:
             return False
         model_name = self._name
-        ids = records.ids
+        scheduled = getattr(self.env.cr, "_sn_kingdee_deferred", None)
+        if scheduled is None:
+            scheduled = self.env.cr._sn_kingdee_deferred = set()
+        ids = [record.id for record in records
+               if (model_name, record.id) not in scheduled]
+        if not ids:
+            return False
+        scheduled.update((model_name, record_id) for record_id in ids)
         registry = self.env.registry
 
         def _run():
             try:
                 with registry.cursor() as cr:
                     env = api.Environment(cr, SUPERUSER_ID, {})
-                    env[model_name].browse(ids).action_kingdee_save()
+                    pending = env[model_name].browse(ids).filtered(
+                        lambda record: record.kingdee_sync_state in KINGDEE_PENDING_STATES)
+                    if pending:
+                        pending.action_kingdee_save()
             except Exception:  # noqa: BLE001 - never break the caller
                 _logger.exception(
                     "Deferred Kingdee push failed for %s %s", model_name, ids)
@@ -854,6 +868,45 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         if not self._kingdee_auto_push_enabled():
             return False
         return self._kingdee_defer_save()
+
+    def _kingdee_apply_payload(self, payload):
+        """Store what was actually sent, so the Kingdee tab shows it.
+
+        A field left empty on the record is sent with the default of the account or
+        of the settings; without writing it back the tab shows an empty unit, type
+        or category while the account holds the default. Only empty fields are
+        filled, a value chosen by a human always wins.
+        """
+        return False
+
+    def _kingdee_unlink_targets(self):
+        """Objects to delete in the account when this record is deleted.
+
+        A record that disappears from Odoo must not survive in the account. Only the
+        ones actually written there are concerned (a master id is set).
+        """
+        self.ensure_one()
+        if not (self.kingdee_master_id and self.kingdee_number):
+            return []
+        return [(self._kingdee_active_form(), self.kingdee_number, self.company_id)]
+
+    def unlink(self):
+        """Delete the record in the account, then here.
+
+        The account call runs after ``super().unlink()`` succeeded and raises when
+        the account refuses: the transaction then rolls the Odoo deletion back, so
+        the two sides never diverge half way. Pass ``sn_kingdee_skip_delete`` in the
+        context when the account record is already gone (clean-up scripts).
+        """
+        targets = []
+        if not self.env.context.get("sn_kingdee_skip_delete"):
+            for record in self:
+                targets.extend(record._kingdee_unlink_targets())
+        result = super().unlink()
+        for form_id, number, company in targets:
+            client = self.env[CLIENT_MODEL].with_company(company or self.env.company)
+            client.bill_action("Delete", form_id, numbers=[number])
+        return result
 
     # ------------------------------------------------------------------
     # Actions
@@ -894,6 +947,7 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
                 "saved", _("Saved to Kingdee."),
                 number=number, master_id=result.get("Id"), name=name,
             )
+            record._kingdee_apply_payload(model)
 
         return self._kingdee_run(_("Save to Kingdee"), worker)
 
