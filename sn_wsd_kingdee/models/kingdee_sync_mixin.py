@@ -21,13 +21,21 @@ methods.
 """
 
 import logging
+from datetime import timedelta
 
-from odoo import _, api, fields, models
+from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import UserError
+
+from .kingdee_client import KingdeeAuthenticationError
 
 _logger = logging.getLogger(__name__)
 
 CLIENT_MODEL = "sn.wsd.kingdee.client"
+
+# Back-off of a failed automatic push, in minutes, indexed on the attempt number.
+# The last step waits a day: a record the account keeps refusing waits for a human
+# instead of being sent again every ten minutes.
+AUTO_RETRY_DELAYS = (10, 30, 120, 360, 1440)
 SYNC_LOG_MODEL = "sn.wsd.kingdee.sync.log"
 
 # FDocumentStatus of a Kingdee record -> synchronization state. The five values of
@@ -121,6 +129,16 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
     )
     kingdee_sync_message = fields.Text(
         string="Kingdee Message", copy=False, readonly=True,
+    )
+    kingdee_auto_push_attempts = fields.Integer(
+        string="Automatic Push Attempts", default=0, copy=False, readonly=True,
+        help="Failed automatic pushes since the last success. The delay before the "
+             "scheduled retry grows with it.",
+    )
+    kingdee_auto_push_retry_at = fields.Datetime(
+        string="Automatic Push Retry", copy=False, readonly=True,
+        help="A failed automatic push is retried by the scheduled action from this "
+             "time. Empty means the record waits for its next change or for a human.",
     )
     kingdee_log_ids = fields.One2many(
         SYNC_LOG_MODEL,
@@ -566,6 +584,9 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         """
         if dry_run:
             update_existing = create_missing = True
+        # Same reason as in ``_kingdee_run``: what the import writes comes from the
+        # account and must not be sent back to it by the automatic push.
+        self = self.with_context(sn_kingdee_syncing=True)
         summary = {"read": 0, "created": 0, "updated": 0, "skipped": 0, "failed": 0,
                    "errors": []}
         for row in rows:
@@ -640,6 +661,8 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             "kingdee_sync_state": state,
             "kingdee_last_sync_at": fields.Datetime.now(),
             "kingdee_sync_message": message,
+            "kingdee_auto_push_attempts": 0,
+            "kingdee_auto_push_retry_at": False,
         }
         if number:
             values["kingdee_number"] = number
@@ -649,12 +672,29 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             values["kingdee_name"] = name
         self.write(values)
 
-    def _kingdee_mark_failed(self, error):
-        self.write({
+    def _kingdee_mark_failed(self, error, retry=True):
+        """Flag the record as failed.
+
+        ``retry`` is False for a failure a retry cannot fix (the account refused
+        the credentials): the record then waits for a human instead of being sent
+        again by the scheduled action.
+        """
+        now = fields.Datetime.now()
+        values = {
             "kingdee_sync_state": "error",
-            "kingdee_last_sync_at": fields.Datetime.now(),
+            "kingdee_last_sync_at": now,
             "kingdee_sync_message": str(error),
-        })
+        }
+        if len(self) == 1:
+            attempts = (self.kingdee_auto_push_attempts or 0) + 1
+            values["kingdee_auto_push_attempts"] = attempts
+            if retry:
+                delay = AUTO_RETRY_DELAYS[
+                    min(attempts, len(AUTO_RETRY_DELAYS)) - 1]
+                values["kingdee_auto_push_retry_at"] = now + timedelta(minutes=delay)
+            else:
+                values["kingdee_auto_push_retry_at"] = False
+        self.write(values)
 
     @api.model
     def _kingdee_notify(self, title, message, kind="success", sticky=False):
@@ -697,6 +737,10 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         """
         success, failures = 0, []
         for record in self:
+            # The synchronization writes the very fields the automatic push watches
+            # (a name, a unit, a category): flag the write so it does not schedule a
+            # push of what was just read back from the account.
+            record = record.with_context(sn_kingdee_syncing=True)
             try:
                 with self.env.cr.savepoint():
                     worker(record)
@@ -710,7 +754,9 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
                 )
                 try:
                     with self.env.cr.savepoint():
-                        record._kingdee_mark_failed(message)
+                        record._kingdee_mark_failed(
+                            message,
+                            retry=not isinstance(err, KingdeeAuthenticationError))
                 except Exception:  # noqa: BLE001
                     _logger.exception(
                         "Unable to flag the Kingdee error on %s", record.display_name,
@@ -718,6 +764,79 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             else:
                 success += 1
         return self._kingdee_notify_result(label, success, failures)
+
+    # ------------------------------------------------------------------
+    # Automatic push
+    # ------------------------------------------------------------------
+    def _kingdee_watched_fields(self):
+        """Fields whose change has to be sent to Kingdee again.
+
+        A model that pushes automatically names the fields its payload reads. A
+        write touching none of them changes nothing the account knows, so it is
+        not worth a WebAPI call; a write touching one of them is.
+        """
+        return ()
+
+    @api.model
+    def _kingdee_auto_push_target(self, form_id=None):
+        """Console row that turns the automatic push on for this object."""
+        return self.env["sn.wsd.kingdee.sync.target"].sudo().search([
+            ("direction", "=", "out"),
+            ("form_id", "=", self._kingdee_form(form_id)),
+            ("model_id", "=", self.env["ir.model"]._get_id(self._name)),
+            ("auto_push", "=", True),
+            ("active", "=", True),
+        ], limit=1)
+
+    @api.model
+    def _kingdee_auto_push_enabled(self, form_id=None):
+        """Whether creating or changing a record should send it to Kingdee.
+
+        Two conditions, both needed: the integration is configured, and the console
+        row of the object carries the automatic switch. The switch is off by default
+        so a department stays on double entry until the implementation team opens it.
+        """
+        if not self.env[CLIENT_MODEL].is_enabled():
+            return False
+        return bool(self._kingdee_auto_push_target(form_id))
+
+    def _kingdee_defer_save(self):
+        """Save the records to Kingdee once the current transaction commits.
+
+        Same rule as a document push: the account must never be able to roll back a
+        business write, and a rolled back write must never leave a record behind in
+        the account, so the push runs in its own transaction after the commit.
+        """
+        records = self.filtered(
+            lambda record: record.kingdee_sync_state in KINGDEE_PENDING_STATES)
+        if not records:
+            return False
+        model_name = self._name
+        ids = records.ids
+        registry = self.env.registry
+
+        def _run():
+            try:
+                with registry.cursor() as cr:
+                    env = api.Environment(cr, SUPERUSER_ID, {})
+                    env[model_name].browse(ids).action_kingdee_save()
+            except Exception:  # noqa: BLE001 - never break the caller
+                _logger.exception(
+                    "Deferred Kingdee push failed for %s %s", model_name, ids)
+
+        self.env.cr.postcommit.add(_run)
+        return True
+
+    def _kingdee_auto_push_after_write(self, vals):
+        """Send the record again when a field the account reads has changed."""
+        if self.env.context.get("sn_kingdee_syncing"):
+            return False
+        watched = self._kingdee_watched_fields()
+        if not watched or not any(field in vals for field in watched):
+            return False
+        if not self._kingdee_auto_push_enabled():
+            return False
+        return self._kingdee_defer_save()
 
     # ------------------------------------------------------------------
     # Actions

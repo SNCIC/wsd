@@ -4293,3 +4293,33 @@ msgstr "物料创建时选择的第四段首位：E.16.001.0126 表示段位 0 �
 msgid "Segment %(segment)s of the material group %(group)s is full: its 999 serials are taken. Pick another segment for the new material."
 msgstr "物料分组 %(group)s 的段位 %(segment)s 已用满：该段位的 999 个流水号都被占用。请为新物料选择其他段位。"
 
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_target__auto_push
+msgid "Automatic Push"
+msgstr "自动推送"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_target__auto_push
+msgid "Send a record to Kingdee as soon as it is created and whenever a field the account reads changes, instead of waiting for a manual run. Off by default: a department keeps double entry until the implementation team opens it. Failed pushes are retried by the scheduled action with a growing delay."
+msgstr "记录创建后立即推送到金蝶，并在金蝶会读取的字段发生变化时再次推送，不必等待人工运行。默认关闭：部门保持双录，直到实施组开启。推送失败后由定时任务按递增的间隔重试。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_mixin__kingdee_auto_push_attempts
+msgid "Automatic Push Attempts"
+msgstr "自动推送失败次数"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_mixin__kingdee_auto_push_attempts
+msgid "Failed automatic pushes since the last success. The delay before the scheduled retry grows with it."
+msgstr "上次成功以来自动推送失败的次数。定时重试前的等待时间随该次数递增。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_mixin__kingdee_auto_push_retry_at
+msgid "Automatic Push Retry"
+msgstr "自动推送重试时间"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_mixin__kingdee_auto_push_retry_at
+msgid "A failed automatic push is retried by the scheduled action from this time. Empty means the record waits for its next change or for a human."
+msgstr "自动推送失败后，定时任务从该时间起重试。为空表示该记录等待下次修改或人工处理。"
+

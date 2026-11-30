@@ -14,6 +14,16 @@ _logger = logging.getLogger(__name__)
 
 PARAM_PREFIX = "sn_wsd_kingdee"
 
+
+class KingdeeAuthenticationError(UserError):
+    """The account refused the credentials.
+
+    Its message claims the session was lost, which is misleading: with a valid
+    session the server does not check the credentials at all, so the credentials
+    themselves are wrong. Retrying the call cannot fix it, which is why the
+    automatic push does not schedule a retry for this failure.
+    """
+
 # Every default of this integration lives here: Settings → Kingdee only has to
 # store what differs from these values, and callers read them through
 # ``get_material_setting()`` / ``get_unit_number()`` instead of keeping their own
@@ -378,6 +388,11 @@ class SnWsdKingdeeClient(models.AbstractModel):
         is_success = status.get("IsSuccess")
         if is_success is None or is_success in (True, 1, "1", "true", "True"):
             return payload
+        if cls.is_authentication_error(status):
+            raise KingdeeAuthenticationError(
+                _("Kingdee %(api)s failed: %(message)s")
+                % {"api": api_name, "message": cls._error_message(status)}
+            )
         raise UserError(
             _("Kingdee %(api)s failed: %(message)s")
             % {"api": api_name, "message": cls._error_message(status)}

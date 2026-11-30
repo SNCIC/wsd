@@ -303,6 +303,9 @@ class ResPartner(models.Model):
             number = partner._kingdee_allocate_number()
             if number:
                 partner.kingdee_number = number
+        if partners._kingdee_auto_push_enabled():
+            partners.filtered(
+                lambda partner: partner._kingdee_is_customer())._kingdee_defer_save()
         return partners
 
     def _kingdee_allocate_number(self):
@@ -339,6 +342,30 @@ class ResPartner(models.Model):
         value = value.replace("\\", "\\\\")
         value = value.replace("%", "\\%")
         return value.replace("_", "\\_")
+
+    # ------------------------------------------------------------------
+    # Automatic push
+    # ------------------------------------------------------------------
+    def _kingdee_is_customer(self):
+        """Whether the partner is one this integration pushes as a customer."""
+        self.ensure_one()
+        if (self.kingdee_number or "").strip():
+            return True
+        return (self.customer_rank or 0) > 0
+
+    def _kingdee_watched_fields(self):
+        """Fields of a customer the account reads (see ``_kingdee_payload``)."""
+        return ("name", "ref", "kingdee_currency_number",
+                "kingdee_salesman_number", "kingdee_sales_dept_number")
+
+    def write(self, vals):
+        """Send the customer again when a field the account reads has changed."""
+        result = super().write(vals)
+        if any(field in vals for field in self._kingdee_watched_fields()):
+            self.filtered(
+                lambda partner: partner._kingdee_is_customer()
+            )._kingdee_auto_push_after_write(vals)
+        return result
 
     # ------------------------------------------------------------------
     # Kingdee hooks

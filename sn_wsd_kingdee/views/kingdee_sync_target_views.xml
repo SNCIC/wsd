@@ -18,6 +18,7 @@
                     <field name="implemented" optional="hide"/>
                     <field name="linked_count" optional="show"/>
                     <field name="pending_count" optional="show"/>
+                    <field name="auto_push" optional="show"/>
                     <field name="last_sync_at" optional="show"/>
                     <field name="model_id" optional="hide"/>
                     <field name="sync_filter" optional="hide"/>
@@ -67,6 +68,8 @@
                                 <field name="model_name"/>
                                 <field name="form_id"/>
                                 <field name="implemented"/>
+                                <field name="auto_push"
+                                       invisible="direction != 'out' or not implemented"/>
                                 <field name="sync_filter"/>
                                 <field name="sync_limit"/>
                             </group>

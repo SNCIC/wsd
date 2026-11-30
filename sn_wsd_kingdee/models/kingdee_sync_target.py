@@ -13,8 +13,14 @@ is both a customer and a supplier, so two console rows share ``res.partner`` and
 have to land on two different methods.
 """
 
+import logging
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+
+from .kingdee_sync_mixin import CLIENT_MODEL, KINGDEE_PENDING_STATES
+
+_logger = logging.getLogger(__name__)
 
 # (direction, Kingdee object) -> method of the Odoo model. Every method takes
 # (filter_string, limit, dry_run) and returns an action (a notification).
@@ -96,6 +102,14 @@ class SnWsdKingdeeSyncTarget(models.Model):
         help="Whether this object and direction are wired to a method yet. A row that "
              "is not implemented is listed so the console shows the whole master data "
              "map of the account, but it has nothing to run.",
+    )
+    auto_push = fields.Boolean(
+        string="Automatic Push", default=False,
+        help="Send a record to Kingdee as soon as it is created and whenever a field "
+             "the account reads changes, instead of waiting for a manual run. Off by "
+             "default: a department keeps double entry until the implementation team "
+             "opens it. Failed pushes are retried by the scheduled action with a "
+             "growing delay.",
     )
     linked_count = fields.Integer(
         string="Linked Records", compute="_compute_counts",
@@ -183,3 +197,54 @@ class SnWsdKingdeeSyncTarget(models.Model):
             limit=self.sync_limit or 0,
             dry_run=dry_run,
         )
+
+    # ------------------------------------------------------------------
+    # Scheduled retry of the automatic push
+    # ------------------------------------------------------------------
+    @api.model
+    def _cron_push_pending_master_data(self):
+        """Retry the records whose automatic push failed.
+
+        Only the objects whose console row carries the automatic switch are touched,
+        so an object the implementation team keeps on manual runs never sends a
+        record behind their back. Only the records that were **already attempted**
+        are retried: opening the switch does not push the backlog of records created
+        before it, which stays with the console run a human starts. The delay before
+        a retry grows with the number of failures (see ``AUTO_RETRY_DELAYS``), so a
+        record the account keeps refusing waits for a human instead of being sent
+        again every ten minutes.
+        """
+        client = self.env[CLIENT_MODEL]
+        if not client.is_enabled():
+            return 0
+        now = fields.Datetime.now()
+        total = 0
+        for target in self.search([
+                ("direction", "=", "out"), ("auto_push", "=", True),
+                ("active", "=", True)]):
+            model_name = target.model_id.model
+            if model_name not in self.env:
+                continue
+            model = self.env[model_name]
+            if "kingdee_sync_state" not in model._fields:
+                continue
+            if target.form_id != model._kingdee_form_id:
+                # A model pushes one object by default (a partner is pushed as a
+                # customer); a second object needs its own push method and is not
+                # retried from here.
+                continue
+            records = model.search([
+                ("kingdee_sync_state", "in", KINGDEE_PENDING_STATES),
+                ("kingdee_auto_push_attempts", ">", 0),
+                ("kingdee_auto_push_retry_at", "<=", now),
+            ], limit=target.sync_limit or 50, order="kingdee_auto_push_retry_at, id")
+            if not records:
+                continue
+            try:
+                records.action_kingdee_save()
+            except Exception:  # noqa: BLE001 - one object must not stop the others
+                _logger.exception(
+                    "Scheduled Kingdee master data push failed for %s", model_name)
+                continue
+            total += len(records)
+        return total

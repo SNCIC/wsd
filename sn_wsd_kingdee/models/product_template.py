@@ -395,6 +395,8 @@ class ProductTemplate(models.Model):
             number = (vals.get("default_code") or "").strip()
             if number and template.default_code != number:
                 template.default_code = number
+        if templates._kingdee_auto_push_enabled():
+            templates._kingdee_defer_save()
         return templates
 
     @api.model
@@ -432,6 +434,20 @@ class ProductTemplate(models.Model):
         value = value.replace("\\", "\\\\")
         value = value.replace("%", "\\%")
         return value.replace("_", "\\_")
+
+    # ------------------------------------------------------------------
+    # Automatic push
+    # ------------------------------------------------------------------
+    def _kingdee_watched_fields(self):
+        """Fields of a material the account reads (see ``_kingdee_payload``)."""
+        return ("name", "uom_id", "kingdee_material_group", "kingdee_unit_number",
+                "kingdee_erp_cls_id", "kingdee_category_number")
+
+    def write(self, vals):
+        """Send the material again when a field the account reads has changed."""
+        result = super().write(vals)
+        self._kingdee_auto_push_after_write(vals)
+        return result
 
     # ------------------------------------------------------------------
     # Scheduled job

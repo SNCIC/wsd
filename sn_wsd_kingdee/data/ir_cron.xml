@@ -30,6 +30,24 @@
         </record>
 
         <!--
+            Retry of the master data whose automatic push failed (materials, customers).
+            Same back-off as the documents (see AUTO_RETRY_DELAYS in
+            models/kingdee_sync_mixin.py). Only the console rows carrying the automatic
+            switch are touched, so an object kept on manual runs never sends a record
+            behind the back of the implementation team.
+        -->
+        <record id="ir_cron_kingdee_push_master_data" model="ir.cron">
+            <field name="name">Kingdee: retry failed master data</field>
+            <field name="model_id" ref="model_sn_wsd_kingdee_sync_target"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_push_pending_master_data()</field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="interval_number">10</field>
+            <field name="interval_type">minutes</field>
+            <field name="active">False</field>
+        </record>
+
+        <!--
             Daily push report of the migration: one row per day, one line per
             document kind. Generated at the end of the night so the 8:30 stand-up and
             the 18:00 report of the project manager read the figures of the day
