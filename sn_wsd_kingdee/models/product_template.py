@@ -76,6 +76,8 @@ MATERIAL_FIELD_ENTITY = {
     "FStandHourUnitId": "SubHeadEntity5",
     "FBackFlushType": "SubHeadEntity5",
     "FFirstQCControlType": "SubHeadEntity6",
+    # 品牌 of the 零售特性 block, a reference to the account brand master.
+    "FComBrandId_CMK": "FSubHeadEntity",
 }
 
 # ---------------------------------------------------------------------------
@@ -91,6 +93,7 @@ KINGDEE_MATERIAL_FIELDS = (
     "FNumber",
     "FName",
     "FSpecification",
+    "FMnemonicCode",
     "FDocumentStatus",
     "FForbidStatus",
     "FErpClsID",
@@ -116,6 +119,7 @@ KINGDEE_MATERIAL_VALUE_MAP = {
     "FBaseUnitId.FNumber": "kingdee_unit_number",
     "FBaseUnitId.FName": "kingdee_unit_name",
     "FSpecification": "material_specification",
+    "FMnemonicCode": "mnemonic_code",
 }
 
 # Values every imported material gets on top of the mapping: the catalogue is
@@ -296,6 +300,18 @@ class ProductTemplate(models.Model):
             if "material_specification" in self._fields else ""
         if specification:
             values["FSpecification"] = specification
+        # 品牌: a reference to the brand master of the account, plus the free text
+        # the account also keeps beside it. The brand master carries the name as its
+        # number (created once from the Odoo brand list).
+        brand = (self.brand_id.name or "").strip() if self.brand_id else ""
+        if brand:
+            values["F_PP"] = brand
+            values["FComBrandId_CMK"] = {"FNumber": brand}
+        # 助记码: the search code the warehouse types.
+        mnemonic = (self.mnemonic_code or "").strip() \
+            if "mnemonic_code" in self._fields else ""
+        if mnemonic:
+            values["FMnemonicCode"] = mnemonic
         master_id = (self.kingdee_master_id or "").strip()
         if master_id.isdigit():
             # An update is matched by the internal id of the account; sending only
@@ -479,7 +495,7 @@ class ProductTemplate(models.Model):
         """Fields of a material the account reads (see ``_kingdee_payload``)."""
         return ("name", "uom_id", "kingdee_material_group", "kingdee_unit_number",
                 "kingdee_erp_cls_id", "kingdee_category_number",
-                "material_specification")
+                "material_specification", "brand_id", "mnemonic_code")
 
     def _kingdee_apply_payload(self, payload):
         """Keep the values the run sent when the record left them empty.
