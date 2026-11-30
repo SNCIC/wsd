@@ -482,6 +482,10 @@ class ResPartner(models.Model):
         sales_dept = self._kingdee_sales_dept(client)
         if sales_dept:
             payload["FSALDEPTID"] = {"FNumber": sales_dept}
+        master_id = (self.kingdee_master_id or "").strip()
+        if master_id.isdigit():
+            # An update is matched by the internal id of the account.
+            payload["FCUSTID"] = int(master_id)
         return payload
 
     def _kingdee_supplier_payload(self, client):
@@ -504,6 +508,8 @@ class ResPartner(models.Model):
             "FNumber": number,
             "FName": (self.name or "").strip() or number,
             "FFinanceInfo": {"FPayCurrencyId": {"FNumber": currency}},
+            **({"FSupplierId": int(self.kingdee_supplier_master_id)}
+               if (self.kingdee_supplier_master_id or "").strip().isdigit() else {}),
         }
 
     def _kingdee_unlink_targets(self):

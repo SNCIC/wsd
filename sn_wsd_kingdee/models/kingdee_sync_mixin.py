@@ -826,10 +826,9 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
 
         ``force`` is what a change of a synchronized field passes: the record is
         already in sync, so it is not pending, and only an explicit push sends the
-        new values. A record is scheduled once per transaction, and the run
-        re-checks the state it finds: a form save that creates a record and then
-        writes it again used to queue two pushes, and the second one sent a
-        duplicate the account refused.
+        new values. Without it, the run re-checks the state it finds: a form save
+        that creates a record and then writes it again queues two pushes, and the
+        second one finds the record in sync and does nothing.
         """
         records = self
         if not force:
@@ -838,14 +837,7 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         if not records:
             return False
         model_name = self._name
-        scheduled = getattr(self.env.cr, "_sn_kingdee_deferred", None)
-        if scheduled is None:
-            scheduled = self.env.cr._sn_kingdee_deferred = set()
-        ids = [record.id for record in records
-               if (model_name, record.id) not in scheduled]
-        if not ids:
-            return False
-        scheduled.update((model_name, record_id) for record_id in ids)
+        ids = records.ids
         registry = self.env.registry
 
         def _run():
@@ -874,7 +866,12 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             return False
         if not self._kingdee_auto_push_enabled():
             return False
-        return self._kingdee_defer_save(force=True)
+        # A record still waiting for its first push stays non-forced: the run then
+        # re-checks the state, which is what keeps a create followed by a write in
+        # the same save from sending the record twice.
+        force = all(record.kingdee_sync_state not in KINGDEE_PENDING_STATES
+                    for record in self)
+        return self._kingdee_defer_save(force=force)
 
     def _kingdee_apply_payload(self, payload):
         """Store what was actually sent, so the Kingdee tab shows it.

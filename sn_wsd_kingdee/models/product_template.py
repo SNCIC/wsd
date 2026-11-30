@@ -296,6 +296,11 @@ class ProductTemplate(models.Model):
             if "material_specification" in self._fields else ""
         if specification:
             values["FSpecification"] = specification
+        master_id = (self.kingdee_master_id or "").strip()
+        if master_id.isdigit():
+            # An update is matched by the internal id of the account; sending only
+            # the number would make Kingdee try to create a second material.
+            values["FMATERIALID"] = int(master_id)
         payload = {}
         for field, value in values.items():
             entity = MATERIAL_FIELD_ENTITY.get(field)
