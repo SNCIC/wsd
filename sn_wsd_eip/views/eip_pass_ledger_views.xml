@@ -6,6 +6,20 @@
          read-only everywhere; the only writable surface is the
          corrections tab (archive fields, manager). -->
 
+    <!-- Declared first: the packing-storage form references it as %(id)d, which
+         Odoo resolves while parsing this file. -->
+    <record id="action_eip_pack_capture_wizard" model="ir.actions.act_window">
+        <field name="name">Capture by Work Order</field>
+        <field name="res_model">sn.wsd.eip.pack.capture.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <!-- no sidebar menu (user decision): lives in the Actions menu
+             of the packing-storage list -->
+        <field name="binding_model_id"
+               ref="model_sn_wsd_eip_pack_record"/>
+        <field name="binding_view_types">list</field>
+    </record>
+
     <record id="view_eip_pass_record_ledger_list" model="ir.ui.view">
         <field name="name">sn.wsd.eip.pass.record.ledger.list</field>
         <field name="model">sn.wsd.eip.pass.record</field>
@@ -1133,7 +1147,7 @@
                 <header>
                     <button name="%(action_eip_pack_capture_wizard)d"
                             type="action" string="Capture by Work Order"
-                            groups="group_eip_manager"/>
+                            groups="sn_wsd_eip.group_eip_manager"/>
                 </header>
                 <sheet>
                     <group>
@@ -1257,17 +1271,5 @@
                 </footer>
             </form>
         </field>
-    </record>
-
-    <record id="action_eip_pack_capture_wizard" model="ir.actions.act_window">
-        <field name="name">Capture by Work Order</field>
-        <field name="res_model">sn.wsd.eip.pack.capture.wizard</field>
-        <field name="view_mode">form</field>
-        <field name="target">new</field>
-        <!-- no sidebar menu (user decision): lives in the Actions menu
-             of the packing-storage list -->
-        <field name="binding_model_id"
-               ref="model_sn_wsd_eip_pack_record"/>
-        <field name="binding_view_types">list</field>
     </record>
 </odoo>
