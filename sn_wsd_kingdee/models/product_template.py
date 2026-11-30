@@ -307,6 +307,10 @@ class ProductTemplate(models.Model):
         material has a single Kingdee object, so it is not used here.
         """
         values = dict(KINGDEE_MATERIAL_IMPORT_VALUES)
+        if not self:
+            # A material read from the account of a company belongs to that company:
+            # two accounts hold two independent catalogues.
+            values["company_id"] = self.env.company.id
         # The Odoo category is a local catalogue: it is filled when the product has
         # none, never reassigned behind the back of whoever classified it.
         category = self._kingdee_category(data.get("FMaterialGroup.FNumber"))
@@ -321,15 +325,19 @@ class ProductTemplate(models.Model):
         The Odoo catalogue mirrors the Kingdee material groups: a category is named
         ``<group number>(<name>)``. Matching on that name resolves the category of
         11 560 of the 11 571 materials of this account that are already linked
-        (checked on the account on 2026-10-13). An empty recordset means "no
-        category": an unknown group must never clear the one a product already has.
+        (checked on the account on 2026-10-13). The category of the current company
+        wins: each company keeps its own tree, and an import into the second account
+        must not file its materials under the first one. An empty recordset means
+        "no category": an unknown group must never clear the one a product already
+        has.
         """
         group = (group_number or "").strip()
         if not group:
             return self.env["product.category"]
         category = self.env["product.category"]
-        return (category.search([("name", "=", group)], limit=1)
-                or category.search([("name", "=like", "%s(%%" % group)], limit=1))
+        domain = ["|", ("name", "=", group), ("name", "=like", "%s(%%" % group)]
+        return (category.search([("company_id", "=", self.env.company.id)] + domain, limit=1)
+                or category.search(domain, limit=1))
 
     # ------------------------------------------------------------------
     # Synchronization entries (called by the sync console)
