@@ -536,6 +536,7 @@ export class WorkOrderOverview extends Component {
             sessionStorage.setItem(
                 STATE_KEY,
                 JSON.stringify({
+                    term: this.state.term,  // the typed work order
                     workOrderNo: this.state.workOrderNo,
                     activeTab: this.state.activeTab,
                     header: this.state.header,
@@ -546,6 +547,7 @@ export class WorkOrderOverview extends Component {
                     ship: this.state.ship,
                     reportCount: this.state.reportCount,
                     detail: this.state.detail,
+                    gapData: this.state.gap.data,
                 }));
         } catch {
             // storage full / unavailable: the page just loses its
@@ -565,6 +567,7 @@ export class WorkOrderOverview extends Component {
         }
         Object.assign(this.state, saved);
         this.state.loading = false;
+        this.state.gap.data = saved.gapData || null;
         return true;
     }
 
