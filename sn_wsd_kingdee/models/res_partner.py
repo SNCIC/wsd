@@ -196,6 +196,13 @@ class ResPartner(models.Model):
             values[key] = cls._kingdee_text(cls._kingdee_nested_value(data, view_key))
         return values
 
+    kingdee_customer_prefix = fields.Char(
+        string="Customer Code Prefix", copy=False,
+        help="Prefix of the customer number, the way the account groups its customers: "
+             "09 for a customer counted on its own (09.59), 01.10 for the customers of "
+             "one provincial company (01.10.05). A customer created with a prefix and "
+             "no number takes the next two-digit serial of that prefix.",
+    )
     kingdee_currency_number = fields.Char(
         string="Kingdee Settle Currency", copy=False,
         help="Kingdee currency number (BD_Currency, e.g. PRE001) sent as the settlement "
@@ -272,6 +279,66 @@ class ResPartner(models.Model):
         "UNIQUE(kingdee_supplier_number)",
         "The Kingdee supplier number must be unique.",
     )
+
+    # ------------------------------------------------------------------
+    # Numbering
+    # ------------------------------------------------------------------
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Give a new customer its Kingdee number when its prefix is known.
+
+        The account numbers a customer ``<prefix>.<serial>`` with a two-digit
+        serial, the prefix being the group the customer belongs to: 09 counts a
+        customer on its own (09.59), 01.10 counts the customers of one provincial
+        company (01.10.05). A customer created with a prefix and no number takes
+        the next serial of that prefix; without a prefix it is left untouched, so
+        contacts, companies and vendors are never numbered as customers.
+        """
+        partners = super().create(vals_list)
+        for partner in partners:
+            if (partner.kingdee_number or "").strip():
+                continue
+            if not (partner.kingdee_customer_prefix or "").strip():
+                continue
+            number = partner._kingdee_allocate_number()
+            if number:
+                partner.kingdee_number = number
+        return partners
+
+    def _kingdee_allocate_number(self):
+        """Next customer number of this partner's prefix."""
+        self.ensure_one()
+        prefix = (self.kingdee_customer_prefix or "").strip().strip(".")
+        if not prefix:
+            return False
+        # One writer at a time per prefix: two customers created in parallel would
+        # otherwise read the same highest serial and be numbered twice.
+        self.env.cr.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (prefix,))
+        pattern = self._kingdee_like(prefix) + ".%"
+        partners = self.with_context(active_test=False).search([
+            "|", ("kingdee_number", "=like", pattern), ("ref", "=like", pattern)])
+        head = prefix + "."
+        highest = 0
+        for code in partners.mapped("kingdee_number") + partners.mapped("ref"):
+            code = (code or "").strip()
+            if not code.startswith(head):
+                continue
+            tail = code[len(head):]
+            if len(tail) == 2 and tail.isdigit():
+                highest = max(highest, int(tail))
+        if highest >= 99:
+            raise UserError(_(
+                "The customer prefix %(prefix)s is full: its 99 serials are taken. "
+                "Number this customer under another prefix.",
+                prefix=prefix))
+        return "%s%02d" % (head, highest + 1)
+
+    @api.model
+    def _kingdee_like(self, value):
+        """Escape the LIKE wildcards of a literal prefix."""
+        value = value.replace("\\", "\\\\")
+        value = value.replace("%", "\\%")
+        return value.replace("_", "\\_")
 
     # ------------------------------------------------------------------
     # Kingdee hooks

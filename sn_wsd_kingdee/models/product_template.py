@@ -3,6 +3,7 @@
 import logging
 
 from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 from .kingdee_client import MATERIAL_FORM_ID
 from .kingdee_sync_mixin import KINGDEE_PENDING_STATES
@@ -167,6 +168,15 @@ class ProductTemplate(models.Model):
     kingdee_material_group = fields.Char(
         string="Kingdee Material Group", copy=False,
         help="Optional material group number (FMaterialGroup) applied when saving to Kingdee.",
+    )
+    kingdee_number_segment = fields.Selection(
+        [(str(digit), str(digit)) for digit in range(10)],
+        string="Number Segment", default="0", copy=False,
+        help="Leading digit of the fourth number segment, chosen when the material is "
+             "created: E.16.001.0126 is segment 0 serial 126, P.03.002.6140 is segment 6 "
+             "serial 140. The account uses it to tell the sources of a group apart "
+             "(0 self-made, 4 purchased, 9 general ...), so the serial is allocated "
+             "inside the segment, not across the whole group.",
     )
     kingdee_unit_number = fields.Char(
         string="Kingdee Unit", copy=False,
@@ -351,6 +361,77 @@ class ProductTemplate(models.Model):
             return self._kingdee_notify(_("Kingdee"), _(
                 "Push to Kingdee: every product is already in sync."))
         return products.action_kingdee_save()
+
+    # ------------------------------------------------------------------
+    # Numbering
+    # ------------------------------------------------------------------
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Give a new material its Kingdee number when its group is known.
+
+        The account numbers a material ``<group>.<segment><serial>``: the fourth
+        segment carries a source digit followed by a three-digit serial, e.g.
+        ``E.16.001.0126`` (segment 0, the 126th) or ``P.03.002.6140`` (segment 6,
+        the 140th). A material created with its group and no internal reference
+        therefore takes the next serial of its own segment. An explicitly given
+        reference always wins, and a material without a group keeps Odoo's empty
+        reference instead of receiving an invented number.
+
+        The number is written **before** creation because the material code is
+        mandatory at that point (``sn_wsd_mrp`` refuses a product without one);
+        it is then written again when the variant did not carry it, since the
+        template reads the reference of its variant.
+        """
+        for vals in vals_list:
+            if (vals.get("default_code") or "").strip():
+                continue
+            group = (vals.get("kingdee_material_group") or "").strip()
+            if not group:
+                continue
+            vals["default_code"] = self._kingdee_allocate_number(
+                group, vals.get("kingdee_number_segment"))
+        templates = super().create(vals_list)
+        for template, vals in zip(templates, vals_list):
+            number = (vals.get("default_code") or "").strip()
+            if number and template.default_code != number:
+                template.default_code = number
+        return templates
+
+    @api.model
+    def _kingdee_allocate_number(self, group, segment=None):
+        """Next number of a material group and segment."""
+        group = (group or "").strip()
+        segment = (segment or "0").strip()
+        if not group or not segment.isdigit():
+            return False
+        prefix = "%s.%s" % (group, segment)
+        # One writer at a time per prefix: two materials created in parallel would
+        # otherwise read the same highest serial and be numbered twice.
+        self.env.cr.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (prefix,))
+        codes = self.with_context(active_test=False).search([
+            ("default_code", "=like", self._kingdee_like(prefix) + "%"),
+        ]).mapped("default_code")
+        highest = 0
+        for code in codes:
+            code = (code or "").strip()
+            if not code.startswith(prefix):
+                continue
+            tail = code[len(prefix):]
+            if len(tail) == 3 and tail.isdigit():
+                highest = max(highest, int(tail))
+        if highest >= 999:
+            raise UserError(_(
+                "Segment %(segment)s of the material group %(group)s is full: its "
+                "999 serials are taken. Pick another segment for the new material.",
+                segment=segment, group=group))
+        return "%s%03d" % (prefix, highest + 1)
+
+    @api.model
+    def _kingdee_like(self, value):
+        """Escape the LIKE wildcards of a literal prefix."""
+        value = value.replace("\\", "\\\\")
+        value = value.replace("%", "\\%")
+        return value.replace("_", "\\_")
 
     # ------------------------------------------------------------------
     # Scheduled job

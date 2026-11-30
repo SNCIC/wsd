@@ -14,8 +14,11 @@
     # ``account`` is depended on explicitly because the customer import resolves the
     # receivable condition through ``account.payment.term`` (see
     # models/account_payment_term.py); it is already installed by ``sale``/``purchase``.
+    # ``sn_wsd_mrp`` is depended on for the order of the inheritance chain only: it
+    # requires a material code at creation, so the numbering of this module has to run
+    # before that check and therefore load after it.
     "depends": ["base", "web", "product", "hr", "stock", "purchase", "sale", "mrp",
-                "account"],
+                "account", "sn_wsd_mrp"],
     # The Kingdee WebAPI SDK is delivered as a local wheel (it is not published
     # on PyPI). It is imported lazily by models/kingdee_client.py so this module
     # remains installable and configurable before the wheel is deployed.

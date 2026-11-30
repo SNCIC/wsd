@@ -20,6 +20,7 @@
                                     <field name="kingdee_material_group_name"
                                            nolabel="1" readonly="1" class="text-muted"/>
                                 </div>
+                                <field name="kingdee_number_segment"/>
                                 <label for="kingdee_unit_number"/>
                                 <div class="o_row">
                                     <field name="kingdee_unit_number" nolabel="1"

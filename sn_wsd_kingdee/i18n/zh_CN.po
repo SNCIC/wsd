@@ -4259,3 +4259,37 @@ msgstr "仓管员"
 msgid "Receivable Conditions"
 msgstr "收款条件"
 
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_partner__kingdee_customer_prefix
+msgid "Customer Code Prefix"
+msgstr "客户编号前缀"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_res_partner__kingdee_customer_prefix
+msgid "Prefix of the customer number, the way the account groups its customers: 09 for a customer counted on its own (09.59), 01.10 for the customers of one provincial company (01.10.05). A customer created with a prefix and no number takes the next two-digit serial of that prefix."
+msgstr "客户编号前缀，对应账套对客户的分类：09 表示单独计数的客户（09.59），01.10 表示某省公司的客户（01.10.05）。新建客户时填了前缀而未填编号，系统会补上该前缀下下一个两位流水号。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/res_partner.py:0
+#, python-format
+msgid "The customer prefix %(prefix)s is full: its 99 serials are taken. Number this customer under another prefix."
+msgstr "客户前缀 %(prefix)s 已用满：99 个流水号都被占用。请换一个前缀为此客户编号。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_template__kingdee_number_segment
+msgid "Number Segment"
+msgstr "编号段位"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_template__kingdee_number_segment
+msgid "Leading digit of the fourth number segment, chosen when the material is created: E.16.001.0126 is segment 0 serial 126, P.03.002.6140 is segment 6 serial 140. The account uses it to tell the sources of a group apart (0 self-made, 4 purchased, 9 general ...), so the serial is allocated inside the segment, not across the whole group."
+msgstr "物料创建时选择的第四段首位：E.16.001.0126 表示段位 0 的第 126 号，P.03.002.6140 表示段位 6 的第 140 号。账套用它区分同一分组下不同来源的物料（0 自制、4 外购、9 通用等），因此流水号在各段位内部分配，而不是整组连续。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/product_template.py:0
+#, python-format
+msgid "Segment %(segment)s of the material group %(group)s is full: its 999 serials are taken. Pick another segment for the new material."
+msgstr "物料分组 %(group)s 的段位 %(segment)s 已用满：该段位的 999 个流水号都被占用。请为新物料选择其他段位。"
+
