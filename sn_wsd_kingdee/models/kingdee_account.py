@@ -186,10 +186,19 @@ class SnWsdKingdeeAccount(models.Model):
     # ------------------------------------------------------------------
     @api.model
     def _for_company(self, company):
-        """Account the calls of ``company`` go to (empty when none is configured)."""
+        """Account the calls of ``company`` go to (empty when none is configured).
+
+        An account naming the company wins over one that names none: a database
+        that configured a global account before splitting its companies keeps the
+        global one as the fallback, not as the shadow of the company accounts.
+        """
+        specific = self.search([
+            ("active", "=", True), ("company_ids", "in", company.ids),
+        ], limit=1)
+        if specific:
+            return specific
         return self.search([
-            ("active", "=", True),
-            "|", ("company_ids", "=", False), ("company_ids", "in", company.ids),
+            ("active", "=", True), ("company_ids", "=", False),
         ], limit=1)
 
     @api.model

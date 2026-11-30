@@ -741,6 +741,11 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             # (a name, a unit, a category): flag the write so it does not schedule a
             # push of what was just read back from the account.
             record = record.with_context(sn_kingdee_syncing=True)
+            if "company_id" in record._fields and record.company_id:
+                # The account follows the company of the record, not the company of
+                # the user running the run: two companies of the database may push to
+                # two different Kingdee data centers.
+                record = record.with_company(record.company_id)
             try:
                 with self.env.cr.savepoint():
                     worker(record)
