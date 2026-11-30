@@ -72,6 +72,11 @@ export class OverviewSearchArea extends Component {
 
 const PAGE_SIZE = 80;
 
+/** Interface codes index objects safely whatever their type. */
+function code_safe(code) {
+    return String(code);
+}
+
 export class WorkOrderOverview extends Component {
     static template = "sn_wsd_eip.WorkOrderOverview";
     static components = { OverviewSearchArea };
@@ -106,6 +111,16 @@ export class WorkOrderOverview extends Component {
             // drill-down (get_detail): {tab, code, name, operation, flag,
             // total, rows, loading, columns, searchDomain}
             detail: null,
+            // collection-gap tab (lazy): {loading, data, view, picked,
+            // expanded} -- picked maps a code to the array of picked
+            // SN ids, expanded holds the unfolded codes
+            gap: {
+                loading: false,
+                data: null,
+                view: "code",
+                picked: {},
+                expanded: {},
+            },
         });
         if (!this._restoreState()) {
             this.state.isManager = false;
@@ -115,6 +130,7 @@ export class WorkOrderOverview extends Component {
             raw: _t("Raw Material Inspection"),
             pack: _t("Packing Storage"),
             ship: _t("Shipping"),
+            gap: _t("Collection Gap"),
         };
         this.tabModels = {
             pass: "sn.wsd.eip.pass.record",
@@ -224,6 +240,22 @@ export class WorkOrderOverview extends Component {
             emptyHint: _t(
                 "Enter or pick a work order number to load its collected production data."
             ),
+            // collection-gap tab
+            gapBasis: _t("Basis SNs"),
+            gapByCode: _t("By Interface"),
+            gapBySn: _t("By SN"),
+            gapGenerate: _t("Generate Skeleton Rows"),
+            gapExport: _t("Export Gap List"),
+            gapAutoFill: _t("Auto-fillable"),
+            gapManualFill: _t("Manual"),
+            gapDegraded:
+                _t("Degraded basis: no ledger link, compared against the collected interfaces only."),
+            gapUnlocated: _t("Packing rows without a machine SN"),
+            gapNoBasis: _t(
+                "No packing-proved SN: nothing to diff against."
+            ),
+            gapMissingSnHint: _t("Missing SNs"),
+            gapPickedCount: _t("picked"),
         };
     }
 
@@ -237,6 +269,12 @@ export class WorkOrderOverview extends Component {
 
     get canClean() {
         return this.state.isManager && this.state.tabs.includes("pass");
+    }
+
+    /** The gap tab needs process data to diff against; it is a
+     * read-only view for everyone, the generator is manager-only. */
+    get showGapTab() {
+        return this.state.tabs.includes("pass");
     }
 
     get canBatchFix() {
@@ -299,6 +337,10 @@ export class WorkOrderOverview extends Component {
     }
 
     tabCount(tab) {
+        if (tab === "gap") {
+            const gap = this.state.gap.data;
+            return gap ? gap.total_missing : "";
+        }
         return (this.state[tab] || []).length;
     }
 
@@ -538,6 +580,9 @@ export class WorkOrderOverview extends Component {
         const seq = this.reqSeq;
         this.state.loading = true;
         this.state.detail = null;
+        this.state.gap.data = null;
+        this.state.gap.picked = {};
+        this.state.gap.expanded = {};
         try {
             const data = await this.orm.call(
                 "sn.wsd.eip.pass.record",
@@ -580,6 +625,9 @@ export class WorkOrderOverview extends Component {
         this.state.pack = [];
         this.state.ship = [];
         this.state.reportCount = 0;
+        this.state.gap.data = null;
+        this.state.gap.picked = {};
+        this.state.gap.expanded = {};
     }
 
     reload() {
@@ -595,6 +643,149 @@ export class WorkOrderOverview extends Component {
         this.reqSeq += 1; // drop any in-flight detail of the previous tab
         this.state.activeTab = tab;
         this.state.detail = null;
+        if (tab === "gap") {
+            this.loadGap();
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // collection gap (lazy, read-only diff; skeleton generator)
+    // ------------------------------------------------------------------
+
+    async loadGap() {
+        const gap = this.state.gap;
+        if (gap.loading || !this.state.workOrderNo) {
+            return;
+        }
+        this.reqSeq += 1;
+        const seq = this.reqSeq;
+        gap.loading = true;
+        gap.picked = {};
+        gap.expanded = {};
+        try {
+            const data = await this.orm.call(
+                "sn.wsd.eip.pass.record",
+                "get_gap_summary",
+                [this.state.workOrderNo]
+            );
+            if (seq !== this.reqSeq) {
+                return;
+            }
+            gap.data = data;
+        } catch (error) {
+            if (seq !== this.reqSeq) {
+                return;
+            }
+            gap.data = null;
+            this.notify(this.errorMessage(error), "danger");
+        } finally {
+            if (seq === this.reqSeq) {
+                gap.loading = false;
+            }
+        }
+    }
+
+    setGapView(view) {
+        this.state.gap.view = view;
+    }
+
+    toggleGapExpanded(code) {
+        const expanded = this.state.gap.expanded;
+        expanded[code] = !expanded[code];
+    }
+
+    isGapCodePicked(row) {
+        const picked = this.state.gap.picked[code_safe(row.code)];
+        return (
+            picked && picked.length === row.missing_sns.length &&
+            row.missing_sns.length > 0
+        );
+    }
+
+    /** Row-head checkbox: pick or clear the whole interface group. */
+    toggleGapCode(row) {
+        const key = code_safe(row.code);
+        const picked = this.state.gap.picked;
+        if (this.isGapCodePicked(row)) {
+            delete picked[key];
+        } else {
+            picked[key] = row.missing_sns.map((sn) => sn.id);
+        }
+    }
+
+    isGapSnPicked(row, sn) {
+        const picked = this.state.gap.picked[code_safe(row.code)];
+        return Boolean(picked && picked.includes(sn.id));
+    }
+
+    toggleGapSn(row, sn) {
+        const key = code_safe(row.code);
+        const picked = this.state.gap.picked;
+        const list = picked[key] || [];
+        const index = list.indexOf(sn.id);
+        if (index >= 0) {
+            list.splice(index, 1);
+            if (!list.length) {
+                delete picked[key];
+            }
+        } else {
+            list.push(sn.id);
+            picked[key] = list;
+        }
+    }
+
+    get gapPickedCount() {
+        return Object.values(this.state.gap.picked).reduce(
+            (total, ids) => total + ids.length, 0);
+    }
+
+    async exportGap() {
+        if (!this.state.workOrderNo) {
+            return;
+        }
+        try {
+            const action = await this.orm.call(
+                "sn.wsd.eip.pass.record",
+                "action_export_gap",
+                [this.state.workOrderNo]
+            );
+            this.action.doAction(action);
+        } catch (error) {
+            this.notify(this.errorMessage(error), "danger");
+        }
+    }
+
+    async generateGapRows() {
+        const gap = this.state.gap;
+        if (!gap.data || !this.state.isManager) {
+            return;
+        }
+        const items = [];
+        for (const row of gap.data.by_code) {
+            const ids = gap.picked[code_safe(row.code)];
+            if (ids && ids.length) {
+                items.push({
+                    code: row.code,
+                    mes_order_id: row.mes_order_id,
+                    route_operation_id: row.route_operation_id,
+                    sn_ids: ids,
+                });
+            }
+        }
+        if (!items.length) {
+            this.notify(_t("Pick at least one gap first."), "warning");
+            return;
+        }
+        try {
+            const action = await this.orm.call(
+                "sn.wsd.eip.pass.record",
+                "action_generate_gap_rows",
+                [this.state.workOrderNo, items]
+            );
+            this.action.doAction(action);
+        } catch (error) {
+            this.notify(this.errorMessage(error), "danger");
+        }
     }
 
     // ------------------------------------------------------------------

@@ -14,6 +14,7 @@ from . import eip_clean_issue
 from . import eip_work_order_overview
 from . import eip_clean_fix
 from . import eip_clean_engine
+from . import eip_gap_backfill
 from . import eip_config
 from . import eip_interface
 from . import eip_dictionary

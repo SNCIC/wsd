@@ -79,6 +79,15 @@
                             </button>
                         </li>
                     </t>
+                    <li t-if="showGapTab" class="nav-item">
+                        <button type="button" class="nav-link"
+                                t-att-class="state.activeTab === 'gap' ? 'active' : ''"
+                                t-on-click="() => this.switchTab('gap')">
+                            <t t-esc="tabLabel('gap')"/>
+                            <span class="badge text-bg-secondary ms-1"
+                                  t-esc="tabCount('gap')"/>
+                        </button>
+                    </li>
                 </ul>
 
                 <div t-if="state.activeTab === 'pass'" class="o_eip_summary table-responsive">
@@ -301,6 +310,161 @@
                             </t>
                         </tbody>
                     </table>
+                </div>
+
+                <div t-elif="state.activeTab === 'gap'" class="o_eip_gap mt-2">
+                    <div t-if="state.gap.loading" class="text-center text-muted p-4">
+                        <span class="oi oi-loading oi-2x" aria-hidden="true"/>
+                    </div>
+                    <t t-elif="state.gap.data">
+                        <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+                            <div class="btn-group btn-group-sm">
+                                <button type="button" class="btn btn-outline-secondary"
+                                        t-att-class="state.gap.view === 'code' ? 'active' : ''"
+                                        t-on-click="() => this.setGapView('code')"
+                                        t-esc="labels.gapByCode"/>
+                                <button type="button" class="btn btn-outline-secondary"
+                                        t-att-class="state.gap.view === 'sn' ? 'active' : ''"
+                                        t-on-click="() => this.setGapView('sn')"
+                                        t-esc="labels.gapBySn"/>
+                            </div>
+                            <span class="small text-muted">
+                                <t t-esc="labels.gapBasis"/>:
+                                <strong t-esc="state.gap.data.basis_count"/>
+                            </span>
+                            <span t-if="gapPickedCount" class="small text-muted">
+                                <t t-esc="gapPickedCount"/> <t t-esc="labels.gapPickedCount"/>
+                            </span>
+                            <button t-if="state.isManager" type="button"
+                                    class="btn btn-sm btn-primary ms-auto text-nowrap"
+                                    t-att-disabled="state.gap.loading ? '' : undefined"
+                                    t-on-click="() => this.generateGapRows()"
+                                    t-esc="labels.gapGenerate"/>
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-secondary text-nowrap"
+                                    t-att-class="state.isManager ? '' : 'ms-auto'"
+                                    t-att-disabled="state.gap.loading ? '' : undefined"
+                                    t-on-click="() => this.exportGap()"
+                                    t-esc="labels.gapExport"/>
+                        </div>
+                        <div t-if="state.gap.data.degraded"
+                             class="alert alert-warning py-1 px-2 small mb-2"
+                             t-esc="labels.gapDegraded"/>
+                        <div t-if="state.gap.data.unlocated.length"
+                             class="alert alert-secondary py-1 px-2 small mb-2">
+                            <div t-esc="labels.gapUnlocated"/>
+                            <div class="text-muted"
+                                 t-esc="state.gap.data.unlocated.map(u => u.nameplate_code).join(', ')"/>
+                        </div>
+                        <div t-if="!state.gap.data.basis_count"
+                             class="alert alert-info py-1 px-2 small mb-2"
+                             t-esc="labels.gapNoBasis"/>
+
+                        <div t-if="state.gap.view === 'code'" class="table-responsive">
+                            <table class="table table-sm table-hover align-middle mb-2">
+                                <thead>
+                                    <tr class="text-muted">
+                                        <th t-if="state.isManager"/>
+                                        <th t-esc="labels.code"/>
+                                        <th t-esc="labels.operation"/>
+                                        <th class="o_eip_num" t-esc="labels.gapBasis"/>
+                                        <th class="o_eip_num" t-esc="labels.units"/>
+                                        <th class="o_eip_num" t-esc="labels.missingRequired"/>
+                                        <th/>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="state.gap.data.by_code" t-as="row" t-key="row.code">
+                                        <tr>
+                                            <td t-if="state.isManager">
+                                                <input type="checkbox"
+                                                       t-att-checked="isGapCodePicked(row)"
+                                                       t-att-disabled="row.missing ? undefined : 'disabled'"
+                                                       t-on-change="() => this.toggleGapCode(row)"/>
+                                            </td>
+                                            <td class="text-muted" t-esc="row.code"/>
+                                            <td t-esc="row.operation_name"/>
+                                            <td class="o_eip_num" t-esc="row.base"/>
+                                            <td class="o_eip_num" t-esc="row.collected"/>
+                                            <td class="o_eip_num">
+                                                <span t-att-class="row.missing ? 'badge text-bg-danger' : 'badge text-bg-secondary'"
+                                                      t-esc="row.missing"/>
+                                            </td>
+                                            <td>
+                                                <button t-if="row.missing" type="button"
+                                                        class="btn btn-sm btn-link py-0 px-1"
+                                                        t-on-click="() => this.toggleGapExpanded(row.code)">
+                                                    <span t-att-class="state.gap.expanded[row.code] ? 'oi oi-chevron-down' : 'oi oi-chevron-right'"
+                                                          aria-hidden="true"/>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr t-if="row.missing &amp;&amp; state.gap.expanded[row.code]">
+                                            <td t-if="state.isManager" t-att-colspan="row.missing ? 7 : 6"
+                                                class="p-0">
+                                                <ul class="list-group list-group-flush border-top">
+                                                    <li class="list-group-item d-flex gap-2 py-1">
+                                                        <t t-foreach="row.missing_sns" t-as="sn" t-key="sn.id">
+                                                            <span class="form-check">
+                                                                <input t-if="state.isManager"
+                                                                       type="checkbox" class="form-check-input"
+                                                                       t-att-checked="isGapSnPicked(row, sn)"
+                                                                       t-on-change="() => this.toggleGapSn(row, sn)"/>
+                                                                <label class="form-check-label small">
+                                                                    <t t-esc="sn.name"/>
+                                                                    <span t-att-class="sn.auto ? 'badge text-bg-info' : 'badge text-bg-secondary'"
+                                                                          t-esc="sn.auto ? labels.gapAutoFill : labels.gapManualFill"/>
+                                                                </label>
+                                                            </span>
+                                                        </t>
+                                                    </li>
+                                                </ul>
+                                            </td>
+                                            <td t-if="!state.isManager" t-att-colspan="row.missing ? 6 : 5"
+                                                class="p-0">
+                                                <div class="border-top p-2 small">
+                                                    <t t-foreach="row.missing_sns" t-as="sn" t-key="sn.id">
+                                                        <span class="me-3">
+                                                            <t t-esc="sn.name"/>
+                                                            <span t-att-class="sn.auto ? 'badge text-bg-info' : 'badge text-bg-secondary'"
+                                                                  t-esc="sn.auto ? labels.gapAutoFill : labels.gapManualFill"/>
+                                                        </span>
+                                                    </t>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div t-else="" class="table-responsive">
+                            <table class="table table-sm table-hover align-middle mb-2">
+                                <thead>
+                                    <tr class="text-muted">
+                                        <th t-esc="labels.sn"/>
+                                        <th t-esc="labels.gapMissingSnHint"/>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="state.gap.data.by_sn" t-as="row" t-key="row.sn">
+                                        <tr>
+                                            <td t-esc="row.sn"/>
+                                            <td>
+                                                <t t-foreach="row.missing_codes" t-as="item" t-key="item_index">
+                                                    <span class="badge me-1"
+                                                          t-att-class="item.auto ? 'text-bg-info' : 'text-bg-secondary'">
+                                                        <t t-esc="item.code"/>
+                                                        <t t-if="item.auto" t-esc="'*'"/>
+                                                    </span>
+                                                </t>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </t>
                 </div>
 
                 <div t-if="state.detail" class="o_eip_detail card mt-3">
