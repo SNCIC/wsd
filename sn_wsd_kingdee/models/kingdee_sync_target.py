@@ -30,6 +30,7 @@ SYNC_METHODS = {
     ("in", "BD_Customer"): "_kingdee_import_customers",
     ("out", "BD_Customer"): "_kingdee_push_customers",
     ("in", "BD_Supplier"): "_kingdee_import_suppliers",
+    ("out", "BD_Supplier"): "_kingdee_push_suppliers",
     ("in", "BD_Currency"): "_kingdee_import_currencies",
     ("in", "BD_RecCondition"): "_kingdee_import_terms",
     ("in", "BD_Department"): "_kingdee_import_departments",

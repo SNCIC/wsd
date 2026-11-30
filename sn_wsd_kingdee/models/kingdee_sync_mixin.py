@@ -166,6 +166,16 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         """
         return form_id or cls._kingdee_form_id
 
+    def _kingdee_active_form(self):
+        """Object a push of this record targets.
+
+        A model bound to several objects runs one object at a time: the console
+        entry that started the run names it in the context, and every write of the
+        result goes to the fields of that object (a partner keeps its customer link
+        and its vendor link apart).
+        """
+        return self.env.context.get("kingdee_form_id") or self._kingdee_form_id
+
     @classmethod
     def _kingdee_query_fields_for(cls, form_id=None):
         """FieldKeys read from ``form_id`` (overridden per object)."""
@@ -657,19 +667,20 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
     # State helpers
     # ------------------------------------------------------------------
     def _kingdee_mark_done(self, state, message, number=None, master_id=None, name=None):
+        form = self._kingdee_active_form()
         values = {
-            "kingdee_sync_state": state,
-            "kingdee_last_sync_at": fields.Datetime.now(),
-            "kingdee_sync_message": message,
+            self._kingdee_field("state", form): state,
+            self._kingdee_field("last_sync", form): fields.Datetime.now(),
+            self._kingdee_field("message", form): message,
             "kingdee_auto_push_attempts": 0,
             "kingdee_auto_push_retry_at": False,
         }
         if number:
-            values["kingdee_number"] = number
+            values[self._kingdee_field("number", form)] = number
         if master_id:
-            values["kingdee_master_id"] = str(master_id)
+            values[self._kingdee_field("master_id", form)] = str(master_id)
         if name:
-            values["kingdee_name"] = name
+            values[self._kingdee_field("name", form)] = name
         self.write(values)
 
     def _kingdee_mark_failed(self, error, retry=True):
@@ -680,10 +691,11 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         again by the scheduled action.
         """
         now = fields.Datetime.now()
+        form = self._kingdee_active_form()
         values = {
-            "kingdee_sync_state": "error",
-            "kingdee_last_sync_at": now,
-            "kingdee_sync_message": str(error),
+            self._kingdee_field("state", form): "error",
+            self._kingdee_field("last_sync", form): now,
+            self._kingdee_field("message", form): str(error),
         }
         if len(self) == 1:
             attempts = (self.kingdee_auto_push_attempts or 0) + 1
@@ -875,7 +887,7 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             # company of the record (see ``_kingdee_run``).
             client = record.env[CLIENT_MODEL]
             number, model = record._kingdee_prepare_save()
-            payload = client.save(record._kingdee_form_id, model, res_record=record)
+            payload = client.save(record._kingdee_active_form(), model, res_record=record)
             result = client.get_result(payload)
             name = model.get("FName") if isinstance(model, dict) else None
             record._kingdee_mark_done(

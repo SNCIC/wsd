@@ -4373,3 +4373,16 @@ msgstr "本账套新建客户编号使用的前缀，例如 09。"
 msgid "Catalogue Defaults"
 msgstr "目录默认值"
 
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/res_partner.py:0
+#, python-format
+msgid "Preview push to Kingdee: %s vendor(s) to send."
+msgstr "预览推送金蝶：待发送供应商 %s 个。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/res_partner.py:0
+msgid "Push to Kingdee: every vendor is already in sync."
+msgstr "推送金蝶：所有供应商都已同步。"
+
