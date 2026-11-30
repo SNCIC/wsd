@@ -284,7 +284,6 @@ def run():
                 'product_id': product_id,
                 'location_id': location_id,
                 'lot_id': lot.id if lot else False,
-                'company_id': company.id,
                 'inventory_quantity': quantity,
             })
         quants |= quant
