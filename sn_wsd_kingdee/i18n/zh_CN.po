@@ -365,6 +365,7 @@ msgstr "审核"
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_lot__kingdee_sync_state__audited
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_picking__kingdee_sync_state__audited
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__uom_uom__kingdee_sync_state__audited
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom__kingdee_sync_state__audited
 msgid "Audited"
 msgstr "已审核"
 
@@ -1153,6 +1154,7 @@ msgstr "实体"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_sync_log_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_sync_log_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_partner_kingdee_search
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom__kingdee_sync_state__error
 msgid "Error"
 msgstr "错误"
 
@@ -1646,6 +1648,7 @@ msgstr "金蝶云星空服务地址，必须以 /k3cloud/ 结尾。"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_lot__kingdee_last_sync_at
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_last_sync_at
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_uom_uom__kingdee_last_sync_at
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_last_sync_at
 msgid "Kingdee Last Sync"
 msgstr "金蝶最后同步"
 
@@ -1669,6 +1672,7 @@ msgstr "金蝶最后同步"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_lot__kingdee_log_ids
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_log_ids
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_uom_uom__kingdee_log_ids
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_log_ids
 msgid "Kingdee Logs"
 msgstr "金蝶日志"
 
@@ -1693,6 +1697,7 @@ msgstr "金蝶日志"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_lot__kingdee_master_id
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_master_id
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_uom_uom__kingdee_master_id
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_master_id
 msgid "Kingdee Master ID"
 msgstr "金蝶内码"
 
@@ -1738,6 +1743,7 @@ msgstr "金蝶物料属性"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_lot__kingdee_sync_message
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_sync_message
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_uom_uom__kingdee_sync_message
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_sync_message
 msgid "Kingdee Message"
 msgstr "金蝶消息"
 
@@ -1762,6 +1768,7 @@ msgstr "金蝶消息"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_lot__kingdee_name
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_name
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_uom_uom__kingdee_name
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_name
 msgid "Kingdee Name"
 msgstr "金蝶名称"
 
@@ -1786,6 +1793,7 @@ msgstr "金蝶名称"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_lot__kingdee_number
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_number
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_uom_uom__kingdee_number
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_number
 msgid "Kingdee Number"
 msgstr "金蝶编码"
 
@@ -1883,6 +1891,7 @@ msgstr "金蝶结算币别"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_lot__kingdee_sync_state
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_sync_state
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_uom_uom__kingdee_sync_state
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_sync_state
 msgid "Kingdee Status"
 msgstr "金蝶状态"
 
@@ -2625,6 +2634,7 @@ msgstr "尚无推送日报"
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_lot__kingdee_sync_state__not_synced
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_picking__kingdee_sync_state__not_synced
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__uom_uom__kingdee_sync_state__not_synced
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom__kingdee_sync_state__not_synced
 msgid "Not Synchronized"
 msgstr "未同步"
 
@@ -3420,6 +3430,7 @@ msgstr "保存到金蝶"
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_lot__kingdee_sync_state__saved
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_picking__kingdee_sync_state__saved
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__uom_uom__kingdee_sync_state__saved
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom__kingdee_sync_state__saved
 msgid "Saved"
 msgstr "已保存"
 
@@ -3625,6 +3636,7 @@ msgstr "提交并审核"
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_lot__kingdee_sync_state__submitted
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_picking__kingdee_sync_state__submitted
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__uom_uom__kingdee_sync_state__submitted
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom__kingdee_sync_state__submitted
 msgid "Submitted"
 msgstr "已提交"
 
@@ -4305,6 +4317,7 @@ msgstr "记录创建后立即推送到金蝶，并在金蝶会读取的字段发
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_mixin__kingdee_auto_push_attempts
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_auto_push_attempts
 msgid "Automatic Push Attempts"
 msgstr "自动推送失败次数"
 
@@ -4315,6 +4328,7 @@ msgstr "上次成功以来自动推送失败的次数。定时重试前的等待
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_mixin__kingdee_auto_push_retry_at
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_auto_push_retry_at
 msgid "Automatic Push Retry"
 msgstr "自动推送重试时间"
 
@@ -4469,3 +4483,7 @@ msgstr "该分类对应的金蝶物料分组编码（FMaterialGroup），如 B.5
 msgid "Material Groups"
 msgstr "物料分组"
 
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee
+msgid "History"
+msgstr "历史记录"
