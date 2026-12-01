@@ -23,7 +23,7 @@ number.
 import logging
 import re
 
-from odoo import _, api, models
+from odoo import Command, _, api, fields, models
 from odoo.exceptions import UserError
 
 from .kingdee_sync_mixin import CLIENT_MODEL
@@ -233,6 +233,176 @@ class MrpBom(models.Model):
     # ------------------------------------------------------------------
     # Console entry point
     # ------------------------------------------------------------------
+    @api.model
+    def _kingdee_import_boms(self, filter_string="", limit=0, dry_run=False,
+                             include_disabled=False):
+        """Read the bills of the account and make Odoo match them.
+
+        The account is the reference for a bill of materials: a bill it holds is
+        created here when it is missing, and the header and the components of the
+        bill here are replaced by the ones of the account. The components are read
+        in one pass and grouped by number, so the account is walked twice and not
+        once per bill.
+
+        A bill whose parent material or whose component is unknown here is skipped
+        with the reason: creating it with a missing item would be a bill nobody can
+        produce from.
+        """
+        self = self.with_context(sn_kingdee_syncing=True)
+        company = self.env.company
+        client = self.env[CLIENT_MODEL]
+        summary = {"read": 0, "created": 0, "updated": 0, "unchanged": 0,
+                   "skipped": 0, "failed": 0, "errors": []}
+        component_filter = filter_string
+
+        headers = list(client.iter_bill_query(
+            BOM_FORM_ID,
+            "FNumber,FMATERIALID.FNumber,FQty,FUNITID.FNumber,FDocumentStatus",
+            filter_string=filter_string))
+        components = {}
+        for row in client.iter_bill_query(
+                BOM_FORM_ID,
+                "FNumber,FMATERIALIDCHILD.FNumber,FNUMERATOR,FDENOMINATOR,"
+                "FCHILDUNITID.FNumber",
+                filter_string=component_filter):
+            number = str(row.get("FNumber") or "").strip()
+            child = str(row.get("FMATERIALIDCHILD.FNumber") or "").strip()
+            if not number or not child:
+                continue
+            numerator = float(row.get("FNUMERATOR") or 0) or 1.0
+            denominator = float(row.get("FDENOMINATOR") or 0) or 1.0
+            components.setdefault(number, []).append({
+                "code": child,
+                "quantity": numerator / denominator,
+                "unit": str(row.get("FCHILDUNITID.FNumber") or "").strip(),
+            })
+
+        workshop = self._kingdee_default_workshop()
+        if headers and not workshop and "x_workshop_id" in self._fields:
+            raise UserError(_(
+                "Set a workshop for the company before importing bills of materials: "
+                "a bill requires one here.",
+            ))
+
+        done = 0
+        for header in headers:
+            if limit and done >= limit:
+                break
+            number = str(header.get("FNumber") or "").strip()
+            parent_code = str(header.get("FMATERIALID.FNumber") or "").strip()
+            if not number or not parent_code:
+                continue
+            if not include_disabled and str(header.get("FDocumentStatus") or "") == "Z":
+                summary["skipped"] += 1
+                continue
+            done += 1
+            summary["read"] += 1
+            try:
+                with self.env.cr.savepoint():
+                    outcome = self._kingdee_import_bom(
+                        number, parent_code, header,
+                        components.get(number) or [], workshop, dry_run)
+                summary[outcome] += 1
+            except Exception as error:  # noqa: BLE001 - one bill must not stop the run
+                summary["failed"] += 1
+                if len(summary["errors"]) < 20:
+                    summary["errors"].append("%s: %s" % (number, error))
+        return summary
+
+    def _kingdee_default_workshop(self):
+        """Workshop a bill created from the account belongs to."""
+        if "x_workshop_id" not in self._fields:
+            return self.env["sn.mrp.workshop"]
+        return self.env["sn.mrp.workshop"].search(
+            [("company_id", "=", self.env.company.id)], limit=1)
+
+    def _kingdee_import_bom(self, number, parent_code, header, components,
+                            workshop, dry_run):
+        """Create or update one bill; return ``created``/``updated``/``skipped``."""
+        Product = self.env["product.template"].with_context(active_test=False)
+        Variant = self.env["product.product"].with_context(active_test=False)
+        company = self.env.company
+
+        product = Product.search([
+            ("default_code", "=", parent_code),
+            ("company_id", "in", [company.id, False]),
+        ], limit=1)
+        if not product:
+            raise UserError(_("unknown parent material %(code)s") % {"code": parent_code})
+
+        unit = self._kingdee_uom(header.get("FUNITID.FNumber"))
+        values = {
+            "product_tmpl_id": product.id,
+            "product_qty": float(header.get("FQty") or 1.0) or 1.0,
+            "product_uom_id": (unit or product.uom_id).id,
+        }
+        lines = []
+        target = {}
+        for component in components:
+            child = Variant.search([
+                ("default_code", "=", component["code"]),
+                ("company_id", "in", [company.id, False]),
+            ], limit=1)
+            if not child:
+                raise UserError(_("unknown component %(code)s") % {
+                    "code": component["code"]})
+            child_unit = self._kingdee_uom(component.get("unit")) or child.uom_id
+            target[(component["code"] or "").strip()] = (
+                round(component["quantity"], 6), child_unit.id)
+            lines.append(Command.create({
+                "product_id": child.id,
+                "product_qty": component["quantity"],
+                "product_uom_id": child_unit.id,
+            }))
+        if not lines:
+            raise UserError(_("the bill has no component in the account"))
+
+        bom = self.search([("code", "=", number)], limit=1)
+        if bom:
+            # Nothing to write when the bill here already says what the account
+            # says: rewriting 6 000 identical bills would only churn the database.
+            current = {(line.product_id.default_code or "").strip():
+                       (round(line.product_qty or 0, 6), line.product_uom_id.id)
+                       for line in bom.bom_line_ids}
+            header_same = (
+                bom.product_tmpl_id.id == product.id
+                and bom.product_uom_id.id == values["product_uom_id"]
+                and abs((bom.product_qty or 0) - values["product_qty"]) < 1e-6)
+            if header_same and current == target:
+                if not bom.kingdee_number or bom.kingdee_sync_state != "saved":
+                    bom.write({
+                        "kingdee_number": number,
+                        "kingdee_sync_state": "saved",
+                        "kingdee_last_sync_at": fields.Datetime.now(),
+                        "kingdee_sync_message": _("Read from Kingdee."),
+                    })
+                return "unchanged"
+        if dry_run:
+            return "updated" if bom else "created"
+        stamp = {
+            "code": number,
+            "kingdee_number": number,
+            "kingdee_sync_state": "saved",
+            "kingdee_last_sync_at": fields.Datetime.now(),
+            "kingdee_sync_message": _("Read from Kingdee."),
+        }
+        if bom:
+            bom.write(dict(values, bom_line_ids=[Command.clear()] + lines, **stamp))
+            return "updated"
+        create_values = dict(values, bom_line_ids=lines, **stamp)
+        if workshop:
+            create_values["x_workshop_id"] = workshop.id
+        self.create(create_values)
+        return "created"
+
+    def _kingdee_uom(self, number):
+        """Unit of measure of the account, by the number it carries."""
+        number = (number or "").strip()
+        if not number:
+            return self.env["uom.uom"]
+        return self.env["uom.uom"].with_context(active_test=False).search(
+            [("kingdee_number", "=", number)], limit=1)
+
     @api.model
     def _kingdee_push_boms(self, filter_string="", limit=0, dry_run=False):
         """Save the bills of materials that are not in sync yet, oldest first."""

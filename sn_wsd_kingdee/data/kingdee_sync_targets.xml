@@ -182,5 +182,14 @@
             <field name="model_id" ref="mrp.model_mrp_bom"/>
             <field name="form_id">ENG_BOM</field>
         </record>
+
+        <record id="sync_target_bom_in" model="sn.wsd.kingdee.sync.target">
+            <field name="name">Bills of Materials</field>
+            <field name="module">mrp</field>
+            <field name="direction">in</field>
+            <field name="sequence">10</field>
+            <field name="model_id" ref="mrp.model_mrp_bom"/>
+            <field name="form_id">ENG_BOM</field>
+        </record>
     </data>
 </odoo>

@@ -4422,3 +4422,33 @@ msgstr "推送金蝶：所有物料清单都已同步。"
 msgid "Bills of Materials"
 msgstr "物料清单"
 
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/mrp_bom.py:0
+msgid "unknown parent material %(code)s"
+msgstr "母件物料 %(code)s 在 Odoo 中不存在"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/mrp_bom.py:0
+msgid "unknown component %(code)s"
+msgstr "子项物料 %(code)s 在 Odoo 中不存在"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/mrp_bom.py:0
+msgid "the bill has no component in the account"
+msgstr "金蝶中该物料清单没有子项"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/mrp_bom.py:0
+msgid "Read from Kingdee."
+msgstr "已从金蝶读取。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/mrp_bom.py:0
+msgid "Set a workshop for the company before importing bills of materials: a bill requires one here."
+msgstr "导入物料清单前请先为公司设置车间：物料清单必须指定车间。"
+
