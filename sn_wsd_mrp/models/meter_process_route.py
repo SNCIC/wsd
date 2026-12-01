@@ -1278,27 +1278,29 @@ class ProcessRouteDrawing(models.Model):
             if code:
                 drawing.x_drawing_no = code
 
-    @api.depends('x_drawing_no', 'product_id')
+    @api.depends('x_drawing_no', 'product_id', 'company_id')
     def _compute_product_info(self):
-        """带出产品信息：优先用选中的产品，否则按图号搜索。
+        """Product details of the binding: the selected product first, the
+        drawing-number lookup as a fallback.
 
-        图号是 Char 关联键（product.product.default_code，界面上即"图号"
-        字段），一个图号正常只对应一个产品；多个匹配时取第一条。
+        The drawing number is a Char key on product.product.default_code; one
+        drawing normally matches one product, and the first hit wins. The
+        lookup is restricted to the company of the binding (shared products
+        included). Product reads go through sudo: a stale binding may still
+        point at a product of another company, and a user working in a single
+        company would otherwise get an AccessError for the whole list
+        (reported 2026-12-01). Such a product is treated as missing here.
         """
-        ProductProduct = self.env['product.product']
+        ProductProduct = self.env['product.product'].sudo()
         for drawing in self:
-            if drawing.product_id:
-                product = drawing.product_id
-            else:
-                product = ProductProduct
-                if drawing.x_drawing_no:
-                    product = ProductProduct.search(
-                        [('default_code', '=', drawing.x_drawing_no)],
-                        limit=1,
-                    )
-            drawing.product_name = product.product_tmpl_id.name or False
-            drawing.product_board_side = product.x_board_side or False
-            drawing.product_specification = product.material_specification or False
+            product = drawing.product_id.sudo()
+            if product.company_id and product.company_id != drawing.company_id:
+                product = ProductProduct.browse()
+            if not product and drawing.x_drawing_no:
+                product = ProductProduct.search([
+                    ('default_code', '=', drawing.x_drawing_no),
+                    ('company_id', 'in', [False, drawing.company_id.id]),
+                ], limit=1)
             drawing.product_name = product.product_tmpl_id.name or False
             drawing.product_board_side = product.x_board_side or False
             drawing.product_specification = product.material_specification or False
