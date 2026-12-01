@@ -337,7 +337,7 @@ class MrpBom(models.Model):
             "product_uom_id": (unit or product.uom_id).id,
         }
         lines = []
-        target = {}
+        target = []
         for component in components:
             child = Variant.search([
                 ("default_code", "=", component["code"]),
@@ -347,8 +347,8 @@ class MrpBom(models.Model):
                 raise UserError(_("unknown component %(code)s") % {
                     "code": component["code"]})
             child_unit = self._kingdee_uom(component.get("unit")) or child.uom_id
-            target[(component["code"] or "").strip()] = (
-                round(component["quantity"], 6), child_unit.id)
+            target.append(((component["code"] or "").strip(),
+                           round(component["quantity"], 6), child_unit.id))
             lines.append(Command.create({
                 "product_id": child.id,
                 "product_qty": component["quantity"],
@@ -373,14 +373,17 @@ class MrpBom(models.Model):
         if bom:
             # Nothing to write when the bill here already says what the account
             # says: rewriting 6 000 identical bills would only churn the database.
-            current = {(line.product_id.default_code or "").strip():
-                       (round(line.product_qty or 0, 6), line.product_uom_id.id)
-                       for line in bom.bom_line_ids}
+            # A component may appear twice (two operations of the same item), so the
+            # comparison keeps every row instead of collapsing them by code.
+            current = sorted(((line.product_id.default_code or "").strip(),
+                              round(line.product_qty or 0, 6),
+                              line.product_uom_id.id)
+                             for line in bom.bom_line_ids)
             header_same = (
                 bom.product_tmpl_id.id == product.id
                 and bom.product_uom_id.id == values["product_uom_id"]
                 and abs((bom.product_qty or 0) - values["product_qty"]) < 1e-6)
-            if header_same and current == target:
+            if header_same and current == sorted(target):
                 if not bom.kingdee_number or bom.kingdee_sync_state != "saved":
                     bom.write({
                         "kingdee_number": number,
