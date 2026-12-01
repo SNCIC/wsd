@@ -97,7 +97,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_wizard_form
 msgid "Cancel"
-msgstr ""
+msgstr "取消"
 
 #. module: sn_wsd_notice
 #: model:ir.model.fields.selection,name:sn_wsd_notice.selection__sn_delivery_notice__state__cancel
@@ -494,7 +494,7 @@ msgstr "我的通知单"
 #: model:ir.model.fields,help:sn_wsd_notice.field_sn_notice_mixin__sn_prn_reviewer_id
 #: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice__sn_prn_reviewer_id
 msgid "Name printed on the approval line of the dot-matrix sheet."
-msgstr ""
+msgstr "打印在点阵单据审核栏的人名。"
 
 #. module: sn_wsd_notice
 #: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice__sn_prn_inspector_id
@@ -504,14 +504,14 @@ msgid ""
 "Name printed on the inspection line of the dot-matrix sheet. Kept on the "
 "document rather than read from the quality control, because a sheet is also "
 "printed for the transfers that no inspection covers."
-msgstr ""
+msgstr "打印在点阵单据检验栏的人名。保存在单据上而不是取自质检记录，因为无检验覆盖的调拨也要打印单据。"
 
 #. module: sn_wsd_notice
 #: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice__sn_prn_keeper_id
 #: model:ir.model.fields,help:sn_wsd_notice.field_sn_notice_mixin__sn_prn_keeper_id
 #: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice__sn_prn_keeper_id
 msgid "Name printed on the keeper line of the dot-matrix sheet."
-msgstr ""
+msgstr "打印在点阵单据仓管员栏的人名。"
 
 #. module: sn_wsd_notice
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__activity_date_deadline
@@ -601,7 +601,7 @@ msgstr "该明细随其发货的交货单号，打印在合并单据的明细行
 #: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice__sn_prn_print_count
 msgid ""
 "Number of times the dot-matrix sheet of this document has been printed."
-msgstr ""
+msgstr "本文档点阵单据的打印次数。"
 
 #. module: sn_wsd_notice
 #. odoo-python
@@ -780,7 +780,7 @@ msgstr "备注"
 #: model:ir.model.fields,help:sn_wsd_notice.field_sn_notice_mixin__sn_prn_note
 #: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice__sn_prn_note
 msgid "Remark printed on the dot-matrix sheet of this document."
-msgstr ""
+msgstr "打印在本文档点阵单据上的备注。"
 
 #. module: sn_wsd_notice
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__activity_user_id
@@ -1022,7 +1022,7 @@ msgid ""
 "This is the quantity of product that is planned to be moved.Lowering this "
 "quantity does not generate a backorder.Changing this quantity on assigned "
 "moves affects the product reservation, and should be done with care."
-msgstr ""
+msgstr "计划移动的产品数量。减少该数量不会生成欠单。在已预留的移动上修改该数量会影响产品预留，请谨慎操作。"
 
 #. module: sn_wsd_notice
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_sale_detail_list_notice_buttons
