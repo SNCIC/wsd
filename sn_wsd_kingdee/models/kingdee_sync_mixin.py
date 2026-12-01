@@ -980,6 +980,19 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         return self._kingdee_bill_action("Submit", "submitted", _("Submitted in Kingdee."))
 
     def action_kingdee_audit(self):
+        """Audit the record, submitting it first when the account requires it.
+
+        An un-audited record comes back to a state the account will not audit
+        directly ("请先提交后，再进行审核"): the submit is the step the user would
+        otherwise have to know about.
+        """
+        drafts = self.filtered(
+            lambda record: record.kingdee_sync_state in ("not_synced", "saved"))
+        if drafts:
+            result = drafts.action_kingdee_submit()
+            failed = drafts.filtered(lambda record: record.kingdee_sync_state == "error")
+            if failed:
+                return result
         return self._kingdee_bill_action("Audit", "audited", _("Audited in Kingdee."))
 
     def action_kingdee_unaudit(self):
