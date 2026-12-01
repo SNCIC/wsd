@@ -721,6 +721,15 @@ class TestMesOrder(TransactionCase):
                              ('location_id', '=', line_side.id)]):
             Quant.create({'product_id': component.id,
                           'location_id': line_side.id, 'quantity': qty})
+        # line-side-material-claim: 完工只认本单名下的占用，线边空闲量
+        # 不再算可用量。测试造数比照「领料过账后按实发占用」把线边现有量
+        # 记到本单名下，等价于本单已经领过这批料。
+        quant = Quant.search([('product_id', '=', component.id),
+                              ('location_id', '=', line_side.id)], limit=1)
+        free = quant.quantity - quant.reserved_quantity
+        if free > 0.0001:
+            order._mes_reserve_line_side(
+                component, quant.lot_id, free, line_side)
         return component, line_side
 
     def test_40_complete_to_stock_waits_for_validation(self):
@@ -1581,6 +1590,19 @@ class TestMesOrder(TransactionCase):
         # 系统默认约束拦截：无处理数量不许验证（不建定制拦截）
         with self.assertRaises(UserError):
             receipt.button_validate()
+
+    def test_92b_stock_completion_with_lot_when_printing(self):
+        """勾了「完成后打印物料标签」：成品库路径建单即生成码挂行，
+        不再需要先进收货单点打印。"""
+        order = self._order_with_lot_output(contract_no='HT2026-089')
+        self._stock_line_side(order)
+        order.action_complete(1.0, 'stock', print_labels=True)
+        receipt = order.picking_ids.filtered(lambda p: p.state != 'cancel')
+        self.assertNotEqual(receipt.state, 'done')
+        lines = receipt.move_ids.move_line_ids
+        self.assertTrue(lines, 'the batch must be generated with the receipt')
+        self.assertTrue(lines.lot_id, 'the receipt line must carry the SN')
+        self.assertAlmostEqual(sum(lines.mapped('quantity')), 1.0)
 
     def test_93_sn_sequence_increments(self):
         """全局序列复用来料：两次完工序号递增、码唯一。"""

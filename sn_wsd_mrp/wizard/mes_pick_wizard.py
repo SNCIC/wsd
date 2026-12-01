@@ -32,6 +32,18 @@ class MesPickWizard(models.TransientModel):
         string='Mode', required=True, default='normal',
     )
     qty_this = fields.Float(string='Quantity To Pick')
+    use_line_side = fields.Boolean(
+        string='Use Line-side Stock First', default=True,
+        help='Claim free line-side stock of this workshop first and only '
+             'issue the shortfall from the warehouse. Uncheck to issue '
+             'everything from the warehouse (e.g. the on-hand batches are not '
+             'usable).',
+    )
+    line_side_preview = fields.Text(
+        string='Line-side Preview', compute='_compute_line_side_preview',
+        help='Per component: demand, how much can be claimed from the line '
+             'side, and how much has to come from the warehouse.',
+    )
     over_reason = fields.Text(
         string='Supplement Reason',
         help='Why is material needed (consumption make-up, shortage, ...)? '
@@ -61,6 +73,25 @@ class MesPickWizard(models.TransientModel):
                 lines = lines.filtered(
                     lambda l: l.x_board_side == wizard.mes_order_id.x_side)
             wizard.bom_product_ids = lines.mapped('product_id') if lines else False
+
+    @api.depends('mes_order_id', 'qty_this', 'use_line_side', 'mode')
+    def _compute_line_side_preview(self):
+        for wizard in self:
+            order = wizard.mes_order_id
+            if not order or wizard.mode != 'normal' or not wizard.use_line_side \
+                    or wizard.qty_this <= 0:
+                wizard.line_side_preview = False
+                continue
+            rows = order._mes_line_side_preview(wizard.qty_this)
+            if not rows:
+                wizard.line_side_preview = False
+                continue
+            lines = ['%-18s %10s %10s %10s' % (
+                _('Component'), _('Demand'), _('Line-side'), _('Warehouse'))]
+            for name, demand, claim, lead in rows:
+                lines.append('%-18s %10.2f %10.2f %10.2f' % (
+                    name[:18], demand, claim, lead))
+            wizard.line_side_preview = '\n'.join(lines)
 
     @api.onchange('mes_order_id')
     def _onchange_mes_order_id(self):
@@ -100,19 +131,26 @@ class MesPickWizard(models.TransientModel):
             raise ValidationError(_(
                 'Over-picking: only %(remaining)s unit(s) remain on %(order)s.',
                 remaining=order.planned_qty - order.picked_qty, order=order.name))
-        picking = order.action_generate_picking(qty_this=self.qty_this)
+        picking = order.action_generate_picking(
+            qty_this=self.qty_this, use_line_side=self.use_line_side)
+        if not picking:
+            return self._notify_picking_created(_(
+                'All components were covered by line-side stock: no '
+                'requisition was needed. %(qty)s unit(s) of %(order)s are now '
+                'claimed on the line side.',
+                qty=self.qty_this, order=order.name), title=_('Claimed'))
         return self._notify_picking_created(_(
             'Picking %(name)s created for %(qty)s unit(s) of %(order)s.',
             name=picking.name, qty=self.qty_this, order=order.name))
 
-    def _notify_picking_created(self, message):
+    def _notify_picking_created(self, message, title=None):
         """右上角成功提示（与排产/设备向导同款），随后关闭向导。"""
         return {
             'type': 'ir.actions.client',
             'tag': 'display_notification',
             'params': {
                 'type': 'success',
-                'title': _('Picking Created'),
+                'title': title or _('Picking Created'),
                 'message': message,
                 'next': {'type': 'ir.actions.act_window_close'},
             },

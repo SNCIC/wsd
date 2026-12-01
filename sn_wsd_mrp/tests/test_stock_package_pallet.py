@@ -127,11 +127,15 @@ class TestStockPackagePallet(TransactionCase):
         order.leave_station(serial, 'ok')
         self.assertEqual(order.x_output_qty, 1.0)
         component = mo.bom_id.bom_line_ids.product_id
+        line_side = self.workshop.component_location_id
         self.env['stock.quant'].create({
             'product_id': component.id,
-            'location_id': self.workshop.component_location_id.id,
+            'location_id': line_side.id,
             'quantity': 100,
         })
+        # line-side-material-claim: 完工只认本单名下的占用，线边空闲量
+        # 不再算可用量。造数比照「领料过账后按实发占用」记到本单名下。
+        order._mes_reserve_line_side(component, False, 100, line_side)
         return order
 
     def _pack_and_close(self, order, carton_no, pallet_no):

@@ -89,12 +89,23 @@ class TestBackflushFallback(TransactionCase):
             'product_id': product.id, 'product_qty': bom_qty,
             'bom_id': bom.id, 'company_id': self.company.id,
         })
-        return self.env['sn.wsd.mes.order'].create({
+        order = self.env['sn.wsd.mes.order'].create({
             'production_id': mo.id,
             'production_line_id': self.line.id,
             'date_plan': fields.Date.today(),
             'planned_qty': bom_qty,
         })
+        # line-side-material-claim: 完工只认本单名下占用，线边空闲量不再
+        # 算可用量。测试先造线边库存再建单，这里把现有空闲量记到本单名下，
+        # 等价于「领料过账后按实发占用」。
+        for quant in self.env['stock.quant'].search([
+                ('location_id', '=', self.line_side.id),
+                ('quantity', '>', 0)]):
+            free = quant.quantity - quant.reserved_quantity
+            if free > 0.0001:
+                order._mes_reserve_line_side(
+                    quant.product_id, quant.lot_id, free, self.line_side)
+        return order
 
     def _component(self, name, tracking='lot'):
         return self.env['product.product'].create({

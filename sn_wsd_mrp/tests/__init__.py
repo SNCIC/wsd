@@ -15,3 +15,5 @@ from . import test_process_document
 from . import test_route_graph_edit
 from . import test_process_section
 from . import test_mo_sn_segment
+from . import test_line_side_claim
+from . import test_mes_order_unlink

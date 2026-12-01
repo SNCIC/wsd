@@ -242,14 +242,17 @@ class TestLineSideMoReservation(TransactionCase):
         self.assertAlmostEqual(quant.quantity, 4.0)
         self.assertAlmostEqual(quant.reserved_quantity, 0.0,
                                 msg='MO closure must free the leftover coil')
-        # 剩卷回流共享池：新 MO 的建留（只在 child_of 线边找料）可直接
-        # 占用回流的自由量——B 单验证后自身送达 8 + 回流 4 全部占给 B
+        # 剩卷回流空闲池（line-side-material-claim）：新单领料时先划归这批
+        # 回流的 4 颗，差额 4 颗才从仓库领，占用合计 8（不再额外多占 4）
         mo_b = self._make_mo()
         order_b = self._make_order(mo_b, 4)
-        self._deliver(order_b)
+        picking_b = self._deliver(order_b)
         self.assertAlmostEqual(
-            self._mo_reserved(order_b, self.component), 12.0,
-            msg='the released leftover must be claimable by a new order')
+            self._mo_reserved(order_b, self.component), 8.0,
+            msg='new order claims the leftover then pulls the shortfall')
+        self.assertAlmostEqual(
+            sum(picking_b.x_claim_line_ids.mapped('quantity')), 4.0,
+            msg='the released leftover must be claimable from the line side')
 
     # --- A5b: 报废扣线边后按量减留 ---
     def test_06_scrap_releases_reservation(self):
