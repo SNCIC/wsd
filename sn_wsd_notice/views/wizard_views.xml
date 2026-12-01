@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sn_delivery_notice_wizard_form" model="ir.ui.view">
+        <field name="name">sn.delivery.notice.wizard.form</field>
+        <field name="model">sn.delivery.notice.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Create Delivery Notice">
+                <group>
+                    <group>
+                        <field name="keeper_user_id"
+                               widget="many2one_avatar_user"/>
+                        <field name="date_delivery"/>
+                    </group>
+                    <group>
+                        <field name="note"/>
+                    </group>
+                </group>
+                <field name="warning" invisible="not warning"/>
+                <field name="line_ids">
+                    <list editable="bottom" create="false" delete="true">
+                        <field name="picking_name" string="Delivery No."/>
+                        <field name="product_code"/>
+                        <field name="product_name"/>
+                        <field name="material_specification"/>
+                        <field name="product_uom_id" options="{'no_open': True}"/>
+                        <field name="product_uom_qty" string="Ordered"/>
+                        <field name="quantity"/>
+                        <field name="note"/>
+                        <field name="move_id" column_invisible="1"/>
+                        <field name="sale_line_id" column_invisible="1"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_create" type="object"
+                            string="Create Notice" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_sn_transfer_notice_wizard_form" model="ir.ui.view">
+        <field name="name">sn.transfer.notice.wizard.form</field>
+        <field name="model">sn.transfer.notice.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Create Transfer Notice">
+                <group>
+                    <group>
+                        <field name="keeper_user_id"
+                               widget="many2one_avatar_user"/>
+                        <field name="source_location_id"
+                               options="{'no_create': True}"/>
+                        <field name="destination_location_id"
+                               options="{'no_create': True}"/>
+                        <field name="date_transfer"/>
+                    </group>
+                    <group>
+                        <field name="note"/>
+                    </group>
+                </group>
+                <field name="warning" invisible="not warning"/>
+                <field name="line_ids">
+                    <list editable="bottom" create="false" delete="true">
+                        <field name="product_code"/>
+                        <field name="product_name"/>
+                        <field name="material_specification"/>
+                        <field name="product_uom_id" options="{'no_open': True}"/>
+                        <field name="product_uom_qty" string="Ordered"/>
+                        <field name="quantity"/>
+                        <field name="note"/>
+                        <field name="sale_line_id" column_invisible="1"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_create" type="object"
+                            string="Create Notice" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,302 @@
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError, ValidationError
+from odoo.tools.float_utils import float_compare
+
+
+class SnDeliveryNotice(models.Model):
+    """Notice the sales staff sends to the warehouse for a shipment.
+
+    The sales staff selects the order lines to ship in the order details, the
+    notice groups the deliveries of those lines and the keeper validates them
+    in one action: the quantities are set on the delivery moves and the
+    deliveries are done, whatever the number of delivery orders they belong to.
+    """
+
+    _name = 'sn.delivery.notice'
+    _description = 'Sales Delivery Notice'
+    _inherit = ['sn.notice.mixin']
+
+    _sn_sequence_code = 'sn.delivery.notice'
+    _sn_print_route = '/sn_wsd_notice/delivery_notice/prn'
+
+    partner_id = fields.Many2one(
+        comodel_name='res.partner',
+        string='Customer',
+        required=True,
+        check_company=True,
+        tracking=True,
+        help='Customer of the order lines of the notice. One notice carries '
+             'the lines of one customer only, so the sheet it prints has one '
+             'signature.',
+    )
+    sale_order_id = fields.Many2one(
+        comodel_name='sale.order',
+        string='Sale Order',
+        compute='_compute_sale_order_id',
+        store=True,
+        help='Order of the lines of the notice, when they all belong to the '
+             'same order.',
+    )
+    date_delivery = fields.Date(
+        string='Delivery Date',
+        default=fields.Date.context_today,
+    )
+    line_ids = fields.One2many(
+        comodel_name='sn.delivery.notice.line',
+        inverse_name='notice_id',
+        string='Delivery Lines',
+        copy=True,
+    )
+    picking_ids = fields.Many2many(
+        comodel_name='stock.picking',
+        string='Delivery Orders',
+        compute='_compute_picking_ids',
+        store=True,
+        help='Delivery orders of the notice lines: the notice validates the '
+             'lines of all of them in one action.',
+    )
+    picking_count = fields.Integer(
+        string='Deliveries',
+        compute='_compute_picking_count',
+    )
+
+    @api.depends('picking_ids')
+    def _compute_picking_count(self):
+        for notice in self:
+            notice.picking_count = len(notice.picking_ids)
+
+    @api.depends('line_ids.sale_line_id')
+    def _compute_sale_order_id(self):
+        for notice in self:
+            orders = notice.line_ids.sudo().sale_line_id.order_id
+            notice.sale_order_id = orders if len(orders) == 1 else False
+
+    @api.depends('line_ids.picking_id')
+    def _compute_picking_ids(self):
+        for notice in self:
+            notice.picking_ids = notice.line_ids.picking_id
+
+    def _sn_check_before_confirm(self):
+        super()._sn_check_before_confirm()
+        lines = self.line_ids
+        done_lines = lines.filtered(
+            lambda line: line.move_id.state in ('done', 'cancel'))
+        if done_lines:
+            raise UserError(_(
+                'The following deliveries are already done or cancelled: '
+                '%(lines)s',
+                lines=', '.join(done_lines.mapped('picking_name')),
+            ))
+        if not lines.filtered(lambda line: line.quantity > 0):
+            raise UserError(_(
+                'Set a quantity on at least one line of the notice %(name)s.',
+                name=self.name,
+            ))
+
+    def _sn_check_validate(self):
+        super()._sn_check_validate()
+        for line in self.line_ids:
+            if not line.move_id or line.move_id.state in ('done', 'cancel'):
+                raise UserError(_(
+                    'The delivery of %(product)s is already done or '
+                    'cancelled.',
+                    product=line.product_id.display_name,
+                ))
+            demand = line.move_id.product_uom_qty
+            rounding = line.product_uom_id.rounding or 0.01
+            if line.quantity and float_compare(
+                    line.quantity, demand, precision_rounding=rounding) > 0:
+                raise UserError(_(
+                    'Line %(product)s: the quantity to deliver (%(quantity)s) '
+                    'is above the ordered quantity (%(demand)s).',
+                    product=line.product_id.display_name,
+                    quantity=line.quantity,
+                    demand=demand,
+                ))
+
+    # ------------------------------------------------------------------
+    # Data of the consolidated sheet
+    # ------------------------------------------------------------------
+    def _sn_get_prn_rows(self):
+        """Rows of the consolidated sheet, in the order of the deliveries."""
+        self.ensure_one()
+        rows = []
+        lines = self.line_ids.sorted(
+            lambda line: (line.picking_name or '', line.sequence, line.id))
+        for index, line in enumerate(lines, start=1):
+            rows.append({
+                'sequence': index,
+                'delivery': line.picking_name or '',
+                'product_name': line.product_name or '',
+                'specification': line.material_specification or '',
+                'uom': line.product_uom_id.name or '',
+                'quantity': self._sn_prn_number(line.quantity),
+                'note': line.note or '',
+            })
+        return rows
+
+    def _sn_get_prn_total(self):
+        """Total quantity of the notice, printed in the total row."""
+        self.ensure_one()
+        return self._sn_prn_number(sum(self.line_ids.mapped('quantity')))
+
+
+class SnDeliveryNoticeLine(models.Model):
+    """One delivery line of the notice, read on a delivery move.
+
+    The line is kept on the stock move rather than on the sale order line: an
+    order line delivered in several deliveries gives one notice line per
+    delivery, which is what lets one notice cover several delivery orders.
+    """
+
+    _name = 'sn.delivery.notice.line'
+    _description = 'Sales Delivery Notice Line'
+    _order = 'notice_id, sequence, id'
+    _check_company_auto = True
+
+    notice_id = fields.Many2one(
+        comodel_name='sn.delivery.notice',
+        string='Notice',
+        required=True,
+        ondelete='cascade',
+        index=True,
+    )
+    sequence = fields.Integer(string='Sequence', default=10)
+    company_id = fields.Many2one(
+        comodel_name='res.company',
+        string='Company',
+        related='notice_id.company_id',
+        store=True,
+        index=True,
+    )
+    move_id = fields.Many2one(
+        comodel_name='stock.move',
+        string='Delivery Move',
+        required=True,
+        ondelete='restrict',
+        check_company=True,
+        index=True,
+    )
+    sale_line_id = fields.Many2one(
+        comodel_name='sale.order.line',
+        string='Order Line',
+        ondelete='restrict',
+        index=True,
+    )
+    picking_id = fields.Many2one(
+        comodel_name='stock.picking',
+        string='Delivery Order',
+        related='move_id.picking_id',
+        store=True,
+        index=True,
+    )
+    picking_name = fields.Char(
+        string='Delivery No.',
+        related='picking_id.name',
+        store=True,
+        help='Number of the delivery order the line is shipped with. Printed '
+             'on the line of the consolidated sheet.',
+    )
+    product_id = fields.Many2one(
+        comodel_name='product.product',
+        string='Product',
+        related='move_id.product_id',
+        store=True,
+    )
+    product_code = fields.Char(
+        string='Product Code',
+        related='product_id.default_code',
+        store=True,
+    )
+    product_name = fields.Char(
+        string='Product Name',
+        related='product_id.name',
+    )
+    material_specification = fields.Char(
+        string='Specification',
+        related='product_id.material_specification',
+        store=True,
+    )
+    product_uom_id = fields.Many2one(
+        comodel_name='uom.uom',
+        string='Unit',
+        related='move_id.product_uom',
+        store=True,
+    )
+    product_uom_qty = fields.Float(
+        string='Ordered',
+        related='move_id.product_uom_qty',
+        store=True,
+        help='Quantity ordered on the delivery move.',
+    )
+    quantity = fields.Float(
+        string='Deliver Now',
+        digits='Product Unit',
+        default=0.0,
+        help='Quantity the keeper validates on this line. Left below the '
+             'ordered quantity, the rest stays on a backorder delivery.',
+    )
+    done_quantity = fields.Float(
+        string='Delivered',
+        compute='_compute_done_quantity',
+        help='Quantity actually booked on the line once the notice is '
+             'validated.',
+    )
+    note = fields.Char(string='Remark')
+
+    _move_uniq = models.Constraint(
+        'unique(notice_id, move_id)',
+        'A delivery line can be carried by its notice once only.',
+    )
+
+    @api.depends('move_id.quantity', 'move_id.state')
+    def _compute_done_quantity(self):
+        for line in self:
+            move = line.sudo().move_id
+            line.done_quantity = move.quantity if move else 0.0
+
+    @api.constrains('notice_id', 'sale_line_id')
+    def _check_same_customer(self):
+        for line in self:
+            order = line.sudo().sale_line_id.order_id
+            notice = line.notice_id
+            if not order:
+                continue
+            if (notice.partner_id
+                    and order.partner_id.commercial_partner_id
+                    != notice.partner_id.commercial_partner_id):
+                raise ValidationError(_(
+                    'The order line %(line)s belongs to the customer '
+                    '%(customer)s, not to %(notice_customer)s: one notice '
+                    'carries the lines of one customer.',
+                    line=line.sale_line_id.display_name,
+                    customer=order.partner_id.display_name,
+                    notice_customer=notice.partner_id.display_name,
+                ))
+            if notice.company_id and order.company_id != notice.company_id:
+                raise ValidationError(_(
+                    'The order line %(line)s belongs to the company '
+                    '%(company)s, not to %(notice_company)s.',
+                    line=line.sale_line_id.display_name,
+                    company=order.company_id.display_name,
+                    notice_company=notice.company_id.display_name,
+                ))
+
+    @api.constrains('move_id', 'notice_id')
+    def _check_move_notice(self):
+        for line in self:
+            if not line.move_id:
+                continue
+            other = self.sudo().search_count([
+                ('id', '!=', line.id),
+                ('move_id', '=', line.move_id.id),
+                ('notice_id', '!=', line.notice_id.id),
+                ('notice_id.state', 'in', ('draft', 'confirmed')),
+            ])
+            if other:
+                raise ValidationError(_(
+                    'The delivery of %(product)s is already carried by '
+                    'another notice. Cancel that notice before shipping the '
+                    'line again.',
+                    product=line.product_id.display_name,
+                ))

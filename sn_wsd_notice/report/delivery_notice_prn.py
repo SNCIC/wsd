@@ -1,0 +1,148 @@
+"""ESC/P dot-matrix output of the consolidated sales delivery note.
+
+One 135 mm band of the 241 mm continuous form per sheet, the pitch of the
+sales delivery sheet: the notice is printed on the same paper the deliveries
+leave on. The sheet consolidates the lines of several delivery orders on one
+form, so the column of the delivery number tells the customer which delivery
+each row belongs to. Six materials are printed per band and the table keeps the
+height of the form; a longer notice continues on the next band.
+"""
+from odoo.addons.sn_wsd_prn.escp import (
+    BAND_MM_135, CELL_PADDING_MM, HORIZONTAL_DPI, INK, PRINTABLE_MM_135, Sheet,
+    mm, rule, stream)
+from odoo.addons.sn_wsd_sale.models.stock_picking_prn import (
+    SN_SALES_DELIVERY_TERMS)
+
+from ..models.notice_mixin import SN_NOTICE_PRN_ROWS
+
+# Item rows of the sheet: one band carries six materials, as the delivery form.
+ITEM_ROWS = SN_NOTICE_PRN_ROWS
+
+TITLE_MM = 2
+META_MM = 14
+NOTE_MM = 20.5
+TABLE_TOP_MM = 26
+HEAD_HEIGHT_MM = 6
+ITEM_HEIGHT_MM = 8.5
+TOTAL_HEIGHT_MM = 6
+TERMS_MM = 91
+TERMS_STEP_MM = 3.4
+SIGNATURE_MM = 104
+
+LOGO_LEFT_MM = 5
+LOGO_TOP_MM = 2
+LOGO_WIDTH_MM = 42
+LOGO_HEIGHT_MM = 11
+
+META_DATE_MM = 95
+META_NUMBER_MM = 152
+SIGNATURE_COLUMNS_MM = (5, 90, 150)
+
+COLUMNS = (
+    (0.05, 'No.'),
+    (0.14, 'Delivery No.'),
+    (0.27, 'Product Name'),
+    (0.28, 'Specification'),
+    (0.07, 'Unit'),
+    (0.09, 'Quantity'),
+    (0.10, 'Remark'),
+)
+TOTAL_QUANTITY_COLUMN = 5
+
+
+def _date_text(value):
+    """Date of the sheet as the paper forms write it: 2026/11/6."""
+    return value.strftime('%Y/%m/%d') if value else ''
+
+
+def _draw_band(notice, rows, is_last, page, page_count, translate):
+    """Draw one 135 mm band of the consolidated delivery note."""
+    sheet = Sheet(BAND_MM_135, PRINTABLE_MM_135)
+
+    company = notice.company_id
+    sheet.logo(LOGO_LEFT_MM, LOGO_TOP_MM, company.logo,
+               LOGO_WIDTH_MM, LOGO_HEIGHT_MM)
+    sheet.title('%s  %s' % (company.name or '',
+                            translate('Sales Delivery Note')))
+
+    customer = notice.partner_id.display_name or ''
+    sheet.text(5, META_MM, '%s%s' % (translate('Customer:'), customer))
+    sheet.text(META_DATE_MM, META_MM,
+               '%s%s' % (translate('Business Date:'),
+                         _date_text(notice.date_delivery)))
+    sheet.text(META_NUMBER_MM, META_MM,
+               '%s%s' % (translate('Delivery Note No.:'), notice.name or ''))
+    sheet.text(5, NOTE_MM, '%s%s' % (
+        translate('Summary:'), notice._sn_get_remark()))
+
+    values = [(
+        row['sequence'],
+        row['delivery'],
+        row['product_name'],
+        row['specification'],
+        row['uom'],
+        row['quantity'],
+        row['note'],
+    ) for row in rows]
+    values += sheet.blank_rows(len(COLUMNS), ITEM_ROWS - len(values))
+
+    # The headers are messages of this module: they are translated here, in the
+    # frame of the module that owns them.
+    columns = tuple((share, translate(label)) for share, label in COLUMNS)
+    geometry = sheet.table(
+        TABLE_TOP_MM, HEAD_HEIGHT_MM, ITEM_HEIGHT_MM, columns, values,
+        extra_height_mm=TOTAL_HEIGHT_MM if is_last else 0.0)
+
+    if is_last:
+        bounds = geometry['bounds']
+        total_y = (geometry['body_bottom'] + geometry['table_bottom']) // 2
+        # The total row spans the columns up to the quantity and keeps the
+        # rules of the quantity and the remark columns, as on the paper form.
+        for column in (TOTAL_QUANTITY_COLUMN, TOTAL_QUANTITY_COLUMN + 1):
+            x = bounds[column]
+            sheet.draw.line([(x, geometry['body_bottom']),
+                             (x, geometry['table_bottom'])],
+                            fill=INK, width=rule(HORIZONTAL_DPI))
+        sheet.draw.text((sheet.left + mm(CELL_PADDING_MM), total_y),
+                        translate('Total:'), font=sheet.body_font, fill=INK,
+                        anchor='lm')
+        sheet.draw.text(
+            (bounds[TOTAL_QUANTITY_COLUMN + 1] - mm(CELL_PADDING_MM), total_y),
+            notice._sn_get_prn_total(),
+            font=sheet.body_font, fill=INK, anchor='rm')
+
+        # Terms of the delivery under the table: the customer signs against
+        # them, so they are the terms of the delivery sheet itself.
+        for index, term in enumerate(SN_SALES_DELIVERY_TERMS):
+            sheet.draw.text(
+                (sheet.left, mm(TERMS_MM + index * TERMS_STEP_MM)),
+                translate(term), font=sheet.small_font, fill=INK, anchor='la')
+
+    sign_y = mm(SIGNATURE_MM)
+    issued_left, page_left, customer_left = (
+        mm(value) for value in SIGNATURE_COLUMNS_MM)
+    sheet.draw.text((issued_left, sign_y),
+                    '%s%s' % (translate('Issued by:'),
+                              notice.create_uid.name or ''),
+                    font=sheet.body_font, fill=INK, anchor='la')
+    sheet.draw.text(
+        (page_left, sign_y),
+        translate('Page %(page)d of %(total)d', page=page, total=page_count),
+        font=sheet.body_font, fill=INK, anchor='la')
+    sheet.draw.text((customer_left, sign_y),
+                    translate('Customer Signature (Stamp):'),
+                    font=sheet.body_font, fill=INK, anchor='la')
+
+    return sheet.band()
+
+
+def render_delivery_notices(notices):
+    """ESC/P bytes of the consolidated delivery notes."""
+    translate = notices.env._
+    bands = []
+    for notice in notices:
+        pages = notice._sn_get_prn_pages()
+        for page, rows in enumerate(pages, start=1):
+            bands.append(_draw_band(notice, rows, page == len(pages), page,
+                                    len(pages), translate))
+    return stream(bands, PRINTABLE_MM_135, 'sales delivery notice')

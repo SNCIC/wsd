@@ -1,0 +1,17 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sn_delivery_notice_salesman,Delivery notice salesman,model_sn_delivery_notice,sales_team.group_sale_salesman,1,1,1,0
+access_sn_delivery_notice_stock_user,Delivery notice stock user,model_sn_delivery_notice,stock.group_stock_user,1,1,1,0
+access_sn_delivery_notice_stock_manager,Delivery notice stock manager,model_sn_delivery_notice,stock.group_stock_manager,1,1,1,1
+access_sn_delivery_notice_line_salesman,Delivery notice line salesman,model_sn_delivery_notice_line,sales_team.group_sale_salesman,1,1,1,0
+access_sn_delivery_notice_line_stock_user,Delivery notice line stock user,model_sn_delivery_notice_line,stock.group_stock_user,1,1,1,0
+access_sn_delivery_notice_line_stock_manager,Delivery notice line stock manager,model_sn_delivery_notice_line,stock.group_stock_manager,1,1,1,1
+access_sn_transfer_notice_salesman,Transfer notice salesman,model_sn_transfer_notice,sales_team.group_sale_salesman,1,1,1,0
+access_sn_transfer_notice_stock_user,Transfer notice stock user,model_sn_transfer_notice,stock.group_stock_user,1,1,1,0
+access_sn_transfer_notice_stock_manager,Transfer notice stock manager,model_sn_transfer_notice,stock.group_stock_manager,1,1,1,1
+access_sn_transfer_notice_line_salesman,Transfer notice line salesman,model_sn_transfer_notice_line,sales_team.group_sale_salesman,1,1,1,0
+access_sn_transfer_notice_line_stock_user,Transfer notice line stock user,model_sn_transfer_notice_line,stock.group_stock_user,1,1,1,0
+access_sn_transfer_notice_line_stock_manager,Transfer notice line stock manager,model_sn_transfer_notice_line,stock.group_stock_manager,1,1,1,1
+access_sn_delivery_notice_wizard_user,Delivery notice wizard user,model_sn_delivery_notice_wizard,base.group_user,1,1,1,1
+access_sn_delivery_notice_wizard_line_user,Delivery notice wizard line user,model_sn_delivery_notice_wizard_line,base.group_user,1,1,1,1
+access_sn_transfer_notice_wizard_user,Transfer notice wizard user,model_sn_transfer_notice_wizard,base.group_user,1,1,1,1
+access_sn_transfer_notice_wizard_line_user,Transfer notice wizard line user,model_sn_transfer_notice_wizard_line,base.group_user,1,1,1,1
