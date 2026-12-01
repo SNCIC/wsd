@@ -248,11 +248,11 @@ class MrpBom(models.Model):
         with the reason: creating it with a missing item would be a bill nobody can
         produce from.
         """
-        self = self.with_context(sn_kingdee_syncing=True)
+        self = self.with_context(sn_kingdee_syncing=True, active_test=False)
         company = self.env.company
         client = self.env[CLIENT_MODEL]
         summary = {"read": 0, "created": 0, "updated": 0, "unchanged": 0,
-                   "skipped": 0, "failed": 0, "errors": []}
+                   "archived": 0, "skipped": 0, "failed": 0, "errors": []}
         component_filter = filter_string
 
         headers = list(client.iter_bill_query(
@@ -358,6 +358,18 @@ class MrpBom(models.Model):
             raise UserError(_("the bill has no component in the account"))
 
         bom = self.search([("code", "=", number)], limit=1)
+        if not bom:
+            # A bill here whose reference does not follow the account convention is
+            # adopted when it is the only bill of that product: the account names it,
+            # so its number becomes this one instead of a second bill appearing.
+            same_product = self.search([("product_tmpl_id", "=", product.id)])
+            if (len(same_product) == 1
+                    and not BOM_NUMBER_PATTERN.match((same_product.code or "").strip())):
+                bom = same_product
+        if bom and not bom.active:
+            summary_archived = True
+        else:
+            summary_archived = False
         if bom:
             # Nothing to write when the bill here already says what the account
             # says: rewriting 6 000 identical bills would only churn the database.
@@ -376,7 +388,7 @@ class MrpBom(models.Model):
                         "kingdee_last_sync_at": fields.Datetime.now(),
                         "kingdee_sync_message": _("Read from Kingdee."),
                     })
-                return "unchanged"
+                return "archived" if summary_archived else "unchanged"
         if dry_run:
             return "updated" if bom else "created"
         stamp = {
@@ -387,8 +399,9 @@ class MrpBom(models.Model):
             "kingdee_sync_message": _("Read from Kingdee."),
         }
         if bom:
-            bom.write(dict(values, bom_line_ids=[Command.clear()] + lines, **stamp))
-            return "updated"
+            bom.with_context(active_test=False).write(
+                dict(values, bom_line_ids=[Command.clear()] + lines, **stamp))
+            return "archived" if summary_archived else "updated"
         create_values = dict(values, bom_line_ids=lines, **stamp)
         if workshop:
             create_values["x_workshop_id"] = workshop.id
