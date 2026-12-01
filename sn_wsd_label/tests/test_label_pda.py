@@ -184,4 +184,6 @@ class TestLabelPda(TransactionCase):
         menu = self.env.ref('sn_wsd_label.menu_label_print_screen')
         self.assertEqual(
             menu.parent_id, self.env.ref('sn_wsd_label.menu_label_center'))
-        self.assertIn(self.env.ref('base.group_user'), menu.group_ids)
+        # 自定义模型访问已从内部用户角色移到业务组（security 提交
+        # 81e9f5c），菜单随之只对制造用户开放
+        self.assertIn(self.env.ref('mrp.group_mrp_user'), menu.group_ids)

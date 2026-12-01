@@ -10,4 +10,15 @@
     <menuitem id="menu_label_print_screen" name="Label Print" sequence="5"
               parent="menu_label_center" action="action_label_print_screen"
               groups="mrp.group_mrp_user,-base.group_user"/>
+
+    <!-- PDA document lot label print screen: scan a picking or MES order,
+         list its lot lines and batch-print or reprint via PrintServer APP. -->
+    <record id="action_label_doc_screen" model="ir.actions.client">
+        <field name="name">Document Labels</field>
+        <field name="tag">sn_wsd_label.label_doc_screen</field>
+    </record>
+
+    <menuitem id="menu_label_doc_screen" name="Document Labels" sequence="6"
+              parent="menu_label_center" action="action_label_doc_screen"
+              groups="mrp.group_mrp_user"/>
 </odoo>
