@@ -8,12 +8,8 @@ import { Component, onWillStart, useChildSubEnv, useState } from "@odoo/owl";
 import { useBus } from "@web/core/utils/hooks";
 import { SearchBar } from "@web/search/search_bar/search_bar";
 import { SearchModel } from "@web/search/search_model";
+import { useSetupAction } from "@web/search/action_hook";
 import { user } from "@web/core/user";
-
-// the page survives a round-trip through a record form: the whole
-// state snapshot rides in sessionStorage under this key and is
-// restored on the next mount instead of starting empty
-const STATE_KEY = "eip_work_order_overview_state";
 
 // the detail search area searches the records of the open detail
 const TAB_MODELS = {
@@ -122,9 +118,13 @@ export class WorkOrderOverview extends Component {
                 expanded: {},
             },
         });
-        if (!this._restoreState()) {
-            this.state.isManager = false;
-        }
+        this._restoreState(this.props.state);
+        // Preserve state across breadcrumb round-trips (e.g. opening a
+        // record form or skeleton list and coming back), while starting
+        // clean on a fresh menu open / URL load / page reload.
+        useSetupAction({
+            getLocalState: () => this._exportState(),
+        });
         this.tabLabels = {
             pass: _t("Process Steps"),
             raw: _t("Raw Material Inspection"),
@@ -530,44 +530,60 @@ export class WorkOrderOverview extends Component {
     // overview (single call, summary of every tab)
     // ------------------------------------------------------------------
 
-    /** Snapshot the mutable state (called before every paint). */
-    persistState() {
-        try {
-            sessionStorage.setItem(
-                STATE_KEY,
-                JSON.stringify({
-                    term: this.state.term,  // the typed work order
-                    workOrderNo: this.state.workOrderNo,
-                    activeTab: this.state.activeTab,
-                    header: this.state.header,
-                    tabs: this.state.tabs,
-                    pass: this.state.pass,
-                    raw: this.state.raw,
-                    pack: this.state.pack,
-                    ship: this.state.ship,
-                    reportCount: this.state.reportCount,
-                    detail: this.state.detail,
-                    gapData: this.state.gap.data,
-                }));
-        } catch {
-            // storage full / unavailable: the page just loses its
-            // state on navigation, nothing breaks
+    /** Snapshot mutable state for the action controller stack so
+     * breadcrumb round-trips restore the page, while fresh opens start
+     * empty. */
+    _exportState() {
+        if (!this.state.workOrderNo) {
+            return {};
         }
+        const detail = this.state.detail
+            ? JSON.parse(JSON.stringify({
+                ...this.state.detail,
+                loading: false,
+            }))
+            : null;
+        return JSON.parse(JSON.stringify({
+            term: this.state.term,
+            workOrderNo: this.state.workOrderNo,
+            activeTab: this.state.activeTab,
+            header: this.state.header,
+            tabs: this.state.tabs,
+            pass: this.state.pass,
+            raw: this.state.raw,
+            pack: this.state.pack,
+            ship: this.state.ship,
+            reportCount: this.state.reportCount,
+            detail,
+            gap: {
+                data: this.state.gap.data,
+                view: this.state.gap.view,
+                expanded: this.state.gap.expanded,
+            },
+        }));
     }
 
-    _restoreState() {
-        let saved = null;
-        try {
-            saved = JSON.parse(sessionStorage.getItem(STATE_KEY) || "null");
-        } catch {
-            saved = null;
-        }
+    _restoreState(saved) {
         if (!saved || !saved.workOrderNo) {
             return false;
         }
-        Object.assign(this.state, saved);
+        this.state.term = saved.term || saved.workOrderNo;
+        this.state.workOrderNo = saved.workOrderNo;
+        this.state.activeTab = saved.activeTab || "";
+        this.state.header = saved.header || {};
+        this.state.tabs = saved.tabs || [];
+        this.state.pass = saved.pass || [];
+        this.state.raw = saved.raw || [];
+        this.state.pack = saved.pack || [];
+        this.state.ship = saved.ship || [];
+        this.state.reportCount = saved.reportCount || 0;
+        this.state.detail = saved.detail || null;
+        if (saved.gap) {
+            this.state.gap.data = saved.gap.data || null;
+            this.state.gap.view = saved.gap.view || "code";
+            this.state.gap.expanded = saved.gap.expanded || {};
+        }
         this.state.loading = false;
-        this.state.gap.data = saved.gapData || null;
         return true;
     }
 
@@ -596,7 +612,6 @@ export class WorkOrderOverview extends Component {
                 return;
             }
             this.state.workOrderNo = data.work_order_no || wo;
-            this.persistState();
             this.state.header = data.header || {};
             this.state.tabs = data.tabs || [];
             this.state.pass = data.pass || [];
@@ -844,7 +859,6 @@ export class WorkOrderOverview extends Component {
                 ? res.columns || []
                 : d.columns;
             d.loading = false;
-            this.persistState();
         } catch (error) {
             if (seq !== this.reqSeq || this.state.detail !== d) {
                 return;
