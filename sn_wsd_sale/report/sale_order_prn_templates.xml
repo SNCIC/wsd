@@ -206,12 +206,10 @@
                             <!-- The total is printed once, on the last band of
                                  the form: it is the total of the order, not the
                                  subtotal of the band. The sheet carries no
-                                 money, so the row only totals the quantity; its
-                                 height covers the two rows the form used to
-                                 take, which keeps the signature line on the
-                                 place the printer reaches. -->
+                                 money, so the row only totals the quantity and
+                                 keeps the height of an item row. -->
                             <tr t-if="band_last" class="center">
-                                <td colspan="5" class="total-label" style="height: 76px;">Total Quantity</td>
+                                <td colspan="5" class="total-label">Total Quantity</td>
                                 <td class="center"><t t-out="o._sn_get_dot_matrix_totals()['quantity']"/></td>
                                 <td>&#160;</td>
                             </tr>

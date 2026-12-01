@@ -74,7 +74,7 @@ PRINTABLE_MM = 116
 # Bands of the sheet, in millimetres from the top of the form. The template
 # keeps no top margin of its own: the printer already leaves 6 mm, and the whole
 # sheet has to end above PRINTABLE_MM. The item rows give 63 mm and the total
-# row 13 mm, which leaves the signature line at 110 mm, inside the band the
+# row 9 mm, which leaves the signature line at 110 mm, inside the band the
 # printer reaches.
 TITLE_MM = 2
 META_MM = 12
@@ -83,10 +83,8 @@ TABLE_TOP_MM = 24
 HEAD_HEIGHT_MM = 5.5
 ITEM_HEIGHT_MM = 9
 # One total row under the item rows: the quantity of the order. The sheet shows
-# no money, and the row keeps the height of the two rows the paper form used to
-# take, so the signature line stays where it was printed before.
-TOTAL_HEIGHT_MM = 13
-TOTAL_ROWS = 1
+# no money, and the row reads as one more item row above the signature line.
+TOTAL_HEIGHT_MM = 9
 SIGNATURE_MM = 110
 CELL_PADDING_MM = 1.5
 META_DATE_MM = 105
@@ -313,7 +311,7 @@ def _draw_band(order, rows, is_last, page, page_count):
     table_top = _mm(TABLE_TOP_MM)
     head_bottom = table_top + _mm(HEAD_HEIGHT_MM)
     body_bottom = head_bottom + _mm(ITEM_HEIGHT_MM) * ITEM_ROWS
-    total_height = _mm(TOTAL_HEIGHT_MM) * TOTAL_ROWS if is_last else 0
+    total_height = _mm(TOTAL_HEIGHT_MM) if is_last else 0
     table_bottom = body_bottom + total_height
 
     columns = _column_bounds(left, right)
