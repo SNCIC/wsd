@@ -343,6 +343,7 @@ msgstr "资产"
 #. module: sn_wsd_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.product_template_form_view_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_partner_form_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee
 msgid "Audit"
 msgstr "审核"
 
@@ -1495,6 +1496,7 @@ msgstr "种类"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sale_order_form_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sales_order_filter_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_uom_form_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee
 msgid "Kingdee"
 msgstr "金蝶"
 
@@ -3409,6 +3411,7 @@ msgstr "保存参数"
 #: code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.product_template_form_view_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_partner_form_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee
 msgid "Save to Kingdee"
 msgstr "保存到金蝶"
 
@@ -3548,6 +3551,7 @@ msgstr "状态"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_log__state
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_account_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_sync_log_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee
 msgid "Status"
 msgstr "状态"
 
@@ -3608,6 +3612,7 @@ msgstr "委外"
 #: code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.product_template_form_view_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_partner_form_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee
 msgid "Submit"
 msgstr "提交"
 
@@ -3716,6 +3721,7 @@ msgstr "同步日志"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_picking_form_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_purchase_order_form_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sale_order_form_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee
 msgid "Synchronization"
 msgstr "同步"
 
@@ -3953,6 +3959,7 @@ msgstr "调拨方向"
 #: code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.product_template_form_view_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_partner_form_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee
 msgid "Un-audit"
 msgstr "反审核"
 
