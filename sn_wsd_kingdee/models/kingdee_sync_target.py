@@ -27,6 +27,7 @@ _logger = logging.getLogger(__name__)
 SYNC_METHODS = {
     ("in", "BD_MATERIAL"): "_kingdee_import_materials",
     ("out", "BD_MATERIAL"): "_kingdee_push_materials",
+    ("out", "ENG_BOM"): "_kingdee_push_boms",
     ("in", "BD_Customer"): "_kingdee_import_customers",
     ("out", "BD_Customer"): "_kingdee_push_customers",
     ("in", "BD_Supplier"): "_kingdee_import_suppliers",

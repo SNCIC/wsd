@@ -24,4 +24,5 @@ from . import stock_picking
 from . import purchase_order
 from . import sale_order
 from . import mrp_production
+from . import mrp_bom
 from . import res_config_settings

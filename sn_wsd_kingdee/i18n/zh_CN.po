@@ -4386,3 +4386,39 @@ msgstr "预览推送金蝶：待发送供应商 %s 个。"
 msgid "Push to Kingdee: every vendor is already in sync."
 msgstr "推送金蝶：所有供应商都已同步。"
 
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/mrp_bom.py:0
+msgid "The product of the bill of materials %(bom)s has no material code: the account identifies an item by that code."
+msgstr "物料清单 %(bom)s 的产品没有物料编码：金蝶按该编码识别物料。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/mrp_bom.py:0
+msgid "The bill of materials %(bom)s has no component: the account refuses an empty bill."
+msgstr "物料清单 %(bom)s 没有子项：金蝶不接受空清单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/mrp_bom.py:0
+msgid "These components of %(bom)s have no material code: %(items)s"
+msgstr "%(bom)s 的以下子项没有物料编码：%(items)s"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/mrp_bom.py:0
+#, python-format
+msgid "Preview push to Kingdee: %s bill(s) of materials to send."
+msgstr "预览推送金蝶：待发送物料清单 %s 个。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/mrp_bom.py:0
+msgid "Push to Kingdee: every bill of materials is already in sync."
+msgstr "推送金蝶：所有物料清单都已同步。"
+
+#. module: sn_wsd_kingdee
+#: model:sn.wsd.kingdee.sync.target,name:sn_wsd_kingdee.sync_target_bom_out
+msgid "Bills of Materials"
+msgstr "物料清单"
+

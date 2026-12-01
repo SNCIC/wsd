@@ -1,0 +1,248 @@
+# -*- coding: utf-8 -*-
+"""Kingdee bill of materials synchronization for ``mrp.bom`` (ENG_BOM).
+
+Outbound only, and automatic: a bill of materials is created or updated in the
+account a few seconds after it is saved in Odoo.
+
+**The number is the version.** Kingdee names a bill of materials
+``<parent material code>_V<major>.<minor>`` and treats that number as its version,
+so two versions of the same product are two records, not one record edited. The
+Odoo reference keeps that convention: a bill of materials without one is numbered
+``<material code>_V<version>.0`` on creation, and a reference that already follows
+the convention is sent unchanged.
+
+**A bill of materials is found before it is created.** A number the account already
+holds is adopted (its internal id is stored and the next save updates it), so
+pushing the same bill twice never creates a second one and never fails on the
+number.
+
+**The lines travel with the header.** The account receives the whole tree
+(``FTreeEntity``) in one Save: a bill of materials is not sent line by line.
+"""
+
+import logging
+import re
+
+from odoo import _, api, models
+from odoo.exceptions import UserError
+
+from .kingdee_sync_mixin import CLIENT_MODEL
+
+_logger = logging.getLogger(__name__)
+
+BOM_FORM_ID = "ENG_BOM"
+
+# ``<parent material code>_V<major>.<minor>``, the account's own convention.
+BOM_NUMBER_PATTERN = re.compile(r"^.+_V\d+\.\d+$")
+
+# Fields read from the account: the header row carries the number and the parent.
+KINGDEE_BOM_FIELDS = (
+    "FNumber",
+    "FName",
+    "FMATERIALID.FNumber",
+    "FUNITID.FNumber",
+    "FQty",
+    "FDocumentStatus",
+    "FBOMUSE",
+)
+
+# Values the account requires and that have one answer for the whole catalogue:
+# measured on 2026-11-30 on the materials of the first account (BOMUSE 2, category
+# 1, bill type WLQD01_SYS, dosage 2 = variable, material type 1 = standard,
+# issue type 1 = push, owner type BD_OwnerOrg, open-ended effective dates).
+BOM_DEFAULTS = {
+    "bom_category": "1",
+    "bom_use": "2",
+    "bom_bill_type": "WLQD01_SYS",
+    "bom_material_type": "1",
+    "bom_dosage_type": "2",
+    "bom_issue_type": "1",
+    "bom_time_unit": "1",
+    "bom_owner_type": "BD_OwnerOrg",
+    "bom_effective_date": "1900-01-01T00:00:00",
+    "bom_expiry_date": "9999-12-31T00:00:00",
+}
+
+
+class MrpBom(models.Model):
+    """A bill of materials, kept in step with ENG_BOM."""
+
+    _name = "mrp.bom"
+    _inherit = ["mrp.bom", "sn.wsd.kingdee.sync.mixin"]
+
+    _kingdee_form_id = BOM_FORM_ID
+    _kingdee_query_fields = KINGDEE_BOM_FIELDS
+    _kingdee_number_field = "code"
+
+    # ------------------------------------------------------------------
+    # Numbering
+    # ------------------------------------------------------------------
+    def _kingdee_number(self):
+        """Number of the bill in the account: ``<material code>_V<version>.0``.
+
+        A reference that already follows the convention is the number; anything else
+        would be a second naming scheme for the same object, so it is replaced by
+        the one the account reads.
+        """
+        self.ensure_one()
+        code = (self.code or "").strip()
+        if code and BOM_NUMBER_PATTERN.match(code):
+            return code
+        parent = (self.product_tmpl_id.default_code or "").strip()
+        if not parent:
+            return ""
+        return "%s_V%s.0" % (parent, self.version or 1)
+
+    # ------------------------------------------------------------------
+    # CRUD and automatic push
+    # ------------------------------------------------------------------
+    @api.model_create_multi
+    def create(self, vals_list):
+        boms = super().create(vals_list)
+        for bom in boms:
+            number = bom._kingdee_number()
+            if number and (bom.code or "").strip() != number:
+                # The account numbers the bill: writing it here is what makes the
+                # reference of a new bill readable before it reaches Kingdee.
+                bom.with_context(sn_kingdee_syncing=True).write({"code": number})
+        if boms._kingdee_auto_push_enabled():
+            boms._kingdee_defer_save()
+        return boms
+
+    def write(self, vals):
+        result = super().write(vals)
+        self._kingdee_auto_push_after_write(vals)
+        return result
+
+    def _kingdee_watched_fields(self):
+        """Fields of a bill the account reads (see ``_kingdee_payload``)."""
+        return ("code", "product_tmpl_id", "product_qty", "product_uom_id",
+                "bom_line_ids", "version")
+
+    # ------------------------------------------------------------------
+    # Payload
+    # ------------------------------------------------------------------
+    def _kingdee_check_ready(self):
+        """Refuse early when the bill cannot be described to the account."""
+        self.ensure_one()
+        if not (self.product_tmpl_id.default_code or "").strip():
+            raise UserError(_(
+                "The product of the bill of materials %(bom)s has no material code: "
+                "the account identifies an item by that code.",
+            ) % {"bom": self.display_name})
+        if not self.bom_line_ids:
+            raise UserError(_(
+                "The bill of materials %(bom)s has no component: the account refuses "
+                "an empty bill.",
+            ) % {"bom": self.display_name})
+        missing = [line.product_id.default_code or line.product_id.display_name
+                   for line in self.bom_line_ids
+                   if not (line.product_id.default_code or "").strip()]
+        if missing:
+            raise UserError(_(
+                "These components of %(bom)s have no material code: %(items)s",
+            ) % {"bom": self.display_name, "items": ", ".join(missing[:5])})
+
+    def _kingdee_component_unit(self, line, client):
+        """Kingdee unit of a component: the unit of its Odoo unit of measure."""
+        unit = (line.product_uom_id.kingdee_number or "").strip()
+        return unit or client.get_setting("unit_number")
+
+    def _kingdee_payload(self, client):
+        """Return the bill of materials Save payload, header and tree in one call."""
+        self.ensure_one()
+        parent_unit = ((self.product_uom_id.kingdee_number or "").strip()
+                       or client.get_setting("unit_number"))
+        values = {
+            "FCreateOrgId": {"FNumber": client.get_default_org("create")},
+            "FUseOrgId": {"FNumber": client.get_default_org("use")},
+            "FNumber": self._kingdee_number(),
+            "FName": (self.product_tmpl_id.name or "").strip(),
+            "FMATERIALID": {"FNumber": self.product_tmpl_id.default_code.strip()},
+            "FUNITID": {"FNumber": parent_unit},
+            "FQty": self.product_qty,
+            "FBOMUSE": client.get_setting("bom_use") or BOM_DEFAULTS["bom_use"],
+            "FBOMCATEGORY": (client.get_setting("bom_category")
+                             or BOM_DEFAULTS["bom_category"]),
+            "FBILLTYPE": {"FNumber": client.get_setting("bom_bill_type")
+                          or BOM_DEFAULTS["bom_bill_type"]},
+            "FTreeEntity": [self._kingdee_component(line, client)
+                            for line in self.bom_line_ids],
+        }
+        master_id = (self.kingdee_master_id or "").strip()
+        if master_id.isdigit():
+            # An update is matched by the internal id of the account.
+            values["FID"] = int(master_id)
+        return values
+
+    def _kingdee_component(self, line, client):
+        """One row of the component tree (``FTreeEntity``)."""
+        return {
+            "FMATERIALIDCHILD": {
+                "FNumber": (line.product_id.default_code or "").strip()},
+            "FNUMERATOR": line.product_qty or 1.0,
+            "FDENOMINATOR": 1.0,
+            "FCHILDUNITID": {"FNumber": self._kingdee_component_unit(line, client)},
+            "FDOSAGETYPE": BOM_DEFAULTS["bom_dosage_type"],
+            "FMATERIALTYPE": BOM_DEFAULTS["bom_material_type"],
+            "FISSUETYPE": BOM_DEFAULTS["bom_issue_type"],
+            "FTIMEUNIT": BOM_DEFAULTS["bom_time_unit"],
+            "FOWNERTYPEID": BOM_DEFAULTS["bom_owner_type"],
+            "FEFFECTDATE": BOM_DEFAULTS["bom_effective_date"],
+            "FEXPIREDATE": BOM_DEFAULTS["bom_expiry_date"],
+        }
+
+    # ------------------------------------------------------------------
+    # Adoption of a bill the account already holds
+    # ------------------------------------------------------------------
+    def _kingdee_prepare_save(self):
+        """Adopt the bill the account already numbers like this one, then save."""
+        self._kingdee_adopt_existing()
+        return super()._kingdee_prepare_save()
+
+    def _kingdee_adopt_existing(self):
+        """Link the bill of the account that already carries this number.
+
+        Two versions of a product are two bills; the same version pushed twice must
+        update, not duplicate, so a number the account already holds is adopted
+        before the save.
+        """
+        self.ensure_one()
+        if self.kingdee_master_id:
+            return False
+        number = self._kingdee_number()
+        if not number:
+            return False
+        client = self.env[CLIENT_MODEL]
+        try:
+            payload = client.bill_query(
+                BOM_FORM_ID, "FNumber,FID",
+                filter_string="FNumber = '%s'" % number.replace("'", "''"),
+                limit=1)
+            rows = client.query_rows(payload, "FNumber,FID")
+        except Exception:  # noqa: BLE001 - a lookup failure must not block a create
+            _logger.warning("Kingdee bill lookup failed for %s", number, exc_info=True)
+            return False
+        if not rows or not rows[0].get("FID"):
+            return False
+        self.with_context(sn_kingdee_syncing=True).write({
+            "kingdee_master_id": str(rows[0]["FID"]),
+        })
+        return True
+
+    # ------------------------------------------------------------------
+    # Console entry point
+    # ------------------------------------------------------------------
+    @api.model
+    def _kingdee_push_boms(self, filter_string="", limit=0, dry_run=False):
+        """Save the bills of materials that are not in sync yet, oldest first."""
+        boms = self.search(
+            [("kingdee_sync_state", "in", ("not_synced", "error"))],
+            limit=limit or 20, order="id")
+        if dry_run:
+            return self._kingdee_notify(_("Kingdee"), _(
+                "Preview push to Kingdee: %s bill(s) of materials to send.") % len(boms))
+        if not boms:
+            return self._kingdee_notify(_("Kingdee"), _(
+                "Push to Kingdee: every bill of materials is already in sync."))
+        return boms.action_kingdee_save()
