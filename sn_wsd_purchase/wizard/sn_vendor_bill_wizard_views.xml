@@ -34,7 +34,9 @@
                         <field name="date_done" readonly="1"/>
                         <field name="purchase_order_id" readonly="1"/>
                         <field name="purchase_request_names" readonly="1"/>
-                        <field name="product_id" readonly="1"/>
+                        <field name="product_code" readonly="1"/>
+                        <field name="product_id" readonly="1" string="Material Name"
+                               context="{'display_default_code': False}"/>
                         <field name="product_uom_id" readonly="1" groups="uom.group_uom"/>
                         <field name="received_qty"/>
                         <field name="to_bill_qty"/>
