@@ -459,3 +459,27 @@ msgid ""
 "printed for the transfers that no inspection covers."
 msgstr ""
 "打印在点阵单据检验栏的人名。保存在单据上而不是取自质检记录，因为无检验覆盖的调拨也要打印单据。"
+
+#. module: sn_wsd_sale
+#. odoo-python
+#: code:addons/sn_wsd_sale/models/sale_order.py:0
+#, python-format
+msgid ""
+"Quotation %(order)s cannot be saved: the following lines have a zero unit "
+"price.\n"
+"%(lines)s"
+msgstr ""
+"报价单 %(order)s 无法保存：以下行单价为 0。\n"
+"%(lines)s"
+
+#. module: sn_wsd_sale
+#. odoo-python
+#: code:addons/sn_wsd_sale/models/sale_order.py:0
+#, python-format
+msgid ""
+"Quotation %(order)s cannot be confirmed: the following lines have a zero "
+"unit price.\n"
+"%(lines)s"
+msgstr ""
+"报价单 %(order)s 无法确认：以下行单价为 0。\n"
+"%(lines)s"

@@ -55,3 +55,17 @@ class SaleOrderLine(models.Model):
                          or fields.Date.to_date(self.order_id.commitment_date)
                          or fields.Date.to_date(self.order_id.date_order))
         return delivery_date.strftime('%Y-%m-%d') if delivery_date else ''
+
+    def _get_display_price_ignore_combo(self):
+        """Price of the line without a pricelist rule.
+
+        The sales price of a product is a list price: it is quoted to the
+        customer through a pricelist rule only. When the pricelist of the
+        order has no applicable rule for the line, the line starts at zero and
+        the salesperson enters the negotiated price by hand instead of
+        inheriting the list price.
+        """
+        self.ensure_one()
+        if not self.pricelist_item_id:
+            return 0.0
+        return super()._get_display_price_ignore_combo()

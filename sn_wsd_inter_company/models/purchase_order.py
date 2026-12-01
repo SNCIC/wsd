@@ -93,7 +93,8 @@ class PurchaseOrder(models.Model):
             ))
         sale_order = self.env['sale.order'] \
             .with_user(user) \
-            .with_context(default_company_id=company.id) \
+            .with_context(default_company_id=company.id,
+                          sn_skip_zero_price_check=True) \
             .with_company(company) \
             .create(so_vals)
         sale_order.message_post(body=_(
@@ -113,7 +114,8 @@ class PurchaseOrder(models.Model):
                      snapshot=self._sn_take_snapshot(sale_order))
         if (agreement and agreement.auto_state == 'posted') \
                 or (not agreement and self._sn_auto_state() == 'posted'):
-            sale_order.with_user(user).action_confirm()
+            sale_order.with_user(user).with_context(
+                sn_skip_zero_price_check=True).action_confirm()
         return sale_order
 
     def _sn_report_unlinked_vendor(self):
@@ -409,8 +411,14 @@ class PurchaseOrder(models.Model):
         if not target_vals:
             return
         self._sn_lock_records([self, counterpart])
-        counterpart.sudo().with_context(skip_intercompany_sync=True).write(target_vals)
-        counterpart.sudo().with_context(skip_intercompany_sync=True).write({
+        counterpart.sudo().with_context(
+            skip_intercompany_sync=True,
+            sn_skip_zero_price_check=True,
+        ).write(target_vals)
+        counterpart.sudo().with_context(
+            skip_intercompany_sync=True,
+            sn_skip_zero_price_check=True,
+        ).write({
             'intercompany_sync_state': 'synced',
             'intercompany_version': counterpart.intercompany_version + 1,
         })
