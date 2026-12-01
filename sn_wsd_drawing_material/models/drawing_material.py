@@ -84,6 +84,10 @@ class SnWsdDrawingMaterial(models.Model):
         string='Product Name',
         compute='_compute_product_info',
     )
+    product_code = fields.Char(
+        string='Material Code',
+        compute='_compute_product_info',
+    )
     product_board_side = fields.Selection(
         BOARD_SIDE_SELECTION,
         string='Board Side Type',
@@ -129,6 +133,7 @@ class SnWsdDrawingMaterial(models.Model):
                     limit=1,
                 )
             relation.product_id = product
+            relation.product_code = product.default_code or False
             relation.product_name = product.product_tmpl_id.name or False
             relation.product_board_side = product.x_board_side or False
             relation.product_specification = product.material_specification or False

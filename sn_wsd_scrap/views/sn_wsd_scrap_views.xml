@@ -53,6 +53,8 @@
         <field name="arch" type="xml">
             <search string="Scrap Records">
                 <field name="name"/>
+                <field name="product_code" string="Material Code"/>
+                <field name="product_name" string="Material Name"/>
                 <field name="production_id"/>
                 <field name="mes_order_id"/>
                 <field name="serial_identity_id"/>
@@ -83,6 +85,8 @@
         <field name="arch" type="xml">
             <list>
                 <field name="name"/>
+                <field name="product_code" string="Material Code" optional="show"/>
+                <field name="product_name" string="Material Name" optional="show"/>
                 <field name="serial_identity_id"/>
                 <field name="process_step_id"/>
                 <field name="scrap_reason_id"/>
@@ -115,7 +119,9 @@
                             <field name="name"/>
                             <field name="serial_identity_id" readonly="state != 'draft'"/>
                             <field name="serial_no" readonly="1"/>
-                            <field name="product_id" readonly="1"/>
+                            <field name="product_code" readonly="1"/>
+                            <field name="product_id" readonly="1" string="Material Name"
+                                   context="{'display_default_code': False}"/>
                             <field name="material_specification"/>
                             <field name="production_id" readonly="state != 'draft'"/>
                             <field name="mes_order_id" readonly="1"/>

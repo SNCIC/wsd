@@ -12,7 +12,9 @@
                   decoration-muted="free_qty &lt;= 0">
                 <field name="workshop_id"/>
                 <field name="location_id" optional="show"/>
-                <field name="product_id"/>
+                <field name="product_code"/>
+                <field name="product_id" string="Material Name"
+                       context="{'display_default_code': False}"/>
                 <field name="lot_id" optional="show"/>
                 <field name="quantity" sum="Total On Hand"/>
                 <field name="reserved_quantity" sum="Total Reserved"/>
@@ -28,6 +30,8 @@
         <field name="arch" type="xml">
             <search>
                 <field name="workshop_id"/>
+                <field name="product_code"/>
+                <field name="product_name"/>
                 <field name="product_id"/>
                 <field name="lot_id"/>
                 <field name="location_id"/>

@@ -72,7 +72,10 @@
                             <field name="date_deadline"/>
                         </group>
                         <group string="Finished Product">
+                            <field name="product_code" readonly="1"/>
                             <field name="product_id" readonly="state != 'draft'"
+                                   string="Material Name"
+                                   context="{'display_default_code': False}"
                                    options="{'no_create': True}"/>
                             <field name="product_tmpl_id" invisible="1"/>
                             <field name="product_qty" readonly="state != 'draft'"/>
@@ -104,7 +107,11 @@
                                    readonly="state in ('done', 'cancel')">
                                 <list editable="bottom">
                                     <field name="sequence" widget="handle"/>
+                                    <field name="product_code" string="Material Code"
+                                           options="{'no_create': True}"/>
                                     <field name="product_id"
+                                           string="Material Name"
+                                           context="{'display_default_code': False}"
                                            options="{'no_create': True}"/>
                                     <field name="bom_line_id"
                                            options="{'no_create': True}"/>
@@ -184,7 +191,9 @@
                 <field name="partner_id"/>
                 <field name="date_order"/>
                 <field name="date_deadline"/>
-                <field name="product_id"/>
+                <field name="product_code" string="Material Code"/>
+                <field name="product_id" string="Material Name"
+                       context="{'display_default_code': False}"/>
                 <field name="product_qty" sum="Total"/>
                 <field name="produced_qty"/>
                 <field name="delivered_qty"/>
@@ -208,7 +217,9 @@
             <search>
                 <field name="name"/>
                 <field name="partner_id"/>
-                <field name="product_id"/>
+                <field name="product_code" string="Material Code"/>
+                <field name="product_name" string="Material Name"/>
+                <field name="product_id" string="Material"/>
                 <filter name="filter_draft" string="Draft"
                         domain="[('state', '=', 'draft')]"/>
                 <filter name="filter_progress" string="In Progress"

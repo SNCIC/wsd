@@ -34,6 +34,12 @@ class MesOrder(models.Model):
         'product.product', string='Product',
         related='production_id.product_id', store=True,
     )
+    product_code = fields.Char(
+        string='Material Code', related='product_id.default_code', readonly=True,
+    )
+    product_name = fields.Char(
+        string='Material Name', related='product_id.name', readonly=True,
+    )
     material_specification = fields.Char(
         string='Material Specification',
         related='product_id.material_specification',

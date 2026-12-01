@@ -26,10 +26,15 @@ class MrpBomLine(models.Model):
     _inherit = 'mrp.bom.line'
 
     product_code = fields.Char(
-        string='Component Code',
+        string='Material Code',
         related='product_id.default_code',
         store=True,
         index=True,
+        readonly=True,
+    )
+    product_name = fields.Char(
+        string='Material Name',
+        related='product_id.name',
         readonly=True,
     )
     qty_numerator = fields.Float(

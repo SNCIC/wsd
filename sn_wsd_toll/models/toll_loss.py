@@ -268,6 +268,12 @@ class SnTollLossLine(models.Model):
         'product.product', string='Material', required=True,
         check_company=True, ondelete='restrict',
     )
+    product_code = fields.Char(
+        string='Material Code', related='product_id.default_code', readonly=True,
+    )
+    product_name = fields.Char(
+        string='Material Name', related='product_id.name', readonly=True,
+    )
     product_uom_id = fields.Many2one(
         'uom.uom', string='Unit', required=True,
     )

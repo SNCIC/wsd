@@ -11,6 +11,7 @@
         'views/purchase_order_views.xml',
         'views/purchase_request_views.xml',
         'views/purchase_detail_views.xml',
+        'views/material_code_views.xml',
         'views/stock_picking_prn_views.xml',
         'views/stock_picking_bill_views.xml',
         'views/stock_move_bill_views.xml',

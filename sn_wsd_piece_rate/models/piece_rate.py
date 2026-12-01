@@ -28,6 +28,16 @@ class SnWsdPieceRate(models.Model):
         string='Material Specification',
         related='product_id.material_specification',
     )
+    product_code = fields.Char(
+        string='Material Code',
+        related='product_id.default_code',
+        readonly=True,
+    )
+    product_name = fields.Char(
+        string='Material Name',
+        related='product_id.name',
+        readonly=True,
+    )
     operation_id = fields.Many2one(
         'sn.wsd.operation',
         string='Operation',

@@ -404,7 +404,7 @@
         <field name="model">sn.wsd.nqi.pr.unqualified</field>
         <field name="arch" type="xml">
             <list decoration-warning="missing_count &gt; 0">
-                <field name="product_id"/>
+                <field name="product_id" context="{'display_default_code': False}"/>
                 <field name="in_control_code"/>
                 <field name="component_code"/>
                 <field name="arrived_batch_no"/>

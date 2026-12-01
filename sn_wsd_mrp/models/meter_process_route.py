@@ -1234,6 +1234,9 @@ class ProcessRouteDrawing(models.Model):
         help='Pick the product by its drawing number; the drawing key is '
              'filled from the product internal reference.',
     )
+    product_code = fields.Char(
+        string='Material Code', related='product_id.default_code', readonly=True,
+    )
     product_name = fields.Char(
         string='Product Name',
         compute='_compute_product_info',

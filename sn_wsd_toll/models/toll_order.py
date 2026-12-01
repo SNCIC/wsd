@@ -71,6 +71,12 @@ class SnTollOrder(models.Model):
         'product.product', string='Finished Product', required=True,
         check_company=True,
     )
+    product_code = fields.Char(
+        string='Material Code', related='product_id.default_code', readonly=True,
+    )
+    product_name = fields.Char(
+        string='Material Name', related='product_id.name', readonly=True,
+    )
     product_tmpl_id = fields.Many2one(
         'product.template', string='Product Template', store=True,
         related='product_id.product_tmpl_id', readonly=True,
@@ -660,6 +666,12 @@ class SnTollMaterialLine(models.Model):
     product_id = fields.Many2one(
         'product.product', string='Material', required=True,
         check_company=True, ondelete='restrict',
+    )
+    product_code = fields.Char(
+        string='Material Code', related='product_id.default_code', readonly=True,
+    )
+    product_name = fields.Char(
+        string='Material Name', related='product_id.name', readonly=True,
     )
     product_uom_id = fields.Many2one(
         'uom.uom', string='Unit', store=True, readonly=True,

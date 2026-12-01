@@ -44,6 +44,10 @@ class SnWsdQuoteLine(models.Model):
         string='Material Code',
         related='product_id.default_code',
     )
+    product_name = fields.Char(
+        string='Material Name',
+        related='product_id.name',
+    )
     material_specification = fields.Char(
         string='Specification',
         related='product_id.material_specification',

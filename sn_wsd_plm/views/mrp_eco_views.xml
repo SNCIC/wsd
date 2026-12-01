@@ -214,7 +214,9 @@
                     <button name="action_apply" type="object" string="Apply Changes"/>
                 </header>
                 <field name="name"/>
-                <field name="product_tmpl_id" optional="hide"/>
+                <field name="product_code" optional="show"/>
+                <field name="product_tmpl_id" optional="show" string="Material Name"
+                       context="{'display_default_code': False}"/>
                 <field name="bom_id"/>
                 <field name="user_id" widget='many2one_avatar_user'/>
                 <field name="type" optional="hide"/>
@@ -233,6 +235,8 @@
         <field name="model">mrp.eco</field>
         <field name="arch" type="xml">
             <search string="ECOs">
+                <field name="product_code"/>
+                <field name="product_name" string="Material Name"/>
                 <field name="product_tmpl_id" string="Product" filter_domain="['|', ('product_tmpl_id', 'ilike', self), ('bom_id', 'ilike', self)]"/>
                 <field name="tag_ids"/>
                 <field name="stage_id"/>
@@ -371,7 +375,10 @@
                             <field name="active" invisible="1"/>
                             <field name="type_id" options="{'no_open': True, 'no_create': True}" readonly="state != 'confirmed'"/>
                             <field name="type" widget="radio" readonly="state != 'confirmed'"/>
-                            <field name="product_tmpl_id" domain="[('type', '=', 'consu')]" invisible="type == 'routing'" readonly="state != 'confirmed'" required="type in ('bom', 'both', 'product')"/>
+                            <field name="product_code" readonly="1" invisible="type == 'routing'"/>
+                            <field name="product_tmpl_id" domain="[('type', '=', 'consu')]" invisible="type == 'routing'" readonly="state != 'confirmed'" required="type in ('bom', 'both', 'product')"
+                                   string="Material Name"
+                                   context="{'display_default_code': False}"/>
                             <field name="bom_id" context="{'default_product_tmpl_id': product_tmpl_id}" invisible="type in ('routing', 'product')" readonly="state != 'confirmed'" required="type in ('bom', 'both')"/>
                             <field name="new_bom_id" invisible="1"/>
                             <field name="company_id" invisible="1"/>

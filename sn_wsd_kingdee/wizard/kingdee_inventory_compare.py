@@ -295,6 +295,10 @@ class SnWsdKingdeeInventoryCompareLine(models.TransientModel):
         ("differs", "Quantity Differs"),
     ], string="State")
     product_id = fields.Many2one("product.product", string="Product")
+    product_code = fields.Char(
+        string="Material Code", related="product_id.default_code", readonly=True)
+    product_name = fields.Char(
+        string="Material Name", related="product_id.name", readonly=True)
     location_id = fields.Many2one("stock.location", string="Location")
     lot_id = fields.Many2one("stock.lot", string="Lot")
     applied = fields.Boolean(string="Aligned", readonly=True)

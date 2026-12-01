@@ -393,7 +393,9 @@
                             <field name="line_ids" readonly="state != 'draft'">
                                 <list>
                                     <field name="move_id"/>
-                                    <field name="product_id"/>
+                                    <field name="product_code"/>
+                                    <field name="product_id" string="Material Name"
+                                           context="{'display_default_code': False}"/>
                                     <field name="material_specification"/>
                                     <field name="lot_id"/>
                                     <field name="location_id"/>

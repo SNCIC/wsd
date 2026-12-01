@@ -82,6 +82,12 @@ class MesTestResultDetail(models.Model):
         store=True,
         readonly=True,
     )
+    product_code = fields.Char(
+        string='Material Code', related='product_id.default_code', readonly=True,
+    )
+    product_name = fields.Char(
+        string='Material Name', related='product_id.name', readonly=True,
+    )
     material_specification = fields.Char(
         string='Material Specification',
         related='product_id.material_specification',

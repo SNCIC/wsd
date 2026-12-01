@@ -1,5 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- Material code and material name are two independent columns: the
+         product field is read without its code, the code column carries it. -->
+    <record id="view_sale_order_form_line_material_code" model="ir.ui.view">
+        <field name="name">sale.order.form.line.material.code</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="priority">93</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='order_line']//list/field[@name='product_template_id']" position="before">
+                <field name="product_code" string="Material Code" optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']//list/field[@name='product_template_id']" position="attributes">
+                <attribute name="string">Material Name</attribute>
+                <attribute name="context">{'default_list_price': price_unit,
+                                            'default_uom_id': product_uom_id,
+                                            'partner_id': parent.partner_id,
+                                            'display_default_code': False}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']//form//field[@name='product_id']" position="before">
+                <field name="product_code" readonly="1"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']//form//field[@name='product_id']" position="attributes">
+                <attribute name="string">Material Name</attribute>
+                <attribute name="context">{'display_default_code': False}</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_sale_order_line_tree_material_code" model="ir.ui.view">
+        <field name="name">sale.order.line.list.material.code</field>
+        <field name="model">sale.order.line</field>
+        <field name="inherit_id" ref="sale.view_order_line_tree"/>
+        <field name="priority">93</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_id']" position="before">
+                <field name="product_code" string="Material Code" optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='product_id']" position="attributes">
+                <attribute name="string">Material Name</attribute>
+                <attribute name="context">{'display_default_code': False}</attribute>
+            </xpath>
+        </field>
+    </record>
+
     <!-- Note of the order lines: it follows the amounts so the remark of a
          line is read next to what it is about. -->
     <record id="view_sale_order_form_line_note" model="ir.ui.view">

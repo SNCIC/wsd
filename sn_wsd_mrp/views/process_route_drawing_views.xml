@@ -12,9 +12,11 @@
                 <field name="product_board_side" readonly="1" widget="badge"
                        decoration-success="product_board_side == 'single'"
                        decoration-info="product_board_side == 'double'"/>
-                <field name="product_id" options="{'no_create': True}"/>
+                <field name="product_id" options="{'no_create': True}"
+                       string="Material Name"
+                       context="{'display_default_code': False}"/>
                 <field name="x_drawing_no" readonly="1" string="Drawing Key" force_save="1"/>
-                <field name="product_name" readonly="1"/>
+                <field name="product_name" readonly="1" optional="hide"/>
                 <field name="product_specification" readonly="1"/>
                 <field name="create_uid" readonly="1" optional="hide"/>
                 <field name="create_date" readonly="1" optional="hide"/>
@@ -35,7 +37,9 @@
                         <group string="Binding">
                             <field name="route_id"/>
                             <field name="product_board_side" readonly="1"/>
-                            <field name="product_id" options="{'no_create': True}"/>
+                            <field name="product_id" options="{'no_create': True}"
+                                   string="Material Name"
+                                   context="{'display_default_code': False}"/>
                             <field name="x_drawing_no" readonly="1" string="Drawing Key" force_save="1"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>

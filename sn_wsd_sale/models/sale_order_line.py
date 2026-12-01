@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class SaleOrderLine(models.Model):
@@ -7,15 +7,26 @@ class SaleOrderLine(models.Model):
     _inherit = 'sale.order.line'
 
     product_code = fields.Char(
-        related='product_id.default_code',
-        string='Product Code',
+        string='Material Code',
+        compute='_compute_product_code',
         readonly=True,
     )
     product_name = fields.Char(
         related='product_id.name',
-        string='Product Name',
+        string='Material Name',
         readonly=True,
     )
+
+    @api.depends('product_id.default_code', 'product_template_id.default_code')
+    def _compute_product_code(self):
+        """The code of the variant, or of the template while no variant is set.
+
+        A line may carry only a product template (a product without variants);
+        the code column must not stay empty in that case.
+        """
+        for line in self:
+            line.product_code = (line.product_id.default_code
+                                 or line.product_template_id.default_code)
     order_date = fields.Datetime(
         related='order_id.date_order',
         string='Order Date',

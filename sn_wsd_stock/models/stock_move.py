@@ -129,16 +129,6 @@ class StockMove(models.Model):
         readonly=True,
         store=True,
     )
-    product_code = fields.Char(
-        related='product_id.default_code',
-        string='Material Code',
-        readonly=True,
-    )
-    product_name = fields.Char(
-        related='product_id.name',
-        string='Material Name',
-        readonly=True,
-    )
     sn_lot_names = fields.Char(
         string='Batches',
         compute='_compute_sn_batch_names',

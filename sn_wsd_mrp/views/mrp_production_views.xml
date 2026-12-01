@@ -67,7 +67,10 @@
             </xpath>
 
             <xpath expr="//field[@name='x_customer_display_name']" position="after">
-                <field name="product_id" readonly="1" optional="show" ></field>
+                <field name="product_code" readonly="1" optional="show"/>
+                <field name="product_id" readonly="1" optional="show"
+                       string="Material Name"
+                       context="{'display_default_code': False}"/>
                 <field name="material_specification" optional="show"/>
             </xpath>
 
@@ -115,6 +118,21 @@
         </field>
     </record>
 
+    <record id="view_mrp_workorder_tree_material_code" model="ir.ui.view">
+        <field name="name">mrp.workorder.list.material.code</field>
+        <field name="model">mrp.workorder</field>
+        <field name="inherit_id" ref="mrp.mrp_production_workorder_tree_editable_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/field[@name='product_id']" position="before">
+                <field name="product_code" string="Material Code" optional="show"/>
+            </xpath>
+            <xpath expr="//list/field[@name='product_id']" position="attributes">
+                <attribute name="string">Material Name</attribute>
+                <attribute name="context">{'display_default_code': False}</attribute>
+            </xpath>
+        </field>
+    </record>
+
     <record id="view_mrp_production_form_sn_wsd_mrp" model="ir.ui.view">
         <field name="name">mrp.production.form.sn.wsd.mrp</field>
         <field name="model">mrp.production</field>
@@ -123,6 +141,14 @@
             <xpath expr="//field[@name='name']" position="attributes">
                 <attribute name="string">Manufacturing Order No.</attribute>
                 <attribute name="placeholder">Manufacturing Order No.</attribute>
+            </xpath>
+            <xpath expr="(//field[@name='product_id'])[1]" position="before">
+                <field name="product_code" readonly="1"/>
+            </xpath>
+            <xpath expr="(//field[@name='product_id'])[1]" position="attributes">
+                <attribute name="string">Material Name</attribute>
+                <attribute name="context">{'default_is_storable': True,
+                                            'display_default_code': False}</attribute>
             </xpath>
             <!-- work-order scheduling is retired: execution scheduling lives
                  on the MES orders (排产), hide the native plan/unplan buttons -->
@@ -314,7 +340,9 @@
         <field name="arch" type="xml">
             <list default_order="x_sn_segment_start" create="false" delete="false">
                 <field name="name" string="Manufacturing Order No." readonly="1"/>
-                <field name="product_id" readonly="1"/>
+                <field name="product_code" readonly="1"/>
+                <field name="product_id" readonly="1" string="Material Name"
+                       context="{'display_default_code': False}"/>
                 <field name="product_qty" string="Input Qty" readonly="1"/>
                 <field name="x_sn_segment_start"/>
                 <field name="x_sn_segment_end"/>

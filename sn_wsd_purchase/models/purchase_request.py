@@ -852,3 +852,37 @@ class PurchaseRequest(models.Model):
                 line._sn_is_purchase_complete() for line in active_lines
             ):
                 request.button_done()
+
+
+class PurchaseRequestAllocation(models.Model):
+    """Material code and name columns of the allocation list."""
+
+    _inherit = 'purchase.request.allocation'
+
+    product_code = fields.Char(
+        related='product_id.default_code',
+        string='Material Code',
+        readonly=True,
+    )
+    product_name = fields.Char(
+        related='product_id.name',
+        string='Material Name',
+        readonly=True,
+    )
+
+
+class PurchaseRequestLineMakePurchaseOrderItem(models.TransientModel):
+    """Material code and name columns of the request-to-order wizard."""
+
+    _inherit = 'purchase.request.line.make.purchase.order.item'
+
+    product_code = fields.Char(
+        related='product_id.default_code',
+        string='Material Code',
+        readonly=True,
+    )
+    product_name = fields.Char(
+        related='product_id.name',
+        string='Material Name',
+        readonly=True,
+    )

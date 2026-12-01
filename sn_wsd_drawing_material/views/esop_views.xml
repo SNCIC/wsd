@@ -67,7 +67,9 @@
                             <field name="doc_type"/>
                         </group>
                         <group name="product_info" string="Product Info">
-                            <field name="product_id" readonly="1"/>
+                            <field name="product_code" readonly="1"/>
+                            <field name="product_id" readonly="1" string="Material Name"
+                                   context="{'display_default_code': False}"/>
                             <field name="product_name" readonly="1"/>
                             <field name="product_specification" readonly="1"/>
                             <field name="product_board_side" readonly="1"/>

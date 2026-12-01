@@ -19,6 +19,7 @@
         'views/stock_hold_views.xml',
         'views/stock_lot_views.xml',
         'views/stock_picking_views.xml',
+        'views/material_code_views.xml',
         'views/stock_rule_views.xml',
         'views/operation_detail_views.xml',
         'views/reception_detail_views.xml',

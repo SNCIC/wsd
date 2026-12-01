@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The request and allocation lists of the purchase_request module show
+         the material code in its own column and the material name in the
+         product column. -->
+
+    <record id="purchase_request_line_tree_material_code" model="ir.ui.view">
+        <field name="name">purchase.request.line.list.material.code.request</field>
+        <field name="model">purchase.request.line</field>
+        <field name="inherit_id" ref="purchase_request.purchase_request_line_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/field[@name='product_id']" position="before">
+                <field name="product_code" string="Material Code"/>
+            </xpath>
+            <xpath expr="//list/field[@name='product_id']" position="attributes">
+                <attribute name="string">Material Name</attribute>
+                <attribute name="context">{'display_default_code': False}</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_line_tree_sub_material_code" model="ir.ui.view">
+        <field name="name">purchase.order.line.list.sub.material.code</field>
+        <field name="model">purchase.order.line</field>
+        <field name="inherit_id" ref="purchase_request.purchase_order_line_tree_sub"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/field[@name='product_id']" position="before">
+                <field name="product_code" string="Material Code"/>
+            </xpath>
+            <xpath expr="//list/field[@name='product_id']" position="attributes">
+                <attribute name="string">Material Name</attribute>
+                <attribute name="context">{'display_default_code': False}</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_request_allocation_material_code" model="ir.ui.view">
+        <field name="name">purchase.request.allocation.list.material.code</field>
+        <field name="model">purchase.request.allocation</field>
+        <field name="inherit_id" ref="purchase_request.purchase_request_allocation"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/field[@name='product_id']" position="before">
+                <field name="product_code" string="Material Code"/>
+            </xpath>
+            <xpath expr="//list/field[@name='product_id']" position="attributes">
+                <attribute name="string">Material Name</attribute>
+                <attribute name="context">{'display_default_code': False}</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_request_line_make_purchase_order_material_code" model="ir.ui.view">
+        <field name="name">purchase.request.line.make.purchase.order.material.code</field>
+        <field name="model">purchase.request.line.make.purchase.order</field>
+        <field name="inherit_id" ref="purchase_request.view_purchase_request_line_make_purchase_order"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='item_ids']/list/field[@name='product_id']" position="before">
+                <field name="product_code" string="Material Code"/>
+            </xpath>
+            <xpath expr="//field[@name='item_ids']/list/field[@name='product_id']" position="attributes">
+                <attribute name="string">Material Name</attribute>
+                <attribute name="context">{'display_default_code': False}</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>
