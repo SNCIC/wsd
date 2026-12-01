@@ -78,20 +78,50 @@ class MrpBom(models.Model):
     # Numbering
     # ------------------------------------------------------------------
     def _kingdee_number(self):
-        """Number of the bill in the account: ``<material code>_V<version>.0``.
+        """Number of the bill in the account: ``<material code>_V1.<minor>``.
 
-        A reference that already follows the convention is the number; anything else
-        would be a second naming scheme for the same object, so it is replaced by
-        the one the account reads.
+        The number the account gave the bill wins; then a reference that already
+        follows the convention; anything else gets the next free number of its
+        product, the way a new bill is numbered.
         """
         self.ensure_one()
+        if (self.kingdee_number or "").strip():
+            return self.kingdee_number.strip()
         code = (self.code or "").strip()
         if code and BOM_NUMBER_PATTERN.match(code):
             return code
-        parent = (self.product_tmpl_id.default_code or "").strip()
+        return self._kingdee_number_for(self.product_tmpl_id)
+
+    @api.model
+    def _kingdee_number_for(self, product):
+        """Next free number of a material: ``<material code>_V1.<minor>``.
+
+        The account names a bill after its product and a version, and two versions
+        of a product are two bills (``S.01.001.0010_V1.0``, ``_V1.1``, ``_V1.2`` in
+        the existing catalogue): the minor of a new bill is the one after the
+        highest already used by that product in this company. A product without a
+        code cannot be numbered, and a bill numbered without it would be a bill the
+        account cannot line up with the material.
+        """
+        parent = (product.default_code or "").strip() if product else ""
         if not parent:
             return ""
-        return "%s_V%s.0" % (parent, self.version or 1)
+        company = (product.company_id or self.env.company)
+        boms = self.with_context(active_test=False).search([
+            ("company_id", "=", company.id),
+            ("code", "=like", "%s\\_V%%" % parent),
+        ])
+        pattern = re.compile(r"^%s_V(\d+)\.(\d+)$" % re.escape(parent))
+        major, minor = 1, -1
+        for code in boms.mapped("code"):
+            match = pattern.match((code or "").strip())
+            if not match:
+                continue
+            if int(match.group(1)) > major:
+                major, minor = int(match.group(1)), int(match.group(2))
+            elif int(match.group(1)) == major:
+                minor = max(minor, int(match.group(2)))
+        return "%s_V%d.%d" % (parent, major, minor + 1)
 
     # ------------------------------------------------------------------
     # CRUD and automatic push
