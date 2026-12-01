@@ -275,6 +275,12 @@ systemctl start odoo19
 ## 已知边界
 
 - 已实现物料（`BD_MATERIAL`）与客户（`BD_Customer`）。其它单据（销售订单、采购订单、生产订单等）按 `docs/kingdee-接入SOP.md` 走一遍，再复用 `sn.wsd.kingdee.client` 的方法：`save` / `batch_save` / `bill_action` / `execute_bill_query` / `bill_query` / `iter_bill_query` / `view` / `get_sys_report_data` / `execute`，把 `FormId` 与字段换成目标单据即可；分页一律用 `iter_bill_query()`，因为金蝶的 `TopRowCount` 是绝对终止行号（须为 `StartRow + Limit`），写成页大小会让第二页之后的数据错乱
+- **物料分组由同步控制台的 `Material Groups` 行维护**（`product.category`，读的是 `BD_MATERIAL` 的
+  `FMaterialGroup`：账套里分组不是独立业务对象，`BD_MATERIALGROUP` 会报「业务对象不存在」）。分类名按
+  `<分组编码>(<分组名>)`，分组编码存在 `kingdee_group_number`；新建一个分组会连带补建它的上级
+  （`B.53.001` → `B.53` → `B`），已存在但挂错父级的分类会被放回编码隐含的父级。**运行前先切到该账套对应的公司**：
+  分类挂在各公司的目录根下。物料导入遇到 Odoo 还没有的分组时，也按同样的规则建分类再挂产品，
+  所以新增分组不会再落在根节点上
 - **推送字段为最小集** （`FCreateOrgId` / `FUseOrgId` / `FNumber` / `FName` / 计量单位 7 项 / 可选 `FMaterialGroup`）。计量单位取 `Material Unit`（默认 `001`），可用物料的 `Kingdee Unit` 覆盖；**账套版**元数据里 `BD_MATERIAL` 另有 35 个「必录」字段（`FErpClsID` 物料属性、`FCategoryID` 物料类别、`FStandHourUnitId` 工时单位、`FInvPtyId` 辅助属性等；**平台版多标了 `FMaterialGroup`**，账套版并未标它必录），WebAPI 会给出默认值，如需按管控口径推送请在 `product.template._kingdee_prepare_save()` 中补齐
 - 金蝶报表类接口（科目余额表、库存报表等）需要**先在金蝶中保存查询方案**，把方案 ID 放进请求参数
 - 金蝶 SDK 内部使用 `verify=False` 并关闭了 `InsecureRequestWarning`，即不校验服务端证书
