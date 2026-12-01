@@ -2,8 +2,6 @@ from odoo import fields, models
 from odoo.tools import formatLang
 from odoo.tools.misc import get_lang
 
-from odoo.addons.sn_wsd_prn.amount import amount_to_chinese
-
 # Item rows of the dot-matrix order sheet. The continuous form gives one 140 mm
 # band per order; a longer order continues on the next band instead of losing
 # its last lines, the same way the inspection request of the quality module
@@ -100,19 +98,16 @@ class SaleOrder(models.Model):
         return self._sn_get_dot_matrix_totals()['quantity']
 
     def _sn_get_dot_matrix_totals(self):
-        """Quantity, amount and written amount of the order sheet.
+        """Quantity total printed in the total row of the order sheet.
 
-        The amount is the untaxed total, the figure the amount column of the
-        lines adds up to; the capitals are read from that same figure.
+        The sheet carries no money: the order is agreed with the customer on
+        the materials and their quantities, and prices stay in the system.
         """
         self.ensure_one()
         lines = self._sn_get_dot_matrix_order_lines()
         quantity = sum(lines.mapped('product_uom_qty'))
-        amount = self.amount_untaxed
         return {
             'quantity': self._sn_format_dot_matrix_quantity(quantity),
-            'amount': self._sn_prn_number(amount, 2),
-            'amount_in_words': amount_to_chinese(amount),
         }
 
     # ------------------------------------------------------------------

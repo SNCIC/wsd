@@ -23,7 +23,8 @@ class SaleOrderLine(models.Model):
     )
     note = fields.Char(
         string='Note',
-        help='Remark written on the line, printed after the amounts.',
+        help='Remark written on the line, printed in the remark column of the '
+             'dot-matrix order sheet.',
     )
     sn_delivery_date = fields.Date(
         string='Delivery Date',
