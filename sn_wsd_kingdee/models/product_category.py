@@ -142,10 +142,11 @@ class ProductCategory(models.Model):
 
     @api.model
     def _kingdee_group_nodes(self, groups):
-        """Every node of the tree with its name, keyed by number.
+        """Every node of the tree, keyed by number, named as the materials name it.
 
-        Only a leaf is named by the account; an intermediate node exists because the
-        number of a leaf says so, and keeps the number alone as its label.
+        The nodes come from the number of a group a material carries: an intermediate
+        node exists because a leaf number says so. The name of the intermediate levels
+        is not in this mapping - the caller overlays what the group tree returns.
         """
         nodes = {}
         for number in groups:
@@ -191,22 +192,40 @@ class ProductCategory(models.Model):
         )
 
     @api.model
+    def _kingdee_read_group_tree(self):
+        """Number -> name of every node of the account's group tree.
+
+        An empty mapping means the account did not answer: the groups the materials
+        carry are still mirrored, they just stay named by their number.
+        """
+        try:
+            with self.env.cr.savepoint():
+                rows = self.env[CLIENT_MODEL].query_material_groups()
+        except Exception as err:  # noqa: BLE001 - naming is a bonus, not a blocker
+            _logger.warning("Kingdee material group tree could not be read: %s", err)
+            return {}
+        return {row["number"]: row["name"] for row in rows if row.get("name")}
+
+    @api.model
     def _kingdee_read_groups(self, filter_string=""):
-        """Group number of every material returned, mapped to the group name.
+        """Groups the materials of the account carry, and the names of the tree.
 
         The account exposes no form for the groups themselves (``BD_MATERIALGROUP``
-        is not a business object): the tree is read from the group each material
-        carries, and an intermediate node is derived from the number of its leaves.
+        is not a business object): the return value holds the group of every material
+        returned - which decides the nodes to mirror - and the name of every node the
+        group tree lists, intermediate levels included.
+
+        :return: ``(used, names)``, two mappings keyed by group number.
         """
         client = self.env[CLIENT_MODEL]
-        groups = {}
+        used = {}
         for row in client.iter_bill_query(
                 MATERIAL_FORM_ID, GROUP_QUERY_FIELDS,
                 filter_string=(filter_string or "").strip()):
             number = (row.get("FMaterialGroup.FNumber") or "").strip()
-            if number and number not in groups:
-                groups[number] = (row.get("FMaterialGroup.FName") or "").strip()
-        return groups
+            if number and number not in used:
+                used[number] = (row.get("FMaterialGroup.FName") or "").strip()
+        return used, self._kingdee_read_group_tree()
 
     @api.model
     def _kingdee_import_material_groups(self, filter_string="", limit=0, dry_run=False):
@@ -217,10 +236,15 @@ class ProductCategory(models.Model):
         that number implies, and a group renamed in the account renames its
         category. A preview reports what the run would do, without writing.
         """
-        groups = self._kingdee_read_groups(filter_string=filter_string)
+        used, tree = self._kingdee_read_groups(filter_string=filter_string)
         if limit:
-            groups = dict(list(groups.items())[:limit])
-        nodes = self._kingdee_group_nodes(groups)
+            used = dict(list(used.items())[:limit])
+        nodes = self._kingdee_group_nodes(used)
+        # The tree names every node, the intermediate ones included; a group only a
+        # material carries keeps the name the material gives it.
+        for code in nodes:
+            if tree.get(code):
+                nodes[code] = tree[code]
         counters = {"created": 0, "updated": 0, "skipped": 0}
         summary = {"read": 0, "created": 0, "updated": 0, "skipped": 0, "failed": 0,
                    "errors": []}

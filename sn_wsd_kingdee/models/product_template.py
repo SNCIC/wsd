@@ -383,6 +383,18 @@ class ProductTemplate(models.Model):
                                   create_missing=True, include_disabled=False,
                                   dry_run=False):
         """Read the Kingdee materials and create or update the matching products."""
+        # The group tree is the catalogue the materials are filed under: a group added
+        # since the last run is mirrored, name included, before the materials land in
+        # it. A tree the account refuses to list must not block the materials, so the
+        # import goes on and the categories are the only thing left behind.
+        try:
+            with self.env.cr.savepoint():
+                self.env["product.category"]._kingdee_import_material_groups(
+                    filter_string=filter_string, dry_run=dry_run)
+        except Exception:  # noqa: BLE001 - reported, the materials still import
+            _logger.warning(
+                "Kingdee material groups could not be refreshed before the import",
+                exc_info=True)
         summary = self._kingdee_import_records(
             filter_string=filter_string,
             limit=limit,

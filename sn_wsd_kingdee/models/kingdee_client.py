@@ -754,6 +754,42 @@ class SnWsdKingdeeClient(models.AbstractModel):
                 return
             offset += size
 
+    def query_material_groups(self, form_id=MATERIAL_FORM_ID):
+        """Every node of the material group tree of the account.
+
+        ``QueryGroupInfo`` is a group operation of the material object, not a form of
+        its own: it answers the whole tree - number, name and parent of each node,
+        the groups no material uses included. The name is what tells ``B.03`` from
+        ``B.03(垫圈)``, so the Odoo catalogue is named from here.
+        """
+        payload = {
+            "FormId": form_id,
+            "GroupFieldKey": "FMaterialGroup",
+            "GroupPkIds": "",
+            "Ids": "",
+        }
+        answer = self._call(
+            "QueryGroupInfo",
+            lambda: self._get_sdk().QueryGroupInfo(payload),
+            form_id=form_id, direction="in", request_payload=payload,
+        )
+        result = answer.get("Result") if isinstance(answer, dict) else None
+        rows = (result or {}).get("NeedReturnData") or []
+        groups = []
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            number = str(row.get("FNUMBER") or "").strip()
+            if not number:
+                continue
+            groups.append({
+                "number": number,
+                "name": str(row.get("FNAME") or "").strip(),
+                "parent": row.get("FPARENTID") or 0,
+                "id": row.get("FID"),
+            })
+        return groups
+
     def allocate(self, form_id, pk_ids, target_org_ids, auto_submit_audit="false", res_record=None):
         payload = {
             "PkIds": pk_ids,
