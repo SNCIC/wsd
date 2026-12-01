@@ -391,7 +391,7 @@ class MrpBom(models.Model):
                 if not bom.kingdee_number or bom.kingdee_sync_state != "saved":
                     bom.write({
                         "kingdee_number": number,
-                        "kingdee_sync_state": "saved",
+                        "kingdee_sync_state": self._kingdee_sync_state(header),
                         "kingdee_last_sync_at": fields.Datetime.now(),
                         "kingdee_sync_message": _("Read from Kingdee."),
                     })
@@ -401,7 +401,9 @@ class MrpBom(models.Model):
         stamp = {
             "code": number,
             "kingdee_number": number,
-            "kingdee_sync_state": "saved",
+            # The status of the account (FDocumentStatus) is what the panel shows:
+            # a bill read in the account may already be audited there.
+            "kingdee_sync_state": self._kingdee_sync_state(header),
             "kingdee_last_sync_at": fields.Datetime.now(),
             "kingdee_sync_message": _("Read from Kingdee."),
         }

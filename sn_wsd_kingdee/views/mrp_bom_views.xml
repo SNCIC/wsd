@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- The account holds the status of a bill of materials (FDocumentStatus):
+             a bill is created, submitted, audited, un-audited. The panel shows that
+             status and the four calls that move it, the same ones a material has. -->
+        <record id="mrp_bom_form_view_kingdee" model="ir.ui.view">
+            <field name="name">mrp.bom.form.inherit.sn.wsd.kingdee</field>
+            <field name="model">mrp.bom</field>
+            <field name="inherit_id" ref="mrp.mrp_bom_form_view"/>
+            <field name="arch" type="xml">
+                <xpath expr="//sheet" position="inside">
+                    <group string="Kingdee" name="kingdee">
+                        <group>
+                            <field name="kingdee_sync_state" widget="badge"/>
+                            <field name="kingdee_number"/>
+                            <field name="kingdee_master_id"/>
+                        </group>
+                        <group>
+                            <field name="kingdee_last_sync_at"/>
+                        </group>
+                    </group>
+                    <field name="kingdee_sync_message" readonly="1"/>
+                    <div class="mt8">
+                        <button name="action_kingdee_save"
+                                type="object"
+                                string="Save to Kingdee"
+                                class="btn-primary"/>
+                        <button name="action_kingdee_submit"
+                                type="object"
+                                string="Submit"
+                                class="btn-secondary"/>
+                        <button name="action_kingdee_audit"
+                                type="object"
+                                string="Audit"
+                                class="btn-secondary"/>
+                        <button name="action_kingdee_unaudit"
+                                type="object"
+                                string="Un-audit"
+                                class="btn-secondary"/>
+                    </div>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="mrp_bom_tree_view_kingdee" model="ir.ui.view">
+            <field name="name">mrp.bom.list.inherit.sn.wsd.kingdee</field>
+            <field name="model">mrp.bom</field>
+            <field name="inherit_id" ref="mrp.mrp_bom_tree_view"/>
+            <field name="arch" type="xml">
+                <xpath expr="//list/field[@name='code']" position="after">
+                    <field name="kingdee_sync_state" optional="show"/>
+                    <field name="kingdee_number" optional="hide"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>
