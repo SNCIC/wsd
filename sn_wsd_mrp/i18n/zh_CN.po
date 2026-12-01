@@ -1125,8 +1125,11 @@ msgid "component"
 msgstr "组件"
 
 #. module: sn_wsd_mrp
+#. odoo-python
+#: code:addons/sn_wsd_mrp/wizard/mes_pick_wizard.py:0
 #: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__sn_wsd_internal_serial__serial_type__component
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_mes_pick_wizard_line__product_id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_mes_pick_claim_line__product_id
 msgid "Component"
 msgstr "组件"
 
@@ -5145,6 +5148,7 @@ msgstr "产出数量"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_wsd_mes_route_check_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_wsd_mes_route_check_search
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_meter_pack_record__product_id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_line_side_stock__product_id
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_mrp_excess_return_search
 msgid "Product"
 msgstr "产品"
@@ -7612,6 +7616,7 @@ msgstr "单位"
 
 #. module: sn_wsd_mrp
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_manufacturing_batch__product_uom_id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_mes_pick_claim_line__product_uom_id
 msgid "Unit of Measure"
 msgstr "计量单位"
 
@@ -7778,6 +7783,8 @@ msgid "Voltage Spec"
 msgstr "电压规格"
 
 #. module: sn_wsd_mrp
+#. odoo-python
+#: code:addons/sn_wsd_mrp/wizard/mes_pick_wizard.py:0
 #: model:res.groups,name:sn_wsd_mrp.group_mes_warehouse
 msgid "Warehouse"
 msgstr "仓库"
@@ -7945,6 +7952,7 @@ msgstr "工单报表"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_mrp_team_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_wsd_process_route_search
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_mes_order__x_workshop_id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_line_side_stock__workshop_id
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_process_route_drawing__x_workshop_id
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_mrp_production_filter_inherit_sn_wsd_mrp
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_wsd_process_route_drawing_list
@@ -9465,3 +9473,96 @@ msgid ""
 "Open a manufacturing order and fill its SN segment; ranges never overlap "
 "across the company."
 msgstr "打开制造订单填写 SN 号段；全公司范围内号段不会重叠。"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_mes_pick_wizard__use_line_side
+msgid "Use Line-side Stock First"
+msgstr "优先使用线边余料"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_mes_pick_wizard__line_side_preview
+msgid "Line-side Preview"
+msgstr "线边余料预览"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_mes_order__x_line_side_claim_qty
+msgid "Line-side Claimed Units"
+msgstr "线边划归台数"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_mes_pick_claim_line__lot_id
+msgid "Material SN"
+msgstr "物料条码"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_mes_pick_claim_line__quantity
+msgid "Claimed Quantity"
+msgstr "划归数量"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_mes_pick_claim_line__location_id
+msgid "Line-side Location"
+msgstr "线边库位"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_mes_pick_claim_line__picking_id
+msgid "Picking"
+msgstr "领料单"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_line_side_stock__quantity
+msgid "On Hand"
+msgstr "在手数量"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_line_side_stock__reserved_quantity
+msgid "Reserved"
+msgstr "已占用"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_line_side_stock__free_qty
+msgid "Free Quantity"
+msgstr "空闲数量"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_line_side_stock__lot_id
+msgid "Lot/Serial Number"
+msgstr "批次/序列号"
+
+#. module: sn_wsd_mrp
+#: model:ir.actions.act_window,name:sn_wsd_mrp.action_sn_wsd_line_side_stock
+#: model:ir.ui.menu,name:sn_wsd_mrp.menu_sn_wsd_line_side_stock
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_wsd_line_side_stock_list
+msgid "Line-side Stock"
+msgstr "线边库存"
+
+#. module: sn_wsd_mrp
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_stock_picking_form_mes_order
+msgid "Line-side Claims"
+msgstr "线边划归明细"
+
+#. module: sn_wsd_mrp
+#. odoo-python
+#: code:addons/sn_wsd_mrp/wizard/mes_pick_wizard.py:0
+msgid "Demand"
+msgstr "需求"
+
+#. module: sn_wsd_mrp
+#. odoo-python
+#: code:addons/sn_wsd_mrp/wizard/mes_pick_wizard.py:0
+msgid "Line-side"
+msgstr "线边"
+
+#. module: sn_wsd_mrp
+#. odoo-python
+#: code:addons/sn_wsd_mrp/models/mes_order.py:0
+msgid ""
+"MES order(s) %(orders)s cannot be deleted: only released orders with no "
+"online log, stock document, station pass, report or external trace can be "
+"deleted. Revoke them instead."
+msgstr "制令单 %(orders)s 不能删除：只有未上线、无库存单据、无过站/报工、无外部追溯记录的已下达制令单才能删除。其余请改用撤销。"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_line_side_stock__location_id
+msgid "Location"
+msgstr "库位"

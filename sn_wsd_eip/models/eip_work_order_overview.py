@@ -32,6 +32,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 from .eip_clean_engine import CLEAN_REQUIRED, VALUE_RULE_FIELDS
+from .eip_clean_fix import _eip_fix_value
 
 # the value columns of each interface, in display order (user request
 # 2026-11-27: the detail table shows every column of the clicked step,
@@ -139,7 +140,9 @@ PASS_FLAG_KINDS = {'missing': 'missing', 'limit': 'limit'}
 # evaluation of pending ones (temp table built by _eip_prepare_live)
 _PASS_FLAG_SQL = {
     'units': '',
-    'ng': ' AND r.conclusion = 1',
+    # the effective verdict: a conclusion correction overrides the raw
+    # column (keeps the drill-down consistent with the tab counts)
+    'ng': (" AND COALESCE(NULLIF(cf.value, ''), r.conclusion::text) = '1'"),
     'missing': (' AND COALESCE(lf.has_missing, pi.has_missing, false)'),
     'limit': (' AND COALESCE(lf.has_limit, pi.has_limit, false)'),
     'pending': " AND r.state = 'pending'",
@@ -176,7 +179,12 @@ LIVE_FLAG_TABLE = 'eip_overview_live_flags'
 # can be NG and missing a required field) and must not be summed.
 _PASS_SUMMARY = (
     "WITH src AS ("
-    "  SELECT r.id, r.info_type_code, r.state, r.conclusion, "
+    "  SELECT r.id, r.info_type_code, r.state, "
+    # the verdict the overview judges on: a conclusion correction
+    # (documented repair) overrides the raw column; the raw column
+    # stays untouched for the audit trail
+    "         COALESCE(NULLIF(cf.value, ''), r.conclusion::text) "
+    "           AS conclusion_eff, "
     "         r.check_time, r.production_order_no, r.test_name,"
     # dedupe key: the SN number itself. Taken from the identity while
     # the row is linked, else from the snapshot column (clear-pass
@@ -184,6 +192,8 @@ _PASS_SUMMARY = (
     "         COALESCE(si.name, r.sn_name) AS sn_key"
     "  FROM sn_wsd_eip_pass_record r"
     "  LEFT JOIN {identity} si ON si.id = r.serial_identity_id"
+    "  LEFT JOIN sn_wsd_eip_clean_fix cf "
+    "         ON cf.source_id = r.id AND cf.field_name = 'conclusion'"
     "  WHERE r.company_id = %(company)s AND r.work_order_no = %(wo)s), "
     # per-row problem flags: the persisted judgement of judged rows
     # merged with the live evaluation of pending ones (see
@@ -204,7 +214,7 @@ _PASS_SUMMARY = (
     "units AS ("
     "  SELECT s.info_type_code AS code, "
     "         s.sn_key AS sn_key, "
-    "         COALESCE(bool_or(s.conclusion = 1), false) AS ng, "
+    "         COALESCE(bool_or(s.conclusion_eff = '1'), false) AS ng, "
     "         COALESCE(bool_or(f.missing), false) AS missing, "
     "         COALESCE(bool_or(f.over_limit), false) AS over_limit, "
     "         COALESCE(bool_or(s.state = 'pending'), false) AS pending, "
@@ -541,7 +551,11 @@ class EipPassRecordOverview(models.Model):
                  "AND r.info_type_code = %(code)s"
                  + _PASS_FLAG_SQL[flag])
         joins = ""
-        if flag in PASS_FLAG_KINDS:
+        if flag == 'ng':
+            joins = (
+                " LEFT JOIN sn_wsd_eip_clean_fix cf "
+                "ON cf.source_id = r.id AND cf.field_name = 'conclusion' ")
+        elif flag in PASS_FLAG_KINDS:
             joins = (
                 " LEFT JOIN (SELECT i.source_id, "
                 "bool_or(i.kind = 'missing') AS has_missing, "
@@ -640,12 +654,13 @@ class EipPassRecordOverview(models.Model):
             ([row[0] for row in pending],))
         rows = cr.fetchall()
         cr.execute(
-            "SELECT f.source_id, f.field_name FROM sn_wsd_eip_clean_fix f "
+            "SELECT f.source_id, f.field_name, f.value "
+            "FROM sn_wsd_eip_clean_fix f "
             "WHERE f.source_id = ANY(%s)",
             ([row[0] for row in pending],))
-        fixes = defaultdict(set)
-        for source_id, field_name in cr.fetchall():
-            fixes[source_id].add(field_name)
+        fixes = defaultdict(dict)
+        for source_id, field_name, value in cr.fetchall():
+            fixes[source_id][field_name] = value
         # the row-level rules (empty type): what the engine would use
         rule_map = defaultdict(dict)
         for rule in self.env['sn.wsd.eip.clean.rule'].search([
@@ -657,11 +672,11 @@ class EipPassRecordOverview(models.Model):
             values = dict(zip(columns, row))
             row_id = values.pop('id')
             code = values.pop('info_type_code')
-            fixes_set = fixes.get(row_id, set())
+            row_fixes = fixes.get(row_id, {})
             problems = []
             issues = []
             for field_name in CLEAN_REQUIRED.get(code, []):
-                if not fixes_set.intersection({field_name}) \
+                if field_name not in row_fixes \
                         and not values.get(field_name):
                     problems.append('missing')
                     issues.append({
@@ -670,13 +685,20 @@ class EipPassRecordOverview(models.Model):
                     })
             for field_name in VALUE_RULE_FIELDS.get(code, []):
                 rule = rule_map.get(code, {}).get(field_name)
-                problem = rule and rule._eip_limit_problem(
-                    values.get(field_name))
+                # the live limit trial judges the composed value: a
+                # parsing correction overrides the raw column
+                actual = values.get(field_name)
+                if field_name in row_fixes:
+                    coerced = _eip_fix_value(field_name,
+                                             row_fixes[field_name])
+                    if coerced is not None:
+                        actual = coerced
+                problem = rule and rule._eip_limit_problem(actual)
                 if problem:
                     problems.append('limit')
                     issues.append({
                         'kind': 'limit', 'field_name': field_name,
-                        'actual_value': values.get(field_name),
+                        'actual_value': actual,
                         'lower_limit': rule.lower_limit,
                         'upper_limit': rule.upper_limit,
                         'message': 'limit fail: %s' % problem,

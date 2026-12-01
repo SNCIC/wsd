@@ -58,6 +58,14 @@ class TestOqcReceiptGate(TestOqcReleaseJudgment):
             Quant.create({
                 'product_id': component.id,
                 'location_id': line_side.id, 'quantity': qty})
+        # line-side-material-claim: 完工只认本单名下占用，线边空闲量不再
+        # 算可用量。造数比照「领料过账后按实发占用」记到本单名下。
+        quant = Quant.search([('product_id', '=', component.id),
+                              ('location_id', '=', line_side.id)], limit=1)
+        free = quant.quantity - quant.reserved_quantity
+        if free > 0.0001:
+            order._mes_reserve_line_side(
+                component, quant.lot_id, free, line_side)
         return component, line_side
 
     def _receipt_picking(self, order):

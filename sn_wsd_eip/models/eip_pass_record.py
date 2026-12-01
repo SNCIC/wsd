@@ -433,7 +433,12 @@ class EipPassRecord(models.Model):
     def _apply_value_extraction(self):
         """Run every extraction bucket on ``self``. Each bucket is
         individually tolerant: an error is logged, never raised --
-        collection must not disturb the pass flow."""
+        collection must not disturb the pass flow. Skeleton rows from
+        the gap backfill carry human-entered truth: no bucket may
+        recompute over them."""
+        self = self.filtered(lambda record: not record.is_manual_import)
+        if not self:
+            return
         try:
             self._extract_test_details()
         except Exception as exc:  # noqa: BLE001 -- deliberate tolerance

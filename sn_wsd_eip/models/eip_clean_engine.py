@@ -16,6 +16,8 @@ import logging
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+from .eip_clean_fix import _eip_fix_value
+
 _logger = logging.getLogger(__name__)
 
 # interfaces expanding to one snapshot per detail/point line
@@ -219,6 +221,17 @@ CLEAN_REQUIRED.update({
 })
 
 
+def _eip_fix_or_raw(record, fixes, field_name):
+    """Composed value the gates and the payload judge on: the stored
+    correction when it parses to the column type, else the raw column
+    (the fixed synthesis order: raw column, then corrections)."""
+    if field_name in fixes:
+        value = _eip_fix_value(field_name, fixes[field_name])
+        if value is not None:
+            return value
+    return record[field_name]
+
+
 def _eip_add_issue(issues, issue):
     """Collect one structured problem next to its text; a caller that
     passes no list only wanted the text."""
@@ -272,20 +285,23 @@ class EipPassRecordClean(models.Model):
                         'field_name': fname,
                         'message': problems[-1],
                     })
-            if record.conclusion == 1:
-                # the conclusion gate: a failing test never ships
+            if _eip_fix_or_raw(record, fixes, 'conclusion') == 1:
+                # the conclusion gate: a failing verdict never ships
+                # (a documented repair flips it via a correction)
                 problems.append('conclusion failed: 1')
             rules = rules_by_company.get(
                 record.company_id.id, {}).get(code, [])
             for field_name in VALUE_RULE_FIELDS.get(code, []):
                 rule = _eip_match_rule(rules, field_name, None)
-                problem = rule and rule._eip_limit_problem(record[field_name])
+                problem = rule and rule._eip_limit_problem(
+                    _eip_fix_or_raw(record, fixes, field_name))
                 if problem:
                     problems.append('limit fail: %s' % problem)
                     issues.append({
                         'kind': 'limit',
                         'field_name': field_name,
-                        'actual_value': record[field_name],
+                        'actual_value': _eip_fix_or_raw(
+                            record, fixes, field_name),
                         'lower_limit': rule.lower_limit,
                         'upper_limit': rule.upper_limit,
                         'message': problems[-1],
@@ -361,14 +377,17 @@ class EipPassRecordClean(models.Model):
             'PRODUCTION_ORDER_ID': self.production_order_no or '',
             'WORK_ORDER_CODE': self.work_order_no or '',
             'INFO_TYPE_CODE': self.info_type_code or '',
-            'DEVICE_NO': self.device_no or '',
+            'DEVICE_NO': fixes.get('device_no', self.device_no) or '',
             'TEST_CODE': self.test_code or '',
             'MODEL_CODE': fixes.get('model_code', self.model_code) or '',
-            'PCB_CODE': self.pcb_code or '',
-            'CHECK_TIME': _fmt_dt(self.check_time),
-            'CREATE_TIME': _fmt_dt(self.create_time),
+            'PCB_CODE': fixes.get('pcb_code', self.pcb_code) or '',
+            'CHECK_TIME': _fmt_dt(_eip_fix_or_raw(
+                self, fixes, 'check_time')),
+            'CREATE_TIME': _fmt_dt(_eip_fix_or_raw(
+                self, fixes, 'create_time')),
             'UPLOAD_TIME': _fmt_dt(upload_time),
-            'CONCLUSION': int(self.conclusion or 0),
+            'CONCLUSION': int(
+                _eip_fix_or_raw(self, fixes, 'conclusion') or 0),
         }
         if not with_pcb:
             payload.pop('PCB_CODE')

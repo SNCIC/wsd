@@ -96,3 +96,4 @@ access_sn_wsd_eip_pack_capture_wizard_manager,sn.wsd.eip.pack.capture.wizard man
 access_sn_wsd_eip_clean_issue_user,sn.wsd.eip.clean.issue user,model_sn_wsd_eip_clean_issue,group_eip_user,1,0,0,0
 access_sn_wsd_eip_clean_issue_manager,sn.wsd.eip.clean.issue manager,model_sn_wsd_eip_clean_issue,group_eip_manager,1,1,1,1
 access_sn_wsd_eip_reserve_wizard_manager,sn.wsd.eip.reserve.wizard manager,model_sn_wsd_eip_reserve_wizard,group_eip_manager,1,1,1,1
+access_sn_wsd_operation_eip_user,sn.wsd.operation eip user (read-only for value/operation mapping views),sn_wsd_mrp.model_sn_wsd_operation,group_eip_user,1,0,0,0

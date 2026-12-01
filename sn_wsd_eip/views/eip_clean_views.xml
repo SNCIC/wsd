@@ -107,6 +107,11 @@
         <field name="res_model">sn.wsd.eip.clean.order.wizard</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>
+        <!-- the single cleansing entry, one click away from the ledger
+             rows that were just corrected or backfilled -->
+        <field name="binding_model_id"
+               ref="model_sn_wsd_eip_pass_record"/>
+        <field name="binding_view_types">list</field>
     </record>
 
     <record id="view_eip_reserve_wizard_form" model="ir.ui.view">

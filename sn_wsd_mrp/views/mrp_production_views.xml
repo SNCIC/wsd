@@ -23,7 +23,11 @@
                 <filter string="Planned" name="filter_mes_planned"
                         domain="[('x_mes_schedule_state', '=', 'planned')]"/>
             </xpath>
+            <xpath expr="//search/field[@name='x_workshop_id']" position="after">
+                <field name="x_order_type"/>
+            </xpath>
             <xpath expr="//search/group" position="inside">
+                <filter string="Order Type" name="group_order_type" domain="[]" context="{'group_by': 'x_order_type'}"/>
                 <filter string="Workshop" name="group_workshop" domain="[]" context="{'group_by': 'x_workshop_id'}"/>
                 <filter string="Schedule State" name="group_mes_schedule_state" domain="[]" context="{'group_by': 'x_mes_schedule_state'}"/>
             </xpath>
@@ -57,6 +61,8 @@
                 <attribute name="options">{'show_time': false}</attribute>
             </xpath>
             <xpath expr="//field[@name='name']" position="after">
+                <field name="x_order_type" optional="show" widget="badge"
+                       decoration-info="x_order_type == 'rework'"/>
                 <field name="x_customer_display_name" optional="show"/>
             </xpath>
 
@@ -169,6 +175,8 @@
             </xpath>
             <xpath expr="//group[@name='group_extra_info']/field[@name='user_id']" position="after">
                 <field name="x_workshop_id"/>
+                <field name="x_order_type" widget="badge"
+                       decoration-info="x_order_type == 'rework'"/>
                 <field name="x_mes_schedule_state" widget="badge"
                        decoration-danger="x_mes_schedule_state == 'unplanned'"
                        decoration-warning="x_mes_schedule_state == 'partial'"

@@ -48,6 +48,16 @@ class MrpProduction(models.Model):
         help='Independent route snapshot; no longer derived from the BOM.',
     )
 
+    x_order_type = fields.Selection(
+        [('production', 'Production Order'), ('rework', 'Rework Order')],
+        string='Order Type',
+        default='production',
+        required=True,
+        copy=True,
+        index=True,
+        tracking=True,
+        help='Kind of manufacturing order: regular production or rework.',
+    )
     x_nameplate_begin = fields.Char(string='Nameplate Begin')
     x_nameplate_end = fields.Char(string='Nameplate End')
     x_contract_no = fields.Char(string='Contract No')

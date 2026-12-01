@@ -12,7 +12,7 @@
         <field name="name">sn.wsd.mes.order.list</field>
         <field name="model">sn.wsd.mes.order</field>
         <field name="arch" type="xml">
-            <list create="false" edit="false" delete="false" default_order="date_plan desc, id desc">
+            <list create="false" edit="false" delete="true" default_order="date_plan desc, id desc">
                 <field name="name"/>
                 <field name="date_plan"/>
                 <field name="production_line_id"/>
@@ -111,6 +111,10 @@
                             <div class="text-muted small">已领</div>
                             <div class="fs-4"><field name="picked_qty" nolabel="1"/></div>
                         </div>
+                        <div class="text-center" invisible="not x_line_side_claim_qty">
+                            <div class="text-muted small">其中线边划归</div>
+                            <div class="fs-5 text-info"><field name="x_line_side_claim_qty" nolabel="1"/></div>
+                        </div>
                         <div class="text-center">
                             <div class="text-muted small">投入</div>
                             <div class="fs-4"><field name="x_input_qty" nolabel="1"/></div>
@@ -122,10 +126,6 @@
                         <div class="text-center">
                             <div class="text-muted small">入库</div>
                             <div class="fs-4"><field name="x_done_qty" nolabel="1"/></div>
-                        </div>
-                        <div class="text-center">
-                            <div class="text-muted small">欠数</div>
-                            <div class="fs-4 fw-bold text-danger"><field name="x_shortage_qty" nolabel="1"/></div>
                         </div>
                         <div class="text-center">
                             <div class="text-muted small">补料</div>
@@ -554,6 +554,8 @@
                                invisible="destination != 'lineside'"
                                required="destination == 'lineside'"/>
                         <field name="available_workshop_ids" invisible="1"/>
+                        <field name="print_labels" widget="boolean_toggle"
+                               help="Generate the material SN batches with the receipt and print the labels immediately."/>
                     </group>
                 </group>
                 <footer>
@@ -638,10 +640,14 @@
                     </group>
                     <group>
                         <field name="qty_this" invisible="mode != 'normal'"/>
+                        <field name="use_line_side" invisible="mode != 'normal'"
+                               widget="boolean_toggle"/>
                         <field name="over_reason" invisible="mode != 'supplement'"
                                placeholder="Why is this material needed?"/>
                     </group>
                 </group>
+                <field name="line_side_preview" invisible="mode != 'normal' or not use_line_side"
+                       widget="text" nolabel="1" class="text-monospace"/>
                 <field name="supplement_line_ids" nolabel="1"
                        invisible="mode != 'supplement'"
                        widget="sn_wsd_x2many_multi_add"
@@ -743,6 +749,20 @@
                         icon="fa-clipboard-list" invisible="not x_mes_order_id">
                     <field name="x_mes_order_id" widget="statinfo" string="MES Order"/>
                 </button>
+            </xpath>
+            <xpath expr="//notebook/page[@name='operations']" position="after">
+                <page string="Line-side Claims" name="mes_line_side_claims"
+                      invisible="not x_claim_line_ids">
+                    <field name="x_claim_line_ids" nolabel="1" readonly="1">
+                        <list create="false" edit="false" delete="false">
+                            <field name="product_id"/>
+                            <field name="lot_id"/>
+                            <field name="quantity"/>
+                            <field name="product_uom_id" groups="uom.group_uom"/>
+                            <field name="location_id"/>
+                        </list>
+                    </field>
+                </page>
             </xpath>
         </field>
     </record>

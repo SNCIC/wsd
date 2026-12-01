@@ -1,4 +1,5 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sn_wsd_mes_pick_claim_line_user,sn.wsd.mes.pick.claim.line user,model_sn_wsd_mes_pick_claim_line,mrp.group_mrp_user,1,1,1,1
 access_sn_wsd_meter_pack_record_user,sn.wsd.meter.pack.record user,model_sn_wsd_meter_pack_record,mrp.group_mrp_user,1,1,1,1
 access_sn_wsd_serial_identity_user,sn.wsd.serial.identity user,model_sn_wsd_serial_identity,mrp.group_mrp_user,1,1,1,0
 access_sn_wsd_carton_pallet_binding_log_user,sn.wsd.carton.pallet.binding.log user,model_sn_wsd_carton_pallet_binding_log,mrp.group_mrp_user,1,0,1,0
@@ -76,3 +77,4 @@ access_stock_move_mes_user,stock.move mes user,stock.model_stock_move,mrp.group_
 access_stock_move_line_mes_user,stock.move.line mes user,stock.model_stock_move_line,mrp.group_mrp_user,1,1,1,0
 access_stock_picking_type_mes_user,stock.picking.type mes user,stock.model_stock_picking_type,mrp.group_mrp_user,1,0,0,0
 access_stock_warehouse_mes_user,stock.warehouse mes user,stock.model_stock_warehouse,mrp.group_mrp_user,1,0,0,0
+access_sn_wsd_line_side_stock_user,sn.wsd.line.side.stock user,model_sn_wsd_line_side_stock,mrp.group_mrp_user,1,0,0,0

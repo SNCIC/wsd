@@ -170,6 +170,27 @@ class TestEipWorkOrderOverview(TransactionCase):
         self.assertEqual((row['ng'], row['pending']), (1, 1))
         self.assertEqual((row['missing'], row['limit']), (0, 0))
 
+    def test_135_conclusion_correction_clears_the_ng_unit(self):
+        """A conclusion correction (documented repair) is the verdict
+        the overview counts: the unit leaves the NG column, the
+        drill-down no longer lists it (user decision 2026-11-30)."""
+        row = self._full_1002(conclusion=1)
+        row._eip_clean_rows()
+        self.env['sn.wsd.eip.clean.fix'].create({
+            'source_id': row.id,
+            'field_name': 'conclusion',
+            'value': '0',
+            'basis': 'repair order RX-2026-118',
+        })
+        row._eip_clean_rows()
+        data = self.env['sn.wsd.eip.pass.record'].get_overview(WO)
+        step = self._pass_row(data)
+        self.assertEqual(step['ng'], 0)
+        self.assertEqual(step['qualified'], 1)
+        detail = self.env['sn.wsd.eip.pass.record'].get_detail(
+            WO, 'pass', '1002', 'ng')
+        self.assertEqual(detail['total'], 0)
+
     def test_14_uncleaned_row_is_judged_live(self):
         """A pending row does not wait for the button: the gates run
         on the raw columns on the fly (user decision 2026-11-27)."""

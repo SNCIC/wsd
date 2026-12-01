@@ -60,7 +60,15 @@ class MesOrder(models.Model):
     picked_qty = fields.Float(
         string='Picked Quantity', compute='_compute_picked_qty', store=True,
         tracking=True,
-        help='Finished-unit quantity accumulated from done material pickings.',
+        help='Finished-unit quantity accumulated from done material pickings, '
+             'plus units covered by line-side claims (no requisition).',
+    )
+    x_line_side_claim_qty = fields.Float(
+        string='Line-side Claimed Units', default=0.0, copy=False,
+        tracking=True,
+        help='Finished units covered purely by claiming free line-side stock '
+             '(no requisition generated because every component was already on '
+             'the line side). Counts as picked for the cap and the online gate.',
     )
     x_over_pick_count = fields.Integer(
         string='Over-pick Count', compute='_compute_x_over_picked_qty',
@@ -208,10 +216,6 @@ class MesOrder(models.Model):
         help='完成比例（0-100）：单面/最终面按 完工入库÷排产，双面板 T 面'
              '（无入库收货）按 产出÷排产。',
     )
-    x_shortage_qty = fields.Float(
-        string='欠数', compute='_compute_progress_band',
-        help='排产数量 − 完成数量（完成口径同进度：最终面看入库，T 面看产出）。',
-    )
     x_yield_total = fields.Float(
         string='良率', compute='_compute_progress_band',
         help='工序数量合计口径：完成 ÷ (完成+不良+报废)。',
@@ -264,7 +268,6 @@ class MesOrder(models.Model):
         for order in self:
             done = (order.produced_qty if order.x_is_dual_side_non_final
                     else order.x_done_qty)
-            order.x_shortage_qty = order.planned_qty - done
             order.x_progress_rate = (
                 done / order.planned_qty * 100.0 if order.planned_qty else 0.0)
             ops = order.x_route_operation_ids
@@ -453,14 +456,25 @@ class MesOrder(models.Model):
     # picked_qty = accumulated finished units covered by done pickings
     # ------------------------------------------------------------------
     @api.depends('picking_ids.x_mes_order_qty', 'picking_ids.state',
-                 'picking_ids.x_is_over_pick')
+                 'picking_ids.x_is_over_pick', 'x_line_side_claim_qty')
     def _compute_picked_qty(self):
         for order in self:
             # 净领口径（mes-picking-lifecycle R2/R3）：退货单的台数为负数，
-            # 直接求和即净额；超领单走单独台账，不计入；未验证/取消不参与
+            # 直接求和即净额；超领单走单独台账，不计入；未验证/取消不参与。
+            # 只认领料/退料两类作业——完工入库单（FR）虽挂在制令单上且台数
+            # 为正，但那是产出不是领料，计入会把已领顶到排产之上。
+            # 纯线边划归（全部组件由线边空闲量覆盖、未生成领料单）按划归
+            # 台数计入，否则领满判断与上线闸对这类单永远不成立
+            # （line-side-material-claim）。
+            def _is_issue_or_return(p):
+                wh = p.picking_type_id.warehouse_id
+                return p.picking_type_id in (
+                    wh.picking_type_issue_id | wh.picking_type_return_id)
             done = order.picking_ids.filtered(
-                lambda p: p.state == 'done' and not p.x_is_over_pick)
-            order.picked_qty = sum(done.mapped('x_mes_order_qty'))
+                lambda p: p.state == 'done' and not p.x_is_over_pick
+                and _is_issue_or_return(p))
+            order.picked_qty = (sum(done.mapped('x_mes_order_qty'))
+                                + (order.x_line_side_claim_qty or 0.0))
 
     @api.depends('picking_ids.state', 'picking_ids.x_is_over_pick')
     def _compute_x_over_picked_qty(self):
@@ -546,8 +560,11 @@ class MesOrder(models.Model):
                 'MES order %(name)s is cancelled and cannot go online.',
                 name=self.name))
         # 排产→领料→上线：领料不可跳过（mes-picking-lifecycle R1），
-        # 存在任何未取消领料单即视为"领过"，宽松口径防误拦
-        if not self.picking_ids.filtered(lambda p: p.state != 'cancel'):
+        # 存在任何未取消领料单即视为"领过"，宽松口径防误拦；
+        # 纯线边划归不生成领料单，按划归台数同样视为领过
+        # （line-side-material-claim）
+        if not self.picking_ids.filtered(lambda p: p.state != 'cancel') \
+                and not self.x_line_side_claim_qty:
             raise ValidationError(_(
                 'MES order %(name)s has no material requisition yet; '
                 'issue material before going online.', name=self.name))
@@ -1183,8 +1200,10 @@ class MesOrder(models.Model):
                     op=route_operation.display_label, cap=upstream_cap))
         if self.state in ('released', 'picked'):
             # 首笔报工即开工；领料不可跳过（存在任何未取消领料单即算
-            # "领过"，宽松口径防误拦——与 action_online 硬闸一致）
-            if not self.picking_ids.filtered(lambda p: p.state != 'cancel'):
+            # "领过"，宽松口径防误拦——与 action_online 硬闸一致；
+            # 纯线边划归按划归台数同样放行）
+            if not self.picking_ids.filtered(lambda p: p.state != 'cancel') \
+                    and not self.x_line_side_claim_qty:
                 raise ValidationError(_(
                     'MES order %(name)s has no material requisition yet; '
                     'issue material before reporting.', name=self.name))
@@ -1320,6 +1339,57 @@ class MesOrder(models.Model):
     # ------------------------------------------------------------------
     # state transitions
     # ------------------------------------------------------------------
+    # external trace tables (EIP capture, exceptions, piece settlement,
+    # consumables) live in modules that depend on this one, so they are
+    # probed defensively: only the installed ones are checked
+    _TRACE_MODELS = (
+        'sn.wsd.batch.pass.log',
+        'sn.wsd.clear.pass.log',
+        'sn.wsd.eip.pass.record',
+        'sn.wsd.eip.work.order',
+        'sn.wsd.exception.ticket',
+        'sn.wsd.piece.settlement',
+        'sn.consumable.record',
+    )
+
+    def unlink(self):
+        """Delete only untouched (无痕迹) orders.
+
+        An order may be physically deleted only while it never left the
+        ``released`` state: never went online, no stock document, no SN
+        history / WIP / report row, nothing produced, and no row in any
+        external trace table. Everything else stays on the books and is
+        revoked via ``action_cancel`` instead -- MES traceability is not
+        deletable.
+        """
+        blocked = self.filtered(lambda o: (
+            o.state != 'released'
+            or o.x_online_date
+            or o.x_online_log_ids
+            or o.picking_ids
+            or o.sn_history_ids
+            or o.sn_wip_ids
+            or o.sn_report_ids
+            or o.produced_qty
+        ))
+        for model_name in self._TRACE_MODELS:
+            if model_name not in self.env:
+                continue
+            traced = self.env[model_name].search_count(
+                [('mes_order_id', 'in', self.ids)])
+            if traced:
+                # narrow down to the exact orders carrying external rows
+                blocked |= self.browse(
+                    self.env[model_name].search(
+                        [('mes_order_id', 'in', self.ids)]).mes_order_id.ids)
+        if blocked:
+            raise UserError(_(
+                'MES order(s) %(orders)s cannot be deleted: only released '
+                'orders with no online log, stock document, station pass, '
+                'report or external trace can be deleted. Revoke them '
+                'instead.', orders=', '.join(blocked.mapped('name'))))
+        return super().unlink()
+
     def action_cancel(self):
         """Revoke (撤排) -- 架构设计 3.2:
 
@@ -1377,7 +1447,12 @@ class MesOrder(models.Model):
         the MO is marked done instead of running the native completion."""
         for order in self:
             mo = order.production_id
-            if not (mo.x_mes_order_ids and all(o.state == 'done' for o in mo.x_mes_order_ids)):
+            # 释放口径（line-side-material-claim）：同 MO 下全部制令单都已
+            # 结束（完成或取消）才释放剩余占用。取消也算结束——否则全取消
+            # 的 MO 永远不满足条件，占着的料被占死、回不了空闲池。
+            if not (mo.x_mes_order_ids and all(
+                    o.state in ('done', 'cancelled')
+                    for o in mo.x_mes_order_ids)):
                 continue
             (mo.move_raw_ids | mo.move_finished_ids).filtered(
                 lambda m: m.state not in ('done', 'cancel'))._action_cancel()
@@ -1552,25 +1627,12 @@ class MesOrder(models.Model):
         moves = StockMove
 
         def line_side_available(product, lot=False):
-            # 在制占用口径（line-side-mo-reservation）：可用 = 自由量 +
-            # 本 MO 预留（自己占的料自己能扣），其他 MO 的预留不算。
-            # 读取口径与 allocate_line_side_lots 同源（直读 quant 按
-            # reserved 折自由量 + 同一"本单预留"来源），两处不同源会
-            # 出现"校验够、分配不够"。
-            domain = [
-                ('product_id', '=', product.id),
-                ('location_id', '=', line_side.id),
-                ('quantity', '>', 0),
-            ]
-            if lot:
-                domain.append(('lot_id', '=', lot.id))
-            groups = self.env['stock.quant']._read_group(
-                domain, groupby=[], aggregates=['quantity:sum', 'reserved_quantity:sum'])
-            free = 0.0
-            if groups:
-                quantity, reserved = groups[0]
-                free = (quantity or 0.0) - (reserved or 0.0)
-            return free + self._mes_own_line_side_reserved(product, lot)
+            # 完工口径（line-side-material-claim）：可用 = 本单名下的占用。
+            # 线边未被任何单占用的空闲量**不算**本单可用量——否则又回到
+            # 「没领过也能扣」：公共池的料会被先完工的单悄悄花掉，领了料
+            # 的那张单反而缺料。读取口径与 allocate_line_side_lots 同源，
+            # 两处不同源会出现「校验够、分配不够」。
+            return self._mes_own_line_side_reserved(product, lot)
 
         def ensure_available(product, need, lot=False):
             """线边可用性硬校验（docstring 承诺的 fails hard）：任何组件
@@ -1591,10 +1653,10 @@ class MesOrder(models.Model):
             """BOM 兜底的线边批次分配（backflush-tracked-bom-fallback）：
             批次按线边库位拣料策略排序（默认 FEFO：removal_date → lot id
             稳定序；fifo/lifo 按到位时间），逐批凑足需扣量；散料返回单段
-            无批次。读取口径与 line_side_available 同源（在制占用：
-            可分配 = quant 自由量 + 本 MO 在该批次的预留——自己占的卷
-            自己能兜底扣，其他 MO 占的卷跳过），两处不同源会出现
-            "校验够、分配不够"。"""
+            无批次。读取口径与 line_side_available 同源（line-side-material-claim：
+            **只分配本单名下的预留**，线边空闲量不参与——先领料/划归再扣，
+            否则会把别人领来的料兜底花掉），两处不同源会出现
+            「校验够、分配不够」。"""
             if product.tracking == 'none':
                 return [(self.env['stock.lot'], need)]
             own_by_lot = self._mes_own_line_side_reserved_by_lot(product)
@@ -1618,7 +1680,7 @@ class MesOrder(models.Model):
                 if remaining <= 0.0001:
                     break
                 own = own_by_lot.get(quant.lot_id.id or 0, 0.0)
-                take = min(quant.quantity - quant.reserved_quantity + own, remaining)
+                take = min(own, remaining)
                 if take <= 0.0001:
                     continue
                 allocations.append((quant.lot_id, take))
@@ -1871,12 +1933,16 @@ class MesOrder(models.Model):
         warehouse.picking_type_over_pick_id = picking_type.id
         return picking_type
 
-    def _mes_create_receipt(self, qty, destination, workshop=False):
+    def _mes_create_receipt(self, qty, destination, workshop=False,
+                            with_lot=False):
         """One completion receipt: production -> finished-goods stock
         (waiting for warehouse validation) or -> workshop line side
         (auto-validated). 成品 tracking='lot' 时（finished-goods-material-sn）：
-        成品库路径收货行不带码，等标签向导建码挂行（无码验证由原生缺批次
-        约束拦截）；线边直验在过账前按批级码规则自动生成挂行。"""
+        成品库路径默认收货行不带码，等标签向导建码挂行（无码验证由原生缺批次
+        约束拦截）；线边直验在过账前按批级码规则自动生成挂行。
+        ``with_lot``：成品库路径也在建单时就生成码挂行——完工弹窗勾了
+        「完成后打印物料标签」时用，码由系统自动生成，过账闸的目的（入库
+        必须有码）仍由生成动作保证。"""
         self.ensure_one()
         mo = self.production_id
         warehouse = mo.picking_type_id.warehouse_id
@@ -1909,9 +1975,11 @@ class MesOrder(models.Model):
             'x_mes_order_qty': qty,
         })
         # 线边直验：原生约束要求过账前 lot 就位——批级物料SN在此生成挂行；
-        # 成品库路径不生成（lot=False），行不带码等标签向导
+        # 成品库路径默认不生成（行不带码，等标签向导）；勾了「完成后打印
+        # 物料标签」时（with_lot）同样在此生成，过账后即可直接打印
         lot = (self._mes_finished_material_lot(qty, picking)
-               if destination == 'lineside' else self.env['stock.lot'])
+               if destination == 'lineside' or with_lot
+               else self.env['stock.lot'])
         move_vals = {
             'description_picking_manual': _('MES completion %(order)s', order=self.name),
             'product_id': mo.product_id.id,
@@ -1956,9 +2024,11 @@ class MesOrder(models.Model):
         picking.action_confirm()
         if destination == 'lineside':
             picking.button_validate()
-        elif mo.product_id.tracking == 'lot':
+        elif mo.product_id.tracking == 'lot' and not with_lot:
             # 确认即预留会在生产位留下无码预留行（可绕过原生约束直接过账）
-            # ——解除预留，让「无处理数量」成为默认闸，等标签向导挂码行
+            # ——解除预留，让「无处理数量」成为默认闸，等标签向导挂码行。
+            # 已按 with_lot 挂好码行时不解除：那行就是要交给仓库验证和
+            # 打印用的
             picking.do_unreserve()
         return picking
 
@@ -2159,7 +2229,8 @@ class MesOrder(models.Model):
                 continue
             order.action_close(auto=True)
 
-    def action_complete(self, qty, destination='stock', workshop=False):
+    def action_complete(self, qty, destination='stock', workshop=False,
+                        print_labels=False):
         """Complete (完工入库) -- the single execution entry used by both
         the form wizard and the shop-floor terminal.
 
@@ -2169,8 +2240,10 @@ class MesOrder(models.Model):
            the output quantity is fully received
 
         成品物料SN（finished-goods-material-sn）：tracking='lot' 时批级码由
-        sn_wsd_stock 扩展生成——线边直验过账前自动挂行，成品库路径行不带码
-        等标签向导（无码验证由原生缺批次约束拦截）。"""
+        sn_wsd_stock 扩展生成——线边直验过账前自动挂行；成品库路径默认行不
+        带码、等收货单「打印物料标签」挂码后过账。``print_labels`` 为真时
+        成品库路径也在建单时就把码挂好（完工弹窗「完成后打印物料标签」勾
+        选），调用方随即下发打印，操作者不必再进收货单。"""
         self.ensure_one()
         # 产出不要求在线（与 action_offline 语义一致）：下线只是停止投入
         # 新 SN，在制产出与完工入库照常进行；只要求单据处于生产中
@@ -2181,7 +2254,8 @@ class MesOrder(models.Model):
         if qty <= 0:
             raise ValidationError(_('The completion quantity must be positive.'))
         self._mes_backflush(qty)
-        self._mes_create_receipt(qty, destination, workshop=workshop)
+        picking = self._mes_create_receipt(
+            qty, destination, workshop=workshop, with_lot=print_labels)
         self.write({
             'x_done_qty': self.x_done_qty + qty,
             'x_done_date': fields.Datetime.now(),
@@ -2189,7 +2263,7 @@ class MesOrder(models.Model):
         if self.x_done_qty + 0.0001 >= self.x_output_qty:
             self.state = 'done'
             self._on_done()
-        return True
+        return picking
 
     def action_open_done_wizard(self):
         self.ensure_one()
@@ -2201,6 +2275,124 @@ class MesOrder(models.Model):
             'target': 'new',
             'context': {'default_mes_order_id': self.id},
         }
+
+    # ------------------------------------------------------------------
+    # line-side-material-claim: 领料先吃本车间线边空闲量，差额才从仓库领
+    # ------------------------------------------------------------------
+
+    def _mes_line_side_free_by_lot(self, product, location):
+        """本车间线边该产品的空闲量（按批次），空闲 = 数量 − 已预留。
+
+        线边库位与 WH/Stock 平级，因此只用 ``location_id =`` 精确匹配，
+        不做 child_of（避免把仓库量算进来）。返回 [(lot, free)]，
+        无批次组件的 lot 为空记录。
+        """
+        groups = self.env['stock.quant']._read_group(
+            [
+                ('product_id', '=', product.id),
+                ('location_id', '=', location.id),
+                ('quantity', '>', 0),
+            ],
+            groupby=['lot_id'],
+            aggregates=['quantity:sum', 'reserved_quantity:sum'],
+        )
+        rows = []
+        for lot, quantity, reserved in groups:
+            free = (quantity or 0.0) - (reserved or 0.0)
+            if free > 0.0001:
+                rows.append((lot, free))
+        rows.sort(key=lambda row: (
+            row[0].removal_date or fields.Date.today(), row[0].id))
+        return rows
+
+    def _mes_claim_plan(self, product, location, need_base, allocated, out):
+        """把 ``need_base``（产品基本单位）尽量从线边空闲量分配出去。
+
+        已分配量记在 ``allocated[(product_id, lot_id)]``，同一次领料里多个
+        组件共用一份空闲量时不会重复取。命中的部分追加到 ``out``：
+        ``(product, uom, lot, qty, location)``。返回实际分配到的量。
+        """
+        remaining = need_base
+        for lot, free in self._mes_line_side_free_by_lot(product, location):
+            if remaining <= 0.0001:
+                break
+            key = (product.id, lot.id or 0)
+            free_left = free - allocated.get(key, 0.0)
+            if free_left <= 0.0001:
+                continue
+            take = min(free_left, remaining)
+            allocated[key] = allocated.get(key, 0.0) + take
+            out.append((product, product.uom_id, lot, take, location))
+            remaining -= take
+        return need_base - remaining
+
+    def _mes_reserve_line_side(self, product, lot, qty, location):
+        """把线边某批次的 ``qty`` 记到本单名下（占用）。
+
+        在 MO 组件需求壳上建未过账 move line：原生据此占住
+        ``quant.reserved_quantity``，他单的空闲量随之减少。
+        """
+        self.ensure_one()
+        if qty <= 0.0001:
+            return
+        lot = lot or self.env['stock.lot']
+        production = self.production_id
+        if not production or production.state in ('done', 'cancel'):
+            return
+        moves = production.move_raw_ids.filtered(
+            lambda m: m.product_id == product
+            and m.state not in ('done', 'cancel'))
+        if not moves:
+            return
+        move = moves[0]
+        existing = move.move_line_ids.filtered(
+            lambda l: l.state != 'done'
+            and l.location_id == location
+            and l.lot_id == lot)
+        if existing:
+            existing[:1].quantity = existing[:1].quantity + qty
+        else:
+            self.env['stock.move.line'].create({
+                'move_id': move.id,
+                'product_id': product.id,
+                'product_uom_id': product.uom_id.id,
+                'quantity': qty,
+                'lot_id': lot.id if lot else False,
+                'location_id': location.id,
+                'location_dest_id': move.location_dest_id.id,
+                'company_id': self.company_id.id,
+                'picked': False,
+            })
+        move._recompute_state()
+
+    def _mes_apply_claims(self, claims):
+        """纯划归路径：不生成领料单，直接按批次占用并留痕。"""
+        for product, _uom, lot, qty, location in claims:
+            self._mes_reserve_line_side(product, lot, qty, location)
+            self.message_post(body=_(
+                'Line-side claim: %(qty)s %(product)s [%(lot)s] taken from '
+                '%(location)s with no requisition.',
+                qty=qty, product=product.display_name,
+                lot=lot.name or '-', location=location.display_name))
+
+    def _mes_assign_from_lines(self, picking):
+        """按这张单实际落线边的每一条库存行的批次和数量占住（记名）。
+
+        与 ``_mes_assign_mo_line_side`` 的区别：后者按「本单还缺多少」从
+        线边自由量里抓量，超发部分丢弃；这里按行上的真实数量记名，整卷
+        多出来的部分同样归本单（完工释放时才回流）。
+        """
+        self.ensure_one()
+        line_side = self._mes_line_side_location()
+        if not line_side:
+            return
+        for move_line in picking.move_line_ids.filtered(
+                lambda l: l.state == 'done'
+                and l.quantity > 0.0001
+                and l.location_dest_id == line_side):
+            self._mes_reserve_line_side(
+                move_line.product_id, move_line.lot_id,
+                move_line.quantity_product_uom, line_side)
 
     # ------------------------------------------------------------------
     # F5: material picking (领料) -- warehouse -> workshop line-side staging.
@@ -2218,7 +2410,48 @@ class MesOrder(models.Model):
             'context': {'default_mes_order_id': self.id},
         }
 
-    def action_generate_picking(self, qty_this=None):
+    def _mes_line_side_preview(self, qty_this):
+        """领料向导预览：逐组件给出 需求 / 线边可划归 / 需仓库领。
+
+        与 ``action_generate_picking`` 用同一套分配逻辑
+        （``_mes_claim_plan``），只是不落库，保证「预览看到多少就是生成多少」。
+        """
+        self.ensure_one()
+        production = self.production_id
+        line_side = self._mes_line_side_location()
+        if not production or not line_side or qty_this <= 0:
+            return []
+        mo_qty = production.product_qty or 0.0
+        batch_ratio = (qty_this / mo_qty) if mo_qty else 0.0
+        total_ratio = (self.planned_qty / mo_qty) if mo_qty else 0.0
+        open_pickings = self.picking_ids.filtered(lambda p: p.state != 'cancel')
+        moves = production.move_raw_ids.filtered(lambda m: m.state != 'cancel')
+        if self.x_side:
+            moves = moves.filtered(
+                lambda m: not m.bom_line_id
+                or m.bom_line_id.x_board_side == self.x_side)
+        moves = moves.filtered(
+            lambda m: not m.bom_line_id or not m.bom_line_id.x_advance_issue)
+        rows = []
+        allocated = {}
+        for move in moves:
+            batch_qty = move.product_uom_qty * batch_ratio
+            already = self._mes_issued_qty(move.product_id, open_pickings)
+            remaining_total = move.product_uom_qty * total_ratio - already
+            qty = min(batch_qty, remaining_total)
+            if qty <= 0.0001:
+                continue
+            need_base = move.product_uom._compute_quantity(
+                qty, move.product_id.uom_id)
+            plan = []
+            taken = self._mes_claim_plan(
+                move.product_id, line_side, need_base, allocated, plan)
+            rows.append((
+                move.product_id.display_name, need_base, taken,
+                need_base - taken))
+        return rows
+
+    def action_generate_picking(self, qty_this=None, use_line_side=True):
         """Generate one internal picking for ``qty_this`` finished units.
 
         ``qty_this`` is the batch quantity of this issue (架构设计 3.3); it
@@ -2322,6 +2555,38 @@ class MesOrder(models.Model):
                 raise UserError(_(
                     'All components of MES order %(order)s are already covered '
                     'by issued reels; nothing to pick.', order=order.name))
+            # line-side-material-claim: 先算本车间线边空闲量能覆盖多少，
+            # 能覆盖的部分划归（不动库存），差额才生成仓库领入行；全部
+            # 能覆盖时不生成领料单（仓管无作业），划归台数记在制令单上
+            claim_plan = []
+            lead_plan = []
+            allocated = {}
+            for move in mo_moves:
+                qty = _issue_qty_for(move)
+                if qty <= 0.0001:
+                    continue
+                need_base = move.product_uom._compute_quantity(
+                    qty, move.product_id.uom_id)
+                taken = 0.0
+                if use_line_side:
+                    taken = order._mes_claim_plan(
+                        move.product_id, line_side, need_base, allocated,
+                        claim_plan)
+                lead_base = need_base - taken
+                if lead_base > 0.0001:
+                    lead_plan.append(
+                        (move, move.product_id.uom_id._compute_quantity(
+                            lead_base, move.product_uom)))
+            if not lead_plan:
+                if not claim_plan:
+                    raise UserError(_(
+                        'All components of MES order %(order)s are already '
+                        'covered by issued reels; nothing to pick.',
+                        order=order.name))
+                order._mes_apply_claims(claim_plan)
+                order.x_line_side_claim_qty = (
+                    order.x_line_side_claim_qty or 0.0) + qty_this
+                continue
             picking = StockPicking.create({
                 'picking_type_id': picking_type.id,
                 'origin': order.name,
@@ -2331,13 +2596,19 @@ class MesOrder(models.Model):
                 'x_mes_order_id': order.id,
                 'x_mes_order_qty': qty_this,
             })
-            for move in mo_moves:
-                batch_qty = move.product_uom_qty * batch_ratio
-                already = order._mes_issued_qty(move.product_id, open_pickings)
-                remaining_total = move.product_uom_qty * total_ratio - already
-                qty = min(batch_qty, remaining_total)
-                if qty <= 0.0001:
-                    continue  # nothing left to issue for this component
+            ClaimLine = self.env['sn.wsd.mes.pick.claim.line']
+            for product, uom, lot, qty, location in claim_plan:
+                ClaimLine.create({
+                    'picking_id': picking.id,
+                    'mes_order_id': order.id,
+                    'product_id': product.id,
+                    'product_uom_id': uom.id,
+                    'lot_id': lot.id or False,
+                    'quantity': qty,
+                    'location_id': location.id,
+                    'company_id': order.company_id.id,
+                })
+            for move, qty in lead_plan:
                 move_vals = {
                     'product_id': move.product_id.id,
                     'product_uom': move.product_uom.id,
@@ -2455,6 +2726,12 @@ class MesOrder(models.Model):
             sign = -1.0 if picking.x_mes_order_qty < 0 else 1.0
             for move in picking.move_ids.filtered(lambda m: m.product_id == product):
                 issued += sign * move.product_uom_qty
+            # 线边划归同样挤占 BOM 行累计额度（物理口径）：划归的量已经
+            # 落在本车间线边归本单使用，不能因"没有仓库领入行"就允许再领
+            # （line-side-material-claim）
+            for claim in picking.x_claim_line_ids.filtered(
+                    lambda l: l.product_id == product):
+                issued += sign * claim.quantity
         return issued
 
     def action_open_return_wizard(self):
@@ -2767,6 +3044,13 @@ class StockPickingMesOrder(models.Model):
     x_over_reason = fields.Text(
         string='Over-pick Reason', copy=False,
     )
+    x_claim_line_ids = fields.One2many(
+        'sn.wsd.mes.pick.claim.line', 'picking_id',
+        string='Line-side Claims', copy=False,
+        help='Quantities taken from free line-side stock instead of the '
+             'warehouse. They do not move any stock: validating the picking '
+             'assigns them to the MES order.',
+    )
 
     def action_open_mes_order(self):
         self.ensure_one()
@@ -2783,11 +3067,12 @@ class StockPickingMesOrder(models.Model):
         # single-point released -> picked transition; _update_pick_state
         # itself skips orders that are no longer released (cancelled etc.)
         self.mapped('x_mes_order_id')._update_pick_state()
-        # 线边 MO 级预留（line-side-mo-reservation）：领料（WH/MI）与补料
-        # （WH/OP）验证后，落线边的料即记名到所属 MO（在制有主）。作业
-        # 类型只认仓库专设的领料/补料类型（绝不能按 code='internal'
-        # 盲搜——质量控制类型同为 internal）。幂等：多次验证按剩余需求
-        # 补占；退料（WH/MR）类型不在此列，其解留在生成时处理。
+        # 领料/补料过账后的在制占用（line-side-material-claim）：
+        # 1) 先执行划归明细——按批次把线边空闲量记到本单名下（料不动）；
+        # 2) 再按本次**实际领入量**记名（含整卷带量超发），不再按需求缺口
+        #    占量，否则超发余量会无主、被别的单扣走。
+        # 作业类型只认仓库专设的领料/补料类型（不能按 code='internal'
+        # 盲搜——质量控制类型同为 internal）。退料（WH/MR）不在此列。
         for picking in self.filtered(lambda p: p.state == 'done'):
             order = picking.x_mes_order_id
             warehouse = picking.picking_type_id.warehouse_id
@@ -2797,7 +3082,8 @@ class StockPickingMesOrder(models.Model):
                     warehouse.picking_type_issue_id
                     | warehouse.picking_type_over_pick_id):
                 continue
-            order._mes_assign_mo_line_side()
+            picking.x_claim_line_ids._mes_claim_reserve()
+            order._mes_assign_from_lines(picking)
         return res
 
 

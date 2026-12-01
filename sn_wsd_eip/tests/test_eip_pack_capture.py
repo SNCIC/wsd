@@ -25,10 +25,14 @@ class TestEipPackCapture(EipCaptureCase):
         self._scope = [('nameplate_code', 'like', '2600000000')]
 
     def _map_meter(self):
+        if self.env['sn.wsd.eip.material.mapping'].search([
+                ('company_id', '=', self.company.id),
+                ('material_code', '=', 'DWG-EIP')], limit=1):
+            return
         self.env['sn.wsd.eip.material.mapping'].create({
             'company_id': self.company.id,
             'material_code': 'DWG-EIP',
-            'eip_material_code': 'D1',
+            'eip_material_code': 'D1PACK',
             'subclass_id': self.env.ref('sn_wsd_eip.subclass_30002').id,
         })
 
