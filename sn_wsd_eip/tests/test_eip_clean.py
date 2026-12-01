@@ -396,6 +396,41 @@ class TestEipClean(TransactionCase):
         self.assertEqual(row.leakage_current, 1.4)
         self.assertFalse(row.fix_ids)
 
+    def test_858_form_edit_uses_the_basis_column(self):
+        """A form edit of an automatic row carries the basis as its own
+        column in the same write: the cell becomes a correction, the
+        raw column stays, the row goes back to pending."""
+        row = self._full_1002()
+        row._eip_clean_rows()
+        self.assertEqual(row.state, 'qualified')
+        row.write({'fix_basis': 'repair order RX-11',
+                   'leakage_current': 2.5})
+        self.assertEqual(row.state, 'pending')
+        self.assertEqual(row.leakage_current, 2.0)  # raw untouched
+        fix = row.fix_ids.filtered(
+            lambda item: item.field_name == 'leakage_current')
+        self.assertEqual(fix.value, '2.5')
+        self.assertEqual(fix.basis, 'repair order RX-11')
+        self.assertEqual(row.fix_basis, 'repair order RX-11')
+
+    def test_8585_form_edit_without_basis_is_refused(self):
+        """The basis key riding in a form save without a typed value
+        still intercepts: the save is refused until the basis is
+        filled."""
+        row = self._full_1002()
+        with self.assertRaises(UserError):
+            row.write({'fix_basis': '', 'leakage_current': 1.4})
+        self.assertEqual(row.leakage_current, 2.0)  # nothing changed
+        self.assertFalse(row.fix_ids)
+
+    def test_859_basis_column_alone_writes_plainly(self):
+        """Typing only the basis (no edited cell) is a plain write: no
+        correction, no error, the column just saves."""
+        row = self._full_1002()
+        row.write({'fix_basis': 'note for the next edit'})
+        self.assertEqual(row.fix_basis, 'note for the next edit')
+        self.assertFalse(row.fix_ids)
+
     def test_82_re_clean_by_work_order(self):
         """The single cleansing trigger: type a work order number --
         everything of that order is judged, other orders untouched."""

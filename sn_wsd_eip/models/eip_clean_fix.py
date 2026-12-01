@@ -219,21 +219,32 @@ class EipCleanFixWizard(models.TransientModel):
 
 class EipPassRecordInlineFix(models.Model):
     """Inline-correction write interceptor: cell edits made in the
-    inline-fix view (the mode action carries the context) become
-    correction records -- the raw columns are never rewritten. Every
-    other write path (capture, report channel, tests) is untouched."""
+    inline-fix view or the ledger form (the mode action carries the
+    context, the form carries the basis column) become correction
+    records -- the raw columns are never rewritten. Every other write
+    path (capture, report channel, tests) is untouched."""
     _inherit = 'sn.wsd.eip.pass.record'
 
+    fix_basis = fields.Char(
+        string='Correction Basis', copy=False,
+        help='Basis typed on the ledger form (repair order, re-test '
+             'sheet, issued list); saving an edited cell records it '
+             'on the correction for the audit trail.')
+
     def write(self, vals):
-        inline = self.env.context.get('eip_inline_edit')
+        vals = dict(vals)
         touched = {name for name in vals if name in CORRECTABLE_KINDS}
+        # the ledger form supplies the basis as its own column: the key
+        # riding in the same write as an edited cell marks a human edit
+        # just like the inline-fix mode context does (an empty basis
+        # still intercepts -- saving then demands the basis be filled)
+        form_basis = str(vals.get('fix_basis') or '').strip()
+        inline = self.env.context.get('eip_inline_edit')
+        inline = inline or (bool(touched) and 'fix_basis' in vals)
         if not inline or not touched:
             return super().write(vals)
-        basis = str(self.env.context.get('eip_fix_basis') or '').strip()
-        if not basis:
-            raise UserError(_(
-                'Provide a correction basis (open the inline correction '
-                'entry and type one) before editing cells.'))
+        basis = form_basis or str(
+            self.env.context.get('eip_fix_basis') or '').strip()
         Fix = self.env['sn.wsd.eip.clean.fix']
         clean_vals = {name: value for name, value in vals.items()
                       if name not in touched}
@@ -247,6 +258,11 @@ class EipPassRecordInlineFix(models.Model):
             if getattr(record, 'is_manual_import', False):
                 super(EipPassRecordInlineFix, record).write(vals)
                 continue
+            if not basis:
+                raise UserError(_(
+                    'Provide a correction basis (fill the basis field of '
+                    'the form, or open the inline correction entry) '
+                    'before editing cells.'))
             for name in touched:
                 new_value = vals[name]
                 fix = Fix.search([

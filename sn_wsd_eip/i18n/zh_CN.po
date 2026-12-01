@@ -6862,9 +6862,21 @@ msgstr "焊接区"
 #. odoo-python
 #: code:addons/sn_wsd_eip/models/eip_clean_fix.py:0
 msgid ""
-"Provide a correction basis (open the inline correction entry and type one) "
-"before editing cells."
-msgstr "编辑单元格前请先填写修改依据（从行内修正入口填写）。"
+"Provide a correction basis (fill the basis field of the form, or open the "
+"inline correction entry) before editing cells."
+msgstr "编辑单元格前请先填写修改依据（在表单的“修改依据”栏填写，或从行内修正入口填写）。"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__fix_basis
+msgid "Correction Basis"
+msgstr "修改依据"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_pass_record__fix_basis
+msgid ""
+"Basis typed on the ledger form (repair order, re-test sheet, issued list); "
+"saving an edited cell records it on the correction for the audit trail."
+msgstr "在台账表单上填写的修改依据（返修单、复测单、发料清单）；保存编辑单元格时会记录到修正记录上留痕。"
 
 #. module: sn_wsd_eip
 #. odoo-python

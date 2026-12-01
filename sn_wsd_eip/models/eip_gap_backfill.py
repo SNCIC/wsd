@@ -45,6 +45,17 @@ class EipPassRecordGapFields(models.Model):
              'pass anchor, human-entered values; the value extraction '
              'buckets and the backfill cron skip these rows.')
 
+    has_detail_lines = fields.Boolean(
+        string='Has Detail Lines', compute='_compute_has_detail_lines',
+        help='True when the row carries detail lines (device report '
+             'snapshot or the pre-built field table): the form shows '
+             'the Detail Lines page for it.')
+
+    @api.depends('line_ids')
+    def _compute_has_detail_lines(self):
+        for record in self:
+            record.has_detail_lines = bool(record.line_ids)
+
     def action_open_details(self):
         """Detail dialog of a skeleton row. 1007/2006 open a locked
         field table (the generator pre-created every platform line,
