@@ -165,21 +165,31 @@ def run():
         return area, target
 
     def rack_of(area, name, create=False):
-        normalized = normalize_location_name(name)
-        rack = location_index.get((area.id, normalized))
+        """Rack of the sheet, matched on the name of the tree then created.
+
+        The sheet of a warehouse already mapped writes the racks the way the
+        tree does once normalized (``Y1-1`` for ``Y01-1``, ``H`` for ``H区``),
+        so both forms are searched. A rack the tree does not have keeps the
+        name of the sheet: the labels of a warehouse not mapped yet are its own
+        naming, and renaming them would break the correspondence with the
+        floor.
+        """
+        raw = (name or '').replace('\n', ' ').strip()
+        normalized = normalize_location_name(raw)
+        rack = location_index.get((area.id, raw)) or location_index.get((area.id, normalized))
         if rack or not create:
-            return rack, normalized
+            return rack, raw
         rack = env['stock.location'].create({
-            'name': normalized,
+            'name': raw,
             'location_id': area.id,
             'usage': 'internal',
             'company_id': company.id,
         })
-        location_index[(area.id, normalized)] = rack
-        label = '%s/%s' % (area.name, normalized)
+        location_index[(area.id, raw)] = rack
+        label = '%s/%s' % (area.name, raw)
         if label not in report['locations_to_create']:
             report['locations_to_create'].append(label)
-        return rack, normalized
+        return rack, raw
 
     # --- rows ready to be booked -----------------------------------------
     pending = []
