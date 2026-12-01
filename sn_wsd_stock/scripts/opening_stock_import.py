@@ -107,6 +107,8 @@ def run():
         'rows': 0,
         'skipped_rows': [],
         'missing_products': [],
+        'wrong_company_products': [],
+        'non_storable_products': [],
         'duplicate_products': [],
         'areas_to_create': [],
         'locations_to_create': [],
@@ -144,9 +146,6 @@ def run():
     area_by_name = {}
     for child in Location.search([('location_id', '=', root.id)]):
         area_by_name.setdefault(child.name, child)
-    location_index = {}
-    for location in Location.search([('id', 'child_of', root.id)]):
-        location_index[(location.location_id.id, location.name)] = location
 
     def area_of(name, create=False):
         target = AREA_ALIASES.get(name, name)
@@ -164,29 +163,59 @@ def run():
             report['areas_to_create'].append(target)
         return area, target
 
+    rack_by_area_name = {}
+
+    def index_area_racks(area):
+        """Racks of an area, on the name of the last segment of their path.
+
+        The tree of a warehouse nests the racks (``A1`` > ``A1-1`` >
+        ``A1-1-1``) where the sheet names them flat: the rack of a line is
+        searched on the whole subtree of the area, never on its direct
+        children only, or a nested rack would be created a second time next to
+        the one the tree already carries.
+        """
+        if area.id in rack_by_area_name:
+            return rack_by_area_name[area.id]
+        index = {}
+        for location in Location.search([('id', 'child_of', area.id)]):
+            if location.id == area.id:
+                continue
+            index.setdefault(location.name, location)
+        rack_by_area_name[area.id] = index
+        return index
+
     def rack_of(area, name, create=False):
-        """Rack of the sheet, matched on the name of the tree then created.
+        """Rack of the sheet, matched on the tree then created.
 
         The sheet of a warehouse already mapped writes the racks the way the
         tree does once normalized (``Y1-1`` for ``Y01-1``, ``H`` for ``H区``),
         so both forms are searched. A rack the tree does not have keeps the
-        name of the sheet: the labels of a warehouse not mapped yet are its own
-        naming, and renaming them would break the correspondence with the
-        floor.
+        name of the sheet -- the labels of a warehouse not mapped yet are its
+        own naming -- and joins the branch of its prefix when the tree already
+        carries one (``A2-1-2`` under ``A2/A2-1``).
         """
         raw = (name or '').replace('\n', ' ').strip()
         normalized = normalize_location_name(raw)
-        rack = location_index.get((area.id, raw)) or location_index.get((area.id, normalized))
+        index = index_area_racks(area)
+        rack = index.get(raw) or index.get(normalized)
         if rack or not create:
             return rack, raw
+        parent = area
+        parts = raw.split('-')
+        if len(parts) >= 3:
+            for prefix in ('-'.join(parts[:2]), parts[0]):
+                branch = index.get(prefix)
+                if branch:
+                    parent = branch
+                    break
         rack = env['stock.location'].create({
             'name': raw,
-            'location_id': area.id,
+            'location_id': parent.id,
             'usage': 'internal',
             'company_id': company.id,
         })
-        location_index[(area.id, raw)] = rack
-        label = '%s/%s' % (area.name, raw)
+        index[raw] = rack
+        label = rack.complete_name
         if label not in report['locations_to_create']:
             report['locations_to_create'].append(label)
         return rack, raw
@@ -225,13 +254,24 @@ def run():
     for code in {row['code'] for row in pending}:
         candidates = env['product.product'].with_context(active_test=False).search(
             [('default_code', '=', code)])
-        usable = candidates.filtered(lambda p: p.active and p.is_storable)
-        chosen = (usable or candidates).sorted('id')[:1]
+        # The same reference may be filed twice, once under each company: the
+        # stock of this warehouse belongs to the company of the warehouse, and
+        # a lot or a quant of another company cannot carry it.
+        in_company = candidates.filtered(
+            lambda p: not p.company_id or p.company_id == company)
+        usable = in_company.filtered(lambda p: p.active and p.is_storable)
+        chosen = (usable or in_company or candidates).sorted('id')[:1]
         if not chosen:
             report['missing_products'].append(code)
             continue
         if len(candidates) > 1:
             report['duplicate_products'].append(code)
+        if chosen.company_id and chosen.company_id != company:
+            report['wrong_company_products'].append(code)
+            continue
+        if not chosen.is_storable:
+            report['non_storable_products'].append('%s (%s)' % (code, chosen.name))
+            continue
         products[code] = chosen
 
     lines = {}
@@ -327,6 +367,14 @@ def run():
         existing_rules.product_id.mapped('default_code'))
 
     location_model = env['stock.location']
+
+    def stock_area(location):
+        """Area of a rack: the child of the stock location it belongs to."""
+        node = location
+        while node.location_id and node.location_id != root and node.location_id.id != root.id:
+            node = node.location_id
+        return node
+
     rule_values = []
     for product_id, quantity_by_location in by_product.items():
         if product_id in existing_product_ids:
@@ -335,13 +383,13 @@ def run():
             (location_model.browse(location_id), quantity)
             for location_id, quantity in quantity_by_location.items()
         ]
-        normal = [entry for entry in entries if entry[0].location_id.name not in EXCEPTION_AREAS]
+        normal = [entry for entry in entries if stock_area(entry[0]).name not in EXCEPTION_AREAS]
         if not normal:
             report['exception_only_products'] += 1
             continue
         best = max(normal, key=lambda entry: (
             entry[1],
-            1 if entry[0].location_id.name == '智能仪表一仓' else 0,
+            1 if stock_area(entry[0]).name == '智能仪表一仓' else 0,
             -entry[0].id,
         ))
         if len({entry[0].id for entry in normal}) > 1:
