@@ -116,8 +116,8 @@ RULE_DOTS = 2
 # translated with the language of the user, so the sheet follows the interface.
 COLUMNS = (
     (0.04, 'No.'),
-    (0.14, 'Material Code'),
-    (0.24, 'Product Name'),
+    (0.16, 'Material Code'),
+    (0.22, 'Product Name'),
     (0.27, 'Specification'),
     (0.05, 'Unit'),
     (0.08, 'Quantity'),

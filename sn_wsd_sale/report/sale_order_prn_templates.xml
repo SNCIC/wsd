@@ -173,8 +173,8 @@
                         <thead>
                             <tr class="center">
                                 <th style="width: 4%;">No.</th>
-                                <th style="width: 14%;">Material Code</th>
-                                <th style="width: 24%;">Product Name</th>
+                                <th style="width: 16%;">Material Code</th>
+                                <th style="width: 22%;">Product Name</th>
                                 <th style="width: 27%;">Specification</th>
                                 <th style="width: 5%;">Unit</th>
                                 <th style="width: 8%;">Quantity</th>
