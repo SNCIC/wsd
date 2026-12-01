@@ -58,11 +58,17 @@ class MesPickWizard(models.TransientModel):
              "order's side.",
     )
 
-    @api.depends('mes_order_id')
+    @api.depends('mes_order_id', 'mes_order_id.picking_ids.x_mes_order_qty',
+                 'mes_order_id.picking_ids.state',
+                 'mes_order_id.picking_ids.x_is_over_pick',
+                 'mes_order_id.x_line_side_claim_qty')
     def _compute_remaining_qty(self):
         for wizard in self:
+            # 剩余量按「已覆盖台数」口径：未作废领料单（含未验证）也占
+            # 额度（2026-12-01 口径变更），否则同单并存多张草稿单会超排产
             wizard.remaining_qty = (
-                wizard.mes_order_id.planned_qty - wizard.mes_order_id.picked_qty)
+                wizard.mes_order_id.planned_qty
+                - wizard.mes_order_id._mes_covered_qty())
 
     @api.depends('mes_order_id')
     def _compute_bom_products(self):
@@ -97,7 +103,8 @@ class MesPickWizard(models.TransientModel):
     def _onchange_mes_order_id(self):
         if self.mes_order_id:
             self.qty_this = (
-                self.mes_order_id.planned_qty - self.mes_order_id.picked_qty)
+                self.mes_order_id.planned_qty
+                - self.mes_order_id._mes_covered_qty())
 
     def action_pick(self):
         self.ensure_one()
@@ -124,13 +131,16 @@ class MesPickWizard(models.TransientModel):
         if self.qty_this <= 0 or self.qty_this != int(self.qty_this):
             raise ValidationError(
                 _('The picked quantity must be a positive whole number of units.'))
-        if order.planned_qty - order.picked_qty <= 0.0001:
+        # 封顶按「已覆盖台数」：未作废领料单（含未验证）+ 划归台数
+        # （2026-12-01 口径变更：草稿单也占额度）
+        covered = order._mes_covered_qty()
+        if order.planned_qty - covered <= 0.0001:
             raise UserError(_(
                 'Nothing left to pick on MES order %(order)s.', order=order.name))
-        if self.qty_this + order.picked_qty > order.planned_qty + 0.0001:
+        if self.qty_this + covered > order.planned_qty + 0.0001:
             raise ValidationError(_(
                 'Over-picking: only %(remaining)s unit(s) remain on %(order)s.',
-                remaining=order.planned_qty - order.picked_qty, order=order.name))
+                remaining=order.planned_qty - covered, order=order.name))
         picking = order.action_generate_picking(
             qty_this=self.qty_this, use_line_side=self.use_line_side)
         if not picking:

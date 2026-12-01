@@ -206,3 +206,28 @@ class TestLineSideClaim(TransactionCase):
         # 纯划归不生成单据，额度按已覆盖台数判断：再领 4 台会被排产封顶拦住
         with self.assertRaises(Exception):
             order.action_generate_picking(qty_this=1)
+
+    # --- 草稿领料单也占台数额度（2026-12-01 口径变更） ---
+    def test_06_draft_picking_counts_toward_cap(self):
+        mo = self._make_mo()
+        order = self._make_order(mo, 6)
+        self._stock(self.wh.lot_stock_id, self.component, 100)
+        # 第一笔：4 台，停在未验证（draft/assigned）状态
+        picking = order.action_generate_picking(qty_this=4)
+        self.assertIn(picking.state, ('draft', 'confirmed', 'assigned'))
+        self.assertAlmostEqual(order.picked_qty, 0.0)
+        self.assertAlmostEqual(order._mes_covered_qty(), 4.0)
+        # 4（草稿已占）+ 3 > 6：被台数封顶拦住
+        with self.assertRaises(Exception):
+            order.action_generate_picking(qty_this=3)
+        # 4 + 2 = 6：正好领满，放行
+        second = order.action_generate_picking(qty_this=2)
+        self.assertAlmostEqual(second.x_mes_order_qty, 2.0)
+        # 领满后再领任何数量都被拦
+        with self.assertRaises(Exception):
+            order.action_generate_picking(qty_this=1)
+        # 取消第一张草稿单：额度释放，又能领 4 台
+        picking.action_cancel()
+        self.assertAlmostEqual(order._mes_covered_qty(), 2.0)
+        third = order.action_generate_picking(qty_this=4)
+        self.assertAlmostEqual(third.x_mes_order_qty, 4.0)
