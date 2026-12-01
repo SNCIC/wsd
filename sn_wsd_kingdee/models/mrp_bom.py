@@ -246,3 +246,36 @@ class MrpBom(models.Model):
             return self._kingdee_notify(_("Kingdee"), _(
                 "Push to Kingdee: every bill of materials is already in sync."))
         return boms.action_kingdee_save()
+
+    def _kingdee_request_push(self):
+        """Send the bill again after one of its components changed."""
+        return self._kingdee_auto_push_after_write({"bom_line_ids": True})
+
+
+class MrpBomLine(models.Model):
+    """A component of a bill of materials: a change sends the whole bill.
+
+    The account receives the bill, tree included, in a single Save, so a component
+    written on its own (the list view of the lines, an import, a script) is what
+    makes the parent bill the record to send.
+    """
+
+    _name = "mrp.bom.line"
+    _inherit = ["mrp.bom.line"]
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        lines = super().create(vals_list)
+        lines.bom_id._kingdee_request_push()
+        return lines
+
+    def write(self, vals):
+        result = super().write(vals)
+        self.bom_id._kingdee_request_push()
+        return result
+
+    def unlink(self):
+        boms = self.bom_id
+        result = super().unlink()
+        boms.exists()._kingdee_request_push()
+        return result
