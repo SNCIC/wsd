@@ -357,12 +357,16 @@ class MrpBom(models.Model):
         if not lines:
             raise UserError(_("the bill has no component in the account"))
 
-        bom = self.search([("code", "=", number)], limit=1)
+        # The number is unique per account, so the bill is looked for in the
+        # company of that account and never in the company of the other one.
+        bom = self.search([("code", "=", number), ("company_id", "=", company.id)],
+                          limit=1)
         if not bom:
             # A bill here whose reference does not follow the account convention is
             # adopted when it is the only bill of that product: the account names it,
             # so its number becomes this one instead of a second bill appearing.
-            same_product = self.search([("product_tmpl_id", "=", product.id)])
+            same_product = self.search([("product_tmpl_id", "=", product.id),
+                                        ("company_id", "=", company.id)])
             if (len(same_product) == 1
                     and not BOM_NUMBER_PATTERN.match((same_product.code or "").strip())):
                 bom = same_product
