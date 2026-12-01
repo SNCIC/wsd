@@ -257,7 +257,7 @@ class MrpBom(models.Model):
 
         headers = list(client.iter_bill_query(
             BOM_FORM_ID,
-            "FNumber,FMATERIALID.FNumber,FQty,FUNITID.FNumber,FDocumentStatus",
+            "FNumber,FMATERIALID.FNumber,FQty,FUNITID.FNumber,FDocumentStatus,FID",
             filter_string=filter_string))
         components = {}
         for row in client.iter_bill_query(
@@ -401,6 +401,9 @@ class MrpBom(models.Model):
             "kingdee_last_sync_at": fields.Datetime.now(),
             "kingdee_sync_message": _("Read from Kingdee."),
         }
+        master_id = str(header.get("FID") or "").strip()
+        if master_id:
+            stamp["kingdee_master_id"] = master_id
         if bom:
             bom.with_context(active_test=False).write(
                 dict(values, bom_line_ids=[Command.clear()] + lines, **stamp))

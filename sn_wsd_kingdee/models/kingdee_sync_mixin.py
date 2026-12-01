@@ -905,11 +905,13 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
     def _kingdee_unlink_targets(self):
         """Objects to delete in the account when this record is deleted.
 
-        A record that disappears from Odoo must not survive in the account. Only the
-        ones actually written there are concerned (a master id is set).
+        A record that disappears from Odoo must not survive in the account. The
+        number is what identifies the record there, so a record linked by its number
+        is concerned even when it was read from the account and never saved by this
+        module (a master id only exists after a save).
         """
         self.ensure_one()
-        if not (self.kingdee_master_id and self.kingdee_number):
+        if not (self.kingdee_number or "").strip():
             return []
         return [(self._kingdee_active_form(), self.kingdee_number, self.company_id)]
 

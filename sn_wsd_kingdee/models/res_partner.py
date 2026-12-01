@@ -516,9 +516,9 @@ class ResPartner(models.Model):
         """A partner may hold a customer record and a vendor record in the account."""
         self.ensure_one()
         targets = []
-        if self.kingdee_master_id and self.kingdee_number:
+        if (self.kingdee_number or "").strip():
             targets.append((CUSTOMER_FORM_ID, self.kingdee_number, self.company_id))
-        if self.kingdee_supplier_master_id and self.kingdee_supplier_number:
+        if (self.kingdee_supplier_number or "").strip():
             targets.append((SUPPLIER_FORM_ID, self.kingdee_supplier_number, self.company_id))
         return targets
 
