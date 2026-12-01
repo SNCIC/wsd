@@ -448,6 +448,21 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
     # Inbound: import (Kingdee to Odoo)
     # ------------------------------------------------------------------
     @api.model
+    def _kingdee_company_domain(self):
+        """Company condition of a record search, on a company specific model.
+
+        The catalogue of a company is its own: two companies may hold the same Kingdee
+        number (a material is unique per company), so a search that ignores the company
+        adopts the record of the other one and writes the values of the account into it.
+        A model without ``company_id`` (a unit of measure, a currency) is shared and
+        keeps a global search; a shared record of a company specific model is read by
+        every company and stays reachable.
+        """
+        if "company_id" not in self._fields:
+            return []
+        return ["|", ("company_id", "=", self.env.company.id), ("company_id", "=", False)]
+
+    @api.model
     def _kingdee_find_record(self, number, form_id=None, data=None):
         """Record already linked to ``number`` in the object ``form_id``.
 
@@ -457,20 +472,24 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         A record whose identifying value collides with a number already used by
         another one is a conflict: importing it would create a second record, so it
         is refused instead.
+
+        The search stays inside the current company when the model has one: the same
+        Kingdee number of two companies is two records, not one record to overwrite.
         """
         # Archived records are searched too: Odoo ships most of its currencies
         # archived, and a record that already carries the number must be found rather
         # than duplicated by a create.
         searchable = self.with_context(active_test=False)
         number_field = self._kingdee_field("number", form_id)
-        record = searchable.search([(number_field, "=", number)], limit=1)
+        record = searchable.search(
+            self._kingdee_company_domain() + [(number_field, "=", number)], limit=1)
         if record:
             return record
         domain = self._kingdee_adopt_domain(data or {}, number)
         if not domain:
             # The number is mirrored nowhere: there is nothing to adopt.
             return self.browse()
-        record = searchable.search(domain, limit=1)
+        record = searchable.search(self._kingdee_company_domain() + domain, limit=1)
         if not record or not record[number_field]:
             return record
         raise UserError(_(
