@@ -1,5 +1,7 @@
 from odoo import api, fields, models
 
+from .constants import STOCK_FIRST_PROCURE_METHOD
+
 
 class StockMove(models.Model):
     _inherit = 'stock.move'
@@ -15,11 +17,18 @@ class StockMove(models.Model):
         # A workshop store component without any bill of materials has nothing
         # to manufacture: the store demand would find no replenishment rule and
         # confirming the order would fail. Keep it on "take from stock", which
-        # is what used to happen before the store rules existed.
+        # is what used to happen before the store rules existed. On the stock
+        # first supply method the move itself is already "take from stock" and
+        # the shortage is procured through its rule, so the rule has to be read
+        # instead of the move.
         for move in self:
-            if not move.raw_material_production_id or move.procure_method != 'make_to_order':
+            if not move.raw_material_production_id:
                 continue
             rule = move.rule_id
+            procures = move.procure_method == 'make_to_order' or (
+                rule and rule.procure_method == STOCK_FIRST_PROCURE_METHOD)
+            if not procures:
+                continue
             if not rule or not rule.x_workshop_store_rule or rule.action != 'pull':
                 continue
             boms = move.product_id.bom_ids.filtered(
