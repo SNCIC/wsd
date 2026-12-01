@@ -347,31 +347,33 @@ class ProductTemplate(models.Model):
             values["kingdee_number_segment"] = parts[3][0]
         # The Odoo category is a local catalogue: it is filled when the product has
         # none, never reassigned behind the back of whoever classified it.
-        category = self._kingdee_category(data.get("FMaterialGroup.FNumber"))
+        category = self._kingdee_category(
+            data.get("FMaterialGroup.FNumber"), data.get("FMaterialGroup.FName"))
         if category and not self.categ_id:
             values["categ_id"] = category.id
         return values
 
     @api.model
-    def _kingdee_category(self, group_number):
+    def _kingdee_category(self, group_number, group_name=None):
         """Odoo category of a Kingdee material group (``FMaterialGroup``).
 
         The Odoo catalogue mirrors the Kingdee material groups: a category is named
-        ``<group number>(<name>)``. Matching on that name resolves the category of
-        11 560 of the 11 571 materials of this account that are already linked
-        (checked on the account on 2026-10-13). The category of the current company
-        wins: each company keeps its own tree, and an import into the second account
-        must not file its materials under the first one. An empty recordset means
-        "no category": an unknown group must never clear the one a product already
-        has.
+        ``<group number>(<name>)``. The category of the current company wins: each
+        company keeps its own tree, and an import into the second account must not
+        file its materials under the first one. A group the catalogue does not know
+        yet is created with its ancestors (see ``models/product_category.py``), so a
+        group the account added later never lands beside the top level categories.
+        An empty recordset means "no group": a material without a group keeps the
+        category it already has.
         """
         group = (group_number or "").strip()
         if not group:
             return self.env["product.category"]
         category = self.env["product.category"]
-        domain = ["|", ("name", "=", group), ("name", "=like", "%s(%%" % group)]
-        return (category.search([("company_id", "=", self.env.company.id)] + domain, limit=1)
-                or category.search(domain, limit=1))
+        found = category._kingdee_group_search(group)
+        if found:
+            return found
+        return category._kingdee_group_category(group, group_name)
 
     # ------------------------------------------------------------------
     # Synchronization entries (called by the sync console)

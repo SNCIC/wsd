@@ -37,6 +37,20 @@
             <field name="form_id">BD_MATERIAL</field>
         </record>
 
+        <!-- The material groups the account keeps its materials in. They are not a
+             business object of their own (the account only exposes the groups of
+             BD_MATERIAL), so this row reads the same object as the materials and
+             mirrors the group tree in product.category. It runs in the company of
+             the account: the categories of a company hang under its own bucket. -->
+        <record id="sync_target_material_group_in" model="sn.wsd.kingdee.sync.target">
+            <field name="name">Material Groups</field>
+            <field name="module">base</field>
+            <field name="direction">in</field>
+            <field name="sequence">5</field>
+            <field name="model_id" ref="product.model_product_category"/>
+            <field name="form_id">BD_MATERIAL</field>
+        </record>
+
         <record id="sync_target_customer_in" model="sn.wsd.kingdee.sync.target">
             <field name="name">Customers</field>
             <field name="module">base</field>

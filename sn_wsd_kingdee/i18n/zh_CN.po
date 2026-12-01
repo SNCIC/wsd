@@ -4452,3 +4452,20 @@ msgstr "已从金蝶读取。"
 msgid "Set a workshop for the company before importing bills of materials: a bill requires one here."
 msgstr "导入物料清单前请先为公司设置车间：物料清单必须指定车间。"
 
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/product_category.py:0
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_category__kingdee_group_number
+msgid "Kingdee Group"
+msgstr "金蝶物料分组"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_category__kingdee_group_number
+msgid "Number of the Kingdee material group (FMaterialGroup) this category mirrors, e.g. B.53.001. Empty on a category the account does not know, such as the bucket every group of a company hangs under."
+msgstr "该分类对应的金蝶物料分组编码（FMaterialGroup），如 B.53.001。金蝶账套里没有的分类（例如各分组所属的公司根节点）留空。"
+
+#. module: sn_wsd_kingdee
+#: model:sn.wsd.kingdee.sync.target,name:sn_wsd_kingdee.sync_target_material_group_in
+msgid "Material Groups"
+msgstr "物料分组"
+

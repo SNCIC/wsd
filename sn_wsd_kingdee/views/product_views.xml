@@ -83,5 +83,15 @@
                 </xpath>
             </field>
         </record>
+        <record id="product_category_form_view_kingdee" model="ir.ui.view">
+            <field name="name">product.category.form.inherit.sn.wsd.kingdee</field>
+            <field name="model">product.category</field>
+            <field name="inherit_id" ref="product.product_category_form_view"/>
+            <field name="arch" type="xml">
+                <field name="parent_id" position="after">
+                    <field name="kingdee_group_number" readonly="1"/>
+                </field>
+            </field>
+        </record>
     </data>
 </odoo>

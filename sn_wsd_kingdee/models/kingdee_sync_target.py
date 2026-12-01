@@ -22,26 +22,29 @@ from .kingdee_sync_mixin import CLIENT_MODEL, KINGDEE_PENDING_STATES
 
 _logger = logging.getLogger(__name__)
 
-# (direction, Kingdee object) -> method of the Odoo model. Every method takes
-# (filter_string, limit, dry_run) and returns an action (a notification).
+# (direction, Kingdee object, Odoo model) -> method of the Odoo model. Every method
+# takes (filter_string, limit, dry_run) and returns an action (a notification). The
+# model is part of the key because one Kingdee object can feed two Odoo models: the
+# materials also define the material group tree mirrored by product.category.
 SYNC_METHODS = {
-    ("in", "BD_MATERIAL"): "_kingdee_import_materials",
-    ("out", "BD_MATERIAL"): "_kingdee_push_materials",
-    ("out", "ENG_BOM"): "_kingdee_push_boms",
-    ("in", "ENG_BOM"): "_kingdee_import_boms",
-    ("in", "BD_Customer"): "_kingdee_import_customers",
-    ("out", "BD_Customer"): "_kingdee_push_customers",
-    ("in", "BD_Supplier"): "_kingdee_import_suppliers",
-    ("out", "BD_Supplier"): "_kingdee_push_suppliers",
-    ("in", "BD_Currency"): "_kingdee_import_currencies",
-    ("in", "BD_RecCondition"): "_kingdee_import_terms",
-    ("in", "BD_Department"): "_kingdee_import_departments",
-    ("in", "BD_UNIT"): "_kingdee_import_units",
-    ("in", "BD_STOCK"): "_kingdee_import_stocks",
-    ("in", "BD_BatchMainFile"): "_kingdee_import_batches",
-    ("in", "BD_Empinfo"): "_kingdee_import_employees",
-    ("in", "HR_ORG_HRPOST"): "_kingdee_import_jobs",
-    ("in", "BD_BANK"): "_kingdee_import_banks",
+    ("in", "BD_MATERIAL", "product.template"): "_kingdee_import_materials",
+    ("out", "BD_MATERIAL", "product.template"): "_kingdee_push_materials",
+    ("in", "BD_MATERIAL", "product.category"): "_kingdee_import_material_groups",
+    ("out", "ENG_BOM", "mrp.bom"): "_kingdee_push_boms",
+    ("in", "ENG_BOM", "mrp.bom"): "_kingdee_import_boms",
+    ("in", "BD_Customer", "res.partner"): "_kingdee_import_customers",
+    ("out", "BD_Customer", "res.partner"): "_kingdee_push_customers",
+    ("in", "BD_Supplier", "res.partner"): "_kingdee_import_suppliers",
+    ("out", "BD_Supplier", "res.partner"): "_kingdee_push_suppliers",
+    ("in", "BD_Currency", "res.currency"): "_kingdee_import_currencies",
+    ("in", "BD_RecCondition", "account.payment.term"): "_kingdee_import_terms",
+    ("in", "BD_Department", "hr.department"): "_kingdee_import_departments",
+    ("in", "BD_UNIT", "uom.uom"): "_kingdee_import_units",
+    ("in", "BD_STOCK", "stock.location"): "_kingdee_import_stocks",
+    ("in", "BD_BatchMainFile", "stock.lot"): "_kingdee_import_batches",
+    ("in", "BD_Empinfo", "hr.employee"): "_kingdee_import_employees",
+    ("in", "HR_ORG_HRPOST", "hr.job"): "_kingdee_import_jobs",
+    ("in", "BD_BANK", "res.bank"): "_kingdee_import_banks",
 }
 
 SYNC_DIRECTION_SELECTION = [
@@ -125,10 +128,11 @@ class SnWsdKingdeeSyncTarget(models.Model):
     )
     last_sync_at = fields.Datetime(string="Last Call", compute="_compute_last_sync_at")
 
-    @api.depends("direction", "form_id")
+    @api.depends("direction", "form_id", "model_id")
     def _compute_implemented(self):
         for target in self:
-            target.implemented = (target.direction, target.form_id) in SYNC_METHODS
+            target.implemented = (
+                target.direction, target.form_id, target.model_name) in SYNC_METHODS
 
     @api.depends("model_id", "direction", "form_id")
     def _compute_counts(self):
@@ -184,7 +188,8 @@ class SnWsdKingdeeSyncTarget(models.Model):
     def _kingdee_run_target(self, dry_run=False):
         """Dispatch to the method the target's model exposes for this object."""
         self.ensure_one()
-        method_name = SYNC_METHODS.get((self.direction, self.form_id))
+        method_name = SYNC_METHODS.get(
+            (self.direction, self.form_id, self.model_name))
         if not method_name:
             raise UserError(_(
                 "%(entity)s is declared in the synchronization console for %(object)s "
