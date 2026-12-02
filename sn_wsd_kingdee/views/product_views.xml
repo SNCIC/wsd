@@ -33,8 +33,12 @@
                                 <label for="kingdee_category_number"/>
                                 <div class="o_row">
                                     <field name="kingdee_category_number" nolabel="1"/>
+                                    <!-- The name the account gives the category is shown
+                                         only when its code is not one the list holds:
+                                         the option already reads in Chinese. -->
                                     <field name="kingdee_category_name"
-                                           nolabel="1" readonly="1" class="text-muted"/>
+                                           nolabel="1" readonly="1" class="text-muted"
+                                           invisible="kingdee_category_number"/>
                                 </div>
                             </group>
                             <group string="Synchronization">
