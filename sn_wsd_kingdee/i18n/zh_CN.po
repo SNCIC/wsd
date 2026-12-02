@@ -4945,3 +4945,15 @@ msgstr "车间"
 #. module: sn_wsd_kingdee
 msgid "Workshops: %(departments)s department(s) and %(workcenters)s work center(s) matched, %(updated)s number(s) written, %(failed)s company(ies) failed."
 msgstr "车间：匹配 %(departments)s 个部门、%(workcenters)s 个工作中心，写入 %(updated)s 个编码，%(failed)s 个公司失败。"
+
+#. module: sn_wsd_kingdee
+msgid "%s has no Kingdee route number: the import did not link it."
+msgstr "%s 没有金蝶路线号：导入时未关联。"
+
+#. module: sn_wsd_kingdee
+msgid "no drawing of the route carries a Kingdee route number"
+msgstr "该路线没有任何图号绑定带金蝶路线号"
+
+#. module: sn_wsd_kingdee
+msgid "Push process routes to Kingdee: %(sent)s account route(s) saved, %(failed)s failed."
+msgstr "回写工艺路线：已保存 %(sent)s 条金蝶路线，失败 %(failed)s 条。"
