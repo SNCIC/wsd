@@ -243,5 +243,18 @@
             <field name="form_id">ENG_Route</field>
             <field name="sync_filter">FDocumentStatus = 'C'</field>
         </record>
+
+        <!-- The write back: the routes users maintain here, with their operation
+             sequence and their prices, are saved to the account. Only the routes
+             changed since the last successful push (or whose push failed) are sent,
+             so a click never sends the whole catalogue. -->
+        <record id="sync_target_route_out" model="sn.wsd.kingdee.sync.target">
+            <field name="name">Process Routes</field>
+            <field name="module">mrp</field>
+            <field name="direction">out</field>
+            <field name="sequence">15</field>
+            <field name="model_id" ref="sn_wsd_mrp.model_sn_wsd_process_route"/>
+            <field name="form_id">ENG_Route</field>
+        </record>
     </data>
 </odoo>

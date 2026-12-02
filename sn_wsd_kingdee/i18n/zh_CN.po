@@ -4833,3 +4833,41 @@ msgstr "从金蝶导入工序单价：%(companies)s 个公司，%(routes)s 条�
 #. module: sn_wsd_kingdee
 msgid "conflicting price for %(product)s / %(operation)s: %(price)s against %(previous)s"
 msgstr "工序单价冲突：%(product)s / %(operation)s 为 %(price)s，与已取到的 %(previous)s 不一致"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_process_route__kingdee_dirty
+msgid "To Send to Kingdee"
+msgstr "待回写金蝶"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_process_route__kingdee_dirty
+msgid "The route changed here since its last successful push. The console sends the dirty routes and the ones whose push failed."
+msgstr "本系统改了这条路线、还没成功回写金蝶。控制台只发送“待回写”和上次推送失败的路线。"
+
+#. module: sn_wsd_kingdee
+msgid "The route has no number to identify it in Kingdee."
+msgstr "路线没有可在金蝶识别的编码。"
+
+#. module: sn_wsd_kingdee
+msgid "The workshop of %s has no Kingdee department: the account files a route under the department it is executed in."
+msgstr "路线车间 %s 没有填写金蝶部门：金蝶按执行部门归档工艺路线。"
+
+#. module: sn_wsd_kingdee
+msgid "The route has no operation: the account refuses an empty route."
+msgstr "路线没有工序：金蝶不接受空路线。"
+
+#. module: sn_wsd_kingdee
+msgid "%s is not built for a material in Kingdee and binds %s drawing numbers: the account needs exactly one to create the route."
+msgstr "%s 在金蝶不是按物料建的，却绑定了 %s 个图号：新建金蝶路线必须且只能有一个物料。"
+
+#. module: sn_wsd_kingdee
+msgid "An operation of %s has no Kingdee code (step code)."
+msgstr "%s 上有工序缺少金蝶工序编码（step code）。"
+
+#. module: sn_wsd_kingdee
+msgid "Preview push to Kingdee: %s route(s) to send."
+msgstr "回写预览：待发送 %s 条工艺路线。"
+
+#. module: sn_wsd_kingdee
+msgid "Push to Kingdee: every route is already in sync."
+msgstr "回写金蝶：所有路线都已同步。"

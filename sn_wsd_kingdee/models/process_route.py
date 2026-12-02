@@ -38,7 +38,7 @@ import logging
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
-from .kingdee_sync_mixin import CLIENT_MODEL
+from .kingdee_sync_mixin import CLIENT_MODEL, KINGDEE_PENDING_STATES
 
 _logger = logging.getLogger(__name__)
 
@@ -100,7 +100,205 @@ class SnWsdProcessRoute(models.Model):
     # The route code mirrors the account number: a route is imported under the
     # number the account gave it, so the console counts a mirrored route as one.
     _kingdee_number_field = "code"
-    _kingdee_inbound_only = True
+    # A route is imported and pushed: once loaded, the MES owns it and the account
+    # receives what the users maintain here.
+    _kingdee_inbound_only = False
+
+    kingdee_dirty = fields.Boolean(
+        string="To Send to Kingdee",
+        copy=False,
+        readonly=True,
+        help="The route changed here since its last successful push. The console "
+             "sends the dirty routes and the ones whose push failed.",
+    )
+
+    # ------------------------------------------------------------------
+    # Outbound: the route maintained here goes back to the account
+    # ------------------------------------------------------------------
+    def _kingdee_number(self):
+        """Route number in the account: the number read back, else the code."""
+        self.ensure_one()
+        return (self.kingdee_number or self.code or "").strip()
+
+    @api.model
+    def _kingdee_route_header(self, client):
+        """Header of this route in the account, empty when it does not exist yet.
+
+        The identity of a route (its material, its process type, its department and
+        its unit) belongs to the account: a save updates the operations and the
+        prices, never the identity. Reading it first is what lets a generic route
+        of the account (no material) be saved back unchanged.
+        """
+        number = self._kingdee_number()
+        if not number:
+            return {}
+        rows = list(client.iter_bill_query(
+            ROUTE_FORM_ID,
+            "FNumber,FMATERIALID.FNumber,FProcessType,FProDepartmentId.FNumber,"
+            "FUnitID.FNumber,FDocumentStatus",
+            filter_string="FNumber = '%s'" % number.replace("'", "''"),
+            page_size=1))
+        return rows[0] if rows else {}
+
+    def _kingdee_check_ready(self):
+        """Refuse a route the account cannot take, before calling it."""
+        self.ensure_one()
+        if not self._kingdee_number():
+            raise UserError(_("The route has no number to identify it in Kingdee."))
+        if not (self.x_workshop_id.kingdee_department_number or "").strip():
+            raise UserError(_(
+                "The workshop of %s has no Kingdee department: the account files a "
+                "route under the department it is executed in.", self.display_name))
+        if not self._flow_graph()["nodes"]:
+            raise UserError(_(
+                "The route has no operation: the account refuses an empty route."))
+
+    def _kingdee_payload(self, client):
+        """Save payload: the header and the operation sequence, in one call."""
+        self.ensure_one()
+        number = self._kingdee_number()
+        header = self._kingdee_route_header(client)
+        material = (header.get("FMATERIALID.FNumber") or "").strip()
+        if not material:
+            drawings = [drawing for drawing in self.x_drawing_ids.mapped("x_drawing_no")
+                        if drawing]
+            if len(drawings) != 1:
+                raise UserError(_(
+                    "%s is not built for a material in Kingdee and binds %s drawing "
+                    "numbers: the account needs exactly one to create the route.",
+                    self.display_name, len(drawings)))
+            material = drawings[0]
+        unit = ((header.get("FUnitID.FNumber") or "").strip()
+                or client.get_setting("unit_number"))
+        values = {
+            "FCreateOrgId": {"FNumber": client.get_default_org("create")},
+            "FUseOrgId": {"FNumber": client.get_default_org("use")},
+            "FNumber": number,
+            "FName": (self.name or number).strip(),
+            "FProcessType": (header.get("FProcessType") or "M").strip(),
+            "FProDepartmentId": {
+                "FNumber": self.x_workshop_id.kingdee_department_number.strip()},
+            "FUnitID": {"FNumber": unit},
+            "FProduceType": "C",
+            "FAutoInStore": "C",
+            "FFailAutoInStore": "A",
+            "FEFFECTDATE": fields.Datetime.now().strftime("%Y-%m-%dT%H:%M:%S"),
+            "FExpireDate": "9999-12-31T00:00:00",
+            "FEntity": [{
+                "FSeqNumber": "0",
+                "FSeqName": "Main",
+                "FSeqType": "M",
+                "FSubEntity": self._kingdee_save_lines(client, unit, material),
+            }],
+        }
+        if material:
+            values["FMATERIALID"] = {"FNumber": material}
+        master_id = (self.kingdee_master_id or "").strip()
+        if master_id.isdigit():
+            values["FID"] = int(master_id)
+        return values
+
+    def _kingdee_save_lines(self, client, unit, material):
+        """The operation lines of the route, in flow order, with their price."""
+        org = client.get_default_org("create")
+        nodes = sorted(self._flow_graph()["nodes"],
+                       key=lambda node: node.get("sequence") or 0)
+        lines = []
+        for node in nodes:
+            code = (node.get("step_code") or "").strip()
+            operation = self.env["sn.wsd.operation"].browse(node.get("operation_id"))
+            if not code:
+                raise UserError(_(
+                    "An operation of %s has no Kingdee code (step code).",
+                    self.display_name))
+            lines.append({
+                "FProcessId": {"FNumber": code},
+                "FOperDescription": (node.get("name") or operation.name or code)[:50],
+                "FOptCtrlCodeId": {"FNumber": client.get_setting(
+                    "route_opt_ctrl_code") or "OCC000002"},
+                "FOperUnitID": {"FNumber": unit},
+                "FKeyOper": "N",
+                "FSplitMinWorkTimeUnit": "20",
+                "FIterationMinTimeUnit": "20",
+                "FProOrgId": {"FNumber": org},
+                "FScheduleTime": "A",
+                "FScanFeatureCode": "N",
+                "FSelMoType": "A",
+                "FWorkTimeColect": "C",
+                "F_GYGX_Price": self._kingdee_operation_price(operation, material),
+            })
+        return lines
+
+    def _kingdee_operation_price(self, operation, material):
+        """Piece rate of the operation for the material the route is built for."""
+        if "sn.wsd.piece.rate" not in self.env or not material:
+            return 0.0
+        product = self.env["product.product"].with_context(
+            active_test=False).search([
+                ("default_code", "=", material),
+                ("company_id", "in", [False, self.company_id.id]),
+            ], limit=1)
+        if not product:
+            return 0.0
+        rate = self.env["sn.wsd.piece.rate"].sudo().search([
+            ("company_id", "=", self.company_id.id),
+            ("product_id", "=", product.id),
+            ("operation_id", "=", operation.id),
+        ], limit=1)
+        return rate.price or 0.0
+
+    def _kingdee_save_record(self):
+        """Un-audit an audited route before saving it again.
+
+        The account refuses to save a route it has audited: the un-audit is the
+        step a user would otherwise have to know about.
+        """
+        client = self.env[CLIENT_MODEL]
+        header = self._kingdee_route_header(client)
+        if (header.get("FDocumentStatus") or "").strip() in ("C", "D"):
+            client.bill_action(
+                "UnAudit", ROUTE_FORM_ID, numbers=[self._kingdee_number()],
+                res_record=self)
+        return super()._kingdee_save_record()
+
+    def _kingdee_mark_done(self, state, message, number=None, master_id=None,
+                           name=None):
+        result = super()._kingdee_mark_done(
+            state, message, number=number, master_id=master_id, name=name)
+        self.with_context(sn_kingdee_syncing=True).write({"kingdee_dirty": False})
+        return result
+
+    def _kingdee_route_watched(self, vals):
+        """Fields whose change makes the route pending again."""
+        watched = {"name", "code", "x_workshop_id", "x_production_side",
+                   "route_flow_json"}
+        return bool(watched & set(vals))
+
+    def write(self, vals):
+        result = super().write(vals)
+        if (not self.env.context.get("sn_kingdee_syncing")
+                and self._kingdee_route_watched(vals)):
+            self.with_context(sn_kingdee_syncing=True).write({"kingdee_dirty": True})
+        return result
+
+    @api.model
+    def _kingdee_push_routes(self, filter_string="", limit=0, dry_run=False):
+        """Send the routes changed here, and the ones whose push failed."""
+        domain = [
+            ("state", "=", "confirmed"),
+            ("code", "=like", "RT%"),
+            "|",
+            ("kingdee_dirty", "=", True),
+            ("kingdee_sync_state", "in", list(KINGDEE_PENDING_STATES)),
+        ]
+        routes = self.search(domain, limit=limit or 50, order="id")
+        if dry_run:
+            return self._kingdee_notify(_("Kingdee"), _(
+                "Preview push to Kingdee: %s route(s) to send.") % len(routes))
+        if not routes:
+            return self._kingdee_notify(_("Kingdee"), _(
+                "Push to Kingdee: every route is already in sync."))
+        return routes.action_kingdee_save()
 
     # ------------------------------------------------------------------
     # Console entry point
@@ -412,7 +610,7 @@ class SnWsdProcessRoute(models.Model):
             # A structural change is a new live version of the route: the flow
             # pipeline archives it, exactly like a save from the canvas.
             values["route_flow_json"] = flow
-        route.write(values)
+        route.with_context(sn_kingdee_syncing=True).write(values)
         return route, False
 
     @api.model

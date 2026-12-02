@@ -55,6 +55,39 @@ class SnWsdPieceRate(models.Model):
     _inherit = "sn.wsd.piece.rate"
 
     # ------------------------------------------------------------------
+    # The price travels with the route
+    # ------------------------------------------------------------------
+    def _kingdee_mark_route_dirty(self):
+        """Mark the routes of these products as pending, so the price is sent.
+
+        The account holds the price on the route line, so a rate changed here only
+        reaches it through the route it belongs to. A price read from the account
+        (the import) must not mark anything: it comes from there.
+        """
+        if self.env.context.get("sn_kingdee_syncing"):
+            return
+        bindings = self.env["sn.wsd.process.route.drawing"].sudo().search([
+            ("product_id", "in", self.product_id.ids),
+        ])
+        routes = bindings.mapped("route_id")
+        if routes:
+            routes.sudo().with_context(sn_kingdee_syncing=True).write({
+                "kingdee_dirty": True,
+            })
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        rates = super().create(vals_list)
+        rates._kingdee_mark_route_dirty()
+        return rates
+
+    def write(self, vals):
+        result = super().write(vals)
+        if {"price", "product_id", "operation_id"} & set(vals):
+            self._kingdee_mark_route_dirty()
+        return result
+
+    # ------------------------------------------------------------------
     # Console entry point
     # ------------------------------------------------------------------
     @api.model
@@ -111,7 +144,8 @@ class SnWsdPieceRate(models.Model):
             if number:
                 entries.setdefault(number, []).append(row)
 
-        Rate = model.env["sn.wsd.piece.rate"].sudo()
+        Rate = model.env["sn.wsd.piece.rate"].sudo().with_context(
+            sn_kingdee_syncing=True)
         existing = {
             (rate.product_id.id, rate.operation_id.id): rate
             for rate in Rate.search([("company_id", "=", company.id)])
