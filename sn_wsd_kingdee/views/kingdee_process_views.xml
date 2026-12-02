@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!--
-        The process master data read from the account: a standard operation, a process
-        route and the department a route is booked under. The fields come from
-        sn.wsd.kingdee.sync.mixin; the views only give them a place, because both
-        models are imported and never pushed back.
+        The Kingdee page of the process master data, laid out like the one of a
+        material and of a bill of materials: the state of the record in the account,
+        the calls that move it and the history of the calls. A route is pushed back
+        (save, submit, audit), an operation is only read.
     -->
     <record id="view_sn_wsd_operation_form_kingdee" model="ir.ui.view">
         <field name="name">sn.wsd.operation.form.inherit.sn.wsd.kingdee</field>
@@ -12,20 +12,43 @@
         <field name="inherit_id" ref="sn_wsd_mrp.view_sn_wsd_operation_form"/>
         <field name="arch" type="xml">
             <xpath expr="//sheet" position="inside">
-                <group string="Kingdee" name="kingdee">
-                    <field name="kingdee_number" readonly="1"/>
-                    <field name="kingdee_name" readonly="1"/>
-                    <field name="kingdee_sync_state"/>
-                    <field name="kingdee_last_sync_at"/>
-                    <field name="kingdee_sync_message" readonly="1"/>
-                </group>
-                <div name="kingdee_buttons" class="mt16">
-                    <button name="action_kingdee_pull"
-                            type="object"
-                            string="Refresh from Kingdee"
-                            class="btn-secondary"
-                            invisible="not kingdee_number"/>
-                </div>
+                <notebook>
+                    <page string="Kingdee" name="kingdee">
+                        <group>
+                            <group string="Synchronization">
+                                <field name="kingdee_sync_state" widget="badge"/>
+                                <field name="kingdee_forbidden"/>
+                                <field name="kingdee_number"/>
+                                <field name="kingdee_master_id"/>
+                                <field name="kingdee_last_sync_at"/>
+                            </group>
+                            <group string="Status">
+                                <field name="kingdee_sync_message" readonly="1"
+                                       nolabel="1" colspan="2"/>
+                            </group>
+                        </group>
+                        <div class="mt8">
+                            <button name="action_kingdee_pull"
+                                    type="object"
+                                    string="Refresh from Kingdee"
+                                    class="btn-secondary"
+                                    invisible="not kingdee_number"/>
+                        </div>
+                        <separator string="History"/>
+                        <field name="kingdee_log_ids" readonly="1">
+                            <list create="false" delete="false" default_order="id desc">
+                                <field name="create_date"/>
+                                <field name="api_name"/>
+                                <field name="direction"/>
+                                <field name="state"
+                                       decoration-danger="state == 'error'"
+                                       decoration-success="state == 'success'"/>
+                                <field name="duration_ms"/>
+                                <field name="error_message" optional="show"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
             </xpath>
         </field>
     </record>
@@ -37,6 +60,7 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='name']" position="after">
                 <field name="kingdee_number" optional="show"/>
+                <field name="kingdee_sync_state" optional="show"/>
             </xpath>
         </field>
     </record>
@@ -46,35 +70,62 @@
         <field name="model">sn.wsd.process.route</field>
         <field name="inherit_id" ref="sn_wsd_mrp.view_sn_wsd_process_route_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//sheet" position="inside">
-                <group string="Kingdee" name="kingdee">
-                    <field name="kingdee_number" readonly="1"/>
-                    <field name="kingdee_name" readonly="1"/>
-                    <field name="kingdee_sync_state"/>
-                    <field name="kingdee_last_sync_at"/>
-                    <field name="kingdee_sync_message" readonly="1"/>
-                </group>
-                <div name="kingdee_buttons" class="mt16">
-                    <button name="action_kingdee_save"
-                            type="object"
-                            string="Save to Kingdee"
-                            class="btn-primary"/>
-                    <button name="action_kingdee_submit"
-                            type="object"
-                            string="Submit"
-                            class="btn-secondary"
-                            invisible="not kingdee_number"/>
-                    <button name="action_kingdee_audit"
-                            type="object"
-                            string="Audit"
-                            class="btn-secondary"
-                            invisible="not kingdee_number"/>
-                    <button name="action_kingdee_pull"
-                            type="object"
-                            string="Refresh from Kingdee"
-                            class="btn-secondary"
-                            invisible="not kingdee_number"/>
-                </div>
+            <xpath expr="//notebook" position="inside">
+                <page string="Kingdee" name="kingdee">
+                    <group>
+                        <group string="Synchronization">
+                            <field name="kingdee_sync_state" widget="badge"/>
+                            <field name="kingdee_dirty"/>
+                            <field name="kingdee_forbidden"/>
+                            <field name="kingdee_number"/>
+                            <field name="kingdee_master_id"/>
+                            <field name="kingdee_last_sync_at"/>
+                        </group>
+                        <group string="Status">
+                            <field name="kingdee_sync_message" readonly="1"
+                                   nolabel="1" colspan="2"/>
+                        </group>
+                    </group>
+                    <div class="mt8">
+                        <button name="action_kingdee_save"
+                                type="object"
+                                string="Save to Kingdee"
+                                class="btn-primary me-2"/>
+                        <button name="action_kingdee_submit"
+                                type="object"
+                                string="Submit"
+                                class="btn-secondary me-2"
+                                invisible="not kingdee_number"/>
+                        <button name="action_kingdee_audit"
+                                type="object"
+                                string="Audit"
+                                class="btn-secondary me-2"
+                                invisible="not kingdee_number"/>
+                        <button name="action_kingdee_unaudit"
+                                type="object"
+                                string="Un-audit"
+                                class="btn-secondary me-2"
+                                invisible="not kingdee_number"/>
+                        <button name="action_kingdee_pull"
+                                type="object"
+                                string="Refresh from Kingdee"
+                                class="btn-secondary"
+                                invisible="not kingdee_number"/>
+                    </div>
+                    <separator string="History"/>
+                    <field name="kingdee_log_ids" readonly="1">
+                        <list create="false" delete="false" default_order="id desc">
+                            <field name="create_date"/>
+                            <field name="api_name"/>
+                            <field name="direction"/>
+                            <field name="state"
+                                   decoration-danger="state == 'error'"
+                                   decoration-success="state == 'success'"/>
+                            <field name="duration_ms"/>
+                            <field name="error_message" optional="show"/>
+                        </list>
+                    </field>
+                </page>
             </xpath>
         </field>
     </record>
