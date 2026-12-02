@@ -153,6 +153,7 @@ msgstr "可打印物料标签"
 #. module: sn_wsd_stock
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_lot_reel_split_wizard_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_incoming_material_label_wizard_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_meter_sn_register_form
 msgid "Cancel"
 msgstr "取消"
 
@@ -173,6 +174,7 @@ msgstr "生成料盘批次前请先取消“已捡货”状态。"
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard__company_id
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard_line__company_id
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_other_operation_type__company_id
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_meter_sn_register__company_id
 msgid "Company"
 msgstr "公司"
 
@@ -646,6 +648,7 @@ msgstr "只有按批次追溯的物料才能拆分为料盘批次。"
 
 #. module: sn_wsd_stock
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_incoming_material_label_wizard_line__move_line_id
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_meter_sn_register__move_id
 msgid "Operation Line"
 msgstr "操作明细"
 
@@ -690,6 +693,7 @@ msgstr "产出料盘批次"
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__product_id
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard__product_id
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_incoming_material_label_wizard_line__product_id
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_meter_sn_register__product_id
 msgid "Product"
 msgstr "物料"
 
@@ -754,6 +758,7 @@ msgstr "点评"
 
 #. module: sn_wsd_stock
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_incoming_material_label_wizard__picking_id
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_meter_sn_register__picking_id
 msgid "Receipt"
 msgstr "入库单"
 
@@ -2154,3 +2159,97 @@ msgid ""
 "them until the hold is released."
 msgstr ""
 "封存会把有质量隐患的批次隔离，或禁用整个物料：物品仍留在库存中并可追溯，但在解封之前，任何发货或生产流程都不能使用它们。"
+
+
+#. module: sn_wsd_stock
+#: model:ir.model,name:sn_wsd_stock.model_sn_wsd_meter_sn_register
+msgid "Register Finished-Goods Meter SNs"
+msgstr "登记成品表SN"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/models/meter_sn_register.py:0
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_picking_form_meter_sn
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_meter_sn_register_form
+msgid "Register Meter SNs"
+msgstr "登记成品表SN"
+
+#. module: sn_wsd_stock
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_meter_sn_register_form
+msgid "Register"
+msgstr "登记"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_meter_sn_register__sn_text
+msgid "Meter SNs"
+msgstr "表SN列表"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,help:sn_wsd_stock.field_sn_wsd_meter_sn_register__sn_text
+msgid ""
+"One meter SN per line. Each line splits the operation into a quantity-1 line "
+"carrying the meter SN as its material SN lot."
+msgstr "每行一个表SN。每行会把操作行拆成一条数量 1 的收货行，表SN即其物料SN。"
+
+#. module: sn_wsd_stock
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.mrp_unbuild_form_view_material_sn
+msgid "Print Material Labels"
+msgstr "打印物料标签"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/models/mrp_unbuild.py:0
+msgid "You should provide a lot number for the final product."
+msgstr "请提供成品的批次号。"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/models/mrp_unbuild.py:0
+msgid ""
+"Please specify a manufacturing order.
+"
+"It will allow us to retrieve the lots/serial numbers of the correct "
+"components and/or byproducts."
+msgstr ""
+"请指定制造订单。
+"
+"这样才能取回正确组件/联产品的批次或序列号。"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/models/mrp_unbuild.py:0
+msgid ""
+"Unbuilt %(qty)s %(measure)s from lot %(lot)s; minted material SNs: %(lots)s"
+msgstr "从批次 %(lot)s 拆解 %(qty)s %(measure)s；新发物料SN：%(lots)s"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/models/mrp_unbuild.py:0
+msgid "Nothing to print: no tracked component lot on this unbuild order."
+msgstr "无可打印内容：本拆解单没有带跟踪批次的组件。"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/models/meter_sn_register.py:0
+msgid ""
+"Product %(product)s is not lot tracked; register meter SNs on a lot tracked "
+"product."
+msgstr "产品 %(product)s 不按批次跟踪；表SN只能登记在按批次跟踪的产品上。"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/models/meter_sn_register.py:0
+msgid "Enter at least one meter SN."
+msgstr "请至少输入一个表SN。"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/models/meter_sn_register.py:0
+msgid "Duplicate meter SN in input: %s"
+msgstr "输入中存在重复表SN：%s"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/models/meter_sn_register.py:0
+msgid "Only %(remaining)s unit(s) left to register on %(move)s."
+msgstr "%(move)s 仅剩 %(remaining)s 台可登记。"

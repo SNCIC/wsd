@@ -12,6 +12,7 @@
         'data/label_template_incoming.xml',
         'data/label_template_issue.xml',
         'report/incoming_material_label_templates.xml',
+        'views/meter_sn_register_views.xml',
         'report/incoming_material_label_reports.xml',
         'report/issue_material_label_templates.xml',
         'report/issue_material_label_reports.xml',
