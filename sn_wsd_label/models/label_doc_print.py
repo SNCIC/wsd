@@ -28,11 +28,17 @@ class SnLabelDocPrint(models.AbstractModel):
         Prefers templates whose name contains 'PDA' or 'K300'
         (case-insensitive), preferring company-specific templates over
         shared ones; falls back to the first active stock.lot template.
+        Reprint-channel templates (name says 'reprint', see
+        sn.label.lot.print) are excluded: document labels are the
+        first-print channel and must not silently switch to the
+        current-quantity reprint layout.
         """
         templates = self.env['sn.label.template'].search([
             ('active', '=', True),
             ('model_name', '=', 'stock.lot'),
-        ], order='id asc')
+        ], order='id asc').filtered(
+            lambda t: not self.env['sn.label.lot.print']
+            ._is_reprint_template_name(t.name))
         if not templates:
             return templates
         company = self.env.company

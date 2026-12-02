@@ -69,6 +69,7 @@ class SnLabelPdaService(models.AbstractModel):
             'template_id': template.id,
             'res_model': template.model_name,
             'res_id': record.id,
+            'channel': 'pda',
             'copies': copies,
             'user_id': self.env.user.id,
             'company_id': company_id,

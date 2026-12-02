@@ -183,6 +183,7 @@ class SnLabelPrintWizard(models.TransientModel):
             'template_id': self.template_id.id,
             'res_model': self.res_model,
             'res_id': record.id,
+            'channel': 'pc',
             'copies': self.copies,
             'user_id': self.env.user.id,
             'company_id': company_id,

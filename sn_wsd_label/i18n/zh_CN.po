@@ -481,6 +481,8 @@ msgstr "确认打印时渲染出的 ZPL，由 qweb-text 报表壳输出。"
 #: model:ir.actions.act_window,name:sn_wsd_label.action_sn_label_print_log
 #: model_terms:ir.ui.view,arch_db:sn_wsd_label.view_sn_label_print_log_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_label.view_sn_label_print_log_search
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
 msgid "Print Logs"
 msgstr "打印日志"
 
@@ -968,10 +970,13 @@ msgid "Scan or type a lot number"
 msgstr "扫描或输入批次号"
 
 #. module: sn_wsd_label
+#: model:ir.model.fields.selection,name:sn_wsd_label.selection__sn_label_print_log__print_type__reprint
+#: model_terms:ir.ui.view,arch_db:sn_wsd_label.view_sn_label_print_log_list
 #. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
+#: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
 msgid "Reprint"
-msgstr "重打"
+msgstr "补打"
 
 #. module: sn_wsd_label
 #. odoo-javascript
@@ -1074,3 +1079,225 @@ msgstr "近 7 天没有完工入库单。"
 #: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
 msgid "%s/%s lots printed"
 msgstr "已打印 %s/%s 批"
+
+#. module: sn_wsd_label
+#: model:ir.model,name:sn_wsd_label.model_sn_label_lot_print
+msgid "Lot Reprint Service"
+msgstr "物料批次补打服务"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_stock_lot__label_current_location
+msgid "Current Label Location"
+msgstr "当前标签库位"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_print_log__res_display_name
+msgid "Record Reference"
+msgstr "记录标识"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_print_log__print_type
+#: model_terms:ir.ui.view,arch_db:sn_wsd_label.view_sn_label_print_log_search
+msgid "Print Type"
+msgstr "打印类型"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_print_log__channel
+#: model_terms:ir.ui.view,arch_db:sn_wsd_label.view_sn_label_print_log_search
+msgid "Channel"
+msgstr "打印通道"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields.selection,name:sn_wsd_label.selection__sn_label_print_log__print_type__initial
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
+msgid "Initial Print"
+msgstr "首打"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields.selection,name:sn_wsd_label.selection__sn_label_print_log__channel__pc
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
+msgid "PC (ZPL)"
+msgstr "PC (ZPL)"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields.selection,name:sn_wsd_label.selection__sn_label_print_log__channel__pda
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
+msgid "PDA (CPCL)"
+msgstr "PDA (蓝牙)"
+
+#. module: sn_wsd_label
+#: model_terms:ir.ui.view,arch_db:sn_wsd_label.view_sn_label_print_log_form
+msgid "Reprint with Current Data"
+msgstr "按最新数据补打"
+
+#. module: sn_wsd_label
+#: model_terms:ir.ui.view,arch_db:sn_wsd_label.view_sn_label_print_log_search
+msgid "Reprints"
+msgstr "仅补打"
+
+#. module: sn_wsd_label
+#: model_terms:ir.ui.view,arch_db:sn_wsd_label.view_sn_label_print_log_search
+msgid "Initial Prints"
+msgstr "仅首打"
+
+#. module: sn_wsd_label
+#: model_terms:ir.ui.view,arch_db:sn_wsd_label.view_sn_label_print_log_search
+msgid "PDA Channel"
+msgstr "PDA 通道"
+
+#. module: sn_wsd_label
+#: model_terms:ir.ui.view,arch_db:sn_wsd_label.view_sn_label_print_log_search
+msgid "PC Channel"
+msgstr "PC 通道"
+
+#. module: sn_wsd_label
+#. odoo-python
+#: code:addons/sn_wsd_label/models/label_print_log.py:0
+msgid "Select exactly one print log to reprint."
+msgstr "请只选择一条打印日志进行补打。"
+
+#. module: sn_wsd_label
+#: model:sn.label.template,name:sn_wsd_label.label_template_material_reprint
+msgid "Material Reprint Label"
+msgstr "物料补打标签"
+
+#. module: sn_wsd_label
+#: model:sn.label.element,fixed_text:sn_wsd_label.label_element_reprint_title_code
+msgid "Product Code"
+msgstr "料号"
+
+#. module: sn_wsd_label
+#: model:sn.label.element,fixed_text:sn_wsd_label.label_element_reprint_title_qty
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
+msgid "On Hand"
+msgstr "在手数"
+
+#. module: sn_wsd_label
+#: model:sn.label.element,fixed_text:sn_wsd_label.label_element_reprint_title_name
+msgid "Product Name"
+msgstr "品名"
+
+#. module: sn_wsd_label
+#: model:sn.label.element,fixed_text:sn_wsd_label.label_element_reprint_title_location
+msgid "Location"
+msgstr "库位"
+
+#. module: sn_wsd_label
+#: model:sn.label.element,fixed_text:sn_wsd_label.label_element_reprint_title_sn
+msgid "Material SN"
+msgstr "物料SN"
+
+#. module: sn_wsd_label
+#: model:ir.actions.client,name:sn_wsd_label.action_label_reprint_screen
+#: model:ir.ui.menu,name:sn_wsd_label.menu_label_reprint_screen
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
+msgid "Find & Reprint"
+msgstr "无码查盘补打"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
+msgid "Find Lots"
+msgstr "无码查盘"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
+msgid "Scan or type a product code, SN or location"
+msgstr "扫描或输入料号、物料 SN 或库位"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
+msgid "Product code / SN / location"
+msgstr "料号 / SN 片段 / 库位"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
+msgid "Search print logs"
+msgstr "搜索打印日志"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
+msgid "SN / product code / operator"
+msgstr "物料 SN / 料号 / 操作人"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
+msgid "Refresh"
+msgstr "刷新"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
+msgid "Reprint Latest"
+msgstr "按最新数补打"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
+msgid "In"
+msgstr "库位"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
+msgid "All"
+msgstr "全部"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
+msgid "No in-stock lot matches this query."
+msgstr "未找到在手数量大于 0 的匹配批次。"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
+msgid "No print logs match this filter."
+msgstr "暂无符合条件的打印日志。"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
+msgid "Out of stock (0)"
+msgstr "已耗尽（0）"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
+msgid "%s lot(s) in stock"
+msgstr "共 %s 盘在库批次"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
+msgid "%s print log(s)"
+msgstr "共 %s 条打印日志"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
+msgid "Printed %s time(s)"
+msgstr "已打 %s 次"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
+msgid "Select a lot to print."
+msgstr "请先选择一盘物料批次。"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
+msgid "Lot %s has zero on-hand quantity and cannot be reprinted."
+msgstr "批次 %s 当前在手数为 0，禁止补打。"
+
