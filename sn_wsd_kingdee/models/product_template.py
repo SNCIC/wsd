@@ -604,6 +604,9 @@ class ProductTemplate(models.Model):
         created: a material the catalogue does not hold is reported by the audit
         (``_kingdee_audit_materials``) and stays out of this repair.
 
+        A material the account keeps disabled is aligned as well: the run reads its
+        link values, it never archives or re-enables the product.
+
         :param int commit_every: commit every N rows. For a catalogue wide run started
             from the shell, so the transaction does not hold the products for minutes.
         """
@@ -613,6 +616,7 @@ class ProductTemplate(models.Model):
             limit=limit,
             update_existing=True,
             create_missing=False,
+            include_disabled=True,
             dry_run=dry_run,
             commit_every=commit_every,
         )
