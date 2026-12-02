@@ -564,8 +564,6 @@
                                invisible="destination != 'lineside'"
                                required="destination == 'lineside'"/>
                         <field name="available_workshop_ids" invisible="1"/>
-                        <field name="print_labels" widget="boolean_toggle"
-                               help="Generate the material SN batches with the receipt and print the labels immediately."/>
                     </group>
                 </group>
                 <footer>

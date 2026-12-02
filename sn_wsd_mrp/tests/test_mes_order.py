@@ -1555,6 +1555,10 @@ class TestMesOrder(TransactionCase):
         self.assertEqual(line.supplier_batch_no, 'HT2026-088')
         self.assertEqual(line.lot_id.material_sn_base, line.lot_id.name)
         self.assertEqual(line.lot_id.source_picking_id, receipt)
+        # 收货行必须带 picking_id：单据标签打印按 picking.move_line_ids 取行，
+        # 嵌套建行只回填 move_id 会让整单 SN 在 PDA 上消失（2026-12-02）
+        self.assertEqual(line.picking_id, receipt)
+        self.assertIn(line, receipt.move_line_ids)
         # 库存落线边且挂码
         quant = self.env['stock.quant'].search([
             ('product_id', '=', order.production_id.product_id.id),
@@ -1591,18 +1595,27 @@ class TestMesOrder(TransactionCase):
         with self.assertRaises(UserError):
             receipt.button_validate()
 
-    def test_92b_stock_completion_with_lot_when_printing(self):
-        """勾了「完成后打印物料标签」：成品库路径建单即生成码挂行，
-        不再需要先进收货单点打印。"""
+    def test_92b_completion_has_no_print_labels_option(self):
+        """2026-12-02：删掉「完成后打印物料标签」建单即建码路径。
+
+        那条路径用 move 嵌套行建行、拿不到 picking_id，而单据标签打印按
+        ``picking.move_line_ids``（One2many on picking_id）取行，会把整单
+        SN 弄丢（FR-2026-0007）。建码从此只走收货单「打印物料标签」。
+        """
+        wizard_model = self.env['sn.wsd.mes.done.wizard']
+        self.assertNotIn('print_labels', wizard_model._fields)
         order = self._order_with_lot_output(contract_no='HT2026-089')
         self._stock_line_side(order)
-        order.action_complete(1.0, 'stock', print_labels=True)
+        with self.assertRaises(TypeError):
+            order.action_complete(1.0, 'stock', print_labels=True)
+        self.assertFalse(
+            order.picking_ids.filtered(lambda p: p.state != 'cancel'))
+        order.action_complete(1.0, 'stock')
         receipt = order.picking_ids.filtered(lambda p: p.state != 'cancel')
-        self.assertNotEqual(receipt.state, 'done')
-        lines = receipt.move_ids.move_line_ids
-        self.assertTrue(lines, 'the batch must be generated with the receipt')
-        self.assertTrue(lines.lot_id, 'the receipt line must carry the SN')
-        self.assertAlmostEqual(sum(lines.mapped('quantity')), 1.0)
+        self.assertFalse(receipt.move_ids.move_line_ids)
+        self.assertFalse(self.env['stock.lot'].search([
+            ('source_picking_id', '=', receipt.id)]),
+            'completion must not pre-generate the batch code anymore')
 
     def test_93_sn_sequence_increments(self):
         """全局序列复用来料：两次完工序号递增、码唯一。"""

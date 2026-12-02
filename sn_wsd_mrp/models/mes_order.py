@@ -1994,16 +1994,14 @@ class MesOrder(models.Model):
         warehouse.picking_type_over_pick_id = picking_type.id
         return picking_type
 
-    def _mes_create_receipt(self, qty, destination, workshop=False,
-                            with_lot=False):
+    def _mes_create_receipt(self, qty, destination, workshop=False):
         """One completion receipt: production -> finished-goods stock
         (waiting for warehouse validation) or -> workshop line side
         (auto-validated). 成品 tracking='lot' 时（finished-goods-material-sn）：
-        成品库路径默认收货行不带码，等标签向导建码挂行（无码验证由原生缺批次
-        约束拦截）；线边直验在过账前按批级码规则自动生成挂行。
-        ``with_lot``：成品库路径也在建单时就生成码挂行——完工弹窗勾了
-        「完成后打印物料标签」时用，码由系统自动生成，过账闸的目的（入库
-        必须有码）仍由生成动作保证。"""
+        成品库路径默认收货行不带码，等收货单「打印物料标签」建码挂行（无码
+        验证由原生缺批次约束拦截）；线边直验在过账前按批级码规则自动生成
+        挂行。建码只在上述两条路径发生，工单弹窗不再建单即建码
+        （2026-12-02 移除 with_lot：嵌套 move line 建行丢 picking_id）。"""
         self.ensure_one()
         mo = self.production_id
         warehouse = mo.picking_type_id.warehouse_id
@@ -2036,10 +2034,9 @@ class MesOrder(models.Model):
             'x_mes_order_qty': qty,
         })
         # 线边直验：原生约束要求过账前 lot 就位——批级物料SN在此生成挂行；
-        # 成品库路径默认不生成（行不带码，等标签向导）；勾了「完成后打印
-        # 物料标签」时（with_lot）同样在此生成，过账后即可直接打印
+        # 成品库路径不生成（行不带码，等收货单「打印物料标签」挂码）
         lot = (self._mes_finished_material_lot(qty, picking)
-               if destination == 'lineside' or with_lot
+               if destination == 'lineside'
                else self.env['stock.lot'])
         move_vals = {
             'description_picking_manual': _('MES completion %(order)s', order=self.name),
@@ -2054,6 +2051,10 @@ class MesOrder(models.Model):
         if lot:
             # 批次挂到收货行（quantity 由行汇总），过账即带码
             move_vals['move_line_ids'] = [(0, 0, {
+                # picking_id 必须显式写：Odoo 19 的 stock.move.line.picking_id
+                # 是普通字段，嵌套建行只回填 move_id，picking.move_line_ids
+                # （One2many on picking_id）会取不到行，PDA 单据标签打印整单无 SN
+                'picking_id': picking.id,
                 'product_id': mo.product_id.id,
                 'product_uom_id': mo.product_uom_id.id,
                 'quantity': qty,
@@ -2071,6 +2072,7 @@ class MesOrder(models.Model):
             # 被可用性拦死（"缺少产品"）。picked 行与批次成品路径同口径，
             # 验证不过可用性（生产位允许负库存，倒冲组件已落该位对冲）
             move_vals['move_line_ids'] = [(0, 0, {
+                'picking_id': picking.id,
                 'product_id': mo.product_id.id,
                 'product_uom_id': mo.product_uom_id.id,
                 'quantity': qty,
@@ -2085,11 +2087,10 @@ class MesOrder(models.Model):
         picking.action_confirm()
         if destination == 'lineside':
             picking.button_validate()
-        elif mo.product_id.tracking == 'lot' and not with_lot:
+        elif mo.product_id.tracking == 'lot':
             # 确认即预留会在生产位留下无码预留行（可绕过原生约束直接过账）
-            # ——解除预留，让「无处理数量」成为默认闸，等标签向导挂码行。
-            # 已按 with_lot 挂好码行时不解除：那行就是要交给仓库验证和
-            # 打印用的
+            # ——解除预留，让「无处理数量」成为默认闸，等收货单「打印物料
+            # 标签」挂码行
             picking.do_unreserve()
         return picking
 
@@ -2290,8 +2291,7 @@ class MesOrder(models.Model):
                 continue
             order.action_close(auto=True)
 
-    def action_complete(self, qty, destination='stock', workshop=False,
-                        print_labels=False):
+    def action_complete(self, qty, destination='stock', workshop=False):
         """Complete (完工入库) -- the single execution entry used by both
         the form wizard and the shop-floor terminal.
 
@@ -2301,10 +2301,11 @@ class MesOrder(models.Model):
            the output quantity is fully received
 
         成品物料SN（finished-goods-material-sn）：tracking='lot' 时批级码由
-        sn_wsd_stock 扩展生成——线边直验过账前自动挂行；成品库路径默认行不
-        带码、等收货单「打印物料标签」挂码后过账。``print_labels`` 为真时
-        成品库路径也在建单时就把码挂好（完工弹窗「完成后打印物料标签」勾
-        选），调用方随即下发打印，操作者不必再进收货单。"""
+        sn_wsd_stock 扩展生成——线边直验过账前自动挂行；成品库路径建单不带
+        码、等收货单「打印物料标签」挂码后过账。该按钮是建码的唯一入口
+        （2026-12-02：删掉完工弹窗「完成后打印物料标签」的建单即建码路径，
+        那条路径用 move 嵌套行建行、拿不到 picking_id，PDA 单据标签打印
+        按 picking.move_line_ids 取行，整单 SN 全丢）。"""
         self.ensure_one()
         # 产出不要求在线（与 action_offline 语义一致）：下线只是停止投入
         # 新 SN，在制产出与完工入库照常进行；只要求单据处于生产中
@@ -2316,7 +2317,7 @@ class MesOrder(models.Model):
             raise ValidationError(_('The completion quantity must be positive.'))
         self._mes_backflush(qty)
         picking = self._mes_create_receipt(
-            qty, destination, workshop=workshop, with_lot=print_labels)
+            qty, destination, workshop=workshop)
         self.write({
             'x_done_qty': self.x_done_qty + qty,
             'x_done_date': fields.Datetime.now(),

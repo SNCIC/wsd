@@ -350,14 +350,19 @@ class TestOqcDispositionEvents(TransactionCase):
             event.write({'reason': 'tamper'})
         with self.assertRaises(AccessError):
             event.unlink()
-        # cross-company read is refused by the record rule
+        # cross-company read is refused by the record rule: the reader must
+        # hold the model ACL (mrp.group_mrp_user) so the assertion isolates
+        # the rule instead of tripping on the ACL itself
         company2 = self.env['res.company'].create({'name': 'OQC Event Co 2'})
         user2 = self.env['res.users'].create({
             'name': 'OQC Event User 2', 'login': 'oqc_event_user_2',
             'email': 'oqc_event_user_2@example.com',
             'company_id': company2.id,
             'company_ids': [(6, 0, company2.ids)],
-            'group_ids': [(6, 0, self.env.ref('base.group_user').ids)],
+            'group_ids': [
+                (4, self.env.ref('base.group_user').id),
+                (4, self.env.ref('mrp.group_mrp_user').id),
+            ],
         })
         self.assertEqual(
             Event.with_user(user2).search_count(
