@@ -9838,3 +9838,8 @@ msgstr "这条需求已无可补数量。"
 #: code:addons/sn_wsd_mrp/models/replenishment_demand.py:0
 msgid "The replenishment rule of this demand no longer exists."
 msgstr "这条需求的补货规则已不存在。"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__ordered_qty
+msgid "Ordered Quantity"
+msgstr "已下单数量"

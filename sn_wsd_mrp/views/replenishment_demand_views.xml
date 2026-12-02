@@ -37,6 +37,7 @@
                 <field name="required_date" optional="show" width="90"/>
                 <field name="plan_date" optional="hide" width="90"/>
                 <field name="demand_qty" optional="show" width="70"/>
+                <field name="ordered_qty" optional="show" width="80"/>
                 <field name="suggested_qty" optional="show" width="80"/>
                 <field name="stoppage_date" optional="show" width="90"
                        decoration-danger="stoppage_date and stoppage_date &lt;= current_date"/>

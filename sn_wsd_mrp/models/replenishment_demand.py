@@ -111,6 +111,12 @@ class SnReplenishmentDemand(models.Model):
         string='Demand Quantity',
         digits='Product Unit',
     )
+    ordered_qty = fields.Float(
+        string='Ordered Quantity',
+        digits='Product Unit',
+        help='Quantity already ordered for this demand by a request or a '
+             'purchase order generated from this row.',
+    )
     suggested_qty = fields.Float(
         string='Suggested Quantity',
         digits='Product Unit',

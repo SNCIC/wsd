@@ -506,7 +506,9 @@ class StockWarehouseOrderpoint(models.Model):
             not row['required_date'], row['required_date'] or fields.Date.today()))
         remaining = max(self.qty_to_order, 0.0)
         for row in rows:
-            suggested = min(row['demand_qty'], remaining) if remaining > 0 else 0.0
+            row['ordered_qty'] = self._sn_row_ordered_qty(row)
+            open_qty = max(row['demand_qty'] - row['ordered_qty'], 0.0)
+            suggested = min(open_qty, remaining) if remaining > 0 else 0.0
             row['suggested_qty'] = suggested
             remaining -= suggested
             row['on_hand'] = self.qty_on_hand
@@ -515,6 +517,52 @@ class StockWarehouseOrderpoint(models.Model):
             row['stoppage_date'] = self.sn_stoppage_date
             row['move_ids'] = [Command.set(row['move_ids'])]
         return rows
+
+    def _sn_row_ordered_qty(self, row):
+        """Quantity already ordered for one demand row.
+
+        A row ordered through its own button leaves the demand open (the
+        delivery move still waits) while the quantity to order drops. Matching
+        the open request and purchase lines on the row document keeps the
+        suggestion at zero instead of offering the same quantity again.
+        """
+        total = 0.0
+        document = row.get('sale_order_id')
+        production = row.get('production_id')
+        if not document and not production:
+            return total
+        PoLine = self.env['purchase.order.line'] if 'purchase.order.line' in self.env else None
+        if PoLine and 'sn_sale_order_ids' in PoLine._fields:
+            domain = [
+                ('orderpoint_id', '=', self.id),
+                ('state', 'in', ('draft', 'sent', 'to approve', 'purchase')),
+            ]
+            if document:
+                domain.append(('sn_sale_order_ids', 'in', [document]))
+            else:
+                domain.append(('sn_mo_ids', 'in', [production]))
+            for line in PoLine.search(domain):
+                qty = line.product_uom_id._compute_quantity(
+                    line.product_qty - line.qty_received,
+                    self.product_id.uom_id, rounding_method='HALF-UP')
+                total += max(qty, 0.0)
+        RequestLine = self.env['purchase.request.line'] if 'purchase.request.line' in self.env else None
+        if RequestLine and 'sn_sale_order_ids' in RequestLine._fields:
+            domain = [
+                ('orderpoint_id', '=', self.id),
+                ('request_id.state', 'not in', ('cancel', 'rejected')),
+                ('purchase_state', '=', False),
+            ]
+            if document:
+                domain.append(('sn_sale_order_ids', 'in', [document]))
+            else:
+                domain.append(('sn_mo_ids', 'in', [production]))
+            for line in RequestLine.search(domain):
+                qty = line.product_uom_id._compute_quantity(
+                    line.product_qty - line.purchased_qty,
+                    self.product_id.uom_id, rounding_method='HALF-UP')
+                total += max(qty, 0.0)
+        return total
 
     def action_sn_open_demand_split(self):
         """Open the shortage of this rule, one row per demand document."""
