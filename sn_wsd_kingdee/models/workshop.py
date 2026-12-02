@@ -25,3 +25,11 @@ class SnMrpWorkshop(models.Model):
              "under, e.g. ZN0304. A process route is imported only when the "
              "production department it names is mapped to a workshop.",
     )
+    kingdee_workcenter_number = fields.Char(
+        string="Kingdee Work Center",
+        copy=False,
+        index=True,
+        help="Number (FNumber) of the work center the account plans this workshop "
+             "under, e.g. WC000003. A route line needs one: the account refuses a "
+             "line of a normal production route without it.",
+    )

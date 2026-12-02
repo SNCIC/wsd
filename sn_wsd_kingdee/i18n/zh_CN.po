@@ -4871,3 +4871,17 @@ msgstr "回写预览：待发送 %s 条工艺路线。"
 #. module: sn_wsd_kingdee
 msgid "Push to Kingdee: every route is already in sync."
 msgstr "回写金蝶：所有路线都已同步。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_mrp_workshop__kingdee_workcenter_number
+msgid "Kingdee Work Center"
+msgstr "金蝶工作中心"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_mrp_workshop__kingdee_workcenter_number
+msgid "Number (FNumber) of the work center the account plans this workshop under, e.g. WC000003. A route line needs one: the account refuses a line of a normal production route without it."
+msgstr "本车间在金蝶对应的中心编码（FNumber），例如 WC000003。路线分录必须带工作中心，否则金蝶拒绝保存普通生产路线。"
+
+#. module: sn_wsd_kingdee
+msgid "The workshop of %(route)s has no Kingdee work center and the account has no line for operation %(operation)s: the account needs one on every line of a normal production route."
+msgstr "%(route)s 的车间没有填金蝶工作中心，金蝶路线里也没有工序 %(operation)s 的分录：普通生产路线每道工序都必须有工作中心。"

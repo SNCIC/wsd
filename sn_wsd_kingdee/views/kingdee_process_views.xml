@@ -73,6 +73,7 @@
             <xpath expr="//sheet" position="inside">
                 <group string="Kingdee" name="kingdee">
                     <field name="kingdee_department_number"/>
+                    <field name="kingdee_workcenter_number"/>
                 </group>
             </xpath>
         </field>

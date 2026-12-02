@@ -170,6 +170,7 @@ class SnWsdProcessRoute(models.Model):
             material = drawings[0]
         unit = ((header.get("FUnitID.FNumber") or "").strip()
                 or client.get_setting("unit_number"))
+        workcenters = self._kingdee_route_workcenters(client, number)
         values = {
             "FCreateOrgId": {"FNumber": client.get_default_org("create")},
             "FUseOrgId": {"FNumber": client.get_default_org("use")},
@@ -188,7 +189,8 @@ class SnWsdProcessRoute(models.Model):
                 "FSeqNumber": "0",
                 "FSeqName": "Main",
                 "FSeqType": "M",
-                "FSubEntity": self._kingdee_save_lines(client, unit, material),
+                "FSubEntity": self._kingdee_save_lines(
+                    client, unit, material, workcenters),
             }],
         }
         if material:
@@ -198,7 +200,26 @@ class SnWsdProcessRoute(models.Model):
             values["FID"] = int(master_id)
         return values
 
-    def _kingdee_save_lines(self, client, unit, material):
+    @api.model
+    def _kingdee_route_workcenters(self, client, number):
+        """Work center of each account line, keyed by the operation code.
+
+        Reusing the line's own work center keeps the account's planning intact; a
+        line the account does not have yet falls back to the workshop's work center.
+        """
+        rows = list(client.iter_bill_query(
+            ROUTE_FORM_ID, "FNumber,FProcessId.FNumber,FWorkCenterId.FNumber",
+            filter_string="FNumber = '%s'" % number.replace("'", "''"),
+            page_size=200))
+        workcenters = {}
+        for row in rows:
+            operation = (row.get("FProcessId.FNumber") or "").strip()
+            workcenter = (row.get("FWorkCenterId.FNumber") or "").strip()
+            if operation and workcenter:
+                workcenters[operation] = workcenter
+        return workcenters
+
+    def _kingdee_save_lines(self, client, unit, material, workcenters=None):
         """The operation lines of the route, in flow order, with their price."""
         org = client.get_default_org("create")
         nodes = sorted(self._flow_graph()["nodes"],
@@ -211,13 +232,22 @@ class SnWsdProcessRoute(models.Model):
                 raise UserError(_(
                     "An operation of %s has no Kingdee code (step code).",
                     self.display_name))
+            workcenter = ((workcenters or {}).get(code)
+                          or (self.x_workshop_id.kingdee_workcenter_number or "").strip())
+            if not workcenter:
+                raise UserError(_(
+                    "The workshop of %(route)s has no Kingdee work center and the "
+                    "account has no line for operation %(operation)s: the account "
+                    "needs one on every line of a normal production route.") % {
+                        "route": self.display_name, "operation": code})
             lines.append({
                 "FProcessId": {"FNumber": code},
+                "FWorkCenterId": {"FNumber": workcenter},
                 "FOperDescription": (node.get("name") or operation.name or code)[:50],
                 "FOptCtrlCodeId": {"FNumber": client.get_setting(
                     "route_opt_ctrl_code") or "OCC000002"},
                 "FOperUnitID": {"FNumber": unit},
-                "FKeyOper": "N",
+                "FKeyOper": "S",
                 "FSplitMinWorkTimeUnit": "20",
                 "FIterationMinTimeUnit": "20",
                 "FProOrgId": {"FNumber": org},
