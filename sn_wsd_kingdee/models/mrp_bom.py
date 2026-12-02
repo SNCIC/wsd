@@ -23,10 +23,11 @@ number.
 version, so the version of a product that stopped being produced stays in the
 account for years; the account must stop proposing it. Archiving a bill here
 (by hand, or when an engineering change replaces it with the next version) runs
-the account's ``Forbid`` operation, unarchiving runs ``Enable``. That disable
-state (``FForbidStatus``) is independent from the document status
-(``FDocumentStatus``): a disabled bill is still audited in the account, which is
-why it is shown on its own field.
+the account's ``Forbid`` operation. Unarchiving does not run ``Enable``: the
+account may have disabled the bill on purpose, so bringing it back is a decision
+taken with the "Enable in Kingdee" button. That disable state (``FForbidStatus``)
+is independent from the document status (``FDocumentStatus``): a disabled bill is
+still audited in the account, which is why it is shown on its own field.
 """
 
 import logging
@@ -34,7 +35,6 @@ import re
 
 from odoo import Command, _, api, fields, models
 from odoo.exceptions import UserError
-from odoo.fields import Domain
 
 from .kingdee_sync_mixin import CLIENT_MODEL, KINGDEE_FORBIDDEN_STATUS
 
@@ -175,9 +175,12 @@ class MrpBom(models.Model):
 
         A bill archived here is a version that stopped being produced (the next
         version of the same product is a new bill) and the account must stop
-        proposing it: it is disabled there. A production-ready bill is enabled.
+        proposing it: it is disabled there. Only archiving is followed: unarchiving
+        never re-enables a bill in the account, because the account may have been
+        disabled by hand and the version may not be the one in use. Use the
+        "Enable in Kingdee" button when a bill has to come back.
         """
-        return "Enable" if self.active else "Forbid"
+        return None if self.active else "Forbid"
 
     def _kingdee_save_record(self):
         """Disable an archived bill instead of saving it again.
@@ -518,18 +521,12 @@ class MrpBom(models.Model):
     def _kingdee_push_boms(self, filter_string="", limit=0, dry_run=False):
         """Save the bills of materials that are not in sync yet, oldest first.
 
-        An archived bill the account still proposes is part of the same run: it is
-        not pending (it was saved there long before it was archived), so without
-        this it would stay enabled for good once the rule that disables it arrived.
-        The run only ever disables: a bill disabled by hand in the account is never
-        re-enabled behind the back of the implementation team.
+        Only pending bills: the archived ones the account still proposes are left to
+        the archive they came from and to the "Disable in Kingdee" button, so a run
+        never disables a batch of old versions behind the back of the team.
         """
-        boms = self.with_context(active_test=False).search(
-            Domain("kingdee_sync_state", "in", ("not_synced", "error")) | (
-                Domain("active", "=", False)
-                & Domain("kingdee_number", "!=", False)
-                & Domain("kingdee_forbidden", "=", False)
-                & Domain("kingdee_sync_state", "!=", "not_synced")),
+        boms = self.search(
+            [("kingdee_sync_state", "in", ("not_synced", "error"))],
             limit=limit or 20, order="id")
         if dry_run:
             return self._kingdee_notify(_("Kingdee"), _(
