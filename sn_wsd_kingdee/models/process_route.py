@@ -100,6 +100,13 @@ class SnWsdProcessRoute(models.Model):
     # The route code mirrors the account number: a route is imported under the
     # number the account gave it, so the console counts a mirrored route as one.
     _kingdee_number_field = "code"
+    # The console counts a route as linked when its code is set: the code *is* the
+    # account number, and the sync mixin's ``kingdee_number`` stays empty because it
+    # is unique across the database while both accounts number their routes in the
+    # same RT series.
+    _kingdee_form_fields = {
+        "ENG_Route": {"number": "code"},
+    }
     # A route is imported and pushed: once loaded, the MES owns it and the account
     # receives what the users maintain here.
     _kingdee_inbound_only = False
