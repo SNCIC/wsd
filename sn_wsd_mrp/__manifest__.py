@@ -46,6 +46,7 @@
         'views/stock_picking_prn_views.xml',
         'views/mrp_production_prn_views.xml',
         'views/line_side_stock_views.xml',
+        'views/stock_orderpoint_views.xml',
     ],
     'assets': {
         'web.assets_backend': [

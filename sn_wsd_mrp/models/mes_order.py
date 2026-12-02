@@ -515,6 +515,13 @@ class MesOrder(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         rule_env = self.env['sn.code.rule']
+        # Per-MO counters: scan existing names once per MO (sudo bypasses
+        # workshop record rules, active_test=False keeps archived orders in
+        # the scan), then hand out max numeric tail + 1 with an in-memory
+        # increment so a same-batch multi-line create cannot collide. No
+        # count-based numbering: deleting or archiving an order must never
+        # reissue or shift a number.
+        mo_next_seq = {}
         for vals in vals_list:
             if vals.get('name', _('New')) == _('New'):
                 # coding rule first (mes-coding-rule batch 2); fallback to
@@ -527,10 +534,26 @@ class MesOrder(models.Model):
                     continue
                 mo_id = vals.get('production_id')
                 if mo_id:
-                    self.env.cr.execute('SELECT id FROM mrp_production WHERE id = %s FOR UPDATE', [mo_id])
-                    mo = self.env['mrp.production'].browse(mo_id)
-                    existing = self.search_count([('production_id', '=', mo_id)])
-                    vals['name'] = '%s-%d' % (mo.name or 'MO', existing + 1)
+                    if mo_id not in mo_next_seq:
+                        self.env.cr.execute(
+                            'SELECT id FROM mrp_production '
+                            'WHERE id = %s FOR UPDATE', [mo_id])
+                        mo = self.env['mrp.production'].browse(mo_id)
+                        prefix = '%s-' % (mo.name or 'MO')
+                        max_seq = 0
+                        orders = self.sudo().with_context(
+                            active_test=False).search(
+                            [('production_id', '=', mo_id)])
+                        for name in orders.mapped('name'):
+                            if not name or not name.startswith(prefix):
+                                continue
+                            tail = name[len(prefix):]
+                            if tail.isdigit():
+                                max_seq = max(max_seq, int(tail))
+                        mo_next_seq[mo_id] = (mo, max_seq + 1)
+                    mo, seq = mo_next_seq[mo_id]
+                    vals['name'] = '%s-%d' % (mo.name or 'MO', seq)
+                    mo_next_seq[mo_id] = (mo, seq + 1)
                 else:
                     vals['name'] = _('New')
         orders = super().create(vals_list)
