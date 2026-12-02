@@ -130,6 +130,14 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
     kingdee_sync_message = fields.Text(
         string="Kingdee Message", copy=False, readonly=True,
     )
+    kingdee_forbidden = fields.Boolean(
+        string="Disabled in Kingdee",
+        copy=False,
+        readonly=True,
+        help="Whether the account holds the record as disabled (FForbidStatus). "
+             "The disable state is independent of the document status: a bill stays "
+             "audited when it is disabled.",
+    )
     kingdee_auto_push_attempts = fields.Integer(
         string="Automatic Push Attempts", default=0, copy=False, readonly=True,
         help="Failed automatic pushes since the last success. The delay before the "
@@ -902,6 +910,134 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         """
         return False
 
+    def _kingdee_defer_visibility(self):
+        """Align the disable state of the account once the transaction commits.
+
+        Same rule as a push: the account must never be able to roll back the write
+        that archived the record, and a rolled back write must never leave a record
+        disabled in the account.
+        """
+        if self.env.context.get("sn_kingdee_syncing"):
+            return False
+        records = self.filtered(lambda record: (record.kingdee_number or "").strip())
+        if not records or not self._kingdee_auto_push_enabled():
+            return False
+        model_name = self._name
+        ids = records.ids
+        registry = self.env.registry
+
+        def _run():
+            try:
+                with registry.cursor() as cr:
+                    env = api.Environment(cr, SUPERUSER_ID, {})
+                    pending = env[model_name].browse(ids).filtered(
+                        lambda record: (record.kingdee_number or "").strip())
+                    if pending:
+                        pending._kingdee_sync_visibility()
+            except Exception:  # noqa: BLE001 - never break the caller
+                _logger.exception(
+                    "Deferred Kingdee disable failed for %s %s", model_name, ids)
+
+        self.env.cr.postcommit.add(_run)
+        return True
+
+    # ------------------------------------------------------------------
+    # Disable state (FForbidStatus)
+    # ------------------------------------------------------------------
+    def _kingdee_visibility_target(self):
+        """Operation that makes the account match the local visibility.
+
+        ``None`` for an object whose disable state is not synchronized. A model
+        that mirrors its archived flag returns ``"Forbid"`` (disable) or
+        ``"Enable"`` (re-enable).
+        """
+        return None
+
+    def _kingdee_read_forbidden(self, number):
+        """Whether the account holds ``number`` as disabled, ``None`` when unknown.
+
+        ``FForbidStatus`` is ``B`` (disabled) or ``A`` (enabled), a state
+        independent of the document status. ``None`` means the account does not
+        hold that number at all, so there is nothing to disable or enable.
+        """
+        client = self.env[CLIENT_MODEL]
+        payload = client.bill_query(
+            self._kingdee_active_form(), "FNumber,FForbidStatus",
+            filter_string="FNumber = '%s'" % (number or "").replace("'", "''"),
+            limit=1)
+        rows = client.query_rows(payload, "FNumber,FForbidStatus")
+        if not rows or not rows[0].get("FNumber"):
+            return None
+        return str(rows[0].get("FForbidStatus") or "").strip() == KINGDEE_FORBIDDEN_STATUS
+
+    def _kingdee_apply_visibility(self, api_name):
+        """Disable or enable the record in the account, at most once.
+
+        The call is skipped when the account already holds the wanted state: an
+        archive clicked twice, or a bill disabled by hand, must not make the account
+        answer that there is nothing to disable.
+        """
+        self.ensure_one()
+        number = (self.kingdee_number or "").strip()
+        if not number:
+            raise UserError(_(
+                "The record has no Kingdee number: it does not exist in the account yet."))
+        current = self._kingdee_read_forbidden(number)
+        if current is None:
+            raise UserError(_(
+                "Kingdee does not hold %(number)s: there is nothing to %(action)s.") % {
+                    "number": number,
+                    "action": _("disable") if api_name == "Forbid" else _("enable"),
+                })
+        forbidden = api_name == "Forbid"
+        if current == forbidden:
+            self._kingdee_mark_visibility(forbidden)
+            return False
+        self.env[CLIENT_MODEL].bill_action(
+            api_name, self._kingdee_active_form(), numbers=[number], res_record=self)
+        self._kingdee_mark_visibility(forbidden)
+        return True
+
+    def _kingdee_sync_visibility(self):
+        """Make the account match the archived state of every record.
+
+        A record the account does not hold yet, and an object whose disable state
+        is not synchronized, are left alone: archiving a bill that was never sent
+        must not create it in the account only to disable it there.
+        """
+        for record in self:
+            target = record._kingdee_visibility_target()
+            if not target or not (record.kingdee_number or "").strip():
+                continue
+            record = record.with_context(sn_kingdee_syncing=True)
+            if "company_id" in record._fields and record.company_id:
+                # The account follows the company of the record, as in ``_kingdee_run``.
+                record = record.with_company(record.company_id)
+            try:
+                with self.env.cr.savepoint():
+                    record._kingdee_apply_visibility(target)
+            except Exception as error:  # noqa: BLE001 - one record must not stop the batch
+                _logger.warning(
+                    "Kingdee %s failed for %s: %s", target, record.display_name, error)
+                with self.env.cr.savepoint():
+                    record._kingdee_mark_failed(str(error))
+
+    def _kingdee_mark_visibility(self, forbidden):
+        """Store the disable state of the account without touching the status.
+
+        Disabling a bill does not move its document status: the account keeps it
+        audited, so the status read before the call stays what it was.
+        """
+        form = self._kingdee_active_form()
+        self.write({
+            "kingdee_forbidden": forbidden,
+            self._kingdee_field("last_sync", form): fields.Datetime.now(),
+            self._kingdee_field("message", form): (
+                _("Disabled in Kingdee.") if forbidden else _("Enabled in Kingdee.")),
+            "kingdee_auto_push_attempts": 0,
+            "kingdee_auto_push_retry_at": False,
+        })
+
     def _kingdee_unlink_targets(self):
         """Objects to delete in the account when this record is deleted.
 
@@ -960,21 +1096,28 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
 
     def action_kingdee_save(self):
         """Create or update the record in Kingdee."""
-        def worker(record):
-            # The client of the record, not of the caller: the account follows the
-            # company of the record (see ``_kingdee_run``).
-            client = record.env[CLIENT_MODEL]
-            number, model = record._kingdee_prepare_save()
-            payload = client.save(record._kingdee_active_form(), model, res_record=record)
-            result = client.get_result(payload)
-            name = model.get("FName") if isinstance(model, dict) else None
-            record._kingdee_mark_done(
-                "saved", _("Saved to Kingdee."),
-                number=number, master_id=result.get("Id"), name=name,
-            )
-            record._kingdee_apply_payload(model)
+        return self._kingdee_run(
+            _("Save to Kingdee"), lambda record: record._kingdee_save_record())
 
-        return self._kingdee_run(_("Save to Kingdee"), worker)
+    def _kingdee_save_record(self):
+        """Save one record, the way its current state asks for.
+
+        A model whose archived flag is mirrored to the account overrides this to
+        disable the record instead of saving it again: the manual push, the push
+        after a write and the scheduled retry then all agree.
+        """
+        # The client of the record, not of the caller: the account follows the
+        # company of the record (see ``_kingdee_run``).
+        client = self.env[CLIENT_MODEL]
+        number, model = self._kingdee_prepare_save()
+        payload = client.save(self._kingdee_active_form(), model, res_record=self)
+        result = client.get_result(payload)
+        name = model.get("FName") if isinstance(model, dict) else None
+        self._kingdee_mark_done(
+            "saved", _("Saved to Kingdee."),
+            number=number, master_id=result.get("Id"), name=name,
+        )
+        self._kingdee_apply_payload(model)
 
     def action_kingdee_submit(self):
         return self._kingdee_bill_action("Submit", "submitted", _("Submitted in Kingdee."))
@@ -1008,6 +1151,18 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             record._kingdee_mark_done(state, message, number=number)
 
         return self._kingdee_run(_("Kingdee %s") % api_name, worker)
+
+    def action_kingdee_forbid(self):
+        """Disable the record in Kingdee (FForbidStatus), by hand."""
+        return self._kingdee_run(
+            _("Disable in Kingdee"),
+            lambda record: record._kingdee_apply_visibility("Forbid"))
+
+    def action_kingdee_enable(self):
+        """Re-enable a disabled record in Kingdee, by hand."""
+        return self._kingdee_run(
+            _("Enable in Kingdee"),
+            lambda record: record._kingdee_apply_visibility("Enable"))
 
     def action_kingdee_pull(self):
         """Refresh the values stored on the record from Kingdee."""

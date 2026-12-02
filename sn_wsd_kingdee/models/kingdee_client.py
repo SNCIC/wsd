@@ -617,8 +617,14 @@ class SnWsdKingdeeClient(models.AbstractModel):
         )
 
     def bill_action(self, api_name, form_id, numbers=None, ids=None, res_record=None):
-        """Run a workflow action: Submit, Audit, UnAudit or Delete."""
-        if api_name not in ("Submit", "Audit", "UnAudit", "Delete"):
+        """Run a workflow action: Submit, Audit, UnAudit, Delete, Forbid or Enable.
+
+        ``Forbid`` (禁用) and ``Enable`` (反禁用) are business operations rather than
+        workflow steps, and the account serves them through ``ExcuteOperation``: the
+        same body, a different service (``Forbid``/``Enable`` are not methods of the
+        SDK entry point, unlike ``Submit``/``Audit``/``UnAudit``/``Delete``).
+        """
+        if api_name not in ("Submit", "Audit", "UnAudit", "Delete", "Forbid", "Enable"):
             raise ValueError("Unsupported bill action: %s" % api_name)
         payload = {
             "CreateOrgId": 0,
@@ -628,6 +634,13 @@ class SnWsdKingdeeClient(models.AbstractModel):
             "NetworkCtrl": "",
             "IgnoreInterationFlag": "",
         }
+        if api_name in ("Forbid", "Enable"):
+            payload["PkEntryIds"] = []
+            return self._call(
+                api_name,
+                lambda: self._get_sdk().ExcuteOperation(form_id, api_name, payload),
+                form_id=form_id, res_record=res_record, request_payload=payload,
+            )
         if api_name == "Audit":
             payload["IsVerifyProcInst"] = ""
         return self._call(

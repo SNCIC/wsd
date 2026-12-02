@@ -18,6 +18,15 @@ number.
 
 **The lines travel with the header.** The account receives the whole tree
 (``FTreeEntity``) in one Save: a bill of materials is not sent line by line.
+
+**An archived bill is disabled, not saved again.** The number of a bill is its
+version, so the version of a product that stopped being produced stays in the
+account for years; the account must stop proposing it. Archiving a bill here
+(by hand, or when an engineering change replaces it with the next version) runs
+the account's ``Forbid`` operation, unarchiving runs ``Enable``. That disable
+state (``FForbidStatus``) is independent from the document status
+(``FDocumentStatus``): a disabled bill is still audited in the account, which is
+why it is shown on its own field.
 """
 
 import logging
@@ -25,8 +34,9 @@ import re
 
 from odoo import Command, _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.fields import Domain
 
-from .kingdee_sync_mixin import CLIENT_MODEL
+from .kingdee_sync_mixin import CLIENT_MODEL, KINGDEE_FORBIDDEN_STATUS
 
 _logger = logging.getLogger(__name__)
 
@@ -142,12 +152,45 @@ class MrpBom(models.Model):
     def write(self, vals):
         result = super().write(vals)
         self._kingdee_auto_push_after_write(vals)
+        if "active" in vals:
+            # The archive flag is not a field the account reads: it moves the disable
+            # state (FForbidStatus), which is a business operation of its own.
+            self._kingdee_defer_visibility()
         return result
 
     def _kingdee_watched_fields(self):
-        """Fields of a bill the account reads (see ``_kingdee_payload``)."""
+        """Fields of a bill the account reads (see ``_kingdee_payload``).
+
+        ``active`` is deliberately absent: archiving a bill does not change what the
+        account reads, it disables the bill there (see ``_kingdee_visibility_target``).
+        """
         return ("code", "product_tmpl_id", "product_qty", "product_uom_id",
                 "bom_line_ids", "version")
+
+    # ------------------------------------------------------------------
+    # Archived bills: disabling the version in the account
+    # ------------------------------------------------------------------
+    def _kingdee_visibility_target(self):
+        """Operation matching the archive flag of the bill.
+
+        A bill archived here is a version that stopped being produced (the next
+        version of the same product is a new bill) and the account must stop
+        proposing it: it is disabled there. A production-ready bill is enabled.
+        """
+        return "Enable" if self.active else "Forbid"
+
+    def _kingdee_save_record(self):
+        """Disable an archived bill instead of saving it again.
+
+        The manual push, the push after a write and the scheduled retry all land
+        here: once a bill is archived, sending it again would only refresh a version
+        the account should no longer use.
+        """
+        if (self._kingdee_visibility_target() == "Forbid"
+                and (self.kingdee_number or "").strip()):
+            self._kingdee_apply_visibility("Forbid")
+            return
+        super()._kingdee_save_record()
 
     # ------------------------------------------------------------------
     # Payload
@@ -277,6 +320,10 @@ class MrpBom(models.Model):
         A bill whose parent material or whose component is unknown here is skipped
         with the reason: creating it with a missing item would be a bill nobody can
         produce from.
+
+        A bill the account holds as disabled is skipped like a draft unless
+        ``include_disabled`` is set: reading it would bring back a version the
+        account stopped proposing.
         """
         self = self.with_context(sn_kingdee_syncing=True, active_test=False)
         company = self.env.company
@@ -287,7 +334,8 @@ class MrpBom(models.Model):
 
         headers = list(client.iter_bill_query(
             BOM_FORM_ID,
-            "FNumber,FMATERIALID.FNumber,FQty,FUNITID.FNumber,FDocumentStatus,FID",
+            "FNumber,FMATERIALID.FNumber,FQty,FUNITID.FNumber,FDocumentStatus,"
+            "FForbidStatus,FID",
             filter_string=filter_string))
         components = {}
         for row in client.iter_bill_query(
@@ -322,7 +370,9 @@ class MrpBom(models.Model):
             parent_code = str(header.get("FMATERIALID.FNumber") or "").strip()
             if not number or not parent_code:
                 continue
-            if not include_disabled and str(header.get("FDocumentStatus") or "") == "Z":
+            if not include_disabled and (
+                    str(header.get("FForbidStatus") or "").strip() == KINGDEE_FORBIDDEN_STATUS
+                    or str(header.get("FDocumentStatus") or "") == "Z"):
                 summary["skipped"] += 1
                 continue
             done += 1
@@ -352,6 +402,8 @@ class MrpBom(models.Model):
         Product = self.env["product.template"].with_context(active_test=False)
         Variant = self.env["product.product"].with_context(active_test=False)
         company = self.env.company
+        forbidden = (str(header.get("FForbidStatus") or "").strip()
+                     == KINGDEE_FORBIDDEN_STATUS)
 
         product = Product.search([
             ("default_code", "=", parent_code),
@@ -422,6 +474,7 @@ class MrpBom(models.Model):
                     bom.write({
                         "kingdee_number": number,
                         "kingdee_sync_state": self._kingdee_sync_state(header),
+                        "kingdee_forbidden": forbidden,
                         "kingdee_last_sync_at": fields.Datetime.now(),
                         "kingdee_sync_message": _("Read from Kingdee."),
                     })
@@ -434,6 +487,9 @@ class MrpBom(models.Model):
             # The status of the account (FDocumentStatus) is what the panel shows:
             # a bill read in the account may already be audited there.
             "kingdee_sync_state": self._kingdee_sync_state(header),
+            # The disable state is read besides the status: it is what tells a bill
+            # the account stopped proposing from one it still uses.
+            "kingdee_forbidden": forbidden,
             "kingdee_last_sync_at": fields.Datetime.now(),
             "kingdee_sync_message": _("Read from Kingdee."),
         }
@@ -460,9 +516,20 @@ class MrpBom(models.Model):
 
     @api.model
     def _kingdee_push_boms(self, filter_string="", limit=0, dry_run=False):
-        """Save the bills of materials that are not in sync yet, oldest first."""
-        boms = self.search(
-            [("kingdee_sync_state", "in", ("not_synced", "error"))],
+        """Save the bills of materials that are not in sync yet, oldest first.
+
+        An archived bill the account still proposes is part of the same run: it is
+        not pending (it was saved there long before it was archived), so without
+        this it would stay enabled for good once the rule that disables it arrived.
+        The run only ever disables: a bill disabled by hand in the account is never
+        re-enabled behind the back of the implementation team.
+        """
+        boms = self.with_context(active_test=False).search(
+            Domain("kingdee_sync_state", "in", ("not_synced", "error")) | (
+                Domain("active", "=", False)
+                & Domain("kingdee_number", "!=", False)
+                & Domain("kingdee_forbidden", "=", False)
+                & Domain("kingdee_sync_state", "!=", "not_synced")),
             limit=limit or 20, order="id")
         if dry_run:
             return self._kingdee_notify(_("Kingdee"), _(

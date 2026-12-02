@@ -4494,3 +4494,65 @@ msgstr "物料分组"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee
 msgid "History"
 msgstr "历史记录"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0
+msgid "The record has no Kingdee number: it does not exist in the account yet."
+msgstr "该记录没有金蝶编码：它尚未存在于金蝶账套中。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0
+#, python-format
+msgid "Kingdee does not hold %(number)s: there is nothing to %(action)s."
+msgstr "金蝶账套中不存在 %(number)s：没有可%(action)s的对象。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0
+msgid "disable"
+msgstr "禁用"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0
+msgid "enable"
+msgstr "反禁用"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0
+msgid "Disabled in Kingdee."
+msgstr "已在金蝶中禁用。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0
+msgid "Enabled in Kingdee."
+msgstr "已在金蝶中反禁用。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee
+msgid "Disable in Kingdee"
+msgstr "在金蝶中禁用"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee
+msgid "Enable in Kingdee"
+msgstr "在金蝶中反禁用"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_mixin__kingdee_forbidden
+msgid "Disabled in Kingdee"
+msgstr "金蝶已禁用"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_mixin__kingdee_forbidden
+msgid "Whether the account holds the record as disabled (FForbidStatus). The disable state is independent of the document status: a bill stays audited when it is disabled."
+msgstr "金蝶账套是否将该记录置为禁用（FForbidStatus）。禁用状态与单据状态相互独立：单据被禁用后仍然是已审核。"
+
