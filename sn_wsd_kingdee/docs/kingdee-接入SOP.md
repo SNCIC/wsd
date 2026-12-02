@@ -118,7 +118,7 @@ PY
 
 | Odoo 模型 | formId | 必录 | 推送字段 | 默认值来源 |
 | :--- | :--- | :---: | :--- | :--- |
-| `product.template` | `BD_MATERIAL` | 35（账套版；平台版 36，多标 `FMaterialGroup`） | 最小集：组织 ×2、`FNumber`/`FName`、7 个计量单位、属性/类别/分组 + 20 项账套固定值 | `kingdee_client.DEFAULTS` + 设置页 + 物料级覆盖 |
+| `product.template` | `BD_MATERIAL` | 35（账套版；平台版 36，多标 `FMaterialGroup`） | 最小集：组织 ×2、`FNumber`/`FName`、7 个计量单位、属性/类别/分组 + 20 项账套固定值 | `kingdee_client.DEFAULTS` + 设置页 + 物料级覆盖；**分组与存货类别默认由产品分类推导**：`FMaterialGroup` 取 `categ_id` 对应分组编号，`FCategoryID` 取 `categ_id` 的存货类别（下级继承上级），物料上的同名字段优先 |
 | `res.partner` | `BD_Customer` | **5**（账套版；平台版仅 3）。子实体 `FTTel` 虽标必录但**已实测不强制** | **出站**：组织 ×2、`FNumber`/`FName`、`FTRADINGCURRID`（结算币别）、`FSELLER`（销售员）、`FSALDEPTID`（销售部门）。**入站**另读开票与发货块：`FINVOICETITLE`/`FINVOICEBANKNAME`/`FINVOICEBANKACCOUNT`/`FINVOICETEL`/`FINVOICEADDRESS`/`FTEL`/`FADDRESS`/`FTAXREGISTERCODE`/`F_QNBG_Text`/`F_QNBG_Remark`/`FRECCONDITIONID` | `DEFAULTS.customer_*` + 设置页 + 伙伴级覆盖；销售员/销售部门须先配置，`_kingdee_check_ready()` 会提前报错。入站落点见 §6.2 |
 | `res.partner` | `BD_Supplier` | **8**（账套版），其中 4 个在子实体 `FLocationInfo` | **仅入站**：编码/名称、禁用状态、`FPayCurrencyId`（结算币别），入站写 `supplier_rank` | 出站 payload 尚未在账套上实推验证，故控制台那一行标为未实现 |
 | `res.currency` | `BD_Currency` | **4**（`FName`/`FNumber`/`FCODE`/`FRoundType`） | **仅入站**：`FCODE`（ISO 码）、`FName`、`FSYSMBOL`（符号，Odoo 19 必填） | 按 ISO 码认领已有币别；`FRoundType` 是舍入模式，不映射 |

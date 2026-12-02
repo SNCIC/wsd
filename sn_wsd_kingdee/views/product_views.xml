@@ -16,7 +16,7 @@
                                 <label for="kingdee_material_group"/>
                                 <div class="o_row">
                                     <field name="kingdee_material_group" nolabel="1"
-                                           placeholder="e.g. E.01.001"/>
+                                           placeholder="Defaults to the group of the category"/>
                                     <field name="kingdee_material_group_name"
                                            nolabel="1" readonly="1" class="text-muted"/>
                                 </div>
@@ -33,7 +33,7 @@
                                 <label for="kingdee_category_number"/>
                                 <div class="o_row">
                                     <field name="kingdee_category_number" nolabel="1"
-                                           placeholder="Material category, e.g. CHLB05_SYS"/>
+                                           placeholder="Defaults to the category's inventory category"/>
                                     <field name="kingdee_category_name"
                                            nolabel="1" readonly="1" class="text-muted"/>
                                 </div>
@@ -90,6 +90,8 @@
             <field name="arch" type="xml">
                 <field name="parent_id" position="after">
                     <field name="kingdee_group_number" readonly="1"/>
+                    <field name="kingdee_category_number"
+                           placeholder="Inherited from the parent category"/>
                 </field>
             </field>
         </record>

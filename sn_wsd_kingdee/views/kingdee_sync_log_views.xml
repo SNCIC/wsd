@@ -11,6 +11,7 @@
                     <field name="create_date"/>
                     <field name="api_name"/>
                     <field name="form_id"/>
+                    <field name="account_id"/>
                     <field name="direction"/>
                     <field name="state"/>
                     <field name="res_name"/>
@@ -43,6 +44,7 @@
                             <group>
                                 <field name="api_name"/>
                                 <field name="form_id"/>
+                                <field name="account_id"/>
                                 <field name="direction"/>
                                 <field name="state"/>
                             </group>
@@ -77,6 +79,7 @@
                 <search string="Kingdee Sync Log">
                     <field name="api_name"/>
                     <field name="form_id"/>
+                    <field name="account_id"/>
                     <field name="res_name"/>
                     <field name="user_id"/>
                     <filter name="filter_error" string="Errors" domain="[('state', '=', 'error')]"/>
@@ -88,6 +91,7 @@
                     <group>
                         <filter name="group_api_name" string="API" context="{'group_by': 'api_name'}"/>
                         <filter name="group_form_id" string="Form ID" context="{'group_by': 'form_id'}"/>
+                        <filter name="group_account" string="Kingdee Account" context="{'group_by': 'account_id'}"/>
                         <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
                     </group>
                 </search>

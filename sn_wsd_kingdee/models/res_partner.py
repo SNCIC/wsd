@@ -157,6 +157,11 @@ class ResPartner(models.Model):
     _kingdee_number_field = "ref"
     _kingdee_query_fields = KINGDEE_CUSTOMER_FIELDS
     _kingdee_value_map = KINGDEE_CUSTOMER_VALUE_MAP
+    # A contact is often shared by the companies of a group (one customer called by
+    # both), and the catalogue of this database was built that way: an import may
+    # still adopt a partner without company rather than duplicating it. A partner
+    # bound to a company stays unreachable from the other one, as on every model.
+    _kingdee_share_company_records = True
 
     # Two companies may push to two Kingdee accounts, whose customer files are
     # independent: the same number can exist in both, so uniqueness is per company.

@@ -240,18 +240,29 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         return [(self._kingdee_number_field, "=", number)]
 
     @api.model
-    def _kingdee_linked(self, model_name, number, field="kingdee_number"):
+    def _kingdee_linked(self, model_name, number, field="kingdee_number", company=None):
         """Odoo record of ``model_name`` synchronized with ``number``, if any.
 
         Resolves a reference of the account (``FPostDept`` -> a department, ``FPost``
         -> a position) through the Kingdee number of the object it points at. An empty
         recordset means that object is not synchronized yet: the caller then leaves the
         link empty rather than guessing one.
+
+        The link stays inside the company of the caller when the target model has one:
+        two data centers number their departments independently, so a number of the
+        other company would otherwise link an employee to the wrong department. A
+        shared record (a payment term without company) stays reachable: linking it
+        writes nothing on it.
         """
         number = (number or "").strip()
         if not number:
             return self.env[model_name].browse()
-        return self.env[model_name].search([(field, "=", number)], limit=1)
+        model = self.env[model_name]
+        domain = [(field, "=", number)]
+        if "company_id" in model._fields:
+            domain = ["|", ("company_id", "=", (company or self.env.company).id),
+                      ("company_id", "=", False)] + domain
+        return model.search(domain, limit=1)
 
     # ------------------------------------------------------------------
     # Hooks
@@ -455,6 +466,11 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
     # ------------------------------------------------------------------
     # Inbound: import (Kingdee to Odoo)
     # ------------------------------------------------------------------
+    # Whether the records of this model may be shared by every company. A contact is
+    # often shared (one customer called by two companies), a material never is: the
+    # catalogue of a company is its own, and its Kingdee number is unique per company.
+    _kingdee_share_company_records = False
+
     @api.model
     def _kingdee_company_domain(self):
         """Company condition of a record search, on a company specific model.
@@ -463,12 +479,17 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         number (a material is unique per company), so a search that ignores the company
         adopts the record of the other one and writes the values of the account into it.
         A model without ``company_id`` (a unit of measure, a currency) is shared and
-        keeps a global search; a shared record of a company specific model is read by
-        every company and stays reachable.
+        keeps a global search. A shared record of a company specific model is only
+        reachable on the models that opt in with ``_kingdee_share_company_records``:
+        writing one account's values into a record every company reads is exactly the
+        cross-company corruption this domain exists to prevent.
         """
         if "company_id" not in self._fields:
             return []
-        return ["|", ("company_id", "=", self.env.company.id), ("company_id", "=", False)]
+        domain = [("company_id", "=", self.env.company.id)]
+        if self._kingdee_share_company_records:
+            domain = ["|"] + domain + [("company_id", "=", False)]
+        return domain
 
     @api.model
     def _kingdee_find_record(self, number, form_id=None, data=None):
@@ -576,7 +597,7 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
     @api.model
     def _kingdee_import_records(self, filter_string="", limit=0, update_existing=True,
                                 create_missing=True, include_disabled=False,
-                                dry_run=False, form_id=None):
+                                dry_run=False, form_id=None, commit_every=0):
         """Read the Kingdee records of ``form_id`` and sync the matching Odoo ones.
 
         Every record runs inside its own savepoint: a row Kingdee or Odoo refuses is
@@ -589,6 +610,9 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             A preview classifies as if both write switches were on, so its counts
             describe a full import.
         :param str form_id: Kingdee object to read, when the model is bound to several.
+        :param int commit_every: commit every N rows (0 keeps one transaction). For a
+            catalogue wide run started from the shell, so the products are not held by
+            one transaction for minutes.
         :return dict: counters ``read`` / ``created`` / ``updated`` / ``skipped`` /
             ``failed``, and the first failures under ``errors``.
         """
@@ -607,12 +631,13 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             include_disabled=include_disabled,
             dry_run=dry_run,
             form_id=form_id,
+            commit_every=commit_every,
         )
 
     @api.model
     def _kingdee_import_row_list(self, rows, limit=0, update_existing=True,
                                  create_missing=True, include_disabled=False,
-                                 dry_run=False, form_id=None):
+                                 dry_run=False, form_id=None, commit_every=0):
         """Sync one Odoo record per row of ``rows``, with the counters of a run.
 
         Split from :meth:`_kingdee_import_records` so a model can read the rows once
@@ -652,6 +677,15 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
                     })
                 continue
             summary[outcome] += 1
+            if commit_every and not dry_run and summary["read"] % int(commit_every) == 0:
+                # A catalogue wide run started from the shell: committing keeps the
+                # transaction (and the locks on the products) short. The caller asked
+                # for it explicitly, so its own transaction is committed as well.
+                self.env.cr.commit()
+                _logger.info(
+                    "Kingdee import of %s: committed after %s rows",
+                    self._name, summary["read"],
+                )
         return summary
 
     @api.model

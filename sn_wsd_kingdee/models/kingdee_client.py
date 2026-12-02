@@ -178,8 +178,21 @@ class SnWsdKingdeeClient(models.AbstractModel):
         """
         return self.env["sn.wsd.kingdee.account"].sudo()._for_company(self.env.company)
 
+    def _check_account(self):
+        """Account of the current company, refusing an ambiguous one.
+
+        Called before every call to the account: a company that is not bound to an
+        account of a multi-account database must never borrow the credentials of
+        another company, which is what writes one catalogue into the other.
+        """
+        return self.env["sn.wsd.kingdee.account"].sudo()._check_company(self.env.company)
+
     def is_enabled(self):
-        return bool(self._get_param("enabled")) or bool(self._get_account())
+        """Whether the current company has a Kingdee account to talk to."""
+        accounts = self.env["sn.wsd.kingdee.account"].sudo()
+        if accounts.search_count([("active", "=", True)]):
+            return bool(self._get_account())
+        return bool(self._get_param("enabled"))
 
     def get_default_org(self, kind):
         """Return the default organization number used to create/use a material.
@@ -225,7 +238,9 @@ class SnWsdKingdeeClient(models.AbstractModel):
         return DEFAULTS.get(key, "")
 
     def _get_config(self, override=None):
-        account = self._get_account()
+        # The account of the company, never the one of another company: every call
+        # goes through here, so this is where the binding is enforced.
+        account = self._check_account()
         if account:
             config = account._to_config()
         else:
@@ -467,6 +482,9 @@ class SnWsdKingdeeClient(models.AbstractModel):
 
     def _create_log(self, env, api_name, form_id, direction, success, error, payload,
                     request_payload, duration_ms, res_record):
+        # The account the call went to, so a log line answers "which data center"
+        # and not only "which company was selected".
+        account = env["sn.wsd.kingdee.account"].sudo()._for_company(env.company)
         vals = {
             "api_name": api_name,
             "form_id": form_id or False,
@@ -478,6 +496,7 @@ class SnWsdKingdeeClient(models.AbstractModel):
             "duration_ms": duration_ms,
             "user_id": self.env.uid,
             "company_id": self.env.company.id,
+            "account_id": account.id or False,
         }
         if res_record:
             record = res_record[:1]
