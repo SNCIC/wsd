@@ -9576,12 +9576,12 @@ msgstr "订单类型"
 #. module: sn_wsd_mrp
 #: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__mrp_production__x_order_type__production
 msgid "Production Order"
-msgstr "生产订单"
+msgstr "常规生产"
 
 #. module: sn_wsd_mrp
 #: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__mrp_production__x_order_type__rework
 msgid "Rework Order"
-msgstr "返工订单"
+msgstr "返工"
 
 #. module: sn_wsd_mrp
 #: model:ir.model.fields,help:sn_wsd_mrp.field_mrp_production__x_order_type
