@@ -35,8 +35,9 @@ class MrpProduction(models.Model):
         ])
         # For these MOs, we assign their current BoM as the latest one in the purpose to enable the
         # "Update BoM" action on these MOs, that way, the raw moves from a kit will be recreated
-        # from the active version of their BoM.
-        for mo in mos_with_component_from_outdated_kit:
+        # from the active version of their BoM. Only an active BoM can be refreshed this way:
+        # re-linking a deprecated BoM would leave the MO on the same outdated version.
+        for mo in mos_with_component_from_outdated_kit.filtered(lambda mo: mo.bom_id.active):
             mo.latest_bom_id = mo.bom_id
 
     def action_create_eco(self):

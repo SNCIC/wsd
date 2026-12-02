@@ -101,6 +101,14 @@ class MrpBom(models.Model):
             previous_boms += bom
             if bom.active:
                 return bom
+        # BoM versions created by copying or importing have no previous_bom_id,
+        # so the chain above never reaches them. Fall back to the only
+        # production ready BoM of the same product; keep returning nothing when
+        # several BoMs are active to avoid picking an unrelated variant BoM.
+        active_boms = self.with_context(active_test=False).search(
+            domain & Domain('active', '=', True))
+        if len(active_boms) == 1:
+            return active_boms
         return False
 
 
