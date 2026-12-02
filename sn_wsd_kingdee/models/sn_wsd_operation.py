@@ -20,7 +20,7 @@ route, and a mirror of 45 fields would be a second copy of the account.
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
-from .kingdee_sync_mixin import CLIENT_MODEL
+from .kingdee_sync_mixin import CLIENT_MODEL, KINGDEE_PENDING_STATES
 
 OPERATION_FORM_ID = "ENG_Process"
 
@@ -39,7 +39,9 @@ class SnWsdOperation(models.Model):
     # Nothing in Odoo mirrors the account number of an operation: the code is the
     # MES numbering, so the link is stored on ``kingdee_number`` and nothing else.
     _kingdee_number_field = None
-    _kingdee_inbound_only = True
+    # An operation is read from the account and pushed back: its name is maintained
+    # in the MES once the catalogue is loaded.
+    _kingdee_inbound_only = False
 
     @api.model
     def _kingdee_adopt_domain(self, data, number):
@@ -52,6 +54,53 @@ class SnWsdOperation(models.Model):
         """
         name = (data.get("FName") or "").strip()
         return [("name", "=", name)] if name else []
+
+    # ------------------------------------------------------------------
+    # Outbound
+    # ------------------------------------------------------------------
+    def _kingdee_number(self):
+        self.ensure_one()
+        return (self.kingdee_number or self.code or "").strip()
+
+    def _kingdee_check_ready(self):
+        self.ensure_one()
+        if not (self.name or "").strip():
+            raise UserError(_("The operation has no name."))
+
+    def _kingdee_payload(self, client):
+        """Save payload of an operation, with the account's own defaults."""
+        self.ensure_one()
+        now = fields.Datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
+        return {
+            "FCreateOrgId": {"FNumber": client.get_default_org("create")},
+            "FUseOrgId": {"FNumber": client.get_default_org("use")},
+            "FNumber": self._kingdee_number(),
+            "FName": (self.name or "").strip(),
+            "FEffectDate": now,
+            "FExpireDate": "9999-12-31T00:00:00",
+            "FDataAcOrder": "E",
+            "FFeatureFlag": "A",
+            "FDefectTypeId": {"FNumber": client.get_setting(
+                "process_defect_type") or "QXLX000001_SYS"},
+        }
+
+    @api.model
+    def _kingdee_push_operations(self, filter_string="", limit=0, dry_run=False,
+                                 **kwargs):
+        """Send the operations changed here, and the ones whose push failed."""
+        domain = [
+            "|",
+            ("kingdee_sync_state", "in", list(KINGDEE_PENDING_STATES)),
+            ("kingdee_number", "=", False),
+        ]
+        operations = self.search(domain, limit=limit or 50, order="id")
+        if dry_run:
+            return self._kingdee_notify(_("Kingdee"), _(
+                "Preview push to Kingdee: %s operation(s) to send.") % len(operations))
+        if not operations:
+            return self._kingdee_notify(_("Kingdee"), _(
+                "Push to Kingdee: every operation is already in sync."))
+        return operations.action_kingdee_save()
 
     # ------------------------------------------------------------------
     # Console entry point

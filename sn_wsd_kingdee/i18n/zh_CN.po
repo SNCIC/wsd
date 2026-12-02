@@ -4924,3 +4924,24 @@ msgstr "本车间在金蝶对应的中心编码（FNumber），例如 WC000003�
 #. module: sn_wsd_kingdee
 msgid "The workshop of %(route)s has no Kingdee work center and the account has no line for operation %(operation)s: the account needs one on every line of a normal production route."
 msgstr "%(route)s 的车间没有填金蝶工作中心，金蝶路线里也没有工序 %(operation)s 的分录：普通生产路线每道工序都必须有工作中心。"
+
+#. module: sn_wsd_kingdee
+msgid "The operation has no name."
+msgstr "工序没有名称。"
+
+#. module: sn_wsd_kingdee
+msgid "Preview push to Kingdee: %s operation(s) to send."
+msgstr "回写预览：待发送 %s 条工序。"
+
+#. module: sn_wsd_kingdee
+msgid "Push to Kingdee: every operation is already in sync."
+msgstr "回写金蝶：所有工序都已同步。"
+
+#. module: sn_wsd_kingdee
+#: model:sn.wsd.kingdee.sync.target,name:sn_wsd_kingdee.sync_target_workshop_in
+msgid "Workshops"
+msgstr "车间"
+
+#. module: sn_wsd_kingdee
+msgid "Workshops: %(departments)s department(s) and %(workcenters)s work center(s) matched, %(updated)s number(s) written, %(failed)s company(ies) failed."
+msgstr "车间：匹配 %(departments)s 个部门、%(workcenters)s 个工作中心，写入 %(updated)s 个编码，%(failed)s 个公司失败。"

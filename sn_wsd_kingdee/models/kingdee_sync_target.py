@@ -49,11 +49,15 @@ SYNC_METHODS = {
     # every route, and a route carries the drawing binding and the piece rate. They
     # are read only - see ``_kingdee_inbound_only`` on both models.
     ("in", "ENG_Process", "sn.wsd.operation"): "_kingdee_import_operations",
+    ("out", "ENG_Process", "sn.wsd.operation"): "_kingdee_push_operations",
     ("in", "ENG_Route", "sn.wsd.process.route"): "_kingdee_import_routes",
     ("out", "ENG_Route", "sn.wsd.process.route"): "_kingdee_push_routes",
     # The unit price (工序单价) the account keeps on the operation lines of a route:
     # it is read onto sn.wsd.piece.rate, matched on the route and the step code.
     ("in", "ENG_Route", "sn.wsd.piece.rate"): "_kingdee_import_piece_rates",
+    # The workshop keeps the two account numbers a route needs (department, work
+    # center); the account is read once and the numbers are matched by name.
+    ("in", "BD_Department", "sn.mrp.workshop"): "_kingdee_import_workshops",
 }
 
 SYNC_DIRECTION_SELECTION = [

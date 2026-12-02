@@ -248,6 +248,15 @@
              sequence and their prices, are saved to the account. Only the routes
              changed since the last successful push (or whose push failed) are sent,
              so a click never sends the whole catalogue. -->
+        <record id="sync_target_operation_out" model="sn.wsd.kingdee.sync.target">
+            <field name="name">Operations</field>
+            <field name="module">mrp</field>
+            <field name="direction">out</field>
+            <field name="sequence">25</field>
+            <field name="model_id" ref="sn_wsd_mrp.model_sn_wsd_operation"/>
+            <field name="form_id">ENG_Process</field>
+        </record>
+
         <record id="sync_target_route_out" model="sn.wsd.kingdee.sync.target">
             <field name="name">Process Routes</field>
             <field name="module">mrp</field>
@@ -255,6 +264,16 @@
             <field name="sequence">15</field>
             <field name="model_id" ref="sn_wsd_mrp.model_sn_wsd_process_route"/>
             <field name="form_id">ENG_Route</field>
+        </record>
+        <!-- The numbers a route needs: department and work center of a workshop.
+             Read only; a workshop is never created or renamed from the account. -->
+        <record id="sync_target_workshop_in" model="sn.wsd.kingdee.sync.target">
+            <field name="name">Workshops</field>
+            <field name="module">mrp</field>
+            <field name="direction">in</field>
+            <field name="sequence">60</field>
+            <field name="model_id" ref="sn_wsd_mrp.model_sn_mrp_workshop"/>
+            <field name="form_id">BD_Department</field>
         </record>
     </data>
 </odoo>

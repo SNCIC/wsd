@@ -28,6 +28,10 @@
                             </group>
                         </group>
                         <div class="mt8">
+                            <button name="action_kingdee_save"
+                                    type="object"
+                                    string="Save to Kingdee"
+                                    class="btn-primary me-2"/>
                             <button name="action_kingdee_pull"
                                     type="object"
                                     string="Refresh from Kingdee"
