@@ -99,22 +99,22 @@
                                 type="object"
                                 string="Submit"
                                 class="btn-secondary me-2"
-                                invisible="not kingdee_number"/>
+                                invisible="not code"/>
                         <button name="action_kingdee_audit"
                                 type="object"
                                 string="Audit"
                                 class="btn-secondary me-2"
-                                invisible="not kingdee_number"/>
+                                invisible="not code"/>
                         <button name="action_kingdee_unaudit"
                                 type="object"
                                 string="Un-audit"
                                 class="btn-secondary me-2"
-                                invisible="not kingdee_number"/>
+                                invisible="not code"/>
                         <button name="action_kingdee_pull"
                                 type="object"
                                 string="Refresh from Kingdee"
                                 class="btn-secondary"
-                                invisible="not kingdee_number"/>
+                                invisible="not code"/>
                     </div>
                     <separator string="History"/>
                     <field name="kingdee_log_ids" readonly="1">
