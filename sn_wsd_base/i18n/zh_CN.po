@@ -38,3 +38,29 @@ msgstr "删除图片"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_base.stock_location_search_view_hierarchical
 msgid "Locations"
 msgstr "位置"
+
+#. module: sn_wsd_base
+#: model:ir.model.fields,field_description:sn_wsd_base.field_stock_location__sn_storage_area_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_base.stock_location_search_view_hierarchical
+msgid "Storage Area"
+msgstr "所属仓"
+
+#. module: sn_wsd_base
+#: model_terms:ir.ui.view,arch_db:sn_wsd_base.stock_location_search_view_hierarchical
+msgid "Storage Areas"
+msgstr "仓库/货架"
+
+#. module: sn_wsd_base
+#: model:ir.model.fields,help:sn_wsd_base.field_stock_location__sn_storage_area_id
+msgid ""
+"Store or shelf the location belongs to: the direct child of the warehouse "
+"stock area that contains it (the location itself when it is such a direct "
+"child)."
+msgstr ""
+"该库位所属的仓或货架：仓库库存位置下直接包含它的那一层位置（本身即该层位置时"
+"取自身）。"
+
+#. module: sn_wsd_base
+#: model_terms:ir.ui.view,arch_db:sn_wsd_base.stock_location_search_view_hierarchical
+msgid "Warehouses"
+msgstr "仓库"
