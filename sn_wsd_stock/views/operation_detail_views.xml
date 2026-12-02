@@ -291,6 +291,68 @@
         </field>
     </record>
 
+    <!-- The material issue report is the list the dot-matrix sheets are printed
+         from: it carries the print count of the document and the two buttons
+         that hand the selection to the print bridge, which the return, the
+         over-pick and the finished goods receipt reports do not. The columns
+         differ, so the report keeps its own list instead of sharing the MES
+         one (see the note at the top of the file). -->
+    <record id="view_sn_wsd_mes_issue_detail_list" model="ir.ui.view">
+        <field name="name">stock.move.mes.issue.detail.list</field>
+        <field name="model">stock.move</field>
+        <field name="arch" type="xml">
+            <list string="Material Issue Details" create="false" delete="false"
+                  js_class="sn_wsd_merged_cells_list"
+                  action="sn_action_open_document" type="object"
+                  default_order="sn_validation_date desc, sn_picking_date desc, picking_id, id">
+                <header>
+                    <button name="sn_action_print_mes_issue_prn"
+                            type="object"
+                            string="Print Material Issue"
+                            class="btn-secondary"
+                            groups="stock.group_stock_user"/>
+                    <button name="sn_action_print_mes_issue_detail_prn"
+                            type="object"
+                            string="Print Material Issue (Detail)"
+                            class="btn-secondary"
+                            groups="stock.group_stock_user"/>
+                </header>
+                <field name="picking_id" column_invisible="1"/>
+                <field name="reference" string="Document No."/>
+                <field name="picking_type_id" string="Operation Type"
+                       optional="hide"/>
+                <field name="sn_warehouse_id" string="Warehouse" optional="hide"/>
+                <field name="sn_mes_order_id" optional="show"/>
+                <field name="sn_picking_date" options="{'show_time': False}"/>
+                <field name="sn_validation_date" options="{'show_time': False}"/>
+                <field name="sn_picking_partner_id" string="Contact"
+                       optional="hide"/>
+                <field name="sn_picking_origin"/>
+                <field name="sn_picking_state" widget="badge"
+                       decoration-success="sn_picking_state == 'done'"
+                       decoration-info="sn_picking_state in ('confirmed', 'assigned')"
+                       decoration-warning="sn_picking_state == 'waiting'"
+                       decoration-danger="sn_picking_state == 'cancel'"/>
+                <field name="sn_picking_print_count" optional="show"/>
+                <field name="sn_picking_user_id" optional="hide"
+                       widget="many2one_avatar_user"/>
+                <field name="product_code"/>
+                <field name="product_name"/>
+                <field name="material_specification"/>
+                <field name="product_uom_qty"/>
+                <field name="quantity" sum="Total Quantity"/>
+                <field name="product_uom" groups="uom.group_uom"/>
+                <field name="sn_lot_names" optional="show"/>
+                <field name="sn_supplier_batch_no" optional="hide"/>
+                <field name="location_id" optional="hide"/>
+                <field name="location_dest_id" string="Destination Location"
+                       optional="hide"/>
+                <field name="state" optional="hide" widget="badge"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
     <record id="view_sn_wsd_manufacture_detail_list" model="ir.ui.view">
         <field name="name">stock.move.manufacture.detail.list</field>
         <field name="model">stock.move</field>
@@ -478,11 +540,11 @@
         <field name="name">Material Issue Details</field>
         <field name="res_model">stock.move</field>
         <field name="view_mode">list</field>
-        <field name="view_id" ref="view_sn_wsd_mes_detail_list"/>
+        <field name="view_id" ref="view_sn_wsd_mes_issue_detail_list"/>
         <field name="search_view_id" ref="view_sn_wsd_operation_detail_search"/>
         <field name="domain">[('sn_operation_kind', '=', 'mes_issue')]</field>
         <field name="context">{'create': False, 'sn_merged_cells_key': 'picking_id',
-            'sn_merged_cells_fields': ['reference', 'picking_type_id', 'sn_warehouse_id', 'sn_mes_order_id', 'sn_picking_date', 'sn_validation_date', 'sn_picking_partner_id', 'sn_picking_origin', 'sn_picking_state', 'sn_picking_user_id']}</field>
+            'sn_merged_cells_fields': ['reference', 'picking_type_id', 'sn_warehouse_id', 'sn_mes_order_id', 'sn_picking_date', 'sn_validation_date', 'sn_picking_partner_id', 'sn_picking_origin', 'sn_picking_state', 'sn_picking_print_count', 'sn_picking_user_id']}</field>
     </record>
 
     <record id="action_sn_wsd_mes_return_detail" model="ir.actions.act_window">

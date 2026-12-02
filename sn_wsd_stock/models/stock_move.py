@@ -1,6 +1,7 @@
 from collections import defaultdict
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 # Kinds of operation a stock move belongs to, in the order the detail reports
 # list them. The kind is read from the operation type of the transfer: the
@@ -36,6 +37,10 @@ SN_OPERATION_KINDS = [
     ('mes_over_pick', 'Material Over-pick'),
     ('mes_fg_receipt', 'Finished Goods Receipt'),
 ]
+
+# Documents of one print job: the print bridge hands the buffer of a job to the
+# spooler as a whole, the same limit as the print controllers of sn_wsd_prn.
+SN_PRINT_MAX_DOCUMENTS = 50
 
 
 class StockMove(models.Model):
@@ -128,6 +133,14 @@ class StockMove(models.Model):
         string='Responsible',
         readonly=True,
         store=True,
+    )
+    sn_picking_print_count = fields.Integer(
+        related='picking_id.sn_prn_print_count',
+        string='Print Count',
+        readonly=True,
+        help='Number of times the document of the line has been printed. The '
+             'counter belongs to the document, so the reports print it once '
+             'per document.',
     )
     sn_lot_names = fields.Char(
         string='Batches',
@@ -420,6 +433,38 @@ class StockMove(models.Model):
                 'view_mode': 'form',
             }
         return self.action_open_reference()
+
+    def _sn_get_mes_issue_prn_pickings(self):
+        """Documents printed from a selection of material issue lines.
+
+        The detail reports list the lines of the documents, so a selection
+        carries several lines of the same transfer: the sheet is printed once
+        per document, and the print count of each document advances by one. A
+        cancelled document is left out, as on its form, where the print
+        buttons are hidden.
+        """
+        pickings = self.mapped('picking_id').filtered(
+            lambda picking: picking.sn_prn_mes_issue
+            and picking.state != 'cancel')
+        if not pickings:
+            raise UserError(_(
+                'Select the lines of at least one material issue document.'))
+        if len(pickings) > SN_PRINT_MAX_DOCUMENTS:
+            raise UserError(_(
+                'One print job takes at most %(limit)s documents: the '
+                'selection holds %(count)s. Split the selection.',
+                limit=SN_PRINT_MAX_DOCUMENTS, count=len(pickings)))
+        return pickings
+
+    def sn_action_print_mes_issue_prn(self):
+        """Download the material issue sheets of the selected documents."""
+        pickings = self._sn_get_mes_issue_prn_pickings()
+        return pickings.action_print_mes_issue_prn()
+
+    def sn_action_print_mes_issue_detail_prn(self):
+        """Download the detailed material issue sheets of the documents."""
+        pickings = self._sn_get_mes_issue_prn_pickings()
+        return pickings.action_print_mes_issue_detail_prn()
 
     @api.depends('production_id', 'raw_material_production_id')
     def _compute_sn_production_id(self):
