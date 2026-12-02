@@ -206,8 +206,8 @@ class ProductTemplate(models.Model):
     kingdee_category_number = fields.Selection(
         KINGDEE_INVENTORY_CATEGORY_SELECTION,
         string="Kingdee Material Category", copy=False,
-        help="Kingdee inventory category (FCategoryID), e.g. CHLB05_SYS (产成品) or "
-             "CHLB03_SYS (自制半成品). When empty the inventory category of the "
+        help="Kingdee inventory category number (FCategoryID), e.g. CHLB05_SYS (产成品) "
+             "or CHLB03_SYS (自制半成品). When empty the inventory category of the "
              "product category is used, then the default from Settings.",
     )
     kingdee_category_name = fields.Char(
@@ -834,10 +834,6 @@ class ProductTemplate(models.Model):
             if not value or (self[odoo_field] or "").strip():
                 continue
             if from_category.get(odoo_field) == value:
-                continue
-            if not self._kingdee_can_store(odoo_field, value):
-                # A code the field's options do not list (a default typed in
-                # Settings) is left out instead of being written and refused.
                 continue
             values[odoo_field] = value
         if not (self.kingdee_name or "").strip():

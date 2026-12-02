@@ -2145,7 +2145,7 @@ msgstr "金蝶对接尚未配置，缺少：%s"
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_product_product__kingdee_category_number
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_product_template__kingdee_category_number
 msgid ""
-"Kingdee inventory category (FCategoryID), e.g. CHLB05_SYS (产成品) or CHLB03_SYS "
+"Kingdee inventory category number (FCategoryID), e.g. CHLB05_SYS (产成品) or CHLB03_SYS "
 "(自制半成品). When empty the inventory category of the product category is used, then "
 "the default from Settings."
 msgstr "该物料的金蝶存货类别编码（FCategoryID），如 CHLB05_SYS（产成品）、CHLB03_SYS（自制半成品）；留空时取产品分类的存货类别，再取设置中的默认值。"
