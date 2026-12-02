@@ -43,6 +43,8 @@
                             </group>
                             <group string="Synchronization">
                                 <field name="kingdee_sync_state"/>
+                                <field name="kingdee_forbidden"/>
+                                <field name="kingdee_forbidden_by_archive"/>
                                 <field name="kingdee_master_id"/>
                                 <field name="kingdee_last_sync_at"/>
                             </group>
@@ -63,6 +65,14 @@
                             <button name="action_kingdee_unaudit"
                                     type="object"
                                     string="Un-audit"
+                                    class="btn-secondary"/>
+                            <button name="action_kingdee_forbid"
+                                    type="object"
+                                    string="Disable in Kingdee"
+                                    class="btn-secondary"/>
+                            <button name="action_kingdee_enable"
+                                    type="object"
+                                    string="Enable in Kingdee"
                                     class="btn-secondary"/>
                             <button name="action_kingdee_pull"
                                     type="object"

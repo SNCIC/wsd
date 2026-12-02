@@ -15,6 +15,8 @@
   （全量清单、被引用次数与实施顺序见 `docs/基础资料同步清单.md`）
 - 物料主数据双向同步：`BD_MATERIAL` 的保存、提交、审核、反审核、查看，以及批量导入——带回**规格型号**、
   物料属性 / 类别 / 分组的**编码与其中文名**，自动落 Odoo 产品类别，并把物料置为**管理库存 + 按批次追溯**
+- 物料的禁用/反禁用与 BOM 同一套规则：产品**存档**即在金蝶禁用（`Forbid`），**取消存档**时只反禁用
+  「因存档被系统禁用」的物料，人工禁用的不受影响；表单 Kingdee 页签另有「Disable / Enable in Kingdee」按钮
 - 客户与供应商主数据：`BD_Customer` 双向（保存 / 提交 / 审核 / 反审核 / 查看 / 删除），
   `BD_Supplier` **仅入站**。两者在 Odoo 里都是 `res.partner`，但账套**分别编号**，
   所以各有一套金蝶字段（`kingdee_number` 对 `kingdee_supplier_number`），
@@ -344,7 +346,7 @@ PY
 - 客户侧：账套元数据把 `FTTel`（联系人子实体 `FT_BD_CUSTCONTACT`）标为必录，但**实测不强制** ——
   不传联系人子实体照样能保存成功（全量 349 条现网客户的 `FTTel` 均为空）。因此本模块的客户
   payload 不含联系人子实体。验证脚本：`tools/try_save_customer.py`
-- **BOM 的存档与禁用是一对操作，不是一次 Save**：`active` 不在 `_kingdee_watched_fields()` 里，
+- **BOM 与物料的存档与禁用是一对操作，不是一次 Save**：`active` 不在 `_kingdee_watched_fields()` 里，
   存档不会重发 Save，而是调用 `Forbid`（`ExcuteOperation`）。**存档自动禁用，取消存档自动反禁用，
   但只反禁用“因存档被系统禁用”的那些**：`Disabled by Archive` 标记记下禁用来源，你们人工在 Odoo
   或金蝶里禁用的版本，取消存档时不会被放出来（要放出来用手动按钮）。

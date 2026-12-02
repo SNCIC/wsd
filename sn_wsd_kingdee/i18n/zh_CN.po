@@ -4626,6 +4626,7 @@ msgstr "已在金蝶中反禁用。"
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.product_template_form_view_kingdee
 msgid "Disable in Kingdee"
 msgstr "在金蝶中禁用"
 
@@ -4633,6 +4634,7 @@ msgstr "在金蝶中禁用"
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.product_template_form_view_kingdee
 msgid "Enable in Kingdee"
 msgstr "在金蝶中反禁用"
 
@@ -4705,8 +4707,14 @@ msgstr "本次调用发往的金蝶账套。数据库中的两个公司可能各
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_forbidden_by_archive
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_template__kingdee_forbidden_by_archive
 msgid "Disabled by Archive"
 msgstr "因存档禁用"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_template__kingdee_forbidden_by_archive
+msgid "The material was disabled in Kingdee because it is archived here. Only such a material is enabled again when it is unarchived: a material the team disabled by hand stays disabled."
+msgstr "该物料因在本系统被存档而在金蝶禁用。取消存档时只反禁用这类物料；你们人工禁用的保持禁用。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_mrp_bom__kingdee_forbidden_by_archive

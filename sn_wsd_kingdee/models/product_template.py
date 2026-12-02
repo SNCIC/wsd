@@ -182,6 +182,14 @@ class ProductTemplate(models.Model):
         help="Material group number (FMaterialGroup) applied when saving to Kingdee. "
              "When empty the group of the product category is used.",
     )
+    kingdee_forbidden_by_archive = fields.Boolean(
+        string="Disabled by Archive",
+        copy=False,
+        readonly=True,
+        help="The material was disabled in Kingdee because it is archived here. Only "
+             "such a material is enabled again when it is unarchived: a material the "
+             "team disabled by hand stays disabled.",
+    )
     kingdee_number_segment = fields.Selection(
         [(str(digit), str(digit)) for digit in range(10)],
         string="Number Segment", default="0", copy=False,
@@ -869,7 +877,40 @@ class ProductTemplate(models.Model):
         if "uom_id" in vals:
             self._kingdee_carry_unit_number()
         self._kingdee_auto_push_after_write(vals)
+        if "active" in vals:
+            # Archiving is not a field the account reads: it moves the disable state
+            # (FForbidStatus), a business operation of its own.
+            self._kingdee_defer_visibility()
         return result
+
+    # ------------------------------------------------------------------
+    # Archived materials: disabling the material in the account
+    # ------------------------------------------------------------------
+    def _kingdee_visibility_target(self):
+        """Operation matching the archive flag of the material.
+
+        A material archived here is no longer issued, so the account must stop
+        proposing it: it is disabled there. Unarchiving gives it back to production,
+        so a material **this module** disabled for that reason is enabled again; one
+        the team disabled by hand, here or in the account, is left alone
+        (``kingdee_forbidden_by_archive`` tells them apart).
+        """
+        if not self.active:
+            return "Forbid"
+        return "Enable" if self.kingdee_forbidden_by_archive else None
+
+    def _kingdee_save_record(self):
+        """Disable an archived material instead of saving it again.
+
+        The manual push, the push after a write and the scheduled retry all land
+        here: sending an archived material again would only refresh one the account
+        should no longer propose.
+        """
+        if (self._kingdee_visibility_target() == "Forbid"
+                and (self.kingdee_number or "").strip()):
+            self._kingdee_apply_visibility("Forbid", by_archive=True)
+            return
+        super()._kingdee_save_record()
 
     def _kingdee_carry_unit_number(self):
         """Follow a change of the Odoo unit of measure.
