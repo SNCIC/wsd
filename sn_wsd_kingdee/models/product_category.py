@@ -365,6 +365,11 @@ class ProductCategory(models.Model):
         if limit:
             used = dict(list(used.items())[:limit])
         nodes = self._kingdee_group_nodes(used)
+        # The tree lists every node of the account, the groups no material uses
+        # included. They are mirrored too, so a category of the catalogue carries its
+        # number instead of relying on the name it was seeded with.
+        for code in tree:
+            nodes.setdefault(code, None)
         # The tree names every node, the intermediate ones included; a group only a
         # material carries keeps the name the material gives it.
         for code in nodes:
