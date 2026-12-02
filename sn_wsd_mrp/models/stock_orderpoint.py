@@ -177,6 +177,15 @@ class StockWarehouseOrderpoint(models.Model):
             return None
         return references.sale_ids
 
+    def _sn_references_of_sales(self, sale_ids):
+        """Stock references of the given sales, for a demand limited order."""
+        if not sale_ids or 'sale.order' not in self.env:
+            return self.env['stock.reference']
+        sales = self.env['sale.order'].browse(sale_ids)
+        if 'stock_reference_ids' not in sales._fields:
+            return self.env['stock.reference']
+        return sales.stock_reference_ids
+
     def _sn_production_plan_date(self, production):
         """Earliest daily plan day of the manufacturing order, if scheduled."""
         if 'x_mes_order_ids' in production._fields and production.x_mes_order_ids:
@@ -731,9 +740,18 @@ class StockWarehouseOrderpoint(models.Model):
         documents cannot rebuild the source after the fact.
         """
         values = super()._prepare_procurement_values(date=date)
-        references = values.get('reference_ids') or self.env['stock.reference']
-        values['reference_ids'] = references | self._sn_get_sale_references()
-        sources = self._sn_get_demand_sources()
+        # A replenishment launched from one demand row carries the source of
+        # that row only: the generated document must name its own sale order or
+        # production order, not every document of the shortage.
+        override = self.env.context.get('sn_demand_source_override')
+        if override:
+            sources = override
+            values['reference_ids'] = self._sn_references_of_sales(
+                sources.get('sale_ids') or [])
+        else:
+            references = values.get('reference_ids') or self.env['stock.reference']
+            values['reference_ids'] = references | self._sn_get_sale_references()
+            sources = self._sn_get_demand_sources()
         values.update({
             'sn_source_sale_ids': sources['sale_ids'],
             'sn_source_mo_ids': sources['mo_ids'],

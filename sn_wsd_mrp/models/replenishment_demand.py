@@ -1,4 +1,5 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 from odoo.fields import Command
 
@@ -179,6 +180,42 @@ class SnReplenishmentDemand(models.Model):
         action['domain'] = [('id', '=', self.orderpoint_id.id)]
         action['context'] = dict(self.env.context, create=False)
         return action
+
+    def action_sn_replenish_row(self):
+        """Order the quantity allocated to this demand only.
+
+        The replenishment rule orders for the product, not for a document: the
+        quantity is forced to the share of this demand, the order is launched,
+        and the source of the demand is handed to the procurement so the
+        generated request or order line carries this sale order or production
+        order and no other.
+        """
+        self.ensure_one()
+        orderpoint = self.orderpoint_id
+        qty = self.suggested_qty or 0.0
+        if not orderpoint:
+            raise UserError(_('The replenishment rule of this demand no longer exists.'))
+        if qty <= 0:
+            raise UserError(_('This demand has nothing left to order.'))
+        source = {
+            'sale_ids': self.sale_order_id.ids,
+            'mo_ids': self.production_id.ids,
+            'required_date': self.required_date,
+            'contracts': self.contract_number or '',
+            'customers': self.partner_id.name or '',
+            'supply_numbers': self.supply_order_number or '',
+            'asset_numbers': self.asset_number or '',
+        }
+        orderpoint = orderpoint.with_context(sn_demand_source_override=source)
+        try:
+            orderpoint.write({'qty_to_order_manual': qty})
+            orderpoint.action_replenish()
+        finally:
+            # The orderpoint method clears the manual quantity on success; a
+            # failed procurement must not leave the forced quantity behind.
+            if orderpoint.exists() and orderpoint.qty_to_order_manual:
+                orderpoint.qty_to_order_manual = 0.0
+        return self.env['sn.replenishment.demand'].action_refresh_demands()
 
     def action_sn_open_moves(self):
         """Open the pending moves of the demand."""

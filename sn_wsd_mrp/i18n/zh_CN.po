@@ -3200,6 +3200,7 @@ msgstr "退料作业"
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_meter_pack_record__material_specification
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_stock_warehouse_orderpoint__material_specification
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_mes_pick_wizard_line__material_specification
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__material_specification
 msgid "Material Specification"
 msgstr "物料规格"
 
@@ -4933,6 +4934,7 @@ msgstr "领料单已生成"
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_mes_order__date_plan
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_mes_schedule_wizard__date_plan
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_wsd_mes_order_search
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__plan_date
 msgid "Plan Date"
 msgstr "计划日期"
 
@@ -7794,6 +7796,7 @@ msgstr "电压规格"
 #. odoo-python
 #: code:addons/sn_wsd_mrp/wizard/mes_pick_wizard.py:0
 #: model:res.groups,name:sn_wsd_mrp.group_mes_warehouse
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__warehouse_id
 msgid "Warehouse"
 msgstr "仓库"
 
@@ -9818,3 +9821,20 @@ msgstr "按物料补货"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_replenishment_demand_list
 msgid "By Product"
 msgstr "按物料汇总"
+
+#. module: sn_wsd_mrp
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_replenishment_demand_list
+msgid "Replenish This Row"
+msgstr "只补这一行"
+
+#. module: sn_wsd_mrp
+#. odoo-python
+#: code:addons/sn_wsd_mrp/models/replenishment_demand.py:0
+msgid "This demand has nothing left to order."
+msgstr "这条需求已无可补数量。"
+
+#. module: sn_wsd_mrp
+#. odoo-python
+#: code:addons/sn_wsd_mrp/models/replenishment_demand.py:0
+msgid "The replenishment rule of this demand no longer exists."
+msgstr "这条需求的补货规则已不存在。"

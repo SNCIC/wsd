@@ -52,6 +52,9 @@
                 <field name="orderpoint_id" optional="hide"/>
                 <field name="warehouse_id" optional="hide"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <button name="action_sn_replenish_row" type="object"
+                        icon="fa-shopping-cart" title="Replenish This Row"
+                        invisible="not suggested_qty"/>
                 <button name="action_sn_open_orderpoint" type="object"
                         icon="fa-truck" title="Replenish"/>
                 <button name="action_sn_open_moves" type="object"
