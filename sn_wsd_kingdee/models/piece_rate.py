@@ -69,7 +69,7 @@ class SnWsdPieceRate(models.Model):
         summary = {
             "companies": 0, "routes": 0, "matched": 0, "missing": 0,
             "lines": 0, "rates": 0, "created": 0, "updated": 0, "unchanged": 0,
-            "skipped": 0, "errors": [],
+            "skipped": 0, "conflicts": 0, "errors": [],
         }
         companies = self.env["res.company"].search([("active", "=", True)])
         for company in companies:
@@ -118,6 +118,7 @@ class SnWsdPieceRate(models.Model):
         }
         Route = model.env["sn.wsd.process.route"].sudo()
         Product = model.env["product.product"].with_context(active_test=False)
+        seen = {}
         handled = 0
         for header in headers:
             number = (header.get("FNumber") or "").strip()
@@ -156,6 +157,23 @@ class SnWsdPieceRate(models.Model):
                 price = self._kingdee_price(line)
                 for product in targets:
                     key = (product.id, operation_id)
+                    previous = seen.get(key)
+                    if previous is not None and previous != price:
+                        # Two routes bind the same drawing to the same operation and
+                        # price it differently. Taking the last one would make the
+                        # value flip on every run; the first one is kept and the
+                        # conflict is reported.
+                        summary["conflicts"] += 1
+                        summary["errors"].append("%s: %s" % (number, _(
+                            "conflicting price for %(product)s / %(operation)s: "
+                            "%(price)s against %(previous)s") % {
+                                "product": product.display_name,
+                                "operation": operation_id,
+                                "price": price,
+                                "previous": previous,
+                            }))
+                        continue
+                    seen[key] = price
                     rate = existing.get(key)
                     if rate:
                         if rate.price == price:

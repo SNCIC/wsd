@@ -4829,3 +4829,7 @@ msgstr "工序单价预览：%(companies)s 个公司，%(routes)s 条带价路�
 #. module: sn_wsd_kingdee
 msgid "Import operation prices from Kingdee: %(companies)s company(ies), %(routes)s route(s) with a price, %(matched)s matched, %(missing)s without a route, %(lines)s priced line(s); %(created)s created, %(updated)s updated, %(unchanged)s unchanged."
 msgstr "从金蝶导入工序单价：%(companies)s 个公司，%(routes)s 条带价路线，匹配 %(matched)s 条，缺路线 %(missing)s 条，%(lines)s 条带价工序；新建 %(created)s 条、更新 %(updated)s 条、不变 %(unchanged)s 条。"
+
+#. module: sn_wsd_kingdee
+msgid "conflicting price for %(product)s / %(operation)s: %(price)s against %(previous)s"
+msgstr "工序单价冲突：%(product)s / %(operation)s 为 %(price)s，与已取到的 %(previous)s 不一致"
