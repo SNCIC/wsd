@@ -39,10 +39,17 @@
                     </form>
                 </section>
 
-                <!-- 近期完工入库单列表：现场先看见单据再选着打（2026-12-01） -->
+                <!-- 待验证成品入库单列表：仅入成品库待仓库验证；默认隐藏已打完，开关兜底二次重打（2026-12-02） -->
                 <section class="o_sn_label_doc_card o_sn_label_doc_doclist_card">
                     <div class="o_sn_label_doc_list_header">
                         <label class="o_sn_label_doc_select_all" t-out="listSectionLabel"/>
+                        <label class="o_sn_label_doc_show_printed">
+                            <input type="checkbox"
+                                   class="form-check-input o_sn_label_doc_checkbox"
+                                   t-att-checked="state.includePrinted"
+                                   t-on-change="toggleIncludePrinted"/>
+                            <span t-out="showPrintedLabel"/>
+                        </label>
                         <input type="search"
                                t-model="state.listQuery"
                                t-att-placeholder="listSearchPlaceholder"
@@ -57,7 +64,7 @@
                         <t t-foreach="filteredDocList" t-as="row" t-key="row.picking_id">
                             <button type="button"
                                     class="o_sn_label_doc_docrow"
-                                    t-att-class="{'is-active': state.doc &amp;&amp; state.doc.name === row.doc_name}"
+                                    t-att-class="{'is-active': state.doc &amp;&amp; state.doc.name === row.doc_name, 'is-done': row.printed_complete}"
                                     t-on-click="() => this.selectDoc(row)"
                                     t-att-disabled="busy ? 'disabled' : null">
                                 <span class="o_sn_label_doc_docrow_name" t-out="row.doc_name"/>
@@ -66,6 +73,7 @@
                                 <span class="o_sn_label_doc_docrow_meta">
                                     <t t-if="row.mes_order_name" t-out="row.mes_order_name"/>
                                     <span class="o_sn_label_doc_docrow_progress"
+                                          t-att-class="{'is-pending-sn': !row.lot_count}"
                                           t-out="docProgressText(row)"/>
                                 </span>
                                 <span class="o_sn_label_doc_docrow_action" t-out="openLabel"/>

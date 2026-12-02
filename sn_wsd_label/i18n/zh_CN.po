@@ -1053,8 +1053,14 @@ msgstr "已重打 %s。"
 #. module: sn_wsd_label
 #. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
-msgid "Recent Receipts (7 days)"
-msgstr "近期完工入库单（7 天）"
+msgid "Pending Finished Receipts"
+msgstr "待验证成品入库单"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
+msgid "Show Printed"
+msgstr "显示已打完"
 
 #. module: sn_wsd_label
 #. odoo-javascript
@@ -1071,8 +1077,20 @@ msgstr "打开"
 #. module: sn_wsd_label
 #. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
-msgid "No receipt documents in the last 7 days."
-msgstr "近 7 天没有完工入库单。"
+msgid "No unprinted finished receipts waiting for validation."
+msgstr "暂无待打印的成品入库单。"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
+msgid "No finished receipts waiting for validation."
+msgstr "暂无待验证的成品入库单。"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
+msgid "Pending SN"
+msgstr "待生码"
 
 #. module: sn_wsd_label
 #. odoo-javascript

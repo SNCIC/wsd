@@ -281,14 +281,8 @@ class TestLabelDocPrint(TransactionCase):
             menu.parent_id, self.env.ref('sn_wsd_label.menu_label_center'))
         self.assertIn(self.env.ref('mrp.group_mrp_user'), menu.group_ids)
 
-    # --- 近 7 天完工入库单列表（2026-12-01 现场反馈：先看见单据再选着打） ---
-    def test_document_label_list_receipts_only(self):
-        receipt_type = None
-        if 'sn.wsd.mes.order' in self.env:
-            receipt_type = self.env['sn.wsd.mes.order'].new({}) \
-                ._mes_receipt_picking_type(self.warehouse)
-        if receipt_type is None:
-            self.skipTest('sn_wsd_mrp not installed')
+    # --- 待验证成品入库单列表（2026-12-02：仅待验证、默认隐藏已打完、开关显已打完） ---
+    def _create_receipt(self, receipt_type, *, lot=None, confirm=True, state_action=None):
         receipt = self.env['stock.picking'].create({
             'picking_type_id': receipt_type.id,
             'location_id': self.src_location.id,
@@ -305,22 +299,128 @@ class TestLabelDocPrint(TransactionCase):
             'location_dest_id': self.dest_location.id,
             'company_id': self.env.company.id,
         })
-        self.env['stock.move.line'].create({
-            'move_id': move.id,
-            'picking_id': receipt.id,
-            'product_id': self.product_a.id,
-            'product_uom_id': self.product_a.uom_id.id,
+        if lot:
+            self.env['stock.move.line'].create({
+                'move_id': move.id,
+                'picking_id': receipt.id,
+                'product_id': self.product_a.id,
+                'product_uom_id': self.product_a.uom_id.id,
+                'location_id': self.src_location.id,
+                'location_dest_id': self.dest_location.id,
+                'lot_id': lot.id,
+                'quantity': 3.0,
+                'picked': True,
+                'company_id': self.env.company.id,
+            })
+        if confirm:
+            receipt.action_confirm()
+        if state_action == 'done':
+            receipt.button_validate()
+        elif state_action == 'cancel':
+            receipt.action_cancel()
+        return receipt
+
+    def test_document_label_list_pending_receipts_only(self):
+        receipt_type = None
+        if 'sn.wsd.mes.order' in self.env:
+            receipt_type = self.env['sn.wsd.mes.order'].new({}) \
+                ._mes_receipt_picking_type(self.warehouse)
+        if receipt_type is None:
+            self.skipTest('sn_wsd_mrp not installed')
+
+        pending = self._create_receipt(receipt_type, lot=self.lot_a1, confirm=True)
+        unassigned = self._create_receipt(receipt_type, lot=None, confirm=True)
+        unassigned.do_unreserve()
+        untracked_product = self.env['product.product'].create({
+            'name': 'Doc Label Bulk Screw',
+            'is_storable': True,
+            'tracking': 'none',
+        })
+        untracked_receipt = self.env['stock.picking'].create({
+            'picking_type_id': receipt_type.id,
             'location_id': self.src_location.id,
             'location_dest_id': self.dest_location.id,
-            'lot_id': self.lot_a1.id,
-            'quantity': 3.0,
             'company_id': self.env.company.id,
         })
+        self.env['stock.move'].create({
+            'product_id': untracked_product.id,
+            'product_uom_qty': 5.0,
+            'product_uom': untracked_product.uom_id.id,
+            'picking_id': untracked_receipt.id,
+            'location_id': self.src_location.id,
+            'location_dest_id': self.dest_location.id,
+            'company_id': self.env.company.id,
+        })
+        untracked_receipt.action_confirm()
+        draft = self._create_receipt(receipt_type, lot=self.lot_a1, confirm=False)
+        done = self._create_receipt(
+            receipt_type, lot=self.lot_a1, confirm=True, state_action='done')
+        cancelled = self._create_receipt(
+            receipt_type, lot=self.lot_a1, confirm=True, state_action='cancel')
+
         rows = self.doc_service.document_label_list()
-        names = [row['doc_name'] for row in rows]
-        self.assertIn(receipt.name, names)
-        # 非完工入库类型（普通入库单）不得出现在列表里
-        self.assertNotIn(self.picking.name, names)
-        row = next(r for r in rows if r['doc_name'] == receipt.name)
-        self.assertEqual(row['lot_count'], 1)
-        self.assertEqual(row['printed_count'], 0)
+        by_name = {row['doc_name']: row for row in rows}
+
+        # 待验证成品入库单（含未建码单）出现在列表
+        self.assertIn(pending.name, by_name)
+        self.assertIn(unassigned.name, by_name)
+        # 普通入库单、散装无追踪单、草稿、已完成、已取消均不得出现
+        self.assertNotIn(self.picking.name, by_name)
+        self.assertNotIn(untracked_receipt.name, by_name)
+        self.assertNotIn(draft.name, by_name)
+        self.assertNotIn(done.name, by_name)
+        self.assertNotIn(cancelled.name, by_name)
+
+        self.assertEqual(by_name[pending.name]['lot_count'], 1)
+        self.assertEqual(by_name[pending.name]['printed_count'], 0)
+        self.assertFalse(by_name[pending.name]['printed_complete'])
+        self.assertEqual(by_name[unassigned.name]['lot_count'], 0)
+        self.assertFalse(by_name[unassigned.name]['printed_complete'])
+
+    def test_document_label_list_hides_printed_unless_included(self):
+        receipt_type = None
+        if 'sn.wsd.mes.order' in self.env:
+            receipt_type = self.env['sn.wsd.mes.order'].new({}) \
+                ._mes_receipt_picking_type(self.warehouse)
+        if receipt_type is None:
+            self.skipTest('sn_wsd_mrp not installed')
+
+        lot_pda = self.env['stock.lot'].create({
+            'name': 'LOT-DOC-PDA-ONLY',
+            'product_id': self.product_a.id,
+            'company_id': self.env.company.id,
+        })
+        lot_pc = self.env['stock.lot'].create({
+            'name': 'LOT-DOC-PC-ONLY',
+            'product_id': self.product_a.id,
+            'company_id': self.env.company.id,
+        })
+        pda_receipt = self._create_receipt(receipt_type, lot=lot_pda, confirm=True)
+        pc_receipt = self._create_receipt(receipt_type, lot=lot_pc, confirm=True)
+
+        # PDA 打完一张，PC 打完另一张（不区分通道均计为已打完）
+        self.pda_service.print_commands(
+            self.pda_template.id, [lot_pda.id], copies=1)
+        self.env['sn.label.print.log'].sudo().create({
+            'template_id': self.fallback_template.id,
+            'res_model': 'stock.lot',
+            'res_id': lot_pc.id,
+            'copies': 1,
+            'channel': 'pc',
+            'company_id': self.env.company.id,
+        })
+
+        # 默认列表中两张已打完的单均隐藏
+        default_names = {
+            row['doc_name'] for row in self.doc_service.document_label_list()}
+        self.assertNotIn(pda_receipt.name, default_names)
+        self.assertNotIn(pc_receipt.name, default_names)
+
+        # 打开「显示已打完」开关后两张待验证单重新可见，便于二次重打
+        all_rows = self.doc_service.document_label_list(include_printed=True)
+        by_name = {row['doc_name']: row for row in all_rows}
+        self.assertIn(pda_receipt.name, by_name)
+        self.assertIn(pc_receipt.name, by_name)
+        self.assertTrue(by_name[pda_receipt.name]['printed_complete'])
+        self.assertTrue(by_name[pc_receipt.name]['printed_complete'])
+
