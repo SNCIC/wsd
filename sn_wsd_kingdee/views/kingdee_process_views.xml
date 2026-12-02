@@ -55,6 +55,20 @@
                     <field name="kingdee_sync_message" readonly="1"/>
                 </group>
                 <div name="kingdee_buttons" class="mt16">
+                    <button name="action_kingdee_save"
+                            type="object"
+                            string="Save to Kingdee"
+                            class="btn-primary"/>
+                    <button name="action_kingdee_submit"
+                            type="object"
+                            string="Submit"
+                            class="btn-secondary"
+                            invisible="not kingdee_number"/>
+                    <button name="action_kingdee_audit"
+                            type="object"
+                            string="Audit"
+                            class="btn-secondary"
+                            invisible="not kingdee_number"/>
                     <button name="action_kingdee_pull"
                             type="object"
                             string="Refresh from Kingdee"
