@@ -14,8 +14,9 @@ class ReportIssueMaterialLabelZpl(models.AbstractModel):
     for the qweb-text shell.
 
     Because the report is also bound to stock.move.line (Print menu), it
-    re-applies the eligibility gate: electronic reel materials and lines with
-    nothing issued are skipped instead of failing the whole selection.
+    re-applies the eligibility gate: electronic reel materials outside a
+    return and lines with nothing issued are skipped instead of failing the
+    whole selection.
     """
 
     _name = 'report.sn_wsd_stock.report_issue_material_label_zpl'
@@ -34,8 +35,9 @@ class ReportIssueMaterialLabelZpl(models.AbstractModel):
         )
         if not lines:
             raise UserError(_(
-                'Nothing to print: no tracked non-reel material operation '
-                'with an issued quantity was selected.'))
+                'Nothing to print: no tracked material operation with an '
+                'issued quantity was selected (electronic reels print on '
+                'returns only).'))
         template = self.env.ref('sn_wsd_stock.label_template_issue_material')
         renderer = self.env['sn.label.renderer']
         zpl = renderer.render_zpl(template._to_layout_dict(), lines)

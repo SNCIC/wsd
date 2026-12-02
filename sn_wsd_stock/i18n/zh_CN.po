@@ -100,6 +100,12 @@ msgstr "活动类型图标"
 #. module: sn_wsd_stock
 #. odoo-python
 #: code:addons/sn_wsd_stock/models/issue_material_label.py:0
+msgid "An issue material label can only be printed for a tracked material line with an issued quantity (electronic reels print on returns only)."
+msgstr "仅可为已实际出料、批次跟踪的明细打印领料标签（电子料盘仅在退料时打印）。"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/models/issue_material_label.py:0
 msgid "An issue material label can only be printed for a tracked non-reel material line with an issued quantity."
 msgstr "仅可为已实际出料、非电子料盘的批次跟踪明细打印领料标签。"
 
@@ -594,6 +600,12 @@ msgstr "未入库退货作业类型"
 #. module: sn_wsd_stock
 #. odoo-python
 #: code:addons/sn_wsd_stock/report/issue_material_label.py:0
+msgid "Nothing to print: no tracked material operation with an issued quantity was selected (electronic reels print on returns only)."
+msgstr "无可打印内容：所选明细中没有已实际出料、批次跟踪的明细（电子料盘仅在退料时打印）。"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/report/issue_material_label.py:0
 msgid "Nothing to print: no tracked non-reel material operation with an issued quantity was selected."
 msgstr "无可打印内容：所选明细中没有已实际出料、非电子料盘的批次跟踪明细。"
 
@@ -602,6 +614,12 @@ msgstr "无可打印内容：所选明细中没有已实际出料、非电子料
 #: code:addons/sn_wsd_stock/models/finished_goods_sn.py:0
 msgid "Nothing to print: no tracked product on this receipt."
 msgstr "无可打印内容：这张收货单上没有批次追踪产品。"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/models/issue_material_label.py:0
+msgid "Nothing to print: this operation has no tracked material line with an issued quantity (electronic reels print on returns only)."
+msgstr "无可打印内容：本单据没有已实际出料、批次跟踪的明细（电子料盘仅在退料时打印）。"
 
 #. module: sn_wsd_stock
 #. odoo-python

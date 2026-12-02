@@ -17,6 +17,12 @@ ISSUE_LABEL_PICKING_TYPE_SEQUENCE_CODES = (
     'sn.wsd.mes.picking.over',
 )
 
+# Operations bringing goods back to stock: the MES material return has its own
+# operation type, while the standard return wizard keeps the operation type of
+# the returned document and only sets ``return_id``. Both label the returned
+# goods from the operation line, reels included.
+MATERIAL_RETURN_SEQUENCE_CODES = ('sn.wsd.mes.picking.return',)
+
 
 class StockPicking(models.Model):
     """Issue material labels (领料标签) on the operations moving goods out.
@@ -27,6 +33,10 @@ class StockPicking(models.Model):
     describing what actually leaves: those labels are printed from the
     operation lines, whose quantity is the issued quantity, and they reuse the
     incoming layout on a stock.move.line bound template.
+
+    Returns come back to stock on another rack, so they label their goods from
+    the operation line too; electronic reels included, whose goods-in label
+    would describe neither the return rack nor a partial returned quantity.
 
     Scope: internal transfers (including the MES material issue, return and
     over-pick operations) and outgoing deliveries.
@@ -59,12 +69,31 @@ class StockPicking(models.Model):
             in ISSUE_LABEL_PICKING_TYPE_SEQUENCE_CODES
         )
 
+    def _is_material_return(self):
+        """Whether this operation brings goods back to stock.
+
+        A standard return copies the operation type of the returned document
+        (an issue return keeps the issue type), so the ``return_id`` left by
+        the return wizard is the marker. The MES material return has its own
+        operation type and no return link. Vendor and customer returns are
+        not internal returns: they do not come back to a stock location.
+        """
+        self.ensure_one()
+        picking_type = self.picking_type_id
+        if not picking_type:
+            return False
+        if (picking_type.sequence_code or '') in MATERIAL_RETURN_SEQUENCE_CODES:
+            return True
+        return bool(self.return_id) and picking_type.code == 'internal'
+
     def _issue_material_label_lines(self):
         """Operations an issue label can be printed for (whole operation).
 
-        Electronic reel materials are excluded: a reel leaves the warehouse as
-        the whole reel, so its receipt label already describes it and there is
-        nothing to reprint.
+        Electronic reel materials issued to the line side are excluded: a reel
+        leaves the warehouse as the whole reel, so its receipt label already
+        describes it and there is nothing to reprint. A return brings the reel
+        back to another rack and labels it from the operation line like every
+        other material, its quantity being the returned quantity.
         """
         self.ensure_one()
         if not self._is_issue_material_label_picking():
@@ -75,8 +104,9 @@ class StockPicking(models.Model):
         return lines.filtered(
             lambda line: line._is_issue_material_label_candidate())
 
-    @api.depends('picking_type_id', 'state', 'move_line_ids.quantity',
-                 'move_line_ids.lot_id', 'move_line_ids.product_id')
+    @api.depends('picking_type_id', 'state', 'return_id',
+                 'move_line_ids.quantity', 'move_line_ids.lot_id',
+                 'move_line_ids.product_id')
     def _compute_can_print_issue_material_labels(self):
         for picking in self:
             picking.can_print_issue_material_labels = bool(
@@ -95,8 +125,9 @@ class StockPicking(models.Model):
         lines = self._issue_material_label_lines()
         if not lines:
             raise UserError(_(
-                'Nothing to print: this operation has no tracked non-reel '
-                'material line with an issued quantity.'))
+                'Nothing to print: this operation has no tracked material '
+                'line with an issued quantity (electronic reels print on '
+                'returns only).'))
         action = self.env.ref(
             'sn_wsd_stock.action_report_issue_material_label_zpl'
         ).report_action(lines, config=False)
@@ -120,7 +151,8 @@ class StockMoveLine(models.Model):
     )
 
     @api.depends('quantity', 'lot_id', 'product_id',
-                 'picking_id.picking_type_id', 'picking_id.state')
+                 'picking_id.picking_type_id', 'picking_id.state',
+                 'picking_id.return_id')
     def _compute_x_can_print_issue_material_label(self):
         for line in self:
             line.x_can_print_issue_material_label = (
@@ -137,7 +169,13 @@ class StockMoveLine(models.Model):
 
     def _is_issue_material_label_candidate(self):
         """An issue label describes goods actually leaving the warehouse:
-        a tracked (lot) non-reel material with an issued quantity."""
+        a tracked (lot) material with an issued quantity.
+
+        Electronic reels are skipped on issues and deliveries only: coming
+        back to stock they are put away on another rack, and a partial reel
+        return changes the reel quantity, so a return labels its reels from
+        the operation line instead of keeping the goods-in label.
+        """
         self.ensure_one()
         picking = self.picking_id or self.move_id.picking_id
         if (not picking or not picking._is_issue_material_label_picking()
@@ -145,7 +183,10 @@ class StockMoveLine(models.Model):
                 or self.product_id.tracking != 'lot'
                 or not self.lot_id):
             return False
-        return not self.product_id._is_reel_material()
+        return (
+            picking._is_material_return()
+            or not self.product_id._is_reel_material()
+        )
 
     def action_print_issue_material_label(self):
         """Print the label of a single operation line."""
@@ -153,7 +194,8 @@ class StockMoveLine(models.Model):
         if not self._is_issue_material_label_candidate():
             raise UserError(_(
                 'An issue material label can only be printed for a tracked '
-                'non-reel material line with an issued quantity.'))
+                'material line with an issued quantity (electronic reels '
+                'print on returns only).'))
         action = self.env.ref(
             'sn_wsd_stock.action_report_issue_material_label_zpl'
         ).report_action(self, config=False)
@@ -187,8 +229,9 @@ class StockMove(models.Model):
         lines = self._issue_material_label_lines()
         if not lines:
             raise UserError(_(
-                'Nothing to print: this operation has no tracked non-reel '
-                'material line with an issued quantity.'))
+                'Nothing to print: this operation has no tracked material '
+                'line with an issued quantity (electronic reels print on '
+                'returns only).'))
         action = self.env.ref(
             'sn_wsd_stock.action_report_issue_material_label_zpl'
         ).report_action(lines, config=False)

@@ -161,6 +161,108 @@ class TestIssueMaterialLabel(TransactionCase):
         self.assertFalse(self.reel_line.x_can_print_issue_material_label)
         self.assertTrue(self.line.x_can_print_issue_material_label)
 
+    def _create_return_line(self, picking, lot, quantity):
+        return self.env['stock.move.line'].create({
+            'picking_id': picking.id,
+            'company_id': self.company.id,
+            'product_id': lot.product_id.id,
+            'product_uom_id': lot.product_id.uom_id.id,
+            'quantity': quantity,
+            'location_id': self.line_side_location.id,
+            'location_dest_id': self.stock_location.id,
+            'lot_id': lot.id,
+            'lot_name': lot.name,
+        })
+
+    def test_reel_line_prints_on_standard_return(self):
+        """A reel coming back to stock is labelled from the return line: the
+        quantity is the returned quantity (a partial reel included) and the
+        location is the return destination, not the goods-in rack."""
+        return_picking = self.env['stock.picking'].create({
+            'picking_type_id': self.issue_type.id,
+            'location_id': self.line_side_location.id,
+            'location_dest_id': self.stock_location.id,
+            'company_id': self.company.id,
+            'return_id': self.picking.id,
+        })
+        line = self._create_return_line(return_picking, self.reel_lot, 1200)
+        self.assertTrue(return_picking._is_material_return())
+        self.assertTrue(line.x_can_print_issue_material_label)
+        self.assertEqual(return_picking._issue_material_label_lines(), line)
+        zpl = self._render_zpl(line)
+        self.assertEqual(zpl.count('^XA'), 1)
+        self.assertIn('^FD1200^FS', zpl)
+        self.assertNotIn('^FD5000^FS', zpl)
+        self.assertIn('^FDCAP-REEL^FS', zpl)
+        self.assertEqual(
+            line.material_label_location,
+            self.stock_location.complete_name.rsplit('/', 1)[-1].strip())
+
+    def test_reel_line_prints_on_mes_material_return(self):
+        """The MES material return has its own operation type and no return
+        link: its reels are labelled from the operation line as well."""
+        sequence = self.env['ir.sequence'].create({
+            'name': 'Material Return: %s' % self.warehouse.name,
+            'code': 'sn.wsd.mes.picking.return',
+            'prefix': 'TEST/MR/',
+            'padding': 4,
+            'number_next_actual': 990001,
+            'company_id': self.company.id,
+        })
+        return_type = self.env['stock.picking.type'].create({
+            'name': 'Material Return',
+            'code': 'internal',
+            'sequence_code': 'sn.wsd.mes.picking.return',
+            'sequence_id': sequence.id,
+            'warehouse_id': self.warehouse.id,
+            'company_id': self.company.id,
+            'default_location_src_id': self.line_side_location.id,
+            'default_location_dest_id': self.stock_location.id,
+        })
+        return_picking = self.env['stock.picking'].create({
+            'picking_type_id': return_type.id,
+            'location_id': self.line_side_location.id,
+            'location_dest_id': self.stock_location.id,
+            'company_id': self.company.id,
+        })
+        line = self._create_return_line(
+            return_picking, self.reel_lot, self.reel_lot.initial_quantity)
+        self.assertTrue(return_picking._is_material_return())
+        self.assertTrue(line.x_can_print_issue_material_label)
+        self.assertEqual(return_picking._issue_material_label_lines(), line)
+
+    def test_reel_line_stays_excluded_on_vendor_return(self):
+        """Goods sent back to the vendor do not come back to stock: the reel
+        keeps its goods-in label."""
+        sequence = self.env['ir.sequence'].create({
+            'name': 'Return to Vendor: %s' % self.warehouse.name,
+            'code': 'RTV',
+            'prefix': 'TEST/RTV/',
+            'padding': 4,
+            'number_next_actual': 990001,
+            'company_id': self.company.id,
+        })
+        vendor_return_type = self.env['stock.picking.type'].create({
+            'name': 'Return to Vendor',
+            'code': 'outgoing',
+            'sequence_code': 'RTV',
+            'sequence_id': sequence.id,
+            'warehouse_id': self.warehouse.id,
+            'company_id': self.company.id,
+        })
+        vendor_return = self.env['stock.picking'].create({
+            'picking_type_id': vendor_return_type.id,
+            'location_id': self.stock_location.id,
+            'location_dest_id': self.env.ref('stock.stock_location_suppliers').id,
+            'company_id': self.company.id,
+            'return_id': self.picking.id,
+        })
+        line = self._create_return_line(vendor_return, self.reel_lot, 5000)
+        self.assertFalse(vendor_return._is_material_return())
+        self.assertFalse(line.x_can_print_issue_material_label)
+        with self.assertRaises(UserError):
+            vendor_return.action_print_issue_material_labels()
+
     def test_untracked_and_unissued_lines_are_excluded(self):
         untracked = self.env['product.product'].create({
             'name': 'Solder Wire',
