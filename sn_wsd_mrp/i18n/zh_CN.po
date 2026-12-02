@@ -9782,15 +9782,6 @@ msgid "Other Demand"
 msgstr "其他需求"
 
 #. module: sn_wsd_mrp
-#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_replenishment_demand_list
-#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_replenishment_demand_search
-#: model:ir.actions.act_window,name:sn_wsd_mrp.action_sn_replenishment_demand
-#: model:ir.actions.server,name:sn_wsd_mrp.action_sn_replenishment_demand_refresh
-#: model:ir.ui.menu,name:sn_wsd_mrp.menu_sn_replenishment_demand
-msgid "Replenishment Demand"
-msgstr "补货需求"
-
-#. module: sn_wsd_mrp
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_warehouse_orderpoint_tree_editable_material_spec
 msgid "Split by Demand"
 msgstr "按需求分行"
@@ -9809,3 +9800,21 @@ msgstr "销售需求"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_replenishment_demand_search
 msgid "Production Demand"
 msgstr "生产需求"
+
+#. module: sn_wsd_mrp
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_replenishment_demand_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_replenishment_demand_search
+#: model:ir.actions.act_window,name:sn_wsd_mrp.action_sn_replenishment_demand
+#: model:ir.actions.server,name:sn_wsd_mrp.action_sn_replenishment_demand_refresh
+msgid "Replenishment by Demand"
+msgstr "按需求补货"
+
+#. module: sn_wsd_mrp
+#: model:ir.ui.menu,name:sn_wsd_mrp.menu_sn_replenishment_demand
+msgid "Replenishment by Product"
+msgstr "按物料补货"
+
+#. module: sn_wsd_mrp
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_replenishment_demand_list
+msgid "By Product"
+msgstr "按物料汇总"

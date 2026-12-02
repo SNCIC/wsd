@@ -149,6 +149,10 @@ class SnReplenishmentDemand(models.Model):
         Demands = self.sudo()
         Orderpoint = self.env['stock.warehouse.orderpoint'].sudo()
         if orderpoints is None:
+            # The replenishment report only creates the rules of the products
+            # that must be reordered; build them first so the split covers the
+            # same shortages as the aggregated page.
+            Orderpoint._get_orderpoint_action()
             orderpoints = Orderpoint.search([('qty_to_order', '>', 0)])
         Demands.search([('orderpoint_id', 'in', orderpoints.ids)]).unlink()
         vals_list = []
