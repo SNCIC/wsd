@@ -1,5 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- Material code and material name are two independent columns on the
+         request lines, header line list and line form. -->
+    <record id="purchase_request_form_line_material_code" model="ir.ui.view">
+        <field name="name">purchase.request.form.line.material.code</field>
+        <field name="model">purchase.request</field>
+        <field name="inherit_id" ref="purchase_request.view_purchase_request_form"/>
+        <field name="priority">93</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='line_ids']/list/field[@name='product_id']" position="before">
+                <field name="product_code" string="Material Code" optional="show" readonly="1"/>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']/list/field[@name='product_id']" position="attributes">
+                <attribute name="string">Material Name</attribute>
+                <attribute name="context">{'display_default_code': False}</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_request_line_tree_material_code" model="ir.ui.view">
+        <field name="name">purchase.request.line.list.material.code</field>
+        <field name="model">purchase.request.line</field>
+        <field name="inherit_id" ref="purchase_request.purchase_request_line_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_id']" position="before">
+                <field name="product_code" string="Material Code" optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='product_id']" position="attributes">
+                <attribute name="string">Material Name</attribute>
+                <attribute name="context">{'display_default_code': False}</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_request_line_form_material_code" model="ir.ui.view">
+        <field name="name">purchase.request.line.form.material.code</field>
+        <field name="model">purchase.request.line</field>
+        <field name="inherit_id" ref="purchase_request.purchase_request_line_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_id']" position="before">
+                <field name="product_code" readonly="1"/>
+            </xpath>
+            <xpath expr="//field[@name='product_id']" position="attributes">
+                <attribute name="string">Material Name</attribute>
+                <attribute name="context">{'display_default_code': False}</attribute>
+            </xpath>
+        </field>
+    </record>
+
     <!-- Business closing of a request line, the way the vendor system closes
          the lines of a purchase request: a line whose quantity is not needed
          anymore is closed, so the purchase wizard does not order it again. The

@@ -336,6 +336,8 @@ msgid "Archived"
 msgstr "已归档"
 
 #. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_category__kingdee_category_number__chlb07_sys
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_category_number__chlb07_sys
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_erp_cls_id__10
 msgid "Asset"
 msgstr "资产"
@@ -343,6 +345,7 @@ msgstr "资产"
 #. module: sn_wsd_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.product_template_form_view_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_partner_form_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee
 msgid "Audit"
 msgstr "审核"
 
@@ -365,6 +368,7 @@ msgstr "审核"
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_lot__kingdee_sync_state__audited
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_picking__kingdee_sync_state__audited
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__uom_uom__kingdee_sync_state__audited
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom__kingdee_sync_state__audited
 msgid "Audited"
 msgstr "已审核"
 
@@ -379,6 +383,13 @@ msgstr "已在金蝶审核。"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__auto_push_bills
 msgid "Automatic Push"
 msgstr "自动推送"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/product_category.py:0
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_category__kingdee_category_number__chlb09_sys
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_category_number__chlb09_sys
+msgid "Auxiliary Material"
+msgstr "辅料"
 
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/kingdee_account.py:0
@@ -600,6 +611,13 @@ msgstr "比对"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_inventory_compare_form
 msgid "Compare with Kingdee"
 msgstr "与金蝶比对"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/product_category.py:0
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_category__kingdee_category_number__chlb04_sys
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_category_number__chlb04_sys
+msgid "Component"
+msgstr "零部件"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model,name:sn_wsd_kingdee.model_res_config_settings
@@ -914,6 +932,19 @@ msgid "Defaults to the department from Settings"
 msgstr "留空则取设置页的销售部门"
 
 #. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/product_category.py:0
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.product_category_form_view_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.product_template_form_view_kingdee
+msgid "Defaults to the category's inventory category"
+msgstr "留空则取产品分类的存货类别"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/product_category.py:0
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.product_template_form_view_kingdee
+msgid "Defaults to the group of the category"
+msgstr "留空则取产品分类对应的物料分组"
+
+#. module: sn_wsd_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.product_template_form_view_kingdee
 msgid "Defaults to the internal reference"
 msgstr "留空则取内部参考"
@@ -1153,6 +1184,7 @@ msgstr "实体"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_sync_log_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_sync_log_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_partner_kingdee_search
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom__kingdee_sync_state__error
 msgid "Error"
 msgstr "错误"
 
@@ -1272,6 +1304,13 @@ msgstr "完工入库"
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_map__kind__mes_fg_receipt
 msgid "Finished Goods Receipt · PRD_INSTOCK"
 msgstr "完工入库 · PRD_INSTOCK"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/product_category.py:0
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_category__kingdee_category_number__chlb05_sys
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_category_number__chlb05_sys
+msgid "Finished Product"
+msgstr "产成品"
 
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/kingdee_bill_map.py:0
@@ -1395,6 +1434,11 @@ msgid ""
 msgstr "在 Save 参数中注入 CreateOrgId。默认关闭：单据自带组织字段，账套会拒绝未知参数。"
 
 #. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.product_category_form_view_kingdee
+msgid "Inherited from the parent category"
+msgstr "继承上级分类"
+
+#. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/kingdee_account.py:0
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__quarantine_stock_status_number
 msgid "Inspection Stock Status"
@@ -1414,6 +1458,16 @@ msgstr "库存"
 #: model:ir.model,name:sn_wsd_kingdee.model_stock_location
 msgid "Inventory Locations"
 msgstr "库存位置"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_category__kingdee_category_number
+msgid ""
+"Inventory category (FCategoryID, 存货类别) sent with the materials filed under this "
+"category, e.g. CHLB04_SYS (零部件). A sub-category without a value inherits the "
+"nearest one that has it, so the value can be set once on a group and overridden "
+"where the account differs. The material group sync copies what the materials of "
+"the group carry."
+msgstr "该分类下物料使用的金蝶存货类别（FCategoryID），如 CHLB04_SYS（零部件）。下级分类不填写时继承最近一级的取值，因此可以在分组上设一次、在账套取值不同的下级分类上覆盖。物料分组同步会按该分组下物料的实际取值回填。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model,name:sn_wsd_kingdee.model_hr_job
@@ -1493,6 +1547,7 @@ msgstr "种类"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sale_order_form_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sales_order_filter_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_uom_form_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee
 msgid "Kingdee"
 msgstr "金蝶"
 
@@ -1618,6 +1673,12 @@ msgid "Kingdee Group Name"
 msgstr "金蝶分组名称"
 
 #. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/product_category.py:0
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_category__kingdee_category_number
+msgid "Kingdee Inventory Category"
+msgstr "金蝶存货类别"
+
+#. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/kingdee_account.py:0
 #: code:addons/sn_wsd_kingdee/models/res_config_settings.py:0
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_res_config_settings__kingdee_server_url
@@ -1646,6 +1707,7 @@ msgstr "金蝶云星空服务地址，必须以 /k3cloud/ 结尾。"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_lot__kingdee_last_sync_at
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_last_sync_at
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_uom_uom__kingdee_last_sync_at
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_last_sync_at
 msgid "Kingdee Last Sync"
 msgstr "金蝶最后同步"
 
@@ -1669,6 +1731,7 @@ msgstr "金蝶最后同步"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_lot__kingdee_log_ids
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_log_ids
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_uom_uom__kingdee_log_ids
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_log_ids
 msgid "Kingdee Logs"
 msgstr "金蝶日志"
 
@@ -1693,6 +1756,7 @@ msgstr "金蝶日志"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_lot__kingdee_master_id
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_master_id
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_uom_uom__kingdee_master_id
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_master_id
 msgid "Kingdee Master ID"
 msgstr "金蝶内码"
 
@@ -1738,6 +1802,7 @@ msgstr "金蝶物料属性"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_lot__kingdee_sync_message
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_sync_message
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_uom_uom__kingdee_sync_message
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_sync_message
 msgid "Kingdee Message"
 msgstr "金蝶消息"
 
@@ -1762,6 +1827,7 @@ msgstr "金蝶消息"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_lot__kingdee_name
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_name
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_uom_uom__kingdee_name
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_name
 msgid "Kingdee Name"
 msgstr "金蝶名称"
 
@@ -1786,6 +1852,7 @@ msgstr "金蝶名称"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_lot__kingdee_number
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_number
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_uom_uom__kingdee_number
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_number
 msgid "Kingdee Number"
 msgstr "金蝶编码"
 
@@ -1883,6 +1950,7 @@ msgstr "金蝶结算币别"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_lot__kingdee_sync_state
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_sync_state
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_uom_uom__kingdee_sync_state
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_sync_state
 msgid "Kingdee Status"
 msgstr "金蝶状态"
 
@@ -2077,9 +2145,10 @@ msgstr "金蝶对接尚未配置，缺少：%s"
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_product_product__kingdee_category_number
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_product_template__kingdee_category_number
 msgid ""
-"Kingdee material category number (FCategoryID), e.g. CHLB05_SYS (产成品) or CHLB03_SYS "
-"(自制半成品). The default from Settings is used when empty."
-msgstr "该物料的金蝶物料类别编码（FCategoryID），如 CHLB05_SYS（产成品）、CHLB03_SYS（自制半成品）；留空时取设置中的默认值。"
+"Kingdee inventory category number (FCategoryID), e.g. CHLB05_SYS (产成品) or CHLB03_SYS "
+"(自制半成品). When empty the inventory category of the product category is used, then "
+"the default from Settings."
+msgstr "该物料的金蝶存货类别编码（FCategoryID），如 CHLB05_SYS（产成品）、CHLB03_SYS（自制半成品）；留空时取产品分类的存货类别，再取设置中的默认值。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_product_product__kingdee_erp_cls_id
@@ -2625,6 +2694,7 @@ msgstr "尚无推送日报"
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_lot__kingdee_sync_state__not_synced
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_picking__kingdee_sync_state__not_synced
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__uom_uom__kingdee_sync_state__not_synced
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom__kingdee_sync_state__not_synced
 msgid "Not Synchronized"
 msgstr "未同步"
 
@@ -2781,8 +2851,10 @@ msgstr "金蝶到 Odoo 时使用的可选 FilterString，例如 \"FDocumentStatu
 #: code:addons/sn_wsd_kingdee/models/product_template.py:0
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_product_product__kingdee_material_group
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_product_template__kingdee_material_group
-msgid "Optional material group number (FMaterialGroup) applied when saving to Kingdee."
-msgstr "保存到金蝶时使用的物料分组编码（FMaterialGroup），可选。"
+msgid ""
+"Material group number (FMaterialGroup) applied when saving to Kingdee. When empty the "
+"group of the product category is used."
+msgstr "保存到金蝶时使用的物料分组编码（FMaterialGroup）；留空时取产品分类对应的物料分组。"
 
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/kingdee_account.py:0
@@ -2894,6 +2966,13 @@ msgstr "货权"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.res_config_settings_view_form_kingdee
 msgid "PRE001"
 msgstr "PRE001"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/product_category.py:0
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_category__kingdee_category_number__chlb02_sys
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_category_number__chlb02_sys
+msgid "Packaging"
+msgstr "包装物"
 
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/kingdee_bill_map.py:0
@@ -3210,6 +3289,13 @@ msgid "RDP, SCS... Narrows the mapping to one other operation type."
 msgstr "RDP、SCS 等，将该映射限定到一种其他出入库类型。"
 
 #. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/product_category.py:0
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_category__kingdee_category_number__chlb01_sys
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_category_number__chlb01_sys
+msgid "Raw Material"
+msgstr "原材料"
+
+#. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
 #, python-format
@@ -3332,6 +3418,13 @@ msgid "Return Type"
 msgstr "退货类型"
 
 #. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/product_category.py:0
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_category__kingdee_category_number__chlb08_sys
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_category_number__chlb08_sys
+msgid "Revolving Material"
+msgstr "周转材料"
+
+#. module: sn_wsd_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_bill_map_form
 msgid "Routing"
 msgstr "路由"
@@ -3399,6 +3492,7 @@ msgstr "保存参数"
 #: code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.product_template_form_view_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_partner_form_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee
 msgid "Save to Kingdee"
 msgstr "保存到金蝶"
 
@@ -3420,6 +3514,7 @@ msgstr "保存到金蝶"
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_lot__kingdee_sync_state__saved
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_picking__kingdee_sync_state__saved
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__uom_uom__kingdee_sync_state__saved
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom__kingdee_sync_state__saved
 msgid "Saved"
 msgstr "已保存"
 
@@ -3442,6 +3537,13 @@ msgstr "已保存，但回读无返回内容：请在金蝶中检查该单据。
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.res_config_settings_view_form_kingdee
 msgid "Scheduled Material Refresh"
 msgstr "定时刷新物料"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/product_category.py:0
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_category__kingdee_category_number__chlb03_sys
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_category_number__chlb03_sys
+msgid "Semi-finished"
+msgstr "自制半成品"
 
 #. module: sn_wsd_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_wsd_kingdee_sync_target_form
@@ -3479,6 +3581,8 @@ msgstr "服务地址"
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/kingdee_client.py:0
 #: code:addons/sn_wsd_kingdee/models/product_template.py:0
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_category__kingdee_category_number__chlb06_sys
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_category_number__chlb06_sys
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_erp_cls_id__6
 msgid "Service"
 msgstr "服务"
@@ -3537,6 +3641,7 @@ msgstr "状态"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_log__state
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_account_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_sync_log_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee
 msgid "Status"
 msgstr "状态"
 
@@ -3597,6 +3702,7 @@ msgstr "委外"
 #: code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.product_template_form_view_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_partner_form_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee
 msgid "Submit"
 msgstr "提交"
 
@@ -3625,6 +3731,7 @@ msgstr "提交并审核"
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_lot__kingdee_sync_state__submitted
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_picking__kingdee_sync_state__submitted
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__uom_uom__kingdee_sync_state__submitted
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom__kingdee_sync_state__submitted
 msgid "Submitted"
 msgstr "已提交"
 
@@ -3704,6 +3811,7 @@ msgstr "同步日志"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_picking_form_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_purchase_order_form_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sale_order_form_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee
 msgid "Synchronization"
 msgstr "同步"
 
@@ -3941,6 +4049,7 @@ msgstr "调拨方向"
 #: code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.product_template_form_view_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_partner_form_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee
 msgid "Un-audit"
 msgstr "反审核"
 
@@ -4305,6 +4414,7 @@ msgstr "记录创建后立即推送到金蝶，并在金蝶会读取的字段发
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_mixin__kingdee_auto_push_attempts
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_auto_push_attempts
 msgid "Automatic Push Attempts"
 msgstr "自动推送失败次数"
 
@@ -4315,6 +4425,7 @@ msgstr "上次成功以来自动推送失败的次数。定时重试前的等待
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_mixin__kingdee_auto_push_retry_at
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_auto_push_retry_at
 msgid "Automatic Push Retry"
 msgstr "自动推送重试时间"
 
@@ -4322,4 +4433,273 @@ msgstr "自动推送重试时间"
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_mixin__kingdee_auto_push_retry_at
 msgid "A failed automatic push is retried by the scheduled action from this time. Empty means the record waits for its next change or for a human."
 msgstr "自动推送失败后，定时任务从该时间起重试。为空表示该记录等待下次修改或人工处理。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.constraint,message:sn_wsd_kingdee.constraint_product_template_kingdee_number_unique
+msgid "The Kingdee number must be unique per company."
+msgstr "金蝶编号在同一公司内必须唯一。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__default_erp_cls_id
+msgid "Default Material Type"
+msgstr "默认物料属性"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__default_erp_cls_id
+msgid "FErpClsID written on a material this account creates (2 is 自制 in this account). Each material can override it."
+msgstr "新建物料时写入的物料属性（FErpClsID），本账套 2 为自制。每个物料可单独修改。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__default_unit_number
+msgid "Default Material Unit"
+msgstr "默认物料单位"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__default_unit_number
+msgid "BD_UNIT number applied to the unit fields of a material (001 is 个 in this account). Each material can override it."
+msgstr "物料单位字段使用的金蝶单位编码（BD_UNIT），本账套 001 为个。每个物料可单独修改。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__default_category_number
+msgid "Default Material Category"
+msgstr "默认物料类别"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__default_category_number
+msgid "BD_MATERIALCATEGORY number of a material (CHLB05_SYS is 外购件 in this account)."
+msgstr "物料的物料类别编码（BD_MATERIALCATEGORY），本账套 CHLB05_SYS 为外购件。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__default_customer_prefix
+msgid "Default Customer Prefix"
+msgstr "默认客户编码前缀"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__default_customer_prefix
+msgid "Prefix given to the number of a new customer of this account, e.g. 09."
+msgstr "本账套新建客户编号使用的前缀，例如 09。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_wsd_kingdee_account_form
+msgid "Catalogue Defaults"
+msgstr "目录默认值"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/res_partner.py:0
+#, python-format
+msgid "Preview push to Kingdee: %s vendor(s) to send."
+msgstr "预览推送金蝶：待发送供应商 %s 个。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/res_partner.py:0
+msgid "Push to Kingdee: every vendor is already in sync."
+msgstr "推送金蝶：所有供应商都已同步。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/mrp_bom.py:0
+msgid "The product of the bill of materials %(bom)s has no material code: the account identifies an item by that code."
+msgstr "物料清单 %(bom)s 的产品没有物料编码：金蝶按该编码识别物料。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/mrp_bom.py:0
+msgid "The bill of materials %(bom)s has no component: the account refuses an empty bill."
+msgstr "物料清单 %(bom)s 没有子项：金蝶不接受空清单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/mrp_bom.py:0
+msgid "These components of %(bom)s have no material code: %(items)s"
+msgstr "%(bom)s 的以下子项没有物料编码：%(items)s"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/mrp_bom.py:0
+#, python-format
+msgid "Preview push to Kingdee: %s bill(s) of materials to send."
+msgstr "预览推送金蝶：待发送物料清单 %s 个。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/mrp_bom.py:0
+msgid "Push to Kingdee: every bill of materials is already in sync."
+msgstr "推送金蝶：所有物料清单都已同步。"
+
+#. module: sn_wsd_kingdee
+#: model:sn.wsd.kingdee.sync.target,name:sn_wsd_kingdee.sync_target_bom_out
+msgid "Bills of Materials"
+msgstr "物料清单"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/mrp_bom.py:0
+msgid "unknown parent material %(code)s"
+msgstr "母件物料 %(code)s 在 Odoo 中不存在"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/mrp_bom.py:0
+msgid "unknown component %(code)s"
+msgstr "子项物料 %(code)s 在 Odoo 中不存在"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/mrp_bom.py:0
+msgid "the bill has no component in the account"
+msgstr "金蝶中该物料清单没有子项"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/mrp_bom.py:0
+msgid "Read from Kingdee."
+msgstr "已从金蝶读取。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/mrp_bom.py:0
+msgid "Set a workshop for the company before importing bills of materials: a bill requires one here."
+msgstr "导入物料清单前请先为公司设置车间：物料清单必须指定车间。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/product_category.py:0
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_category__kingdee_group_number
+msgid "Kingdee Group"
+msgstr "金蝶物料分组"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_category__kingdee_group_number
+msgid "Number of the Kingdee material group (FMaterialGroup) this category mirrors, e.g. B.53.001. Empty on a category the account does not know, such as the bucket every group of a company hangs under."
+msgstr "该分类对应的金蝶物料分组编码（FMaterialGroup），如 B.53.001。金蝶账套里没有的分类（例如各分组所属的公司根节点）留空。"
+
+#. module: sn_wsd_kingdee
+#: model:sn.wsd.kingdee.sync.target,name:sn_wsd_kingdee.sync_target_material_group_in
+msgid "Material Groups"
+msgstr "物料分组"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee
+msgid "History"
+msgstr "历史记录"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0
+msgid "The record has no Kingdee number: it does not exist in the account yet."
+msgstr "该记录没有金蝶编码：它尚未存在于金蝶账套中。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0
+#, python-format
+msgid "Kingdee does not hold %(number)s: there is nothing to %(action)s."
+msgstr "金蝶账套中不存在 %(number)s：没有可%(action)s的对象。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0
+msgid "disable"
+msgstr "禁用"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0
+msgid "enable"
+msgstr "反禁用"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0
+msgid "Disabled in Kingdee."
+msgstr "已在金蝶中禁用。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0
+msgid "Enabled in Kingdee."
+msgstr "已在金蝶中反禁用。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee
+msgid "Disable in Kingdee"
+msgstr "在金蝶中禁用"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee
+msgid "Enable in Kingdee"
+msgstr "在金蝶中反禁用"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_mixin__kingdee_forbidden
+msgid "Disabled in Kingdee"
+msgstr "金蝶已禁用"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_mixin__kingdee_forbidden
+msgid "Whether the account holds the record as disabled (FForbidStatus). The disable state is independent of the document status: a bill stays audited when it is disabled."
+msgstr "金蝶账套是否将该记录置为禁用（FForbidStatus）。禁用状态与单据状态相互独立：单据被禁用后仍然是已审核。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_account.py:0
+msgid "No Kingdee account is bound to the company %(company)s. The database has %(accounts)s; bind this company to its own account in Settings > Kingdee > Accounts before synchronizing: a company that borrows the account of another one writes its data into the wrong data center."
+msgstr "公司 %(company)s 没有绑定金蝶账套。数据库现有账套：%(accounts)s。请先在「设置 > Kingdee > 账套」为本公司绑定它自己的账套再同步：借用其他公司的账套会把本公司的数据写进错误的账套。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/product_template.py:0
+msgid "The Kingdee integration is not configured for %s."
+msgstr "未为 %s 配置金蝶对接。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/product_template.py:0
+msgid "Select the materials to reconcile with Kingdee first."
+msgstr "请先选择要与金蝶对账的物料。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/product_template.py:0
+msgid "%(company)s: %(read)s material(s) read, %(matched)s linked here, %(different)s differ, %(missing)s unknown here, %(orphans)s linked to a number the account does not list."
+msgstr "%(company)s：读取物料 %(read)s 条，本库已关联 %(matched)s 条，不一致 %(different)s 条，本库没有 %(missing)s 条，账套中已无该编码的 %(orphans)s 条。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/product_template.py:0
+msgid "Not in the account: %s"
+msgstr "账套中不存在：%s"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/product_template.py:0
+msgid "Errors: %s"
+msgstr "错误：%s"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/product_template.py:0
+msgid "Reconcile with Kingdee: %(updated)s material(s) aligned, %(skipped)s skipped, %(failed)s failed."
+msgstr "与金蝶对账：已对齐 %(updated)s 条，跳过 %(skipped)s 条，失败 %(failed)s 条。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.actions.server,name:sn_wsd_kingdee.action_server_kingdee_material_compare
+msgid "Kingdee: Compare Materials"
+msgstr "金蝶：物料对账（只读）"
+
+#. module: sn_wsd_kingdee
+#: model:ir.actions.server,name:sn_wsd_kingdee.action_server_kingdee_material_reconcile
+msgid "Kingdee: Reconcile Materials"
+msgstr "金蝶：物料对齐"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_log__account_id
+msgid "Data center the call went to. Two companies of the database may talk to two different accounts, so the company alone does not tell which one."
+msgstr "本次调用发往的金蝶账套。数据库中的两个公司可能各连一个账套，仅看公司无法判断实际用的是哪一个。"
 

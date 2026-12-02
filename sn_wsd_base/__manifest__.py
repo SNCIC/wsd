@@ -2,7 +2,7 @@
 
 {
     'name': 'SN WSD Base',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.2.2',
     'summary': 'Hierarchical search panels for product and stock master data',
     'category': 'Inventory/Inventory',
     'depends': ['product', 'stock', 'sale'],

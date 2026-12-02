@@ -63,8 +63,10 @@ class SnWsdKingdeeAccount(models.Model):
     )
     company_ids = fields.Many2many(
         "res.company", "sn_wsd_kingdee_account_company_rel",
-        "account_id", "company_id", string="Companies",
-        help="Companies whose calls go to this account. Empty means every company.",
+        "account_id", "company_id", string="Companies", required=True,
+        help="Companies whose calls go to this account. Mandatory: the catalogue of a "
+             "company is its own, so an account that names no company could be used by "
+             "the other one and write one data center into the other company.",
     )
     note = fields.Text(string="Notes")
 
@@ -139,6 +141,28 @@ class SnWsdKingdeeAccount(models.Model):
         help="Currency written on a document whose currency carries no Kingdee "
              "number (PRE001 is 人民币 in this account).",
     )
+    # ------------------------------------------------------------------
+    # Master data defaults of the catalogue
+    # ------------------------------------------------------------------
+    default_erp_cls_id = fields.Char(
+        string="Default Material Type",
+        help="FErpClsID written on a material this account creates (2 is 自制 in "
+             "this account). Each material can override it.",
+    )
+    default_unit_number = fields.Char(
+        string="Default Material Unit",
+        help="BD_UNIT number applied to the unit fields of a material (001 is 个 in "
+             "this account). Each material can override it.",
+    )
+    default_category_number = fields.Char(
+        string="Default Material Category",
+        help="BD_MATERIALCATEGORY number of a material (CHLB05_SYS is 外购件 in this "
+             "account).",
+    )
+    default_customer_prefix = fields.Char(
+        string="Default Customer Prefix",
+        help="Prefix given to the number of a new customer of this account, e.g. 09.",
+    )
     default_employee_number = fields.Char(
         string="Default Employee",
         help="BD_NEWSTAFF number used for the acceptance and picker fields when the "
@@ -188,18 +212,49 @@ class SnWsdKingdeeAccount(models.Model):
     def _for_company(self, company):
         """Account the calls of ``company`` go to (empty when none is configured).
 
-        An account naming the company wins over one that names none: a database
-        that configured a global account before splitting its companies keeps the
-        global one as the fallback, not as the shadow of the company accounts.
+        Only an account naming the company is returned. A row that names no company
+        used to be the fallback of every company, which made the account of a data
+        center depend on which company the caller happened to run in: it stays
+        available only while it is the **single** active account of the database (a
+        database configured before this model existed), and is refused as soon as a
+        second account exists, because it would then be impossible to tell which
+        data center a company writes to.
         """
         specific = self.search([
             ("active", "=", True), ("company_ids", "in", company.ids),
         ], limit=1)
         if specific:
             return specific
+        if self.search_count([("active", "=", True)]) > 1:
+            return self.browse()
         return self.search([
             ("active", "=", True), ("company_ids", "=", False),
         ], limit=1)
+
+    @api.model
+    def _check_company(self, company):
+        """Refuse a call when ``company`` is not bound to an account of a multi-account
+        database.
+
+        Returns the account of ``company`` (empty when the database has none at all,
+        where the credentials still come from the system parameters). Raises as soon
+        as an account exists, because a company without one would otherwise fall back
+        to another company's data center.
+        """
+        account = self._for_company(company)
+        if account:
+            return account
+        if not self.search_count([("active", "=", True)]):
+            return self.browse()
+        bound = self.search([("active", "=", True)])
+        raise ValidationError(_(
+            "No Kingdee account is bound to the company %(company)s. The database has "
+            "%(accounts)s; bind this company to its own account in Settings > Kingdee > "
+            "Accounts before synchronizing: a company that borrows the account of "
+            "another one writes its data into the wrong data center.",
+            company=company.name,
+            accounts=", ".join(bound.mapped("code")),
+        ))
 
     @api.model
     def _production(self):

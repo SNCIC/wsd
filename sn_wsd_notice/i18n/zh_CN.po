@@ -1,0 +1,1272 @@
+﻿#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-01 00:00+0000\n"
+"PO-Revision-Date: 2026-12-01 00:00+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/wizard/delivery_notice_wizard.py:0
+msgid "%(line)s: no delivery left to ship."
+msgstr "%(line)s：已无可发货的交货。"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/wizard/transfer_notice_wizard.py:0
+msgid "%(line)s: nothing left to deliver."
+msgstr "%(line)s：已无待发货数量。"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/wizard/delivery_notice_wizard.py:0
+msgid "%(line)s: the delivery %(picking)s is already on another notice."
+msgstr "%(line)s：交货单%(picking)s已在其他通知单上。"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/wizard/transfer_notice_wizard.py:0
+msgid "%(line)s: the line carries no material."
+msgstr "%(line)s：该明细未指定物料。"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/wizard/delivery_notice_wizard.py:0
+#: code:addons/sn_wsd_notice/wizard/transfer_notice_wizard.py:0
+msgid "%(line)s: the order is not confirmed."
+msgstr "%(line)s：订单未确认。"
+
+#. module: sn_wsd_notice
+#: model:ir.model.constraint,message:sn_wsd_notice.constraint_sn_delivery_notice_line_move_uniq
+msgid "A delivery line can be carried by its notice once only."
+msgstr "同一交货明细在通知单中只能出现一次。"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__message_needaction
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__message_needaction
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__activity_ids
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__activity_ids
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__activity_ids
+msgid "Activities"
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__activity_exception_decoration
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__activity_exception_decoration
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__activity_state
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__activity_state
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__activity_state
+msgid "Activity State"
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__activity_type_icon
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__activity_type_icon
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__message_attachment_count
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__message_attachment_count
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_wizard_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_wizard_form
+msgid "Cancel"
+msgstr "取消"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields.selection,name:sn_wsd_notice.selection__sn_delivery_notice__state__cancel
+#: model:ir.model.fields.selection,name:sn_wsd_notice.selection__sn_notice_mixin__state__cancel
+#: model:ir.model.fields.selection,name:sn_wsd_notice.selection__sn_transfer_notice__state__cancel
+msgid "Cancelled"
+msgstr "已取消"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__company_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__company_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__company_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__company_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__company_id
+msgid "Company"
+msgstr "公司"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/models/sale_order_line.py:0
+#: model:ir.actions.server,name:sn_wsd_notice.action_sn_create_delivery_notice
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_wizard_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_sale_detail_list_notice_buttons
+msgid "Create Delivery Notice"
+msgstr "创建发货通知单"
+
+#. module: sn_wsd_notice
+#: model:ir.model,name:sn_wsd_notice.model_sn_transfer_notice_wizard
+msgid "Create Internal Transfer Notice"
+msgstr "创建内部调拨通知单"
+
+#. module: sn_wsd_notice
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_wizard_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_wizard_form
+msgid "Create Notice"
+msgstr "创建通知单"
+
+#. module: sn_wsd_notice
+#: model:ir.model,name:sn_wsd_notice.model_sn_delivery_notice_wizard
+msgid "Create Sales Delivery Notice"
+msgstr "创建销售发货通知单"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/models/sale_order_line.py:0
+#: model:ir.actions.server,name:sn_wsd_notice.action_sn_create_transfer_notice
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_sale_detail_list_notice_buttons
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_wizard_form
+msgid "Create Transfer Notice"
+msgstr "创建调拨通知单"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard_line__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard_line__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__create_date
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__create_date
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard__create_date
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard_line__create_date
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__create_date
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__create_date
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard__create_date
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard_line__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__partner_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_search
+msgid "Customer"
+msgstr "客户"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice__partner_id
+msgid ""
+"Customer of the order lines of the notice. One notice carries the lines of "
+"one customer only, so the sheet it prints has one signature."
+msgstr "通知单明细所属的客户。一张通知单只包含一个客户的明细，因此打印的单据只有一个签字栏。"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__quantity
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard_line__quantity
+msgid "Deliver Now"
+msgstr "本次发货"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__done_quantity
+msgid "Delivered"
+msgstr "已发货"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__picking_count
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_list
+msgid "Deliveries"
+msgstr "交货单"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__date_delivery
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard__date_delivery
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_list
+msgid "Delivery Date"
+msgstr "发货日期"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__line_ids
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard__line_ids
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_form
+msgid "Delivery Lines"
+msgstr "发货明细"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__move_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard_line__move_id
+msgid "Delivery Move"
+msgstr "交货移动"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__picking_name
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard_line__picking_name
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_wizard_form
+msgid "Delivery No."
+msgstr "交货单号"
+
+#. module: sn_wsd_notice
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_form
+msgid "Delivery Notice"
+msgstr "发货通知单"
+
+#. module: sn_wsd_notice
+#: model:ir.model,name:sn_wsd_notice.model_sn_delivery_notice_wizard_line
+msgid "Delivery Notice Wizard Line"
+msgstr "发货通知单向导明细"
+
+#. module: sn_wsd_notice
+#: model:ir.actions.act_window,name:sn_wsd_notice.action_sn_delivery_notice
+#: model:ir.actions.act_window,name:sn_wsd_notice.action_sn_delivery_notice_keeper
+#: model:ir.ui.menu,name:sn_wsd_notice.menu_sn_delivery_notice_sale
+#: model:ir.ui.menu,name:sn_wsd_notice.menu_sn_delivery_notice_stock
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_search
+msgid "Delivery Notices"
+msgstr "发货通知单"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__picking_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard_line__picking_id
+msgid "Delivery Order"
+msgstr "交货单"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__picking_ids
+msgid "Delivery Orders"
+msgstr "交货单"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice__picking_ids
+msgid ""
+"Delivery orders of the notice lines: the notice validates the lines of all "
+"of them in one action."
+msgstr "通知单明细对应的交货单：通知单一次性验证这些交货单的全部明细。"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sale_order_line__display_name
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__display_name
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__display_name
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard__display_name
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard_line__display_name
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__display_name
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__display_name
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__display_name
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard__display_name
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard_line__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__name
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__name
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__name
+msgid "Document No."
+msgstr "单据编号"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields.selection,name:sn_wsd_notice.selection__sn_delivery_notice__state__draft
+#: model:ir.model.fields.selection,name:sn_wsd_notice.selection__sn_notice_mixin__state__draft
+#: model:ir.model.fields.selection,name:sn_wsd_notice.selection__sn_transfer_notice__state__draft
+msgid "Draft"
+msgstr "草稿"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__message_follower_ids
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__message_follower_ids
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__message_partner_ids
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__message_partner_ids
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice__activity_type_icon
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_notice_mixin__activity_type_icon
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__source_location_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard__source_location_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_search
+msgid "From Location"
+msgstr "调出库位"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__has_message
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__has_message
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sale_order_line__id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard__id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard_line__id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard__id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard_line__id
+msgid "ID"
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__activity_exception_icon
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__activity_exception_icon
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice__activity_exception_icon
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_notice_mixin__activity_exception_icon
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice__message_needaction
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_notice_mixin__message_needaction
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice__message_has_error
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice__message_has_sms_error
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_notice_mixin__message_has_error
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_notice_mixin__message_has_sms_error
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice__message_has_error
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__sn_prn_inspector_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__sn_prn_inspector_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__sn_prn_inspector_id
+msgid "Inspected By"
+msgstr "检验人"
+
+#. module: sn_wsd_notice
+#: model:ir.model,name:sn_wsd_notice.model_sn_transfer_notice
+msgid "Internal Transfer Notice"
+msgstr "内部调拨通知单"
+
+#. module: sn_wsd_notice
+#: model:ir.model,name:sn_wsd_notice.model_sn_transfer_notice_line
+msgid "Internal Transfer Notice Line"
+msgstr "内部调拨通知单明细"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__message_is_follower
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__message_is_follower
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard_line__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard_line__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__write_date
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__write_date
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard__write_date
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard_line__write_date
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__write_date
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__write_date
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard__write_date
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard_line__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/models/notice_mixin.py:0
+msgid "Line %(line)s of the notice %(name)s has a negative quantity."
+msgstr "通知单%(name)s的明细%(line)s数量为负数。"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/models/delivery_notice.py:0
+#: code:addons/sn_wsd_notice/wizard/delivery_notice_wizard.py:0
+msgid ""
+"Line %(product)s: the quantity to deliver (%(quantity)s) is above the "
+"ordered quantity (%(demand)s)."
+msgstr "%(product)s：本次发货数量(%(quantity)s)超过订购数量(%(demand)s)。"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice__destination_location_id
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice_wizard__destination_location_id
+msgid "Location the material is transferred to."
+msgstr "物料调拨到的库位。"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice__source_location_id
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice_wizard__source_location_id
+msgid "Location the material leaves."
+msgstr "物料调出的库位。"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__message_has_error
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__message_has_error
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__message_ids
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__message_ids
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice_line__move_id
+msgid ""
+"Move created on the internal transfer when the notice is sent to the "
+"warehouse."
+msgstr "通知单下发仓库时在内部调拨单上创建的移动。"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__my_activity_date_deadline
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__my_activity_date_deadline
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_search
+msgid "My Notices"
+msgstr "我的通知单"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice__sn_prn_reviewer_id
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_notice_mixin__sn_prn_reviewer_id
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice__sn_prn_reviewer_id
+msgid "Name printed on the approval line of the dot-matrix sheet."
+msgstr "打印在点阵单据审核栏的人名。"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice__sn_prn_inspector_id
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_notice_mixin__sn_prn_inspector_id
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice__sn_prn_inspector_id
+msgid ""
+"Name printed on the inspection line of the dot-matrix sheet. Kept on the "
+"document rather than read from the quality control, because a sheet is also "
+"printed for the transfers that no inspection covers."
+msgstr "打印在点阵单据检验栏的人名。保存在单据上而不是取自质检记录，因为无检验覆盖的调拨也要打印单据。"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice__sn_prn_keeper_id
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_notice_mixin__sn_prn_keeper_id
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice__sn_prn_keeper_id
+msgid "Name printed on the keeper line of the dot-matrix sheet."
+msgstr "打印在点阵单据仓管员栏的人名。"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__activity_date_deadline
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__activity_date_deadline
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__activity_summary
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__activity_summary
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__activity_type_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__activity_type_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/models/transfer_notice.py:0
+msgid ""
+"No internal transfer operation type is configured for the warehouse of the "
+"notice %(name)s."
+msgstr "通知单%(name)s所属仓库未配置内部调拨作业类型。"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__notice_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__notice_id
+msgid "Notice"
+msgstr "通知单"
+
+#. module: sn_wsd_notice
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_list
+msgid "Notice No."
+msgstr "通知单号"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/models/notice_mixin.py:0
+msgid "Notice cancelled."
+msgstr "通知单已取消。"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__message_needaction_counter
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__message_needaction_counter
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__message_has_error_counter
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__message_has_error_counter
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice__message_needaction_counter
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_notice_mixin__message_needaction_counter
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice__message_has_error_counter
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_notice_mixin__message_has_error_counter
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice_line__picking_name
+msgid ""
+"Number of the delivery order the line is shipped with. Printed on the line "
+"of the consolidated sheet."
+msgstr "该明细随其发货的交货单号，打印在合并单据的明细行上。"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice__sn_prn_print_count
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_notice_mixin__sn_prn_print_count
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice__sn_prn_print_count
+msgid ""
+"Number of times the dot-matrix sheet of this document has been printed."
+msgstr "本文档点阵单据的打印次数。"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/wizard/delivery_notice_wizard.py:0
+msgid ""
+"One notice carries the lines of one customer: %(count)s customers are "
+"selected."
+msgstr "一张通知单只包含一个客户的明细，当前选中了%(count)s个客户。"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/models/notice_mixin.py:0
+msgid ""
+"Only a draft notice can be sent to the warehouse: %(name)s is %(state)s."
+msgstr "只有草稿状态的通知单才能下发仓库：%(name)s为%(state)s。"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/models/notice_mixin.py:0
+msgid ""
+"Only a notice sent to the warehouse can be validated: %(name)s is %(state)s."
+msgstr "只有已下发仓库的通知单才能验证：%(name)s为%(state)s。"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/models/notice_mixin.py:0
+msgid ""
+"Only a warehouse user can validate a notice: the validation books the "
+"transfers it carries."
+msgstr "只有仓库用户可以验证通知单：验证会过账通知单的调拨单。"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__sale_line_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard_line__sale_line_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__sale_line_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard_line__sale_line_id
+msgid "Order Line"
+msgstr "销售明细"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard__sale_line_ids
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard__sale_line_ids
+msgid "Order Lines"
+msgstr "销售明细"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice_wizard__warning
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice_wizard__warning
+msgid "Order lines left out of the notice, with the reason why."
+msgstr "未纳入通知单的销售明细及原因。"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice_wizard__sale_line_ids
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice_wizard__sale_line_ids
+msgid "Order lines the notice is created from."
+msgstr "用于创建通知单的销售明细。"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice__sale_order_id
+msgid ""
+"Order of the lines of the notice, when they all belong to the same order."
+msgstr "通知单明细所属的销售订单（明细全部属于同一订单时）。"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__product_uom_qty
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard_line__product_uom_qty
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard_line__product_uom_qty
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_wizard_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_wizard_form
+msgid "Ordered"
+msgstr "订购数量"
+
+#. module: sn_wsd_notice
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_form
+msgid "Other Information"
+msgstr "其他信息"
+
+#. module: sn_wsd_notice
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_form
+msgid "Print Consolidated Note"
+msgstr "打印合并通知单"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__sn_prn_print_count
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__sn_prn_print_count
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__sn_prn_print_count
+msgid "Print Count"
+msgstr "打印次数"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__sn_prn_note
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__sn_prn_note
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__sn_prn_note
+msgid "Print Remark"
+msgstr "打印备注"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__product_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__product_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard_line__product_id
+msgid "Product"
+msgstr "产品"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__product_code
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard_line__product_code
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__product_code
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard_line__product_code
+msgid "Product Code"
+msgstr "产品编码"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__product_name
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard_line__product_name
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__product_name
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard_line__product_name
+msgid "Product Name"
+msgstr "产品名称"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__quantity
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard_line__quantity
+msgid "Quantity"
+msgstr "数量"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice_line__done_quantity
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice_line__done_quantity
+msgid "Quantity actually booked on the line once the notice is validated."
+msgstr "通知单验证后该明细实际过账的数量。"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice_line__product_uom_qty
+msgid "Quantity ordered on the delivery move."
+msgstr "交货移动上的订购数量。"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice_line__quantity
+msgid ""
+"Quantity the keeper validates on this line. Left below the ordered quantity,"
+" the rest stays on a backorder delivery."
+msgstr "仓管员在该明细上验证的数量。小于订购数量时，其余数量留在欠单交货单上。"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice_line__quantity
+msgid ""
+"Quantity the warehouse transfers on this line. The keeper may change it "
+"before validating the notice."
+msgstr "仓库在该明细上调拨的数量，仓管员可在验证通知单前修改。"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__rating_ids
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__rating_ids
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__rating_ids
+msgid "Ratings"
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__note
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__note
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard__note
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard_line__note
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__note
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__note
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__note
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard__note
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard_line__note
+msgid "Remark"
+msgstr "备注"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice__sn_prn_note
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_notice_mixin__sn_prn_note
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice__sn_prn_note
+msgid "Remark printed on the dot-matrix sheet of this document."
+msgstr "打印在本文档点阵单据上的备注。"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__activity_user_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__activity_user_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__activity_user_id
+msgid "Responsible User"
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__message_has_sms_error
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__message_has_sms_error
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__sale_order_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_list
+msgid "Sale Order"
+msgstr "销售订单"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__sale_order_ids
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_list
+msgid "Sale Orders"
+msgstr "销售订单"
+
+#. module: sn_wsd_notice
+#: model:ir.model,name:sn_wsd_notice.model_sn_delivery_notice
+msgid "Sales Delivery Notice"
+msgstr "销售发货通知单"
+
+#. module: sn_wsd_notice
+#: model:ir.model,name:sn_wsd_notice.model_sn_delivery_notice_line
+msgid "Sales Delivery Notice Line"
+msgstr "销售发货通知单明细"
+
+#. module: sn_wsd_notice
+#: model:ir.model,name:sn_wsd_notice.model_sale_order_line
+msgid "Sales Order Line"
+msgstr "销售订单明细"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/models/sale_order_line.py:0
+msgid "Select at least one order line first."
+msgstr "请先选择至少一条销售明细。"
+
+#. module: sn_wsd_notice
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_form
+msgid "Send to Warehouse"
+msgstr "下发仓库"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields.selection,name:sn_wsd_notice.selection__sn_delivery_notice__state__confirmed
+#: model:ir.model.fields.selection,name:sn_wsd_notice.selection__sn_notice_mixin__state__confirmed
+#: model:ir.model.fields.selection,name:sn_wsd_notice.selection__sn_transfer_notice__state__confirmed
+msgid "Sent to Warehouse"
+msgstr "已下发仓库"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/models/notice_mixin.py:0
+msgid "Sent to the warehouse keeper %(keeper)s."
+msgstr "已下发给仓管员%(keeper)s。"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__sequence
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__sequence
+msgid "Sequence"
+msgstr "序号"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/wizard/delivery_notice_wizard.py:0
+#: code:addons/sn_wsd_notice/wizard/transfer_notice_wizard.py:0
+msgid "Set a quantity on at least one line before creating the notice."
+msgstr "创建通知单前，请至少在一行上填写数量。"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/models/delivery_notice.py:0
+#: code:addons/sn_wsd_notice/models/notice_mixin.py:0
+msgid "Set a quantity on at least one line of the notice %(name)s."
+msgstr "请至少在通知单%(name)s的一行上填写数量。"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__sn_prn_reviewer_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__sn_prn_reviewer_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__sn_prn_reviewer_id
+msgid "Sheet Approved By"
+msgstr "审核人"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard__warning
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard__warning
+msgid "Skipped Lines"
+msgstr "未纳入的明细"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__material_specification
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard_line__material_specification
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__material_specification
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard_line__material_specification
+msgid "Specification"
+msgstr "规格型号"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__state
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__state
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__state
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_search
+msgid "Status"
+msgstr "状态"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice__activity_state
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_notice_mixin__activity_state
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/models/delivery_notice.py:0
+msgid ""
+"The delivery of %(product)s is already carried by another notice. Cancel "
+"that notice before shipping the line again."
+msgstr "%(product)s的交货已在其他通知单上，请先取消该通知单再发货。"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/models/delivery_notice.py:0
+msgid "The delivery of %(product)s is already done or cancelled."
+msgstr "%(product)s的交货已完成或已取消。"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/models/delivery_notice.py:0
+msgid "The following deliveries are already done or cancelled: %(lines)s"
+msgstr "以下交货单已完成或已取消：%(lines)s"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/models/transfer_notice.py:0
+msgid ""
+"The following lines of the notice %(name)s have no quantity to transfer: "
+"%(lines)s"
+msgstr "通知单%(name)s的以下明细没有调拨数量：%(lines)s"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/wizard/transfer_notice_wizard.py:0
+msgid "The material cannot be transferred to the location it already is in."
+msgstr "物料不能调拨到它当前所在的库位。"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/models/transfer_notice.py:0
+msgid "The notice %(name)s has lines without material."
+msgstr "通知单%(name)s存在未指定物料的明细。"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/models/notice_mixin.py:0
+msgid "The notice %(name)s has no line to send to the warehouse."
+msgstr "通知单%(name)s没有可下发仓库的明细。"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/models/notice_mixin.py:0
+msgid "The notice %(name)s has no line to validate."
+msgstr "通知单%(name)s没有可验证的明细。"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/models/notice_mixin.py:0
+msgid "The notice %(name)s is not linked to a transfer."
+msgstr "通知单%(name)s未关联调拨单。"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/models/transfer_notice.py:0
+msgid ""
+"The notice %(name)s transfers the material to the location it already is in."
+msgstr "通知单%(name)s将物料调拨到它当前所在的库位。"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/models/notice_mixin.py:0
+msgid "The notice %(name)s waits for the warehouse validation."
+msgstr "通知单%(name)s等待仓库验证。"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/models/delivery_notice.py:0
+#: code:addons/sn_wsd_notice/models/transfer_notice.py:0
+msgid ""
+"The order line %(line)s belongs to the company %(company)s, not to "
+"%(notice_company)s."
+msgstr "销售明细%(line)s属于公司%(company)s，不属于%(notice_company)s。"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/models/delivery_notice.py:0
+msgid ""
+"The order line %(line)s belongs to the customer %(customer)s, not to "
+"%(notice_customer)s: one notice carries the lines of one customer."
+msgstr "销售明细%(line)s属于客户%(customer)s，不属于%(notice_customer)s：一张通知单只包含一个客户的明细。"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/wizard/delivery_notice_wizard.py:0
+#: code:addons/sn_wsd_notice/wizard/transfer_notice_wizard.py:0
+msgid "The selected lines do not belong to the same company."
+msgstr "所选明细不属于同一公司。"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/models/notice_mixin.py:0
+msgid "The transfers of the notice %(name)s are already done or cancelled."
+msgstr "通知单%(name)s的调拨单已完成或已取消。"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/models/notice_mixin.py:0
+msgid "The validated notice %(name)s cannot be cancelled."
+msgstr "已验证的通知单%(name)s不能取消。"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice_wizard_line__product_uom_qty
+msgid ""
+"This is the quantity of product that is planned to be moved.Lowering this "
+"quantity does not generate a backorder.Changing this quantity on assigned "
+"moves affects the product reservation, and should be done with care."
+msgstr "计划移动的产品数量。减少该数量不会生成欠单。在已预留的移动上修改该数量会影响产品预留，请谨慎操作。"
+
+#. module: sn_wsd_notice
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_sale_detail_list_notice_buttons
+msgid "To Deliver"
+msgstr "待发货"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__destination_location_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard__destination_location_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_search
+msgid "To Location"
+msgstr "调入库位"
+
+#. module: sn_wsd_notice
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_search
+msgid "To Send"
+msgstr "待下发"
+
+#. module: sn_wsd_notice
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_search
+msgid "To Validate"
+msgstr "待验证"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__date_transfer
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard__date_transfer
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_list
+msgid "Transfer Date"
+msgstr "调拨日期"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__picking_id
+msgid "Transfer Document"
+msgstr "调拨单"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__line_ids
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard__line_ids
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_form
+msgid "Transfer Lines"
+msgstr "调拨明细"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__move_id
+msgid "Transfer Move"
+msgstr "调拨移动"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__picking_name
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_form
+msgid "Transfer No."
+msgstr "调拨单号"
+
+#. module: sn_wsd_notice
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_form
+msgid "Transfer Notice"
+msgstr "调拨通知单"
+
+#. module: sn_wsd_notice
+#: model:ir.model,name:sn_wsd_notice.model_sn_transfer_notice_wizard_line
+msgid "Transfer Notice Wizard Line"
+msgstr "调拨通知单向导明细"
+
+#. module: sn_wsd_notice
+#: model:ir.actions.act_window,name:sn_wsd_notice.action_sn_transfer_notice
+#: model:ir.actions.act_window,name:sn_wsd_notice.action_sn_transfer_notice_keeper
+#: model:ir.ui.menu,name:sn_wsd_notice.menu_sn_transfer_notice_sale
+#: model:ir.ui.menu,name:sn_wsd_notice.menu_sn_transfer_notice_stock
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_search
+msgid "Transfer Notices"
+msgstr "调拨通知单"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__done_quantity
+msgid "Transferred"
+msgstr "已调拨"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__picking_count
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__picking_ids
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_list
+msgid "Transfers"
+msgstr "调拨单"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice__picking_ids
+msgid "Transfers created for the notice when it was sent to the warehouse."
+msgstr "通知单下发仓库时创建的调拨单。"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice__activity_exception_decoration
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_notice_mixin__activity_exception_decoration
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__product_uom_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard_line__product_uom_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__product_uom_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard_line__product_uom_id
+msgid "Unit"
+msgstr "单位"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice__keeper_user_id
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice_wizard__keeper_user_id
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_notice_mixin__keeper_user_id
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice__keeper_user_id
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice_wizard__keeper_user_id
+msgid "User the warehouse validation of the notice is assigned to."
+msgstr "通知单的仓库验证指派给该用户。"
+
+#. module: sn_wsd_notice
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_form
+msgid "Validate"
+msgstr "验证"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/models/notice_mixin.py:0
+msgid "Validate the notice %(name)s"
+msgstr "验证通知单%(name)s"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields.selection,name:sn_wsd_notice.selection__sn_delivery_notice__state__validated
+#: model:ir.model.fields.selection,name:sn_wsd_notice.selection__sn_notice_mixin__state__validated
+#: model:ir.model.fields.selection,name:sn_wsd_notice.selection__sn_transfer_notice__state__validated
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_search
+msgid "Validated"
+msgstr "已验证"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__validated_by_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__validated_by_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__validated_by_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_list
+msgid "Validated by"
+msgstr "验证人"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/models/notice_mixin.py:0
+msgid "Validated by %(user)s: the transfers of the notice are done."
+msgstr "已由%(user)s验证：通知单的调拨已完成。"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__validated_date
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__validated_date
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__validated_date
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_list
+msgid "Validation Date"
+msgstr "验证日期"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__warehouse_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__warehouse_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__warehouse_id
+msgid "Warehouse"
+msgstr "仓库"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__keeper_user_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__sn_prn_keeper_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard__keeper_user_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__keeper_user_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__sn_prn_keeper_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__keeper_user_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__sn_prn_keeper_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard__keeper_user_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_search
+msgid "Warehouse Keeper"
+msgstr "仓管员"
+
+#. module: sn_wsd_notice
+#: model:ir.model,name:sn_wsd_notice.model_sn_notice_mixin
+msgid "Warehouse Notice"
+msgstr "仓库通知单"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice__warehouse_id
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_notice_mixin__warehouse_id
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice__warehouse_id
+msgid "Warehouse the keeper of the notice works in."
+msgstr "通知单仓管员所属的仓库。"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__website_message_ids
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__website_message_ids
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice__website_message_ids
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_notice_mixin__website_message_ids
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice__website_message_ids
+msgid "Website communication history"
+msgstr ""
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard_line__wizard_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard_line__wizard_id
+msgid "Wizard"
+msgstr "向导"
+
+#. module: sn_wsd_notice
+#. otdoo-python
+#: code:addons/sn_wsd_notice/report/transfer_notice_prn.py:0
+msgid "Transfer Note No.:"
+msgstr "通知单号："
+
+#. module: sn_wsd_notice
+#. otdoo-python
+#: code:addons/sn_wsd_notice/report/transfer_notice_prn.py:0
+msgid "Warehouse Keeper:"
+msgstr "仓管员："
+
+#. module: sn_wsd_notice
+#. otdoo-python
+#: code:addons/sn_wsd_notice/report/transfer_notice_prn.py:0
+msgid "Received by:"
+msgstr "领用人："
+
+#. module: sn_wsd_notice
+#. otdoo-python
+#: code:addons/sn_wsd_notice/report/transfer_notice_prn.py:0
+msgid "From:"
+msgstr "调出："
+
+#. module: sn_wsd_notice
+#. otdoo-python
+#: code:addons/sn_wsd_notice/report/transfer_notice_prn.py:0
+msgid "To:"
+msgstr "调入："

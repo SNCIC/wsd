@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sn_transfer_notice_list" model="ir.ui.view">
+        <field name="name">sn.transfer.notice.list</field>
+        <field name="model">sn.transfer.notice</field>
+        <field name="arch" type="xml">
+            <list string="Transfer Notices" delete="false"
+                  decoration-muted="state == 'cancel'"
+                  decoration-success="state == 'validated'">
+                <field name="name" string="Notice No."/>
+                <field name="date_transfer" string="Transfer Date"/>
+                <field name="source_location_id" string="From Location"
+                       optional="show"/>
+                <field name="destination_location_id" string="To Location"
+                       optional="show"/>
+                <field name="sale_order_ids" string="Sale Orders"
+                       widget="many2many_tags" optional="hide"/>
+                <field name="keeper_user_id" string="Warehouse Keeper"
+                       widget="many2one_avatar_user"/>
+                <field name="picking_count" string="Transfers" optional="show"/>
+                <field name="validated_by_id" string="Validated by"
+                       widget="many2one_avatar_user" optional="hide"/>
+                <field name="validated_date" string="Validation Date"
+                       optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'validated'"
+                       decoration-info="state in ('draft', 'confirmed')"
+                       decoration-danger="state == 'cancel'"/>
+                <field name="company_id" groups="base.group_multi_company"
+                       optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_sn_transfer_notice_form" model="ir.ui.view">
+        <field name="name">sn.transfer.notice.form</field>
+        <field name="model">sn.transfer.notice</field>
+        <field name="arch" type="xml">
+            <form string="Transfer Notice">
+                <header>
+                    <button name="action_confirm" type="object"
+                            string="Send to Warehouse" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_validate" type="object"
+                            string="Validate" class="btn-primary"
+                            groups="stock.group_stock_user"
+                            invisible="state != 'confirmed'"/>
+                    <button name="action_print" type="object"
+                            string="Print Consolidated Note" class="btn-secondary"
+                            invisible="state not in ('confirmed', 'validated')"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state not in ('draft', 'confirmed')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,confirmed,validated"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_pickings" type="object"
+                                class="oe_stat_button" icon="fa-exchange"
+                                invisible="not picking_count">
+                            <field name="picking_count" widget="statinfo"
+                                   string="Transfers"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="source_location_id"
+                                   readonly="state != 'draft'"/>
+                            <field name="destination_location_id"
+                                   readonly="state != 'draft'"/>
+                            <field name="date_transfer"
+                                   readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="keeper_user_id"
+                                   widget="many2one_avatar_user"/>
+                            <field name="warehouse_id"
+                                   groups="stock.group_stock_multi_warehouses"/>
+                            <field name="sale_order_ids"
+                                   widget="many2many_tags"/>
+                            <field name="company_id"
+                                   groups="base.group_multi_company"/>
+                            <field name="validated_by_id"/>
+                            <field name="validated_date"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Transfer Lines" name="lines">
+                            <field name="line_ids"
+                                   readonly="state in ('validated', 'cancel')">
+                                <list editable="bottom" create="false"
+                                      delete="false">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="picking_name"
+                                           string="Transfer No."/>
+                                    <field name="product_code"/>
+                                    <field name="product_name"/>
+                                    <field name="material_specification"/>
+                                    <field name="product_uom_id"
+                                           options="{'no_open': True}"/>
+                                    <field name="quantity"/>
+                                    <field name="done_quantity"/>
+                                    <field name="note"/>
+                                    <field name="move_id" column_invisible="1"/>
+                                    <field name="sale_line_id"
+                                           column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Other Information" name="other">
+                            <group>
+                                <field name="note"/>
+                                <field name="sn_prn_note"/>
+                                <field name="sn_prn_keeper_id"/>
+                            </group>
+                            <group>
+                                <field name="sn_prn_print_count"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_sn_transfer_notice_search" model="ir.ui.view">
+        <field name="name">sn.transfer.notice.search</field>
+        <field name="model">sn.transfer.notice</field>
+        <field name="arch" type="xml">
+            <search string="Transfer Notices">
+                <field name="name"/>
+                <field name="source_location_id"/>
+                <field name="destination_location_id"/>
+                <field name="sale_order_ids"/>
+                <field name="keeper_user_id"/>
+                <separator/>
+                <filter name="to_send" string="To Send"
+                        domain="[('state', '=', 'draft')]"/>
+                <filter name="to_validate" string="To Validate"
+                        domain="[('state', '=', 'confirmed')]"/>
+                <filter name="validated" string="Validated"
+                        domain="[('state', '=', 'validated')]"/>
+                <separator/>
+                <filter name="my_notices" string="My Notices"
+                        domain="[('keeper_user_id', '=', uid)]"/>
+                <group>
+                    <filter name="group_source" string="From Location"
+                            context="{'group_by': 'source_location_id'}"/>
+                    <filter name="group_destination" string="To Location"
+                            context="{'group_by': 'destination_location_id'}"/>
+                    <filter name="group_keeper" string="Warehouse Keeper"
+                            context="{'group_by': 'keeper_user_id'}"/>
+                    <filter name="group_state" string="Status"
+                            context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_sn_transfer_notice" model="ir.actions.act_window">
+        <field name="name">Transfer Notices</field>
+        <field name="res_model">sn.transfer.notice</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_sn_transfer_notice_search"/>
+    </record>
+
+    <record id="action_sn_transfer_notice_keeper" model="ir.actions.act_window">
+        <field name="name">Transfer Notices</field>
+        <field name="res_model">sn.transfer.notice</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_sn_transfer_notice_search"/>
+        <field name="context">{'search_default_my_notices': 1}</field>
+    </record>
+
+    <menuitem id="menu_sn_transfer_notice_sale"
+              name="Transfer Notices"
+              parent="sale.sale_order_menu"
+              action="action_sn_transfer_notice"
+              groups="sales_team.group_sale_salesman"
+              sequence="27"/>
+    <menuitem id="menu_sn_transfer_notice_stock"
+              name="Transfer Notices"
+              parent="stock.menu_stock_warehouse_mgmt"
+              action="action_sn_transfer_notice_keeper"
+              groups="stock.group_stock_user"
+              sequence="9"/>
+</odoo>

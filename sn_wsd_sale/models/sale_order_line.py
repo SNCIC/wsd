@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class SaleOrderLine(models.Model):
@@ -7,15 +7,26 @@ class SaleOrderLine(models.Model):
     _inherit = 'sale.order.line'
 
     product_code = fields.Char(
-        related='product_id.default_code',
-        string='Product Code',
+        string='Material Code',
+        compute='_compute_product_code',
         readonly=True,
     )
     product_name = fields.Char(
         related='product_id.name',
-        string='Product Name',
+        string='Material Name',
         readonly=True,
     )
+
+    @api.depends('product_id.default_code', 'product_template_id.default_code')
+    def _compute_product_code(self):
+        """The code of the variant, or of the template while no variant is set.
+
+        A line may carry only a product template (a product without variants);
+        the code column must not stay empty in that case.
+        """
+        for line in self:
+            line.product_code = (line.product_id.default_code
+                                 or line.product_template_id.default_code)
     order_date = fields.Datetime(
         related='order_id.date_order',
         string='Order Date',
@@ -23,7 +34,8 @@ class SaleOrderLine(models.Model):
     )
     note = fields.Char(
         string='Note',
-        help='Remark written on the line, printed after the amounts.',
+        help='Remark written on the line, printed in the remark column of the '
+             'dot-matrix order sheet.',
     )
     sn_delivery_date = fields.Date(
         string='Delivery Date',
@@ -54,3 +66,17 @@ class SaleOrderLine(models.Model):
                          or fields.Date.to_date(self.order_id.commitment_date)
                          or fields.Date.to_date(self.order_id.date_order))
         return delivery_date.strftime('%Y-%m-%d') if delivery_date else ''
+
+    def _get_display_price_ignore_combo(self):
+        """Price of the line without a pricelist rule.
+
+        The sales price of a product is a list price: it is quoted to the
+        customer through a pricelist rule only. When the pricelist of the
+        order has no applicable rule for the line, the line starts at zero and
+        the salesperson enters the negotiated price by hand instead of
+        inheriting the list price.
+        """
+        self.ensure_one()
+        if not self.pricelist_item_id:
+            return 0.0
+        return super()._get_display_price_ignore_combo()

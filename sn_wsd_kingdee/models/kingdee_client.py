@@ -14,6 +14,19 @@ _logger = logging.getLogger(__name__)
 
 PARAM_PREFIX = "sn_wsd_kingdee"
 
+# Master data defaults that belong to an account rather than to the database: two
+# companies may push to two Kingdee accounts whose catalogues impose a different
+# material type, unit, category or customer prefix.
+ACCOUNT_SETTINGS = {
+    "erp_cls_id": "default_erp_cls_id",
+    "unit_number": "default_unit_number",
+    "category_number": "default_category_number",
+    "customer_currency_number": "default_currency_number",
+    "customer_salesman_number": "default_salesman_number",
+    "customer_sales_dept_number": "default_sales_dept_number",
+    "customer_prefix": "default_customer_prefix",
+}
+
 
 class KingdeeAuthenticationError(UserError):
     """The account refused the credentials.
@@ -165,8 +178,21 @@ class SnWsdKingdeeClient(models.AbstractModel):
         """
         return self.env["sn.wsd.kingdee.account"].sudo()._for_company(self.env.company)
 
+    def _check_account(self):
+        """Account of the current company, refusing an ambiguous one.
+
+        Called before every call to the account: a company that is not bound to an
+        account of a multi-account database must never borrow the credentials of
+        another company, which is what writes one catalogue into the other.
+        """
+        return self.env["sn.wsd.kingdee.account"].sudo()._check_company(self.env.company)
+
     def is_enabled(self):
-        return bool(self._get_param("enabled")) or bool(self._get_account())
+        """Whether the current company has a Kingdee account to talk to."""
+        accounts = self.env["sn.wsd.kingdee.account"].sudo()
+        if accounts.search_count([("active", "=", True)]):
+            return bool(self._get_account())
+        return bool(self._get_param("enabled"))
 
     def get_default_org(self, kind):
         """Return the default organization number used to create/use a material.
@@ -175,6 +201,11 @@ class SnWsdKingdeeClient(models.AbstractModel):
         """
         if kind not in ("create", "use"):
             raise ValueError("kind must be 'create' or 'use'")
+        account = self._get_account()
+        if account:
+            value = (account._org_number(kind) or "").strip()
+            if value:
+                return value
         value = (self._get_param("%s_org_number" % kind) or "").strip()
         if kind == "use" and not value:
             value = (self._get_param("create_org_number") or "").strip()
@@ -187,10 +218,18 @@ class SnWsdKingdeeClient(models.AbstractModel):
     def get_setting(self, key, default=None):
         """Return a default of the integration (unit_number, erp_cls_id, ...).
 
-        The value configured in Settings wins, ``DEFAULTS`` is the fallback and an
-        explicit ``default`` overrides both, so a caller never needs its own copy
-        of a default.
+        The value configured on the account of the current company wins, then the
+        value configured in Settings, ``DEFAULTS`` is the fallback and an explicit
+        ``default`` overrides both, so a caller never needs its own copy of a
+        default and two accounts may impose different master data values.
         """
+        account = self._get_account()
+        if account:
+            field_name = ACCOUNT_SETTINGS.get(key)
+            if field_name:
+                value = (account[field_name] or "").strip()
+                if value:
+                    return value
         value = (self._get_param(key) or "").strip()
         if value:
             return value
@@ -199,7 +238,9 @@ class SnWsdKingdeeClient(models.AbstractModel):
         return DEFAULTS.get(key, "")
 
     def _get_config(self, override=None):
-        account = self._get_account()
+        # The account of the company, never the one of another company: every call
+        # goes through here, so this is where the binding is enforced.
+        account = self._check_account()
         if account:
             config = account._to_config()
         else:
@@ -441,6 +482,9 @@ class SnWsdKingdeeClient(models.AbstractModel):
 
     def _create_log(self, env, api_name, form_id, direction, success, error, payload,
                     request_payload, duration_ms, res_record):
+        # The account the call went to, so a log line answers "which data center"
+        # and not only "which company was selected".
+        account = env["sn.wsd.kingdee.account"].sudo()._for_company(env.company)
         vals = {
             "api_name": api_name,
             "form_id": form_id or False,
@@ -452,6 +496,7 @@ class SnWsdKingdeeClient(models.AbstractModel):
             "duration_ms": duration_ms,
             "user_id": self.env.uid,
             "company_id": self.env.company.id,
+            "account_id": account.id or False,
         }
         if res_record:
             record = res_record[:1]
@@ -591,8 +636,14 @@ class SnWsdKingdeeClient(models.AbstractModel):
         )
 
     def bill_action(self, api_name, form_id, numbers=None, ids=None, res_record=None):
-        """Run a workflow action: Submit, Audit, UnAudit or Delete."""
-        if api_name not in ("Submit", "Audit", "UnAudit", "Delete"):
+        """Run a workflow action: Submit, Audit, UnAudit, Delete, Forbid or Enable.
+
+        ``Forbid`` (禁用) and ``Enable`` (反禁用) are business operations rather than
+        workflow steps, and the account serves them through ``ExcuteOperation``: the
+        same body, a different service (``Forbid``/``Enable`` are not methods of the
+        SDK entry point, unlike ``Submit``/``Audit``/``UnAudit``/``Delete``).
+        """
+        if api_name not in ("Submit", "Audit", "UnAudit", "Delete", "Forbid", "Enable"):
             raise ValueError("Unsupported bill action: %s" % api_name)
         payload = {
             "CreateOrgId": 0,
@@ -602,6 +653,13 @@ class SnWsdKingdeeClient(models.AbstractModel):
             "NetworkCtrl": "",
             "IgnoreInterationFlag": "",
         }
+        if api_name in ("Forbid", "Enable"):
+            payload["PkEntryIds"] = []
+            return self._call(
+                api_name,
+                lambda: self._get_sdk().ExcuteOperation(form_id, api_name, payload),
+                form_id=form_id, res_record=res_record, request_payload=payload,
+            )
         if api_name == "Audit":
             payload["IsVerifyProcInst"] = ""
         return self._call(
@@ -727,6 +785,42 @@ class SnWsdKingdeeClient(models.AbstractModel):
             if len(rows) < size:
                 return
             offset += size
+
+    def query_material_groups(self, form_id=MATERIAL_FORM_ID):
+        """Every node of the material group tree of the account.
+
+        ``QueryGroupInfo`` is a group operation of the material object, not a form of
+        its own: it answers the whole tree - number, name and parent of each node,
+        the groups no material uses included. The name is what tells ``B.03`` from
+        ``B.03(垫圈)``, so the Odoo catalogue is named from here.
+        """
+        payload = {
+            "FormId": form_id,
+            "GroupFieldKey": "FMaterialGroup",
+            "GroupPkIds": "",
+            "Ids": "",
+        }
+        answer = self._call(
+            "QueryGroupInfo",
+            lambda: self._get_sdk().QueryGroupInfo(payload),
+            form_id=form_id, direction="in", request_payload=payload,
+        )
+        result = answer.get("Result") if isinstance(answer, dict) else None
+        rows = (result or {}).get("NeedReturnData") or []
+        groups = []
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            number = str(row.get("FNUMBER") or "").strip()
+            if not number:
+                continue
+            groups.append({
+                "number": number,
+                "name": str(row.get("FNAME") or "").strip(),
+                "parent": row.get("FPARENTID") or 0,
+                "id": row.get("FID"),
+            })
+        return groups
 
     def allocate(self, form_id, pk_ids, target_org_ids, auto_submit_audit="false", res_record=None):
         payload = {

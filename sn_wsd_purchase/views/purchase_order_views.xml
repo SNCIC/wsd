@@ -11,6 +11,48 @@
         </field>
     </record>
 
+    <!-- Material code and material name are two independent columns: the
+         product field is read without its code, the code column carries it. -->
+    <record id="purchase_order_form_line_material_code" model="ir.ui.view">
+        <field name="name">purchase.order.form.line.material.code</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="priority">93</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='order_line']//list/field[@name='product_id']" position="before">
+                <field name="product_code" string="Material Code" optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']//list/field[@name='product_id']" position="attributes">
+                <attribute name="string">Material Name</attribute>
+                <attribute name="context">{'partner_id': parent.partner_id,
+                                            'display_default_code': False}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']//form//field[@name='product_id']" position="before">
+                <field name="product_code" readonly="1"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']//form//field[@name='product_id']" position="attributes">
+                <attribute name="string">Material Name</attribute>
+                <attribute name="context">{'partner_id': parent.partner_id,
+                                            'display_default_code': False}</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_line_tree_material_code" model="ir.ui.view">
+        <field name="name">purchase.order.line.list.material.code</field>
+        <field name="model">purchase.order.line</field>
+        <field name="inherit_id" ref="purchase.purchase_order_line_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_id']" position="before">
+                <field name="product_code" string="Material Code" optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='product_id']" position="attributes">
+                <attribute name="string">Material Name</attribute>
+                <attribute name="context">{'display_default_code': False}</attribute>
+            </xpath>
+        </field>
+    </record>
+
     <record id="purchase_order_form_contract_information" model="ir.ui.view">
         <field name="name">purchase.order.form.contract.information</field>
         <field name="model">purchase.order</field>
@@ -171,6 +213,27 @@
             <xpath expr="//field[@name='origin']" position="after">
                 <field name="sn_sale_order_names" optional="show"/>
                 <field name="sn_sale_contract_number" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- The reference of an RFQ stays editable before confirmation. Once the
+         order is confirmed the number is frozen again and changes go through
+         the Change Number wizard, reserved to purchase managers. -->
+    <record id="purchase_order_form_change_number" model="ir.ui.view">
+        <field name="name">purchase.order.form.change.number</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//h1/field[@name='name']" position="attributes">
+                <attribute name="readonly">state not in ('draft', 'sent')</attribute>
+            </xpath>
+            <xpath expr="//header/field[@name='state']" position="before">
+                <button name="action_sn_change_number"
+                        string="Change Number"
+                        type="object"
+                        groups="purchase.group_purchase_manager"
+                        invisible="state == 'cancel' or locked"/>
             </xpath>
         </field>
     </record>

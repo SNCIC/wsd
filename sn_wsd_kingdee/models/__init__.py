@@ -9,6 +9,7 @@ from . import kingdee_bill_mixin
 from . import kingdee_sync_target
 from . import kingdee_push_daily
 from . import product_template
+from . import product_category
 from . import account_payment_term
 from . import res_partner
 from . import res_currency
@@ -24,4 +25,5 @@ from . import stock_picking
 from . import purchase_order
 from . import sale_order
 from . import mrp_production
+from . import mrp_bom
 from . import res_config_settings

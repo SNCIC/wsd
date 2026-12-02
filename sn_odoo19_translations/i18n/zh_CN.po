@@ -6603,14 +6603,96 @@ msgid "Material"
 msgstr "物料"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_move__product_code
-#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_reception_detail_search
+#: model:ir.model.fields,field_description:sn_wsd_api.field_sn_wsd_mes_test_result_detail__product_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_api.view_sn_wsd_test_result_detail_list
+#: model:ir.model.fields,field_description:sn_wsd_drawing_material.field_sn_wsd_drawing_material__product_code
+#: model:ir.model.fields,field_description:sn_wsd_drawing_material.field_sn_wsd_drawing_material_line__material_ref
+#: model:ir.model.fields,field_description:sn_wsd_drawing_material.field_sn_wsd_esop_document__product_code
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_inventory_compare_line__product_code
+#: model:ir.model.fields,field_description:sn_wsd_material.field_mrp_bom__product_code
+#: model:ir.model.fields,field_description:sn_wsd_material.field_stock_move__product_code
+#: model:ir.model.fields,field_description:sn_wsd_material.field_stock_move_line__product_code
+#: model:ir.model.fields,field_description:sn_wsd_material.field_stock_quant__product_code
+#: model:ir.model.fields,field_description:sn_wsd_material.field_stock_scrap__product_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_mrp_bom_list_material_specification
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_mrp_bom_search_material_specification
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_move_line_detailed_operation_tree_material_specification
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_move_line_operation_tree_material_specification
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_quant_inventory_list_material_specification
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_quant_list_material_specification
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_quant_tree_simple_material_specification
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_scrap_list_material_code
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_mrp_bom_line__product_code
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_mrp_excess_return_line__product_code
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_mrp_production__product_code
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_mrp_workorder__product_code
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_line_side_stock__product_code
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_mes_order__product_code
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_meter_pack_record__product_code
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_process_route_drawing__product_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_mrp_workorder_tree_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_product_product_easy_form_drawing_no
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_product_product_form_drawing_no
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_product_product_list_material_info
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_product_template_list_material_info
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_product_template_only_form_drawing_no
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_wsd_mes_route_check_list
+#: model:ir.model.fields,field_description:sn_wsd_piece_rate.field_sn_wsd_piece_rate__product_code
+#: model:ir.model.fields,field_description:sn_wsd_plm.field_mrp_eco__product_code
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_order_line__product_code
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_request_allocation__product_code
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_request_line__product_code
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_request_line_make_purchase_order_item__product_code
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_sn_vendor_bill_wizard_line__product_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.purchase_order_form_line_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.purchase_order_line_tree_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.purchase_order_line_tree_sub_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.purchase_request_allocation_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.purchase_request_form_line_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.purchase_request_line_make_purchase_order_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.purchase_request_line_tree_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.view_sn_stock_move_billable_list
+#: model:ir.model.fields,field_description:sn_wsd_quality.field_sn_wsd_quality_inspection__product_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_quality.report_inspection_request_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_quality.view_sn_wsd_quality_inspection_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_quality.view_sn_wsd_quality_inspection_search
+#: model:ir.model.fields,field_description:sn_wsd_quote.field_sn_wsd_quote__product_code
+#: model:ir.model.fields,field_description:sn_wsd_quote.field_sn_wsd_quote_line__product_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_quote.view_sn_wsd_quote_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_quote.view_sn_wsd_quote_list
+#: model:ir.model.fields,field_description:sn_wsd_repair.field_sn_wsd_repair_order__product_code
+#: model:ir.model.fields,field_description:sn_wsd_sale.field_sale_order_line__product_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_sale.report_sale_order_prn_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_sale.view_sale_order_form_line_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_sale.view_sale_order_line_tree_material_code
+#: model:ir.model.fields,field_description:sn_wsd_scrap.field_sn_wsd_scrap_record__product_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_scrap.view_sn_wsd_scrap_record_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_scrap.view_sn_wsd_scrap_record_search
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_hold__product_code
+#: model:sn.label.element,fixed_text:sn_wsd_stock.label_element_incoming_title_material_code
+#: model:sn.label.element,fixed_text:sn_wsd_stock.label_element_issue_title_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_move_tree_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_mrp_excess_return_form_move_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_mrp_production_form_move_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_picking_form_material_code
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_operation_detail_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_reception_detail_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_stock_hold_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_transfer_detail_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_other_receipt_detail_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_other_delivery_detail_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_mes_detail_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_manufacture_detail_list
+#: model:ir.model.fields,field_description:sn_wsd_toll.field_sn_toll_loss_line__product_code
+#: model:ir.model.fields,field_description:sn_wsd_toll.field_sn_toll_material_line__product_code
+#: model:ir.model.fields,field_description:sn_wsd_toll.field_sn_toll_order__product_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_toll.view_sn_toll_loss_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_toll.view_sn_toll_order_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_toll.view_sn_toll_order_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_toll.view_sn_toll_order_search
+#: model:ir.model.fields,field_description:sn_wsd_wip.field_sn_wsd_wip_mes_order_report__product_code
+#: model:ir.model.fields,field_description:sn_wsd_wip.field_sn_wsd_wip_production_overview__product_code
+#: model:ir.model.fields,field_description:sn_wsd_wip.field_sn_wsd_wip_report__product_code
 msgid "Material Code"
 msgstr "物料编码"
 
@@ -6637,14 +6719,123 @@ msgid "Material Label Location"
 msgstr "物料标签库位"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_move__product_name
-#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_reception_detail_search
+#: model:ir.model.fields,field_description:sn_wsd_api.field_sn_wsd_mes_test_result_detail__product_name
+#: model_terms:ir.ui.view,arch_db:sn_wsd_api.view_sn_wsd_test_result_detail_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_list
+#: model:ir.model.fields,field_description:sn_wsd_drawing_material.field_sn_wsd_drawing_material_line__material_name
+#: model_terms:ir.ui.view,arch_db:sn_wsd_drawing_material.view_sn_wsd_drawing_material_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_drawing_material.view_sn_wsd_esop_document_form
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_inventory_compare_line__product_name
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_inventory_compare_form
+#: model:ir.model.fields,field_description:sn_wsd_material.field_mrp_bom__product_name
+#: model:ir.model.fields,field_description:sn_wsd_material.field_stock_move__product_name
+#: model:ir.model.fields,field_description:sn_wsd_material.field_stock_move_line__product_name
+#: model:ir.model.fields,field_description:sn_wsd_material.field_stock_quant__product_name
+#: model:ir.model.fields,field_description:sn_wsd_material.field_stock_scrap__product_name
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_mrp_bom_list_material_specification
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_mrp_bom_search_material_specification
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_move_line_detailed_operation_tree_material_specification
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_move_line_operation_tree_material_specification
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_quant_inventory_list_material_specification
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_quant_list_material_specification
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_quant_tree_simple_material_specification
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_scrap_form_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_scrap_list_material_code
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_mrp_bom_line__product_name
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_mrp_excess_return_line__product_name
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_mrp_production__product_name
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_mrp_workorder__product_name
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_line_side_stock__product_name
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_mes_order__product_name
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_meter_pack_record__product_name
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_mrp_bom_form_qty_fraction
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_mrp_bom_line_form_qty_fraction
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_mrp_excess_return_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_mrp_production_form_sn_wsd_mrp
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_mrp_production_list_sn_wsd_mrp
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_mrp_production_sn_segment_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_mrp_workorder_tree_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_wsd_line_side_stock_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_wsd_mes_order_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_wsd_mes_order_kanban
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_wsd_mes_order_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_wsd_mes_order_online_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_wsd_mes_route_check_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_wsd_meter_pack_detail_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_wsd_process_route_drawing_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_wsd_process_route_drawing_list
+#: model:ir.model.fields,field_description:sn_wsd_piece_rate.field_sn_wsd_piece_rate__product_name
+#: model_terms:ir.ui.view,arch_db:sn_wsd_piece_rate.view_sn_wsd_piece_rate_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_piece_rate.view_sn_wsd_piece_rate_tree
+#: model:ir.model.fields,field_description:sn_wsd_plm.field_mrp_eco__product_name
+#: model_terms:ir.ui.view,arch_db:sn_wsd_plm.mrp_eco_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_plm.mrp_eco_view_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_plm.mrp_eco_view_tree
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_order_line__product_name
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_request_allocation__product_name
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_request_line__product_name
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_request_line_make_purchase_order_item__product_name
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_sn_vendor_bill_wizard_line__product_name
+#: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.purchase_order_form_line_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.purchase_order_line_tree_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.purchase_order_line_tree_sub_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.purchase_request_allocation_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.purchase_request_form_line_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.purchase_request_line_form_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.purchase_request_line_make_purchase_order_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.purchase_request_line_tree_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.view_sn_stock_move_billable_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.view_sn_vendor_bill_wizard_form
+#: model:ir.model.fields,field_description:sn_wsd_quality.field_sn_wsd_quality_inspection__product_name
+#: model_terms:ir.ui.view,arch_db:sn_wsd_quality.report_inspection_request_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_quality.view_sn_wsd_quality_inspection_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_quality.view_sn_wsd_quality_inspection_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_quality.view_sn_wsd_quality_inspection_search
+#: model:ir.model.fields,field_description:sn_wsd_quote.field_sn_wsd_quote__product_name
+#: model:ir.model.fields,field_description:sn_wsd_quote.field_sn_wsd_quote_line__product_name
+#: model_terms:ir.ui.view,arch_db:sn_wsd_quote.view_sn_wsd_quote_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_quote.view_sn_wsd_quote_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_quote.view_sn_wsd_quote_search
+#: model:ir.model.fields,field_description:sn_wsd_repair.field_sn_wsd_repair_order__product_name
+#: model_terms:ir.ui.view,arch_db:sn_wsd_repair.view_sn_wsd_repair_order_form
+#: model:ir.model.fields,field_description:sn_wsd_sale.field_sale_order_line__product_name
+#: model_terms:ir.ui.view,arch_db:sn_wsd_sale.view_sale_order_form_line_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_sale.view_sale_order_line_tree_material_code
+#: model:ir.model.fields,field_description:sn_wsd_scrap.field_sn_wsd_scrap_record__product_name
+#: model_terms:ir.ui.view,arch_db:sn_wsd_scrap.view_sn_wsd_scrap_record_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_scrap.view_sn_wsd_scrap_record_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_scrap.view_sn_wsd_scrap_record_search
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_hold__product_name
+#: model:sn.label.element,fixed_text:sn_wsd_stock.label_element_incoming_title_material_name
+#: model:sn.label.element,fixed_text:sn_wsd_stock.label_element_issue_title_material_name
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_move_tree_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_mrp_excess_return_form_move_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_mrp_production_form_move_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_picking_form_material_code
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_operation_detail_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_reception_detail_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_stock_hold_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_stock_hold_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_stock_hold_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_stock_move_operations_material_code
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_transfer_detail_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_other_receipt_detail_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_other_delivery_detail_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_mes_detail_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_manufacture_detail_list
+#: model:ir.model.fields,field_description:sn_wsd_toll.field_sn_toll_loss_line__product_name
+#: model:ir.model.fields,field_description:sn_wsd_toll.field_sn_toll_material_line__product_name
+#: model:ir.model.fields,field_description:sn_wsd_toll.field_sn_toll_order__product_name
+#: model_terms:ir.ui.view,arch_db:sn_wsd_toll.view_sn_toll_loss_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_toll.view_sn_toll_order_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_toll.view_sn_toll_order_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_toll.view_sn_toll_order_search
+#: model:ir.model.fields,field_description:sn_wsd_wip.field_sn_wsd_wip_mes_order_report__product_name
+#: model:ir.model.fields,field_description:sn_wsd_wip.field_sn_wsd_wip_production_overview__product_name
+#: model:ir.model.fields,field_description:sn_wsd_wip.field_sn_wsd_wip_report__product_name
+#: model_terms:ir.ui.view,arch_db:sn_wsd_wip.view_sn_wsd_wip_mes_order_report_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_wip.view_sn_wsd_wip_production_overview_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_wip.view_sn_wsd_wip_production_overview_list
 msgid "Material Name"
 msgstr "物料名称"
 
@@ -13997,3 +14188,23 @@ msgstr ""
 #: code:addons/gamification/models/gamification_badge_user.py:0
 msgid "🎉 You've earned the %(badge)s badge!"
 msgstr "🎉 您获得了 %(badge)s 徽章！"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_move__sn_putaway_location_id
+msgid "Putaway Location"
+msgstr "上架库位"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,help:sn_wsd_stock.field_stock_move__sn_putaway_location_id
+msgid "Storage location the putaway rules of the product send it to when it arrives in the destination location of the move. The goods are actually placed there when the operation is validated, on the lines split per batch."
+msgstr "物料到达该作业的目标库位时，其产品上架规则指定的存放库位。作业验证时货物按标签拆行实际放入该库位。"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_report__putaway_location_id
+msgid "Putaway Location"
+msgstr "上架库位"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,help:sn_wsd_stock_report.field_sn_wsd_stock_balance_report__putaway_location_id
+msgid "Storage location the putaway rules of the product designate in the warehouse of the row: the rack the goods are stored in, while the location column keeps the store the movements are reported on."
+msgstr "该行物料的上架规则在本仓库指定的存放库位：货物实际存放的货架；库位列仍表示流水归集的仓。"

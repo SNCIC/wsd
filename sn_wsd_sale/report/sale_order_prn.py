@@ -73,8 +73,8 @@ PRINTABLE_MM = 116
 
 # Bands of the sheet, in millimetres from the top of the form. The template
 # keeps no top margin of its own: the printer already leaves 6 mm, and the whole
-# sheet has to end above PRINTABLE_MM. The item rows give 70 mm and the total
-# row 8.5 mm, which leaves the signature line at 111.5 mm, inside the band the
+# sheet has to end above PRINTABLE_MM. The item rows give 63 mm and the total
+# row 9 mm, which leaves the signature line at 110 mm, inside the band the
 # printer reaches.
 TITLE_MM = 2
 META_MM = 12
@@ -82,10 +82,9 @@ SUMMARY_MM = 19
 TABLE_TOP_MM = 24
 HEAD_HEIGHT_MM = 5.5
 ITEM_HEIGHT_MM = 9
-# Two total rows under the item rows: the total quantity, then the total amount
-# with its capitals, as the finance form shows them.
-TOTAL_HEIGHT_MM = 6.5
-TOTAL_ROWS = 2
+# One total row under the item rows: the quantity of the order. The sheet shows
+# no money, and the row reads as one more item row above the signature line.
+TOTAL_HEIGHT_MM = 9
 SIGNATURE_MM = 110
 CELL_PADDING_MM = 1.5
 META_DATE_MM = 105
@@ -114,20 +113,17 @@ RULE_DOTS = 2
 # Columns of the item table: share of the width, header message. The headers are
 # translated with the language of the user, so the sheet follows the interface.
 COLUMNS = (
-    (0.05, 'No.'),
-    (0.20, 'Product Name'),
-    (0.24, 'Specification'),
-    (0.06, 'Unit'),
+    (0.04, 'No.'),
+    (0.16, 'Material Code'),
+    (0.22, 'Product Name'),
+    (0.27, 'Specification'),
+    (0.05, 'Unit'),
     (0.08, 'Quantity'),
-    (0.10, 'Unit Price'),
-    (0.13, 'Amount'),
-    (0.14, 'Remark'),
+    (0.18, 'Remark'),
 )
-# Columns the cells of the total rows line up with, so that the rows read under
-# the columns above them.
-TOTAL_QUANTITY_COLUMN = 4
-TOTAL_AMOUNT_COLUMN = 6
-TOTAL_WORDS_COLUMN = 2
+# Column the cells of the total row line up with, so that the row reads under
+# the column above it.
+TOTAL_QUANTITY_COLUMN = 5
 
 # Columns per ESC * command: 576 bytes of graphics data, well inside the line
 # buffer of the printer.
@@ -315,7 +311,7 @@ def _draw_band(order, rows, is_last, page, page_count):
     table_top = _mm(TABLE_TOP_MM)
     head_bottom = table_top + _mm(HEAD_HEIGHT_MM)
     body_bottom = head_bottom + _mm(ITEM_HEIGHT_MM) * ITEM_ROWS
-    total_height = _mm(TOTAL_HEIGHT_MM) * TOTAL_ROWS if is_last else 0
+    total_height = _mm(TOTAL_HEIGHT_MM) if is_last else 0
     table_bottom = body_bottom + total_height
 
     columns = _column_bounds(left, right)
@@ -357,12 +353,11 @@ def _draw_band(order, rows, is_last, page, page_count):
                     + _mm(ITEM_HEIGHT_MM) // 2)
         values = (
             str(row['sequence']),
+            row['product_code'],
             row['product_name'],
             row['material_specification'],
             row['uom'],
             row['quantity'],
-            row['unit_price'],
-            row['amount'],
             row['note'],
         )
         for index, value in enumerate(values):
@@ -371,30 +366,16 @@ def _draw_band(order, rows, is_last, page, page_count):
                        column_widths[index], item_lines)
 
     if is_last:
-        # Two total rows: the quantity, then the amount with its capitals, read
-        # from the total of the order rather than from the band.
+        # One total row: the quantity, read from the total of the order rather
+        # than from the band. The sheet shows no money.
         totals = order._sn_get_dot_matrix_totals()
         quantity_y = body_bottom + _mm(TOTAL_HEIGHT_MM) // 2
-        amount_y = quantity_y + _mm(TOTAL_HEIGHT_MM)
-        draw.line([(left, body_bottom + _mm(TOTAL_HEIGHT_MM)),
-                   (right, body_bottom + _mm(TOTAL_HEIGHT_MM))],
-                  fill=INK, width=_rule(VERTICAL_DPI))
         draw.text((left + _mm(CELL_PADDING_MM), quantity_y),
-                  translate('Quantity Total'), font=body, fill=INK,
+                  translate('Total Quantity'), font=body, fill=INK,
                   anchor='lm')
         draw.text(
             (columns[TOTAL_QUANTITY_COLUMN + 1] - _mm(CELL_PADDING_MM),
              quantity_y), _clean(totals['quantity']),
-            font=body, fill=INK, anchor='rm')
-        draw.text((left + _mm(CELL_PADDING_MM), amount_y),
-                  translate('Total Amount'), font=body, fill=INK, anchor='lm')
-        draw.text(
-            (columns[TOTAL_WORDS_COLUMN] + _mm(CELL_PADDING_MM), amount_y),
-            _clean(totals['amount_in_words']), font=small, fill=INK,
-            anchor='lm')
-        draw.text(
-            (columns[TOTAL_AMOUNT_COLUMN + 1] - _mm(CELL_PADDING_MM),
-             amount_y), _clean(totals['amount']),
             font=body, fill=INK, anchor='rm')
 
     sign_y = _mm(SIGNATURE_MM)

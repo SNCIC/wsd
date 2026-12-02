@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Actions of the order details list: the sales staff selects the lines
+         to ship and asks for a delivery notice or a transfer notice. The
+         action is bound to the list, so it is offered in the selection box
+         next to the standard actions, like the "Create Invoices" button of
+         the order list. -->
+    <record id="action_sn_create_delivery_notice" model="ir.actions.server">
+        <field name="name">Create Delivery Notice</field>
+        <field name="model_id" ref="sale.model_sale_order_line"/>
+        <field name="binding_model_id" ref="sale.model_sale_order_line"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_sn_create_delivery_notice()</field>
+    </record>
+
+    <record id="action_sn_create_transfer_notice" model="ir.actions.server">
+        <field name="name">Create Transfer Notice</field>
+        <field name="model_id" ref="sale.model_sale_order_line"/>
+        <field name="binding_model_id" ref="sale.model_sale_order_line"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_sn_create_transfer_notice()</field>
+    </record>
+
+    <!-- Both notices are created from the order details: the buttons of the
+         list header hand the selection to the wizards. The quantity still to
+         deliver is shown next to the ordered quantity, which is what the
+         sales staff filters the list on before selecting the lines. -->
+    <record id="view_sn_sale_detail_list_notice_buttons" model="ir.ui.view">
+        <field name="name">sale.order.line.sale.detail.list.notice.buttons</field>
+        <field name="model">sale.order.line</field>
+        <field name="inherit_id" ref="sn_wsd_sale.view_sn_sale_detail_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <header>
+                    <button name="%(sn_wsd_notice.action_sn_create_delivery_notice)d"
+                            type="action" string="Create Delivery Notice"/>
+                    <button name="%(sn_wsd_notice.action_sn_create_transfer_notice)d"
+                            type="action" string="Create Transfer Notice"/>
+                </header>
+            </xpath>
+            <xpath expr="//list/field[@name='qty_delivered']" position="after">
+                <field name="qty_to_deliver" string="To Deliver"
+                       optional="show"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

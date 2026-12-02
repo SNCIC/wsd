@@ -157,6 +157,18 @@ class ResPartner(models.Model):
     _kingdee_number_field = "ref"
     _kingdee_query_fields = KINGDEE_CUSTOMER_FIELDS
     _kingdee_value_map = KINGDEE_CUSTOMER_VALUE_MAP
+    # A contact is often shared by the companies of a group (one customer called by
+    # both), and the catalogue of this database was built that way: an import may
+    # still adopt a partner without company rather than duplicating it. A partner
+    # bound to a company stays unreachable from the other one, as on every model.
+    _kingdee_share_company_records = True
+
+    # Two companies may push to two Kingdee accounts, whose customer files are
+    # independent: the same number can exist in both, so uniqueness is per company.
+    _kingdee_number_unique = models.Constraint(
+        "UNIQUE(company_id, kingdee_number)",
+        "The Kingdee number must be unique per company.",
+    )
     _kingdee_form_fields = {
         SUPPLIER_FORM_ID: {
             "number": "kingdee_supplier_number",
@@ -301,6 +313,10 @@ class ResPartner(models.Model):
         """
         partners = super().create(vals_list)
         for partner in partners:
+            if not partner.company_id:
+                # A customer belongs to a company: its Kingdee account is the one of
+                # that company, and a shared partner could not be pushed anywhere.
+                partner.company_id = self.env.company.id
             if not partner._kingdee_is_customer():
                 continue
             number = partner._kingdee_allocate_number()
@@ -404,8 +420,15 @@ class ResPartner(models.Model):
     # Kingdee hooks
     # ------------------------------------------------------------------
     def _kingdee_number(self):
-        """Customer number: the Kingdee customer number, else the partner reference."""
+        """Number of the partner in the object the run targets.
+
+        A customer is identified by its customer number and a vendor by its supplier
+        number; both fall back to the partner reference, which is where the imported
+        catalogues keep the number of either role.
+        """
         self.ensure_one()
+        if self._kingdee_active_form() == SUPPLIER_FORM_ID:
+            return (self.kingdee_supplier_number or self.ref or "").strip()
         return (self.kingdee_number or self.ref or "").strip()
 
     def _kingdee_check_ready(self):
@@ -420,6 +443,9 @@ class ResPartner(models.Model):
         checking it here shows an actionable message instead of the Kingdee one.
         """
         self.ensure_one()
+        if self._kingdee_active_form() == SUPPLIER_FORM_ID:
+            # A vendor carries no salesman and no sales department.
+            return
         client = self.env["sn.wsd.kingdee.client"]
         missing = []
         if not self._kingdee_salesman(client):
@@ -441,13 +467,10 @@ class ResPartner(models.Model):
                 or client.get_setting("customer_sales_dept_number"))
 
     def _kingdee_payload(self, client):
-        """Return the customer Save payload.
-
-        Header fields are sent flat, and only the fields this account accepts are
-        sent: the three the metadata marks as mandatory (FName, FCreateOrgId,
-        FTRADINGCURRID) plus the two the account requires (FSELLER, FSALDEPTID).
-        """
+        """Return the Save payload of the object the run targets."""
         self.ensure_one()
+        if self._kingdee_active_form() == SUPPLIER_FORM_ID:
+            return self._kingdee_supplier_payload(client)
         number = self._kingdee_number()
         currency = ((self.kingdee_currency_number or "").strip()
                     or client.get_setting("customer_currency_number"))
@@ -464,7 +487,45 @@ class ResPartner(models.Model):
         sales_dept = self._kingdee_sales_dept(client)
         if sales_dept:
             payload["FSALDEPTID"] = {"FNumber": sales_dept}
+        master_id = (self.kingdee_master_id or "").strip()
+        if master_id.isdigit():
+            # An update is matched by the internal id of the account.
+            payload["FCUSTID"] = int(master_id)
         return payload
+
+    def _kingdee_supplier_payload(self, client):
+        """Return the vendor Save payload.
+
+        The account metadata marks ``FName``, ``FCreateOrgId``, ``FUseOrgId`` and the
+        settlement currency of the finance block (``FFinanceInfo.FPayCurrencyId``) as
+        mandatory. The location block is left out: its fields are mandatory inside the
+        block only, and an address this account accepts is not one an Odoo contact
+        necessarily carries (same rule as the phone of a customer).
+        """
+        self.ensure_one()
+        number = self._kingdee_number()
+        currency = ((self.kingdee_currency_number or "").strip()
+                    or client.get_setting("customer_currency_number")
+                    or "PRE001")
+        return {
+            "FCreateOrgId": {"FNumber": client.get_default_org("create")},
+            "FUseOrgId": {"FNumber": client.get_default_org("use")},
+            "FNumber": number,
+            "FName": (self.name or "").strip() or number,
+            "FFinanceInfo": {"FPayCurrencyId": {"FNumber": currency}},
+            **({"FSupplierId": int(self.kingdee_supplier_master_id)}
+               if (self.kingdee_supplier_master_id or "").strip().isdigit() else {}),
+        }
+
+    def _kingdee_unlink_targets(self):
+        """A partner may hold a customer record and a vendor record in the account."""
+        self.ensure_one()
+        targets = []
+        if (self.kingdee_number or "").strip():
+            targets.append((CUSTOMER_FORM_ID, self.kingdee_number, self.company_id))
+        if (self.kingdee_supplier_number or "").strip():
+            targets.append((SUPPLIER_FORM_ID, self.kingdee_supplier_number, self.company_id))
+        return targets
 
     @api.model
     def _kingdee_target_domain(self, form_id=None):
@@ -724,3 +785,24 @@ class ResPartner(models.Model):
             return self._kingdee_notify(_("Kingdee"), _(
                 "Push to Kingdee: every customer is already in sync."))
         return partners.action_kingdee_save()
+
+    @api.model
+    def _kingdee_push_suppliers(self, filter_string="", limit=0, dry_run=False):
+        """Save the vendors that can be identified and are not in sync yet.
+
+        Same rules as the customer run: one bounded batch per call, and only the
+        partners that **are** vendors (see ``_kingdee_target_domain()``). The whole
+        batch runs with the vendor object in the context, so the payload and the
+        fields the result is written to are the vendor ones.
+        """
+        partners = self.search(
+            self._kingdee_target_domain(SUPPLIER_FORM_ID)
+            + [("kingdee_supplier_state", "in", KINGDEE_PENDING_STATES)],
+            limit=limit or PUSH_BATCH_LIMIT, order="id")
+        if dry_run:
+            return self._kingdee_notify(_("Kingdee"), _(
+                "Preview push to Kingdee: %s vendor(s) to send.") % len(partners))
+        if not partners:
+            return self._kingdee_notify(_("Kingdee"), _(
+                "Push to Kingdee: every vendor is already in sync."))
+        return partners.with_context(kingdee_form_id=SUPPLIER_FORM_ID).action_kingdee_save()

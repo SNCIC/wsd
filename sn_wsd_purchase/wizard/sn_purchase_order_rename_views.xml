@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Renumbering of a confirmed purchase order: the wizard shows the
+         current reference, takes the new one and optionally follows the
+         source reference on the receipts and the vendor bills. -->
+    <record id="view_sn_purchase_order_rename_form" model="ir.ui.view">
+        <field name="name">sn.purchase.order.rename.form</field>
+        <field name="model">sn.purchase.order.rename</field>
+        <field name="arch" type="xml">
+            <form string="Change Number">
+                <group>
+                    <field name="order_id"/>
+                    <field name="current_name"/>
+                    <field name="new_name" autofocus="1"/>
+                    <field name="update_references"/>
+                </group>
+                <footer>
+                    <button name="action_apply" string="Apply" type="object"
+                            class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

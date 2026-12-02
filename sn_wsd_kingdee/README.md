@@ -25,6 +25,10 @@
   `BD_STOCK` 仓库（落为内部库位：Odoo 仓库的短名只有 5 字符，装不下账套的 `02.01禁用`）、
   `BD_BatchMainFile` 批号主档（必须有物料，否则明确报错）、`BD_Empinfo` 员工与 `HR_ORG_HRPOST` 岗位
   （部门/岗位按金蝶编码解析，解析不到就留空）、`BD_BANK` 银行（按名称认领）
+- 物料清单（`ENG_BOM`）出站：按 `<父项物料编码>_V<主>.<次>` 编号，整棵树随表头一次 Save；**存档即禁用**——
+  BOM 在 Odoo 被存档（人工存档，或 ECO 升版时废弃旧版本）后，金蝶侧走 `Forbid` 操作把该版本置为禁用
+  （`FForbidStatus`），取消存档再 `Enable` 反禁用。禁用状态与单据状态（`FDocumentStatus`）相互独立，
+  所以表单单独显示“金蝶已禁用”，列表的“金蝶状态”在禁用后依旧是“已审核”；也可在 Kingdee 页签手动禁用/反禁用
 - 物料推送的单位不再只靠设置页的默认值：按 **物料上的编码 → 产品自身单位的金蝶编码 → 设置页**
   三级取值。物料级优先是为了**不改动账套里已有物料的单位**；产品单位这一级才是替代硬编码的那一级
 - 新单据只需实现字段映射与 payload（`_kingdee_number()` / `_kingdee_payload()`），状态、动作、
@@ -246,7 +250,7 @@ systemctl start odoo19
 | 内部参考等于物料编码，但该产品已对接 **另一个** 金蝶编码 | **拒绝** 并报错，不新建（计入「失败」） |
 | 以上都不中 | **新建** |
 | 金蝶已禁用（`FForbidStatus = B`） | 默认**跳过**（不会归档 Odoo 产品） |
-| `Kingdee Number` 相同的两条 | 由数据库 `UNIQUE(kingdee_number)` 兜底，插不进去 |
+| `Kingdee Number` 相同的两条 | 由数据库 `UNIQUE(company_id, kingdee_number)` 兜底，同公司内插不进去 |
 
 > ⚠️ **唯一的重复风险是「内部参考没填」。** 匹配键是物料编码，**不是名称**：若 Odoo 里已有的产品
 > 内部参考为空（或填的不是金蝶编码），导入会为这些物料**新建**产品，结果是同名的两条。
@@ -266,7 +270,47 @@ systemctl start odoo19
 - 打开某条日志可看到完整的请求/响应报文与错误信息
 - 通过“关联记录”列或 `Open Related Record` 按钮跳回对应产品
 
-### 5）启用定时刷新（可选）
+### 5）多公司：两个公司，两个账套
+
+数据库里有两个公司时，**每个公司必须绑定它自己的账套**（`设置 → Kingdee → 账套` 的 `Companies`）：
+
+- 账套行的 `Companies` 是**必填**的。调用前会校验「当前公司是否绑定了账套」，没有绑定直接报错，
+  **不会**再退回系统参数（`ir.config_parameter`）里那套凭据——那等于借用另一个公司的账套，
+  会把自己的数据写进错误的数据中心。
+- 只有在**全库只有一个账套行**时（旧库尚未拆分账套），无公司的账套行才作为该库的全局配置生效。
+- 同步日志（`Kingdee → Sync Logs`）新增 **Kingdee Account** 列与分组，每次调用都能回答
+  “这条记录去了哪个账套”，不必只看公司。
+- 同一物料/客户编码在两个公司是**两条独立记录**：导入只在当前公司内匹配
+  （`_kingdee_company_domain()`），不会“认领”另一个公司的同编码记录；
+  共享（`company_id` 为空）的记录默认也不参与匹配，只有客户（`res.partner`）例外。
+- 新物料的号段分配（`_kingdee_allocate_number()`）按公司计数并加公司维度的锁，
+  两个公司各自的流水互不影响。
+
+### 6）物料对账（Audit / Reconcile）
+
+产品列表的 `动作` 菜单新增两项（仅系统管理员）：
+
+| 动作 | 作用 |
+| :--- | :--- |
+| `Kingdee: Compare Materials` | **只读**对账：读取当前公司账套的全部物料，逐条比较 规格型号 / 助记码 / 物料分组 / 物料类别 / 计量单位 / 物料属性，报告「不一致 / 本库没有 / 账套中已无该编码」的条数与样例 |
+| `Kingdee: Reconcile Materials` | 对**选中的**物料按账套重新读取并对齐（不新建产品）；只写账套拥有的那几项 |
+
+整本目录对齐（一次性维护，从服务器 shell 执行，避免一个网页请求跑十几分钟）：
+
+```bash
+/opt/odoo/venv/bin/python /opt/odoo/odoo19/odoo-bin shell -c /etc/odoo/odoo-erp.conf -d odoo_erp --no-http <<'PY'
+company = env["res.company"].search([("name", "like", "中南")], limit=1)
+model = env["product.template"].with_company(company)
+print(model._kingdee_audit_materials(sample=20))
+print(model._kingdee_reconcile_materials(commit_every=200))
+PY
+```
+
+`_kingdee_reconcile_materials()` 不新建产品：账套里有、本库没有的物料只在对账报告里列出来，
+由人来决定是否导入。账套里**已禁用**的物料同样会对齐字段（只读它的分组/类别/单位/属性，
+不会归档也不会重新启用产品）。
+
+### 7）启用定时刷新（可选）
 
 1. 在 `设置 → Kingdee` 勾选 `Scheduled Material Refresh` 并保存
 2. 进入 `设置 → 技术 → 计划任务`，找到 `Kingdee: refresh linked materials`，把“有效”打开
@@ -275,7 +319,13 @@ systemctl start odoo19
 ## 已知边界
 
 - 已实现物料（`BD_MATERIAL`）与客户（`BD_Customer`）。其它单据（销售订单、采购订单、生产订单等）按 `docs/kingdee-接入SOP.md` 走一遍，再复用 `sn.wsd.kingdee.client` 的方法：`save` / `batch_save` / `bill_action` / `execute_bill_query` / `bill_query` / `iter_bill_query` / `view` / `get_sys_report_data` / `execute`，把 `FormId` 与字段换成目标单据即可；分页一律用 `iter_bill_query()`，因为金蝶的 `TopRowCount` 是绝对终止行号（须为 `StartRow + Limit`），写成页大小会让第二页之后的数据错乱
-- **推送字段为最小集** （`FCreateOrgId` / `FUseOrgId` / `FNumber` / `FName` / 计量单位 7 项 / 可选 `FMaterialGroup`）。计量单位取 `Material Unit`（默认 `001`），可用物料的 `Kingdee Unit` 覆盖；**账套版**元数据里 `BD_MATERIAL` 另有 35 个「必录」字段（`FErpClsID` 物料属性、`FCategoryID` 物料类别、`FStandHourUnitId` 工时单位、`FInvPtyId` 辅助属性等；**平台版多标了 `FMaterialGroup`**，账套版并未标它必录），WebAPI 会给出默认值，如需按管控口径推送请在 `product.template._kingdee_prepare_save()` 中补齐
+- **物料分组由同步控制台的 `Material Groups` 行维护**（`product.category`，读的是 `BD_MATERIAL` 的
+  `FMaterialGroup`：账套里分组不是独立业务对象，`BD_MATERIALGROUP` 会报「业务对象不存在」）。分类名按
+  `<分组编码>(<分组名>)`，分组编码存在 `kingdee_group_number`；新建一个分组会连带补建它的上级
+  （`B.53.001` → `B.53` → `B`），已存在但挂错父级的分类会被放回编码隐含的父级。**运行前先切到该账套对应的公司**：
+  分类挂在各公司的目录根下。物料导入遇到 Odoo 还没有的分组时，也按同样的规则建分类再挂产品，
+  所以新增分组不会再落在根节点上
+- **推送字段为最小集** （`FCreateOrgId` / `FUseOrgId` / `FNumber` / `FName` / 计量单位 7 项 / 可选 `FMaterialGroup`）。计量单位取 `Material Unit`（默认 `001`），可用物料的 `Kingdee Unit` 覆盖；**账套版**元数据里 `BD_MATERIAL` 另有 35 个「必录」字段（`FErpClsID` 物料属性、`FCategoryID` 物料类别、`FStandHourUnitId` 工时单位、`FInvPtyId` 辅助属性等；**平台版多标了 `FMaterialGroup`**，账套版并未标它必录），WebAPI 会给出默认值，如需按管控口径推送请在 `product.template._kingdee_prepare_save()` 中补齐。**账套里已存在的物料只发本记录自己的值**：空的分类 / 分组 / 物料属性 / 单位不再回落到设置里的默认值（那会改掉账套里真实物料的分类、分组与单位，账套对已审核物料的单位会直接拒绝），默认值只用于**新建**物料；推送前若物料还没有金蝶内码，会先用 `View` 读回内码再 Save，不再每次都当作新建而报“已存在相同编码”
 - 金蝶报表类接口（科目余额表、库存报表等）需要**先在金蝶中保存查询方案**，把方案 ID 放进请求参数
 - 金蝶 SDK 内部使用 `verify=False` 并关闭了 `InsecureRequestWarning`，即不校验服务端证书
 - SDK 实例按凭据缓存复用会话（含 Cookie），非线程安全，多线程下共用同一实例存在竞态；如需更高并发请自行在客户端层加锁
@@ -294,3 +344,10 @@ systemctl start odoo19
 - 客户侧：账套元数据把 `FTTel`（联系人子实体 `FT_BD_CUSTCONTACT`）标为必录，但**实测不强制** ——
   不传联系人子实体照样能保存成功（全量 349 条现网客户的 `FTTel` 均为空）。因此本模块的客户
   payload 不含联系人子实体。验证脚本：`tools/try_save_customer.py`
+- **BOM 的存档与禁用是一对操作，不是一次 Save**：`active` 不在 `_kingdee_watched_fields()` 里，
+  存档不会重发 Save，而是调用 `Forbid`/`Enable`（`ExcuteOperation`）。禁用**不受控制台“自动推送”开关约束**
+  （那个开关管的是账套读取的字段，存档不在其中）：只要金蝶连接可用，存档即同步禁用，
+  否则废弃版本会一直在账套里保持启用。发之前先查 `FForbidStatus`，
+  已是目标状态就跳过，所以重复存档、手工在账套里禁用过、ECO 多次升版都不会报“未禁用不能反禁用”；
+  已被金蝶引用的 BOM 被账套拒绝时，金蝶原文会写进“金蝶消息”并按退避策略重试，重试走的也是 `Forbid`
+  而不是 Save。**金蝶已禁用的 BOM 默认不导入**（与暂存单据一样跳过），避免把废弃版本重新激活

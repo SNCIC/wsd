@@ -1,6 +1,7 @@
 from collections import defaultdict
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 # Kinds of operation a stock move belongs to, in the order the detail reports
 # list them. The kind is read from the operation type of the transfer: the
@@ -36,6 +37,10 @@ SN_OPERATION_KINDS = [
     ('mes_over_pick', 'Material Over-pick'),
     ('mes_fg_receipt', 'Finished Goods Receipt'),
 ]
+
+# Documents of one print job: the print bridge hands the buffer of a job to the
+# spooler as a whole, the same limit as the print controllers of sn_wsd_prn.
+SN_PRINT_MAX_DOCUMENTS = 50
 
 
 class StockMove(models.Model):
@@ -129,15 +134,13 @@ class StockMove(models.Model):
         readonly=True,
         store=True,
     )
-    product_code = fields.Char(
-        related='product_id.default_code',
-        string='Material Code',
+    sn_picking_print_count = fields.Integer(
+        related='picking_id.sn_prn_print_count',
+        string='Print Count',
         readonly=True,
-    )
-    product_name = fields.Char(
-        related='product_id.name',
-        string='Material Name',
-        readonly=True,
+        help='Number of times the document of the line has been printed. The '
+             'counter belongs to the document, so the reports print it once '
+             'per document.',
     )
     sn_lot_names = fields.Char(
         string='Batches',
@@ -222,6 +225,15 @@ class StockMove(models.Model):
         help='Internal location whose stock the difference of the inventory '
              'loss or gain was booked on.',
     )
+    sn_putaway_location_id = fields.Many2one(
+        'stock.location',
+        string='Putaway Location',
+        compute='_compute_sn_putaway_location_id',
+        help='Storage location the putaway rules of the product send it to '
+             'when it arrives in the destination location of the move. The '
+             'goods are actually placed there when the operation is '
+             'validated, on the lines split per batch.',
+    )
 
     @api.depends('picking_id', 'reference', 'date')
     def _compute_sn_inventory_session(self):
@@ -251,6 +263,23 @@ class StockMove(models.Model):
                 move.sn_inventory_stock_location_id = move.location_id
             else:
                 move.sn_inventory_stock_location_id = False
+
+    @api.depends('product_id', 'location_dest_id')
+    def _compute_sn_putaway_location_id(self):
+        """Storage location the putaway rules of each product designate.
+
+        The core putaway reads its rules on the destination location of the
+        move, which is the stock area of the warehouse for a reception, and
+        applies them on the move lines when they are assigned: the move keeps
+        the stock area and the lines get the rack. The report shows the rack
+        the rules of the product designate, not the lines, so that a move
+        split per batch still shows one location.
+        """
+        rules = self.env['stock.putaway.rule']
+        for arrival, moves in self.grouped('location_dest_id').items():
+            targets = rules._sn_get_putaway_targets(moves.product_id, arrival)
+            for move in moves:
+                move.sn_putaway_location_id = targets.get(move.product_id.id)
 
     @api.depends('picking_type_id', 'picking_type_id.warehouse_id.reception_steps')
     def _compute_sn_reception_step(self):
@@ -430,6 +459,38 @@ class StockMove(models.Model):
                 'view_mode': 'form',
             }
         return self.action_open_reference()
+
+    def _sn_get_mes_issue_prn_pickings(self):
+        """Documents printed from a selection of material issue lines.
+
+        The detail reports list the lines of the documents, so a selection
+        carries several lines of the same transfer: the sheet is printed once
+        per document, and the print count of each document advances by one. A
+        cancelled document is left out, as on its form, where the print
+        buttons are hidden.
+        """
+        pickings = self.mapped('picking_id').filtered(
+            lambda picking: picking.sn_prn_mes_issue
+            and picking.state != 'cancel')
+        if not pickings:
+            raise UserError(_(
+                'Select the lines of at least one material issue document.'))
+        if len(pickings) > SN_PRINT_MAX_DOCUMENTS:
+            raise UserError(_(
+                'One print job takes at most %(limit)s documents: the '
+                'selection holds %(count)s. Split the selection.',
+                limit=SN_PRINT_MAX_DOCUMENTS, count=len(pickings)))
+        return pickings
+
+    def sn_action_print_mes_issue_prn(self):
+        """Download the material issue sheets of the selected documents."""
+        pickings = self._sn_get_mes_issue_prn_pickings()
+        return pickings.action_print_mes_issue_prn()
+
+    def sn_action_print_mes_issue_detail_prn(self):
+        """Download the detailed material issue sheets of the documents."""
+        pickings = self._sn_get_mes_issue_prn_pickings()
+        return pickings.action_print_mes_issue_detail_prn()
 
     @api.depends('production_id', 'raw_material_production_id')
     def _compute_sn_production_id(self):

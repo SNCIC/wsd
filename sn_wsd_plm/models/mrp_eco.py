@@ -265,6 +265,14 @@ class MrpEco(models.Model):
         'Show Apply Change', compute='_compute_allow_apply_change')
 
     product_tmpl_id = fields.Many2one('product.template', "Product", check_company=True, index='btree_not_null')
+    product_code = fields.Char(
+        string='Material Code', related='product_tmpl_id.default_code',
+        readonly=True,
+    )
+    product_name = fields.Char(
+        string='Material Name', related='product_tmpl_id.name',
+        readonly=True,
+    )
     production_id = fields.Many2one(
         'mrp.production', string='Manufacturing Orders', readonly=True, copy=False, index='btree_not_null')
     type = fields.Selection(selection=_get_type_selection, string='Apply on',

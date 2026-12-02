@@ -704,6 +704,8 @@ class QualityInspection(models.Model):
     operation_id = fields.Many2one('mrp.routing.workcenter', string='Operation', check_company=True, index=True)
     production_line_id = fields.Many2one('sn.mrp.production.line', string='Production Line', check_company=True, index=True)
     product_id = fields.Many2one('product.product', string='Product', check_company=True, index=True)
+    product_code = fields.Char(string='Material Code', related='product_id.default_code', readonly=True)
+    product_name = fields.Char(string='Material Name', related='product_id.name', readonly=True)
     product_tmpl_id = fields.Many2one(related='product_id.product_tmpl_id', string='Product Template', store=True, readonly=True)
     material_specification = fields.Char(string='Material Specification', related='product_id.material_specification')
     picking_id = fields.Many2one('stock.picking', string='Transfer', check_company=True, index=True)

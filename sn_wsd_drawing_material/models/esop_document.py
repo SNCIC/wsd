@@ -101,6 +101,10 @@ class SnWsdEsopDocument(models.Model):
         string='Product Name',
         compute='_compute_product_info',
     )
+    product_code = fields.Char(
+        string='Material Code',
+        compute='_compute_product_info',
+    )
     product_board_side = fields.Selection(
         BOARD_SIDE_SELECTION,
         string='Board Side Type',
@@ -156,6 +160,7 @@ class SnWsdEsopDocument(models.Model):
                     limit=1,
                 )
             document.product_id = product
+            document.product_code = product.default_code or False
             document.product_name = product.product_tmpl_id.name or False
             document.product_board_side = product.x_board_side or False
             document.product_specification = \

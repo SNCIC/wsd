@@ -5,8 +5,9 @@ import logging
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
-from .kingdee_client import MATERIAL_FORM_ID
+from .kingdee_client import MATERIAL_FORM_ID, KingdeeAuthenticationError
 from .kingdee_sync_mixin import KINGDEE_PENDING_STATES
+from .product_category import KINGDEE_INVENTORY_CATEGORY_SELECTION
 
 _logger = logging.getLogger(__name__)
 
@@ -76,6 +77,8 @@ MATERIAL_FIELD_ENTITY = {
     "FStandHourUnitId": "SubHeadEntity5",
     "FBackFlushType": "SubHeadEntity5",
     "FFirstQCControlType": "SubHeadEntity6",
+    # 品牌 of the 零售特性 block, a reference to the account brand master.
+    "FComBrandId_CMK": "FSubHeadEntity",
 }
 
 # ---------------------------------------------------------------------------
@@ -91,6 +94,7 @@ KINGDEE_MATERIAL_FIELDS = (
     "FNumber",
     "FName",
     "FSpecification",
+    "FMnemonicCode",
     "FDocumentStatus",
     "FForbidStatus",
     "FErpClsID",
@@ -116,6 +120,7 @@ KINGDEE_MATERIAL_VALUE_MAP = {
     "FBaseUnitId.FNumber": "kingdee_unit_number",
     "FBaseUnitId.FName": "kingdee_unit_name",
     "FSpecification": "material_specification",
+    "FMnemonicCode": "mnemonic_code",
 }
 
 # Values every imported material gets on top of the mapping: the catalogue is
@@ -165,9 +170,17 @@ class ProductTemplate(models.Model):
     _kingdee_value_map = KINGDEE_MATERIAL_VALUE_MAP
     _kingdee_number_field = "default_code"
 
+    # Two companies may push to two Kingdee accounts, whose catalogues are
+    # independent: the same number can exist in both, so uniqueness is per company.
+    _kingdee_number_unique = models.Constraint(
+        "UNIQUE(company_id, kingdee_number)",
+        "The Kingdee number must be unique per company.",
+    )
+
     kingdee_material_group = fields.Char(
         string="Kingdee Material Group", copy=False,
-        help="Optional material group number (FMaterialGroup) applied when saving to Kingdee.",
+        help="Material group number (FMaterialGroup) applied when saving to Kingdee. "
+             "When empty the group of the product category is used.",
     )
     kingdee_number_segment = fields.Selection(
         [(str(digit), str(digit)) for digit in range(10)],
@@ -190,10 +203,12 @@ class ProductTemplate(models.Model):
         help="Kingdee material type (FErpClsID): 1 purchased, 2 self-made, 3 subcontract "
              "(the options of the account). The default from Settings is used when empty.",
     )
-    kingdee_category_number = fields.Char(
+    kingdee_category_number = fields.Selection(
+        KINGDEE_INVENTORY_CATEGORY_SELECTION,
         string="Kingdee Material Category", copy=False,
-        help="Kingdee material category number (FCategoryID), e.g. CHLB05_SYS (产成品) or "
-             "CHLB03_SYS (自制半成品). The default from Settings is used when empty.",
+        help="Kingdee inventory category number (FCategoryID), e.g. CHLB05_SYS (产成品) "
+             "or CHLB03_SYS (自制半成品). When empty the inventory category of the "
+             "product category is used, then the default from Settings.",
     )
     kingdee_category_name = fields.Char(
         string="Kingdee Category Name", copy=False, readonly=True,
@@ -240,48 +255,114 @@ class ProductTemplate(models.Model):
                 or (self.uom_id.kingdee_number or "").strip()
                 or client.get_unit_number())
 
+    def _kingdee_group_number(self):
+        """Material group (``FMaterialGroup``) the material is filed under.
+
+        The Odoo catalogue mirrors the group tree, so the category is the source of
+        the group: a product whose own ``kingdee_material_group`` is empty takes the
+        group its category stands for. That is what lets a material created from the
+        product form be numbered and filed without anybody copying the number into
+        the Kingdee tab.
+        """
+        self.ensure_one()
+        group = (self.kingdee_material_group or "").strip()
+        if group:
+            return group
+        return self.categ_id._kingdee_effective_group_number() if self.categ_id else ""
+
+    def _kingdee_category_code(self):
+        """Inventory category (``FCategoryID``) sent with the material.
+
+        Own value first, then the one its category carries (or inherits from the
+        group above it). Both are the account's values: the Odoo category is seeded
+        from the materials of the group, never guessed from the group number.
+        """
+        self.ensure_one()
+        code = (self.kingdee_category_number or "").strip()
+        if code:
+            return code
+        return (self.categ_id._kingdee_effective_category_number()
+                if self.categ_id else "")
+
     def _kingdee_payload(self, client):
         """Return the material Save payload.
 
         Header fields are sent flat, the group fields are nested under the entity
         the metadata declares for them; see ``MATERIAL_FIELD_ENTITY``.
+
+        A material the account already holds (it carries a Kingdee number or id) only
+        receives the values this record owns. The defaults of Settings are what a
+        **new** material is created with; sending them over an existing one changes
+        its category, group, type or unit in the account, which the account may accept
+        silently (its classification no longer matches) or refuse once the material has
+        transactions. An empty value of an existing material is therefore left out of
+        the payload instead of being replaced by a default.
         """
         self.ensure_one()
         number = self._kingdee_number()
-        # Kingdee requires the unit fields on a material: they are what links it
+        master_id = (self.kingdee_master_id or "").strip()
+        existing = bool((self.kingdee_number or "").strip() or master_id)
+        # Kingdee requires the unit fields on a new material: they are what links it
         # to BD_UNIT. The same unit is applied to the base, store, purchase and
         # sale fields unless the product overrides it.
-        unit = self._kingdee_unit(client)
-        erp_cls = ((self.kingdee_erp_cls_id or "").strip()
-                   or client.get_setting("erp_cls_id"))
-        category = ((self.kingdee_category_number or "").strip()
-                    or client.get_setting("category_number"))
-        group = ((self.kingdee_material_group or "").strip()
-                 or client.get_setting("material_group"))
+        unit = ((self.kingdee_unit_number or "").strip() if existing
+                else self._kingdee_unit(client))
+        erp_cls = (self.kingdee_erp_cls_id or "").strip()
+        if not erp_cls and not existing:
+            erp_cls = client.get_setting("erp_cls_id")
+        category = self._kingdee_category_code()
+        if not category and not existing:
+            category = client.get_setting("category_number")
+        group = self._kingdee_group_number()
+        if not group and not existing:
+            group = client.get_setting("material_group")
         values = dict(MATERIAL_PRESET_FIELDS)
         values.update({
             "FCreateOrgId": {"FNumber": client.get_default_org("create")},
             "FUseOrgId": {"FNumber": client.get_default_org("use")},
             "FNumber": number,
             "FName": (self.name or "").strip() or number,
-            "FErpClsID": erp_cls,
-            "FCategoryID": {"FNumber": category},
-            "FBaseUnitId": {"FNumber": unit},
-            "FStoreUnitID": {"FNumber": unit},
-            "FPurchaseUnitId": {"FNumber": unit},
-            "FPurchasePriceUnitId": {"FNumber": unit},
-            "FSaleUnitId": {"FNumber": unit},
-            "FSalePriceUnitId": {"FNumber": unit},
-            "FMinIssueUnitId": {"FNumber": unit},
         })
+        if erp_cls:
+            values["FErpClsID"] = erp_cls
+        if category:
+            values["FCategoryID"] = {"FNumber": category}
+        if unit:
+            for field in ("FBaseUnitId", "FStoreUnitID", "FPurchaseUnitId",
+                          "FPurchasePriceUnitId", "FSaleUnitId", "FSalePriceUnitId",
+                          "FMinIssueUnitId"):
+                values[field] = {"FNumber": unit}
         if group:
             # The platform metadata marks FMaterialGroup as mandatory, the account
             # metadata does not (fields_master.csv: 必录 empty for this field, which
             # is why the master index counts 35 mandatory fields here and the
-            # platform tree counts 36). Sending it is safe and keeps the material in
-            # the configured group; when nothing is configured it is left out and
-            # Kingdee applies the default of the account.
+            # platform tree counts 36). Sending it keeps the material in its group;
+            # when nothing is known it is left out and Kingdee keeps its own.
             values["FMaterialGroup"] = {"FNumber": group}
+        # 规格型号: the header field the account shows beside the name. It is sent
+        # only when the material carries one, so a blank value never erases what the
+        # account already holds.
+        specification = (self.material_specification or "").strip() \
+            if "material_specification" in self._fields else ""
+        if specification:
+            values["FSpecification"] = specification
+        # 品牌: a reference to the brand master of the account, plus the free text
+        # the account also keeps beside it. The brand master carries the name as its
+        # number (created once from the Odoo brand list).
+        brand = (self.brand_id.name or "").strip() if self.brand_id else ""
+        if brand:
+            values["F_PP"] = brand
+            values["FComBrandId_CMK"] = {"FNumber": brand}
+        # 助记码: the search code the warehouse types.
+        mnemonic = (self.mnemonic_code or "").strip() \
+            if "mnemonic_code" in self._fields else ""
+        if mnemonic:
+            values["FMnemonicCode"] = mnemonic
+        master_id = (self.kingdee_master_id or "").strip()
+        if master_id.isdigit():
+            # An update is matched by the internal id of the account; sending only
+            # the number would make Kingdee try to create a second material.
+            values["FMATERIALID"] = int(master_id)
         payload = {}
         for field, value in values.items():
             entity = MATERIAL_FIELD_ENTITY.get(field)
@@ -290,6 +371,47 @@ class ProductTemplate(models.Model):
             else:
                 payload[field] = value
         return payload
+
+    def _kingdee_prepare_save(self):
+        """Save a material that already exists in the account by its id.
+
+        An update is matched by ``FMATERIALID``; without it the account answers "a
+        material with the same number already exists" and the push fails. The whole
+        catalogue was linked by number (the import never reads an id), so the id is
+        read back the first time a material is pushed instead of asking a human to
+        refresh thousands of records by hand.
+        """
+        self.ensure_one()
+        if (self.kingdee_number or "").strip() and not (self.kingdee_master_id or "").strip():
+            self._kingdee_read_master_id()
+        return super()._kingdee_prepare_save()
+
+    def _kingdee_read_master_id(self):
+        """Store the internal id the account gives to this material, when it has one.
+
+        A number the account does not hold yet is not an error: the caller then saves
+        the material as a new one, which is what a first push does.
+        """
+        self.ensure_one()
+        client = self.env["sn.wsd.kingdee.client"]
+        number = self._kingdee_number()
+        try:
+            payload = client.view(self._kingdee_active_form(), number=number, res_record=self)
+            result = client.get_result(payload)
+        except KingdeeAuthenticationError:
+            raise
+        except Exception as err:  # noqa: BLE001 - an unknown material, not a failure
+            _logger.info(
+                "Kingdee material %s could not be read back before saving: %s", number, err)
+            return False
+        inner = result.get("Result") if isinstance(result.get("Result"), dict) else {}
+        master_id = result.get("Id") or inner.get("Id")
+        if not master_id:
+            return False
+        self.with_context(sn_kingdee_syncing=True).write({
+            "kingdee_master_id": str(master_id),
+        })
+        return master_id
 
     def _kingdee_import_extra_values(self, data, form_id=None):
         """How an imported material is managed, and which category it belongs to.
@@ -300,29 +422,45 @@ class ProductTemplate(models.Model):
         material has a single Kingdee object, so it is not used here.
         """
         values = dict(KINGDEE_MATERIAL_IMPORT_VALUES)
+        if not self:
+            # A material read from the account of a company belongs to that company:
+            # two accounts hold two independent catalogues.
+            values["company_id"] = self.env.company.id
+        number = (data.get("FNumber") or "").strip()
+        parts = number.split(".")
+        if len(parts) == 4 and parts[3][:1].isdigit():
+            # The segment is the source digit of the fourth number segment, so an
+            # imported material shows the one its number already carries.
+            values["kingdee_number_segment"] = parts[3][0]
         # The Odoo category is a local catalogue: it is filled when the product has
         # none, never reassigned behind the back of whoever classified it.
-        category = self._kingdee_category(data.get("FMaterialGroup.FNumber"))
+        category = self._kingdee_category(
+            data.get("FMaterialGroup.FNumber"), data.get("FMaterialGroup.FName"))
         if category and not self.categ_id:
             values["categ_id"] = category.id
         return values
 
     @api.model
-    def _kingdee_category(self, group_number):
+    def _kingdee_category(self, group_number, group_name=None):
         """Odoo category of a Kingdee material group (``FMaterialGroup``).
 
         The Odoo catalogue mirrors the Kingdee material groups: a category is named
-        ``<group number>(<name>)``. Matching on that name resolves the category of
-        11 560 of the 11 571 materials of this account that are already linked
-        (checked on the account on 2026-10-13). An empty recordset means "no
-        category": an unknown group must never clear the one a product already has.
+        ``<group number>(<name>)``. The category of the current company wins: each
+        company keeps its own tree, and an import into the second account must not
+        file its materials under the first one. A group the catalogue does not know
+        yet is created with its ancestors (see ``models/product_category.py``), so a
+        group the account added later never lands beside the top level categories.
+        An empty recordset means "no group": a material without a group keeps the
+        category it already has.
         """
         group = (group_number or "").strip()
         if not group:
             return self.env["product.category"]
         category = self.env["product.category"]
-        return (category.search([("name", "=", group)], limit=1)
-                or category.search([("name", "=like", "%s(%%" % group)], limit=1))
+        found = category._kingdee_group_search(group)
+        if found:
+            return found
+        return category._kingdee_group_category(group, group_name)
 
     # ------------------------------------------------------------------
     # Synchronization entries (called by the sync console)
@@ -332,6 +470,18 @@ class ProductTemplate(models.Model):
                                   create_missing=True, include_disabled=False,
                                   dry_run=False):
         """Read the Kingdee materials and create or update the matching products."""
+        # The group tree is the catalogue the materials are filed under: a group added
+        # since the last run is mirrored, name included, before the materials land in
+        # it. A tree the account refuses to list must not block the materials, so the
+        # import goes on and the categories are the only thing left behind.
+        try:
+            with self.env.cr.savepoint():
+                self.env["product.category"]._kingdee_import_material_groups(
+                    filter_string=filter_string, dry_run=dry_run)
+        except Exception:  # noqa: BLE001 - reported, the materials still import
+            _logger.warning(
+                "Kingdee material groups could not be refreshed before the import",
+                exc_info=True)
         summary = self._kingdee_import_records(
             filter_string=filter_string,
             limit=limit,
@@ -363,6 +513,185 @@ class ProductTemplate(models.Model):
         return products.action_kingdee_save()
 
     # ------------------------------------------------------------------
+    # Reconciliation with the account
+    # ------------------------------------------------------------------
+    # (Odoo field, Kingdee key) compared by an audit. They are the values the account
+    # owns: the ones the payload reads back, so "the two sides agree" means "a push
+    # would not change anything". The Odoo product name is left out on purpose: it is
+    # written to the account and the account's own name is kept on ``kingdee_name``.
+    RECONCILE_FIELDS = (
+        ("material_specification", "FSpecification"),
+        ("mnemonic_code", "FMnemonicCode"),
+        ("kingdee_material_group", "FMaterialGroup.FNumber"),
+        ("kingdee_category_number", "FCategoryID.FNumber"),
+        ("kingdee_unit_number", "FBaseUnitId.FNumber"),
+        ("kingdee_erp_cls_id", "FErpClsID"),
+    )
+
+    @api.model
+    def _kingdee_audit_materials(self, filter_string="", limit=0, company=None, sample=10):
+        """Compare the linked products of a company with its Kingdee account.
+
+        Read only. Every material of the account is matched the same way an import
+        matches it (number, inside the company), and the values of
+        ``RECONCILE_FIELDS`` are compared. A product the account does not list any more
+        is reported too, since its number can no longer be pushed.
+
+        :return dict: counters ``read`` / ``matched`` / ``different`` / ``missing`` /
+            ``orphans``, the first ``sample`` differences and orphan numbers.
+        """
+        model = self.with_company(company) if company else self
+        client = model.env["sn.wsd.kingdee.client"]
+        if not client.is_enabled():
+            raise UserError(_(
+                "The Kingdee integration is not configured for %s.", model.env.company.name))
+        pairs = [
+            (odoo_field, key) for odoo_field, key in model.RECONCILE_FIELDS
+            if odoo_field in model._fields
+        ]
+        summary = {"read": 0, "matched": 0, "different": 0, "missing": 0, "orphans": 0,
+                   "errors": [], "details": [], "orphan_numbers": []}
+        numbers = set()
+        rows = client.iter_bill_query(
+            model._kingdee_form_id,
+            ",".join(model._kingdee_query_fields_for()),
+            filter_string=(filter_string or "").strip(),
+            order_string="FNumber",
+        )
+        for row in rows:
+            if limit and summary["read"] >= limit:
+                break
+            summary["read"] += 1
+            data = model._kingdee_data_from_row(row)
+            number = (data.get("FNumber") or "").strip()
+            if not number:
+                continue
+            numbers.add(number)
+            try:
+                record = model._kingdee_find_record(number, data=data)
+            except Exception as err:  # noqa: BLE001 - reported, the audit goes on
+                summary["errors"].append("%s: %s" % (number, err))
+                continue
+            if not record:
+                summary["missing"] += 1
+                continue
+            summary["matched"] += 1
+            differences = []
+            for odoo_field, key in pairs:
+                account_value = (data.get(key) or "").strip()
+                odoo_value = (record[odoo_field] or "").strip()
+                if account_value != odoo_value:
+                    differences.append((odoo_field, odoo_value, account_value))
+            if differences:
+                summary["different"] += 1
+                if len(summary["details"]) < sample:
+                    summary["details"].append((number, record.display_name, differences))
+        linked = model.search(
+            model._kingdee_company_domain() + [("kingdee_number", "!=", False)])
+        for product in linked:
+            if (product.kingdee_number or "").strip() not in numbers:
+                summary["orphans"] += 1
+                if len(summary["orphan_numbers"]) < sample:
+                    summary["orphan_numbers"].append(product.kingdee_number)
+        return summary
+
+    @api.model
+    def _kingdee_reconcile_materials(self, filter_string="", limit=0, company=None,
+                                     commit_every=0, dry_run=False):
+        """Align the products of a company with its account, **without creating any**.
+
+        The account is the reference for the values it owns (specification, mnemonic
+        code, category, group, unit, material type), so a run makes the two sides agree
+        again after a manual edit or an import of the wrong account. No product is
+        created: a material the catalogue does not hold is reported by the audit
+        (``_kingdee_audit_materials``) and stays out of this repair.
+
+        A material the account keeps disabled is aligned as well: the run reads its
+        link values, it never archives or re-enables the product.
+
+        :param int commit_every: commit every N rows. For a catalogue wide run started
+            from the shell, so the transaction does not hold the products for minutes.
+        """
+        model = self.with_company(company) if company else self
+        return model._kingdee_import_records(
+            filter_string=filter_string,
+            limit=limit,
+            update_existing=True,
+            create_missing=False,
+            include_disabled=True,
+            dry_run=dry_run,
+            commit_every=commit_every,
+        )
+
+    @api.model
+    def _kingdee_audit_action(self):
+        """Menu action: audit the materials of the current company."""
+        summary = self._kingdee_audit_materials()
+        company = self.env.company.name
+        counts = {
+            "company": company,
+            "read": summary["read"],
+            "matched": summary["matched"],
+            "different": summary["different"],
+            "missing": summary["missing"],
+            "orphans": summary["orphans"],
+        }
+        lines = [_(
+            "%(company)s: %(read)s material(s) read, %(matched)s linked here, "
+            "%(different)s differ, %(missing)s unknown here, %(orphans)s linked to a "
+            "number the account does not list.") % counts]
+        for number, name, differences in summary["details"][:5]:
+            lines.append("%s (%s): %s" % (number, name, ", ".join(
+                "%s %r -> %r" % (field, odoo_value, account_value)
+                for field, odoo_value, account_value in differences)))
+        if summary["orphan_numbers"]:
+            lines.append(_("Not in the account: %s") % ", ".join(summary["orphan_numbers"]))
+        if summary["errors"]:
+            lines.append(_("Errors: %s") % "; ".join(summary["errors"][:3]))
+        return self._kingdee_notify(
+            _("Kingdee"), "\n".join(lines),
+            kind="danger" if summary["different"] or summary["errors"] else "success",
+            sticky=bool(summary["different"] or summary["errors"]),
+        )
+
+    def action_kingdee_reconcile(self):
+        """Read the selected materials again and align them with the account.
+
+        Only the values the account owns are written, and no product is created. The
+        run follows the selection: aligning a whole catalogue is a maintenance
+        operation, run once from the shell (``_kingdee_reconcile_materials``) and
+        checked with the audit action.
+        """
+        totals = {"created": 0, "updated": 0, "skipped": 0, "failed": 0}
+        notices = []
+        if not self:
+            return self._kingdee_notify(
+                _("Kingdee"), _("Select the materials to reconcile with Kingdee first."),
+                kind="warning",
+            )
+        for company, records in self.grouped("company_id").items():
+            numbers = [number for number in records.mapped("kingdee_number") if number]
+            if not numbers:
+                continue
+            model = records.with_company(company)
+            filter_string = "FNumber in (%s)" % ",".join(
+                "'%s'" % number.replace("'", "''") for number in numbers)
+            summary = model._kingdee_import_records(
+                filter_string=filter_string, update_existing=True, create_missing=False)
+            for key in totals:
+                totals[key] += summary[key]
+            notices.extend(summary["errors"])
+        message = _(
+            "Reconcile with Kingdee: %(updated)s material(s) aligned, %(skipped)s "
+            "skipped, %(failed)s failed.") % totals
+        if notices:
+            message += "\n" + "\n".join(notices[:5])
+        return self._kingdee_notify(
+            _("Kingdee"), message, kind="danger" if notices else "success",
+            sticky=bool(notices),
+        )
+
+    # ------------------------------------------------------------------
     # Numbering
     # ------------------------------------------------------------------
     @api.model_create_multi
@@ -383,9 +712,20 @@ class ProductTemplate(models.Model):
         template reads the reference of its variant.
         """
         for vals in vals_list:
+            if not vals.get("company_id"):
+                # A material belongs to a company: its Kingdee account is the one of
+                # that company, and a shared product could not be pushed anywhere.
+                vals["company_id"] = self.env.company.id
             if (vals.get("default_code") or "").strip():
                 continue
             group = (vals.get("kingdee_material_group") or "").strip()
+            if not group and isinstance(vals.get("categ_id"), int):
+                # The Odoo category mirrors the group tree of the account, so the
+                # number is allocated from the group the category stands for: a
+                # material created from the product form needs nothing typed in the
+                # Kingdee tab.
+                group = self.env["product.category"].browse(
+                    vals["categ_id"])._kingdee_effective_group_number()
             if not group:
                 continue
             vals["default_code"] = self._kingdee_allocate_number(
@@ -401,18 +741,29 @@ class ProductTemplate(models.Model):
 
     @api.model
     def _kingdee_allocate_number(self, group, segment=None):
-        """Next number of a material group and segment."""
+        """Next number of a material group and segment.
+
+        The serial is allocated inside the **company**: two companies hold two
+        catalogues whose numbers are independent (J.04.001.0002 is a solder paste in
+        one and a solder sheet in the other), so counting the other company's serials
+        would skip numbers and could hand out one already used there.
+        """
         group = (group or "").strip()
         segment = (segment or "0").strip()
         if not group or not segment.isdigit():
             return False
+        company = self.env.company
         prefix = "%s.%s" % (group, segment)
-        # One writer at a time per prefix: two materials created in parallel would
-        # otherwise read the same highest serial and be numbered twice.
-        self.env.cr.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (prefix,))
-        codes = self.with_context(active_test=False).search([
-            ("default_code", "=like", self._kingdee_like(prefix) + "%"),
-        ]).mapped("default_code")
+        # One writer at a time per prefix and company: two materials created in
+        # parallel would otherwise read the same highest serial and be numbered twice.
+        self.env.cr.execute(
+            "SELECT pg_advisory_xact_lock(hashtext(%s))",
+            ("%s@%s" % (prefix, company.id),),
+        )
+        domain = [("default_code", "=like", self._kingdee_like(prefix) + "%")]
+        if "company_id" in self._fields:
+            domain.append(("company_id", "=", company.id))
+        codes = self.with_context(active_test=False).search(domain).mapped("default_code")
         highest = 0
         for code in codes:
             code = (code or "").strip()
@@ -439,9 +790,65 @@ class ProductTemplate(models.Model):
     # Automatic push
     # ------------------------------------------------------------------
     def _kingdee_watched_fields(self):
-        """Fields of a material the account reads (see ``_kingdee_payload``)."""
-        return ("name", "uom_id", "kingdee_material_group", "kingdee_unit_number",
-                "kingdee_erp_cls_id", "kingdee_category_number")
+        """Fields of a material the account reads (see ``_kingdee_payload``).
+
+        ``categ_id`` is watched because the category is where the group and the
+        inventory category of a material come from: moving a product to another
+        category moves it to another group in the account.
+        """
+        return ("name", "uom_id", "categ_id", "kingdee_material_group",
+                "kingdee_unit_number", "kingdee_erp_cls_id",
+                "kingdee_category_number", "material_specification", "brand_id",
+                "mnemonic_code")
+
+    def _kingdee_apply_payload(self, payload):
+        """Keep the values the run sent when the record left them empty.
+
+        The unit, type, category and group of a material are sent with the default
+        of the account when the material carries none; writing them back is what
+        makes the Kingdee tab show what the account actually holds.
+
+        A group or an inventory category that came from the product **category** is
+        not written back: the category stays the source of that value, so a product
+        moved to another category is pushed to the group the new category stands for
+        instead of staying pinned to the old one.
+        """
+        def sent(field):
+            entity = MATERIAL_FIELD_ENTITY.get(field)
+            value = (payload.get(entity) or {}).get(field) if entity else payload.get(field)
+            return (value or {}).get("FNumber") if isinstance(value, dict) else value
+
+        from_category = {}
+        if self.categ_id:
+            from_category = {
+                "kingdee_material_group": self.categ_id._kingdee_effective_group_number(),
+                "kingdee_category_number": self.categ_id._kingdee_effective_category_number(),
+            }
+        values = {}
+        for field, odoo_field in (
+                ("FMaterialGroup", "kingdee_material_group"),
+                ("FBaseUnitId", "kingdee_unit_number"),
+                ("FErpClsID", "kingdee_erp_cls_id"),
+                ("FCategoryID", "kingdee_category_number")):
+            value = sent(field)
+            if not value or (self[odoo_field] or "").strip():
+                continue
+            if from_category.get(odoo_field) == value:
+                continue
+            values[odoo_field] = value
+        if not (self.kingdee_name or "").strip():
+            name = (payload.get("FName") or "").strip()
+            if name:
+                values["kingdee_name"] = name
+        number = (self.default_code or "").strip()
+        parts = number.split(".")
+        if (len(parts) == 4 and parts[3][:1].isdigit()
+                and parts[3][0] != "0"
+                and (self.kingdee_number_segment or "0") == "0"):
+            values["kingdee_number_segment"] = parts[3][0]
+        if values:
+            self.with_context(sn_kingdee_syncing=True).write(values)
+        return True
 
     @api.onchange("kingdee_erp_cls_id")
     def _onchange_kingdee_number_segment(self):
@@ -459,8 +866,26 @@ class ProductTemplate(models.Model):
     def write(self, vals):
         """Send the material again when a field the account reads has changed."""
         result = super().write(vals)
+        if "uom_id" in vals:
+            self._kingdee_carry_unit_number()
         self._kingdee_auto_push_after_write(vals)
         return result
+
+    def _kingdee_carry_unit_number(self):
+        """Follow a change of the Odoo unit of measure.
+
+        The account owns its unit list and the material keeps the number it holds
+        there (``001`` is 只, ``GE`` is 个). Picking another Odoo unit means picking
+        the account unit it converts to, so the number of the new unit replaces the
+        old one before the payload is built; a unit without a Kingdee number leaves
+        the material as it is.
+        """
+        for product in self:
+            number = (product.uom_id.kingdee_number or "").strip()
+            if number and (product.kingdee_unit_number or "").strip() != number:
+                product.with_context(sn_kingdee_syncing=True).write(
+                    {"kingdee_unit_number": number})
+        return True
 
     # ------------------------------------------------------------------
     # Scheduled job

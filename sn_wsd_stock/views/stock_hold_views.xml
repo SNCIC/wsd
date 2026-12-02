@@ -10,7 +10,9 @@
                   decoration-warning="state == 'active' and hold_type == 'sealed'">
                 <field name="name"/>
                 <field name="hold_date"/>
-                <field name="product_id"/>
+                <field name="product_code"/>
+                <field name="product_id" string="Material Name"
+                       context="{'display_default_code': False}"/>
                 <field name="lot_id"/>
                 <field name="target_type"/>
                 <field name="hold_type" widget="badge"
@@ -48,7 +50,10 @@
                     <group>
                         <group string="Scope">
                             <field name="target_type" readonly="state != 'active'"/>
-                            <field name="product_id" readonly="state != 'active'"/>
+                            <field name="product_code" readonly="1"/>
+                            <field name="product_id" readonly="state != 'active'"
+                                   string="Material Name"
+                                   context="{'display_default_code': False}"/>
                             <field name="lot_id" readonly="state != 'active'"
                                    required="target_type == 'lot'"
                                    invisible="target_type != 'lot'"/>
@@ -83,7 +88,9 @@
         <field name="arch" type="xml">
             <search string="Quality Holds">
                 <field name="name"/>
-                <field name="product_id"/>
+                <field name="product_code" string="Material Code"/>
+                <field name="product_name" string="Material Name"/>
+                <field name="product_id" string="Material"/>
                 <field name="lot_id"/>
                 <field name="origin"/>
                 <separator/>

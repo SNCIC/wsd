@@ -9576,7 +9576,7 @@ msgstr "订单类型"
 
 #. module: sn_wsd_mrp
 #: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__mrp_production__x_order_type__production
-msgid "Production Order"
+msgid "Regular Production"
 msgstr "常规生产"
 
 #. module: sn_wsd_mrp

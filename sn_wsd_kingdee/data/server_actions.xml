@@ -93,6 +93,26 @@
             <field name="group_ids" eval="[Command.link(ref('base.group_system'))]"/>
         </record>
 
+        <record id="action_server_kingdee_material_compare" model="ir.actions.server">
+            <field name="name">Kingdee: Compare Materials</field>
+            <field name="model_id" ref="product.model_product_template"/>
+            <field name="binding_model_id" ref="product.model_product_template"/>
+            <field name="binding_view_types">list,form</field>
+            <field name="state">code</field>
+            <field name="code">action = records._kingdee_audit_action()</field>
+            <field name="group_ids" eval="[Command.link(ref('base.group_system'))]"/>
+        </record>
+
+        <record id="action_server_kingdee_material_reconcile" model="ir.actions.server">
+            <field name="name">Kingdee: Reconcile Materials</field>
+            <field name="model_id" ref="product.model_product_template"/>
+            <field name="binding_model_id" ref="product.model_product_template"/>
+            <field name="binding_view_types">list,form</field>
+            <field name="state">code</field>
+            <field name="code">action = records.action_kingdee_reconcile()</field>
+            <field name="group_ids" eval="[Command.link(ref('base.group_system'))]"/>
+        </record>
+
         <record id="action_server_kingdee_mrp_production_push" model="ir.actions.server">
             <field name="name">Kingdee: Push Manufacturing Orders</field>
             <field name="model_id" ref="mrp.model_mrp_production"/>

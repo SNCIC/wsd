@@ -11,6 +11,11 @@ class SnWsdKingdeeSyncLog(models.Model):
 
     api_name = fields.Char(string="API", required=True, readonly=True)
     form_id = fields.Char(string="Form ID", readonly=True, help="Kingdee business object identifier, e.g. BD_MATERIAL.")
+    account_id = fields.Many2one(
+        "sn.wsd.kingdee.account", string="Kingdee Account", readonly=True, index=True,
+        help="Data center the call went to. Two companies of the database may talk to "
+             "two different accounts, so the company alone does not tell which one.",
+    )
     direction = fields.Selection(
         selection=[("out", "Odoo to Kingdee"), ("in", "Kingdee to Odoo")],
         string="Direction",

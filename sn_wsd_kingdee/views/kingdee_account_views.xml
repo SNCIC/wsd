@@ -86,6 +86,12 @@
                                 </group>
                             </group>
                             <group>
+                                <group string="Catalogue Defaults">
+                                    <field name="default_erp_cls_id"/>
+                                    <field name="default_unit_number"/>
+                                    <field name="default_category_number"/>
+                                    <field name="default_customer_prefix"/>
+                                </group>
                                 <group string="Defaults">
                                     <field name="default_currency_number"/>
                                     <field name="default_department_number"/>

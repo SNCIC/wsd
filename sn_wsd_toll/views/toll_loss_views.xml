@@ -45,7 +45,11 @@
                         <page string="Loss Lines" name="lines">
                             <field name="line_ids" readonly="state != 'draft'">
                                 <list editable="bottom">
+                                    <field name="product_code" string="Material Code"
+                                           options="{'no_create': True}"/>
                                     <field name="product_id"
+                                           string="Material Name"
+                                           context="{'display_default_code': False}"
                                            options="{'no_create': True}"/>
                                     <field name="product_uom_id"
                                            groups="uom.group_uom"/>

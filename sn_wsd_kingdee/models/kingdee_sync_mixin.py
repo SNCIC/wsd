@@ -130,6 +130,14 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
     kingdee_sync_message = fields.Text(
         string="Kingdee Message", copy=False, readonly=True,
     )
+    kingdee_forbidden = fields.Boolean(
+        string="Disabled in Kingdee",
+        copy=False,
+        readonly=True,
+        help="Whether the account holds the record as disabled (FForbidStatus). "
+             "The disable state is independent of the document status: a bill stays "
+             "audited when it is disabled.",
+    )
     kingdee_auto_push_attempts = fields.Integer(
         string="Automatic Push Attempts", default=0, copy=False, readonly=True,
         help="Failed automatic pushes since the last success. The delay before the "
@@ -165,6 +173,16 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         the customer run and the supplier run apart.
         """
         return form_id or cls._kingdee_form_id
+
+    def _kingdee_active_form(self):
+        """Object a push of this record targets.
+
+        A model bound to several objects runs one object at a time: the console
+        entry that started the run names it in the context, and every write of the
+        result goes to the fields of that object (a partner keeps its customer link
+        and its vendor link apart).
+        """
+        return self.env.context.get("kingdee_form_id") or self._kingdee_form_id
 
     @classmethod
     def _kingdee_query_fields_for(cls, form_id=None):
@@ -222,18 +240,29 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         return [(self._kingdee_number_field, "=", number)]
 
     @api.model
-    def _kingdee_linked(self, model_name, number, field="kingdee_number"):
+    def _kingdee_linked(self, model_name, number, field="kingdee_number", company=None):
         """Odoo record of ``model_name`` synchronized with ``number``, if any.
 
         Resolves a reference of the account (``FPostDept`` -> a department, ``FPost``
         -> a position) through the Kingdee number of the object it points at. An empty
         recordset means that object is not synchronized yet: the caller then leaves the
         link empty rather than guessing one.
+
+        The link stays inside the company of the caller when the target model has one:
+        two data centers number their departments independently, so a number of the
+        other company would otherwise link an employee to the wrong department. A
+        shared record (a payment term without company) stays reachable: linking it
+        writes nothing on it.
         """
         number = (number or "").strip()
         if not number:
             return self.env[model_name].browse()
-        return self.env[model_name].search([(field, "=", number)], limit=1)
+        model = self.env[model_name]
+        domain = [(field, "=", number)]
+        if "company_id" in model._fields:
+            domain = ["|", ("company_id", "=", (company or self.env.company).id),
+                      ("company_id", "=", False)] + domain
+        return model.search(domain, limit=1)
 
     # ------------------------------------------------------------------
     # Hooks
@@ -437,6 +466,31 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
     # ------------------------------------------------------------------
     # Inbound: import (Kingdee to Odoo)
     # ------------------------------------------------------------------
+    # Whether the records of this model may be shared by every company. A contact is
+    # often shared (one customer called by two companies), a material never is: the
+    # catalogue of a company is its own, and its Kingdee number is unique per company.
+    _kingdee_share_company_records = False
+
+    @api.model
+    def _kingdee_company_domain(self):
+        """Company condition of a record search, on a company specific model.
+
+        The catalogue of a company is its own: two companies may hold the same Kingdee
+        number (a material is unique per company), so a search that ignores the company
+        adopts the record of the other one and writes the values of the account into it.
+        A model without ``company_id`` (a unit of measure, a currency) is shared and
+        keeps a global search. A shared record of a company specific model is only
+        reachable on the models that opt in with ``_kingdee_share_company_records``:
+        writing one account's values into a record every company reads is exactly the
+        cross-company corruption this domain exists to prevent.
+        """
+        if "company_id" not in self._fields:
+            return []
+        domain = [("company_id", "=", self.env.company.id)]
+        if self._kingdee_share_company_records:
+            domain = ["|"] + domain + [("company_id", "=", False)]
+        return domain
+
     @api.model
     def _kingdee_find_record(self, number, form_id=None, data=None):
         """Record already linked to ``number`` in the object ``form_id``.
@@ -447,20 +501,24 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         A record whose identifying value collides with a number already used by
         another one is a conflict: importing it would create a second record, so it
         is refused instead.
+
+        The search stays inside the current company when the model has one: the same
+        Kingdee number of two companies is two records, not one record to overwrite.
         """
         # Archived records are searched too: Odoo ships most of its currencies
         # archived, and a record that already carries the number must be found rather
         # than duplicated by a create.
         searchable = self.with_context(active_test=False)
         number_field = self._kingdee_field("number", form_id)
-        record = searchable.search([(number_field, "=", number)], limit=1)
+        record = searchable.search(
+            self._kingdee_company_domain() + [(number_field, "=", number)], limit=1)
         if record:
             return record
         domain = self._kingdee_adopt_domain(data or {}, number)
         if not domain:
             # The number is mirrored nowhere: there is nothing to adopt.
             return self.browse()
-        record = searchable.search(domain, limit=1)
+        record = searchable.search(self._kingdee_company_domain() + domain, limit=1)
         if not record or not record[number_field]:
             return record
         raise UserError(_(
@@ -539,7 +597,7 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
     @api.model
     def _kingdee_import_records(self, filter_string="", limit=0, update_existing=True,
                                 create_missing=True, include_disabled=False,
-                                dry_run=False, form_id=None):
+                                dry_run=False, form_id=None, commit_every=0):
         """Read the Kingdee records of ``form_id`` and sync the matching Odoo ones.
 
         Every record runs inside its own savepoint: a row Kingdee or Odoo refuses is
@@ -552,6 +610,9 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             A preview classifies as if both write switches were on, so its counts
             describe a full import.
         :param str form_id: Kingdee object to read, when the model is bound to several.
+        :param int commit_every: commit every N rows (0 keeps one transaction). For a
+            catalogue wide run started from the shell, so the products are not held by
+            one transaction for minutes.
         :return dict: counters ``read`` / ``created`` / ``updated`` / ``skipped`` /
             ``failed``, and the first failures under ``errors``.
         """
@@ -570,12 +631,13 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             include_disabled=include_disabled,
             dry_run=dry_run,
             form_id=form_id,
+            commit_every=commit_every,
         )
 
     @api.model
     def _kingdee_import_row_list(self, rows, limit=0, update_existing=True,
                                  create_missing=True, include_disabled=False,
-                                 dry_run=False, form_id=None):
+                                 dry_run=False, form_id=None, commit_every=0):
         """Sync one Odoo record per row of ``rows``, with the counters of a run.
 
         Split from :meth:`_kingdee_import_records` so a model can read the rows once
@@ -615,6 +677,15 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
                     })
                 continue
             summary[outcome] += 1
+            if commit_every and not dry_run and summary["read"] % int(commit_every) == 0:
+                # A catalogue wide run started from the shell: committing keeps the
+                # transaction (and the locks on the products) short. The caller asked
+                # for it explicitly, so its own transaction is committed as well.
+                self.env.cr.commit()
+                _logger.info(
+                    "Kingdee import of %s: committed after %s rows",
+                    self._name, summary["read"],
+                )
         return summary
 
     @api.model
@@ -657,19 +728,20 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
     # State helpers
     # ------------------------------------------------------------------
     def _kingdee_mark_done(self, state, message, number=None, master_id=None, name=None):
+        form = self._kingdee_active_form()
         values = {
-            "kingdee_sync_state": state,
-            "kingdee_last_sync_at": fields.Datetime.now(),
-            "kingdee_sync_message": message,
+            self._kingdee_field("state", form): state,
+            self._kingdee_field("last_sync", form): fields.Datetime.now(),
+            self._kingdee_field("message", form): message,
             "kingdee_auto_push_attempts": 0,
             "kingdee_auto_push_retry_at": False,
         }
         if number:
-            values["kingdee_number"] = number
+            values[self._kingdee_field("number", form)] = number
         if master_id:
-            values["kingdee_master_id"] = str(master_id)
+            values[self._kingdee_field("master_id", form)] = str(master_id)
         if name:
-            values["kingdee_name"] = name
+            values[self._kingdee_field("name", form)] = name
         self.write(values)
 
     def _kingdee_mark_failed(self, error, retry=True):
@@ -680,10 +752,11 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         again by the scheduled action.
         """
         now = fields.Datetime.now()
+        form = self._kingdee_active_form()
         values = {
-            "kingdee_sync_state": "error",
-            "kingdee_last_sync_at": now,
-            "kingdee_sync_message": str(error),
+            self._kingdee_field("state", form): "error",
+            self._kingdee_field("last_sync", form): now,
+            self._kingdee_field("message", form): str(error),
         }
         if len(self) == 1:
             attempts = (self.kingdee_auto_push_attempts or 0) + 1
@@ -805,15 +878,23 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             return False
         return bool(self._kingdee_auto_push_target(form_id))
 
-    def _kingdee_defer_save(self):
+    def _kingdee_defer_save(self, force=False):
         """Save the records to Kingdee once the current transaction commits.
 
         Same rule as a document push: the account must never be able to roll back a
         business write, and a rolled back write must never leave a record behind in
         the account, so the push runs in its own transaction after the commit.
+
+        ``force`` is what a change of a synchronized field passes: the record is
+        already in sync, so it is not pending, and only an explicit push sends the
+        new values. Without it, the run re-checks the state it finds: a form save
+        that creates a record and then writes it again queues two pushes, and the
+        second one finds the record in sync and does nothing.
         """
-        records = self.filtered(
-            lambda record: record.kingdee_sync_state in KINGDEE_PENDING_STATES)
+        records = self
+        if not force:
+            records = self.filtered(
+                lambda record: record.kingdee_sync_state in KINGDEE_PENDING_STATES)
         if not records:
             return False
         model_name = self._name
@@ -824,7 +905,12 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             try:
                 with registry.cursor() as cr:
                     env = api.Environment(cr, SUPERUSER_ID, {})
-                    env[model_name].browse(ids).action_kingdee_save()
+                    pending = env[model_name].browse(ids)
+                    if not force:
+                        pending = pending.filtered(
+                            lambda record: record.kingdee_sync_state in KINGDEE_PENDING_STATES)
+                    if pending:
+                        pending.action_kingdee_save()
             except Exception:  # noqa: BLE001 - never break the caller
                 _logger.exception(
                     "Deferred Kingdee push failed for %s %s", model_name, ids)
@@ -841,7 +927,186 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             return False
         if not self._kingdee_auto_push_enabled():
             return False
-        return self._kingdee_defer_save()
+        # A record still waiting for its first push stays non-forced: the run then
+        # re-checks the state, which is what keeps a create followed by a write in
+        # the same save from sending the record twice.
+        force = all(record.kingdee_sync_state not in KINGDEE_PENDING_STATES
+                    for record in self)
+        return self._kingdee_defer_save(force=force)
+
+    def _kingdee_apply_payload(self, payload):
+        """Store what was actually sent, so the Kingdee tab shows it.
+
+        A field left empty on the record is sent with the default of the account or
+        of the settings; without writing it back the tab shows an empty unit, type
+        or category while the account holds the default. Only empty fields are
+        filled, a value chosen by a human always wins.
+        """
+        return False
+
+    def _kingdee_defer_visibility(self):
+        """Align the disable state of the account once the transaction commits.
+
+        Same rule as a push: the account must never be able to roll back the write
+        that archived the record, and a rolled back write must never leave a record
+        disabled in the account.
+
+        The console's automatic push switch does not gate this: it covers the fields
+        the account reads, and archiving is not one of them. The disable state is
+        kept in step as soon as the integration is configured, otherwise an archived
+        version would stay enabled in the account for good.
+        """
+        if self.env.context.get("sn_kingdee_syncing"):
+            return False
+        records = self.filtered(lambda record: (record.kingdee_number or "").strip())
+        if not records or not self.env[CLIENT_MODEL].is_enabled():
+            return False
+        model_name = self._name
+        ids = records.ids
+        registry = self.env.registry
+
+        def _run():
+            try:
+                with registry.cursor() as cr:
+                    env = api.Environment(cr, SUPERUSER_ID, {})
+                    pending = env[model_name].browse(ids).filtered(
+                        lambda record: (record.kingdee_number or "").strip())
+                    if pending:
+                        pending._kingdee_sync_visibility()
+            except Exception:  # noqa: BLE001 - never break the caller
+                _logger.exception(
+                    "Deferred Kingdee disable failed for %s %s", model_name, ids)
+
+        self.env.cr.postcommit.add(_run)
+        return True
+
+    # ------------------------------------------------------------------
+    # Disable state (FForbidStatus)
+    # ------------------------------------------------------------------
+    def _kingdee_visibility_target(self):
+        """Operation that makes the account match the local visibility.
+
+        ``None`` for an object whose disable state is not synchronized. A model
+        that mirrors its archived flag returns ``"Forbid"`` (disable) or
+        ``"Enable"`` (re-enable).
+        """
+        return None
+
+    def _kingdee_read_forbidden(self, number):
+        """Whether the account holds ``number`` as disabled, ``None`` when unknown.
+
+        ``FForbidStatus`` is ``B`` (disabled) or ``A`` (enabled), a state
+        independent of the document status. ``None`` means the account does not
+        hold that number at all, so there is nothing to disable or enable.
+        """
+        client = self.env[CLIENT_MODEL]
+        payload = client.bill_query(
+            self._kingdee_active_form(), "FNumber,FForbidStatus",
+            filter_string="FNumber = '%s'" % (number or "").replace("'", "''"),
+            limit=1)
+        rows = client.query_rows(payload, "FNumber,FForbidStatus")
+        if not rows or not rows[0].get("FNumber"):
+            return None
+        return str(rows[0].get("FForbidStatus") or "").strip() == KINGDEE_FORBIDDEN_STATUS
+
+    def _kingdee_apply_visibility(self, api_name):
+        """Disable or enable the record in the account, at most once.
+
+        The call is skipped when the account already holds the wanted state: an
+        archive clicked twice, or a bill disabled by hand, must not make the account
+        answer that there is nothing to disable.
+        """
+        self.ensure_one()
+        number = (self.kingdee_number or "").strip()
+        if not number:
+            raise UserError(_(
+                "The record has no Kingdee number: it does not exist in the account yet."))
+        current = self._kingdee_read_forbidden(number)
+        if current is None:
+            raise UserError(_(
+                "Kingdee does not hold %(number)s: there is nothing to %(action)s.") % {
+                    "number": number,
+                    "action": _("disable") if api_name == "Forbid" else _("enable"),
+                })
+        forbidden = api_name == "Forbid"
+        if current == forbidden:
+            self._kingdee_mark_visibility(forbidden)
+            return False
+        self.env[CLIENT_MODEL].bill_action(
+            api_name, self._kingdee_active_form(), numbers=[number], res_record=self)
+        self._kingdee_mark_visibility(forbidden)
+        return True
+
+    def _kingdee_sync_visibility(self):
+        """Make the account match the archived state of every record.
+
+        A record the account does not hold yet, and an object whose disable state
+        is not synchronized, are left alone: archiving a bill that was never sent
+        must not create it in the account only to disable it there.
+        """
+        for record in self:
+            target = record._kingdee_visibility_target()
+            if not target or not (record.kingdee_number or "").strip():
+                continue
+            record = record.with_context(sn_kingdee_syncing=True)
+            if "company_id" in record._fields and record.company_id:
+                # The account follows the company of the record, as in ``_kingdee_run``.
+                record = record.with_company(record.company_id)
+            try:
+                with self.env.cr.savepoint():
+                    record._kingdee_apply_visibility(target)
+            except Exception as error:  # noqa: BLE001 - one record must not stop the batch
+                _logger.warning(
+                    "Kingdee %s failed for %s: %s", target, record.display_name, error)
+                with self.env.cr.savepoint():
+                    record._kingdee_mark_failed(str(error))
+
+    def _kingdee_mark_visibility(self, forbidden):
+        """Store the disable state of the account without touching the status.
+
+        Disabling a bill does not move its document status: the account keeps it
+        audited, so the status read before the call stays what it was.
+        """
+        form = self._kingdee_active_form()
+        self.write({
+            "kingdee_forbidden": forbidden,
+            self._kingdee_field("last_sync", form): fields.Datetime.now(),
+            self._kingdee_field("message", form): (
+                _("Disabled in Kingdee.") if forbidden else _("Enabled in Kingdee.")),
+            "kingdee_auto_push_attempts": 0,
+            "kingdee_auto_push_retry_at": False,
+        })
+
+    def _kingdee_unlink_targets(self):
+        """Objects to delete in the account when this record is deleted.
+
+        A record that disappears from Odoo must not survive in the account. The
+        number is what identifies the record there, so a record linked by its number
+        is concerned even when it was read from the account and never saved by this
+        module (a master id only exists after a save).
+        """
+        self.ensure_one()
+        if not (self.kingdee_number or "").strip():
+            return []
+        return [(self._kingdee_active_form(), self.kingdee_number, self.company_id)]
+
+    def unlink(self):
+        """Delete the record in the account, then here.
+
+        The account call runs after ``super().unlink()`` succeeded and raises when
+        the account refuses: the transaction then rolls the Odoo deletion back, so
+        the two sides never diverge half way. Pass ``sn_kingdee_skip_delete`` in the
+        context when the account record is already gone (clean-up scripts).
+        """
+        targets = []
+        if not self.env.context.get("sn_kingdee_skip_delete"):
+            for record in self:
+                targets.extend(record._kingdee_unlink_targets())
+        result = super().unlink()
+        for form_id, number, company in targets:
+            client = self.env[CLIENT_MODEL].with_company(company or self.env.company)
+            client.bill_action("Delete", form_id, numbers=[number])
+        return result
 
     # ------------------------------------------------------------------
     # Actions
@@ -870,33 +1135,54 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
 
     def action_kingdee_save(self):
         """Create or update the record in Kingdee."""
+        return self._kingdee_run(
+            _("Save to Kingdee"), lambda record: record._kingdee_save_record())
+
+    def _kingdee_save_record(self):
+        """Save one record, the way its current state asks for.
+
+        A model whose archived flag is mirrored to the account overrides this to
+        disable the record instead of saving it again: the manual push, the push
+        after a write and the scheduled retry then all agree.
+        """
+        # The client of the record, not of the caller: the account follows the
+        # company of the record (see ``_kingdee_run``).
         client = self.env[CLIENT_MODEL]
-
-        def worker(record):
-            number, model = record._kingdee_prepare_save()
-            payload = client.save(record._kingdee_form_id, model, res_record=record)
-            result = client.get_result(payload)
-            name = model.get("FName") if isinstance(model, dict) else None
-            record._kingdee_mark_done(
-                "saved", _("Saved to Kingdee."),
-                number=number, master_id=result.get("Id"), name=name,
-            )
-
-        return self._kingdee_run(_("Save to Kingdee"), worker)
+        number, model = self._kingdee_prepare_save()
+        payload = client.save(self._kingdee_active_form(), model, res_record=self)
+        result = client.get_result(payload)
+        name = model.get("FName") if isinstance(model, dict) else None
+        self._kingdee_mark_done(
+            "saved", _("Saved to Kingdee."),
+            number=number, master_id=result.get("Id"), name=name,
+        )
+        self._kingdee_apply_payload(model)
 
     def action_kingdee_submit(self):
         return self._kingdee_bill_action("Submit", "submitted", _("Submitted in Kingdee."))
 
     def action_kingdee_audit(self):
+        """Audit the record, submitting it first when the account requires it.
+
+        An un-audited record comes back to a state the account will not audit
+        directly ("请先提交后，再进行审核"): the submit is the step the user would
+        otherwise have to know about.
+        """
+        drafts = self.filtered(
+            lambda record: record.kingdee_sync_state in ("not_synced", "saved"))
+        if drafts:
+            result = drafts.action_kingdee_submit()
+            failed = drafts.filtered(lambda record: record.kingdee_sync_state == "error")
+            if failed:
+                return result
         return self._kingdee_bill_action("Audit", "audited", _("Audited in Kingdee."))
 
     def action_kingdee_unaudit(self):
         return self._kingdee_bill_action("UnAudit", "saved", _("Un-audited in Kingdee."))
 
     def _kingdee_bill_action(self, api_name, state, message):
-        client = self.env[CLIENT_MODEL]
-
         def worker(record):
+            client = record.env[CLIENT_MODEL]
             number = record._kingdee_number()
             if not number:
                 raise UserError(_("The record has no Kingdee number to identify it in Kingdee."))
@@ -905,11 +1191,22 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
 
         return self._kingdee_run(_("Kingdee %s") % api_name, worker)
 
+    def action_kingdee_forbid(self):
+        """Disable the record in Kingdee (FForbidStatus), by hand."""
+        return self._kingdee_run(
+            _("Disable in Kingdee"),
+            lambda record: record._kingdee_apply_visibility("Forbid"))
+
+    def action_kingdee_enable(self):
+        """Re-enable a disabled record in Kingdee, by hand."""
+        return self._kingdee_run(
+            _("Enable in Kingdee"),
+            lambda record: record._kingdee_apply_visibility("Enable"))
+
     def action_kingdee_pull(self):
         """Refresh the values stored on the record from Kingdee."""
-        client = self.env[CLIENT_MODEL]
-
         def worker(record):
+            client = record.env[CLIENT_MODEL]
             number = record._kingdee_number()
             if not number:
                 raise UserError(_("The record has no Kingdee number to identify it in Kingdee."))
@@ -939,9 +1236,8 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         record keeps its values so it can still be inspected, only the Kingdee
         state is reset.
         """
-        client = self.env[CLIENT_MODEL]
-
         def worker(record):
+            client = record.env[CLIENT_MODEL]
             number = record._kingdee_number()
             if not number:
                 raise UserError(_("The record has no Kingdee number to identify it in Kingdee."))

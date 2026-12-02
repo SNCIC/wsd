@@ -17,7 +17,9 @@
                 <field name="date_plan"/>
                 <field name="production_line_id"/>
                 <field name="production_id"/>
-                <field name="product_id" optional="hide"/>
+                <field name="product_code" optional="show"/>
+                <field name="product_id" optional="show" string="Material Name"
+                       context="{'display_default_code': False}"/>
                 <field name="material_specification" optional="show"/>
                 <field name="x_side" widget="badge"
                        decoration-info="x_side in ('top', 'bottom')"
@@ -140,7 +142,9 @@
                     <group>
                         <group string="计划">
                             <field name="production_id" readonly="1"/>
-                            <field name="product_id" readonly="1"/>
+                            <field name="product_code" readonly="1"/>
+                            <field name="product_id" readonly="1" string="Material Name"
+                                   context="{'display_default_code': False}"/>
                             <field name="material_specification"/>
                             <field name="production_line_id" readonly="1"/>
                             <field name="x_workshop_id"/>
@@ -275,6 +279,8 @@
                 <field name="name"/>
                 <field name="production_id"/>
                 <field name="production_line_id"/>
+                <field name="product_code"/>
+                <field name="product_name"/>
                 <field name="product_id"/>
                 <field name="x_side"/>
                 <filter name="f_released" string="Released" domain="[('state', '=', 'released')]"/>
@@ -323,7 +329,9 @@
                 <field name="name"/>
                 <field name="date_plan"/>
                 <field name="production_id"/>
-                <field name="product_id"/>
+                <field name="product_code"/>
+                <field name="product_id" string="Material Name"
+                       context="{'display_default_code': False}"/>
                 <field name="material_specification"/>
                 <field name="planned_qty"/>
                 <field name="x_side"/>
@@ -338,7 +346,7 @@
                                        decoration-info="x_side in ('top', 'bottom')"
                                        decoration-success="x_side == 'single'"/>
                             </div>
-                            <div><field name="product_id"/></div>
+                            <div><field name="product_code"/> <field name="product_id"/></div>
                             <div class="text-muted" t-if="record.material_specification.raw_value"><field name="material_specification"/></div>
                             <div class="text-muted" t-if="record.x_partner_id.raw_value">
                                 <field name="x_partner_id"/>
@@ -495,7 +503,9 @@
         <field name="arch" type="xml">
             <list>
                 <field name="name"/>
-                <field name="product_id"/>
+                <field name="product_code"/>
+                <field name="product_id" string="Material Name"
+                       context="{'display_default_code': False}"/>
                 <field name="material_specification" optional="show"/>
                 <field name="x_workshop_id"/>
                 <field name="production_line_id"/>

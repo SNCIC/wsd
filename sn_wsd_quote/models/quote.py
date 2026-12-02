@@ -61,8 +61,12 @@ class SnWsdQuote(models.Model):
         check_company=True,
     )
     product_code = fields.Char(
-        string='Product Code',
+        string='Material Code',
         related='product_id.default_code',
+    )
+    product_name = fields.Char(
+        string='Material Name',
+        related='product_id.name',
     )
     material_specification = fields.Char(
         string='Specification',

@@ -52,6 +52,16 @@ class SnWsdStockHold(models.Model):
         required=True,
         tracking=True,
     )
+    product_code = fields.Char(
+        string='Material Code',
+        related='product_id.default_code',
+        readonly=True,
+    )
+    product_name = fields.Char(
+        string='Material Name',
+        related='product_id.name',
+        readonly=True,
+    )
     lot_id = fields.Many2one(
         comodel_name='stock.lot',
         string='Batch/Serial',

@@ -1,0 +1,201 @@
+from odoo import Command
+from odoo.tests import TransactionCase, tagged
+
+
+@tagged('post_install', '-at_install')
+class TestNoticeFlow(TransactionCase):
+    """Delivery and transfer notices, from the order details to the sheet."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, tracking_disable=True))
+        cls.company = cls.env.company
+        cls.warehouse = cls.env['stock.warehouse'].search(
+            [('company_id', '=', cls.company.id)], limit=1)
+        cls.stock_location = cls.warehouse.lot_stock_id
+        cls.partner = cls.env['res.partner'].create({
+            'name': 'Notice Customer',
+        })
+        cls.product_a = cls.env['product.product'].create({
+            'name': 'Notice Material A',
+            'default_code': 'NOT-A',
+            'is_storable': True,
+        })
+        cls.product_b = cls.env['product.product'].create({
+            'name': 'Notice Material B',
+            'default_code': 'NOT-B',
+            'is_storable': True,
+        })
+        cls.env['stock.quant']._update_available_quantity(
+            cls.product_a, cls.stock_location, 100.0)
+        cls.env['stock.quant']._update_available_quantity(
+            cls.product_b, cls.stock_location, 100.0)
+
+    def _create_order(self, lines):
+        order = self.env['sale.order'].create({
+            'partner_id': self.partner.id,
+            'order_line': [Command.create({
+                'product_id': product.id,
+                'product_uom_qty': quantity,
+                'price_unit': 10.0,
+            }) for product, quantity in lines],
+        })
+        order.action_confirm()
+        self.assertEqual(order.state, 'sale')
+        return order
+
+    def test_delivery_notice_merges_deliveries(self):
+        """One notice ships the lines of two delivery orders at once."""
+        order_a = self._create_order([(self.product_a, 10.0)])
+        order_b = self._create_order([(self.product_b, 5.0)])
+        sale_lines = order_a.order_line | order_b.order_line
+        self.assertEqual(len(sale_lines), 2)
+
+        action = sale_lines.action_sn_create_delivery_notice()
+        wizard_model = self.env['sn.delivery.notice.wizard'].with_context(
+            **action['context'])
+        defaults = wizard_model.default_get(['line_ids'])
+        wizard = wizard_model.create({
+            'keeper_user_id': self.env.user.id,
+            **defaults,
+        })
+        self.assertEqual(len(wizard.line_ids), 2)
+        notice = self.env['sn.delivery.notice'].browse(
+            wizard.action_create()['res_id'])
+        self.assertEqual(notice.state, 'draft')
+        self.assertEqual(notice.partner_id, self.partner)
+        self.assertEqual(len(notice.picking_ids), 2)
+
+        notice.action_confirm()
+        self.assertEqual(notice.state, 'confirmed')
+        self.assertEqual(len(notice.activity_ids), 1)
+
+        # The keeper ships four of the ten materials of the first delivery.
+        first_line = notice.line_ids.filtered(
+            lambda line: line.product_id == self.product_a)
+        first_line.quantity = 4.0
+        notice.action_validate()
+        self.assertEqual(notice.state, 'validated')
+
+        pickings = notice.picking_ids
+        self.assertTrue(all(picking.state == 'done' for picking in pickings))
+        self.assertEqual(first_line.done_quantity, 4.0)
+
+        # The demand the notice did not carry stays on a backorder.
+        backorders = self.env['stock.picking'].search([
+            ('backorder_id', 'in', pickings.ids),
+        ])
+        self.assertEqual(len(backorders), 1)
+        backorder_move = backorders.move_ids.filtered(
+            lambda move: move.product_id == self.product_a)
+        self.assertEqual(backorder_move.product_uom_qty, 6.0)
+        self.assertEqual(order_a.order_line.qty_delivered, 4.0)
+
+        rows = notice._sn_get_prn_rows()
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(len({row['delivery'] for row in rows}), 2)
+
+        from odoo.addons.sn_wsd_notice.report.delivery_notice_prn import (
+            render_delivery_notices)
+        data = render_delivery_notices(notice)
+        self.assertTrue(data.startswith(b'\x1b@'))
+        self.assertGreater(len(data), 1000)
+
+    def test_transfer_notice_creates_and_validates_transfer(self):
+        """The transfer notice creates its internal transfer and validates it."""
+        order = self._create_order([(self.product_a, 3.0)])
+        workshop = self.env['stock.location'].create({
+            'name': 'Notice Workshop',
+            'usage': 'internal',
+            'location_id': self.warehouse.view_location_id.id,
+        })
+        action = order.order_line.action_sn_create_transfer_notice()
+        wizard_model = self.env['sn.transfer.notice.wizard'].with_context(
+            **action['context'])
+        defaults = wizard_model.default_get([
+            'line_ids', 'source_location_id'])
+        self.assertEqual(defaults.get('source_location_id'),
+                         self.stock_location.id)
+        wizard = wizard_model.create({
+            'keeper_user_id': self.env.user.id,
+            'destination_location_id': workshop.id,
+            **defaults,
+        })
+        self.assertEqual(len(wizard.line_ids), 1)
+        notice = self.env['sn.transfer.notice'].browse(
+            wizard.action_create()['res_id'])
+        self.assertEqual(notice.source_location_id, self.stock_location)
+        self.assertEqual(notice.destination_location_id, workshop)
+        self.assertFalse(notice.picking_ids)
+
+        notice.action_confirm()
+        self.assertEqual(notice.state, 'confirmed')
+        self.assertEqual(len(notice.picking_ids), 1)
+        picking = notice.picking_ids
+        self.assertEqual(picking.state, 'assigned')
+        self.assertEqual(picking.location_id, self.stock_location)
+        self.assertEqual(picking.location_dest_id, workshop)
+
+        notice.line_ids.quantity = 2.0
+        notice.action_validate()
+        self.assertEqual(notice.state, 'validated')
+        self.assertEqual(picking.state, 'done')
+        self.assertEqual(notice.line_ids.done_quantity, 2.0)
+        self.assertEqual(
+            self.env['stock.quant']._get_available_quantity(
+                self.product_a, workshop), 2.0)
+
+        from odoo.addons.sn_wsd_notice.report.transfer_notice_prn import (
+            render_transfer_notices)
+        data = render_transfer_notices(notice)
+        self.assertTrue(data.startswith(b'\x1b@'))
+        self.assertGreater(len(data), 1000)
+
+    def test_transfer_notice_cancel_cancels_transfer(self):
+        """Cancelling a sent transfer notice cancels the transfer it created."""
+        order = self._create_order([(self.product_b, 2.0)])
+        workshop = self.env['stock.location'].create({
+            'name': 'Notice Workshop 2',
+            'usage': 'internal',
+            'location_id': self.warehouse.view_location_id.id,
+        })
+        notice = self.env['sn.transfer.notice'].create({
+            'company_id': self.company.id,
+            'warehouse_id': self.warehouse.id,
+            'keeper_user_id': self.env.user.id,
+            'source_location_id': self.stock_location.id,
+            'destination_location_id': workshop.id,
+            'line_ids': [Command.create({
+                'sale_line_id': order.order_line.id,
+                'product_id': self.product_b.id,
+                'product_uom_id': self.product_b.uom_id.id,
+                'quantity': 2.0,
+            })],
+        })
+        notice.action_confirm()
+        picking = notice.picking_ids
+        notice.action_cancel()
+        self.assertEqual(notice.state, 'cancel')
+        self.assertEqual(picking.state, 'cancel')
+
+    def test_a_delivery_is_carried_by_one_notice(self):
+        """The same delivery cannot be on two open notices."""
+        order = self._create_order([(self.product_a, 2.0)])
+        sale_line = order.order_line
+        action = sale_line.action_sn_create_delivery_notice()
+        wizard_model = self.env['sn.delivery.notice.wizard'].with_context(
+            **action['context'])
+        defaults = wizard_model.default_get(['line_ids'])
+        wizard = wizard_model.create({
+            'keeper_user_id': self.env.user.id,
+            **defaults,
+        })
+        wizard.action_create()
+        # The delivery move is claimed: the second wizard has no line left.
+        wizard2 = wizard_model.create({
+            'keeper_user_id': self.env.user.id,
+            **wizard_model.default_get(['line_ids']),
+        })
+        self.assertFalse(wizard2.line_ids)
+        self.assertTrue(wizard2.warning)

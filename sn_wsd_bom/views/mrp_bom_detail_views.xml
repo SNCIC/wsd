@@ -21,6 +21,7 @@
                 <field name="sequence" string="No."/>
                 <field name="product_code"/>
                 <field name="product_id" readonly="1"
+                       string="Material Name"
                        context="{'display_default_code': False}"/>
                 <field name="material_specification"/>
                 <field name="qty_numerator"

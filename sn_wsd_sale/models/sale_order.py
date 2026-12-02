@@ -1,14 +1,17 @@
-from odoo import fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 from odoo.tools import formatLang
 from odoo.tools.misc import get_lang
-
-from odoo.addons.sn_wsd_prn.amount import amount_to_chinese
 
 # Item rows of the dot-matrix order sheet. The continuous form gives one 140 mm
 # band per order; a longer order continues on the next band instead of losing
 # its last lines, the same way the inspection request of the quality module
 # continues on the next part of its three-part form.
 SN_DOT_MATRIX_ROWS = 7
+
+# Context key of the automated flows that write order lines whose price is not
+# quoted to the customer (inter-company orders, imports, data migrations).
+ZERO_PRICE_SKIP_CONTEXT = 'sn_skip_zero_price_check'
 
 
 class SaleOrder(models.Model):
@@ -100,20 +103,84 @@ class SaleOrder(models.Model):
         return self._sn_get_dot_matrix_totals()['quantity']
 
     def _sn_get_dot_matrix_totals(self):
-        """Quantity, amount and written amount of the order sheet.
+        """Quantity total printed in the total row of the order sheet.
 
-        The amount is the untaxed total, the figure the amount column of the
-        lines adds up to; the capitals are read from that same figure.
+        The sheet carries no money: the order is agreed with the customer on
+        the materials and their quantities, and prices stay in the system.
         """
         self.ensure_one()
         lines = self._sn_get_dot_matrix_order_lines()
         quantity = sum(lines.mapped('product_uom_qty'))
-        amount = self.amount_untaxed
         return {
             'quantity': self._sn_format_dot_matrix_quantity(quantity),
-            'amount': self._sn_prn_number(amount, 2),
-            'amount_in_words': amount_to_chinese(amount),
         }
+
+    # ------------------------------------------------------------------
+    # Zero price check
+    # ------------------------------------------------------------------
+    def _sn_get_zero_price_lines(self):
+        """Product lines of the quotation whose unit price is still zero.
+
+        Section, note and combo lines carry no price of their own, and a down
+        payment is an amount computed by its wizard: they are not quoted lines
+        and are left out of the check.
+        """
+        self.ensure_one()
+        return self.order_line.filtered(
+            lambda line: not line.display_type
+            and line.product_id
+            and line.product_type != 'combo'
+            and not line.is_downpayment
+            and line.currency_id.is_zero(line.price_unit))
+
+    def _sn_check_zero_price_lines(self):
+        """Refuse to save a quotation that still carries a zero price line.
+
+        A product without an applicable pricelist rule is quoted by hand: its
+        line starts at zero and the order cannot be saved until the price is
+        entered. The automated flows skip the check with the
+        ``sn_skip_zero_price_check`` context key.
+        """
+        if self.env.context.get(ZERO_PRICE_SKIP_CONTEXT):
+            return
+        for order in self.filtered(
+                lambda order: order.state in ('draft', 'sent')):
+            lines = order._sn_get_zero_price_lines()
+            if lines:
+                raise ValidationError(_(
+                    "Quotation %(order)s cannot be saved: the following lines "
+                    "have a zero unit price.\n%(lines)s",
+                    order=order.display_name,
+                    lines='\n'.join(lines.mapped('display_name')),
+                ))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        orders = super().create(vals_list)
+        orders._sn_check_zero_price_lines()
+        return orders
+
+    def write(self, vals):
+        res = super().write(vals)
+        self._sn_check_zero_price_lines()
+        return res
+
+    def _confirmation_error_message(self):
+        self.ensure_one()
+        error = super()._confirmation_error_message()
+        if error:
+            return error
+        if self.env.context.get(ZERO_PRICE_SKIP_CONTEXT):
+            return False
+        lines = self._sn_get_zero_price_lines()
+        if lines:
+            return _(
+                "Quotation %(order)s cannot be confirmed: the following lines "
+                "have a zero unit price.\n%(lines)s",
+                order=self.display_name,
+                lines='\n'.join(lines.mapped('display_name')),
+            )
+        return False
 
     # ------------------------------------------------------------------
     # Actions

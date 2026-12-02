@@ -1773,6 +1773,7 @@ msgstr "打印在本单据点阵表单上的备注。"
 #. module: sn_wsd_stock
 #. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_picking__sn_prn_print_count
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_move__sn_picking_print_count
 msgid "Print Count"
 msgstr "打印次数"
 
@@ -1782,6 +1783,38 @@ msgstr "打印次数"
 msgid ""
 "Number of times the dot-matrix sheet of this document has been printed."
 msgstr "本单据点阵表单已打印的次数。"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: model:ir.model.fields,help:sn_wsd_stock.field_stock_move__sn_picking_print_count
+msgid ""
+"Number of times the document of the line has been printed. The counter "
+"belongs to the document, so the reports print it once per document."
+msgstr "本行所属单据已打印的次数。计数按单据统计，因此明细报表每张单据只显示一次。"
+
+#. module: sn_wsd_stock
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_mes_issue_detail_list
+msgid "Print Material Issue"
+msgstr "打印生产领料单"
+
+#. module: sn_wsd_stock
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_mes_issue_detail_list
+msgid "Print Material Issue (Detail)"
+msgstr "打印生产领料单（详细）"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/models/stock_move.py:0
+msgid "Select the lines of at least one material issue document."
+msgstr "请至少选择一张领料单的明细行。"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/models/stock_move.py:0
+msgid ""
+"One print job takes at most %(limit)s documents: the selection holds "
+"%(count)s. Split the selection."
+msgstr "一次最多打印 %(limit)s 张单据，当前选择了 %(count)s 张，请分批打印。"
 
 #. module: sn_wsd_stock
 #. odoo-python

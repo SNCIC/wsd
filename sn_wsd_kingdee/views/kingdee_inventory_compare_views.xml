@@ -38,7 +38,9 @@
                             <field name="warehouse_number"/>
                             <field name="lot_number"/>
                             <field name="status_number" optional="hide"/>
-                            <field name="product_id" optional="hide"/>
+                            <field name="product_code" optional="show"/>
+                            <field name="product_id" optional="show" string="Material Name"
+                                   context="{'display_default_code': False}"/>
                             <field name="kingdee_qty" sum="Kingdee"/>
                             <field name="odoo_qty" sum="Odoo"/>
                             <field name="difference" sum="Difference"/>

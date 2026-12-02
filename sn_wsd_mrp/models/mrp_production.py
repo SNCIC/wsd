@@ -8,6 +8,16 @@ from odoo.tools import format_date
 class MrpProduction(models.Model):
     _inherit = 'mrp.production'
 
+    product_code = fields.Char(
+        related='product_id.default_code',
+        string='Material Code',
+        readonly=True,
+    )
+    product_name = fields.Char(
+        related='product_id.name',
+        string='Material Name',
+        readonly=True,
+    )
     x_mes_order_id = fields.Many2one(
         'sn.wsd.mes.order',
         string='MES Order',
@@ -49,7 +59,7 @@ class MrpProduction(models.Model):
     )
 
     x_order_type = fields.Selection(
-        [('production', 'Production Order'), ('rework', 'Rework Order')],
+        [('production', 'Regular Production'), ('rework', 'Rework Order')],
         string='Order Type',
         default='production',
         required=True,

@@ -1,6 +1,7 @@
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
 
+from .constants import STOCK_FIRST_PROCURE_METHOD
 
 MTO_ROUTE_XMLID = 'stock.route_warehouse0_mto'
 MANUFACTURE_ROUTE_XMLID = 'mrp.route_warehouse0_manufacture'
@@ -140,7 +141,11 @@ class SnMrpWorkshop(models.Model):
             'picking_type_id': picking_type.id,
             'warehouse_id': warehouse.id,
             'company_id': company.id,
-            'procure_method': 'make_to_order',
+            # A pull rule closes the chain of the store, a manufacture rule is
+            # the last step of it: only the former carries a supply method that
+            # matters, and it follows the stock first policy of the catalogue.
+            'procure_method': STOCK_FIRST_PROCURE_METHOD if action == 'pull'
+                              else 'make_to_stock',
             'auto': 'manual',
             'location_dest_from_rule': location_dest_from_rule,
             'x_workshop_store_rule': True,
@@ -198,8 +203,8 @@ class SnMrpWorkshop(models.Model):
         stock" and no child manufacturing order is created. Two rules restore
         the chain:
           * MTO pull store -> production: the component demand of the workshop
-            order triggers a rule instead of consuming blindly;
-          * Manufacture into the store: that demand manufactures the
+            order triggers a rule for the quantity the store cannot supply;
+          * Manufacture into the store: that shortage manufactures the
             component. The child order receives into the operation type
             destination (warehouse stock), which keeps the requisition flow the
             only material carrier towards the line.

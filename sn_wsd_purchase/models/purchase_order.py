@@ -3,7 +3,7 @@ from decimal import Decimal
 from datetime import datetime
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import formatLang
 from odoo.tools.float_utils import float_compare, float_round
 from odoo.tools.misc import NON_BREAKING_SPACE, format_amount, get_lang
@@ -84,6 +84,11 @@ def cncurrency(value, capital=True, prefix=False, classical=None):
 
 class PurchaseOrder(models.Model):
     _inherit = 'purchase.order'
+
+    # Order reference of the official model, tracked so that a manual
+    # renumbering leaves a trace in the chatter. Odoo 19 merges the inherited
+    # definition, so required/index/copy/default stay as the official ones.
+    name = fields.Char(tracking=True)
 
     @staticmethod
     def _strip_trailing_zeroes(value, decimal_point):
@@ -334,6 +339,97 @@ class PurchaseOrder(models.Model):
             'view_mode': 'form',
             'target': 'current',
         }
+
+    # ------------------------------------------------------------------
+    # Order number
+    # ------------------------------------------------------------------
+    @api.constrains('name', 'company_id')
+    def _check_order_number_unique(self):
+        """One number per company: two orders of the same company must not
+        share a reference, whatever their state (cancelled ones included)."""
+        for order in self:
+            if not order.name:
+                continue
+            duplicate = self.search_count([
+                ('id', '!=', order.id),
+                ('name', '=', order.name),
+                ('company_id', '=', order.company_id.id),
+            ], limit=1)
+            if duplicate:
+                raise ValidationError(_(
+                    "The order number %(number)s is already used by another "
+                    "purchase order of %(company)s.",
+                    number=order.name,
+                    company=order.company_id.display_name,
+                ))
+
+    def write(self, vals):
+        if 'name' in vals:
+            name = (vals.get('name') or '').strip()
+            if not name:
+                raise ValidationError(_(
+                    "The purchase order number cannot be empty."))
+            vals = dict(vals, name=name)
+            changing = self.filtered(lambda order: order.name != name)
+            locked = changing.filtered('locked')
+            if locked:
+                raise UserError(_(
+                    "Unlock %s before changing its number.",
+                    ', '.join(locked.mapped('display_name')),
+                ))
+            cancelled = changing.filtered(lambda order: order.state == 'cancel')
+            if cancelled:
+                raise UserError(_(
+                    "Set %s back to draft before changing its number.",
+                    ', '.join(cancelled.mapped('display_name')),
+                ))
+            confirmed = changing.filtered(
+                lambda order: order.state not in ('draft', 'sent'))
+            if confirmed and not self.env.su \
+                    and not self.env.user.has_group('purchase.group_purchase_manager'):
+                raise AccessError(_(
+                    "Only purchase managers can change the number of a "
+                    "confirmed order."))
+        return super().write(vals)
+
+    def action_sn_change_number(self):
+        """Open the renumbering wizard of the order (purchase managers only)."""
+        self.ensure_one()
+        if not self.env.user.has_group('purchase.group_purchase_manager'):
+            raise AccessError(_(
+                "Only purchase managers can change an order number."))
+        if self.locked:
+            raise UserError(_(
+                "Unlock %s before changing its number.", self.display_name))
+        if self.state == 'cancel':
+            raise UserError(_(
+                "Set %s back to draft before changing its number.",
+                self.display_name,
+            ))
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Change Number'),
+            'res_model': 'sn.purchase.order.rename',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {'default_order_id': self.id},
+        }
+
+    def _sn_update_number_references(self, old_name):
+        """Rewrite the source reference of the receipts and vendor bills that
+        carry the previous number. Historical chatter and printed documents
+        are never touched."""
+        self.ensure_one()
+        if not old_name or old_name == self.name:
+            return
+        self.env['stock.picking'].search([
+            ('origin', '=', old_name),
+            ('company_id', '=', self.company_id.id),
+        ]).write({'origin': self.name})
+        self.env['account.move'].search([
+            ('invoice_origin', '=', old_name),
+            ('company_id', '=', self.company_id.id),
+        ]).write({'invoice_origin': self.name})
 
 
 class PurchaseOrderLine(models.Model):

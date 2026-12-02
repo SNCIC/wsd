@@ -172,25 +172,23 @@
                     <table class="items">
                         <thead>
                             <tr class="center">
-                                <th style="width: 5%;">No.</th>
-                                <th style="width: 20%;">Product Name</th>
-                                <th style="width: 24%;">Specification</th>
-                                <th style="width: 6%;">Unit</th>
+                                <th style="width: 4%;">No.</th>
+                                <th style="width: 16%;">Material Code</th>
+                                <th style="width: 22%;">Product Name</th>
+                                <th style="width: 27%;">Specification</th>
+                                <th style="width: 5%;">Unit</th>
                                 <th style="width: 8%;">Quantity</th>
-                                <th style="width: 10%;">Unit Price</th>
-                                <th style="width: 13%;">Amount</th>
-                                <th style="width: 14%;">Remark</th>
+                                <th style="width: 18%;">Remark</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr t-foreach="band" t-as="row">
                                 <td class="center"><t t-out="row['sequence']"/></td>
+                                <td class="center"><t t-out="row['product_code']"/></td>
                                 <td><t t-out="row['product_name']"/></td>
                                 <td><t t-out="row['material_specification']"/></td>
                                 <td class="center"><t t-out="row['uom']"/></td>
                                 <td class="center"><t t-out="row['quantity']"/></td>
-                                <td class="right"><t t-out="row['unit_price']"/></td>
-                                <td class="right"><t t-out="row['amount']"/></td>
                                 <td><t t-out="row['note']"/></td>
                             </tr>
                             <!-- The paper form keeps room to add the materials
@@ -204,20 +202,15 @@
                                 <td>&#160;</td>
                                 <td>&#160;</td>
                                 <td>&#160;</td>
-                                <td>&#160;</td>
                             </tr>
                             <!-- The total is printed once, on the last band of
                                  the form: it is the total of the order, not the
-                                 subtotal of the band. -->
+                                 subtotal of the band. The sheet carries no
+                                 money, so the row only totals the quantity and
+                                 keeps the height of an item row. -->
                             <tr t-if="band_last" class="center">
-                                <td colspan="4" class="total-label">Total Quantity</td>
+                                <td colspan="5" class="total-label">Total Quantity</td>
                                 <td class="center"><t t-out="o._sn_get_dot_matrix_totals()['quantity']"/></td>
-                                <td colspan="3">&#160;</td>
-                            </tr>
-                            <tr t-if="band_last" class="center">
-                                <td colspan="2" class="total-label">Total Amount</td>
-                                <td colspan="4"><t t-out="o._sn_get_dot_matrix_totals()['amount_in_words']"/></td>
-                                <td class="right"><t t-out="o._sn_get_dot_matrix_totals()['amount']"/></td>
                                 <td>&#160;</td>
                             </tr>
                         </tbody>

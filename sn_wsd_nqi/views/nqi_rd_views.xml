@@ -5,7 +5,7 @@
         <field name="model">sn.wsd.nqi.rd.product.info</field>
         <field name="arch" type="xml">
             <list decoration-warning="missing_count &gt; 0">
-                <field name="product_id"/>
+                <field name="product_id" column_invisible="1"/>
                 <field name="product_code"/>
                 <field name="product_type"/>
                 <field name="product_name"/>
@@ -83,7 +83,7 @@
         <field name="model">sn.wsd.nqi.rd.product.detail</field>
         <field name="arch" type="xml">
             <list decoration-warning="missing_count &gt; 0">
-                <field name="product_id"/>
+                <field name="product_id" column_invisible="1"/>
                 <field name="product_detail_code"/>
                 <field name="product_detail_name"/>
                 <field name="product_code"/>
@@ -177,7 +177,7 @@
         <field name="model">sn.wsd.nqi.rd.product.test.report</field>
         <field name="arch" type="xml">
             <list decoration-warning="missing_count &gt; 0">
-                <field name="product_id"/>
+                <field name="product_id" context="{'display_default_code': False}"/>
                 <field name="product_code"/>
                 <field name="product_detail_code"/>
                 <field name="development_project_no"/>
@@ -258,7 +258,7 @@
         <field name="model">sn.wsd.nqi.rd.project</field>
         <field name="arch" type="xml">
             <list decoration-warning="missing_count &gt; 0">
-                <field name="product_id"/>
+                <field name="product_id" column_invisible="1"/>
                 <field name="development_project_no"/>
                 <field name="product_code"/>
                 <field name="product_name"/>
@@ -410,7 +410,7 @@
         <field name="model">sn.wsd.nqi.rd.component.list</field>
         <field name="arch" type="xml">
             <list decoration-warning="missing_count &gt; 0">
-                <field name="product_id"/>
+                <field name="product_id" context="{'display_default_code': False}"/>
                 <field name="bom_id"/>
                 <field name="comment_project_no"/>
                 <field name="product_code"/>
@@ -490,7 +490,7 @@
         <field name="model">sn.wsd.nqi.rd.project.change</field>
         <field name="arch" type="xml">
             <list decoration-warning="missing_count &gt; 0">
-                <field name="product_id"/>
+                <field name="product_id" context="{'display_default_code': False}"/>
                 <field name="change_type"/>
                 <field name="change_content"/>
                 <field name="change_result"/>
@@ -572,7 +572,7 @@
         <field name="model">sn.wsd.nqi.rd.component.change</field>
         <field name="arch" type="xml">
             <list decoration-warning="missing_count &gt; 0">
-                <field name="product_id"/>
+                <field name="product_id" context="{'display_default_code': False}"/>
                 <field name="change_record_code"/>
                 <field name="development_project_no"/>
                 <field name="module_type"/>
