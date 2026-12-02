@@ -337,6 +337,7 @@ msgstr "已归档"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_category__kingdee_category_number__chlb07_sys
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_category_number__chlb07_sys
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_erp_cls_id__10
 msgid "Asset"
 msgstr "资产"
@@ -386,6 +387,7 @@ msgstr "自动推送"
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/product_category.py:0
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_category__kingdee_category_number__chlb09_sys
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_category_number__chlb09_sys
 msgid "Auxiliary Material"
 msgstr "辅料"
 
@@ -613,6 +615,7 @@ msgstr "与金蝶比对"
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/product_category.py:0
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_category__kingdee_category_number__chlb04_sys
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_category_number__chlb04_sys
 msgid "Component"
 msgstr "零部件"
 
@@ -1305,6 +1308,7 @@ msgstr "完工入库 · PRD_INSTOCK"
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/product_category.py:0
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_category__kingdee_category_number__chlb05_sys
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_category_number__chlb05_sys
 msgid "Finished Product"
 msgstr "产成品"
 
@@ -2141,7 +2145,7 @@ msgstr "金蝶对接尚未配置，缺少：%s"
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_product_product__kingdee_category_number
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_product_template__kingdee_category_number
 msgid ""
-"Kingdee inventory category number (FCategoryID), e.g. CHLB05_SYS (产成品) or CHLB03_SYS "
+"Kingdee inventory category (FCategoryID), e.g. CHLB05_SYS (产成品) or CHLB03_SYS "
 "(自制半成品). When empty the inventory category of the product category is used, then "
 "the default from Settings."
 msgstr "该物料的金蝶存货类别编码（FCategoryID），如 CHLB05_SYS（产成品）、CHLB03_SYS（自制半成品）；留空时取产品分类的存货类别，再取设置中的默认值。"
@@ -2966,6 +2970,7 @@ msgstr "PRE001"
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/product_category.py:0
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_category__kingdee_category_number__chlb02_sys
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_category_number__chlb02_sys
 msgid "Packaging"
 msgstr "包装物"
 
@@ -3286,6 +3291,7 @@ msgstr "RDP、SCS 等，将该映射限定到一种其他出入库类型。"
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/product_category.py:0
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_category__kingdee_category_number__chlb01_sys
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_category_number__chlb01_sys
 msgid "Raw Material"
 msgstr "原材料"
 
@@ -3414,6 +3420,7 @@ msgstr "退货类型"
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/product_category.py:0
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_category__kingdee_category_number__chlb08_sys
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_category_number__chlb08_sys
 msgid "Revolving Material"
 msgstr "周转材料"
 
@@ -3534,6 +3541,7 @@ msgstr "定时刷新物料"
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/product_category.py:0
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_category__kingdee_category_number__chlb03_sys
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_category_number__chlb03_sys
 msgid "Semi-finished"
 msgstr "自制半成品"
 
@@ -3574,6 +3582,7 @@ msgstr "服务地址"
 #: code:addons/sn_wsd_kingdee/models/kingdee_client.py:0
 #: code:addons/sn_wsd_kingdee/models/product_template.py:0
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_category__kingdee_category_number__chlb06_sys
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_category_number__chlb06_sys
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_erp_cls_id__6
 msgid "Service"
 msgstr "服务"
