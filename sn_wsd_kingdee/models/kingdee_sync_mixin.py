@@ -93,6 +93,13 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
     # back to ``KINGDEE_DEFAULT_FIELDS``.
     _kingdee_form_fields = {}
 
+    # Whether the object is only read from Kingdee. Such a model keeps the number,
+    # the state and the log so the console can show what was imported, but nothing
+    # is ever written back: the push, the lifecycle actions (submit, audit, forbid)
+    # and the deletion in the account are refused. A process route and a standard
+    # operation are maintained in the account and mirrored here, never the reverse.
+    _kingdee_inbound_only = False
+
     KINGDEE_DEFAULT_FIELDS = {
         "number": "kingdee_number",
         "name": "kingdee_name",
@@ -1021,6 +1028,10 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         team disabled on purpose.
         """
         self.ensure_one()
+        if self._kingdee_inbound_only:
+            raise UserError(_(
+                "%s is imported from Kingdee: its disable state is not driven from "
+                "here.", self.display_name))
         number = (self.kingdee_number or "").strip()
         if not number:
             raise UserError(_(
@@ -1096,6 +1107,8 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         module (a master id only exists after a save).
         """
         self.ensure_one()
+        if self._kingdee_inbound_only:
+            return []
         if not (self.kingdee_number or "").strip():
             return []
         return [(self._kingdee_active_form(), self.kingdee_number, self.company_id)]
@@ -1128,6 +1141,10 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         the identification and the pre-flight checks are shared.
         """
         self.ensure_one()
+        if self._kingdee_inbound_only:
+            raise UserError(_(
+                "%s is imported from Kingdee: it is never written back to the "
+                "account.", self.display_name))
         client = self.env[CLIENT_MODEL]
         if not client.get_default_org("create"):
             raise UserError(_(
@@ -1192,6 +1209,10 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
 
     def _kingdee_bill_action(self, api_name, state, message):
         def worker(record):
+            if record._kingdee_inbound_only:
+                raise UserError(_(
+                    "%s is imported from Kingdee: its lifecycle is not driven from "
+                    "here.", record.display_name))
             client = record.env[CLIENT_MODEL]
             number = record._kingdee_number()
             if not number:

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        The process master data read from the account: a standard operation, a process
+        route and the department a route is booked under. The fields come from
+        sn.wsd.kingdee.sync.mixin; the views only give them a place, because both
+        models are imported and never pushed back.
+    -->
+    <record id="view_sn_wsd_operation_form_kingdee" model="ir.ui.view">
+        <field name="name">sn.wsd.operation.form.inherit.sn.wsd.kingdee</field>
+        <field name="model">sn.wsd.operation</field>
+        <field name="inherit_id" ref="sn_wsd_mrp.view_sn_wsd_operation_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Kingdee" name="kingdee">
+                    <field name="kingdee_number" readonly="1"/>
+                    <field name="kingdee_name" readonly="1"/>
+                    <field name="kingdee_sync_state"/>
+                    <field name="kingdee_last_sync_at"/>
+                    <field name="kingdee_sync_message" readonly="1"/>
+                </group>
+                <div name="kingdee_buttons" class="mt16">
+                    <button name="action_kingdee_pull"
+                            type="object"
+                            string="Refresh from Kingdee"
+                            class="btn-secondary"
+                            invisible="not kingdee_number"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_sn_wsd_operation_list_kingdee" model="ir.ui.view">
+        <field name="name">sn.wsd.operation.list.inherit.sn.wsd.kingdee</field>
+        <field name="model">sn.wsd.operation</field>
+        <field name="inherit_id" ref="sn_wsd_mrp.view_sn_wsd_operation_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="kingdee_number" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_sn_wsd_process_route_form_kingdee" model="ir.ui.view">
+        <field name="name">sn.wsd.process.route.form.inherit.sn.wsd.kingdee</field>
+        <field name="model">sn.wsd.process.route</field>
+        <field name="inherit_id" ref="sn_wsd_mrp.view_sn_wsd_process_route_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Kingdee" name="kingdee">
+                    <field name="kingdee_number" readonly="1"/>
+                    <field name="kingdee_name" readonly="1"/>
+                    <field name="kingdee_sync_state"/>
+                    <field name="kingdee_last_sync_at"/>
+                    <field name="kingdee_sync_message" readonly="1"/>
+                </group>
+                <div name="kingdee_buttons" class="mt16">
+                    <button name="action_kingdee_pull"
+                            type="object"
+                            string="Refresh from Kingdee"
+                            class="btn-secondary"
+                            invisible="not kingdee_number"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_sn_mrp_workshop_form_kingdee" model="ir.ui.view">
+        <field name="name">sn.mrp.workshop.form.inherit.sn.wsd.kingdee</field>
+        <field name="model">sn.mrp.workshop</field>
+        <field name="inherit_id" ref="sn_wsd_mrp.view_sn_mrp_workshop_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Kingdee" name="kingdee">
+                    <field name="kingdee_department_number"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -45,6 +45,11 @@ SYNC_METHODS = {
     ("in", "BD_Empinfo", "hr.employee"): "_kingdee_import_employees",
     ("in", "HR_ORG_HRPOST", "hr.job"): "_kingdee_import_jobs",
     ("in", "BD_BANK", "res.bank"): "_kingdee_import_banks",
+    # The manufacturing master data the account owns: an operation is referenced by
+    # every route, and a route carries the drawing binding and the piece rate. They
+    # are read only - see ``_kingdee_inbound_only`` on both models.
+    ("in", "ENG_Process", "sn.wsd.operation"): "_kingdee_import_operations",
+    ("in", "ENG_Route", "sn.wsd.process.route"): "_kingdee_import_routes",
 }
 
 SYNC_DIRECTION_SELECTION = [

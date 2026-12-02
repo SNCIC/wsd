@@ -205,5 +205,29 @@
             <field name="model_id" ref="mrp.model_mrp_bom"/>
             <field name="form_id">ENG_BOM</field>
         </record>
+
+        <!-- The process data of the account. Both objects are read only: the account
+             owns its operations and its routes, the MES mirrors them. The routes are
+             the ones the account holds as audited; a draft route there is work in
+             progress and is left alone unless the filter is cleared. -->
+        <record id="sync_target_operation_in" model="sn.wsd.kingdee.sync.target">
+            <field name="name">Operations</field>
+            <field name="module">mrp</field>
+            <field name="direction">in</field>
+            <field name="sequence">30</field>
+            <field name="model_id" ref="sn_wsd_mrp.model_sn_wsd_operation"/>
+            <field name="form_id">ENG_Process</field>
+            <field name="sync_filter">FDocumentStatus = 'C'</field>
+        </record>
+
+        <record id="sync_target_route_in" model="sn.wsd.kingdee.sync.target">
+            <field name="name">Process Routes</field>
+            <field name="module">mrp</field>
+            <field name="direction">in</field>
+            <field name="sequence">40</field>
+            <field name="model_id" ref="sn_wsd_mrp.model_sn_wsd_process_route"/>
+            <field name="form_id">ENG_Route</field>
+            <field name="sync_filter">FDocumentStatus = 'C'</field>
+        </record>
     </data>
 </odoo>

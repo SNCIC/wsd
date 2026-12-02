@@ -4713,4 +4713,82 @@ msgstr "因存档禁用"
 msgid "The bill was disabled in Kingdee because it is archived here. Only such a bill is enabled again when it is unarchived: a version the team disabled by hand stays disabled."
 msgstr "该 BOM 因在本系统被存档而在金蝶禁用。取消存档时只反禁用这类 BOM；你们人工禁用的版本保持禁用。"
 
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_mrp_workshop__kingdee_department_number
+msgid "Kingdee Department"
+msgstr "金蝶部门"
 
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_mrp_workshop__kingdee_department_number
+msgid "Number (FNumber) of the department the account books this workshop under, e.g. ZN0304. A process route is imported only when the production department it names is mapped to a workshop."
+msgstr "本车间在金蝶对应的部门编码（FNumber），例如 ZN0304。只有工艺路线上的生产车间能映射到车间时，该路线才会导入。"
+
+#. module: sn_wsd_kingdee
+#: model:sn.wsd.kingdee.sync.target,name:sn_wsd_kingdee.sync_target_operation_in
+msgid "Operations"
+msgstr "工序"
+
+#. module: sn_wsd_kingdee
+#: model:sn.wsd.kingdee.sync.target,name:sn_wsd_kingdee.sync_target_route_in
+msgid "Process Routes"
+msgstr "工艺路线"
+
+#. module: sn_wsd_kingdee
+msgid "disabled in Kingdee"
+msgstr "在金蝶中已禁用"
+
+#. module: sn_wsd_kingdee
+msgid "no material (process type group or generic)"
+msgstr "没有物料（工艺类型为物料组或通用工序集）"
+
+#. module: sn_wsd_kingdee
+msgid "no operation in the main sequence"
+msgstr "主干序列没有工序"
+
+#. module: sn_wsd_kingdee
+msgid "an operation of the route is unknown"
+msgstr "路线上有工序在本库不存在"
+
+#. module: sn_wsd_kingdee
+msgid "its operations would be created first"
+msgstr "需要先创建其工序"
+
+#. module: sn_wsd_kingdee
+msgid "production department %(department)s is not mapped to a workshop"
+msgstr "生产车间 %(department)s 未映射到车间"
+
+#. module: sn_wsd_kingdee
+msgid "double-sided drawing: the side of the route is unknown"
+msgstr "双面板图号：无法确定路线的生产面别"
+
+#. module: sn_wsd_kingdee
+msgid "the drawing is already bound to route %s in this workshop"
+msgstr "该图号在本车间已绑定到路线 %s"
+
+#. module: sn_wsd_kingdee
+msgid "the drawing has no product here, its piece rates are not stored"
+msgstr "本库没有该图号对应的产品，未写入工序单价"
+
+#. module: sn_wsd_kingdee
+msgid "Preview process routes: %(read)s read, %(created)s to create, %(updated)s to update, %(skipped)s skipped, %(failed)s failed; %(bindings)s drawing bindings and %(prices)s prices would be written."
+msgstr "工艺路线预览：读取 %(read)s 条，待新建 %(created)s 条，待更新 %(updated)s 条，跳过 %(skipped)s 条，失败 %(failed)s 条；将写入 %(bindings)s 个图号绑定和 %(prices)s 条工序单价。"
+
+#. module: sn_wsd_kingdee
+msgid "Import process routes from Kingdee: %(read)s read, %(created)s created, %(updated)s updated, %(skipped)s skipped, %(failed)s failed; %(bindings)s drawing bindings and %(prices)s prices written, %(operations)s operations created."
+msgstr "从金蝶导入工艺路线：读取 %(read)s 条，新建 %(created)s 条，更新 %(updated)s 条，跳过 %(skipped)s 条，失败 %(failed)s 条；写入 %(bindings)s 个图号绑定、%(prices)s 条工序单价，新建 %(operations)s 条工序。"
+
+#. module: sn_wsd_kingdee
+msgid "... and %s more."
+msgstr "……另有 %s 条。"
+
+#. module: sn_wsd_kingdee
+msgid "%s is imported from Kingdee: it is never written back to the account."
+msgstr "%s 由金蝶导入，不会回写金蝶。"
+
+#. module: sn_wsd_kingdee
+msgid "%s is imported from Kingdee: its lifecycle is not driven from here."
+msgstr "%s 由金蝶导入，其状态流转不在本系统操作。"
+
+#. module: sn_wsd_kingdee
+msgid "%s is imported from Kingdee: its disable state is not driven from here."
+msgstr "%s 由金蝶导入，其禁用状态不在本系统操作。"
