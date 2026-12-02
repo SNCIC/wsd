@@ -8,12 +8,20 @@
             <field name="product_id" position="after">
                 <field name="material_specification" optional="show"/>
             </field>
+            <field name="active" position="before">
+                <header>
+                    <button name="%(action_sn_replenishment_demand_refresh)d"
+                            type="action" string="Split by Demand"/>
+                </header>
+            </field>
             <!-- The quantity to order hides the documents behind it: show the
                  sale orders, contracts and customers of the pending demand so
                  the purchasing clerk knows what the material is bought for. -->
             <field name="qty_forecast" position="after">
                 <button name="action_sn_open_demand" type="object" icon="fa-list"
                         title="Demand Details" invisible="not sn_demand_qty"/>
+                <button name="action_sn_open_demand_split" type="object" icon="fa-columns"
+                        title="Split by Demand" invisible="not sn_demand_qty"/>
                 <field name="sn_demand_sale_orders" optional="show" width="140"/>
                 <field name="sn_demand_contracts" optional="show" width="120"/>
                 <field name="sn_demand_customers" optional="show" width="120"/>

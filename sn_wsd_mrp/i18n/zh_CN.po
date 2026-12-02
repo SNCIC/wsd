@@ -1073,6 +1073,7 @@ msgstr "通信测试"
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_substitute_rule__company_id
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_process_section__company_id
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_production_process_doc_type_search
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__company_id
 msgid "Company"
 msgstr "公司"
 
@@ -1472,6 +1473,8 @@ msgstr "当前工单"
 
 #. module: sn_wsd_mrp
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_mrp_production__x_customer_display_name
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__partner_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_replenishment_demand_search
 msgid "Customer"
 msgstr "客户"
 
@@ -5151,6 +5154,8 @@ msgstr "产出数量"
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_meter_pack_record__product_id
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_line_side_stock__product_id
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_mrp_excess_return_search
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__product_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_replenishment_demand_search
 msgid "Product"
 msgstr "产品"
 
@@ -6730,6 +6735,7 @@ msgstr "库存移动"
 
 #. module: sn_wsd_mrp
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_mrp_excess_return__move_ids
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__move_ids
 msgid "Stock Moves"
 msgstr "库存移动"
 
@@ -7612,6 +7618,7 @@ msgstr "解绑"
 #. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_mes_pick_wizard_line__product_uom_id
 #: code:addons/sn_wsd_mrp/report/mes_issue_prn.py:0
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__product_uom_id
 msgid "Unit"
 msgstr "单位"
 
@@ -8961,6 +8968,7 @@ msgstr "客户为来源销售订单设备分配的资产号。"
 #. module: sn_wsd_mrp
 #. odoo-python
 #: code:addons/sn_wsd_mrp/report/production_order_prn.py:0
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__production_id
 msgid "Production Order"
 msgstr "生产任务单"
 
@@ -9512,6 +9520,7 @@ msgstr "领料单"
 
 #. module: sn_wsd_mrp
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_line_side_stock__quantity
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__on_hand
 msgid "On Hand"
 msgstr "在手数量"
 
@@ -9565,6 +9574,7 @@ msgstr "制令单 %(orders)s 不能删除：只有未上线、无库存单据、
 
 #. module: sn_wsd_mrp
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_line_side_stock__location_id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__location_id
 msgid "Location"
 msgstr "库位"
 
@@ -9618,6 +9628,7 @@ msgstr "未完成需求"
 #. module: sn_wsd_mrp
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_stock_warehouse_orderpoint__sn_required_date
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_stock_move__sn_demand_required_date
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__required_date
 msgid "Required Date"
 msgstr "需求日期"
 
@@ -9628,6 +9639,7 @@ msgstr "生产计划日"
 
 #. module: sn_wsd_mrp
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_stock_warehouse_orderpoint__sn_stoppage_date
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__stoppage_date
 msgid "Stockout Date"
 msgstr "停产日期"
 
@@ -9639,21 +9651,26 @@ msgstr "停产缺口"
 #. module: sn_wsd_mrp
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_stock_warehouse_orderpoint__sn_risk_level
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.stock_reorder_report_search_sn_demand
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__risk_level
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_replenishment_demand_search
 msgid "Stockout Risk"
 msgstr "停产风险"
 
 #. module: sn_wsd_mrp
 #: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__stock_warehouse_orderpoint__sn_risk_level__none
+#: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__sn_replenishment_demand__risk_level__none
 msgid "No Risk"
 msgstr "无风险"
 
 #. module: sn_wsd_mrp
 #: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__stock_warehouse_orderpoint__sn_risk_level__warning
+#: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__sn_replenishment_demand__risk_level__warning
 msgid "At Risk"
 msgstr "有风险"
 
 #. module: sn_wsd_mrp
 #: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__stock_warehouse_orderpoint__sn_risk_level__critical
+#: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__sn_replenishment_demand__risk_level__critical
 msgid "Stockout Imminent"
 msgstr "即将停产"
 
@@ -9697,6 +9714,7 @@ msgstr "需求生产单"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_warehouse_orderpoint_tree_editable_material_spec
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_demand_stock_move_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_demand_stock_move_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_replenishment_demand_list
 msgid "Demand Details"
 msgstr "需求明细"
 
@@ -9704,3 +9722,90 @@ msgstr "需求明细"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.stock_reorder_report_search_sn_demand
 msgid "No Demand Source"
 msgstr "无需求来源"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__orderpoint_id
+msgid "Replenishment Rule"
+msgstr "补货规则"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__source_type
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_replenishment_demand_search
+msgid "Demand Type"
+msgstr "需求类型"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__sale_order_id
+#: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__sn_replenishment_demand__source_type__sale
+msgid "Sales Order"
+msgstr "销售订单"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__sale_line_id
+msgid "Sales Order Line"
+msgstr "销售订单行"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__contract_number
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_replenishment_demand_search
+msgid "Contract"
+msgstr "合同号"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__supply_order_number
+msgid "Supply Order Number"
+msgstr "供货单号"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__asset_number
+msgid "Asset Number"
+msgstr "资产号"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__demand_qty
+msgid "Demand Quantity"
+msgstr "需求数量"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__forecast
+msgid "Forecast"
+msgstr "预测"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__suggested_qty
+msgid "Suggested Quantity"
+msgstr "建议补货量"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__sn_replenishment_demand__source_type__other
+msgid "Other Demand"
+msgstr "其他需求"
+
+#. module: sn_wsd_mrp
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_replenishment_demand_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_replenishment_demand_search
+#: model:ir.actions.act_window,name:sn_wsd_mrp.action_sn_replenishment_demand
+#: model:ir.actions.server,name:sn_wsd_mrp.action_sn_replenishment_demand_refresh
+#: model:ir.ui.menu,name:sn_wsd_mrp.menu_sn_replenishment_demand
+msgid "Replenishment Demand"
+msgstr "补货需求"
+
+#. module: sn_wsd_mrp
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_warehouse_orderpoint_tree_editable_material_spec
+msgid "Split by Demand"
+msgstr "按需求分行"
+
+#. module: sn_wsd_mrp
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_replenishment_demand_list
+msgid "Refresh"
+msgstr "刷新"
+
+#. module: sn_wsd_mrp
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_replenishment_demand_search
+msgid "Sales Demand"
+msgstr "销售需求"
+
+#. module: sn_wsd_mrp
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_replenishment_demand_search
+msgid "Production Demand"
+msgstr "生产需求"

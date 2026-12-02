@@ -3,7 +3,7 @@ from collections import defaultdict
 from dateutil import relativedelta
 
 from odoo import SUPERUSER_ID, _, api, fields, models
-from odoo.fields import Domain
+from odoo.fields import Command, Domain
 from odoo.tools import float_compare
 
 
@@ -426,6 +426,94 @@ class StockWarehouseOrderpoint(models.Model):
         action = self.env['ir.actions.actions']._for_xml_id(
             'sn_wsd_mrp.action_sn_demand_stock_move')
         action['domain'] = [('id', 'in', moves.ids)]
+        action['context'] = dict(self.env.context, create=False)
+        return action
+
+    def _sn_demand_row_vals(self):
+        """Split the shortage of this rule into one row per demand document.
+
+        A delivery belongs to a sale order line, a workshop store consumption
+        belongs to a manufacturing order; both are one row. The quantity to
+        order is then shared over the rows, earliest required date first, which
+        is the quantity the purchasing clerk can commit to that document.
+        """
+        self.ensure_one()
+        rows = {}
+        for move in self._sn_demand_moves():
+            sales, productions = self._sn_move_sources(move)
+            sale_line = move.sale_line_id if (
+                'sale_line_id' in move._fields and move.sale_line_id) else None
+            production = move.raw_material_production_id
+            if sale_line:
+                key = ('sale_line', sale_line.id)
+                sale = sale_line.order_id
+            elif production:
+                key = ('production', production.id)
+                sale = sales[:1] if sales else None
+            elif sales:
+                key = ('sale', sales[0].id)
+                sale = sales[0]
+            else:
+                key = ('move', move.id)
+                sale = None
+            row = rows.setdefault(key, {
+                'company_id': self.company_id.id,
+                'product_id': self.product_id.id,
+                'location_id': self.location_id.id,
+                'orderpoint_id': self.id,
+                'source_type': 'sale' if sale_line else (
+                    'production' if production else ('sale' if sale else 'other')),
+                'sale_order_id': sale.id if sale else False,
+                'sale_line_id': sale_line.id if sale_line else False,
+                'partner_id': sale.partner_id.id if sale else False,
+                'production_id': production.id if production else False,
+                'required_date': False,
+                'plan_date': False,
+                'demand_qty': 0.0,
+                'move_ids': [],
+            })
+            if sale:
+                if 'contract_number' in sale._fields and sale.contract_number:
+                    row['contract_number'] = sale.contract_number
+                else:
+                    row['contract_number'] = sale.name
+                if 'sn_supply_order_number' in sale._fields:
+                    row['supply_order_number'] = sale.sn_supply_order_number or False
+                if 'sn_asset_number' in sale._fields:
+                    row['asset_number'] = sale.sn_asset_number or False
+            row['demand_qty'] += move.product_uom._compute_quantity(
+                move.product_uom_qty, self.product_id.uom_id,
+                rounding_method='HALF-UP')
+            row['move_ids'].append(move.id)
+            date = self._sn_move_required_date(move, productions)
+            if date and (not row['required_date'] or date < row['required_date']):
+                row['required_date'] = date
+            if production:
+                plan = self._sn_production_plan_date(production)
+                if plan and (not row['plan_date'] or plan < row['plan_date']):
+                    row['plan_date'] = plan
+        rows = list(rows.values())
+        rows.sort(key=lambda row: (
+            not row['required_date'], row['required_date'] or fields.Date.today()))
+        remaining = max(self.qty_to_order, 0.0)
+        for row in rows:
+            suggested = min(row['demand_qty'], remaining) if remaining > 0 else 0.0
+            row['suggested_qty'] = suggested
+            remaining -= suggested
+            row['on_hand'] = self.qty_on_hand
+            row['forecast'] = self.qty_forecast
+            row['risk_level'] = self.sn_risk_level
+            row['stoppage_date'] = self.sn_stoppage_date
+            row['move_ids'] = [Command.set(row['move_ids'])]
+        return rows
+
+    def action_sn_open_demand_split(self):
+        """Open the shortage of this rule, one row per demand document."""
+        self.ensure_one()
+        self.env['sn.replenishment.demand']._refresh_demands(orderpoints=self)
+        action = self.env['ir.actions.actions']._for_xml_id(
+            'sn_wsd_mrp.action_sn_replenishment_demand')
+        action['domain'] = [('orderpoint_id', '=', self.id)]
         action['context'] = dict(self.env.context, create=False)
         return action
 

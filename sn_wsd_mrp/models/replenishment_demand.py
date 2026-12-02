@@ -1,0 +1,186 @@
+from odoo import api, fields, models
+
+from odoo.fields import Command
+
+
+class SnReplenishmentDemand(models.Model):
+    """One demand document of a shortage, one row per sale line or production.
+
+    The replenishment report aggregates a product and a location, so a
+    material needed by several orders shows as a single quantity and purchasing
+    cannot tell which order the material is bought for. This model splits that
+    quantity by demand document and allocates the quantity to order over the
+    documents, earliest required date first.
+    """
+
+    _name = 'sn.replenishment.demand'
+    _description = 'Replenishment Demand'
+    _order = 'product_id, required_date, id'
+    _check_company_auto = True
+
+    company_id = fields.Many2one(
+        comodel_name='res.company',
+        string='Company',
+        required=True,
+        default=lambda self: self.env.company,
+        index=True,
+    )
+    product_id = fields.Many2one(
+        comodel_name='product.product',
+        string='Product',
+        required=True,
+        ondelete='cascade',
+        index=True,
+    )
+    product_tmpl_id = fields.Many2one(
+        related='product_id.product_tmpl_id',
+        store=True,
+        index=True,
+    )
+    material_specification = fields.Char(
+        related='product_id.material_specification',
+        string='Material Specification',
+    )
+    product_uom_id = fields.Many2one(
+        related='product_id.uom_id',
+        string='Unit',
+    )
+    location_id = fields.Many2one(
+        comodel_name='stock.location',
+        string='Location',
+        required=True,
+        ondelete='cascade',
+    )
+    warehouse_id = fields.Many2one(
+        related='location_id.warehouse_id',
+        store=True,
+    )
+    orderpoint_id = fields.Many2one(
+        comodel_name='stock.warehouse.orderpoint',
+        string='Replenishment Rule',
+        ondelete='cascade',
+        index=True,
+    )
+    source_type = fields.Selection(
+        selection=[
+            ('sale', 'Sales Order'),
+            ('production', 'Production Order'),
+            ('other', 'Other Demand'),
+        ],
+        string='Demand Type',
+        required=True,
+    )
+    sale_order_id = fields.Many2one(
+        comodel_name='sale.order',
+        string='Sales Order',
+        ondelete='set null',
+    )
+    sale_line_id = fields.Many2one(
+        comodel_name='sale.order.line',
+        string='Sales Order Line',
+        ondelete='set null',
+    )
+    partner_id = fields.Many2one(
+        comodel_name='res.partner',
+        string='Customer',
+        ondelete='set null',
+    )
+    contract_number = fields.Char(
+        string='Contract',
+        help='Contract number of the sale order, the order number when the '
+             'order carries no contract.',
+    )
+    supply_order_number = fields.Char(string='Supply Order Number')
+    asset_number = fields.Char(string='Asset Number')
+    production_id = fields.Many2one(
+        comodel_name='mrp.production',
+        string='Production Order',
+        ondelete='set null',
+    )
+    required_date = fields.Date(
+        string='Required Date',
+        help='Date the demand needs the material, read on the sale order line '
+             'or on the production plan.',
+    )
+    plan_date = fields.Date(
+        string='Plan Date',
+        help='Earliest daily plan day of the production order.',
+    )
+    demand_qty = fields.Float(
+        string='Demand Quantity',
+        digits='Product Unit',
+    )
+    suggested_qty = fields.Float(
+        string='Suggested Quantity',
+        digits='Product Unit',
+        help='Part of the quantity to order allocated to this demand: the '
+             'quantity to order is shared over the demands, earliest required '
+             'date first.',
+    )
+    on_hand = fields.Float(
+        string='On Hand',
+        digits='Product Unit',
+    )
+    forecast = fields.Float(
+        string='Forecast',
+        digits='Product Unit',
+    )
+    risk_level = fields.Selection(
+        selection=[
+            ('none', 'No Risk'),
+            ('warning', 'At Risk'),
+            ('critical', 'Stockout Imminent'),
+        ],
+        string='Stockout Risk',
+    )
+    stoppage_date = fields.Date(string='Stockout Date')
+    move_ids = fields.Many2many(
+        comodel_name='stock.move',
+        relation='sn_replenishment_demand_move_rel',
+        column1='demand_id',
+        column2='move_id',
+        string='Stock Moves',
+        readonly=True,
+    )
+
+    @api.model
+    def _refresh_demands(self, orderpoints=None):
+        """Rebuild the split rows of the given replenishment rules."""
+        Demands = self.sudo()
+        Orderpoint = self.env['stock.warehouse.orderpoint'].sudo()
+        if orderpoints is None:
+            orderpoints = Orderpoint.search([('qty_to_order', '>', 0)])
+        Demands.search([('orderpoint_id', 'in', orderpoints.ids)]).unlink()
+        vals_list = []
+        for orderpoint in orderpoints:
+            vals_list.extend(orderpoint._sn_demand_row_vals())
+        if vals_list:
+            Demands.create(vals_list)
+        return True
+
+    @api.model
+    def action_refresh_demands(self):
+        """Menu entry point: refresh every shortage, then open the split list."""
+        self._refresh_demands()
+        action = self.env['ir.actions.actions']._for_xml_id(
+            'sn_wsd_mrp.action_sn_replenishment_demand')
+        action['context'] = dict(self.env.context, create=False)
+        return action
+
+    def action_sn_open_orderpoint(self):
+        """Open the replenishment rule of the demand, where the order is placed."""
+        self.ensure_one()
+        action = self.env['ir.actions.actions']._for_xml_id(
+            'stock.action_orderpoint_replenish')
+        action['domain'] = [('id', '=', self.orderpoint_id.id)]
+        action['context'] = dict(self.env.context, create=False)
+        return action
+
+    def action_sn_open_moves(self):
+        """Open the pending moves of the demand."""
+        self.ensure_one()
+        action = self.env['ir.actions.actions']._for_xml_id(
+            'sn_wsd_mrp.action_sn_demand_stock_move')
+        action['domain'] = [('id', 'in', self.move_ids.ids)]
+        action['context'] = dict(self.env.context, create=False)
+        return action
