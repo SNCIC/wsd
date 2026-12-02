@@ -29,27 +29,27 @@
                             <button name="action_kingdee_save"
                                     type="object"
                                     string="Save to Kingdee"
-                                    class="btn-primary"/>
+                                    class="btn-primary me-2"/>
                             <button name="action_kingdee_submit"
                                     type="object"
                                     string="Submit"
-                                    class="btn-secondary"/>
+                                    class="btn-secondary me-2"/>
                             <button name="action_kingdee_audit"
                                     type="object"
                                     string="Audit"
-                                    class="btn-secondary"/>
+                                    class="btn-secondary me-2"/>
                             <button name="action_kingdee_unaudit"
                                     type="object"
                                     string="Un-audit"
-                                    class="btn-secondary"/>
+                                    class="btn-secondary me-2"/>
                             <button name="action_kingdee_forbid"
                                     type="object"
                                     string="Disable in Kingdee"
-                                    class="btn-secondary"/>
+                                    class="btn-secondary me-2"/>
                             <button name="action_kingdee_enable"
                                     type="object"
                                     string="Enable in Kingdee"
-                                    class="btn-secondary"/>
+                                    class="btn-secondary me-2"/>
                         </div>
                         <separator string="History"/>
                         <field name="kingdee_log_ids" readonly="1">

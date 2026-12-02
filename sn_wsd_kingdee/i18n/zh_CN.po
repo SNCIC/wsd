@@ -4640,11 +4640,15 @@ msgstr "在金蝶中反禁用"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_mixin__kingdee_forbidden
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_forbidden
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_template__kingdee_forbidden
 msgid "Disabled in Kingdee"
 msgstr "金蝶已禁用"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_mixin__kingdee_forbidden
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_mrp_bom__kingdee_forbidden
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_template__kingdee_forbidden
 msgid "Whether the account holds the record as disabled (FForbidStatus). The disable state is independent of the document status: a bill stays audited when it is disabled."
 msgstr "金蝶账套是否将该记录置为禁用（FForbidStatus）。禁用状态与单据状态相互独立：单据被禁用后仍然是已审核。"
 
