@@ -1009,12 +1009,16 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             return None
         return str(rows[0].get("FForbidStatus") or "").strip() == KINGDEE_FORBIDDEN_STATUS
 
-    def _kingdee_apply_visibility(self, api_name):
+    def _kingdee_apply_visibility(self, api_name, by_archive=False):
         """Disable or enable the record in the account, at most once.
 
         The call is skipped when the account already holds the wanted state: an
         archive clicked twice, or a bill disabled by hand, must not make the account
         answer that there is nothing to disable.
+
+        ``by_archive`` records why the record was disabled, so that a model can
+        re-enable it when the reason goes away without ever touching a record its
+        team disabled on purpose.
         """
         self.ensure_one()
         number = (self.kingdee_number or "").strip()
@@ -1030,11 +1034,11 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
                 })
         forbidden = api_name == "Forbid"
         if current == forbidden:
-            self._kingdee_mark_visibility(forbidden)
+            self._kingdee_mark_visibility(forbidden, by_archive=by_archive)
             return False
         self.env[CLIENT_MODEL].bill_action(
             api_name, self._kingdee_active_form(), numbers=[number], res_record=self)
-        self._kingdee_mark_visibility(forbidden)
+        self._kingdee_mark_visibility(forbidden, by_archive=by_archive)
         return True
 
     def _kingdee_sync_visibility(self):
@@ -1054,28 +1058,34 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
                 record = record.with_company(record.company_id)
             try:
                 with self.env.cr.savepoint():
-                    record._kingdee_apply_visibility(target)
+                    record._kingdee_apply_visibility(
+                        target, by_archive=target == "Forbid")
             except Exception as error:  # noqa: BLE001 - one record must not stop the batch
                 _logger.warning(
                     "Kingdee %s failed for %s: %s", target, record.display_name, error)
                 with self.env.cr.savepoint():
                     record._kingdee_mark_failed(str(error))
 
-    def _kingdee_mark_visibility(self, forbidden):
+    def _kingdee_mark_visibility(self, forbidden, by_archive=False):
         """Store the disable state of the account without touching the status.
 
         Disabling a bill does not move its document status: the account keeps it
-        audited, so the status read before the call stays what it was.
+        audited, so the status read before the call stays what it was. A model that
+        remembers why the record was disabled (``kingdee_forbidden_by_archive``)
+        gets that reason written as well.
         """
         form = self._kingdee_active_form()
-        self.write({
+        values = {
             "kingdee_forbidden": forbidden,
             self._kingdee_field("last_sync", form): fields.Datetime.now(),
             self._kingdee_field("message", form): (
                 _("Disabled in Kingdee.") if forbidden else _("Enabled in Kingdee.")),
             "kingdee_auto_push_attempts": 0,
             "kingdee_auto_push_retry_at": False,
-        })
+        }
+        if "kingdee_forbidden_by_archive" in self._fields:
+            values["kingdee_forbidden_by_archive"] = bool(by_archive) and forbidden
+        self.write(values)
 
     def _kingdee_unlink_targets(self):
         """Objects to delete in the account when this record is deleted.

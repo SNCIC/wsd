@@ -23,11 +23,12 @@ number.
 version, so the version of a product that stopped being produced stays in the
 account for years; the account must stop proposing it. Archiving a bill here
 (by hand, or when an engineering change replaces it with the next version) runs
-the account's ``Forbid`` operation. Unarchiving does not run ``Enable``: the
-account may have disabled the bill on purpose, so bringing it back is a decision
-taken with the "Enable in Kingdee" button. That disable state (``FForbidStatus``)
-is independent from the document status (``FDocumentStatus``): a disabled bill is
-still audited in the account, which is why it is shown on its own field.
+the account's ``Forbid`` operation, and unarchiving runs ``Enable`` again — but
+only for the bills **this module** disabled: a version the team disabled by hand
+stays disabled, which is what ``kingdee_forbidden_by_archive`` records. That
+disable state (``FForbidStatus``) is independent from the document status
+(``FDocumentStatus``): a disabled bill is still audited in the account, which is
+why it is shown on its own field.
 """
 
 import logging
@@ -83,6 +84,15 @@ class MrpBom(models.Model):
     _kingdee_form_id = BOM_FORM_ID
     _kingdee_query_fields = KINGDEE_BOM_FIELDS
     _kingdee_number_field = "code"
+
+    kingdee_forbidden_by_archive = fields.Boolean(
+        string="Disabled by Archive",
+        copy=False,
+        readonly=True,
+        help="The bill was disabled in Kingdee because it is archived here. Only "
+             "such a bill is enabled again when it is unarchived: a version the "
+             "team disabled by hand stays disabled.",
+    )
 
     # ------------------------------------------------------------------
     # Numbering
@@ -175,12 +185,14 @@ class MrpBom(models.Model):
 
         A bill archived here is a version that stopped being produced (the next
         version of the same product is a new bill) and the account must stop
-        proposing it: it is disabled there. Only archiving is followed: unarchiving
-        never re-enables a bill in the account, because the account may have been
-        disabled by hand and the version may not be the one in use. Use the
-        "Enable in Kingdee" button when a bill has to come back.
+        proposing it: it is disabled there. Unarchiving gives the bill back to
+        production, so a bill **this module** disabled for that reason is enabled
+        again; one the team disabled by hand, here or in the account, is left alone
+        (``kingdee_forbidden_by_archive`` tells them apart).
         """
-        return None if self.active else "Forbid"
+        if not self.active:
+            return "Forbid"
+        return "Enable" if self.kingdee_forbidden_by_archive else None
 
     def _kingdee_save_record(self):
         """Disable an archived bill instead of saving it again.
@@ -191,7 +203,7 @@ class MrpBom(models.Model):
         """
         if (self._kingdee_visibility_target() == "Forbid"
                 and (self.kingdee_number or "").strip()):
-            self._kingdee_apply_visibility("Forbid")
+            self._kingdee_apply_visibility("Forbid", by_archive=True)
             return
         super()._kingdee_save_record()
 

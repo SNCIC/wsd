@@ -4703,3 +4703,14 @@ msgstr "金蝶：物料对齐"
 msgid "Data center the call went to. Two companies of the database may talk to two different accounts, so the company alone does not tell which one."
 msgstr "本次调用发往的金蝶账套。数据库中的两个公司可能各连一个账套，仅看公司无法判断实际用的是哪一个。"
 
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_forbidden_by_archive
+msgid "Disabled by Archive"
+msgstr "因存档禁用"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_mrp_bom__kingdee_forbidden_by_archive
+msgid "The bill was disabled in Kingdee because it is archived here. Only such a bill is enabled again when it is unarchived: a version the team disabled by hand stays disabled."
+msgstr "该 BOM 因在本系统被存档而在金蝶禁用。取消存档时只反禁用这类 BOM；你们人工禁用的版本保持禁用。"
+
+
