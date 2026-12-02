@@ -1345,7 +1345,7 @@ class MesOrder(models.Model):
         mo_qty = self.production_id.product_qty or 0.0
         per_board = (qty_scrap / mo_qty) if mo_qty else 0.0
         scrap_side_moves = self.production_id.move_raw_ids.filtered(
-            lambda m: m.state != 'cancel')
+            lambda m: m.state not in ('done', 'cancel'))
         if self.x_side:
             scrap_side_moves = scrap_side_moves.filtered(
                 lambda m: not m.bom_line_id
@@ -1488,20 +1488,33 @@ class MesOrder(models.Model):
                 order.state = 'picked'
 
     def _on_done(self):
-        """Close the MO once every MES order is done (架构设计 3.5).
+        """Close the MO once fully scheduled and every MES order is done (架构设计 3.5).
 
         The MES documents (requisitions, backflush moves, completion
         receipts) supersede the MO's own moves, so those are cancelled and
         the MO is marked done instead of running the native completion."""
         for order in self:
             mo = order.production_id
+            all_orders = mo.sudo().x_mes_order_ids
             # 释放口径（line-side-material-claim）：同 MO 下全部制令单都已
-            # 结束（完成或取消）才释放剩余占用。取消也算结束——否则全取消
-            # 的 MO 永远不满足条件，占着的料被占死、回不了空闲池。
-            if not (mo.x_mes_order_ids and all(
+            # 结束（完成或取消）且计划量已排满（单面满量 / 双面 T+B 均满量）
+            # 才关结 MO 并释放剩余占用。部分排产仍有余量待排时不得提前关结。
+            if not (all_orders and all(
                     o.state in ('done', 'cancelled')
-                    for o in mo.x_mes_order_ids)):
+                    for o in all_orders)):
                 continue
+            active_orders = all_orders.filtered(lambda o: o.state != 'cancelled')
+            target_qty = (mo.product_qty or 0.0) - 0.0001
+            if mo.x_board_side == 'double':
+                top_qty = sum(active_orders.filtered(
+                    lambda o: o.x_side == 'top').mapped('planned_qty'))
+                bottom_qty = sum(active_orders.filtered(
+                    lambda o: o.x_side == 'bottom').mapped('planned_qty'))
+                if top_qty < target_qty or bottom_qty < target_qty:
+                    continue
+            else:
+                if sum(active_orders.mapped('planned_qty')) < target_qty:
+                    continue
             (mo.move_raw_ids | mo.move_finished_ids).filtered(
                 lambda m: m.state not in ('done', 'cancel'))._action_cancel()
             mo.write({'state': 'done'})
@@ -1838,7 +1851,7 @@ class MesOrder(models.Model):
         mo_qty = self.production_id.product_qty or 0.0
         mo_ratio = (qty / mo_qty) if mo_qty else 0.0
         backflush_moves = self.production_id.move_raw_ids.filtered(
-            lambda m: m.state != 'cancel')
+            lambda m: m.state not in ('done', 'cancel'))
         if self.x_side:
             backflush_moves = backflush_moves.filtered(
                 lambda m: not m.bom_line_id
@@ -2473,7 +2486,8 @@ class MesOrder(models.Model):
         batch_ratio = (qty_this / mo_qty) if mo_qty else 0.0
         total_ratio = (self.planned_qty / mo_qty) if mo_qty else 0.0
         open_pickings = self.picking_ids.filtered(lambda p: p.state != 'cancel')
-        moves = production.move_raw_ids.filtered(lambda m: m.state != 'cancel')
+        moves = production.move_raw_ids.filtered(
+            lambda m: m.state not in ('done', 'cancel'))
         if self.x_side:
             moves = moves.filtered(
                 lambda m: not m.bom_line_id
@@ -2581,7 +2595,7 @@ class MesOrder(models.Model):
             # 反映到领料（加替代料行=替代料领料出口、删组件=不再领）；
             # move 的量按整张 MO 展开成台数份额。预发行标志经 bom_line。
             mo_moves = order.production_id.move_raw_ids.filtered(
-                lambda m: m.state != 'cancel')
+                lambda m: m.state not in ('done', 'cancel'))
             if order.x_side:
                 mo_moves = mo_moves.filtered(
                     lambda m: not m.bom_line_id
@@ -2718,10 +2732,10 @@ class MesOrder(models.Model):
                 'the supplement.'))
         # 补料范围 = MO 组件（与领料同源）：MO 上加的行（如替代料）可补
         side_products = production.move_raw_ids.filtered(
-            lambda m: m.state != 'cancel').mapped('product_id')
+            lambda m: m.state not in ('done', 'cancel')).mapped('product_id')
         if order.x_side:
             side_products = production.move_raw_ids.filtered(
-                lambda m: m.state != 'cancel'
+                lambda m: m.state not in ('done', 'cancel')
                 and (not m.bom_line_id
                      or m.bom_line_id.x_board_side == order.x_side)
             ).mapped('product_id')
@@ -2844,7 +2858,7 @@ class MesOrder(models.Model):
             mo_qty = production.product_qty or 0.0
             batch_ratio = (qty / mo_qty) if mo_qty else 0.0
             return_moves = production.move_raw_ids.filtered(
-                lambda m: m.state != 'cancel'
+                lambda m: m.state not in ('done', 'cancel')
                 and (not m.bom_line_id or not m.bom_line_id.x_advance_issue))
             picking = StockPicking.create({
                 'picking_type_id': picking_type.id,

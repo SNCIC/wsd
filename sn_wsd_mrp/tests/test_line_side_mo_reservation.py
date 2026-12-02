@@ -226,7 +226,7 @@ class TestLineSideMoReservation(TransactionCase):
 
     # --- A5a/A3: 倒冲减留；MO 完工 cancel 自动解留、剩卷回流共享池 ---
     def test_05_backflush_then_mo_done_releases_leftovers(self):
-        mo = self._make_mo()
+        mo = self._make_mo(qty=4)
         order = self._make_order(mo, 4)
         self._stock_main(self.component, 100)
         self._deliver(order)  # 8 pcs 占给 MO
