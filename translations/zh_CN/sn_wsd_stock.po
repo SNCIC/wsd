@@ -1040,3 +1040,13 @@ msgstr "打印物料标签"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_stock_move_operations_issue_labels
 msgid "Print Issue Material Labels"
 msgstr "打印领料标签"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_move__sn_putaway_location_id
+msgid "Putaway Location"
+msgstr "上架库位"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,help:sn_wsd_stock.field_stock_move__sn_putaway_location_id
+msgid "Storage location the putaway rules of the product send it to when it arrives in the destination location of the move. The goods are actually placed there when the operation is validated, on the lines split per batch."
+msgstr "物料到达该作业的目标库位时，其产品上架规则指定的存放库位。作业验证时货物按标签拆行实际放入该库位。"

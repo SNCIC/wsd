@@ -1,7 +1,7 @@
 import json
 from urllib.parse import urlencode
 
-from odoo import fields, models
+from odoo import api, fields, models
 from odoo.tools import drop_view_if_exists
 
 EXPORT_URL = '/sn_wsd_stock_report/export/xlsx'
@@ -54,6 +54,14 @@ class SnWsdStockBalanceReport(models.Model):
     )
     qty_balance = fields.Float(
         string='结存数量', readonly=True, digits='Product Unit',
+    )
+    putaway_location_id = fields.Many2one(
+        'stock.location', string='Putaway Location',
+        compute='_compute_putaway_location_id',
+        help='Storage location the putaway rules of the product designate in '
+             'the warehouse of the row: the rack the goods are stored in, '
+             'while the location column keeps the store the movements are '
+             'reported on.',
     )
 
     def init(self):
@@ -144,6 +152,24 @@ class SnWsdStockBalanceReport(models.Model):
             return fields.Date.to_date(date_from), fields.Date.to_date(date_to)
         date_range = self.env['sn.wsd.stock.balance.range']._current(self.env)
         return date_range.date_from, date_range.date_to
+
+    @api.depends('product_id', 'warehouse_id')
+    def _compute_putaway_location_id(self):
+        """Rack the putaway rules of the product designate in its warehouse.
+
+        The rows carry the report location (the store the movements are
+        reported on), not the stock area the putaway rules are attached to, so
+        the rules are read on the stock area of the warehouse of the row. The
+        value is computed instead of being added to the view: a rule changed
+        in the configuration shows up on the next read, without rebuilding the
+        report, and the view keeps its single aggregation query.
+        """
+        rules = self.env['stock.putaway.rule']
+        for warehouse, rows in self.grouped('warehouse_id').items():
+            targets = rules._sn_get_putaway_targets(
+                rows.product_id, warehouse.lot_stock_id)
+            for row in rows:
+                row.putaway_location_id = targets.get(row.product_id.id)
 
     def action_export_xlsx(self):
         """Download the rows matching the current search as an Excel workbook.

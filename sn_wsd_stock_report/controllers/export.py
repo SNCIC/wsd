@@ -19,6 +19,7 @@ LABEL_FIELDS = (
     ('material_specification', 26),
     ('uom_id', 12),
     ('location_id', 26),
+    ('putaway_location_id', 30),
     ('warehouse_id', 18),
 )
 QTY_FIELDS = ('qty_initial', 'qty_in', 'qty_out', 'qty_balance')

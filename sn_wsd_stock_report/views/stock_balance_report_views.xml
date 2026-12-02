@@ -18,6 +18,7 @@
                 <field name="material_specification"/>
                 <field name="uom_id" optional="show"/>
                 <field name="location_id" optional="show"/>
+                <field name="putaway_location_id" optional="show"/>
                 <field name="qty_initial" sum="期初合计"/>
                 <field name="qty_in" sum="收入合计"/>
                 <field name="qty_out" sum="发出合计"/>

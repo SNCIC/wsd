@@ -117,6 +117,7 @@
                 <field name="quantity" sum="Total Quantity"/>
                 <field name="product_uom" groups="uom.group_uom"/>
                 <field name="sn_lot_names" optional="show"/>
+                <field name="sn_putaway_location_id" optional="show"/>
                 <field name="location_dest_id" string="Destination Location"
                        optional="show"/>
                 <field name="location_id" optional="hide"/>

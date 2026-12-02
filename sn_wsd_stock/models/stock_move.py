@@ -225,6 +225,15 @@ class StockMove(models.Model):
         help='Internal location whose stock the difference of the inventory '
              'loss or gain was booked on.',
     )
+    sn_putaway_location_id = fields.Many2one(
+        'stock.location',
+        string='Putaway Location',
+        compute='_compute_sn_putaway_location_id',
+        help='Storage location the putaway rules of the product send it to '
+             'when it arrives in the destination location of the move. The '
+             'goods are actually placed there when the operation is '
+             'validated, on the lines split per batch.',
+    )
 
     @api.depends('picking_id', 'reference', 'date')
     def _compute_sn_inventory_session(self):
@@ -254,6 +263,23 @@ class StockMove(models.Model):
                 move.sn_inventory_stock_location_id = move.location_id
             else:
                 move.sn_inventory_stock_location_id = False
+
+    @api.depends('product_id', 'location_dest_id')
+    def _compute_sn_putaway_location_id(self):
+        """Storage location the putaway rules of each product designate.
+
+        The core putaway reads its rules on the destination location of the
+        move, which is the stock area of the warehouse for a reception, and
+        applies them on the move lines when they are assigned: the move keeps
+        the stock area and the lines get the rack. The report shows the rack
+        the rules of the product designate, not the lines, so that a move
+        split per batch still shows one location.
+        """
+        rules = self.env['stock.putaway.rule']
+        for arrival, moves in self.grouped('location_dest_id').items():
+            targets = rules._sn_get_putaway_targets(moves.product_id, arrival)
+            for move in moves:
+                move.sn_putaway_location_id = targets.get(move.product_id.id)
 
     @api.depends('picking_type_id', 'picking_type_id.warehouse_id.reception_steps')
     def _compute_sn_reception_step(self):

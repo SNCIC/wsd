@@ -14188,3 +14188,23 @@ msgstr ""
 #: code:addons/gamification/models/gamification_badge_user.py:0
 msgid "🎉 You've earned the %(badge)s badge!"
 msgstr "🎉 您获得了 %(badge)s 徽章！"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_move__sn_putaway_location_id
+msgid "Putaway Location"
+msgstr "上架库位"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,help:sn_wsd_stock.field_stock_move__sn_putaway_location_id
+msgid "Storage location the putaway rules of the product send it to when it arrives in the destination location of the move. The goods are actually placed there when the operation is validated, on the lines split per batch."
+msgstr "物料到达该作业的目标库位时，其产品上架规则指定的存放库位。作业验证时货物按标签拆行实际放入该库位。"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_report__putaway_location_id
+msgid "Putaway Location"
+msgstr "上架库位"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,help:sn_wsd_stock_report.field_sn_wsd_stock_balance_report__putaway_location_id
+msgid "Storage location the putaway rules of the product designate in the warehouse of the row: the rack the goods are stored in, while the location column keeps the store the movements are reported on."
+msgstr "该行物料的上架规则在本仓库指定的存放库位：货物实际存放的货架；库位列仍表示流水归集的仓。"

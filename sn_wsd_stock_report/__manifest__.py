@@ -1,9 +1,9 @@
 {
     'name': 'SN WSD Stock Report',
-    'version': '19.0.2.0.0',
+    'version': '19.0.2.1.0',
     'summary': 'Stock in/out balance report (with drill-down detail) and quant valuation aggregation',
     'category': 'Inventory/Inventory',
-    'depends': ['stock', 'stock_account', 'sn_wsd_material'],
+    'depends': ['stock', 'stock_account', 'sn_wsd_material', 'sn_wsd_stock'],
     'data': [
         'security/ir.model.access.csv',
         'views/stock_balance_report_views.xml',
