@@ -61,7 +61,9 @@ KINGDEE_ROUTE_HEADER_FIELDS = (
 
 # Entry fields. ``FOperNumber`` is the position of the operation in the route
 # (10, 20, ...) and the only order a query exposes: a BillQuery returns the
-# entries unordered, so the operations are sorted on it.
+# entries unordered, so the operations are sorted on it. ``FDepartmentID`` is the
+# department of the line (加工车间): the header's production department is empty on
+# most audited routes of the account, so the line is what tells the workshop.
 KINGDEE_ROUTE_ENTRY_FIELDS = (
     "FNumber",
     "FSeqType",
@@ -71,6 +73,8 @@ KINGDEE_ROUTE_ENTRY_FIELDS = (
     "FProcessId.FName",
     "FOperDescription",
     "F_GYGX_Price",
+    "FDEPARTMENTID.FNumber",
+    "FDEPARTMENTID.FName",
 )
 
 # Main sequence (FSeqType): alternate and parallel sequences are not part of the
@@ -145,12 +149,14 @@ class SnWsdProcessRoute(models.Model):
                     summary, number,
                     _("no operation in the main sequence"))
                 continue
-            workshop = self._kingdee_route_workshop(header)
+            workshop = self._kingdee_route_workshop(
+                *self._kingdee_route_department(header, lines))
             if not workshop:
                 self._kingdee_route_skip(summary, number, _(
                     "production department %(department)s is not mapped to a "
                     "workshop") % {
                         "department": (header.get("FProDepartmentId.FNumber")
+                                       or lines[0].get("department")
                                        or "none"),
                     })
                 continue
@@ -211,7 +217,27 @@ class SnWsdProcessRoute(models.Model):
         summary["errors"].append("%s: %s" % (number, reason))
 
     @api.model
-    def _kingdee_route_workshop(self, header):
+    def _kingdee_route_department(self, header, lines):
+        """Department number and name the route is booked under.
+
+        The header's production department is the one a route is planned for, but
+        the account leaves it empty on most audited routes (1,230 of 1,366 when
+        this was measured on 2026-11-05) and fills the processing department of
+        every operation line instead. The header wins; the first line that names a
+        department is the fallback, so a route is not dropped for a field the
+        account routinely leaves blank.
+        """
+        number = (header.get("FProDepartmentId.FNumber") or "").strip()
+        if number:
+            return number, (header.get("FProDepartmentId.FName") or "").strip()
+        for line in lines:
+            number = (line.get("department") or "").strip()
+            if number:
+                return number, (line.get("department_name") or "").strip()
+        return "", ""
+
+    @api.model
+    def _kingdee_route_workshop(self, department_number, department_name=""):
         """Workshop of the production department the route names.
 
         The number mapped on the workshop form wins; a department whose short name
@@ -220,7 +246,7 @@ class SnWsdProcessRoute(models.Model):
         a manual mapping. Anything else leaves the route out.
         """
         Workshop = self.env["sn.mrp.workshop"].with_context(active_test=False)
-        number = (header.get("FProDepartmentId.FNumber") or "").strip()
+        number = (department_number or "").strip()
         company = self.env.company
         domain = [("company_id", "=", company.id)]
         if number:
@@ -228,8 +254,7 @@ class SnWsdProcessRoute(models.Model):
                 domain + [("kingdee_department_number", "=", number)], limit=1)
             if workshop:
                 return workshop
-        short = self._kingdee_department_short_name(
-            header.get("FProDepartmentId.FName"))
+        short = self._kingdee_department_short_name(department_name)
         if not short:
             return Workshop.browse()
         workshop = Workshop.search(domain + [("name", "=", short)], limit=1)
@@ -285,6 +310,8 @@ class SnWsdProcessRoute(models.Model):
                 "description": (row.get("FOperDescription") or "").strip(),
                 "position": position,
                 "price": price,
+                "department": (row.get("FDEPARTMENTID.FNumber") or "").strip(),
+                "department_name": (row.get("FDEPARTMENTID.FName") or "").strip(),
             })
         lines.sort(key=lambda line: line["position"])
         return lines
