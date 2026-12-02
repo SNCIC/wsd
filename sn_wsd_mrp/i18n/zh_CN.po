@@ -9566,3 +9566,25 @@ msgstr "制令单 %(orders)s 不能删除：只有未上线、无库存单据、
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_line_side_stock__location_id
 msgid "Location"
 msgstr "库位"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_mrp_production__x_order_type
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_mrp_production_filter_inherit_sn_wsd_mrp
+msgid "Order Type"
+msgstr "订单类型"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__mrp_production__x_order_type__production
+msgid "Production Order"
+msgstr "常规生产"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__mrp_production__x_order_type__rework
+msgid "Rework Order"
+msgstr "返工"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,help:sn_wsd_mrp.field_mrp_production__x_order_type
+msgid ""
+"Kind of manufacturing order: regular production or rework."
+msgstr "制造订单类型：常规生产或返工。"

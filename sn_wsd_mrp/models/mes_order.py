@@ -482,6 +482,25 @@ class MesOrder(models.Model):
             order.picked_qty = (sum(done.mapped('x_mes_order_qty'))
                                 + (order.x_line_side_claim_qty or 0.0))
 
+    def _mes_covered_qty(self):
+        """已覆盖台数（2026-12-01 口径变更：草稿领料单也占额度）。
+
+        = 未作废领料/退料单的净台数（含未验证）+ 线边划归台数。台数封顶
+        与领料剩余量读这个数；``picked_qty``（已过账净领）仍服务于退料
+        上限、领满转态等已过账口径的场景，两者不混用。
+        """
+        self.ensure_one()
+
+        def _is_issue_or_return(p):
+            wh = p.picking_type_id.warehouse_id
+            return p.picking_type_id in (
+                wh.picking_type_issue_id | wh.picking_type_return_id)
+        open_issue = self.picking_ids.filtered(
+            lambda p: p.state != 'cancel' and not p.x_is_over_pick
+            and _is_issue_or_return(p))
+        return (sum(open_issue.mapped('x_mes_order_qty'))
+                + (self.x_line_side_claim_qty or 0.0))
+
     @api.depends('picking_ids.state', 'picking_ids.x_is_over_pick')
     def _compute_x_over_picked_qty(self):
         # 补料（挑料）口径：明细账=WH/OP 单的行本身（料×数量），单头只数
@@ -2462,8 +2481,9 @@ class MesOrder(models.Model):
 
         ``qty_this`` is the batch quantity of this issue (架构设计 3.3); it
         defaults to whatever remains of the order quantity. The accumulated
-        ``picked_qty`` may never exceed the order quantity — supplements
-        (账外补料) go through ``action_generate_over_picking`` instead.
+        covered quantity (未作废领料单净台数 + 划归台数, 2026-12-01 口径)
+        may never exceed the order quantity — supplements (账外补料) go
+        through ``action_generate_over_picking`` instead.
         """
         StockMove = self.env['stock.move']
         StockPicking = self.env['stock.picking']
@@ -2471,17 +2491,20 @@ class MesOrder(models.Model):
         pickings = self.env['stock.picking']
         for order in self.filtered(
                 lambda o: o.state in ('released', 'picked', 'in_progress')):
+            # 封顶按「已覆盖台数」：未作废领料单（含未验证）也占额度
+            # （2026-12-01 口径变更），防止同单并存多张草稿单超排产
+            covered = order._mes_covered_qty()
             if qty_this is None:
-                qty_this = order.planned_qty - order.picked_qty
+                qty_this = order.planned_qty - covered
             if qty_this <= 0.0001:
                 raise UserError(_(
                     'Nothing left to pick on MES order %(order)s.', order=order.name))
-            if qty_this + order.picked_qty > order.planned_qty + 0.0001:
+            if qty_this + covered > order.planned_qty + 0.0001:
                 raise UserError(_(
                     'Over-picking: %(qty)s units would exceed the %(planned)s units '
-                    'of %(order)s (already picked: %(picked)s).',
+                    'of %(order)s (already covered: %(picked)s).',
                     qty=qty_this, planned=order.planned_qty,
-                    order=order.name, picked=order.picked_qty))
+                    order=order.name, picked=covered))
             production = order.production_id
             bom = production.bom_id
             if not bom:

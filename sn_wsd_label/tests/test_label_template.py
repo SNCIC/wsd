@@ -132,7 +132,13 @@ class TestLabelTemplate(TransactionCase):
             'email': 'label_user_2@example.com',
             'company_id': company2.id,
             'company_ids': [Command.link(company2.id)],
-            'group_ids': [Command.link(self.env.ref('base.group_user').id)],
+            # 自定义模型访问已从内部用户角色移到业务组（security 提交
+            # 81e9f5c）：隔离断言要落在「有权限但跨公司」上，否则先撞
+            # AccessError 而测不到记录规则
+            'group_ids': [
+                Command.link(self.env.ref('base.group_user').id),
+                Command.link(self.env.ref('mrp.group_mrp_user').id),
+            ],
         })
         template_global = self._create_template(
             name='Global Label', company_id=False)

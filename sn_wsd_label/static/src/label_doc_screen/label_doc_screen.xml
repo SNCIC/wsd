@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="sn_wsd_label.LabelDocScreen">
+        <div class="o_content o_sn_label_doc_screen h-100 d-flex flex-column">
+
+            <!-- 上下文栏：屏名 -->
+            <header class="o_sn_label_doc_contextbar">
+                <div class="o_sn_label_doc_contextbar_top">
+                    <i class="fa fa-barcode me-2"/>
+                    <div class="o_sn_label_doc_title" t-out="title"/>
+                </div>
+            </header>
+
+            <main class="o_sn_label_doc_body flex-grow-1 overflow-auto">
+
+                <!-- 反馈与打印进度条 -->
+                <div t-if="state.message"
+                     class="o_sn_label_doc_feedback"
+                     t-attf-class="o_sn_label_doc_feedback is-{{state.messageType || 'info'}}">
+                    <t t-out="state.message"/>
+                </div>
+
+                <!-- 单据号扫描输入卡 -->
+                <section class="o_sn_label_doc_card">
+                    <label class="form-label" for="sn_label_doc_ref" t-out="docInputLabel"/>
+                    <form t-on-submit="submitDoc">
+                        <div class="o_sn_label_doc_input_row">
+                            <input t-ref="docInput" id="sn_label_doc_ref"
+                                   t-model="state.docRef"
+                                   t-att-placeholder="docInputPlaceholder"
+                                   class="form-control o_sn_label_doc_input"
+                                   t-att-disabled="busy ? 'disabled' : null"/>
+                            <button type="submit"
+                                    class="btn btn-primary o_sn_label_doc_action_btn"
+                                    t-out="findLabel"
+                                    t-att-disabled="busy ? 'disabled' : null"/>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- 近期完工入库单列表：现场先看见单据再选着打（2026-12-01） -->
+                <section class="o_sn_label_doc_card o_sn_label_doc_doclist_card">
+                    <div class="o_sn_label_doc_list_header">
+                        <label class="o_sn_label_doc_select_all" t-out="listSectionLabel"/>
+                        <input type="search"
+                               t-model="state.listQuery"
+                               t-att-placeholder="listSearchPlaceholder"
+                               class="form-control o_sn_label_doc_list_search"/>
+                    </div>
+                    <div t-if="state.listLoading" class="o_sn_label_doc_doclist_empty">
+                        …
+                    </div>
+                    <div t-elif="!filteredDocList.length" class="o_sn_label_doc_doclist_empty"
+                         t-out="noDocsLabel"/>
+                    <div t-else="" class="o_sn_label_doc_doclist">
+                        <t t-foreach="filteredDocList" t-as="row" t-key="row.picking_id">
+                            <button type="button"
+                                    class="o_sn_label_doc_docrow"
+                                    t-att-class="{'is-active': state.doc &amp;&amp; state.doc.name === row.doc_name}"
+                                    t-on-click="() => this.selectDoc(row)"
+                                    t-att-disabled="busy ? 'disabled' : null">
+                                <span class="o_sn_label_doc_docrow_name" t-out="row.doc_name"/>
+                                <span class="o_sn_label_doc_docrow_product" t-out="row.product_names"/>
+                                <span class="o_sn_label_doc_docrow_spec" t-out="row.product_specs"/>
+                                <span class="o_sn_label_doc_docrow_meta">
+                                    <t t-if="row.mes_order_name" t-out="row.mes_order_name"/>
+                                    <span class="o_sn_label_doc_docrow_progress"
+                                          t-out="docProgressText(row)"/>
+                                </span>
+                                <span class="o_sn_label_doc_docrow_action" t-out="openLabel"/>
+                            </button>
+                        </t>
+                    </div>
+                </section>
+
+                <!-- 批次列表区 -->
+                <section t-if="state.doc" class="o_sn_label_doc_card o_sn_label_doc_list_card">
+                    <div class="o_sn_label_doc_list_header">
+                        <label class="o_sn_label_doc_select_all">
+                            <input type="checkbox"
+                                   class="form-check-input o_sn_label_doc_checkbox"
+                                   t-att-checked="allSelected"
+                                   t-on-change="toggleSelectAll"
+                                   t-att-disabled="busy || !state.lines.length ? 'disabled' : null"/>
+                            <span t-out="selectAllLabel"/>
+                        </label>
+                        <div class="o_sn_label_doc_summary" t-out="docSummaryText"/>
+                    </div>
+
+                    <div t-if="state.lines.length" class="o_sn_label_doc_lines">
+                        <t t-foreach="state.lines" t-as="line" t-key="line.key">
+                            <div class="o_sn_label_doc_line"
+                                 t-att-class="{ 'is-selected': line.selected, 'is-printed': line.printed }">
+                                <div class="o_sn_label_doc_line_main">
+                                    <input type="checkbox"
+                                           class="form-check-input o_sn_label_doc_checkbox"
+                                           t-att-checked="line.selected"
+                                           t-on-change="() => this.toggleLine(line)"
+                                           t-att-disabled="busy ? 'disabled' : null"/>
+                                    <div class="o_sn_label_doc_line_info">
+                                        <div class="o_sn_label_doc_lot_row">
+                                            <span class="o_sn_label_doc_lot_name" t-out="line.lot_name"/>
+                                            <span t-if="line.printed"
+                                                  class="badge o_sn_label_doc_printed_badge"
+                                                  t-out="printedBadgeLabel"/>
+                                        </div>
+                                        <div class="o_sn_label_doc_product_name" t-out="line.product_name"/>
+                                        <div class="o_sn_label_doc_meta">
+                                            <span t-out="qtyLabel"/>: <strong t-out="line.qty"/>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="o_sn_label_doc_line_actions">
+                                    <div class="o_sn_label_doc_copies_box">
+                                        <span class="o_sn_label_doc_copies_label" t-out="copiesLabel"/>
+                                        <input type="number" min="1" step="1"
+                                               class="form-control o_sn_label_doc_copies_input"
+                                               t-att-value="line.copies"
+                                               t-on-change="(ev) => this.onLineCopiesChange(line, ev)"
+                                               t-att-disabled="busy ? 'disabled' : null"/>
+                                    </div>
+                                    <button type="button"
+                                            class="btn btn-outline-primary o_sn_label_doc_row_print_btn"
+                                            t-on-click="() => this.printSingleLine(line)"
+                                            t-out="printLabel"
+                                            t-att-disabled="busy ? 'disabled' : null"/>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </section>
+
+                <!-- 扫码重打入口已移除（2026-12-01 现场反馈：物料SN贴外包装，
+                     拆包即弃，重打时无码可扫；行级打印覆盖补打场景） -->
+
+            </main>
+
+            <!-- 底部动作坞：清除 + 打印选中 -->
+            <footer class="o_sn_label_doc_dock">
+                <button type="button"
+                        class="btn btn-outline-secondary o_sn_label_doc_clear_btn"
+                        t-on-click="clearDocument"
+                        t-out="clearLabel"
+                        t-att-disabled="busy ? 'disabled' : null"/>
+                <button type="button"
+                        class="btn btn-primary o_sn_label_doc_print_btn"
+                        t-on-click="printSelected"
+                        t-out="printSelectedLabel"
+                        t-att-disabled="busy || !selectedCount ? 'disabled' : null"/>
+            </footer>
+
+        </div>
+    </t>
+
+</templates>

@@ -434,6 +434,7 @@ msgstr "记录 ID"
 #: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_print_log__copies
 #: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_print_wizard__copies
 #. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
 #: code:addons/sn_wsd_label/static/src/label_print_screen/label_print_screen.js:0
 msgid "Copies"
 msgstr "份数"
@@ -497,6 +498,7 @@ msgstr "标签 ZPL"
 #. module: sn_wsd_label
 #: model_terms:ir.ui.view,arch_db:sn_wsd_label.view_sn_label_print_wizard_form
 #. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
 #: code:addons/sn_wsd_label/static/src/label_print_screen/label_print_screen.js:0
 msgid "Print"
 msgstr "打印"
@@ -547,12 +549,14 @@ msgstr "扫描或输入 SN"
 
 #. module: sn_wsd_label
 #. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
 #: code:addons/sn_wsd_label/static/src/label_print_screen/label_print_screen.js:0
 msgid "Find"
 msgstr "查找"
 
 #. module: sn_wsd_label
 #. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
 #: code:addons/sn_wsd_label/static/src/label_print_screen/label_print_screen.js:0
 msgid "Clear"
 msgstr "清除"
@@ -589,6 +593,7 @@ msgstr "正在打印中"
 
 #. module: sn_wsd_label
 #. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
 #: code:addons/sn_wsd_label/static/src/label_print_screen/label_print_screen.js:0
 msgid "Print failed."
 msgstr "打印失败。"
@@ -894,3 +899,178 @@ msgstr "180°"
 #: model:ir.model.fields.selection,name:sn_wsd_label.selection__sn_label_element__rotation__270
 msgid "270°"
 msgstr "270°"
+
+#. module: sn_wsd_label
+#: model:ir.model,name:sn_wsd_label.model_sn_label_doc_print
+msgid "Document Label Print Service"
+msgstr "单据标签打印服务"
+
+#. module: sn_wsd_label
+#: model:ir.actions.client,name:sn_wsd_label.action_label_doc_screen
+#: model:ir.ui.menu,name:sn_wsd_label.menu_label_doc_screen
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
+msgid "Document Labels"
+msgstr "单据标签打印"
+
+#. module: sn_wsd_label
+#. odoo-python
+#: code:addons/sn_wsd_label/models/label_doc_print.py:0
+msgid "Please enter or scan a document number."
+msgstr "请输入或扫描单据号。"
+
+#. module: sn_wsd_label
+#. odoo-python
+#: code:addons/sn_wsd_label/models/label_doc_print.py:0
+msgid "Document %s was not found."
+msgstr "未找到单据 %s。"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
+msgid "Scan or type a document number"
+msgstr "扫描或输入单据号"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
+msgid "Picking or MES order number"
+msgstr "调拨单号或制令单号"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
+msgid "Qty"
+msgstr "数量"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
+msgid "Printed"
+msgstr "已打印"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
+msgid "Select All"
+msgstr "全选"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
+msgid "Reprint by Lot Barcode"
+msgstr "扫批次码重打"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
+msgid "Scan or type a lot number"
+msgstr "扫描或输入批次号"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
+msgid "Reprint"
+msgstr "重打"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
+msgid "Print Selected (%s)"
+msgstr "打印选中（%s）"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
+msgid "Print Selected"
+msgstr "打印选中"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
+msgid "%s · %s/%s selected"
+msgstr "%s · 已选 %s/%s"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
+msgid "No lot lines with positive quantity found in this document."
+msgstr "该单据没有数量大于 0 的批次明细。"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
+msgid "No active label template found for lots."
+msgstr "未找到可用的物料批次标签模板。"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
+msgid "Failed to load document."
+msgstr "加载单据失败。"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
+msgid "Printing %s/%s"
+msgstr "正在打印 %s/%s"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
+msgid "Printed %s."
+msgstr "已打印 %s。"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
+msgid "Select at least one lot to print."
+msgstr "请至少勾选一个批次。"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
+msgid "Printed %s label(s)."
+msgstr "已完成打印 %s 张标签。"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
+msgid "No lot found for %s."
+msgstr "未找到批次 %s。"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
+msgid "Reprinted %s."
+msgstr "已重打 %s。"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
+msgid "Recent Receipts (7 days)"
+msgstr "近期完工入库单（7 天）"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
+msgid "Filter by document or MES order number"
+msgstr "按单据号或制令单号筛选"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
+msgid "Open"
+msgstr "打开"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
+msgid "No receipt documents in the last 7 days."
+msgstr "近 7 天没有完工入库单。"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
+msgid "%s/%s lots printed"
+msgstr "已打印 %s/%s 批"

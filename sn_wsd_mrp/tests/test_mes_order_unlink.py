@@ -32,6 +32,7 @@ class TestMesOrderUnlink(TestMesOrder):
         self.assertTrue(order.exists())
 
     def test_04_blocked_with_picking(self):
+        self._set_line_side()
         mo = self._make_bom_mo(1000)
         order = self._make_order(mo, 1000)
         order.action_generate_picking()
