@@ -532,7 +532,7 @@ class StockWarehouseOrderpoint(models.Model):
         if not document and not production:
             return total
         PoLine = self.env['purchase.order.line'] if 'purchase.order.line' in self.env else None
-        if PoLine and 'sn_sale_order_ids' in PoLine._fields:
+        if PoLine is not None and 'sn_sale_order_ids' in PoLine._fields:
             domain = [
                 ('orderpoint_id', '=', self.id),
                 ('state', 'in', ('draft', 'sent', 'to approve', 'purchase')),
@@ -547,7 +547,7 @@ class StockWarehouseOrderpoint(models.Model):
                     self.product_id.uom_id, rounding_method='HALF-UP')
                 total += max(qty, 0.0)
         RequestLine = self.env['purchase.request.line'] if 'purchase.request.line' in self.env else None
-        if RequestLine and 'sn_sale_order_ids' in RequestLine._fields:
+        if RequestLine is not None and 'sn_sale_order_ids' in RequestLine._fields:
             domain = [
                 ('orderpoint_id', '=', self.id),
                 ('request_id.state', 'not in', ('cancel', 'rejected')),
