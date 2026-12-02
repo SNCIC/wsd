@@ -1,6 +1,6 @@
 {
     "name": "SN WSD Kingdee Cloud Galaxy Integration",
-    "version": "19.0.9.13",
+    "version": "19.0.9.14",
     "category": "Tools",
     "summary": "Synchronize Odoo with Kingdee Cloud Galaxy (K/3 Cloud) through the WebAPI Python SDK",
     "author": "SNCIC",
@@ -17,8 +17,10 @@
     # ``sn_wsd_mrp`` is depended on for the order of the inheritance chain only: it
     # requires a material code at creation, so the numbering of this module has to run
     # before that check and therefore load after it.
+    # ``sn_wsd_piece_rate`` carries the piece rate the account keeps on the operation
+    # lines of its process routes (工序单价), so the price import needs it.
     "depends": ["base", "web", "product", "hr", "stock", "purchase", "sale", "mrp",
-                "account", "sn_wsd_mrp"],
+                "account", "sn_wsd_mrp", "sn_wsd_piece_rate"],
     # The Kingdee WebAPI SDK is delivered as a local wheel (it is not published
     # on PyPI). It is imported lazily by models/kingdee_client.py so this module
     # remains installable and configurable before the wheel is deployed.

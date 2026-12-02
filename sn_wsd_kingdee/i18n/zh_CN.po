@@ -4804,3 +4804,28 @@ msgstr "%s 由金蝶导入，其状态流转不在本系统操作。"
 #. module: sn_wsd_kingdee
 msgid "%s is imported from Kingdee: its disable state is not driven from here."
 msgstr "%s 由金蝶导入，其禁用状态不在本系统操作。"
+
+#. module: sn_wsd_kingdee
+#: model:sn.wsd.kingdee.sync.target,name:sn_wsd_kingdee.sync_target_rate_in
+msgid "Operation Prices"
+msgstr "工序单价"
+
+#. module: sn_wsd_kingdee
+msgid "no process route with this number in %s"
+msgstr "在 %s 中找不到该编码的工艺路线"
+
+#. module: sn_wsd_kingdee
+msgid "the route binds no drawing with a product"
+msgstr "该路线没有绑定任何有产品的图号"
+
+#. module: sn_wsd_kingdee
+msgid "operation %(operation)s is not on the route flow"
+msgstr "工序 %(operation)s 不在该路线流程中"
+
+#. module: sn_wsd_kingdee
+msgid "Preview operation prices: %(companies)s company(ies), %(routes)s route(s) with a price, %(matched)s matched, %(missing)s without a route, %(lines)s priced line(s); %(created)s to create, %(updated)s to update, %(unchanged)s unchanged."
+msgstr "工序单价预览：%(companies)s 个公司，%(routes)s 条带价路线，匹配 %(matched)s 条，缺路线 %(missing)s 条，%(lines)s 条带价工序；将新建 %(created)s 条、更新 %(updated)s 条、不变 %(unchanged)s 条。"
+
+#. module: sn_wsd_kingdee
+msgid "Import operation prices from Kingdee: %(companies)s company(ies), %(routes)s route(s) with a price, %(matched)s matched, %(missing)s without a route, %(lines)s priced line(s); %(created)s created, %(updated)s updated, %(unchanged)s unchanged."
+msgstr "从金蝶导入工序单价：%(companies)s 个公司，%(routes)s 条带价路线，匹配 %(matched)s 条，缺路线 %(missing)s 条，%(lines)s 条带价工序；新建 %(created)s 条、更新 %(updated)s 条、不变 %(unchanged)s 条。"

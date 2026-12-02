@@ -29,4 +29,5 @@ from . import mrp_bom
 from . import workshop
 from . import sn_wsd_operation
 from . import process_route
+from . import piece_rate
 from . import res_config_settings

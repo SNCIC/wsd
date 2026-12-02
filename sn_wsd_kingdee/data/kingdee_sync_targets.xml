@@ -229,5 +229,19 @@
             <field name="form_id">ENG_Route</field>
             <field name="sync_filter">FDocumentStatus = 'C'</field>
         </record>
+
+        <!-- The operation price (工序单价) of the account's route lines. It runs on
+             the routes already loaded: the route number and the step code of its flow
+             are what tie a line to a piece rate. Both companies are walked, each one
+             with its own account. -->
+        <record id="sync_target_rate_in" model="sn.wsd.kingdee.sync.target">
+            <field name="name">Operation Prices</field>
+            <field name="module">mrp</field>
+            <field name="direction">in</field>
+            <field name="sequence">50</field>
+            <field name="model_id" ref="sn_wsd_piece_rate.model_sn_wsd_piece_rate"/>
+            <field name="form_id">ENG_Route</field>
+            <field name="sync_filter">FDocumentStatus = 'C'</field>
+        </record>
     </data>
 </odoo>
