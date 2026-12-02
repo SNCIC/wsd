@@ -28,6 +28,11 @@ class StockWarehouseOrderpoint(models.Model):
 
     _inherit = 'stock.warehouse.orderpoint'
 
+    material_specification = fields.Char(
+        related='product_id.material_specification',
+        string='Material Specification',
+    )
+
     @api.model
     def _orderpoint_workshop_stores(self):
         """Map a stock location id to the workshop stores planned with it."""
