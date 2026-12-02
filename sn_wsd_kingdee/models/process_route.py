@@ -811,3 +811,23 @@ class SnWsdProcessRoute(models.Model):
             message += "\n" + _("... and %s more.") % (len(details) - 20)
         return self._kingdee_notify(
             _("Kingdee"), message, kind="warning", sticky=True)
+
+
+class SnWsdProcessRouteDrawing(models.Model):
+    """The drawing binding, with the number of its route in the account.
+
+    A MES route is a template shared by many drawings; the account keeps one route
+    per drawing. This number is therefore per binding and not per template: it is
+    what a write back saves, and several bindings carry the same number when the
+    account shares one generic route between several materials.
+    """
+
+    _inherit = "sn.wsd.process.route.drawing"
+
+    kingdee_route_number = fields.Char(
+        string="Kingdee Route",
+        copy=False,
+        index=True,
+        help="Number (FNumber) of the account route this drawing runs. Filled by the "
+             "import; a binding without it is a route the account does not hold yet.",
+    )
