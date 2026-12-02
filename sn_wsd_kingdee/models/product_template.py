@@ -584,7 +584,8 @@ class ProductTemplate(models.Model):
                 summary["different"] += 1
                 if len(summary["details"]) < sample:
                     summary["details"].append((number, record.display_name, differences))
-        linked = model.search([("kingdee_number", "!=", False)])
+        linked = model.search(
+            model._kingdee_company_domain() + [("kingdee_number", "!=", False)])
         for product in linked:
             if (product.kingdee_number or "").strip() not in numbers:
                 summary["orphans"] += 1
