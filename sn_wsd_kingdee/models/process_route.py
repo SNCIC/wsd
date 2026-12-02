@@ -383,7 +383,6 @@ class SnWsdProcessRoute(models.Model):
                     version=1,
                     confirmed_by=self.env.user.id,
                     confirmed_date=fields.Datetime.now(),
-                    kingdee_number=number,
                     kingdee_name=name,
                     kingdee_sync_state=self._kingdee_sync_state(header),
                     kingdee_last_sync_at=fields.Datetime.now(),
@@ -401,7 +400,6 @@ class SnWsdProcessRoute(models.Model):
         values = dict(
             statistics,
             name=name,
-            kingdee_number=number,
             kingdee_name=name,
             kingdee_sync_state=self._kingdee_sync_state(header),
             kingdee_last_sync_at=fields.Datetime.now(),

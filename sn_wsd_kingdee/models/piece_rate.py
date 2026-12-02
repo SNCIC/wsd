@@ -175,8 +175,6 @@ class SnWsdPieceRate(models.Model):
                                 "price": price,
                             })
                     summary["rates"] += 1
-            if not dry_run and not route.kingdee_number:
-                route.write({"kingdee_number": number})
 
     # ------------------------------------------------------------------
     # Helpers
