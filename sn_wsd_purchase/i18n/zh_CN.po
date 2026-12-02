@@ -1532,3 +1532,92 @@ msgstr "3、执行本合同发生纠纷，当事人双方应当及时协商解�
 #: code:addons/sn_wsd_purchase/report/purchase_contract_document.py:0
 msgid "9. Validity of the Contract: this contract takes effect from the date of signing and is valid for one year. The faxes and the scanned copies of the contract confirmed by the Buyer in a certain way are valid, and a handwritten part shall not be altered a second time, otherwise it shall be deemed invalid."
 msgstr "九、合同有效期：本合同自签订之日起生效，有效期为一年。经需方以一定方式确认的传真、扫描件均有效，手工填写处不得二次涂改，否则视为无效。"
+
+#. module: sn_wsd_purchase
+#: model:ir.model,name:sn_wsd_purchase.model_sn_purchase_order_rename
+msgid "Change Purchase Order Number"
+msgstr "修改采购订单编号"
+
+#. module: sn_wsd_purchase
+#: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.purchase_order_form_change_number
+#: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.view_sn_purchase_order_rename_form
+#: code:addons/sn_wsd_purchase/models/purchase_order.py:0
+#: code:addons/sn_wsd_purchase/wizard/sn_purchase_order_rename.py:0
+msgid "Change Number"
+msgstr "修改编号"
+
+#. module: sn_wsd_purchase
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_sn_purchase_order_rename__current_name
+msgid "Current Number"
+msgstr "当前编号"
+
+#. module: sn_wsd_purchase
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_sn_purchase_order_rename__new_name
+msgid "New Number"
+msgstr "新编号"
+
+#. module: sn_wsd_purchase
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_sn_purchase_order_rename__update_references
+msgid "Update Related Documents"
+msgstr "同步更新关联单据"
+
+#. module: sn_wsd_purchase
+#: model:ir.model.fields,help:sn_wsd_purchase.field_sn_purchase_order_rename__update_references
+msgid "Rewrite the source reference of the receipts and vendor bills created from the order. Printed documents and the chatter keep the previous number."
+msgstr "重写由该订单生成的收货单和供应商账单上的来源单号。已打印的文档和聊天记录保留原编号。"
+
+#. module: sn_wsd_purchase
+#: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.view_sn_purchase_order_rename_form
+msgid "Apply"
+msgstr "应用"
+
+#. module: sn_wsd_purchase
+#: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.view_sn_purchase_order_rename_form
+msgid "Cancel"
+msgstr "取消"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/models/purchase_order.py:0
+#, python-format
+msgid "The order number %(number)s is already used by another purchase order of %(company)s."
+msgstr "编号 %(number)s 已被 %(company)s 的另一张采购订单使用。"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/models/purchase_order.py:0
+msgid "The purchase order number cannot be empty."
+msgstr "采购订单编号不能为空。"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/models/purchase_order.py:0
+#, python-format
+msgid "Unlock %s before changing its number."
+msgstr "请先解锁 %s 再修改其编号。"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/models/purchase_order.py:0
+#, python-format
+msgid "Set %s back to draft before changing its number."
+msgstr "请先将 %s 退回草稿再修改其编号。"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/models/purchase_order.py:0
+#: code:addons/sn_wsd_purchase/wizard/sn_purchase_order_rename.py:0
+msgid "Only purchase managers can change an order number."
+msgstr "只有采购经理可以修改订单编号。"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/models/purchase_order.py:0
+msgid "Only purchase managers can change the number of a confirmed order."
+msgstr "只有采购经理可以修改已确认订单的编号。"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/wizard/sn_purchase_order_rename.py:0
+msgid "The new number cannot be empty."
+msgstr "新编号不能为空。"

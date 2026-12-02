@@ -216,4 +216,25 @@
             </xpath>
         </field>
     </record>
+
+    <!-- The reference of an RFQ stays editable before confirmation. Once the
+         order is confirmed the number is frozen again and changes go through
+         the Change Number wizard, reserved to purchase managers. -->
+    <record id="purchase_order_form_change_number" model="ir.ui.view">
+        <field name="name">purchase.order.form.change.number</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//h1/field[@name='name']" position="attributes">
+                <attribute name="readonly">state not in ('draft', 'sent')</attribute>
+            </xpath>
+            <xpath expr="//header/field[@name='state']" position="before">
+                <button name="action_sn_change_number"
+                        string="Change Number"
+                        type="object"
+                        groups="purchase.group_purchase_manager"
+                        invisible="state == 'cancel' or locked"/>
+            </xpath>
+        </field>
+    </record>
 </odoo>
