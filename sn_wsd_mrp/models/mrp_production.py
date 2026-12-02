@@ -59,7 +59,7 @@ class MrpProduction(models.Model):
     )
 
     x_order_type = fields.Selection(
-        [('production', 'Production Order'), ('rework', 'Rework Order')],
+        [('production', 'Regular Production'), ('rework', 'Rework Order')],
         string='Order Type',
         default='production',
         required=True,
