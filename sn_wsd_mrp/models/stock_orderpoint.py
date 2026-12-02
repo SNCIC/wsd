@@ -32,6 +32,115 @@ class StockWarehouseOrderpoint(models.Model):
         related='product_id.material_specification',
         string='Material Specification',
     )
+    # Demand traceability of the replenishment report. The report aggregates a
+    # product and a location, which hides the documents behind the shortage:
+    # purchasing receives a quantity but cannot tell which sale order, contract,
+    # customer or production order it is for. The fields below resolve the
+    # pending moves of the planning scope back to their documents, and simulate
+    # the stock level by date to expose the day the stock runs out.
+    sn_demand_sale_orders = fields.Char(
+        string='Demand Sales Orders',
+        compute='_compute_sn_demand',
+        store=True,
+        readonly=True,
+        help='Sales orders of the pending demand that consumes the planned stock.',
+    )
+    sn_demand_contracts = fields.Char(
+        string='Demand Contracts',
+        compute='_compute_sn_demand',
+        store=True,
+        readonly=True,
+        help='Contract numbers of the sales orders behind the demand, the order '
+             'number when the order carries no contract.',
+    )
+    sn_demand_customers = fields.Char(
+        string='Demand Customers',
+        compute='_compute_sn_demand',
+        store=True,
+        readonly=True,
+        help='Customers of the sales orders behind the demand.',
+    )
+    sn_demand_mos = fields.Char(
+        string='Demand Productions',
+        compute='_compute_sn_demand',
+        store=True,
+        readonly=True,
+        help='Manufacturing orders consuming the component.',
+    )
+    sn_demand_qty = fields.Float(
+        string='Open Demand',
+        compute='_compute_sn_demand',
+        store=True,
+        readonly=True,
+        digits='Product Unit',
+        help='Quantity of the pending demand leaving the planning scope.',
+    )
+    sn_required_date = fields.Date(
+        string='Required Date',
+        compute='_compute_sn_demand',
+        store=True,
+        readonly=True,
+        help='Earliest date the demand needs the material: the delivery date of '
+             'the sales order line, or the scheduled production day of the '
+             'manufacturing order consuming the component.',
+    )
+    sn_planned_date = fields.Date(
+        string='Production Plan Date',
+        compute='_compute_sn_demand',
+        store=True,
+        readonly=True,
+        help='Earliest daily plan day of the manufacturing orders consuming the '
+             'component. Empty when the production is not scheduled yet.',
+    )
+    sn_stoppage_date = fields.Date(
+        string='Stockout Date',
+        compute='_compute_sn_demand',
+        store=True,
+        readonly=True,
+        help='First date the simulated stock level of the planning scope goes '
+             'below zero: production stops on that day.',
+    )
+    sn_stoppage_qty = fields.Float(
+        string='Stockout Quantity',
+        compute='_compute_sn_demand',
+        store=True,
+        readonly=True,
+        digits='Product Unit',
+        help='Largest quantity missing when the stock level goes negative.',
+    )
+    sn_risk_level = fields.Selection(
+        selection=[
+            ('none', 'No Risk'),
+            ('warning', 'At Risk'),
+            ('critical', 'Stockout Imminent'),
+        ],
+        string='Stockout Risk',
+        compute='_compute_sn_demand',
+        store=True,
+        readonly=True,
+        help='Critical when the stock runs out before the replenishment lead '
+             'time: the shortage can no longer be covered by a new order.',
+    )
+    sn_source_count = fields.Integer(
+        string='Demand Sources',
+        compute='_compute_sn_demand',
+        store=True,
+        readonly=True,
+        help='Number of sale and manufacturing documents behind the demand. '
+             'More than one means the quantity is shared by several documents.',
+    )
+    sn_has_sale_demand = fields.Boolean(
+        string='Has Sales Demand',
+        compute='_compute_sn_demand',
+        store=True,
+        readonly=True,
+    )
+    sn_has_mo_demand = fields.Boolean(
+        string='Has Production Demand',
+        compute='_compute_sn_demand',
+        store=True,
+        readonly=True,
+    )
 
     @api.model
     def _orderpoint_workshop_stores(self):
@@ -52,6 +161,273 @@ class StockWarehouseOrderpoint(models.Model):
                 continue
             result[stock_location.id] |= store
         return result
+
+    @api.model
+    def _sn_location_in_scope(self, location, planning, stores):
+        """True when the location belongs to the planning scope of the rule."""
+        if not location:
+            return False
+        if location == planning or location in stores:
+            return True
+        path = planning.parent_path or ''
+        return bool(path) and (location.parent_path or '').startswith(path)
+
+    def _sn_sale_orders_of(self, references):
+        if 'sale.order' not in self.env or 'sale_ids' not in self.env['stock.reference']._fields:
+            return None
+        return references.sale_ids
+
+    def _sn_production_plan_date(self, production):
+        """Earliest daily plan day of the manufacturing order, if scheduled."""
+        if 'x_mes_order_ids' in production._fields and production.x_mes_order_ids:
+            plans = [date for date in production.x_mes_order_ids.mapped('date_plan') if date]
+            if plans:
+                return min(plans)
+        return False
+
+    def _sn_production_required_date(self, production):
+        return self._sn_production_plan_date(production) or (
+            production.date_start.date() if production.date_start else False)
+
+    def _sn_move_sources(self, move):
+        """Documents behind a pending move: sales orders and productions."""
+        sales = None
+        productions = self.env['mrp.production']
+        if 'sale_line_id' in move._fields and move.sale_line_id:
+            sales = move.sale_line_id.order_id
+        reference_sales = self._sn_sale_orders_of(move.reference_ids)
+        if reference_sales:
+            sales = (sales or self.env['sale.order']) | reference_sales
+        production = move.raw_material_production_id
+        if production:
+            productions |= production
+            production_sales = self._sn_sale_orders_of(production.reference_ids)
+            if production_sales:
+                sales = (sales or self.env['sale.order']) | production_sales
+        return sales, productions
+
+    def _sn_move_required_date(self, move, productions):
+        dates = []
+        if 'sale_line_id' in move._fields and move.sale_line_id:
+            line = move.sale_line_id
+            date = line.sn_delivery_date if 'sn_delivery_date' in line._fields else False
+            date = date or line.order_id.commitment_date
+            if date:
+                dates.append(date.date() if hasattr(date, 'date') else date)
+        for production in productions:
+            date = self._sn_production_required_date(production)
+            if date:
+                dates.append(date)
+        if not dates and move.date:
+            dates.append(move.date.date())
+        return min(dates) if dates else False
+
+    def _sn_collect_demand(self, today=False):
+        """Pending demand and stockout simulation of the planning scope.
+
+        The report aggregates a product and a location, which hides the
+        documents behind the shortage. This method walks the pending moves
+        touching the planning scope (the location subtree plus the workshop
+        stores), resolves the sale orders and manufacturing orders of the
+        outgoing moves, and simulates the stock level by date: the first date
+        it goes negative is the date production stops.
+        """
+        today = today or fields.Date.context_today(self)
+        result = {}
+        if not self:
+            return result
+        stores_by_location = self._orderpoint_workshop_stores()
+        scope_locations = self.location_id
+        for stores in stores_by_location.values():
+            scope_locations |= stores
+        moves = self.env['stock.move'].search([
+            ('product_id', 'in', self.product_id.ids),
+            ('state', 'in', ('waiting', 'confirmed', 'assigned', 'partially_available')),
+            '|',
+            ('location_id', 'child_of', scope_locations.ids),
+            ('location_dest_id', 'child_of', scope_locations.ids),
+        ])
+        moves_by_product = defaultdict(list)
+        for move in moves:
+            moves_by_product[move.product_id.id].append(move)
+        for orderpoint in self:
+            planning = orderpoint.location_id
+            stores = stores_by_location.get(planning.id, self.env['stock.location'])
+            sales = None
+            productions = self.env['mrp.production']
+            required_dates = []
+            plan_dates = []
+            demand_qty = 0.0
+            events = []
+            for move in moves_by_product.get(orderpoint.product_id.id, []):
+                location_in = self._sn_location_in_scope(move.location_id, planning, stores)
+                destination_in = self._sn_location_in_scope(move.location_dest_id, planning, stores)
+                if not location_in and not destination_in:
+                    continue
+                qty = move.product_uom._compute_quantity(
+                    move.product_uom_qty, orderpoint.product_id.uom_id,
+                    rounding_method='HALF-UP')
+                move_date = move.date.date() if move.date else today
+                if location_in and not destination_in:
+                    events.append((move_date, -qty))
+                    demand_qty += qty
+                    move_sales, move_productions = orderpoint._sn_move_sources(move)
+                    if move_sales:
+                        sales = move_sales if sales is None else sales | move_sales
+                    productions |= move_productions
+                    date = orderpoint._sn_move_required_date(move, move_productions)
+                    if date:
+                        required_dates.append(date)
+                    for production in move_productions:
+                        plan = orderpoint._sn_production_plan_date(production)
+                        if plan:
+                            plan_dates.append(plan)
+                elif destination_in and not location_in:
+                    events.append((move_date, qty))
+            balance = orderpoint.qty_on_hand
+            stoppage_date = False
+            stoppage_qty = 0.0
+            if balance < 0:
+                stoppage_date = today
+                stoppage_qty = -balance
+            below_min = balance < orderpoint.product_min_qty
+            horizon = today + relativedelta.relativedelta(
+                days=orderpoint.get_horizon_days() or 365)
+            # A receipt and a consumption on the same day are read as the
+            # receipt first, so a shortage is only reported once the supply
+            # planned for that day is in.
+            for move_date, delta in sorted(events, key=lambda item: (item[0], -item[1])):
+                if move_date > horizon:
+                    break
+                balance += delta
+                if balance < orderpoint.product_min_qty:
+                    below_min = True
+                if balance < 0:
+                    if not stoppage_date:
+                        stoppage_date = move_date
+                    stoppage_qty = max(stoppage_qty, -balance)
+            lead_days = int(orderpoint.lead_days or 0)
+            if stoppage_date and stoppage_date <= today + relativedelta.relativedelta(days=lead_days):
+                risk_level = 'critical'
+            elif stoppage_date or below_min:
+                risk_level = 'warning'
+            else:
+                risk_level = 'none'
+            sale_names = list(dict.fromkeys(sales.sorted('name').mapped('name'))) if sales else []
+            mo_names = list(dict.fromkeys(productions.sorted('name').mapped('name')))
+            contracts = []
+            customers = []
+            supply_numbers = []
+            asset_numbers = []
+            for sale in (sales.sorted('name') if sales else []):
+                if 'contract_number' in sale._fields and sale.contract_number:
+                    contracts.append(sale.contract_number)
+                else:
+                    contracts.append(sale.name)
+                customers.append(sale.partner_id.name or '')
+                if 'sn_supply_order_number' in sale._fields and sale.sn_supply_order_number:
+                    supply_numbers.append(sale.sn_supply_order_number)
+                if 'sn_asset_number' in sale._fields and sale.sn_asset_number:
+                    asset_numbers.append(sale.sn_asset_number)
+            result[orderpoint.id] = {
+                'sn_demand_sale_orders': ', '.join(sale_names) or False,
+                'sn_demand_contracts': ', '.join(dict.fromkeys(contracts)) or False,
+                'sn_demand_customers': ', '.join(dict.fromkeys(customers)) or False,
+                'sn_demand_mos': ', '.join(mo_names) or False,
+                'sn_demand_qty': demand_qty,
+                'sn_required_date': min(required_dates) if required_dates else False,
+                'sn_planned_date': min(plan_dates) if plan_dates else False,
+                'sn_stoppage_date': stoppage_date,
+                'sn_stoppage_qty': stoppage_qty,
+                'sn_risk_level': risk_level,
+                'sn_source_count': len(sale_names) + len(mo_names),
+                'sn_has_sale_demand': bool(sales),
+                'sn_has_mo_demand': bool(productions),
+                'sale_ids': sales.ids if sales else [],
+                'mo_ids': productions.ids,
+                'supply_numbers': ', '.join(dict.fromkeys(supply_numbers)),
+                'asset_numbers': ', '.join(dict.fromkeys(asset_numbers)),
+            }
+        return result
+
+    @api.depends(
+        'product_id',
+        'location_id',
+        'product_min_qty',
+        'product_max_qty',
+        'product_id.stock_move_ids.date',
+        'product_id.stock_move_ids.state',
+        'product_id.stock_move_ids.product_uom_qty',
+        'product_id.stock_move_ids.location_id',
+        'product_id.stock_move_ids.location_dest_id',
+        'product_id.stock_move_ids.reference_ids',
+        'product_id.stock_move_ids.raw_material_production_id',
+        'company_id.horizon_days',
+    )
+    def _compute_sn_demand(self):
+        defaults = {
+            'sn_demand_sale_orders': False,
+            'sn_demand_contracts': False,
+            'sn_demand_customers': False,
+            'sn_demand_mos': False,
+            'sn_demand_qty': 0.0,
+            'sn_required_date': False,
+            'sn_planned_date': False,
+            'sn_stoppage_date': False,
+            'sn_stoppage_qty': 0.0,
+            'sn_risk_level': 'none',
+            'sn_source_count': 0,
+            'sn_has_sale_demand': False,
+            'sn_has_mo_demand': False,
+        }
+        for orderpoint in self:
+            for name, value in defaults.items():
+                setattr(orderpoint, name, value)
+        orderpoints = self.filtered(lambda o: o.product_id and o.location_id)
+        if not orderpoints:
+            return
+        for orderpoint_id, values in orderpoints._sn_collect_demand().items():
+            orderpoint = self.browse(orderpoint_id)
+            for name in defaults:
+                if name in values:
+                    setattr(orderpoint, name, values[name])
+
+    def _sn_get_demand_sources(self):
+        """Snapshot of the demand documents, forwarded to the generated documents."""
+        self.ensure_one()
+        values = self._sn_collect_demand().get(self.id) or {}
+        return {
+            'sale_ids': values.get('sale_ids') or [],
+            'mo_ids': values.get('mo_ids') or [],
+            'required_date': values.get('sn_required_date') or False,
+            'contracts': values.get('sn_demand_contracts') or '',
+            'customers': values.get('sn_demand_customers') or '',
+            'supply_numbers': values.get('supply_numbers') or '',
+            'asset_numbers': values.get('asset_numbers') or '',
+        }
+
+    def _sn_demand_moves(self):
+        """Pending moves leaving the planning scope, for the demand drill-down."""
+        self.ensure_one()
+        stores = self._orderpoint_workshop_stores().get(
+            self.location_id.id, self.env['stock.location'])
+        moves = self.env['stock.move'].search([
+            ('product_id', '=', self.product_id.id),
+            ('state', 'in', ('waiting', 'confirmed', 'assigned', 'partially_available')),
+            ('location_id', 'child_of', (self.location_id | stores).ids),
+        ])
+        return moves.filtered(lambda move: (
+            self._sn_location_in_scope(move.location_id, self.location_id, stores)
+            and not self._sn_location_in_scope(move.location_dest_id, self.location_id, stores)))
+
+    def action_sn_open_demand(self):
+        self.ensure_one()
+        moves = self._sn_demand_moves()
+        action = self.env['ir.actions.actions']._for_xml_id(
+            'sn_wsd_mrp.action_sn_demand_stock_move')
+        action['domain'] = [('id', 'in', moves.ids)]
+        action['context'] = dict(self.env.context, create=False)
+        return action
 
     @api.model
     def _get_orderpoint_action(self):
@@ -260,10 +636,25 @@ class StockWarehouseOrderpoint(models.Model):
         created the demand. The outgoing moves of the planned scope still carry
         those references: forward them so the RFQ and the manufacturing order
         show their source sales orders.
+
+        The same shortage is snapshotted as plain values for the purchase
+        request and purchase order lines: the orderpoint procurement is a make
+        to stock procurement and carries no downstream move, so the purchasing
+        documents cannot rebuild the source after the fact.
         """
         values = super()._prepare_procurement_values(date=date)
         references = values.get('reference_ids') or self.env['stock.reference']
         values['reference_ids'] = references | self._sn_get_sale_references()
+        sources = self._sn_get_demand_sources()
+        values.update({
+            'sn_source_sale_ids': sources['sale_ids'],
+            'sn_source_mo_ids': sources['mo_ids'],
+            'sn_source_required_date': sources['required_date'],
+            'sn_source_contracts': sources['contracts'],
+            'sn_source_customers': sources['customers'],
+            'sn_source_supply_numbers': sources['supply_numbers'],
+            'sn_source_asset_numbers': sources['asset_numbers'],
+        })
         return values
 
     def _sn_get_sale_references(self):

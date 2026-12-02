@@ -8,6 +8,8 @@ from odoo.tools import formatLang
 from odoo.tools.float_utils import float_compare, float_round
 from odoo.tools.misc import NON_BREAKING_SPACE, format_amount, get_lang
 
+from .demand_source import demand_source_create_values
+
 
 def cncurrency(value, capital=True, prefix=False, classical=None):
     """Convert a decimal amount to Chinese currency wording."""
@@ -480,6 +482,124 @@ class PurchaseOrderLine(models.Model):
         string='Untaxed Unit Price',
         min_display_digits='Product Price',
     )
+    # Demand snapshot of the shortage, copied from the procurement values of
+    # the replenishment report. A make to stock procurement has no downstream
+    # move, so the sale orders behind the order line cannot be rebuilt later.
+    sn_sale_order_ids = fields.Many2many(
+        comodel_name='sale.order',
+        relation='sn_purchase_order_line_sale_order_rel',
+        column1='line_id',
+        column2='sale_id',
+        string='Source Sales Orders',
+        copy=False,
+        readonly=True,
+        help='Sales orders of the demand that generated this order line.',
+    )
+    sn_mo_ids = fields.Many2many(
+        comodel_name='mrp.production',
+        relation='sn_purchase_order_line_mo_rel',
+        column1='line_id',
+        column2='mo_id',
+        string='Source Productions',
+        copy=False,
+        readonly=True,
+        help='Manufacturing orders consuming the ordered material.',
+    )
+    sn_source_contracts = fields.Char(
+        string='Source Contracts',
+        copy=False,
+        readonly=True,
+        help='Contract numbers of the sales orders, the order number when the '
+             'order carries no contract.',
+    )
+    sn_source_customers = fields.Char(
+        string='Source Customers',
+        copy=False,
+        readonly=True,
+    )
+    sn_source_supply_numbers = fields.Char(
+        string='Source Supply Orders',
+        copy=False,
+        readonly=True,
+        help='Supply order numbers the customer gave for the demand.',
+    )
+    sn_source_asset_numbers = fields.Char(
+        string='Source Asset Numbers',
+        copy=False,
+        readonly=True,
+        help='Asset numbers the customer gave for the demand.',
+    )
+    sn_required_date = fields.Date(
+        string='Required Date',
+        copy=False,
+        readonly=True,
+        help='Earliest date the demand needs the material.',
+    )
+    sn_source_count = fields.Integer(
+        string='Source Documents',
+        compute='_compute_sn_source_count',
+        store=True,
+        help='Number of sale and manufacturing documents behind the order line. '
+             'More than one means the quantity is shared by several documents.',
+    )
+    sn_arrival_delay_days = fields.Integer(
+        string='Arrival Delay (Days)',
+        compute='_compute_sn_arrival_delay_days',
+        store=True,
+        help='Planned arrival after the required date of the demand.',
+    )
+    # The lateness of a receipt changes with the calendar, not with a write on
+    # the line: the field is read live and its search filters on the planned
+    # date, so a line becomes late without waiting for the nightly jobs.
+    sn_receipt_overdue_days = fields.Integer(
+        string='Receipt Overdue (Days)',
+        compute='_compute_sn_receipt_overdue_days',
+        search='_search_sn_receipt_overdue_days',
+        help='Days the receipt is late: the order is still waiting for the '
+             'quantity after the planned arrival date.',
+    )
+
+    @api.depends('sn_sale_order_ids', 'sn_mo_ids')
+    def _compute_sn_source_count(self):
+        for line in self:
+            line.sn_source_count = len(line.sn_sale_order_ids) + len(line.sn_mo_ids)
+
+    @api.depends('date_planned', 'sn_required_date')
+    def _compute_sn_arrival_delay_days(self):
+        for line in self:
+            planned = line.date_planned.date() if line.date_planned else False
+            line.sn_arrival_delay_days = 0
+            if planned and line.sn_required_date:
+                line.sn_arrival_delay_days = max((planned - line.sn_required_date).days, 0)
+
+    def _compute_sn_receipt_overdue_days(self):
+        today = fields.Date.context_today(self)
+        for line in self:
+            planned = line.date_planned.date() if line.date_planned else False
+            line.sn_receipt_overdue_days = 0
+            if planned and planned < today and line.product_qty - line.qty_received > 0:
+                line.sn_receipt_overdue_days = (today - planned).days
+
+    def _search_sn_receipt_overdue_days(self, operator, value):
+        """Late lines, read on the planned date: the day count is not stored."""
+        now = fields.Datetime.now()
+        confirmed = ('purchase', 'done')
+        if operator in ('>', '>=') and not value:
+            return [('date_planned', '<', now), ('state', 'in', confirmed)]
+        if operator in ('=', '==', 'in') and value in (0, [0]):
+            return ['|', ('date_planned', '>=', now), ('state', 'not in', confirmed)]
+        return []
+
+    @api.model
+    def _prepare_purchase_order_line_from_procurement(self, product_id, product_qty,
+                                                      product_uom, location_dest_id,
+                                                      name, origin, company_id,
+                                                      values, po):
+        res = super()._prepare_purchase_order_line_from_procurement(
+            product_id, product_qty, product_uom, location_dest_id, name, origin,
+            company_id, values, po)
+        res.update(demand_source_create_values(values))
+        return res
 
     def _get_reception_step(self, move):
         """与请购明细同口径：来料收货之后的质检/入库环节。

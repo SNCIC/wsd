@@ -7,6 +7,9 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='line_ids']/list/field[@name='product_qty']" position="after">
                 <field name="approved_qty" readonly="request_state not in ['draft', 'to_approve']"/>
+                <field name="sn_source_customers" optional="show"/>
+                <field name="sn_source_contracts" optional="show"/>
+                <field name="sn_required_date" optional="show"/>
             </xpath>
         </field>
     </record>
@@ -213,6 +216,36 @@
             <xpath expr="//field[@name='origin']" position="after">
                 <field name="sn_sale_order_names" optional="show"/>
                 <field name="sn_sale_contract_number" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_form_line_demand_source" model="ir.ui.view">
+        <field name="name">purchase.order.form.line.demand.source</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='order_line']//list/field[@name='product_id']" position="after">
+                <field name="sn_source_customers" optional="show" width="120"/>
+                <field name="sn_source_contracts" optional="show" width="110"/>
+                <field name="sn_required_date" optional="show"/>
+                <field name="sn_arrival_delay_days" optional="hide"/>
+                <field name="sn_receipt_overdue_days" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_line_tree_demand_source" model="ir.ui.view">
+        <field name="name">purchase.order.line.list.demand.source</field>
+        <field name="model">purchase.order.line</field>
+        <field name="inherit_id" ref="purchase.purchase_order_line_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_id']" position="after">
+                <field name="sn_source_customers" optional="show"/>
+                <field name="sn_source_contracts" optional="show"/>
+                <field name="sn_required_date" optional="show"/>
+                <field name="sn_arrival_delay_days" optional="hide"/>
+                <field name="sn_receipt_overdue_days" optional="hide"/>
             </xpath>
         </field>
     </record>

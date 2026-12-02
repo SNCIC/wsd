@@ -1621,3 +1621,93 @@ msgstr "只有采购经理可以修改已确认订单的编号。"
 #: code:addons/sn_wsd_purchase/wizard/sn_purchase_order_rename.py:0
 msgid "The new number cannot be empty."
 msgstr "新编号不能为空。"
+
+#. module: sn_wsd_purchase
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_request_line__sn_sale_order_ids
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_order_line__sn_sale_order_ids
+msgid "Source Sales Orders"
+msgstr "来源销售订单"
+
+#. module: sn_wsd_purchase
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_request_line__sn_mo_ids
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_order_line__sn_mo_ids
+msgid "Source Productions"
+msgstr "来源生产单"
+
+#. module: sn_wsd_purchase
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_request_line__sn_source_contracts
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_order_line__sn_source_contracts
+#: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.view_sn_purchase_order_detail_search
+msgid "Source Contracts"
+msgstr "来源合同号"
+
+#. module: sn_wsd_purchase
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_request_line__sn_source_customers
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_order_line__sn_source_customers
+#: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.view_sn_purchase_order_detail_search
+msgid "Source Customers"
+msgstr "来源客户"
+
+#. module: sn_wsd_purchase
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_request_line__sn_source_supply_numbers
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_order_line__sn_source_supply_numbers
+msgid "Source Supply Orders"
+msgstr "来源供货单号"
+
+#. module: sn_wsd_purchase
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_request_line__sn_source_asset_numbers
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_order_line__sn_source_asset_numbers
+msgid "Source Asset Numbers"
+msgstr "来源资产号"
+
+#. module: sn_wsd_purchase
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_request_line__sn_required_date
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_order_line__sn_required_date
+msgid "Required Date"
+msgstr "需求日期"
+
+#. module: sn_wsd_purchase
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_request_line__sn_source_count
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_order_line__sn_source_count
+msgid "Source Documents"
+msgstr "来源单据数"
+
+#. module: sn_wsd_purchase
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_order_line__sn_arrival_delay_days
+msgid "Arrival Delay (Days)"
+msgstr "到货延迟（天）"
+
+#. module: sn_wsd_purchase
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_order_line__sn_receipt_overdue_days
+msgid "Receipt Overdue (Days)"
+msgstr "收货逾期（天）"
+
+#. module: sn_wsd_purchase
+#: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.purchase_request_line_form_demand_source
+msgid "Demand Source"
+msgstr "需求来源"
+
+#. module: sn_wsd_purchase
+#: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.view_sn_purchase_detail_search
+msgid "Required Before Today"
+msgstr "需求日已过"
+
+#. module: sn_wsd_purchase
+#: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.view_sn_purchase_detail_search
+msgid "Has Demand Source"
+msgstr "有需求来源"
+
+#. module: sn_wsd_purchase
+#: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.view_sn_purchase_detail_search
+msgid "Shared by Several Documents"
+msgstr "多单共用"
+
+#. module: sn_wsd_purchase
+#: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.view_sn_purchase_order_detail_search
+msgid "Arrival After Required Date"
+msgstr "到货晚于需求日"
+
+#. module: sn_wsd_purchase
+#: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.view_sn_purchase_order_detail_search
+msgid "Receipt Overdue"
+msgstr "收货逾期"

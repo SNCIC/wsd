@@ -2,6 +2,7 @@ from collections import defaultdict
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError, ValidationError
+from odoo.fields import Command
 from odoo.tools import float_compare
 
 
@@ -52,6 +53,68 @@ class PurchaseRequestLine(models.Model):
         related='product_id.material_specification',
         string='Material Specification',
         readonly=True,
+    )
+    # Demand snapshot of the shortage. The procurement of a replenishment rule
+    # is a make to stock procurement and carries no downstream move, so the
+    # sale orders behind the request cannot be rebuilt later: the replenishment
+    # report snapshots them on the line when the request is generated.
+    sn_sale_order_ids = fields.Many2many(
+        comodel_name='sale.order',
+        relation='sn_purchase_request_line_sale_order_rel',
+        column1='line_id',
+        column2='sale_id',
+        string='Source Sales Orders',
+        copy=False,
+        readonly=True,
+        help='Sales orders of the demand that generated this request line.',
+    )
+    sn_mo_ids = fields.Many2many(
+        comodel_name='mrp.production',
+        relation='sn_purchase_request_line_mo_rel',
+        column1='line_id',
+        column2='mo_id',
+        string='Source Productions',
+        copy=False,
+        readonly=True,
+        help='Manufacturing orders consuming the requested material.',
+    )
+    sn_source_contracts = fields.Char(
+        string='Source Contracts',
+        copy=False,
+        readonly=True,
+        help='Contract numbers of the sales orders, the order number when the '
+             'order carries no contract.',
+    )
+    sn_source_customers = fields.Char(
+        string='Source Customers',
+        copy=False,
+        readonly=True,
+    )
+    sn_source_supply_numbers = fields.Char(
+        string='Source Supply Orders',
+        copy=False,
+        readonly=True,
+        help='Supply order numbers the customer gave for the demand.',
+    )
+    sn_source_asset_numbers = fields.Char(
+        string='Source Asset Numbers',
+        copy=False,
+        readonly=True,
+        help='Asset numbers the customer gave for the demand.',
+    )
+    sn_required_date = fields.Date(
+        string='Required Date',
+        copy=False,
+        readonly=True,
+        help='Earliest date the demand needs the material.',
+    )
+    sn_source_count = fields.Integer(
+        string='Source Documents',
+        compute='_compute_sn_source_count',
+        store=True,
+        help='Number of sale and manufacturing documents behind the request '
+             'line. More than one means the quantity is shared by several '
+             'documents.',
     )
     requested_qty = fields.Float(
         related='product_qty',
@@ -183,6 +246,11 @@ class PurchaseRequestLine(models.Model):
         options.append(('done', _('Fully Received')))
         options.extend(cancelled)
         return options
+
+    @api.depends('sn_sale_order_ids', 'sn_mo_ids')
+    def _compute_sn_source_count(self):
+        for line in self:
+            line.sn_source_count = len(line.sn_sale_order_ids) + len(line.sn_mo_ids)
 
     @api.depends(
         'approved_qty',
@@ -812,6 +880,19 @@ class PurchaseRequestLineMakePurchaseOrder(models.TransientModel):
             'price_unit': official_vals['price_unit'],
             'tax_ids': official_vals['tax_ids'],
             'discount': official_vals['discount'],
+        })
+        # The demand snapshot of the request line follows the quantity to the
+        # purchase order: purchasing chases the vendor with the sale order,
+        # contract and customer of the request, not with the request number.
+        line = item.line_id
+        vals.update({
+            'sn_sale_order_ids': [Command.set(line.sn_sale_order_ids.ids)],
+            'sn_mo_ids': [Command.set(line.sn_mo_ids.ids)],
+            'sn_source_contracts': line.sn_source_contracts,
+            'sn_source_customers': line.sn_source_customers,
+            'sn_source_supply_numbers': line.sn_source_supply_numbers,
+            'sn_source_asset_numbers': line.sn_source_asset_numbers,
+            'sn_required_date': line.sn_required_date,
         })
         return vals
 

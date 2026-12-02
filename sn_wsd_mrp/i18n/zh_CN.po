@@ -9589,3 +9589,118 @@ msgstr "返工"
 msgid ""
 "Kind of manufacturing order: regular production or rework."
 msgstr "制造订单类型：常规生产或返工。"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_stock_warehouse_orderpoint__sn_demand_sale_orders
+msgid "Demand Sales Orders"
+msgstr "需求销售订单"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_stock_warehouse_orderpoint__sn_demand_contracts
+msgid "Demand Contracts"
+msgstr "需求合同"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_stock_warehouse_orderpoint__sn_demand_customers
+msgid "Demand Customers"
+msgstr "需求客户"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_stock_warehouse_orderpoint__sn_demand_mos
+msgid "Demand Productions"
+msgstr "需求生产单"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_stock_warehouse_orderpoint__sn_demand_qty
+msgid "Open Demand"
+msgstr "未完成需求"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_stock_warehouse_orderpoint__sn_required_date
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_stock_move__sn_demand_required_date
+msgid "Required Date"
+msgstr "需求日期"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_stock_warehouse_orderpoint__sn_planned_date
+msgid "Production Plan Date"
+msgstr "生产计划日"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_stock_warehouse_orderpoint__sn_stoppage_date
+msgid "Stockout Date"
+msgstr "停产日期"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_stock_warehouse_orderpoint__sn_stoppage_qty
+msgid "Stockout Quantity"
+msgstr "停产缺口"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_stock_warehouse_orderpoint__sn_risk_level
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.stock_reorder_report_search_sn_demand
+msgid "Stockout Risk"
+msgstr "停产风险"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__stock_warehouse_orderpoint__sn_risk_level__none
+msgid "No Risk"
+msgstr "无风险"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__stock_warehouse_orderpoint__sn_risk_level__warning
+msgid "At Risk"
+msgstr "有风险"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__stock_warehouse_orderpoint__sn_risk_level__critical
+msgid "Stockout Imminent"
+msgstr "即将停产"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_stock_warehouse_orderpoint__sn_source_count
+msgid "Demand Sources"
+msgstr "需求来源数"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_stock_warehouse_orderpoint__sn_has_sale_demand
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.stock_reorder_report_search_sn_demand
+msgid "Has Sales Demand"
+msgstr "有销售需求"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_stock_warehouse_orderpoint__sn_has_mo_demand
+msgid "Has Production Demand"
+msgstr "有生产需求"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_stock_move__sn_sale_order_names
+msgid "Sales Orders"
+msgstr "销售订单"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_stock_move__sn_sale_contract_numbers
+msgid "Contracts"
+msgstr "合同号"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_stock_move__sn_customer_names
+msgid "Customers"
+msgstr "客户"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_stock_move__sn_demand_mo_name
+msgid "Demand Production Order"
+msgstr "需求生产单"
+
+#. module: sn_wsd_mrp
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_warehouse_orderpoint_tree_editable_material_spec
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_demand_stock_move_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_demand_stock_move_search
+msgid "Demand Details"
+msgstr "需求明细"
+
+#. module: sn_wsd_mrp
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.stock_reorder_report_search_sn_demand
+msgid "No Demand Source"
+msgstr "无需求来源"

@@ -34,6 +34,12 @@
                 <field name="product_code"/>
                 <field name="product_name"/>
                 <field name="material_specification"/>
+                <field name="sn_source_customers" optional="show"/>
+                <field name="sn_source_contracts" optional="show"/>
+                <field name="sn_required_date" optional="show"/>
+                <field name="sn_mo_ids" widget="many2many_tags" optional="hide"/>
+                <field name="sn_source_supply_numbers" optional="hide"/>
+                <field name="sn_source_asset_numbers" optional="hide"/>
                 <field name="po_supplier_id"/>
                 <field name="requested_qty"/>
                 <field name="approved_qty" readonly="request_state not in ['draft', 'to_approve']"/>
@@ -128,6 +134,9 @@
                 <field name="product_name"/>
                 <field name="material_specification"/>
                 <field name="date_required"/>
+                <field name="sn_source_customers"/>
+                <field name="sn_source_contracts"/>
+                <field name="sn_required_date"/>
                 <field name="request_state"/>
                 <field name="purchase_state"/>
                 <separator/>
@@ -145,6 +154,13 @@
                         domain="[('sn_business_closed', '=', True)]"/>
                 <filter name="business_open" string="Not Business Closed"
                         domain="[('sn_business_closed', '=', False)]"/>
+                <separator/>
+                <filter name="sn_required_overdue" string="Required Before Today"
+                        domain="[('sn_required_date', '!=', False), ('sn_required_date', '&lt;', 'today')]"/>
+                <filter name="sn_has_source" string="Has Demand Source"
+                        domain="[('sn_source_count', '&gt;', 0)]"/>
+                <filter name="sn_shared_source" string="Shared by Several Documents"
+                        domain="[('sn_source_count', '&gt;', 1)]"/>
                 <group>
                     <filter name="group_request" string="Request" context="{'group_by': 'request_id'}"/>
                     <filter name="group_product" string="Product" context="{'group_by': 'product_id'}"/>
@@ -185,6 +201,11 @@
                 <field name="product_code"/>
                 <field name="product_name"/>
                 <field name="material_specification"/>
+                <field name="sn_source_customers" optional="show"/>
+                <field name="sn_source_contracts" optional="show"/>
+                <field name="sn_required_date" optional="show"/>
+                <field name="sn_arrival_delay_days" optional="show"/>
+                <field name="sn_receipt_overdue_days" optional="show"/>
                 <field name="product_qty"/>
                 <field name="product_uom_id" groups="uom.group_uom"/>
                 <field name="price_unit_tax_included" string="Tax Included Unit Price"/>
@@ -209,6 +230,9 @@
                 <field name="product_id"/>
                 <field name="product_code"/>
                 <field name="date_order"/>
+                <field name="sn_source_customers"/>
+                <field name="sn_source_contracts"/>
+                <field name="sn_required_date"/>
                 <separator/>
                 <filter name="filter_rfq" string="Requests for Quotation"
                         domain="[('state', 'in', ['draft', 'sent'])]"/>
@@ -216,9 +240,18 @@
                         domain="[('state', 'in', ['purchase', 'done'])]"/>
                 <filter name="filter_cancelled" string="Cancelled"
                         domain="[('state', '=', 'cancel')]"/>
+                <separator/>
+                <filter name="sn_arrival_late" string="Arrival After Required Date"
+                        domain="[('sn_arrival_delay_days', '&gt;', 0)]"/>
+                <filter name="sn_receipt_overdue" string="Receipt Overdue"
+                        domain="[('sn_receipt_overdue_days', '&gt;', 0)]"/>
                 <group>
                     <filter name="group_order" string="Purchase Order"
                             context="{'group_by': 'order_id'}"/>
+                    <filter name="group_sn_customer" string="Source Customers"
+                            context="{'group_by': 'sn_source_customers'}"/>
+                    <filter name="group_sn_contract" string="Source Contracts"
+                            context="{'group_by': 'sn_source_contracts'}"/>
                     <filter name="group_product" string="Product"
                             context="{'group_by': 'product_id'}"/>
                 </group>

@@ -129,4 +129,26 @@
             </xpath>
         </field>
     </record>
+    <record id="purchase_request_line_form_demand_source" model="ir.ui.view">
+        <field name="name">purchase.request.line.form.demand.source</field>
+        <field name="model">purchase.request.line</field>
+        <field name="inherit_id" ref="purchase_request.purchase_request_line_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='quantities']" position="before">
+                <group name="demand_source" string="Demand Source">
+                    <group>
+                        <field name="sn_sale_order_ids" widget="many2many_tags"/>
+                        <field name="sn_source_contracts"/>
+                        <field name="sn_source_customers"/>
+                        <field name="sn_source_supply_numbers"/>
+                    </group>
+                    <group>
+                        <field name="sn_required_date"/>
+                        <field name="sn_mo_ids" widget="many2many_tags"/>
+                        <field name="sn_source_asset_numbers"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
 </odoo>
