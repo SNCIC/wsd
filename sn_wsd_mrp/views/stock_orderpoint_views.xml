@@ -18,6 +18,7 @@
                 <field name="sn_demand_contracts" optional="show" width="120"/>
                 <field name="sn_demand_customers" optional="show" width="120"/>
                 <field name="sn_demand_mos" optional="hide" width="120"/>
+                <field name="sn_source_count" optional="hide"/>
                 <field name="sn_demand_qty" optional="hide"/>
             </field>
             <field name="deadline_date" position="after">
