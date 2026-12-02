@@ -916,11 +916,16 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         Same rule as a push: the account must never be able to roll back the write
         that archived the record, and a rolled back write must never leave a record
         disabled in the account.
+
+        The console's automatic push switch does not gate this: it covers the fields
+        the account reads, and archiving is not one of them. The disable state is
+        kept in step as soon as the integration is configured, otherwise an archived
+        version would stay enabled in the account for good.
         """
         if self.env.context.get("sn_kingdee_syncing"):
             return False
         records = self.filtered(lambda record: (record.kingdee_number or "").strip())
-        if not records or not self._kingdee_auto_push_enabled():
+        if not records or not self.env[CLIENT_MODEL].is_enabled():
             return False
         model_name = self._name
         ids = records.ids

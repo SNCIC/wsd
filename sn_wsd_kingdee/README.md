@@ -305,7 +305,9 @@ systemctl start odoo19
   不传联系人子实体照样能保存成功（全量 349 条现网客户的 `FTTel` 均为空）。因此本模块的客户
   payload 不含联系人子实体。验证脚本：`tools/try_save_customer.py`
 - **BOM 的存档与禁用是一对操作，不是一次 Save**：`active` 不在 `_kingdee_watched_fields()` 里，
-  存档不会重发 Save，而是调用 `Forbid`/`Enable`（`ExcuteOperation`）。发之前先查 `FForbidStatus`，
+  存档不会重发 Save，而是调用 `Forbid`/`Enable`（`ExcuteOperation`）。禁用**不受控制台“自动推送”开关约束**
+  （那个开关管的是账套读取的字段，存档不在其中）：只要金蝶连接可用，存档即同步禁用，
+  否则废弃版本会一直在账套里保持启用。发之前先查 `FForbidStatus`，
   已是目标状态就跳过，所以重复存档、手工在账套里禁用过、ECO 多次升版都不会报“未禁用不能反禁用”；
   已被金蝶引用的 BOM 被账套拒绝时，金蝶原文会写进“金蝶消息”并按退避策略重试，重试走的也是 `Forbid`
   而不是 Save。**金蝶已禁用的 BOM 默认不导入**（与暂存单据一样跳过），避免把废弃版本重新激活
