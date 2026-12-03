@@ -2,6 +2,7 @@
 
 from datetime import datetime, timedelta
 from unittest.mock import patch
+from uuid import uuid4
 
 from odoo import fields
 from odoo.exceptions import UserError
@@ -15,6 +16,8 @@ class TestMesCore(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.company = cls.env.company
+        # unique station code prefix so tests never collide with seeded demo workcenters
+        cls.wc_uniq = 'T' + uuid4().hex[:6].upper()
         # Odoo 20 storable product uses type='consu' + is_storable=True
         cls.component_product = cls.env['product.product'].create({
             'name': '0603 100nF Capacitor',
@@ -41,37 +44,37 @@ class TestMesCore(TransactionCase):
         cls.workshop = cls.env['mrp.workcenter'].create({
             'name': 'Electronics Workshop 1',
             'wc_type': 'workshop',
-            'station_code': 'WS-01',
+            'station_code': f'{cls.wc_uniq}-WS-01',
         })
         cls.smt_line = cls.env['mrp.workcenter'].create({
             'name': 'SMT Line 1',
             'wc_type': 'line',
             'parent_id': cls.workshop.id,
-            'station_code': 'LINE-SMT-01',
+            'station_code': f'{cls.wc_uniq}-LINE-SMT-01',
         })
         cls.wc_smt = cls.env['mrp.workcenter'].create({
             'name': 'SMT Station 1',
             'wc_type': 'station',
             'parent_id': cls.smt_line.id,
-            'station_code': 'ST-SMT-01',
+            'station_code': f'{cls.wc_uniq}-ST-SMT-01',
         })
         cls.wc_aoi = cls.env['mrp.workcenter'].create({
             'name': 'AOI Station 1',
             'wc_type': 'station',
             'parent_id': cls.smt_line.id,
-            'station_code': 'ST-AOI-01',
+            'station_code': f'{cls.wc_uniq}-ST-AOI-01',
         })
         cls.wc_dip = cls.env['mrp.workcenter'].create({
             'name': 'DIP Station 1',
             'wc_type': 'station',
             'parent_id': cls.workshop.id,
-            'station_code': 'ST-DIP-01',
+            'station_code': f'{cls.wc_uniq}-ST-DIP-01',
         })
         cls.wc_fct = cls.env['mrp.workcenter'].create({
             'name': 'FCT Station 1',
             'wc_type': 'station',
             'parent_id': cls.workshop.id,
-            'station_code': 'ST-FCT-01',
+            'station_code': f'{cls.wc_uniq}-ST-FCT-01',
         })
 
         cls.defect_solder = cls.env['mes.defect.code'].create({
@@ -542,7 +545,7 @@ class TestMesCore(TransactionCase):
         emp_op2 = self.env['hr.employee'].create({'name': 'Operator C'})
 
         team = self.env['mes.team'].create({
-            'code': 'TEAM-SMT-A',
+            'code': f'{self.wc_uniq}-TEAM-SMT-A',
             'name': 'SMT Line 1 Day Crew A',
             'leader_id': emp_leader.id,
             'shift': 'day',

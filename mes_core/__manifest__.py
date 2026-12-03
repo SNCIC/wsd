@@ -2,7 +2,7 @@
 
 {
     'name': 'MES Core',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Supply Chain/Manufacturing',
     'summary': 'Electronics MES Core: DAG Routing, SN/Panel Tracking, Testing, 3-Code Packing, Dual-Mode Reporting & ERP Bridge',
     'depends': ['web', 'mrp', 'stock', 'hr', 'mail'],

@@ -37,5 +37,7 @@ access_mes_operation_template_user,mes.operation.template user,model_mes_operati
 access_mes_operation_template_manager,mes.operation.template manager,model_mes_operation_template,mes_core.mes_core_group_manager,1,1,1,1
 access_mes_esop_user,mes.esop user,model_mes_esop,mes_core.mes_core_group_user,1,0,0,0
 access_mes_esop_manager,mes.esop manager,model_mes_esop,mes_core.mes_core_group_manager,1,1,1,1
+access_mes_esop_step_user,mes.esop.step user,model_mes_esop_step,mes_core.mes_core_group_user,1,0,0,0
+access_mes_esop_step_manager,mes.esop.step manager,model_mes_esop_step,mes_core.mes_core_group_manager,1,1,1,1
 access_mes_code_binding_log_user,mes.code.binding.log user,model_mes_code_binding_log,mes_core.mes_core_group_user,1,0,1,0
 access_mes_code_binding_log_manager,mes.code.binding.log manager,model_mes_code_binding_log,mes_core.mes_core_group_manager,1,0,1,0

@@ -257,8 +257,8 @@ msgstr "允许的工作中心"
 #. odoo-python
 #: code:addons/mes_core/models/mes_esop.py:0
 msgid ""
-"An ESOP with version %(ver)s already exists for this product and operation in"
-" %(company)s."
+"An ESOP with version %(ver)s already exists for this product and operation "
+"in %(company)s."
 msgstr "在 %(company)s 中，该产品与工序已存在版本 %(ver)s 的 ESOP。"
 
 #. module: mes_core
@@ -465,8 +465,8 @@ msgstr "无法%(action)s指向节点 %(node)s 的连线：节点 %(node)s 在生
 #. odoo-python
 #: code:addons/mes_core/models/mes_route.py:0
 msgid ""
-"Cannot %(action)s node %(node)s because Manufacturing Order %(mo)s is already"
-" closed/cancelled."
+"Cannot %(action)s node %(node)s because Manufacturing Order %(mo)s is "
+"already closed/cancelled."
 msgstr "无法%(action)s节点 %(node)s：生产单 %(mo)s 已完工或已取消。"
 
 #. module: mes_core
@@ -489,15 +489,16 @@ msgstr "无法%(action)s节点 %(node)s：标准工艺路线 %(route)s 已锁定
 #. odoo-python
 #: code:addons/mes_core/models/mes_route.py:0
 msgid ""
-"Cannot add a PASS edge targeting already-executed node %(node)s on MO %(mo)s."
+"Cannot add a PASS edge targeting already-executed node %(node)s on MO "
+"%(mo)s."
 msgstr "无法添加指向已过站节点 %(node)s 的 PASS 连线（生产单 %(mo)s）。"
 
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mes_route.py:0
 msgid ""
-"Cannot add edges to locked route %s. Create a new version or customize an MO "
-"route instead."
+"Cannot add edges to locked route %s. Create a new version or customize an MO"
+" route instead."
 msgstr "无法向已锁定的工艺路线 %s 添加连线。请创建新版本或在生产单上点击「调整本单工艺」。"
 
 #. module: mes_core
@@ -637,6 +638,7 @@ msgstr "采集未同步单品"
 #: model:ir.model.fields,field_description:mes_core.field_mes_test_record__company_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit__company_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__company_id
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop_step__company_id
 msgid "Company"
 msgstr "公司"
 
@@ -1044,17 +1046,19 @@ msgstr "ERP 同步批次"
 #. odoo-python
 #: code:addons/mes_core/models/mes_esop.py:0
 msgid ""
-"ESOP %(name)s (v%(ver)s) is %(state)s and its core content cannot be modified"
-" directly. Please use \"New Version\" to create an editable draft revision."
-msgstr "ESOP %(name)s（v%(ver)s）当前状态为 %(state)s，核心内容不能直接修改。请使用“新版本”创建可编辑的草稿修订版。"
+"ESOP %(name)s (v%(ver)s) is %(state)s and its core content cannot be "
+"modified directly. Please use \"New Version\" to create an editable draft "
+"revision."
+msgstr ""
+"ESOP %(name)s（v%(ver)s）当前状态为 %(state)s，核心内容不能直接修改。请使用“新版本”创建可编辑的草稿修订版。"
 
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mes_esop.py:0
 msgid ""
-"ESOP %s must have at least one valid content (SOP file, attachment, rich text"
-" instructions, or external URL) before activation."
-msgstr "ESOP %s 启用前必须至少包含一项有效内容（SOP 文件、附件、富文本作业说明或外部链接）。"
+"ESOP %s must have at least one valid content (structured steps, SOP file, "
+"attachment, rich text instructions, or external URL) before activation."
+msgstr "ESOP %s 生效前必须至少包含一项有效内容（结构化步骤、SOP 文件、附件、富文本作业说明或外部链接）。"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_esop__code
@@ -1301,7 +1305,8 @@ msgstr "关注者（合作伙伴）"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_route_edge__sample_rate
-msgid "For Sampling edges: route 1 out of every N passed units to this branch."
+msgid ""
+"For Sampling edges: route 1 out of every N passed units to this branch."
 msgstr "用于抽检分支：每 N 件通过的单品中抽取 1 件路由至该分支。"
 
 #. module: mes_core
@@ -1310,7 +1315,8 @@ msgstr "用于抽检分支：每 N 件通过的单品中抽取 1 件路由至该
 msgid ""
 "For lot repair %(rep)s, repaired (%(repaired)s) + scrapped (%(scrapped)s) "
 "must equal the lot quantity (%(qty)s)."
-msgstr "批次返修单 %(rep)s：返修完成数（%(repaired)s）+ 报废数（%(scrapped)s）必须等于批次数量（%(qty)s）。"
+msgstr ""
+"批次返修单 %(rep)s：返修完成数（%(repaired)s）+ 报废数（%(scrapped)s）必须等于批次数量（%(qty)s）。"
 
 #. module: mes_core
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_form
@@ -1488,8 +1494,8 @@ msgstr "如果勾选，表示部分消息发送失败。"
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_work_report__team_id
 msgid ""
-"If reported by a crew/team, select the team to auto-allocate hours and piece "
-"quantities."
+"If reported by a crew/team, select the team to auto-allocate hours and piece"
+" quantities."
 msgstr "若由班组协同生产，选择班组后将自动按规则分摊工时与计件数量。"
 
 #. module: mes_core
@@ -1696,16 +1702,16 @@ msgstr "当标准工艺路线已生效或被引用，或该工单节点已有车
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_route_edge__is_locked
 msgid ""
-"Locked when the standard route is locked, or on an MO override route when the"
-" target node already has execution history."
+"Locked when the standard route is locked, or on an MO override route when "
+"the target node already has execution history."
 msgstr "当标准工艺路线已锁定，或工单专属工艺副本中的目标节点已有执行记录时锁定。"
 
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mes_repair.py:0
 msgid ""
-"Lot %(sn)s has reached the maximum rework limit (%(limit)s). It cannot return"
-" to the line and must be scrapped."
+"Lot %(sn)s has reached the maximum rework limit (%(limit)s). It cannot "
+"return to the line and must be scrapped."
 msgstr "批次 %(sn)s 已达到最大返工次数上限（%(limit)s），无法返回产线，必须报废。"
 
 #. module: mes_core
@@ -2148,7 +2154,8 @@ msgstr "最短停留时间（分钟）"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_route_node__min_stay_minutes
-msgid "Minimum dwell time required (e.g. aging chamber check-in to check-out)."
+msgid ""
+"Minimum dwell time required (e.g. aging chamber check-in to check-out)."
 msgstr "要求的最短停留时长（例如老化房进站至出站）。"
 
 #. module: mes_core
@@ -2181,7 +2188,8 @@ msgstr "注塑"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_work_report_line__piece_rate_factor
-msgid "Multiplier for piece-rate payroll (e.g. 0.0 or 0.5 for rework reports)."
+msgid ""
+"Multiplier for piece-rate payroll (e.g. 0.0 or 0.5 for rework reports)."
 msgstr "计件薪资系数（例如返工报工单可设为 0.0 或 0.5）。"
 
 #. module: mes_core
@@ -2278,9 +2286,11 @@ msgstr "铭牌序列号 %(ext)s 已绑定至 %(sn)s。"
 #. odoo-python
 #: code:addons/mes_core/models/mes_unit.py:0
 msgid ""
-"Nameplate verification failed for unit %(sn)s: already bound to %(existing)s,"
-" cannot overwrite with %(incoming)s. Use controlled unbind/rebind first."
-msgstr "单品 %(sn)s 铭牌校验失败：已绑定 %(existing)s，不能用 %(incoming)s 覆盖。请先执行受控解绑 / 重新绑定。"
+"Nameplate verification failed for unit %(sn)s: already bound to "
+"%(existing)s, cannot overwrite with %(incoming)s. Use controlled "
+"unbind/rebind first."
+msgstr ""
+"单品 %(sn)s 铭牌校验失败：已绑定 %(existing)s，不能用 %(incoming)s 覆盖。请先执行受控解绑 / 重新绑定。"
 
 #. module: mes_core
 #. odoo-python
@@ -2573,8 +2583,8 @@ msgstr "在此批次作业中实际报废的可选序列号单品。"
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_esop__product_id
 msgid ""
-"Optional specific variant. When set, takes priority over template-level ESOP;"
-" leave empty to apply to all variants."
+"Optional specific variant. When set, takes priority over template-level "
+"ESOP; leave empty to apply to all variants."
 msgstr "可选的具体产品变体。设置后优先于模板级 ESOP；留空表示适用于所有变体。"
 
 #. module: mes_core
@@ -2672,15 +2682,16 @@ msgstr "装箱绑定"
 #. odoo-python
 #: code:addons/mes_core/models/mes_package.py:0
 msgid ""
-"Package %(box)s belongs to sealed pallet %(pallet)s. Reopen the pallet first."
+"Package %(box)s belongs to sealed pallet %(pallet)s. Reopen the pallet "
+"first."
 msgstr "包装 %(box)s 属于已封栈板 %(pallet)s，请先重新打开该栈板。"
 
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mes_package.py:0
 msgid ""
-"Package %(box)s belongs to sealed pallet %(pallet)s. Reopen the parent pallet"
-" first."
+"Package %(box)s belongs to sealed pallet %(pallet)s. Reopen the parent "
+"pallet first."
 msgstr "包装 %(box)s 属于已封栈板 %(pallet)s，请先重新打开上级栈板。"
 
 #. module: mes_core
@@ -2953,7 +2964,10 @@ msgid "Product"
 msgstr "产品"
 
 #. module: mes_core
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
+#: code:addons/mes_core/static/src/scan_workbench/scan_workbench.js:0
+#: code:addons/mes_core/static/src/esop_board/esop_board.js:0
 msgid "Product ESOP"
 msgstr "产品 ESOP"
 
@@ -3019,8 +3033,8 @@ msgstr "生产班组"
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mrp_workcenter__current_team_id
 msgid ""
-"Production team currently operating this line or station (tagged on pass logs"
-" and reports)."
+"Production team currently operating this line or station (tagged on pass "
+"logs and reports)."
 msgstr "当前在该产线或工位在岗作业的生产班组（将自动记录于过站流水与报工单）。"
 
 #. module: mes_core
@@ -3566,6 +3580,7 @@ msgstr "请选择工位并扫描单板或拼板条码。"
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_operation_template__sequence
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_node__sequence
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop_step__sequence
 msgid "Sequence"
 msgstr "序号"
 
@@ -3788,7 +3803,8 @@ msgstr "状态"
 #. odoo-python
 #: code:addons/mes_core/models/mes_unit.py:0
 msgid ""
-"Step sequence error for SN %(sn)s: expected [%(expected)s], got [%(actual)s]."
+"Step sequence error for SN %(sn)s: expected [%(expected)s], got "
+"[%(actual)s]."
 msgstr "序列号 %(sn)s 工序防呆错误：预期工序 [%(expected)s]，实际扫描 [%(actual)s]。"
 
 #. module: mes_core
@@ -4060,8 +4076,8 @@ msgstr "解冻"
 #: model:ir.model.fields,help:mes_core.field_product_product__material_specification
 #: model:ir.model.fields,help:mes_core.field_product_template__material_specification
 msgid ""
-"Unified material specification / 规格型号 (Kingdee FSpecification), shown beside "
-"the material code wherever a product is used."
+"Unified material specification / 规格型号 (Kingdee FSpecification), shown beside"
+" the material code wherever a product is used."
 msgstr "统一物料规格 / 规格型号（对应金蝶 FSpecification），在所有引用产品处与物料编码一同显示。"
 
 #. module: mes_core
@@ -4253,8 +4269,8 @@ msgid ""
 "Waterline gate blocked at %(node)s: upstream batch node %(gate)s has only "
 "%(reported)s confirmed good qty, but %(needed)s units would pass %(node)s."
 msgstr ""
-"工序 %(node)s 触发水位线拦截：上游批次工序 %(gate)s 仅确认良品数 %(reported)s，但预计将有 %(needed)s 件通过 "
-"%(node)s。"
+"工序 %(node)s 触发水位线拦截：上游批次工序 %(gate)s 仅确认良品数 %(reported)s，但预计将有 %(needed)s 件通过"
+" %(node)s。"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__website_message_ids
@@ -4380,10 +4396,10 @@ msgstr "不能创建循环嵌套的工作中心层级。"
 #. module: mes_core
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
 msgid ""
-"and its core content is locked.\n"
+"and its core content (including structured steps) is locked.\n"
 "                        Use <b>New Version</b> to create an editable draft revision."
 msgstr ""
-"，核心内容已锁定。\n"
+"，核心内容（含结构化步骤）已锁定。\n"
 "                        请使用 <b>新版本</b> 创建可编辑的草稿修订版。"
 
 #. module: mes_core
@@ -4840,3 +4856,239 @@ msgstr "🔒 该节点已锁定（已过站/有实绩或标准路线已生效）
 #: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
 msgid "🔒 该连线已锁定（目标节点已过站或标准路线已生效），不可修改或删除。"
 msgstr "🔒 该连线已锁定（目标节点已过站或标准路线已生效），不可修改或删除。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_esop.py:0
+msgid "ESOP record not found."
+msgstr "未找到 ESOP 记录。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_esop.py:0
+msgid "ESOP Board Preview"
+msgstr "ESOP 看板预览"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_esop.py:0
+msgid ""
+"ESOP step \"%(step)s\" belongs to ESOP %(name)s (v%(ver)s) which is "
+"%(state)s. Structured steps are locked controlled content: use \"New "
+"Version\" on the ESOP to create an editable draft revision."
+msgstr ""
+"步骤“%(step)s”所属 ESOP %(name)s（v%(ver)s）当前为 %(state)s 状态。结构化步骤属于受控锁定内容：请在该 "
+"ESOP 上使用“新版本”创建可编辑的草稿修订版。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_esop.py:0
+msgid ""
+"Cannot add steps to ESOP %(name)s (v%(ver)s) because it is %(state)s. "
+"Structured steps are locked controlled content: use \"New Version\" on the "
+"ESOP to create an editable draft revision."
+msgstr ""
+"无法向 ESOP %(name)s（v%(ver)s）添加步骤，其当前为 %(state)s 状态。结构化步骤属于受控锁定内容：请在该 ESOP "
+"上使用“新版本”创建可编辑的草稿修订版。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_esop.py:0
+msgid ""
+"Cannot move steps to ESOP %(name)s (v%(ver)s) because it is %(state)s. "
+"Structured steps are locked controlled content: use \"New Version\" on the "
+"ESOP to create an editable draft revision."
+msgstr ""
+"无法将步骤移动到 ESOP %(name)s（v%(ver)s），其当前为 %(state)s 状态。结构化步骤属于受控锁定内容：请在该 ESOP "
+"上使用“新版本”创建可编辑的草稿修订版。"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/scan_workbench/scan_workbench.js:0
+#: code:addons/mes_core/static/src/esop_board/esop_board.js:0
+msgid "Variant ESOP"
+msgstr "变体 ESOP"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/scan_workbench/scan_workbench.js:0
+#: code:addons/mes_core/static/src/esop_board/esop_board.js:0
+msgid "General Rule"
+msgstr "通用通则"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/scan_workbench/scan_workbench.js:0
+#: code:addons/mes_core/static/src/esop_board/esop_board.js:0
+msgid "Preview"
+msgstr "预览"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/scan_workbench/scan_workbench.js:0
+#: code:addons/mes_core/static/src/esop_board/esop_board.js:0
+msgid "Failed to load station ESOP board data."
+msgstr "加载工位 ESOP 电子看板数据失败。"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/scan_workbench/scan_workbench.js:0
+#: code:addons/mes_core/static/src/esop_board/esop_board.js:0
+msgid "Failed to load ESOP preview data."
+msgstr "加载 ESOP 预览数据失败。"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/scan_workbench/scan_workbench.xml:0
+msgid "Loading ESOP..."
+msgstr "正在加载 ESOP..."
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/scan_workbench/scan_workbench.xml:0
+msgid "Full Lot"
+msgstr "整批"
+
+#. module: mes_core
+#: model:ir.model,name:mes_core.model_mes_esop_step
+msgid "MES ESOP Structured Step"
+msgstr "MES ESOP 结构化步骤"
+
+#. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__mes_esop__doc_type__steps
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__step_ids
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
+msgid "Structured Steps"
+msgstr "结构化步骤"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop_step__esop_id
+msgid "ESOP"
+msgstr "ESOP"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop_step__title
+msgid "Step Title"
+msgstr "步骤标题"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop_step__instruction
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_step_view_list
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_step_view_form
+msgid "Operation Instruction"
+msgstr "操作说明"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop_step__image_1920
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_step_view_list
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_step_view_form
+msgid "Illustration"
+msgstr "示意图"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop_step__key_params
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_step_view_list
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_step_view_form
+msgid "Key Process Parameters"
+msgstr "关键工艺参数"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop_step__caution_note
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_step_view_list
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_step_view_form
+msgid "Quality Caution (Poka-yoke)"
+msgstr "品质防呆警示"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop_step__std_seconds
+msgid "Standard Time (Seconds)"
+msgstr "标准工时（秒）"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop_step__is_critical
+msgid "Critical Step"
+msgstr "关键工序"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop_step__esop_state
+msgid "ESOP Status"
+msgstr "ESOP 状态"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__step_count
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_list
+msgid "Steps"
+msgstr "步骤数"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__is_pdf
+msgid "Is PDF Document"
+msgstr "PDF 文档"
+
+#. module: mes_core
+#: model:ir.actions.client,name:mes_core.mes_esop_board_action
+#: model:ir.ui.menu,name:mes_core.mes_core_menu_esop_board
+msgid "Station ESOP Display"
+msgstr "工位 ESOP 电子看板"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_list
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
+msgid "Document / PDF"
+msgstr "文档 / PDF"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_step_view_list
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_step_view_form
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_list
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
+msgid "ESOP Steps"
+msgstr "ESOP 步骤"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_list
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
+msgid "Preview Board"
+msgstr "预览看板"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_list
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
+msgid "Step title..."
+msgstr "步骤标题..."
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_step_view_list
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_step_view_form
+msgid "e.g. Load PCB panel onto SMT conveyor"
+msgstr "例如：将 PCB 拼板装载上料轨道"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_step_view_list
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_step_view_form
+msgid ""
+"Detailed operating points shown next to the illustration on the station "
+"display..."
+msgstr "详细操作要点，显示在工位屏幕示意图旁..."
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_step_view_list
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_step_view_form
+msgid ""
+"Red banner shown on the station display, e.g. polarity reversal will burn "
+"the meter IC!"
+msgstr "工位屏幕上的红色警示横幅，例如：极性接反会烧毁计量芯片！"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_list
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
+msgid ""
+"Drag the handle to reorder steps. Use the external-link button on a row to "
+"open the full step form with illustration, parameters and caution note."
+msgstr "拖动手柄调整步骤顺序；点击行内外链按钮可打开含示意图、参数与警示的完整步骤表单。"

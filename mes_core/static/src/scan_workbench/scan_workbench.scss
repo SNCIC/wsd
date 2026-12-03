@@ -1,9 +1,22 @@
 .o_mes_core_scan_workbench {
-    background-color: #f8f9fa;
+    background-color: #f4f6f8;
+}
+
+// ------------------------------------------------------------------
+// Left / right split layout
+// ------------------------------------------------------------------
+.o_mes_scan_left {
+    flex: 0 0 42%;
+    max-width: 42%;
+    min-width: 0;
+}
+
+.o_mes_scan_esop {
+    min-width: 0;
 }
 
 .o_mes_core_scan_input {
-    font-size: 1.5rem;
+    font-size: 1.25rem;
     font-weight: 600;
     letter-spacing: 0.04em;
 }
@@ -31,4 +44,148 @@
 .o_mes_core_banner_error {
     background-color: #dc3545;
     color: #ffffff;
+}
+
+.o_mes_scan_logs {
+    table {
+        font-size: 0.85rem;
+    }
+}
+
+// ------------------------------------------------------------------
+// Resident ESOP panel (right side + fullscreen overlay)
+// ------------------------------------------------------------------
+.o_mes_esop_panel {
+    background: #ffffff;
+    border: 1px solid #d5dbe3;
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+.o_mes_esop_panel_header {
+    background: linear-gradient(180deg, #f8f9fb 0%, #eef1f5 100%);
+    border-radius: 0.5rem 0.5rem 0 0;
+}
+
+.o_mes_esop_loading {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.85);
+    z-index: 5;
+    font-weight: 600;
+    color: #495057;
+}
+
+.o_mes_step_rail_btn {
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.o_mes_step_img_wrap {
+    background: #f8f9fa;
+    border: 1px solid #e3e7ec;
+    border-radius: 0.4rem;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.o_mes_step_img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.o_mes_step_info {
+    min-width: 260px;
+    flex: 0 0 38%;
+    max-width: 38%;
+}
+
+.o_mes_step_main > .o_mes_step_info:only-child {
+    flex: 1 1 auto;
+    max-width: none;
+}
+
+.o_mes_step_instruction {
+    white-space: pre-wrap;
+    color: #343a40;
+    line-height: 1.5;
+}
+
+.o_mes_param_badge {
+    background-color: #e7f1ff;
+    border: 1px solid #b6d4fe;
+    color: #084298;
+    font-weight: 500;
+}
+
+.o_mes_caution_box {
+    background-color: #fff5f5;
+    border: 2px solid #dc3545;
+    border-left: 6px solid #dc3545;
+    border-radius: 0.35rem;
+    padding: 0.6rem 0.75rem;
+    color: #842029;
+    font-weight: 600;
+}
+
+.o_mes_caution_title {
+    color: #dc3545;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.15rem;
+}
+
+.o_mes_esop_pdf_frame {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    border: 1px solid #e3e7ec;
+    border-radius: 0.4rem;
+    background: #ffffff;
+}
+
+.o_mes_esop_image {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border: 1px solid #e3e7ec;
+    border-radius: 0.4rem;
+    background: #ffffff;
+}
+
+.o_mes_esop_html_frame {
+    background: #ffffff;
+}
+
+// Fullscreen overlay covering the whole workbench
+.o_mes_esop_overlay {
+    position: fixed;
+    inset: 0;
+    background: #f4f6f8;
+    z-index: 1050;
+    padding: 1rem;
+
+    > * {
+        height: 100%;
+    }
+}
+
+// ESOP form maintenance styles (step form dialog)
+.o_mes_step_thumb {
+    border: 1px solid #dee2e6;
+    background: #f8f9fa;
+}
+
+.o_mes_step_form_img {
+    border: 1px solid #dee2e6;
+    border-radius: 0.4rem;
+    padding: 0.25rem;
+    background: #f8f9fa;
+}
+
+.o_mes_step_caution_box {
+    background-color: #fff5f5;
 }

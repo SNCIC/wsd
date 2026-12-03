@@ -1,4 +1,4 @@
-import { Component, onMounted, onWillStart, useRef, useState } from "@odoo/owl";
+import { Component, markup, onMounted, onWillStart, useRef, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { Mutex } from "@web/core/utils/concurrency";
@@ -32,12 +32,17 @@ export class MesScanWorkbench extends Component {
             bannerTitle: _t("Ready to Scan"),
             bannerDetail: _t("Select station and scan a board or panel barcode."),
             recentLogs: [],
-            esopModalOpen: false,
+            // ESOP side panel
             esopData: null,
+            esopVisible: true,
+            esopExpanded: false,
+            esopLoading: false,
+            esopStepIndex: 0,
         });
 
         onWillStart(async () => {
             await this.loadMasterData();
+            await this.refreshEsop();
         });
 
         onMounted(() => {
@@ -75,20 +80,119 @@ export class MesScanWorkbench extends Component {
         this.syncNodeForWorkcenter();
     }
 
-    async openEsopModal() {
-        const wc = this.state.workcenters.find((w) => w.id === this.state.selectedWorkcenterId);
-        const moId = wc && wc.current_mo_id ? wc.current_mo_id[0] : false;
-        const nodeId = this.state.selectedNodeId || false;
-        const data = await this.orm.call("mes.esop", "get_workbench_esop", [], {
-            mo_id: moId,
-            node_id: nodeId,
-        });
-        this.state.esopData = data;
-        this.state.esopModalOpen = true;
+    // ------------------------------------------------------------------
+    // ESOP side panel (auto-refresh, zero click)
+    // ------------------------------------------------------------------
+    async refreshEsop() {
+        if (!this.state.selectedWorkcenterId) {
+            return;
+        }
+        this.state.esopLoading = true;
+        try {
+            const wcId = this.state.selectedWorkcenterId;
+            const [wcRow] = await this.orm.searchRead(
+                "mrp.workcenter",
+                [["id", "=", wcId]],
+                ["id", "name", "station_code", "current_mo_id"],
+            );
+            if (wcRow) {
+                const idx = this.state.workcenters.findIndex((w) => w.id === wcId);
+                if (idx >= 0) {
+                    this.state.workcenters[idx].current_mo_id = wcRow.current_mo_id;
+                }
+            }
+            const moId = wcRow && wcRow.current_mo_id ? wcRow.current_mo_id[0] : false;
+            const data = await this.orm.call("mes.esop", "get_workbench_esop", [], {
+                mo_id: moId,
+                node_id: this.state.selectedNodeId || false,
+            });
+            this.state.esopData = data;
+            this.state.esopStepIndex = 0;
+        } catch {
+            this.state.esopData = null;
+        } finally {
+            this.state.esopLoading = false;
+        }
     }
 
-    closeEsopModal() {
-        this.state.esopModalOpen = false;
+    toggleEsopPanel() {
+        this.state.esopVisible = !this.state.esopVisible;
+        if (this.state.esopVisible && !this.state.esopData) {
+            this.refreshEsop();
+        }
+    }
+
+    toggleEsopExpanded() {
+        this.state.esopExpanded = !this.state.esopExpanded;
+    }
+
+    get esopSteps() {
+        return (this.state.esopData && this.state.esopData.steps) || [];
+    }
+
+    get currentEsopStep() {
+        const steps = this.esopSteps;
+        if (!steps.length) {
+            return null;
+        }
+        const idx = Math.min(this.state.esopStepIndex, steps.length - 1);
+        return steps[idx];
+    }
+
+    get esopView() {
+        const esop = this.state.esopData;
+        if (!esop || esop.source === "none") {
+            return "empty";
+        }
+        if (esop.doc_type === "steps") {
+            return esop.has_steps ? "steps" : "empty";
+        }
+        if (esop.doc_type === "file") {
+            return esop.is_pdf ? "pdf" : "image";
+        }
+        if (esop.doc_type === "html") {
+            return "html";
+        }
+        if (esop.doc_type === "url") {
+            return "url";
+        }
+        return "empty";
+    }
+
+    get esopSourceLabel() {
+        const map = {
+            product_variant_esop: _t("Variant ESOP"),
+            product_template_esop: _t("Product ESOP"),
+            operation_general: _t("General Rule"),
+            preview: _t("Preview"),
+        };
+        const src = this.state.esopData && this.state.esopData.source;
+        return map[src] || src || "";
+    }
+
+    get esopHtml() {
+        return markup((this.state.esopData && this.state.esopData.instruction_html) || "");
+    }
+
+    nextEsopStep() {
+        const steps = this.esopSteps;
+        if (steps.length) {
+            this.state.esopStepIndex = (this.state.esopStepIndex + 1) % steps.length;
+        }
+    }
+
+    prevEsopStep() {
+        const steps = this.esopSteps;
+        if (steps.length) {
+            this.state.esopStepIndex =
+                (this.state.esopStepIndex - 1 + steps.length) % steps.length;
+        }
+    }
+
+    goToEsopStep(idx) {
+        if (idx >= 0 && idx < this.esopSteps.length) {
+            this.state.esopStepIndex = idx;
+        }
     }
 
     get filteredNodes() {
@@ -113,6 +217,9 @@ export class MesScanWorkbench extends Component {
     }
 
     focusScanInput() {
+        if (this.state.esopExpanded) {
+            return;
+        }
         const el = this.scanInputRef.el;
         if (el) {
             el.focus();
@@ -123,6 +230,7 @@ export class MesScanWorkbench extends Component {
     onSelectWorkcenter(ev) {
         this.state.selectedWorkcenterId = Number(ev.target.value) || 0;
         this.syncNodeForWorkcenter();
+        this.refreshEsop();
         this.focusScanInput();
     }
 
@@ -131,6 +239,7 @@ export class MesScanWorkbench extends Component {
         this.state.qtyGoodInput = "";
         this.state.qtyNgInput = "";
         this.state.qtyScrapInput = "";
+        this.refreshEsop();
         this.focusScanInput();
     }
 
@@ -219,6 +328,8 @@ export class MesScanWorkbench extends Component {
             if (this.state.recentLogs.length > 20) {
                 this.state.recentLogs.pop();
             }
+            // MO may have been bound/switched on the station: refresh ESOP (zero click)
+            this.refreshEsop();
         } catch (err) {
             const msg = err?.data?.message || err?.message || _t("Station validation rejected the scan.");
             this.state.bannerStatus = "error";
