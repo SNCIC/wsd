@@ -11,6 +11,11 @@ Odoo reference keeps that convention: a bill of materials without one is numbere
 ``<material code>_V<version>.0`` on creation, and a reference that already follows
 the convention is sent unchanged.
 
+**A duplicate is the next version, not the same number again.** Copying a bill
+gives it the next free number of its product: two bills with one number would be
+one version saved twice, and the account would update the same bill instead of
+holding the new version.
+
 **A bill of materials is found before it is created.** A number the account already
 holds is adopted (its internal id is stored and the next save updates it), so
 pushing the same bill twice never creates a second one and never fails on the
@@ -142,6 +147,44 @@ class MrpBom(models.Model):
             elif int(match.group(1)) == major:
                 minor = max(minor, int(match.group(2)))
         return "%s_V%d.%d" % (parent, major, minor + 1)
+
+    def _kingdee_next_copy_number(self, reserved):
+        """Next free number for a copy of this bill, avoiding ``reserved``.
+
+        The number of a product already in use is skipped: a batch that copies the
+        same product twice must not give both copies the same version.
+        """
+        self.ensure_one()
+        number = self._kingdee_number_for(self.product_tmpl_id)
+        while number and number in reserved:
+            head, _dot, minor = number.rpartition(".")
+            if not minor.isdigit():
+                break
+            number = "%s.%d" % (head, int(minor) + 1)
+        if number:
+            reserved.add(number)
+        return number
+
+    def copy_data(self, default=None):
+        """A duplicate is the next version of its bill, not the same number twice.
+
+        The reference is the version of the bill in the account, so a copy that kept
+        it would be one version saved twice. A copy therefore takes the next free
+        number of its product; a bill whose product has no material code keeps its
+        reference, since there is nothing to number it after.
+        """
+        default = dict(default or {})
+        vals_list = super().copy_data(default)
+        if "code" in default:
+            return vals_list
+        reserved = set()
+        for bom, vals in zip(self, vals_list):
+            if not vals:
+                continue
+            number = bom._kingdee_next_copy_number(reserved)
+            if number:
+                vals["code"] = number
+        return vals_list
 
     # ------------------------------------------------------------------
     # CRUD and automatic push
@@ -370,11 +413,15 @@ class MrpBom(models.Model):
                 continue
             numerator = float(row.get("FNUMERATOR") or 0) or 1.0
             denominator = float(row.get("FDENOMINATOR") or 0) or 1.0
-            components.setdefault(number, []).append({
+            lines_of_bom = components.setdefault(number, [])
+            lines_of_bom.append({
                 "code": child,
                 "quantity": numerator / denominator,
                 "loss_rate": float(row.get("FSCRAPRATE") or 0.0),
                 "unit": str(row.get("FCHILDUNITID.FNumber") or "").strip(),
+                # The order the account returns its entries is the order the shop floor
+                # picks the parts; the bill keeps it so both sides read the same list.
+                "sequence": (len(lines_of_bom) + 1) * 10,
             })
 
         workshop = self._kingdee_default_workshop()
@@ -460,6 +507,7 @@ class MrpBom(models.Model):
                 "product_qty": component["quantity"],
                 "loss_rate": component["loss_rate"],
                 "product_uom_id": child_unit.id,
+                "sequence": component.get("sequence", 10),
             }))
         if not lines:
             raise UserError(_("the bill has no component in the account"))
