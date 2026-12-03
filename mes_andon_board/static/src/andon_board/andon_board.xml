@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="mes_andon_board.AndonBoard">
+        <div class="o_mes_andon_board d-flex flex-column h-100 p-4">
+            <div class="o_mes_andon_board_header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                <div>
+                    <h2 class="mb-0 fw-bold">
+                        <i class="fa fa-television me-2" role="img" aria-hidden="true"/>
+                        MES Shopfloor Operations &amp; Quality Board
+                    </h2>
+                    <div class="o_mes_andon_board_meta small mt-1">
+                        Last updated: <span t-out="this.state.generatedAt || '-'"/>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <select class="form-select form-select-sm o_mes_andon_board_select"
+                            aria-label="Filter by production line"
+                            t-att-value="this.state.selectedLineId"
+                            t-on-change="this.onLineFilterChange">
+                        <option value="0" t-att-selected="this.state.selectedLineId === 0">All Production Lines</option>
+                        <t t-foreach="this.state.filterLines" t-as="line" t-key="line.id">
+                            <option t-att-value="line.id"
+                                    t-att-selected="line.id === this.state.selectedLineId"
+                                    t-out="line.name"/>
+                        </t>
+                    </select>
+                    <select class="form-select form-select-sm o_mes_andon_board_select"
+                            aria-label="Auto refresh interval"
+                            t-att-value="this.state.refreshIntervalSec"
+                            t-on-change="this.onIntervalChange">
+                        <option value="15" t-att-selected="this.state.refreshIntervalSec === 15">Auto: 15s</option>
+                        <option value="30" t-att-selected="this.state.refreshIntervalSec === 30">Auto: 30s</option>
+                        <option value="60" t-att-selected="this.state.refreshIntervalSec === 60">Auto: 60s</option>
+                        <option value="0" t-att-selected="this.state.refreshIntervalSec === 0">Auto: Off</option>
+                    </select>
+                    <button type="button"
+                            class="btn btn-sm btn-primary"
+                            t-att-disabled="this.state.loading"
+                            t-on-click="this.refreshBoard">
+                        <i class="fa fa-refresh me-1" role="img" aria-hidden="true"/>
+                        Refresh
+                    </button>
+                    <button type="button"
+                            class="btn btn-sm btn-outline-light"
+                            t-on-click="this.exitFullscreen">
+                        Exit Board
+                    </button>
+                </div>
+            </div>
+
+            <div t-if="this.state.error" class="alert alert-danger py-2 mb-3" role="alert" t-out="this.state.error"/>
+
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-xl-3">
+                    <div class="o_mes_andon_board_kpi rounded p-3">
+                        <div class="o_mes_andon_board_kpi_label">Real-Time FPY (Today)</div>
+                        <div class="o_mes_andon_board_kpi_value text-success">
+                            <t t-out="this.state.summary.overall_fpy"/>%
+                        </div>
+                        <div class="o_mes_andon_board_meta small">
+                            PASS: <span t-out="this.state.summary.total_pass_today"/> |
+                            FAIL: <span t-out="this.state.summary.total_fail_today"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="o_mes_andon_board_kpi rounded p-3">
+                        <div class="o_mes_andon_board_kpi_label">Output Achievement</div>
+                        <div class="o_mes_andon_board_kpi_value text-info">
+                            <t t-out="this.state.summary.achievement_rate"/>%
+                        </div>
+                        <div class="o_mes_andon_board_meta small">
+                            Produced: <span t-out="this.state.summary.total_produced_qty"/> /
+                            Plan: <span t-out="this.state.summary.total_plan_qty"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="o_mes_andon_board_kpi rounded p-3">
+                        <div class="o_mes_andon_board_kpi_label">Edge Devices Online</div>
+                        <div class="o_mes_andon_board_kpi_value">
+                            <span class="text-success" t-out="this.state.summary.devices_online"/>
+                            <span class="o_mes_andon_board_meta fs-5">
+                                / <t t-out="this.state.summary.devices_total"/>
+                            </span>
+                        </div>
+                        <div class="o_mes_andon_board_meta small">
+                            Locked: <span class="text-danger fw-bold" t-out="this.state.summary.devices_locked"/> |
+                            Offline: <span t-out="this.state.summary.devices_offline"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="o_mes_andon_board_kpi rounded p-3">
+                        <div class="o_mes_andon_board_kpi_label">Active Andon Alerts</div>
+                        <div t-attf-class="o_mes_andon_board_kpi_value {{ this.state.summary.active_alerts_count ? 'text-danger' : 'text-success' }}"
+                             t-out="this.state.summary.active_alerts_count"/>
+                        <div class="o_mes_andon_board_meta small">
+                            L1: <span t-out="this.state.summary.l1_count"/> |
+                            L2: <span t-out="this.state.summary.l2_count"/> |
+                            L3: <span class="text-danger fw-bold" t-out="this.state.summary.l3_count"/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3 flex-grow-1 overflow-hidden">
+                <div class="col-lg-7 d-flex flex-column overflow-hidden">
+                    <div class="o_mes_andon_board_panel rounded p-3 flex-grow-1 overflow-auto">
+                        <h5 class="fw-bold mb-3">
+                            <i class="fa fa-industry me-2" role="img" aria-hidden="true"/>
+                            Lines &amp; Stations Status
+                        </h5>
+                        <table class="table table-dark table-sm align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Station / Line</th>
+                                    <th>MO</th>
+                                    <th>Plan / Done</th>
+                                    <th>FPY</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="this.state.lines" t-as="line" t-key="line.id">
+                                    <tr>
+                                        <td>
+                                            <div class="fw-semibold" t-out="line.name"/>
+                                            <div class="o_mes_andon_board_meta small" t-out="line.station_code"/>
+                                        </td>
+                                        <td t-out="line.current_mo_name || '-'"/>
+                                        <td>
+                                            <div>
+                                                <span t-out="line.produced_qty"/> / <span t-out="line.plan_qty"/>
+                                                (<span t-out="line.achievement_rate"/>%)
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span t-attf-class="badge {{ line.fpy &lt; 95 ? 'bg-danger' : 'bg-success' }}">
+                                                <t t-out="line.fpy"/>%
+                                            </span>
+                                            <span class="o_mes_andon_board_meta small ms-1">
+                                                (<t t-out="line.pass_count"/>/<t t-out="line.pass_count + line.fail_count"/>)
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span t-if="line.locked_by_quality" class="badge bg-danger">
+                                                ANDON LOCKED
+                                            </span>
+                                            <span t-elif="line.fai_status === 'failed'" class="badge bg-danger">
+                                                FAI FAILED
+                                            </span>
+                                            <span t-elif="line.fai_status === 'pending'" class="badge bg-warning text-dark">
+                                                FAI PENDING
+                                            </span>
+                                            <span t-else="" class="badge bg-success">
+                                                RUNNING
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </t>
+                                <tr t-if="!this.state.lines.length">
+                                    <td colspan="5" class="text-center o_mes_andon_board_meta py-3">
+                                        No work centers found.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="col-lg-5 d-flex flex-column gap-3 overflow-hidden">
+                    <div class="o_mes_andon_board_panel rounded p-3 overflow-auto o_mes_andon_board_alerts_box">
+                        <h5 class="fw-bold mb-3">
+                            <i class="fa fa-bell me-2 text-danger" role="img" aria-hidden="true"/>
+                            Active Andon Alerts
+                        </h5>
+                        <div t-if="!this.state.activeAlerts.length" class="o_mes_andon_board_meta py-2">
+                            All lines running normally. No active quality alerts.
+                        </div>
+                        <t t-foreach="this.state.activeAlerts" t-as="alert" t-key="alert.id">
+                            <div class="o_mes_andon_board_alert_card rounded p-2 mb-2"
+                                 t-on-click="() => this.openAlertForm(alert.id)">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold" t-out="alert.name"/>
+                                    <span t-att-class="this.escalationBadgeClass(alert.escalation_level)"
+                                          t-out="alert.escalation_level.toUpperCase()"/>
+                                </div>
+                                <div class="small mt-1">
+                                    <strong t-out="alert.workcenter_name"/> |
+                                    <span t-out="alert.trigger_rule_label"/> |
+                                    <span class="text-warning fw-semibold">
+                                        <t t-out="alert.elapsed_minutes"/> min
+                                    </span>
+                                </div>
+                                <div class="o_mes_andon_board_meta small text-truncate" t-out="alert.detail"/>
+                            </div>
+                        </t>
+                    </div>
+
+                    <div class="o_mes_andon_board_panel rounded p-3 flex-grow-1 overflow-auto">
+                        <h5 class="fw-bold mb-3">
+                            <i class="fa fa-microchip me-2 text-info" role="img" aria-hidden="true"/>
+                            IoT Edge Device Heartbeats
+                        </h5>
+                        <div class="row g-2">
+                            <t t-foreach="this.state.devices" t-as="dev" t-key="dev.id">
+                                <div class="col-6">
+                                    <div t-attf-class="o_mes_andon_board_device_card rounded p-2 {{ this.deviceStateClass(dev.state) }}">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="fw-bold small text-truncate" t-out="dev.code"/>
+                                            <span class="badge bg-dark" t-out="dev.last_control_command"/>
+                                        </div>
+                                        <div class="small text-truncate" t-out="dev.workcenter_name"/>
+                                        <div class="o_mes_andon_board_meta small">
+                                            <span t-out="dev.state.toUpperCase()"/> |
+                                            <span t-out="dev.last_heartbeat || 'Never'"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </t>
+                            <div t-if="!this.state.devices.length" class="col-12 o_mes_andon_board_meta py-2">
+                                No IoT edge devices registered.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

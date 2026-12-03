@@ -1,0 +1,302 @@
+# Part of Odoo. See LICENSE file for full copyright and licensing details.
+
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
+
+
+class MrpProduction(models.Model):
+    _inherit = 'mrp.production'
+
+    mes_applicable_route_ids = fields.Many2many(
+        'mes.route',
+        compute='_compute_mes_applicable_route_ids',
+        string='Applicable MES Routes',
+    )
+    mes_route_id = fields.Many2one(
+        'mes.route',
+        string='MES Route',
+        domain="[('id', 'in', mes_applicable_route_ids)]",
+        check_company=True,
+        help='DAG manufacturing route driving shopfloor execution for this MO.',
+    )
+    mes_route_is_override = fields.Boolean(
+        related='mes_route_id.is_mo_override',
+        string='Using MO Override Route',
+        readonly=True,
+    )
+    mes_unit_ids = fields.One2many(
+        'mes.unit',
+        'mo_id',
+        string='MES Units',
+    )
+    mes_unit_count = fields.Integer(
+        string='MES Unit Count',
+        compute='_compute_mes_counts',
+    )
+    mes_done_unit_count = fields.Integer(
+        string='MES Done Units',
+        compute='_compute_mes_counts',
+    )
+    mes_scrapped_unit_count = fields.Integer(
+        string='MES Scrapped Units',
+        compute='_compute_mes_counts',
+    )
+    mes_sync_batch_ids = fields.One2many(
+        'mes.erp.sync.batch',
+        'mo_id',
+        string='ERP Sync Batches',
+    )
+
+    @api.depends('product_id', 'company_id')
+    def _compute_mes_applicable_route_ids(self):
+        route_model = self.env['mes.route']
+        for mo in self:
+            base_domain = [
+                ('state', '=', 'active'),
+                ('is_mo_override', '=', False),
+            ]
+            if mo.company_id:
+                base_domain.append(('company_id', 'in', [mo.company_id.id, False]))
+            if mo.product_id:
+                product_routes = route_model.search(base_domain + [('product_ids', 'in', [mo.product_id.id])])
+                if product_routes:
+                    mo.mes_applicable_route_ids = product_routes
+                    continue
+            mo.mes_applicable_route_ids = route_model.search(base_domain)
+
+    @api.model
+    def _get_default_mes_route(self, product, company=None):
+        """Resolve default active standard MES route for a product."""
+        if not product:
+            return self.env['mes.route']
+        comp = company or self.env.company
+        default_route = product.mes_default_route_id
+        if (
+            default_route
+            and default_route.state == 'active'
+            and not default_route.is_mo_override
+            and (not default_route.company_id or default_route.company_id == comp)
+        ):
+            return default_route
+        domain = [
+            ('state', '=', 'active'),
+            ('is_mo_override', '=', False),
+            ('product_ids', 'in', [product.id]),
+        ]
+        if comp:
+            domain.append(('company_id', 'in', [comp.id, False]))
+        applicable = self.env['mes.route'].search(domain, limit=2)
+        if len(applicable) == 1:
+            return applicable
+        return self.env['mes.route']
+
+    @api.onchange('product_id')
+    def _onchange_product_id_mes_route(self):
+        for mo in self:
+            if not mo.product_id:
+                continue
+            default_route = mo._get_default_mes_route(mo.product_id, mo.company_id)
+            if default_route:
+                mo.mes_route_id = default_route
+            elif mo.mes_route_id and mo.mes_route_id not in mo.mes_applicable_route_ids:
+                mo.mes_route_id = False
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if not vals.get('mes_route_id') and vals.get('product_id'):
+                product = self.env['product.product'].browse(vals['product_id'])
+                company = (
+                    self.env['res.company'].browse(vals['company_id'])
+                    if vals.get('company_id') else self.env.company
+                )
+                default_route = self._get_default_mes_route(product, company)
+                if default_route:
+                    vals['mes_route_id'] = default_route.id
+        return super().create(vals_list)
+
+    def _compute_mes_counts(self):
+        unit_model = self.env['mes.unit']
+        counts = unit_model._read_group(
+            [('mo_id', 'in', self.ids), ('unit_type', '!=', 'panel')],
+            ['mo_id', 'state'],
+            ['__count'],
+        )
+        totals = {}
+        dones = {}
+        scraps = {}
+        for mo, state, count in counts:
+            totals[mo.id] = totals.get(mo.id, 0) + count
+            if state == 'done':
+                dones[mo.id] = dones.get(mo.id, 0) + count
+            elif state == 'scrapped':
+                scraps[mo.id] = scraps.get(mo.id, 0) + count
+        for mo in self:
+            mo.mes_unit_count = totals.get(mo.id, 0)
+            mo.mes_done_unit_count = dones.get(mo.id, 0)
+            mo.mes_scrapped_unit_count = scraps.get(mo.id, 0)
+
+    def write(self, vals):
+        if 'mes_route_id' in vals and not self.env.context.get('mes_allow_route_fork'):
+            new_route_id = vals['mes_route_id']
+            for mo in self:
+                if mo.mes_route_id.id == new_route_id:
+                    continue
+                has_exec = bool(
+                    self.env['mes.unit'].search_count([('mo_id', '=', mo.id)])
+                    or self.env['mes.pass.log'].search_count([('mo_id', '=', mo.id)])
+                    or self.env['mes.work.report'].search_count([('mo_id', '=', mo.id)])
+                )
+                if has_exec:
+                    raise UserError(_(
+                        'Manufacturing Order %s already has MES units or execution records. '
+                        'Use "Customize MO Route" to safely adjust this order\'s route.',
+                        mo.name,
+                    ))
+        return super().write(vals)
+
+    def _remap_mo_records_to_cloned_nodes(self, new_route, node_map):
+        """Migrate this MO's existing MES units, logs, reports, repairs, and tests to the cloned route nodes."""
+        self.ensure_one()
+        id_map = {old_id: new_node.id for old_id, new_node in node_map.items()}
+        if not id_map:
+            return
+
+        units = self.env['mes.unit'].search([('mo_id', '=', self.id)])
+        for unit in units:
+            u_vals = {'route_id': new_route.id}
+            if unit.current_node_id and unit.current_node_id.id in id_map:
+                u_vals['current_node_id'] = id_map[unit.current_node_id.id]
+            if unit.return_node_id and unit.return_node_id.id in id_map:
+                u_vals['return_node_id'] = id_map[unit.return_node_id.id]
+            if unit.allowed_next_node_ids:
+                mapped_next = [id_map.get(n.id, n.id) for n in unit.allowed_next_node_ids]
+                u_vals['allowed_next_node_ids'] = [fields.Command.set(mapped_next)]
+            unit.write(u_vals)
+
+        for model_name, field_names in (
+            ('mes.pass.log', ('node_id',)),
+            ('mes.work.report', ('node_id',)),
+            ('mes.test.record', ('node_id',)),
+            ('mes.repair.order', ('trigger_node_id', 'return_node_id')),
+            ('qms.inspection', ('node_id',)),
+            ('qms.andon', ('node_id',)),
+            ('pmc.schedule.slot', ('node_id',)),
+        ):
+            if model_name not in self.env:
+                continue
+            model = self.env[model_name]
+            if 'mo_id' not in model._fields:
+                continue
+            records = model.search([('mo_id', '=', self.id)])
+            for rec in records:
+                r_vals = {}
+                for fname in field_names:
+                    if fname in model._fields and rec[fname] and rec[fname].id in id_map:
+                        r_vals[fname] = id_map[rec[fname].id]
+                if r_vals:
+                    rec.write(r_vals)
+
+    def action_customize_mes_route(self):
+        """Copy-on-Write: fork the standard MES route into an MO-specific override route and open DAG designer."""
+        self.ensure_one()
+        if not self.mes_route_id:
+            raise UserError(_('Please assign an active MES Route first.'))
+        if self.state in ('done', 'cancel'):
+            raise UserError(_('Cannot customize the MES route of a completed or cancelled Manufacturing Order.'))
+
+        if self.mes_route_id.is_mo_override and self.mes_route_id.mo_id == self:
+            return self.mes_route_id.action_open_dag_designer()
+
+        src_route = self.mes_route_id
+        base_code = f'{src_route.code}-MO-{self.id}'
+        code = base_code
+        suffix = 2
+        while self.env['mes.route'].sudo().search_count([
+            ('code', '=', code),
+            ('version', '=', src_route.version),
+            ('company_id', '=', self.company_id.id),
+        ]):
+            code = f'{base_code}-{suffix}'
+            suffix += 1
+
+        new_route, node_map = src_route._clone_route_structure({
+            'name': f'{src_route.name} [{self.name}]',
+            'code': code,
+            'version': src_route.version,
+            'state': 'active',
+            'company_id': self.company_id.id,
+            'is_mo_override': True,
+            'mo_id': self.id,
+            'source_route_id': src_route.id,
+        })
+        self._remap_mo_records_to_cloned_nodes(new_route, node_map)
+        self.with_context(mes_allow_route_fork=True).write({'mes_route_id': new_route.id})
+        self.message_post(body=_(
+            'Created MO-specific MES route override <b>%(new_route)s</b> from standard route <b>%(src_route)s</b>.',
+            new_route=new_route.display_name,
+            src_route=src_route.display_name,
+        ))
+        return new_route.action_open_dag_designer()
+
+    def action_generate_mes_units(self, unit_type='pcba', prefix=None, qty=None):
+        """Generate MES units (PCBA or FG) for this manufacturing order."""
+        self.ensure_one()
+        if not self.mes_route_id:
+            raise UserError(_('Please assign an active MES Route before generating units.'))
+        start_nodes = self.mes_route_id._get_start_nodes()
+        if not start_nodes:
+            raise UserError(_('MES Route %s has no start node configured.', self.mes_route_id.display_name))
+
+        target_qty = int(qty if qty is not None else self.product_qty)
+        if target_qty <= 0:
+            raise UserError(_('Quantity to generate must be positive.'))
+
+        existing_count = self.env['mes.unit'].search_count([
+            ('mo_id', '=', self.id),
+            ('unit_type', '=', unit_type),
+        ])
+        sn_prefix = prefix or f"{self.name.replace('/', '-')}-{unit_type.upper()}"
+        vals_list = []
+        for idx in range(1, target_qty + 1):
+            seq_no = existing_count + idx
+            vals_list.append({
+                'sn': f"{sn_prefix}-{seq_no:05d}",
+                'unit_type': unit_type,
+                'mo_id': self.id,
+                'product_id': self.product_id.id,
+                'route_id': self.mes_route_id.id,
+                'company_id': self.company_id.id,
+                'allowed_next_node_ids': [fields.Command.set(start_nodes.ids)],
+            })
+        return self.env['mes.unit'].create(vals_list)
+
+    def _check_mes_no_block_nodes_complete(self):
+        """Validate that all no_block batch_report nodes have sufficient confirmed output before MO close."""
+        self.ensure_one()
+        if not self.mes_route_id:
+            return
+        no_block_nodes = self.mes_route_id.node_ids.filtered(
+            lambda n: n.track_mode == 'batch_report' and n.gate_policy == 'no_block'
+        )
+        if not no_block_nodes:
+            return
+        done_units = self.env['mes.unit'].search([
+            ('mo_id', '=', self.id),
+            ('unit_type', '!=', 'panel'),
+            ('state', '=', 'done'),
+        ])
+        done_qty = sum(u.qty or 1.0 for u in done_units)
+        if not done_qty:
+            return
+        for node in no_block_nodes:
+            reported_good = node._get_confirmed_good_qty(self)
+            if reported_good < done_qty:
+                raise UserError(_(
+                    'Batch report node %(node)s (no_block) only has %(reported)s confirmed good qty, '
+                    'which is less than %(done)s completed units on MO %(mo)s.',
+                    node=node.name,
+                    reported=reported_good,
+                    done=done_qty,
+                    mo=self.name,
+                ))

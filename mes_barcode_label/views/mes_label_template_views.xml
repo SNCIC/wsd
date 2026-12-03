@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_label_template_view_list" model="ir.ui.view">
+        <field name="name">mes.label.template.list</field>
+        <field name="model">mes.label.template</field>
+        <field name="arch" type="xml">
+            <list string="Label Templates">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="scene"/>
+                <field name="engine" widget="badge"
+                       decoration-info="engine == 'zpl'"
+                       decoration-success="engine == 'qweb'"/>
+                <field name="partner_id" optional="show"/>
+                <field name="product_id" optional="show"/>
+                <field name="is_default"/>
+                <field name="enforce_unique_print"/>
+                <field name="active" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mes_label_template_view_form" model="ir.ui.view">
+        <field name="name">mes.label.template.form</field>
+        <field name="model">mes.label.template</field>
+        <field name="arch" type="xml">
+            <form string="Label Template">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="e.g. Standard ZPL Nameplate 50x30mm"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="scene"/>
+                            <field name="engine"/>
+                            <field name="partner_id"/>
+                            <field name="product_id"/>
+                            <field name="is_default"/>
+                            <field name="enforce_unique_print"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="dpi" invisible="engine != 'zpl'"/>
+                            <field name="label_width_mm"/>
+                            <field name="label_height_mm"/>
+                            <field name="qweb_report_id" invisible="engine != 'qweb'"/>
+                            <field name="qweb_header_title" invisible="engine != 'qweb'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="ZPL Template" name="zpl_tab" invisible="engine != 'zpl'">
+                            <field name="zpl_body" widget="code" options="{'mode': 'text'}"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="mes_label_template_action" model="ir.actions.act_window">
+        <field name="name">Label Templates (ZPL / QWeb)</field>
+        <field name="res_model">mes.label.template</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

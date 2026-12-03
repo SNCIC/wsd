@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_unit_view_list" model="ir.ui.view">
+        <field name="name">mes.unit.list</field>
+        <field name="model">mes.unit</field>
+        <field name="arch" type="xml">
+            <list string="MES Units">
+                <field name="sn"/>
+                <field name="external_sn" optional="show"/>
+                <field name="unit_type"/>
+                <field name="qty" optional="show"/>
+                <field name="initial_qty" optional="hide"/>
+                <field name="split_from_id" optional="hide"/>
+                <field name="mo_id"/>
+                <field name="product_id"/>
+                <field name="current_node_id"/>
+                <field name="package_id" optional="show"/>
+                <field name="repair_count" optional="show"/>
+                <field name="is_frozen" optional="show"/>
+                <field name="freeze_reason" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-info="state in ('new', 'in_progress')"
+                       decoration-danger="state in ('ng', 'scrapped')"
+                       decoration-warning="state == 'in_repair'"
+                       decoration-success="state == 'done'"
+                       decoration-muted="state == 'merged'"/>
+                <field name="synced_to_erp" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mes_unit_view_form" model="ir.ui.view">
+        <field name="name">mes.unit.form</field>
+        <field name="model">mes.unit</field>
+        <field name="arch" type="xml">
+            <form string="MES Unit">
+                <header>
+                    <button name="action_freeze" string="Freeze" type="object" class="btn-secondary" invisible="is_frozen"/>
+                    <button name="action_unfreeze" string="Unfreeze" type="object" class="btn-secondary" invisible="not is_frozen"/>
+                    <field name="state" widget="statusbar" statusbar_visible="new,in_progress,done"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-danger mb-3" role="alert" invisible="not is_frozen">
+                        <strong>Frozen SN:</strong>
+                        This unit is blocked from passing any station until it is unfrozen.
+                        <field name="freeze_reason" class="oe_inline fw-bold" placeholder="e.g. Quality hold pending investigation"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="sn"/>
+                            <field name="external_sn"/>
+                            <field name="unit_type"/>
+                            <field name="qty"/>
+                            <field name="initial_qty" readonly="1"/>
+                            <field name="split_from_id" invisible="not split_from_id" readonly="1"/>
+                            <field name="parent_id"/>
+                            <field name="is_xout"/>
+                        </group>
+                        <group>
+                            <field name="mo_id"/>
+                            <field name="product_id"/>
+                            <field name="route_id"/>
+                            <field name="current_node_id"/>
+                            <field name="allowed_next_node_ids" widget="many2many_tags"/>
+                            <field name="package_id"/>
+                            <field name="repair_count"/>
+                            <field name="is_frozen" readonly="1"/>
+                            <field name="freeze_reason" invisible="not is_frozen"/>
+                            <field name="synced_to_erp"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Pass Logs" name="pass_logs">
+                            <field name="pass_log_ids" readonly="1">
+                                <list>
+                                    <field name="pass_time"/>
+                                    <field name="node_id"/>
+                                    <field name="workcenter_id"/>
+                                    <field name="result" widget="badge"
+                                           decoration-success="result == 'pass'"
+                                           decoration-danger="result == 'fail'"/>
+                                    <field name="qty_good" optional="show"/>
+                                    <field name="qty_ng" optional="show"/>
+                                    <field name="qty_scrap" optional="show"/>
+                                    <field name="is_rework"/>
+                                    <field name="reported" optional="show"/>
+                                    <field name="work_report_id" optional="show"/>
+                                    <field name="operator_id"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Assembled Components" name="components">
+                            <field name="component_ids">
+                                <list editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="child_unit_id"/>
+                                    <field name="lot_id"/>
+                                    <field name="component_sn"/>
+                                    <field name="assembled_at"/>
+                                    <field name="operator_id"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Test Records" name="tests">
+                            <field name="test_record_ids" readonly="1">
+                                <list>
+                                    <field name="start_time"/>
+                                    <field name="node_id"/>
+                                    <field name="equipment_code"/>
+                                    <field name="channel_no"/>
+                                    <field name="result" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Child Boards" name="children" invisible="unit_type != 'panel'">
+                            <field name="child_ids">
+                                <list>
+                                    <field name="sn"/>
+                                    <field name="is_xout"/>
+                                    <field name="current_node_id"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Split Child Lots" name="split_children" invisible="unit_type != 'lot' or not split_child_ids">
+                            <field name="split_child_ids" readonly="1">
+                                <list>
+                                    <field name="sn"/>
+                                    <field name="qty"/>
+                                    <field name="initial_qty"/>
+                                    <field name="current_node_id"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="mes_pass_log_view_list" model="ir.ui.view">
+        <field name="name">mes.pass.log.list</field>
+        <field name="model">mes.pass.log</field>
+        <field name="arch" type="xml">
+            <list string="Pass Logs" create="0" edit="0">
+                <field name="pass_time"/>
+                <field name="unit_id"/>
+                <field name="mo_id"/>
+                <field name="node_id"/>
+                <field name="workcenter_id"/>
+                <field name="result" widget="badge"
+                       decoration-success="result == 'pass'"
+                       decoration-danger="result == 'fail'"/>
+                <field name="qty_good" optional="show"/>
+                <field name="qty_ng" optional="show"/>
+                <field name="qty_scrap" optional="show"/>
+                <field name="is_rework"/>
+                <field name="reported" optional="show"/>
+                <field name="work_report_id" optional="show"/>
+                <field name="operator_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mes_unit_action" model="ir.actions.act_window">
+        <field name="name">Tracked Units (SN / Panel)</field>
+        <field name="res_model">mes.unit</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="mes_pass_log_action" model="ir.actions.act_window">
+        <field name="name">Station Pass Logs</field>
+        <field name="res_model">mes.pass.log</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

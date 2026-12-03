@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_msl_rule_view_list" model="ir.ui.view">
+        <field name="name">mes.msl.rule.list</field>
+        <field name="model">mes.msl.rule</field>
+        <field name="arch" type="xml">
+            <list string="MSL Rules (J-STD-033)" editable="bottom">
+                <field name="msl_level"/>
+                <field name="name"/>
+                <field name="floor_life_hours"/>
+                <field name="warning_hours"/>
+                <field name="bake_temp"/>
+                <field name="bake_hours"/>
+                <field name="max_bake_count"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mes_paste_log_view_list" model="ir.ui.view">
+        <field name="name">mes.paste.log.list</field>
+        <field name="model">mes.paste.log</field>
+        <field name="arch" type="xml">
+            <list string="Solder Paste Logs" create="0" edit="0">
+                <field name="timestamp"/>
+                <field name="lot_id"/>
+                <field name="action" widget="badge"/>
+                <field name="mo_id"/>
+                <field name="workcenter_id"/>
+                <field name="temperature"/>
+                <field name="operator_id"/>
+                <field name="note"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mes_msd_log_view_list" model="ir.ui.view">
+        <field name="name">mes.msd.log.list</field>
+        <field name="model">mes.msd.log</field>
+        <field name="arch" type="xml">
+            <list string="MSD Logs" create="0" edit="0">
+                <field name="timestamp"/>
+                <field name="lot_id"/>
+                <field name="action" widget="badge"/>
+                <field name="cabinet_or_oven_code"/>
+                <field name="temperature"/>
+                <field name="humidity"/>
+                <field name="remaining_minutes"/>
+                <field name="operator_id"/>
+                <field name="note"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mes_msl_rule_action" model="ir.actions.act_window">
+        <field name="name">MSL Rules (J-STD-033)</field>
+        <field name="res_model">mes.msl.rule</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="mes_paste_log_action" model="ir.actions.act_window">
+        <field name="name">Solder Paste Logs</field>
+        <field name="res_model">mes.paste.log</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="mes_msd_log_action" model="ir.actions.act_window">
+        <field name="name">MSD Logs</field>
+        <field name="res_model">mes.msd.log</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

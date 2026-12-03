@@ -1,0 +1,13 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_mes_barcode_rule_user,mes.barcode.rule user,model_mes_barcode_rule,mes_core.mes_core_group_user,1,0,0,0
+access_mes_barcode_rule_manager,mes.barcode.rule manager,model_mes_barcode_rule,mes_core.mes_core_group_manager,1,1,1,1
+access_mes_barcode_rule_segment_user,mes.barcode.rule.segment user,model_mes_barcode_rule_segment,mes_core.mes_core_group_user,1,0,0,0
+access_mes_barcode_rule_segment_manager,mes.barcode.rule.segment manager,model_mes_barcode_rule_segment,mes_core.mes_core_group_manager,1,1,1,1
+access_mes_sn_pool_user,mes.sn.pool user,model_mes_sn_pool,mes_core.mes_core_group_user,1,1,0,0
+access_mes_sn_pool_manager,mes.sn.pool manager,model_mes_sn_pool,mes_core.mes_core_group_manager,1,1,1,1
+access_mes_sn_pool_line_user,mes.sn.pool.line user,model_mes_sn_pool_line,mes_core.mes_core_group_user,1,1,1,0
+access_mes_sn_pool_line_manager,mes.sn.pool.line manager,model_mes_sn_pool_line,mes_core.mes_core_group_manager,1,1,1,1
+access_mes_label_template_user,mes.label.template user,model_mes_label_template,mes_core.mes_core_group_user,1,0,0,0
+access_mes_label_template_manager,mes.label.template manager,model_mes_label_template,mes_core.mes_core_group_manager,1,1,1,1
+access_mes_label_print_log_user,mes.label.print.log user,model_mes_label_print_log,mes_core.mes_core_group_user,1,1,1,0
+access_mes_label_print_log_manager,mes.label.print.log manager,model_mes_label_print_log,mes_core.mes_core_group_manager,1,1,1,1

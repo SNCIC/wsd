@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="qms_aql_plan_view_list" model="ir.ui.view">
+        <field name="name">qms.aql.plan.list</field>
+        <field name="model">qms.aql.plan</field>
+        <field name="arch" type="xml">
+            <list string="AQL Sampling Plans">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="inspection_level"/>
+                <field name="default_strictness"/>
+                <field name="aql_cr"/>
+                <field name="aql_ma"/>
+                <field name="aql_mi"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="qms_aql_plan_view_form" model="ir.ui.view">
+        <field name="name">qms.aql.plan.form</field>
+        <field name="model">qms.aql.plan</field>
+        <field name="arch" type="xml">
+            <form string="AQL Sampling Plan">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="inspection_level"/>
+                            <field name="default_strictness"/>
+                        </group>
+                        <group>
+                            <field name="aql_cr"/>
+                            <field name="aql_ma"/>
+                            <field name="aql_mi"/>
+                            <field name="active"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="qms_aql_table_view_list" model="ir.ui.view">
+        <field name="name">qms.aql.table.list</field>
+        <field name="model">qms.aql.table</field>
+        <field name="arch" type="xml">
+            <list string="GB/T 2828.1 AQL Table" editable="bottom">
+                <field name="level"/>
+                <field name="strictness"/>
+                <field name="aql_value"/>
+                <field name="lot_min"/>
+                <field name="lot_max"/>
+                <field name="sample_letter"/>
+                <field name="sample_qty"/>
+                <field name="ac"/>
+                <field name="re"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="qms_aql_plan_action" model="ir.actions.act_window">
+        <field name="name">AQL Sampling Plans</field>
+        <field name="res_model">qms.aql.plan</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="qms_aql_table_action" model="ir.actions.act_window">
+        <field name="name">GB/T 2828.1 AQL Table</field>
+        <field name="res_model">qms.aql.table</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_qms_inspection" model="ir.sequence">
+        <field name="name">QMS Inspection</field>
+        <field name="code">qms.inspection</field>
+        <field name="prefix">QMS-%(year)s%(month)s%(day)s-</field>
+        <field name="padding">4</field>
+    </record>
+
+    <record id="seq_qms_ncr" model="ir.sequence">
+        <field name="name">QMS NCR / MRB</field>
+        <field name="code">qms.ncr</field>
+        <field name="prefix">NCR-%(year)s%(month)s%(day)s-</field>
+        <field name="padding">4</field>
+    </record>
+
+    <record id="seq_qms_andon_alert" model="ir.sequence">
+        <field name="name">QMS Andon Alert</field>
+        <field name="code">qms.andon.alert</field>
+        <field name="prefix">ANDON-%(year)s%(month)s%(day)s-</field>
+        <field name="padding">4</field>
+    </record>
+</odoo>

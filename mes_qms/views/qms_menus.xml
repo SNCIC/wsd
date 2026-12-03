@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="mes_qms_menu_root"
+              name="Quality (QMS)"
+              parent="mes_core.mes_core_menu_root"
+              sequence="60"
+              groups="mes_qms.qms_group_inspector"/>
+
+    <menuitem id="mes_qms_menu_inspection"
+              name="Quality Inspections"
+              parent="mes_qms_menu_root"
+              action="qms_inspection_action"
+              sequence="10"/>
+
+    <menuitem id="mes_qms_menu_ncr"
+              name="MRB / NCR"
+              parent="mes_qms_menu_root"
+              action="qms_ncr_action"
+              sequence="20"/>
+
+    <menuitem id="mes_qms_menu_andon"
+              name="Quality Andon Alerts"
+              parent="mes_qms_menu_root"
+              action="qms_andon_alert_action"
+              sequence="30"/>
+
+    <menuitem id="mes_qms_menu_config"
+              name="QMS Configuration"
+              parent="mes_core.mes_core_menu_config"
+              sequence="30"
+              groups="mes_qms.qms_group_manager"/>
+
+    <menuitem id="mes_qms_menu_spec"
+              name="Inspection Specs (SIP)"
+              parent="mes_qms_menu_config"
+              action="qms_spec_action"
+              sequence="10"/>
+
+    <menuitem id="mes_qms_menu_check_item_library"
+              name="Check Item Library"
+              parent="mes_qms_menu_config"
+              action="qms_check_item_library_action"
+              sequence="20"/>
+
+    <menuitem id="mes_qms_menu_aql_plan"
+              name="AQL Sampling Plans"
+              parent="mes_qms_menu_config"
+              action="qms_aql_plan_action"
+              sequence="30"/>
+
+    <menuitem id="mes_qms_menu_aql_table"
+              name="GB/T 2828.1 AQL Table"
+              parent="mes_qms_menu_config"
+              action="qms_aql_table_action"
+              sequence="40"/>
+</odoo>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="mes_barcode_label_menu_root"
+              name="Barcode &amp; Labels"
+              parent="mes_core.mes_core_menu_root"
+              sequence="80"/>
+
+    <menuitem id="mes_barcode_label_menu_sn_pool"
+              name="External SN Pools"
+              parent="mes_barcode_label_menu_root"
+              action="mes_sn_pool_action"
+              sequence="10"/>
+
+    <menuitem id="mes_barcode_label_menu_sn_pool_line"
+              name="SN Pool Entries"
+              parent="mes_barcode_label_menu_root"
+              action="mes_sn_pool_line_action"
+              sequence="20"/>
+
+    <menuitem id="mes_barcode_label_menu_print_log"
+              name="Print &amp; Reprint Audit Logs"
+              parent="mes_barcode_label_menu_root"
+              action="mes_label_print_log_action"
+              sequence="30"/>
+
+    <menuitem id="mes_barcode_label_menu_rule"
+              name="Dynamic Barcode Rules"
+              parent="mes_core.mes_core_menu_config"
+              action="mes_barcode_rule_action"
+              sequence="50"/>
+
+    <menuitem id="mes_barcode_label_menu_template"
+              name="Label Templates (ZPL / QWeb)"
+              parent="mes_core.mes_core_menu_config"
+              action="mes_label_template_action"
+              sequence="55"/>
+</odoo>

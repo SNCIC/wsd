@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="qms_andon_alert_view_list" model="ir.ui.view">
+        <field name="name">qms.andon.alert.list</field>
+        <field name="model">qms.andon.alert</field>
+        <field name="arch" type="xml">
+            <list string="Quality Andon Alerts">
+                <field name="name"/>
+                <field name="workcenter_id"/>
+                <field name="mo_id"/>
+                <field name="node_id"/>
+                <field name="trigger_rule"/>
+                <field name="locked_at"/>
+                <field name="unlocked_at"/>
+                <field name="unlocked_by"/>
+                <field name="state" widget="badge"
+                       decoration-danger="state == 'locked'"
+                       decoration-success="state == 'unlocked'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="qms_andon_alert_view_form" model="ir.ui.view">
+        <field name="name">qms.andon.alert.form</field>
+        <field name="model">qms.andon.alert</field>
+        <field name="arch" type="xml">
+            <form string="Quality Andon Alert">
+                <header>
+                    <button name="action_unlock" string="Unlock Work Center" type="object" class="btn-primary"
+                            invisible="state != 'locked'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="locked,unlocked"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" readonly="1"/>
+                            <field name="workcenter_id"/>
+                            <field name="mo_id"/>
+                            <field name="node_id"/>
+                            <field name="trigger_rule"/>
+                        </group>
+                        <group>
+                            <field name="locked_at" readonly="1"/>
+                            <field name="unlocked_at" readonly="1"/>
+                            <field name="unlocked_by" readonly="1"/>
+                            <field name="downtime_log_id" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="detail"/>
+                        <field name="action_taken"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="qms_andon_alert_action" model="ir.actions.act_window">
+        <field name="name">Quality Andon Alerts</field>
+        <field name="res_model">qms.andon.alert</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

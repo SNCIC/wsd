@@ -1,0 +1,1235 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* mes_andon_board
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-27 23:18+0000\n"
+"PO-Revision-Date: 2026-11-27 23:18+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid ""
+"/\n"
+"                            Plan:"
+msgstr ""
+"/\n"
+"                            计划:"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_iot_api_log__endpoint__heartbeat
+msgid "/api/mes/v1/heartbeat"
+msgstr "/api/mes/v1/heartbeat"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_iot_api_log__endpoint__pass
+msgid "/api/mes/v1/pass"
+msgstr "/api/mes/v1/pass"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_iot_api_log__endpoint__test_result
+msgid "/api/mes/v1/test_result"
+msgstr "/api/mes/v1/test_result"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid "ANDON LOCKED"
+msgstr "安灯锁定"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_iot_device__protocol__file_watch
+msgid "AOI/SPI File Watcher"
+msgstr "AOI/SPI 文件监听"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_device__api_log_ids
+msgid "API Audit Logs"
+msgstr "API 审计日志"
+
+#. module: mes_andon_board
+#: model_terms:ir.ui.view,arch_db:mes_andon_board.mes_iot_device_view_form
+msgid "API Authentication"
+msgstr "API 认证"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_device__api_token
+msgid "API Token"
+msgstr "API 令牌"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_rule__active
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_device__active
+msgid "Active"
+msgstr "启用"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid "Active Andon Alerts"
+msgstr "活跃安灯告警"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_rule__trigger_rule
+msgid "Alert Trigger Type"
+msgstr "告警触发类型"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_andon_rule__trigger_rule__all
+msgid "All Alert Types"
+msgstr "全部告警类型"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid "All Production Lines"
+msgstr "全部产线"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid "All lines running normally. No active quality alerts."
+msgstr "所有产线运行正常，当前无活跃质量告警。"
+
+#. module: mes_andon_board
+#: model:ir.ui.menu,name:mes_andon_board.mes_andon_board_menu_root
+msgid "Andon & IoT Board"
+msgstr "安灯与物联网看板"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_push_log__alert_id
+msgid "Andon Alert"
+msgstr "安灯告警"
+
+#. module: mes_andon_board
+#: model_terms:ir.ui.view,arch_db:mes_andon_board.mes_andon_rule_view_form
+msgid "Andon Escalation Rule"
+msgstr "安灯升级规则"
+
+#. module: mes_andon_board
+#: model:ir.actions.act_window,name:mes_andon_board.mes_andon_rule_action
+#: model:ir.ui.menu,name:mes_andon_board.mes_andon_board_menu_rules
+#: model_terms:ir.ui.view,arch_db:mes_andon_board.mes_andon_rule_view_list
+msgid "Andon Escalation Rules"
+msgstr "安灯升级规则"
+
+#. module: mes_andon_board
+#: model:ir.ui.menu,name:mes_andon_board.mes_andon_board_menu_push_logs
+msgid "Andon Push Logs"
+msgstr "安灯推送日志"
+
+#. module: mes_andon_board
+#: model_terms:ir.ui.view,arch_db:mes_andon_board.mes_andon_push_log_view_form
+msgid "Andon Webhook Push Log"
+msgstr "安灯 Webhook 推送日志"
+
+#. module: mes_andon_board
+#: model:ir.actions.act_window,name:mes_andon_board.mes_andon_push_log_action
+#: model_terms:ir.ui.view,arch_db:mes_andon_board.mes_andon_push_log_view_list
+msgid "Andon Webhook Push Logs"
+msgstr "安灯 Webhook 推送日志"
+
+#. module: mes_andon_board
+#. odoo-python
+#: code:addons/mes_andon_board/models/qms_andon_alert.py:0
+msgid ""
+"Andon escalated to %(level)s after %(elapsed).1f min (Rule: %(rule)s, "
+"Recipients: %(users)s)."
+msgstr "安灯在 %(elapsed).1f 分钟后升级至 %(level)s（规则：%(rule)s，接收人：%(users)s）。"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid "Auto refresh interval"
+msgstr "自动刷新间隔"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid "Auto: 15s"
+msgstr "自动：15秒"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid "Auto: 30s"
+msgstr "自动：30秒"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid "Auto: 60s"
+msgstr "自动：60秒"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid "Auto: Off"
+msgstr "自动：关闭"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_andon_rule__trigger_rule__batch_yield
+msgid "Batch Report Yield Below Threshold"
+msgstr "批量报工良率低于阈值"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,help:mes_andon_board.field_mes_andon_rule__dry_run
+msgid "Build and log webhook payloads without performing outbound HTTP calls."
+msgstr "仅构建并记录 Webhook 报文，不发起外部 HTTP 请求。"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_push_log__channel
+msgid "Channel"
+msgstr "渠道"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_push_log__company_id
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_rule__company_id
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_api_log__company_id
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_device__company_id
+msgid "Company"
+msgstr "公司"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_device__state
+msgid "Connection State"
+msgstr "连接状态"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_andon_rule__trigger_rule__consecutive_ng
+msgid "Consecutive NG Limit Exceeded"
+msgstr "超出连续不良上限"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_api_log__control_command
+msgid "Control Command"
+msgstr "控制指令"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_push_log__create_uid
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_rule__create_uid
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_api_log__create_uid
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_device__create_uid
+msgid "Created by"
+msgstr "创建人"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_push_log__create_date
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_rule__create_date
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_api_log__create_date
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_device__create_date
+msgid "Created on"
+msgstr "创建时间"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_device__default_node_id
+msgid "Default Process Node"
+msgstr "默认工艺节点"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_api_log__device_id
+msgid "Device"
+msgstr "设备"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_device__code
+msgid "Device Code"
+msgstr "设备编码"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_device__name
+msgid "Device Name"
+msgstr "设备名称"
+
+#. module: mes_andon_board
+#. odoo-python
+#: code:addons/mes_andon_board/models/mes_iot_device.py:0
+msgid "Device is manually locked."
+msgstr "设备已被手动锁定。"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,help:mes_andon_board.field_mes_iot_device__heartbeat_timeout_sec
+msgid "Device is marked offline if no heartbeat arrives within this interval."
+msgstr "若在此间隔内未收到心跳信号，设备将被标记为离线。"
+
+#. module: mes_andon_board
+#. odoo-python
+#: code:addons/mes_andon_board/models/mes_iot_device.py:0
+msgid "Device manually locked."
+msgstr "设备已手动锁定。"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_andon_push_log__channel__dingtalk
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_andon_rule__webhook_channel__dingtalk
+msgid "DingTalk"
+msgstr "钉钉"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_andon_push_log__channel__none
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_andon_rule__webhook_channel__none
+msgid "Disabled"
+msgstr "已禁用"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_push_log__display_name
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_rule__display_name
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_api_log__display_name
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_device__display_name
+#: model:ir.model.fields,field_description:mes_andon_board.field_qms_andon_alert__display_name
+msgid "Display Name"
+msgstr "显示名称"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_rule__dry_run
+msgid "Dry-Run / Simulation Mode"
+msgstr "演练 / 模拟模式"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid "Edge Devices Online"
+msgstr "在线边缘设备"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_qms_andon_alert__elapsed_minutes
+msgid "Elapsed (min)"
+msgstr "已耗时（分钟）"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_api_log__endpoint
+msgid "Endpoint"
+msgstr "接口端点"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_iot_api_log__status__error
+msgid "Error"
+msgstr "错误"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_push_log__error_message
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_api_log__error_message
+msgid "Error Message"
+msgstr "错误信息"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_push_log__escalation_level
+#: model:ir.model.fields,field_description:mes_andon_board.field_qms_andon_alert__escalation_level
+msgid "Escalation Level"
+msgstr "升级级别"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_push_log__rule_id
+#: model:ir.model.fields,field_description:mes_andon_board.field_qms_andon_alert__escalation_rule_id
+msgid "Escalation Rule"
+msgstr "升级规则"
+
+#. module: mes_andon_board
+#: model_terms:ir.ui.view,arch_db:mes_andon_board.mes_andon_rule_view_form
+msgid "Escalation Thresholds & Recipients"
+msgstr "升级阈值与接收人"
+
+#. module: mes_andon_board
+#: model_terms:ir.ui.view,arch_db:mes_andon_board.qms_andon_alert_view_form_inherit_andon_board
+msgid "Evaluate Escalation"
+msgstr "评估升级"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid "Exit Board"
+msgstr "退出看板"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid "FAI FAILED"
+msgstr "首件检验不通过"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid "FAI PENDING"
+msgstr "首件检验待确认"
+
+#. module: mes_andon_board
+#. odoo-python
+#: code:addons/mes_andon_board/models/mes_iot_device.py:0
+msgid "FAI sign-off required before mass production."
+msgstr "量产前必须完成首件检验（FAI）签核。"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid "FPY"
+msgstr "直通率 (FPY)"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_andon_push_log__state__failed
+msgid "Failed"
+msgstr "失败"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.js:0
+msgid "Failed to load shopfloor board data."
+msgstr "加载车间看板数据失败。"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,help:mes_andon_board.field_mes_iot_device__default_node_id
+msgid "Fallback process node when the device payload omits node_code/node_id."
+msgstr "当设备报文未提供 node_code/node_id 时使用的默认工艺节点。"
+
+#. module: mes_andon_board
+#. odoo-python
+#: code:addons/mes_andon_board/models/mes_iot_device.py:0
+msgid "Field items must be a JSON array."
+msgstr "字段 items 必须是 JSON 数组。"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid "Filter by production line"
+msgstr "按产线筛选"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_device__firmware_version
+msgid "Firmware / Agent Version"
+msgstr "固件 / 代理版本"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_iot_api_log__control_command__hold
+msgid "HOLD"
+msgstr "暂扣 (HOLD)"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_iot_device__last_control_command__hold
+msgid "HOLD (Pause / Alert)"
+msgstr "HOLD（暂停 / 告警）"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_iot_device__protocol__http_rest
+msgid "HTTP REST / Edge Agent"
+msgstr "HTTP REST / 边缘代理"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_push_log__http_status
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_api_log__http_status
+msgid "HTTP Status"
+msgstr "HTTP 状态码"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_device__heartbeat_timeout_sec
+msgid "Heartbeat Timeout (sec)"
+msgstr "心跳超时（秒）"
+
+#. module: mes_andon_board
+#. odoo-python
+#: code:addons/mes_andon_board/models/mes_iot_device.py:0
+msgid "Heartbeat timeout must be greater than zero seconds."
+msgstr "心跳超时时间必须大于 0 秒。"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_push_log__id
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_rule__id
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_api_log__id
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_device__id
+#: model:ir.model.fields,field_description:mes_andon_board.field_qms_andon_alert__id
+msgid "ID"
+msgstr "ID"
+
+#. module: mes_andon_board
+#: model:ir.module.module,summary:base.module_mes_andon_board
+msgid ""
+"Idempotent IoT Device REST API, Andon L1/L2/L3 Escalation & Webhooks "
+"(WeCom/DingTalk), and Real-Time OWL Shopfloor Board"
+msgstr "幂等物联网设备 REST API、安灯 L1/L2/L3 升级与 Webhook 推送（企业微信/钉钉）以及实时 OWL 车间看板"
+
+#. module: mes_andon_board
+#: model_terms:ir.ui.view,arch_db:mes_andon_board.mes_iot_api_log_view_form
+msgid "IoT API Audit Log"
+msgstr "物联网 API 审计日志"
+
+#. module: mes_andon_board
+#: model:ir.actions.act_window,name:mes_andon_board.mes_iot_api_log_action
+#: model:ir.ui.menu,name:mes_andon_board.mes_andon_board_menu_api_logs
+#: model_terms:ir.ui.view,arch_db:mes_andon_board.mes_iot_api_log_view_list
+msgid "IoT API Audit Logs"
+msgstr "物联网 API 审计日志"
+
+#. module: mes_andon_board
+#: model_terms:ir.ui.view,arch_db:mes_andon_board.mes_iot_device_view_form
+msgid "IoT Edge Device"
+msgstr "物联网边缘设备"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid "IoT Edge Device Heartbeats"
+msgstr "物联网边缘设备心跳"
+
+#. module: mes_andon_board
+#: model:ir.actions.act_window,name:mes_andon_board.mes_iot_device_action
+#: model:ir.ui.menu,name:mes_andon_board.mes_andon_board_menu_devices
+#: model_terms:ir.ui.view,arch_db:mes_andon_board.mes_iot_device_view_list
+msgid "IoT Edge Devices"
+msgstr "物联网边缘设备"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_andon_push_log__escalation_level__l1
+msgid "L1"
+msgstr "L1"
+
+#. module: mes_andon_board
+#: model_terms:ir.ui.view,arch_db:mes_andon_board.mes_andon_rule_view_form
+msgid "L1 (Initial Alert)"
+msgstr "L1（初始告警）"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__qms_andon_alert__escalation_level__l1
+msgid "L1 - Line Lead"
+msgstr "L1 - 拉长 / 线长"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_qms_andon_alert__l1_notified_at
+msgid "L1 Notified At"
+msgstr "L1 通知时间"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_rule__l1_user_ids
+msgid "L1 Recipients (Line Lead)"
+msgstr "L1 接收人（拉长/线长）"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_rule__l1_delay_minutes
+msgid "L1 Trigger Delay (min)"
+msgstr "L1 触发延迟（分钟）"
+
+#. module: mes_andon_board
+#. odoo-python
+#: code:addons/mes_andon_board/models/mes_andon_rule.py:0
+msgid "L1 delay minutes cannot be negative."
+msgstr "L1 延迟分钟数不能为负数。"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid "L1:"
+msgstr "L1:"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_andon_push_log__escalation_level__l2
+msgid "L2"
+msgstr "L2"
+
+#. module: mes_andon_board
+#: model_terms:ir.ui.view,arch_db:mes_andon_board.mes_andon_rule_view_form
+msgid "L2 (Supervisor Escalation)"
+msgstr "L2（主管升级）"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__qms_andon_alert__escalation_level__l2
+msgid "L2 - Supervisor"
+msgstr "L2 - 车间主管"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_rule__l2_delay_minutes
+msgid "L2 Escalation Delay (min)"
+msgstr "L2 升级延迟（分钟）"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_qms_andon_alert__l2_notified_at
+msgid "L2 Notified At"
+msgstr "L2 通知时间"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_rule__l2_user_ids
+msgid "L2 Recipients (Supervisor)"
+msgstr "L2 接收人（主管）"
+
+#. module: mes_andon_board
+#. odoo-python
+#: code:addons/mes_andon_board/models/mes_andon_rule.py:0
+msgid "L2 delay minutes must be greater than L1 delay minutes."
+msgstr "L2 延迟分钟数必须大于 L1 延迟分钟数。"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_andon_push_log__escalation_level__l3
+msgid "L3"
+msgstr "L3"
+
+#. module: mes_andon_board
+#: model_terms:ir.ui.view,arch_db:mes_andon_board.mes_andon_rule_view_form
+msgid "L3 (Director Escalation)"
+msgstr "L3（总监升级）"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__qms_andon_alert__escalation_level__l3
+msgid "L3 - Plant Director"
+msgstr "L3 - 厂长 / 总监"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_rule__l3_delay_minutes
+msgid "L3 Escalation Delay (min)"
+msgstr "L3 升级延迟（分钟）"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_qms_andon_alert__l3_notified_at
+msgid "L3 Notified At"
+msgstr "L3 通知时间"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_rule__l3_user_ids
+msgid "L3 Recipients (Director)"
+msgstr "L3 接收人（厂长/总监）"
+
+#. module: mes_andon_board
+#. odoo-python
+#: code:addons/mes_andon_board/models/mes_andon_rule.py:0
+msgid "L3 delay minutes must be greater than L2 delay minutes."
+msgstr "L3 延迟分钟数必须大于 L2 延迟分钟数。"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_iot_api_log__control_command__lock
+msgid "LOCK"
+msgstr "锁定 (LOCK)"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_iot_device__last_control_command__lock
+msgid "LOCK (Hard Stop)"
+msgstr "LOCK（硬停机）"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_push_log__last_attempt_at
+msgid "Last Attempt At"
+msgstr "最后尝试时间"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_device__last_control_command
+msgid "Last Control Command"
+msgstr "最近控制指令"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_qms_andon_alert__last_escalated_at
+msgid "Last Escalated At"
+msgstr "最近升级时间"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_device__last_heartbeat
+msgid "Last Heartbeat"
+msgstr "最近心跳"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_device__last_ip
+msgid "Last IP Address"
+msgstr "最近 IP 地址"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_push_log__write_uid
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_rule__write_uid
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_api_log__write_uid
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_device__write_uid
+msgid "Last Updated by"
+msgstr "最后更新人"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_push_log__write_date
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_rule__write_date
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_api_log__write_date
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_device__write_date
+msgid "Last Updated on"
+msgstr "最后更新时间"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid "Last updated:"
+msgstr "最后更新："
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid "Lines & Stations Status"
+msgstr "产线与工位状态"
+
+#. module: mes_andon_board
+#: model:ir.ui.menu,name:mes_andon_board.mes_andon_board_menu_dashboard
+msgid "Live Shopfloor TV Board"
+msgstr "车间电视实时看板"
+
+#. module: mes_andon_board
+#: model_terms:ir.ui.view,arch_db:mes_andon_board.mes_iot_device_view_form
+msgid "Lock Device"
+msgstr "锁定设备"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_iot_device__state__locked
+msgid "Locked / Hold"
+msgstr "已锁定 / 暂扣"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid "Locked:"
+msgstr "已锁定："
+
+#. module: mes_andon_board
+#: model:ir.model,name:mes_andon_board.model_mes_andon_rule
+msgid "MES Andon L1/L2/L3 Escalation & Webhook Rule"
+msgstr "MES 安灯 L1/L2/L3 升级与 Webhook 规则"
+
+#. module: mes_andon_board
+#: model:ir.model,name:mes_andon_board.model_mes_andon_push_log
+msgid "MES Andon Webhook Push Log"
+msgstr "MES 安灯 Webhook 推送日志"
+
+#. module: mes_andon_board
+#: model:ir.module.module,shortdesc:base.module_mes_andon_board
+msgid "MES Andon, Shopfloor Board & IoT Edge API"
+msgstr "MES 安灯、车间看板与物联网边缘 API"
+
+#. module: mes_andon_board
+#: model:ir.actions.server,name:mes_andon_board.ir_cron_mes_andon_escalate_ir_actions_server
+msgid "MES Andon: Escalate Unresolved Alerts (L1/L2/L3)"
+msgstr "MES 安灯：升级未处理告警（L1/L2/L3）"
+
+#. module: mes_andon_board
+#: model:ir.model,name:mes_andon_board.model_mes_iot_api_log
+msgid "MES IoT API Audit & Idempotency Log"
+msgstr "MES 物联网 API 审计与幂等日志"
+
+#. module: mes_andon_board
+#: model:ir.model,name:mes_andon_board.model_mes_iot_device
+msgid "MES IoT Edge Device / Gateway"
+msgstr "MES 物联网边缘设备 / 网关"
+
+#. module: mes_andon_board
+#: model:ir.actions.server,name:mes_andon_board.ir_cron_mes_iot_device_heartbeat_ir_actions_server
+msgid "MES IoT: Check Edge Device Heartbeat Timeouts"
+msgstr "MES 物联网：检查边缘设备心跳超时"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid "MES Shopfloor Operations & Quality Board"
+msgstr "MES 车间运营与质量看板"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid "MO"
+msgstr "制造订单"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_device__manual_lock
+msgid "Manual Hardware Lock"
+msgstr "手动硬件锁定"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_device__manual_lock_reason
+msgid "Manual Lock Reason"
+msgstr "手动锁定原因"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_andon_rule__trigger_rule__manual
+msgid "Manual Quality Hold"
+msgstr "手动质量暂扣"
+
+#. module: mes_andon_board
+#. odoo-python
+#: code:addons/mes_andon_board/models/mes_iot_device.py:0
+msgid "Missing request_id."
+msgstr "缺少 request_id。"
+
+#. module: mes_andon_board
+#. odoo-python
+#: code:addons/mes_andon_board/models/mes_iot_device.py:0
+msgid "Missing required field: request_id."
+msgstr "缺少必填字段：request_id。"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid "No IoT edge devices registered."
+msgstr "尚未注册任何物联网边缘设备。"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid "No work centers found."
+msgstr "未找到工作中心。"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__qms_andon_alert__escalation_level__none
+msgid "Not Escalated"
+msgstr "未升级"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_iot_api_log__control_command__ok
+msgid "OK"
+msgstr "正常 (OK)"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_iot_device__last_control_command__ok
+msgid "OK (Proceed)"
+msgstr "OK（放行）"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_iot_device__state__offline
+msgid "Offline"
+msgstr "离线"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_iot_device__state__online
+msgid "Online"
+msgstr "在线"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,help:mes_andon_board.field_mes_andon_rule__webhook_secret
+msgid "Optional DingTalk HMAC-SHA256 signing secret."
+msgstr "可选的钉钉 HMAC-SHA256 加签密钥。"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,help:mes_andon_board.field_mes_andon_rule__workcenter_id
+msgid ""
+"Optional work center or line scope. Leave empty to match all work centers."
+msgstr "可选的工作中心或产线范围，留空则匹配所有工作中心。"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid "Output Achievement"
+msgstr "产出达成率"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid "PASS:"
+msgstr "良品:"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_push_log__payload_json
+msgid "Payload JSON"
+msgstr "报文 JSON"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_andon_push_log__state__pending
+msgid "Pending"
+msgstr "待处理"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid "Plan / Done"
+msgstr "计划 / 完工"
+
+#. module: mes_andon_board
+#. odoo-python
+#: code:addons/mes_andon_board/models/mes_iot_device.py:0
+msgid "Process node does not belong to the device company."
+msgstr "工艺节点不属于该设备所在公司。"
+
+#. module: mes_andon_board
+#. odoo-python
+#: code:addons/mes_andon_board/models/mes_iot_device.py:0
+msgid ""
+"Process node is required (provide node_code, node_id, or configure "
+"default_node_id)."
+msgstr "必须指定工艺节点（请提供 node_code、node_id 或配置 default_node_id）。"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid "Produced:"
+msgstr "已产出："
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_device__protocol
+msgid "Protocol"
+msgstr "通讯协议"
+
+#. module: mes_andon_board
+#: model:ir.model,name:mes_andon_board.model_qms_andon_alert
+msgid "QMS IPQC Quality Andon Auto-Stop Alert"
+msgstr "QMS IPQC 质量安灯自动停线告警"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_iot_device__protocol__serial
+msgid "RS232/RS485 Serial"
+msgstr "RS232/RS485 串口"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid "RUNNING"
+msgstr "运行中"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid "Real-Time FPY (Today)"
+msgstr "实时直通率（今日）"
+
+#. module: mes_andon_board
+#: model_terms:ir.ui.view,arch_db:mes_andon_board.mes_iot_device_view_form
+msgid "Recent API Logs"
+msgstr "近期 API 日志"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_push_log__recipient_names
+msgid "Recipients"
+msgstr "接收人"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid "Refresh"
+msgstr "刷新"
+
+#. module: mes_andon_board
+#: model_terms:ir.ui.view,arch_db:mes_andon_board.mes_iot_device_view_form
+msgid "Regenerate Token"
+msgstr "重新生成令牌"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_iot_api_log__status__rejected
+msgid "Rejected / Blocked"
+msgstr "已拒绝 / 已拦截"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_api_log__remote_ip
+msgid "Remote IP"
+msgstr "远端 IP"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_andon_rule__trigger_rule__same_designator
+msgid "Repeated Same Designator Defect"
+msgstr "同位号重复不良"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_api_log__request_id
+msgid "Request ID"
+msgstr "请求 ID"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_api_log__request_payload
+msgid "Request Payload"
+msgstr "请求报文"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_push_log__response_body
+msgid "Response Body"
+msgstr "响应正文"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_api_log__response_payload
+msgid "Response Payload"
+msgstr "响应报文"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_push_log__retry_count
+msgid "Retry Count"
+msgstr "重试次数"
+
+#. module: mes_andon_board
+#: model_terms:ir.ui.view,arch_db:mes_andon_board.mes_andon_push_log_view_form
+msgid "Retry Push"
+msgstr "重新推送"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_rule__name
+msgid "Rule Name"
+msgstr "规则名称"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,help:mes_andon_board.field_mes_iot_device__api_token
+msgid "Secret bearer token for authenticating device REST API requests."
+msgstr "用于认证设备 REST API 请求的 Bearer 密钥令牌。"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_andon_push_log__state__sent
+msgid "Sent"
+msgstr "已发送"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_rule__sequence
+msgid "Sequence"
+msgstr "序号"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_api_log__sn
+msgid "Serial Number"
+msgstr "序列号"
+
+#. module: mes_andon_board
+#. odoo-python
+#: code:addons/mes_andon_board/models/mes_iot_device.py:0
+msgid "Serial number %s does not exist."
+msgstr "序列号 %s 不存在。"
+
+#. module: mes_andon_board
+#. odoo-python
+#: code:addons/mes_andon_board/models/mes_iot_device.py:0
+msgid "Serial number (sn) is required."
+msgstr "必须提供序列号（sn）。"
+
+#. module: mes_andon_board
+#: model:ir.actions.client,name:mes_andon_board.mes_andon_board_action
+msgid "Shopfloor Operations & Quality Board"
+msgstr "车间运营与质量看板"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_andon_push_log__state__simulated
+msgid "Simulated (Dry-Run)"
+msgstr "模拟演练 (Dry-Run)"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_andon_push_log__state__skipped
+msgid "Skipped"
+msgstr "已跳过"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_andon_rule__trigger_rule__low_fpy
+msgid "Sliding Window FPY Below Threshold"
+msgstr "滑动窗口直通率低于阈值"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid "Station / Line"
+msgstr "工位 / 产线"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_push_log__state
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_api_log__status
+msgid "Status"
+msgstr "状态"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_iot_api_log__status__ok
+msgid "Success"
+msgstr "成功"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_iot_device__protocol__tcp_plc
+msgid "TCP Socket / Modbus / OPC-UA"
+msgstr "TCP Socket / Modbus / OPC-UA"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_push_log__target_url
+msgid "Target URL"
+msgstr "目标 URL"
+
+#. module: mes_andon_board
+#: model:ir.model.constraint,message:mes_andon_board.constraint_mes_iot_device_code_company_uniq
+msgid "The IoT device code must be unique per company."
+msgstr "同一公司内的物联网设备编码必须唯一。"
+
+#. module: mes_andon_board
+#. odoo-python
+#: code:addons/mes_andon_board/models/mes_iot_device.py:0
+msgid "Too many items (max %s)."
+msgstr "条目数量过多（最多 %s 条）。"
+
+#. module: mes_andon_board
+#. odoo-python
+#: code:addons/mes_andon_board/models/qms_andon_alert.py:0
+msgid "Unassigned"
+msgstr "未分配"
+
+#. module: mes_andon_board
+#: model_terms:ir.ui.view,arch_db:mes_andon_board.mes_iot_device_view_form
+msgid "Unlock Device"
+msgstr "解锁设备"
+
+#. module: mes_andon_board
+#. odoo-python
+#: code:addons/mes_andon_board/models/mes_iot_device.py:0
+msgid "Unsupported endpoint: %s"
+msgstr "不支持的接口端点：%s"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_andon_push_log__channel__wecom
+msgid "WeCom"
+msgstr "企业微信"
+
+#. module: mes_andon_board
+#: model:ir.model.fields.selection,name:mes_andon_board.selection__mes_andon_rule__webhook_channel__wecom
+msgid "WeCom (Enterprise WeChat)"
+msgstr "企业微信 (WeCom)"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_rule__webhook_channel
+msgid "Webhook Channel"
+msgstr "Webhook 渠道"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_qms_andon_alert__push_log_ids
+#: model_terms:ir.ui.view,arch_db:mes_andon_board.qms_andon_alert_view_form_inherit_andon_board
+msgid "Webhook Push Logs"
+msgstr "Webhook 推送日志"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_rule__webhook_secret
+msgid "Webhook Signing Secret"
+msgstr "Webhook 加签密钥"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_rule__webhook_url
+msgid "Webhook URL"
+msgstr "Webhook 地址"
+
+#. module: mes_andon_board
+#. odoo-python
+#: code:addons/mes_andon_board/models/mes_andon_rule.py:0
+msgid "Webhook URL cannot target localhost."
+msgstr "Webhook 地址不能指向 localhost。"
+
+#. module: mes_andon_board
+#. odoo-python
+#: code:addons/mes_andon_board/models/mes_andon_rule.py:0
+msgid "Webhook URL cannot target private or loopback IP addresses."
+msgstr "Webhook 地址不能指向内网或回环 IP 地址。"
+
+#. module: mes_andon_board
+#. odoo-python
+#: code:addons/mes_andon_board/models/mes_andon_rule.py:0
+msgid "Webhook URL must use HTTPS."
+msgstr "Webhook 地址必须使用 HTTPS 协议。"
+
+#. module: mes_andon_board
+#. odoo-python
+#: code:addons/mes_andon_board/models/mes_andon_rule.py:0
+msgid "Webhook URL resolves to a private or internal address."
+msgstr "Webhook 地址解析为私有或内网地址。"
+
+#. module: mes_andon_board
+#. odoo-python
+#: code:addons/mes_andon_board/models/mes_andon_rule.py:0
+msgid "Webhook host cannot be resolved."
+msgstr "无法解析 Webhook 主机名。"
+
+#. module: mes_andon_board
+#. odoo-python
+#: code:addons/mes_andon_board/models/mes_andon_rule.py:0
+msgid "Webhook host cannot be resolved: %s"
+msgstr "无法解析 Webhook 主机名：%s"
+
+#. module: mes_andon_board
+#. odoo-python
+#: code:addons/mes_andon_board/models/mes_andon_rule.py:0
+msgid "Webhook host resolved to an invalid address."
+msgstr "Webhook 主机名解析为无效地址。"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,help:mes_andon_board.field_mes_iot_device__manual_lock
+msgid "When enabled, every API response returns LOCK to halt this device."
+msgstr "启用后，所有 API 响应均返回 LOCK 指令以暂停该设备。"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_api_log__workcenter_id
+msgid "Work Center"
+msgstr "工作中心"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_rule__workcenter_id
+msgid "Work Center / Line"
+msgstr "工作中心 / 产线"
+
+#. module: mes_andon_board
+#: model:ir.model.fields,field_description:mes_andon_board.field_mes_iot_device__workcenter_id
+msgid "Work Center / Station"
+msgstr "工作中心 / 工位"
+
+#. module: mes_andon_board
+#. odoo-python
+#: code:addons/mes_andon_board/models/mes_iot_device.py:0
+msgid "Work center FAI failed."
+msgstr "工作中心首件检验（FAI）未通过。"
+
+#. module: mes_andon_board
+#. odoo-python
+#: code:addons/mes_andon_board/models/mes_iot_device.py:0
+msgid "Work center locked by Quality Andon."
+msgstr "工作中心已被质量安灯锁定。"
+
+#. module: mes_andon_board
+#. odoo-python
+#: code:addons/mes_andon_board/models/mes_iot_device.py:0
+msgid "items[%s] must be an object."
+msgstr "items[%s] 必须是对象。"
+
+#. module: mes_andon_board
+#. odoo-python
+#: code:addons/mes_andon_board/models/mes_iot_device.py:0
+msgid "items[%s].%s must be \"pass\" or \"fail\"."
+msgstr "items[%s].%s 必须为 \"pass\" 或 \"fail\"。"
+
+#. module: mes_andon_board
+#. odoo-python
+#: code:addons/mes_andon_board/models/mes_iot_device.py:0
+msgid "items[%s].%s must be a number."
+msgstr "items[%s].%s 必须是数字。"
+
+#. module: mes_andon_board
+#. odoo-python
+#: code:addons/mes_andon_board/models/mes_iot_device.py:0
+msgid "items[%s].%s must be a string."
+msgstr "items[%s].%s 必须是字符串。"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid "min"
+msgstr "分钟"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid ""
+"|\n"
+"                            FAIL:"
+msgstr ""
+"|\n"
+"                            不良:"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid ""
+"|\n"
+"                            L2:"
+msgstr ""
+"|\n"
+"                            L2:"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid ""
+"|\n"
+"                            L3:"
+msgstr ""
+"|\n"
+"                            L3:"
+
+#. module: mes_andon_board
+#. odoo-javascript
+#: code:addons/mes_andon_board/static/src/andon_board/andon_board.xml:0
+msgid ""
+"|\n"
+"                            Offline:"
+msgstr ""
+"|\n"
+"                            离线:"

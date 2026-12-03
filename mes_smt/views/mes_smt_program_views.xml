@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_smt_program_view_list" model="ir.ui.view">
+        <field name="name">mes.smt.program.list</field>
+        <field name="model">mes.smt.program</field>
+        <field name="arch" type="xml">
+            <list string="SMT Feeder Programs">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="version"/>
+                <field name="product_id"/>
+                <field name="mount_side"/>
+                <field name="workcenter_id" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'active'"
+                       decoration-muted="state == 'obsolete'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mes_smt_program_view_form" model="ir.ui.view">
+        <field name="name">mes.smt.program.form</field>
+        <field name="model">mes.smt.program</field>
+        <field name="arch" type="xml">
+            <form string="SMT Feeder Program">
+                <header>
+                    <button name="action_validate_against_bom" string="Validate vs BOM" type="object"
+                            class="btn-secondary"/>
+                    <button name="action_activate" string="Activate" type="object"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_set_obsolete" string="Set Obsolete" type="object"
+                            invisible="state != 'active'"/>
+                    <button name="action_set_draft" string="Reset to Draft" type="object"
+                            invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,active,obsolete"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="version"/>
+                            <field name="mount_side"/>
+                        </group>
+                        <group>
+                            <field name="product_id"/>
+                            <field name="bom_id"/>
+                            <field name="workcenter_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Feeder Slots" name="slots">
+                            <field name="slot_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="slot_no"/>
+                                    <field name="feeder_type"/>
+                                    <field name="product_id"/>
+                                    <field name="substitute_product_ids" widget="many2many_tags"/>
+                                    <field name="designators"/>
+                                    <field name="qty_per_board"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="mes_smt_program_action" model="ir.actions.act_window">
+        <field name="name">SMT Feeder Programs</field>
+        <field name="res_model">mes.smt.program</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

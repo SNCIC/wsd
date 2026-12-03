@@ -1,0 +1,1107 @@
+# Part of Odoo. See LICENSE file for full copyright and licensing details.
+
+from collections import deque
+import re
+
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError, ValidationError
+
+
+_POSITION_ONLY_FIELDS = frozenset({'pos_x', 'pos_y'})
+_NODE_ROUTING_FIELDS = frozenset({'node_type', 'track_mode', 'sequence', 'gate_policy'})
+
+
+class MesRoute(models.Model):
+    _name = 'mes.route'
+    _description = 'MES Manufacturing Route (DAG)'
+    _inherit = ['mail.thread']
+    _order = 'code, version desc, id desc'
+    _check_company_auto = True
+
+    _code_version_company_uniq = models.Constraint(
+        'unique (code, version, company_id)',
+        'Route code and version must be unique per company.',
+    )
+
+    name = fields.Char(string='Route Name', required=True, tracking=True)
+    code = fields.Char(string='Route Code', required=True, index=True, tracking=True)
+    version = fields.Char(string='Version', default='1.0', required=True, tracking=True)
+    state = fields.Selection(
+        [
+            ('draft', 'Draft'),
+            ('active', 'Active'),
+            ('obsolete', 'Obsolete'),
+        ],
+        string='Status',
+        default='draft',
+        required=True,
+        tracking=True,
+    )
+    default_track_mode = fields.Selection(
+        [
+            ('sn_pass', 'SN Pass Tracking'),
+            ('lot_pass', 'Lot / Flow Card Pass'),
+            ('batch_report', 'Batch Quantity Report'),
+        ],
+        string='Default Tracking Mode',
+        default='sn_pass',
+        required=True,
+    )
+    product_ids = fields.Many2many(
+        'product.product',
+        'mes_route_product_rel',
+        'route_id',
+        'product_id',
+        string='Applicable Products',
+        check_company=True,
+    )
+    node_ids = fields.One2many('mes.route.node', 'route_id', string='Process Nodes', copy=True)
+    edge_ids = fields.One2many('mes.route.edge', 'route_id', string='Directed Edges', copy=True)
+    company_id = fields.Many2one(
+        'res.company',
+        string='Company',
+        default=lambda self: self.env.company,
+    )
+    is_mo_override = fields.Boolean(
+        string='MO Specific Override',
+        default=False,
+        readonly=True,
+        index=True,
+        copy=False,
+        help='True when this route is a private Copy-on-Write fork dedicated to a single Manufacturing Order.',
+    )
+    mo_id = fields.Many2one(
+        'mrp.production',
+        string='Manufacturing Order',
+        readonly=True,
+        index='btree_not_null',
+        ondelete='cascade',
+        copy=False,
+        check_company=True,
+        help='Manufacturing Order that exclusively owns this override route.',
+    )
+    source_route_id = fields.Many2one(
+        'mes.route',
+        string='Source Route',
+        readonly=True,
+        index='btree_not_null',
+        ondelete='set null',
+        copy=False,
+        help='Original standard route from which this version or MO override was cloned.',
+    )
+    is_structure_locked = fields.Boolean(
+        string='Structure Locked',
+        compute='_compute_is_structure_locked',
+        help='True when the entire route structure cannot be edited directly.',
+    )
+    note = fields.Text(string='Description')
+
+    def _get_referenced_route_ids(self):
+        """Return set of route IDs currently referenced by any MO or MES unit."""
+        if not self.ids:
+            return set()
+        mo_groups = self.env['mrp.production'].sudo()._read_group(
+            [('mes_route_id', 'in', self.ids)],
+            ['mes_route_id'],
+        )
+        referenced = {route.id for (route,) in mo_groups if route}
+        remaining = [rid for rid in self.ids if rid not in referenced]
+        if remaining:
+            unit_groups = self.env['mes.unit'].sudo()._read_group(
+                [('route_id', 'in', remaining)],
+                ['route_id'],
+            )
+            referenced.update(route.id for (route,) in unit_groups if route)
+        return referenced
+
+    @api.depends('state', 'is_mo_override', 'mo_id.state')
+    def _compute_is_structure_locked(self):
+        standard_draft = self.filtered(lambda r: not r.is_mo_override and r.state == 'draft')
+        referenced_ids = standard_draft._get_referenced_route_ids() if standard_draft else set()
+        for route in self:
+            if route.is_mo_override:
+                route.is_structure_locked = bool(route.mo_id and route.mo_id.state in ('done', 'cancel'))
+            elif route.state != 'draft':
+                route.is_structure_locked = True
+            else:
+                route.is_structure_locked = route.id in referenced_ids
+
+    def _get_next_version(self):
+        """Compute next unique version string for this route code within the same company."""
+        self.ensure_one()
+        existing = set(self.sudo().search([
+            ('code', '=', self.code),
+            ('company_id', '=', self.company_id.id),
+        ]).mapped('version'))
+        match = re.match(r'^(\d+)(?:\.(\d+))?$', (self.version or '').strip())
+        if match:
+            major = int(match.group(1))
+            has_minor = match.group(2) is not None
+            while True:
+                major += 1
+                candidate = f'{major}.0' if has_minor else str(major)
+                if candidate not in existing:
+                    return candidate
+        idx = 2
+        while True:
+            candidate = f'{self.version or "1.0"}-v{idx}'
+            if candidate not in existing:
+                return candidate
+            idx += 1
+
+    def _clone_route_structure(self, route_vals=None):
+        """Deep-clone this route, all its nodes (with source_node_id), and remapped DAG edges."""
+        self.ensure_one()
+        vals = {
+            'name': self.name,
+            'code': self.code,
+            'version': self.version,
+            'state': 'draft',
+            'default_track_mode': self.default_track_mode,
+            'product_ids': [fields.Command.set(self.product_ids.ids)],
+            'company_id': self.company_id.id,
+            'is_mo_override': False,
+            'mo_id': False,
+            'source_route_id': self.id,
+            'note': self.note,
+        }
+        if route_vals:
+            vals.update(route_vals)
+        new_route = self.with_context(mes_skip_route_lock=True, mes_skip_wip_sync=True).create(vals)
+        node_map = {}
+        for node in self.node_ids.sorted(lambda n: (n.sequence, n.id)):
+            new_node = node.with_context(mes_skip_route_lock=True, mes_skip_wip_sync=True).copy({
+                'route_id': new_route.id,
+                'source_node_id': node.id,
+                'piece_unit_price': node.piece_unit_price,
+            })
+            node_map[node.id] = new_node
+        for edge in self.edge_ids.sorted(lambda e: (e.priority, e.id)):
+            from_new = node_map.get(edge.from_node_id.id)
+            to_new = node_map.get(edge.to_node_id.id)
+            if from_new and to_new:
+                edge.with_context(mes_skip_route_lock=True, mes_skip_wip_sync=True).copy({
+                    'route_id': new_route.id,
+                    'from_node_id': from_new.id,
+                    'to_node_id': to_new.id,
+                })
+        return new_route, node_map
+
+    def copy(self, default=None):
+        default = dict(default or {})
+        new_routes = self.env['mes.route']
+        for route in self:
+            vals = dict(default)
+            vals.setdefault('version', route._get_next_version())
+            vals.setdefault('state', 'draft')
+            vals.setdefault('is_mo_override', False)
+            vals.setdefault('mo_id', False)
+            vals.setdefault('source_route_id', route.id)
+            cloned, _node_map = route._clone_route_structure(vals)
+            new_routes |= cloned
+        return new_routes
+
+    def action_create_new_version(self):
+        """Create a new draft version of a standard route without affecting existing MOs."""
+        self.ensure_one()
+        if self.is_mo_override:
+            raise UserError(_('Cannot create a standard version from an MO-specific override route.'))
+        new_version = self._get_next_version()
+        new_route, _node_map = self._clone_route_structure({
+            'version': new_version,
+            'state': 'draft',
+            'is_mo_override': False,
+            'mo_id': False,
+            'source_route_id': self.id,
+        })
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('MES Route v%s', new_version),
+            'res_model': 'mes.route',
+            'res_id': new_route.id,
+            'view_mode': 'form',
+            'target': 'current',
+        }
+
+    def _sync_mo_wip_routing(self):
+        """Automatically recompute allowed_next_node_ids for new/in_progress units on MO override routes."""
+        if self.env.context.get('mes_skip_wip_sync'):
+            return
+        for route in self.filtered(lambda r: r.is_mo_override and r.mo_id and r.mo_id.state not in ('done', 'cancel')):
+            start_nodes = route._get_start_nodes()
+            units = self.env['mes.unit'].search([
+                ('mo_id', '=', route.mo_id.id),
+                ('state', 'in', ('new', 'in_progress')),
+            ])
+            for unit in units:
+                if unit.state == 'new' or not unit.current_node_id:
+                    target_nodes = start_nodes
+                elif unit.unit_type == 'panel':
+                    continue
+                else:
+                    target_nodes = unit.current_node_id._resolve_next_sn_nodes(condition='pass', unit=unit)
+                unit.write({'allowed_next_node_ids': [fields.Command.set(target_nodes.ids)]})
+
+    def write(self, vals):
+        removed_by_route = {}
+        if 'product_ids' in vals:
+            for route in self:
+                removed_by_route[route.id] = set(route.product_ids.ids)
+        res = super().write(vals)
+        if 'product_ids' in vals:
+            for route in self:
+                old_ids = removed_by_route.get(route.id, set())
+                new_ids = set(route.product_ids.ids)
+                removed_ids = old_ids - new_ids
+                if removed_ids:
+                    affected_products = self.env['product.product'].search([
+                        ('id', 'in', list(removed_ids)),
+                        ('mes_default_route_id', '=', route.id),
+                    ])
+                    if affected_products:
+                        affected_products.write({'mes_default_route_id': False})
+        return res
+
+    def action_activate(self):
+        for route in self:
+            if not route.node_ids:
+                raise UserError(_('Route %s must have at least one process node before activation.', route.name))
+            if not route._get_start_nodes():
+                raise UserError(_('Route %s must have at least one start node.', route.name))
+        self.write({'state': 'active'})
+        # Smooth version switch for standard routes: obsolete older active versions & migrate product defaults
+        for route in self.filtered(lambda r: not r.is_mo_override):
+            old_active_routes = self.search([
+                ('id', '!=', route.id),
+                ('code', '=', route.code),
+                ('company_id', '=', route.company_id.id),
+                ('is_mo_override', '=', False),
+                ('state', '=', 'active'),
+            ])
+            if old_active_routes:
+                old_active_routes.write({'state': 'obsolete'})
+            candidate_old_routes = old_active_routes
+            if route.source_route_id and not route.source_route_id.is_mo_override:
+                candidate_old_routes |= route.source_route_id
+            if candidate_old_routes:
+                products_to_migrate = self.env['product.product'].search([
+                    ('mes_default_route_id', 'in', candidate_old_routes.ids),
+                ])
+                if products_to_migrate:
+                    products_to_migrate.write({'mes_default_route_id': route.id})
+                    missing_products = products_to_migrate - route.product_ids
+                    if missing_products:
+                        route.with_context(mes_skip_route_lock=True).write({
+                            'product_ids': [fields.Command.link(pid) for pid in missing_products.ids],
+                        })
+
+    def action_set_obsolete(self):
+        for route in self:
+            if route.is_mo_override:
+                raise UserError(_('MO-specific override route %s cannot be marked obsolete.', route.display_name))
+        self.write({'state': 'obsolete'})
+
+    def action_set_draft(self):
+        referenced_ids = self._get_referenced_route_ids()
+        for route in self:
+            if route.is_mo_override:
+                raise UserError(_('MO-specific override route %s cannot be reset to draft.', route.display_name))
+            if route.id in referenced_ids:
+                raise UserError(_(
+                    'Route %(route)s is already referenced by manufacturing orders or units and cannot be reset to draft. '
+                    'Please use "New Version" instead.',
+                    route=route.display_name,
+                ))
+        self.write({'state': 'draft'})
+
+    def action_open_dag_designer(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.client',
+            'name': _('DAG Route Designer: %s', self.name),
+            'tag': 'mes_core_route_designer',
+            'params': {'route_id': self.id},
+            'context': {'default_route_id': self.id},
+        }
+
+    def get_dag_graph_data(self):
+        """Return full graph payload for the OWL visual drag-and-drop DAG designer."""
+        self.ensure_one()
+        nodes = self.node_ids.sorted(lambda n: (n.sequence, n.id))
+        # Auto-assign clean default layout coordinates for unpositioned nodes
+        if nodes and all(n.pos_x == 0 and n.pos_y == 0 for n in nodes):
+            self._auto_layout_nodes()
+        workcenters = self.env['mrp.workcenter'].search_read(
+            [], ['id', 'name', 'station_code', 'wc_type'], order='sequence, id'
+        )
+        templates = self.env['mes.operation.template'].search_read(
+            [('active', '=', True)],
+            ['id', 'code', 'name', 'category', 'node_type', 'track_mode', 'gate_policy', 'is_panel_split', 'min_stay_minutes', 'max_rework_count'],
+            order='category, sequence, code, id',
+        )
+        usage_groups = self.env['mes.route.node'].sudo()._read_group(
+            [('template_id', '!=', False)],
+            ['template_id'],
+            ['__count'],
+        )
+        usage_map = {tpl.id: count for tpl, count in usage_groups if tpl}
+        for tpl in templates:
+            tpl['usage_count'] = usage_map.get(tpl['id'], 0)
+        return {
+            'route': {
+                'id': self.id,
+                'name': self.name,
+                'code': self.code,
+                'version': self.version,
+                'state': self.state,
+                'default_track_mode': self.default_track_mode,
+                'is_mo_override': self.is_mo_override,
+                'mo_id': self.mo_id.id if self.mo_id else False,
+                'mo_name': self.mo_id.name if self.mo_id else '',
+                'is_structure_locked': self.is_structure_locked,
+            },
+            'nodes': [
+                {
+                    'id': n.id,
+                    'code': n.code,
+                    'name': n.name,
+                    'sequence': n.sequence,
+                    'node_type': n.node_type,
+                    'track_mode': n.track_mode,
+                    'report_mode': n.report_mode,
+                    'gate_policy': n.gate_policy,
+                    'workcenter_ids': n.workcenter_ids.ids,
+                    'is_panel_split': n.is_panel_split,
+                    'min_stay_minutes': n.min_stay_minutes,
+                    'max_rework_count': n.max_rework_count,
+                    'piece_unit_price': n.piece_unit_price,
+                    'pos_x': n.pos_x,
+                    'pos_y': n.pos_y,
+                    'is_locked': n.is_locked,
+                }
+                for n in nodes
+            ],
+            'edges': [
+                {
+                    'id': e.id,
+                    'from_node_id': e.from_node_id.id,
+                    'to_node_id': e.to_node_id.id,
+                    'condition_type': e.condition_type,
+                    'sample_rate': e.sample_rate,
+                    'is_dynamic_return': e.is_dynamic_return,
+                    'priority': e.priority,
+                    'is_locked': e.is_locked,
+                }
+                for e in self.edge_ids.sorted(lambda e: (e.priority, e.id))
+            ],
+            'workcenters': workcenters,
+            'operation_templates': templates,
+        }
+
+    def _auto_layout_nodes(self):
+        """Compute clean left-to-right layered positions using BFS from start nodes."""
+        self.ensure_one()
+        nodes = self.node_ids.sorted(lambda n: (n.sequence, n.id))
+        if not nodes:
+            return
+        start_nodes = self._get_start_nodes()
+        levels = {}
+        queue = deque([(n.id, 0) for n in start_nodes])
+        for n in start_nodes:
+            levels[n.id] = 0
+        outgoing = {}
+        for edge in self.edge_ids.sorted(lambda e: (e.priority, e.id)):
+            outgoing.setdefault(edge.from_node_id.id, []).append(edge)
+        while queue:
+            nid, lvl = queue.popleft()
+            for edge in outgoing.get(nid, []):
+                if edge.is_dynamic_return:
+                    continue
+                tid = edge.to_node_id.id
+                if tid not in levels:
+                    levels[tid] = lvl + 1
+                    queue.append((tid, lvl + 1))
+        max_lvl = max(levels.values(), default=0)
+        for n in nodes:
+            if n.id not in levels:
+                max_lvl += 1
+                levels[n.id] = max_lvl
+        by_level = {}
+        for n in nodes:
+            by_level.setdefault(levels[n.id], []).append(n)
+        for lvl, lvl_nodes in by_level.items():
+            for row_idx, node in enumerate(lvl_nodes):
+                node.write({
+                    'pos_x': 60.0 + lvl * 280.0,
+                    'pos_y': 80.0 + row_idx * 150.0,
+                })
+
+    def action_auto_layout_dag(self):
+        self.ensure_one()
+        self._auto_layout_nodes()
+        return self.get_dag_graph_data()
+
+    def save_dag_positions(self, positions):
+        """Batch persist dragged node coordinates: {str(node_id): {'pos_x': x, 'pos_y': y}}."""
+        self.ensure_one()
+        node_map = {n.id: n for n in self.node_ids}
+        for nid_str, pos in (positions or {}).items():
+            node = node_map.get(int(nid_str))
+            if node and isinstance(pos, dict):
+                node.write({
+                    'pos_x': float(pos.get('pos_x', node.pos_x)),
+                    'pos_y': float(pos.get('pos_y', node.pos_y)),
+                })
+        return True
+
+    def create_dag_node(self, vals):
+        self.ensure_one()
+        vals = vals or {}
+        allowed = {
+            'code', 'name', 'node_type', 'track_mode', 'gate_policy',
+            'is_panel_split', 'min_stay_minutes', 'max_rework_count',
+            'piece_unit_price', 'pos_x', 'pos_y', 'sequence', 'template_id',
+        }
+        clean = {}
+        template_id = vals.get('template_id')
+        if template_id:
+            tpl = self.env['mes.operation.template'].browse(int(template_id)).exists()
+            if tpl:
+                clean = tpl._prepare_route_node_vals(self)
+        for k, v in vals.items():
+            if k in allowed and k != 'template_id':
+                clean[k] = v
+        clean['route_id'] = self.id
+        if not clean.get('code'):
+            existing_codes = set(self.node_ids.mapped('code'))
+            idx = len(self.node_ids) + 1
+            while f'OP-{idx:02d}' in existing_codes:
+                idx += 1
+            clean['code'] = f'OP-{idx:02d}'
+        if not clean.get('name'):
+            clean['name'] = clean['code']
+        if 'sequence' not in clean:
+            clean['sequence'] = (max(self.node_ids.mapped('sequence'), default=0) + 10)
+        if 'workcenter_ids' in vals:
+            clean['workcenter_ids'] = [(6, 0, [int(i) for i in vals['workcenter_ids']])]
+        node = self.env['mes.route.node'].create(clean)
+        return {'node_id': node.id, 'graph': self.get_dag_graph_data()}
+
+    def update_dag_node(self, node_id, vals):
+        self.ensure_one()
+        node = self.node_ids.filtered(lambda n: n.id == int(node_id))
+        if not node:
+            raise UserError(_('Node not found in this route.'))
+        allowed = {
+            'code', 'name', 'node_type', 'track_mode', 'gate_policy',
+            'is_panel_split', 'min_stay_minutes', 'max_rework_count',
+            'piece_unit_price', 'pos_x', 'pos_y', 'sequence',
+        }
+        clean = {k: v for k, v in (vals or {}).items() if k in allowed}
+        if 'workcenter_ids' in (vals or {}):
+            clean['workcenter_ids'] = [(6, 0, [int(i) for i in vals['workcenter_ids']])]
+        if clean:
+            node.write(clean)
+        return self.get_dag_graph_data()
+
+    def delete_dag_node(self, node_id):
+        self.ensure_one()
+        node = self.node_ids.filtered(lambda n: n.id == int(node_id))
+        if node:
+            node.unlink()
+        return self.get_dag_graph_data()
+
+    def create_dag_edge(self, vals):
+        self.ensure_one()
+        clean = {
+            'route_id': self.id,
+            'from_node_id': int(vals['from_node_id']),
+            'to_node_id': int(vals['to_node_id']),
+            'condition_type': vals.get('condition_type', 'pass'),
+            'sample_rate': int(vals.get('sample_rate', 0) or 0),
+            'is_dynamic_return': bool(vals.get('is_dynamic_return', False)),
+            'priority': int(vals.get('priority', 10) or 10),
+        }
+        edge = self.env['mes.route.edge'].create(clean)
+        return {'edge_id': edge.id, 'graph': self.get_dag_graph_data()}
+
+    def create_dag_node_and_edge(self, from_node_id, node_vals, edge_vals=None):
+        """Atomically create a downstream node (from template or ad-hoc) and connect an edge to it."""
+        self.ensure_one()
+        from_node = self.node_ids.filtered(lambda n: n.id == int(from_node_id))
+        if not from_node:
+            raise UserError(_('Source node not found in this route.'))
+        node_res = self.create_dag_node(node_vals or {})
+        new_node_id = node_res['node_id']
+        e_vals = dict(edge_vals or {})
+        e_vals['from_node_id'] = from_node.id
+        e_vals['to_node_id'] = new_node_id
+        edge_res = self.create_dag_edge(e_vals)
+        return {
+            'node_id': new_node_id,
+            'edge_id': edge_res['edge_id'],
+            'graph': edge_res['graph'],
+        }
+
+    def update_dag_edge(self, edge_id, vals):
+        self.ensure_one()
+        edge = self.edge_ids.filtered(lambda e: e.id == int(edge_id))
+        if not edge:
+            raise UserError(_('Edge not found in this route.'))
+        allowed = {'condition_type', 'sample_rate', 'is_dynamic_return', 'priority'}
+        clean = {k: v for k, v in (vals or {}).items() if k in allowed}
+        if clean:
+            edge.write(clean)
+        return self.get_dag_graph_data()
+
+    def delete_dag_edge(self, edge_id):
+        self.ensure_one()
+        edge = self.edge_ids.filtered(lambda e: e.id == int(edge_id))
+        if edge:
+            edge.unlink()
+        return self.get_dag_graph_data()
+
+    def _get_start_nodes(self):
+        self.ensure_one()
+        start_nodes = self.node_ids.filtered(lambda n: n.node_type == 'start')
+        if not start_nodes and self.node_ids:
+            start_nodes = self.node_ids.sorted(lambda n: (n.sequence, n.id))[:1]
+        return start_nodes
+
+    def _get_terminal_nodes(self):
+        """Return terminal process nodes (no outgoing 'pass' edge), excluding isolated repair nodes."""
+        self.ensure_one()
+        if not self.node_ids:
+            return self.env['mes.route.node']
+        pass_from_ids = set(
+            self.edge_ids.filtered(lambda e: e.condition_type == 'pass').mapped('from_node_id').ids
+        )
+        non_repair_terminals = self.node_ids.filtered(
+            lambda n: n.id not in pass_from_ids and n.node_type != 'repair'
+        )
+        if not non_repair_terminals:
+            return self.env['mes.route.node']
+        start_nodes = self._get_start_nodes()
+        reachable_ids = set(start_nodes.ids)
+        queue = deque(start_nodes)
+        while queue:
+            curr = queue.popleft()
+            for edge in curr.outgoing_edge_ids.filtered(lambda e: not e.is_dynamic_return):
+                nxt = edge.to_node_id
+                if nxt.id not in reachable_ids and nxt.node_type != 'repair':
+                    reachable_ids.add(nxt.id)
+                    queue.append(nxt)
+        reachable_terminals = non_repair_terminals.filtered(lambda n: n.id in reachable_ids)
+        return reachable_terminals or non_repair_terminals
+
+
+class MesRouteNode(models.Model):
+    _name = 'mes.route.node'
+    _description = 'MES Route Process Node'
+    _order = 'sequence, id'
+
+    _route_code_uniq = models.Constraint(
+        'unique (route_id, code)',
+        'Node code must be unique within a route.',
+    )
+
+    route_id = fields.Many2one(
+        'mes.route',
+        string='Route',
+        required=True,
+        ondelete='cascade',
+        index=True,
+    )
+    sequence = fields.Integer(string='Sequence', default=10, required=True)
+    template_id = fields.Many2one(
+        'mes.operation.template',
+        string='Operation Template',
+        ondelete='set null',
+        help='Optional standard operation template to pre-fill defaults.',
+    )
+    code = fields.Char(string='Node Code', required=True)
+    name = fields.Char(string='Node Name', required=True)
+    node_type = fields.Selection(
+        [
+            ('start', 'Start'),
+            ('normal', 'Normal Operation'),
+            ('inspect', 'Inspection / Test'),
+            ('repair', 'Repair'),
+            ('sample', 'Sampling'),
+            ('pack', 'Packing'),
+        ],
+        string='Node Type',
+        default='normal',
+        required=True,
+    )
+    track_mode = fields.Selection(
+        [
+            ('sn_pass', 'SN Pass Tracking'),
+            ('lot_pass', 'Lot / Flow Card Pass'),
+            ('batch_report', 'Batch Quantity Report'),
+        ],
+        string='Tracking Mode',
+        compute='_compute_track_mode',
+        store=True,
+        precompute=True,
+        readonly=False,
+        required=True,
+    )
+    report_mode = fields.Selection(
+        [
+            ('auto_from_pass', 'Auto Summary from Pass Logs'),
+            ('manual_batch', 'Manual Batch Report'),
+        ],
+        string='Work Report Mode',
+        compute='_compute_report_mode',
+        store=True,
+        precompute=True,
+        readonly=False,
+        required=True,
+    )
+    gate_policy = fields.Selection(
+        [
+            ('quota_check', 'Quota Waterline Check'),
+            ('no_block', 'No Block (Verify on MO Close)'),
+        ],
+        string='Batch Gate Policy',
+        default='quota_check',
+        required=True,
+        help='Applies when track_mode is batch_report between SN pass nodes.',
+    )
+    workcenter_ids = fields.Many2many(
+        'mrp.workcenter',
+        'mes_route_node_workcenter_rel',
+        'node_id',
+        'workcenter_id',
+        string='Allowed Work Centers',
+    )
+    is_panel_split = fields.Boolean(
+        string='Panel Split Station',
+        help='If checked, passing a panel at this node splits it so child PCBAs continue individually.',
+    )
+    min_stay_minutes = fields.Integer(
+        string='Minimum Stay (Minutes)',
+        default=0,
+        help='Minimum dwell time required (e.g. aging chamber check-in to check-out).',
+    )
+    max_rework_count = fields.Integer(
+        string='Max Rework Count',
+        default=3,
+        help='Maximum repair/rework cycles allowed before mandatory scrap review.',
+    )
+    piece_unit_price = fields.Float(
+        string='Piece Unit Price',
+        digits='Product Price',
+        default=0.0,
+        help='Piece-rate unit price paid per qualified piece completed at this node '
+             '(brought into work report lines for piece-rate payroll).',
+    )
+    pos_x = fields.Float(string='Canvas X', default=0.0)
+    pos_y = fields.Float(string='Canvas Y', default=0.0)
+    source_node_id = fields.Many2one(
+        'mes.route.node',
+        string='Source Node',
+        readonly=True,
+        ondelete='set null',
+        copy=False,
+        help='Original node from which this node was cloned during versioning or MO override.',
+    )
+    is_locked = fields.Boolean(
+        string='Locked',
+        compute='_compute_is_locked',
+        help='Locked when the standard route is active/referenced, or when this MO node already has shopfloor execution records.',
+    )
+    outgoing_edge_ids = fields.One2many('mes.route.edge', 'from_node_id', string='Outgoing Edges')
+    incoming_edge_ids = fields.One2many('mes.route.edge', 'to_node_id', string='Incoming Edges')
+
+    @api.model
+    def _get_executed_node_ids_by_mo(self, mo_ids):
+        """Return {mo_id: set(node_id)} for nodes with any shopfloor execution/WIP records on those MOs."""
+        result = {}
+        if not mo_ids:
+            return result
+
+        def _collect(model_name, domain, node_field):
+            groups = self.env[model_name].sudo()._read_group(domain, ['mo_id', node_field])
+            for mo, node in groups:
+                if mo and node:
+                    result.setdefault(mo.id, set()).add(node.id)
+
+        _collect('mes.pass.log', [('mo_id', 'in', mo_ids)], 'node_id')
+        _collect('mes.work.report', [('mo_id', 'in', mo_ids), ('state', '!=', 'cancelled')], 'node_id')
+        _collect('mes.test.record', [('mo_id', 'in', mo_ids)], 'node_id')
+        _collect('mes.unit', [('mo_id', 'in', mo_ids), ('current_node_id', '!=', False)], 'current_node_id')
+        _collect('mes.unit', [('mo_id', 'in', mo_ids), ('return_node_id', '!=', False)], 'return_node_id')
+        _collect('mes.repair.order', [('mo_id', 'in', mo_ids), ('trigger_node_id', '!=', False)], 'trigger_node_id')
+        _collect('mes.repair.order', [('mo_id', 'in', mo_ids), ('return_node_id', '!=', False)], 'return_node_id')
+        return result
+
+    @api.depends('route_id.is_structure_locked', 'route_id.is_mo_override', 'route_id.mo_id')
+    def _compute_is_locked(self):
+        mo_nodes = self.filtered(
+            lambda n: n.route_id.is_mo_override and n.route_id.mo_id and not n.route_id.is_structure_locked
+        )
+        executed_by_mo = self._get_executed_node_ids_by_mo(mo_nodes.mapped('route_id.mo_id').ids) if mo_nodes else {}
+        for node in self:
+            route = node.route_id
+            if not route:
+                node.is_locked = False
+            elif route.is_structure_locked:
+                node.is_locked = True
+            elif route.is_mo_override and route.mo_id:
+                node.is_locked = node.id in executed_by_mo.get(route.mo_id.id, set())
+            else:
+                node.is_locked = False
+
+    def _check_not_locked(self, action_label):
+        locked_nodes = self.filtered('is_locked')
+        if not locked_nodes:
+            return
+        node = locked_nodes[0]
+        if node.route_id.is_mo_override:
+            if node.route_id.is_structure_locked:
+                raise UserError(_(
+                    'Cannot %(action)s node %(node)s because Manufacturing Order %(mo)s is already closed/cancelled.',
+                    action=action_label,
+                    node=node.display_name,
+                    mo=node.route_id.mo_id.name,
+                ))
+            raise UserError(_(
+                'Cannot %(action)s node %(node)s because it already has pass logs, work reports, repair orders, '
+                'or active units on Manufacturing Order %(mo)s.',
+                action=action_label,
+                node=node.display_name,
+                mo=node.route_id.mo_id.name,
+            ))
+        raise UserError(_(
+            'Cannot %(action)s node %(node)s because standard route %(route)s is locked. '
+            'Please create a new version instead.',
+            action=action_label,
+            node=node.display_name,
+            route=node.route_id.display_name,
+        ))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not (self.env.context.get('mes_skip_route_lock') or self.env.context.get('install_mode')):
+            route_ids = {vals['route_id'] for vals in vals_list if vals.get('route_id')}
+            locked_routes = self.env['mes.route'].browse(list(route_ids)).filtered('is_structure_locked')
+            if locked_routes:
+                route = locked_routes[0]
+                raise UserError(_(
+                    'Cannot add process nodes to locked route %s. Create a new version or customize an MO route instead.',
+                    route.display_name,
+                ))
+        nodes = super().create(vals_list)
+        nodes.mapped('route_id')._sync_mo_wip_routing()
+        return nodes
+
+    def write(self, vals):
+        skip_lock = self.env.context.get('mes_skip_route_lock') or self.env.context.get('install_mode')
+        if not skip_lock and not (set(vals.keys()) <= _POSITION_ONLY_FIELDS):
+            self._check_not_locked(_('modify'))
+        res = super().write(vals)
+        if set(vals.keys()) & _NODE_ROUTING_FIELDS:
+            self.mapped('route_id')._sync_mo_wip_routing()
+        return res
+
+    def unlink(self):
+        if not (self.env.context.get('mes_skip_route_lock') or self.env.context.get('install_mode')):
+            self._check_not_locked(_('delete'))
+        routes = self.mapped('route_id')
+        res = super().unlink()
+        routes._sync_mo_wip_routing()
+        return res
+
+    @api.onchange('template_id')
+    def _onchange_template_id(self):
+        if self.template_id:
+            tpl = self.template_id
+            self.code = tpl.code
+            self.name = tpl.name
+            self.node_type = tpl.node_type
+            self.track_mode = tpl.track_mode
+            self.gate_policy = tpl.gate_policy
+            self.workcenter_ids = tpl.workcenter_ids
+            self.is_panel_split = tpl.is_panel_split
+            self.min_stay_minutes = tpl.min_stay_minutes
+            self.max_rework_count = tpl.max_rework_count
+
+    @api.depends('route_id.default_track_mode')
+    def _compute_track_mode(self):
+        for node in self:
+            if not node.track_mode:
+                node.track_mode = node.route_id.default_track_mode or 'sn_pass'
+
+    @api.depends('track_mode')
+    def _compute_report_mode(self):
+        for node in self:
+            node.report_mode = 'manual_batch' if node.track_mode == 'batch_report' else 'auto_from_pass'
+
+    def _resolve_next_sn_nodes(self, condition='pass', unit=None):
+        """Evaluate outgoing edges from this node and penetrate any intermediate batch_report nodes."""
+        self.ensure_one()
+        edges = self.outgoing_edge_ids.sorted(lambda e: (e.priority, e.id))
+        matched_targets = self.env['mes.route.node']
+
+        if condition == 'pass':
+            sample_edges = edges.filtered(lambda e: e.condition_type == 'sample')
+            for edge in sample_edges:
+                if edge._should_trigger_sample(unit):
+                    matched_targets |= edge.to_node_id
+                    break
+            if not matched_targets:
+                pass_edges = edges.filtered(lambda e: e.condition_type == 'pass')
+                matched_targets |= pass_edges.mapped('to_node_id')
+        elif condition == 'fail':
+            if unit and self.max_rework_count and unit.repair_count >= self.max_rework_count:
+                limit_edges = edges.filtered(lambda e: e.condition_type == 'rework_limit')
+                if limit_edges:
+                    matched_targets |= limit_edges.mapped('to_node_id')
+            if not matched_targets:
+                fail_edges = edges.filtered(lambda e: e.condition_type == 'fail')
+                matched_targets |= fail_edges.mapped('to_node_id')
+        elif condition == 'rework_limit':
+            limit_edges = edges.filtered(lambda e: e.condition_type == 'rework_limit')
+            matched_targets |= limit_edges.mapped('to_node_id')
+
+        # Penetrate batch_report nodes along pass edges to find downstream sn_pass nodes
+        resolved = self.env['mes.route.node']
+        visited = set()
+        queue = deque(matched_targets)
+        while queue:
+            target = queue.popleft()
+            if target.id in visited:
+                continue
+            visited.add(target.id)
+            if target.track_mode == 'batch_report':
+                next_edges = target.outgoing_edge_ids.filtered(
+                    lambda e: e.condition_type == 'pass'
+                ).sorted(lambda e: (e.priority, e.id))
+                for edge in next_edges:
+                    queue.append(edge.to_node_id)
+            else:
+                resolved |= target
+        return resolved
+
+    def _get_upstream_batch_gate_nodes(self):
+        """Find upstream batch_report nodes with quota_check policy directly preceding this sn_pass / lot_pass node."""
+        self.ensure_one()
+        gates = self.env['mes.route.node']
+        visited = set()
+        queue = deque(
+            self.incoming_edge_ids.filtered(lambda e: e.condition_type == 'pass').mapped('from_node_id')
+        )
+        while queue:
+            src = queue.popleft()
+            if src.id in visited:
+                continue
+            visited.add(src.id)
+            if src.track_mode == 'batch_report':
+                if src.gate_policy == 'quota_check':
+                    gates |= src
+                for edge in src.incoming_edge_ids.filtered(lambda e: e.condition_type == 'pass'):
+                    queue.append(edge.from_node_id)
+        return gates
+
+    def _get_confirmed_good_qty(self, mo):
+        """Total confirmed good quantity (normal + rework) reported on this node for an MO."""
+        self.ensure_one()
+        reports = self.env['mes.work.report'].search([
+            ('mo_id', '=', mo.id),
+            ('node_id', '=', self.id),
+            ('state', '=', 'confirmed'),
+        ])
+        return sum(reports.mapped('qty_good'))
+
+    def _check_upstream_batch_gates(self, mo, incoming_qty=1):
+        """Enforce quota_check waterline on upstream batch_report nodes before allowing SN or Lot pass here."""
+        self.ensure_one()
+        if not mo or self.track_mode not in ('sn_pass', 'lot_pass'):
+            return
+        gate_nodes = self._get_upstream_batch_gate_nodes()
+        if not gate_nodes:
+            return
+        # Sum passed good qty across non-panel pass logs on this MO and node (fallback 1.0 for legacy logs)
+        passed_logs = self.env['mes.pass.log'].search([
+            ('mo_id', '=', mo.id),
+            ('node_id', '=', self.id),
+            ('result', '=', 'pass'),
+            ('unit_id.unit_type', '!=', 'panel'),
+        ])
+        already_passed = sum((log.qty_good if log.qty_good > 0 else 1.0) for log in passed_logs)
+        needed_qty = already_passed + incoming_qty
+        for gate in gate_nodes:
+            reported_good = gate._get_confirmed_good_qty(mo)
+            if reported_good < needed_qty:
+                raise UserError(_(
+                    'Waterline gate blocked at %(node)s: upstream batch node %(gate)s has only '
+                    '%(reported)s confirmed good qty, but %(needed)s units would pass %(node)s.',
+                    node=self.name,
+                    gate=gate.name,
+                    reported=reported_good,
+                    needed=needed_qty,
+                ))
+
+
+class MesRouteEdge(models.Model):
+    _name = 'mes.route.edge'
+    _description = 'MES Route Directed Edge'
+    _order = 'priority, id'
+
+    route_id = fields.Many2one(
+        'mes.route',
+        string='Route',
+        required=True,
+        ondelete='cascade',
+        index=True,
+    )
+    from_node_id = fields.Many2one(
+        'mes.route.node',
+        string='From Node',
+        required=True,
+        ondelete='cascade',
+        domain="[('route_id', '=', route_id)]",
+    )
+    to_node_id = fields.Many2one(
+        'mes.route.node',
+        string='To Node',
+        required=True,
+        ondelete='cascade',
+        domain="[('route_id', '=', route_id)]",
+    )
+    condition_type = fields.Selection(
+        [
+            ('pass', 'PASS'),
+            ('fail', 'NG / FAIL'),
+            ('sample', 'Sampling'),
+            ('rework_limit', 'Rework Limit Exceeded'),
+        ],
+        string='Condition',
+        default='pass',
+        required=True,
+    )
+    sample_rate = fields.Integer(
+        string='Sample Interval (1 in N)',
+        default=0,
+        help='For Sampling edges: route 1 out of every N passed units to this branch.',
+    )
+    is_dynamic_return = fields.Boolean(
+        string='Dynamic Return to Trigger Node',
+        help='When leaving a repair node, dynamically return to the test node that triggered NG.',
+    )
+    priority = fields.Integer(string='Priority', default=10, required=True)
+    is_locked = fields.Boolean(
+        string='Locked',
+        compute='_compute_is_locked',
+        help='Locked when the standard route is locked, or on an MO override route when the target node already has execution history.',
+    )
+
+    @api.depends('route_id.is_structure_locked', 'route_id.is_mo_override', 'to_node_id.is_locked')
+    def _compute_is_locked(self):
+        for edge in self:
+            route = edge.route_id
+            if not route:
+                edge.is_locked = False
+            elif route.is_structure_locked:
+                edge.is_locked = True
+            elif route.is_mo_override:
+                edge.is_locked = bool(edge.to_node_id.is_locked)
+            else:
+                edge.is_locked = False
+
+    def _check_not_locked(self, action_label):
+        locked_edges = self.filtered('is_locked')
+        if not locked_edges:
+            return
+        edge = locked_edges[0]
+        if edge.route_id.is_mo_override:
+            if edge.route_id.is_structure_locked:
+                raise UserError(_(
+                    'Cannot %(action)s edge because Manufacturing Order %(mo)s is already closed/cancelled.',
+                    action=action_label,
+                    mo=edge.route_id.mo_id.name,
+                ))
+            raise UserError(_(
+                'Cannot %(action)s edge into node %(node)s because %(node)s already has execution records on MO %(mo)s.',
+                action=action_label,
+                node=edge.to_node_id.display_name,
+                mo=edge.route_id.mo_id.name,
+            ))
+        raise UserError(_(
+            'Cannot %(action)s edge because standard route %(route)s is locked. Please create a new version instead.',
+            action=action_label,
+            route=edge.route_id.display_name,
+        ))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not (self.env.context.get('mes_skip_route_lock') or self.env.context.get('install_mode')):
+            route_ids = {vals['route_id'] for vals in vals_list if vals.get('route_id')}
+            routes_by_id = {r.id: r for r in self.env['mes.route'].browse(list(route_ids))}
+            to_node_ids = {vals['to_node_id'] for vals in vals_list if vals.get('to_node_id')}
+            nodes_by_id = {n.id: n for n in self.env['mes.route.node'].browse(list(to_node_ids))}
+            for vals in vals_list:
+                route = routes_by_id.get(vals.get('route_id'))
+                if route and route.is_structure_locked:
+                    raise UserError(_(
+                        'Cannot add edges to locked route %s. Create a new version or customize an MO route instead.',
+                        route.display_name,
+                    ))
+                if route and route.is_mo_override and vals.get('condition_type', 'pass') == 'pass':
+                    to_node = nodes_by_id.get(vals.get('to_node_id'))
+                    if to_node and to_node.is_locked:
+                        raise UserError(_(
+                            'Cannot add a PASS edge targeting already-executed node %(node)s on MO %(mo)s.',
+                            node=to_node.display_name,
+                            mo=route.mo_id.name,
+                        ))
+        edges = super().create(vals_list)
+        edges.mapped('route_id')._sync_mo_wip_routing()
+        return edges
+
+    def write(self, vals):
+        if not (self.env.context.get('mes_skip_route_lock') or self.env.context.get('install_mode')):
+            self._check_not_locked(_('modify'))
+            if 'to_node_id' in vals and vals['to_node_id']:
+                new_to_node = self.env['mes.route.node'].browse(vals['to_node_id'])
+                for edge in self:
+                    cond = vals.get('condition_type', edge.condition_type)
+                    if edge.route_id.is_mo_override and cond == 'pass' and new_to_node.is_locked:
+                        raise UserError(_(
+                            'Cannot redirect a PASS edge to already-executed node %(node)s on MO %(mo)s.',
+                            node=new_to_node.display_name,
+                            mo=edge.route_id.mo_id.name,
+                        ))
+        res = super().write(vals)
+        self.mapped('route_id')._sync_mo_wip_routing()
+        return res
+
+    def unlink(self):
+        if not (self.env.context.get('mes_skip_route_lock') or self.env.context.get('install_mode')):
+            self._check_not_locked(_('delete'))
+        routes = self.mapped('route_id')
+        res = super().unlink()
+        routes._sync_mo_wip_routing()
+        return res
+
+    @api.constrains('from_node_id', 'to_node_id', 'route_id')
+    def _check_nodes_same_route(self):
+        for edge in self:
+            if edge.from_node_id.route_id != edge.route_id or edge.to_node_id.route_id != edge.route_id:
+                raise ValidationError(_('Edge endpoints must belong to the same MES route.'))
+            if edge.from_node_id == edge.to_node_id:
+                raise ValidationError(_('Edge cannot connect a node to itself.'))
+
+    def _should_trigger_sample(self, unit):
+        self.ensure_one()
+        if self.condition_type != 'sample' or self.sample_rate <= 0 or not unit:
+            return False
+        passed_count = self.env['mes.pass.log'].search_count([
+            ('mo_id', '=', unit.mo_id.id),
+            ('node_id', '=', self.from_node_id.id),
+            ('result', '=', 'pass'),
+            ('unit_id.unit_type', '!=', 'panel'),
+        ])
+        return passed_count > 0 and (passed_count % self.sample_rate == 0)

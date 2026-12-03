@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="mes_smt.PdaSmtFeedApp">
+        <div class="row g-3">
+            <div class="col-12 col-lg-7">
+                <div class="o_mes_pda_card p-3">
+                    <div class="btn-group w-100 mb-3" role="group">
+                        <button type="button"
+                                t-attf-class="btn o_mes_pda_btn_lg {{ this.state.feedMode === 'reel' ? 'btn-success' : 'btn-outline-success' }}"
+                                t-on-click="() => this.setFeedMode('reel')">
+                            SMT Reel Load
+                        </button>
+                        <button type="button"
+                                t-attf-class="btn o_mes_pda_btn_lg {{ this.state.feedMode === 'batch' ? 'btn-success' : 'btn-outline-success' }}"
+                                t-on-click="() => this.setFeedMode('batch')">
+                            DIP Batch Load
+                        </button>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label fw-semibold small mb-1">Work Center / Station</label>
+                            <select class="form-select"
+                                    t-att-value="this.state.selectedWorkcenterId"
+                                    t-on-change="this.onSelectWorkcenter">
+                                <t t-foreach="this.state.workcenters" t-as="wc" t-key="wc.id">
+                                    <option t-att-value="wc.id" t-att-selected="wc.id === this.state.selectedWorkcenterId">
+                                        <t t-out="wc.station_code ? '[' + wc.station_code + '] ' + wc.name : wc.name"/>
+                                    </option>
+                                </t>
+                            </select>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label fw-semibold small mb-1">Manufacturing Order</label>
+                            <select class="form-select"
+                                    t-att-value="this.state.selectedMoId"
+                                    t-on-change="this.onSelectMo">
+                                <t t-foreach="this.state.mos" t-as="mo" t-key="mo.id">
+                                    <option t-att-value="mo.id" t-att-selected="mo.id === this.state.selectedMoId">
+                                        <t t-out="mo.name + (mo.origin ? ' / ' + mo.origin : '')"/>
+                                    </option>
+                                </t>
+                            </select>
+                        </div>
+                        <div t-if="this.state.feedMode === 'reel'" class="col-12">
+                            <label class="form-label fw-semibold small mb-1">Active SMT Program</label>
+                            <select class="form-select"
+                                    t-att-value="this.state.selectedProgramId"
+                                    t-on-change="this.onSelectProgram">
+                                <t t-foreach="this.state.programs" t-as="p" t-key="p.id">
+                                    <option t-att-value="p.id" t-att-selected="p.id === this.state.selectedProgramId">
+                                        <t t-out="'[' + p.code + '] ' + p.name"/>
+                                    </option>
+                                </t>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div t-if="this.state.feedMode === 'reel'" class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold small mb-1">1. Slot No.</label>
+                            <input type="text"
+                                   class="form-control o_mes_pda_scan_input"
+                                   placeholder="e.g. B01"
+                                   t-att-inputmode="this.props.scannerMode ? 'none' : 'text'"
+                                   t-ref="slotInputRef"
+                                   t-model="this.state.slotNo"
+                                   t-att-disabled="this.state.busy"
+                                   t-on-keydown="this.onSlotKeydown"/>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold small mb-1">Feeder Barcode (Opt.)</label>
+                            <input type="text"
+                                   class="form-control o_mes_pda_scan_input"
+                                   placeholder="e.g. FD-B01"
+                                   t-att-inputmode="this.props.scannerMode ? 'none' : 'text'"
+                                   t-model="this.state.feederCode"
+                                   t-att-disabled="this.state.busy"/>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small mb-1">
+                            <t t-if="this.state.feedMode === 'reel'">2. Scan Reel / Lot Barcode</t>
+                            <t t-else="">Scan DIP Batch / Bag Barcode</t>
+                        </label>
+                        <div class="input-group">
+                            <input type="text"
+                                   class="form-control o_mes_pda_scan_input"
+                                   placeholder="Scan reel or lot barcode and press Enter..."
+                                   t-att-inputmode="this.props.scannerMode ? 'none' : 'text'"
+                                   t-ref="lotInputRef"
+                                   t-model="this.state.lotBarcode"
+                                   t-att-disabled="this.state.busy"
+                                   t-on-keydown="this.onLotKeydown"/>
+                            <button type="button"
+                                    class="btn btn-success px-4 o_mes_pda_btn_lg"
+                                    t-att-disabled="this.state.busy"
+                                    t-on-click="this.submitLoad">
+                                Load
+                            </button>
+                        </div>
+                    </div>
+
+                    <div t-attf-class="o_mes_pda_banner o_mes_pda_banner_{{ this.state.bannerStatus }}">
+                        <div class="fs-5 fw-bold" t-out="this.state.bannerTitle"/>
+                        <div class="small mt-1" t-out="this.state.bannerDetail"/>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-5">
+                <div t-if="this.state.feedMode === 'reel'" class="o_mes_pda_card p-3 mb-3">
+                    <h6 class="fw-bold mb-2">Program Slot Coverage</h6>
+                    <div class="list-group list-group-flush">
+                        <t t-foreach="this.getSlotStatusRows()" t-as="row" t-key="row.id">
+                            <div class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                                <div class="flex-grow-1">
+                                    <button type="button"
+                                            class="btn btn-link p-0 fw-bold text-decoration-none me-2"
+                                            t-on-click="() => this.pickSlot(row.slot_no)">
+                                        <t t-out="row.slot_no"/>
+                                    </button>
+                                    <span t-if="row.loaded_feed" class="badge bg-success">Loaded</span>
+                                    <span t-else="" class="badge bg-secondary">Empty</span>
+                                    <div class="small text-muted" t-out="row.expected_product"/>
+                                    <div t-if="row.loaded_feed" class="small fw-semibold text-success">
+                                        <t t-out="row.loaded_feed.lot_name"/>
+                                        <span t-if="row.loaded_feed.vendor_lot" class="text-muted ms-1">
+                                            (<t t-out="row.loaded_feed.vendor_lot"/>)
+                                        </span>
+                                    </div>
+                                </div>
+                                <button t-if="row.loaded_feed"
+                                        type="button"
+                                        class="btn btn-sm btn-outline-danger flex-shrink-0"
+                                        t-att-disabled="this.state.busy"
+                                        t-on-click="() => this.unloadFeed(row.loaded_feed.id)">
+                                    Unload
+                                </button>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+
+                <div class="o_mes_pda_card p-3">
+                    <h6 class="fw-bold mb-2">Active Station Feeds</h6>
+                    <div class="list-group list-group-flush">
+                        <div t-if="!this.state.activeFeeds.length" class="text-muted small py-2">
+                            No active material loaded on this station.
+                        </div>
+                        <t t-foreach="this.state.activeFeeds" t-as="f" t-key="f.id">
+                            <div class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                                <div>
+                                    <div class="fw-semibold small">
+                                        <span t-if="f.slot_no" class="badge bg-primary me-1" t-out="f.slot_no"/>
+                                        <t t-out="f.lot_name"/>
+                                    </div>
+                                    <div class="small text-muted" t-out="f.product_name"/>
+                                </div>
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger flex-shrink-0"
+                                        t-att-disabled="this.state.busy"
+                                        t-on-click="() => this.unloadFeed(f.id)">
+                                    Unload
+                                </button>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

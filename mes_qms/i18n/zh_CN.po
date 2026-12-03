@@ -1,0 +1,2088 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* mes_qms
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-27 23:18+0000\n"
+"PO-Revision-Date: 2026-11-27 23:18+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_ncr__disposition__sorting
+msgid "100% Sorting / Screening"
+msgstr "100% 全检 / 筛选"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_inspection.py:0
+msgid "3-code mismatch on SN(s): %s"
+msgstr "以下序列号存在三码不一致：%s"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__capa_note
+msgid "8D / CAPA Plan"
+msgstr "8D / CAPA 改善计划"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__capa_requested
+msgid "8D CAPA Triggered"
+msgstr "已触发 8D CAPA"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_ncr.py:0
+msgid "8D CAPA requested for NCR %s."
+msgstr "已针对不合格品报告 %s 发起 8D CAPA 流程。"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__sample_letter
+msgid "AQL Code Letter"
+msgstr "AQL 样本量字码"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__aql_plan_id
+msgid "AQL Plan"
+msgstr "AQL 抽样方案"
+
+#. module: mes_qms
+#: model_terms:ir.ui.view,arch_db:mes_qms.qms_inspection_view_form
+msgid "AQL Sampling & Defect Summary"
+msgstr "AQL 抽样与不良汇总"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__aql_plan_id
+#: model_terms:ir.ui.view,arch_db:mes_qms.qms_aql_plan_view_form
+msgid "AQL Sampling Plan"
+msgstr "AQL 抽样方案"
+
+#. module: mes_qms
+#: model:ir.actions.act_window,name:mes_qms.qms_aql_plan_action
+#: model:ir.ui.menu,name:mes_qms.mes_qms_menu_aql_plan
+#: model_terms:ir.ui.view,arch_db:mes_qms.qms_aql_plan_view_list
+msgid "AQL Sampling Plans"
+msgstr "AQL 抽样方案"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__strictness
+msgid "AQL Strictness"
+msgstr "AQL 严格度"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_aql_table__aql_value
+msgid "AQL Value"
+msgstr "AQL 值"
+
+#. module: mes_qms
+#: model:ir.model.constraint,message:mes_qms.constraint_qms_aql_plan_code_company_uniq
+msgid "AQL plan code must be unique per company."
+msgstr "同一公司内 AQL 方案编码必须唯一。"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_aql.py:0
+msgid "AQL values cannot be negative."
+msgstr "AQL 值不能为负数。"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_aql_table__ac
+msgid "Ac (Accept)"
+msgstr "Ac（接收数）"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__ac_cr
+msgid "Ac (CR)"
+msgstr "Ac（致命缺陷）"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__ac_ma
+msgid "Ac (MA)"
+msgstr "Ac（严重缺陷）"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__ac_mi
+msgid "Ac (MI)"
+msgstr "Ac（轻微缺陷）"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__message_needaction
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__message_needaction
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__message_needaction
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__message_needaction
+msgid "Action Needed"
+msgstr "需要处理"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_aql_plan__active
+#: model:ir.model.fields,field_description:mes_qms.field_qms_check_item_library__active
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__active
+msgid "Active"
+msgstr "启用"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__package_ids
+msgid "Affected Packages"
+msgstr "受影响的包装箱"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__name
+msgid "Alert Reference"
+msgstr "预警编号"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection_line__selection_options
+msgid "Allowed Options"
+msgstr "允许选项"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_mrp_workcenter__andon_consecutive_ng_limit
+msgid "Andon Consecutive NG Limit"
+msgstr "安灯连续不良上限"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_mrp_workcenter__andon_fpy_window
+msgid "Andon FPY Sliding Window"
+msgstr "安灯直通率滑动窗口"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_mrp_workcenter__andon_fpy_min_rate
+msgid "Andon Min FPY (%)"
+msgstr "安灯最低直通率（%）"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_check_item_library__category__appearance
+msgid "Appearance / Cosmetic"
+msgstr "外观检验"
+
+#. module: mes_qms
+#: model_terms:ir.ui.view,arch_db:mes_qms.qms_ncr_view_form
+msgid "Approve Disposition"
+msgstr "审批处置结论"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_ncr__state__approved
+msgid "Approved"
+msgstr "已批准"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__message_attachment_count
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__message_attachment_count
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__message_attachment_count
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__message_attachment_count
+msgid "Attachment Count"
+msgstr "附件数量"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection_line__attachment_ids
+msgid "Attachments / Curves"
+msgstr "附件 / 曲线图"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_check_item_library__auto_validator
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection_line__auto_validator
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec_item__auto_validator
+msgid "Auto Validator"
+msgstr "自动校验器"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_check_item_library__auto_validator__verify_3codes
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection_line__auto_validator__verify_3codes
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_spec_item__auto_validator__verify_3codes
+msgid "Auto Verify 3-Code Binding (SN / Nameplate / Carton)"
+msgstr "自动校验三码绑定（SN / 铭牌 / 外箱）"
+
+#. module: mes_qms
+#: model:ir.model.fields,help:mes_qms.field_mrp_workcenter__batch_yield_min_rate
+msgid ""
+"Auto-lock work center if a confirmed batch work report yield drops below "
+"this percentage (0 to disable)."
+msgstr "若已确认的批次报工良率低于此百分比，则自动锁定工作中心（设为 0 表示停用）。"
+
+#. module: mes_qms
+#: model:ir.model.fields,help:mes_qms.field_mrp_workcenter__andon_fpy_min_rate
+msgid ""
+"Auto-lock work center if sliding window FPY drops below this percentage."
+msgstr "若滑动窗口直通率（FPY）低于此百分比，则自动锁定工作中心。"
+
+#. module: mes_qms
+#: model:ir.model.fields,help:mes_qms.field_mrp_workcenter__andon_consecutive_ng_limit
+msgid ""
+"Auto-lock work center when consecutive NG units reach this threshold (0 to "
+"disable)."
+msgstr "当连续不良数量达到此阈值时自动锁定工作中心（设为 0 表示停用）。"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_extensions.py:0
+msgid "Auto-locked %(wc)s: %(count)s consecutive NG units detected."
+msgstr "已自动锁定 %(wc)s：检测到连续 %(count)s 件不良品。"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_extensions.py:0
+msgid ""
+"Auto-locked %(wc)s: batch report %(rep)s yield %(rate).1f%% < %(min).1f%%."
+msgstr "已自动锁定 %(wc)s：批次报工 %(rep)s 良率 %(rate).1f%% < %(min).1f%%。"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_extensions.py:0
+msgid ""
+"Auto-locked %(wc)s: sliding %(win)s-unit FPY is %(fpy).1f%% (< %(min).1f%%)."
+msgstr "已自动锁定 %(wc)s：最近 %(win)s 件滑动直通率（FPY）为 %(fpy).1f%%（< %(min).1f%%）。"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection_line__measured_avg
+msgid "Average Value"
+msgstr "平均值"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_mrp_workcenter__batch_yield_min_rate
+msgid "Batch Report Min Yield (%)"
+msgstr "批次报工最低良率（%）"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_andon_alert__trigger_rule__batch_yield
+msgid "Batch Report Yield Below Threshold"
+msgstr "批量报工良率低于阈值"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__product_category__qms_fg_qc_trigger_mode__before_inbound
+#: model:ir.model.fields.selection,name:mes_qms.selection__product_template__qms_fg_qc_trigger_mode__before_inbound
+#: model:ir.model.fields.selection,name:mes_qms.selection__res_company__qms_fg_qc_trigger_mode__before_inbound
+#: model:ir.model.fields.selection,name:mes_qms.selection__res_partner__qms_fg_qc_trigger_mode__before_inbound
+msgid "Before Inbound (FQC Only)"
+msgstr "入库前（仅 FQC）"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__product_category__qms_fg_qc_trigger_mode__before_shipment
+#: model:ir.model.fields.selection,name:mes_qms.selection__product_template__qms_fg_qc_trigger_mode__before_shipment
+#: model:ir.model.fields.selection,name:mes_qms.selection__res_company__qms_fg_qc_trigger_mode__before_shipment
+#: model:ir.model.fields.selection,name:mes_qms.selection__res_partner__qms_fg_qc_trigger_mode__before_shipment
+msgid "Before Shipment (OQC Only)"
+msgstr "出货前（仅 OQC）"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__product_category__qms_fg_qc_trigger_mode__both
+#: model:ir.model.fields.selection,name:mes_qms.selection__product_template__qms_fg_qc_trigger_mode__both
+#: model:ir.model.fields.selection,name:mes_qms.selection__res_company__qms_fg_qc_trigger_mode__both
+#: model:ir.model.fields.selection,name:mes_qms.selection__res_partner__qms_fg_qc_trigger_mode__both
+msgid "Both (FQC Before Inbound + OQC Before Shipment)"
+msgstr "双重管控（入库前 FQC + 出货前 OQC）"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_check_item_library__defect_level__cr
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection_line__defect_level__cr
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_spec_item__defect_level__cr
+msgid "CR (Critical)"
+msgstr "CR（致命缺陷）"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__cr_qty
+msgid "CR NG Qty"
+msgstr "致命缺陷不良数"
+
+#. module: mes_qms
+#: model_terms:ir.ui.view,arch_db:mes_qms.qms_inspection_view_form
+#: model_terms:ir.ui.view,arch_db:mes_qms.qms_ncr_view_form
+msgid "Cancel"
+msgstr "取消"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection__state__cancelled
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_ncr__state__cancelled
+msgid "Cancelled"
+msgstr "已取消"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_check_item_library__category
+msgid "Category"
+msgstr "分类"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection_line__name
+msgid "Check Item"
+msgstr "点检项目"
+
+#. module: mes_qms
+#: model:ir.actions.act_window,name:mes_qms.qms_check_item_library_action
+#: model:ir.ui.menu,name:mes_qms.mes_qms_menu_check_item_library
+#: model_terms:ir.ui.view,arch_db:mes_qms.qms_check_item_library_view_form
+#: model_terms:ir.ui.view,arch_db:mes_qms.qms_check_item_library_view_list
+msgid "Check Item Library"
+msgstr "检验项目库"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_check_item_library__name
+msgid "Check Item Name"
+msgstr "检验项目名称"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__item_ids
+msgid "Check Items"
+msgstr "点检项目"
+
+#. module: mes_qms
+#: model:ir.model.constraint,message:mes_qms.constraint_qms_check_item_library_code_uniq
+msgid "Check item library code must be unique."
+msgstr "检验项目库编码必须唯一。"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_ncr__state__closed
+msgid "Closed"
+msgstr "已关闭"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_aql_table__sample_letter
+msgid "Code Letter"
+msgstr "样本量字码"
+
+#. module: mes_qms
+#: model:ir.model.fields,help:mes_qms.field_qms_check_item_library__selection_options
+msgid "Comma-separated allowed options when Input Type is Custom Selection."
+msgstr "当录入类型为自定义选择时，以英文逗号分隔的允许选项。"
+
+#. module: mes_qms
+#: model:ir.model.fields,help:mes_qms.field_qms_inspection_line__measured_values
+msgid "Comma-separated numeric measurements (e.g. 0.12, -0.05, 0.08)."
+msgstr "以英文逗号分隔的数值测量结果（例如 0.12, -0.05, 0.08）。"
+
+#. module: mes_qms
+#: model:ir.model,name:mes_qms.model_res_company
+#: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__company_id
+#: model:ir.model.fields,field_description:mes_qms.field_qms_aql_plan__company_id
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__company_id
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__company_id
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__company_id
+msgid "Company"
+msgstr "公司"
+
+#. module: mes_qms
+#: model:ir.model.fields,help:mes_qms.field_res_company__qms_fg_qc_trigger_mode
+msgid ""
+"Company-wide default for finished goods quality control timing (FQC/OQC)."
+msgstr "公司级默认的成品质量管控节点（FQC/OQC）。"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection__state__done
+msgid "Completed"
+msgstr "已完成"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_ncr__disposition__concession
+msgid "Concession / Use-As-Is"
+msgstr "特采 / 让步接收"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__concession_tag
+msgid "Concession Tag"
+msgstr "特采标识"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_ncr.py:0
+msgid ""
+"Concession disposition on %s requires at least 2 MRB approvers (Quality + "
+"Engineering)."
+msgstr "%s 的特采处置至少需要 2 名 MRB 审批人（品质 + 工程）。"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_andon_alert__trigger_rule__consecutive_ng
+msgid "Consecutive NG Limit Exceeded"
+msgstr "超出连续不良上限"
+
+#. module: mes_qms
+#: model:ir.model,name:mes_qms.model_res_partner
+msgid "Contact"
+msgstr "联系人"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__action_taken
+msgid "Containment / Corrective Action"
+msgstr "围堵 / 纠正措施"
+
+#. module: mes_qms
+#: model_terms:ir.ui.view,arch_db:mes_qms.stock_picking_view_form_qms
+msgid "Create IQC"
+msgstr "创建 IQC"
+
+#. module: mes_qms
+#: model_terms:ir.ui.view,arch_db:mes_qms.stock_picking_view_form_qms
+msgid "Create OQC"
+msgstr "创建 OQC"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_mes_repair_line__create_uid
+#: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__create_uid
+#: model:ir.model.fields,field_description:mes_qms.field_qms_aql_plan__create_uid
+#: model:ir.model.fields,field_description:mes_qms.field_qms_aql_table__create_uid
+#: model:ir.model.fields,field_description:mes_qms.field_qms_check_item_library__create_uid
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__create_uid
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection_line__create_uid
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__create_uid
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__create_uid
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec_item__create_uid
+msgid "Created by"
+msgstr "创建人"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_mes_repair_line__create_date
+#: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__create_date
+#: model:ir.model.fields,field_description:mes_qms.field_qms_aql_plan__create_date
+#: model:ir.model.fields,field_description:mes_qms.field_qms_aql_table__create_date
+#: model:ir.model.fields,field_description:mes_qms.field_qms_check_item_library__create_date
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__create_date
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection_line__create_date
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__create_date
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__create_date
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec_item__create_date
+msgid "Created on"
+msgstr "创建时间"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_aql_plan__aql_cr
+msgid "Critical AQL (CR)"
+msgstr "致命缺陷 AQL（CR）"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_mrp_workcenter__fai_inspection_id
+msgid "Current FAI Inspection"
+msgstr "当前首件检验（FAI）"
+
+#. module: mes_qms
+#: model_terms:ir.ui.view,arch_db:mes_qms.qms_spec_view_form
+msgid "Custom Check Items"
+msgstr "自定义检验项目"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_check_item_library__input_type__selection
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection_line__input_type__selection
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_spec_item__input_type__selection
+msgid "Custom Selection"
+msgstr "自定义选择"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__partner_id
+msgid "Customer / Supplier"
+msgstr "客户 / 供应商"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_res_partner__qms_fg_qc_trigger_mode
+#: model:ir.model.fields,field_description:mes_qms.field_res_users__qms_fg_qc_trigger_mode
+msgid "Customer FG Quality Gate Mode"
+msgstr "客户成品质量门禁模式"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_res_company__qms_fg_qc_trigger_mode
+msgid "Default FG Quality Gate Mode"
+msgstr "默认成品质量门禁模式"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_aql_plan__default_strictness
+msgid "Default Strictness"
+msgstr "默认严格度"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_mes_repair_order__line_ids
+msgid "Defect Breakdown Lines"
+msgstr "不良明细行"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_mes_repair_line__defect_code_id
+msgid "Defect Code"
+msgstr "不良代码"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_check_item_library__defect_level
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection_line__defect_level
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec_item__defect_level
+msgid "Defect Level"
+msgstr "缺陷等级"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__defect_qty
+msgid "Defect Qty"
+msgstr "不良数量"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_extensions.py:0
+msgid "Delivery %(pick)s is blocked by OQC gate (status: %(state)s)."
+msgstr "出货单 %(pick)s 被 OQC 门禁拦截（状态：%(state)s）。"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_mes_repair_line__designator
+msgid "Designator"
+msgstr "位号"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_check_item_library__category__dimension
+msgid "Dimension / Mechanical"
+msgstr "尺寸 / 结构"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_mes_package__display_name
+#: model:ir.model.fields,field_description:mes_qms.field_mes_repair_line__display_name
+#: model:ir.model.fields,field_description:mes_qms.field_mes_repair_order__display_name
+#: model:ir.model.fields,field_description:mes_qms.field_mes_unit__display_name
+#: model:ir.model.fields,field_description:mes_qms.field_mes_work_report__display_name
+#: model:ir.model.fields,field_description:mes_qms.field_mrp_workcenter__display_name
+#: model:ir.model.fields,field_description:mes_qms.field_product_category__display_name
+#: model:ir.model.fields,field_description:mes_qms.field_product_template__display_name
+#: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__display_name
+#: model:ir.model.fields,field_description:mes_qms.field_qms_aql_plan__display_name
+#: model:ir.model.fields,field_description:mes_qms.field_qms_aql_table__display_name
+#: model:ir.model.fields,field_description:mes_qms.field_qms_check_item_library__display_name
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__display_name
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection_line__display_name
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__display_name
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__display_name
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec_item__display_name
+#: model:ir.model.fields,field_description:mes_qms.field_res_company__display_name
+#: model:ir.model.fields,field_description:mes_qms.field_res_partner__display_name
+#: model:ir.model.fields,field_description:mes_qms.field_stock_picking__display_name
+msgid "Display Name"
+msgstr "显示名称"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection__state__draft
+msgid "Draft"
+msgstr "草稿"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_check_item_library__category__electrical
+msgid "Electrical / Functional"
+msgstr "电气 / 功能"
+
+#. module: mes_qms
+#: model:ir.module.module,summary:base.module_mes_qms
+msgid ""
+"Electronics QMS: GB/T 2828.1 AQL Sampling, Dynamic SIP, "
+"IQC/FAI/IPQC/FQC/OQC, Andon Lock & MRB NCR"
+msgstr ""
+"电子行业 QMS：GB/T 2828.1 AQL 抽样、动态 SIP、IQC/FAI/IPQC/FQC/OQC、安灯锁线与 MRB 不合格品评审"
+
+#. module: mes_qms
+#: model:ir.model.fields,help:mes_qms.field_mrp_workcenter__fai_required
+msgid "Enforce First Article Inspection hard lock on this work center."
+msgstr "在此工作中心强制启用首件检验（FAI）硬锁定。"
+
+#. module: mes_qms
+#: model_terms:ir.ui.view,arch_db:mes_qms.qms_ncr_view_form
+msgid "Execute Disposition"
+msgstr "执行处置"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__mes_package__qc_state__not_required
+msgid "Exempt"
+msgstr "免检"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection__stage__fai
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_ncr__stage__fai
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_spec__stage__fai
+msgid "FAI (First Article)"
+msgstr "FAI（首件检验）"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_mrp_workcenter__fai_allowed_qty
+msgid "FAI Allowed First Articles"
+msgstr "FAI 允许首件数"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__mrp_workcenter__fai_status__failed
+msgid "FAI Failed (Locked)"
+msgstr "FAI 不合格（已锁定）"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__mrp_workcenter__fai_status__passed
+msgid "FAI Passed"
+msgstr "FAI 已通过"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__mrp_workcenter__fai_status__pending
+msgid "FAI Pending (Locked)"
+msgstr "FAI 待检（已锁定）"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_mrp_workcenter__fai_status
+msgid "FAI Status"
+msgstr "FAI 状态"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_mrp_workcenter__fai_pass_count
+msgid "FAI Units Passed"
+msgstr "FAI 已过站首件数"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_extensions.py:0
+msgid ""
+"FAI failed on work center %(wc)s. Production is blocked until a new FAI "
+"passes."
+msgstr "工作中心 %(wc)s 首件检验（FAI）不合格。在新一次 FAI 通过前，生产已被拦截。"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_extensions.py:0
+msgid ""
+"FAI not passed on work center %(wc)s. Batch work report %(rep)s is blocked "
+"until FAI passes."
+msgstr "工作中心 %(wc)s 尚未通过首件检验（FAI）。在 FAI 通过前，批次报工 %(rep)s 已被拦截。"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_extensions.py:0
+msgid ""
+"FAI not passed on work center %(wc)s: %(count)s/%(limit)s first articles "
+"already passed. Mass production is blocked until FAI sign-off."
+msgstr ""
+"工作中心 %(wc)s 尚未通过首件检验（FAI）：已过站 %(count)s/%(limit)s 件首件。在 FAI 签核通过前，量产已被拦截。"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection__result__fail
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection_line__pass_fail_val__fail
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection_line__result__fail
+msgid "FAIL"
+msgstr "不良（FAIL）"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_product_category__qms_fg_qc_trigger_mode
+#: model:ir.model.fields,field_description:mes_qms.field_product_product__qms_fg_qc_trigger_mode
+#: model:ir.model.fields,field_description:mes_qms.field_product_template__qms_fg_qc_trigger_mode
+msgid "FG Quality Gate Mode"
+msgstr "成品质量门禁模式"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection__stage__fqc
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_ncr__stage__fqc
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_spec__stage__fqc
+msgid "FQC (Final Before Inbound)"
+msgstr "FQC（入库前终检）"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_mes_package__fqc_passed
+msgid "FQC Passed"
+msgstr "FQC 已通过"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__message_follower_ids
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__message_follower_ids
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__message_follower_ids
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__message_follower_ids
+msgid "Followers"
+msgstr "关注者"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__message_partner_ids
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__message_partner_ids
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__message_partner_ids
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "关注者（合作伙伴）"
+
+#. module: mes_qms
+#: model:ir.model,name:mes_qms.model_qms_aql_plan
+msgid "GB/T 2828.1 AQL Sampling Plan"
+msgstr "GB/T 2828.1 AQL 抽样方案"
+
+#. module: mes_qms
+#: model:ir.model,name:mes_qms.model_qms_aql_table
+msgid "GB/T 2828.1 AQL Sampling Table Row"
+msgstr "GB/T 2828.1 AQL 抽样表行"
+
+#. module: mes_qms
+#: model:ir.actions.act_window,name:mes_qms.qms_aql_table_action
+#: model:ir.ui.menu,name:mes_qms.mes_qms_menu_aql_table
+#: model_terms:ir.ui.view,arch_db:mes_qms.qms_aql_table_view_list
+msgid "GB/T 2828.1 AQL Table"
+msgstr "GB/T 2828.1 AQL 抽样表"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_aql_plan__inspection_level__i
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_aql_table__level__i
+msgid "General Level I"
+msgstr "一般检验水平 I"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_aql_plan__inspection_level__ii
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_aql_table__level__ii
+msgid "General Level II"
+msgstr "一般检验水平 II"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_aql_plan__inspection_level__iii
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_aql_table__level__iii
+msgid "General Level III"
+msgstr "一般检验水平 III"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__has_message
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__has_message
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__has_message
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__has_message
+msgid "Has Message"
+msgstr "有消息"
+
+#. module: mes_qms
+#: model:ir.model.fields,help:mes_qms.field_qms_spec__partner_id
+msgid "Highest priority match: specific customer (FQC/OQC) or supplier (IQC)."
+msgstr "最高优先级匹配：指定客户（FQC/OQC）或供应商（IQC）。"
+
+#. module: mes_qms
+#: model:ir.model.fields,help:mes_qms.field_res_partner__qms_fg_qc_trigger_mode
+#: model:ir.model.fields,help:mes_qms.field_res_users__qms_fg_qc_trigger_mode
+msgid ""
+"Highest priority override for shipments to this customer. Leave empty to "
+"inherit."
+msgstr "发往此客户出货的最高优先级覆盖配置。留空则继承默认设置。"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_mes_package__id
+#: model:ir.model.fields,field_description:mes_qms.field_mes_repair_line__id
+#: model:ir.model.fields,field_description:mes_qms.field_mes_repair_order__id
+#: model:ir.model.fields,field_description:mes_qms.field_mes_unit__id
+#: model:ir.model.fields,field_description:mes_qms.field_mes_work_report__id
+#: model:ir.model.fields,field_description:mes_qms.field_mrp_workcenter__id
+#: model:ir.model.fields,field_description:mes_qms.field_product_category__id
+#: model:ir.model.fields,field_description:mes_qms.field_product_template__id
+#: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__id
+#: model:ir.model.fields,field_description:mes_qms.field_qms_aql_plan__id
+#: model:ir.model.fields,field_description:mes_qms.field_qms_aql_table__id
+#: model:ir.model.fields,field_description:mes_qms.field_qms_check_item_library__id
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__id
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection_line__id
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__id
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__id
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec_item__id
+#: model:ir.model.fields,field_description:mes_qms.field_res_company__id
+#: model:ir.model.fields,field_description:mes_qms.field_res_partner__id
+#: model:ir.model.fields,field_description:mes_qms.field_stock_picking__id
+msgid "ID"
+msgstr "ID"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection__stage__ipqc
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_ncr__stage__ipqc
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_spec__stage__ipqc
+msgid "IPQC (In-Process)"
+msgstr "IPQC（制程巡检）"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection__stage__iqc
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_ncr__stage__iqc
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_spec__stage__iqc
+msgid "IQC (Incoming)"
+msgstr "IQC（来料检验）"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__stock_picking__qms_iqc_state__failed
+msgid "IQC Failed (Quarantined)"
+msgstr "IQC 不合格（已隔离）"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__stock_picking__qms_iqc_state__passed
+msgid "IQC Passed"
+msgstr "IQC 已通过"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__stock_picking__qms_iqc_state__pending
+msgid "IQC Pending"
+msgstr "IQC 待检"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_stock_picking__qms_iqc_required
+msgid "IQC Required"
+msgstr "需要 IQC"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_stock_picking__qms_iqc_state
+msgid "IQC Status"
+msgstr "IQC 状态"
+
+#. module: mes_qms
+#: model:ir.model.fields,help:mes_qms.field_qms_andon_alert__message_needaction
+#: model:ir.model.fields,help:mes_qms.field_qms_inspection__message_needaction
+#: model:ir.model.fields,help:mes_qms.field_qms_ncr__message_needaction
+#: model:ir.model.fields,help:mes_qms.field_qms_spec__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "如果勾选，表示有新消息需要您处理。"
+
+#. module: mes_qms
+#: model:ir.model.fields,help:mes_qms.field_qms_andon_alert__message_has_error
+#: model:ir.model.fields,help:mes_qms.field_qms_andon_alert__message_has_sms_error
+#: model:ir.model.fields,help:mes_qms.field_qms_inspection__message_has_error
+#: model:ir.model.fields,help:mes_qms.field_qms_inspection__message_has_sms_error
+#: model:ir.model.fields,help:mes_qms.field_qms_ncr__message_has_error
+#: model:ir.model.fields,help:mes_qms.field_qms_ncr__message_has_sms_error
+#: model:ir.model.fields,help:mes_qms.field_qms_spec__message_has_error
+#: model:ir.model.fields,help:mes_qms.field_qms_spec__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "如果勾选，表示部分消息发送失败。"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection__state__in_progress
+msgid "In Progress"
+msgstr "进行中"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_check_item_library__input_type
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection_line__input_type
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec_item__input_type
+msgid "Input Type"
+msgstr "录入类型"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__inspected_at
+msgid "Inspected At"
+msgstr "检验时间"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__package_ids
+msgid "Inspected Packages"
+msgstr "已检包装箱"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__unit_ids
+msgid "Inspected Units (SN)"
+msgstr "已检产品（SN）"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection_line__inspection_id
+msgid "Inspection"
+msgstr "检验单"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_inspection.py:0
+msgid "Inspection %s is already closed."
+msgstr "检验单 %s 已关闭。"
+
+#. module: mes_qms
+#: model_terms:ir.ui.view,arch_db:mes_qms.qms_inspection_view_form
+msgid "Inspection Items"
+msgstr "检验项目"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_aql_plan__inspection_level
+#: model:ir.model.fields,field_description:mes_qms.field_qms_aql_table__level
+msgid "Inspection Level"
+msgstr "检验水平"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__line_ids
+msgid "Inspection Lines"
+msgstr "检验明细行"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_check_item_library__description
+msgid "Inspection Method / Standard"
+msgstr "检验方法 / 标准"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__code
+msgid "Inspection No."
+msgstr "检验单号"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__spec_id
+msgid "Inspection Spec (SIP)"
+msgstr "检验规范（SIP）"
+
+#. module: mes_qms
+#: model_terms:ir.ui.view,arch_db:mes_qms.qms_spec_view_form
+msgid "Inspection Specification (SIP)"
+msgstr "检验规范（SIP）"
+
+#. module: mes_qms
+#: model:ir.actions.act_window,name:mes_qms.qms_spec_action
+#: model_terms:ir.ui.view,arch_db:mes_qms.qms_spec_view_list
+msgid "Inspection Specifications (SIP)"
+msgstr "检验规范（SIP）"
+
+#. module: mes_qms
+#: model:ir.ui.menu,name:mes_qms.mes_qms_menu_spec
+msgid "Inspection Specs (SIP)"
+msgstr "检验规范（SIP）"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__stage
+msgid "Inspection Stage"
+msgstr "检验阶段"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__inspector_id
+msgid "Inspector"
+msgstr "检验员"
+
+#. module: mes_qms
+#: model:ir.model.constraint,message:mes_qms.constraint_qms_aql_table_lot_range_valid
+msgid ""
+"Invalid AQL table bounds: ensure lot_min >= 1, lot_max >= lot_min, "
+"sample_qty >= 1, and re > ac >= 0."
+msgstr ""
+"无效的 AQL 抽样表边界：请确保 lot_min >= 1、lot_max >= lot_min、sample_qty >= 1 且 re > ac "
+">= 0。"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_inspection.py:0
+msgid "Invalid numeric measurement \"%(val)s\" on item %(item)s."
+msgstr "检验项目 %(item)s 的数值测量结果“%(val)s”无效。"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__message_is_follower
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__message_is_follower
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__message_is_follower
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__message_is_follower
+msgid "Is Follower"
+msgstr "是关注者"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_check_item_library__code
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection_line__code
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec_item__code
+msgid "Item Code"
+msgstr "项目编码"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec_item__name
+msgid "Item Name"
+msgstr "项目名称"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection_line__result
+msgid "Item Result"
+msgstr "项目判定结果"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_check_item_library__category__label
+msgid "Label / RoHS / Date Code"
+msgstr "标签 / RoHS / 生产周期（D/C）"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_mes_repair_line__write_uid
+#: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__write_uid
+#: model:ir.model.fields,field_description:mes_qms.field_qms_aql_plan__write_uid
+#: model:ir.model.fields,field_description:mes_qms.field_qms_aql_table__write_uid
+#: model:ir.model.fields,field_description:mes_qms.field_qms_check_item_library__write_uid
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__write_uid
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection_line__write_uid
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__write_uid
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__write_uid
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec_item__write_uid
+msgid "Last Updated by"
+msgstr "最后更新人"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_mes_repair_line__write_date
+#: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__write_date
+#: model:ir.model.fields,field_description:mes_qms.field_qms_aql_plan__write_date
+#: model:ir.model.fields,field_description:mes_qms.field_qms_aql_table__write_date
+#: model:ir.model.fields,field_description:mes_qms.field_qms_check_item_library__write_date
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__write_date
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection_line__write_date
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__write_date
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__write_date
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec_item__write_date
+msgid "Last Updated on"
+msgstr "最后更新时间"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec_item__library_item_id
+msgid "Library Item"
+msgstr "项目库条目"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_andon_alert__state__locked
+msgid "Line Locked"
+msgstr "产线已锁定"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__repair_order_id
+msgid "Linked Repair Order"
+msgstr "关联返修单"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__scrap_move_id
+msgid "Linked Scrap Move"
+msgstr "关联报废移动"
+
+#. module: mes_qms
+#: model_terms:ir.ui.view,arch_db:mes_qms.qms_inspection_view_form
+msgid "Load SIP & AQL"
+msgstr "加载 SIP 与 AQL"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__locked_at
+msgid "Locked At"
+msgstr "锁定时间"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__workcenter_id
+msgid "Locked Work Center"
+msgstr "被锁定的工作中心"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_mrp_workcenter__locked_by_quality
+msgid "Locked by Quality (Andon)"
+msgstr "品质锁定（安灯）"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__total_qty
+msgid "Lot / Batch Qty"
+msgstr "批量 / 批次数量"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__lot_id
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__lot_id
+msgid "Lot / Reel / Batch"
+msgstr "批次 / 料盘 / 批号"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_aql_table__lot_max
+msgid "Lot Size Max"
+msgstr "最大批量"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_aql_table__lot_min
+msgid "Lot Size Min"
+msgstr "最小批量"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_aql.py:0
+msgid "Lot quantity must be strictly positive for AQL sampling."
+msgstr "进行 AQL 抽样时，批量必须严格大于零。"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_check_item_library__lower_limit
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection_line__lower_limit
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec_item__lower_limit
+msgid "Lower Limit"
+msgstr "下限"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_check_item_library__defect_level__ma
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection_line__defect_level__ma
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_spec_item__defect_level__ma
+msgid "MA (Major)"
+msgstr "MA（严重缺陷）"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__ma_qty
+msgid "MA NG Qty"
+msgstr "严重缺陷不良数"
+
+#. module: mes_qms
+#: model:ir.model,name:mes_qms.model_mes_repair_line
+msgid "MES Batch Repair Defect Line"
+msgstr "MES 批次返修不良明细行"
+
+#. module: mes_qms
+#: model:ir.model,name:mes_qms.model_mes_package
+msgid "MES Package (Box / Pallet)"
+msgstr "MES 包装（箱 / 栈板）"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_stock_picking__mes_package_ids
+msgid "MES Packages"
+msgstr "MES 包装"
+
+#. module: mes_qms
+#: model:res.groups.privilege,name:mes_qms.res_groups_privilege_qms
+msgid "MES QMS"
+msgstr "MES 品质管理"
+
+#. module: mes_qms
+#: model:ir.module.module,shortdesc:base.module_mes_qms
+msgid "MES Quality Management (QMS)"
+msgstr "MES 品质管理（QMS）"
+
+#. module: mes_qms
+#: model:ir.model,name:mes_qms.model_mes_repair_order
+msgid "MES Repair Order (Single SN / Batch Dual Mode)"
+msgstr "MES 维修单（单件 SN / 批次双模式）"
+
+#. module: mes_qms
+#: model:ir.model,name:mes_qms.model_mes_work_report
+msgid "MES Shopfloor Work Report (Normal / Rework)"
+msgstr "MES 车间报工单（正常 / 返工）"
+
+#. module: mes_qms
+#: model:ir.model,name:mes_qms.model_mes_unit
+msgid "MES Tracked Unit (Panel / PCBA / FG)"
+msgstr "MES 追溯单品（拼板 / PCBA / 成品）"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_check_item_library__defect_level__mi
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection_line__defect_level__mi
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_spec_item__defect_level__mi
+msgid "MI (Minor)"
+msgstr "MI（轻微缺陷）"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__mi_qty
+msgid "MI NG Qty"
+msgstr "轻微缺陷不良数"
+
+#. module: mes_qms
+#: model:ir.ui.menu,name:mes_qms.mes_qms_menu_ncr
+msgid "MRB / NCR"
+msgstr "MRB / 不合格品报告（NCR）"
+
+#. module: mes_qms
+#: model:ir.actions.act_window,name:mes_qms.qms_ncr_action
+msgid "MRB / Non-Conformance (NCR)"
+msgstr "MRB / 不合格品评审（NCR）"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__mrb_approver_ids
+msgid "MRB Approvers"
+msgstr "MRB 审批人"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_mes_package__concession_tag
+msgid "MRB Concession Tag"
+msgstr "MRB 特采标识"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__disposition
+msgid "MRB Disposition"
+msgstr "MRB 处置方式"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_ncr__state__mrb_review
+msgid "MRB Review"
+msgstr "MRB 评审"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_aql_plan__aql_ma
+msgid "Major AQL (MA)"
+msgstr "严重缺陷 AQL（MA）"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_check_item_library__input_type__photo
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection_line__input_type__photo
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_spec_item__input_type__photo
+msgid "Mandatory Photo Evidence"
+msgstr "强制上传照片凭证"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_check_item_library__auto_validator__none
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection_line__auto_validator__none
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_spec_item__auto_validator__none
+msgid "Manual Only"
+msgstr "仅人工判定"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_andon_alert__trigger_rule__manual
+msgid "Manual Quality Hold"
+msgstr "手动质量暂扣"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__mo_id
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__mo_id
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__mo_id
+msgid "Manufacturing Order"
+msgstr "制造订单"
+
+#. module: mes_qms
+#: model:ir.model.fields,help:mes_qms.field_mrp_workcenter__fai_allowed_qty
+msgid ""
+"Maximum number of first-article units allowed to pass before FAI sign-off."
+msgstr "在 FAI 签核通过前允许过站的最大首件数量。"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection_line__measured_values
+msgid "Measured Values"
+msgstr "实测值"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__message_has_error
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__message_has_error
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__message_has_error
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__message_has_error
+msgid "Message Delivery error"
+msgstr "消息发送错误"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__message_ids
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__message_ids
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__message_ids
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__message_ids
+msgid "Messages"
+msgstr "消息"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_aql_plan__aql_mi
+msgid "Minor AQL (MI)"
+msgstr "轻微缺陷 AQL（MI）"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_ncr.py:0
+msgid "NCR %s cannot be approved in state %s."
+msgstr "不合格品报告 %s 在状态 %s 下无法审批。"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_ncr.py:0
+msgid "NCR %s must be approved before executing disposition."
+msgstr "不合格品报告 %s 必须先审批通过，方可执行处置。"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__name
+msgid "NCR Reference"
+msgstr "NCR 编号"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_mes_repair_line__qty_ng
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection_line__ng_qty
+msgid "NG Qty"
+msgstr "不良数量"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_andon.py:0
+#: code:addons/mes_qms/models/qms_inspection.py:0
+#: code:addons/mes_qms/models/qms_ncr.py:0
+msgid "New"
+msgstr "新建"
+
+#. module: mes_qms
+#: model:res.groups.privilege,placeholder:mes_qms.res_groups_privilege_qms
+msgid "No"
+msgstr "否"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_aql.py:0
+msgid ""
+"No AQL table entries found for level %(level)s, strictness %(strict)s, AQL "
+"MA=%(ma)s / MI=%(mi)s."
+msgstr ""
+"未找到匹配的 AQL 抽样表记录：检验水平 %(level)s，严格度 %(strict)s，AQL MA=%(ma)s / MI=%(mi)s。"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_inspection.py:0
+msgid "No units found to verify 3-code binding."
+msgstr "未找到可用于校验三码绑定的产品。"
+
+#. module: mes_qms
+#: model_terms:ir.ui.view,arch_db:mes_qms.qms_ncr_view_form
+msgid "Non-Conformance Report (MRB)"
+msgstr "不合格品报告（MRB）"
+
+#. module: mes_qms
+#: model_terms:ir.ui.view,arch_db:mes_qms.qms_ncr_view_list
+msgid "Non-Conformance Reports (MRB)"
+msgstr "不合格品报告（MRB）"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__product_category__qms_fg_qc_trigger_mode__none
+#: model:ir.model.fields.selection,name:mes_qms.selection__product_template__qms_fg_qc_trigger_mode__none
+#: model:ir.model.fields.selection,name:mes_qms.selection__res_company__qms_fg_qc_trigger_mode__none
+#: model:ir.model.fields.selection,name:mes_qms.selection__res_partner__qms_fg_qc_trigger_mode__none
+msgid "None (Exempt)"
+msgstr "无（免检）"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_aql_plan__default_strictness__normal
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_aql_table__strictness__normal
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection__strictness__normal
+msgid "Normal"
+msgstr "正常"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__mrp_workcenter__fai_status__not_required
+#: model:ir.model.fields.selection,name:mes_qms.selection__stock_picking__qms_iqc_state__not_required
+#: model:ir.model.fields.selection,name:mes_qms.selection__stock_picking__qms_oqc_state__not_required
+msgid "Not Required"
+msgstr "无需检验"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__note
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__note
+#: model_terms:ir.ui.view,arch_db:mes_qms.qms_inspection_view_form
+#: model_terms:ir.ui.view,arch_db:mes_qms.qms_spec_view_form
+msgid "Notes"
+msgstr "备注"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__message_needaction_counter
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__message_needaction_counter
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__message_needaction_counter
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__message_needaction_counter
+msgid "Number of Actions"
+msgstr "待处理数"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__message_has_error_counter
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__message_has_error_counter
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__message_has_error_counter
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__message_has_error_counter
+msgid "Number of errors"
+msgstr "错误数量"
+
+#. module: mes_qms
+#: model:ir.model.fields,help:mes_qms.field_qms_andon_alert__message_needaction_counter
+#: model:ir.model.fields,help:mes_qms.field_qms_inspection__message_needaction_counter
+#: model:ir.model.fields,help:mes_qms.field_qms_ncr__message_needaction_counter
+#: model:ir.model.fields,help:mes_qms.field_qms_spec__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "需要处理的消息数"
+
+#. module: mes_qms
+#: model:ir.model.fields,help:mes_qms.field_qms_andon_alert__message_has_error_counter
+#: model:ir.model.fields,help:mes_qms.field_qms_inspection__message_has_error_counter
+#: model:ir.model.fields,help:mes_qms.field_qms_ncr__message_has_error_counter
+#: model:ir.model.fields,help:mes_qms.field_qms_spec__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "发送失败的消息数"
+
+#. module: mes_qms
+#: model:ir.model.fields,help:mes_qms.field_mrp_workcenter__andon_fpy_window
+msgid "Number of recent passes evaluated for sliding FPY (0 to disable)."
+msgstr "用于计算滑动直通率（FPY）的最近过站数量（设为 0 表示停用）。"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_check_item_library__input_type__numeric
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection_line__input_type__numeric
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_spec_item__input_type__numeric
+msgid "Numeric Measurement"
+msgstr "数值测量"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__downtime_log_id
+msgid "OEE Downtime Log"
+msgstr "OEE 停机日志"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection__stage__oqc
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_ncr__stage__oqc
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_spec__stage__oqc
+msgid "OQC (Outgoing Before Shipment)"
+msgstr "OQC（出货前检验）"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__stock_picking__qms_oqc_state__failed
+msgid "OQC Failed (Blocked)"
+msgstr "OQC 不合格（已拦截）"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_mes_package__oqc_passed
+#: model:ir.model.fields.selection,name:mes_qms.selection__stock_picking__qms_oqc_state__passed
+msgid "OQC Passed"
+msgstr "OQC 已通过"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__stock_picking__qms_oqc_state__pending
+msgid "OQC Pending"
+msgstr "OQC 待检"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_stock_picking__qms_oqc_state
+msgid "OQC Status"
+msgstr "OQC 状态"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_andon.py:0
+msgid "Only quality inspectors or MES managers can unlock Andon alerts."
+msgstr "仅品质检验员或 MES 管理员可解锁安灯预警。"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_ncr__state__open
+msgid "Open"
+msgstr "打开"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_mes_repair_order__origin_report_id
+msgid "Origin Work Report"
+msgstr "来源报工单"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_check_item_library__category__other
+msgid "Other"
+msgstr "其他"
+
+#. module: mes_qms
+#: model:ir.model.fields,help:mes_qms.field_product_product__qms_fg_qc_trigger_mode
+#: model:ir.model.fields,help:mes_qms.field_product_template__qms_fg_qc_trigger_mode
+msgid ""
+"Overrides category and company default for this product. Leave empty to "
+"inherit."
+msgstr "覆盖此产品的分类及公司默认设置。留空则继承。"
+
+#. module: mes_qms
+#: model:ir.model.fields,help:mes_qms.field_product_category__qms_fg_qc_trigger_mode
+msgid ""
+"Overrides company default for products in this category. Leave empty to "
+"inherit."
+msgstr "覆盖此分类下产品的公司默认设置。留空则继承。"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection__result__pass
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection_line__pass_fail_val__pass
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection_line__result__pass
+msgid "PASS"
+msgstr "通过（PASS）"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_extensions.py:0
+msgid "Package %(box)s requires FQC approval before inbound (mode: %(mode)s)."
+msgstr "包装箱 %(box)s 入库前需通过 FQC 审批（模式：%(mode)s）。"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_extensions.py:0
+msgid "Package %s failed quality inspection and cannot be put away."
+msgstr "包装箱 %s 品质检验不合格，无法上架入库。"
+
+#. module: mes_qms
+#: model_terms:ir.ui.view,arch_db:mes_qms.qms_inspection_view_form
+msgid "Packages & Units"
+msgstr "包装箱与产品"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_check_item_library__category__packaging
+msgid "Packaging / 3-Code"
+msgstr "包装 / 三码核对"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection_line__pass_fail_val
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_check_item_library__input_type__pass_fail
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection_line__input_type__pass_fail
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_spec_item__input_type__pass_fail
+msgid "Pass / Fail"
+msgstr "合格 / 不合格"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection__result__pending
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection_line__result__pending
+msgid "Pending"
+msgstr "待处理"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__mes_package__qc_state__pending_fqc
+msgid "Pending FQC"
+msgstr "待 FQC"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__mes_package__qc_state__pending_oqc
+msgid "Pending OQC"
+msgstr "待 OQC"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection_line__photo
+msgid "Photo Evidence"
+msgstr "照片凭证"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_aql_plan__code
+msgid "Plan Code"
+msgstr "方案编码"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_aql_plan__name
+msgid "Plan Name"
+msgstr "方案名称"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_extensions.py:0
+msgid ""
+"Please attach at least one MES Package before creating an OQC inspection."
+msgstr "创建 OQC 检验前，请至少关联一个 MES 包装箱。"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_andon.py:0
+msgid ""
+"Please document the containment/corrective action before unlocking alert %s."
+msgstr "解锁预警 %s 前，请先填写围堵/纠正措施。"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_ncr.py:0
+msgid "Please select an MRB disposition before approving %s."
+msgstr "审批 %s 前，请选择 MRB 处置方式。"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_check_item_library__category__process
+msgid "Process / ESD / Environment"
+msgstr "制程 / ESD / 环境"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__node_id
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__node_id
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__node_id
+msgid "Process Node"
+msgstr "工序节点"
+
+#. module: mes_qms
+#: model:ir.model,name:mes_qms.model_product_template
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__product_id
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__product_id
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__product_id
+msgid "Product"
+msgstr "产品"
+
+#. module: mes_qms
+#: model:ir.model,name:mes_qms.model_product_category
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__categ_id
+msgid "Product Category"
+msgstr "产品类别"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__mes_package__qc_state__failed
+msgid "QC Failed (Frozen)"
+msgstr "质检不合格（已冻结）"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__mes_package__qc_state__passed
+msgid "QC Passed"
+msgstr "质检合格"
+
+#. module: mes_qms
+#: model:ir.ui.menu,name:mes_qms.mes_qms_menu_config
+msgid "QMS Configuration"
+msgstr "QMS 配置"
+
+#. module: mes_qms
+#: model:ir.model,name:mes_qms.model_qms_spec
+msgid "QMS Dynamic Inspection Specification (SIP)"
+msgstr "QMS 动态检验规范 (SIP)"
+
+#. module: mes_qms
+#: model:ir.model,name:mes_qms.model_qms_check_item_library
+msgid "QMS Enterprise Check Item Library"
+msgstr "QMS 企业检验项目库"
+
+#. module: mes_qms
+#: model:ir.model,name:mes_qms.model_qms_andon_alert
+msgid "QMS IPQC Quality Andon Auto-Stop Alert"
+msgstr "QMS IPQC 质量安灯自动停线告警"
+
+#. module: mes_qms
+#: model:ir.model,name:mes_qms.model_qms_inspection_line
+msgid "QMS Inspection Measurement Line"
+msgstr "QMS 检验测量明细行"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_mes_package__inspection_ids
+#: model:ir.model.fields,field_description:mes_qms.field_stock_picking__qms_inspection_ids
+#: model_terms:ir.ui.view,arch_db:mes_qms.mes_package_view_form_qms
+msgid "QMS Inspections"
+msgstr "QMS 检验单"
+
+#. module: mes_qms
+#: model:ir.model,name:mes_qms.model_qms_ncr
+msgid "QMS Non-Conformance Report (MRB)"
+msgstr "QMS 不合格品报告 (MRB)"
+
+#. module: mes_qms
+#: model:ir.model,name:mes_qms.model_qms_spec_item
+msgid "QMS SIP Check Item"
+msgstr "QMS SIP 检验项目"
+
+#. module: mes_qms
+#: model:ir.model,name:mes_qms.model_qms_inspection
+msgid "QMS Unified Quality Inspection Order"
+msgstr "QMS 统一质量检验单"
+
+#. module: mes_qms
+#: model:ir.ui.menu,name:mes_qms.mes_qms_menu_root
+msgid "Quality (QMS)"
+msgstr "质量管理 (QMS)"
+
+#. module: mes_qms
+#: model_terms:ir.ui.view,arch_db:mes_qms.qms_andon_alert_view_form
+msgid "Quality Andon Alert"
+msgstr "质量安灯预警"
+
+#. module: mes_qms
+#: model:ir.actions.act_window,name:mes_qms.qms_andon_alert_action
+#: model:ir.ui.menu,name:mes_qms.mes_qms_menu_andon
+#: model_terms:ir.ui.view,arch_db:mes_qms.qms_andon_alert_view_list
+msgid "Quality Andon Alerts"
+msgstr "质量安灯预警"
+
+#. module: mes_qms
+#: model_terms:ir.ui.view,arch_db:mes_qms.qms_inspection_view_form
+msgid "Quality Inspection"
+msgstr "质量检验"
+
+#. module: mes_qms
+#: model:ir.actions.act_window,name:mes_qms.qms_inspection_action
+#: model:ir.ui.menu,name:mes_qms.mes_qms_menu_inspection
+#: model_terms:ir.ui.view,arch_db:mes_qms.qms_inspection_view_list
+msgid "Quality Inspections"
+msgstr "质量检验"
+
+#. module: mes_qms
+#: model:res.groups,name:mes_qms.qms_group_inspector
+msgid "Quality Inspector"
+msgstr "质检员"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_mrp_workcenter__quality_lock_reason
+msgid "Quality Lock Reason"
+msgstr "质量锁定原因"
+
+#. module: mes_qms
+#: model:res.groups,name:mes_qms.qms_group_manager
+msgid "Quality Manager"
+msgstr "质量经理"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_mes_package__qc_state
+msgid "Quality Status"
+msgstr "质量状态"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_extensions.py:0
+msgid "Quality hold."
+msgstr "质量暂扣。"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__rating_ids
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__rating_ids
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__rating_ids
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__rating_ids
+msgid "Ratings"
+msgstr "评分"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__re_cr
+msgid "Re (CR)"
+msgstr "拒收数 (CR)"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__re_ma
+msgid "Re (MA)"
+msgstr "拒收数 (MA)"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__re_mi
+msgid "Re (MI)"
+msgstr "拒收数 (MI)"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_aql_table__re
+msgid "Re (Reject)"
+msgstr "拒收数 (Re)"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_aql_plan__default_strictness__reduced
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_aql_table__strictness__reduced
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection__strictness__reduced
+msgid "Reduced"
+msgstr "放宽"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection_line__note
+msgid "Remarks"
+msgstr "备注"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_mes_repair_line__action_taken
+msgid "Repair Action"
+msgstr "维修措施"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_mes_repair_line__repair_order_id
+msgid "Repair Order"
+msgstr "维修单"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_mes_repair_line__qty_repaired
+msgid "Repaired Qty"
+msgstr "已维修数量"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_andon_alert__trigger_rule__same_designator
+msgid "Repeated Same Designator Defect"
+msgstr "同位号重复不良"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_mrp_workcenter__fai_required
+msgid "Require FAI"
+msgstr "需要首件检验 (FAI)"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_check_item_library__is_required
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection_line__is_required
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec_item__is_required
+msgid "Required"
+msgstr "必填"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_inspection.py:0
+msgid "Required check item \"%s\" must be marked PASS or FAIL."
+msgstr "必填检验项目“%s”必须标记为合格 (PASS) 或不合格 (FAIL)。"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_inspection.py:0
+msgid "Required numeric check item \"%s\" has no measured values."
+msgstr "必填数值型检验项目“%s”缺少实测值。"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_inspection.py:0
+msgid "Required photo check item \"%s\" requires a photo or attachment."
+msgstr "必填拍照型检验项目“%s”需要上传照片或附件。"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_inspection.py:0
+msgid "Required selection check item \"%s\" must have a selected value."
+msgstr "必填选择型检验项目“%s”必须选择一个值。"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_inspection.py:0
+msgid "Required text check item \"%s\" cannot be empty."
+msgstr "必填文本型检验项目“%s”不能为空。"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_ncr__disposition__return
+msgid "Return to Vendor"
+msgstr "退回供应商"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__stock_picking__qms_iqc_state__returned
+msgid "Returned to Vendor"
+msgstr "已退回供应商"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_ncr__disposition__rework
+msgid "Rework & Re-Inspect"
+msgstr "返工并复检"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_extensions.py:0
+msgid ""
+"Rework good qty (%(good)s) on %(rep)s exceeds batch repaired qty "
+"(%(repaired)s)."
+msgstr "%(rep)s 上的返工良品数量 (%(good)s) 超过批次已维修数量 (%(repaired)s)。"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__root_cause
+msgid "Root Cause Analysis"
+msgstr "根本原因分析"
+
+#. module: mes_qms
+#: model:ir.model.constraint,message:mes_qms.constraint_qms_spec_code_company_uniq
+msgid "SIP specification code must be unique per company."
+msgstr "每家公司的 SIP 规范编码必须唯一。"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__message_has_sms_error
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__message_has_sms_error
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__message_has_sms_error
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "短信发送错误"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_aql_table__sample_qty
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__sample_qty
+msgid "Sample Qty"
+msgstr "抽样数量"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_ncr__disposition__scrap
+msgid "Scrap"
+msgstr "报废"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_mes_repair_line__qty_scrapped
+msgid "Scrapped Qty"
+msgstr "已报废数量"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection_line__measured_selection
+msgid "Selected Option"
+msgstr "已选选项"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_check_item_library__selection_options
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec_item__selection_options
+msgid "Selection Options"
+msgstr "可选选项"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection_line__sequence
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec_item__sequence
+msgid "Sequence"
+msgstr "序号"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_extensions.py:0
+msgid ""
+"Shipment blocked: package %(box)s has not passed FQC (state: %(state)s)."
+msgstr "出货受阻：包装箱 %(box)s 未通过 FQC 检验（状态：%(state)s）。"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_extensions.py:0
+msgid ""
+"Shipment blocked: package %(box)s requires OQC approval before delivery "
+"(state: %(state)s)."
+msgstr "出货受阻：包装箱 %(box)s 需先通过 OQC 审批方可发货（状态：%(state)s）。"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_extensions.py:0
+msgid "Shipment blocked: package %s failed quality inspection."
+msgstr "出货受阻：包装箱 %s 质量检验不合格。"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_andon_alert__trigger_rule__low_fpy
+msgid "Sliding Window FPY Below Threshold"
+msgstr "滑动窗口直通率低于阈值"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__inspection_id
+msgid "Source Inspection"
+msgstr "来源检验单"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_mes_repair_order__ncr_id
+msgid "Source NCR / MRB"
+msgstr "来源 NCR / MRB"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__code
+msgid "Spec Code"
+msgstr "规范编码"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection_line__spec_item_id
+msgid "Spec Item"
+msgstr "规范项目"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_aql_plan__inspection_level__s-1
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_aql_table__level__s-1
+msgid "Special S-1"
+msgstr "特殊检验水平 S-1"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_aql_plan__inspection_level__s-2
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_aql_table__level__s-2
+msgid "Special S-2"
+msgstr "特殊检验水平 S-2"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_aql_plan__inspection_level__s-3
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_aql_table__level__s-3
+msgid "Special S-3"
+msgstr "特殊检验水平 S-3"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_aql_plan__inspection_level__s-4
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_aql_table__level__s-4
+msgid "Special S-4"
+msgstr "特殊检验水平 S-4"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec_item__spec_id
+msgid "Specification"
+msgstr "检验规范"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__name
+msgid "Specification Name"
+msgstr "规范名称"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__stage
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__stage
+msgid "Stage"
+msgstr "阶段"
+
+#. module: mes_qms
+#: model_terms:ir.ui.view,arch_db:mes_qms.qms_inspection_view_form
+msgid "Start Inspection"
+msgstr "开始检验"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__state
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__state
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__state
+msgid "Status"
+msgstr "状态"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__picking_id
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__picking_id
+msgid "Stock Transfer"
+msgstr "库存调拨"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_aql_table__strictness
+msgid "Strictness"
+msgstr "检验严格度"
+
+#. module: mes_qms
+#: model_terms:ir.ui.view,arch_db:mes_qms.qms_inspection_view_form
+msgid "Submit & Judge"
+msgstr "提交并判定"
+
+#. module: mes_qms
+#: model_terms:ir.ui.view,arch_db:mes_qms.qms_ncr_view_form
+msgid "Submit to MRB"
+msgstr "提交至 MRB"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__partner_id
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__partner_id
+msgid "Supplier / Customer"
+msgstr "供应商 / 客户"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_check_item_library__input_type__text
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection_line__input_type__text
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_spec_item__input_type__text
+msgid "Text Input"
+msgstr "文本输入"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection_line__measured_text
+msgid "Text Result"
+msgstr "文本结果"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_aql_plan__default_strictness__tightened
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_aql_table__strictness__tightened
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection__strictness__tightened
+msgid "Tightened"
+msgstr "加严"
+
+#. module: mes_qms
+#: model:ir.model,name:mes_qms.model_stock_picking
+msgid "Transfer"
+msgstr "调拨"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_extensions.py:0
+msgid ""
+"Transfer %(pick)s is blocked by IQC gate (status: %(state)s). Complete IQC "
+"inspection or MRB concession before putaway."
+msgstr "调拨单 %(pick)s 被 IQC 门禁拦截（状态：%(state)s）。请先完成 IQC 检验或 MRB 让步接收后再入库。"
+
+#. module: mes_qms
+#: model_terms:ir.ui.view,arch_db:mes_qms.qms_ncr_view_form
+msgid "Trigger 8D CAPA"
+msgstr "触发 8D CAPA"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__detail
+msgid "Trigger Detail"
+msgstr "触发详情"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__trigger_rule
+msgid "Trigger Rule"
+msgstr "触发规则"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__ncr_id
+msgid "Triggered NCR / MRB"
+msgstr "已触发的 NCR / MRB"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection_line__uom
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec_item__uom
+msgid "Unit"
+msgstr "单品"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_check_item_library__uom
+msgid "Unit of Measure"
+msgstr "计量单位"
+
+#. module: mes_qms
+#: model_terms:ir.ui.view,arch_db:mes_qms.qms_andon_alert_view_form
+msgid "Unlock Work Center"
+msgstr "解锁工作中心"
+
+#. module: mes_qms
+#: model:ir.model.fields.selection,name:mes_qms.selection__qms_andon_alert__state__unlocked
+msgid "Unlocked"
+msgstr "已解锁"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__unlocked_at
+msgid "Unlocked At"
+msgstr "解锁时间"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__unlocked_by
+msgid "Unlocked By"
+msgstr "解锁人"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_check_item_library__upper_limit
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection_line__upper_limit
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec_item__upper_limit
+msgid "Upper Limit"
+msgstr "上限"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_inspection.py:0
+msgid "Value \"%(val)s\" on item \"%(item)s\" is not in allowed options: %(opts)s."
+msgstr "项目“%(item)s”的值“%(val)s”不在允许的选项范围内：%(opts)s。"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__result
+msgid "Verdict"
+msgstr "判定结果"
+
+#. module: mes_qms
+#: model:ir.model,name:mes_qms.model_mrp_workcenter
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__workcenter_id
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__workcenter_id
+msgid "Work Center"
+msgstr "工作中心"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__report_id
+msgid "Work Report"
+msgstr "报工单"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_extensions.py:0
+msgid ""
+"Work center %(wc)s is locked by Quality (Andon): %(reason)s Batch work "
+"report %(rep)s is blocked."
+msgstr "工作中心 %(wc)s 已被质量（安灯）锁定：%(reason)s 批次报工单 %(rep)s 已被拦截。"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_extensions.py:0
+msgid ""
+"Work center %(wc)s is locked by Quality (Andon): %(reason)s IPQC/PE must "
+"unlock before resuming production."
+msgstr "工作中心 %(wc)s 已被质量（安灯）锁定：%(reason)s 需由 IPQC/PE 解锁后方可恢复生产。"

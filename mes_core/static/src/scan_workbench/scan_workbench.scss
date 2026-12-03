@@ -1,0 +1,34 @@
+.o_mes_core_scan_workbench {
+    background-color: #f8f9fa;
+}
+
+.o_mes_core_scan_input {
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+.o_mes_core_banner {
+    border: 2px solid transparent;
+    transition: background-color 0.15s ease;
+}
+
+.o_mes_core_banner_idle {
+    background-color: #e9ecef;
+    color: #212529;
+}
+
+.o_mes_core_banner_pass {
+    background-color: #198754;
+    color: #ffffff;
+}
+
+.o_mes_core_banner_fail {
+    background-color: #fd7e14;
+    color: #ffffff;
+}
+
+.o_mes_core_banner_error {
+    background-color: #dc3545;
+    color: #ffffff;
+}

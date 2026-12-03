@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="mes_core.PdaWorkbench">
+        <div class="o_mes_pda_shell d-flex flex-column h-100">
+            <header class="o_mes_pda_header border-bottom">
+                <div class="d-flex align-items-center justify-content-between gap-2 px-3 py-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <button type="button"
+                                class="btn btn-sm btn-outline-light o_mes_pda_icon_btn"
+                                t-on-click="this.goHome"
+                                title="PDA Home">
+                            <i class="fa fa-th-large" role="img" aria-label="PDA Home"/>
+                        </button>
+                        <span class="fw-bold fs-5 text-white text-truncate">MES PDA</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <button type="button"
+                                t-attf-class="btn btn-sm {{ this.state.scannerMode ? 'btn-info text-dark fw-semibold' : 'btn-outline-light' }}"
+                                t-on-click="this.toggleScannerMode">
+                            <i class="fa fa-barcode me-1" role="img" aria-hidden="true"/>
+                            <span t-if="this.state.scannerMode">Scanner</span>
+                            <span t-else="">Keyboard</span>
+                        </button>
+                        <button type="button"
+                                t-attf-class="btn btn-sm {{ this.state.soundEnabled ? 'btn-outline-light' : 'btn-secondary' }}"
+                                t-on-click="this.toggleSound"
+                                title="Toggle Beep Sound">
+                            <i t-attf-class="fa {{ this.state.soundEnabled ? 'fa-volume-up' : 'fa-volume-off' }}"
+                               role="img"
+                               aria-label="Sound"/>
+                        </button>
+                        <button type="button"
+                                class="btn btn-sm btn-outline-light"
+                                t-on-click="this.exitPda">
+                            Exit
+                        </button>
+                    </div>
+                </div>
+
+                <nav class="o_mes_pda_tabs d-flex align-items-center gap-1 px-2 pb-2 overflow-x-auto">
+                    <button type="button"
+                            t-attf-class="btn btn-sm flex-shrink-0 {{ !this.state.activeAppId ? 'btn-light text-dark fw-bold' : 'btn-outline-light' }}"
+                            t-on-click="this.goHome">
+                        <i class="fa fa-home me-1" role="img" aria-hidden="true"/>
+                        Home
+                    </button>
+                    <t t-foreach="this.state.apps" t-as="app" t-key="app.id">
+                        <button type="button"
+                                t-attf-class="btn btn-sm flex-shrink-0 {{ this.state.activeAppId === app.id ? 'btn-light text-dark fw-bold' : 'btn-outline-light' }}"
+                                t-on-click="() => this.selectApp(app.id)">
+                            <i t-attf-class="fa {{ app.icon }} me-1" role="img" aria-hidden="true"/>
+                            <t t-out="app.title"/>
+                        </button>
+                    </t>
+                </nav>
+            </header>
+
+            <main class="o_mes_pda_body flex-grow-1 overflow-auto p-3">
+                <t t-set="activeApp" t-value="this.getActiveApp()"/>
+                <div t-if="!activeApp" class="container-fluid px-0">
+                    <div class="mb-3">
+                        <h4 class="fw-bold mb-1">Shopfloor PDA Terminal</h4>
+                        <p class="text-muted mb-0 small">
+                            Select an operation below. Works with Android PDA scanners, tablets, and desktop browsers.
+                        </p>
+                    </div>
+                    <div class="row g-3">
+                        <t t-foreach="this.state.apps" t-as="app" t-key="app.id">
+                            <div class="col-6 col-md-4 col-lg-3">
+                                <button type="button"
+                                        t-attf-class="o_mes_pda_tile card w-100 h-100 text-start border-0 shadow-sm p-3 o_mes_pda_tile_{{ app.accent }}"
+                                        t-on-click="() => this.selectApp(app.id)">
+                                    <div class="o_mes_pda_tile_icon mb-2">
+                                        <i t-attf-class="fa {{ app.icon }} fa-2x" role="img" aria-hidden="true"/>
+                                    </div>
+                                    <div class="fw-bold fs-6 text-dark" t-out="app.title"/>
+                                    <div class="text-muted small mt-1" t-out="app.subtitle"/>
+                                </button>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+
+                <t t-else=""
+                   t-component="activeApp.Component"
+                   t-key="activeApp.id"
+                   t-props="pdaAppProps"/>
+            </main>
+        </div>
+    </t>
+</templates>

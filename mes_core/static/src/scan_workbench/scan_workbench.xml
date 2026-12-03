@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="mes_core.ScanWorkbench">
+        <div class="o_mes_core_scan_workbench d-flex flex-column h-100 p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="mb-0 fw-bold">
+                    <i class="fa fa-barcode me-2" role="img" aria-hidden="true"/>
+                    MES Shopfloor Scan Station
+                </h2>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-outline-primary" t-on-click="this.openEsopModal">
+                        <i class="fa fa-book me-1" role="img" aria-hidden="true"/>
+                        查看 SOP
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" t-on-click="this.exitFullscreen">
+                        Exit Workbench
+                    </button>
+                </div>
+            </div>
+
+            <div t-if="this.state.esopModalOpen &amp;&amp; this.state.esopData"
+                 class="modal d-block"
+                 style="background: rgba(15, 23, 42, 0.45);"
+                 t-on-click="this.closeEsopModal">
+                <div class="modal-dialog modal-lg modal-dialog-scrollable" t-on-click.stop="">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">
+                                <t t-out="this.state.esopData.name || '作业指导书 (ESOP)'"/>
+                                <span t-if="this.state.esopData.version" class="badge text-bg-primary ms-2">
+                                    v<t t-out="this.state.esopData.version"/>
+                                </span>
+                                <span class="badge text-bg-secondary ms-1">
+                                    <t t-out="this.state.esopData.source"/>
+                                </span>
+                            </h5>
+                            <button type="button" class="btn-close" t-on-click="this.closeEsopModal"/>
+                        </div>
+                        <div class="modal-body">
+                            <div t-if="this.state.esopData.source === 'none'" class="text-muted text-center py-4">
+                                当前产品与工序暂未配置生效的 ESOP 或通用作业通则。
+                            </div>
+                            <t t-else="">
+                                <div t-if="this.state.esopData.file_url" class="mb-3">
+                                    <a t-att-href="this.state.esopData.file_url" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary">
+                                        打开/下载 SOP 文件 (<t t-out="this.state.esopData.file_name || 'SOP'"/>)
+                                    </a>
+                                </div>
+                                <div t-if="this.state.esopData.external_url" class="mb-3">
+                                    <a t-att-href="this.state.esopData.external_url" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary">
+                                        打开外部受控文档链接
+                                    </a>
+                                </div>
+                                <div t-if="this.state.esopData.instruction_html" class="border rounded p-3 mb-3 bg-light">
+                                    <div class="fw-bold mb-1">产品专属作业要点</div>
+                                    <t t-out="this.state.esopData.instruction_html"/>
+                                </div>
+                                <div t-if="this.state.esopData.general_note" class="border rounded p-3 bg-white">
+                                    <div class="fw-bold mb-1">标准工序通用作业通则</div>
+                                    <pre class="mb-0" style="white-space: pre-wrap; font-family: inherit;"><t t-out="this.state.esopData.general_note"/></pre>
+                                </div>
+                            </t>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" t-on-click="this.closeEsopModal">关闭</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Work Center / Station</label>
+                    <select class="form-select form-select-lg"
+                            t-att-value="this.state.selectedWorkcenterId"
+                            t-on-change="this.onSelectWorkcenter">
+                        <t t-foreach="this.state.workcenters" t-as="wc" t-key="wc.id">
+                            <option t-att-value="wc.id" t-att-selected="wc.id === this.state.selectedWorkcenterId">
+                                <t t-out="wc.station_code ? '[' + wc.station_code + '] ' + wc.name : wc.name"/>
+                            </option>
+                        </t>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Process Node</label>
+                    <select class="form-select form-select-lg"
+                            t-att-value="this.state.selectedNodeId"
+                            t-on-change="this.onSelectNode">
+                        <t t-foreach="this.filteredNodes" t-as="node" t-key="node.id">
+                            <option t-att-value="node.id" t-att-selected="node.id === this.state.selectedNodeId">
+                                <t t-out="'[' + node.code + '] ' + node.name"/>
+                            </option>
+                        </t>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Result Mode</label>
+                    <div class="btn-group w-100" role="group">
+                        <button type="button"
+                                t-attf-class="btn btn-lg {{ this.state.selectedResult === 'pass' ? 'btn-success' : 'btn-outline-success' }}"
+                                t-on-click="() => this.setResultMode('pass')">
+                            PASS
+                        </button>
+                        <button type="button"
+                                t-attf-class="btn btn-lg {{ this.state.selectedResult === 'fail' ? 'btn-danger' : 'btn-outline-danger' }}"
+                                t-on-click="() => this.setResultMode('fail')">
+                            NG / FAIL
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div t-if="this.state.selectedResult === 'fail'" class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Defect Code</label>
+                    <select class="form-select form-select-lg"
+                            t-att-value="this.state.selectedDefectId"
+                            t-on-change="this.onSelectDefect">
+                        <option value="0" t-att-selected="this.state.selectedDefectId === 0">-- Select Defect Code --</option>
+                        <t t-foreach="this.state.defectCodes" t-as="df" t-key="df.id">
+                            <option t-att-value="df.id" t-att-selected="df.id === this.state.selectedDefectId">
+                                <t t-out="'[' + df.code + '] ' + df.name"/>
+                            </option>
+                        </t>
+                    </select>
+                </div>
+            </div>
+
+            <div t-if="this.isLotPassNode()" class="row g-3 mb-3">
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Good Qty (Optional)</label>
+                    <input type="number" min="0" step="any" class="form-control form-control-lg"
+                           placeholder="Leave empty = Full Lot"
+                           t-model="this.state.qtyGoodInput"
+                           t-att-disabled="this.state.busy"/>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">NG Qty (Auto Split)</label>
+                    <input type="number" min="0" step="any" class="form-control form-control-lg"
+                           placeholder="0"
+                           t-model="this.state.qtyNgInput"
+                           t-att-disabled="this.state.busy"/>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Scrap Qty (Auto Split)</label>
+                    <input type="number" min="0" step="any" class="form-control form-control-lg"
+                           placeholder="0"
+                           t-model="this.state.qtyScrapInput"
+                           t-att-disabled="this.state.busy"/>
+                </div>
+            </div>
+
+            <div class="input-group input-group-lg mb-3">
+                <input type="text"
+                       class="form-control o_mes_core_scan_input"
+                       placeholder="Scan Panel or Unit SN and press Enter..."
+                       t-ref="scanInputRef"
+                       t-model="this.state.snInput"
+                       t-att-disabled="this.state.busy"
+                       t-on-keydown="this.onScanKeydown"/>
+                <button type="button"
+                        class="btn btn-primary px-4"
+                        t-att-disabled="this.state.busy"
+                        t-on-click="this.submitScan">
+                    Submit
+                </button>
+            </div>
+
+            <div t-attf-class="o_mes_core_banner o_mes_core_banner_{{ this.state.bannerStatus }} rounded p-4 mb-4">
+                <div class="fs-2 fw-bold" t-out="this.state.bannerTitle"/>
+                <div class="fs-5 mt-1" t-out="this.state.bannerDetail"/>
+            </div>
+
+            <div class="flex-grow-1 overflow-auto">
+                <h5 class="fw-semibold mb-2">Recent Scans</h5>
+                <table class="table table-sm table-striped">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>SN</th>
+                            <th>Result</th>
+                            <th>State</th>
+                            <th>Next Node</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="this.state.recentLogs" t-as="log" t-key="log.id">
+                            <tr>
+                                <td t-out="log.time"/>
+                                <td class="fw-semibold" t-out="log.sn"/>
+                                <td t-out="log.result"/>
+                                <td t-out="log.status"/>
+                                <td t-out="log.detail"/>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </t>
+</templates>

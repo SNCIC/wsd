@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_unit_view_form_inherit_label" model="ir.ui.view">
+        <field name="name">mes.unit.form.inherit.mes.barcode.label</field>
+        <field name="model">mes.unit</field>
+        <field name="inherit_id" ref="mes_core.mes_unit_view_form"/>
+        <field name="arch" type="xml">
+            <page name="tests" position="after">
+                <page string="Label Prints" name="label_prints">
+                    <field name="label_print_log_ids" readonly="1">
+                        <list>
+                            <field name="barcode_val"/>
+                            <field name="template_id"/>
+                            <field name="print_seq"/>
+                            <field name="is_reprint"/>
+                            <field name="reprint_reason"/>
+                            <field name="approved_by"/>
+                            <field name="printed_at"/>
+                            <field name="state" widget="badge"/>
+                        </list>
+                    </field>
+                </page>
+            </page>
+        </field>
+    </record>
+
+    <record id="mes_package_view_form_inherit_label" model="ir.ui.view">
+        <field name="name">mes.package.form.inherit.mes.barcode.label</field>
+        <field name="model">mes.package</field>
+        <field name="inherit_id" ref="mes_core.mes_package_view_form"/>
+        <field name="arch" type="xml">
+            <page name="units" position="after">
+                <page string="Label Prints" name="label_prints">
+                    <field name="label_print_log_ids" readonly="1">
+                        <list>
+                            <field name="barcode_val"/>
+                            <field name="template_id"/>
+                            <field name="print_seq"/>
+                            <field name="is_reprint"/>
+                            <field name="reprint_reason"/>
+                            <field name="approved_by"/>
+                            <field name="printed_at"/>
+                            <field name="state" widget="badge"/>
+                        </list>
+                    </field>
+                </page>
+            </page>
+        </field>
+    </record>
+</odoo>

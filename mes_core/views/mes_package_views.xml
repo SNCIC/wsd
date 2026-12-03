@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_package_view_list" model="ir.ui.view">
+        <field name="name">mes.package.list</field>
+        <field name="model">mes.package</field>
+        <field name="arch" type="xml">
+            <list string="MES Packages">
+                <field name="code"/>
+                <field name="package_type"/>
+                <field name="parent_id" optional="show"/>
+                <field name="mo_id"/>
+                <field name="product_id"/>
+                <field name="packed_qty"/>
+                <field name="capacity"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'open'"
+                       decoration-success="state == 'sealed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mes_package_view_form" model="ir.ui.view">
+        <field name="name">mes.package.form</field>
+        <field name="model">mes.package</field>
+        <field name="arch" type="xml">
+            <form string="MES Package">
+                <header>
+                    <button name="action_seal" string="Seal Package" type="object" class="btn-primary" invisible="state != 'open'"/>
+                    <button name="action_reopen" string="Reopen" type="object" invisible="state != 'sealed'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="open,sealed"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="package_type"/>
+                            <field name="parent_id"/>
+                        </group>
+                        <group>
+                            <field name="mo_id"/>
+                            <field name="product_id"/>
+                            <field name="packed_qty"/>
+                            <field name="capacity"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Packed Units (3-Code)" name="units">
+                            <field name="unit_ids" readonly="1">
+                                <list>
+                                    <field name="sn"/>
+                                    <field name="external_sn"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="synced_to_erp"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Child Boxes" name="children" invisible="package_type != 'pallet'">
+                            <field name="child_ids" readonly="1">
+                                <list>
+                                    <field name="code"/>
+                                    <field name="packed_qty"/>
+                                    <field name="capacity"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="3-Code Binding Audit Logs" name="binding_logs">
+                            <field name="binding_log_ids" readonly="1">
+                                <list create="0" edit="0" delete="0">
+                                    <field name="event_time"/>
+                                    <field name="action" widget="badge"/>
+                                    <field name="unit_id"/>
+                                    <field name="old_value"/>
+                                    <field name="new_value"/>
+                                    <field name="disposition" widget="badge"/>
+                                    <field name="reason"/>
+                                    <field name="operator_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="mes_package_action" model="ir.actions.act_window">
+        <field name="name">Packages (Box / Pallet)</field>
+        <field name="res_model">mes.package</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

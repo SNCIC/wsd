@@ -1,0 +1,67 @@
+.o_mes_andon_board {
+    background-color: #0f172a;
+    color: #f8fafc;
+}
+
+.o_mes_andon_board_select {
+    width: auto;
+    background-color: #1e293b;
+    border-color: #334155;
+    color: #f8fafc;
+}
+
+.o_mes_andon_board_meta {
+    color: #94a3b8;
+}
+
+.o_mes_andon_board_kpi {
+    border: 1px solid #334155;
+    background-color: #1e293b;
+}
+
+.o_mes_andon_board_kpi_label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #94a3b8;
+}
+
+.o_mes_andon_board_kpi_value {
+    margin-top: 0.25rem;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.o_mes_andon_board_panel {
+    border: 1px solid #334155;
+    background-color: #1e293b;
+}
+
+.o_mes_andon_board_alerts_box {
+    max-height: 45%;
+}
+
+.o_mes_andon_board_alert_card {
+    border-left: 4px solid #ef4444;
+    background-color: #2b1d24;
+    cursor: pointer;
+}
+
+.o_mes_andon_board_device_card {
+    border: 1px solid #334155;
+    background-color: #0f172a;
+}
+
+.o_mes_andon_board_device_online {
+    border-left: 4px solid #22c55e;
+}
+
+.o_mes_andon_board_device_locked {
+    border-left: 4px solid #ef4444;
+}
+
+.o_mes_andon_board_device_offline {
+    border-left: 4px solid #64748b;
+}

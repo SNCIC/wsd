@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_andon_rule_view_list" model="ir.ui.view">
+        <field name="name">mes.andon.rule.list</field>
+        <field name="model">mes.andon.rule</field>
+        <field name="arch" type="xml">
+            <list string="Andon Escalation Rules">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="trigger_rule"/>
+                <field name="workcenter_id"/>
+                <field name="l1_delay_minutes"/>
+                <field name="l2_delay_minutes"/>
+                <field name="l3_delay_minutes"/>
+                <field name="webhook_channel"/>
+                <field name="dry_run"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mes_andon_rule_view_form" model="ir.ui.view">
+        <field name="name">mes.andon.rule.form</field>
+        <field name="model">mes.andon.rule</field>
+        <field name="arch" type="xml">
+            <form string="Andon Escalation Rule">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="sequence"/>
+                            <field name="active"/>
+                            <field name="trigger_rule"/>
+                            <field name="workcenter_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="webhook_channel"/>
+                            <field name="dry_run"/>
+                            <field name="webhook_url" groups="mes_core.mes_core_group_manager"/>
+                            <field name="webhook_secret" password="True"
+                                   groups="mes_core.mes_core_group_manager"
+                                   invisible="webhook_channel != 'dingtalk'"/>
+                        </group>
+                    </group>
+                    <group string="Escalation Thresholds &amp; Recipients">
+                        <group string="L1 (Initial Alert)">
+                            <field name="l1_delay_minutes"/>
+                            <field name="l1_user_ids" widget="many2many_tags"/>
+                        </group>
+                        <group string="L2 (Supervisor Escalation)">
+                            <field name="l2_delay_minutes"/>
+                            <field name="l2_user_ids" widget="many2many_tags"/>
+                        </group>
+                        <group string="L3 (Director Escalation)">
+                            <field name="l3_delay_minutes"/>
+                            <field name="l3_user_ids" widget="many2many_tags"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="mes_andon_rule_action" model="ir.actions.act_window">
+        <field name="name">Andon Escalation Rules</field>
+        <field name="res_model">mes.andon.rule</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="mes_andon_push_log_view_list" model="ir.ui.view">
+        <field name="name">mes.andon.push.log.list</field>
+        <field name="model">mes.andon.push.log</field>
+        <field name="arch" type="xml">
+            <list string="Andon Webhook Push Logs" create="0" edit="0">
+                <field name="create_date"/>
+                <field name="alert_id"/>
+                <field name="rule_id"/>
+                <field name="escalation_level" widget="badge"
+                       decoration-info="escalation_level == 'l1'"
+                       decoration-warning="escalation_level == 'l2'"
+                       decoration-danger="escalation_level == 'l3'"/>
+                <field name="channel"/>
+                <field name="recipient_names"/>
+                <field name="state" widget="badge"
+                       decoration-success="state in ('sent', 'simulated')"
+                       decoration-danger="state == 'failed'"
+                       decoration-muted="state == 'skipped'"/>
+                <field name="retry_count"/>
+                <field name="http_status"/>
+                <field name="error_message"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mes_andon_push_log_view_form" model="ir.ui.view">
+        <field name="name">mes.andon.push.log.form</field>
+        <field name="model">mes.andon.push.log</field>
+        <field name="arch" type="xml">
+            <form string="Andon Webhook Push Log" create="0" edit="0">
+                <header>
+                    <button name="action_retry_push" string="Retry Push" type="object"
+                            class="btn-primary" invisible="state != 'failed'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="pending,sent,simulated,failed"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="alert_id"/>
+                            <field name="rule_id"/>
+                            <field name="escalation_level"/>
+                            <field name="channel"/>
+                            <field name="recipient_names"/>
+                        </group>
+                        <group>
+                            <field name="http_status"/>
+                            <field name="retry_count"/>
+                            <field name="last_attempt_at"/>
+                            <field name="target_url" groups="mes_core.mes_core_group_manager"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="error_message"/>
+                        <field name="payload_json"/>
+                        <field name="response_body"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="mes_andon_push_log_action" model="ir.actions.act_window">
+        <field name="name">Andon Webhook Push Logs</field>
+        <field name="res_model">mes.andon.push.log</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

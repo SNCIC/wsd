@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="mes_smt_menu_root"
+              name="SMT &amp; Material Control"
+              parent="mes_core.mes_core_menu_root"
+              sequence="20"/>
+
+    <menuitem id="mes_smt_menu_program"
+              name="SMT Feeder Programs"
+              parent="mes_smt_menu_root"
+              action="mes_smt_program_action"
+              sequence="10"/>
+
+    <menuitem id="mes_smt_menu_station_feed"
+              name="Station Material Feeds"
+              parent="mes_smt_menu_root"
+              action="mes_station_feed_action"
+              sequence="20"/>
+
+    <menuitem id="mes_smt_menu_tooling"
+              name="Tooling &amp; Carriers"
+              parent="mes_smt_menu_root"
+              action="mes_tooling_action"
+              sequence="30"/>
+
+    <menuitem id="mes_smt_menu_carrier_binding"
+              name="Carrier Bindings"
+              parent="mes_smt_menu_root"
+              action="mes_carrier_binding_action"
+              sequence="40"/>
+
+    <menuitem id="mes_smt_menu_paste_log"
+              name="Solder Paste Logs"
+              parent="mes_smt_menu_root"
+              action="mes_paste_log_action"
+              sequence="50"/>
+
+    <menuitem id="mes_smt_menu_msd_log"
+              name="MSD Exposure Logs"
+              parent="mes_smt_menu_root"
+              action="mes_msd_log_action"
+              sequence="60"/>
+
+    <menuitem id="mes_smt_menu_msl_rule"
+              name="MSL Rules (J-STD-033)"
+              parent="mes_core.mes_core_menu_config"
+              action="mes_msl_rule_action"
+              sequence="25"/>
+</odoo>

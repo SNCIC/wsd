@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_pda_workbench_action" model="ir.actions.client">
+        <field name="name">Shopfloor PDA Terminal</field>
+        <field name="tag">mes_core_pda_workbench</field>
+        <field name="target">fullscreen</field>
+    </record>
+
+    <record id="mes_scan_workbench_action" model="ir.actions.client">
+        <field name="name">Scan Station Workbench</field>
+        <field name="tag">mes_core_scan_workbench</field>
+        <field name="target">fullscreen</field>
+    </record>
+
+    <record id="mes_batch_report_workbench_action" model="ir.actions.client">
+        <field name="name">Batch Report Workbench</field>
+        <field name="tag">mes_core_batch_report_workbench</field>
+    </record>
+
+    <menuitem id="mes_core_menu_root"
+              name="MES"
+              sequence="56"
+              groups="mes_core.mes_core_group_user"/>
+
+    <menuitem id="mes_core_menu_workbench"
+              name="Shopfloor Workbenches"
+              parent="mes_core_menu_root"
+              sequence="30"/>
+
+    <menuitem id="mes_core_menu_pda_workbench"
+              name="Shopfloor PDA Terminal"
+              parent="mes_core_menu_workbench"
+              action="mes_pda_workbench_action"
+              sequence="5"/>
+
+    <menuitem id="mes_core_menu_scan_workbench"
+              name="Full-Screen Scan Station"
+              parent="mes_core_menu_workbench"
+              action="mes_scan_workbench_action"
+              sequence="10"/>
+
+    <menuitem id="mes_core_menu_batch_report_workbench"
+              name="Batch Report Console"
+              parent="mes_core_menu_workbench"
+              action="mes_batch_report_workbench_action"
+              sequence="20"/>
+
+    <menuitem id="mes_core_menu_execution"
+              name="Execution &amp; Traceability"
+              parent="mes_core_menu_root"
+              sequence="40"/>
+
+    <menuitem id="mes_core_menu_unit"
+              name="Tracked Units (SN / Panel)"
+              parent="mes_core_menu_execution"
+              action="mes_unit_action"
+              sequence="10"/>
+
+    <menuitem id="mes_core_menu_pass_log"
+              name="Pass Logs"
+              parent="mes_core_menu_execution"
+              action="mes_pass_log_action"
+              sequence="20"/>
+
+    <menuitem id="mes_core_menu_test_record"
+              name="Test Records"
+              parent="mes_core_menu_execution"
+              action="mes_test_record_action"
+              sequence="30"/>
+
+    <menuitem id="mes_core_menu_package"
+              name="Packages (3-Code)"
+              parent="mes_core_menu_execution"
+              action="mes_package_action"
+              sequence="40"/>
+
+    <menuitem id="mes_core_menu_operations"
+              name="Reporting, OEE &amp; Repair"
+              parent="mes_core_menu_root"
+              sequence="50"/>
+
+    <menuitem id="mes_core_menu_work_report"
+              name="Work Reports"
+              parent="mes_core_menu_operations"
+              action="mes_work_report_action"
+              sequence="10"/>
+
+    <menuitem id="mes_core_menu_downtime"
+              name="Downtime Logs (OEE)"
+              parent="mes_core_menu_operations"
+              action="mes_downtime_log_action"
+              sequence="20"/>
+
+    <menuitem id="mes_core_menu_repair_order"
+              name="Repair Orders"
+              parent="mes_core_menu_operations"
+              action="mes_repair_order_action"
+              sequence="30"/>
+
+    <menuitem id="mes_core_menu_erp_sync"
+              name="ERP Sync Batches"
+              parent="mes_core_menu_operations"
+              action="mes_erp_sync_batch_action"
+              sequence="40"/>
+
+    <menuitem id="mes_core_menu_config"
+              name="Configuration"
+              parent="mes_core_menu_root"
+              sequence="99"
+              groups="mes_core.mes_core_group_manager"/>
+
+    <menuitem id="mes_core_menu_route"
+              name="MES Routes (DAG)"
+              parent="mes_core_menu_config"
+              action="mes_route_action"
+              sequence="10"/>
+
+    <menuitem id="mes_core_menu_operation_template"
+              name="Standard Operation Templates"
+              parent="mes_core_menu_config"
+              action="mes_operation_template_action"
+              sequence="12"/>
+
+    <menuitem id="mes_core_menu_esop"
+              name="Product ESOPs"
+              parent="mes_core_menu_config"
+              action="mes_esop_action"
+              sequence="13"/>
+
+    <menuitem id="mes_core_menu_defect_code"
+              name="Defect Codes"
+              parent="mes_core_menu_config"
+              action="mes_defect_code_action"
+              sequence="15"/>
+
+    <menuitem id="mes_core_menu_team"
+              name="Production Teams"
+              parent="mes_core_menu_config"
+              action="mes_team_action"
+              sequence="18"/>
+</odoo>

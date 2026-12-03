@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_label_print_log_view_list" model="ir.ui.view">
+        <field name="name">mes.label.print.log.list</field>
+        <field name="model">mes.label.print.log</field>
+        <field name="arch" type="xml">
+            <list string="Label Print &amp; Reprint Audit Logs">
+                <field name="barcode_val"/>
+                <field name="template_id"/>
+                <field name="scene"/>
+                <field name="engine"/>
+                <field name="print_seq"/>
+                <field name="is_reprint"/>
+                <field name="reprint_reason" optional="show"/>
+                <field name="unit_id" optional="show"/>
+                <field name="package_id" optional="show"/>
+                <field name="requested_by" optional="show"/>
+                <field name="approved_by" optional="show"/>
+                <field name="printed_at"/>
+                <field name="state" widget="badge"
+                       decoration-warning="state == 'pending_approval'"
+                       decoration-info="state == 'approved'"
+                       decoration-danger="state == 'rejected'"
+                       decoration-success="state == 'printed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mes_label_print_log_view_form" model="ir.ui.view">
+        <field name="name">mes.label.print.log.form</field>
+        <field name="model">mes.label.print.log</field>
+        <field name="arch" type="xml">
+            <form string="Label Print Log">
+                <header>
+                    <button name="action_approve"
+                            string="Approve Reprint"
+                            type="object"
+                            class="btn-primary"
+                            groups="mes_core.mes_core_group_manager"
+                            invisible="state != 'pending_approval'"/>
+                    <button name="action_reject"
+                            string="Reject Reprint"
+                            type="object"
+                            groups="mes_core.mes_core_group_manager"
+                            invisible="state != 'pending_approval'"/>
+                    <button name="action_execute_reprint"
+                            string="Execute Reprint"
+                            type="object"
+                            class="btn-primary"
+                            invisible="state != 'approved'"/>
+                    <button name="action_print_qweb_report"
+                            string="Preview QWeb Label"
+                            type="object"
+                            invisible="engine != 'qweb' or state != 'printed'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="pending_approval,approved,printed"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="barcode_val" readonly="state == 'printed'"/>
+                            <field name="template_id" readonly="state == 'printed'"/>
+                            <field name="scene"/>
+                            <field name="engine"/>
+                            <field name="print_seq"/>
+                            <field name="is_reprint"/>
+                        </group>
+                        <group>
+                            <field name="unit_id" readonly="state == 'printed'"/>
+                            <field name="package_id" readonly="state == 'printed'"/>
+                            <field name="lot_id" readonly="state == 'printed'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Reprint &amp; Approval Audit">
+                        <group>
+                            <field name="reprint_reason" readonly="state in ('approved', 'rejected', 'printed')"/>
+                            <field name="reprint_note" readonly="state in ('approved', 'rejected', 'printed')"/>
+                            <field name="requested_by"/>
+                            <field name="requested_at"/>
+                        </group>
+                        <group>
+                            <field name="approved_by"/>
+                            <field name="approved_at"/>
+                            <field name="printed_by"/>
+                            <field name="printed_at"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Rendered ZPL" name="zpl_output" invisible="engine != 'zpl'">
+                            <field name="zpl_output" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="mes_label_print_log_action" model="ir.actions.act_window">
+        <field name="name">Label Print &amp; Reprint Logs</field>
+        <field name="res_model">mes.label.print.log</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

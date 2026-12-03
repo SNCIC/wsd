@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_template_form_view_inherit_mes_smt" model="ir.ui.view">
+        <field name="name">product.template.form.inherit.mes.smt</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='general_information']" position="after">
+                <page name="mes_smt" string="MES / SMT">
+                    <group>
+                        <group string="SMT &amp; Material Control">
+                            <field name="msl_level"/>
+                            <field name="is_solder_paste"/>
+                            <field name="is_floor_stock"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

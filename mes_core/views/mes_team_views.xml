@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_team_view_list" model="ir.ui.view">
+        <field name="name">mes.team.list</field>
+        <field name="model">mes.team</field>
+        <field name="arch" type="xml">
+            <list string="Production Teams">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="leader_id"/>
+                <field name="shift"/>
+                <field name="default_allocation_mode"/>
+                <field name="active_member_count"/>
+                <field name="workcenter_ids" widget="many2many_tags"/>
+                <button name="action_set_on_duty" string="Set On Duty" type="object" class="btn-link"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mes_team_view_form" model="ir.ui.view">
+        <field name="name">mes.team.form</field>
+        <field name="model">mes.team</field>
+        <field name="arch" type="xml">
+            <form string="Production Team">
+                <header>
+                    <button name="action_set_on_duty" string="Set On Duty on Assigned Lines" type="object" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="leader_id"/>
+                            <field name="shift"/>
+                        </group>
+                        <group>
+                            <field name="default_allocation_mode"/>
+                            <field name="workcenter_ids" widget="many2many_tags"/>
+                            <field name="active_member_count"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Team Members" name="members">
+                            <field name="member_ids">
+                                <list editable="bottom">
+                                    <field name="employee_id"/>
+                                    <field name="role"/>
+                                    <field name="weight"/>
+                                    <field name="active"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="mes_team_action" model="ir.actions.act_window">
+        <field name="name">Production Teams</field>
+        <field name="res_model">mes.team</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

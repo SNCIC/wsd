@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_operation_template_view_list" model="ir.ui.view">
+        <field name="name">mes.operation.template.list</field>
+        <field name="model">mes.operation.template</field>
+        <field name="arch" type="xml">
+            <list string="Standard Operation Templates">
+                <field name="sequence" widget="handle"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="category" widget="badge"/>
+                <field name="node_type" widget="badge"/>
+                <field name="track_mode"/>
+                <field name="workcenter_ids" widget="many2many_tags"/>
+                <field name="is_panel_split" optional="hide"/>
+                <field name="min_stay_minutes" optional="show"/>
+                <field name="max_rework_count" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mes_operation_template_view_form" model="ir.ui.view">
+        <field name="name">mes.operation.template.form</field>
+        <field name="model">mes.operation.template</field>
+        <field name="arch" type="xml">
+            <form string="Standard Operation Template">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="category"/>
+                            <field name="node_type"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group>
+                            <field name="track_mode"/>
+                            <field name="gate_policy" invisible="track_mode != 'batch_report'"/>
+                            <field name="workcenter_ids" widget="many2many_tags"/>
+                            <field name="is_panel_split"/>
+                            <field name="min_stay_minutes"/>
+                            <field name="max_rework_count"/>
+                            <field name="active"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="General Work Instructions" name="sop">
+                            <field name="note" placeholder="General product-agnostic work instructions (ESD rules, machine startup checklist, fallback SOP)..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="mes_operation_template_view_search" model="ir.ui.view">
+        <field name="name">mes.operation.template.search</field>
+        <field name="model">mes.operation.template</field>
+        <field name="arch" type="xml">
+            <search string="Search Operation Templates">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="category"/>
+                <filter string="SMT" name="cat_smt" domain="[('category', '=', 'smt')]"/>
+                <filter string="DIP" name="cat_dip" domain="[('category', '=', 'dip')]"/>
+                <filter string="Testing" name="cat_test" domain="[('category', '=', 'test')]"/>
+                <filter string="Molding" name="cat_molding" domain="[('category', '=', 'molding')]"/>
+                <filter string="SN Pass" name="mode_sn" domain="[('track_mode', '=', 'sn_pass')]"/>
+                <filter string="Lot / Flow Card" name="mode_lot" domain="[('track_mode', '=', 'lot_pass')]"/>
+                <filter string="Batch Report" name="mode_batch" domain="[('track_mode', '=', 'batch_report')]"/>
+                <group>
+                    <filter string="Category" name="group_category" context="{'group_by': 'category'}"/>
+                    <filter string="Node Type" name="group_node_type" context="{'group_by': 'node_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="mes_operation_template_action" model="ir.actions.act_window">
+        <field name="name">Standard Operation Templates</field>
+        <field name="res_model">mes.operation.template</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

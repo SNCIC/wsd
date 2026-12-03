@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="qms_inspection_view_list" model="ir.ui.view">
+        <field name="name">qms.inspection.list</field>
+        <field name="model">qms.inspection</field>
+        <field name="arch" type="xml">
+            <list string="Quality Inspections">
+                <field name="code"/>
+                <field name="stage" widget="badge"/>
+                <field name="product_id"/>
+                <field name="partner_id" optional="show"/>
+                <field name="mo_id" optional="show"/>
+                <field name="workcenter_id" optional="show"/>
+                <field name="picking_id" optional="show"/>
+                <field name="total_qty"/>
+                <field name="sample_qty"/>
+                <field name="strictness" optional="show"/>
+                <field name="result" widget="badge"
+                       decoration-info="result == 'pending'"
+                       decoration-success="result == 'pass'"
+                       decoration-danger="result == 'fail'"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="qms_inspection_view_form" model="ir.ui.view">
+        <field name="name">qms.inspection.form</field>
+        <field name="model">qms.inspection</field>
+        <field name="arch" type="xml">
+            <form string="Quality Inspection">
+                <header>
+                    <button name="action_load_spec_and_aql" string="Load SIP &amp; AQL" type="object"
+                            invisible="state not in ('draft', 'in_progress')"/>
+                    <button name="action_start" string="Start Inspection" type="object" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_submit_result" string="Submit &amp; Judge" type="object" class="btn-primary"
+                            invisible="state not in ('draft', 'in_progress')"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            invisible="state in ('done', 'cancelled')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,in_progress,done"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="code" readonly="1"/>
+                            <field name="stage"/>
+                            <field name="product_id"/>
+                            <field name="partner_id"/>
+                            <field name="spec_id"/>
+                            <field name="aql_plan_id"/>
+                            <field name="strictness"/>
+                        </group>
+                        <group>
+                            <field name="result" widget="badge" readonly="1"/>
+                            <field name="picking_id"/>
+                            <field name="mo_id"/>
+                            <field name="node_id"/>
+                            <field name="workcenter_id"/>
+                            <field name="lot_id"/>
+                            <field name="report_id"/>
+                            <field name="ncr_id" readonly="1"/>
+                            <field name="inspector_id"/>
+                            <field name="inspected_at" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="AQL Sampling &amp; Defect Summary">
+                        <group>
+                            <field name="total_qty"/>
+                            <field name="sample_letter" readonly="1"/>
+                            <field name="sample_qty"/>
+                        </group>
+                        <group>
+                            <field name="cr_qty" readonly="1"/>
+                            <field name="ac_cr" readonly="1"/>
+                            <field name="re_cr" readonly="1"/>
+                            <field name="ma_qty" readonly="1"/>
+                            <field name="ac_ma" readonly="1"/>
+                            <field name="re_ma" readonly="1"/>
+                            <field name="mi_qty" readonly="1"/>
+                            <field name="ac_mi" readonly="1"/>
+                            <field name="re_mi" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Inspection Items" name="lines">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="input_type"/>
+                                    <field name="defect_level"/>
+                                    <field name="is_required"/>
+                                    <field name="pass_fail_val"/>
+                                    <field name="measured_values"/>
+                                    <field name="measured_avg" readonly="1"/>
+                                    <field name="lower_limit" optional="show"/>
+                                    <field name="upper_limit" optional="show"/>
+                                    <field name="measured_text" optional="hide"/>
+                                    <field name="measured_selection" optional="hide"/>
+                                    <field name="ng_qty"/>
+                                    <field name="result" widget="badge"
+                                           decoration-success="result == 'pass'"
+                                           decoration-danger="result == 'fail'"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Packages &amp; Units" name="targets">
+                            <group>
+                                <field name="package_ids" widget="many2many_tags"/>
+                                <field name="unit_ids" widget="many2many_tags"/>
+                            </group>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="qms_inspection_action" model="ir.actions.act_window">
+        <field name="name">Quality Inspections</field>
+        <field name="res_model">qms.inspection</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

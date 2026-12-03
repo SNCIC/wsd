@@ -1,0 +1,941 @@
+# Part of Odoo. See LICENSE file for full copyright and licensing details.
+
+from datetime import timedelta
+
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError, ValidationError
+
+
+class MesUnit(models.Model):
+    _name = 'mes.unit'
+    _description = 'MES Tracked Unit / Container (Panel / PCBA / FG / Lot)'
+    _order = 'id desc'
+    _check_company_auto = True
+
+    _sn_uniq = models.UniqueIndex('(sn)')
+    # NOTE: partial unique index on external_sn is created in init() (raw SQL with WHERE
+    # clause) instead of models.UniqueIndex for Odoo 19 compatibility.
+    _qty_positive = models.Constraint(
+        'CHECK (qty > 0)',
+        'Unit quantity must be greater than zero.',
+    )
+
+    sn = fields.Char(string='Internal SN', required=True, copy=False, index=True)
+    external_sn = fields.Char(
+        string='Nameplate / External SN',
+        copy=False,
+        index='btree_not_null',
+        help='Customer or manufacturer nameplate serial number bound at packing.',
+    )
+    unit_type = fields.Selection(
+        [
+            ('panel', 'Panel'),
+            ('pcba', 'PCBA'),
+            ('fg', 'Finished Goods'),
+            ('lot', 'Lot / Flow Card'),
+        ],
+        string='Unit Type',
+        default='pcba',
+        required=True,
+        index=True,
+    )
+    qty = fields.Float(string='Quantity', default=1.0, required=True)
+    initial_qty = fields.Float(string='Initial Quantity', default=1.0, readonly=True)
+    split_from_id = fields.Many2one(
+        'mes.unit',
+        string='Split From Lot',
+        readonly=True,
+        index='btree_not_null',
+        ondelete='set null',
+        check_company=True,
+    )
+    split_child_ids = fields.One2many('mes.unit', 'split_from_id', string='Split Child Lots')
+    parent_id = fields.Many2one(
+        'mes.unit',
+        string='Parent Panel',
+        index='btree_not_null',
+        ondelete='restrict',
+        check_company=True,
+    )
+    child_ids = fields.One2many('mes.unit', 'parent_id', string='Child Boards')
+    is_xout = fields.Boolean(
+        string='X-Out Bad Board',
+        default=False,
+        help='Bad sub-board on a panel that is skipped during panel passing.',
+    )
+    mo_id = fields.Many2one(
+        'mrp.production',
+        string='Manufacturing Order',
+        required=True,
+        index=True,
+        ondelete='restrict',
+        check_company=True,
+    )
+    product_id = fields.Many2one(
+        'product.product',
+        string='Product',
+        required=True,
+        index=True,
+        check_company=True,
+    )
+    route_id = fields.Many2one(
+        'mes.route',
+        string='MES Route',
+        required=True,
+        check_company=True,
+    )
+    current_node_id = fields.Many2one(
+        'mes.route.node',
+        string='Current Node',
+        index='btree_not_null',
+    )
+    allowed_next_node_ids = fields.Many2many(
+        'mes.route.node',
+        'mes_unit_allowed_next_node_rel',
+        'unit_id',
+        'node_id',
+        string='Allowed Next Nodes',
+    )
+    return_node_id = fields.Many2one(
+        'mes.route.node',
+        string='Return Test Node',
+        help='Node to return to after repair completes.',
+    )
+    package_id = fields.Many2one(
+        'mes.package',
+        string='Package / Box',
+        index='btree_not_null',
+        check_company=True,
+    )
+    state = fields.Selection(
+        [
+            ('new', 'New'),
+            ('in_progress', 'In Progress'),
+            ('ng', 'NG (Blocked)'),
+            ('in_repair', 'In Repair'),
+            ('done', 'Done'),
+            ('scrapped', 'Scrapped'),
+            ('merged', 'Merged'),
+        ],
+        string='Status',
+        default='new',
+        required=True,
+        index=True,
+    )
+    repair_count = fields.Integer(string='Repair Count', default=0)
+    aging_checkin_at = fields.Datetime(string='Aging Check-In Time')
+    is_frozen = fields.Boolean(
+        string='Frozen',
+        default=False,
+        tracking=True,
+        help='Frozen units are blocked from passing any station until they are unfrozen.',
+    )
+    freeze_reason = fields.Char(
+        string='Freeze Reason',
+        help='Reason recorded when the unit was frozen (quality hold, traceability audit, etc.).',
+    )
+    synced_to_erp = fields.Boolean(string='Synced to ERP', default=False, index=True)
+    sync_batch_id = fields.Many2one(
+        'mes.erp.sync.batch',
+        string='ERP Sync Batch',
+        index='btree_not_null',
+    )
+    pass_log_ids = fields.One2many('mes.pass.log', 'unit_id', string='Pass Logs')
+    component_ids = fields.One2many('mes.unit.component', 'parent_unit_id', string='Assembled Components')
+    test_record_ids = fields.One2many('mes.test.record', 'unit_id', string='Test Records')
+    repair_order_ids = fields.One2many('mes.repair.order', 'unit_id', string='Repair Orders')
+    binding_log_ids = fields.One2many(
+        'mes.code.binding.log',
+        'unit_id',
+        string='3-Code Binding Audit Logs',
+        readonly=True,
+    )
+    company_id = fields.Many2one(
+        'res.company',
+        string='Company',
+        required=True,
+        default=lambda self: self.env.company,
+    )
+
+    _rec_name = 'sn'
+
+    def init(self):
+        """Create the partial unique index on external_sn.
+
+        Kept as raw SQL (CREATE UNIQUE INDEX ... WHERE ...) for Odoo 19 compatibility.
+        The index name follows the ORM convention ``{table}_{attribute}`` so databases
+        migrated from Odoo 20 keep their existing index untouched.
+        """
+        self.env.cr.execute(
+            "CREATE UNIQUE INDEX IF NOT EXISTS mes_unit_external_sn_uniq "
+            "ON mes_unit (external_sn) WHERE external_sn IS NOT NULL"
+        )
+
+    @api.constrains('parent_id')
+    def _check_parent_id(self):
+        if self._has_cycle():
+            raise ValidationError(_('You cannot create recursive panel hierarchies.'))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if 'initial_qty' not in vals or vals['initial_qty'] is False:
+                vals['initial_qty'] = vals.get('qty', 1.0)
+        return super().create(vals_list)
+
+    def action_split(self, split_qty, new_sn=False):
+        """Split a portion of a lot carrier into a new child lot carrier."""
+        self.ensure_one()
+        if self.unit_type != 'lot':
+            raise UserError(_('Only Lot / Flow Card units can be split (unit %s is %s).', self.sn, self.unit_type))
+        if self.state not in ('new', 'in_progress', 'ng', 'in_repair'):
+            raise UserError(_('Cannot split lot %(sn)s in state %(state)s.', sn=self.sn, state=self.state))
+        split_qty = float(split_qty or 0.0)
+        if split_qty <= 1e-9 or split_qty >= self.qty - 1e-9:
+            raise UserError(_(
+                'Split quantity (%(split)s) must be strictly between 0 and current lot quantity (%(qty)s).',
+                split=split_qty,
+                qty=self.qty,
+            ))
+
+        if not new_sn:
+            seq = len(self.split_child_ids) + 1
+            while True:
+                candidate = f'{self.sn}-S{seq}'
+                if not self.sudo().search_count([('sn', '=', candidate)]):
+                    new_sn = candidate
+                    break
+                seq += 1
+        else:
+            new_sn = new_sn.strip()
+            if not new_sn:
+                raise UserError(_('Split SN cannot be empty.'))
+            if self.sudo().search_count([('sn', '=', new_sn)]):
+                raise UserError(_('Serial / Lot number %s already exists.', new_sn))
+
+        self.qty = self.qty - split_qty
+        return self.create({
+            'sn': new_sn,
+            'unit_type': 'lot',
+            'qty': split_qty,
+            'initial_qty': split_qty,
+            'split_from_id': self.id,
+            'mo_id': self.mo_id.id,
+            'product_id': self.product_id.id,
+            'route_id': self.route_id.id,
+            'current_node_id': self.current_node_id.id if self.current_node_id else False,
+            'allowed_next_node_ids': [fields.Command.set(self.allowed_next_node_ids.ids)],
+            'return_node_id': self.return_node_id.id if self.return_node_id else False,
+            'aging_checkin_at': self.aging_checkin_at,
+            'state': self.state,
+            'company_id': self.company_id.id,
+        })
+
+    def action_merge(self, other_units):
+        """Merge compatible lot carriers into this lot carrier and mark merged lots as 'merged'."""
+        self.ensure_one()
+        if isinstance(other_units, (list, tuple)):
+            other_units = self.browse(other_units)
+        if self.unit_type != 'lot':
+            raise UserError(_('Only Lot / Flow Card units can be merged (unit %s is %s).', self.sn, self.unit_type))
+        if not other_units:
+            raise UserError(_('Please select at least one lot to merge into %s.', self.sn))
+        if self in other_units:
+            raise UserError(_('Cannot merge lot %s into itself.', self.sn))
+        if self.state not in ('new', 'in_progress'):
+            raise UserError(_('Target lot %(sn)s must be New or In Progress to merge (current: %(state)s).', sn=self.sn, state=self.state))
+
+        self_next_ids = set(self.allowed_next_node_ids.ids)
+        for other in other_units:
+            if other.unit_type != 'lot':
+                raise UserError(_('Cannot merge non-lot unit %s into lot %s.', other.sn, self.sn))
+            if other.mo_id != self.mo_id or other.product_id != self.product_id or other.route_id != self.route_id:
+                raise UserError(_('Lot %s must share the same MO, product, and route as %s.', other.sn, self.sn))
+            if other.state != self.state or other.current_node_id != self.current_node_id:
+                raise UserError(_('Lot %s must have the same status and current node as %s.', other.sn, self.sn))
+            if set(other.allowed_next_node_ids.ids) != self_next_ids:
+                raise UserError(_('Lot %s does not have matching next allowed nodes with %s.', other.sn, self.sn))
+
+        self.qty += sum(other_units.mapped('qty'))
+        other_units.write({
+            'state': 'merged',
+            'allowed_next_node_ids': [fields.Command.clear()],
+        })
+        return self
+
+    def _resolve_lot_pass_quantities(self, result, qty_good, qty_ng, qty_scrap):
+        """Resolve (good, ng, scrap) pass quantities for SN vs Lot carriers."""
+        self.ensure_one()
+        if self.unit_type != 'lot':
+            return (
+                1.0 if result == 'pass' else 0.0,
+                1.0 if result == 'fail' else 0.0,
+                0.0,
+            )
+        if qty_good is None and qty_ng is None and qty_scrap is None:
+            if result == 'pass':
+                return self.qty, 0.0, 0.0
+            return 0.0, self.qty, 0.0
+        good = float(qty_good or 0.0)
+        ng = float(qty_ng or 0.0)
+        scrap = float(qty_scrap or 0.0)
+        if good < 0 or ng < 0 or scrap < 0:
+            raise UserError(_('Good, NG, and Scrap quantities cannot be negative.'))
+        if abs((good + ng + scrap) - self.qty) > 1e-6:
+            raise UserError(_(
+                'Good (%(good)s) + NG (%(ng)s) + Scrap (%(scrap)s) must equal lot quantity (%(qty)s).',
+                good=good,
+                ng=ng,
+                scrap=scrap,
+                qty=self.qty,
+            ))
+        return good, ng, scrap
+
+    @api.model
+    @api.model
+    def _find_unit_by_barcode(self, code):
+        """Locate a single mes.unit by either Internal SN (sn) or External Nameplate SN (external_sn)."""
+        clean = (code or '').strip()
+        if not clean:
+            return self.env['mes.unit']
+        unit = self.search([('sn', '=', clean)], limit=1)
+        if not unit:
+            unit = self.search([('external_sn', '=', clean)], limit=1)
+        return unit
+
+    def _on_external_sn_unbound(self, old_external_sn, disposition, reason=''):
+        """Extension hook invoked after external_sn is unbound from this unit (e.g. SN pool sync)."""
+        self.ensure_one()
+        return True
+
+    def action_bind_external_sn(self, external_sn, node=False, workcenter=False, reason=False):
+        """Single Source of Truth for binding or verifying Internal SN <-> External Nameplate SN.
+
+        - If unit has no external_sn: validates uniqueness & not voided, binds it, and logs audit.
+        - If unit already has external_sn:
+          * Same code -> verification passes (idempotent, no duplicate overwrite).
+          * Different code -> raises UserError (forbids silent overwrite).
+        """
+        self.ensure_one()
+        ext_clean = (external_sn or '').strip()
+        if not ext_clean:
+            raise UserError(_('External nameplate SN cannot be empty.'))
+        if self.state == 'scrapped':
+            raise UserError(_('Unit %s is scrapped and cannot be bound to a nameplate SN.', self.sn))
+        if self.synced_to_erp:
+            raise UserError(_('Unit %s is already synced to ERP and cannot change nameplate binding.', self.sn))
+
+        # Verification mode when already bound
+        if self.external_sn:
+            if self.external_sn == ext_clean:
+                return {'unit_id': self.id, 'sn': self.sn, 'external_sn': self.external_sn, 'verified': True}
+            raise UserError(_(
+                'Nameplate verification failed for unit %(sn)s: already bound to %(existing)s, '
+                'cannot overwrite with %(incoming)s. Use controlled unbind/rebind first.',
+                sn=self.sn,
+                existing=self.external_sn,
+                incoming=ext_clean,
+            ))
+
+        # Block any previously voided/destroyed nameplate SN (even if not from SN pool)
+        void_log = self.env['mes.code.binding.log'].search([
+            ('action', '=', 'unbind_nameplate'),
+            ('disposition', '=', 'void'),
+            ('old_value', '=', ext_clean),
+            ('company_id', '=', self.company_id.id),
+        ], limit=1)
+        if void_log:
+            raise UserError(_(
+                'Nameplate SN %(ext)s has been voided/destroyed and cannot be bound again.',
+                ext=ext_clean,
+            ))
+
+        # Global uniqueness check
+        existing = self.env['mes.unit'].search([
+            ('external_sn', '=', ext_clean),
+            ('id', '!=', self.id),
+        ], limit=1)
+        if existing:
+            raise UserError(_('Nameplate SN %(ext)s is already bound to %(sn)s.', ext=ext_clean, sn=existing.sn))
+
+        self.write({'external_sn': ext_clean})
+        self.env['mes.code.binding.log'].create({
+            'action': 'bind_nameplate',
+            'unit_id': self.id,
+            'package_id': self.package_id.id if self.package_id else False,
+            'mo_id': self.mo_id.id,
+            'old_value': False,
+            'new_value': ext_clean,
+            'reason': reason or _('Normal nameplate binding'),
+            'node_id': node.id if node else False,
+            'workcenter_id': workcenter.id if workcenter else False,
+            'company_id': self.company_id.id,
+        })
+        return {'unit_id': self.id, 'sn': self.sn, 'external_sn': self.external_sn, 'verified': False}
+
+    def action_unbind_external_sn(self, disposition='release', reason='', node=False, workcenter=False):
+        """Controlled unbinding of External Nameplate SN with permission, state guards, and audit log."""
+        self.ensure_one()
+        if not self.env.user.has_group('mes_core.mes_core_group_manager'):
+            raise UserError(_('Only MES Managers / Engineers are allowed to unbind nameplate SNs.'))
+        reason_clean = (reason or '').strip()
+        if not reason_clean:
+            raise UserError(_('A reason is required to unbind a nameplate SN.'))
+        if disposition not in ('release', 'void'):
+            raise UserError(_('Disposition must be either "release" or "void".'))
+        if not self.external_sn:
+            raise UserError(_('Unit %s has no external nameplate SN bound.', self.sn))
+        if self.synced_to_erp:
+            raise UserError(_('Unit %s is already synced to ERP and cannot be unbound in MES.', self.sn))
+        if self.state == 'scrapped' and disposition == 'release':
+            raise UserError(_(
+                'Unit %s is scrapped. Its nameplate SN cannot be released for reuse; choose "void" instead.',
+                self.sn,
+            ))
+
+        old_ext = self.external_sn
+        self.write({'external_sn': False})
+        self.env['mes.code.binding.log'].create({
+            'action': 'unbind_nameplate',
+            'unit_id': self.id,
+            'package_id': self.package_id.id if self.package_id else False,
+            'mo_id': self.mo_id.id,
+            'old_value': old_ext,
+            'new_value': False,
+            'disposition': disposition,
+            'reason': reason_clean,
+            'node_id': node.id if node else False,
+            'workcenter_id': workcenter.id if workcenter else False,
+            'company_id': self.company_id.id,
+        })
+        self._on_external_sn_unbound(old_ext, disposition, reason_clean)
+        return {'unit_id': self.id, 'sn': self.sn, 'old_external_sn': old_ext, 'disposition': disposition}
+
+    def action_rebind_external_sn(self, new_external_sn, old_disposition='void', reason='', node=False, workcenter=False):
+        """Controlled label replacement: unbind old nameplate SN then bind new nameplate SN."""
+        self.ensure_one()
+        if self.external_sn:
+            self.action_unbind_external_sn(
+                disposition=old_disposition,
+                reason=reason,
+                node=node,
+                workcenter=workcenter,
+            )
+        return self.action_bind_external_sn(
+            new_external_sn,
+            node=node,
+            workcenter=workcenter,
+            reason=reason,
+        )
+
+    def action_freeze(self, reason=''):
+        """Freeze the units so they are blocked from passing any station.
+
+        An explicit ``reason`` (e.g. via RPC or button context) takes precedence;
+        otherwise any reason already typed on the record is kept.
+        """
+        for unit in self:
+            if not unit.is_frozen:
+                unit.write({
+                    'is_frozen': True,
+                    'freeze_reason': reason or unit.freeze_reason or False,
+                })
+        return True
+
+    def action_unfreeze(self):
+        """Unfreeze the units and clear the freeze reason."""
+        for unit in self:
+            if unit.is_frozen:
+                unit.write({'is_frozen': False, 'freeze_reason': False})
+        return True
+
+    def action_scan_pass(
+        self,
+        sn,
+        node_id,
+        workcenter_id,
+        result='pass',
+        defect_code_id=False,
+        aging_action=False,
+        test_items=None,
+        equipment_code=False,
+        channel_no=False,
+        note=False,
+        qty_good=None,
+        qty_ng=None,
+        qty_scrap=None,
+    ):
+        """Main shopfloor RPC entry point for scanning a unit SN, External Nameplate SN, or Lot at a station."""
+        if not sn:
+            raise UserError(_('Serial number is required.'))
+        unit = self._find_unit_by_barcode(sn)
+        if not unit:
+            raise UserError(_('Serial number %s does not exist.', sn))
+        node = self.env['mes.route.node'].browse(node_id)
+        if not node.exists():
+            raise UserError(_('Process node not found.'))
+        workcenter = self.env['mrp.workcenter'].browse(workcenter_id)
+        if not workcenter.exists():
+            raise UserError(_('Work center not found.'))
+        return unit.action_pass(
+            node=node,
+            workcenter=workcenter,
+            result=result,
+            defect_code=self.env['mes.defect.code'].browse(defect_code_id) if defect_code_id else False,
+            aging_action=aging_action,
+            test_items=test_items,
+            equipment_code=equipment_code,
+            channel_no=channel_no,
+            note=note,
+            qty_good=qty_good,
+            qty_ng=qty_ng,
+            qty_scrap=qty_scrap,
+        )
+
+    def _create_ng_repair_order(self, node, defect_code, qty_ng=1.0, repair_mode='single_sn'):
+        self.ensure_one()
+        return self.env['mes.repair.order'].create({
+            'repair_mode': repair_mode,
+            'mo_id': self.mo_id.id,
+            'product_id': self.product_id.id,
+            'unit_id': self.id,
+            'trigger_node_id': node.id,
+            'return_node_id': node.id,
+            'defect_code_id': defect_code.id if defect_code else False,
+            'qty_ng': qty_ng,
+            'company_id': self.company_id.id,
+        })
+
+    def action_pass(
+        self,
+        node,
+        workcenter,
+        result='pass',
+        defect_code=False,
+        aging_action=False,
+        test_items=None,
+        equipment_code=False,
+        channel_no=False,
+        note=False,
+        qty_good=None,
+        qty_ng=None,
+        qty_scrap=None,
+    ):
+        """Execute pass validation engine and state transition for a unit, panel, or lot."""
+        self.ensure_one()
+        if result not in ('pass', 'fail'):
+            raise UserError(_('Invalid pass result: %s', result))
+
+        # 0. Freeze guard: frozen units may not pass any station
+        if self.is_frozen:
+            raise UserError(_(
+                'SN %(sn)s is frozen and cannot pass any station. Unfreeze it first. '
+                '(Freeze reason: %(reason)s)',
+                sn=self.sn,
+                reason=self.freeze_reason or _('N/A'),
+            ))
+
+        now = fields.Datetime.now()
+        is_panel = self.unit_type == 'panel'
+        is_lot = self.unit_type == 'lot'
+        is_panel_child = bool(self.env.context.get('mes_in_panel_pass'))
+        exec_mode = 'lot_pass' if is_lot else 'sn_pass'
+        guard_qty = self.qty if is_lot else 1.0
+        workcenter._mes_check_execution_guards(
+            mo=self.mo_id,
+            node=node,
+            qty=guard_qty,
+            mode=exec_mode,
+            unit=self,
+            result=result,
+            is_panel=is_panel,
+            is_panel_child=is_panel_child,
+            now=now,
+        )
+
+        # 1. MO binding validation on workcenter
+        if workcenter.current_mo_id and workcenter.current_mo_id != self.mo_id:
+            raise UserError(_(
+                'MO mismatch: station %(wc)s is running %(wc_mo)s, but SN %(sn)s belongs to %(unit_mo)s.',
+                wc=workcenter.name,
+                wc_mo=workcenter.current_mo_id.name,
+                sn=self.sn,
+                unit_mo=self.mo_id.name,
+            ))
+
+        # 2. Workcenter authorization for node
+        if node.workcenter_ids and workcenter not in node.workcenter_ids:
+            raise UserError(_(
+                'Work center %(wc)s is not authorized for process node %(node)s.',
+                wc=workcenter.name,
+                node=node.name,
+            ))
+
+        # 3. Anti-bounce / idempotency check (2-second window)
+        recent_log = self.env['mes.pass.log'].search([
+            ('unit_id', '=', self.id),
+            ('node_id', '=', node.id),
+            ('workcenter_id', '=', workcenter.id),
+            ('result', '=', result),
+            ('pass_time', '>=', now - timedelta(seconds=2)),
+        ], limit=1)
+        if recent_log and not aging_action:
+            return {
+                'status': 'duplicate',
+                'pass_log_id': recent_log.id,
+                'unit_id': self.id,
+                'sn': self.sn,
+                'state': self.state,
+                'next_nodes': self.allowed_next_node_ids.mapped('name'),
+            }
+
+        # 4. Panel batch pass handling
+        if self.unit_type == 'panel':
+            active_children = self.child_ids.filtered(
+                lambda c: not c.is_xout and c.state != 'scrapped'
+            )
+            if not active_children:
+                raise UserError(_('Panel %s has no active child boards.', self.sn))
+            results = []
+            for child in active_children:
+                results.append(child.with_context(mes_in_panel_pass=True).action_pass(
+                    node=node,
+                    workcenter=workcenter,
+                    result=result,
+                    defect_code=defect_code,
+                    aging_action=aging_action,
+                    test_items=test_items,
+                    equipment_code=equipment_code,
+                    channel_no=channel_no,
+                    note=note,
+                ))
+            panel_vals = {'current_node_id': node.id}
+            if node.is_panel_split:
+                panel_vals['state'] = 'done'
+                panel_vals['allowed_next_node_ids'] = [fields.Command.clear()]
+            else:
+                panel_vals['state'] = 'in_progress' if result == 'pass' else 'ng'
+            self.write(panel_vals)
+            ok_count = float(sum(1 for r in results if r.get('status') == 'ok'))
+            workcenter._mes_on_execution_completed(
+                mo=self.mo_id,
+                node=node,
+                qty_good=ok_count if result == 'pass' else 0.0,
+                qty_ng=ok_count if result == 'fail' else 0.0,
+                qty_scrap=0.0,
+                mode='sn_pass',
+                unit=self,
+                result=result,
+                is_panel=True,
+                is_panel_child=False,
+                now=now,
+            )
+            return {
+                'status': 'ok',
+                'unit_id': self.id,
+                'sn': self.sn,
+                'panel_children_count': len(results),
+                'state': self.state,
+            }
+
+        # 5. State block check (NG / In Repair / Scrapped / Done / Merged)
+        if self.state == 'scrapped':
+            raise UserError(_('Unit %s is scrapped and cannot be processed.', self.sn))
+        if self.state == 'done':
+            raise UserError(_('Unit %s is already completed.', self.sn))
+        if self.state == 'merged':
+            raise UserError(_('Lot %s has already been merged into another lot and cannot be processed.', self.sn))
+        if self.state in ('ng', 'in_repair'):
+            if node not in self.allowed_next_node_ids:
+                raise UserError(_(
+                    'Unit %(sn)s is currently %(state)s and blocked from entering %(node)s. '
+                    'Send it to %(expected)s.',
+                    sn=self.sn,
+                    state=self.state,
+                    node=node.name,
+                    expected=', '.join(self.allowed_next_node_ids.mapped('name')) or _('Repair Station'),
+                ))
+
+        # 6. Route sequence check (anti-skip)
+        if node not in self.allowed_next_node_ids:
+            expected_names = ', '.join(self.allowed_next_node_ids.mapped('name')) or _('None')
+            raise UserError(_(
+                'Step sequence error for SN %(sn)s: expected [%(expected)s], got [%(actual)s].',
+                sn=self.sn,
+                expected=expected_names,
+                actual=node.name,
+            ))
+
+        # 7. Aging check-in / check-out dwell time guard
+        if node.min_stay_minutes > 0:
+            if aging_action == 'check_in':
+                self.write({'aging_checkin_at': now, 'state': 'in_progress'})
+                return {
+                    'status': 'checked_in',
+                    'unit_id': self.id,
+                    'sn': self.sn,
+                    'aging_checkin_at': fields.Datetime.to_string(now),
+                    'min_stay_minutes': node.min_stay_minutes,
+                }
+            if not self.aging_checkin_at:
+                raise UserError(_(
+                    'Unit %(sn)s has not checked into %(node)s yet (minimum stay %(mins)s min).',
+                    sn=self.sn,
+                    node=node.name,
+                    mins=node.min_stay_minutes,
+                ))
+            elapsed_min = (now - self.aging_checkin_at).total_seconds() / 60.0
+            if elapsed_min < node.min_stay_minutes:
+                raise UserError(_(
+                    'Aging time insufficient for SN %(sn)s: %(elapsed).1f min elapsed, '
+                    'minimum %(required)s min required.',
+                    sn=self.sn,
+                    elapsed=elapsed_min,
+                    required=node.min_stay_minutes,
+                ))
+
+        # 8. Resolve quantities & mixed-route upstream batch waterline check
+        pass_good, pass_ng, pass_scrap = self._resolve_lot_pass_quantities(result, qty_good, qty_ng, qty_scrap)
+        effective_result = 'pass' if pass_good > 0 else 'fail'
+        if pass_good > 0:
+            node._check_upstream_batch_gates(self.mo_id, incoming_qty=pass_good)
+
+        # 9. Detect whether this pass is a rework re-test at this node
+        is_rework = bool(self.env['mes.pass.log'].search_count([
+            ('unit_id', '=', self.id),
+            ('node_id', '=', node.id),
+            ('result', '=', 'fail'),
+        ])) or (self.repair_count > 0 and self.return_node_id == node)
+
+        # 10. Append-only pass log
+        pass_log = self.env['mes.pass.log'].create({
+            'unit_id': self.id,
+            'mo_id': self.mo_id.id,
+            'node_id': node.id,
+            'workcenter_id': workcenter.id,
+            'team_id': workcenter.current_team_id.id if workcenter.current_team_id else False,
+            'result': effective_result,
+            'qty_good': pass_good,
+            'qty_ng': pass_ng,
+            'qty_scrap': pass_scrap,
+            'is_rework': is_rework,
+            'operator_id': self.env.user.id,
+            'pass_time': now,
+            'note': note or False,
+            'company_id': self.company_id.id,
+        })
+
+        # 11. Optional structured test record
+        test_record = False
+        if test_items is not None or equipment_code or channel_no:
+            test_record = self.env['mes.test.record'].create_from_pass(
+                pass_log=pass_log,
+                items=test_items or [],
+                equipment_code=equipment_code,
+                channel_no=channel_no,
+            )
+
+        # 12. Compute state transition, partial NG/scrap split (for lots), and next allowed nodes
+        repair_order = False
+        ng_lot = self.env['mes.unit']
+        scrap_lot = self.env['mes.unit']
+        update_vals = {
+            'current_node_id': node.id,
+            'aging_checkin_at': False,
+        }
+        if not is_lot:
+            if effective_result == 'pass':
+                next_nodes = node._resolve_next_sn_nodes(condition='pass', unit=self)
+                if next_nodes:
+                    update_vals['state'] = 'in_progress'
+                    update_vals['allowed_next_node_ids'] = [fields.Command.set(next_nodes.ids)]
+                else:
+                    update_vals['state'] = 'done'
+                    update_vals['allowed_next_node_ids'] = [fields.Command.clear()]
+            else:
+                # FAIL -> block unit, record return_node_id, route to fail branch / repair
+                update_vals['state'] = 'ng'
+                update_vals['return_node_id'] = node.id
+                fail_nodes = node._resolve_next_sn_nodes(condition='fail', unit=self)
+                update_vals['allowed_next_node_ids'] = [fields.Command.set(fail_nodes.ids)]
+                if not fail_nodes or any(n.node_type == 'repair' for n in fail_nodes):
+                    repair_order = self._create_ng_repair_order(node, defect_code, qty_ng=1.0, repair_mode='single_sn')
+        else:
+            if pass_good > 0:
+                if pass_ng > 0:
+                    ng_lot = self.action_split(pass_ng)
+                    ng_fail_nodes = node._resolve_next_sn_nodes(condition='fail', unit=ng_lot)
+                    ng_lot.write({
+                        'state': 'ng',
+                        'current_node_id': node.id,
+                        'return_node_id': node.id,
+                        'aging_checkin_at': False,
+                        'allowed_next_node_ids': [fields.Command.set(ng_fail_nodes.ids)],
+                    })
+                    if not ng_fail_nodes or any(n.node_type == 'repair' for n in ng_fail_nodes):
+                        repair_order = ng_lot._create_ng_repair_order(node, defect_code, qty_ng=pass_ng, repair_mode='batch')
+                if pass_scrap > 0:
+                    scrap_lot = self.action_split(pass_scrap)
+                    scrap_lot.write({
+                        'state': 'scrapped',
+                        'current_node_id': node.id,
+                        'aging_checkin_at': False,
+                        'allowed_next_node_ids': [fields.Command.clear()],
+                    })
+                next_nodes = node._resolve_next_sn_nodes(condition='pass', unit=self)
+                if next_nodes:
+                    update_vals['state'] = 'in_progress'
+                    update_vals['allowed_next_node_ids'] = [fields.Command.set(next_nodes.ids)]
+                else:
+                    update_vals['state'] = 'done'
+                    update_vals['allowed_next_node_ids'] = [fields.Command.clear()]
+            elif pass_ng > 0:
+                if pass_scrap > 0:
+                    scrap_lot = self.action_split(pass_scrap)
+                    scrap_lot.write({
+                        'state': 'scrapped',
+                        'current_node_id': node.id,
+                        'aging_checkin_at': False,
+                        'allowed_next_node_ids': [fields.Command.clear()],
+                    })
+                update_vals['state'] = 'ng'
+                update_vals['return_node_id'] = node.id
+                fail_nodes = node._resolve_next_sn_nodes(condition='fail', unit=self)
+                update_vals['allowed_next_node_ids'] = [fields.Command.set(fail_nodes.ids)]
+                if not fail_nodes or any(n.node_type == 'repair' for n in fail_nodes):
+                    repair_order = self._create_ng_repair_order(node, defect_code, qty_ng=pass_ng, repair_mode='batch')
+            else:
+                # Entire lot scrapped (pass_good == 0, pass_ng == 0, pass_scrap > 0)
+                update_vals['state'] = 'scrapped'
+                update_vals['allowed_next_node_ids'] = [fields.Command.clear()]
+
+        self.write(update_vals)
+        workcenter._mes_on_execution_completed(
+            mo=self.mo_id,
+            node=node,
+            qty_good=pass_good,
+            qty_ng=pass_ng,
+            qty_scrap=pass_scrap,
+            mode=exec_mode,
+            unit=self,
+            result=effective_result,
+            is_panel=False,
+            is_panel_child=is_panel_child,
+            now=now,
+        )
+        return {
+            'status': 'ok',
+            'pass_log_id': pass_log.id,
+            'test_record_id': test_record.id if test_record else False,
+            'repair_order_id': repair_order.id if repair_order else False,
+            'unit_id': self.id,
+            'sn': self.sn,
+            'qty': self.qty,
+            'ng_split_sn': ng_lot.sn if ng_lot else False,
+            'scrap_split_sn': scrap_lot.sn if scrap_lot else False,
+            'state': self.state,
+            'is_rework': is_rework,
+            'next_nodes': self.allowed_next_node_ids.mapped('name'),
+        }
+
+    def action_bind_component(self, product_id, child_unit_id=False, lot_id=False, component_sn=False):
+        """Bind a key component (PCBA unit, lot, or external component SN) to this unit."""
+        self.ensure_one()
+        return self.env['mes.unit.component'].create({
+            'parent_unit_id': self.id,
+            'product_id': product_id,
+            'child_unit_id': child_unit_id,
+            'lot_id': lot_id,
+            'component_sn': component_sn,
+            'operator_id': self.env.user.id,
+            'assembled_at': fields.Datetime.now(),
+        })
+
+
+class MesUnitComponent(models.Model):
+    _name = 'mes.unit.component'
+    _description = 'MES Unit As-Built Component'
+    _order = 'assembled_at desc, id desc'
+
+    parent_unit_id = fields.Many2one(
+        'mes.unit',
+        string='Parent Unit',
+        required=True,
+        ondelete='cascade',
+        index=True,
+    )
+    product_id = fields.Many2one('product.product', string='Component Product', required=True)
+    child_unit_id = fields.Many2one('mes.unit', string='Child Unit (PCBA)', index='btree_not_null')
+    lot_id = fields.Many2one('stock.lot', string='Component Lot / Reel', index='btree_not_null')
+    component_sn = fields.Char(string='Component SN / IMEI / MAC', index='btree_not_null')
+    assembled_at = fields.Datetime(string='Assembled At', default=fields.Datetime.now, required=True)
+    operator_id = fields.Many2one('res.users', string='Operator', default=lambda self: self.env.user)
+
+
+class MesPassLog(models.Model):
+    _name = 'mes.pass.log'
+    _description = 'MES Station Pass Log (Append-Only)'
+    _order = 'pass_time desc, id desc'
+    _check_company_auto = True
+
+    unit_id = fields.Many2one(
+        'mes.unit',
+        string='Unit',
+        required=True,
+        index=True,
+        ondelete='cascade',
+    )
+    mo_id = fields.Many2one(
+        'mrp.production',
+        string='Manufacturing Order',
+        required=True,
+        index=True,
+        ondelete='restrict',
+    )
+    node_id = fields.Many2one(
+        'mes.route.node',
+        string='Process Node',
+        required=True,
+        index=True,
+    )
+    workcenter_id = fields.Many2one(
+        'mrp.workcenter',
+        string='Work Center',
+        required=True,
+        index=True,
+    )
+    team_id = fields.Many2one(
+        'mes.team',
+        string='Production Team',
+        index='btree_not_null',
+    )
+    result = fields.Selection(
+        [
+            ('pass', 'PASS'),
+            ('fail', 'FAIL / NG'),
+        ],
+        string='Result',
+        required=True,
+        index=True,
+    )
+    qty_good = fields.Float(string='Good Qty', default=1.0)
+    qty_ng = fields.Float(string='NG Qty', default=0.0)
+    qty_scrap = fields.Float(string='Scrap Qty', default=0.0)
+    reported = fields.Boolean(string='Reported to Work Report', default=False, index=True)
+    work_report_id = fields.Many2one(
+        'mes.work.report',
+        string='Work Report',
+        readonly=True,
+        index='btree_not_null',
+        check_company=True,
+    )
+    is_rework = fields.Boolean(string='Is Rework Pass', default=False, index=True)
+    operator_id = fields.Many2one('res.users', string='Operator', default=lambda self: self.env.user)
+    pass_time = fields.Datetime(string='Pass Time', default=fields.Datetime.now, required=True, index=True)
+    note = fields.Char(string='Note')
+    company_id = fields.Many2one(
+        'res.company',
+        string='Company',
+        required=True,
+        default=lambda self: self.env.company,
+    )

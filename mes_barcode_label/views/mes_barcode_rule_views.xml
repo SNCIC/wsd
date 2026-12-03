@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_barcode_rule_view_list" model="ir.ui.view">
+        <field name="name">mes.barcode.rule.list</field>
+        <field name="model">mes.barcode.rule</field>
+        <field name="arch" type="xml">
+            <list string="Barcode Rules">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="scene"/>
+                <field name="product_id" optional="show"/>
+                <field name="partner_id" optional="show"/>
+                <field name="reset_period"/>
+                <field name="next_number"/>
+                <field name="preview_code"/>
+                <field name="active" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mes_barcode_rule_view_form" model="ir.ui.view">
+        <field name="name">mes.barcode.rule.form</field>
+        <field name="model">mes.barcode.rule</field>
+        <field name="arch" type="xml">
+            <form string="Dynamic Barcode Rule">
+                <header>
+                    <button name="action_reset_sequence"
+                            string="Reset Sequence"
+                            type="object"
+                            groups="mes_core.mes_core_group_manager"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="e.g. PCBA Internal SN Rule"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="scene"/>
+                            <field name="product_id"/>
+                            <field name="partner_id"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="separator"/>
+                            <field name="reset_period"/>
+                            <field name="next_number"/>
+                            <field name="last_reset_key"/>
+                            <field name="preview_code"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Segments" name="segments">
+                            <field name="segment_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="segment_type"/>
+                                    <field name="value" readonly="segment_type not in ('fixed', 'product_code', 'partner_code')"/>
+                                    <field name="date_format" readonly="segment_type != 'date'"/>
+                                    <field name="padding" readonly="segment_type != 'sequence'"/>
+                                    <field name="radix" readonly="segment_type != 'sequence'"/>
+                                    <field name="check_method" readonly="segment_type != 'check_digit'"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="mes_barcode_rule_action" model="ir.actions.act_window">
+        <field name="name">Dynamic Barcode Rules</field>
+        <field name="res_model">mes.barcode.rule</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

@@ -1,0 +1,1507 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* mes_barcode_label
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-27 23:18+0000\n"
+"PO-Revision-Date: 2026-11-27 23:18+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: mes_barcode_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.report_mes_label_document
+msgid "(REPRINT)"
+msgstr "（补打）"
+
+#. module: mes_barcode_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_sn_pool_view_form
+msgid ""
+")\n"
+"                        is at or below threshold ("
+msgstr ""
+")\n"
+"                        已低于或等于阈值 ("
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_label_template__dpi__203
+msgid "203 DPI"
+msgstr "203 DPI"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_label_template__dpi__300
+msgid "300 DPI"
+msgstr "300 DPI"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_label_template__dpi__600
+msgid "600 DPI"
+msgstr "600 DPI"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_barcode_rule.py:0
+msgid "A Fixed segment requires a literal value."
+msgstr "固定文本分段必须设置字面值。"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_label_print_log.py:0
+msgid "A reprint reason is mandatory to request a label reprint."
+msgstr "申请标签补打时必须填写补打原因。"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_label_print_log.py:0
+msgid "A reprint reason must be specified before approval."
+msgstr "审批前必须指定补打原因。"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__message_needaction
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__message_needaction
+msgid "Action Needed"
+msgstr "需要处理"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule__active
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_template__active
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__active
+msgid "Active"
+msgstr "启用"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__activity_ids
+msgid "Activities"
+msgstr "活动"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "活动异常标识"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__activity_plans_ids
+msgid "Activity Plans"
+msgstr "活动计划"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__activity_state
+msgid "Activity State"
+msgstr "活动状态"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "活动类型图标"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_sn_pool.py:0
+msgid "Allocation count must be at least 1."
+msgstr "分配数量必须至少为 1。"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_label_template.py:0
+msgid ""
+"Anti-reprint block: barcode %(code)s (scene: %(scene)s) was already printed "
+"%(cnt)s time(s). Submit a reprint request with a reason and obtain "
+"supervisor approval first."
+msgstr "防重打拦截：条码 %(code)s（场景：%(scene)s）已打印 %(cnt)s 次。请先填写补打原因提交补打申请并获得主管审批。"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_label_template.py:0
+msgid "Approval log does not match the requested barcode or template."
+msgstr "审批日志与请求的条码或模板不匹配。"
+
+#. module: mes_barcode_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_label_print_log_view_form
+msgid "Approve Reprint"
+msgstr "批准补打"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_label_print_log__state__approved
+msgid "Approved"
+msgstr "已批准"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__approved_at
+msgid "Approved At"
+msgstr "审批时间"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__approved_by
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.report_mes_label_document
+msgid "Approved By"
+msgstr "审批人"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__assigned_count
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_sn_pool_line__state__assigned
+msgid "Assigned"
+msgstr "已分配"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool_line__assigned_at
+msgid "Assigned At"
+msgstr "分配时间"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool_line__assigned_by
+msgid "Assigned By"
+msgstr "分配人"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__message_attachment_count
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__message_attachment_count
+msgid "Attachment Count"
+msgstr "附件数量"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__available_count
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_sn_pool_line__state__available
+msgid "Available"
+msgstr "可用"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_label_print_log.py:0
+msgid ""
+"Barcode %s has not been printed yet; perform an initial print instead of a "
+"reprint request."
+msgstr "条码 %s 尚未打印，请执行首次打印而非补打申请。"
+
+#. module: mes_barcode_label
+#: model:ir.ui.menu,name:mes_barcode_label.mes_barcode_label_menu_root
+msgid "Barcode & Labels"
+msgstr "条码与标签"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule_segment__rule_id
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__barcode_rule_id
+msgid "Barcode Rule"
+msgstr "条码规则"
+
+#. module: mes_barcode_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_barcode_rule_view_list
+msgid "Barcode Rules"
+msgstr "条码规则"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__barcode_val
+msgid "Barcode Value"
+msgstr "条码值"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_barcode_rule.py:0
+msgid "Barcode rule %s has no segments configured."
+msgstr "条码规则 %s 未配置任何分段。"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_label_print_log.py:0
+msgid "Barcode value is required for a reprint request."
+msgstr "补打申请必须提供条码值。"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_label_template.py:0
+msgid "Barcode value is required for label printing."
+msgstr "打印标签时必须提供条码值。"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_barcode_rule_segment__radix__10
+msgid "Base 10 (Decimal)"
+msgstr "十进制 (0-9)"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_barcode_rule_segment__radix__36
+msgid "Base 36 (0-9, A-Z)"
+msgstr "三十六进制 (0-9, A-Z)"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_label_print_log__reprint_reason__blurry
+msgid "Blurry / Unreadable Print"
+msgstr "打印模糊 / 无法识别"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__bound_count
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_sn_pool_line__state__bound
+msgid "Bound"
+msgstr "已绑定"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool_line__bound_at
+msgid "Bound At"
+msgstr "绑定时间"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool_line__package_id
+msgid "Bound Package"
+msgstr "绑定包装"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_sn_pool.py:0
+msgid "Bound SN %s cannot be voided."
+msgstr "已绑定的序列号 %s 无法作废。"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_package__sn_pool_line_ids
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_unit__sn_pool_line_ids
+msgid "Bound SN Pool Entries"
+msgstr "已绑定号码池条目"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool_line__unit_id
+msgid "Bound Unit"
+msgstr "绑定单品"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_sn_pool__pool_type__box
+msgid "Box / Carton Code"
+msgstr "箱码 / 外箱号"
+
+#. module: mes_barcode_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_sn_pool_view_form
+msgid "Bulk Import (CSV / Lines)"
+msgstr "批量导入（CSV / 逐行）"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule__scene
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__scene
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_template__scene
+msgid "Business Scene"
+msgstr "业务场景"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_barcode_rule_segment__check_method__crc16
+msgid "CRC-16 (4 Hex Chars)"
+msgstr "CRC-16（4位十六进制字符）"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_barcode_rule_segment__check_method__crc8
+msgid "CRC-8 (2 Hex Chars)"
+msgstr "CRC-8（2位十六进制字符）"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_sn_pool.py:0
+msgid "Cannot generate more than 10,000 serial numbers in a single batch."
+msgstr "单批次生成的序列号数量不能超过 10,000 个。"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_barcode_rule__scene__box
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_label_template__scene__box
+msgid "Carton / Box Code"
+msgstr "外箱 / 包装箱码"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_label_template__scene__coc
+msgid "Certificate of Conformance"
+msgstr "出厂合格证 (CoC)"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_barcode_rule_segment__segment_type__check_digit
+msgid "Check Digit"
+msgstr "校验位"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule_segment__check_method
+msgid "Check Digit Algorithm"
+msgstr "校验位算法"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule__company_id
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__company_id
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_template__company_id
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__company_id
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool_line__company_id
+msgid "Company"
+msgstr "公司"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule__create_uid
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule_segment__create_uid
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__create_uid
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_template__create_uid
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__create_uid
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool_line__create_uid
+msgid "Created by"
+msgstr "创建人"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule__create_date
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule_segment__create_date
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__create_date
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_template__create_date
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__create_date
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool_line__create_date
+msgid "Created on"
+msgstr "创建时间"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__partner_id
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool_line__partner_id
+msgid "Customer / Issuer"
+msgstr "客户 / 发码方"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule__partner_id
+msgid "Customer / Partner"
+msgstr "客户 / 合作伙伴"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_barcode_rule_segment__segment_type__partner_code
+msgid "Customer / Partner Code"
+msgstr "客户 / 合作伙伴编码"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_template__partner_id
+msgid "Customer Override"
+msgstr "客户专属覆盖"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_label_print_log__reprint_reason__customer_change
+msgid "Customer Requirement Change"
+msgstr "客户需求变更"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_barcode_rule__scene__customer_material
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_label_template__scene__customer_material
+msgid "Customer-Supplied Material"
+msgstr "客供料"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_barcode_rule__reset_period__daily
+msgid "Daily (YYYYMMDD)"
+msgstr "按日重置 (YYYYMMDD)"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_barcode_rule_segment__segment_type__date
+msgid "Date Code"
+msgstr "日期码"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule_segment__date_format
+msgid "Date Format"
+msgstr "日期格式"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_sn_pool.py:0
+msgid "Direct binding to a unit or package requires count=1."
+msgstr "直接绑定到单品或包装时，数量必须为 1。"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule__display_name
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule_segment__display_name
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__display_name
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_template__display_name
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_package__display_name
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__display_name
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool_line__display_name
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_unit__display_name
+msgid "Display Name"
+msgstr "显示名称"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_sn_pool.py:0
+msgid "Duplicate serial numbers found in import batch: %s"
+msgstr "导入批次中发现重复序列号：%s"
+
+#. module: mes_barcode_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_barcode_rule_view_form
+msgid "Dynamic Barcode Rule"
+msgstr "动态条码规则"
+
+#. module: mes_barcode_label
+#: model:ir.actions.act_window,name:mes_barcode_label.mes_barcode_rule_action
+#: model:ir.ui.menu,name:mes_barcode_label.mes_barcode_label_menu_rule
+msgid "Dynamic Barcode Rules"
+msgstr "动态条码规则"
+
+#. module: mes_barcode_label
+#: model:ir.module.module,summary:base.module_mes_barcode_label
+msgid ""
+"Dynamic Barcode Rules, External SN Pool, ZPL/QWeb Dual-Engine Labels & Anti-"
+"Reprint Approval"
+msgstr "动态条码规则、外部序列号池、ZPL/QWeb 双引擎标签及防重打审批"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_template__enforce_unique_print
+msgid "Enforce Anti-Reprint Control"
+msgstr "启用防重打管控"
+
+#. module: mes_barcode_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_label_print_log_view_form
+msgid "Execute Reprint"
+msgstr "执行补打"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_barcode_rule__scene__nameplate
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_label_template__scene__nameplate
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_sn_pool__pool_type__nameplate
+msgid "External Nameplate SN"
+msgstr "外部铭牌序列号"
+
+#. module: mes_barcode_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.report_mes_label_document
+msgid "External SN"
+msgstr "外部序列号"
+
+#. module: mes_barcode_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_sn_pool_view_form
+msgid "External SN Pool"
+msgstr "外部序列号池"
+
+#. module: mes_barcode_label
+#: model:ir.actions.act_window,name:mes_barcode_label.mes_sn_pool_action
+#: model:ir.ui.menu,name:mes_barcode_label.mes_barcode_label_menu_sn_pool
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_sn_pool_view_list
+msgid "External SN Pools"
+msgstr "外部序列号池"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule_segment__value
+msgid "Fixed / Fallback Value"
+msgstr "固定值 / 兜底值"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_barcode_rule_segment__segment_type__fixed
+msgid "Fixed Prefix / Literal"
+msgstr "固定前缀 / 字面量"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__message_follower_ids
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__message_follower_ids
+msgid "Followers"
+msgstr "关注者"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__message_partner_ids
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "关注者（合作伙伴）"
+
+#. module: mes_barcode_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_sn_pool_view_form
+msgid "Generate 10 from Rule"
+msgstr "按规则生成 10 个"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_barcode_rule.py:0
+msgid "Generation count must be at least 1."
+msgstr "生成数量必须至少为 1。"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_template__is_default
+msgid "Global Default for Scene"
+msgstr "场景全局默认"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__has_message
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__has_message
+msgid "Has Message"
+msgstr "有消息"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_template__label_height_mm
+msgid "Height (mm)"
+msgstr "高度（毫米）"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule__id
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule_segment__id
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__id
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_template__id
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_package__id
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__id
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool_line__id
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_unit__id
+msgid "ID"
+msgstr "ID"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_sn_pool__pool_type__imei
+msgid "IMEI / Telecom ID"
+msgstr "IMEI / 电信设备识别码"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_barcode_rule__scene__reel
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_label_template__scene__reel
+msgid "IQC Material Reel ID"
+msgstr "IQC 物料卷盘码 (Reel ID)"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__activity_exception_icon
+msgid "Icon"
+msgstr "图标"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,help:mes_barcode_label.field_mes_sn_pool__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "用于标识异常活动的图标。"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,help:mes_barcode_label.field_mes_label_print_log__message_needaction
+#: model:ir.model.fields,help:mes_barcode_label.field_mes_sn_pool__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "如果勾选，表示有新消息需要您处理。"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,help:mes_barcode_label.field_mes_label_print_log__message_has_error
+#: model:ir.model.fields,help:mes_barcode_label.field_mes_label_print_log__message_has_sms_error
+#: model:ir.model.fields,help:mes_barcode_label.field_mes_sn_pool__message_has_error
+#: model:ir.model.fields,help:mes_barcode_label.field_mes_sn_pool__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "如果勾选，表示部分消息发送失败。"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,help:mes_barcode_label.field_mes_label_template__partner_id
+msgid ""
+"If set, takes priority over product-level and global default templates."
+msgstr "若已设置，将优先于产品级和全局默认模板生效。"
+
+#. module: mes_barcode_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_sn_pool_view_form
+msgid "Import SNs"
+msgstr "导入序列号"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_sn_pool.py:0
+msgid ""
+"Insufficient available SNs in pool %(pool)s: requested %(req)s, available "
+"%(avail)s."
+msgstr "号码池 %(pool)s 可用序列号不足：请求 %(req)s 个，可用 %(avail)s 个。"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_barcode_rule__scene__sn
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_label_template__scene__sn
+msgid "Internal Board / Unit SN"
+msgstr "内部板号 / 单品序列号"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_sn_pool__pool_type__sn
+msgid "Internal SN"
+msgstr "内部序列号"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__message_is_follower
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__message_is_follower
+msgid "Is Follower"
+msgstr "是关注者"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__is_reprint
+msgid "Is Reprint"
+msgstr "是否补打"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_label_print_log__reprint_reason__damaged
+msgid "Label Damaged"
+msgstr "标签破损"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_label_print_log__reprint_reason__lost
+msgid "Label Lost"
+msgstr "标签丢失"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_label_print_log__reprint_reason__peeled
+msgid "Label Peeled Off"
+msgstr "标签脱落"
+
+#. module: mes_barcode_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_label_print_log_view_list
+msgid "Label Print & Reprint Audit Logs"
+msgstr "标签打印与补打审计日志"
+
+#. module: mes_barcode_label
+#: model:ir.actions.act_window,name:mes_barcode_label.mes_label_print_log_action
+msgid "Label Print & Reprint Logs"
+msgstr "标签打印与补打日志"
+
+#. module: mes_barcode_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_label_print_log_view_form
+msgid "Label Print Log"
+msgstr "标签打印日志"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_package__label_print_log_ids
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_unit__label_print_log_ids
+msgid "Label Print Logs"
+msgstr "标签打印日志"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_package__label_print_count
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_unit__label_print_count
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_package_view_form_inherit_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_unit_view_form_inherit_label
+msgid "Label Prints"
+msgstr "标签打印"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__template_id
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_label_template_view_form
+msgid "Label Template"
+msgstr "标签模板"
+
+#. module: mes_barcode_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_label_template_view_list
+msgid "Label Templates"
+msgstr "标签模板"
+
+#. module: mes_barcode_label
+#: model:ir.actions.act_window,name:mes_barcode_label.mes_label_template_action
+#: model:ir.ui.menu,name:mes_barcode_label.mes_barcode_label_menu_template
+msgid "Label Templates (ZPL / QWeb)"
+msgstr "标签模板（ZPL / QWeb）"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule__last_reset_key
+msgid "Last Reset Period Key"
+msgstr "上次重置周期键"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule__write_uid
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule_segment__write_uid
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__write_uid
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_template__write_uid
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__write_uid
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool_line__write_uid
+msgid "Last Updated by"
+msgstr "最后更新人"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule__write_date
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule_segment__write_date
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__write_date
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_template__write_date
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__write_date
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool_line__write_date
+msgid "Last Updated on"
+msgstr "最后更新时间"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,help:mes_barcode_label.field_mes_barcode_rule_segment__value
+msgid ""
+"Literal text for Fixed segment, or fallback code when Product/Partner code "
+"is empty."
+msgstr "固定分段的字面文本，或产品/合作伙伴编码为空时的兜底编码。"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__lot_id
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.report_mes_label_document
+msgid "Lot / Reel"
+msgstr "批次 / 卷盘"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__low_watermark
+msgid "Low Watermark Alert"
+msgstr "低水位预警"
+
+#. module: mes_barcode_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_sn_pool_view_form
+msgid "Low Watermark Alert: available SNs ("
+msgstr "低水位预警：可用序列号 ("
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__is_low_watermark
+msgid "Low Watermark Reached"
+msgstr "已达低水位"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_sn_pool.py:0
+msgid ""
+"Low watermark alert for SN pool %(pool)s: %(avail)s available (threshold: "
+"%(thresh)s)."
+msgstr "序列号池 %(pool)s 低水位预警：当前可用 %(avail)s 个（阈值：%(thresh)s）。"
+
+#. module: mes_barcode_label
+#: model:ir.model.constraint,message:mes_barcode_label.constraint_mes_sn_pool_low_watermark_non_negative
+msgid "Low watermark threshold cannot be negative."
+msgstr "低水位阈值不能为负数。"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_barcode_rule_segment__check_method__luhn
+msgid "Luhn (Mod 10)"
+msgstr "Luhn（模 10 校验）"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_sn_pool__pool_type__mac
+msgid "MAC Address"
+msgstr "MAC 地址"
+
+#. module: mes_barcode_label
+#: model:ir.module.module,shortdesc:base.module_mes_barcode_label
+msgid "MES Barcode & Label Center"
+msgstr "MES 条码与标签中心"
+
+#. module: mes_barcode_label
+#: model:ir.model,name:mes_barcode_label.model_mes_barcode_rule_segment
+msgid "MES Barcode Rule Segment"
+msgstr "MES 条码规则分段"
+
+#. module: mes_barcode_label
+#: model:ir.model,name:mes_barcode_label.model_mes_barcode_rule
+msgid "MES Dynamic Barcode Rule"
+msgstr "MES 动态条码规则"
+
+#. module: mes_barcode_label
+#: model:ir.model,name:mes_barcode_label.model_mes_sn_pool
+msgid "MES External Nameplate / SN Pool"
+msgstr "MES 外部铭牌 / 序列号池"
+
+#. module: mes_barcode_label
+#: model:ir.actions.report,name:mes_barcode_label.action_report_mes_label
+msgid "MES Label (QWeb)"
+msgstr "MES 标签（QWeb）"
+
+#. module: mes_barcode_label
+#: model:ir.model,name:mes_barcode_label.model_mes_label_print_log
+msgid "MES Label Print & Reprint Approval Log"
+msgstr "MES 标签打印与补打审批日志"
+
+#. module: mes_barcode_label
+#: model:ir.model,name:mes_barcode_label.model_mes_label_template
+msgid "MES Label Template (ZPL / QWeb)"
+msgstr "MES 标签模板（ZPL / QWeb）"
+
+#. module: mes_barcode_label
+#: model:ir.model,name:mes_barcode_label.model_mes_package
+msgid "MES Package (Box / Pallet)"
+msgstr "MES 包装（箱 / 栈板）"
+
+#. module: mes_barcode_label
+#: model:ir.model,name:mes_barcode_label.model_mes_sn_pool_line
+msgid "MES SN Pool Entry"
+msgstr "MES 序列号池条目"
+
+#. module: mes_barcode_label
+#: model:ir.model,name:mes_barcode_label.model_mes_unit
+msgid "MES Tracked Unit (Panel / PCBA / FG)"
+msgstr "MES 追溯单品（拼板 / PCBA / 成品）"
+
+#. module: mes_barcode_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.report_mes_label_document
+msgid "MO"
+msgstr "制造订单"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__mo_id
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool_line__mo_id
+msgid "Manufacturing Order"
+msgstr "制造订单"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,help:mes_barcode_label.field_mes_sn_pool__activity_type_icon
+msgid "Material Symbols icon e.g. checklist"
+msgstr "Material Symbols 图标，例如 checklist"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__message_has_error
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__message_has_error
+msgid "Message Delivery error"
+msgstr "消息发送错误"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__message_ids
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__message_ids
+msgid "Messages"
+msgstr "消息"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_barcode_rule__reset_period__monthly
+msgid "Monthly (YYYYMM)"
+msgstr "按月重置 (YYYYMM)"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "我的活动截止日期"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_barcode_rule__reset_period__none
+msgid "Never Reset"
+msgstr "永不重置"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "下一活动日历事件"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "下一活动截止日期"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__activity_summary
+msgid "Next Activity Summary"
+msgstr "下一活动摘要"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__activity_type_id
+msgid "Next Activity Type"
+msgstr "下一活动类型"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule__next_number
+msgid "Next Sequence Number"
+msgstr "下一流水号"
+
+#. module: mes_barcode_label
+#: model:ir.model.constraint,message:mes_barcode_label.constraint_mes_barcode_rule_next_number_positive
+msgid "Next sequence number must be at least 1."
+msgstr "下一流水号必须至少为 1。"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_unit_package_ext.py:0
+msgid "No active label template found for scene %s."
+msgstr "未找到场景 %s 的有效标签模板。"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_sn_pool.py:0
+msgid "No valid serial numbers provided for import."
+msgstr "未提供有效的待导入序列号。"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__message_needaction_counter
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__message_needaction_counter
+msgid "Number of Actions"
+msgstr "待处理数"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__message_has_error_counter
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__message_has_error_counter
+msgid "Number of errors"
+msgstr "错误数量"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,help:mes_barcode_label.field_mes_label_print_log__message_needaction_counter
+#: model:ir.model.fields,help:mes_barcode_label.field_mes_sn_pool__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "需要处理的消息数"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,help:mes_barcode_label.field_mes_label_print_log__message_has_error_counter
+#: model:ir.model.fields,help:mes_barcode_label.field_mes_sn_pool__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "发送失败的消息数"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_label_print_log.py:0
+msgid ""
+"Only MES Administrators / Supervisors can approve or reject label reprints."
+msgstr "仅 MES 管理员或主管可批准或驳回标签补打申请。"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_barcode_rule.py:0
+msgid "Only MES Administrators / Supervisors can reset a barcode sequence."
+msgstr "仅 MES 管理员或主管可重置条码流水号。"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_label_print_log.py:0
+msgid ""
+"Only MES Administrators / Supervisors can set approval status or approval "
+"fields."
+msgstr "仅 MES 管理员或主管可修改审批状态或审批字段。"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_sn_pool.py:0
+msgid "Only assigned (unbound) SNs can be released (SN %s is %s)."
+msgstr "仅已分配（未绑定）的序列号可释放（序列号 %s 当前状态为 %s）。"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_label_print_log.py:0
+msgid "Only pending reprint requests can be approved (current state: %s)."
+msgstr "仅待审批的补打申请可批准（当前状态：%s）。"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_label_print_log.py:0
+msgid "Only pending reprint requests can be rejected (current state: %s)."
+msgstr "仅待审批的补打申请可驳回（当前状态：%s）。"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,help:mes_barcode_label.field_mes_label_template__qweb_report_id
+msgid ""
+"Optional custom QWeb report action. Defaults to the built-in MES Label QWeb "
+"report."
+msgstr "可选的自定义 QWeb 报表动作，默认使用内置 MES 标签 QWeb 报表。"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,help:mes_barcode_label.field_mes_barcode_rule__separator
+msgid "Optional separator placed between segments, e.g. \"-\"."
+msgstr "分段之间的可选分隔符，例如 \"-\"。"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule_segment__sequence
+msgid "Order"
+msgstr "顺序"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_label_print_log__reprint_reason__other
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_sn_pool__pool_type__other
+msgid "Other"
+msgstr "其他"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__package_id
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.report_mes_label_document
+msgid "Package"
+msgstr "包装"
+
+#. module: mes_barcode_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.report_mes_label_document
+msgid "Packed Qty"
+msgstr "装箱数量"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_barcode_rule__scene__pallet
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_label_template__scene__pallet
+msgid "Pallet Code"
+msgstr "栈板码"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_barcode_rule__scene__panel
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_label_template__scene__panel
+msgid "Panel SN"
+msgstr "拼板序列号"
+
+#. module: mes_barcode_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_sn_pool_view_form
+msgid "Paste SNs separated by newlines or commas..."
+msgstr "粘贴序列号，使用换行或逗号分隔..."
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,help:mes_barcode_label.field_mes_sn_pool__import_text
+msgid ""
+"Paste serial numbers separated by newlines or commas, then click Import SNs."
+msgstr "粘贴以换行或逗号分隔的序列号，然后点击“导入序列号”。"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_label_print_log__state__pending_approval
+msgid "Pending Approval"
+msgstr "待审批"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_sn_pool.py:0
+msgid "Please configure a Barcode Rule on pool %s first."
+msgstr "请先在号码池 %s 上配置条码规则。"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__code
+msgid "Pool Code"
+msgstr "号码池编码"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__name
+msgid "Pool Name"
+msgstr "号码池名称"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__pool_type
+msgid "Pool Type"
+msgstr "号码池类型"
+
+#. module: mes_barcode_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_label_print_log_view_form
+msgid "Preview QWeb Label"
+msgstr "预览 QWeb 标签"
+
+#. module: mes_barcode_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.report_mes_label_document
+msgid "Print #"
+msgstr "打印次数"
+
+#. module: mes_barcode_label
+#: model:ir.ui.menu,name:mes_barcode_label.mes_barcode_label_menu_print_log
+msgid "Print & Reprint Audit Logs"
+msgstr "打印与补打审计日志"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__print_seq
+msgid "Print Sequence"
+msgstr "打印序号"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_label_print_log__state__printed
+msgid "Printed"
+msgstr "已打印"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__printed_at
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.report_mes_label_document
+msgid "Printed At"
+msgstr "打印时间"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__printed_by
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.report_mes_label_document
+msgid "Printed By"
+msgstr "打印人"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_template__dpi
+msgid "Printer DPI"
+msgstr "打印机分辨率 (DPI)"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule__product_id
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__product_id
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool_line__product_id
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.report_mes_label_document
+msgid "Product"
+msgstr "产品"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_barcode_rule_segment__segment_type__product_code
+msgid "Product Code"
+msgstr "产品编码"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_template__product_id
+msgid "Product Override"
+msgstr "产品专属覆盖"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_label_template__scene__traveler
+msgid "Production Traveler Card"
+msgstr "生产流转卡"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_label_template__engine__qweb
+msgid "QWeb / PDF Report"
+msgstr "QWeb / PDF 报表"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_template__qweb_header_title
+msgid "QWeb Label Title"
+msgstr "QWeb 标签标题"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_template__qweb_report_id
+msgid "QWeb Report Action"
+msgstr "QWeb 报表动作"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__import_text
+msgid "Quick Import SNs"
+msgstr "快速导入序列号"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__rating_ids
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__rating_ids
+msgid "Ratings"
+msgstr "评分"
+
+#. module: mes_barcode_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_label_print_log_view_form
+msgid "Reject Reprint"
+msgstr "驳回补打"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_label_print_log__state__rejected
+msgid "Rejected"
+msgstr "已驳回"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__engine
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_template__engine
+msgid "Render Engine"
+msgstr "渲染引擎"
+
+#. module: mes_barcode_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_label_print_log_view_form
+msgid "Rendered ZPL"
+msgstr "渲染后的 ZPL"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__zpl_output
+msgid "Rendered ZPL Output"
+msgstr "渲染后的 ZPL 输出"
+
+#. module: mes_barcode_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_label_print_log_view_form
+msgid "Reprint & Approval Audit"
+msgstr "补打与审批审计"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__reprint_reason
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.report_mes_label_document
+msgid "Reprint Reason"
+msgstr "补打原因"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__reprint_note
+msgid "Reprint Remark"
+msgstr "补打备注"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_label_print_log.py:0
+msgid ""
+"Reprint cannot be executed in state %(state)s. Supervisor approval is "
+"required."
+msgstr "当前状态 %(state)s 下无法执行补打，需经主管审批。"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__requested_at
+msgid "Requested At"
+msgstr "申请时间"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__requested_by
+msgid "Requested By"
+msgstr "申请人"
+
+#. module: mes_barcode_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_barcode_rule_view_form
+msgid "Reset Sequence"
+msgstr "重置流水号"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__activity_user_id
+msgid "Responsible User"
+msgstr "负责人"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule__code
+msgid "Rule Code"
+msgstr "规则编码"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule__name
+msgid "Rule Name"
+msgstr "规则名称"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule__segment_ids
+msgid "Rule Segments"
+msgstr "规则分段"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_barcode_rule_segment__segment_type__sequence
+msgid "Running Sequence"
+msgstr "流水号"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__message_has_sms_error
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "短信发送错误"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_sn_pool.py:0
+msgid "SN %s is already bound and cannot be reused."
+msgstr "序列号 %s 已绑定，无法重复使用。"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_sn_pool.py:0
+msgid "SN %s is void and cannot be bound."
+msgstr "序列号 %s 已作废，无法绑定。"
+
+#. module: mes_barcode_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_sn_pool_view_form
+msgid "SN Entries"
+msgstr "序列号条目"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool_line__pool_id
+msgid "SN Pool"
+msgstr "序列号池"
+
+#. module: mes_barcode_label
+#: model:ir.actions.act_window,name:mes_barcode_label.mes_sn_pool_line_action
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__line_ids
+#: model:ir.ui.menu,name:mes_barcode_label.mes_barcode_label_menu_sn_pool_line
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_sn_pool_line_view_list
+msgid "SN Pool Entries"
+msgstr "序列号池条目"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule__preview_code
+msgid "Sample Preview"
+msgstr "示例预览"
+
+#. module: mes_barcode_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.report_mes_label_document
+msgid "Scene"
+msgstr "场景"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule__separator
+msgid "Segment Separator"
+msgstr "分段分隔符"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule_segment__segment_type
+msgid "Segment Type"
+msgstr "分段类型"
+
+#. module: mes_barcode_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_barcode_rule_view_form
+msgid "Segments"
+msgstr "分段"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule_segment__radix
+msgid "Sequence Radix"
+msgstr "流水号进制"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule__reset_period
+msgid "Sequence Reset Period"
+msgstr "流水号重置周期"
+
+#. module: mes_barcode_label
+#: model:ir.model.constraint,message:mes_barcode_label.constraint_mes_barcode_rule_segment_padding_positive
+msgid "Sequence padding must be at least 1."
+msgstr "流水号补零位数必须至少为 1。"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool_line__sn
+msgid "Serial Number"
+msgstr "序列号"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_sn_pool.py:0
+msgid "Serial numbers already exist in SN pools: %s"
+msgstr "序列号已存在于号码池中：%s"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_sn_pool.py:0
+msgid "Start number cannot be greater than end number."
+msgstr "起始编号不能大于结束编号。"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__state
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool_line__state
+msgid "Status"
+msgstr "状态"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,help:mes_barcode_label.field_mes_sn_pool__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"基于活动的状态\n"
+"已逾期：已超过截止日期\n"
+"今天：活动日期为今天\n"
+"已计划：未来活动。"
+
+#. module: mes_barcode_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.report_mes_label_document
+msgid "Template"
+msgstr "模板"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_label_template.py:0
+msgid "Template %s does not have a ZPL body configured."
+msgstr "模板 %s 未配置 ZPL 正文内容。"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_template__code
+msgid "Template Code"
+msgstr "模板编码"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_template__name
+msgid "Template Name"
+msgstr "模板名称"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__total_count
+msgid "Total SNs"
+msgstr "序列号总数"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__unit_id
+msgid "Tracked Unit"
+msgstr "追溯单品"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,help:mes_barcode_label.field_mes_sn_pool__low_watermark
+msgid ""
+"Trigger a low-stock alert when available SN count falls to or below this "
+"threshold."
+msgstr "当可用序列号数量降至或低于此阈值时触发低库存预警。"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,help:mes_barcode_label.field_mes_sn_pool__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "记录中的异常活动类型。"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_sn_pool.py:0
+msgid "Unit %(unit)s is already bound to external SN %(ext)s."
+msgstr "单品 %(unit)s 已绑定外部序列号 %(ext)s。"
+
+#. module: mes_barcode_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.report_mes_label_document
+msgid "Unit SN"
+msgstr "单品序列号"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,help:mes_barcode_label.field_mes_label_template__zpl_body
+msgid ""
+"Use {{ variable }} placeholders such as {{ barcode }}, {{ sn }}, {{ "
+"external_sn }}, {{ product_code }}, {{ product_name }}, {{ mo_name }}, {{ "
+"package_code }}, {{ partner_name }}, {{ print_date }}."
+msgstr ""
+"请使用 {{ variable }} 占位符，例如 {{ barcode }}、{{ sn }}、{{ external_sn }}、{{ "
+"product_code }}、{{ product_name }}、{{ mo_name }}、{{ package_code }}、{{ "
+"partner_name }}、{{ print_date }}。"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__void_count
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_sn_pool_line__state__void
+msgid "Void"
+msgstr "作废"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool_line__void_reason
+msgid "Void Reason"
+msgstr "作废原因"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_sn_pool.py:0
+msgid "Voided by operator"
+msgstr "操作员作废"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_barcode_rule__reset_period__weekly
+msgid "Weekly (ISO YYYYWW)"
+msgstr "按周重置 (ISO YYYYWW)"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_barcode_rule_segment__check_method__mod10
+msgid "Weighted Mod 10 (GS1)"
+msgstr "加权模 10（GS1 校验）"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,help:mes_barcode_label.field_mes_label_template__enforce_unique_print
+msgid ""
+"When enabled, printing the same barcode a second time is blocked until a "
+"supervisor approves a reprint."
+msgstr "启用后，同一条码二次打印将被拦截，直至主管批准补打申请。"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_template__label_width_mm
+msgid "Width (mm)"
+msgstr "宽度（毫米）"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_barcode_rule_segment__date_format__yyddd
+msgid "YYDDD (Julian Day, e.g. 26331)"
+msgstr "YYDDD（儒略日，如 26331）"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_barcode_rule_segment__date_format__yymm
+msgid "YYMM (e.g. 2611)"
+msgstr "YYMM（如 2611）"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_barcode_rule_segment__date_format__yymmdd
+msgid "YYMMDD (e.g. 261127)"
+msgstr "YYMMDD（如 261127）"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_barcode_rule_segment__date_format__yyww
+msgid "YYWW (ISO Year+Week, e.g. 2648)"
+msgstr "YYWW（ISO 年+周，如 2648）"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_barcode_rule_segment__date_format__yyyymmdd
+msgid "YYYYMMDD (e.g. 20261127)"
+msgstr "YYYYMMDD（如 20261127）"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_barcode_rule_segment__date_format__yyyyww
+msgid "YYYYWW (ISO Year+Week, e.g. 202648)"
+msgstr "YYYYWW（ISO 年+周，如 202648）"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_barcode_rule__reset_period__yearly
+msgid "Yearly (YYYY)"
+msgstr "按年重置 (YYYY)"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_barcode_rule.py:0
+msgid "You are not allowed to generate codes for another company."
+msgstr "您无权为其他公司生成条码。"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_label_template__engine__zpl
+msgid "ZPL (Thermal Printer)"
+msgstr "ZPL（热敏打印机）"
+
+#. module: mes_barcode_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_label_template_view_form
+msgid "ZPL Template"
+msgstr "ZPL 模板"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_template__zpl_body
+msgid "ZPL Template Body"
+msgstr "ZPL 模板正文"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_label_template.py:0
+msgid "ZPL templates must define a non-empty ZPL body."
+msgstr "ZPL 模板必须定义非空的 ZPL 正文。"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule_segment__padding
+msgid "Zero Padding"
+msgstr "补零位数"
+
+#. module: mes_barcode_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_sn_pool_view_form
+msgid "e.g. Customer A Smart Meter Nameplate Pool"
+msgstr "例如：客户 A 智能电表铭牌号码池"
+
+#. module: mes_barcode_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_barcode_rule_view_form
+msgid "e.g. PCBA Internal SN Rule"
+msgstr "例如：PCBA 内部序列号规则"
+
+#. module: mes_barcode_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_label_template_view_form
+msgid "e.g. Standard ZPL Nameplate 50x30mm"
+msgstr "例如：标准 ZPL 铭牌 50x30mm"

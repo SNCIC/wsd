@@ -1,0 +1,1197 @@
+# Part of Odoo. See LICENSE file for full copyright and licensing details.
+
+from datetime import datetime, timedelta
+from unittest.mock import patch
+
+from odoo import fields
+from odoo.exceptions import UserError
+from odoo.tests import TransactionCase, freeze_time, tagged
+
+
+@tagged('post_install', '-at_install')
+class TestMesCore(TransactionCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.company = cls.env.company
+        # Odoo 20 storable product uses type='consu' + is_storable=True
+        cls.component_product = cls.env['product.product'].create({
+            'name': '0603 100nF Capacitor',
+            'type': 'consu',
+            'is_storable': True,
+        })
+        cls.pcba_product = cls.env['product.product'].create({
+            'name': 'Smart Meter Main PCBA',
+            'type': 'consu',
+            'is_storable': True,
+        })
+        cls.bom = cls.env['mrp.bom'].create({
+            'product_tmpl_id': cls.pcba_product.product_tmpl_id.id,
+            'product_qty': 1.0,
+            'bom_line_ids': [
+                fields.Command.create({
+                    'product_id': cls.component_product.id,
+                    'product_qty': 2.0,
+                }),
+            ],
+        })
+
+        # Workcenter hierarchy: Workshop -> Line -> Stations
+        cls.workshop = cls.env['mrp.workcenter'].create({
+            'name': 'Electronics Workshop 1',
+            'wc_type': 'workshop',
+            'station_code': 'WS-01',
+        })
+        cls.smt_line = cls.env['mrp.workcenter'].create({
+            'name': 'SMT Line 1',
+            'wc_type': 'line',
+            'parent_id': cls.workshop.id,
+            'station_code': 'LINE-SMT-01',
+        })
+        cls.wc_smt = cls.env['mrp.workcenter'].create({
+            'name': 'SMT Station 1',
+            'wc_type': 'station',
+            'parent_id': cls.smt_line.id,
+            'station_code': 'ST-SMT-01',
+        })
+        cls.wc_aoi = cls.env['mrp.workcenter'].create({
+            'name': 'AOI Station 1',
+            'wc_type': 'station',
+            'parent_id': cls.smt_line.id,
+            'station_code': 'ST-AOI-01',
+        })
+        cls.wc_dip = cls.env['mrp.workcenter'].create({
+            'name': 'DIP Station 1',
+            'wc_type': 'station',
+            'parent_id': cls.workshop.id,
+            'station_code': 'ST-DIP-01',
+        })
+        cls.wc_fct = cls.env['mrp.workcenter'].create({
+            'name': 'FCT Station 1',
+            'wc_type': 'station',
+            'parent_id': cls.workshop.id,
+            'station_code': 'ST-FCT-01',
+        })
+
+        cls.defect_solder = cls.env['mes.defect.code'].create({
+            'code': 'SMT-01',
+            'name': 'Cold Solder Joint',
+            'category': 'smt',
+        })
+
+        # Standard PCBA DAG Route: SMT -> AOI -> DIP -> FCT (AOI fail -> REPAIR)
+        cls.route = cls.env['mes.route'].create({
+            'name': 'PCBA Standard Route',
+            'code': 'RT-PCBA-01',
+            'version': '1.0',
+            'default_track_mode': 'sn_pass',
+        })
+        cls.node_smt = cls.env['mes.route.node'].create({
+            'route_id': cls.route.id,
+            'sequence': 10,
+            'code': 'SMT',
+            'name': 'SMT Placement',
+            'node_type': 'start',
+            'workcenter_ids': [fields.Command.set([cls.wc_smt.id])],
+        })
+        cls.node_aoi = cls.env['mes.route.node'].create({
+            'route_id': cls.route.id,
+            'sequence': 20,
+            'code': 'AOI',
+            'name': 'AOI Inspection',
+            'node_type': 'inspect',
+            'max_rework_count': 3,
+            'workcenter_ids': [fields.Command.set([cls.wc_aoi.id])],
+        })
+        cls.node_repair = cls.env['mes.route.node'].create({
+            'route_id': cls.route.id,
+            'sequence': 25,
+            'code': 'REPAIR',
+            'name': 'SMT Repair',
+            'node_type': 'repair',
+        })
+        cls.node_dip = cls.env['mes.route.node'].create({
+            'route_id': cls.route.id,
+            'sequence': 30,
+            'code': 'DIP',
+            'name': 'DIP Split & Wave',
+            'node_type': 'normal',
+            'is_panel_split': True,
+            'workcenter_ids': [fields.Command.set([cls.wc_dip.id])],
+        })
+        cls.node_fct = cls.env['mes.route.node'].create({
+            'route_id': cls.route.id,
+            'sequence': 40,
+            'code': 'FCT',
+            'name': 'FCT Functional Test',
+            'node_type': 'inspect',
+            'workcenter_ids': [fields.Command.set([cls.wc_fct.id])],
+        })
+        cls.env['mes.route.edge'].create([
+            {'route_id': cls.route.id, 'from_node_id': cls.node_smt.id, 'to_node_id': cls.node_aoi.id, 'condition_type': 'pass'},
+            {'route_id': cls.route.id, 'from_node_id': cls.node_aoi.id, 'to_node_id': cls.node_dip.id, 'condition_type': 'pass'},
+            {'route_id': cls.route.id, 'from_node_id': cls.node_aoi.id, 'to_node_id': cls.node_repair.id, 'condition_type': 'fail'},
+            {'route_id': cls.route.id, 'from_node_id': cls.node_dip.id, 'to_node_id': cls.node_fct.id, 'condition_type': 'pass'},
+        ])
+        cls.route.action_activate()
+
+    def _create_mo(self, qty=2.0, route=None):
+        mo = self.env['mrp.production'].create({
+            'product_id': self.pcba_product.id,
+            'product_qty': qty,
+            'bom_id': self.bom.id,
+            'mes_route_id': (route or self.route).id,
+        })
+        mo.action_confirm()
+        return mo
+
+    def test_01_normal_pass_and_panel_split(self):
+        mo = self._create_mo(qty=2.0)
+        panel = self.env['mes.unit'].create({
+            'sn': 'PNL-0001',
+            'unit_type': 'panel',
+            'mo_id': mo.id,
+            'product_id': self.pcba_product.id,
+            'route_id': self.route.id,
+            'allowed_next_node_ids': [fields.Command.set([self.node_smt.id])],
+        })
+        child_ok = self.env['mes.unit'].create({
+            'sn': 'PCBA-0001-A',
+            'unit_type': 'pcba',
+            'parent_id': panel.id,
+            'mo_id': mo.id,
+            'product_id': self.pcba_product.id,
+            'route_id': self.route.id,
+            'allowed_next_node_ids': [fields.Command.set([self.node_smt.id])],
+        })
+        child_xout = self.env['mes.unit'].create({
+            'sn': 'PCBA-0001-B',
+            'unit_type': 'pcba',
+            'parent_id': panel.id,
+            'is_xout': True,
+            'mo_id': mo.id,
+            'product_id': self.pcba_product.id,
+            'route_id': self.route.id,
+            'allowed_next_node_ids': [fields.Command.set([self.node_smt.id])],
+        })
+
+        # Pass panel through SMT -> AOI -> DIP (split)
+        res_smt = panel.action_pass(self.node_smt, self.wc_smt, result='pass')
+        self.assertEqual(res_smt['panel_children_count'], 1)
+        self.assertEqual(child_ok.current_node_id, self.node_smt)
+        self.assertEqual(child_ok.allowed_next_node_ids, self.node_aoi)
+        self.assertFalse(child_xout.current_node_id)
+
+        # Anti-bounce duplicate scan within 2 seconds
+        dup = child_ok.action_pass(self.node_smt, self.wc_smt, result='pass')
+        self.assertEqual(dup['status'], 'duplicate')
+
+        panel.action_pass(self.node_aoi, self.wc_aoi, result='pass')
+        panel.action_pass(self.node_dip, self.wc_dip, result='pass')
+        self.assertEqual(panel.state, 'done')
+        self.assertEqual(child_ok.allowed_next_node_ids, self.node_fct)
+
+        # Child passes FCT individually and finishes
+        child_ok.action_pass(self.node_fct, self.wc_fct, result='pass')
+        self.assertEqual(child_ok.state, 'done')
+        self.assertFalse(child_ok.allowed_next_node_ids)
+
+    def test_02_skip_step_blocked(self):
+        mo = self._create_mo(qty=1.0)
+        unit = mo.action_generate_mes_units(unit_type='pcba', qty=1)
+        # Try skipping SMT and scanning AOI directly
+        with self.assertRaises(UserError):
+            unit.action_pass(self.node_aoi, self.wc_aoi, result='pass')
+
+        # MO mismatch on workcenter blocks scan
+        other_mo = self._create_mo(qty=1.0)
+        self.wc_smt.current_mo_id = other_mo
+        with self.assertRaises(UserError):
+            unit.action_pass(self.node_smt, self.wc_smt, result='pass')
+        self.wc_smt.current_mo_id = False
+
+    def test_03_ng_repair_return_and_max_rework(self):
+        mo = self._create_mo(qty=1.0)
+        unit = mo.action_generate_mes_units(unit_type='pcba', qty=1)
+        unit.action_pass(self.node_smt, self.wc_smt, result='pass')
+
+        # Fail at AOI -> unit becomes NG, repair order created
+        res = unit.action_pass(self.node_aoi, self.wc_aoi, result='fail', defect_code=self.defect_solder)
+        self.assertEqual(unit.state, 'ng')
+        self.assertTrue(res['repair_order_id'])
+
+        # Downstream DIP scan must be blocked
+        with self.assertRaises(UserError):
+            unit.action_pass(self.node_dip, self.wc_dip, result='pass')
+
+        # Repair order #1 -> completes -> returns to AOI
+        repair1 = self.env['mes.repair.order'].browse(res['repair_order_id'])
+        repair1.action_start_repair()
+        self.assertEqual(unit.state, 'in_repair')
+        repair1.action_complete_repair()
+        self.assertEqual(unit.state, 'in_progress')
+        self.assertEqual(unit.repair_count, 1)
+        self.assertEqual(unit.allowed_next_node_ids, self.node_aoi)
+
+        # Re-test PASS at AOI -> marked as rework
+        with freeze_time(fields.Datetime.now() + timedelta(seconds=10)):
+            retest_res = unit.action_pass(self.node_aoi, self.wc_aoi, result='pass')
+        self.assertTrue(retest_res['is_rework'])
+        self.assertEqual(unit.allowed_next_node_ids, self.node_dip)
+
+        # Verify max_rework_count (3) enforcement on a second unit
+        unit2 = mo.action_generate_mes_units(unit_type='pcba', qty=1)
+        unit2.action_pass(self.node_smt, self.wc_smt, result='pass')
+        unit2.repair_count = 2
+        res2 = unit2.action_pass(self.node_aoi, self.wc_aoi, result='fail', defect_code=self.defect_solder)
+        repair_limit = self.env['mes.repair.order'].browse(res2['repair_order_id'])
+        with self.assertRaises(UserError):
+            repair_limit.action_complete_repair()
+        repair_limit.action_scrap()
+        self.assertEqual(unit2.state, 'scrapped')
+
+    def test_04_mixed_route_waterline_gate(self):
+        # Mixed route: Node A (sn_pass) -> Node B (batch_report, quota_check) -> Node C (sn_pass)
+        mixed_route = self.env['mes.route'].create({
+            'name': 'Mixed Sn-Batch-Sn Route',
+            'code': 'RT-MIXED-01',
+            'version': '1.0',
+            'default_track_mode': 'sn_pass',
+        })
+        node_a = self.env['mes.route.node'].create({
+            'route_id': mixed_route.id,
+            'sequence': 10,
+            'code': 'NA',
+            'name': 'Node A SN',
+            'node_type': 'start',
+            'track_mode': 'sn_pass',
+        })
+        node_b = self.env['mes.route.node'].create({
+            'route_id': mixed_route.id,
+            'sequence': 20,
+            'code': 'NB',
+            'name': 'Node B Batch Glue',
+            'node_type': 'normal',
+            'track_mode': 'batch_report',
+            'gate_policy': 'quota_check',
+        })
+        node_c = self.env['mes.route.node'].create({
+            'route_id': mixed_route.id,
+            'sequence': 30,
+            'code': 'NC',
+            'name': 'Node C Final SN',
+            'node_type': 'inspect',
+            'track_mode': 'sn_pass',
+        })
+        self.env['mes.route.edge'].create([
+            {'route_id': mixed_route.id, 'from_node_id': node_a.id, 'to_node_id': node_b.id, 'condition_type': 'pass'},
+            {'route_id': mixed_route.id, 'from_node_id': node_b.id, 'to_node_id': node_c.id, 'condition_type': 'pass'},
+        ])
+        mixed_route.action_activate()
+
+        mo = self._create_mo(qty=2.0, route=mixed_route)
+        units = mo.action_generate_mes_units(unit_type='pcba', qty=2)
+        u1, u2 = units[0], units[1]
+
+        # Pass Node A: engine penetrates Node B and sets allowed_next_node_ids = Node C
+        u1.action_pass(node_a, self.wc_smt, result='pass')
+        u2.action_pass(node_a, self.wc_smt, result='pass')
+        self.assertEqual(u1.allowed_next_node_ids, node_c)
+
+        # Scanning u1 at Node C before Node B batch report must fail waterline check
+        with self.assertRaises(UserError):
+            u1.action_pass(node_c, self.wc_fct, result='pass')
+
+        # Confirm normal batch report on Node B: 1 good, 1 NG -> waterline = 1
+        rep_norm = self.env['mes.work.report'].create({
+            'mo_id': mo.id,
+            'node_id': node_b.id,
+            'workcenter_id': self.wc_dip.id,
+            'report_type': 'normal',
+            'qty_good': 1.0,
+            'qty_ng': 1.0,
+        })
+        rep_norm.action_confirm()
+
+        # Now u1 passes Node C, but u2 is still blocked (waterline=1 < 2)
+        u1.action_pass(node_c, self.wc_fct, result='pass')
+        self.assertEqual(u1.state, 'done')
+        with self.assertRaises(UserError):
+            u2.action_pass(node_c, self.wc_fct, result='pass')
+
+        # Rework report on Node B recovers the 1 NG -> waterline = 2 -> u2 passes!
+        rep_rework = self.env['mes.work.report'].create({
+            'mo_id': mo.id,
+            'node_id': node_b.id,
+            'workcenter_id': self.wc_dip.id,
+            'report_type': 'rework',
+            'origin_report_id': rep_norm.id,
+            'qty_good': 1.0,
+        })
+        rep_rework.action_confirm()
+        u2.action_pass(node_c, self.wc_fct, result='pass')
+        self.assertEqual(u2.state, 'done')
+
+    def test_05_rework_report_anti_overreport_and_oee(self):
+        mo = self._create_mo(qty=10.0)
+        t0 = datetime(2026, 11, 27, 8, 0, 0)
+        t1 = datetime(2026, 11, 27, 10, 0, 0)  # 2 hours = 120 min
+
+        rep_normal = self.env['mes.work.report'].create({
+            'mo_id': mo.id,
+            'node_id': self.node_dip.id,
+            'workcenter_id': self.wc_dip.id,
+            'report_type': 'normal',
+            'start_time': t0,
+            'end_time': t1,
+            'qty_good': 8.0,
+            'qty_ng': 2.0,
+            'downtime_ids': [
+                fields.Command.create({
+                    'workcenter_id': self.wc_dip.id,
+                    'mo_id': mo.id,
+                    'reason_code': 'changeover',
+                    'start_time': t0,
+                    'end_time': t0 + timedelta(minutes=24),
+                }),
+            ],
+        })
+        rep_normal.action_confirm()
+        self.assertAlmostEqual(rep_normal.oee_availability, 80.0, places=2)
+        self.assertAlmostEqual(rep_normal.oee_quality, 80.0, places=2)
+
+        # Rework report exceeding pending NG pool (2) must raise UserError
+        rep_bad = self.env['mes.work.report'].create({
+            'mo_id': mo.id,
+            'node_id': self.node_dip.id,
+            'workcenter_id': self.wc_dip.id,
+            'report_type': 'rework',
+            'qty_good': 2.0,
+            'qty_scrap': 1.0,
+        })
+        with self.assertRaises(UserError):
+            rep_bad.action_confirm()
+
+        # Valid rework report (1 good + 1 scrap = 2 <= 2) succeeds
+        rep_bad.write({'qty_good': 1.0, 'qty_scrap': 1.0})
+        rep_bad.action_confirm()
+        self.assertEqual(rep_bad.state, 'confirmed')
+        self.assertEqual(
+            self.env['mes.work.report']._get_pending_ng_qty(mo, self.node_dip),
+            0.0,
+        )
+
+    def test_06_test_records_aging_and_three_code_packing(self):
+        fg_route = self.env['mes.route'].create({
+            'name': 'FG Aging & Pack Route',
+            'code': 'RT-FG-01',
+            'version': '1.0',
+        })
+        node_aging = self.env['mes.route.node'].create({
+            'route_id': fg_route.id,
+            'sequence': 10,
+            'code': 'AGING',
+            'name': 'Aging Chamber',
+            'node_type': 'start',
+            'min_stay_minutes': 60,
+        })
+        node_pack = self.env['mes.route.node'].create({
+            'route_id': fg_route.id,
+            'sequence': 20,
+            'code': 'PACK',
+            'name': 'Packing Station',
+            'node_type': 'pack',
+        })
+        self.env['mes.route.edge'].create({
+            'route_id': fg_route.id,
+            'from_node_id': node_aging.id,
+            'to_node_id': node_pack.id,
+            'condition_type': 'pass',
+        })
+        fg_route.action_activate()
+
+        mo = self._create_mo(qty=2.0, route=fg_route)
+        u1, u2 = mo.action_generate_mes_units(unit_type='fg', qty=2)
+
+        t_start = datetime(2026, 11, 27, 9, 0, 0)
+        with freeze_time(t_start):
+            res_in = u1.action_pass(node_aging, self.wc_fct, aging_action='check_in')
+            self.assertEqual(res_in['status'], 'checked_in')
+
+        # Check-out after only 30 min -> blocked
+        with freeze_time(t_start + timedelta(minutes=30)):
+            with self.assertRaises(UserError):
+                u1.action_pass(node_aging, self.wc_fct, result='pass', aging_action='check_out')
+
+        # Check-out after 65 min with structured test items -> passes
+        with freeze_time(t_start + timedelta(minutes=65)):
+            res_out = u1.action_pass(
+                node_aging,
+                self.wc_fct,
+                result='pass',
+                aging_action='check_out',
+                equipment_code='AGING-A1',
+                channel_no='CH-12',
+                test_items=[
+                    {'code': 'ERR_1.0', 'name': '1.0Ib Error', 'lower': -0.5, 'upper': 0.5, 'value': 0.12, 'uom': '%', 'result': 'pass'},
+                ],
+            )
+        self.assertTrue(res_out['test_record_id'])
+        test_rec = self.env['mes.test.record'].browse(res_out['test_record_id'])
+        self.assertEqual(test_rec.channel_no, 'CH-12')
+        self.assertEqual(len(test_rec.item_ids), 1)
+
+        # 3-code packing: internal SN <-> external nameplate SN <-> box code
+        box = self.env['mes.package'].create({
+            'mo_id': mo.id,
+            'product_id': self.pcba_product.id,
+            'capacity': 1,
+        })
+        box.action_bind_unit(u1, external_sn='NAMEPLATE-2026-0001')
+        self.assertEqual(u1.external_sn, 'NAMEPLATE-2026-0001')
+        self.assertEqual(u1.package_id, box)
+        self.assertEqual(box.state, 'sealed')
+
+        # Duplicate external_sn on another box must be rejected
+        box2 = self.env['mes.package'].create({
+            'mo_id': mo.id,
+            'product_id': self.pcba_product.id,
+            'capacity': 5,
+        })
+        with self.assertRaises(UserError):
+            box2.action_bind_unit(u2, external_sn='NAMEPLATE-2026-0001')
+
+    def test_07_erp_sync_batch_completes_mo(self):
+        mo = self._create_mo(qty=2.0)
+        units = mo.action_generate_mes_units(unit_type='pcba', qty=2)
+
+        # Complete both units across the full MES route (zero ERP inventory lock during pass)
+        for unit in units:
+            unit.action_pass(self.node_smt, self.wc_smt, result='pass')
+            unit.action_pass(self.node_aoi, self.wc_aoi, result='pass')
+            unit.action_pass(self.node_dip, self.wc_dip, result='pass')
+            unit.action_pass(self.node_fct, self.wc_fct, result='pass')
+            self.assertEqual(unit.state, 'done')
+            self.assertFalse(unit.synced_to_erp)
+
+        # ERP MO is still confirmed (not touched during high-frequency scans)
+        self.assertEqual(mo.state, 'confirmed')
+
+        # Batch sync aggregates and posts completion back to Odoo MRP
+        batch = self.env['mes.erp.sync.batch'].create({
+            'mo_id': mo.id,
+            'sync_mode': 'complete_mo',
+        })
+        batch.action_collect_units()
+        self.assertEqual(batch.qty_done, 2.0)
+        self.assertEqual(len(batch.unit_ids), 2)
+
+        batch.action_sync_to_erp()
+        self.assertEqual(batch.state, 'synced')
+        self.assertEqual(mo.state, 'done')
+        self.assertTrue(all(units.mapped('synced_to_erp')))
+
+    def test_08_dag_visual_designer_rpcs(self):
+        route = self.env['mes.route'].create({
+            'name': 'Visual Drag Route',
+            'code': 'RT-VISUAL-01',
+            'version': '1.0',
+        })
+        res1 = route.create_dag_node({
+            'code': 'V-START',
+            'name': 'SMT Print',
+            'node_type': 'start',
+            'pos_x': 80,
+            'pos_y': 100,
+        })
+        res2 = route.create_dag_node({
+            'code': 'V-TEST',
+            'name': 'AOI Test',
+            'node_type': 'inspect',
+            'pos_x': 360,
+            'pos_y': 100,
+        })
+        edge_res = route.create_dag_edge({
+            'from_node_id': res1['node_id'],
+            'to_node_id': res2['node_id'],
+            'condition_type': 'pass',
+        })
+        self.assertEqual(len(edge_res['graph']['nodes']), 2)
+        self.assertEqual(len(edge_res['graph']['edges']), 1)
+
+        route.save_dag_positions({str(res2['node_id']): {'pos_x': 420.0, 'pos_y': 180.0}})
+        node2 = self.env['mes.route.node'].browse(res2['node_id'])
+        self.assertEqual(node2.pos_x, 420.0)
+        self.assertEqual(node2.pos_y, 180.0)
+
+        updated = route.update_dag_edge(edge_res['edge_id'], {'condition_type': 'sample', 'sample_rate': 25})
+        self.assertEqual(updated['edges'][0]['sample_rate'], 25)
+
+        layout = route.action_auto_layout_dag()
+        self.assertEqual(len(layout['nodes']), 2)
+
+        after_del = route.delete_dag_edge(edge_res['edge_id'])
+        self.assertEqual(len(after_del['edges']), 0)
+        after_node_del = route.delete_dag_node(res2['node_id'])
+        self.assertEqual(len(after_node_del['nodes']), 1)
+
+    def test_09_production_team_on_duty_pass_and_allocation(self):
+        emp_leader = self.env['hr.employee'].create({'name': 'Team Leader A'})
+        emp_op1 = self.env['hr.employee'].create({'name': 'Operator B'})
+        emp_op2 = self.env['hr.employee'].create({'name': 'Operator C'})
+
+        team = self.env['mes.team'].create({
+            'code': 'TEAM-SMT-A',
+            'name': 'SMT Line 1 Day Crew A',
+            'leader_id': emp_leader.id,
+            'shift': 'day',
+            'default_allocation_mode': 'weight',
+            'workcenter_ids': [fields.Command.set([self.wc_smt.id, self.wc_dip.id])],
+            'member_ids': [
+                fields.Command.create({'employee_id': emp_leader.id, 'role': 'leader', 'weight': 1.2}),
+                fields.Command.create({'employee_id': emp_op1.id, 'role': 'operator', 'weight': 1.0}),
+                fields.Command.create({'employee_id': emp_op2.id, 'role': 'operator', 'weight': 0.8}),
+            ],
+        })
+        self.assertEqual(team.active_member_count, 3)
+
+        # Set team on duty -> workcenter records current_team_id
+        team.action_set_on_duty()
+        self.assertEqual(self.wc_smt.current_team_id, team)
+
+        # Pass log automatically captures on-duty team
+        mo = self._create_mo(qty=10.0)
+        unit = mo.action_generate_mes_units(unit_type='pcba', qty=1)[0]
+        res = unit.action_pass(self.node_smt, self.wc_smt, result='pass')
+        log = self.env['mes.pass.log'].browse(res['pass_log_id'])
+        self.assertEqual(log.team_id, team)
+
+        # Team work report auto-allocates qty_good by weight (1.2 : 1.0 : 0.8 = 40% : 33.33% : 26.67%)
+        t0 = datetime(2026, 11, 28, 8, 0, 0)
+        t1 = datetime(2026, 11, 28, 12, 0, 0)
+        rep = self.env['mes.work.report'].create({
+            'mo_id': mo.id,
+            'node_id': self.node_dip.id,
+            'workcenter_id': self.wc_dip.id,
+            'team_id': team.id,
+            'allocation_mode': 'weight',
+            'start_time': t0,
+            'end_time': t1,
+            'qty_good': 30.0,
+        })
+        rep.action_confirm()
+        self.assertEqual(len(rep.line_ids), 3)
+        self.assertAlmostEqual(sum(rep.line_ids.mapped('piece_qty')), 30.0, places=4)
+        self.assertAlmostEqual(rep.labor_hours, 12.0, places=2)
+        leader_line = rep.line_ids.filtered(lambda l: l.employee_id == emp_leader)
+        self.assertAlmostEqual(leader_line.piece_qty, 12.0, places=4)
+
+    def test_10_operation_template_library(self):
+        tpl = self.env['mes.operation.template'].create({
+            'code': 'TPL-BURN-IN',
+            'name': 'Burn-In Chamber',
+            'category': 'test',
+            'node_type': 'inspect',
+            'track_mode': 'sn_pass',
+            'min_stay_minutes': 180,
+            'max_rework_count': 2,
+            'workcenter_ids': [fields.Command.set([self.wc_fct.id])],
+        })
+        route = self.env['mes.route'].create({
+            'name': 'Template Test Route',
+            'code': 'RT-TPL-01',
+            'version': '1.0',
+        })
+        graph = route.get_dag_graph_data()
+        self.assertTrue(any(t['id'] == tpl.id for t in graph['operation_templates']))
+
+        # Drag template once -> exact template code and defaults copied
+        r1 = route.create_dag_node({'template_id': tpl.id, 'pos_x': 100, 'pos_y': 100})
+        n1 = self.env['mes.route.node'].browse(r1['node_id'])
+        self.assertEqual(n1.template_id, tpl)
+        self.assertEqual(n1.code, 'TPL-BURN-IN')
+        self.assertEqual(n1.min_stay_minutes, 180)
+        self.assertEqual(n1.workcenter_ids, self.wc_fct)
+
+        # Drag same template a second time -> auto-suffixed code avoids uniqueness clash
+        r2 = route.create_dag_node({'template_id': tpl.id, 'pos_x': 360, 'pos_y': 100})
+        n2 = self.env['mes.route.node'].browse(r2['node_id'])
+        self.assertEqual(n2.code, 'TPL-BURN-IN-2')
+
+    def test_10_standard_route_locking_and_new_version(self):
+        # Active standard route is structure-locked: cannot add/edit/delete nodes or edges
+        self.assertTrue(self.route.is_structure_locked)
+        self.assertTrue(self.node_smt.is_locked)
+        with self.assertRaises(UserError):
+            self.route.create_dag_node({'code': 'EXTRA', 'name': 'Extra Op', 'node_type': 'normal'})
+        with self.assertRaises(UserError):
+            self.node_smt.write({'name': 'Mutated SMT'})
+        with self.assertRaises(UserError):
+            self.node_fct.unlink()
+        edge_smt_aoi = self.route.edge_ids.filtered(
+            lambda e: e.from_node_id == self.node_smt and e.to_node_id == self.node_aoi
+        )[:1]
+        with self.assertRaises(UserError):
+            edge_smt_aoi.write({'priority': 99})
+        with self.assertRaises(UserError):
+            edge_smt_aoi.unlink()
+
+        # Pure canvas position drag is still allowed on locked routes
+        self.route.save_dag_positions({str(self.node_smt.id): {'pos_x': 123.0, 'pos_y': 45.0}})
+        self.assertEqual(self.node_smt.pos_x, 123.0)
+
+        # Referenced standard route cannot be reset to draft
+        mo = self._create_mo(qty=5.0)
+        self.assertEqual(mo.mes_route_id, self.route)
+        with self.assertRaises(UserError):
+            self.route.action_set_draft()
+
+        # New Version clones nodes & remaps edges into draft v2.0 without affecting v1.0 / MO
+        action = self.route.action_create_new_version()
+        v2 = self.env['mes.route'].browse(action['res_id'])
+        self.assertEqual(v2.code, self.route.code)
+        self.assertEqual(v2.version, '2.0')
+        self.assertEqual(v2.state, 'draft')
+        self.assertEqual(v2.source_route_id, self.route)
+        self.assertFalse(v2.is_mo_override)
+        self.assertFalse(v2.is_structure_locked)
+        self.assertEqual(len(v2.node_ids), len(self.route.node_ids))
+        self.assertEqual(len(v2.edge_ids), len(self.route.edge_ids))
+        # Every edge on v2 points exclusively to v2's own cloned nodes
+        self.assertTrue(all(e.from_node_id.route_id == v2 and e.to_node_id.route_id == v2 for e in v2.edge_ids))
+
+        # Editing draft v2 succeeds and leaves v1.0 untouched
+        v2.create_dag_node({'code': 'V2-NEW', 'name': 'V2 Visual Check', 'node_type': 'inspect'})
+        self.assertEqual(len(v2.node_ids), len(self.route.node_ids) + 1)
+        self.assertEqual(mo.mes_route_id, self.route)
+
+    def test_11_mo_copy_on_write_isolation_lock_and_wip_sync(self):
+        # Two MOs share the same active standard route
+        mo_a = self._create_mo(qty=2.0)
+        mo_b = self._create_mo(qty=2.0)
+        units_a = mo_a.action_generate_mes_units(unit_type='pcba', qty=2)
+        units_b = mo_b.action_generate_mes_units(unit_type='pcba', qty=2)
+
+        # Unit A1 passes SMT on MO-A; Unit A2 stays 'new'
+        units_a[0].action_pass(self.node_smt, self.wc_smt, result='pass')
+        self.assertEqual(units_a[0].current_node_id, self.node_smt)
+        self.assertEqual(units_a[0].allowed_next_node_ids, self.node_aoi)
+
+        # Cannot directly swap mes_route_id once units/logs exist
+        v2_action = self.route.action_create_new_version()
+        v2 = self.env['mes.route'].browse(v2_action['res_id'])
+        v2.action_activate()
+        with self.assertRaises(UserError):
+            mo_a.write({'mes_route_id': v2.id})
+
+        # Copy-on-Write fork for MO-A only
+        action = mo_a.action_customize_mes_route()
+        self.assertEqual(action['tag'], 'mes_core_route_designer')
+        override_route = mo_a.mes_route_id
+        self.assertTrue(override_route.is_mo_override)
+        self.assertEqual(override_route.mo_id, mo_a)
+        self.assertEqual(override_route.source_route_id, self.route)
+        self.assertNotEqual(override_route, self.route)
+        # MO-B still uses the untouched standard route
+        self.assertEqual(mo_b.mes_route_id, self.route)
+        self.assertEqual(units_b[0].route_id, self.route)
+
+        # Verify MO-A's units and pass logs were seamlessly remapped to override_route's nodes
+        ov_smt = override_route.node_ids.filtered(lambda n: n.code == 'SMT')
+        ov_aoi = override_route.node_ids.filtered(lambda n: n.code == 'AOI')
+        ov_dip = override_route.node_ids.filtered(lambda n: n.code == 'DIP')
+        self.assertEqual(units_a[0].route_id, override_route)
+        self.assertEqual(units_a[0].current_node_id, ov_smt)
+        self.assertEqual(units_a[0].allowed_next_node_ids, ov_aoi)
+        self.assertEqual(units_a[0].pass_log_ids[0].node_id, ov_smt)
+
+        # Already-passed node ov_smt is locked (cannot modify or delete)
+        self.assertTrue(ov_smt.is_locked)
+        self.assertFalse(ov_aoi.is_locked)
+        with self.assertRaises(UserError):
+            ov_smt.write({'name': 'Cannot Rename Passed SMT'})
+        with self.assertRaises(UserError):
+            ov_smt.unlink()
+
+        # Unpassed node ov_aoi CAN be modified, and edge ov_smt -> ov_aoi CAN be replaced
+        ov_aoi.write({'name': 'AOI Inspection (MO-A Adjusted)'})
+        edge_smt_aoi = override_route.edge_ids.filtered(
+            lambda e: e.from_node_id == ov_smt and e.to_node_id == ov_aoi
+        )
+        self.assertFalse(edge_smt_aoi.is_locked)
+
+        # Insert new unpassed station VISUAL between passed SMT and unpassed AOI
+        wc_vis = self.env['mrp.workcenter'].create({
+            'name': 'Visual Check Station 1',
+            'wc_type': 'station',
+            'parent_id': self.workshop.id,
+            'station_code': 'ST-VIS-01',
+        })
+        res_vis = override_route.create_dag_node({
+            'code': 'VISUAL',
+            'name': 'Manual Visual Check',
+            'node_type': 'inspect',
+            'workcenter_ids': [wc_vis.id],
+        })
+        ov_vis = self.env['mes.route.node'].browse(res_vis['node_id'])
+        edge_smt_aoi.unlink()
+        override_route.create_dag_edge({'from_node_id': ov_smt.id, 'to_node_id': ov_vis.id, 'condition_type': 'pass'})
+        override_route.create_dag_edge({'from_node_id': ov_vis.id, 'to_node_id': ov_aoi.id, 'condition_type': 'pass'})
+
+        # Verify WIP auto-sync: Unit A1 (stopped at SMT) now expects VISUAL instead of AOI!
+        self.assertEqual(units_a[0].allowed_next_node_ids, ov_vis)
+        # Skipping VISUAL to AOI is blocked by anti-skip check
+        with self.assertRaises(UserError):
+            units_a[0].action_pass(ov_aoi, self.wc_aoi, result='pass')
+        # Passing VISUAL then AOI succeeds
+        units_a[0].action_pass(ov_vis, wc_vis, result='pass')
+        self.assertEqual(units_a[0].allowed_next_node_ids, ov_aoi)
+        self.assertTrue(ov_vis.is_locked)
+        # Edge ov_smt -> ov_vis is now locked because target ov_vis has pass logs
+        edge_smt_vis = override_route.edge_ids.filtered(
+            lambda e: e.from_node_id == ov_smt and e.to_node_id == ov_vis
+        )
+        self.assertTrue(edge_smt_vis.is_locked)
+        with self.assertRaises(UserError):
+            edge_smt_vis.unlink()
+
+        # Standard route & MO-B are completely unaffected (still SMT -> AOI directly)
+        units_b[0].action_pass(self.node_smt, self.wc_smt, result='pass')
+        self.assertEqual(units_b[0].allowed_next_node_ids, self.node_aoi)
+        units_b[0].action_pass(self.node_aoi, self.wc_aoi, result='pass')
+        self.assertEqual(units_b[0].allowed_next_node_ids, self.node_dip)
+
+        # Work report on batch/unpassed node also locks that node on MO-A
+        self.assertFalse(ov_dip.is_locked)
+        self.env['mes.work.report'].create({
+            'mo_id': mo_a.id,
+            'node_id': ov_dip.id,
+            'workcenter_id': self.wc_dip.id,
+            'qty_good': 2.0,
+        })
+        ov_dip.invalidate_recordset(['is_locked'])
+        self.assertTrue(ov_dip.is_locked)
+        with self.assertRaises(UserError):
+            ov_dip.unlink()
+
+        # DAG graph payload exposes lock and override metadata for frontend
+        graph = override_route.get_dag_graph_data()
+        self.assertTrue(graph['route']['is_mo_override'])
+        self.assertEqual(graph['route']['mo_id'], mo_a.id)
+        node_flags = {n['code']: n['is_locked'] for n in graph['nodes']}
+        self.assertTrue(node_flags['SMT'])
+        self.assertTrue(node_flags['VISUAL'])
+        self.assertTrue(node_flags['DIP'])
+        self.assertFalse(node_flags['AOI'])
+
+    def test_12_pass_log_to_work_report_idempotent_and_cancel_release(self):
+        mo = self._create_mo(qty=3.0)
+        units = mo.action_generate_mes_units(unit_type='pcba', qty=3)
+        t_start = datetime(2026, 12, 1, 8, 0, 0)
+        with freeze_time(t_start + timedelta(minutes=10)):
+            units[0].action_pass(self.node_smt, self.wc_smt, result='pass')
+            units[1].action_pass(self.node_smt, self.wc_smt, result='pass')
+            units[2].action_pass(self.node_smt, self.wc_smt, result='fail', defect_code=self.defect_solder)
+
+        logs = self.env['mes.pass.log'].search([
+            ('mo_id', '=', mo.id),
+            ('node_id', '=', self.node_smt.id),
+        ])
+        self.assertEqual(len(logs), 3)
+        self.assertTrue(all(not l.reported for l in logs))
+        self.assertEqual(sum(logs.mapped('qty_good')), 2.0)
+        self.assertEqual(sum(logs.mapped('qty_ng')), 1.0)
+
+        Report = self.env['mes.work.report']
+        t_from = t_start
+        t_to = t_start + timedelta(hours=1)
+        created1 = Report.action_generate_from_pass_logs(
+            mo.id, self.node_smt.id, self.wc_smt.id, t_from, t_to
+        )
+        self.assertEqual(len(created1), 1)
+        self.assertEqual(created1.qty_good, 2.0)
+        self.assertEqual(created1.qty_ng, 1.0)
+        self.assertTrue(all(l.reported and l.work_report_id == created1 for l in logs))
+
+        # Second aggregation in same window is idempotent (no duplicate reports)
+        created2 = Report.action_generate_from_pass_logs(
+            mo.id, self.node_smt.id, self.wc_smt.id, t_from, t_to
+        )
+        self.assertFalse(created2)
+
+        # Cancelling the generated report releases pass logs for re-aggregation
+        created1.action_cancel()
+        self.assertEqual(created1.state, 'cancelled')
+        self.assertTrue(all(not l.reported and not l.work_report_id for l in logs))
+
+        created3 = Report.action_generate_from_pass_logs(
+            mo.id, self.node_smt.id, self.wc_smt.id, t_from, t_to
+        )
+        self.assertEqual(len(created3), 1)
+        self.assertNotEqual(created3, created1)
+        self.assertEqual(created3.qty_good, 2.0)
+        self.assertEqual(created3.qty_ng, 1.0)
+        self.assertTrue(all(l.reported and l.work_report_id == created3 for l in logs))
+
+    def test_13_batch_report_only_mo_erp_sync_and_idempotency(self):
+        empty_route = self.env['mes.route'].create({
+            'name': 'Empty Route',
+            'code': 'RT-EMPTY-01',
+            'version': '1.0',
+        })
+        self.assertFalse(empty_route._get_terminal_nodes())
+
+        batch_route = self.env['mes.route'].create({
+            'name': 'Pure Batch Molding & Trim Route',
+            'code': 'RT-BATCH-01',
+            'version': '1.0',
+            'default_track_mode': 'batch_report',
+        })
+        node_b1 = self.env['mes.route.node'].create({
+            'route_id': batch_route.id,
+            'sequence': 10,
+            'code': 'B1',
+            'name': 'Batch Molding',
+            'node_type': 'start',
+            'track_mode': 'batch_report',
+            'workcenter_ids': [fields.Command.set([self.wc_smt.id])],
+        })
+        node_b2 = self.env['mes.route.node'].create({
+            'route_id': batch_route.id,
+            'sequence': 20,
+            'code': 'B2',
+            'name': 'Batch Trim & Pack',
+            'node_type': 'pack',
+            'track_mode': 'batch_report',
+            'workcenter_ids': [fields.Command.set([self.wc_dip.id])],
+        })
+        node_b_repair = self.env['mes.route.node'].create({
+            'route_id': batch_route.id,
+            'sequence': 25,
+            'code': 'BREP',
+            'name': 'Batch Repair',
+            'node_type': 'repair',
+            'track_mode': 'batch_report',
+        })
+        self.env['mes.route.edge'].create([
+            {'route_id': batch_route.id, 'from_node_id': node_b1.id, 'to_node_id': node_b2.id, 'condition_type': 'pass'},
+            {'route_id': batch_route.id, 'from_node_id': node_b2.id, 'to_node_id': node_b_repair.id, 'condition_type': 'fail'},
+        ])
+        batch_route.action_activate()
+        self.assertEqual(batch_route._get_terminal_nodes(), node_b2)
+
+        mo = self._create_mo(qty=10.0, route=batch_route)
+        # Upstream report should NOT be double-counted as finished output
+        rep_b1 = self.env['mes.work.report'].create({
+            'mo_id': mo.id,
+            'node_id': node_b1.id,
+            'workcenter_id': self.wc_smt.id,
+            'report_type': 'normal',
+            'qty_good': 10.0,
+        })
+        rep_b1.action_confirm()
+
+        # Terminal node normal + rework reports (8+1=9 good, 1 scrap)
+        rep_b2_norm = self.env['mes.work.report'].create({
+            'mo_id': mo.id,
+            'node_id': node_b2.id,
+            'workcenter_id': self.wc_dip.id,
+            'report_type': 'normal',
+            'qty_good': 8.0,
+            'qty_ng': 2.0,
+        })
+        rep_b2_norm.action_confirm()
+        rep_b2_rework = self.env['mes.work.report'].create({
+            'mo_id': mo.id,
+            'node_id': node_b2.id,
+            'workcenter_id': self.wc_dip.id,
+            'report_type': 'rework',
+            'origin_report_id': rep_b2_norm.id,
+            'qty_good': 1.0,
+            'qty_scrap': 1.0,
+        })
+        rep_b2_rework.action_confirm()
+
+        batch1 = self.env['mes.erp.sync.batch'].create({
+            'mo_id': mo.id,
+            'sync_mode': 'complete_mo',
+        })
+        batch1.action_collect_units()
+        self.assertEqual(batch1.work_report_ids, rep_b2_norm | rep_b2_rework)
+        self.assertEqual(batch1.qty_done, 9.0)
+        self.assertEqual(batch1.qty_scrapped, 1.0)
+
+        batch1.action_sync_to_erp()
+        self.assertEqual(batch1.state, 'synced')
+        self.assertEqual(mo.state, 'done')
+        self.assertTrue(rep_b2_norm.synced_to_erp)
+        self.assertTrue(rep_b2_rework.synced_to_erp)
+        self.assertFalse(rep_b1.synced_to_erp)
+
+        # Second sync batch must not re-collect already-synced terminal reports
+        batch2 = self.env['mes.erp.sync.batch'].create({
+            'mo_id': mo.id,
+            'sync_mode': 'complete_mo',
+        })
+        batch2.action_collect_units()
+        self.assertFalse(batch2.work_report_ids)
+        self.assertEqual(batch2.qty_done, 0.0)
+        self.assertEqual(batch2.qty_scrapped, 0.0)
+        with self.assertRaises(UserError):
+            batch2.action_sync_to_erp()
+
+    def test_14_aggregated_report_no_double_guard_and_synced_report_immutable(self):
+        """Aggregated pass-log reports skip duplicate guards/counters; ERP-synced reports cannot be cancelled or reset."""
+        mo = self._create_mo(qty=2.0)
+        units = mo.action_generate_mes_units(unit_type='pcba', qty=2)
+        t_start = datetime(2026, 12, 1, 9, 0, 0)
+        with freeze_time(t_start + timedelta(minutes=5)):
+            units[0].action_pass(self.node_smt, self.wc_smt, result='pass')
+            units[1].action_pass(self.node_smt, self.wc_smt, result='pass')
+
+        Report = self.env['mes.work.report']
+        agg_rep = Report.action_generate_from_pass_logs(
+            mo.id, self.node_smt.id, self.wc_smt.id, t_start, t_start + timedelta(hours=1)
+        )
+        self.assertEqual(len(agg_rep), 1)
+        self.assertTrue(agg_rep.is_aggregated_from_pass)
+
+        # Confirming an aggregated report must NOT re-trigger station guards or counters
+        wc_cls = type(self.wc_smt)
+        orig_guard = wc_cls._mes_check_execution_guards
+        orig_done = wc_cls._mes_on_execution_completed
+        with patch.object(wc_cls, '_mes_check_execution_guards', autospec=True, side_effect=orig_guard) as guard_spy, \
+             patch.object(wc_cls, '_mes_on_execution_completed', autospec=True, side_effect=orig_done) as done_spy:
+            agg_rep.action_confirm()
+            self.assertEqual(agg_rep.state, 'confirmed')
+            self.assertEqual(guard_spy.call_count, 0)
+            self.assertEqual(done_spy.call_count, 0)
+
+            # Confirming a manual batch report DOES invoke guards and completion hooks
+            manual_rep = Report.create({
+                'mo_id': mo.id,
+                'node_id': self.node_smt.id,
+                'workcenter_id': self.wc_smt.id,
+                'report_type': 'normal',
+                'qty_good': 1.0,
+            })
+            self.assertFalse(manual_rep.is_aggregated_from_pass)
+            manual_rep.action_confirm()
+            self.assertEqual(guard_spy.call_count, 1)
+            self.assertEqual(done_spy.call_count, 1)
+
+        # ERP-synced batch work report cannot be cancelled or reset to draft
+        batch_route = self.env['mes.route'].create({
+            'name': 'Immutable Sync Batch Route',
+            'code': 'RT-SYNC-IMMUT',
+            'version': '1.0',
+            'default_track_mode': 'batch_report',
+        })
+        b_node = self.env['mes.route.node'].create({
+            'route_id': batch_route.id,
+            'sequence': 10,
+            'code': 'B-IMMUT',
+            'name': 'Batch Final',
+            'node_type': 'pack',
+            'track_mode': 'batch_report',
+        })
+        batch_route.action_activate()
+        mo_batch = self._create_mo(qty=5.0, route=batch_route)
+        rep_sync = Report.create({
+            'mo_id': mo_batch.id,
+            'node_id': b_node.id,
+            'workcenter_id': self.wc_dip.id,
+            'report_type': 'normal',
+            'qty_good': 5.0,
+        })
+        rep_sync.action_confirm()
+        sync_batch = self.env['mes.erp.sync.batch'].create({
+            'mo_id': mo_batch.id,
+            'sync_mode': 'complete_mo',
+        })
+        sync_batch.action_sync_to_erp()
+        self.assertTrue(rep_sync.synced_to_erp)
+        with self.assertRaises(UserError):
+            rep_sync.action_cancel()
+        with self.assertRaises(UserError):
+            rep_sync.action_reset_draft()
+
+    def test_15_lot_pass_split_merge_partial_ng_and_erp_sync(self):
+        """Full lot_pass lifecycle: waterline gate, partial good/NG/scrap auto-split, repair, manual split/merge, ERP sync."""
+        lot_route = self.env['mes.route'].create({
+            'name': 'Molding-Paint-Pack Lot Route',
+            'code': 'RT-LOT-01',
+            'version': '1.0',
+            'default_track_mode': 'lot_pass',
+        })
+        n_mold = self.env['mes.route.node'].create({
+            'route_id': lot_route.id,
+            'sequence': 10,
+            'code': 'MOLD',
+            'name': 'Batch Molding',
+            'node_type': 'start',
+            'track_mode': 'batch_report',
+            'gate_policy': 'quota_check',
+            'workcenter_ids': [fields.Command.set([self.wc_smt.id])],
+        })
+        n_paint = self.env['mes.route.node'].create({
+            'route_id': lot_route.id,
+            'sequence': 20,
+            'code': 'PAINT',
+            'name': 'Spray Painting',
+            'node_type': 'normal',
+            'track_mode': 'lot_pass',
+            'workcenter_ids': [fields.Command.set([self.wc_aoi.id])],
+        })
+        n_repair = self.env['mes.route.node'].create({
+            'route_id': lot_route.id,
+            'sequence': 25,
+            'code': 'LOT-REP',
+            'name': 'Rework / Touch-up',
+            'node_type': 'repair',
+            'track_mode': 'lot_pass',
+        })
+        n_pack = self.env['mes.route.node'].create({
+            'route_id': lot_route.id,
+            'sequence': 30,
+            'code': 'PACK',
+            'name': 'Final Lot Pack',
+            'node_type': 'pack',
+            'track_mode': 'lot_pass',
+            'workcenter_ids': [fields.Command.set([self.wc_fct.id])],
+        })
+        self.env['mes.route.edge'].create([
+            {'route_id': lot_route.id, 'from_node_id': n_mold.id, 'to_node_id': n_paint.id, 'condition_type': 'pass'},
+            {'route_id': lot_route.id, 'from_node_id': n_paint.id, 'to_node_id': n_pack.id, 'condition_type': 'pass'},
+            {'route_id': lot_route.id, 'from_node_id': n_paint.id, 'to_node_id': n_repair.id, 'condition_type': 'fail'},
+        ])
+        lot_route.action_activate()
+
+        mo = self._create_mo(qty=100.0, route=lot_route)
+        lot1 = self.env['mes.unit'].create({
+            'sn': 'LOT-2026-0001',
+            'unit_type': 'lot',
+            'qty': 100.0,
+            'mo_id': mo.id,
+            'product_id': self.pcba_product.id,
+            'route_id': lot_route.id,
+            'allowed_next_node_ids': [fields.Command.set([n_paint.id])],
+        })
+        self.assertEqual(lot1.initial_qty, 100.0)
+
+        # Upstream batch_report waterline blocks lot_pass before confirmed output reaches incoming_qty
+        with self.assertRaises(UserError):
+            lot1.action_pass(n_paint, self.wc_aoi, qty_good=90.0, qty_ng=8.0, qty_scrap=2.0)
+
+        rep_mold = self.env['mes.work.report'].create({
+            'mo_id': mo.id,
+            'node_id': n_mold.id,
+            'workcenter_id': self.wc_smt.id,
+            'report_type': 'normal',
+            'qty_good': 100.0,
+        })
+        rep_mold.action_confirm()
+
+        # Quantity mismatch must raise UserError
+        with self.assertRaises(UserError):
+            lot1.action_pass(n_paint, self.wc_aoi, qty_good=90.0, qty_ng=5.0, qty_scrap=2.0)
+
+        # Partial good/NG/scrap pass at PAINT: 90 good + 8 NG + 2 scrap
+        res_paint = self.env['mes.unit'].action_scan_pass(
+            sn='LOT-2026-0001',
+            node_id=n_paint.id,
+            workcenter_id=self.wc_aoi.id,
+            result='pass',
+            defect_code_id=self.defect_solder.id,
+            qty_good=90.0,
+            qty_ng=8.0,
+            qty_scrap=2.0,
+        )
+        self.assertEqual(res_paint['status'], 'ok')
+        self.assertEqual(res_paint['qty'], 90.0)
+        self.assertTrue(res_paint['ng_split_sn'])
+        self.assertTrue(res_paint['scrap_split_sn'])
+        self.assertEqual(lot1.qty, 90.0)
+        self.assertEqual(lot1.state, 'in_progress')
+        self.assertEqual(lot1.allowed_next_node_ids, n_pack)
+
+        ng_lot = self.env['mes.unit'].search([('sn', '=', res_paint['ng_split_sn'])])
+        scrap_lot = self.env['mes.unit'].search([('sn', '=', res_paint['scrap_split_sn'])])
+        self.assertEqual(ng_lot.qty, 8.0)
+        self.assertEqual(ng_lot.initial_qty, 8.0)
+        self.assertEqual(ng_lot.state, 'ng')
+        self.assertEqual(ng_lot.split_from_id, lot1)
+        self.assertEqual(ng_lot.allowed_next_node_ids, n_repair)
+
+        self.assertEqual(scrap_lot.qty, 2.0)
+        self.assertEqual(scrap_lot.state, 'scrapped')
+        self.assertFalse(scrap_lot.allowed_next_node_ids)
+
+        repair = self.env['mes.repair.order'].browse(res_paint['repair_order_id'])
+        self.assertEqual(repair.unit_id, ng_lot)
+        self.assertEqual(repair.qty_ng, 8.0)
+        repair.action_start_repair()
+        self.assertEqual(ng_lot.state, 'in_repair')
+        # Partial unaccounted repair on a lot must be blocked (quantity conservation)
+        repair.qty_repaired = 5.0
+        repair.qty_scrapped = 0.0
+        with self.assertRaises(UserError):
+            repair.action_complete_repair()
+        # Partial repair + partial scrap while in_repair splits out scrap lot (2) and returns 6
+        repair.qty_repaired = 6.0
+        repair.qty_scrapped = 2.0
+        repair.action_complete_repair()
+        self.assertEqual(ng_lot.state, 'in_progress')
+        self.assertEqual(ng_lot.qty, 6.0)
+        self.assertEqual(ng_lot.allowed_next_node_ids, n_paint)
+        repair_scrap_lot = ng_lot.split_child_ids.filtered(lambda u: u.state == 'scrapped')
+        self.assertEqual(len(repair_scrap_lot), 1)
+        self.assertEqual(repair_scrap_lot.qty, 2.0)
+
+        # Re-pass repaired NG lot (6) at PAINT -> reaches PACK
+        res_repass = ng_lot.action_pass(n_paint, self.wc_aoi, result='pass')
+        self.assertTrue(res_repass['is_rework'])
+        self.assertEqual(ng_lot.allowed_next_node_ids, n_pack)
+
+        # Manual split & merge at PACK
+        with self.assertRaises(UserError):
+            lot1.action_split(0.0)
+        with self.assertRaises(UserError):
+            lot1.action_split(90.0)
+
+        lot_tail = lot1.action_split(30.0)
+        self.assertEqual(lot1.qty, 60.0)
+        self.assertEqual(lot_tail.qty, 30.0)
+        self.assertEqual(lot_tail.initial_qty, 30.0)
+        self.assertEqual(lot_tail.split_from_id, lot1)
+        self.assertEqual(lot_tail.allowed_next_node_ids, n_pack)
+
+        # Merge lot_tail (30) + ng_lot (6) back into lot1 (60) -> 96
+        lot1.action_merge(lot_tail | ng_lot)
+        self.assertEqual(lot1.qty, 96.0)
+        self.assertEqual(lot_tail.state, 'merged')
+        self.assertEqual(ng_lot.state, 'merged')
+        self.assertFalse(lot_tail.allowed_next_node_ids)
+
+        # Merged lot must be blocked from passing stations
+        with self.assertRaises(UserError):
+            lot_tail.action_pass(n_pack, self.wc_fct, result='pass')
+
+        # Final pass at PACK -> done
+        lot1.action_pass(n_pack, self.wc_fct, result='pass')
+        self.assertEqual(lot1.state, 'done')
+
+        # ERP Sync collects lot1 (96 done) and both scrap lots (2 + 2 = 4 scrapped), ignoring merged lots
+        sync_batch = self.env['mes.erp.sync.batch'].create({
+            'mo_id': mo.id,
+            'sync_mode': 'complete_mo',
+        })
+        sync_batch.action_collect_units()
+        self.assertEqual(sync_batch.unit_ids, lot1 | scrap_lot | repair_scrap_lot)
+        self.assertEqual(sync_batch.qty_done, 96.0)
+        self.assertEqual(sync_batch.qty_scrapped, 4.0)
+        sync_batch.action_sync_to_erp()
+        self.assertEqual(sync_batch.state, 'synced')
+        self.assertEqual(mo.state, 'done')
+        self.assertEqual(mo.qty_producing, 96.0)

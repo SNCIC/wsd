@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_production_lot_form_inherit_mes_smt" model="ir.ui.view">
+        <field name="name">stock.lot.form.inherit.mes.smt</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_form"/>
+        <field name="arch" type="xml">
+            <field name="ref" position="after">
+                <field name="vendor_lot"/>
+                <field name="vendor_id"/>
+                <field name="initial_qty"/>
+                <field name="is_solder_paste"/>
+                <field name="msl_level"/>
+            </field>
+            <group name="description" position="before">
+                <notebook invisible="not is_solder_paste and msl_level in (False, 'none', '1')">
+                    <page string="Solder Paste Lifecycle" name="solder_paste" invisible="not is_solder_paste">
+                        <group>
+                            <group>
+                                <field name="paste_state" widget="badge"
+                                       decoration-info="paste_state in ('refrigerated', 'thawing', 'mixing')"
+                                       decoration-success="paste_state == 'in_use'"
+                                       decoration-muted="paste_state == 'exhausted'"
+                                       decoration-danger="paste_state == 'scrapped'"/>
+                                <field name="thaw_start_at"/>
+                                <field name="thaw_count"/>
+                                <field name="max_thaw_count"/>
+                                <field name="min_thaw_hours"/>
+                                <field name="max_thaw_hours"/>
+                            </group>
+                            <group>
+                                <field name="mix_start_at"/>
+                                <field name="mix_end_at"/>
+                                <field name="min_mix_minutes"/>
+                                <field name="opened_at"/>
+                                <field name="open_expire_at"/>
+                                <field name="max_open_hours"/>
+                            </group>
+                        </group>
+                        <field name="paste_log_ids" readonly="1">
+                            <list>
+                                <field name="timestamp"/>
+                                <field name="action"/>
+                                <field name="mo_id"/>
+                                <field name="workcenter_id"/>
+                                <field name="temperature"/>
+                                <field name="operator_id"/>
+                                <field name="note"/>
+                            </list>
+                        </field>
+                    </page>
+                    <page string="MSD Moisture Control" name="msd_control" invisible="msl_level in (False, 'none', '1')">
+                        <group>
+                            <group>
+                                <field name="msd_state" widget="badge"
+                                       decoration-info="msd_state in ('sealed', 'dry_cabinet')"
+                                       decoration-success="msd_state == 'exposed'"
+                                       decoration-warning="msd_state == 'baking'"
+                                       decoration-danger="msd_state in ('expired', 'scrapped')"/>
+                                <field name="unpacked_at"/>
+                                <field name="last_expose_start_at"/>
+                            </group>
+                            <group>
+                                <field name="exposed_minutes"/>
+                                <field name="msd_remaining_minutes"/>
+                                <field name="bake_count"/>
+                                <field name="bake_start_at"/>
+                            </group>
+                        </group>
+                        <field name="msd_log_ids" readonly="1">
+                            <list>
+                                <field name="timestamp"/>
+                                <field name="action"/>
+                                <field name="cabinet_or_oven_code"/>
+                                <field name="temperature"/>
+                                <field name="humidity"/>
+                                <field name="remaining_minutes"/>
+                                <field name="operator_id"/>
+                                <field name="note"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+            </group>
+        </field>
+    </record>
+
+    <record id="view_production_lot_tree_inherit_mes_smt" model="ir.ui.view">
+        <field name="name">stock.lot.list.inherit.mes.smt</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_tree"/>
+        <field name="arch" type="xml">
+            <field name="ref" position="after">
+                <field name="vendor_lot" optional="show"/>
+                <field name="paste_state" optional="hide"/>
+                <field name="msl_level" optional="hide"/>
+                <field name="msd_state" optional="hide"/>
+            </field>
+        </field>
+    </record>
+</odoo>

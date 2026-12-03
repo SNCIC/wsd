@@ -1,0 +1,12 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_mes_iot_device_user,mes.iot.device user,model_mes_iot_device,mes_core.mes_core_group_user,1,0,0,0
+access_mes_iot_device_manager,mes.iot.device manager,model_mes_iot_device,mes_core.mes_core_group_manager,1,1,1,1
+access_mes_iot_api_log_user,mes.iot.api.log user,model_mes_iot_api_log,mes_core.mes_core_group_user,1,0,0,0
+access_mes_iot_api_log_manager,mes.iot.api.log manager,model_mes_iot_api_log,mes_core.mes_core_group_manager,1,1,1,1
+access_mes_andon_rule_user,mes.andon.rule user,model_mes_andon_rule,mes_core.mes_core_group_user,1,0,0,0
+access_mes_andon_rule_qms_manager,mes.andon.rule qms manager,model_mes_andon_rule,mes_qms.qms_group_manager,1,1,1,1
+access_mes_andon_rule_mes_manager,mes.andon.rule mes manager,model_mes_andon_rule,mes_core.mes_core_group_manager,1,1,1,1
+access_mes_andon_push_log_user,mes.andon.push.log user,model_mes_andon_push_log,mes_core.mes_core_group_user,1,0,0,0
+access_mes_andon_push_log_inspector,mes.andon.push.log inspector,model_mes_andon_push_log,mes_qms.qms_group_inspector,1,0,0,0
+access_mes_andon_push_log_qms_manager,mes.andon.push.log qms manager,model_mes_andon_push_log,mes_qms.qms_group_manager,1,1,1,1
+access_mes_andon_push_log_mes_manager,mes.andon.push.log mes manager,model_mes_andon_push_log,mes_core.mes_core_group_manager,1,1,1,1

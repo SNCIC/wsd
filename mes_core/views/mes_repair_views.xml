@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_defect_code_view_list" model="ir.ui.view">
+        <field name="name">mes.defect.code.list</field>
+        <field name="model">mes.defect.code</field>
+        <field name="arch" type="xml">
+            <list string="Defect Codes" editable="bottom">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="category"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mes_repair_order_view_list" model="ir.ui.view">
+        <field name="name">mes.repair.order.list</field>
+        <field name="model">mes.repair.order</field>
+        <field name="arch" type="xml">
+            <list string="Repair Orders">
+                <field name="name"/>
+                <field name="repair_mode"/>
+                <field name="mo_id"/>
+                <field name="unit_id"/>
+                <field name="trigger_node_id"/>
+                <field name="defect_code_id"/>
+                <field name="designator"/>
+                <field name="technician_id"/>
+                <field name="state" widget="badge"
+                       decoration-warning="state in ('draft', 'in_repair')"
+                       decoration-success="state == 'done'"
+                       decoration-danger="state == 'scrapped'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mes_repair_order_view_form" model="ir.ui.view">
+        <field name="name">mes.repair.order.form</field>
+        <field name="model">mes.repair.order</field>
+        <field name="arch" type="xml">
+            <form string="Repair Order">
+                <header>
+                    <button name="action_start_repair" string="Start Repair" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_complete_repair" string="Complete &amp; Return" type="object" class="btn-primary" invisible="state not in ('draft', 'in_repair')"/>
+                    <button name="action_scrap" string="Scrap" type="object" invisible="state in ('done', 'scrapped')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,in_repair,done"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" readonly="1"/>
+                            <field name="repair_mode"/>
+                            <field name="mo_id"/>
+                            <field name="product_id"/>
+                            <field name="unit_id" invisible="repair_mode != 'single_sn' and not unit_id"/>
+                            <field name="trigger_node_id"/>
+                            <field name="return_node_id"/>
+                        </group>
+                        <group>
+                            <field name="defect_code_id"/>
+                            <field name="designator"/>
+                            <field name="replaced_lot_id"/>
+                            <field name="technician_id"/>
+                            <field name="qty_ng" invisible="repair_mode != 'batch'"/>
+                            <field name="qty_repaired" invisible="repair_mode != 'batch'"/>
+                            <field name="qty_scrapped" invisible="repair_mode != 'batch'"/>
+                            <field name="started_at" readonly="1"/>
+                            <field name="completed_at" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="root_cause"/>
+                        <field name="action_taken"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="mes_defect_code_action" model="ir.actions.act_window">
+        <field name="name">Defect Codes</field>
+        <field name="res_model">mes.defect.code</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="mes_repair_order_action" model="ir.actions.act_window">
+        <field name="name">Repair Orders</field>
+        <field name="res_model">mes.repair.order</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mrp_production_form_view" model="ir.ui.view">
+        <field name="name">mrp.production.form.inherit.mes.core</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='bom_div']" position="after">
+                <field name="mes_applicable_route_ids" invisible="1"/>
+                <field name="mes_route_is_override" invisible="1"/>
+                <label for="mes_route_id" name="mes_route_label"/>
+                <div class="o_row" name="mes_route_div">
+                    <field name="mes_route_id" readonly="mes_route_is_override or mes_unit_count &gt; 0"/>
+                    <span class="badge text-bg-info ms-1" invisible="not mes_route_is_override">MO Override</span>
+                    <button name="action_customize_mes_route"
+                            string="Customize MO Route"
+                            type="object"
+                            class="btn-link ms-1"
+                            invisible="not mes_route_id or state in ('done', 'cancel')"/>
+                </div>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="MES Tracking" name="mes_tracking">
+                    <group>
+                        <group>
+                            <field name="mes_unit_count"/>
+                            <field name="mes_done_unit_count"/>
+                            <field name="mes_scrapped_unit_count"/>
+                        </group>
+                        <group>
+                            <button name="action_generate_mes_units"
+                                    string="Generate MES Units"
+                                    type="object"
+                                    class="btn-primary"
+                                    invisible="not mes_route_id"/>
+                            <button name="action_customize_mes_route"
+                                    string="Customize MO Route"
+                                    type="object"
+                                    class="btn-secondary ms-2"
+                                    invisible="not mes_route_id or state in ('done', 'cancel')"/>
+                        </group>
+                    </group>
+                    <field name="mes_unit_ids" readonly="1">
+                        <list>
+                            <field name="sn"/>
+                            <field name="external_sn"/>
+                            <field name="unit_type"/>
+                            <field name="qty" optional="show"/>
+                            <field name="current_node_id"/>
+                            <field name="state" widget="badge"/>
+                            <field name="repair_count"/>
+                            <field name="synced_to_erp"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

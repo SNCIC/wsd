@@ -1,0 +1,139 @@
+.o_mes_pda_shell {
+    background-color: #f1f5f9;
+    font-size: 0.95rem;
+}
+
+.o_mes_pda_header {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    flex-shrink: 0;
+}
+
+.o_mes_pda_tabs {
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+.o_mes_pda_tile {
+    border-radius: 14px;
+    min-height: 132px;
+    background-color: #ffffff;
+    border-top: 4px solid #0d6efd !important;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+
+    &:hover,
+    &:active {
+        transform: translateY(-2px);
+        box-shadow: 0 0.5rem 1rem rgba(15, 23, 42, 0.12) !important;
+    }
+}
+
+.o_mes_pda_tile_primary {
+    border-top-color: #0d6efd !important;
+
+    .o_mes_pda_tile_icon {
+        color: #0d6efd;
+    }
+}
+
+.o_mes_pda_tile_success {
+    border-top-color: #198754 !important;
+
+    .o_mes_pda_tile_icon {
+        color: #198754;
+    }
+}
+
+.o_mes_pda_tile_warning {
+    border-top-color: #fd7e14 !important;
+
+    .o_mes_pda_tile_icon {
+        color: #fd7e14;
+    }
+}
+
+.o_mes_pda_tile_info {
+    border-top-color: #0dcaf0 !important;
+
+    .o_mes_pda_tile_icon {
+        color: #0891b2;
+    }
+}
+
+.o_mes_pda_card {
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    background-color: #ffffff;
+}
+
+.o_mes_pda_scan_input {
+    font-size: 1.2rem;
+    font-weight: 600;
+    min-height: 50px;
+}
+
+.o_mes_pda_btn_lg {
+    min-height: 48px;
+    font-weight: 600;
+}
+
+.o_mes_pda_banner {
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    transition: background-color 0.15s ease;
+}
+
+.o_mes_pda_banner_idle {
+    background-color: #e2e8f0;
+    color: #1e293b;
+}
+
+.o_mes_pda_banner_pass {
+    background-color: #198754;
+    color: #ffffff;
+}
+
+.o_mes_pda_banner_fail {
+    background-color: #fd7e14;
+    color: #ffffff;
+}
+
+.o_mes_pda_banner_error {
+    background-color: #dc3545;
+    color: #ffffff;
+}
+
+.o_mes_pda_cavity_grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    gap: 10px;
+}
+
+.o_mes_pda_cavity_cell {
+    min-height: 68px;
+    border-radius: 10px;
+    font-weight: 700;
+    border: 2px solid transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.o_mes_pda_cavity_active {
+    background-color: #d1fae5;
+    color: #065f46;
+    border-color: #34d399;
+}
+
+.o_mes_pda_cavity_blocked {
+    background-color: #fee2e2;
+    color: #991b1b;
+    border-color: #f87171;
+}
+
+.o_mes_pda_cavity_selected {
+    box-shadow: 0 0 0 3px #0d6efd;
+}

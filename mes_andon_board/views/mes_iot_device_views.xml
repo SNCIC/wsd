@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_iot_device_view_list" model="ir.ui.view">
+        <field name="name">mes.iot.device.list</field>
+        <field name="model">mes.iot.device</field>
+        <field name="arch" type="xml">
+            <list string="IoT Edge Devices">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="workcenter_id"/>
+                <field name="default_node_id"/>
+                <field name="protocol"/>
+                <field name="last_heartbeat"/>
+                <field name="last_control_command" widget="badge"
+                       decoration-success="last_control_command == 'OK'"
+                       decoration-warning="last_control_command == 'HOLD'"
+                       decoration-danger="last_control_command == 'LOCK'"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'online'"
+                       decoration-danger="state == 'locked'"
+                       decoration-muted="state == 'offline'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mes_iot_device_view_form" model="ir.ui.view">
+        <field name="name">mes.iot.device.form</field>
+        <field name="model">mes.iot.device</field>
+        <field name="arch" type="xml">
+            <form string="IoT Edge Device">
+                <header>
+                    <button name="action_set_manual_lock" string="Lock Device" type="object"
+                            class="btn-danger" invisible="manual_lock"/>
+                    <button name="action_clear_manual_lock" string="Unlock Device" type="object"
+                            class="btn-success" invisible="not manual_lock"/>
+                    <button name="action_regenerate_token" string="Regenerate Token" type="object"
+                            groups="mes_core.mes_core_group_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="offline,online,locked"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="workcenter_id"/>
+                            <field name="default_node_id"/>
+                            <field name="protocol"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="heartbeat_timeout_sec"/>
+                            <field name="last_heartbeat"/>
+                            <field name="last_ip"/>
+                            <field name="firmware_version"/>
+                            <field name="last_control_command"/>
+                            <field name="manual_lock"/>
+                            <field name="manual_lock_reason" invisible="not manual_lock"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="API Authentication" groups="mes_core.mes_core_group_manager">
+                        <field name="api_token" password="True"/>
+                    </group>
+                    <notebook>
+                        <page string="Recent API Logs">
+                            <field name="api_log_ids" readonly="1">
+                                <list>
+                                    <field name="create_date"/>
+                                    <field name="endpoint"/>
+                                    <field name="request_id"/>
+                                    <field name="sn"/>
+                                    <field name="status"/>
+                                    <field name="control_command"/>
+                                    <field name="error_message"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="mes_iot_device_action" model="ir.actions.act_window">
+        <field name="name">IoT Edge Devices</field>
+        <field name="res_model">mes.iot.device</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="mes_iot_api_log_view_list" model="ir.ui.view">
+        <field name="name">mes.iot.api.log.list</field>
+        <field name="model">mes.iot.api.log</field>
+        <field name="arch" type="xml">
+            <list string="IoT API Audit Logs" create="0" edit="0">
+                <field name="create_date"/>
+                <field name="device_id"/>
+                <field name="workcenter_id"/>
+                <field name="endpoint"/>
+                <field name="request_id"/>
+                <field name="sn"/>
+                <field name="status" widget="badge"
+                       decoration-success="status == 'ok'"
+                       decoration-warning="status == 'rejected'"
+                       decoration-danger="status == 'error'"/>
+                <field name="control_command" widget="badge"
+                       decoration-success="control_command == 'OK'"
+                       decoration-warning="control_command == 'HOLD'"
+                       decoration-danger="control_command == 'LOCK'"/>
+                <field name="http_status"/>
+                <field name="error_message"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mes_iot_api_log_view_form" model="ir.ui.view">
+        <field name="name">mes.iot.api.log.form</field>
+        <field name="model">mes.iot.api.log</field>
+        <field name="arch" type="xml">
+            <form string="IoT API Audit Log" create="0" edit="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="device_id"/>
+                            <field name="workcenter_id"/>
+                            <field name="endpoint"/>
+                            <field name="request_id"/>
+                            <field name="sn"/>
+                        </group>
+                        <group>
+                            <field name="status"/>
+                            <field name="control_command"/>
+                            <field name="http_status"/>
+                            <field name="remote_ip"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="error_message"/>
+                        <field name="request_payload"/>
+                        <field name="response_payload"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="mes_iot_api_log_action" model="ir.actions.act_window">
+        <field name="name">IoT API Audit Logs</field>
+        <field name="res_model">mes.iot.api.log</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

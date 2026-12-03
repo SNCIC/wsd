@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_mes_subcon_reel" model="ir.sequence">
+        <field name="name">Subcontract Reel Ledger</field>
+        <field name="code">mes.subcon.reel</field>
+        <field name="prefix">SRL-%(year)s%(month)s%(day)s-</field>
+        <field name="padding">4</field>
+    </record>
+
+    <record id="seq_mes_subcon_backflush" model="ir.sequence">
+        <field name="name">Subcontract Loss Backflush</field>
+        <field name="code">mes.subcon.backflush</field>
+        <field name="prefix">SBF-%(year)s%(month)s%(day)s-</field>
+        <field name="padding">4</field>
+    </record>
+
+    <record id="seq_mes_subcon_statement" model="ir.sequence">
+        <field name="name">Subcontract Reconciliation Statement</field>
+        <field name="code">mes.subcon.statement</field>
+        <field name="prefix">SST-%(year)s%(month)s%(day)s-</field>
+        <field name="padding">4</field>
+    </record>
+</odoo>

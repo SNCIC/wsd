@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_test_record_view_list" model="ir.ui.view">
+        <field name="name">mes.test.record.list</field>
+        <field name="model">mes.test.record</field>
+        <field name="arch" type="xml">
+            <list string="Test Records">
+                <field name="start_time"/>
+                <field name="unit_id"/>
+                <field name="mo_id"/>
+                <field name="node_id"/>
+                <field name="equipment_code"/>
+                <field name="channel_no"/>
+                <field name="duration_sec"/>
+                <field name="result" widget="badge"
+                       decoration-success="result == 'pass'"
+                       decoration-danger="result == 'fail'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mes_test_record_view_form" model="ir.ui.view">
+        <field name="name">mes.test.record.form</field>
+        <field name="model">mes.test.record</field>
+        <field name="arch" type="xml">
+            <form string="Test Record">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="unit_id"/>
+                            <field name="mo_id"/>
+                            <field name="node_id"/>
+                            <field name="pass_log_id"/>
+                        </group>
+                        <group>
+                            <field name="equipment_code"/>
+                            <field name="channel_no"/>
+                            <field name="result"/>
+                            <field name="start_time"/>
+                            <field name="end_time"/>
+                            <field name="duration_sec"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Test Items" name="items">
+                            <field name="item_ids">
+                                <list editable="bottom">
+                                    <field name="item_code"/>
+                                    <field name="item_name"/>
+                                    <field name="standard_val"/>
+                                    <field name="lower_limit"/>
+                                    <field name="upper_limit"/>
+                                    <field name="measured_val"/>
+                                    <field name="measured_text"/>
+                                    <field name="uom"/>
+                                    <field name="item_result" widget="badge"
+                                           decoration-success="item_result == 'pass'"
+                                           decoration-danger="item_result == 'fail'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Raw JSON" name="raw_json">
+                            <field name="raw_json"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="mes_test_record_action" model="ir.actions.act_window">
+        <field name="name">Test Records</field>
+        <field name="res_model">mes.test.record</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>
