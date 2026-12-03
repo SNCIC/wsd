@@ -3,14 +3,14 @@
 
 The account owns its operations: they are referenced by every process route it
 holds and by the production orders built on them, so this module only mirrors
-them here (``_kingdee_inbound_only``) and never creates or edits one there.
+them here and pushes back the names the users maintain.
 
-**A name is the link, not the code.** Odoo numbers an operation ``OP-00001`` on
-creation while the account numbers it ``PRC000015``: matching on the number
-would duplicate every operation the MES already knows. A row is therefore
-adopted through its exact name first (``_kingdee_adopt_domain``) and only an
-operation the account has and Odoo does not is created, with the account number
-as its code.
+**A name is the link, not the code.** Odoo numbers an operation template its own
+way while the account numbers it ``PRC000015``: matching on the number would
+duplicate every operation the MES already knows. A row is therefore adopted
+through its exact name first (``_kingdee_adopt_domain``) and only an operation
+the account has and Odoo does not is created, with the account number as its
+code (``mes.operation.template.code``, unique per company).
 
 The four fields read are the ones the account exposes on every operation: the
 number, the name and the two statuses. Nothing else is needed to resolve a
@@ -28,11 +28,11 @@ OPERATION_FORM_ID = "ENG_Process"
 KINGDEE_OPERATION_FIELDS = ("FNumber", "FName", "FDocumentStatus", "FForbidStatus")
 
 
-class SnWsdOperation(models.Model):
-    """A standard operation of the account, mirrored in Odoo."""
+class MesOperationTemplate(models.Model):
+    """A standard operation of the account, mirrored as an operation template."""
 
-    _name = "sn.wsd.operation"
-    _inherit = ["sn.wsd.operation", "sn.wsd.kingdee.sync.mixin"]
+    _name = "mes.operation.template"
+    _inherit = ["mes.operation.template", "sn.wsd.kingdee.sync.mixin"]
 
     _kingdee_form_id = OPERATION_FORM_ID
     _kingdee_query_fields = KINGDEE_OPERATION_FIELDS
@@ -49,7 +49,7 @@ class SnWsdOperation(models.Model):
 
         The account names an operation the way the shop floor does ("贴片",
         "波峰焊"); the MES names it the same way and numbers it differently. A
-        name is therefore what ties an existing operation to its account row, so
+        name is therefore what ties an existing template to its account row, so
         importing the account list does not create a second operation per name.
         """
         name = (data.get("FName") or "").strip()

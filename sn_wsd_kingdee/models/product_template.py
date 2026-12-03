@@ -109,8 +109,9 @@ KINGDEE_MATERIAL_FIELDS = (
 # Inbound field mapping (Kingdee field -> Odoo field). It holds the values the
 # outbound payload derives from a record, so a material imported here can be pushed
 # back without any value changing, plus the descriptive ones the Kingdee page
-# shows. ``material_specification`` is owned by sn_wsd_mrp: it is written only when
-# that module is installed (see ``_kingdee_base_values`` in the mixin).
+# shows. ``material_specification`` is owned by ``mes_core`` (the unified
+# specification of the MES, mapped to Kingdee's ``FSpecification``); it is written
+# only when the field is there (see ``_kingdee_base_values`` in the mixin).
 KINGDEE_MATERIAL_VALUE_MAP = {
     "FErpClsID": "kingdee_erp_cls_id",
     "FCategoryID.FNumber": "kingdee_category_number",
@@ -715,9 +716,9 @@ class ProductTemplate(models.Model):
         reference instead of receiving an invented number.
 
         The number is written **before** creation because the material code is
-        mandatory at that point (``sn_wsd_mrp`` refuses a product without one);
-        it is then written again when the variant did not carry it, since the
-        template reads the reference of its variant.
+        what the account identifies a material by; it is then written again when
+        the variant did not carry it, since the template reads the reference of
+        its variant.
         """
         for vals in vals_list:
             if not vals.get("company_id"):

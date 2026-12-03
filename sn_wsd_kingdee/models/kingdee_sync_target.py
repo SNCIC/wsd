@@ -45,19 +45,23 @@ SYNC_METHODS = {
     ("in", "BD_Empinfo", "hr.employee"): "_kingdee_import_employees",
     ("in", "HR_ORG_HRPOST", "hr.job"): "_kingdee_import_jobs",
     ("in", "BD_BANK", "res.bank"): "_kingdee_import_banks",
-    # The manufacturing master data the account owns: an operation is referenced by
-    # every route, and a route carries the drawing binding and the piece rate. They
-    # are read only - see ``_kingdee_inbound_only`` on both models.
-    ("in", "ENG_Process", "sn.wsd.operation"): "_kingdee_import_operations",
-    ("out", "ENG_Process", "sn.wsd.operation"): "_kingdee_push_operations",
-    ("in", "ENG_Route", "sn.wsd.process.route"): "_kingdee_import_routes",
-    ("out", "ENG_Route", "sn.wsd.process.route"): "_kingdee_push_routes",
+    # The manufacturing master data the MES core owns: an operation template is
+    # referenced by every route, and a route (mes.route) carries the piece unit
+    # price on its nodes (mes.route.node.piece_unit_price). The routes and their
+    # prices are read from the account and pushed back with the values maintained
+    # here.
+    ("in", "ENG_Process", "mes.operation.template"): "_kingdee_import_operations",
+    ("out", "ENG_Process", "mes.operation.template"): "_kingdee_push_operations",
+    ("in", "ENG_Route", "mes.route"): "_kingdee_import_routes",
+    ("out", "ENG_Route", "mes.route"): "_kingdee_push_routes",
     # The unit price (工序单价) the account keeps on the operation lines of a route:
-    # it is read onto sn.wsd.piece.rate, matched on the route and the step code.
-    ("in", "ENG_Route", "sn.wsd.piece.rate"): "_kingdee_import_piece_rates",
-    # The workshop keeps the two account numbers a route needs (department, work
-    # center); the account is read once and the numbers are matched by name.
-    ("in", "BD_Department", "sn.mrp.workshop"): "_kingdee_import_workshops",
+    # it is read onto mes.route.node, matched on the route number and the
+    # operation code of its nodes.
+    ("in", "ENG_Route", "mes.route.node"): "_kingdee_import_piece_rates",
+    # The work center keeps the account number a route line needs (the account
+    # refuses a line without one); the account is read once and the numbers are
+    # matched by name.
+    ("in", "ENG_WorkCenter", "mrp.workcenter"): "_kingdee_import_workcenters",
 }
 
 SYNC_DIRECTION_SELECTION = [

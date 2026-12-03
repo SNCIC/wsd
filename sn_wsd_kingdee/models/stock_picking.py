@@ -416,12 +416,17 @@ class StockPicking(models.Model):
 
     # ---- production transfers ---------------------------------------------
     def _kd_production(self):
-        """Manufacturing order behind a production transfer, if any."""
+        """Manufacturing order behind a production transfer, if any.
+
+        The link is the one the native manufacturing carries on its moves: the
+        moves of a material issue or return name the order they feed
+        (``raw_material_production_id``), the moves of a finished goods receipt
+        the order they close (``production_id``).
+        """
         self.ensure_one()
-        mes_order = getattr(self, "x_mes_order_id", False)
-        if mes_order:
-            return mes_order.production_id
-        return self.env["mrp.production"]
+        productions = self.move_ids.mapped("raw_material_production_id") \
+            | self.move_ids.mapped("production_id")
+        return productions[:1] if productions else self.env["mrp.production"]
 
     def _kd_mo_number(self, production):
         """Kingdee number of the manufacturing order, which must already be pushed.

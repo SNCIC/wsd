@@ -1,38 +1,34 @@
 # -*- coding: utf-8 -*-
-"""Process routes, their drawing bindings and their piece rates, read from the
-account (ENG_Route).
+"""Process routes read from the account (ENG_Route), mirrored onto ``mes.route``.
 
 The account owns the routes: a route is referenced by the production orders
-built on it, so this module only mirrors them here (``_kingdee_inbound_only``)
-and never writes one there.
+built on it, so this module mirrors them here and pushes back only the values
+the users maintain (the operations, their order and their prices).
 
-**One route of the account is one drawing.** The account names a route per
+**One route of the account is one material.** The account names a route per
 material (``FMATERIALID``, the 图号 of this project) and carries the piece rates
-on its operation lines (``F_GYGX_Price``, 工序单价). That is exactly the pair
-"图号绑定 + 工序单价" of the MES, so a route of the account becomes:
+on its operation lines (``F_GYGX_Price``, 工序单价). The MES core keys a route the
+same way, so a route of the account becomes:
 
-* ``sn.wsd.process.route`` — the route itself, confirmed, with its operation
-  sequence as the flow graph (``route_flow_json``);
-* ``sn.wsd.process.route.drawing`` — the drawing binding, keyed by the material
-  the route is built for;
-* ``sn.wsd.piece.rate`` — one price per (drawing, operation), the value the
-  account holds on the operation line.
+* ``mes.route`` — the route itself, the account number mirrored on ``code``;
+* ``mes.route.node`` — one node per account operation line, with the piece unit
+  price written directly on ``piece_unit_price``;
+* ``mes.route.edge`` — the linear main sequence as pass edges between the nodes;
+* ``mes.route.product_ids`` and ``product.mes_default_route_id`` — the binding of
+  the route to the material it is built for.
 
 **A route without a material is skipped.** The account also keeps routes for a
 material group or a generic operation set (``FProcessType`` G/C, no
-``FMATERIALID``): they bind no drawing, so there is nothing to import them onto.
+``FMATERIALID``): they bind no material here, so there is nothing to import them
+onto.
 
-**The department is the workshop.** A route names a production department and
-the MES keeps workshops: the number is mapped on the workshop form
-(``kingdee_department_number``) and an unmapped department skips the route
-instead of inventing a workshop.
-
-Nothing is guessed: a drawing whose board is double-sided has no single side the
-account route could mean, a drawing already bound to another route in the same
-workshop keeps that binding, and both are reported instead of overwritten.
+**Structure changes are versions, not edits.** The MES core locks a route once it
+is active or referenced by manufacturing orders: an import whose sequence changed
+never edits such a route, it publishes a new draft version of it and activates
+it, exactly the versioning the MES core runs on. A price, on the other hand, is a
+value the account owns: it is updated on the nodes of the live route.
 """
 
-import json
 import logging
 import re
 
@@ -46,14 +42,11 @@ _logger = logging.getLogger(__name__)
 ROUTE_FORM_ID = "ENG_Route"
 
 # Header fields. ``FMATERIALID`` is the drawing number (物料编码), the key of the
-# binding; ``FProDepartmentId`` is the production department (车间) the route is
-# booked under.
+# binding; ``FID`` lets a save update the bill instead of creating a second one.
 KINGDEE_ROUTE_HEADER_FIELDS = (
     "FNumber",
     "FName",
     "FMATERIALID.FNumber",
-    "FProDepartmentId.FNumber",
-    "FProDepartmentId.FName",
     "FProcessType",
     "FDocumentStatus",
     "FForbidStatus",
@@ -62,9 +55,7 @@ KINGDEE_ROUTE_HEADER_FIELDS = (
 
 # Entry fields. ``FOperNumber`` is the position of the operation in the route
 # (10, 20, ...) and the only order a query exposes: a BillQuery returns the
-# entries unordered, so the operations are sorted on it. ``FDepartmentID`` is the
-# department of the line (加工车间): the header's production department is empty on
-# most audited routes of the account, so the line is what tells the workshop.
+# entries unordered, so the operations are sorted on it.
 KINGDEE_ROUTE_ENTRY_FIELDS = (
     "FNumber",
     "FSeqType",
@@ -74,27 +65,40 @@ KINGDEE_ROUTE_ENTRY_FIELDS = (
     "FProcessId.FName",
     "FOperDescription",
     "F_GYGX_Price",
-    "FDEPARTMENTID.FNumber",
-    "FDEPARTMENTID.FName",
 )
 
 # Main sequence (FSeqType): alternate and parallel sequences are not part of the
-# linear flow the MES runs and are left out.
+# linear flow the account runs and are left out.
 MAIN_SEQUENCE = "M"
 
+# The header of the price import only needs the number; everything else is on the
+# line.
+KINGDEE_PRICE_HEADER_FIELDS = ("FNumber",)
 
-class SnWsdProcessRoute(models.Model):
-    """A process route of the account, mirrored in Odoo."""
+# One row per priced operation line. ``FProcessId.FNumber`` is the operation code
+# the route node carries (on its template or on its own code).
+KINGDEE_PRICE_ENTRY_FIELDS = (
+    "FNumber",
+    "FProcessId.FNumber",
+    "FProcessId.FName",
+    "FOperNumber",
+    "F_GYGX_Price",
+)
 
-    _name = "sn.wsd.process.route"
-    _inherit = ["sn.wsd.process.route", "sn.wsd.kingdee.sync.mixin"]
+PRICE_FILTER = "F_GYGX_Price > 0"
+
+
+class MesRoute(models.Model):
+    """A process route of the account, mirrored onto the MES route."""
+
+    _name = "mes.route"
+    _inherit = ["mes.route", "sn.wsd.kingdee.sync.mixin"]
 
     _kingdee_form_id = ROUTE_FORM_ID
     _kingdee_query_fields = (
         "FNumber",
         "FName",
         "FMATERIALID.FNumber",
-        "FProDepartmentId.FNumber",
         "FDocumentStatus",
         "FForbidStatus",
     )
@@ -102,9 +106,9 @@ class SnWsdProcessRoute(models.Model):
     # number the account gave it, so the console counts a mirrored route as one.
     _kingdee_number_field = "code"
     # The console counts a route as linked when its code is set: the code *is* the
-    # account number, and the sync mixin's ``kingdee_number`` stays empty because it
-    # is unique across the database while both accounts number their routes in the
-    # same RT series.
+    # account number, and the sync mixin's ``kingdee_number`` stays empty because
+    # it is unique across the database while both accounts number their routes in
+    # the same RT series.
     _kingdee_form_fields = {
         "ENG_Route": {"number": "code"},
     }
@@ -112,30 +116,25 @@ class SnWsdProcessRoute(models.Model):
     # receives what the users maintain here.
     _kingdee_inbound_only = False
 
-    x_material_code = fields.Char(
-        string="Material Code", compute="_compute_x_material")
-    x_material_name = fields.Char(
-        string="Material Name", compute="_compute_x_material")
-    x_material_spec = fields.Char(
-        string="Specification", compute="_compute_x_material")
-    x_material_count = fields.Integer(
-        string="Materials", compute="_compute_x_material")
+    kingdee_material_code = fields.Char(
+        string="Material Code", compute="_compute_kingdee_material")
+    kingdee_material_name = fields.Char(
+        string="Material Name", compute="_compute_kingdee_material")
+    kingdee_material_count = fields.Integer(
+        string="Materials", compute="_compute_kingdee_material")
 
-    @api.depends("x_drawing_ids.x_drawing_no", "x_drawing_ids.product_id")
-    def _compute_x_material(self):
+    @api.depends("product_ids.default_code", "product_ids.name")
+    def _compute_kingdee_material(self):
         for route in self:
-            products = route.x_drawing_ids.mapped("product_id")
-            route.x_material_count = len(route.x_drawing_ids)
+            products = route.product_ids
+            route.kingdee_material_count = len(products)
             if len(products) == 1:
-                product = products
-                route.x_material_code = product.default_code or ""
-                route.x_material_name = product.name or ""
-                route.x_material_spec = getattr(
-                    product, "material_specification", "") or ""
+                product = products[0]
+                route.kingdee_material_code = product.default_code or ""
+                route.kingdee_material_name = product.name or ""
             else:
-                route.x_material_code = False
-                route.x_material_name = False
-                route.x_material_spec = False
+                route.kingdee_material_code = False
+                route.kingdee_material_name = False
 
     kingdee_dirty = fields.Boolean(
         string="To Send to Kingdee",
@@ -146,7 +145,7 @@ class SnWsdProcessRoute(models.Model):
     )
 
     # ------------------------------------------------------------------
-    # Outbound: the route maintained here goes back to the account
+    # Identity
     # ------------------------------------------------------------------
     def _kingdee_number(self):
         """Route number in the account: the number read back, else the code."""
@@ -154,21 +153,54 @@ class SnWsdProcessRoute(models.Model):
         return (self.kingdee_number or self.code or "").strip()
 
     @api.model
+    def _kingdee_find_record(self, number, form_id=None, data=None):
+        """Route of the account number, the live one, inside one company.
+
+        Several versions share the code: the active one is the route the account
+        mirrors, a draft one is a version in preparation and an obsolete one is
+        history. They are searched in that order, and a MO override never
+        matches: it belongs to its manufacturing order, not to the account.
+        """
+        if not (number or "").strip():
+            return self.browse()
+        domain = self._kingdee_company_domain() + [
+            ("code", "=", number.strip()),
+            ("is_mo_override", "=", False),
+        ]
+        for state in ("active", "draft", "obsolete"):
+            route = self.with_context(active_test=False).search(
+                domain + [("state", "=", state)],
+                order="version desc, id desc", limit=1)
+            if route:
+                return route
+        return self.browse()
+
+    @api.model
+    def _kingdee_target_domain(self, form_id=None):
+        """The console row of a route counts the standard routes only."""
+        return [("is_mo_override", "=", False)]
+
+    # ------------------------------------------------------------------
+    # Outbound: the route maintained here goes back to the account
+    # ------------------------------------------------------------------
+    @api.model
     def _kingdee_route_header(self, client, number=None):
         """Header of this route in the account, empty when it does not exist yet.
 
-        The identity of a route (its material, its process type, its department and
-        its unit) belongs to the account: a save updates the operations and the
-        prices, never the identity. Reading it first is what lets a generic route
-        of the account (no material) be saved back unchanged.
+        The identity of a route (its material, its process type and its unit)
+        belongs to the account: a save updates the operations and the prices,
+        never the identity. Reading it first is what lets a generic route of the
+        account (no material) be saved back unchanged.
         """
-        number = number or self._kingdee_number()
+        if number is None:
+            number = self._kingdee_number()
+        number = (number or "").strip()
         if not number:
             return {}
         rows = list(client.iter_bill_query(
             ROUTE_FORM_ID,
-            "FNumber,FMATERIALID.FNumber,FProcessType,FProDepartmentId.FNumber,"
-            "FUnitID.FNumber,FDocumentStatus,FID",
+            "FNumber,FMATERIALID.FNumber,FProcessType,FUnitID.FNumber,"
+            "FDocumentStatus,FID",
             filter_string="FNumber = '%s'" % number.replace("'", "''"),
             page_size=1))
         return rows[0] if rows else {}
@@ -178,45 +210,37 @@ class SnWsdProcessRoute(models.Model):
         self.ensure_one()
         if not self._kingdee_number():
             raise UserError(_("The route has no number to identify it in Kingdee."))
-        if not (self.x_workshop_id.kingdee_department_number or "").strip():
-            raise UserError(_(
-                "The workshop of %s has no Kingdee department: the account files a "
-                "route under the department it is executed in.", self.display_name))
-        if not self._flow_graph()["nodes"]:
+        if not self.node_ids:
             raise UserError(_(
                 "The route has no operation: the account refuses an empty route."))
+        if len(self.product_ids) > 1:
+            raise UserError(_(
+                "%s is built for several materials: the account keeps one route "
+                "per material.", self.display_name))
 
-    def _kingdee_payload(self, client, binding=None, number=None):
-        """Save payload of one drawing of the route (the account route of the binding).
+    def _kingdee_payload(self, client, number=None, header=None):
+        """Save payload of the route (the account route of its material).
 
-        The account keeps one route per material; a MES template serves many
-        drawings. Passing the binding builds the payload of *that drawing's* route:
-        the number of the binding and the prices of that drawing. Without a binding
-        the template itself is described, which is what "save" on the form does.
+        The account keeps one route per material and the MES route is bound to
+        the material it is built for: the material of the payload is the one the
+        account already holds for the number, else the one product bound here.
         """
         self.ensure_one()
-        number = (number or (binding.kingdee_route_number if binding else "")
-                  or self._kingdee_number())
+        number = (number or self._kingdee_number()).strip()
         if not number:
             raise UserError(_(
                 "%s has no Kingdee route number: the import did not link it.",
-                binding.x_drawing_no if binding else self.display_name))
-        header = self._kingdee_route_header(client, number)
+                self.display_name))
+        header = self._kingdee_route_header(client, number) if header is None else (header or {})
         material = (header.get("FMATERIALID.FNumber") or "").strip()
-        if binding and not material and not header:
-            # A route the account does not hold yet is created for this drawing. An
-            # existing route without a material is generic on purpose: keeping it
-            # generic is what lets several drawings share it.
-            material = (binding.x_drawing_no or "").strip()
         if not material:
-            drawings = [drawing for drawing in self.x_drawing_ids.mapped("x_drawing_no")
-                        if drawing]
-            if len(drawings) != 1:
+            products = self.product_ids
+            if len(products) != 1:
                 raise UserError(_(
-                    "%s is not built for a material in Kingdee and binds %s drawing "
-                    "numbers: the account needs exactly one to create the route.",
-                    self.display_name, len(drawings)))
-            material = drawings[0]
+                    "%s is not built for one material in Kingdee and binds %s "
+                    "product(s): the account needs exactly one to create the route.",
+                    self.display_name, len(products)))
+            material = (products[0].default_code or "").strip()
         unit = ((header.get("FUnitID.FNumber") or "").strip()
                 or client.get_setting("unit_number"))
         workcenters = self._kingdee_route_workcenters(client, number)
@@ -226,8 +250,6 @@ class SnWsdProcessRoute(models.Model):
             "FNumber": number,
             "FName": (self.name or number).strip(),
             "FProcessType": (header.get("FProcessType") or "M").strip(),
-            "FProDepartmentId": {
-                "FNumber": self.x_workshop_id.kingdee_department_number.strip()},
             "FUnitID": {"FNumber": unit},
             "FProduceType": "C",
             "FAutoInStore": "C",
@@ -239,7 +261,7 @@ class SnWsdProcessRoute(models.Model):
                 "FSeqName": "Main",
                 "FSeqType": "M",
                 "FSubEntity": self._kingdee_save_lines(
-                    client, unit, material, workcenters, binding),
+                    client, unit, material, workcenters),
             }],
         }
         if material:
@@ -256,8 +278,11 @@ class SnWsdProcessRoute(models.Model):
         """Work center of each account line, keyed by the operation code.
 
         Reusing the line's own work center keeps the account's planning intact; a
-        line the account does not have yet falls back to the workshop's work center.
+        line the account does not have yet falls back to the work center of the
+        node (see ``_kingdee_node_workcenter_number``).
         """
+        if not number:
+            return {}
         rows = list(client.iter_bill_query(
             ROUTE_FORM_ID, "FNumber,FProcessId.FNumber,FWorkCenterId.FNumber",
             filter_string="FNumber = '%s'" % number.replace("'", "''"),
@@ -270,31 +295,44 @@ class SnWsdProcessRoute(models.Model):
                 workcenters[operation] = workcenter
         return workcenters
 
-    def _kingdee_save_lines(self, client, unit, material, workcenters=None, binding=None):
-        """The operation lines of the route, in flow order, with their price."""
+    @api.model
+    def _kingdee_node_workcenter_number(self, node):
+        """Kingdee work center of a node: the first allowed work center linked."""
+        for workcenter in node.workcenter_ids:
+            number = (workcenter.kingdee_workcenter_number or "").strip()
+            if number:
+                return number
+        return ""
+
+    def _kingdee_save_lines(self, client, unit, material, workcenters=None):
+        """The operation lines of the route, in flow order, with their price.
+
+        The price of a line is the piece unit price of its node: the value the
+        account holds on the operation line is the one the MES core pays on the
+        node (``mes.route.node.piece_unit_price``).
+        """
         org = client.get_default_org("create")
-        nodes = sorted(self._flow_graph()["nodes"],
-                       key=lambda node: node.get("sequence") or 0)
+        nodes = self.node_ids.sorted(key=lambda node: (node.sequence, node.id))
         lines = []
         for node in nodes:
-            code = (node.get("step_code") or "").strip()
-            operation = self.env["sn.wsd.operation"].browse(node.get("operation_id"))
+            code = (node.code or "").strip()
+            operation = node.template_id
             if not code:
                 raise UserError(_(
-                    "An operation of %s has no Kingdee code (step code).",
+                    "An operation of %s has no Kingdee code (node code).",
                     self.display_name))
             workcenter = ((workcenters or {}).get(code)
-                          or (self.x_workshop_id.kingdee_workcenter_number or "").strip())
+                          or self._kingdee_node_workcenter_number(node))
             if not workcenter:
                 raise UserError(_(
-                    "The workshop of %(route)s has no Kingdee work center and the "
-                    "account has no line for operation %(operation)s: the account "
-                    "needs one on every line of a normal production route.") % {
-                        "route": self.display_name, "operation": code})
+                    "The node %(node)s of %(route)s has no Kingdee work center and "
+                    "the account has no line for it: the account needs one on every "
+                    "line of a normal production route.") % {
+                        "node": node.display_name, "route": self.display_name})
             lines.append({
                 "FProcessId": {"FNumber": code},
                 "FWorkCenterId": {"FNumber": workcenter},
-                "FOperDescription": (node.get("name") or operation.name or code)[:50],
+                "FOperDescription": (node.name or operation.name or code)[:50],
                 "FOptCtrlCodeId": {"FNumber": client.get_setting(
                     "route_opt_ctrl_code") or "OCC000002"},
                 "FOperUnitID": {"FNumber": unit},
@@ -306,30 +344,9 @@ class SnWsdProcessRoute(models.Model):
                 "FScanFeatureCode": "N",
                 "FSelMoType": "A",
                 "FWorkTimeColect": "C",
-                "F_GYGX_Price": (float(node.get("price") or 0.0)
-                                 or self._kingdee_operation_price(
-                                     operation,
-                                     material or (binding and binding.x_drawing_no) or "")),
+                "F_GYGX_Price": float(node.piece_unit_price or 0.0),
             })
         return lines
-
-    def _kingdee_operation_price(self, operation, material):
-        """Piece rate of the operation for the material the route is built for."""
-        if "sn.wsd.piece.rate" not in self.env or not material:
-            return 0.0
-        product = self.env["product.product"].with_context(
-            active_test=False).search([
-                ("default_code", "=", material),
-                ("company_id", "in", [False, self.company_id.id]),
-            ], limit=1)
-        if not product:
-            return 0.0
-        rate = self.env["sn.wsd.piece.rate"].sudo().search([
-            ("company_id", "=", self.company_id.id),
-            ("product_id", "=", product.id),
-            ("operation_id", "=", operation.id),
-        ], limit=1)
-        return rate.price or 0.0
 
     def _kingdee_save_record(self):
         """Un-audit an audited route before saving it again.
@@ -345,16 +362,6 @@ class SnWsdProcessRoute(models.Model):
                 res_record=self)
         return super()._kingdee_save_record()
 
-    def action_kingdee_pull(self):
-        result = super().action_kingdee_pull()
-        for route in self:
-            if route.kingdee_number:
-                # The account number of a route is its code; the read back used to
-                # leave the internal id on the number field, which no longer means
-                # anything (and is unique across the database, so it must stay empty).
-                route.write({"kingdee_number": False})
-        return result
-
     def _kingdee_mark_done(self, state, message, number=None, master_id=None,
                            name=None):
         result = super()._kingdee_mark_done(
@@ -364,104 +371,53 @@ class SnWsdProcessRoute(models.Model):
 
     def _kingdee_route_watched(self, vals):
         """Fields whose change makes the route pending again."""
-        watched = {"name", "code", "x_workshop_id", "x_production_side",
-                   "route_flow_json"}
+        watched = {"name", "code", "version", "product_ids",
+                   "default_track_mode", "node_ids", "edge_ids"}
         return bool(watched & set(vals))
 
     def write(self, vals):
         result = super().write(vals)
         if not self.env.context.get("sn_kingdee_syncing"):
-            if "route_flow_json" in vals:
-                self._kingdee_sync_node_rates()
             if self._kingdee_route_watched(vals):
                 self.with_context(sn_kingdee_syncing=True).write(
                     {"kingdee_dirty": True})
         return result
 
-    def _kingdee_sync_node_rates(self):
-        """Write the price of each flow node back to the piece rate of the drawings.
-
-        The account keeps one price per route line; the payroll prices the pair
-        (product, operation). A node changed in the canvas is therefore spread over
-        every drawing the route serves, which is what the import does the other way.
-        """
-        if "sn.wsd.piece.rate" not in self.env:
-            return
-        Rate = self.env["sn.wsd.piece.rate"].sudo().with_context(
-            sn_kingdee_syncing=True)
-        for route in self:
-            products = route.x_drawing_ids.mapped("product_id")
-            if not products:
-                continue
-            try:
-                nodes = route._flow_graph()["nodes"]
-            except (TypeError, ValueError):
-                continue
-            for node in nodes:
-                operation_id = node.get("operation_id")
-                price = float(node.get("price") or 0.0)
-                if not operation_id or price <= 0.0:
-                    continue
-                for product in products:
-                    rate = Rate.search([
-                        ("company_id", "=", route.company_id.id),
-                        ("product_id", "=", product.id),
-                        ("operation_id", "=", operation_id),
-                    ], limit=1)
-                    if rate:
-                        if rate.price != price:
-                            rate.write({"price": price})
-                    else:
-                        Rate.create({
-                            "company_id": route.company_id.id,
-                            "product_id": product.id,
-                            "operation_id": operation_id,
-                            "price": price,
-                        })
-
+    # ------------------------------------------------------------------
+    # Push
+    # ------------------------------------------------------------------
     @api.model
-    def _kingdee_account_route_number(self, client, drawing):
-        """The account route already built for a drawing, when there is exactly one."""
+    def _kingdee_account_route_number(self, client, material):
+        """The account route already built for a material, when there is exactly one."""
         rows = list(client.iter_bill_query(
             ROUTE_FORM_ID, "FNumber",
-            filter_string="FMATERIALID.FNumber = '%s'" % drawing.replace("'", "''"),
+            filter_string="FMATERIALID.FNumber = '%s'" % material.replace("'", "''"),
             page_size=5))
         numbers = [(row.get("FNumber") or "").strip() for row in rows]
         numbers = [number for number in numbers if number]
         if len(numbers) > 1:
             raise UserError(_(
                 "The account holds %(count)s routes for material %(material)s: "
-                "link one of them to the drawing before pushing.") % {
-                    "count": len(numbers), "material": drawing})
+                "link one of them to the route before pushing.") % {
+                    "count": len(numbers), "material": material})
         return numbers[0] if numbers else ""
 
     @api.model
-    def _kingdee_material_class(self, client, drawing):
+    def _kingdee_material_class(self, client, material):
         """Business class of the material in this account (None when absent).
 
         ``FErpClsID``: 1 purchased, 2 self-made, 3 outsourced. A route is only born
         for the two last ones.
         """
-        if not drawing:
+        if not material:
             return None
         rows = list(client.iter_bill_query(
             "BD_MATERIAL", "FNumber,FErpClsID",
-            filter_string="FNumber = '%s'" % drawing.replace("'", "''"),
+            filter_string="FNumber = '%s'" % material.replace("'", "''"),
             page_size=1))
         if not rows:
             return None
         return (rows[0].get("FErpClsID") or "").strip()
-
-    @api.model
-    def _kingdee_material_exists(self, client, drawing):
-        """Whether the account of this client holds the material."""
-        if not drawing:
-            return False
-        rows = list(client.iter_bill_query(
-            "BD_MATERIAL", "FNumber",
-            filter_string="FNumber = '%s'" % drawing.replace("'", "''"),
-            page_size=1))
-        return bool(rows)
 
     @api.model
     def _kingdee_max_route_number(self, client):
@@ -479,7 +435,8 @@ class SnWsdProcessRoute(models.Model):
     def _kingdee_push_routes(self, filter_string="", limit=0, dry_run=False):
         """Send the routes changed here, and the ones whose push failed."""
         domain = [
-            ("state", "=", "confirmed"),
+            ("is_mo_override", "=", False),
+            ("state", "!=", "obsolete"),
             ("code", "=like", "RT%"),
             "|",
             ("kingdee_dirty", "=", True),
@@ -488,13 +445,13 @@ class SnWsdProcessRoute(models.Model):
         selected = self.env.context.get("sn_kingdee_route_ids")
         if selected:
             # The list action: only the rows the user ticked, whatever their state.
-            routes = self.browse(selected).exists()
+            routes = self.browse(selected).exists().filtered(
+                lambda route: not route.is_mo_override)
         else:
             routes = self.search(domain, limit=limit or 20, order="id")
         if dry_run:
-            count = sum(len(route.x_drawing_ids) for route in routes)
             return self._kingdee_notify(_("Kingdee"), _(
-                "Preview push to Kingdee: %s route(s) to send.") % count)
+                "Preview push to Kingdee: %s route(s) to send.") % len(routes))
         if not routes:
             return self._kingdee_notify(_("Kingdee"), _(
                 "Push to Kingdee: every route is already in sync."))
@@ -505,112 +462,83 @@ class SnWsdProcessRoute(models.Model):
             # The account of the route's company, never another one: a Save with the
             # credentials of the wrong data centre creates a route there.
             client = self.env[CLIENT_MODEL].with_company(route.company_id)
-            bindings = route.x_drawing_ids
-            if not bindings:
-                continue
-            # One account route per number: a generic route carries many drawings,
-            # and saving it once per drawing would send the same bill again and again.
-            unique = {}
-            for binding in bindings:
-                unique.setdefault(binding.kingdee_route_number or binding.id, binding)
-            for binding in unique.values():
-                try:
-                    with self.env.cr.savepoint():
-                        # One route, one account route: the number is the route code.
-                        from_code = bool(re.match(
-                            r"^RT\d+$", (route.code or "").strip()))
-                        number = route.code.strip() if from_code else ""
-                        if not number:
-                            number = (binding.kingdee_route_number or "").strip()
-                        header = route._kingdee_route_header(client, number) if number else {}
-                        holder = (header.get("FMATERIALID.FNumber") or "").strip()
-                        if holder and holder != (binding.x_drawing_no or "").strip():
-                            # The account route belongs to another material: the binding
-                            # is wrong, and saving would rewrite somebody else's route.
+            try:
+                with self.env.cr.savepoint():
+                    from_code = bool(re.match(
+                        r"^RT\d+$", (route.code or "").strip()))
+                    number = route.code.strip() if from_code else ""
+                    if not number:
+                        number = (route.kingdee_number or "").strip()
+                    header = route._kingdee_route_header(client, number) if number else {}
+                    if (header.get("FDocumentStatus") or "").strip() in ("C", "D"):
+                        # An audited route cannot be changed through the API: the
+                        # account links it to a workflow instance and refuses the
+                        # un-audit, so it is reported instead of tried.
+                        skipped += 1
+                        errors.append("%s: %s" % (route.code, _(
+                            "the route is audited in the account: un-audit it in "
+                            "Kingdee before pushing")))
+                        continue
+                    material = (header.get("FMATERIALID.FNumber") or "").strip()
+                    if not material:
+                        products = route.product_ids
+                        if len(products) != 1:
                             skipped += 1
-                            errors.append("%s / %s: %s" % (
-                                route.code, binding.x_drawing_no, _(
-                                    "the account route %(route)s belongs to material "
-                                    "%(material)s") % {"route": number, "material": holder}))
+                            errors.append("%s: %s" % (route.code, _(
+                                "a route that serves no or several materials must "
+                                "exist in Kingdee before it is pushed")))
                             continue
-                        if (header.get("FDocumentStatus") or "").strip() in ("C", "D"):
-                            # An audited route cannot be changed through the API: the
-                            # account links it to a workflow instance and refuses the
-                            # un-audit, so it is reported instead of tried.
+                        material = (products[0].default_code or "").strip()
+                    if not header:
+                        # The account has no route for it: create one, but only when
+                        # the account builds the material (a purchased item carries
+                        # no route).
+                        erp_class = route._kingdee_material_class(client, material)
+                        if erp_class is None:
                             skipped += 1
-                            errors.append("%s / %s: %s" % (
-                                route.code, binding.x_drawing_no, _(
-                                    "the route is audited in the account: un-audit it in "
-                                    "Kingdee before pushing")))
+                            errors.append("%s: %s" % (route.code, _(
+                                "the material %s is not in the account of this "
+                                "company") % material))
                             continue
-                        if number and not header and not from_code:
+                        if erp_class not in ("2", "3"):
                             skipped += 1
-                            errors.append("%s / %s: %s" % (
-                                route.code, binding.x_drawing_no, _(
-                                    "the route %s is not in the account of this "
-                                    "company") % number))
+                            errors.append("%s: %s" % (route.code, _(
+                                "the material is not manufactured: the account "
+                                "builds no route for a purchased item")))
                             continue
-                        if not number:
+                        if not from_code:
                             number = route._kingdee_account_route_number(
-                                client, binding.x_drawing_no)
-                            if number:
-                                binding.write({"kingdee_route_number": number})
-                                header = route._kingdee_route_header(client, number)
-                        if not number:
-                            # The account has no route for it: create one, but only when
-                            # the route is one material's (a generic route is created in
-                            # the account, not here) and the account builds it.
-                            if len(bindings) != 1:
-                                skipped += 1
-                                errors.append("%s: %s" % (route.code, _(
-                                    "a route that serves several drawings must exist in "
-                                    "Kingdee before it is pushed")))
-                                continue
-                            erp_class = route._kingdee_material_class(
-                                client, binding.x_drawing_no)
-                            if erp_class is None:
-                                skipped += 1
-                                errors.append("%s / %s: %s" % (
-                                    route.code, binding.x_drawing_no, _(
-                                        "the material is not in the account of this "
-                                        "company")))
-                                continue
-                            if erp_class not in ("2", "3"):
-                                skipped += 1
-                                errors.append("%s / %s: %s" % (
-                                    route.code, binding.x_drawing_no, _(
-                                        "the material is not manufactured: the account "
-                                        "builds no route for a purchased item")))
-                                continue
-                            if not from_code:
+                                client, material)
+                            if not number:
                                 if route.company_id.id not in next_number:
                                     next_number[route.company_id.id] = (
                                         route._kingdee_max_route_number(client))
                                 next_number[route.company_id.id] += 1
                                 number = "RT%06d" % next_number[route.company_id.id]
-                        payload = route._kingdee_payload(
-                            client, binding, number=number)
-                        client.save(ROUTE_FORM_ID, payload, res_record=binding)
-                        if not header:
-                            # A new route only counts when the account kept the
-                            # material: a route the account filed without one is rolled
-                            # back here instead of being left as an orphan.
-                            saved = route._kingdee_route_header(client, number)
-                            if not (saved.get("FMATERIALID.FNumber") or "").strip():
-                                client.bill_action("Delete", ROUTE_FORM_ID,
-                                                   numbers=[number], res_record=binding)
-                                raise UserError(_(
-                                    "the account saved %s without its material and the "
-                                    "route was removed again") % number)
-                        if binding.kingdee_route_number != number:
-                            binding.write({"kingdee_route_number": number})
-                        if binding.kingdee_route_number == number and not header:
-                            created += 1
-                        sent += 1
-                except Exception as error:  # noqa: BLE001 - one drawing must not stop the rest
-                    failed += 1
-                    errors.append("%s / %s: %s" % (
-                        route.code, binding.x_drawing_no or "?", error))
+                    payload = route._kingdee_payload(
+                        client, number=number, header=header)
+                    client.save(ROUTE_FORM_ID, payload, res_record=route)
+                    if not header:
+                        # A new route only counts when the account kept the
+                        # material: a route the account filed without one is rolled
+                        # back here instead of being left as an orphan.
+                        saved = route._kingdee_route_header(client, number)
+                        if not (saved.get("FMATERIALID.FNumber") or "").strip():
+                            client.bill_action("Delete", ROUTE_FORM_ID,
+                                               numbers=[number], res_record=route)
+                            raise UserError(_(
+                                "the account saved %s without its material and the "
+                                "route was removed again") % number)
+                        created += 1
+                    if not from_code and number and route.code != number:
+                        # The account allocated the number: the code of the route
+                        # mirrors it, the way the import does.
+                        route.with_context(sn_kingdee_syncing=True).write(
+                            {"code": number})
+                    sent += 1
+            except Exception as error:  # noqa: BLE001 - one route must not stop the rest
+                failed += 1
+                errors.append("%s: %s" % (route.code or route.display_name, error))
             route.with_context(sn_kingdee_syncing=True).write({"kingdee_dirty": False})
         message = _(
             "Push process routes to Kingdee: %(sent)s account route(s) saved "
@@ -624,7 +552,7 @@ class SnWsdProcessRoute(models.Model):
         return self._kingdee_notify(_("Kingdee"), message)
 
     # ------------------------------------------------------------------
-    # Console entry point
+    # Console entry point: import
     # ------------------------------------------------------------------
     @api.model
     def _kingdee_import_routes(self, filter_string="", limit=0, dry_run=False,
@@ -635,6 +563,10 @@ class SnWsdProcessRoute(models.Model):
         tree in the account (``FEntity`` / ``FSubEntity``) and one query returns
         its lines flattened, so the lines are grouped by route number instead of
         one query per route.
+
+        The piece unit price of every operation line is written on the node of
+        its operation (``mes.route.node.piece_unit_price``): the price the account
+        holds on the line is the one the MES core pays on the node.
         """
         company = self.env.company
         client = self.env[CLIENT_MODEL]
@@ -670,17 +602,6 @@ class SnWsdProcessRoute(models.Model):
                     summary, number,
                     _("no operation in the main sequence"))
                 continue
-            workshop = self._kingdee_route_workshop(
-                *self._kingdee_route_department(header, lines))
-            if not workshop:
-                self._kingdee_route_skip(summary, number, _(
-                    "production department %(department)s is not mapped to a "
-                    "workshop") % {
-                        "department": (header.get("FProDepartmentId.FNumber")
-                                       or lines[0].get("department")
-                                       or "none"),
-                    })
-                continue
             drawing = (header.get("FMATERIALID.FNumber") or "").strip()
             product = self._kingdee_route_product(drawing)
             operations = self._kingdee_route_operations(
@@ -701,23 +622,20 @@ class SnWsdProcessRoute(models.Model):
                     "its operations would be created first")))
                 continue
             try:
-                route, created = self._kingdee_route_write(
-                    header, lines, operations, workshop, company, dry_run)
+                with self.env.cr.savepoint():
+                    route, created = self._kingdee_route_write(
+                        header, lines, operations, product, company, dry_run)
             except (UserError, ValueError) as error:
                 summary["failed"] += 1
                 summary["errors"].append("%s: %s" % (number, error))
                 continue
-            if dry_run:
-                summary["created" if created else "updated"] += 1
-                self._kingdee_route_preview_binding(summary, drawing, product)
-                summary["prices"] += len(
-                    [line for line in lines if line["price"] > 0.0])
-                continue
             summary["created" if created else "updated"] += 1
-            self._kingdee_route_bind(
-                route, drawing, product, summary, number)
-            summary["prices"] += self._kingdee_route_prices(
-                lines, operations, product, company, number, summary)
+            summary["prices"] += len(
+                [line for line in lines if line["price"] > 0.0])
+            if dry_run:
+                self._kingdee_route_preview_binding(summary, drawing, product)
+                continue
+            self._kingdee_route_bind(route, product, summary, number)
         return self._kingdee_route_notification(summary, dry_run=dry_run)
 
     # ------------------------------------------------------------------
@@ -736,61 +654,6 @@ class SnWsdProcessRoute(models.Model):
     def _kingdee_route_skip(self, summary, number, reason):
         summary["skipped"] += 1
         summary["errors"].append("%s: %s" % (number, reason))
-
-    @api.model
-    def _kingdee_route_department(self, header, lines):
-        """Department number and name the route is booked under.
-
-        The header's production department is the one a route is planned for, but
-        the account leaves it empty on most audited routes (1,230 of 1,366 when
-        this was measured on 2026-11-05) and fills the processing department of
-        every operation line instead. The header wins; the first line that names a
-        department is the fallback, so a route is not dropped for a field the
-        account routinely leaves blank.
-        """
-        number = (header.get("FProDepartmentId.FNumber") or "").strip()
-        if number:
-            return number, (header.get("FProDepartmentId.FName") or "").strip()
-        for line in lines:
-            number = (line.get("department") or "").strip()
-            if number:
-                return number, (line.get("department_name") or "").strip()
-        return "", ""
-
-    @api.model
-    def _kingdee_route_workshop(self, department_number, department_name=""):
-        """Workshop of the production department the route names.
-
-        The number mapped on the workshop form wins; a department whose short name
-        equals a workshop name is mapped on the fly and used, so the account
-        departments of this project ("生产部—SMT车间") land on the workshop without
-        a manual mapping. Anything else leaves the route out.
-        """
-        Workshop = self.env["sn.mrp.workshop"].with_context(active_test=False)
-        number = (department_number or "").strip()
-        company = self.env.company
-        domain = [("company_id", "=", company.id)]
-        if number:
-            workshop = Workshop.search(
-                domain + [("kingdee_department_number", "=", number)], limit=1)
-            if workshop:
-                return workshop
-        short = self._kingdee_department_short_name(department_name)
-        if not short:
-            return Workshop.browse()
-        workshop = Workshop.search(domain + [("name", "=", short)], limit=1)
-        if workshop and number and not workshop.kingdee_department_number:
-            workshop.write({"kingdee_department_number": number})
-        return workshop
-
-    @staticmethod
-    def _kingdee_department_short_name(name):
-        """Department name without the parent prefix ("生产部—SMT车间" -> "SMT车间")."""
-        text = (name or "").strip()
-        for separator in ("—", "–", "-"):
-            if separator in text:
-                text = text.split(separator)[-1].strip()
-        return text
 
     @api.model
     def _kingdee_route_product(self, drawing):
@@ -831,31 +694,30 @@ class SnWsdProcessRoute(models.Model):
                 "description": (row.get("FOperDescription") or "").strip(),
                 "position": position,
                 "price": price,
-                "department": (row.get("FDEPARTMENTID.FNumber") or "").strip(),
-                "department_name": (row.get("FDEPARTMENTID.FName") or "").strip(),
             })
         lines.sort(key=lambda line: line["position"])
         return lines
 
     @api.model
     def _kingdee_route_operations(self, lines, summary, dry_run):
-        """Odoo operation of every line, creating the ones the account has only."""
-        Operation = self.env["sn.wsd.operation"].with_context(active_test=False)
+        """Operation template of every line, creating the ones the account has only."""
+        Template = self.env["mes.operation.template"].with_context(
+            active_test=False)
         company = self.env.company
         operations = []
         for line in lines:
-            operation = Operation.search([
+            template = Template.search([
                 ("company_id", "in", [False, company.id]),
                 "|",
                 ("kingdee_number", "=", line["code"]),
                 ("code", "=", line["code"]),
             ], limit=1)
-            if not operation and dry_run:
+            if not template and dry_run:
                 # A preview reports the route without writing the operation it
                 # would need first; the real run creates it.
                 return []
-            if not operation:
-                operation = Operation.create({
+            if not template:
+                template = Template.create({
                     "code": line["code"],
                     "name": line["name"] or line["code"],
                     "company_id": company.id,
@@ -866,200 +728,216 @@ class SnWsdProcessRoute(models.Model):
                     "kingdee_sync_message": _("Imported from Kingdee."),
                 })
                 summary["operations"] += 1
-            operations.append(operation)
+            operations.append(template)
         return operations
 
     # ------------------------------------------------------------------
     # Route
     # ------------------------------------------------------------------
     @api.model
-    def _kingdee_route_write(self, header, lines, operations, workshop, company,
+    def _kingdee_route_write(self, header, lines, operations, product, company,
                              dry_run):
-        """Create or update the route, and return ``(route, created)``."""
+        """Create or update the route, and return ``(route, created)``.
+
+        An update whose sequence changed never edits a route the shop floor
+        already runs: a new draft version is published and activated, which is
+        the versioning the MES core runs on. The piece unit price of every line
+        is written on the node of its operation, including on a live route: a
+        price is a value the account owns, not a structure.
+        """
         number = (header.get("FNumber") or "").strip()
         name = (header.get("FName") or "").strip() or number
-        flow = self._kingdee_route_flow(number, lines, operations)
-        route = self._kingdee_find_record(
-            number, data={"FName": name})
+        audited = self._kingdee_sync_state(header) == "audited"
+        route = self._kingdee_find_record(number)
         if dry_run:
             return route, not route
-        statistics = {
-            "x_daily_input_operation_id": operations[0].id,
-            "x_daily_output_operation_id": operations[-1].id,
-            "x_workorder_input_operation_id": operations[0].id,
+        sync_values = {
+            "kingdee_name": name,
+            "kingdee_sync_state": self._kingdee_sync_state(header),
+            "kingdee_last_sync_at": fields.Datetime.now(),
+            "kingdee_sync_message": _("Imported from Kingdee."),
         }
         if not route:
-            # The flow of an imported route is the account's, so it is published
-            # as V1 in one write instead of running the editing pipeline (one
-            # message per route and a version bump on a record nobody edited).
-            route = self.with_context(
-                sn_wsd_skip_flow_versioning=True).create(dict(
-                    statistics,
-                    code=number,
-                    name=name,
-                    company_id=company.id,
-                    x_workshop_id=workshop.id,
-                    route_flow_json=flow,
-                    state="confirmed",
-                    version=1,
-                    confirmed_by=self.env.user.id,
-                    confirmed_date=fields.Datetime.now(),
-                    kingdee_name=name,
-                    kingdee_sync_state=self._kingdee_sync_state(header),
-                    kingdee_last_sync_at=fields.Datetime.now(),
-                    kingdee_sync_message=_("Imported from Kingdee."),
-                ))
-            self.env["sn.wsd.process.route.version"].create({
-                "route_id": route.id,
-                "version_no": 1,
-                "route_flow_json": flow,
-                "confirmed_by": self.env.user.id,
-                "confirmed_date": fields.Datetime.now(),
-                "change_note": _("Imported from Kingdee."),
-            })
+            route = self._kingdee_route_create(
+                number, name, lines, operations, product, company,
+                sync_values, audited)
             return route, True
-        values = dict(
-            statistics,
-            name=name,
-            kingdee_name=name,
-            kingdee_sync_state=self._kingdee_sync_state(header),
-            kingdee_last_sync_at=fields.Datetime.now(),
-            kingdee_sync_message=_("Imported from Kingdee."),
-        )
-        if route.x_workshop_id != workshop:
-            values["x_workshop_id"] = workshop.id
-        graph = json.loads(flow)
-        if route._flow_signature(graph) != route._flow_signature():
-            # A structural change is a new live version of the route: the flow
-            # pipeline archives it, exactly like a save from the canvas.
-            values["route_flow_json"] = flow
-        route.with_context(sn_kingdee_syncing=True).write(values)
+        route = self._kingdee_route_update(
+            route, name, lines, operations, sync_values, audited)
         return route, False
 
     @api.model
-    def _kingdee_route_flow(self, number, lines, operations):
-        """Flow graph of the route: the operations in the order of the account."""
-        nodes, edges = [], []
-        previous = False
-        last = len(operations) - 1
-        for index, (line, operation) in enumerate(zip(lines, operations)):
-            uid = "kd-%s-%s" % (number, index + 1)
-            nodes.append({
-                "uid": uid,
-                "id": False,
-                "operation_id": operation.id,
-                "name": operation.name,
-                "step_code": operation.code or "",
+    def _kingdee_route_create(self, number, name, lines, operations, product,
+                              company, sync_values, audited):
+        """Create the mirrored route, its nodes, its edges and its prices."""
+        route = self.with_context(sn_kingdee_syncing=True).create(dict(
+            sync_values,
+            code=number,
+            name=name,
+            company_id=company.id,
+            version="1.0",
+            state="draft",
+            product_ids=[fields.Command.link(product.id)] if product else [],
+        ))
+        self._kingdee_route_apply_nodes(route, lines, operations)
+        if audited and route.node_ids:
+            # An audited route of the account is live: the mirror is active, the
+            # state the manufacturing orders of its product expect.
+            route.with_context(
+                sn_kingdee_syncing=True,
+                mes_skip_route_lock=True).write({"state": "active"})
+        return route
+
+    @api.model
+    def _kingdee_route_update(self, route, name, lines, operations,
+                              sync_values, audited):
+        """Bring an existing mirrored route in step with the account."""
+        if self._kingdee_route_structure_matches(route, lines, operations):
+            return self._kingdee_route_update_nodes(
+                route, lines, sync_values, name)
+        if route.state == "draft" and not self._kingdee_route_referenced(route):
+            # A draft nobody referenced yet is rebuilt in place: the account is
+            # the source of truth and no execution record points at the nodes.
+            return self._kingdee_route_rebuild(
+                route, lines, operations, sync_values, name)
+        # A live route is never edited: a new draft version is published with the
+        # sequence of the account, then activated, which obsoletes the previous
+        # versions and moves the default route of the product over (the smooth
+        # version switch of the MES core).
+        new_route = route.copy()
+        new_route = self._kingdee_route_rebuild(
+            new_route, lines, operations, sync_values, name)
+        if audited and new_route.node_ids:
+            new_route.with_context(
+                sn_kingdee_syncing=True).action_activate()
+        return new_route
+
+    @api.model
+    def _kingdee_route_structure_matches(self, route, lines, operations):
+        """Whether the nodes of the route already run the sequence of the account."""
+        nodes = route.node_ids.sorted(key=lambda node: (node.sequence, node.id))
+        if len(nodes) != len(lines):
+            return False
+        return all(
+            node.template_id.id == operation.id
+            for node, operation in zip(nodes, operations))
+
+    @api.model
+    def _kingdee_route_update_nodes(self, route, lines, sync_values, name):
+        """Update the nodes and the prices of a route whose sequence did not change."""
+        nodes = route.node_ids.sorted(key=lambda node: (node.sequence, node.id))
+        commands = []
+        for index, (node, line) in enumerate(zip(nodes, lines)):
+            values = {
                 "sequence": (index + 1) * 10,
-                # The duration is the operation's own standard duration: the
-                # account route carries no time per line for this catalogue.
-                "time_cycle_manual": operation.time_cycle_manual or 0.0,
-                "x_allow_entry": index == 0,
-                "x_allow_exit": index == last,
-                "x_allow_serial_creation": index == 0,
-                "x": 260,
-                "y": 40 + index * 110,
+                "name": line["name"] or node.name,
+            }
+            if line["price"] > 0.0:
+                # Zero is the absence of a price in the account, not a price of
+                # zero: a rate a human maintains here is never erased by the
+                # import.
+                values["piece_unit_price"] = line["price"]
+            commands.append(fields.Command.update(node.id, values))
+        route.with_context(
+            sn_kingdee_syncing=True, mes_skip_route_lock=True,
+            mes_skip_wip_sync=True,
+        ).write(dict(sync_values, name=name, node_ids=commands))
+        return route
+
+    @api.model
+    def _kingdee_route_rebuild(self, route, lines, operations, sync_values,
+                               name):
+        """Replace the nodes and the edges of the route with the account's lines."""
+        route.with_context(
+            sn_kingdee_syncing=True, mes_skip_route_lock=True,
+            mes_skip_wip_sync=True,
+        ).write(dict(sync_values, name=name))
+        if route.node_ids:
+            route.node_ids.with_context(
+                mes_skip_route_lock=True,
+                mes_skip_wip_sync=True).unlink()
+        self._kingdee_route_apply_nodes(route, lines, operations)
+        return route
+
+    @api.model
+    def _kingdee_route_apply_nodes(self, route, lines, operations):
+        """Write the operation lines of the account as the nodes and edges of the route.
+
+        The account runs one main sequence: the nodes are chained by pass edges,
+        in the order of the operations (``FOperNumber``). Each node carries the
+        piece unit price of its line directly (``piece_unit_price``).
+        """
+        Node = self.env["mes.route.node"].with_context(
+            mes_skip_route_lock=True, mes_skip_wip_sync=True)
+        Edge = self.env["mes.route.edge"].with_context(
+            mes_skip_route_lock=True, mes_skip_wip_sync=True)
+        nodes = Node
+        for index, (line, operation) in enumerate(zip(lines, operations)):
+            values = operation._prepare_route_node_vals(route)
+            values.update({
+                "sequence": (index + 1) * 10,
+                "name": line["name"] or operation.name or line["code"],
+                "piece_unit_price": line["price"] or 0.0,
             })
+            nodes |= Node.create(values)
+        previous = Node
+        for node in nodes.sorted(key=lambda item: (item.sequence, item.id)):
             if previous:
-                edges.append({"source": previous, "target": uid})
-            previous = uid
-        return json.dumps({"nodes": nodes, "edges": edges})
+                Edge.create({
+                    "route_id": route.id,
+                    "from_node_id": previous.id,
+                    "to_node_id": node.id,
+                    "condition_type": "pass",
+                    "priority": 10,
+                })
+            previous = node
+        return nodes
+
+    @api.model
+    def _kingdee_route_referenced(self, route):
+        """Whether the shop floor already runs this route (orders or units)."""
+        return route.id in route._get_referenced_route_ids()
 
     # ------------------------------------------------------------------
-    # Drawing binding
+    # Material binding
     # ------------------------------------------------------------------
     @api.model
-    def _kingdee_route_bind(self, route, drawing, product, summary, number):
-        """Bind the drawing to the route, unless the MES already binds it."""
-        Drawing = self.env["sn.wsd.process.route.drawing"]
-        existing = Drawing.search([
-            ("route_id", "=", route.id),
-            ("x_drawing_no", "=", drawing),
-        ], limit=1)
-        if existing:
-            if product and not existing.product_id:
-                existing.write({"product_id": product.id})
+    def _kingdee_route_bind(self, route, product, summary, number):
+        """Bind the material of the account to the route.
+
+        The binding is the pair the MES core keeps: the product among the
+        ``product_ids`` of the route, and the route as the default route of the
+        product. A product already defaulted to another route keeps it: two
+        routes of the account can serve one material, and overwriting the choice
+        made here is not the import's call.
+        """
+        if not product:
             return
-        if product and product.x_board_side == "double":
-            summary["errors"].append(
-                "%s: %s" % (number, _(
-                    "double-sided drawing: the side of the route is unknown")))
+        if product not in route.product_ids:
+            route.with_context(
+                sn_kingdee_syncing=True,
+                mes_skip_route_lock=True).write({
+                    "product_ids": [fields.Command.link(product.id)]})
+            summary["bindings"] += 1
+        if route.state != "active":
             return
-        conflict = Drawing.search([
-            ("company_id", "=", route.company_id.id),
-            ("x_workshop_id", "=", route.x_workshop_id.id),
-            ("x_drawing_no", "=", drawing),
-            ("x_side", "=", "single"),
-            ("route_id", "!=", route.id),
-        ], limit=1)
-        if conflict:
-            summary["errors"].append(
-                "%s: %s" % (number, _(
-                    "the drawing is already bound to route %s in this workshop",
-                    conflict.route_id.display_name)))
+        current = product.mes_default_route_id
+        if current and current != route:
+            summary["errors"].append("%s: %s" % (number, _(
+                "the material is already bound to route %s")
+                % current.display_name))
             return
-        Drawing.create({
-            "route_id": route.id,
-            "x_drawing_no": drawing,
-            "product_id": product.id if product else False,
-        })
-        summary["bindings"] += 1
+        if current != route:
+            product.with_context(sn_kingdee_syncing=True).write({
+                "mes_default_route_id": route.id})
 
     @api.model
     def _kingdee_route_preview_binding(self, summary, drawing, product):
         """Count what a real run would bind, without writing anything."""
-        if not drawing or (product and product.x_board_side == "double"):
+        if not drawing or not product:
             return
-        exists = self.env["sn.wsd.process.route.drawing"].search_count([
-            ("x_drawing_no", "=", drawing),
-        ])
-        if not exists:
+        if not product.mes_default_route_id:
             summary["bindings"] += 1
-
-    # ------------------------------------------------------------------
-    # Piece rates
-    # ------------------------------------------------------------------
-    @api.model
-    def _kingdee_route_prices(self, lines, operations, product, company, number,
-                              summary):
-        """Store the piece rate of every priced operation, and return the count.
-
-        A line the account left at zero keeps the price the MES holds: zero is
-        the absence of a price on the account side, not a price of zero — writing
-        it would erase a rate a human maintained.
-        """
-        if not product:
-            if any(line["price"] > 0.0 for line in lines):
-                summary["errors"].append("%s: %s" % (number, _(
-                    "the drawing has no product here, its piece rates are not "
-                    "stored")))
-            return 0
-        if "sn.wsd.piece.rate" not in self.env:
-            # The piece-rate module is optional: without it the routes and their
-            # drawings are still imported, the prices simply have no table.
-            return 0
-        Rate = self.env["sn.wsd.piece.rate"].sudo()
-        written = 0
-        for line, operation in zip(lines, operations):
-            if line["price"] <= 0.0:
-                continue
-            rate = Rate.search([
-                ("company_id", "=", company.id),
-                ("product_id", "=", product.id),
-                ("operation_id", "=", operation.id),
-            ], limit=1)
-            if rate:
-                if rate.price != line["price"]:
-                    rate.write({"price": line["price"]})
-            else:
-                Rate.create({
-                    "company_id": company.id,
-                    "product_id": product.id,
-                    "operation_id": operation.id,
-                    "price": line["price"],
-                })
-            written += 1
-        return written
 
     # ------------------------------------------------------------------
     # Notification
@@ -1081,13 +959,13 @@ class SnWsdProcessRoute(models.Model):
             message = _(
                 "Preview process routes: %(read)s read, %(created)s to create, "
                 "%(updated)s to update, %(skipped)s skipped, %(failed)s failed; "
-                "%(bindings)s drawing bindings and %(prices)s prices would be "
+                "%(bindings)s material bindings and %(prices)s prices would be "
                 "written.") % counts
         else:
             message = _(
                 "Import process routes from Kingdee: %(read)s read, %(created)s "
                 "created, %(updated)s updated, %(skipped)s skipped, %(failed)s "
-                "failed; %(bindings)s drawing bindings and %(prices)s prices "
+                "failed; %(bindings)s material bindings and %(prices)s prices "
                 "written, %(operations)s operations created.") % counts
         details = summary["errors"]
         if not details:
@@ -1099,40 +977,202 @@ class SnWsdProcessRoute(models.Model):
             _("Kingdee"), message, kind="warning", sticky=True)
 
 
-class SnWsdProcessRouteDrawing(models.Model):
-    """The drawing binding, with the number of its route in the account.
+class MesRouteNode(models.Model):
+    """A process node of a mirrored route, carrying its piece unit price.
 
-    A MES route is a template shared by many drawings; the account keeps one route
-    per drawing. This number is therefore per binding and not per template: it is
-    what a write back saves, and several bindings carry the same number when the
-    account shares one generic route between several materials.
+    The piece unit price the account keeps on the operation line of its route
+    (``ENG_Route.FSubEntity.F_GYGX_Price``, 工序单价) is an attribute of the
+    process node here: ``piece_unit_price``. It is written by the route import
+    and by the price import below, and pushed back by the route save.
     """
 
-    _inherit = "sn.wsd.process.route.drawing"
-
-    kingdee_route_number = fields.Char(
-        string="Kingdee Route",
-        copy=False,
-        index=True,
-        help="Number (FNumber) of the account route this drawing runs. Filled by the "
-             "import; a binding without it is a route the account does not hold yet.",
-    )
-
-    @api.model_create_multi
-    def create(self, vals_list):
-        bindings = super().create(vals_list)
-        if not self.env.context.get("sn_kingdee_syncing"):
-            bindings._kingdee_mark_route_dirty()
-        return bindings
+    _inherit = "mes.route.node"
 
     def write(self, vals):
         result = super().write(vals)
         if (not self.env.context.get("sn_kingdee_syncing")
-                and {"x_drawing_no", "product_id", "route_id", "x_side"} & set(vals)):
-            self._kingdee_mark_route_dirty()
+                and "piece_unit_price" in vals):
+            # A price changed here has to reach the account: the route it belongs
+            # to is marked as pending, the way a structural change is.
+            routes = self.mapped("route_id").filtered(
+                lambda route: not route.is_mo_override)
+            if routes:
+                routes.with_context(
+                    sn_kingdee_syncing=True).write({"kingdee_dirty": True})
         return result
 
-    def _kingdee_mark_route_dirty(self):
-        routes = self.mapped("route_id").filtered(lambda route: route.state == "confirmed")
-        if routes:
-            routes.with_context(sn_kingdee_syncing=True).write({"kingdee_dirty": True})
+    # ------------------------------------------------------------------
+    # Console entry point: the prices alone
+    # ------------------------------------------------------------------
+    @api.model
+    def _kingdee_import_piece_rates(self, filter_string="", limit=0,
+                                    dry_run=False, **kwargs):
+        """Read the priced operation lines of the account and store them on the nodes.
+
+        The price belongs to the route line in the account and to the process
+        node here: this run only updates ``piece_unit_price``, on the routes the
+        route import already mirrored, and leaves their structure alone. The
+        companies are walked one by one: each one talks to its own account.
+        """
+        summary = {
+            "companies": 0, "routes": 0, "matched": 0, "missing": 0,
+            "lines": 0, "updated": 0, "unchanged": 0, "unmatched": 0,
+            "errors": [],
+        }
+        Route = self.env["mes.route"]
+        for company in self.env["res.company"].search([("active", "=", True)]):
+            model = self.with_company(company)
+            client = model.env[CLIENT_MODEL]
+            try:
+                if not client.is_enabled():
+                    continue
+            except Exception as error:  # noqa: BLE001 - one company must not stop the others
+                summary["errors"].append("%s: %s" % (company.name, error))
+                continue
+            summary["companies"] += 1
+            try:
+                with self.env.cr.savepoint():
+                    self._kingdee_import_company_prices(
+                        Route, company, filter_string, limit, dry_run, summary)
+            except Exception as error:  # noqa: BLE001 - reported per company
+                _logger.exception(
+                    "Kingdee piece price import failed for %s", company.name)
+                summary["errors"].append("%s: %s" % (company.name, error))
+        return self._kingdee_price_notification(summary, dry_run=dry_run)
+
+    @api.model
+    def _kingdee_import_company_prices(self, Route, company, filter_string,
+                                       limit, dry_run, summary):
+        """Read the priced lines of one company and update its route nodes."""
+        model = self.with_company(company)
+        client = model.env[CLIENT_MODEL]
+        route_filter = filter_string or ""
+        price_filter = ("(%s) AND %s" % (route_filter, PRICE_FILTER)
+                        if route_filter else PRICE_FILTER)
+        headers = list(client.iter_bill_query(
+            ROUTE_FORM_ID, ",".join(KINGDEE_PRICE_HEADER_FIELDS),
+            filter_string=route_filter))
+        entries = {}
+        for row in client.iter_bill_query(
+                ROUTE_FORM_ID, ",".join(KINGDEE_PRICE_ENTRY_FIELDS),
+                filter_string=price_filter):
+            number = (row.get("FNumber") or "").strip()
+            if number:
+                entries.setdefault(number, []).append(row)
+
+        seen = {}
+        handled = 0
+        for header in headers:
+            number = (header.get("FNumber") or "").strip()
+            if not number:
+                continue
+            lines = [line for line in entries.get(number, [])
+                     if self._kingdee_price(line) > 0.0]
+            if not lines:
+                continue
+            if limit and handled >= limit:
+                break
+            handled += 1
+            summary["routes"] += 1
+            route = Route.with_company(company)._kingdee_find_record(number)
+            if not route:
+                summary["missing"] += 1
+                summary["errors"].append("%s: %s" % (number, _(
+                    "no process route with this number in %s") % company.name))
+                continue
+            summary["matched"] += 1
+            for line in lines:
+                code = (line.get("FProcessId.FNumber") or "").strip()
+                node = model._kingdee_price_node(route, code)
+                summary["lines"] += 1
+                if not node:
+                    summary["unmatched"] += 1
+                    summary["errors"].append("%s: %s" % (number, _(
+                        "operation %(operation)s is not on the route") % {
+                            "operation": code or "?"}))
+                    continue
+                price = self._kingdee_price(line)
+                key = (route.id, node.id)
+                previous = seen.get(key)
+                if previous is not None and previous != price:
+                    # Two account routes price the same operation differently.
+                    # Taking the last one would make the value flip on every run;
+                    # the first one is kept and the conflict is reported.
+                    summary["errors"].append("%s: %s" % (number, _(
+                        "conflicting price for node %(node)s: %(price)s against "
+                        "%(previous)s") % {
+                            "node": node.display_name,
+                            "price": price,
+                            "previous": previous,
+                        }))
+                    continue
+                seen[key] = price
+                if node.piece_unit_price == price:
+                    summary["unchanged"] += 1
+                    continue
+                summary["updated"] += 1
+                if not dry_run:
+                    node.with_context(
+                        sn_kingdee_syncing=True, mes_skip_route_lock=True,
+                    ).write({"piece_unit_price": price})
+
+    @api.model
+    def _kingdee_price_node(self, route, code):
+        """Node of the route running the account operation ``code``.
+
+        The node of an imported route carries the account operation code, either
+        on its template or on its own code (a repeated operation gets a suffix:
+        ``PRC000015-2``).
+        """
+        if not code:
+            return self.browse()
+        nodes = route.node_ids
+        node = nodes.filtered(
+            lambda item: (item.template_id.code or "") == code)[:1]
+        if not node:
+            node = nodes.filtered(
+                lambda item: (item.code or "").split("-")[0] == code)[:1]
+        return node
+
+    @staticmethod
+    def _kingdee_price(line):
+        try:
+            return float(line.get("F_GYGX_Price") or 0.0)
+        except (TypeError, ValueError):
+            return 0.0
+
+    # ------------------------------------------------------------------
+    # Notification
+    # ------------------------------------------------------------------
+    @api.model
+    def _kingdee_price_notification(self, summary, dry_run=False):
+        counts = {
+            "companies": summary["companies"],
+            "routes": summary["routes"],
+            "matched": summary["matched"],
+            "missing": summary["missing"],
+            "lines": summary["lines"],
+            "updated": summary["updated"],
+            "unchanged": summary["unchanged"],
+        }
+        if dry_run:
+            message = _(
+                "Preview operation prices: %(companies)s company(ies), "
+                "%(routes)s route(s) with a price, %(matched)s matched, "
+                "%(missing)s without a route, %(lines)s priced line(s); "
+                "%(updated)s to update, %(unchanged)s unchanged.") % counts
+        else:
+            message = _(
+                "Import operation prices from Kingdee: %(companies)s company(ies), "
+                "%(routes)s route(s) with a price, %(matched)s matched, "
+                "%(missing)s without a route, %(lines)s priced line(s); "
+                "%(updated)s updated, %(unchanged)s unchanged.") % counts
+        details = summary["errors"]
+        if not details:
+            return self.env["sn.wsd.kingdee.sync.mixin"]._kingdee_notify(
+                _("Kingdee"), message)
+        message += "\n" + "\n".join(details[:20])
+        if len(details) > 20:
+            message += "\n" + _("... and %s more.") % (len(details) - 20)
+        return self.env["sn.wsd.kingdee.sync.mixin"]._kingdee_notify(
+            _("Kingdee"), message, kind="warning", sticky=True)
