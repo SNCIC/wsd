@@ -515,8 +515,9 @@ class SnWsdProcessRoute(models.Model):
                 try:
                     with self.env.cr.savepoint():
                         # One route, one account route: the number is the route code.
-                        number = (route.code if re.match(
-                            r"^RT\d+$", (route.code or "").strip()) else "")
+                        from_code = bool(re.match(
+                            r"^RT\d+$", (route.code or "").strip()))
+                        number = route.code.strip() if from_code else ""
                         if not number:
                             number = (binding.kingdee_route_number or "").strip()
                         header = route._kingdee_route_header(client, number) if number else {}
@@ -540,7 +541,7 @@ class SnWsdProcessRoute(models.Model):
                                     "the route is audited in the account: un-audit it in "
                                     "Kingdee before pushing")))
                             continue
-                        if number and not header:
+                        if number and not header and not from_code:
                             skipped += 1
                             errors.append("%s / %s: %s" % (
                                 route.code, binding.x_drawing_no, _(
@@ -579,11 +580,12 @@ class SnWsdProcessRoute(models.Model):
                                         "the material is not manufactured: the account "
                                         "builds no route for a purchased item")))
                                 continue
-                            if route.company_id.id not in next_number:
-                                next_number[route.company_id.id] = (
-                                    route._kingdee_max_route_number(client))
-                            next_number[route.company_id.id] += 1
-                            number = "RT%06d" % next_number[route.company_id.id]
+                            if not from_code:
+                                if route.company_id.id not in next_number:
+                                    next_number[route.company_id.id] = (
+                                        route._kingdee_max_route_number(client))
+                                next_number[route.company_id.id] += 1
+                                number = "RT%06d" % next_number[route.company_id.id]
                         payload = route._kingdee_payload(
                             client, binding, number=number)
                         client.save(ROUTE_FORM_ID, payload, res_record=binding)
