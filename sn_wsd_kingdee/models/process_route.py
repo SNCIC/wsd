@@ -113,13 +113,13 @@ class SnWsdProcessRoute(models.Model):
     _kingdee_inbound_only = False
 
     x_material_code = fields.Char(
-        string="Material Code", compute="_compute_x_material")
+        string="Material Code", compute="_compute_x_material", store=True)
     x_material_name = fields.Char(
-        string="Material Name", compute="_compute_x_material")
+        string="Material Name", compute="_compute_x_material", store=True)
     x_material_spec = fields.Char(
-        string="Specification", compute="_compute_x_material")
+        string="Specification", compute="_compute_x_material", store=True)
     x_material_count = fields.Integer(
-        string="Materials", compute="_compute_x_material")
+        string="Materials", compute="_compute_x_material", store=True)
 
     @api.depends("x_drawing_ids.x_drawing_no", "x_drawing_ids.product_id")
     def _compute_x_material(self):
@@ -626,6 +626,25 @@ class SnWsdProcessRoute(models.Model):
     # ------------------------------------------------------------------
     # Console entry point
     # ------------------------------------------------------------------
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Give a route its account number when the code is not one.
+
+        A route copied from another ("RT204030-COPY") or created empty takes the next
+        RT number of its company, so the user never types a number by hand.
+        """
+        for vals in vals_list:
+            code = (vals.get("code") or "").strip()
+            if re.match(r"^RT\d+$", code):
+                continue
+            company_id = vals.get("company_id") or self.env.company.id
+            last = self.with_context(active_test=False).search(
+                [("company_id", "=", company_id), ("code", "=like", "RT%")],
+                order="code desc", limit=1)
+            match = re.match(r"^RT(\d+)$", (last.code or "").strip())
+            vals["code"] = "RT%06d" % ((int(match.group(1)) if match else 0) + 1)
+        return super().create(vals_list)
+
     @api.model
     def _kingdee_import_routes(self, filter_string="", limit=0, dry_run=False,
                                include_disabled=False, **kwargs):

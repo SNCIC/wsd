@@ -148,6 +148,19 @@
         </field>
     </record>
 
+    <record id="view_sn_wsd_process_route_search_kingdee" model="ir.ui.view">
+        <field name="name">sn.wsd.process.route.search.inherit.sn.wsd.kingdee</field>
+        <field name="model">sn.wsd.process.route</field>
+        <field name="inherit_id" ref="sn_wsd_mrp.view_sn_wsd_process_route_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="x_material_code"/>
+                <field name="x_material_name"/>
+                <field name="x_material_spec"/>
+            </xpath>
+        </field>
+    </record>
+
     <record id="view_sn_mrp_workshop_form_kingdee" model="ir.ui.view">
         <field name="name">sn.mrp.workshop.form.inherit.sn.wsd.kingdee</field>
         <field name="model">sn.mrp.workshop</field>
