@@ -8,10 +8,10 @@ class SnWsdQuote(models.Model):
 
     The worksheet is independent from the sales flow: it computes what one unit
     of the product costs at the latest purchase prices of its components and at
-    the piece rates of its process route, adds the indirect and one-off costs,
-    and derives the quoted price from a markup. Nothing is written on the
-    product cost nor on a sales order: the quote is a simulation with its own
-    frozen snapshot of the prices it was built on.
+    the piece unit prices of the MES route nodes of its process route, adds the
+    indirect and one-off costs, and derives the quoted price from a markup.
+    Nothing is written on the product cost nor on a sales order: the quote is a
+    simulation with its own frozen snapshot of the prices it was built on.
     """
 
     _name = 'sn.wsd.quote'
@@ -78,9 +78,10 @@ class SnWsdQuote(models.Model):
         check_company=True,
     )
     route_id = fields.Many2one(
-        comodel_name='sn.wsd.process.route',
+        comodel_name='mes.route',
         string='Process Route',
         check_company=True,
+        domain="[('state', '=', 'active'), ('is_mo_override', '=', False)]",
     )
     quantity = fields.Float(
         string='Quantity',
@@ -338,7 +339,9 @@ class SnWsdQuote(models.Model):
             'context': {
                 'default_quote_id': self.id,
                 'default_bom_id': self.bom_id.id,
-                'default_route_id': self.route_id.id,
+                'default_route_id': (
+                    self.route_id.id
+                    or self.product_id.mes_default_route_id.id),
             },
         }
 

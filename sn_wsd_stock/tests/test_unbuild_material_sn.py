@@ -33,11 +33,9 @@ class TestUnbuildMaterialSn(TransactionCase):
             'name': 'FT2 Meter', 'default_code': 'FT2-METER',
             'tracking': 'lot', 'is_storable': True,
         })
-        cls.workshop = cls.env['sn.mrp.workshop'].create({'name': 'UB WS'})
         cls.bom = cls.env['mrp.bom'].create({
             'product_tmpl_id': cls.finished.product_tmpl_id.id,
             'product_qty': 1, 'type': 'normal', 'consumption': 'flexible',
-            'x_workshop_id': cls.workshop.id,
             'bom_line_ids': [
                 Command.create({'product_id': cls.comp1.id, 'product_qty': 1}),
                 Command.create({'product_id': cls.comp2.id, 'product_qty': 1}),

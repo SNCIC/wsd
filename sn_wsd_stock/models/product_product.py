@@ -1,5 +1,35 @@
-from odoo import _, models
+from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+
+
+class ProductCategory(models.Model):
+    """Reel material categories of the issue material labels.
+
+    Electronic reel materials move whole reels on issues and returns; the
+    other materials move the exact demand quantity. The category flag is
+    read on the category tree (the descendants of a flagged category
+    included), keeping the warehouse documents free of per-product
+    switches.
+    """
+
+    _inherit = 'product.category'
+
+    x_is_reel_material = fields.Boolean(
+        string='Reel Material',
+        help='Electronic reel materials: products under this category '
+             '(children included) are issued and returned as whole reels '
+             '(the current lot balance at the source location) instead of '
+             'the exact demand quantity.',
+    )
+
+    @api.model
+    def _reel_material_category_ids(self):
+        """Ids of every category flagged as a reel material category, the
+        flagged categories and their descendants included."""
+        marked = self.search([('x_is_reel_material', '=', True)])
+        if not marked:
+            return set()
+        return set(self.search([('id', 'child_of', marked.ids)]).ids)
 
 
 class ProductProduct(models.Model):
@@ -12,6 +42,16 @@ class ProductProduct(models.Model):
     """
 
     _inherit = 'product.product'
+
+    def _is_reel_material(self):
+        """True for electronic reel materials: the product belongs to a
+        category (or one of its descendants) flagged as a reel material
+        category. Only these move whole reels on material issues and
+        returns; every other material moves the exact demand quantity."""
+        self.ensure_one()
+        reel_category_ids = self.env[
+            'product.category']._reel_material_category_ids()
+        return bool(reel_category_ids) and self.categ_id.id in reel_category_ids
 
     def action_sn_open_hold(self):
         """Open a quality hold form prefilled with this variant."""

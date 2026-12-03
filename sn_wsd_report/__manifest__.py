@@ -1,8 +1,8 @@
 {
     'name': 'SN WSD Report',
-    'version': '19.0.4.0.0',
+    'version': '19.0.5.0.0',
     'summary': 'Reporting extensions for SN WSD manufacturing',
-    'depends': ['sn_wsd_api', 'sn_wsd_quality', 'sn_wsd_device', 'stock', 'sale', 'mrp'],
+    'depends': ['sn_wsd_api', 'mes_core', 'mes_qms', 'mes_eam', 'stock', 'sale', 'mrp'],
     'data': [
         'security/ir.model.access.csv',
         'views/menu_views.xml',

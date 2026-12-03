@@ -47,8 +47,7 @@ class TestKingdeeMesCore(TransactionCase):
                 "sn.wsd.process.route.version",
                 "sn.wsd.piece.rate",
                 "sn.wsd.mes.order",
-                "sn.wsd.operation",
-                "sn.mrp.workshop"):
+                "sn.wsd.operation"):
             self.assertNotIn(legacy, self.env)
         # The models the integration now targets, with the sync state of the
         # shared mixin on them.

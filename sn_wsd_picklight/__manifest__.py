@@ -6,8 +6,8 @@ This module integrates Odoo warehouse picking with smart shelf and pick-to-light
 services. It records outbound commands, device callbacks, and sensor readings.
     """,
     'category': 'Inventory/Warehouse',
-    'version': '19.0.1.3.15',
-    'depends': ['stock', 'sn_wsd_barcode', 'sn_wsd_device', 'sn_wsd_stock'],
+    'version': '19.0.1.3.16',
+    'depends': ['stock', 'sn_wsd_barcode', 'mes_eam', 'sn_wsd_stock'],
     'data': [
         'data/sequence.xml',
         'security/security.xml',

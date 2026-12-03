@@ -15,7 +15,6 @@ class StockMove(models.Model):
     @api.depends(
         'picking_id.sn_toll_order_id',
         'picking_id.owner_id',
-        'picking_id.x_mes_order_id',
         'raw_material_production_id.sn_toll_partner_id',
         'production_id.sn_toll_partner_id',
     )
@@ -32,9 +31,6 @@ class StockMove(models.Model):
                     partner = picking.sn_toll_order_id.partner_id
                 else:
                     partner = picking.owner_id
-                if not partner and picking.x_mes_order_id:
-                    partner = (
-                        picking.x_mes_order_id.production_id.sn_toll_partner_id)
             move.sn_toll_partner_id = partner
 
     def _update_reserved_quantity_vals(self, need, location_id, lot_id=None,

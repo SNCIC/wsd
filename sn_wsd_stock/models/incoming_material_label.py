@@ -19,9 +19,7 @@ class StockPicking(models.Model):
 
     def _compute_is_mes_receipt(self):
         for picking in self:
-            picking.is_mes_receipt = (
-                picking.picking_type_id.sequence_code
-                == 'sn.wsd.mes.picking.receipt')
+            picking.is_mes_receipt = picking._is_finished_goods_receipt()
 
     @api.depends('state', 'move_ids.product_id.tracking')
     def _compute_can_print_material_labels(self):
@@ -37,7 +35,7 @@ class StockPicking(models.Model):
     def action_open_material_label_wizard(self):
         """Keep the former public method for dependent addons without reopening its wizard."""
         self.ensure_one()
-        if self.picking_type_id.sequence_code == 'sn.wsd.mes.picking.receipt':
+        if self.is_mes_receipt:
             return self.action_print_finished_material_labels()
 
         # Done operations keep their lines on the picking; fall back to the

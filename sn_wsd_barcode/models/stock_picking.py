@@ -9,16 +9,6 @@ class StockPicking(models.Model):
     _inherit = 'stock.picking'
     _barcode_field = 'name'
 
-    def _action_done(self):
-        shipped_packages = self.filtered(lambda picking: picking.picking_type_code == 'outgoing').move_line_ids.mapped(
-            lambda line: line.package_id.outermost_package_id or line.package_id
-        ).filtered(lambda package: package.x_wsd_package_role in ('carton', 'pallet'))
-        result = super()._action_done()
-        if shipped_packages:
-            package_tree = self.env['stock.package'].search([('id', 'child_of', shipped_packages.ids)])
-            package_tree.write({'x_wsd_pack_state': 'shipped'})
-        return result
-
     def action_cancel_from_barcode(self):
         self.ensure_one()
         view = self.env.ref('sn_wsd_barcode.sn_wsd_barcode_cancel_operation_view')

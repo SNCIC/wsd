@@ -1,12 +1,12 @@
 {
     'name': 'SN WSD Quote',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'summary': 'Quotation estimate: BoM material cost at the latest purchase prices, '
                'operation cost, expenses, margin and quantity tiers',
     'description': 'Independent quotation estimate worksheet. A quote is built from '
                    'the bill of materials of a product: the material lines carry the '
                    'latest purchase price and its purchase date, the operation lines '
-                   'the piece rate or the work-center cost of the process route. The '
+                   'the piece unit price of the MES route nodes of the product. The '
                    'worksheet adds the overhead, the management and the one-off costs, '
                    'applies the markup and prints the cost sheet used to quote the '
                    'customer.',
@@ -14,10 +14,9 @@
     'depends': [
         'sale',
         'mrp',
+        'mes_core',
         'sn_wsd_cost',
-        'sn_wsd_mrp',
         'sn_wsd_material',
-        'sn_wsd_piece_rate',
     ],
     'data': [
         'security/quote_security.xml',

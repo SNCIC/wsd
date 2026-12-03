@@ -99,20 +99,24 @@ class SnTollOrder(models.Model):
             ('fixed', 'Fixed Price'),
         ],
         string='Pricing Basis', default='fixed', required=True,
-        help='Piece Rate reuses the processing price configured on a piece '
-             'rate record; Fixed Price lets the processing fee be typed on '
-             'the order.',
+        help='Piece Rate adds up the piece unit prices of the process nodes of '
+             'the MES route of the product (its default route, or the route '
+             'chosen on the order); Fixed Price lets the processing fee be '
+             'typed on the order.',
     )
-    piece_rate_id = fields.Many2one(
-        'sn.wsd.piece.rate', string='Piece Rate', check_company=True,
-        domain="[('product_id', '=', product_id)]",
+    route_id = fields.Many2one(
+        'mes.route', string='MES Route', check_company=True,
+        domain="[('state', '=', 'active'), ('is_mo_override', '=', False)]",
+        help='MES route the piece-rate processing fee is read from: the fee per '
+             'unit is the sum of the piece unit prices of its process nodes. '
+             'Defaults to the default route of the finished product.',
     )
     fee_unit = fields.Monetary(
         string='Processing Fee per Unit', currency_field='currency_id',
         help='Processing fee invoiced to the customer for one finished unit. '
-             'Taken from the piece rate when the order is priced on a piece '
-             'rate, and snapshotted so later rate changes do not rewrite the '
-             'order.',
+             'Taken from the piece unit prices of the route nodes when the '
+             'order is priced on a piece rate, and snapshotted so later route '
+             'changes do not rewrite the order.',
     )
     fee_product_id = fields.Many2one(
         'product.product', string='Processing Fee Product', check_company=True,
@@ -234,6 +238,8 @@ class SnTollOrder(models.Model):
     def _onchange_product_id(self):
         if self.product_id and not self.product_uom_id:
             self.product_uom_id = self.product_id.uom_id
+        if self.product_id and not self.route_id:
+            self.route_id = self.product_id.mes_default_route_id
         if self.product_id:
             bom = self.env['mrp.bom']._bom_find(
                 self.product_id, company_id=self.company_id.id,
@@ -241,10 +247,13 @@ class SnTollOrder(models.Model):
             if bom:
                 self.bom_id = bom
 
-    @api.onchange('pricing_method', 'piece_rate_id')
+    @api.onchange('pricing_method', 'route_id')
     def _onchange_pricing(self):
-        if self.pricing_method == 'piece_rate' and self.piece_rate_id:
-            self.fee_unit = self.piece_rate_id.price
+        if self.pricing_method == 'piece_rate' and self.route_id:
+            # Sum of the piece unit prices of the route process nodes, the
+            # same prices the MES work reports settle the payroll on.
+            self.fee_unit = sum(
+                self.route_id.node_ids.mapped('piece_unit_price'))
 
     @api.depends('fee_unit', 'product_qty', 'loss_ids.state', 'loss_ids.amount')
     def _compute_fee_amounts(self):

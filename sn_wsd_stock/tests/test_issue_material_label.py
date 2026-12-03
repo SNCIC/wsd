@@ -10,9 +10,8 @@ class TestIssueMaterialLabel(TransactionCase):
     label is printed from the operation line (quantity = the issued quantity)
     and reuses the incoming material layout on a stock.move.line bound
     template. Scope: the documents taking material out of the warehouse
-    (deliveries, the MES material issue / return / over-pick and the
-    outsourcing issue); electronic reel materials, receipts, storage, quality
-    control and plain internal transfers stay out.
+    (deliveries and the outsourcing issue); electronic reel materials,
+    receipts, storage, quality control and plain internal transfers stay out.
     """
 
     @classmethod
@@ -28,19 +27,19 @@ class TestIssueMaterialLabel(TransactionCase):
             'location_id': cls.warehouse.view_location_id.id,
         })
         sequence = cls.env['ir.sequence'].create({
-            'name': 'Material Issue: %s' % cls.warehouse.name,
-            'code': 'sn.wsd.mes.picking.issue',
+            'name': 'Outsourcing Issue: %s' % cls.warehouse.name,
+            'code': 'RES',
             # test-only prefix and high next number: the picking name must not
-            # collide with the real MES issue names (stock_picking_name_uniq)
+            # collide with the real outsourcing issue names (stock_picking_name_uniq)
             'prefix': 'TEST/MI/',
             'padding': 4,
             'number_next_actual': 990001,
             'company_id': cls.company.id,
         })
         cls.issue_type = cls.env['stock.picking.type'].create({
-            'name': 'Material Issue',
+            'name': 'Outsourcing Issue',
             'code': 'internal',
-            'sequence_code': 'sn.wsd.mes.picking.issue',
+            'sequence_code': 'RES',
             'sequence_id': sequence.id,
             'warehouse_id': cls.warehouse.id,
             'company_id': cls.company.id,
@@ -197,39 +196,6 @@ class TestIssueMaterialLabel(TransactionCase):
         self.assertEqual(
             line.material_label_location,
             self.stock_location.complete_name.rsplit('/', 1)[-1].strip())
-
-    def test_reel_line_prints_on_mes_material_return(self):
-        """The MES material return has its own operation type and no return
-        link: its reels are labelled from the operation line as well."""
-        sequence = self.env['ir.sequence'].create({
-            'name': 'Material Return: %s' % self.warehouse.name,
-            'code': 'sn.wsd.mes.picking.return',
-            'prefix': 'TEST/MR/',
-            'padding': 4,
-            'number_next_actual': 990001,
-            'company_id': self.company.id,
-        })
-        return_type = self.env['stock.picking.type'].create({
-            'name': 'Material Return',
-            'code': 'internal',
-            'sequence_code': 'sn.wsd.mes.picking.return',
-            'sequence_id': sequence.id,
-            'warehouse_id': self.warehouse.id,
-            'company_id': self.company.id,
-            'default_location_src_id': self.line_side_location.id,
-            'default_location_dest_id': self.stock_location.id,
-        })
-        return_picking = self.env['stock.picking'].create({
-            'picking_type_id': return_type.id,
-            'location_id': self.line_side_location.id,
-            'location_dest_id': self.stock_location.id,
-            'company_id': self.company.id,
-        })
-        line = self._create_return_line(
-            return_picking, self.reel_lot, self.reel_lot.initial_quantity)
-        self.assertTrue(return_picking._is_material_return())
-        self.assertTrue(line.x_can_print_issue_material_label)
-        self.assertEqual(return_picking._issue_material_label_lines(), line)
 
     def test_reel_line_stays_excluded_on_vendor_return(self):
         """Goods sent back to the vendor do not come back to stock: the reel

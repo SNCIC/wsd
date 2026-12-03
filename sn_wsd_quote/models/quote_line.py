@@ -9,9 +9,9 @@ class SnWsdQuoteLine(models.Model):
 
     A material line carries the quantity consumed by one unit of the product,
     its loss rate and the unit price read from the latest purchase price. An
-    operation line carries the piece rate of the operation. An expense line is
-    either a cost per unit or a one-off cost of the whole order, which is then
-    spread over the quoted quantity.
+    operation line carries the piece unit price of a process node of the MES
+    route. An expense line is either a cost per unit or a one-off cost of the
+    whole order, which is then spread over the quoted quantity.
     """
 
     _name = 'sn.wsd.quote.line'
@@ -53,9 +53,10 @@ class SnWsdQuoteLine(models.Model):
         related='product_id.material_specification',
     )
     operation_id = fields.Many2one(
-        comodel_name='sn.wsd.operation',
-        string='Operation',
-        check_company=True,
+        comodel_name='mes.route.node',
+        string='Process Node',
+        # No check_company: the process node carries no company of its own,
+        # its company is the company of the route (checked on quote.route_id).
     )
     name = fields.Char(
         string='Description',

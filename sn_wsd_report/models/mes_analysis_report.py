@@ -8,51 +8,80 @@ class SnWsdMesDashboardService(models.AbstractModel):
     _description = 'MES Dashboard Service'
 
     @api.model
-    def _progress_row(self, order):
-        """按最新 MES 制令单字段汇总单张工单的进度。
+    def _progress_row(self, order, mo_stats):
+        """按原生 mrp.production 字段汇总单张工单的进度。
 
-        produced_qty / x_progress_rate / x_yield_total 分别是最新代码里
-        产出、完成进度、良率的权威口径；不良与报废取工序上的 x_ng_qty、
-        x_scrap_qty，不再在大屏里写死 0 和 100%。
+        产出取 qty_produced（完工入库口径）；不良与报废取该工单过站日志
+        （mes.pass.log）的 qty_ng / qty_scrap 聚合，良率按过站
+        合格 /（合格 + 不良 + 报废）计算，不再在大屏里写死 0 和 100%。
+        ``mo_stats`` 为 {mo_id: {'ng': x, 'scrap': y, 'good': z}} 预聚合结果。
         """
-        ops = order.x_route_operation_ids
+        stats = mo_stats.get(order.id, {})
+        produced = order.qty_produced or 0.0
+        planned = order.product_qty or 0.0
+        qty_fail = stats.get('ng', 0.0)
+        qty_scrap = stats.get('scrap', 0.0)
+        good = stats.get('good', 0.0)
+        inspected = good + qty_fail + qty_scrap
         return {
             'production_name': order.name,
-            'product_qty': order.planned_qty,
-            'qty_output_total': order.produced_qty,
-            'qty_pass': order.produced_qty,
-            'qty_fail': sum(ops.mapped('x_ng_qty') or []),
-            'qty_scrap': sum(ops.mapped('x_scrap_qty') or []),
-            'progress_rate': round(order.x_progress_rate or 0.0, 2),
-            'pass_rate': round((order.x_yield_total or 0.0) * 100.0, 2),
+            'product_qty': planned,
+            'qty_output_total': produced,
+            'qty_pass': produced,
+            'qty_fail': qty_fail,
+            'qty_scrap': qty_scrap,
+            'progress_rate': round(produced / planned * 100.0, 2) if planned else 0.0,
+            'pass_rate': round(good / inspected * 100.0, 2) if inspected else 100.0,
             'progress_status': 'normal' if order.state == 'done' else 'warning',
         }
 
     @api.model
+    def _mo_pass_stats(self, mo_ids):
+        """聚合工单过站数量：{mo_id: {'good', 'ng', 'scrap'}}。"""
+        stats = {mo_id: {'good': 0.0, 'ng': 0.0, 'scrap': 0.0} for mo_id in mo_ids}
+        if not mo_ids:
+            return stats
+        grouped = self.env['mes.pass.log']._read_group(
+            [('mo_id', 'in', mo_ids)],
+            groupby=['mo_id'],
+            aggregates=['qty_good:sum', 'qty_ng:sum', 'qty_scrap:sum'],
+        )
+        for mo, good, ng, scrap in grouped:
+            stats[mo.id] = {
+                'good': good or 0.0,
+                'ng': ng or 0.0,
+                'scrap': scrap or 0.0,
+            }
+        return stats
+
+    @api.model
     def get_big_screen_data(self):
-        # 无 MES 工单数据时启用集中管理的占位演示数据（见 demo_data.py），
+        # 无生产订单数据时启用集中管理的占位演示数据（见 demo_data.py），
         # 存在真实数据后自动切回真实查询。
-        if not self.env['sn.wsd.mes.order'].search_count([]):
+        Production = self.env['mrp.production']
+        if not Production.search_count([]):
             data = get_mes_demo_data()
             data['summary']['is_demo'] = True
             return data
         today = fields.Date.context_today(self)
         now = fields.Datetime.context_timestamp(self, fields.Datetime.now())
-        mes_orders = self.env['sn.wsd.mes.order'].search([], order='id desc', limit=8)
-        # 过站窗口只取已完成行（pass-history-on-enter）：在制行 out_date
-        # 为空且排序置顶，不排除会把固定窗口挤满、今日统计被稀释
-        histories = self.env['sn.wsd.serial.operation.history'].search(
-            [('result', '!=', 'in_progress')],
-            order='out_date desc, id desc', limit=48)
-        tests = self.env['sn.wsd.mes.test.result'].search([], order='test_time desc, id desc', limit=24)
+        mes_orders = Production.search([], order='id desc', limit=8)
+        # 过站流水（mes.pass.log 为 append-only，记录即已过站）
+        histories = self.env['mes.pass.log'].search(
+            [], order='pass_time desc, id desc', limit=48)
+        tests = self.env['mes.test.record'].search(
+            [], order='start_time desc, id desc', limit=24)
+        mo_stats = self._mo_pass_stats(mes_orders.ids)
 
         today_histories = histories.filtered(
-            lambda rec: rec.out_date and rec.out_date.date() == today)
-        # test_time is stored in UTC: compare its local date with context_today()
+            lambda rec: rec.pass_time and rec.pass_time.date() == today)
+        today_pass_histories = today_histories.filtered(
+            lambda rec: rec.result == 'pass')
+        # start_time is stored in UTC: compare its local date with context_today()
         # so tests done between 00:00 and 08:00 local time stay in today
         today_tests = tests.filtered(
-            lambda rec: rec.test_time
-            and fields.Datetime.context_timestamp(self, rec.test_time).date() == today)
+            lambda rec: rec.start_time
+            and fields.Datetime.context_timestamp(self, rec.start_time).date() == today)
         station_rows = {}
         for history in today_histories:
             station_code = history.workcenter_id.code or '-'
@@ -65,10 +94,9 @@ class SnWsdMesDashboardService(models.AbstractModel):
             })
             row['qty_in'] += 1.0
             row['qty_out'] += 1.0
-            if history.result == 'ng':
-                row['qty_ng'] += 1.0
-            elif history.result == 'scrap':
-                row['qty_scrap'] += 1.0
+            if history.result == 'fail':
+                row['qty_ng'] += history.qty_ng or 1.0
+                row['qty_scrap'] += history.qty_scrap or 0.0
 
         congestion_rows = []
         abnormal_rows = []
@@ -99,17 +127,19 @@ class SnWsdMesDashboardService(models.AbstractModel):
 
         return {
             'summary': {
-                'production_count': self.env['sn.wsd.mes.order'].search_count([]),
-                'open_progress_count': len(mes_orders.filtered(lambda order: order.state not in ('done', 'cancelled'))),
-                'today_output_total': len(today_histories.filtered(lambda h: h.result == 'ok')),
-                'today_pass_total': len(today_tests.filtered(lambda test: test.result == 'ok')),
+                'production_count': Production.search_count([]),
+                'open_progress_count': len(mes_orders.filtered(lambda order: order.state not in ('done', 'cancel'))),
+                'today_output_total': sum(
+                    today_pass_histories.mapped('qty_good'))
+                    or len(today_pass_histories),
+                'today_pass_total': len(today_tests.filtered(lambda test: test.result == 'pass')),
                 'today_test_count': len(today_tests),
                 'today_date': fields.Date.to_string(today),
                 'refresh_time': now.strftime('%Y-%m-%d %H:%M:%S'),
                 'station_alert_count': open_alert_count,
             },
             'production_progress': [
-                self._progress_row(order) for order in mes_orders
+                self._progress_row(order, mo_stats) for order in mes_orders
             ],
             'operation_daily': [],
             'test_pass_rates': [],
@@ -118,28 +148,28 @@ class SnWsdMesDashboardService(models.AbstractModel):
             'station_efficiency': [],
             'test_history': [
                 {
-                    'test_time': rec.test_time,
-                    'serial_no': rec.serial_identity_id.name,
-                    'test_type': rec.test_type,
+                    'test_time': rec.start_time,
+                    'serial_no': rec.unit_id.sn,
+                    'test_type': rec.node_id.name,
                     'result': rec.result,
-                    'station_code': rec.workcenter_code,
-                    'operator_code': rec.operator_code,
-                    'cycle_time_sec': rec.cycle_time_sec,
-                    'status': 'danger' if rec.result == 'ng' else 'warning' if rec.result == 'hold' else 'normal',
+                    'station_code': rec.equipment_code,
+                    'operator_code': rec.pass_log_id.operator_id.name or '',
+                    'cycle_time_sec': rec.duration_sec,
+                    'status': 'danger' if rec.result == 'fail' else 'normal',
                 }
                 for rec in tests[:12]
             ],
             'serial_trace': [
                 {
-                    'event_time': rec.out_date,
-                    'serial_no': rec.serial_identity_id.name,
+                    'event_time': rec.pass_time,
+                    'serial_no': rec.unit_id.sn,
                     'event_source': 'station',
                     'event_type': rec.result,
                     'station_code': rec.workcenter_id.code or '-',
                     'result': rec.result,
-                    'quantity': 1.0,
-                    'reference_name': rec.route_operation_id.display_name or '-',
-                    'status': 'danger' if rec.result in ('ng', 'scrap') else 'normal',
+                    'quantity': (rec.qty_good or 0.0) + (rec.qty_ng or 0.0) + (rec.qty_scrap or 0.0) or 1.0,
+                    'reference_name': rec.node_id.display_name or '-',
+                    'status': 'danger' if rec.result == 'fail' else 'normal',
                 }
                 for rec in histories[:12]
             ],

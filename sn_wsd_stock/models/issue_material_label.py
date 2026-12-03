@@ -2,26 +2,20 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 # Operation types an issue label can be printed for: the documents taking
-# material out of the warehouse -- deliveries, the MES material issue / return
-# / over-pick operations and the outsourcing issue. Those internal types
-# cannot be told apart from receipts, storage or quality control by their
-# code alone (they all share 'internal'), so the dedicated operation types are
-# listed by sequence code. Receipts keep their own flow (one label per
-# internal batch at goods-in).
+# material out of the warehouse -- deliveries and the outsourcing issue.
+# Those internal types cannot be told apart from receipts, storage or
+# quality control by their code alone (they all share 'internal'), so the
+# dedicated operation types are listed by sequence code. Receipts keep their
+# own flow (one label per internal batch at goods-in).
 ISSUE_LABEL_PICKING_TYPE_CODES = ('outgoing',)
 ISSUE_LABEL_PICKING_TYPE_SEQUENCE_CODES = (
     'OUT',
     'RES',
-    'sn.wsd.mes.picking.issue',
-    'sn.wsd.mes.picking.return',
-    'sn.wsd.mes.picking.over',
 )
 
-# Operations bringing goods back to stock: the MES material return has its own
-# operation type, while the standard return wizard keeps the operation type of
-# the returned document and only sets ``return_id``. Both label the returned
-# goods from the operation line, reels included.
-MATERIAL_RETURN_SEQUENCE_CODES = ('sn.wsd.mes.picking.return',)
+# Operations bringing goods back to stock: the standard return wizard keeps
+# the operation type of the returned document and only sets ``return_id``.
+# Both label the returned goods from the operation line, reels included.
 
 
 class StockPicking(models.Model):
@@ -38,8 +32,7 @@ class StockPicking(models.Model):
     the operation line too; electronic reels included, whose goods-in label
     would describe neither the return rack nor a partial returned quantity.
 
-    Scope: internal transfers (including the MES material issue, return and
-    over-pick operations) and outgoing deliveries.
+    Scope: internal transfers and outgoing deliveries.
     """
 
     _inherit = 'stock.picking'
@@ -74,16 +67,13 @@ class StockPicking(models.Model):
 
         A standard return copies the operation type of the returned document
         (an issue return keeps the issue type), so the ``return_id`` left by
-        the return wizard is the marker. The MES material return has its own
-        operation type and no return link. Vendor and customer returns are
+        the return wizard is the marker. Vendor and customer returns are
         not internal returns: they do not come back to a stock location.
         """
         self.ensure_one()
         picking_type = self.picking_type_id
         if not picking_type:
             return False
-        if (picking_type.sequence_code or '') in MATERIAL_RETURN_SEQUENCE_CODES:
-            return True
         return bool(self.return_id) and picking_type.code == 'internal'
 
     def _issue_material_label_lines(self):

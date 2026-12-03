@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<odoo>
-    <!-- MES 角色组已取消：制造权限只分 用户(mrp.group_mrp_user) /
-         管理员(mrp.group_mrp_manager)。历史组与旧独立权限区的
-         清理已在早期升级中完成（数据库中已无对应记录），清理块
-         移除以免每次升级都对不存在的外部 ID 报 WARNING。 -->
-</odoo>

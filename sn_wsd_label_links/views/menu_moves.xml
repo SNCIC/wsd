@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!-- Menu placement (user request 2026-09-07): the label center lives
-         under Manufacturing; the PDA print screen joins the barcode app's
-         workshop grid instead of the label center. -->
+         under Manufacturing. The former PDA print screen joined the barcode
+         app's workshop grid, which retired with the old MES PDA: the two
+         screens now live under the label center itself. -->
     <record id="sn_wsd_label.menu_label_center" model="ir.ui.menu">
         <field name="parent_id" ref="mrp.menu_mrp_root"/>
         <field name="sequence">50</field>
@@ -12,17 +13,18 @@
         <field name="active" eval="False"/>
     </record>
 
+    <!-- 无码查盘补打屏与单据标签打印屏挂在标签中心下（原车间功能宫格已随
+         旧 MES PDA 退场，2026-12-01 的双入口收敛为标签中心入口） -->
     <menuitem id="menu_workshop_fn_label_print"
               name="Label Print"
-              parent="sn_wsd_barcode.menu_workshop_functions"
+              parent="sn_wsd_label.menu_label_center"
               action="sn_wsd_label.action_label_print_screen"
               sequence="65"
               groups="mrp.group_mrp_user,-base.group_user"/>
 
-    <!-- 无码查盘补打屏同时保留在 sn_wsd_label（标签中心）与 PDA 车间功能宫格（2026-12-01） -->
     <menuitem id="menu_workshop_fn_label_reprint"
               name="Find &amp; Reprint"
-              parent="sn_wsd_barcode.menu_workshop_functions"
+              parent="sn_wsd_label.menu_label_center"
               action="sn_wsd_label.action_label_reprint_screen"
               sequence="66"
               groups="mrp.group_mrp_user,-base.group_user"/>

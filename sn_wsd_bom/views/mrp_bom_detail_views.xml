@@ -38,7 +38,6 @@
                 <field name="sn_cost_source" optional="hide"/>
                 <field name="x_board_side" optional="show"/>
                 <field name="x_advance_issue" optional="show"/>
-                <field name="substitute_rule_count" string="Subs." optional="hide"/>
                 <field name="workshop_id" optional="hide"/>
                 <field name="company_id" groups="base.group_multi_company"
                        column_invisible="1"/>

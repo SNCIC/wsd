@@ -41,7 +41,7 @@ class TestIncomingLabelRefactor(TransactionCase):
         self.assertEqual(len(template.element_ids), 28)
         # every seeded field path resolves on the live registry (the
         # product_* elements are stock.lot bridge relateds over
-        # sn_wsd_mrp's material_specification / core product fields)
+        # mes_core's material_specification / core product fields)
         reader = self.env['sn.label.reader']
         field_elements = template.element_ids.filtered(
             lambda element: element.content == 'field')
