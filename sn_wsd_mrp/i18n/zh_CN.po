@@ -985,6 +985,8 @@ msgstr "完结本 T 面单（不产生库存收货）？其自身物料（先按
 #. module: sn_wsd_mrp
 #: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__stock_package__x_wsd_pack_state__closed
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_mrp_plan_search
+#: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__sn_mrp_plan__state__closed
+#: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__sn_mrp_run__state__closed
 msgid "Closed"
 msgstr "已关闭"
 
@@ -1196,6 +1198,7 @@ msgstr "确认"
 #: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__sn_wsd_process_route__state__confirmed
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_wsd_process_route_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_mrp_plan_search
+#: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__sn_mrp_plan__state__confirmed
 msgid "Confirmed"
 msgstr "已确认"
 
@@ -1345,6 +1348,10 @@ msgstr "已创建 %(created)s 张清单、追加 %(appended)s 个编号、跳过
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_serial_identity__create_uid
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_serial_operation_history__create_uid
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_serial_wip__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_run__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan_line__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_compute_wizard__create_uid
 msgid "Created by"
 msgstr "创建者"
 
@@ -1401,6 +1408,10 @@ msgstr "今日创建"
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_serial_identity__create_date
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_serial_operation_history__create_date
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_serial_wip__create_date
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_run__create_date
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__create_date
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan_line__create_date
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_compute_wizard__create_date
 msgid "Created on"
 msgstr "创建时间"
 
@@ -1690,6 +1701,10 @@ msgstr "显示模块序列号"
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_serial_wip__display_name
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_stock_package__display_name
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_stock_picking__display_name
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_run__display_name
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__display_name
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan_line__display_name
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_compute_wizard__display_name
 msgid "Display Name"
 msgstr "显示名称"
 
@@ -1738,6 +1753,7 @@ msgstr "下载"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_wsd_process_route_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_mrp_excess_return_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_mrp_plan_search
+#: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__sn_mrp_plan__state__draft
 msgid "Draft"
 msgstr "草稿"
 
@@ -2463,6 +2479,10 @@ msgstr "ICT"
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_stock_picking__id
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_stock_scrap__id
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_stock_warehouse__id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_run__id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan_line__id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_compute_wizard__id
 msgid "ID"
 msgstr "ID"
 
@@ -2764,6 +2784,10 @@ msgstr "最近补货时间"
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_serial_identity__write_uid
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_serial_operation_history__write_uid
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_serial_wip__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_run__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan_line__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_compute_wizard__write_uid
 msgid "Last Updated by"
 msgstr "最后更新者"
 
@@ -2805,6 +2829,10 @@ msgstr "最后更新者"
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_serial_identity__write_date
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_serial_operation_history__write_date
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_serial_wip__write_date
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_run__write_date
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__write_date
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan_line__write_date
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_compute_wizard__write_date
 msgid "Last Updated on"
 msgstr "最后更新时间"
 
@@ -3231,6 +3259,7 @@ msgstr "退料作业"
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_stock_warehouse_orderpoint__material_specification
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_mes_pick_wizard_line__material_specification
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__material_specification
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__material_specification
 msgid "Material Specification"
 msgstr "物料规格"
 
@@ -5249,6 +5278,7 @@ msgstr "产品规格"
 
 #. module: sn_wsd_mrp
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_meter_serial__product_tmpl_id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__product_tmpl_id
 msgid "Product Template"
 msgstr "产品模板"
 
@@ -6188,6 +6218,7 @@ msgstr "半成品"
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_workshop__sequence
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_operation_data_definition__sequence
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_process_route_operation__sequence
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan_line__sequence
 msgid "Sequence"
 msgstr "序号"
 
@@ -9797,6 +9828,7 @@ msgstr "需求类型"
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__sale_order_id
 #: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__sn_replenishment_demand__source_type__sale
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__sale_order_id
+#: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__sn_mrp_plan__demand_type__sale
 msgid "Sales Order"
 msgstr "销售订单"
 
@@ -10276,3 +10308,33 @@ msgstr "没有从 %(company)s 销售给其他公司的生效组织间协议。"
 #: code:addons/sn_wsd_mrp/models/mrp_plan.py:0
 msgid "Company %(company)s has no partner."
 msgstr "公司 %(company)s 没有合作伙伴记录。"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__supplier_id
+msgid "Supplier"
+msgstr "供应商"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__purchase_request_count
+msgid "Purchase Request Count"
+msgstr "请购单数量"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__purchase_order_count
+msgid "Purchase Order Count"
+msgstr "采购单数量"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__production_count
+msgid "Production Count"
+msgstr "生产单数量"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__mes_order_count
+msgid "Mes Order Count"
+msgstr "MES制令单数量"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__intercompany_order_count
+msgid "Intercompany Order Count"
+msgstr "组织间订单数量"
