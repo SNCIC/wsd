@@ -435,7 +435,12 @@ class SnWsdProcessRoute(models.Model):
             bindings = route.x_drawing_ids
             if not bindings:
                 continue
+            # One account route per number: a generic route carries many drawings,
+            # and saving it once per drawing would send the same bill again and again.
+            unique = {}
             for binding in bindings:
+                unique.setdefault(binding.kingdee_route_number or binding.id, binding)
+            for binding in unique.values():
                 try:
                     with self.env.cr.savepoint():
                         number = binding.kingdee_route_number
