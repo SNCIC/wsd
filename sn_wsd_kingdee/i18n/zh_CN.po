@@ -2473,6 +2473,7 @@ msgstr "一致"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_inventory_compare_line__material_number
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.product_template_form_view_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.res_config_settings_view_form_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_process_route__x_drawing_label
 msgid "Material"
 msgstr "物料"
 
