@@ -1,13 +1,13 @@
 # Translation of Odoo Server.
 # This file contains the translation of the following modules:
-# 	* mes_eam
+#  	* mes_eam
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 20.0\n"
+"Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 23:18+0000\n"
-"PO-Revision-Date: 2026-11-27 23:18+0000\n"
+"POT-Creation-Date: 2026-12-03 11:33+0000\n"
+"PO-Revision-Date: 2026-12-03 11:33+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: zh_CN\n"
@@ -45,6 +45,21 @@ msgid "Affected MO"
 msgstr "受影响制造订单"
 
 #. module: mes_eam
+#: model:ir.ui.menu,name:mes_eam.mes_eam_menu_aging_data
+msgid "Aging Data"
+msgstr "老化数据"
+
+#. module: mes_eam
+#: model:ir.actions.act_window,name:mes_eam.action_aging_data
+msgid "Aging Data Collection"
+msgstr "老化数据采集"
+
+#. module: mes_eam
+#: model:ir.model,name:mes_eam.model_sn_wsd_device_aging_record
+msgid "Aging Room Temperature Record"
+msgstr "老化炉温度记录"
+
+#. module: mes_eam
 #: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__asset_class
 msgid "Asset Class"
 msgstr "资产类别"
@@ -70,8 +85,8 @@ msgstr "自动触发预防性维护（%s）。"
 #. module: mes_eam
 #: model:ir.model.fields,help:mes_eam.field_maintenance_request__auto_create_downtime
 msgid ""
-"Automatically open a mes.downtime.log when a corrective breakdown request is"
-" created."
+"Automatically open a mes.downtime.log when a corrective breakdown request is "
+"created."
 msgstr "创建故障报修请求时自动生成 mes.downtime.log 停机记录。"
 
 #. module: mes_eam
@@ -211,6 +226,11 @@ msgid "Calibrations"
 msgstr "计量校准"
 
 #. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__maintenance_request__state__cancelled
+msgid "Cancelled"
+msgstr "已取消"
+
+#. module: mes_eam
 #: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__cert_no
 msgid "Certificate No."
 msgstr "证书编号"
@@ -260,13 +280,32 @@ msgid "Check Template"
 msgstr "点检模板"
 
 #. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_aging_record__collect_time
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__collect_time
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__collect_time
+msgid "Collection Time"
+msgstr "采集时间"
+
+#. module: mes_eam
 #: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__company_id
 #: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__company_id
 #: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template__company_id
 #: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__company_id
 #: model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__company_id
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_aging_record__company_id
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__company_id
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__company_id
 msgid "Company"
 msgstr "公司"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_sn_wsd_device_reflow_record__company_id
+#: model:ir.model.fields,help:mes_eam.field_sn_wsd_device_wave_record__company_id
+msgid ""
+"Company of the matched equipment ledger. Records pushed by login-free devices"
+" without a matched equipment stay empty (False), i.e. shared across "
+"companies."
+msgstr "匹配设备台账所属的公司。免登录设备推送且未匹配到设备时公司留空（False），即各公司共享。"
 
 #. module: mes_eam
 #: model_terms:ir.ui.view,arch_db:mes_eam.maintenance_request_view_form_inherit_mes_eam
@@ -341,6 +380,11 @@ msgstr "计数器阈值 %(cur)s / %(thr)s"
 #: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__create_uid
 #: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__create_uid
 #: model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__create_uid
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_aging_record__create_uid
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__create_uid
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_zone__create_uid
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__create_uid
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__create_uid
 msgid "Created by"
 msgstr "创建人"
 
@@ -352,6 +396,14 @@ msgstr "创建人"
 #: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__create_date
 #: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__create_date
 #: model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__create_date
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_aging_record__create_date
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__create_date
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_zone__create_date
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__create_date
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__create_date
+#: model_terms:ir.ui.view,arch_db:mes_eam.view_aging_record_list
+#: model_terms:ir.ui.view,arch_db:mes_eam.view_reflow_record_list
+#: model_terms:ir.ui.view,arch_db:mes_eam.view_wave_record_list
 msgid "Created on"
 msgstr "创建时间"
 
@@ -385,13 +437,6 @@ msgstr "日常点检"
 #: model_terms:ir.ui.view,arch_db:mes_eam.maintenance_equipment_view_form_inherit_mes_eam
 msgid "Daily Check Interlock"
 msgstr "日常点检互锁"
-
-#. module: mes_eam
-#: model:ir.module.module,summary:base.module_mes_eam
-msgid ""
-"Daily Check Interlock, Calendar & Counter PM, Breakdown OEE Downtime & Spare"
-" Parts, Calibration Expiry Lock"
-msgstr "日常点检互锁、日历与计数器预防性维护、故障 OEE 停机与备件领用、校准过期锁机"
 
 #. module: mes_eam
 #: model:ir.model.fields.selection,name:mes_eam.selection__maintenance_equipment__eam_state__daily_check_pending
@@ -459,6 +504,18 @@ msgid "Deviation & Notes"
 msgstr "偏差与备注"
 
 #. module: mes_eam
+#: model:ir.ui.menu,name:mes_eam.mes_eam_menu_device_data
+msgid "Device Data Collection"
+msgstr "设备数据采集"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_aging_record__device_sn
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__device_sn
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__device_sn
+msgid "Device SN"
+msgstr "设备 SN"
+
+#. module: mes_eam
 #: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__display_name
 #: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__display_name
 #: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__display_name
@@ -469,11 +526,20 @@ msgstr "偏差与备注"
 #: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__display_name
 #: model:ir.model.fields,field_description:mes_eam.field_maintenance_request__display_name
 #: model:ir.model.fields,field_description:mes_eam.field_mes_test_record__display_name
-#: model:ir.model.fields,field_description:mes_eam.field_mes_unit__display_name
 #: model:ir.model.fields,field_description:mes_eam.field_mrp_workcenter__display_name
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_aging_record__display_name
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__display_name
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_zone__display_name
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__display_name
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__display_name
 #: model:ir.model.fields,field_description:mes_eam.field_stock_picking__display_name
 msgid "Display Name"
 msgstr "显示名称"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__maintenance_request__state__done
+msgid "Done"
+msgstr "已完成"
 
 #. module: mes_eam
 #: model:ir.model.fields.selection,name:mes_eam.selection__eam_calibration_record__state__draft
@@ -559,6 +625,9 @@ msgstr "启用校准证书追踪及过期工位锁机功能。"
 #. module: mes_eam
 #: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__equipment_id
 #: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__equipment_id
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_aging_record__equipment_id
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__equipment_id
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__equipment_id
 #: model:ir.ui.menu,name:mes_eam.mes_eam_menu_equipment
 #: model_terms:ir.ui.view,arch_db:mes_eam.eam_daily_check_view_search
 msgid "Equipment"
@@ -702,8 +771,12 @@ msgstr "有消息"
 #: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__id
 #: model:ir.model.fields,field_description:mes_eam.field_maintenance_request__id
 #: model:ir.model.fields,field_description:mes_eam.field_mes_test_record__id
-#: model:ir.model.fields,field_description:mes_eam.field_mes_unit__id
 #: model:ir.model.fields,field_description:mes_eam.field_mrp_workcenter__id
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_aging_record__id
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__id
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_zone__id
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__id
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__id
 #: model:ir.model.fields,field_description:mes_eam.field_stock_picking__id
 msgid "ID"
 msgstr "ID"
@@ -729,6 +802,11 @@ msgstr "如果勾选，表示有新消息需要您处理。"
 #: model:ir.model.fields,help:mes_eam.field_eam_pm_plan__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "如果勾选，表示部分消息发送失败。"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__maintenance_request__state__in_progress
+msgid "In Progress"
+msgstr "进行中"
 
 #. module: mes_eam
 #: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__value_type
@@ -801,6 +879,11 @@ msgstr "上次 PM 日期"
 #: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__write_uid
 #: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__write_uid
 #: model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__write_uid
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_aging_record__write_uid
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__write_uid
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_zone__write_uid
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__write_uid
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__write_uid
 msgid "Last Updated by"
 msgstr "最后更新人"
 
@@ -812,6 +895,11 @@ msgstr "最后更新人"
 #: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__write_date
 #: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__write_date
 #: model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__write_date
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_aging_record__write_date
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__write_date
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_zone__write_date
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__write_date
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__write_date
 msgid "Last Updated on"
 msgstr "最后更新时间"
 
@@ -851,19 +939,9 @@ msgid "MES EAM Reliability"
 msgstr "MES 设备可靠性指标"
 
 #. module: mes_eam
-#: model:ir.module.module,shortdesc:base.module_mes_eam
-msgid "MES Equipment & Metrology (EAM / TPM)"
-msgstr "MES 设备与计量管理（EAM / TPM）"
-
-#. module: mes_eam
 #: model:ir.model,name:mes_eam.model_mes_test_record
 msgid "MES Equipment Test Record"
 msgstr "MES 设备测试记录"
-
-#. module: mes_eam
-#: model:ir.model,name:mes_eam.model_mes_unit
-msgid "MES Tracked Unit (Panel / PCBA / FG)"
-msgstr "MES 追溯单品（拼板 / PCBA / 成品）"
 
 #. module: mes_eam
 #: model:ir.ui.menu,name:mes_eam.mes_eam_menu_maintenance_request
@@ -898,6 +976,11 @@ msgstr "必检"
 #: code:addons/mes_eam/models/eam_daily_check.py:0
 msgid "Mandatory check item \"%(item)s\" on %(check)s has not been completed."
 msgstr "点检单 %(check)s 上的必检项目“%(item)s”尚未完成。"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__material_specification
+msgid "Material Specification"
+msgstr "规格型号"
 
 #. module: mes_eam
 #: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__max_val
@@ -1042,16 +1125,31 @@ msgid "Night Shift"
 msgstr "夜班"
 
 #. module: mes_eam
+#: model_terms:ir.actions.act_window,help:mes_eam.action_aging_data
+msgid "No aging data yet"
+msgstr "暂无老化数据"
+
+#. module: mes_eam
 #. odoo-python
 #: code:addons/mes_eam/models/maintenance_request.py:0
 msgid "No pending spare parts to issue on request %s."
 msgstr "维护请求 %s 没有待领用的备件。"
 
 #. module: mes_eam
+#: model_terms:ir.actions.act_window,help:mes_eam.action_reflow_data
+msgid "No reflow data yet"
+msgstr "暂无回流焊数据"
+
+#. module: mes_eam
 #. odoo-python
 #: code:addons/mes_eam/models/maintenance_request.py:0
 msgid "No warehouse configured for company %s."
 msgstr "公司 %s 未配置仓库。"
+
+#. module: mes_eam
+#: model_terms:ir.actions.act_window,help:mes_eam.action_wave_data
+msgid "No wave soldering data yet"
+msgstr "暂无波峰焊数据"
 
 #. module: mes_eam
 #: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__note
@@ -1106,6 +1204,16 @@ msgstr "运行计数器"
 #: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__operator_id
 msgid "Operator"
 msgstr "作业员"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_sn_wsd_device_aging_record__equipment_id
+#: model:ir.model.fields,help:mes_eam.field_sn_wsd_device_reflow_record__equipment_id
+#: model:ir.model.fields,help:mes_eam.field_sn_wsd_device_wave_record__equipment_id
+msgid ""
+"Optional EAM ledger entry matched from device_sn (equipment code). The device"
+" code itself is always stored, so packets are never rejected when no "
+"equipment has been created yet."
+msgstr "根据设备 SN（设备编码）匹配的可选 EAM 台账记录。设备编码本身始终保存，因此尚未创建设备时数据包也不会被拒收。"
 
 #. module: mes_eam
 #: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__overdue_grace_counter
@@ -1215,11 +1323,50 @@ msgid "Quantity"
 msgstr "数量"
 
 #. module: mes_eam
-#: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__rating_ids
-#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__rating_ids
-#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__rating_ids
-msgid "Ratings"
-msgstr "评分"
+#: model_terms:ir.actions.act_window,help:mes_eam.action_aging_data
+msgid ""
+"Records appear automatically when aging-room devices push\n"
+"                temperature points to POST /api/device/aging."
+msgstr "老化房设备向 POST /api/device/aging 推送温度点后，记录将自动生成。"
+
+#. module: mes_eam
+#: model_terms:ir.actions.act_window,help:mes_eam.action_reflow_data
+msgid ""
+"Records appear automatically when devices push data to\n"
+"                POST /api/device/reflow."
+msgstr "设备向 POST /api/device/reflow 推送数据后，记录将自动生成。"
+
+#. module: mes_eam
+#: model_terms:ir.actions.act_window,help:mes_eam.action_wave_data
+msgid ""
+"Records appear automatically when devices push data to\n"
+"                POST /api/device/wave."
+msgstr "设备向 POST /api/device/wave 推送数据后，记录将自动生成。"
+
+#. module: mes_eam
+#: model:ir.ui.menu,name:mes_eam.mes_eam_menu_reflow_data
+msgid "Reflow Data"
+msgstr "回流焊数据"
+
+#. module: mes_eam
+#: model:ir.actions.act_window,name:mes_eam.action_reflow_data
+msgid "Reflow Data Collection"
+msgstr "回流焊数据采集"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_zone__reflow_record_id
+msgid "Reflow Record"
+msgstr "回流焊记录"
+
+#. module: mes_eam
+#: model:ir.model,name:mes_eam.model_sn_wsd_device_reflow_record
+msgid "Reflow Soldering Data Record"
+msgstr "回流焊数据记录"
+
+#. module: mes_eam
+#: model:ir.model,name:mes_eam.model_sn_wsd_device_reflow_zone
+msgid "Reflow Soldering Zone Temperature"
+msgstr "回流焊温区温度"
 
 #. module: mes_eam
 #: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__note
@@ -1361,6 +1508,7 @@ msgstr "工位已锁定"
 #: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__state
 #: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__state
 #: model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__state
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_request__state
 msgid "Status"
 msgstr "状态"
 
@@ -1373,6 +1521,21 @@ msgstr "提交点检"
 #: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__checked_at
 msgid "Submitted At"
 msgstr "提交时间"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_aging_record__temperature
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_zone__temperature
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__temperature
+msgid "Temperature"
+msgstr "温度"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__zone_line_ids
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__zone_line_ids
+#: model_terms:ir.ui.view,arch_db:mes_eam.view_reflow_record_form
+#: model_terms:ir.ui.view,arch_db:mes_eam.view_wave_record_form
+msgid "Temperature Data"
+msgstr "温度数据"
 
 #. module: mes_eam
 #: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__template_id
@@ -1388,6 +1551,20 @@ msgstr "模板编码"
 #: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template__name
 msgid "Template Name"
 msgstr "模板名称"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_sn_wsd_device_aging_record__collect_time
+#: model:ir.model.fields,help:mes_eam.field_sn_wsd_device_reflow_record__collect_time
+#: model:ir.model.fields,help:mes_eam.field_sn_wsd_device_wave_record__collect_time
+msgid "Timestamp reported by the device (stored as UTC)."
+msgstr "设备上报的时间戳（以 UTC 存储）。"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.view_aging_record_search
+#: model_terms:ir.ui.view,arch_db:mes_eam.view_reflow_record_search
+#: model_terms:ir.ui.view,arch_db:mes_eam.view_wave_record_search
+msgid "Today"
+msgstr "今天"
 
 #. module: mes_eam
 #: model:ir.model,name:mes_eam.model_stock_picking
@@ -1429,6 +1606,13 @@ msgid "Under preventive maintenance"
 msgstr "预防性维护中"
 
 #. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_eam_spare_part_line__material_specification
+msgid ""
+"Unified material specification / 规格型号 (Kingdee FSpecification), shown beside "
+"the material code wherever a product is used."
+msgstr "统一物料规格 / 规格型号（对应金蝶 FSpecification），在所有引用产品处与物料编码一同显示。"
+
+#. module: mes_eam
 #: model:ir.model.fields,help:mes_eam.field_maintenance_equipment__equipment_code
 msgid "Unique code used by shopfloor terminals and test benches."
 msgstr "车间终端和测试治具使用的唯一编码。"
@@ -1449,6 +1633,45 @@ msgstr "有效"
 #: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__has_measured_val
 msgid "Value Entered"
 msgstr "录入值"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__wave_record_id
+msgid "Wave Record"
+msgstr "波峰焊记录"
+
+#. module: mes_eam
+#: model:ir.ui.menu,name:mes_eam.mes_eam_menu_wave_data
+msgid "Wave Soldering Data"
+msgstr "波峰焊数据"
+
+#. module: mes_eam
+#: model:ir.actions.act_window,name:mes_eam.action_wave_data
+msgid "Wave Soldering Data Collection"
+msgstr "波峰焊数据采集"
+
+#. module: mes_eam
+#: model:ir.model,name:mes_eam.model_sn_wsd_device_wave_record
+msgid "Wave Soldering Data Record"
+msgstr "波峰焊数据记录"
+
+#. module: mes_eam
+#: model:ir.model,name:mes_eam.model_sn_wsd_device_wave_zone
+msgid "Wave Soldering Zone Temperature"
+msgstr "波峰焊温区温度"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__website_message_ids
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__website_message_ids
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__website_message_ids
+msgid "Website Messages"
+msgstr "网站消息"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_eam_calibration_record__website_message_ids
+#: model:ir.model.fields,help:mes_eam.field_eam_daily_check__website_message_ids
+#: model:ir.model.fields,help:mes_eam.field_eam_pm_plan__website_message_ids
+msgid "Website communication history"
+msgstr "网站沟通记录"
 
 #. module: mes_eam
 #: model:ir.model.fields,help:mes_eam.field_eam_pm_plan__lock_on_overdue
@@ -1483,6 +1706,24 @@ msgid "Work center or station interlocked with this equipment."
 msgstr "与此设备互锁的工作中心或工位。"
 
 #. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_zone__zone_name
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__zone_name
+msgid "Zone"
+msgstr "温区"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__zone_count
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__zone_count
+msgid "Zone Count"
+msgstr "温区数量"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.view_reflow_record_list
+#: model_terms:ir.ui.view,arch_db:mes_eam.view_wave_record_list
+msgid "Zones"
+msgstr "温区数据"
+
+#. module: mes_eam
 #. odoo-python
 #: code:addons/mes_eam/models/eam_pm_plan.py:0
 msgid "[PM] %(plan)s - %(eq)s"
@@ -1510,8 +1751,3 @@ msgstr "维保申请 ID"
 #: code:addons/mes_eam/models/maintenance_equipment.py:0
 msgid "equipment_id"
 msgstr "设备 ID"
-
-#. module: mes_eam
-#: model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__material_specification
-msgid "Material Specification"
-msgstr "规格型号"

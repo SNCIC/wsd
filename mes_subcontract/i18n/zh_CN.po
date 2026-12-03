@@ -1,13 +1,13 @@
 # Translation of Odoo Server.
 # This file contains the translation of the following modules:
-# 	* mes_subcontract
+#  	* mes_subcontract
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 20.0\n"
+"Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 23:18+0000\n"
-"PO-Revision-Date: 2026-11-27 23:18+0000\n"
+"POT-Creation-Date: 2026-12-03 11:33+0000\n"
+"PO-Revision-Date: 2026-12-03 11:33+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: zh_CN\n"
@@ -344,13 +344,6 @@ msgid "Draft"
 msgstr "草稿"
 
 #. module: mes_subcontract
-#: model:ir.module.module,summary:base.module_mes_subcontract
-msgid ""
-"Electronics MES Subcontracting: Virtual Location Reel Ledger, Receipt IQC "
-"Gate, BOM Loss Backflush & Statements"
-msgstr "电子 MES 委外管理：虚拟库位料盘台账、收货 IQC 门禁、BOM 损耗倒冲与对账单"
-
-#. module: mes_subcontract
 #: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush_line__excess_deduction_amount
 #: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement_line__deduction_amount
 msgid "Excess Deduction"
@@ -558,11 +551,6 @@ msgid "MES Subcontract Reel Tracking"
 msgstr "MES 委外料盘追踪"
 
 #. module: mes_subcontract
-#: model:ir.module.module,shortdesc:base.module_mes_subcontract
-msgid "MES Subcontracting Management"
-msgstr "MES 委外加工管理"
-
-#. module: mes_subcontract
 #: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_statement_view_form
 msgid "Mark Settled"
 msgstr "标记为已结算"
@@ -578,6 +566,14 @@ msgstr "将入库调拨单标记为委外收货，以触发 MES IQC 检验与倒
 #: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_statement_view_form
 msgid "Material & Output Summary"
 msgstr "物料与产出汇总"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__material_specification
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush_line__material_specification
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__material_specification
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement_line__material_specification
+msgid "Material Specification"
+msgstr "规格型号"
 
 #. module: mes_subcontract
 #: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__message_has_error
@@ -691,8 +687,8 @@ msgstr "可选启用：在 MES 委外商料盘台账中自动追踪已发出的�
 #: model:ir.model.fields,help:mes_subcontract.field_res_partner__mes_subcon_iqc_required
 #: model:ir.model.fields,help:mes_subcontract.field_res_users__mes_subcon_iqc_required
 msgid ""
-"Opt-in: automatically trigger IQC inspection and block putaway on "
-"subcontract receipts."
+"Opt-in: automatically trigger IQC inspection and block putaway on subcontract"
+" receipts."
 msgstr "可选启用：委外收货时自动触发 IQC 检验并拦截入库。"
 
 #. module: mes_subcontract
@@ -763,13 +759,6 @@ msgstr "QMS 统一质量检验单"
 #: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_reel_view_form
 msgid "Quantities & Loss Tracking"
 msgstr "数量与损耗追踪"
-
-#. module: mes_subcontract
-#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__rating_ids
-#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__rating_ids
-#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__rating_ids
-msgid "Ratings"
-msgstr "评分"
 
 #. module: mes_subcontract
 #: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__picking_id
@@ -1185,6 +1174,16 @@ msgid "Trigger Subcon IQC"
 msgstr "触发委外 IQC"
 
 #. module: mes_subcontract
+#: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_backflush__material_specification
+#: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_backflush_line__material_specification
+#: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_reel__material_specification
+#: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_statement_line__material_specification
+msgid ""
+"Unified material specification / 规格型号 (Kingdee FSpecification), shown beside "
+"the material code wherever a product is used."
+msgstr "统一物料规格 / 规格型号（对应金蝶 FSpecification），在所有引用产品处与物料编码一同显示。"
+
+#. module: mes_subcontract
 #: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_reel__reel_code
 msgid "Unique reel or batch identifier sent to the subcontractor."
 msgstr "发往委外商的唯一料盘或批次标识。"
@@ -1206,9 +1205,15 @@ msgid "View Reel Ledger"
 msgstr "查看料盘台账"
 
 #. module: mes_subcontract
-#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__material_specification
-#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush_line__material_specification
-#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__material_specification
-#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement_line__material_specification
-msgid "Material Specification"
-msgstr "规格型号"
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__website_message_ids
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__website_message_ids
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__website_message_ids
+msgid "Website Messages"
+msgstr "网站消息"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_backflush__website_message_ids
+#: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_reel__website_message_ids
+#: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_statement__website_message_ids
+msgid "Website communication history"
+msgstr "网站沟通记录"

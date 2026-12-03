@@ -1,13 +1,13 @@
 # Translation of Odoo Server.
 # This file contains the translation of the following modules:
-# 	* mes_barcode_label
+#  	* mes_barcode_label
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 20.0\n"
+"Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 23:18+0000\n"
-"PO-Revision-Date: 2026-11-27 23:18+0000\n"
+"POT-Creation-Date: 2026-12-03 11:33+0000\n"
+"PO-Revision-Date: 2026-12-03 11:33+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: zh_CN\n"
@@ -87,11 +87,6 @@ msgid "Activity Exception Decoration"
 msgstr "活动异常标识"
 
 #. module: mes_barcode_label
-#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__activity_plans_ids
-msgid "Activity Plans"
-msgstr "活动计划"
-
-#. module: mes_barcode_label
 #: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__activity_state
 msgid "Activity State"
 msgstr "活动状态"
@@ -112,8 +107,8 @@ msgstr "分配数量必须至少为 1。"
 #: code:addons/mes_barcode_label/models/mes_label_template.py:0
 msgid ""
 "Anti-reprint block: barcode %(code)s (scene: %(scene)s) was already printed "
-"%(cnt)s time(s). Submit a reprint request with a reason and obtain "
-"supervisor approval first."
+"%(cnt)s time(s). Submit a reprint request with a reason and obtain supervisor"
+" approval first."
 msgstr "防重打拦截：条码 %(code)s（场景：%(scene)s）已打印 %(cnt)s 次。请先填写补打原因提交补打申请并获得主管审批。"
 
 #. module: mes_barcode_label
@@ -267,9 +262,31 @@ msgid "Bound Unit"
 msgstr "绑定单品"
 
 #. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_sn_pool.py:0
+msgid "Bound from SN Pool %s"
+msgstr "绑定自序列号池 %s"
+
+#. module: mes_barcode_label
 #: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_sn_pool__pool_type__box
 msgid "Box / Carton Code"
 msgstr "箱码 / 外箱号"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_label_template.py:0
+msgid ""
+"Bridged WSD label template \"%(code)s\" was not found among the active "
+"sn.label.template records (matched by name)."
+msgstr "在生效的 sn.label.template 记录中未找到桥接的 WSD 标签模板“%(code)s”（按名称匹配）。"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_label_template.py:0
+msgid ""
+"Bridged WSD label template \"%(template)s\" renders records of model "
+"%(model)s, which does not match the printed unit / package / lot record."
+msgstr "桥接的 WSD 标签模板“%(template)s”渲染的数据模型为 %(model)s，与当前打印的单品 / 包装 / 批次记录不匹配。"
 
 #. module: mes_barcode_label
 #: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_sn_pool_view_form
@@ -432,13 +449,6 @@ msgid "Dynamic Barcode Rules"
 msgstr "动态条码规则"
 
 #. module: mes_barcode_label
-#: model:ir.module.module,summary:base.module_mes_barcode_label
-msgid ""
-"Dynamic Barcode Rules, External SN Pool, ZPL/QWeb Dual-Engine Labels & Anti-"
-"Reprint Approval"
-msgstr "动态条码规则、外部序列号池、ZPL/QWeb 双引擎标签及防重打审批"
-
-#. module: mes_barcode_label
 #: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_template__enforce_unique_print
 msgid "Enforce Anti-Reprint Control"
 msgstr "启用防重打管控"
@@ -493,6 +503,11 @@ msgstr "关注者"
 #: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__message_partner_ids
 msgid "Followers (Partners)"
 msgstr "关注者（合作伙伴）"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,help:mes_barcode_label.field_mes_sn_pool__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Font Awesome 图标，例如 fa-tasks"
 
 #. module: mes_barcode_label
 #: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_sn_pool_view_form
@@ -570,8 +585,7 @@ msgstr "如果勾选，表示部分消息发送失败。"
 
 #. module: mes_barcode_label
 #: model:ir.model.fields,help:mes_barcode_label.field_mes_label_template__partner_id
-msgid ""
-"If set, takes priority over product-level and global default templates."
+msgid "If set, takes priority over product-level and global default templates."
 msgstr "若已设置，将优先于产品级和全局默认模板生效。"
 
 #. module: mes_barcode_label
@@ -698,8 +712,8 @@ msgstr "最后更新时间"
 #. module: mes_barcode_label
 #: model:ir.model.fields,help:mes_barcode_label.field_mes_barcode_rule_segment__value
 msgid ""
-"Literal text for Fixed segment, or fallback code when Product/Partner code "
-"is empty."
+"Literal text for Fixed segment, or fallback code when Product/Partner code is"
+" empty."
 msgstr "固定分段的字面文本，或产品/合作伙伴编码为空时的兜底编码。"
 
 #. module: mes_barcode_label
@@ -747,11 +761,6 @@ msgid "MAC Address"
 msgstr "MAC 地址"
 
 #. module: mes_barcode_label
-#: model:ir.module.module,shortdesc:base.module_mes_barcode_label
-msgid "MES Barcode & Label Center"
-msgstr "MES 条码与标签中心"
-
-#. module: mes_barcode_label
 #: model:ir.model,name:mes_barcode_label.model_mes_barcode_rule_segment
 msgid "MES Barcode Rule Segment"
 msgstr "MES 条码规则分段"
@@ -793,8 +802,8 @@ msgstr "MES 序列号池条目"
 
 #. module: mes_barcode_label
 #: model:ir.model,name:mes_barcode_label.model_mes_unit
-msgid "MES Tracked Unit (Panel / PCBA / FG)"
-msgstr "MES 追溯单品（拼板 / PCBA / 成品）"
+msgid "MES Tracked Unit / Container (Panel / PCBA / FG / Lot)"
+msgstr "MES 追踪单品 / 容器（拼板 / PCBA / 成品 / 批次）"
 
 #. module: mes_barcode_label
 #: model_terms:ir.ui.view,arch_db:mes_barcode_label.report_mes_label_document
@@ -808,9 +817,12 @@ msgid "Manufacturing Order"
 msgstr "制造订单"
 
 #. module: mes_barcode_label
-#: model:ir.model.fields,help:mes_barcode_label.field_mes_sn_pool__activity_type_icon
-msgid "Material Symbols icon e.g. checklist"
-msgstr "Material Symbols 图标，例如 checklist"
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule__material_specification
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_template__material_specification
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__material_specification
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool_line__material_specification
+msgid "Material Specification"
+msgstr "规格型号"
 
 #. module: mes_barcode_label
 #: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__message_has_error
@@ -838,11 +850,6 @@ msgstr "我的活动截止日期"
 #: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_barcode_rule__reset_period__none
 msgid "Never Reset"
 msgstr "永不重置"
-
-#. module: mes_barcode_label
-#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__activity_calendar_event_id
-msgid "Next Activity Calendar Event"
-msgstr "下一活动日历事件"
 
 #. module: mes_barcode_label
 #: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__activity_date_deadline
@@ -943,6 +950,12 @@ msgstr "仅待审批的补打申请可批准（当前状态：%s）。"
 #: code:addons/mes_barcode_label/models/mes_label_print_log.py:0
 msgid "Only pending reprint requests can be rejected (current state: %s)."
 msgstr "仅待审批的补打申请可驳回（当前状态：%s）。"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,help:mes_barcode_label.field_mes_label_template__sn_label_template_code
+msgid ""
+"Optional code matching sn.label.template when sn_wsd_label is installed."
+msgstr "可选编码，安装 sn_wsd_label 后用于匹配 sn.label.template。"
 
 #. module: mes_barcode_label
 #: model:ir.model.fields,help:mes_barcode_label.field_mes_label_template__qweb_report_id
@@ -1113,12 +1126,6 @@ msgid "Quick Import SNs"
 msgstr "快速导入序列号"
 
 #. module: mes_barcode_label
-#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__rating_ids
-#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__rating_ids
-msgid "Ratings"
-msgstr "评分"
-
-#. module: mes_barcode_label
 #: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_label_print_log_view_form
 msgid "Reject Reprint"
 msgstr "驳回补打"
@@ -1148,6 +1155,11 @@ msgstr "渲染后的 ZPL 输出"
 #: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_label_print_log_view_form
 msgid "Reprint & Approval Audit"
 msgstr "补打与审批审计"
+
+#. module: mes_barcode_label
+#: model:ir.ui.menu,name:mes_barcode_label.mes_barcode_label_menu_print_log
+msgid "Reprint Approval & Audit"
+msgstr "补打审批与审计"
 
 #. module: mes_barcode_label
 #: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__reprint_reason
@@ -1219,6 +1231,11 @@ msgstr "短信发送错误"
 #: code:addons/mes_barcode_label/models/mes_sn_pool.py:0
 msgid "SN %s is already bound and cannot be reused."
 msgstr "序列号 %s 已绑定，无法重复使用。"
+
+#. module: mes_barcode_label
+#: model:ir.ui.menu,name:mes_barcode_label.mes_barcode_label_menu_root
+msgid "SN & Barcode Governance"
+msgstr "SN 与条码治理"
 
 #. module: mes_barcode_label
 #. odoo-python
@@ -1296,6 +1313,11 @@ msgid "Serial numbers already exist in SN pools: %s"
 msgstr "序列号已存在于号码池中：%s"
 
 #. module: mes_barcode_label
+#: model_terms:ir.ui.view,arch_db:mes_barcode_label.report_mes_label_document
+msgid "Specification"
+msgstr "规格型号"
+
+#. module: mes_barcode_label
 #. odoo-python
 #: code:addons/mes_barcode_label/models/mes_sn_pool.py:0
 msgid "Start number cannot be greater than end number."
@@ -1364,6 +1386,16 @@ msgid "Type of the exception activity on record."
 msgstr "记录中的异常活动类型。"
 
 #. module: mes_barcode_label
+#: model:ir.model.fields,help:mes_barcode_label.field_mes_barcode_rule__material_specification
+#: model:ir.model.fields,help:mes_barcode_label.field_mes_label_template__material_specification
+#: model:ir.model.fields,help:mes_barcode_label.field_mes_sn_pool__material_specification
+#: model:ir.model.fields,help:mes_barcode_label.field_mes_sn_pool_line__material_specification
+msgid ""
+"Unified material specification / 规格型号 (Kingdee FSpecification), shown beside "
+"the material code wherever a product is used."
+msgstr "统一物料规格 / 规格型号（对应金蝶 FSpecification），在所有引用产品处与物料编码一同显示。"
+
+#. module: mes_barcode_label
 #. odoo-python
 #: code:addons/mes_barcode_label/models/mes_sn_pool.py:0
 msgid "Unit %(unit)s is already bound to external SN %(ext)s."
@@ -1373,6 +1405,12 @@ msgstr "单品 %(unit)s 已绑定外部序列号 %(ext)s。"
 #: model_terms:ir.ui.view,arch_db:mes_barcode_label.report_mes_label_document
 msgid "Unit SN"
 msgstr "单品序列号"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_label_template.py:0
+msgid "Unknown bridged label output format: %s"
+msgstr "未知的桥接标签输出格式：%s"
 
 #. module: mes_barcode_label
 #: model:ir.model.fields,help:mes_barcode_label.field_mes_label_template__zpl_body
@@ -1401,6 +1439,29 @@ msgstr "作废原因"
 #: code:addons/mes_barcode_label/models/mes_sn_pool.py:0
 msgid "Voided by operator"
 msgstr "操作员作废"
+
+#. module: mes_barcode_label
+#. odoo-python
+#: code:addons/mes_barcode_label/models/mes_unit_package_ext.py:0
+msgid "Voided during controlled nameplate unbind"
+msgstr "受控解绑铭牌时作废"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_template__sn_label_template_code
+msgid "WSD Label Template Code"
+msgstr "WSD 标签模板编码"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__website_message_ids
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__website_message_ids
+msgid "Website Messages"
+msgstr "网站消息"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,help:mes_barcode_label.field_mes_label_print_log__website_message_ids
+#: model:ir.model.fields,help:mes_barcode_label.field_mes_sn_pool__website_message_ids
+msgid "Website communication history"
+msgstr "网站沟通记录"
 
 #. module: mes_barcode_label
 #: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_barcode_rule__reset_period__weekly
@@ -1505,11 +1566,3 @@ msgstr "例如：PCBA 内部序列号规则"
 #: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_label_template_view_form
 msgid "e.g. Standard ZPL Nameplate 50x30mm"
 msgstr "例如：标准 ZPL 铭牌 50x30mm"
-
-#. module: mes_barcode_label
-#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule__material_specification
-#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_template__material_specification
-#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__material_specification
-#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool_line__material_specification
-msgid "Material Specification"
-msgstr "规格型号"

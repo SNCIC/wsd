@@ -1,13 +1,13 @@
 # Translation of Odoo Server.
 # This file contains the translation of the following modules:
-# 	* mes_smt
+#  	* mes_smt
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 20.0\n"
+"Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 23:18+0000\n"
-"PO-Revision-Date: 2026-11-27 23:18+0000\n"
+"POT-Creation-Date: 2026-12-03 11:33+0000\n"
+"PO-Revision-Date: 2026-12-03 11:33+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: zh_CN\n"
@@ -15,6 +15,18 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.xml:0
+msgid "1. Slot No."
+msgstr "1. 站位号"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.xml:0
+msgid "2. Scan Reel / Lot Barcode"
+msgstr "2. 扫描料盘 / 批次条码"
 
 #. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_log__tension_values
@@ -54,6 +66,18 @@ msgstr "启用"
 #: model:ir.model.fields,field_description:mes_smt.field_mes_carrier_binding__is_active
 msgid "Active Binding"
 msgstr "当前绑定"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.xml:0
+msgid "Active SMT Program"
+msgstr "已启用 SMT 程序"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.xml:0
+msgid "Active Station Feeds"
+msgstr "工位当前在用料盘"
 
 #. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_station_feed__is_active
@@ -136,6 +160,12 @@ msgstr "烘烤中"
 #: model:ir.model.fields.selection,name:mes_smt.selection__mrp_bom_line__feed_mode__batch
 msgid "Batch / Bag (DIP)"
 msgstr "批次 / 散装袋 (DIP)"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.js:0
+msgid "Batch traceability window closed."
+msgstr "批次追溯窗口已关闭。"
 
 #. module: mes_smt
 #: model:ir.model,name:mes_smt.model_mrp_bom
@@ -325,6 +355,12 @@ msgid "DIP Batch / Bag"
 msgstr "DIP 批次 / 散装袋"
 
 #. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.xml:0
+msgid "DIP Batch Load"
+msgstr "DIP 批次上料"
+
+#. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_smt_slot__designators
 msgid "Designators"
 msgstr "位号"
@@ -339,9 +375,9 @@ msgstr "位号"
 #: model:ir.model.fields,field_description:mes_smt.field_mes_station_feed__display_name
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling__display_name
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_log__display_name
-#: model:ir.model.fields,field_description:mes_smt.field_mes_unit__display_name
 #: model:ir.model.fields,field_description:mes_smt.field_mrp_bom__display_name
 #: model:ir.model.fields,field_description:mes_smt.field_mrp_bom_line__display_name
+#: model:ir.model.fields,field_description:mes_smt.field_mrp_workcenter__display_name
 #: model:ir.model.fields,field_description:mes_smt.field_product_template__display_name
 #: model:ir.model.fields,field_description:mes_smt.field_stock_lot__display_name
 msgid "Display Name"
@@ -361,6 +397,12 @@ msgstr "防潮箱中（已暂停计时）"
 #: model:ir.model.constraint,message:mes_smt.constraint_mes_msl_rule_msl_level_uniq
 msgid "Each MSL level can only have one rule."
 msgstr "每个 MSL 等级只能配置一条规则。"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.xml:0
+msgid "Empty"
+msgstr "未上料"
 
 #. module: mes_smt
 #: model:ir.model.fields.selection,name:mes_smt.selection__stock_lot__paste_state__exhausted
@@ -389,6 +431,12 @@ msgid "Feeder Barcode"
 msgstr "飞达条码"
 
 #. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.xml:0
+msgid "Feeder Barcode (Opt.)"
+msgstr "飞达条码（可选）"
+
+#. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_station_feed__slot_id
 msgid "Feeder Slot"
 msgstr "飞达站位"
@@ -403,6 +451,12 @@ msgstr "飞达站位"
 #: model:ir.model.fields,field_description:mes_smt.field_mes_smt_slot__feeder_type
 msgid "Feeder Type"
 msgstr "飞达类型"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.js:0
+msgid "Feeder poka-yoke, MSD check & unload"
+msgstr "料站防错料连扫、MSD 校验与一键下料"
 
 #. module: mes_smt
 #: model:ir.model.constraint,message:mes_smt.constraint_mes_smt_slot_program_slot_uniq
@@ -472,9 +526,9 @@ msgstr "湿度 (%RH)"
 #: model:ir.model.fields,field_description:mes_smt.field_mes_station_feed__id
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling__id
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_log__id
-#: model:ir.model.fields,field_description:mes_smt.field_mes_unit__id
 #: model:ir.model.fields,field_description:mes_smt.field_mrp_bom__id
 #: model:ir.model.fields,field_description:mes_smt.field_mrp_bom_line__id
+#: model:ir.model.fields,field_description:mes_smt.field_mrp_workcenter__id
 #: model:ir.model.fields,field_description:mes_smt.field_product_template__id
 #: model:ir.model.fields,field_description:mes_smt.field_stock_lot__id
 msgid "ID"
@@ -540,8 +594,8 @@ msgstr "锡膏 %(lot)s 搅拌时间不足：已搅拌 %(elapsed).1f 分钟，最
 #. odoo-python
 #: code:addons/mes_smt/models/stock_lot.py:0
 msgid ""
-"Insufficient thawing time for paste %(lot)s: %(elapsed).2fh elapsed, minimum"
-" %(min)sh required."
+"Insufficient thawing time for paste %(lot)s: %(elapsed).2fh elapsed, minimum "
+"%(min)sh required."
 msgstr "锡膏 %(lot)s 回温时间不足：已回温 %(elapsed).2f 小时，最少需要 %(min)s 小时。"
 
 #. module: mes_smt
@@ -561,6 +615,24 @@ msgstr "是否为锡膏 / 红胶"
 #: model:ir.model.fields,field_description:mes_smt.field_mrp_bom_line__is_key_component
 msgid "Key Component (SN Trace)"
 msgstr "关键件（SN 追溯）"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.js:0
+msgid "LOAD BLOCKED - %s"
+msgstr "上料被拦截 - %s"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.js:0
+msgid "LOADED - %s"
+msgstr "已上料 - %s"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.js:0
+msgid "LOADED - Slot %(slot)s / %(lot)s"
+msgstr "已上料 - 站位 %(slot)s / %(lot)s"
 
 #. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_carrier_binding__write_uid
@@ -595,14 +667,32 @@ msgid "Line-Side Floor Stock"
 msgstr "线边散料库存"
 
 #. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.xml:0
+msgid "Load"
+msgstr "上料"
+
+#. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_station_feed__operator_id
 msgid "Load Operator"
 msgstr "上料操作员"
 
 #. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.xml:0
+msgid "Loaded"
+msgstr "已上料"
+
+#. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_station_feed__loaded_at
 msgid "Loaded At"
 msgstr "上料时间"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.js:0
+msgid "Lock station & program, then scan slot and reel barcode continuously."
+msgstr "选定工位与程序后，循环扫描站位号与料盘条码即可连续上料。"
 
 #. module: mes_smt
 #. odoo-python
@@ -642,11 +732,6 @@ msgid "MES MSD Exposure / Dry Cabinet / Baking Log"
 msgstr "MES MSD 暴露 / 防潮箱 / 烘烤日志"
 
 #. module: mes_smt
-#: model:ir.module.module,shortdesc:base.module_mes_smt
-msgid "MES SMT & Material Control"
-msgstr "MES SMT 与物料管控"
-
-#. module: mes_smt
 #: model:ir.model,name:mes_smt.model_mes_smt_slot
 msgid "MES SMT Feeder Slot"
 msgstr "MES SMT 飞达站位"
@@ -670,11 +755,6 @@ msgstr "MES 工装治具与载具主数据（钢网 / 刮刀 / 载具 / 过炉�
 #: model:ir.model,name:mes_smt.model_mes_tooling_log
 msgid "MES Tooling Inspection / Cleaning / Maintenance Log"
 msgstr "MES 工装治具检验 / 清洗 / 保养日志"
-
-#. module: mes_smt
-#: model:ir.model,name:mes_smt.model_mes_unit
-msgid "MES Tracked Unit (Panel / PCBA / FG)"
-msgstr "MES 追溯单品（拼板 / PCBA / 成品）"
 
 #. module: mes_smt
 #: model:ir.model,name:mes_smt.model_mes_station_feed
@@ -736,8 +816,8 @@ msgstr "MSD 状态"
 #. odoo-python
 #: code:addons/mes_smt/models/stock_lot.py:0
 msgid ""
-"MSD lot %(lot)s (MSL-%(msl)s) cannot be used in state \"%(state)s\". Must be"
-" unpacked/exposed with valid floor life."
+"MSD lot %(lot)s (MSL-%(msl)s) cannot be used in state \"%(state)s\". Must be "
+"unpacked/exposed with valid floor life."
 msgstr ""
 "MSD 批次 %(lot)s (MSL-%(msl)s) 处于“%(state)s”状态，无法使用。必须处于已拆封/暴露且车间寿命有效的状态。"
 
@@ -745,8 +825,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/mes_smt/models/stock_lot.py:0
 msgid ""
-"MSD lot %(lot)s (MSL-%(msl)s) floor life has expired and is locked. Baking "
-"is required."
+"MSD lot %(lot)s (MSL-%(msl)s) floor life has expired and is locked. Baking is"
+" required."
 msgstr "MSD 批次 %(lot)s (MSL-%(msl)s) 车间寿命已超期并被锁定，需要进行烘烤。"
 
 #. module: mes_smt
@@ -759,8 +839,8 @@ msgstr "MSD 批次 %(lot)s 无法从 %(state)s 状态开始烘烤。"
 #. odoo-python
 #: code:addons/mes_smt/models/stock_lot.py:0
 msgid ""
-"MSD lot %(lot)s has reached max bake count (%(count)s/%(max)s). Evaluate for"
-" scrap."
+"MSD lot %(lot)s has reached max bake count (%(count)s/%(max)s). Evaluate for "
+"scrap."
 msgstr "MSD 批次 %(lot)s 已达到最大烘烤次数 (%(count)s/%(max)s)，请评估是否报废。"
 
 #. module: mes_smt
@@ -905,11 +985,19 @@ msgid ""
 msgstr "同一供应商批次下所有料盘共用的原厂周期码 (Date Code) / 批次号。"
 
 #. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.xml:0
 #: model:ir.model.fields,field_description:mes_smt.field_mes_paste_log__mo_id
 #: model:ir.model.fields,field_description:mes_smt.field_mes_station_feed__mo_id
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_log__mo_id
 msgid "Manufacturing Order"
 msgstr "制造订单"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_station_feed.py:0
+msgid "Manufacturing Order \"%s\" not found."
+msgstr "未找到制造订单“%s”。"
 
 #. module: mes_smt
 #: model:ir.model.fields,help:mes_smt.field_product_product__is_solder_paste
@@ -931,9 +1019,25 @@ msgid "Material Product"
 msgstr "物料产品"
 
 #. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mes_smt_program__material_specification
+#: model:ir.model.fields,field_description:mes_smt.field_mes_smt_slot__material_specification
+#: model:ir.model.fields,field_description:mes_smt.field_mes_station_feed__material_specification
+#: model:ir.model.fields,field_description:mes_smt.field_mrp_bom__material_specification
+#: model:ir.model.fields,field_description:mes_smt.field_mrp_bom_line__material_specification
+#: model:ir.model.fields,field_description:mes_smt.field_stock_lot__material_specification
+msgid "Material Specification"
+msgstr "规格型号"
+
+#. module: mes_smt
 #: model:ir.model.fields,help:mes_smt.field_mrp_bom_line__feed_mode
 msgid "Material feeding and traceability mode at shopfloor stations."
 msgstr "车间工位的上料与追溯模式。"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.js:0
+msgid "Material load poka-yoke rejected the scan."
+msgstr "物料上料防错校验拒绝了此次扫码。"
 
 #. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_msl_rule__max_bake_count
@@ -968,8 +1072,7 @@ msgstr "最长回温时长（小时）"
 #. module: mes_smt
 #: model:ir.model.fields,help:mes_smt.field_mes_msl_rule__max_bake_count
 msgid ""
-"Maximum baking cycles allowed before mandatory scrap review (oxidation "
-"risk)."
+"Maximum baking cycles allowed before mandatory scrap review (oxidation risk)."
 msgstr "触发强制报废评审前允许的最大烘烤次数（存在氧化风险）。"
 
 #. module: mes_smt
@@ -980,8 +1083,7 @@ msgstr "最大生命周期印刷次数或过炉次数；0 表示无限制。"
 #. module: mes_smt
 #: model:ir.model.fields,help:mes_smt.field_mes_tooling__capacity
 msgid ""
-"Maximum number of boards/units that can be bound to a Type B carrier at "
-"once."
+"Maximum number of boards/units that can be bound to a Type B carrier at once."
 msgstr "B 类载具单次可同时绑定的最大单板/单品数量。"
 
 #. module: mes_smt
@@ -1020,6 +1122,18 @@ msgstr "最短回温时长（小时）"
 #: model:ir.model.fields,help:mes_smt.field_mes_msl_rule__bake_hours
 msgid "Minimum baking hours required to reset floor life."
 msgstr "重置车间寿命所需的最短烘烤时长（小时）。"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.js:0
+msgid "Missing Input"
+msgstr "缺少输入"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.js:0
+msgid "Missing Slot or Program"
+msgstr "缺少站位号或贴片程序"
 
 #. module: mes_smt
 #: model:ir.model.fields.selection,name:mes_smt.selection__mes_paste_log__action__mix_end
@@ -1073,6 +1187,12 @@ msgstr "未找到产品 %s 的物料清单。"
 #: code:addons/mes_smt/models/stock_lot.py:0
 msgid "No MSL rule configured for level %s."
 msgstr "未为等级 %s 配置 MSL 规则。"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.xml:0
+msgid "No active material loaded on this station."
+msgstr "该工位当前没有生效的上料记录。"
 
 #. module: mes_smt
 #: model:ir.model.fields.selection,name:mes_smt.selection__product_template__msl_level__none
@@ -1198,8 +1318,8 @@ msgstr "锡膏 %(lot)s 超出最大回温次数 (%(count)s/%(max)s)。"
 #. odoo-python
 #: code:addons/mes_smt/models/stock_lot.py:0
 msgid ""
-"Paste %(lot)s exceeded maximum thaw time (%(elapsed).2fh > %(max)sh) and has"
-" been locked/scrapped."
+"Paste %(lot)s exceeded maximum thaw time (%(elapsed).2fh > %(max)sh) and has "
+"been locked/scrapped."
 msgstr "锡膏 %(lot)s 超出最长回温时间 (%(elapsed).2f 小时 > %(max)s 小时)，已被锁定/报废。"
 
 #. module: mes_smt
@@ -1281,15 +1401,21 @@ msgid "Program Name"
 msgstr "程序名称"
 
 #. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.xml:0
+msgid "Program Slot Coverage"
+msgstr "程序站位上料进度"
+
+#. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_smt_slot__qty_per_board
 msgid "Qty per Board"
 msgstr "单板用量"
 
 #. module: mes_smt
-#: model:ir.model.fields,field_description:mes_smt.field_mes_smt_program__rating_ids
-#: model:ir.model.fields,field_description:mes_smt.field_mes_tooling__rating_ids
-msgid "Ratings"
-msgstr "评分"
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.js:0
+msgid "Ready for Material Load"
+msgstr "准备扫码上料"
 
 #. module: mes_smt
 #: model_terms:ir.ui.view,arch_db:mes_smt.mes_tooling_view_form
@@ -1300,6 +1426,12 @@ msgstr "记录清洗"
 #: model:ir.model.fields,field_description:mes_smt.field_mes_station_feed__lot_id
 msgid "Reel / Batch / Paste Lot"
 msgstr "料盘 / 批次 / 锡膏批号"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_station_feed.py:0
+msgid "Reel / Lot barcode \"%s\" not found."
+msgstr "未找到料盘 / 批次条码“%s”。"
 
 #. module: mes_smt
 #: model:ir.model.fields.selection,name:mes_smt.selection__stock_lot__paste_state__refrigerated
@@ -1345,6 +1477,12 @@ msgid "SMT & Material Control"
 msgstr "SMT 与物料管控"
 
 #. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.js:0
+msgid "SMT / DIP Load"
+msgstr "SMT / DIP 上料"
+
+#. module: mes_smt
 #: model:ir.model.fields.selection,name:mes_smt.selection__mes_smt_program__mount_side__bot
 #: model:ir.model.fields.selection,name:mes_smt.selection__mes_tooling__mount_side__bot
 #: model:ir.model.fields.selection,name:mes_smt.selection__mrp_bom_line__mount_side__bot
@@ -1355,13 +1493,6 @@ msgstr "SMT 反面 (B面)"
 #: model:ir.model.fields.selection,name:mes_smt.selection__mes_tooling__tooling_type__smt_carrier
 msgid "SMT Carrier"
 msgstr "SMT 载具"
-
-#. module: mes_smt
-#: model:ir.module.module,summary:base.module_mes_smt
-msgid ""
-"SMT Double-Side BOM, Feeder Table Poka-Yoke, Station Feed Traceability, "
-"Solder Paste, MSD & Tooling Control"
-msgstr "SMT 双面 BOM、飞达站位防错、工位上料追溯、锡膏、MSD 及工装治具管控"
 
 #. module: mes_smt
 #: model_terms:ir.ui.view,arch_db:mes_smt.mes_smt_program_view_form
@@ -1382,10 +1513,22 @@ msgid "SMT Program"
 msgstr "SMT 程序"
 
 #. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_station_feed.py:0
+msgid "SMT Program \"%s\" not found."
+msgstr "未找到 SMT 程序“%s”。"
+
+#. module: mes_smt
 #: model:ir.model.fields.selection,name:mes_smt.selection__mes_station_feed__feed_mode__reel
 #: model:ir.model.fields.selection,name:mes_smt.selection__mrp_bom_line__feed_mode__reel
 msgid "SMT Reel"
 msgstr "SMT 料盘"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.xml:0
+msgid "SMT Reel Load"
+msgstr "SMT 料盘上料"
 
 #. module: mes_smt
 #: model:ir.model.fields.selection,name:mes_smt.selection__mes_smt_program__mount_side__top
@@ -1397,8 +1540,7 @@ msgstr "SMT 正面 (A面)"
 #. module: mes_smt
 #. odoo-python
 #: code:addons/mes_smt/models/mes_smt_program.py:0
-msgid ""
-"SMT program %(prog)s (%(side)s) is missing BOM components: %(missing)s."
+msgid "SMT program %(prog)s (%(side)s) is missing BOM components: %(missing)s."
 msgstr "SMT 程序 %(prog)s (%(side)s) 缺少 BOM 元器件：%(missing)s。"
 
 #. module: mes_smt
@@ -1427,6 +1569,24 @@ msgid "SMT program code and version must be unique per company."
 msgstr "每家公司的 SMT 程序编码和版本组合必须唯一。"
 
 #. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.xml:0
+msgid "Scan DIP Batch / Bag Barcode"
+msgstr "扫码 DIP 批次 / 袋装条码"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_station_feed_view_form
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_station_feed_view_list
+msgid "Scan Load (PDA)"
+msgstr "扫码上料 (PDA)"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.xml:0
+msgid "Scan reel or lot barcode and press Enter..."
+msgstr "扫描料盘或批次条码后按回车..."
+
+#. module: mes_smt
 #: model:ir.model.fields.selection,name:mes_smt.selection__mes_msd_log__action__scrap
 #: model:ir.model.fields.selection,name:mes_smt.selection__mes_paste_log__action__scrap
 #: model:ir.model.fields.selection,name:mes_smt.selection__mes_tooling_log__action__scrap
@@ -1442,6 +1602,18 @@ msgid "Scrapped"
 msgstr "已报废"
 
 #. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.js:0
+msgid "Select MO, station, and scan a valid reel/lot barcode."
+msgstr "请选择工单与工位，并扫描有效的料盘 / 批次条码。"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.js:0
+msgid "Select an active SMT program and enter or scan a slot number."
+msgstr "请选择生效的 SMT 程序，并输入或扫码站位号。"
+
+#. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_smt_slot__sequence
 msgid "Sequence"
 msgstr "序号"
@@ -1450,6 +1622,12 @@ msgstr "序号"
 #: model_terms:ir.ui.view,arch_db:mes_smt.mes_smt_program_view_form
 msgid "Set Obsolete"
 msgstr "设为作废"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_station_feed.py:0
+msgid "Shopfloor PDA Terminal"
+msgstr "车间 PDA 终端"
 
 #. module: mes_smt
 #. odoo-python
@@ -1471,10 +1649,22 @@ msgid "Slot %(slot)s does not exist in SMT program %(prog)s."
 msgstr "SMT 程序 %(prog)s 中不存在站位 %(slot)s。"
 
 #. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.js:0
+msgid "Slot %s traceability window closed."
+msgstr "站位 %s 追溯窗口已关闭。"
+
+#. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_smt_slot__slot_no
 #: model:ir.model.fields,field_description:mes_smt.field_mes_station_feed__slot_no
 msgid "Slot No."
 msgstr "站位号"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_station_feed.py:0
+msgid "Slot number is required for SMT reel loading."
+msgstr "SMT 料盘上料必须填写或扫描站位号。"
 
 #. module: mes_smt
 #: model:ir.model.fields.selection,name:mes_smt.selection__mes_station_feed__feed_mode__paste
@@ -1510,8 +1700,7 @@ msgstr "锡膏 %(lot)s 已超过开封有效期（失效时间：%(exp)s），�
 #. module: mes_smt
 #. odoo-python
 #: code:addons/mes_smt/models/stock_lot.py:0
-msgid ""
-"Solder paste %(lot)s is not in valid in_use state (current: %(state)s)."
+msgid "Solder paste %(lot)s is not in valid in_use state (current: %(state)s)."
 msgstr "锡膏 %(lot)s 未处于有效的使用中 (in_use) 状态（当前状态：%(state)s）。"
 
 #. module: mes_smt
@@ -1538,6 +1727,12 @@ msgid "Station Material Feeds"
 msgstr "工位上料记录"
 
 #. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_station_feed.py:0
+msgid "Station feed record not found."
+msgstr "未找到工位上料记录。"
+
+#. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_smt_program__state
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling__state
 msgid "Status"
@@ -1552,15 +1747,14 @@ msgstr "钢网"
 #. odoo-python
 #: code:addons/mes_smt/models/mes_tooling.py:0
 msgid ""
-"Stencil %(code)s requires exactly 5 tension inspection points before "
-"mounting (got %(cnt)s)."
+"Stencil %(code)s requires exactly 5 tension inspection points before mounting"
+" (got %(cnt)s)."
 msgstr "钢网 %(code)s 装机前必须测量恰好 5 个张力检测点（当前为 %(cnt)s 个）。"
 
 #. module: mes_smt
 #. odoo-python
 #: code:addons/mes_smt/models/mes_tooling.py:0
-msgid ""
-"Stencil %(code)s tension out of spec [%(min)s, %(max)s] N/cm: %(vals)s."
+msgid "Stencil %(code)s tension out of spec [%(min)s, %(max)s] N/cm: %(vals)s."
 msgstr "钢网 %(code)s 张力超出规格范围 [%(min)s, %(max)s] N/cm：%(vals)s。"
 
 #. module: mes_smt
@@ -1639,7 +1833,7 @@ msgstr "工装治具 %(code)s 已达到生命周期使用次数上限 (%(used)s/
 
 #. module: mes_smt
 #. odoo-python
-#: code:addons/mes_smt/models/mes_unit.py:0
+#: code:addons/mes_smt/models/mrp_workcenter.py:0
 msgid ""
 "Tooling %(code)s on %(wc)s is locked in state \"%(state)s\" and cannot "
 "continue passing."
@@ -1717,9 +1911,33 @@ msgid "Trigger warning when remaining floor life drops below this threshold."
 msgstr "当剩余车间寿命低于此阈值时触发预警。"
 
 #. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.js:0
+msgid "UNLOAD ERROR"
+msgstr "下料错误"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.js:0
+msgid "UNLOADED - %s"
+msgstr "已下料 - %s"
+
+#. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_carrier_binding__unbound_at
 msgid "Unbound At"
 msgstr "解绑时间"
+
+#. module: mes_smt
+#: model:ir.model.fields,help:mes_smt.field_mes_smt_program__material_specification
+#: model:ir.model.fields,help:mes_smt.field_mes_smt_slot__material_specification
+#: model:ir.model.fields,help:mes_smt.field_mes_station_feed__material_specification
+#: model:ir.model.fields,help:mes_smt.field_mrp_bom__material_specification
+#: model:ir.model.fields,help:mes_smt.field_mrp_bom_line__material_specification
+#: model:ir.model.fields,help:mes_smt.field_stock_lot__material_specification
+msgid ""
+"Unified material specification / 规格型号 (Kingdee FSpecification), shown beside "
+"the material code wherever a product is used."
+msgstr "统一物料规格 / 规格型号（对应金蝶 FSpecification），在所有引用产品处与物料编码一同显示。"
 
 #. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_carrier_binding__unit_id
@@ -1733,6 +1951,12 @@ msgid "Unit(s) %(sns)s are already actively bound to another carrier."
 msgstr "单品 %(sns)s 已绑定到其他载具。"
 
 #. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.xml:0
+msgid "Unload"
+msgstr "下料"
+
+#. module: mes_smt
 #: model_terms:ir.ui.view,arch_db:mes_smt.mes_station_feed_view_form
 msgid "Unload Material"
 msgstr "下料"
@@ -1741,6 +1965,12 @@ msgstr "下料"
 #: model:ir.model.fields,field_description:mes_smt.field_mes_station_feed__unload_operator_id
 msgid "Unload Operator"
 msgstr "下料操作员"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.js:0
+msgid "Unload failed."
+msgstr "下料失败。"
 
 #. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_station_feed__unloaded_at
@@ -1756,6 +1986,12 @@ msgstr "卸机 / 归还"
 #: model:ir.model.fields.selection,name:mes_smt.selection__mes_msd_log__action__unpack
 msgid "Unpack (Start Exposure)"
 msgstr "拆封（开始暴露计时）"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_station_feed.py:0
+msgid "Unsupported feed mode \"%s\"."
+msgstr "不支持的上料模式“%s”。"
 
 #. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling__since_clean_count
@@ -1804,22 +2040,47 @@ msgid "Wave Solder Pallet"
 msgstr "波峰焊过炉治具"
 
 #. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mes_smt_program__website_message_ids
+#: model:ir.model.fields,field_description:mes_smt.field_mes_tooling__website_message_ids
+msgid "Website Messages"
+msgstr "网站消息"
+
+#. module: mes_smt
+#: model:ir.model.fields,help:mes_smt.field_mes_smt_program__website_message_ids
+#: model:ir.model.fields,help:mes_smt.field_mes_tooling__website_message_ids
+msgid "Website communication history"
+msgstr "网站沟通记录"
+
+#. module: mes_smt
 #: model:ir.model.fields,help:mes_smt.field_mrp_bom_line__is_key_component
 msgid ""
-"When checked, operators must scan and bind this component at DIP or assembly"
-" stations."
+"When checked, operators must scan and bind this component at DIP or assembly "
+"stations."
 msgstr "勾选后，操作员在 DIP 或组装工位必须扫码并绑定此元器件。"
 
 #. module: mes_smt
+#: model:ir.model,name:mes_smt.model_mrp_workcenter
 #: model:ir.model.fields,field_description:mes_smt.field_mes_paste_log__workcenter_id
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_log__workcenter_id
 msgid "Work Center"
 msgstr "工作中心"
 
 #. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_station_feed.py:0
+msgid "Work Center \"%s\" not found."
+msgstr "未找到工作中心“%s”。"
+
+#. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_station_feed__workcenter_id
 msgid "Work Center / Machine"
 msgstr "工作中心 / 机台"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.xml:0
+msgid "Work Center / Station"
+msgstr "工作中心 / 工位"
 
 #. module: mes_smt
 #. odoo-python
@@ -1835,131 +2096,13 @@ msgid "e.g. 8mm, 12mm, Tray"
 msgstr "例如 8mm、12mm、托盘 (Tray)"
 
 #. module: mes_smt
-#: model_terms:ir.ui.view,arch_db:mes_smt.mes_station_feed_view_form
-#: model_terms:ir.ui.view,arch_db:mes_smt.mes_station_feed_view_list
-msgid "Scan Load (PDA)"
-msgstr "扫码上料 (PDA)"
-
-#. module: mes_smt
-#. odoo-python
-#: code:addons/mes_smt/models/mes_station_feed.py:0
-msgid "Shopfloor PDA Terminal"
-msgstr "车间 PDA 终端"
-
-#. module: mes_smt
-#. odoo-python
-#: code:addons/mes_smt/models/mes_station_feed.py:0
-msgid "Manufacturing Order \"%s\" not found."
-msgstr "未找到制造订单“%s”。"
-
-#. module: mes_smt
-#. odoo-python
-#: code:addons/mes_smt/models/mes_station_feed.py:0
-msgid "Work Center \"%s\" not found."
-msgstr "未找到工作中心“%s”。"
-
-#. module: mes_smt
-#. odoo-python
-#: code:addons/mes_smt/models/mes_station_feed.py:0
-msgid "Reel / Lot barcode \"%s\" not found."
-msgstr "未找到料盘 / 批次条码“%s”。"
-
-#. module: mes_smt
-#. odoo-python
-#: code:addons/mes_smt/models/mes_station_feed.py:0
-msgid "SMT Program \"%s\" not found."
-msgstr "未找到 SMT 程序“%s”。"
-
-#. module: mes_smt
-#. odoo-python
-#: code:addons/mes_smt/models/mes_station_feed.py:0
-msgid "Slot number is required for SMT reel loading."
-msgstr "SMT 料盘上料必须填写或扫描站位号。"
-
-#. module: mes_smt
 #. odoo-javascript
-#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.js:0
-msgid "SMT / DIP Load"
-msgstr "SMT / DIP 上料"
-
-#. module: mes_smt
-#. odoo-javascript
-#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.js:0
-msgid "Feeder poka-yoke, MSD check & unload"
-msgstr "料站防错料连扫、MSD 校验与一键下料"
-
-#. module: mes_smt
-#. odoo-javascript
-#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.js:0
-msgid "Ready for Material Load"
-msgstr "准备扫码上料"
-
-#. module: mes_smt
-#. odoo-javascript
-#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.js:0
-msgid "Lock station & program, then scan slot and reel barcode continuously."
-msgstr "选定工位与程序后，循环扫描站位号与料盘条码即可连续上料。"
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.xml:0
+msgid "e.g. B01"
+msgstr "如 B01"
 
 #. module: mes_smt
 #. odoo-javascript
 #: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.xml:0
-msgid "SMT Reel Load"
-msgstr "SMT 料盘上料"
-
-#. module: mes_smt
-#. odoo-javascript
-#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.xml:0
-msgid "DIP Batch Load"
-msgstr "DIP 批次上料"
-
-#. module: mes_smt
-#. odoo-javascript
-#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.xml:0
-msgid "Active SMT Program"
-msgstr "已启用 SMT 程序"
-
-#. module: mes_smt
-#. odoo-javascript
-#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.xml:0
-msgid "Program Slot Coverage"
-msgstr "程序站位上料进度"
-
-#. module: mes_smt
-#. odoo-javascript
-#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.xml:0
-msgid "Active Station Feeds"
-msgstr "工位当前在用料盘"
-
-#. module: mes_smt
-#. odoo-javascript
-#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.xml:0
-msgid "Load"
-msgstr "上料"
-
-#. module: mes_smt
-#. odoo-javascript
-#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.xml:0
-msgid "Unload"
-msgstr "下料"
-
-#. module: mes_smt
-#. odoo-javascript
-#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.xml:0
-msgid "Loaded"
-msgstr "已上料"
-
-#. module: mes_smt
-#. odoo-javascript
-#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.xml:0
-msgid "Empty"
-msgstr "未上料"
-
-#. module: mes_smt
-#: model:ir.model.fields,field_description:mes_smt.field_mrp_bom__material_specification
-#: model:ir.model.fields,field_description:mes_smt.field_mrp_bom_line__material_specification
-#: model:ir.model.fields,field_description:mes_smt.field_stock_lot__material_specification
-#: model:ir.model.fields,field_description:mes_smt.field_mes_smt_program__material_specification
-#: model:ir.model.fields,field_description:mes_smt.field_mes_smt_slot__material_specification
-#: model:ir.model.fields,field_description:mes_smt.field_mes_station_feed__material_specification
-msgid "Material Specification"
-msgstr "规格型号"
+msgid "e.g. FD-B01"
+msgstr "如 FD-B01"

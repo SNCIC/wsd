@@ -1,13 +1,13 @@
 # Translation of Odoo Server.
 # This file contains the translation of the following modules:
-# 	* mes_core
+#  	* mes_core
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 20.0\n"
+"Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 23:18+0000\n"
-"PO-Revision-Date: 2026-11-27 23:18+0000\n"
+"POT-Creation-Date: 2026-12-03 11:33+0000\n"
+"PO-Revision-Date: 2026-12-03 11:33+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: zh_CN\n"
@@ -15,6 +15,18 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
+msgid "+ 创建临时工序并连线"
+msgstr "+ 创建临时工序并连线"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/batch_report_workbench/batch_report_workbench.xml:0
+msgid "-- No batch nodes on MO route --"
+msgstr "-- 工单工艺路线暂无批次节点 --"
 
 #. module: mes_core
 #. odoo-javascript
@@ -35,8 +47,8 @@ msgid ""
 ".\n"
 "                        Nodes with pass logs, work reports, or active WIP are locked; unpassed downstream nodes and edges can be edited safely without affecting other MOs."
 msgstr ""
-".\n"
-"                        Nodes with pass logs, work reports, or active WIP are locked; unpassed downstream nodes and edges can be edited safely without affecting other MOs."
+"。\n"
+"                        已过站、已报工或存在在制品的节点将被锁定；未过站的下游节点与连线可安全编辑，不影响其他工单。"
 
 #. module: mes_core
 #. odoo-javascript
@@ -49,6 +61,25 @@ msgstr "1. 从上方模板库或空白节点拖拽/点击添加到画布"
 #: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
 msgid "2. 拖动节点卡片调整位置（自动保存）"
 msgstr "2. 拖动节点卡片调整位置（自动保存）"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_package__binding_log_ids
+#: model:ir.model.fields,field_description:mes_core.field_mes_unit__binding_log_ids
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_package_view_form
+msgid "3-Code Binding Audit Logs"
+msgstr "三码绑定审计轨迹"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_code_binding_log.py:0
+msgid "3-Code binding audit logs are immutable and cannot be deleted."
+msgstr "三码绑定审计日志不可删除。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_code_binding_log.py:0
+msgid "3-Code binding audit logs are immutable and cannot be modified."
+msgstr "三码绑定审计日志不可修改。"
 
 #. module: mes_core
 #. odoo-javascript
@@ -69,7 +100,25 @@ msgid ""
 "mes_route_is_override\">MO Override</span>"
 msgstr ""
 "<span class=\"badge text-bg-info ms-1\" invisible=\"not "
-"mes_route_is_override\">MO Override</span>"
+"mes_route_is_override\">工单专属工艺</span>"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
+msgid ""
+"<strong>Controlled Document:</strong>\n"
+"                        This ESOP is"
+msgstr ""
+"<strong>受控文档：</strong>\n"
+"                        此 ESOP 当前状态为"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_form
+msgid ""
+"<strong>Frozen SN:</strong>\n"
+"                        This unit is blocked from passing any station until it is unfrozen."
+msgstr ""
+"<strong>SN 已冻结：</strong>\n"
+"                        该单品在解冻前将被拦截，无法过站。"
 
 #. module: mes_core
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_route_view_form
@@ -77,8 +126,8 @@ msgid ""
 "<strong>MO Specific Override:</strong>\n"
 "                        This route belongs exclusively to"
 msgstr ""
-"<strong>MO Specific Override:</strong>\n"
-"                        This route belongs exclusively to"
+"<strong>工单专属工艺副本：</strong>\n"
+"                        此工艺路线专属服务于"
 
 #. module: mes_core
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_route_view_form
@@ -86,11 +135,29 @@ msgid ""
 "<strong>Standard Route Locked:</strong>\n"
 "                        This route is active or referenced by manufacturing orders. Use <b>New Version</b> to create an editable draft revision."
 msgstr ""
-"<strong>Standard Route Locked:</strong>\n"
-"                        This route is active or referenced by manufacturing orders. Use <b>New Version</b> to create an editable draft revision."
+"<strong>标准工艺路线已锁定：</strong>\n"
+"                        该路线已生效或已被制造订单引用。请使用 <b>新版本</b> 创建可编辑的草稿修订版。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid "A reason is required to unbind a nameplate SN."
+msgstr "解绑铭牌序列号必须填写原因。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_package.py:0
+msgid "A reason is required to unpack a unit from a box."
+msgstr "从外箱拆出单品必须填写原因。"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_code_binding_log__action
+msgid "Action"
+msgstr "操作类型"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__message_needaction
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__message_needaction
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__message_needaction
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__message_needaction
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__message_needaction
@@ -98,6 +165,7 @@ msgid "Action Needed"
 msgstr "需要处理"
 
 #. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_route_view_form
 msgid "Activate"
 msgstr "启用"
@@ -106,10 +174,18 @@ msgstr "启用"
 #: model:ir.model.fields,field_description:mes_core.field_mes_defect_code__active
 #: model:ir.model.fields,field_description:mes_core.field_mes_operation_template__active
 #: model:ir.model.fields,field_description:mes_core.field_mes_team__active
+#: model:ir.model.fields.selection,name:mes_core.selection__mes_esop__state__active
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_route__state__active
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_search
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_route_view_search
 msgid "Active"
 msgstr "启用"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_product_product__mes_esop_count
+#: model:ir.model.fields,field_description:mes_core.field_product_template__mes_esop_count
+msgid "Active ESOP Count"
+msgstr "生效 ESOP 数量"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_team__active_member_count
@@ -129,9 +205,20 @@ msgid "Added standard operation"
 msgstr "已添加标准工序"
 
 #. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__attachment_ids
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
+msgid "Additional Attachments"
+msgstr "补充附件"
+
+#. module: mes_core
 #: model:res.groups,name:mes_core.mes_core_group_manager
 msgid "Administrator"
 msgstr "管理员"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_work_report__is_aggregated_from_pass
+msgid "Aggregated from Pass Logs"
+msgstr "由过站日志汇总生成"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit__aging_checkin_at
@@ -167,9 +254,24 @@ msgid "Allowed Work Centers"
 msgstr "允许的工作中心"
 
 #. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_esop.py:0
+msgid ""
+"An ESOP with version %(ver)s already exists for this product and operation in"
+" %(company)s."
+msgstr "在 %(company)s 中，该产品与工序已存在版本 %(ver)s 的 ESOP。"
+
+#. module: mes_core
 #: model:ir.model.constraint,message:mes_core.constraint_mes_team_member_team_employee_uniq
 msgid "An employee can only appear once in the same production team."
 msgstr "同一员工在同一生产班组中只能出现一次。"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mrp_production__mes_applicable_route_ids
+#: model:ir.model.fields,field_description:mes_core.field_product_product__mes_route_ids
+#: model:ir.model.fields,field_description:mes_core.field_product_template__mes_route_ids
+msgid "Applicable MES Routes"
+msgstr "适用工艺路线"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__product_ids
@@ -199,6 +301,7 @@ msgstr "常驻工作中心"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__message_attachment_count
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__message_attachment_count
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__message_attachment_count
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__message_attachment_count
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__message_attachment_count
@@ -220,6 +323,12 @@ msgstr "已应用自动排版"
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__oee_availability
 msgid "Availability (%)"
 msgstr "时间稼动率 (%)"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
+msgid "BATCH"
+msgstr "批量"
 
 #. module: mes_core
 #. odoo-javascript
@@ -303,6 +412,11 @@ msgid "Batch work report confirmed."
 msgstr "批量报工已确认。"
 
 #. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__mes_code_binding_log__action__bind_nameplate
+msgid "Bind Nameplate SN"
+msgstr "绑定铭牌码"
+
+#. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_defect_code__category__calib
 msgid "Calibration / Verification"
 msgstr "校准 / 检定"
@@ -351,8 +465,8 @@ msgstr "无法%(action)s指向节点 %(node)s 的连线：节点 %(node)s 在生
 #. odoo-python
 #: code:addons/mes_core/models/mes_route.py:0
 msgid ""
-"Cannot %(action)s node %(node)s because Manufacturing Order %(mo)s is "
-"already closed/cancelled."
+"Cannot %(action)s node %(node)s because Manufacturing Order %(mo)s is already"
+" closed/cancelled."
 msgstr "无法%(action)s节点 %(node)s：生产单 %(mo)s 已完工或已取消。"
 
 #. module: mes_core
@@ -375,16 +489,15 @@ msgstr "无法%(action)s节点 %(node)s：标准工艺路线 %(route)s 已锁定
 #. odoo-python
 #: code:addons/mes_core/models/mes_route.py:0
 msgid ""
-"Cannot add a PASS edge targeting already-executed node %(node)s on MO "
-"%(mo)s."
+"Cannot add a PASS edge targeting already-executed node %(node)s on MO %(mo)s."
 msgstr "无法添加指向已过站节点 %(node)s 的 PASS 连线（生产单 %(mo)s）。"
 
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mes_route.py:0
 msgid ""
-"Cannot add edges to locked route %s. Create a new version or customize an MO"
-" route instead."
+"Cannot add edges to locked route %s. Create a new version or customize an MO "
+"route instead."
 msgstr "无法向已锁定的工艺路线 %s 添加连线。请创建新版本或在生产单上点击「调整本单工艺」。"
 
 #. module: mes_core
@@ -394,6 +507,12 @@ msgid ""
 "Cannot add process nodes to locked route %s. Create a new version or "
 "customize an MO route instead."
 msgstr "无法向已锁定的工艺路线 %s 添加工序节点。请创建新版本或在生产单上点击「调整本单工艺」。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_work_report.py:0
+msgid "Cannot cancel work reports that have already been synced to ERP."
+msgstr "已同步至 ERP 的报工单不能取消。"
 
 #. module: mes_core
 #. odoo-python
@@ -411,10 +530,34 @@ msgstr "无法调整已完工或已取消生产单的工艺路线。"
 
 #. module: mes_core
 #. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid "Cannot merge lot %s into itself."
+msgstr "批次 %s 不能合并到自身。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid "Cannot merge non-lot unit %s into lot %s."
+msgstr "非批次单品 %s 不能并入批次 %s。"
+
+#. module: mes_core
+#. odoo-python
 #: code:addons/mes_core/models/mes_route.py:0
 msgid ""
 "Cannot redirect a PASS edge to already-executed node %(node)s on MO %(mo)s."
 msgstr "无法将 PASS 连线重定向到已过站节点 %(node)s（生产单 %(mo)s）。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_work_report.py:0
+msgid "Cannot reset work reports to draft after they have been synced to ERP."
+msgstr "已同步至 ERP 的报工单不能重置为草稿。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid "Cannot split lot %(sn)s in state %(state)s."
+msgstr "批次 %(sn)s 当前状态为 %(state)s，不能拆分。"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_node__pos_x
@@ -480,8 +623,11 @@ msgid "Collect Unsynced Units"
 msgstr "采集未同步单品"
 
 #. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_code_binding_log__company_id
+#: model:ir.model.fields,field_description:mes_core.field_mes_defect_code__company_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_downtime_log__company_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__company_id
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__company_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_operation_template__company_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_package__company_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__company_id
@@ -558,6 +704,12 @@ msgid "Connected edge"
 msgstr "已创建连线"
 
 #. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_package.py:0
+msgid "Controlled package reopen"
+msgstr "受控重新开箱"
+
+#. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_defect_code__category__cosmetic
 msgid "Cosmetic"
 msgstr "外观不良"
@@ -571,9 +723,11 @@ msgid ""
 msgstr "已基于标准工艺路线 <b>%(src_route)s</b> 派生本单专属工艺副本 <b>%(new_route)s</b>。"
 
 #. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_code_binding_log__create_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_defect_code__create_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_downtime_log__create_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__create_uid
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__create_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_operation_template__create_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_package__create_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__create_uid
@@ -593,9 +747,17 @@ msgid "Created by"
 msgstr "创建人"
 
 #. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/route_designer/route_designer.js:0
+msgid "Created node & connected edge"
+msgstr "已创建工序节点并连线"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_code_binding_log__create_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_defect_code__create_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_downtime_log__create_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__create_date
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__create_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_operation_template__create_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_package__create_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__create_date
@@ -613,6 +775,12 @@ msgstr "创建人"
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report_line__create_date
 msgid "Created on"
 msgstr "创建时间"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/route_designer/route_designer.js:0
+msgid "Created temporary node & connected edge"
+msgstr "已创建临时工序并连线"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mrp_workcenter__current_mo_id
@@ -673,6 +841,12 @@ msgid "Default Allocation Mode"
 msgstr "默认分摊方式"
 
 #. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_product_product__mes_default_route_id
+#: model:ir.model.fields,field_description:mes_core.field_product_template__mes_default_route_id
+msgid "Default MES Route"
+msgstr "默认工艺路线"
+
+#. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_team__shift
 msgid "Default Shift"
 msgstr "默认班次"
@@ -688,11 +862,19 @@ msgid "Default Work Centers"
 msgstr "默认工作中心"
 
 #. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_product_product__mes_default_route_id
+msgid ""
+"Default active MES route automatically applied when creating Manufacturing "
+"Orders for this product."
+msgstr "为该产品创建制造订单时自动套用的默认生效 MES 工艺路线。"
+
+#. module: mes_core
 #. odoo-javascript
 #: code:addons/mes_core/static/src/pda_workbench/pda_scan_app.xml:0
 #: code:addons/mes_core/static/src/scan_workbench/scan_workbench.xml:0
 #: model:ir.model.fields,field_description:mes_core.field_mes_defect_code__code
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__defect_code_id
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_defect_code_view_form
 msgid "Defect Code"
 msgstr "不良代码"
 
@@ -714,6 +896,11 @@ msgid "Defect code must be unique."
 msgstr "不良代码必须唯一。"
 
 #. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
+msgid "Describe what changed in this revision..."
+msgstr "描述本版本的变更内容..."
+
+#. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__note
 msgid "Description"
 msgstr "描述"
@@ -729,9 +916,11 @@ msgid "Directed Edges (DAG)"
 msgstr "有向边（DAG）"
 
 #. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_code_binding_log__display_name
 #: model:ir.model.fields,field_description:mes_core.field_mes_defect_code__display_name
 #: model:ir.model.fields,field_description:mes_core.field_mes_downtime_log__display_name
 #: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__display_name
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__display_name
 #: model:ir.model.fields,field_description:mes_core.field_mes_operation_template__display_name
 #: model:ir.model.fields,field_description:mes_core.field_mes_package__display_name
 #: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__display_name
@@ -749,8 +938,26 @@ msgstr "有向边（DAG）"
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report_line__display_name
 #: model:ir.model.fields,field_description:mes_core.field_mrp_production__display_name
 #: model:ir.model.fields,field_description:mes_core.field_mrp_workcenter__display_name
+#: model:ir.model.fields,field_description:mes_core.field_product_product__display_name
+#: model:ir.model.fields,field_description:mes_core.field_product_template__display_name
 msgid "Display Name"
 msgstr "显示名称"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid "Disposition must be either \"release\" or \"void\"."
+msgstr "处置方式只能是 \"release\"（释放）或 \"void\"（作废）。"
+
+#. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__mes_esop__doc_type__file
+msgid "Document / PDF / Image"
+msgstr "文档 / PDF / 图片"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__doc_type
+msgid "Document Type"
+msgstr "指导书类型"
 
 #. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_unit__state__done
@@ -788,8 +995,10 @@ msgstr "停机结束时间不能早于开始时间。"
 
 #. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_erp_sync_batch__state__draft
+#: model:ir.model.fields.selection,name:mes_core.selection__mes_esop__state__draft
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_route__state__draft
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_work_report__state__draft
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_search
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_route_view_search
 msgid "Draft"
 msgstr "草稿"
@@ -818,6 +1027,7 @@ msgstr "动态返回触发不良节点"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit__sync_batch_id
+#: model:ir.model.fields,field_description:mes_core.field_mes_work_report__sync_batch_id
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_erp_sync_batch_view_form
 msgid "ERP Sync Batch"
 msgstr "ERP 同步批次"
@@ -829,6 +1039,44 @@ msgstr "ERP 同步批次"
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_erp_sync_batch_view_list
 msgid "ERP Sync Batches"
 msgstr "ERP 同步批次"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_esop.py:0
+msgid ""
+"ESOP %(name)s (v%(ver)s) is %(state)s and its core content cannot be modified"
+" directly. Please use \"New Version\" to create an editable draft revision."
+msgstr "ESOP %(name)s（v%(ver)s）当前状态为 %(state)s，核心内容不能直接修改。请使用“新版本”创建可编辑的草稿修订版。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_esop.py:0
+msgid ""
+"ESOP %s must have at least one valid content (SOP file, attachment, rich text"
+" instructions, or external URL) before activation."
+msgstr "ESOP %s 启用前必须至少包含一项有效内容（SOP 文件、附件、富文本作业说明或外部链接）。"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__code
+msgid "ESOP Code"
+msgstr "ESOP 编号"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__name
+msgid "ESOP Title"
+msgstr "ESOP 标题"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_esop.py:0
+msgid "ESOP v%s"
+msgstr "ESOP v%s"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.product_normal_form_view_inherit_mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.product_template_form_view_inherit_mes_core
+msgid "ESOPs"
+msgstr "ESOP"
 
 #. module: mes_core
 #. odoo-python
@@ -867,11 +1115,9 @@ msgid "Edge updated"
 msgstr "已保存连线"
 
 #. module: mes_core
-#: model:ir.module.module,summary:base.module_mes_core
-msgid ""
-"Electronics MES Core: DAG Routing, SN/Panel Tracking, Testing, 3-Code "
-"Packing, Dual-Mode Reporting & ERP Bridge"
-msgstr "电子行业 MES 核心：DAG 工艺路线、SN/拼板追踪、设备测试、三码装箱、双模式报工与 ERP 桥接"
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__effective_date
+msgid "Effective Date"
+msgstr "生效时间"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_team_member__employee_id
@@ -908,6 +1154,11 @@ msgid "Error Message"
 msgstr "错误信息"
 
 #. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_code_binding_log__event_time
+msgid "Event Time"
+msgstr "事件时间"
+
+#. module: mes_core
 #: model:ir.ui.menu,name:mes_core.mes_core_menu_execution
 msgid "Execution & Traceability"
 msgstr "生产执行与追溯"
@@ -923,6 +1174,28 @@ msgstr "退出"
 #: code:addons/mes_core/static/src/scan_workbench/scan_workbench.xml:0
 msgid "Exit Workbench"
 msgstr "退出工作台"
+
+#. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__mes_esop__doc_type__url
+msgid "External Controlled URL"
+msgstr "外部受控链接"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__external_url
+msgid "External Document URL"
+msgstr "外部文档链接"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_esop.py:0
+msgid "External Document URL must be a valid http:// or https:// URL."
+msgstr "外部文档链接必须是合法的 http:// 或 https:// 网址。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid "External nameplate SN cannot be empty."
+msgstr "外部铭牌序列号不能为空。"
 
 #. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_test_item__item_result__fail
@@ -966,6 +1239,12 @@ msgstr "连线创建失败"
 #. module: mes_core
 #. odoo-javascript
 #: code:addons/mes_core/static/src/route_designer/route_designer.js:0
+msgid "Failed to create node and edge"
+msgstr "创建节点并连线失败"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/route_designer/route_designer.js:0
 msgid "Failed to save position"
 msgstr "节点坐标保存失败"
 
@@ -987,6 +1266,11 @@ msgid "Fault Designator"
 msgstr "故障位号"
 
 #. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__file_name
+msgid "File Name"
+msgstr "文件名称"
+
+#. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_defect_code__category__assy
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_operation_template__category__assembly
 msgid "Final Assembly"
@@ -999,6 +1283,7 @@ msgstr "成品"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__message_follower_ids
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__message_follower_ids
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__message_follower_ids
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__message_follower_ids
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__message_follower_ids
@@ -1007,6 +1292,7 @@ msgstr "关注者"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__message_partner_ids
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__message_partner_ids
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__message_partner_ids
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__message_partner_ids
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__message_partner_ids
@@ -1015,14 +1301,48 @@ msgstr "关注者（合作伙伴）"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_route_edge__sample_rate
-msgid ""
-"For Sampling edges: route 1 out of every N passed units to this branch."
+msgid "For Sampling edges: route 1 out of every N passed units to this branch."
 msgstr "用于抽检分支：每 N 件通过的单品中抽取 1 件路由至该分支。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_repair.py:0
+msgid ""
+"For lot repair %(rep)s, repaired (%(repaired)s) + scrapped (%(scrapped)s) "
+"must equal the lot quantity (%(qty)s)."
+msgstr "批次返修单 %(rep)s：返修完成数（%(repaired)s）+ 报废数（%(scrapped)s）必须等于批次数量（%(qty)s）。"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_form
+msgid "Freeze"
+msgstr "冻结"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_unit__freeze_reason
+msgid "Freeze Reason"
+msgstr "冻结原因"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_edge__from_node_id
 msgid "From Node"
 msgstr "起始节点"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_unit__is_frozen
+msgid "Frozen"
+msgstr "已冻结"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_unit__is_frozen
+msgid ""
+"Frozen units are blocked from passing any station until they are unfrozen."
+msgstr "已冻结的单品在解冻前将被拦截，无法过站。"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/pda_workbench/pda_scan_app.xml:0
+msgid "Full lot"
+msgstr "整批"
 
 #. module: mes_core
 #: model:ir.ui.menu,name:mes_core.mes_core_menu_scan_workbench
@@ -1033,6 +1353,19 @@ msgstr "全屏扫描过站工位"
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_operation_template__category__general
 msgid "General"
 msgstr "通用"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_operation_template__note
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_operation_template_view_form
+msgid "General Work Instructions"
+msgstr "通用作业通则"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_operation_template_view_form
+msgid ""
+"General product-agnostic work instructions (ESD rules, machine startup "
+"checklist, fallback SOP)..."
+msgstr "与产品无关的通用作业指导（ESD 规范、设备开机点检表、兜底 SOP）..."
 
 #. module: mes_core
 #: model_terms:ir.ui.view,arch_db:mes_core.mrp_production_form_view
@@ -1046,11 +1379,27 @@ msgid "Good"
 msgstr "良品"
 
 #. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid ""
+"Good (%(good)s) + NG (%(ng)s) + Scrap (%(scrap)s) must equal lot quantity "
+"(%(qty)s)."
+msgstr "良品数（%(good)s）+ 不良数（%(ng)s）+ 报废数（%(scrap)s）必须等于批次数量（%(qty)s）。"
+
+#. module: mes_core
 #. odoo-javascript
 #: code:addons/mes_core/static/src/batch_report_workbench/batch_report_workbench.xml:0
+#: code:addons/mes_core/static/src/pda_workbench/pda_scan_app.xml:0
+#: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__qty_good
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__qty_good
 msgid "Good Qty"
 msgstr "良品数量"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/scan_workbench/scan_workbench.xml:0
+msgid "Good Qty (Optional)"
+msgstr "良品数量（可选）"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__qty_done
@@ -1058,7 +1407,14 @@ msgid "Good Qty to Post"
 msgstr "待过账良品数量"
 
 #. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid "Good, NG, and Scrap quantities cannot be negative."
+msgstr "良品、不良与报废数量不能为负数。"
+
+#. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__has_message
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__has_message
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__has_message
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__has_message
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__has_message
@@ -1072,9 +1428,11 @@ msgid "Home"
 msgstr "首页"
 
 #. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_code_binding_log__id
 #: model:ir.model.fields,field_description:mes_core.field_mes_defect_code__id
 #: model:ir.model.fields,field_description:mes_core.field_mes_downtime_log__id
 #: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__id
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__id
 #: model:ir.model.fields,field_description:mes_core.field_mes_operation_template__id
 #: model:ir.model.fields,field_description:mes_core.field_mes_package__id
 #: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__id
@@ -1092,11 +1450,14 @@ msgstr "首页"
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report_line__id
 #: model:ir.model.fields,field_description:mes_core.field_mrp_production__id
 #: model:ir.model.fields,field_description:mes_core.field_mrp_workcenter__id
+#: model:ir.model.fields,field_description:mes_core.field_product_product__id
+#: model:ir.model.fields,field_description:mes_core.field_product_template__id
 msgid "ID"
 msgstr "ID"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_erp_sync_batch__message_needaction
+#: model:ir.model.fields,help:mes_core.field_mes_esop__message_needaction
 #: model:ir.model.fields,help:mes_core.field_mes_repair_order__message_needaction
 #: model:ir.model.fields,help:mes_core.field_mes_route__message_needaction
 #: model:ir.model.fields,help:mes_core.field_mes_work_report__message_needaction
@@ -1113,6 +1474,8 @@ msgstr "勾选后，拼板通过此节点时将执行分板，各子板 PCBA 独
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_erp_sync_batch__message_has_error
 #: model:ir.model.fields,help:mes_core.field_mes_erp_sync_batch__message_has_sms_error
+#: model:ir.model.fields,help:mes_core.field_mes_esop__message_has_error
+#: model:ir.model.fields,help:mes_core.field_mes_esop__message_has_sms_error
 #: model:ir.model.fields,help:mes_core.field_mes_repair_order__message_has_error
 #: model:ir.model.fields,help:mes_core.field_mes_repair_order__message_has_sms_error
 #: model:ir.model.fields,help:mes_core.field_mes_route__message_has_error
@@ -1125,8 +1488,8 @@ msgstr "如果勾选，表示部分消息发送失败。"
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_work_report__team_id
 msgid ""
-"If reported by a crew/team, select the team to auto-allocate hours and piece"
-" quantities."
+"If reported by a crew/team, select the team to auto-allocate hours and piece "
+"quantities."
 msgstr "若由班组协同生产，选择班组后将自动按规则分摊工时与计件数量。"
 
 #. module: mes_core
@@ -1142,6 +1505,11 @@ msgstr "维修中"
 
 #. module: mes_core
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_erp_sync_batch_view_form
+msgid "Included Terminal Reports"
+msgstr "包含的末道报工单"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_erp_sync_batch_view_form
 msgid "Included Units"
 msgstr "包含单品"
 
@@ -1149,6 +1517,11 @@ msgstr "包含单品"
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_node__incoming_edge_ids
 msgid "Incoming Edges"
 msgstr "入边"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_unit__initial_qty
+msgid "Initial Quantity"
+msgstr "初始数量"
 
 #. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_operation_template__category__molding
@@ -1198,6 +1571,7 @@ msgstr "索引 %s 处测试项的字符串字段无效。"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__message_is_follower
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__message_is_follower
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__message_is_follower
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__message_is_follower
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__message_is_follower
@@ -1226,9 +1600,17 @@ msgid "Keyboard"
 msgstr "手输键盘"
 
 #. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
+msgid "LOT"
+msgstr "批次"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_code_binding_log__write_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_defect_code__write_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_downtime_log__write_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__write_uid
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__write_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_operation_template__write_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_package__write_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__write_uid
@@ -1248,9 +1630,11 @@ msgid "Last Updated by"
 msgstr "最后更新人"
 
 #. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_code_binding_log__write_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_defect_code__write_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_downtime_log__write_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__write_date
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__write_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_operation_template__write_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_package__write_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__write_date
@@ -1268,6 +1652,17 @@ msgstr "最后更新人"
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report_line__write_date
 msgid "Last Updated on"
 msgstr "最后更新时间"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/scan_workbench/scan_workbench.xml:0
+msgid "Leave empty = Full Lot"
+msgstr "留空 = 整批"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_defect_code__company_id
+msgid "Leave empty to share across all companies."
+msgstr "留空表示所有公司共用。"
 
 #. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_downtime_log__reason_code__changeover
@@ -1296,18 +1691,60 @@ msgstr "已锁定"
 msgid ""
 "Locked when the standard route is active/referenced, or when this MO node "
 "already has shopfloor execution records."
-msgstr ""
-"Locked when the standard route is active/referenced, or when this MO node "
-"already has shopfloor execution records."
+msgstr "当标准工艺路线已生效或被引用，或该工单节点已有车间执行记录时锁定。"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_route_edge__is_locked
 msgid ""
-"Locked when the standard route is locked, or on an MO override route when "
-"the target node already has execution history."
-msgstr ""
-"Locked when the standard route is locked, or on an MO override route when "
-"the target node already has execution history."
+"Locked when the standard route is locked, or on an MO override route when the"
+" target node already has execution history."
+msgstr "当标准工艺路线已锁定，或工单专属工艺副本中的目标节点已有执行记录时锁定。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_repair.py:0
+msgid ""
+"Lot %(sn)s has reached the maximum rework limit (%(limit)s). It cannot return"
+" to the line and must be scrapped."
+msgstr "批次 %(sn)s 已达到最大返工次数上限（%(limit)s），无法返回产线，必须报废。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid "Lot %s does not have matching next allowed nodes with %s."
+msgstr "批次 %s 与 %s 没有匹配的下一允许工序节点。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid ""
+"Lot %s has already been merged into another lot and cannot be processed."
+msgstr "批次 %s 已并入其他批次，无法继续处理。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid "Lot %s must have the same status and current node as %s."
+msgstr "批次 %s 必须与 %s 的状态和当前工序节点一致。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid "Lot %s must share the same MO, product, and route as %s."
+msgstr "批次 %s 必须与 %s 属于同一制造订单、产品和工艺路线。"
+
+#. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__mes_unit__unit_type__lot
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_operation_template_view_search
+msgid "Lot / Flow Card"
+msgstr "批次 / 流转卡"
+
+#. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__mes_operation_template__track_mode__lot_pass
+#: model:ir.model.fields.selection,name:mes_core.selection__mes_route__default_track_mode__lot_pass
+#: model:ir.model.fields.selection,name:mes_core.selection__mes_route_node__track_mode__lot_pass
+msgid "Lot / Flow Card Pass"
+msgstr "批次 / 流转卡过站"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_test_item__lower_limit
@@ -1321,15 +1758,15 @@ msgid "MES"
 msgstr "MES"
 
 #. module: mes_core
+#: model:ir.model,name:mes_core.model_mes_code_binding_log
+msgid "MES 3-Code Binding & Unbinding Audit Log"
+msgstr "三码合一绑定与解绑审计日志"
+
+#. module: mes_core
 #. odoo-javascript
 #: code:addons/mes_core/static/src/batch_report_workbench/batch_report_workbench.xml:0
 msgid "MES Batch Work Report Console"
 msgstr "MES 批量报工控制台"
-
-#. module: mes_core
-#: model:ir.module.module,shortdesc:base.module_mes_core
-msgid "MES Core"
-msgstr "MES 核心"
 
 #. module: mes_core
 #: model:ir.model,name:mes_core.model_mes_defect_code
@@ -1376,6 +1813,11 @@ msgstr "MES 包装（箱 / 栈板）"
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_package_view_list
 msgid "MES Packages"
 msgstr "MES 包装"
+
+#. module: mes_core
+#: model:ir.model,name:mes_core.model_mes_esop
+msgid "MES Product x Operation ESOP"
+msgstr "产品×工序 ESOP 作业指导书"
 
 #. module: mes_core
 #: model:ir.model,name:mes_core.model_mes_team
@@ -1433,6 +1875,12 @@ msgid "MES Routes (DAG)"
 msgstr "MES 工艺路线（DAG）"
 
 #. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.product_normal_form_view_inherit_mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.product_template_form_view_inherit_mes_core
+msgid "MES Routing & ESOP"
+msgstr "MES 工艺与 ESOP"
+
+#. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mrp_production__mes_scrapped_unit_count
 msgid "MES Scrapped Units"
 msgstr "MES 已报废单品"
@@ -1465,8 +1913,8 @@ msgstr "MES 测试测量项"
 
 #. module: mes_core
 #: model:ir.model,name:mes_core.model_mes_unit
-msgid "MES Tracked Unit (Panel / PCBA / FG)"
-msgstr "MES 追溯单品（拼板 / PCBA / 成品）"
+msgid "MES Tracked Unit / Container (Panel / PCBA / FG / Lot)"
+msgstr "MES 追踪单品 / 容器（拼板 / PCBA / 成品 / 批次）"
 
 #. module: mes_core
 #: model_terms:ir.ui.view,arch_db:mes_core.mrp_production_form_view
@@ -1557,6 +2005,11 @@ msgid "Machine Hours"
 msgstr "机器工时"
 
 #. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__file_data
+msgid "Main SOP File"
+msgstr "主 SOP 文件"
+
+#. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__return_node_id
 msgid "Mandatory Return Node"
 msgstr "强制返回节点"
@@ -1570,6 +2023,7 @@ msgstr "人工批量报工"
 #. odoo-javascript
 #: code:addons/mes_core/static/src/batch_report_workbench/batch_report_workbench.xml:0
 #: model:ir.model,name:mes_core.model_mrp_production
+#: model:ir.model.fields,field_description:mes_core.field_mes_code_binding_log__mo_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_downtime_log__mo_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__mo_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_package__mo_id
@@ -1605,7 +2059,7 @@ msgstr "制造订单 %s 已取消。"
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_route__mo_id
 msgid "Manufacturing Order that exclusively owns this override route."
-msgstr "Manufacturing Order that exclusively owns this override route."
+msgstr "独占此工单专属工艺副本的制造订单。"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mrp_workcenter__current_mo_id
@@ -1616,6 +2070,19 @@ msgstr "当前产线或工位正在执行的制造订单。"
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_downtime_log__reason_code__material_shortage
 msgid "Material Shortage"
 msgstr "缺料"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__material_specification
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__material_specification
+#: model:ir.model.fields,field_description:mes_core.field_mes_package__material_specification
+#: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__material_specification
+#: model:ir.model.fields,field_description:mes_core.field_mes_unit__material_specification
+#: model:ir.model.fields,field_description:mes_core.field_mes_unit_component__material_specification
+#: model:ir.model.fields,field_description:mes_core.field_mrp_production__material_specification
+#: model:ir.model.fields,field_description:mes_core.field_product_product__material_specification
+#: model:ir.model.fields,field_description:mes_core.field_product_template__material_specification
+msgid "Material Specification"
+msgstr "规格型号"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_operation_template__max_rework_count
@@ -1645,7 +2112,13 @@ msgid "Member allocation weight must be greater than zero."
 msgstr "成员分配权重必须大于 0。"
 
 #. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__mes_unit__state__merged
+msgid "Merged"
+msgstr "已合并"
+
+#. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__message_has_error
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__message_has_error
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__message_has_error
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__message_has_error
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__message_has_error
@@ -1654,6 +2127,7 @@ msgstr "消息发送错误"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__message_ids
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__message_ids
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__message_ids
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__message_ids
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__message_ids
@@ -1674,8 +2148,7 @@ msgstr "最短停留时间（分钟）"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_route_node__min_stay_minutes
-msgid ""
-"Minimum dwell time required (e.g. aging chamber check-in to check-out)."
+msgid "Minimum dwell time required (e.g. aging chamber check-in to check-out)."
 msgstr "要求的最短停留时长（例如老化房进站至出站）。"
 
 #. module: mes_core
@@ -1708,9 +2181,14 @@ msgstr "注塑"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_work_report_line__piece_rate_factor
-msgid ""
-"Multiplier for piece-rate payroll (e.g. 0.0 or 0.5 for rework reports)."
+msgid "Multiplier for piece-rate payroll (e.g. 0.0 or 0.5 for rework reports)."
 msgstr "计件薪资系数（例如返工报工单可设为 0.0 或 0.5）。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid "N/A"
+msgstr "不适用"
 
 #. module: mes_core
 #. odoo-javascript
@@ -1746,9 +2224,17 @@ msgstr "NG / FAIL 不良分支"
 #. module: mes_core
 #. odoo-javascript
 #: code:addons/mes_core/static/src/batch_report_workbench/batch_report_workbench.xml:0
+#: code:addons/mes_core/static/src/pda_workbench/pda_scan_app.xml:0
+#: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__qty_ng
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__qty_ng
 msgid "NG Qty"
 msgstr "不良数量"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/scan_workbench/scan_workbench.xml:0
+msgid "NG Qty (Auto Split)"
+msgstr "不良数量（自动拆分）"
 
 #. module: mes_core
 #. odoo-javascript
@@ -1758,15 +2244,43 @@ msgid "NG RECORDED - %s"
 msgstr "已记录不良 - %s"
 
 #. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/pda_workbench/pda_scan_app.js:0
+#: code:addons/mes_core/static/src/scan_workbench/scan_workbench.js:0
+msgid "NG Split: %s"
+msgstr "NG 拆分：%s"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
+msgid "NG/FAIL"
+msgstr "NG/FAIL"
+
+#. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit__external_sn
 msgid "Nameplate / External SN"
 msgstr "铭牌 / 外部序列号"
 
 #. module: mes_core
 #. odoo-python
-#: code:addons/mes_core/models/mes_package.py:0
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid ""
+"Nameplate SN %(ext)s has been voided/destroyed and cannot be bound again."
+msgstr "铭牌序列号 %(ext)s 已作废销毁，不能再次绑定。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
 msgid "Nameplate SN %(ext)s is already bound to %(sn)s."
 msgstr "铭牌序列号 %(ext)s 已绑定至 %(sn)s。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid ""
+"Nameplate verification failed for unit %(sn)s: already bound to %(existing)s,"
+" cannot overwrite with %(incoming)s. Use controlled unbind/rebind first."
+msgstr "单品 %(sn)s 铭牌校验失败：已绑定 %(existing)s，不能用 %(incoming)s 覆盖。请先执行受控解绑 / 重新绑定。"
 
 #. module: mes_core
 #. odoo-python
@@ -1779,6 +2293,12 @@ msgid "New"
 msgstr "新建"
 
 #. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_code_binding_log__new_value
+msgid "New Code / Value"
+msgstr "新码 / 新值"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_route_view_form
 msgid "New Version"
 msgstr "创建新版本"
@@ -1787,7 +2307,7 @@ msgstr "创建新版本"
 #. odoo-javascript
 #: code:addons/mes_core/static/src/pda_workbench/pda_scan_app.xml:0
 msgid "Next"
-msgstr "Next"
+msgstr "下一工序"
 
 #. module: mes_core
 #. odoo-javascript
@@ -1800,11 +2320,6 @@ msgstr "下一工序节点"
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_work_report__shift__night
 msgid "Night Shift"
 msgstr "夜班"
-
-#. module: mes_core
-#: model:res.groups.privilege,placeholder:mes_core.res_groups_privilege_mes
-msgid "No"
-msgstr "否"
 
 #. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_operation_template__gate_policy__no_block
@@ -1898,6 +2413,18 @@ msgid "Normal Production"
 msgstr "正常生产"
 
 #. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_package.py:0
+msgid "Normal box packing"
+msgstr "常规装箱"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid "Normal nameplate binding"
+msgstr "常规铭牌绑定"
+
+#. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__note
 msgid "Note"
 msgstr "备注"
@@ -1909,6 +2436,7 @@ msgstr "备注"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__message_needaction_counter
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__message_needaction_counter
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__message_needaction_counter
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__message_needaction_counter
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__message_needaction_counter
@@ -1917,6 +2445,7 @@ msgstr "待处理数"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__message_has_error_counter
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__message_has_error_counter
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__message_has_error_counter
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__message_has_error_counter
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__message_has_error_counter
@@ -1925,6 +2454,7 @@ msgstr "错误数量"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_erp_sync_batch__message_needaction_counter
+#: model:ir.model.fields,help:mes_core.field_mes_esop__message_needaction_counter
 #: model:ir.model.fields,help:mes_core.field_mes_repair_order__message_needaction_counter
 #: model:ir.model.fields,help:mes_core.field_mes_route__message_needaction_counter
 #: model:ir.model.fields,help:mes_core.field_mes_work_report__message_needaction_counter
@@ -1933,6 +2463,7 @@ msgstr "需要处理的消息数"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_erp_sync_batch__message_has_error_counter
+#: model:ir.model.fields,help:mes_core.field_mes_esop__message_has_error_counter
 #: model:ir.model.fields,help:mes_core.field_mes_repair_order__message_has_error_counter
 #: model:ir.model.fields,help:mes_core.field_mes_route__message_has_error_counter
 #: model:ir.model.fields,help:mes_core.field_mes_work_report__message_has_error_counter
@@ -1940,15 +2471,58 @@ msgid "Number of messages with delivery error"
 msgstr "发送失败的消息数"
 
 #. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__mes_esop__state__obsolete
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_route__state__obsolete
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_search
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_route_view_form
 msgid "Obsolete"
 msgstr "已作废"
 
 #. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_code_binding_log__old_value
+msgid "Old Code / Value"
+msgstr "旧码 / 旧值"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_code_binding_log__disposition
+msgid "Old Code Disposition"
+msgstr "旧码处置"
+
+#. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_team_member__active
 msgid "On Duty"
 msgstr "在岗"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid "Only Lot / Flow Card units can be merged (unit %s is %s)."
+msgstr "只有批次 / 流转卡类型的单品才能合并（单品 %s 的类型为 %s）。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid "Only Lot / Flow Card units can be split (unit %s is %s)."
+msgstr "只有批次 / 流转卡类型的单品才能拆分（单品 %s 的类型为 %s）。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_package.py:0
+msgid "Only MES Managers / Engineers are allowed to reopen a sealed package."
+msgstr "只有 MES 管理员 / 工艺工程师有权重新打开已封箱的包装。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid "Only MES Managers / Engineers are allowed to unbind nameplate SNs."
+msgstr "只有 MES 管理员 / 工艺工程师有权解绑铭牌序列号。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_package.py:0
+msgid "Only MES Managers / Engineers are allowed to unpack units from a box."
+msgstr "只有 MES 管理员 / 工艺工程师有权从外箱拆出单品。"
 
 #. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_package__state__open
@@ -1966,7 +2540,9 @@ msgid "Operation Name"
 msgstr "工序名称"
 
 #. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__operation_template_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_node__template_id
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_search
 msgid "Operation Template"
 msgstr "标准工序模板"
 
@@ -1976,6 +2552,7 @@ msgid "Operation template code must be unique per company."
 msgstr "同一公司内标准工序模板编码必须唯一。"
 
 #. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_code_binding_log__operator_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__operator_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit_component__operator_id
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_team_member__role__operator
@@ -1994,6 +2571,13 @@ msgid "Optional SN units physically scrapped during this batch operation."
 msgstr "在此批次作业中实际报废的可选序列号单品。"
 
 #. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_esop__product_id
+msgid ""
+"Optional specific variant. When set, takes priority over template-level ESOP;"
+" leave empty to apply to all variants."
+msgstr "可选的具体产品变体。设置后优先于模板级 ESOP；留空表示适用于所有变体。"
+
+#. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_route_node__template_id
 msgid "Optional standard operation template to pre-fill defaults."
 msgstr "可选：选择标准工序模板自动填充默认参数。"
@@ -2008,9 +2592,7 @@ msgstr "源报工单"
 msgid ""
 "Original node from which this node was cloned during versioning or MO "
 "override."
-msgstr ""
-"Original node from which this node was cloned during versioning or MO "
-"override."
+msgstr "版本升级或生成工单专属副本时克隆出此节点的原始节点。"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_work_report__origin_report_id
@@ -2021,8 +2603,7 @@ msgstr "本次返工不良品对应的原正常报工单。"
 #: model:ir.model.fields,help:mes_core.field_mes_route__source_route_id
 msgid ""
 "Original standard route from which this version or MO override was cloned."
-msgstr ""
-"Original standard route from which this version or MO override was cloned."
+msgstr "此版本或工单专属副本克隆自的原始标准工艺路线。"
 
 #. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_defect_code__category__other
@@ -2038,6 +2619,7 @@ msgstr "出边"
 #. module: mes_core
 #. odoo-javascript
 #: code:addons/mes_core/static/src/pda_workbench/pda_scan_app.xml:0
+#: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
 #: code:addons/mes_core/static/src/scan_workbench/scan_workbench.xml:0
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_pass_log__result__pass
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_route_edge__condition_type__pass
@@ -2079,7 +2661,27 @@ msgstr "PCBA"
 #. odoo-javascript
 #: code:addons/mes_core/static/src/pda_workbench/pda_workbench.xml:0
 msgid "PDA Home"
-msgstr "PDA Home"
+msgstr "PDA 主页"
+
+#. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__mes_code_binding_log__action__bind_package
+msgid "Pack into Box"
+msgstr "装箱绑定"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_package.py:0
+msgid ""
+"Package %(box)s belongs to sealed pallet %(pallet)s. Reopen the pallet first."
+msgstr "包装 %(box)s 属于已封栈板 %(pallet)s，请先重新打开该栈板。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_package.py:0
+msgid ""
+"Package %(box)s belongs to sealed pallet %(pallet)s. Reopen the parent pallet"
+" first."
+msgstr "包装 %(box)s 属于已封栈板 %(pallet)s，请先重新打开上级栈板。"
 
 #. module: mes_core
 #. odoo-python
@@ -2092,6 +2694,17 @@ msgstr "包装 %(box)s 已达到容量上限 %(cap)s。"
 #: code:addons/mes_core/models/mes_package.py:0
 msgid "Package %s is already sealed."
 msgstr "包装 %s 已封箱。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_package.py:0
+msgid "Package %s is sealed. Reopen the package before unpacking units."
+msgstr "包装 %s 已封箱，请先重新开箱再拆出单品。"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_code_binding_log__package_id
+msgid "Package (Box / Pallet)"
+msgstr "包装（外箱 / 栈板）"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit__package_id
@@ -2216,6 +2829,11 @@ msgid "Pending NG Pool"
 msgstr "待返工不良池"
 
 #. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_work_report_line__piece_amount
+msgid "Piece Amount"
+msgstr "计件金额"
+
+#. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report_line__piece_qty
 msgid "Piece Qty"
 msgstr "计件数量"
@@ -2224,6 +2842,29 @@ msgstr "计件数量"
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report_line__piece_rate_factor
 msgid "Piece Rate Factor"
 msgstr "计件系数"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_route_node__piece_unit_price
+msgid "Piece Unit Price"
+msgstr "计件单价"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_work_report_line__piece_amount
+msgid "Piece amount = piece qty x unit price x piece rate factor."
+msgstr "计件金额 = 计件数量 × 单价 × 计件系数。"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_work_report_line__piece_unit_price
+msgid ""
+"Piece-rate unit price defaulted from the process node of the work report."
+msgstr "计件单价，默认取自报工单对应的工序节点。"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_route_node__piece_unit_price
+msgid ""
+"Piece-rate unit price paid per qualified piece completed at this node "
+"(brought into work report lines for piece-rate payroll)."
+msgstr "该工序节点每件合格产品的计件单价（带入报工明细行，用于计件工资核算）。"
 
 #. module: mes_core
 #. odoo-python
@@ -2262,6 +2903,12 @@ msgid "Please select a Production Team first."
 msgstr "请先选择生产班组。"
 
 #. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid "Please select at least one lot to merge into %s."
+msgstr "请至少选择一个要并入 %s 的批次。"
+
+#. module: mes_core
 #. odoo-javascript
 #: code:addons/mes_core/static/src/route_designer/route_designer.js:0
 msgid "Position saved"
@@ -2277,6 +2924,7 @@ msgstr "优先级"
 #: code:addons/mes_core/static/src/batch_report_workbench/batch_report_workbench.xml:0
 #: code:addons/mes_core/static/src/pda_workbench/pda_scan_app.xml:0
 #: code:addons/mes_core/static/src/scan_workbench/scan_workbench.xml:0
+#: model:ir.model.fields,field_description:mes_core.field_mes_code_binding_log__node_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__node_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__node_id
 msgid "Process Node"
@@ -2295,12 +2943,53 @@ msgid "Process node not found."
 msgstr "未找到工序节点。"
 
 #. module: mes_core
+#: model:ir.model,name:mes_core.model_product_template
 #: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__product_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_package__product_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__product_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit__product_id
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_search
 msgid "Product"
 msgstr "产品"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
+msgid "Product ESOP"
+msgstr "产品 ESOP"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/product_product.py:0
+#: model:ir.actions.act_window,name:mes_core.mes_esop_action
+#: model:ir.ui.menu,name:mes_core.mes_core_menu_esop
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_list
+msgid "Product ESOPs"
+msgstr "产品 ESOP"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__product_tmpl_id
+msgid "Product Template"
+msgstr "产品模板"
+
+#. module: mes_core
+#: model:ir.model,name:mes_core.model_product_product
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__product_id
+msgid "Product Variant"
+msgstr "产品变体"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_esop.py:0
+msgid ""
+"Product variant %(variant)s does not belong to product template %(tmpl)s."
+msgstr "产品变体 %(variant)s 不属于产品模板 %(tmpl)s。"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_operation_template__note
+msgid ""
+"Product-agnostic general work instructions and shopfloor rules for this "
+"operation (fallback when no product-specific ESOP is active)."
+msgstr "该工序与产品无关的通用作业指导与车间规则（无生效的产品专属 ESOP 时兜底使用）。"
 
 #. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__mrp_workcenter__wc_type__line
@@ -2330,8 +3019,8 @@ msgstr "生产班组"
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mrp_workcenter__current_team_id
 msgid ""
-"Production team currently operating this line or station (tagged on pass "
-"logs and reports)."
+"Production team currently operating this line or station (tagged on pass logs"
+" and reports)."
 msgstr "当前在该产线或工位在岗作业的生产班组（将自动记录于过站流水与报工单）。"
 
 #. module: mes_core
@@ -2362,6 +3051,11 @@ msgid "Quality Rate (%)"
 msgstr "良品率（%）"
 
 #. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_unit__qty
+msgid "Quantity"
+msgstr "数量"
+
+#. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mrp_production.py:0
 msgid "Quantity to generate must be positive."
@@ -2372,14 +3066,6 @@ msgstr "生成数量必须为正数。"
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_route_node__gate_policy__quota_check
 msgid "Quota Waterline Check"
 msgstr "定额水位线校验"
-
-#. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__rating_ids
-#: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__rating_ids
-#: model:ir.model.fields,field_description:mes_core.field_mes_route__rating_ids
-#: model:ir.model.fields,field_description:mes_core.field_mes_work_report__rating_ids
-msgid "Ratings"
-msgstr "评分"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_test_record__raw_json
@@ -2397,6 +3083,18 @@ msgstr "原始 JSON"
 #: code:addons/mes_core/static/src/scan_workbench/scan_workbench.js:0
 msgid "Ready to Scan"
 msgstr "准备就绪，请扫描"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_code_binding_log__reason
+msgid "Reason / Remarks"
+msgstr "原因 / 备注"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_unit__freeze_reason
+msgid ""
+"Reason recorded when the unit was frozen (quality hold, traceability audit, "
+"etc.)."
+msgstr "冻结该单品时记录的原因（质量暂扣、追溯审计等）。"
 
 #. module: mes_core
 #. odoo-javascript
@@ -2425,6 +3123,11 @@ msgid ""
 msgstr "用于计件产量分配的相对权重（如班长 1.2、普工 1.0、新员工 0.8）。"
 
 #. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__mes_code_binding_log__disposition__release
+msgid "Release for Reuse"
+msgstr "释放复用"
+
+#. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_work_report__pending_ng_pool
 msgid "Remaining un-reworked NG quantity on this MO and process node."
 msgstr "该制造订单及工序节点上剩余未返工的不良数量。"
@@ -2438,6 +3141,11 @@ msgstr "备注"
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_package_view_form
 msgid "Reopen"
 msgstr "重新打开"
+
+#. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__mes_code_binding_log__action__reopen_package
+msgid "Reopen Sealed Package"
+msgstr "受控重新开箱"
 
 #. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_operation_template__node_type__repair
@@ -2529,6 +3237,11 @@ msgid "Reported quantities cannot be negative."
 msgstr "报工数量不能为负数。"
 
 #. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__reported
+msgid "Reported to Work Report"
+msgstr "已汇总至报工单"
+
+#. module: mes_core
 #: model:ir.ui.menu,name:mes_core.mes_core_menu_operations
 msgid "Reporting, OEE & Repair"
 msgstr "报工、OEE 与维修"
@@ -2590,6 +3303,11 @@ msgid ""
 msgstr "工序节点 %(node)s 禁止返工超报：返工良品与报废之和（%(total)s）超出待返工不良池数量（%(pool)s）。"
 
 #. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__mes_esop__doc_type__html
+msgid "Rich Text Instructions"
+msgstr "图文作业指导"
+
+#. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_team_member__role
 msgid "Role"
 msgstr "岗位角色"
@@ -2642,6 +3360,7 @@ msgstr "每家公司的工艺路线编码与版本组合必须唯一。"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__message_has_sms_error
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__message_has_sms_error
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__message_has_sms_error
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__message_has_sms_error
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__message_has_sms_error
@@ -2658,9 +3377,18 @@ msgstr "SMT"
 #. module: mes_core
 #. odoo-javascript
 #: code:addons/mes_core/static/src/pda_workbench/pda_scan_app.xml:0
+#: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
 #: code:addons/mes_core/static/src/scan_workbench/scan_workbench.xml:0
 msgid "SN"
 msgstr "序列号（SN）"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid ""
+"SN %(sn)s is frozen and cannot pass any station. Unfreeze it first. (Freeze "
+"reason: %(reason)s)"
+msgstr "SN %(sn)s 已冻结，无法过站。请先解冻。（冻结原因：%(reason)s）"
 
 #. module: mes_core
 #. odoo-javascript
@@ -2683,20 +3411,13 @@ msgstr "SN 过站追踪"
 #. module: mes_core
 #. odoo-javascript
 #: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
-msgid "SN 过站"
-msgstr "SN 过站"
-
-#. module: mes_core
-#. odoo-javascript
-#: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
 msgid "SN 过站模式 (sn_pass)"
 msgstr "SN 过站模式 (sn_pass)"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_operation_template__note
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_operation_template_view_form
-msgid "SOP / Work Instructions"
-msgstr "SOP / 作业指导要点"
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
+msgid "SOP Content"
+msgstr "SOP 内容"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_edge__sample_rate
@@ -2732,7 +3453,7 @@ msgstr "扫码过站"
 #. odoo-javascript
 #: code:addons/mes_core/static/src/pda_workbench/pda_scan_app.xml:0
 msgid "Scan SN / Panel and press Enter..."
-msgstr "Scan SN / Panel and press Enter..."
+msgstr "扫码 SN / 拼板后按回车..."
 
 #. module: mes_core
 #: model:ir.actions.client,name:mes_core.mes_scan_workbench_action
@@ -2755,9 +3476,24 @@ msgstr "报废"
 #. module: mes_core
 #. odoo-javascript
 #: code:addons/mes_core/static/src/batch_report_workbench/batch_report_workbench.xml:0
+#: code:addons/mes_core/static/src/pda_workbench/pda_scan_app.xml:0
+#: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__qty_scrap
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__qty_scrap
 msgid "Scrap Qty"
 msgstr "报废数量"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/scan_workbench/scan_workbench.xml:0
+msgid "Scrap Qty (Auto Split)"
+msgstr "报废数量（自动拆分）"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/pda_workbench/pda_scan_app.js:0
+#: code:addons/mes_core/static/src/scan_workbench/scan_workbench.js:0
+msgid "Scrap Split: %s"
+msgstr "报废拆分：%s"
 
 #. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_repair_order__state__scrapped
@@ -2801,6 +3537,11 @@ msgid "Search Operation Templates"
 msgstr "搜索标准工序模板"
 
 #. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_search
+msgid "Search Product ESOPs"
+msgstr "搜索产品 ESOP"
+
+#. module: mes_core
 #. odoo-javascript
 #: code:addons/mes_core/static/src/pda_workbench/pda_scan_app.js:0
 #: code:addons/mes_core/static/src/scan_workbench/scan_workbench.js:0
@@ -2827,6 +3568,12 @@ msgstr "请选择工位并扫描单板或拼板条码。"
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_node__sequence
 msgid "Sequence"
 msgstr "序号"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid "Serial / Lot number %s already exists."
+msgstr "序列号 / 批次号 %s 已存在。"
 
 #. module: mes_core
 #. odoo-python
@@ -2893,7 +3640,12 @@ msgstr "单件序列号维修单 %s 必须指定单品序列号。"
 #. odoo-javascript
 #: code:addons/mes_core/static/src/pda_workbench/pda_workbench.xml:0
 msgid "Sound"
-msgstr "Sound"
+msgstr "提示音"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__source_esop_id
+msgid "Source ESOP"
+msgstr "升版来源"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_node__source_node_id
@@ -2904,6 +3656,42 @@ msgstr "源工序节点"
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__source_route_id
 msgid "Source Route"
 msgstr "源工艺路线"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_route.py:0
+msgid "Source node not found in this route."
+msgstr "当前工艺路线中未找到起始节点。"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_unit__split_child_ids
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_form
+msgid "Split Child Lots"
+msgstr "拆分子批次"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_unit__split_from_id
+msgid "Split From Lot"
+msgstr "拆分来源批次"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid "Split SN cannot be empty."
+msgstr "拆分后的 SN 不能为空。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid ""
+"Split quantity (%(split)s) must be strictly between 0 and current lot "
+"quantity (%(qty)s)."
+msgstr "拆分数量（%(split)s）必须严格介于 0 与当前批次数量（%(qty)s）之间。"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_product_product__mes_route_ids
+msgid "Standard MES routes applicable to this product."
+msgstr "适用于该产品的标准 MES 工艺路线。"
 
 #. module: mes_core
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_operation_template_view_form
@@ -2928,9 +3716,9 @@ msgid "Standard Value"
 msgstr "标准值"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_operation_template_view_form
-msgid "Standard operating instructions for this operation..."
-msgstr "输入本标准工序的作业指导与工艺要点..."
+#: model:ir.model.fields,help:mes_core.field_mrp_workcenter__operation_template_ids
+msgid "Standard operation templates that can be executed on this work center."
+msgstr "该工作中心可执行的标准工序模板。"
 
 #. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_operation_template__node_type__start
@@ -2986,11 +3774,13 @@ msgstr "工位校验已拒绝此次扫描。"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__state
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__state
 #: model:ir.model.fields,field_description:mes_core.field_mes_package__state
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__state
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__state
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit__state
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__state
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_search
 msgid "Status"
 msgstr "状态"
 
@@ -2998,8 +3788,7 @@ msgstr "状态"
 #. odoo-python
 #: code:addons/mes_core/models/mes_unit.py:0
 msgid ""
-"Step sequence error for SN %(sn)s: expected [%(expected)s], got "
-"[%(actual)s]."
+"Step sequence error for SN %(sn)s: expected [%(expected)s], got [%(actual)s]."
 msgstr "序列号 %(sn)s 工序防呆错误：预期工序 [%(expected)s]，实际扫描 [%(actual)s]。"
 
 #. module: mes_core
@@ -3019,6 +3808,11 @@ msgstr "提交"
 #: code:addons/mes_core/static/src/batch_report_workbench/batch_report_workbench.xml:0
 msgid "Submit & Confirm Report"
 msgstr "提交并确认报工"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mrp_workcenter__operation_template_ids
+msgid "Supported Operations"
+msgstr "支持工序"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__sync_mode
@@ -3042,15 +3836,28 @@ msgid "Synced At"
 msgstr "同步时间"
 
 #. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__work_report_ids
+msgid "Synced Terminal Reports"
+msgstr "已同步的末道报工单"
+
+#. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__unit_ids
 msgid "Synced Units"
 msgstr "已同步单品"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit__synced_to_erp
+#: model:ir.model.fields,field_description:mes_core.field_mes_work_report__synced_to_erp
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_erp_sync_batch__state__synced
 msgid "Synced to ERP"
 msgstr "已同步至 ERP"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid ""
+"Target lot %(sn)s must be New or In Progress to merge (current: %(state)s)."
+msgstr "目标批次 %(sn)s 必须处于新建或进行中状态才能合并（当前：%(state)s）。"
 
 #. module: mes_core
 #. odoo-javascript
@@ -3155,6 +3962,13 @@ msgid "The MES station code must be unique per company."
 msgstr "每家公司的 MES 工位编码必须唯一。"
 
 #. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.product_template_form_view_inherit_mes_core
+msgid ""
+"This product has multiple variants. Configure Default MES Route and "
+"Applicable Routes on each product variant."
+msgstr "该产品存在多个变体。请分别在各个产品变体上配置默认 MES 工艺路线与适用工艺路线。"
+
+#. module: mes_core
 #. odoo-javascript
 #: code:addons/mes_core/static/src/route_designer/route_designer.js:0
 msgid "This route is locked and cannot be modified directly."
@@ -3176,7 +3990,7 @@ msgstr "目标节点"
 #. odoo-javascript
 #: code:addons/mes_core/static/src/pda_workbench/pda_workbench.xml:0
 msgid "Toggle Beep Sound"
-msgstr "Toggle Beep Sound"
+msgstr "切换蜂鸣提示音"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__total_labor_hours
@@ -3209,7 +4023,7 @@ msgstr "触发不良节点"
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_route__is_structure_locked
 msgid "True when the entire route structure cannot be edited directly."
-msgstr "True when the entire route structure cannot be edited directly."
+msgstr "为真时表示整个工艺路线结构无法直接编辑。"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_route__is_mo_override
@@ -3217,15 +4031,38 @@ msgstr "True when the entire route structure cannot be edited directly."
 msgid ""
 "True when this route is a private Copy-on-Write fork dedicated to a single "
 "Manufacturing Order."
-msgstr ""
-"True when this route is a private Copy-on-Write fork dedicated to a single "
-"Manufacturing Order."
+msgstr "为真时表示此路线是单个制造订单专用的写时复制（CoW）私有副本。"
 
 #. module: mes_core
 #. odoo-javascript
 #: code:addons/mes_core/static/src/batch_report_workbench/batch_report_workbench.xml:0
 msgid "Type"
 msgstr "类型"
+
+#. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__mes_code_binding_log__action__unbind_nameplate
+msgid "Unbind Nameplate SN"
+msgstr "解绑铭牌码"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_form
+msgid "Unfreeze"
+msgstr "解冻"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_erp_sync_batch__material_specification
+#: model:ir.model.fields,help:mes_core.field_mes_esop__material_specification
+#: model:ir.model.fields,help:mes_core.field_mes_package__material_specification
+#: model:ir.model.fields,help:mes_core.field_mes_repair_order__material_specification
+#: model:ir.model.fields,help:mes_core.field_mes_unit__material_specification
+#: model:ir.model.fields,help:mes_core.field_mes_unit_component__material_specification
+#: model:ir.model.fields,help:mes_core.field_mrp_production__material_specification
+#: model:ir.model.fields,help:mes_core.field_product_product__material_specification
+#: model:ir.model.fields,help:mes_core.field_product_template__material_specification
+msgid ""
+"Unified material specification / 规格型号 (Kingdee FSpecification), shown beside "
+"the material code wherever a product is used."
+msgstr "统一物料规格 / 规格型号（对应金蝶 FSpecification），在所有引用产品处与物料编码一同显示。"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mrp_workcenter__station_code
@@ -3276,6 +4113,18 @@ msgstr "单品 %(sn)s 当前状态为 %(state)s，无法装箱。"
 
 #. module: mes_core
 #. odoo-python
+#: code:addons/mes_core/models/mes_package.py:0
+msgid "Unit %(sn)s is not packed in %(box)s."
+msgstr "单品 %(sn)s 未装入 %(box)s。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid "Unit %s has no external nameplate SN bound."
+msgstr "单品 %s 未绑定外部铭牌序列号。"
+
+#. module: mes_core
+#. odoo-python
 #: code:addons/mes_core/models/mes_unit.py:0
 msgid "Unit %s is already completed."
 msgstr "单品 %s 已完工。"
@@ -3283,8 +4132,50 @@ msgstr "单品 %s 已完工。"
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mes_unit.py:0
+msgid "Unit %s is already synced to ERP and cannot be unbound in MES."
+msgstr "单品 %s 已同步至 ERP，不能在 MES 中解绑。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_package.py:0
+msgid "Unit %s is already synced to ERP and cannot be unpacked in MES."
+msgstr "单品 %s 已同步至 ERP，不能在 MES 中拆箱。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid "Unit %s is already synced to ERP and cannot change nameplate binding."
+msgstr "单品 %s 已同步至 ERP，不能变更铭牌绑定。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid "Unit %s is scrapped and cannot be bound to a nameplate SN."
+msgstr "单品 %s 已报废，不能绑定铭牌序列号。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
 msgid "Unit %s is scrapped and cannot be processed."
 msgstr "单品 %s 已报废，无法继续加工。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid ""
+"Unit %s is scrapped. Its nameplate SN cannot be released for reuse; choose "
+"\"void\" instead."
+msgstr "单品 %s 已报废，其铭牌序列号不能释放复用；请改为选择“作废”。"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_code_binding_log__unit_id
+msgid "Unit (Internal SN)"
+msgstr "单品（内部序列号）"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_work_report_line__piece_unit_price
+msgid "Unit Price"
+msgstr "单价"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__unit_id
@@ -3297,11 +4188,21 @@ msgid "Unit Type"
 msgstr "单品类型"
 
 #. module: mes_core
+#: model:ir.model.constraint,message:mes_core.constraint_mes_unit_qty_positive
+msgid "Unit quantity must be greater than zero."
+msgstr "单品数量必须大于 0。"
+
+#. module: mes_core
 #. odoo-javascript
 #: code:addons/mes_core/static/src/pda_workbench/pda_scan_app.js:0
 #: code:addons/mes_core/static/src/scan_workbench/scan_workbench.js:0
 msgid "Unit state: %(state)s | Next: %(next)s"
 msgstr "单品状态：%(state)s | 下一工序：%(next)s"
+
+#. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__mes_code_binding_log__action__unbind_package
+msgid "Unpack from Box"
+msgstr "拆箱解绑"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_test_item__upper_limit
@@ -3314,9 +4215,16 @@ msgid "Using MO Override Route"
 msgstr "使用本单专属工艺"
 
 #. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__version
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__version
 msgid "Version"
 msgstr "版本"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__change_note
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
+msgid "Version Change Notes"
+msgstr "版本变更说明"
 
 #. module: mes_core
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_route_view_form
@@ -3327,6 +4235,11 @@ msgstr "可视化工艺设计器"
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_route_view_list
 msgid "Visual Designer"
 msgstr "可视化设计器"
+
+#. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__mes_code_binding_log__disposition__void
+msgid "Void / Destroy"
+msgstr "作废销毁"
 
 #. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_repair_order__state__draft
@@ -3340,8 +4253,26 @@ msgid ""
 "Waterline gate blocked at %(node)s: upstream batch node %(gate)s has only "
 "%(reported)s confirmed good qty, but %(needed)s units would pass %(node)s."
 msgstr ""
-"工序 %(node)s 触发水位线拦截：上游批次工序 %(gate)s 仅确认良品数 %(reported)s，但预计将有 %(needed)s 件通过"
-" %(node)s。"
+"工序 %(node)s 触发水位线拦截：上游批次工序 %(gate)s 仅确认良品数 %(reported)s，但预计将有 %(needed)s 件通过 "
+"%(node)s。"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__website_message_ids
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__website_message_ids
+#: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__website_message_ids
+#: model:ir.model.fields,field_description:mes_core.field_mes_route__website_message_ids
+#: model:ir.model.fields,field_description:mes_core.field_mes_work_report__website_message_ids
+msgid "Website Messages"
+msgstr "网站消息"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_erp_sync_batch__website_message_ids
+#: model:ir.model.fields,help:mes_core.field_mes_esop__website_message_ids
+#: model:ir.model.fields,help:mes_core.field_mes_repair_order__website_message_ids
+#: model:ir.model.fields,help:mes_core.field_mes_route__website_message_ids
+#: model:ir.model.fields,help:mes_core.field_mes_work_report__website_message_ids
+msgid "Website communication history"
+msgstr "网站沟通记录"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report_line__weight
@@ -3359,6 +4290,7 @@ msgstr "离开维修节点时，动态返回至触发不良的原测试节点。
 #. odoo-javascript
 #: code:addons/mes_core/static/src/batch_report_workbench/batch_report_workbench.xml:0
 #: model:ir.model,name:mes_core.model_mrp_workcenter
+#: model:ir.model.fields,field_description:mes_core.field_mes_code_binding_log__workcenter_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_downtime_log__workcenter_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__workcenter_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__workcenter_id
@@ -3378,7 +4310,18 @@ msgid "Work Hours"
 msgstr "工时"
 
 #. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
+msgid "Work Instructions & Key Parameters"
+msgstr "作业指导与关键参数"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__instruction_html
+msgid "Work Instructions & Parameters"
+msgstr "作业要点与关键工艺参数"
+
+#. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_downtime_log__report_id
+#: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__work_report_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report_line__report_id
 msgid "Work Report"
 msgstr "报工单"
@@ -3435,10 +4378,35 @@ msgid "You cannot create recursive work center hierarchies."
 msgstr "不能创建循环嵌套的工作中心层级。"
 
 #. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
+msgid ""
+"and its core content is locked.\n"
+"                        Use <b>New Version</b> to create an editable draft revision."
+msgstr ""
+"，核心内容已锁定。\n"
+"                        请使用 <b>新版本</b> 创建可编辑的草稿修订版。"
+
+#. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mes_route.py:0
 msgid "delete"
 msgstr "删除"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.product_normal_form_view_inherit_mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.product_template_form_view_inherit_mes_core
+msgid "e.g. 3.0-2000-1.5"
+msgstr "如：3.0-2000-1.5"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_form
+msgid "e.g. Quality hold pending investigation"
+msgstr "如：质量暂扣待调查"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
+msgid "https://dms.example.com/esop/..."
+msgstr "https://dms.example.com/esop/..."
 
 #. module: mes_core
 #. odoo-javascript
@@ -3453,8 +4421,21 @@ msgid "modify"
 msgstr "修改"
 
 #. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/product_product.py:0
+msgid "product_id"
+msgstr "product_id"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/product_product.py:0
+msgid "product_tmpl_id"
+msgstr "product_tmpl_id"
+
+#. module: mes_core
 #. odoo-javascript
 #: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
+#: code:addons/mes_core/static/src/scan_workbench/scan_workbench.xml:0
 msgid "v"
 msgstr "v"
 
@@ -3491,6 +4472,24 @@ msgstr "下端点：按住拖到目标节点以连线"
 #. module: mes_core
 #. odoo-javascript
 #: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
+msgid "个，默认继承模板，按需覆盖）"
+msgstr "个，默认继承模板，按需覆盖）"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
+msgid "临时工序名称..."
+msgstr "临时工序名称..."
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/scan_workbench/scan_workbench.xml:0
+msgid "产品专属作业要点"
+msgstr "产品专属作业要点"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
 msgid "保存节点"
 msgstr "保存节点"
 
@@ -3503,8 +4502,14 @@ msgstr "保存连线"
 #. module: mes_core
 #. odoo-javascript
 #: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
-msgid "允许执行的工作中心"
-msgstr "允许执行的工作中心"
+msgid "允许执行的工作中心（已选"
+msgstr "允许执行的工作中心（已选"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/scan_workbench/scan_workbench.xml:0
+msgid "关闭"
+msgstr "关闭"
 
 #. module: mes_core
 #. odoo-javascript
@@ -3541,6 +4546,12 @@ msgstr "动态回流至触发 NG 的原测试站"
 #: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
 msgid "匹配优先级 (越小越优先)"
 msgstr "匹配优先级 (越小越优先)"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
+msgid "可选过滤：编码或名称..."
+msgstr "可选过滤：编码或名称..."
 
 #. module: mes_core
 #. odoo-javascript
@@ -3586,6 +4597,12 @@ msgstr "已锁定，不可修改或删除"
 
 #. module: mes_core
 #. odoo-javascript
+#: code:addons/mes_core/static/src/scan_workbench/scan_workbench.xml:0
+msgid "当前产品与工序暂未配置生效的 ESOP 或通用作业通则。"
+msgstr "当前产品与工序暂未配置生效的 ESOP 或通用作业通则。"
+
+#. module: mes_core
+#. odoo-javascript
 #: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
 msgid "或"
 msgstr "或"
@@ -3593,8 +4610,26 @@ msgstr "或"
 #. module: mes_core
 #. odoo-javascript
 #: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
-msgid "批量报工"
-msgstr "批量报工"
+msgid "或新建当前路线临时工序（不写入全局模板）"
+msgstr "或新建当前路线临时工序（不写入全局模板）"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/scan_workbench/scan_workbench.xml:0
+msgid "打开/下载 SOP 文件 ("
+msgstr "打开/下载 SOP 文件 ("
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/scan_workbench/scan_workbench.xml:0
+msgid "打开外部受控文档链接"
+msgstr "打开外部受控文档链接"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
+msgid "批次/流转卡过站 (lot_pass)"
+msgstr "批次/流转卡过站 (lot_pass)"
 
 #. module: mes_core
 #. odoo-javascript
@@ -3611,6 +4646,12 @@ msgstr "报工水位卡控策略"
 #. module: mes_core
 #. odoo-javascript
 #: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
+msgid "抽检"
+msgstr "抽检"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
 msgid "抽检分叉 (1/N)"
 msgstr "抽检分叉 (1/N)"
 
@@ -3623,14 +4664,20 @@ msgstr "抽检频率 (每 N 片抽 1 片)"
 #. module: mes_core
 #. odoo-javascript
 #: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
-msgid "拖到目标节点松手即可连线"
-msgstr "拖到目标节点松手即可连线"
+msgid "拖到目标节点连线，或"
+msgstr "拖到目标节点连线，或"
 
 #. module: mes_core
 #. odoo-javascript
 #: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
-msgid "搜索编码或名称..."
-msgstr "搜索编码或名称..."
+msgid "拖到空白处松手直接建下游工序并连线"
+msgstr "拖到空白处松手直接建下游工序并连线"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
+msgid "拖线新建下游工序"
+msgstr "拖线新建下游工序"
 
 #. module: mes_core
 #. odoo-javascript
@@ -3664,9 +4711,21 @@ msgstr "最小停留(分)"
 
 #. module: mes_core
 #. odoo-javascript
+#: code:addons/mes_core/static/src/scan_workbench/scan_workbench.xml:0
+msgid "查看 SOP"
+msgstr "查看 SOP"
+
+#. module: mes_core
+#. odoo-javascript
 #: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
 msgid "标准工序模板库（拖拽/点击）"
 msgstr "标准工序模板库（拖拽/点击）"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/scan_workbench/scan_workbench.xml:0
+msgid "标准工序通用作业通则"
+msgstr "标准工序通用作业通则"
 
 #. module: mes_core
 #. odoo-javascript
@@ -3707,8 +4766,26 @@ msgstr "节点编码"
 #. module: mes_core
 #. odoo-javascript
 #: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
+msgid "计件单价 (Piece Unit Price)"
+msgstr "计件单价"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
+msgid "该分类暂无模板"
+msgstr "该分类暂无模板"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
 msgid "起点："
 msgstr "起点："
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
+msgid "超次"
+msgstr "超次"
 
 #. module: mes_core
 #. odoo-javascript
@@ -3763,225 +4840,3 @@ msgstr "🔒 该节点已锁定（已过站/有实绩或标准路线已生效）
 #: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
 msgid "🔒 该连线已锁定（目标节点已过站或标准路线已生效），不可修改或删除。"
 msgstr "🔒 该连线已锁定（目标节点已过站或标准路线已生效），不可修改或删除。"
-
-#. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mrp_workcenter__operation_template_ids
-msgid "Supported Operations"
-msgstr "支持工序"
-
-#. module: mes_core
-#: model:ir.model.fields,help:mes_core.field_mrp_workcenter__operation_template_ids
-msgid "Standard operation templates that can be executed on this work center."
-msgstr "该工作中心可执行的标准工序模板。"
-
-#. module: mes_core
-#. odoo-python
-#: code:addons/mes_core/models/mes_route.py:0
-msgid "Source node not found in this route."
-msgstr "当前工艺路线中未找到起始节点。"
-
-#. module: mes_core
-#. odoo-javascript
-#: code:addons/mes_core/static/src/route_designer/route_designer.js:0
-msgid "Created node & connected edge"
-msgstr "已创建工序节点并连线"
-
-#. module: mes_core
-#. odoo-javascript
-#: code:addons/mes_core/static/src/route_designer/route_designer.js:0
-msgid "Created temporary node & connected edge"
-msgstr "已创建临时工序并连线"
-
-#. module: mes_core
-#. odoo-javascript
-#: code:addons/mes_core/static/src/route_designer/route_designer.js:0
-msgid "Failed to create node and edge"
-msgstr "创建节点并连线失败"
-
-#. module: mes_core
-#: model:ir.model,name:mes_core.model_mes_esop
-msgid "MES Product x Operation ESOP"
-msgstr "产品×工序 ESOP 作业指导书"
-
-#. module: mes_core
-#: model:ir.actions.act_window,name:mes_core.mes_esop_action
-#: model:ir.ui.menu,name:mes_core.mes_core_menu_esop
-msgid "Product ESOPs"
-msgstr "产品 ESOP"
-
-#. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_operation_template__note
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_operation_template_view_form
-msgid "General Work Instructions"
-msgstr "通用作业通则"
-
-#. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__name
-msgid "ESOP Title"
-msgstr "ESOP 标题"
-
-#. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__code
-msgid "ESOP Code"
-msgstr "ESOP 编号"
-
-#. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__product_tmpl_id
-msgid "Product Template"
-msgstr "产品模板"
-
-#. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__product_id
-msgid "Product Variant"
-msgstr "产品变体"
-
-#. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__operation_template_id
-msgid "Operation Template"
-msgstr "标准工序"
-
-#. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__doc_type
-msgid "Document Type"
-msgstr "指导书类型"
-
-#. module: mes_core
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_esop__doc_type__file
-msgid "Document / PDF / Image"
-msgstr "文档 / PDF / 图片"
-
-#. module: mes_core
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_esop__doc_type__html
-msgid "Rich Text Instructions"
-msgstr "图文作业指导"
-
-#. module: mes_core
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_esop__doc_type__url
-msgid "External Controlled URL"
-msgstr "外部受控链接"
-
-#. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__file_data
-msgid "Main SOP File"
-msgstr "主 SOP 文件"
-
-#. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__attachment_ids
-msgid "Additional Attachments"
-msgstr "补充附件"
-
-#. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__instruction_html
-msgid "Work Instructions & Parameters"
-msgstr "作业要点与关键工艺参数"
-
-#. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__external_url
-msgid "External Document URL"
-msgstr "外部文档链接"
-
-#. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__effective_date
-msgid "Effective Date"
-msgstr "生效时间"
-
-#. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__change_note
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
-msgid "Version Change Notes"
-msgstr "版本变更说明"
-
-#. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__source_esop_id
-msgid "Source ESOP"
-msgstr "升版来源"
-
-#. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_product_product__mes_default_route_id
-#: model:ir.model.fields,field_description:mes_core.field_product_template__mes_default_route_id
-msgid "Default MES Route"
-msgstr "默认工艺路线"
-
-#. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_product_product__mes_route_ids
-#: model:ir.model.fields,field_description:mes_core.field_product_template__mes_route_ids
-#: model:ir.model.fields,field_description:mes_core.field_mrp_production__mes_applicable_route_ids
-msgid "Applicable MES Routes"
-msgstr "适用工艺路线"
-
-#. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.product_template_form_view_inherit_mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.product_normal_form_view_inherit_mes_core
-msgid "MES Routing & ESOP"
-msgstr "MES 工艺与 ESOP"
-
-#. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.product_template_form_view_inherit_mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.product_normal_form_view_inherit_mes_core
-msgid "ESOPs"
-msgstr "ESOP"
-
-#. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
-msgid "SOP Content"
-msgstr "SOP 内容"
-
-#. module: mes_core
-#: model:ir.model,name:mes_core.model_mes_code_binding_log
-msgid "MES 3-Code Binding & Unbinding Audit Log"
-msgstr "三码合一绑定与解绑审计日志"
-
-#. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_unit__binding_log_ids
-#: model:ir.model.fields,field_description:mes_core.field_mes_package__binding_log_ids
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_package_view_form
-msgid "3-Code Binding Audit Logs"
-msgstr "三码绑定审计轨迹"
-
-#. module: mes_core
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_code_binding_log__action__bind_nameplate
-msgid "Bind Nameplate SN"
-msgstr "绑定铭牌码"
-
-#. module: mes_core
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_code_binding_log__action__unbind_nameplate
-msgid "Unbind Nameplate SN"
-msgstr "解绑铭牌码"
-
-#. module: mes_core
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_code_binding_log__action__bind_package
-msgid "Pack into Box"
-msgstr "装箱绑定"
-
-#. module: mes_core
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_code_binding_log__action__unbind_package
-msgid "Unpack from Box"
-msgstr "拆箱解绑"
-
-#. module: mes_core
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_code_binding_log__action__reopen_package
-msgid "Reopen Sealed Package"
-msgstr "受控重新开箱"
-
-#. module: mes_core
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_code_binding_log__disposition__release
-msgid "Release for Reuse"
-msgstr "释放复用"
-
-#. module: mes_core
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_code_binding_log__disposition__void
-msgid "Void / Destroy"
-msgstr "作废销毁"
-
-#. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_product_template__material_specification
-#: model:ir.model.fields,field_description:mes_core.field_product_product__material_specification
-#: model:ir.model.fields,field_description:mes_core.field_mrp_production__material_specification
-#: model:ir.model.fields,field_description:mes_core.field_mes_unit__material_specification
-#: model:ir.model.fields,field_description:mes_core.field_mes_unit_component__material_specification
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__material_specification
-#: model:ir.model.fields,field_description:mes_core.field_mes_package__material_specification
-#: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__material_specification
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__material_specification
-msgid "Material Specification"
-msgstr "规格型号"

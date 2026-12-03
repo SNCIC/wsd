@@ -454,6 +454,7 @@ class MesUnit(models.Model):
                 unit.write({'is_frozen': False, 'freeze_reason': False})
         return True
 
+    @api.model
     def action_scan_pass(
         self,
         sn,

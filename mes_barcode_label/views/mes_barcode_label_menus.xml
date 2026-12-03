@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <menuitem id="mes_barcode_label_menu_root"
-              name="Barcode &amp; Labels"
+              name="SN &amp; Barcode Governance"
               parent="mes_core.mes_core_menu_root"
               sequence="80"/>
 
@@ -18,7 +18,7 @@
               sequence="20"/>
 
     <menuitem id="mes_barcode_label_menu_print_log"
-              name="Print &amp; Reprint Audit Logs"
+              name="Reprint Approval &amp; Audit"
               parent="mes_barcode_label_menu_root"
               action="mes_label_print_log_action"
               sequence="30"/>
@@ -28,6 +28,12 @@
               parent="mes_core.mes_core_menu_config"
               action="mes_barcode_rule_action"
               sequence="50"/>
+
+    <!-- Hide duplicate MES Label Templates menu; label layout design is unified in Label Center (sn_wsd_label).
+         Keep model/action intact to avoid breaking tests and bridging logic. -->
+    <record id="mes_barcode_label_menu_template" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
 
     <menuitem id="mes_barcode_label_menu_template"
               name="Label Templates (ZPL / QWeb)"

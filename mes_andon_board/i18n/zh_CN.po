@@ -1,13 +1,13 @@
 # Translation of Odoo Server.
 # This file contains the translation of the following modules:
-# 	* mes_andon_board
+#  	* mes_andon_board
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 20.0\n"
+"Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 23:18+0000\n"
-"PO-Revision-Date: 2026-11-27 23:18+0000\n"
+"POT-Creation-Date: 2026-12-03 11:33+0000\n"
+"PO-Revision-Date: 2026-12-03 11:33+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: zh_CN\n"
@@ -448,13 +448,6 @@ msgid "ID"
 msgstr "ID"
 
 #. module: mes_andon_board
-#: model:ir.module.module,summary:base.module_mes_andon_board
-msgid ""
-"Idempotent IoT Device REST API, Andon L1/L2/L3 Escalation & Webhooks "
-"(WeCom/DingTalk), and Real-Time OWL Shopfloor Board"
-msgstr "幂等物联网设备 REST API、安灯 L1/L2/L3 升级与 Webhook 推送（企业微信/钉钉）以及实时 OWL 车间看板"
-
-#. module: mes_andon_board
 #: model_terms:ir.ui.view,arch_db:mes_andon_board.mes_iot_api_log_view_form
 msgid "IoT API Audit Log"
 msgstr "物联网 API 审计日志"
@@ -691,11 +684,6 @@ msgstr "MES 安灯 L1/L2/L3 升级与 Webhook 规则"
 #: model:ir.model,name:mes_andon_board.model_mes_andon_push_log
 msgid "MES Andon Webhook Push Log"
 msgstr "MES 安灯 Webhook 推送日志"
-
-#. module: mes_andon_board
-#: model:ir.module.module,shortdesc:base.module_mes_andon_board
-msgid "MES Andon, Shopfloor Board & IoT Edge API"
-msgstr "MES 安灯、车间看板与物联网边缘 API"
 
 #. module: mes_andon_board
 #: model:ir.actions.server,name:mes_andon_board.ir_cron_mes_andon_escalate_ir_actions_server

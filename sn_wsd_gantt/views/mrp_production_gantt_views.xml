@@ -52,27 +52,4 @@
         <field name="view_mode">list,kanban,gantt,form,calendar,pivot,graph,activity</field>
         <field name="search_view_id" ref="mrp.view_mrp_production_filter"/>
     </record>
-
-    <!-- Standalone scheduling gantt entry point under the MES menu. -->
-    <record id="mrp_production_gantt_action" model="ir.actions.act_window">
-        <field name="name">Manufacturing Schedule</field>
-        <field name="res_model">mrp.production</field>
-        <field name="view_mode">gantt,list,form</field>
-        <field name="search_view_id" ref="mrp.view_mrp_production_filter"/>
-        <field name="context">{'search_default_todo': True}</field>
-        <field name="help" type="html">
-          <p class="o_view_nocontent_smiling_face">
-            No manufacturing order to schedule
-          </p><p>
-            Drag the pills to adjust the planned start and end dates of your manufacturing orders.
-          </p>
-        </field>
-    </record>
-
-    <menuitem id="menu_mrp_production_gantt"
-              name="MO Scheduling (Gantt)"
-              parent="mes_core.mes_core_menu_root"
-              action="mrp_production_gantt_action"
-              sequence="35"
-              groups="mes_core.mes_core_group_user"/>
 </odoo>
