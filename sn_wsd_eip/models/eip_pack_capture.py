@@ -18,46 +18,41 @@ class EipPackCaptureWizard(models.TransientModel):
         self.ensure_one()
         number = self.work_order_no.strip()
         # the typed number is the EIP work order number: when a ledger
-        # carries it, every MES order linked to the ledger is captured
-        # (SMT / DIP / assembly lines of one product); otherwise the
-        # number is taken as a bare MES order name
+        # carries it, every MO linked to the ledger is captured (the
+        # SMT / DIP / assembly lines of one product); otherwise the
+        # number is taken as a bare MO name
         work = self.env['sn.wsd.eip.work.order'].sudo().search([
             ('company_id', '=', self.env.company.id),
             ('wo_no', '=', number),
         ], limit=1)
-        orders = work.mes_order_id | work.mes_order_ids
-        History = self.env['sn.wsd.serial.operation.history'].sudo()
-        histories = History.search(
-            [('mes_order_id', 'in', orders.ids)] if orders
-            else [('mes_order_id.name', '=', number)])
-        bindings = self.env['sn.wsd.serial.binding'].sudo().search([
-            ('bound_serial_identity_id', 'in',
-             histories.serial_identity_id.ids),
-            ('binding_type', '=', 'nameplate'),
-        ])
+        mos = work.mo_id | work.mo_ids
+        BindingLog = self.env['mes.code.binding.log'].sudo()
+        common = [('action', '=', 'bind_nameplate')]
+        bindings = BindingLog.search(
+            common + [('unit_id.mo_id', 'in', mos.ids)] if mos
+            else common + [('unit_id.mo_id.name', '=', number)])
         if not bindings:
             raise UserError(_(
                 'No nameplate binding was found for work order "%s".',
                 number))
         Pack = self.env['sn.wsd.eip.pack.record'].sudo()
         collected = Pack.search_count(
-            [('binding_id', 'in', bindings.ids)])
-        records = Pack._eip_capture_from_bindings(bindings)
-        # neither collected before nor created now: no production order
-        # or no mapped spec family
+            [('binding_log_id', 'in', bindings.ids)])
+        records = Pack._eip_capture_from_binding_logs(bindings)
+        # neither collected before nor created now: no mapped spec
+        # family
         skipped = len(bindings) - collected - len(records)
         if not records:
             raise UserError(_(
                 'None of the %(count)s nameplate bindings of work order '
                 '"%(number)s" can be captured: they are already collected '
-                'or their machines have no production order or no mapped '
-                'spec family.',
+                'or their machines have no mapped spec family.',
                 count=len(bindings), number=number))
         if skipped:
             message = _(
                 '%(created)s packing-storage rows created; %(skipped)s '
-                'binding(s) skipped (no production order or no mapped spec '
-                'family).', created=len(records), skipped=skipped)
+                'binding(s) skipped (no mapped spec family).',
+                created=len(records), skipped=skipped)
         else:
             message = _(
                 '%(created)s packing-storage rows created.',

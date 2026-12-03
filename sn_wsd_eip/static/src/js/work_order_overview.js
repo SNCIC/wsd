@@ -496,7 +496,7 @@ export class WorkOrderOverview extends Component {
         let records = [];
         try {
             records = await this.orm.searchRead(
-                "sn.wsd.mes.order",
+                "mrp.production",
                 [["name", "ilike", term]],
                 ["name"],
                 { limit: 20 }

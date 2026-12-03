@@ -8,7 +8,7 @@
             <list>
                 <field name="family"/>
                 <field name="info_code"/>
-                <field name="operation_id"/>
+                <field name="node_id"/>
                 <field name="note" optional="hide"/>
                 <field name="active" optional="hide"/>
             </list>
@@ -27,7 +27,7 @@
                     </div>
                     <group>
                         <group>
-                            <field name="operation_id"/>
+                            <field name="node_id"/>
                             <field name="family"/>
                             <field name="active" invisible="1"/>
                         </group>
@@ -46,7 +46,7 @@
         <field name="arch" type="xml">
             <search>
                 <field name="info_code"/>
-                <field name="operation_id"/>
+                <field name="node_id"/>
             </search>
         </field>
     </record>
@@ -60,8 +60,8 @@
                 No EIP operation code yet
             </p>
             <p>
-                Map an operation to its EIP interface code (1001..1011);
-                station passes on mapped operations are collected.
+                Map a process node to its EIP interface code (1001..1011);
+                station passes on mapped nodes are collected.
             </p>
         </field>
     </record>

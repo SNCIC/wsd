@@ -43,13 +43,13 @@ class EipPackRecord(models.Model):
     production_order_no = fields.Char(string='Production Order No.',
                                       required=True)
     work_order_no = fields.Char(string='Work Order No.', required=True)
-    # capture link: the nameplate-to-machine binding this row was born
+    # capture link: the nameplate binding event this row was born
     # from (empty on a row entered by hand)
-    binding_id = fields.Many2one(
-        'sn.wsd.serial.binding', string='Nameplate Binding',
+    binding_log_id = fields.Many2one(
+        'mes.code.binding.log', string='Nameplate Binding',
         ondelete='restrict', index=True, copy=False)
-    serial_identity_id = fields.Many2one(
-        'sn.wsd.serial.identity', string='Machine SN',
+    unit_id = fields.Many2one(
+        'mes.unit', string='Machine SN',
         ondelete='restrict', index=True, copy=False)
     test_code = fields.Char(
         string='Serial No.', required=True, index=True,
@@ -72,8 +72,8 @@ class EipPackRecord(models.Model):
     delivered_time = fields.Datetime(string='Delivered Time', readonly=True)
 
     _binding_uniq = models.Constraint(
-        'unique(company_id, binding_id)',
-        'The same nameplate binding can only be collected once.',
+        'unique(company_id, binding_log_id)',
+        'The same nameplate binding event can only be collected once.',
     )
 
     # spec family -> interface code / unit of the packing-storage rows
@@ -81,63 +81,54 @@ class EipPackRecord(models.Model):
     PACK_UNIT = {'meter': '只', 'collector': '台'}
 
     @api.model
-    def _eip_capture_from_bindings(self, bindings):
-        """One pending packing-storage row per nameplate binding: the
-        nameplate SN of the binding is the stored unit's grid nameplate
-        number, the machine SN supplies the production order, the work
-        order (the ledger numbers when its MES order is linked to an EIP
-        work order) and the model (its latest pass). SNs without a
-        production order or without a mapped spec family are skipped --
-        nothing is invented for them; the by-work-order wizard reports
-        the gap."""
-        bindings = bindings.filtered(
-            lambda binding: binding.binding_type == 'nameplate')
-        bindings -= self.sudo().search(
-            [('binding_id', 'in', bindings.ids)]).binding_id
-        if not bindings:
+    def _eip_capture_from_binding_logs(self, binding_logs):
+        """One pending packing-storage row per nameplate binding event:
+        the bound external SN is the stored unit's grid nameplate
+        number, the machine unit supplies the manufacturing order, the
+        work order (the ledger numbers when its MO is linked to an EIP
+        work order) and the model (the MO product). SNs without a
+        mapped spec family are skipped -- nothing is invented for
+        them; the by-work-order wizard reports the gap."""
+        binding_logs = binding_logs.filtered(
+            lambda log: log.action == 'bind_nameplate')
+        binding_logs -= self.sudo().search(
+            [('binding_log_id', 'in', binding_logs.ids)]).binding_log_id
+        if not binding_logs:
             return self
-        histories = self.env['sn.wsd.serial.operation.history'].sudo().search(
-            [('serial_identity_id', 'in',
-              bindings.bound_serial_identity_id.ids)],
-            order='out_date desc, id desc')
-        latest = {}
-        for history in histories:
-            latest.setdefault(history.serial_identity_id, history)
         resolver = self.env['sn.wsd.eip.pass.record']
         records = self
-        for binding in bindings:
-            history = latest.get(binding.bound_serial_identity_id)
-            order = history and history.mes_order_id
-            production = order and order.production_id
-            if not production:
+        for binding in binding_logs:
+            unit = binding.unit_id
+            mo = unit.mo_id
+            if not mo:
                 continue
             family = resolver._eip_resolve_family(
-                order.product_id, binding.company_id)
+                mo.product_id, binding.company_id)
             if not family:
                 continue
-            # normalized numbers: the MES order linked to the EIP work
-            # order ledger reports the ledger numbers, an unlinked one
-            # keeps its own
+            # normalized numbers: the MO linked to the EIP work order
+            # ledger reports the ledger numbers, an unlinked one keeps
+            # its own
             numbers = self.env[
-                'sn.wsd.eip.work.order']._eip_resolve_normalized(order)
+                'sn.wsd.eip.work.order']._eip_resolve_normalized(mo)
             records |= self.create({
                 'company_id': binding.company_id.id,
                 'info_type_code': self.PACK_CODE[family],
                 'production_order_no': (
-                    (numbers[1] or production.name) if numbers
-                    else production.name),
-                'work_order_no': numbers[0] if numbers else order.name,
-                'binding_id': binding.id,
-                'serial_identity_id': binding.bound_serial_identity_id.id,
+                    (numbers[1] or mo.name) if numbers
+                    else mo.name),
+                'work_order_no': numbers[0] if numbers else mo.name,
+                'binding_log_id': binding.id,
+                'unit_id': unit.id,
                 'test_code': '%s-%s' % (self.PACK_CODE[family],
                                         binding.id),
-                'model_code': (order.product_id.material_specification
-                               or order.product_id.default_code),
-                'nameplate_code': binding.serial_identity_id.name,
+                'model_code': (mo.product_id.material_specification
+                               or mo.product_id.default_code),
+                'nameplate_code': binding.new_value,
                 'number': 1,
                 'unit': self.PACK_UNIT[family],
                 'storage_date': fields.Date.to_date(
-                    binding.binding_date),
+                    binding.event_time),
             })
         return records
 
@@ -166,15 +157,18 @@ class EipPackRecord(models.Model):
         FIFO, delivering them inside the same statement."""
         self.env.flush_all()
         self.env.cr.execute(
-            "UPDATE sn_wsd_eip_pack_record r "
-            "SET state = 'delivered', "
-            "    delivered_time = (now() AT TIME ZONE 'UTC') "
-            "WHERE r.id IN ("
+            "WITH candidates AS ("
             "  SELECT id FROM sn_wsd_eip_pack_record"
             "  WHERE state = 'pending' AND info_type_code = %s"
             "  ORDER BY id LIMIT %s"
-            "  FOR UPDATE SKIP LOCKED) "
-            "RETURNING id",
+            "  FOR UPDATE SKIP LOCKED"
+            ") "
+            "UPDATE sn_wsd_eip_pack_record r "
+            "SET state = 'delivered', "
+            "    delivered_time = (now() AT TIME ZONE 'UTC') "
+            "FROM candidates c "
+            "WHERE r.id = c.id "
+            "RETURNING r.id",
             (code, amount))
         ids = sorted(row[0] for row in self.env.cr.fetchall())
         self.invalidate_model()
@@ -274,15 +268,18 @@ class EipShipRecord(models.Model):
     def _eip_claim(self, code, amount):
         self.env.flush_all()
         self.env.cr.execute(
-            "UPDATE sn_wsd_eip_ship_record r "
-            "SET state = 'delivered', "
-            "    delivered_time = (now() AT TIME ZONE 'UTC') "
-            "WHERE r.id IN ("
+            "WITH candidates AS ("
             "  SELECT id FROM sn_wsd_eip_ship_record"
             "  WHERE state = 'pending' AND info_type_code = %s"
             "  ORDER BY id LIMIT %s"
-            "  FOR UPDATE SKIP LOCKED) "
-            "RETURNING id",
+            "  FOR UPDATE SKIP LOCKED"
+            ") "
+            "UPDATE sn_wsd_eip_ship_record r "
+            "SET state = 'delivered', "
+            "    delivered_time = (now() AT TIME ZONE 'UTC') "
+            "FROM candidates c "
+            "WHERE r.id = c.id "
+            "RETURNING r.id",
             (code, amount))
         ids = sorted(row[0] for row in self.env.cr.fetchall())
         self.invalidate_model()

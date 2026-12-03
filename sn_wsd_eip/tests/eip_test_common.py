@@ -1,109 +1,154 @@
-"""Shared station-pass fixtures for the EIP collection tests."""
+"""Shared station-pass fixtures for the EIP collection tests.
+
+Everything rides the lean MES kernel: one product, one linear DAG
+route (A -> B -> C) with a work center per node, one MO per test, and
+``mes.unit.action_pass`` as the pass channel. The EIP collection row
+is born from the ``mes.pass.log`` create hook."""
+
+from datetime import timedelta
 
 from odoo import fields
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import TransactionCase, freeze_time, tagged
+
+
+def eip_create_company(env, name):
+    """Create an extra company for the isolation tests.
+
+    Odoo 19 creates the partner of a new company without a company
+    (``default_company_id=False``), but the Kingdee hook on
+    ``res.partner.create`` assigns every new partner to the current
+    company; the warehouse Odoo then builds for the new company (test
+    mode only) fails its company check. Create the partner first,
+    undo the Kingdee assignment (the plain write is not intercepted)
+    and hand it to the company create, which then skips its own
+    partner creation."""
+    partner = env['res.partner'].create({'name': name, 'is_company': True})
+    partner.write({'company_id': False})
+    return env['res.company'].create({
+        'name': name, 'partner_id': partner.id})
 
 
 @tagged('post_install', '-at_install')
 class EipCaptureCase(TransactionCase):
     """Route A(1003 FCT) -> B(1011 aging) -> C(unmapped): one mapped
-    entry op, one mapped mid op, one deliberately unmapped op."""
+    entry node, one mapped mid node, one deliberately unmapped node."""
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
         cls.company = cls.env.company
         cls.uom_unit = cls.env.ref('uom.product_uom_unit')
-        cls.workshop = cls.env['sn.mrp.workshop'].create({
-            'name': 'WS-EIP', 'code': 'WSEIP'})
-        cls.line = cls.env['sn.mrp.production.line'].create({
-            'name': 'EIP', 'code': 'EIP', 'workshop_id': cls.workshop.id,
+        cls.product = cls.env['product.product'].create({
+            'name': 'P-EIP', 'uom_id': cls.uom_unit.id,
+            'default_code': 'DWG-EIP',
+            'material_specification': 'DDS102 220V 5(60)A',
         })
-        cls.route = cls.env['sn.wsd.process.route'].with_context(
-            sn_wsd_skip_flow_versioning=True).create({
-                'name': 'RT-EIP', 'code': 'RTEIP',
-                'x_workshop_id': cls.workshop.id,
-            })
-        Operation = cls.env['sn.wsd.operation']
-        cls.op_a = Operation.create({
-            'name': 'EIP-FCT', 'code': 'EIPFCT', 'x_max_test_count': 9})
-        cls.op_b = Operation.create({
-            'name': 'EIP-AGING', 'code': 'EIPAG', 'x_max_test_count': 9})
-        cls.op_c = Operation.create({
-            'name': 'EIP-OTHER', 'code': 'EIPO', 'x_max_test_count': 9})
-        cls.route.write({
-            'state': 'confirmed',
-            'x_production_side': 'single',
-            'route_operation_ids': [
-                (0, 0, {'operation_id': cls.op_a.id, 'sequence': 10}),
-                (0, 0, {'operation_id': cls.op_b.id, 'sequence': 20}),
-                (0, 0, {'operation_id': cls.op_c.id, 'sequence': 30}),
-            ],
-            'x_daily_input_operation_id': cls.op_a.id,
-            'x_daily_output_operation_id': cls.op_a.id,
-            'x_workorder_input_operation_id': cls.op_a.id,
+        cls.wc_a = cls.env['mrp.workcenter'].create({
+            'name': 'WC-EIP-FCT', 'station_code': 'WCEIPFCT'})
+        cls.wc_b = cls.env['mrp.workcenter'].create({
+            'name': 'WC-EIP-AGING', 'station_code': 'WCEIPAG'})
+        cls.wc_c = cls.env['mrp.workcenter'].create({
+            'name': 'WC-EIP-OTHER', 'station_code': 'WCEIPO'})
+        cls.route = cls.env['mes.route'].create({
+            'name': 'RT-EIP', 'code': 'RTEIP', 'version': '1.0',
+            'default_track_mode': 'sn_pass',
         })
-        cls.env['sn.wsd.process.route.drawing'].create({
-            'route_id': cls.route.id, 'x_drawing_no': 'DWG-EIP'})
-        route_ops = cls.route.route_operation_ids.sorted('sequence')
-        route_ops[0].x_allow_entry = True
-        route_ops[2].x_allow_exit = True
-        route_ops[1].blocked_by_route_operation_ids = [(6, 0, route_ops[0].ids)]
-        route_ops[2].blocked_by_route_operation_ids = [(6, 0, route_ops[1].ids)]
+        cls.node_a = cls.env['mes.route.node'].create({
+            'route_id': cls.route.id,
+            'sequence': 10,
+            'code': 'EIPFCT',
+            'name': 'EIP-FCT',
+            'node_type': 'start',
+            'workcenter_ids': [fields.Command.set([cls.wc_a.id])],
+        })
+        cls.node_b = cls.env['mes.route.node'].create({
+            'route_id': cls.route.id,
+            'sequence': 20,
+            'code': 'EIPAG',
+            'name': 'EIP-AGING',
+            'node_type': 'normal',
+            'min_stay_minutes': 60,
+            'workcenter_ids': [fields.Command.set([cls.wc_b.id])],
+        })
+        cls.node_c = cls.env['mes.route.node'].create({
+            'route_id': cls.route.id,
+            'sequence': 30,
+            'code': 'EIPO',
+            'name': 'EIP-OTHER',
+            'node_type': 'normal',
+            'workcenter_ids': [fields.Command.set([cls.wc_c.id])],
+        })
+        cls.env['mes.route.edge'].create([
+            {'route_id': cls.route.id,
+             'from_node_id': cls.node_a.id, 'to_node_id': cls.node_b.id,
+             'condition_type': 'pass'},
+            {'route_id': cls.route.id,
+             'from_node_id': cls.node_b.id, 'to_node_id': cls.node_c.id,
+             'condition_type': 'pass'},
+        ])
+        cls.route.action_activate()
         Mapping = cls.env['sn.wsd.eip.operation.mapping']
-        Mapping.create({'operation_id': cls.op_a.id, 'info_code': '1003'})
-        Mapping.create({'operation_id': cls.op_b.id, 'info_code': '1011'})
-        cls.defect_code = cls.env['sn.wsd.quality.defect.code'].search(
-            [('company_id', 'in', [cls.company.id, False])], limit=1)
-        if not cls.defect_code:
-            cls.defect_code = cls.env['sn.wsd.quality.defect.code'].create({
-                'name': 'EIP Defect', 'code': 'EIPD',
-                'category': 'other', 'severity': 'minor',
-            })
+        Mapping.create({'node_id': cls.node_a.id, 'info_code': '1003'})
+        Mapping.create({'node_id': cls.node_b.id, 'info_code': '1011'})
+        cls.nodes = {'a': cls.node_a, 'b': cls.node_b, 'c': cls.node_c}
+        cls.wcs = {'a': cls.wc_a, 'b': cls.wc_b, 'c': cls.wc_c}
 
     # ------------------------------------------------------------------
     # fixtures
     # ------------------------------------------------------------------
-    def _make_order_online(self):
-        product = self.env['product.product'].create({
-            'name': 'P-EIP', 'uom_id': self.uom_unit.id,
-            'default_code': 'DWG-EIP', 'x_board_side': 'single',
-            'material_specification': 'DDS102 220V 5(60)A',
-        })
-        mo = self.env['mrp.production'].create({
-            'product_id': product.id, 'product_qty': 10,
+    def _make_mo(self):
+        """One manufacturing order on the shared route."""
+        return self.env['mrp.production'].create({
+            'product_id': self.product.id,
+            'product_qty': 10,
             'company_id': self.company.id,
+            'mes_route_id': self.route.id,
         })
-        order = self.env['sn.wsd.mes.order'].create({
-            'production_id': mo.id,
-            'production_line_id': self.line.id,
-            'date_plan': fields.Date.today(),
-            'planned_qty': 4,
-        })
-        from odoo.addons.sn_wsd_mrp.tests.pick_gate import give_pick
-        give_pick(self.env, order)
-        order.action_online()
-        return order
 
-    def _make_workcenter(self, operation):
-        return self.env['mrp.workcenter'].create({
-            'name': 'WC-%s' % operation.code,
-            'x_workshop_id': self.workshop.id,
-            'x_operation_id': operation.id,
-            'x_production_line_id': self.line.id,
+    def _make_unit(self, sn_name, mo):
+        """One tracked unit of the MO, waiting at the route entry."""
+        return self.env['mes.unit'].create({
+            'sn': sn_name,
+            'unit_type': 'pcba',
+            'mo_id': mo.id,
+            'product_id': mo.product_id.id,
+            'route_id': self.route.id,
+            'company_id': mo.company_id.id,
+            'allowed_next_node_ids': [
+                fields.Command.set([self.node_a.id])],
         })
+
+    def _unit(self, sn_name, mo):
+        unit = self.env['mes.unit'].search([
+            ('sn', '=', sn_name), ('mo_id', '=', mo.id)], limit=1)
+        return unit or self._make_unit(sn_name, mo)
+
+    def _make_workcenter(self, code):
+        return self.env['mrp.workcenter'].create({
+            'name': 'WC-%s' % code, 'station_code': code})
 
     def _wcs(self):
-        return {'a': self._make_workcenter(self.op_a),
-                'b': self._make_workcenter(self.op_b),
-                'c': self._make_workcenter(self.op_c)}
+        return dict(self.wcs)
 
-    def _pass(self, order, wc, sn_name, result):
-        serial = order.scan_enter(sn_name, wc)
-        order.leave_station(
-            serial, result,
-            ng_defect=self.defect_code if result == 'ng' else False)
-        return serial
+    def _pass(self, mo, wc_key, sn_name, result, repair=False):
+        """One completed pass at the node of ``wc_key``. Aging nodes
+        (min stay) get a check-in three hours before the verdict; an
+        NG verdict may close its repair cycle so a re-test can
+        follow."""
+        node = self.nodes[wc_key]
+        wc = self.wcs[wc_key]
+        unit = self._unit(sn_name, mo)
+        verdict = 'pass' if result == 'ok' else 'fail'
+        if node.min_stay_minutes and not unit.aging_checkin_at:
+            with freeze_time(fields.Datetime.now() - timedelta(hours=3)):
+                unit.action_pass(node, wc, aging_action='check_in')
+        res = unit.action_pass(node, wc, result=verdict)
+        if verdict == 'fail' and repair and res.get('repair_order_id'):
+            repair_order = self.env['mes.repair.order'].browse(
+                res['repair_order_id'])
+            repair_order.action_start_repair()
+            repair_order.action_complete_repair()
+        return unit
 
     def _rows(self, sn_name):
         return self.env['sn.wsd.eip.pass.record'].sudo().search([

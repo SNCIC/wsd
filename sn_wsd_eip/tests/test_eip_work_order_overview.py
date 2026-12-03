@@ -9,6 +9,8 @@ from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
+from .eip_test_common import eip_create_company
+
 WO = 'MO-OVERVIEW-1'
 RULE_CODES = ('1002', '1004', '1005', '1007', '1008')
 
@@ -32,10 +34,30 @@ class TestEipWorkOrderOverview(TransactionCase):
             ('info_type_code', 'in', list(RULE_CODES))]).unlink()
         self.env['sn.wsd.eip.collect.outbox'].search([]).unlink()
         self.counter = 0
+        # minimal kernel fixtures for the linked-unit rows (a mes.unit
+        # needs a product, an MO and a route)
+        self.identity_product = self.env['product.product'].create({
+            'name': 'P-EIP-IDENTITY'})
+        self.identity_route = self.env['mes.route'].create({
+            'name': 'RT-EIP-IDENTITY', 'code': 'RTEIPID',
+            'version': '1.0'})
+        self.identity_mo = self.env['mrp.production'].create({
+            'product_id': self.identity_product.id,
+            'product_qty': 1,
+            'mes_route_id': self.identity_route.id,
+        })
 
     # ------------------------------------------------------------------
     # fixtures
     # ------------------------------------------------------------------
+
+    def _identity_unit(self, sn):
+        return self.env['mes.unit'].create({
+            'sn': sn,
+            'mo_id': self.identity_mo.id,
+            'product_id': self.identity_product.id,
+            'route_id': self.identity_route.id,
+        })
 
     def _row(self, code='1002', sn=None, identity=False, **vals):
         self.counter += 1
@@ -54,10 +76,7 @@ class TestEipWorkOrderOverview(TransactionCase):
         vals.setdefault('work_order_no', WO)
         vals.setdefault('test_name', 'Step %s' % code)
         if identity:
-            vals['serial_identity_id'] = self.env[
-                'sn.wsd.serial.identity'].create({
-                    'name': sn, 'company_id': self.company.id,
-                    'origin_type': 'manual'}).id
+            vals['unit_id'] = self._identity_unit(sn).id
         else:
             vals['sn_name'] = sn
         return self.PassRecord.create(vals)
@@ -144,8 +163,8 @@ class TestEipWorkOrderOverview(TransactionCase):
         self.assertEqual(row['qualified'], 0)
 
     def test_11_identity_and_snapshot_are_the_same_unit(self):
-        """A row linked to the SN identity and a row of the same SN
-        that lost the link (clear-pass) are one unit."""
+        """A row linked to the tracked unit and a row of the same SN
+        that lost the link (dropped pass anchor) are one unit."""
         a = '126110000011'
         self._row(sn=a, identity=True)
         self._row(sn=a)  # snapshot only
@@ -408,7 +427,7 @@ class TestEipWorkOrderOverview(TransactionCase):
 
     def test_32_other_company_is_left_out(self):
         self._full_1002()
-        other = self.env['res.company'].create({'name': 'EIP Other Co'})
+        other = eip_create_company(self.env, 'EIP Other Co')
         self._full_1002(company_id=other.id, work_order_no=WO)
         data = self.env['sn.wsd.eip.pass.record'].get_overview(WO)
         self.assertEqual(self._pass_row(data)['units'], 1)
@@ -421,7 +440,7 @@ class TestEipWorkOrderOverview(TransactionCase):
         self.assertEqual(data['tabs'], ['pass', 'raw', 'pack', 'ship'])
         self.assertEqual(data['header']['production_order_no'], 'PO-1')
         self.assertEqual(data['header']['first_check_time'], '')
-        # the MES order is only the work order key: no product lookup
+        # the MO is only the work order key: no product lookup
         self.assertNotIn('product_name', data['header'])
 
     def test_335_quantity_comes_from_the_work_order_ledger(self):

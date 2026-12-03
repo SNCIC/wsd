@@ -97,13 +97,12 @@ class EipPassRecordGap(models.Model):
             ('company_id', '=', company.id),
             ('work_order_no', '=', work_order_no),
         ])
-        basis = {}       # sn identity id -> name
+        basis = {}       # unit id -> sn
         unlocated = []   # packing rows without any machine SN
         for pack in pack_rows:
-            identity = pack.serial_identity_id or \
-                pack.binding_id.bound_serial_identity_id
-            if identity:
-                basis[identity.id] = identity.name
+            unit = pack.unit_id or pack.binding_log_id.unit_id
+            if unit:
+                basis[unit.id] = unit.sn
             else:
                 unlocated.append({
                     'test_code': pack.test_code,
@@ -119,7 +118,7 @@ class EipPassRecordGap(models.Model):
             ('company_id', '=', company.id),
             ('wo_no', '=', work_order_no),
         ], limit=1)
-        order = ledger.mes_order_id.exists() if ledger else None
+        order = ledger.mo_id.exists() if ledger else None
         family = self._eip_resolve_family(order.product_id, company) \
             if order else False
         # without a ledger link (or an unmapped product) there is no
@@ -139,13 +138,13 @@ class EipPassRecordGap(models.Model):
                 })
         # -- collected: (sn key, code) of the work order --------------
         self.env.cr.execute(
-            "SELECT COALESCE(si.name, r.sn_name), r.info_type_code "
+            "SELECT COALESCE(si.sn, r.sn_name), r.info_type_code "
             "FROM sn_wsd_eip_pass_record r "
-            "LEFT JOIN sn_wsd_serial_identity si "
-            "  ON si.id = r.serial_identity_id "
+            "LEFT JOIN mes_unit si "
+            "  ON si.id = r.unit_id "
             "WHERE r.company_id = %s AND r.work_order_no = %s "
-            "  AND COALESCE(si.name, r.sn_name) IS NOT NULL "
-            "  AND COALESCE(si.name, r.sn_name) != ''",
+            "  AND COALESCE(si.sn, r.sn_name) IS NOT NULL "
+            "  AND COALESCE(si.sn, r.sn_name) != ''",
             (company.id, work_order_no))
         collected = {(sn, code) for sn, code in self.env.cr.fetchall()}
         # -- the diff and the auto-fillable hint ----------------------
@@ -157,10 +156,10 @@ class EipPassRecordGap(models.Model):
             # re-push
             reports = set()
             self.env.cr.execute(
-                "SELECT DISTINCT t.serial_identity_id "
-                "FROM sn_wsd_mes_test_result t "
+                "SELECT DISTINCT t.unit_id "
+                "FROM mes_test_record t "
                 "WHERE t.company_id = %s "
-                "  AND t.serial_identity_id = ANY(%s)",
+                "  AND t.unit_id = ANY(%s)",
                 (company.id, list(basis)))
             reports = {row[0] for row in self.env.cr.fetchall()}
             for item in expected:
@@ -256,7 +255,7 @@ class EipPassRecordGap(models.Model):
         """Create skeleton rows for the picked gaps. ``items`` = list
         of {code, sn_ids} -- the interface code carries the process
         meaning (the fixed EIP codes, user decision 2026-11-30); the
-        ledger's main MES order anchors every skeleton. Existing
+        ledger's main manufacturing order anchors every skeleton. Existing
         (SN x code) rows coexist by design (the re-test many-rows
         rule) -- the generator never blocks on them."""
         if not self.env.user.has_group('sn_wsd_eip.group_eip_manager'):
@@ -270,7 +269,7 @@ class EipPassRecordGap(models.Model):
             ('company_id', '=', company.id),
             ('wo_no', '=', work_order_no),
         ], limit=1)
-        order = ledger.mes_order_id.exists() if ledger else None
+        order = ledger.mo_id.exists() if ledger else None
         if not order:
             raise UserError(_(
                 'This work order has no ledger link: generate the '
@@ -278,8 +277,8 @@ class EipPassRecordGap(models.Model):
         numbers = self.env[
             'sn.wsd.eip.work.order']._eip_resolve_normalized(order)
         work_no = numbers[0] if numbers else order.name
-        production_no = (numbers[1] or order.production_id.name) \
-            if numbers else order.production_id.name
+        production_no = (numbers[1] or order.name) \
+            if numbers else order.name
         product = order.product_id
         created = self
         for item in items:
@@ -290,36 +289,33 @@ class EipPassRecordGap(models.Model):
                 'sn.wsd.eip.collect.interface'].sudo().search([
                     ('code', '=', code), ('active', '=', True)],
                     limit=1)
-            serials = self.env['sn.wsd.serial.identity'].sudo().browse(
+            serials = self.env['mes.unit'].sudo().browse(
                 [sid for sid in item.get('sn_ids', []) if sid]).exists()
             if not code or not interface or not serials:
                 raise UserError(_(
                     'Invalid gap item (unknown interface or SNs) for '
                     'interface %s.', code))
-            # anchor the skeleton on the order's route operation for
-            # this code (mapping reverse lookup), when the order's
-            # route actually runs it: the report channel matches rows
-            # by SN + operation, so the late-report path needs it
+            # anchor the skeleton on the MO's route node for this code
+            # (mapping reverse lookup), when the MO's route actually
+            # runs it: the report channel matches rows by SN + node,
+            # so the late-report path needs it
             Mapping = self.env['sn.wsd.eip.operation.mapping'].sudo()
-            operations = Mapping.search([
+            nodes = Mapping.search([
                 ('info_code', '=', code),
-                ('company_id', 'in', [company.id, False])]).operation_id
-            route_op = order.x_mes_route_id.operation_ids.filtered(
-                lambda item: item.operation_id in operations)[:1]
+                ('company_id', 'in', [company.id, False])]).node_id
+            route_node = order.mes_route_id.node_ids.filtered(
+                lambda node: node in nodes)[:1]
             # same device chain as the pass capture: everything
             # derivable is prefilled, the human only types real values
-            workcenter = route_op.workcenter_id if route_op else None
-            if route_op and not workcenter:
-                workcenter = self.env['mrp.workcenter'].sudo().search([
-                    ('x_operation_id', '=', route_op.operation_id.id)],
-                    limit=1)
-            equipment = (workcenter.sn_equipment_ids.sorted(
-                'sequence')[:1].equipment_id if workcenter else None)
+            workcenter = route_node.workcenter_ids[:1] if route_node \
+                else None
+            equipment = workcenter.equipment_ids[:1] if workcenter \
+                else None
             device_no = False
             if equipment:
-                device_no = equipment.code
+                device_no = equipment.equipment_code
             elif workcenter:
-                device_no = workcenter.code
+                device_no = workcenter.station_code or workcenter.code
             # 1007/2006: the detail set IS a fixed field list -- the
             # platform name table pre-creates every line, only the
             # measured value stays empty
@@ -331,19 +327,17 @@ class EipPassRecordGap(models.Model):
             for serial in serials:
                 row = self.create({
                     'company_id': company.id,
-                    'serial_identity_id': serial.id,
-                    'sn_name': serial.name,
-                    'mes_order_id': order.id,
+                    'unit_id': serial.id,
+                    'sn_name': serial.sn,
+                    'mo_id': order.id,
                     'work_order_no': work_no,
-                    'production_id': order.production_id.id,
                     'production_order_no': production_no,
-                    'route_operation_id': route_op.id or False,
-                    'operation_id': route_op.operation_id.id or False,
+                    'node_id': route_node.id or False,
                     'info_type_code': code,
                     'spec_family': interface.family,
                     'model_code': (product.material_specification
                                    or product.default_code),
-                    'pcb_code': (serial.name
+                    'pcb_code': (serial.sn
                                  if code not in ('1011', '2010') else False),
                     'test_name': interface.name,
                     'test_code': 'TMP',  # NOT NULL: rewritten below

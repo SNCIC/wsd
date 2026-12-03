@@ -96,4 +96,6 @@ access_sn_wsd_eip_pack_capture_wizard_manager,sn.wsd.eip.pack.capture.wizard man
 access_sn_wsd_eip_clean_issue_user,sn.wsd.eip.clean.issue user,model_sn_wsd_eip_clean_issue,group_eip_user,1,0,0,0
 access_sn_wsd_eip_clean_issue_manager,sn.wsd.eip.clean.issue manager,model_sn_wsd_eip_clean_issue,group_eip_manager,1,1,1,1
 access_sn_wsd_eip_reserve_wizard_manager,sn.wsd.eip.reserve.wizard manager,model_sn_wsd_eip_reserve_wizard,group_eip_manager,1,1,1,1
-access_sn_wsd_operation_eip_user,sn.wsd.operation eip user (read-only for value/operation mapping views),sn_wsd_mrp.model_sn_wsd_operation,group_eip_user,1,0,0,0
+access_mes_route_node_eip_user,mes.route.node eip user (read-only for the operation/value mapping views),mes_core.model_mes_route_node,group_eip_user,1,0,0,0
+access_mrp_production_eip_user,mrp.production eip user (read-only for the work order ledger views),mrp.model_mrp_production,group_eip_user,1,0,0,0
+access_maintenance_equipment_eip_user,maintenance.equipment eip user (read-only for the collection ledger views),maintenance.model_maintenance_equipment,group_eip_user,1,0,0,0

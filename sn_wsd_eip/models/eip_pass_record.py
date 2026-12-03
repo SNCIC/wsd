@@ -1,15 +1,15 @@
 """EIP collection staging: one row per completed station pass.
 
-The row is born in the same transaction as the pass verdict backfill
-(sn.wsd.serial.operation.history write hook) and carries the EIP common
-fields verbatim. Value columns are filled by three extraction buckets:
+The row is born in the same transaction as the pass itself
+(mes.pass.log create hook) and carries the EIP common fields
+verbatim. Value columns are filled by three extraction buckets:
 
-* bucket 1 -- test detail items by project name (value mapping,
-  filled at the test-result backfill phase);
+* bucket 1 -- test items by item name (value mapping,
+  filled at the test-record backfill phase);
 * bucket 2 -- device zone packets (reflow/wave), nearest packet before
   the pass, zone-name mapping, max per field / min for cooling;
-* bucket 3 -- aging-room temperature points inside the pass enter/leave
-  window (built-in logic, one line per point).
+* bucket 3 -- aging-room temperature points inside the pass
+  check-in..check-out window (built-in logic, one line per point).
 
 State machine: pending (default) -> qualified (cleansed, snapshots in
 the outbox) / rejected (gates failed, reason kept) -> delivered (taken
@@ -24,6 +24,29 @@ from odoo import Command
 from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
+
+
+def _eip_limit_text(value):
+    """mes.test.item float limit -> the EIP line snapshot text."""
+    return '%g' % value if value else ''
+
+
+def _eip_item_text(item):
+    """mes.test.item measured value -> the EIP line snapshot text:
+    the verbatim text when the device sent one, else the number."""
+    if item.measured_text:
+        return item.measured_text
+    if item.measured_val:
+        return '%g' % item.measured_val
+    return ''
+
+
+def _eip_item_raw_line(item):
+    """One-line raw audit of a mes.test.item line."""
+    return '%s[%s..%s] = %s' % (
+        item.item_code, _eip_limit_text(item.lower_limit),
+        _eip_limit_text(item.upper_limit), _eip_item_text(item))
+
 
 AGING_INFO_CODE = '1011'
 
@@ -48,46 +71,44 @@ class EipPassRecord(models.Model):
     company_id = fields.Many2one(
         'res.company', required=True, default=lambda self: self.env.company,
         index=True)
-    history_id = fields.Many2one(
-        'sn.wsd.serial.operation.history', string='Pass History',
+    pass_log_id = fields.Many2one(
+        'mes.pass.log', string='Pass Log',
         ondelete='set null', index=True,
         help='The station-pass ledger row this collection row was born '
-             'from; unique anchor (clear-pass keeps the row, drops the '
-             'anchor).')
-    serial_identity_id = fields.Many2one(
-        'sn.wsd.serial.identity', string='SN', ondelete='set null',
-        index=True)
+             'from; unique anchor (dropping the pass log keeps the row, '
+             'drops the anchor).')
+    unit_id = fields.Many2one(
+        'mes.unit', string='SN', ondelete='set null', index=True)
     sn_name = fields.Char(string='SN (snapshot)', index=True)
-    mes_order_id = fields.Many2one(
-        'sn.wsd.mes.order', string='MES Order', ondelete='set null',
-        index=True, check_company=True)
-    work_order_no = fields.Char(
-        string='Work Order No', index=True,
-        help='EIP WORK_ORDER_CODE: MES order name snapshot.')
-    production_id = fields.Many2one(
+    mo_id = fields.Many2one(
         'mrp.production', string='Manufacturing Order',
         ondelete='set null', index=True, check_company=True)
+    work_order_no = fields.Char(
+        string='Work Order No', index=True,
+        help='EIP WORK_ORDER_CODE: MO name snapshot.')
     production_order_no = fields.Char(
         string='Production Order No', index=True,
         help='EIP PRODUCTION_ORDER_ID: manufacturing order name snapshot.')
-    route_operation_id = fields.Many2one(
-        'sn.wsd.mes.order.route.operation', string='Route Operation',
-        ondelete='set null', index=True, check_company=True)
-    operation_id = fields.Many2one(
-        'sn.wsd.operation', string='Operation', ondelete='set null',
-        index=True, check_company=True)
+    node_id = fields.Many2one(
+        'mes.route.node', string='Process Node', ondelete='set null',
+        index=True)
     workcenter_id = fields.Many2one(
         'mrp.workcenter', string='Work Center', ondelete='set null',
         index=True)
     equipment_id = fields.Many2one(
-        'sn.wsd.device.equipment', string='Equipment', ondelete='set null',
+        'maintenance.equipment', string='Equipment', ondelete='set null',
         index=True,
         help='Report device (M_DEVICE_SN) when known, else the equipment '
-             'maintained on the work center.')
+             'bound to the work center.')
     test_result_id = fields.Many2one(
-        'sn.wsd.mes.test.result', string='Test Result',
+        'mes.test.record', string='Test Result',
         ondelete='set null', index=True,
         help='Device report this row was enriched from (report channel).')
+    aging_in_time = fields.Datetime(
+        string='Aging Check-In', index=True, copy=False,
+        help='Snapshot of the unit aging check-in time taken at pass '
+             'time: bucket-3 rebuilds the aging window from it after the '
+             'kernel clears the live check-in stamp.')
 
     # ----- EIP common export columns -----
     info_type_code = fields.Char(
@@ -226,8 +247,8 @@ class EipPassRecord(models.Model):
     fix_ids = fields.One2many(
         'sn.wsd.eip.clean.fix', 'source_id', string='Corrections')
 
-    _history_uniq = models.Constraint(
-        'unique(company_id, history_id, info_type_code)',
+    _pass_log_uniq = models.Constraint(
+        'unique(company_id, pass_log_id, info_type_code)',
         'This station-pass row is already collected for this interface.',
     )
 
@@ -269,16 +290,29 @@ class EipPassRecord(models.Model):
         for record in self.filtered(
                 lambda item: not item.spec_family
                 and item.state != 'delivered'):
-            order = record.mes_order_id
+            order = record.mo_id
             family = self._eip_resolve_family(
                 order.product_id if order else None, record.company_id)
             if family:
                 record.spec_family = family
 
+    @api.model
+    def _eip_mapping_node_pool(self, node):
+        """A node plus its clones: route versions and MO-override forks
+        keep the route code and node code, so a mapping maintained on
+        the standard node keeps feeding the forked ones."""
+        pool = node
+        if node.route_id.code and node.code:
+            pool |= self.env['mes.route.node'].search([
+                ('code', '=', node.code),
+                ('route_id.code', '=', node.route_id.code),
+            ])
+        return pool
+
     # ------------------------------------------------------------------
-    # capture (phase 1 -- same transaction as the verdict backfill)
+    # capture (phase 1 -- same transaction as the pass)
     # ------------------------------------------------------------------
-    def _capture_from_history(self, history_rows):
+    def _capture_from_pass_log(self, pass_logs):
         """Create one collection row per completed pass and mapped EIP
         code (a station feeding several interfaces spawns one row per
         code), then run the in-DB extraction buckets (zone packets,
@@ -287,19 +321,20 @@ class EipPassRecord(models.Model):
         meter-first."""
         Mapping = self.env['sn.wsd.eip.operation.mapping']
         records = self
-        for history in history_rows:
-            operation = history.route_operation_id.operation_id
-            if not operation:
+        for log in pass_logs:
+            node = log.node_id
+            mo = log.mo_id
+            if not node:
                 continue
-            order = history.mes_order_id
-            product = order.product_id
-            family = self._eip_resolve_family(product, history.company_id)
+            product = mo.product_id
+            family = self._eip_resolve_family(product, log.company_id)
+            node_pool = self._eip_mapping_node_pool(node)
             mappings = Mapping
             if family:
                 mappings = Mapping.search([
-                    ('operation_id', '=', operation.id),
+                    ('node_id', 'in', node_pool.ids),
                     ('family', '=', family),
-                    ('company_id', 'in', [history.company_id.id, False]),
+                    ('company_id', 'in', [log.company_id.id, False]),
                 ])
             if not mappings:
                 # legacy single-family lines (or an unmapped product):
@@ -308,63 +343,61 @@ class EipPassRecord(models.Model):
                 # keeps producing all its rows
                 for fallback in ('meter', 'collector'):
                     mappings = Mapping.search([
-                        ('operation_id', '=', operation.id),
+                        ('node_id', 'in', node_pool.ids),
                         ('family', '=', fallback),
-                        ('company_id', 'in', [history.company_id.id, False]),
+                        ('company_id', 'in', [log.company_id.id, False]),
                     ])
                     if mappings:
                         break
             if not mappings:
                 continue
-            production = order.production_id
-            # normalized numbers: an MES order linked to the EIP work
-            # order ledger reports the ledger numbers (the SMT / DIP /
+            # normalized numbers: an MO linked to the EIP work order
+            # ledger reports the ledger numbers (the SMT / DIP /
             # assembly lines of one product converge on one work order);
-            # an unlinked order keeps its own numbers
+            # an unlinked MO keeps its own numbers
             numbers = self.env[
-                'sn.wsd.eip.work.order']._eip_resolve_normalized(order)
-            work_order_no = numbers[0] if numbers else order.name
+                'sn.wsd.eip.work.order']._eip_resolve_normalized(mo)
+            work_order_no = numbers[0] if numbers else mo.name
             production_order_no = (
-                (numbers[1] or production.name) if numbers
-                else production.name)
-            workcenter = history.workcenter_id
-            # device chain level 2: the equipment assigned to the work
-            # center (sn.wsd.workcenter.equipment, first by sequence)
-            equipment = (
-                workcenter.sn_equipment_ids.sorted('sequence')[:1]
-                .equipment_id)
+                (numbers[1] or mo.name) if numbers else mo.name)
+            workcenter = log.workcenter_id
+            # device chain level 2: the equipment bound to the work
+            # center (maintenance.equipment, first bound)
+            equipment = workcenter.equipment_ids[:1]
+            unit = log.unit_id
             for mapping in mappings.sorted('info_code'):
                 if self.search_count([
-                        ('history_id', '=', history.id),
-                        ('company_id', '=', history.company_id.id),
+                        ('pass_log_id', '=', log.id),
+                        ('company_id', '=', log.company_id.id),
                         ('info_type_code', '=', mapping.info_code)]):
                     continue
                 records |= self.create({
-                    'company_id': history.company_id.id,
-                    'history_id': history.id,
-                    'serial_identity_id': history.serial_identity_id.id,
-                    'sn_name': history.serial_identity_id.name,
-                    'mes_order_id': order.id,
+                    'company_id': log.company_id.id,
+                    'pass_log_id': log.id,
+                    'unit_id': unit.id,
+                    'sn_name': unit.sn,
+                    'mo_id': mo.id,
                     'work_order_no': work_order_no,
-                    'production_id': production.id,
                     'production_order_no': production_order_no,
-                    'route_operation_id': history.route_operation_id.id,
-                    'operation_id': operation.id,
+                    'node_id': node.id,
                     'workcenter_id': workcenter.id,
                     'equipment_id': equipment.id,
                     'info_type_code': mapping.info_code,
                     'spec_family': family,
-                    'device_no': equipment.code or workcenter.code,
-                    'test_code': f'{mapping.info_code}-{history.id}',
+                    'device_no': (
+                        equipment.equipment_code
+                        or workcenter.station_code or workcenter.code),
+                    'test_code': f'{mapping.info_code}-{log.id}',
                     'model_code': (
                         product.material_specification
                         or product.default_code),
                     'pcb_code': (
-                        history.serial_identity_id.name
+                        unit.sn
                         if mapping.info_code != AGING_INFO_CODE else False),
-                    'test_name': operation.name,
-                    'check_time': history.out_date,
-                    'conclusion': 1 if history.result == 'ng' else 0,
+                    'test_name': node.name,
+                    'check_time': log.pass_time,
+                    'conclusion': 1 if log.result == 'fail' else 0,
+                    'aging_in_time': unit.aging_checkin_at,
                 })
         # single writer for every trigger: the extraction guards
         # (state / bucket / fill-empty) live inside, callers cannot
@@ -375,56 +408,62 @@ class EipPassRecord(models.Model):
     # enrichment (phase 2 -- report channel backfill)
     # ------------------------------------------------------------------
     def _enrich_from_test_result(self, test_results):
-        """Backfill rows from freshly ingested reports. Two entry points
-        share this method: test-result create (link + device refresh)
-        and detail create (the report's last write -- re-extract). An
-        already-linked pass is only re-extracted; an unlinked pass is
-        matched by same SN + same route operation, and EVERY unlinked
-        collection row of that pass is linked: a multi-code station
-        spawns one row per interface and the single device report feeds
-        them all (each row extracts its own code's value mappings). The
-        report device wins over the work-center chain."""
+        """Backfill rows from freshly ingested reports (hook: the
+        mes.test.record create -- the report channel lands it after
+        the pass, items included). An already-linked pass is only
+        re-extracted; an unlinked pass is matched by same SN + same
+        process node, and EVERY unlinked collection row of that pass is
+        linked: a multi-code station spawns one row per interface and
+        the single device report feeds them all (each row extracts its
+        own code's value mappings). The report device wins over the
+        work-center chain."""
         records = self
+        Equipment = self.env['maintenance.equipment']
         for result in test_results:
             rows = self.search([
                 ('test_result_id', '=', result.id),
                 ('company_id', '=', result.company_id.id),
             ])
             if not rows:
-                if not result.serial_identity_id \
-                        or not result.route_operation_id:
+                if not result.unit_id or not result.node_id:
                     continue
                 rows = self.search([
-                    ('serial_identity_id', '=',
-                     result.serial_identity_id.id),
-                    ('route_operation_id', '=',
-                     result.route_operation_id.id),
+                    ('unit_id', '=', result.unit_id.id),
+                    ('node_id', '=', result.node_id.id),
                     ('test_result_id', '=', False),
                     ('company_id', '=', result.company_id.id),
                 ], order='id desc')
                 if not rows:
                     continue
                 vals = {'test_result_id': result.id}
-                if result.equipment_id:
-                    vals['equipment_id'] = result.equipment_id.id
+                if result.equipment_code:
+                    equipment = Equipment._eam_match_equipment_code(
+                        result.equipment_code,
+                        company_id=result.company_id.id)
+                    if equipment:
+                        vals['equipment_id'] = equipment.id
                     vals['device_no'] = (
-                        result.equipment_id.code or rows[:1].device_no)
+                        result.equipment_code or rows[:1].device_no)
                 rows.write(vals)
             records |= rows
             for row in rows:
                 # detail snapshot once (the report is immutable)
-                if result.detail_ids and not row.line_ids.filtered(
+                if result.item_ids and not row.line_ids.filtered(
                         lambda line: line.line_type == 'test_detail'):
                     row.line_ids = [Command.create({
                         'line_type': 'test_detail',
-                        'sequence': detail.sequence,
-                        'project_name': detail.project_name,
-                        'lower_limit': detail.lower_limit,
-                        'upper_limit': detail.upper_limit,
-                        'actual_value': detail.actual_value,
-                        'item_result': detail.result,
-                        'raw_line': detail.raw_line,
-                    }) for detail in result.detail_ids]
+                        'sequence': index,
+                        'project_name': item.item_name,
+                        'lower_limit': _eip_limit_text(
+                            item.lower_limit),
+                        'upper_limit': _eip_limit_text(
+                            item.upper_limit),
+                        'actual_value': _eip_item_text(item),
+                        'item_result': (
+                            'ng' if item.item_result == 'fail' else 'ok'),
+                        'raw_line': _eip_item_raw_line(item),
+                    }) for index, item in enumerate(
+                        result.item_ids, start=1)]
         records._apply_value_extraction()
 
     # ------------------------------------------------------------------
@@ -453,10 +492,10 @@ class EipPassRecord(models.Model):
             _logger.warning('EIP aging extraction failed: %s', exc)
 
     def _extract_test_details(self):
-        """Bucket 1: map test detail items of the row's own report by
-        project name onto EIP fields. Fill-empty only -- the source is
+        """Bucket 1: map the test items of the row's own report by
+        item name onto EIP fields. Fill-empty only -- the source is
         the immutable report this row is linked to, recomputation has no
-        gain; the first mapping that matches a project name wins."""
+        gain; the first mapping that matches an item name wins."""
         Mapping = self.env['sn.wsd.eip.value.mapping']
         for record in self:
             if record.state == 'delivered':
@@ -475,21 +514,23 @@ class EipPassRecord(models.Model):
             for mapping_index, mapping in enumerate(mappings):
                 if mapping.eip_field in values:
                     continue
-                detail = result.detail_ids.filtered(
-                    lambda item: item.project_name == mapping.source_key)[:1]
-                if detail:
+                item = result.item_ids.filtered(
+                    lambda line: line.item_name == mapping.source_key)[:1]
+                if item:
+                    actual = _eip_item_text(item)
+                    low = _eip_limit_text(item.lower_limit)
+                    up = _eip_limit_text(item.upper_limit)
                     if mapping.transform_code:
-                        # transform contract: cleanse the raw detail value
+                        # transform contract: cleanse the raw item value
                         # before it lands in the wide-table column
                         try:
                             result_value = mapping._eip_call_transform(
-                                detail.actual_value, detail.lower_limit,
-                                detail.upper_limit, detail.project_name,
+                                actual, low, up, item.item_name,
                                 mapping_index,
-                                {'project_name': detail.project_name,
-                                 'lower_limit': detail.lower_limit,
-                                 'upper_limit': detail.upper_limit,
-                                 'actual_value': detail.actual_value})
+                                {'project_name': item.item_name,
+                                 'lower_limit': low,
+                                 'upper_limit': up,
+                                 'actual_value': actual})
                         except Exception as exc:  # noqa: BLE001 -- one mapping must not break the row
                             _logger.warning(
                                 'EIP transform failed for %s: %s',
@@ -498,9 +539,13 @@ class EipPassRecord(models.Model):
                         if result_value is None:
                             continue
                         values[mapping.eip_field] = str(result_value)
-                        detail.cleansed_value = str(result_value)
+                        line = record.line_ids.filtered(
+                            lambda row: row.line_type == 'test_detail'
+                            and row.project_name == item.item_name)[:1]
+                        if line:
+                            line.cleansed_value = str(result_value)
                     else:
-                        values[mapping.eip_field] = detail.actual_value
+                        values[mapping.eip_field] = actual
             if record._fill_empty_values(values):
                 record.values_extracted = True
 
@@ -550,8 +595,8 @@ class EipPassRecord(models.Model):
     def _extract_aging_points(self):
         """Bucket 3 (built-in): for aging rows, rebuild the aging lines
         from every temperature point of the pass device inside the
-        enter..leave window and refresh the window average. Rebuild is
-        idempotent (the window never changes)."""
+        check-in..check-out window and refresh the window average.
+        Rebuild is idempotent (the window never changes)."""
         Aging = self.env['sn.wsd.device.aging.record']
         Line = self.env['sn.wsd.eip.pass.record.line']
         for record in self:
@@ -559,15 +604,14 @@ class EipPassRecord(models.Model):
                 continue
             if record.state == 'delivered':
                 continue
-            history = record.history_id
-            if not history or not history.in_date or not history.out_date:
+            if not record.aging_in_time or not record.check_time:
                 continue
             if not record.device_no:
                 continue
             points = Aging.search([
                 ('device_sn', '=', record.device_no),
-                ('collect_time', '>=', history.in_date),
-                ('collect_time', '<=', history.out_date),
+                ('collect_time', '>=', record.aging_in_time),
+                ('collect_time', '<=', record.check_time),
             ], order='collect_time asc, id asc')
             record.line_ids.filtered(
                 lambda line: line.line_type == 'aging_point').unlink()

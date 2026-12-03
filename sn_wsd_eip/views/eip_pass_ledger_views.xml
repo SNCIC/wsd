@@ -1137,7 +1137,7 @@
                 <field name="family"/>
                 <field name="production_order_no"/>
                 <field name="work_order_no"/>
-                <field name="serial_identity_id" optional="show"/>
+                <field name="unit_id" optional="show"/>
                 <field name="test_code"/>
                 <field name="model_code"/>
                 <field name="nameplate_code"/>
@@ -1154,6 +1154,40 @@
         <field name="name">Packing Storage Records</field>
         <field name="res_model">sn.wsd.eip.pack.record</field>
         <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- backfill of packing-storage rows for nameplate bindings made
+         before the capture hook (typed work order, same capture);
+         declared before the packing-storage form so the wizard action
+         exists when the form's %(action_eip_pack_capture_wizard)d
+         button is resolved at load time -->
+    <record id="view_eip_pack_capture_wizard_form" model="ir.ui.view">
+        <field name="name">sn.wsd.eip.pack.capture.wizard.form</field>
+        <field name="model">sn.wsd.eip.pack.capture.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Capture by Work Order">
+                <group>
+                    <field name="work_order_no" placeholder="MES work order number"/>
+                </group>
+                <footer>
+                    <button name="action_capture" type="object"
+                            string="Capture" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_eip_pack_capture_wizard" model="ir.actions.act_window">
+        <field name="name">Capture by Work Order</field>
+        <field name="res_model">sn.wsd.eip.pack.capture.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <!-- no sidebar menu (user decision): lives in the Actions menu
+             of the packing-storage list -->
+        <field name="binding_model_id"
+               ref="model_sn_wsd_eip_pack_record"/>
+        <field name="binding_view_types">list</field>
     </record>
 
     <record id="view_eip_pack_record_form" model="ir.ui.view">
@@ -1173,8 +1207,8 @@
                             <field name="family"/>
                             <field name="production_order_no"/>
                             <field name="work_order_no"/>
-                            <field name="serial_identity_id"/>
-                            <field name="binding_id"/>
+                            <field name="unit_id"/>
+                            <field name="binding_log_id"/>
                             <field name="test_code"/>
                             <field name="model_code"/>
                         </group>
@@ -1271,36 +1305,6 @@
               action="action_eip_ship_record"
               sequence="40"/>
 
-    <!-- backfill of packing-storage rows for nameplate bindings made
-         before the capture hook (typed work order, same capture) -->
-    <record id="view_eip_pack_capture_wizard_form" model="ir.ui.view">
-        <field name="name">sn.wsd.eip.pack.capture.wizard.form</field>
-        <field name="model">sn.wsd.eip.pack.capture.wizard</field>
-        <field name="arch" type="xml">
-            <form string="Capture by Work Order">
-                <group>
-                    <field name="work_order_no" placeholder="MES work order number"/>
-                </group>
-                <footer>
-                    <button name="action_capture" type="object"
-                            string="Capture" class="btn-primary"/>
-                    <button string="Cancel" special="cancel"/>
-                </footer>
-            </form>
-        </field>
-    </record>
-
-    <record id="action_eip_pack_capture_wizard" model="ir.actions.act_window">
-        <field name="name">Capture by Work Order</field>
-        <field name="res_model">sn.wsd.eip.pack.capture.wizard</field>
-        <field name="view_mode">form</field>
-        <field name="target">new</field>
-        <!-- no sidebar menu (user decision): lives in the Actions menu
-             of the packing-storage list -->
-        <field name="binding_model_id"
-               ref="model_sn_wsd_eip_pack_record"/>
-        <field name="binding_view_types">list</field>
-    </record>
     <!-- Inline-correction view (user decision 2026-11-30): reached only
          through the inline-fix mode action, whose context carries the
          batch basis; cell edits become correction records, the raw

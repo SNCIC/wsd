@@ -55,46 +55,15 @@ ENTITY_KEYS = (
 @tagged('post_install', '-at_install')
 class TestEipForms(EipOrderCase):
 
-    def _mes_order(self, suffix):
-        """A plain MES order under a manufacturing order: enough to
-        carry the two numbers the ledger copies. The order needs a
-        released route bound to its drawing number, built here."""
+    def _mo(self, suffix):
+        """A plain manufacturing order: enough to carry the number the
+        ledger copies."""
         product = self.env['product.product'].create({
-            'name': 'P-%s' % suffix, 'default_code': 'DWG-%s' % suffix,
-            'x_board_side': 'single'})
+            'name': 'P-%s' % suffix, 'default_code': 'DWG-%s' % suffix})
         mo = self.env['mrp.production'].create({
             'product_id': product.id, 'product_qty': 5})
         mo.name = 'MO-%s' % suffix
-        workshop = self.env['sn.mrp.workshop'].create({
-            'name': 'WS-%s' % suffix, 'code': 'WS%s' % suffix})
-        line = self.env['sn.mrp.production.line'].create({
-            'name': 'PL-%s' % suffix, 'code': 'PL%s' % suffix,
-            'workshop_id': workshop.id})
-        operation = self.env['sn.wsd.operation'].create({
-            'name': 'OP-%s' % suffix, 'code': 'OP%s' % suffix,
-            'x_max_test_count': 9})
-        route = self.env['sn.wsd.process.route'].with_context(
-            sn_wsd_skip_flow_versioning=True).create({
-                'name': 'RT-%s' % suffix, 'code': 'RT%s' % suffix,
-                'x_workshop_id': workshop.id,
-                'state': 'confirmed',
-                'x_production_side': 'single',
-                'route_operation_ids': [
-                    (0, 0, {'operation_id': operation.id, 'sequence': 10})],
-                'x_daily_input_operation_id': operation.id,
-                'x_daily_output_operation_id': operation.id,
-                'x_workorder_input_operation_id': operation.id,
-            })
-        self.env['sn.wsd.process.route.drawing'].create({
-            'route_id': route.id, 'x_drawing_no': product.default_code})
-        order = self.env['sn.wsd.mes.order'].create({
-            'production_id': mo.id,
-            'production_line_id': line.id,
-            'date_plan': datetime.date(2026, 12, 1),
-            'planned_qty': 5,
-        })
-        order.name = 'MES-%s' % suffix
-        return order
+        return mo
 
     def _order(self, **values):
         values.setdefault('po_item_id', '699708678428688384')
@@ -236,8 +205,8 @@ class TestEipForms(EipOrderCase):
         self.assertEqual(values['dataSource'], '0')
         self.assertEqual(values['dataSourceCreateTime'],
                          self.transport._eip_format_datetime(work.create_date))
-        # no sequence any more: the number is the MES order number,
-        # brought out by the picker or typed, until then empty
+        # no sequence any more: the number is the manufacturing order
+        # number, brought out by the picker or typed, until then empty
         self.assertFalse(work.wo_no)
 
     def test_41_work_order_number_locked_after_push(self):
@@ -325,15 +294,15 @@ class TestEipForms(EipOrderCase):
     # derive: production order -> work order
     # ------------------------------------------------------------------
 
-    def _pick_mes_order(self, work, mes_order):
-        """Pick the main MES order the way the form does: the field
-        change brings out the numbers, and the main order joins the
-        linked list (the save-time check demands it there)."""
+    def _pick_mo(self, work, mo):
+        """Pick the main MO the way the form does: the field change
+        brings out the number, and the main MO joins the linked list
+        (the save-time check demands it there)."""
         work.write({
-            'mes_order_id': mes_order.id,
-            'mes_order_ids': [(4, mes_order.id)],
+            'mo_id': mo.id,
+            'mo_ids': [(4, mo.id)],
         })
-        work._onchange_mes_order_id()
+        work._onchange_mo_id()
 
     def test_60_create_work_order(self):
         order = self._order()
@@ -389,29 +358,27 @@ class TestEipForms(EipOrderCase):
         self.assertEqual(len(works), 2)
         self.assertEqual(works.mapped('wo_no'), [False, False])
 
-    def test_62_mes_order_brings_out_both_numbers(self):
-        """Pick the MES order on the work order: its number is the work
-        order number, its manufacturing order the production order
-        number."""
-        mes_order = self._mes_order('A')
+    def test_62_mo_brings_out_the_work_order_number(self):
+        """Pick the MO on the work order: its number is the work order
+        number (the production order number stays an EIP-platform
+        number: pick the production order ledger row or type it)."""
+        mo = self._mo('A')
         order = self._order(ipo_no='OLD')
         work = self.env['sn.wsd.eip.work.order'].browse(
             order.action_create_work_order()['res_id'])
         self.assertEqual(work.ipo_no, 'OLD')
-        self._pick_mes_order(work, mes_order)
-        self.assertEqual(work.wo_no, mes_order.name)
-        self.assertEqual(work.ipo_no, mes_order.production_id.name)
-        self.assertEqual(work.wo_no, 'MES-A')
-        self.assertEqual(work.ipo_no, 'MO-A')
-        other = self._mes_order('B')
-        self._pick_mes_order(work, other)
-        self.assertEqual((work.wo_no, work.ipo_no), ('MES-B', 'MO-B'))
+        self._pick_mo(work, mo)
+        self.assertEqual(work.wo_no, mo.name)
+        self.assertEqual(work.wo_no, 'MO-A')
+        other = self._mo('B')
+        self._pick_mo(work, other)
+        self.assertEqual(work.wo_no, 'MO-B')
 
     def test_63_manufacturing_order_brings_out_production_order_no(self):
-        mes_order = self._mes_order('C')
+        mo = self._mo('C')
         order = self._order()
         self.assertFalse(order.ipo_no)
-        order.production_id = mes_order.production_id
+        order.production_id = mo
         order._onchange_production_id()
         self.assertEqual(order.ipo_no, 'MO-C')
 
@@ -463,10 +430,11 @@ class TestEipForms(EipOrderCase):
     def test_68_raw_report_copies_the_ledger_numbers(self):
         """The raw-material report keyed by the work order carries the
         same two numbers as the ledger."""
-        mes_order = self._mes_order('R')
+        mo = self._mo('R')
         work = self.env['sn.wsd.eip.work.order'].browse(
             self._order(ipo_no='OLD').action_create_work_order()['res_id'])
-        self._pick_mes_order(work, mes_order)
+        self._pick_mo(work, mo)
+        work.write({'ipo_no': 'IPO-R'})
         Report = self.env['sn.wsd.eip.raw.report']
         report = Report.create({
             'production_order_no': 'TMP',
@@ -477,8 +445,8 @@ class TestEipForms(EipOrderCase):
         report._onchange_work_order_id()
         self.assertEqual(report.production_work_no, work.wo_no)
         self.assertEqual(report.production_order_no, work.ipo_no)
-        self.assertEqual(report.production_work_no, 'MES-R')
-        self.assertEqual(report.production_order_no, 'MO-R')
+        self.assertEqual(report.production_work_no, 'MO-R')
+        self.assertEqual(report.production_order_no, 'IPO-R')
 
 
 @tagged('post_install', '-at_install')

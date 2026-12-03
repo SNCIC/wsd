@@ -4,22 +4,23 @@ from . import eip_test_common
 
 
 class TestEipDetailExtract(eip_test_common.EipCaptureCase):
-    """Bucket 1 (test detail items) + phase-2 enrichment: the report
-    channel lands its test result after the pass; linking backfills
+    """Bucket 1 (test items) + phase-2 enrichment: the report channel
+    lands its test record after the pass; linking backfills
     test_result_id, refreshes the device chain (report device first)
-    and extracts mapped detail values fill-empty."""
+    and extracts mapped item values fill-empty."""
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        # rewire op_a to a value-bearing detail interface: 1002
+        # rewire node_a to a value-bearing detail interface: 1002
         Mapping = cls.env['sn.wsd.eip.operation.mapping']
         Mapping.search([('info_code', '=', '1003')]).unlink()
-        Mapping.create({'operation_id': cls.op_a.id, 'info_code': '1002'})
-        cls.report_equipment = cls.env['sn.wsd.device.equipment'].create({
-            'code': 'HV-REPORT-01', 'name': 'Hipot Tester 1'})
-        cls.wc_equipment = cls.env['sn.wsd.device.equipment'].create({
-            'code': 'HV-WC-01', 'name': 'Hipot Station Device'})
+        Mapping.create({'node_id': cls.node_a.id, 'info_code': '1002'})
+        cls.report_equipment = cls.env['maintenance.equipment'].create({
+            'name': 'Hipot Tester 1', 'equipment_code': 'HV-REPORT-01'})
+        cls.wc_equipment = cls.env['maintenance.equipment'].create({
+            'name': 'Hipot Station Device', 'equipment_code': 'HV-WC-01',
+            'workcenter_id': cls.wc_a.id})
 
     def _detail_mapping(self, eip_field, project_name):
         return self.env['sn.wsd.eip.value.mapping'].create({
@@ -29,42 +30,45 @@ class TestEipDetailExtract(eip_test_common.EipCaptureCase):
             'source_key': project_name,
         })
 
-    def _ingest_report(self, order, serial, details, equipment=False):
-        rop = order.x_mes_route_id.operation_ids.filtered(
-            lambda op: op.operation_id == self.op_a)
-        result = self.env['sn.wsd.mes.test.result'].create({
-            'serial_identity_id': serial.id,
-            'result': 'ok',
-            'test_type': 'final_test',
-            'mes_order_id': order.id,
-            'route_operation_id': rop.id,
-            'equipment_id': equipment.id if equipment else False,
+    def _ingest_report(self, order, unit, items, equipment=False):
+        """One device report after the pass: the kernel test record
+        with its measured items."""
+        item_commands = []
+        for name, value in items:
+            try:
+                measured = float(str(value).strip())
+                measured_text = False
+            except (TypeError, ValueError):
+                measured = 0.0
+                measured_text = str(value)
+            item_commands.append((0, 0, {
+                'item_code': name,
+                'item_name': name,
+                'measured_val': measured,
+                'measured_text': measured_text,
+                'item_result': 'pass',
+            }))
+        return self.env['mes.test.record'].create({
+            'unit_id': unit.id,
+            'node_id': self.node_a.id,
+            'result': 'pass',
+            'equipment_code': (
+                equipment.equipment_code if equipment else False),
+            'item_ids': item_commands,
         })
-        self.env['sn.wsd.mes.test.result.detail'].create([{
-            'test_result_id': result.id,
-            'sequence': index,
-            'project_name': name,
-            'actual_value': value,
-            'result': 'ok',
-        } for index, (name, value) in enumerate(details, start=1)])
-        return result
 
     def test_30_link_and_extract(self):
-        order = self._make_order_online()
-        wcs = self._wcs()
-        Bridge = self.env['sn.wsd.workcenter.equipment']
-        Bridge.create({'workcenter_id': wcs['a'].id,
-                       'equipment_id': self.wc_equipment.id})
+        order = self._make_mo()
         self._detail_mapping('leakage_current', 'Leakage Current')
         self._detail_mapping('check_duration', 'Duration')
         self._detail_mapping('testing_voltage', 'Voltage')
-        serial = self._pass(order, wcs['a'], '126100000001', 'ok')
+        unit = self._pass(order, 'a', '126100000001', 'ok')
         row = self._rows('126100000001')
         # phase 1: chain level 2 (work-center equipment)
         self.assertEqual(row.device_no, 'HV-WC-01')
         # phase 2: report lands later with its own device
-        self._ingest_report(
-            order, serial,
+        result = self._ingest_report(
+            order, unit,
             [('Leakage Current', '2.05'), ('Duration', '60'),
              ('Voltage', '4200')],
             equipment=self.report_equipment)
@@ -82,52 +86,47 @@ class TestEipDetailExtract(eip_test_common.EipCaptureCase):
         self.assertTrue(row.values_extracted)
 
     def test_31_without_mapping_stays_empty(self):
-        order = self._make_order_online()
-        wcs = self._wcs()
-        serial = self._pass(order, wcs['a'], '126100000002', 'ok')
+        order = self._make_mo()
+        unit = self._pass(order, 'a', '126100000002', 'ok')
         row = self._rows('126100000002')
         self.assertFalse(row.test_result_id)
-        self._ingest_report(order, serial, [('Leakage Current', '2.05')])
+        self._ingest_report(order, unit, [('Leakage Current', '2.05')])
         row.invalidate_recordset()
         self.assertTrue(row.test_result_id)
         self.assertFalse(row.leakage_current)
 
     def test_32_missing_project_left_empty(self):
-        order = self._make_order_online()
-        wcs = self._wcs()
+        order = self._make_mo()
         self._detail_mapping('leakage_current', 'Leakage Current')
-        serial = self._pass(order, wcs['a'], '126100000003', 'ok')
-        self._ingest_report(order, serial, [('Other Item', '1.0')])
+        unit = self._pass(order, 'a', '126100000003', 'ok')
+        self._ingest_report(order, unit, [('Other Item', '1.0')])
         row = self._rows('126100000003')
         self.assertTrue(row.test_result_id)
         self.assertFalse(row.leakage_current)
 
     def test_33_unparsable_number_skipped(self):
-        order = self._make_order_online()
-        wcs = self._wcs()
+        order = self._make_mo()
         self._detail_mapping('leakage_current', 'Leakage Current')
-        serial = self._pass(order, wcs['a'], '126100000004', 'ok')
-        self._ingest_report(order, serial, [('Leakage Current', 'n/a')])
+        unit = self._pass(order, 'a', '126100000004', 'ok')
+        self._ingest_report(order, unit, [('Leakage Current', 'n/a')])
         row = self._rows('126100000004')
         self.assertFalse(row.leakage_current)
 
     def test_34_fill_empty_never_overwrites(self):
-        order = self._make_order_online()
-        wcs = self._wcs()
+        order = self._make_mo()
         self._detail_mapping('leakage_current', 'Leakage Current')
-        serial = self._pass(order, wcs['a'], '126100000005', 'ok')
+        unit = self._pass(order, 'a', '126100000005', 'ok')
         row = self._rows('126100000005')
         row.leakage_current = 9.9
-        self._ingest_report(order, serial, [('Leakage Current', '2.05')])
+        self._ingest_report(order, unit, [('Leakage Current', '2.05')])
         row.invalidate_recordset()
         self.assertEqual(row.leakage_current, 9.9)
 
     def test_35_cron_idempotent_and_delivered_frozen(self):
-        order = self._make_order_online()
-        wcs = self._wcs()
+        order = self._make_mo()
         self._detail_mapping('leakage_current', 'Leakage Current')
-        serial = self._pass(order, wcs['a'], '126100000006', 'ok')
-        self._ingest_report(order, serial, [('Leakage Current', '2.05')])
+        unit = self._pass(order, 'a', '126100000006', 'ok')
+        self._ingest_report(order, unit, [('Leakage Current', '2.05')])
         row = self._rows('126100000006')
         self.assertEqual(row.leakage_current, 2.05)
         # re-running the cron changes nothing

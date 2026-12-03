@@ -312,13 +312,19 @@ class ResPartner(models.Model):
         never numbered as customers.
         """
         partners = super().create(vals_list)
-        for partner in partners:
+        if self.env.context.get("default_company_id") is False:
+            return partners
+        for partner, vals in zip(partners, vals_list):
+            if vals.get("company_id") is False:
+                # Explicitly shared partner (e.g. res.company.create's company partner):
+                # never bind it to the caller's company or number it as a customer.
+                continue
+            if not partner._kingdee_is_customer():
+                continue
             if not partner.company_id:
                 # A customer belongs to a company: its Kingdee account is the one of
                 # that company, and a shared partner could not be pushed anywhere.
                 partner.company_id = self.env.company.id
-            if not partner._kingdee_is_customer():
-                continue
             number = partner._kingdee_allocate_number()
             if number:
                 partner.kingdee_number = number

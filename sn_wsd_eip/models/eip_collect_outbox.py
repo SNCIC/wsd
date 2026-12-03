@@ -258,18 +258,26 @@ class EipCollectOutbox(models.Model):
         statement (concurrent gateway fetches can never double-claim),
         then freeze the source collection rows. Returns the claimed
         rows ordered by id."""
-        # raw SQL claim: flush this transaction's pending writes first
+        # raw SQL claim: flush this transaction's pending writes first.
+        # The candidates ride a locking CTE on purpose: a CTE with FOR
+        # UPDATE is always materialized once, so LIMIT caps the claim
+        # under every plan; an IN (SELECT ... LIMIT ... FOR UPDATE
+        # SKIP LOCKED) subquery may be re-evaluated per outer row and
+        # then over-claims (Postgres picks that plan at times).
         self.env.flush_all()
         self.env.cr.execute(
-            "UPDATE sn_wsd_eip_collect_outbox o "
-            "SET state = 'delivered', "
-            "    delivered_time = (now() AT TIME ZONE 'UTC') "
-            "WHERE o.id IN ("
+            "WITH candidates AS ("
             "  SELECT id FROM sn_wsd_eip_collect_outbox"
             "  WHERE state = 'qualified' AND info_type_code = %s"
             "  ORDER BY id LIMIT %s"
-            "  FOR UPDATE SKIP LOCKED) "
-            "RETURNING id",
+            "  FOR UPDATE SKIP LOCKED"
+            ") "
+            "UPDATE sn_wsd_eip_collect_outbox o "
+            "SET state = 'delivered', "
+            "    delivered_time = (now() AT TIME ZONE 'UTC') "
+            "FROM candidates c "
+            "WHERE o.id = c.id "
+            "RETURNING o.id",
             (code, amount))
         ids = sorted(row[0] for row in self.env.cr.fetchall())
         # the UPDATE bypassed the ORM: drop the model cache
