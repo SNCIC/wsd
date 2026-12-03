@@ -73,9 +73,12 @@
         <field name="context">{'search_default_active_only': 1}</field>
     </record>
 
-    <menuitem id="menu_sn_mrp_workshop"
-              name="Workshops"
-              parent="mrp.menu_mrp_configuration"
-              action="action_sn_mrp_workshop"
-              sequence="5"/>
+    <!-- Legacy sn.mrp.workshop menu intentionally hidden; workshops live in mes_core mrp.workcenter -->
+    <record id="menu_sn_mrp_workshop" model="ir.ui.menu">
+        <field name="name">Workshops</field>
+        <field name="parent_id" ref="mrp.menu_mrp_configuration"/>
+        <field name="action" ref="action_sn_mrp_workshop"/>
+        <field name="sequence" eval="5"/>
+        <field name="active" eval="False"/>
+    </record>
 </odoo>

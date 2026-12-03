@@ -28,7 +28,7 @@
             </xpath>
             <!-- Workshop of the BOM, next to the producing product. -->
             <xpath expr="//group/group/field[@name='product_tmpl_id']" position="after">
-                <field name="x_workshop_id"/>
+                <field name="x_workshop_id" invisible="1"/>
             </xpath>
         </field>
     </record>

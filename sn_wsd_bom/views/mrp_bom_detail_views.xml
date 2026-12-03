@@ -38,7 +38,7 @@
                 <field name="sn_cost_source" optional="hide"/>
                 <field name="x_board_side" optional="show"/>
                 <field name="x_advance_issue" optional="show"/>
-                <field name="workshop_id" optional="hide"/>
+                <field name="workshop_id" column_invisible="1"/>
                 <field name="company_id" groups="base.group_multi_company"
                        column_invisible="1"/>
             </list>
@@ -57,7 +57,7 @@
                             <field name="bom_code"/>
                             <field name="bom_version"/>
                             <field name="bom_active"/>
-                            <field name="workshop_id"/>
+                            <field name="workshop_id" invisible="1"/>
                         </group>
                         <group string="Parent Product">
                             <field name="parent_product_code"/>
