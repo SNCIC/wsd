@@ -518,6 +518,8 @@ class SnMrpPlan(models.Model):
         if not partner:
             raise UserError(_('Company %(company)s has no partner.', company=buyer.name))
         price = self.product_id.lst_price or self.product_id.standard_price
+        if hasattr(agreement, '_price_for'):
+            price = agreement._price_for(self.product_id, price, buyer)
         order = self.env['sale.order'].sudo().with_company(company).with_context(
             sn_skip_zero_price_check=True).create({
                 'partner_id': partner.id,
