@@ -1078,9 +1078,9 @@ msgstr "通信测试"
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_process_section__company_id
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_production_process_doc_type_search
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__company_id
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_run__company_id
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan__company_id
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_compute_wizard__company_id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_run__company_id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__company_id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_compute_wizard__company_id
 msgid "Company"
 msgstr "公司"
 
@@ -1486,7 +1486,7 @@ msgstr "当前工单"
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_mrp_production__x_customer_display_name
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__partner_id
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_replenishment_demand_search
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan__customer_id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__customer_id
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_mrp_plan_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_mrp_plan_search
 msgid "Customer"
@@ -4096,7 +4096,7 @@ msgstr "未上线"
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_substitute_rule__note
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_batch_pass_log__note
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_batch_pass_wizard__note
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_run__note
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_run__note
 msgid "Note"
 msgstr "备注"
 
@@ -5008,7 +5008,7 @@ msgstr "计划开始日期"
 
 #. module: sn_wsd_mrp
 #: model:res.groups,name:sn_wsd_mrp.group_mes_planner
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan__planner_id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__planner_id
 msgid "Planner"
 msgstr "计划员"
 
@@ -5190,7 +5190,7 @@ msgstr "产出数量"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_mrp_excess_return_search
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__product_id
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_replenishment_demand_search
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan__product_id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__product_id
 msgid "Product"
 msgstr "产品"
 
@@ -5437,7 +5437,7 @@ msgstr "发布"
 
 #. module: sn_wsd_mrp
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_mrp_production_form_mes_orders
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan__purchase_order_ids
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__purchase_order_ids
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_mrp_plan_form
 msgid "Purchase Orders"
 msgstr "采购订单"
@@ -6749,8 +6749,8 @@ msgstr "该工段统计从本工序开始。"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_mrp_production_form_mes_orders
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_wsd_manufacturing_batch_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_mrp_excess_return_search
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_run__state
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan__state
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_run__state
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__state
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_mrp_plan_search
 msgid "Status"
 msgstr "状态"
@@ -7663,8 +7663,8 @@ msgstr "解绑"
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_mes_pick_wizard_line__product_uom_id
 #: code:addons/sn_wsd_mrp/report/mes_issue_prn.py:0
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__product_uom_id
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan__product_uom_id
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan_line__product_uom_id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__product_uom_id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan_line__product_uom_id
 msgid "Unit"
 msgstr "单位"
 
@@ -8012,7 +8012,7 @@ msgstr "工单报表"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_mrp_production_filter_inherit_sn_wsd_mrp
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_wsd_process_route_drawing_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_wsd_process_route_drawing_search
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan__workshop_id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__workshop_id
 msgid "Workshop"
 msgstr "车间"
 
@@ -9022,7 +9022,7 @@ msgstr "客户为来源销售订单设备分配的资产号。"
 #. odoo-python
 #: code:addons/sn_wsd_mrp/report/production_order_prn.py:0
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__production_id
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan__production_id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__production_id
 msgid "Production Order"
 msgstr "生产任务单"
 
@@ -9629,7 +9629,7 @@ msgstr "制令单 %(orders)s 不能删除：只有未上线、无库存单据、
 #. module: sn_wsd_mrp
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_line_side_stock__location_id
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__location_id
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan_line__location_id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan_line__location_id
 msgid "Location"
 msgstr "库位"
 
@@ -9747,7 +9747,7 @@ msgstr "有生产需求"
 
 #. module: sn_wsd_mrp
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_stock_move__sn_sale_order_names
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_compute_wizard__sale_order_ids
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_compute_wizard__sale_order_ids
 msgid "Sales Orders"
 msgstr "销售订单"
 
@@ -9781,7 +9781,7 @@ msgstr "无需求来源"
 
 #. module: sn_wsd_mrp
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__orderpoint_id
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan__orderpoint_id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__orderpoint_id
 msgid "Replenishment Rule"
 msgstr "补货规则"
 
@@ -9794,13 +9794,13 @@ msgstr "需求类型"
 #. module: sn_wsd_mrp
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__sale_order_id
 #: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__sn_replenishment_demand__source_type__sale
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan__sale_order_id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__sale_order_id
 msgid "Sales Order"
 msgstr "销售订单"
 
 #. module: sn_wsd_mrp
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__sale_line_id
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan__sale_line_id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__sale_line_id
 msgid "Sales Order Line"
 msgstr "销售订单行"
 
@@ -9833,7 +9833,7 @@ msgstr "预测"
 
 #. module: sn_wsd_mrp
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__suggested_qty
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan__order_qty
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__order_qty
 msgid "Suggested Quantity"
 msgstr "建议补货量"
 
@@ -9930,8 +9930,8 @@ msgid "Select at least one demand."
 msgstr "请至少选择一条需求。"
 
 #. module: sn_wsd_mrp
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_run__name
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan__run_id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_run__name
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__run_id
 msgid "Replenishment Run"
 msgstr "补货运算"
 
@@ -9941,32 +9941,32 @@ msgid "Run"
 msgstr "运算"
 
 #. module: sn_wsd_mrp
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan__run_name
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__run_name
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_mrp_plan_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_mrp_plan_search
 msgid "Run Number"
 msgstr "运算编号"
 
 #. module: sn_wsd_mrp
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_run__date
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_run__date
 msgid "Run Date"
 msgstr "运算日期"
 
 #. module: sn_wsd_mrp
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_run__user_id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_run__user_id
 msgid "Run By"
 msgstr "运算人"
 
 #. module: sn_wsd_mrp
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan__name
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan_line__plan_id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__name
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan_line__plan_id
 #: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__sn_mrp_plan__demand_type__plan
 msgid "Plan Order"
 msgstr "计划订单"
 
 #. module: sn_wsd_mrp
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_run__plan_ids
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_run__plan_count
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_run__plan_ids
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_run__plan_count
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_mrp_plan_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_mrp_plan_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_mrp_run_form
@@ -9976,106 +9976,106 @@ msgid "Plan Orders"
 msgstr "计划订单"
 
 #. module: sn_wsd_mrp
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan__name
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__name
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_mrp_plan_search
 msgid "Plan Number"
 msgstr "计划单号"
 
 #. module: sn_wsd_mrp
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan__demand_qty
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__demand_qty
 msgid "Net Demand"
 msgstr "净需求"
 
 #. module: sn_wsd_mrp
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan__confirm_qty
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__confirm_qty
 msgid "Confirmed Quantity"
 msgstr "确认订单量"
 
 #. module: sn_wsd_mrp
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan__demand_date
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__demand_date
 msgid "Demand Date"
 msgstr "需求日期"
 
 #. module: sn_wsd_mrp
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan__plan_start_date
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__plan_start_date
 msgid "Suggested Start Date"
 msgstr "建议开始日期"
 
 #. module: sn_wsd_mrp
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan__plan_finish_date
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__plan_finish_date
 msgid "Suggested Finish Date"
 msgstr "建议完工日期"
 
 #. module: sn_wsd_mrp
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan__supply_type
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan_line__supply_type
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__supply_type
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan_line__supply_type
 msgid "Supply Type"
 msgstr "供应类型"
 
 #. module: sn_wsd_mrp
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan__release_type
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__release_type
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_mrp_plan_search
 msgid "Release Type"
 msgstr "投放类型"
 
 #. module: sn_wsd_mrp
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan__demand_type
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__demand_type
 msgid "Demand Source"
 msgstr "需求来源"
 
 #. module: sn_wsd_mrp
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan__data_source
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__data_source
 msgid "Data Source"
 msgstr "数据来源"
 
 #. module: sn_wsd_mrp
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan__bom_id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__bom_id
 msgid "Bill of Materials"
 msgstr "BOM版本"
 
 #. module: sn_wsd_mrp
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan_line__bom_line_id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan_line__bom_line_id
 msgid "Bill of Materials Line"
 msgstr "BOM分录"
 
 #. module: sn_wsd_mrp
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan__line_ids
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__line_ids
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_mrp_plan_form
 msgid "Components"
 msgstr "子件"
 
 #. module: sn_wsd_mrp
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan_line__product_id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan_line__product_id
 msgid "Component Material"
 msgstr "子件物料"
 
 #. module: sn_wsd_mrp
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan_line__dosage_type
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan_line__dosage_type
 msgid "Dosage Type"
 msgstr "用量类型"
 
 #. module: sn_wsd_mrp
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan_line__std_qty
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan_line__std_qty
 msgid "Standard Quantity"
 msgstr "标准用量"
 
 #. module: sn_wsd_mrp
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan_line__plan_qty
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan_line__plan_qty
 msgid "Planned Issue Quantity"
 msgstr "计划投料数量"
 
 #. module: sn_wsd_mrp
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan_line__must_qty
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan_line__must_qty
 msgid "Quantity to Issue"
 msgstr "应发数量"
 
 #. module: sn_wsd_mrp
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan_line__scrap_rate
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan_line__scrap_rate
 msgid "Scrap Rate"
 msgstr "损耗率"
 
 #. module: sn_wsd_mrp
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan_line__offset_days
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan_line__offset_days
 msgid "Offset (Days)"
 msgstr "偏置天数"
 
@@ -10085,12 +10085,12 @@ msgid "Released Documents"
 msgstr "投放单据"
 
 #. module: sn_wsd_mrp
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan__purchase_request_ids
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__purchase_request_ids
 msgid "Purchase Requests"
 msgstr "请购单"
 
 #. module: sn_wsd_mrp
-#: model:ir.model.fields,field_description:sn_wsd_mrp.sn_mrp_plan__production_ids
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__production_ids
 msgid "Production Orders"
 msgstr "生产订单"
 
