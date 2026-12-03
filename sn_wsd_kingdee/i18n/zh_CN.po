@@ -4993,3 +4993,8 @@ msgstr "该路线在金蝶已审核：请先在金蝶反审核，再回写"
 #. module: sn_wsd_kingdee
 msgid "%s materials"
 msgstr "%s 个物料"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_process_route__x_drawing_label
+msgid "Drawing number of the route, or the number of drawings a generic route serves."
+msgstr "本路线物料的图号、名称与规格；通用路线显示所服务的物料数量。"
