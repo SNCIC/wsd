@@ -37,6 +37,7 @@
                     <field name="spare_part_ids">
                         <list editable="bottom">
                             <field name="product_id"/>
+                            <field name="material_specification" readonly="1"/>
                             <field name="lot_id"/>
                             <field name="qty"/>
                             <field name="uom_id"/>

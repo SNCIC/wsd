@@ -1204,3 +1204,11 @@ msgstr "单价 / 成本"
 #: model_terms:ir.ui.view,arch_db:mes_subcontract.res_partner_view_form_mes_subcontract
 msgid "View Reel Ledger"
 msgstr "查看料盘台账"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__material_specification
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush_line__material_specification
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__material_specification
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement_line__material_specification
+msgid "Material Specification"
+msgstr "规格型号"

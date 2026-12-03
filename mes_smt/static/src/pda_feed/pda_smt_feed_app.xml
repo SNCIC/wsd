@@ -124,6 +124,9 @@
                                     <span t-if="row.loaded_feed" class="badge bg-success">Loaded</span>
                                     <span t-else="" class="badge bg-secondary">Empty</span>
                                     <div class="small text-muted" t-out="row.expected_product"/>
+                                    <div t-if="row.expected_spec" class="small text-muted">
+                                        <span class="badge text-bg-light border" t-out="row.expected_spec"/>
+                                    </div>
                                     <div t-if="row.loaded_feed" class="small fw-semibold text-success">
                                         <t t-out="row.loaded_feed.lot_name"/>
                                         <span t-if="row.loaded_feed.vendor_lot" class="text-muted ms-1">
@@ -157,6 +160,9 @@
                                         <t t-out="f.lot_name"/>
                                     </div>
                                     <div class="small text-muted" t-out="f.product_name"/>
+                                    <div t-if="f.product_spec" class="small text-muted">
+                                        <span class="badge text-bg-light border" t-out="f.product_spec"/>
+                                    </div>
                                 </div>
                                 <button type="button"
                                         class="btn btn-sm btn-outline-danger flex-shrink-0"

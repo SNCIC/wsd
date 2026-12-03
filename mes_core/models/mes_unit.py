@@ -78,6 +78,11 @@ class MesUnit(models.Model):
         index=True,
         check_company=True,
     )
+    material_specification = fields.Char(
+        string='Material Specification',
+        related='product_id.material_specification',
+        readonly=True,
+    )
     route_id = fields.Many2one(
         'mes.route',
         string='MES Route',
@@ -865,6 +870,11 @@ class MesUnitComponent(models.Model):
         index=True,
     )
     product_id = fields.Many2one('product.product', string='Component Product', required=True)
+    material_specification = fields.Char(
+        string='Material Specification',
+        related='product_id.material_specification',
+        readonly=True,
+    )
     child_unit_id = fields.Many2one('mes.unit', string='Child Unit (PCBA)', index='btree_not_null')
     lot_id = fields.Many2one('stock.lot', string='Component Lot / Reel', index='btree_not_null')
     component_sn = fields.Char(string='Component SN / IMEI / MAC', index='btree_not_null')

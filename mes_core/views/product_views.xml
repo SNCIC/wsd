@@ -14,6 +14,9 @@
                     <field name="mes_esop_count" widget="statinfo" string="ESOPs"/>
                 </button>
             </div>
+            <xpath expr="//field[@name='default_code']" position="after">
+                <field name="material_specification" placeholder="e.g. 3.0-2000-1.5"/>
+            </xpath>
             <xpath expr="//notebook" position="inside">
                 <page string="MES Routing &amp; ESOP" name="mes_routing_esop" groups="mes_core.mes_core_group_user">
                     <group>
@@ -42,6 +45,9 @@
                     <field name="mes_esop_count" widget="statinfo" string="ESOPs"/>
                 </button>
             </div>
+            <xpath expr="//field[@name='default_code']" position="after">
+                <field name="material_specification" placeholder="e.g. 3.0-2000-1.5"/>
+            </xpath>
             <xpath expr="//notebook" position="inside">
                 <page string="MES Routing &amp; ESOP" name="mes_routing_esop" groups="mes_core.mes_core_group_user">
                     <group>
@@ -50,6 +56,28 @@
                     </group>
                 </page>
             </xpath>
+        </field>
+    </record>
+
+    <record id="product_template_view_list_inherit_mes_core" model="ir.ui.view">
+        <field name="name">product.template.list.inherit.mes.core</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_tree_view"/>
+        <field name="arch" type="xml">
+            <field name="default_code" position="after">
+                <field name="material_specification" optional="show"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="product_product_view_list_inherit_mes_core" model="ir.ui.view">
+        <field name="name">product.product.list.inherit.mes.core</field>
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="product.product_product_tree_view"/>
+        <field name="arch" type="xml">
+            <field name="default_code" position="after">
+                <field name="material_specification" optional="show"/>
+            </field>
         </field>
     </record>
 </odoo>

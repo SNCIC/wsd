@@ -15,6 +15,7 @@
                 <field name="workcenter_id"/>
                 <field name="slot_no" optional="show"/>
                 <field name="product_id"/>
+                <field name="material_specification" optional="show"/>
                 <field name="lot_id"/>
                 <field name="vendor_lot" optional="show"/>
                 <field name="unloaded_at" optional="show"/>
@@ -48,6 +49,7 @@
                         </group>
                         <group>
                             <field name="product_id"/>
+                            <field name="material_specification" readonly="1"/>
                             <field name="lot_id"/>
                             <field name="vendor_lot"/>
                             <field name="is_active"/>

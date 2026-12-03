@@ -2086,3 +2086,10 @@ msgid ""
 "Work center %(wc)s is locked by Quality (Andon): %(reason)s IPQC/PE must "
 "unlock before resuming production."
 msgstr "工作中心 %(wc)s 已被质量（安灯）锁定：%(reason)s 需由 IPQC/PE 解锁后方可恢复生产。"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__material_specification
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__material_specification
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__material_specification
+msgid "Material Specification"
+msgstr "规格型号"

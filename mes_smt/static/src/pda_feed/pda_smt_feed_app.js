@@ -138,6 +138,7 @@ export class MesPdaSmtFeedApp extends Component {
                 id: s.id,
                 slot_no: s.slot_no,
                 expected_product: s.product_name,
+                expected_spec: s.product_spec || "",
                 loaded_feed: feed,
             };
         });
@@ -203,7 +204,9 @@ export class MesPdaSmtFeedApp extends Component {
             this.state.bannerTitle = res.slot_no
                 ? _t("LOADED - Slot %(slot)s / %(lot)s", { slot: res.slot_no, lot: res.lot_name })
                 : _t("LOADED - %s", res.lot_name);
-            this.state.bannerDetail = res.product_name;
+            this.state.bannerDetail = res.product_spec
+                ? `${res.product_name}  [${res.product_spec}]`
+                : res.product_name;
             if (this.props.soundEnabled) {
                 playPdaBeep("pass");
             }

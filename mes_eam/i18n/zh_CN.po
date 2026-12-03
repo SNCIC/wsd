@@ -1510,3 +1510,8 @@ msgstr "维保申请 ID"
 #: code:addons/mes_eam/models/maintenance_equipment.py:0
 msgid "equipment_id"
 msgstr "设备 ID"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__material_specification
+msgid "Material Specification"
+msgstr "规格型号"

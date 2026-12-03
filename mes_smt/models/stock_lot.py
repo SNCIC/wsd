@@ -11,6 +11,12 @@ from .product_template import MSL_LEVEL_SELECTION
 class StockLot(models.Model):
     _inherit = 'stock.lot'
 
+    material_specification = fields.Char(
+        string='Material Specification',
+        related='product_id.material_specification',
+        readonly=True,
+    )
+
     # --- Reel / Vendor Traceability ---
     vendor_lot = fields.Char(
         string='Vendor Lot / Date Code',

@@ -50,6 +50,11 @@ class MesSnPool(models.Model):
         check_company=True,
         tracking=True,
     )
+    material_specification = fields.Char(
+        string='Material Specification',
+        related='product_id.material_specification',
+        readonly=True,
+    )
     mo_id = fields.Many2one(
         'mrp.production',
         string='Manufacturing Order',
@@ -284,6 +289,11 @@ class MesSnPoolLine(models.Model):
         related='pool_id.product_id',
         store=True,
         index='btree_not_null',
+    )
+    material_specification = fields.Char(
+        string='Material Specification',
+        related='pool_id.material_specification',
+        readonly=True,
     )
     mo_id = fields.Many2one(
         'mrp.production',

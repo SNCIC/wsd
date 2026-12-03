@@ -3972,3 +3972,16 @@ msgstr "释放复用"
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_code_binding_log__disposition__void
 msgid "Void / Destroy"
 msgstr "作废销毁"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_product_template__material_specification
+#: model:ir.model.fields,field_description:mes_core.field_product_product__material_specification
+#: model:ir.model.fields,field_description:mes_core.field_mrp_production__material_specification
+#: model:ir.model.fields,field_description:mes_core.field_mes_unit__material_specification
+#: model:ir.model.fields,field_description:mes_core.field_mes_unit_component__material_specification
+#: model:ir.model.fields,field_description:mes_core.field_mes_esop__material_specification
+#: model:ir.model.fields,field_description:mes_core.field_mes_package__material_specification
+#: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__material_specification
+#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__material_specification
+msgid "Material Specification"
+msgstr "规格型号"

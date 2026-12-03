@@ -5,12 +5,29 @@
         <field name="model">mrp.bom</field>
         <field name="inherit_id" ref="mrp.mrp_bom_form_view"/>
         <field name="arch" type="xml">
+            <field name="product_tmpl_id" position="after">
+                <field name="material_specification" readonly="1"/>
+            </field>
+            <xpath expr="//field[@name='bom_line_ids']/list//field[@name='product_id']" position="after">
+                <field name="material_specification" optional="show"/>
+            </xpath>
             <xpath expr="//field[@name='bom_line_ids']/list//field[@name='product_qty']" position="after">
                 <field name="mount_side" optional="show"/>
                 <field name="designators" optional="show"/>
                 <field name="feed_mode" optional="show"/>
                 <field name="is_key_component" optional="show"/>
             </xpath>
+        </field>
+    </record>
+
+    <record id="mrp_bom_view_list_inherit_mes_smt" model="ir.ui.view">
+        <field name="name">mrp.bom.list.inherit.mes.smt</field>
+        <field name="model">mrp.bom</field>
+        <field name="inherit_id" ref="mrp.mrp_bom_tree_view"/>
+        <field name="arch" type="xml">
+            <field name="product_tmpl_id" position="after">
+                <field name="material_specification" optional="show"/>
+            </field>
         </field>
     </record>
 </odoo>

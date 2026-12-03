@@ -35,6 +35,10 @@
                         <th>Product</th>
                         <td t-out="doc.unit_id.product_id.display_name"/>
                     </tr>
+                    <tr t-if="doc.unit_id and doc.unit_id.product_id.material_specification">
+                        <th>Specification</th>
+                        <td colspan="3" t-out="doc.unit_id.product_id.material_specification"/>
+                    </tr>
                     <tr t-if="doc.unit_id and doc.unit_id.external_sn">
                         <th>External SN</th>
                         <td t-out="doc.unit_id.external_sn"/>
@@ -52,6 +56,10 @@
                         <td t-out="doc.lot_id.name"/>
                         <th>Product</th>
                         <td t-out="doc.lot_id.product_id.display_name"/>
+                    </tr>
+                    <tr t-if="doc.lot_id and doc.lot_id.product_id.material_specification">
+                        <th>Specification</th>
+                        <td colspan="3" t-out="doc.lot_id.product_id.material_specification"/>
                     </tr>
                     <tr>
                         <th>Printed By</th>

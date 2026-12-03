@@ -47,6 +47,11 @@ class MesSubconBackflush(models.Model):
         check_company=True,
         index=True,
     )
+    material_specification = fields.Char(
+        string='Material Specification',
+        related='product_id.material_specification',
+        readonly=True,
+    )
     bom_id = fields.Many2one(
         'mrp.bom',
         string='Subcontract BOM',
@@ -306,6 +311,11 @@ class MesSubconBackflushLine(models.Model):
         'product.product',
         string='Component',
         required=True,
+    )
+    material_specification = fields.Char(
+        string='Material Specification',
+        related='product_id.material_specification',
+        readonly=True,
     )
     reel_id = fields.Many2one(
         'mes.subcon.reel',

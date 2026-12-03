@@ -10,6 +10,7 @@
                 <field name="parent_id" optional="show"/>
                 <field name="mo_id"/>
                 <field name="product_id"/>
+                <field name="material_specification" optional="show"/>
                 <field name="packed_qty"/>
                 <field name="capacity"/>
                 <field name="state" widget="badge"
@@ -39,6 +40,7 @@
                         <group>
                             <field name="mo_id"/>
                             <field name="product_id"/>
+                            <field name="material_specification" readonly="1"/>
                             <field name="packed_qty"/>
                             <field name="capacity"/>
                             <field name="company_id" groups="base.group_multi_company"/>

@@ -10,6 +10,7 @@
                 <field name="pool_type"/>
                 <field name="partner_id" optional="show"/>
                 <field name="product_id" optional="show"/>
+                <field name="material_specification" optional="show"/>
                 <field name="total_count"/>
                 <field name="available_count"/>
                 <field name="assigned_count"/>
@@ -53,6 +54,7 @@
                             <field name="pool_type"/>
                             <field name="partner_id"/>
                             <field name="product_id"/>
+                            <field name="material_specification" readonly="1"/>
                             <field name="mo_id"/>
                             <field name="barcode_rule_id"/>
                         </group>
@@ -106,6 +108,7 @@
                 <field name="pool_id"/>
                 <field name="partner_id" optional="show"/>
                 <field name="product_id" optional="show"/>
+                <field name="material_specification" optional="show"/>
                 <field name="mo_id" optional="show"/>
                 <field name="unit_id"/>
                 <field name="package_id"/>

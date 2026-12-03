@@ -245,6 +245,10 @@
                         <td style="width: 20%;" t-out="o.lot_id.name or ''"/>
                     </tr>
                     <tr>
+                        <td class="label">Specification</td>
+                        <td colspan="5" t-out="o.product_id.material_specification or ''"/>
+                    </tr>
+                    <tr>
                         <td class="label">Supplier / Customer</td>
                         <td t-out="o.partner_id.name or ''"/>
                         <td class="label">Manufacturing Order</td>
@@ -565,18 +569,20 @@
                     <thead>
                         <tr>
                             <th style="width: 5%;">No.</th>
-                            <th style="width: 16%;">Material Code</th>
-                            <th style="width: 29%;">Material Name</th>
+                            <th style="width: 13%;">Material Code</th>
+                            <th style="width: 13%;">Specification</th>
+                            <th style="width: 22%;">Material Name</th>
                             <th style="width: 9%;">Qty Received</th>
                             <th style="width: 8%;">Unit</th>
-                            <th style="width: 16%;">Lot / Batch</th>
-                            <th style="width: 17%;">Incoming Inspection</th>
+                            <th style="width: 14%;">Lot / Batch</th>
+                            <th style="width: 16%;">Incoming Inspection</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr t-foreach="lines" t-as="row">
                             <td class="center"><t t-out="row['sequence']"/></td>
                             <td><t t-out="row['product_code']"/></td>
+                            <td><t t-out="row['product_spec']"/></td>
                             <td><t t-out="row['product_name']"/></td>
                             <td class="center"><t t-out="row['quantity']"/></td>
                             <td class="center"><t t-out="row['uom']"/></td>
@@ -593,7 +599,7 @@
                              at least the five rows of the form. -->
                         <tr t-foreach="[0] * (5 - len(lines))" t-as="blank_row">
                             <td class="center">&#160;</td>
-                            <td/><td/><td/><td/><td/><td/>
+                            <td/><td/><td/><td/><td/><td/><td/>
                         </tr>
                     </tbody>
                 </table>

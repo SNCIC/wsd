@@ -8,6 +8,7 @@
                 <field name="code"/>
                 <field name="stage" widget="badge"/>
                 <field name="product_id"/>
+                <field name="material_specification" optional="show"/>
                 <field name="partner_id" optional="show"/>
                 <field name="mo_id" optional="show"/>
                 <field name="workcenter_id" optional="show"/>
@@ -46,6 +47,7 @@
                             <field name="code" readonly="1"/>
                             <field name="stage"/>
                             <field name="product_id"/>
+                            <field name="material_specification" readonly="1"/>
                             <field name="partner_id"/>
                             <field name="spec_id"/>
                             <field name="aql_plan_id"/>

@@ -40,6 +40,11 @@ class QmsNcr(models.Model):
         required=True,
         check_company=True,
     )
+    material_specification = fields.Char(
+        string='Material Specification',
+        related='product_id.material_specification',
+        readonly=True,
+    )
     partner_id = fields.Many2one('res.partner', string='Supplier / Customer')
     lot_id = fields.Many2one('stock.lot', string='Lot / Reel / Batch')
     picking_id = fields.Many2one(

@@ -120,6 +120,11 @@ class QmsSpec(models.Model):
         index='btree_not_null',
         check_company=True,
     )
+    material_specification = fields.Char(
+        string='Material Specification',
+        related='product_id.material_specification',
+        readonly=True,
+    )
     categ_id = fields.Many2one(
         'product.category',
         string='Product Category',

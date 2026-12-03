@@ -9,6 +9,7 @@
                 <field name="name"/>
                 <field name="version"/>
                 <field name="product_id"/>
+                <field name="material_specification" optional="show"/>
                 <field name="mount_side"/>
                 <field name="workcenter_id" optional="show"/>
                 <field name="state" widget="badge"
@@ -45,6 +46,7 @@
                         </group>
                         <group>
                             <field name="product_id"/>
+                            <field name="material_specification" readonly="1"/>
                             <field name="bom_id"/>
                             <field name="workcenter_id"/>
                             <field name="company_id" groups="base.group_multi_company"/>
@@ -58,6 +60,7 @@
                                     <field name="slot_no"/>
                                     <field name="feeder_type"/>
                                     <field name="product_id"/>
+                                    <field name="material_specification" readonly="1"/>
                                     <field name="substitute_product_ids" widget="many2many_tags"/>
                                     <field name="designators"/>
                                     <field name="qty_per_board"/>

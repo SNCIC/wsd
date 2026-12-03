@@ -69,6 +69,11 @@ class MesRepairOrder(models.Model):
         required=True,
         check_company=True,
     )
+    material_specification = fields.Char(
+        string='Material Specification',
+        related='product_id.material_specification',
+        readonly=True,
+    )
     unit_id = fields.Many2one(
         'mes.unit',
         string='Unit SN',

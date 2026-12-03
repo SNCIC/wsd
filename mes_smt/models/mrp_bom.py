@@ -10,6 +10,12 @@ _DESIGNATOR_RANGE_RE = re.compile(r'^([A-Za-z_]+)(\d+)\s*-\s*([A-Za-z_]*)(\d+)$'
 class MrpBom(models.Model):
     _inherit = 'mrp.bom'
 
+    material_specification = fields.Char(
+        string='Material Specification',
+        related='product_tmpl_id.material_specification',
+        readonly=True,
+    )
+
     def _find_bom_lines_by_designator(self, designator):
         """Reverse-lookup BOM lines containing a given PCB reference designator (e.g. 'C15')."""
         self.ensure_one()
@@ -21,6 +27,12 @@ class MrpBom(models.Model):
 
 class MrpBomLine(models.Model):
     _inherit = 'mrp.bom.line'
+
+    material_specification = fields.Char(
+        string='Material Specification',
+        related='product_id.material_specification',
+        readonly=True,
+    )
 
     mount_side = fields.Selection(
         [

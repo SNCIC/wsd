@@ -56,6 +56,11 @@ class MesStationFeed(models.Model):
         index=True,
         check_company=True,
     )
+    material_specification = fields.Char(
+        string='Material Specification',
+        related='product_id.material_specification',
+        readonly=True,
+    )
     lot_id = fields.Many2one(
         'stock.lot',
         string='Reel / Batch / Paste Lot',
@@ -332,6 +337,7 @@ class MesStationFeed(models.Model):
                             'id': s.id,
                             'slot_no': s.slot_no,
                             'product_name': s.product_id.display_name,
+                            'product_spec': s.product_id.material_specification or '',
                             'feeder_type': s.feeder_type or '',
                         }
                         for s in p.slot_ids
@@ -352,6 +358,7 @@ class MesStationFeed(models.Model):
                     'feeder_code': f.feeder_code or '',
                     'lot_name': f.lot_id.name,
                     'product_name': f.product_id.display_name,
+                    'product_spec': f.product_id.material_specification or '',
                     'vendor_lot': f.vendor_lot or '',
                 }
                 for f in active_feeds
@@ -419,6 +426,7 @@ class MesStationFeed(models.Model):
             'slot_no': feed.slot_no or '',
             'lot_name': feed.lot_id.name,
             'product_name': feed.product_id.display_name,
+            'product_spec': feed.product_id.material_specification or '',
             'vendor_lot': feed.vendor_lot or '',
         }
 

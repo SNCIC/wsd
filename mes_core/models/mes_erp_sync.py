@@ -31,6 +31,11 @@ class MesErpSyncBatch(models.Model):
         related='mo_id.product_id',
         store=True,
     )
+    material_specification = fields.Char(
+        string='Material Specification',
+        related='product_id.material_specification',
+        readonly=True,
+    )
     sync_mode = fields.Selection(
         [
             ('partial', 'Partial Batch Progress'),

@@ -1953,3 +1953,13 @@ msgstr "已上料"
 #: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.xml:0
 msgid "Empty"
 msgstr "未上料"
+
+#. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mrp_bom__material_specification
+#: model:ir.model.fields,field_description:mes_smt.field_mrp_bom_line__material_specification
+#: model:ir.model.fields,field_description:mes_smt.field_stock_lot__material_specification
+#: model:ir.model.fields,field_description:mes_smt.field_mes_smt_program__material_specification
+#: model:ir.model.fields,field_description:mes_smt.field_mes_smt_slot__material_specification
+#: model:ir.model.fields,field_description:mes_smt.field_mes_station_feed__material_specification
+msgid "Material Specification"
+msgstr "规格型号"

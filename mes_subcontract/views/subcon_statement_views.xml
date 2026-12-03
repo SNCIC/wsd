@@ -84,6 +84,7 @@
                                 <list editable="bottom" decoration-danger="qty_excess_loss &gt; 0">
                                     <field name="line_type"/>
                                     <field name="product_id"/>
+                                    <field name="material_specification" readonly="1"/>
                                     <field name="qty_issued"/>
                                     <field name="qty_good"/>
                                     <field name="qty_ng"/>

@@ -9,6 +9,7 @@
                 <field name="backflush_date"/>
                 <field name="partner_id"/>
                 <field name="product_id"/>
+                <field name="material_specification" optional="show"/>
                 <field name="bom_id"/>
                 <field name="received_qty"/>
                 <field name="good_qty"/>
@@ -47,6 +48,7 @@
                         <group>
                             <field name="partner_id"/>
                             <field name="product_id"/>
+                            <field name="material_specification" readonly="1"/>
                             <field name="bom_id"/>
                             <field name="picking_id"/>
                             <field name="purchase_id"/>
@@ -66,6 +68,7 @@
                             <field name="line_ids" readonly="state == 'done'">
                                 <list editable="bottom" decoration-danger="is_excess_loss">
                                     <field name="product_id"/>
+                                    <field name="material_specification" readonly="1"/>
                                     <field name="reel_id"/>
                                     <field name="bom_qty_per_unit"/>
                                     <field name="theoretical_qty"/>

@@ -59,6 +59,11 @@ class MesEsop(models.Model):
         tracking=True,
         help='Optional specific variant. When set, takes priority over template-level ESOP; leave empty to apply to all variants.',
     )
+    material_specification = fields.Char(
+        string='Material Specification',
+        related='product_tmpl_id.material_specification',
+        readonly=True,
+    )
     operation_template_id = fields.Many2one(
         'mes.operation.template',
         string='Operation Template',

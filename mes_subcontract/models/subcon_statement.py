@@ -392,6 +392,11 @@ class MesSubconStatementLine(models.Model):
         default='component',
     )
     product_id = fields.Many2one('product.product', string='Product', required=True)
+    material_specification = fields.Char(
+        string='Material Specification',
+        related='product_id.material_specification',
+        readonly=True,
+    )
     currency_id = fields.Many2one(
         related='statement_id.currency_id',
         store=True,

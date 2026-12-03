@@ -56,6 +56,11 @@ class MesLabelTemplate(models.Model):
         index='btree_not_null',
         check_company=True,
     )
+    material_specification = fields.Char(
+        string='Material Specification',
+        related='product_id.material_specification',
+        readonly=True,
+    )
     is_default = fields.Boolean(
         string='Global Default for Scene',
         default=False,

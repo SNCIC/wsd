@@ -1505,3 +1505,11 @@ msgstr "例如：PCBA 内部序列号规则"
 #: model_terms:ir.ui.view,arch_db:mes_barcode_label.mes_label_template_view_form
 msgid "e.g. Standard ZPL Nameplate 50x30mm"
 msgstr "例如：标准 ZPL 铭牌 50x30mm"
+
+#. module: mes_barcode_label
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule__material_specification
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_template__material_specification
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool__material_specification
+#: model:ir.model.fields,field_description:mes_barcode_label.field_mes_sn_pool_line__material_specification
+msgid "Material Specification"
+msgstr "规格型号"

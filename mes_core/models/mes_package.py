@@ -52,6 +52,11 @@ class MesPackage(models.Model):
         required=True,
         check_company=True,
     )
+    material_specification = fields.Char(
+        string='Material Specification',
+        related='product_id.material_specification',
+        readonly=True,
+    )
     capacity = fields.Integer(string='Capacity', default=10, required=True)
     unit_ids = fields.One2many('mes.unit', 'package_id', string='Packed Units')
     packed_qty = fields.Integer(

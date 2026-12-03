@@ -11,6 +11,7 @@
                 <field name="location_id"/>
                 <field name="purchase_id"/>
                 <field name="product_id"/>
+                <field name="material_specification" optional="show"/>
                 <field name="reel_code"/>
                 <field name="lot_id"/>
                 <field name="qty_issued" sum="Total Issued"/>
@@ -55,6 +56,7 @@
                         </group>
                         <group string="Component &amp; Reel">
                             <field name="product_id"/>
+                            <field name="material_specification" readonly="1"/>
                             <field name="lot_id"/>
                             <field name="reel_code"/>
                             <field name="unit_price"/>

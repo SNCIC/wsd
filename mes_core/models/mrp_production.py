@@ -7,6 +7,12 @@ from odoo.exceptions import UserError
 class MrpProduction(models.Model):
     _inherit = 'mrp.production'
 
+    material_specification = fields.Char(
+        string='Material Specification',
+        related='product_id.material_specification',
+        readonly=True,
+    )
+
     mes_applicable_route_ids = fields.Many2many(
         'mes.route',
         compute='_compute_mes_applicable_route_ids',

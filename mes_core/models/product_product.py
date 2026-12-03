@@ -6,6 +6,16 @@ from odoo import _, api, fields, models
 class ProductProduct(models.Model):
     _inherit = 'product.product'
 
+    # Unified material specification (规格型号), stored on the template like the
+    # legacy wsd stack (sn_wsd_mrp / sn_wsd_material / sn_wsd_kingdee map it to
+    # Kingdee's FSpecification) so both module sets stay interchangeable.
+    material_specification = fields.Char(
+        related='product_tmpl_id.material_specification',
+        string='Material Specification',
+        store=True,
+        readonly=False,
+    )
+
     mes_route_ids = fields.Many2many(
         'mes.route',
         'mes_route_product_rel',
@@ -84,6 +94,13 @@ class ProductProduct(models.Model):
 
 class ProductTemplate(models.Model):
     _inherit = 'product.template'
+
+    material_specification = fields.Char(
+        string='Material Specification',
+        tracking=True,
+        help="Unified material specification / 规格型号 (Kingdee FSpecification), "
+             "shown beside the material code wherever a product is used.",
+    )
 
     mes_default_route_id = fields.Many2one(
         'mes.route',

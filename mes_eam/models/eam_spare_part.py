@@ -28,6 +28,11 @@ class EamSparePartLine(models.Model):
         required=True,
         check_company=True,
     )
+    material_specification = fields.Char(
+        string='Material Specification',
+        related='product_id.material_specification',
+        readonly=True,
+    )
     lot_id = fields.Many2one(
         'stock.lot',
         string='Lot / Serial Number',

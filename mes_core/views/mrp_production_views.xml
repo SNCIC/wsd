@@ -5,6 +5,9 @@
         <field name="model">mrp.production</field>
         <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
         <field name="arch" type="xml">
+            <field name="product_id" position="after">
+                <field name="material_specification" readonly="1"/>
+            </field>
             <xpath expr="//div[@name='bom_div']" position="after">
                 <field name="mes_applicable_route_ids" invisible="1"/>
                 <field name="mes_route_is_override" invisible="1"/>
@@ -54,6 +57,17 @@
                     </field>
                 </page>
             </xpath>
+        </field>
+    </record>
+
+    <record id="mrp_production_view_list_inherit_mes_core" model="ir.ui.view">
+        <field name="name">mrp.production.list.inherit.mes.core</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_tree_view"/>
+        <field name="arch" type="xml">
+            <field name="product_id" position="after">
+                <field name="material_specification" optional="show"/>
+            </field>
         </field>
     </record>
 </odoo>

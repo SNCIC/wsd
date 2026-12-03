@@ -8,6 +8,7 @@
                 <field name="name"/>
                 <field name="mo_id"/>
                 <field name="product_id"/>
+                <field name="material_specification" optional="show"/>
                 <field name="sync_mode"/>
                 <field name="qty_done"/>
                 <field name="qty_scrapped"/>
@@ -36,6 +37,7 @@
                             <field name="name" readonly="1"/>
                             <field name="mo_id"/>
                             <field name="product_id"/>
+                            <field name="material_specification" readonly="1"/>
                             <field name="sync_mode"/>
                         </group>
                         <group>

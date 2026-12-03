@@ -27,6 +27,11 @@ class MesSmtProgram(models.Model):
         check_company=True,
         tracking=True,
     )
+    material_specification = fields.Char(
+        string='Material Specification',
+        related='product_id.material_specification',
+        readonly=True,
+    )
     bom_id = fields.Many2one(
         'mrp.bom',
         string='Bill of Materials',
@@ -137,6 +142,11 @@ class MesSmtSlot(models.Model):
         'product.product',
         string='Primary Component',
         required=True,
+    )
+    material_specification = fields.Char(
+        string='Material Specification',
+        related='product_id.material_specification',
+        readonly=True,
     )
     substitute_product_ids = fields.Many2many(
         'product.product',
