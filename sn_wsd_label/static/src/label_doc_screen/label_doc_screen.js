@@ -27,6 +27,7 @@ export class LabelDocScreen extends Component {
             lines: [],
             docList: [],
             listQuery: "",
+            includePrinted: false,
             listLoading: false,
             message: "",
             messageType: "info",
@@ -84,7 +85,11 @@ export class LabelDocScreen extends Component {
     }
 
     get listSectionLabel() {
-        return _t("Recent Receipts (7 days)");
+        return _t("Pending Finished Receipts");
+    }
+
+    get showPrintedLabel() {
+        return _t("Show Printed");
     }
 
     get listSearchPlaceholder() {
@@ -96,10 +101,16 @@ export class LabelDocScreen extends Component {
     }
 
     get noDocsLabel() {
-        return _t("No receipt documents in the last 7 days.");
+        if (this.state.includePrinted) {
+            return _t("No finished receipts waiting for validation.");
+        }
+        return _t("No unprinted finished receipts waiting for validation.");
     }
 
     docProgressText(row) {
+        if (!row.lot_count) {
+            return _t("Pending SN");
+        }
         return _t("%s/%s lots printed", row.printed_count, row.lot_count);
     }
 
@@ -203,6 +214,7 @@ export class LabelDocScreen extends Component {
                 "sn.label.doc.print",
                 "document_label_list",
                 [],
+                { include_printed: this.state.includePrinted },
             );
             this.state.docList = rows || [];
         } catch {
@@ -211,6 +223,11 @@ export class LabelDocScreen extends Component {
         } finally {
             this.state.listLoading = false;
         }
+    }
+
+    toggleIncludePrinted(event) {
+        this.state.includePrinted = Boolean(event.target.checked);
+        this.loadDocList();
     }
 
     async selectDoc(row) {
@@ -272,6 +289,9 @@ export class LabelDocScreen extends Component {
                 selected: true,
                 copies: 1,
             }));
+            const hadUnassigned = this.state.docList.some(
+                (row) => row.doc_name === result.doc?.name && !row.lot_count,
+            );
             if (!this.state.lines.length) {
                 this.setMessage(
                     _t("No lot lines with positive quantity found in this document."),
@@ -284,6 +304,10 @@ export class LabelDocScreen extends Component {
                 );
             } else {
                 this.setMessage("", "info");
+            }
+            if (hadUnassigned && this.state.lines.length) {
+                // 点开未生码单据时后端已自动建码挂行，同步刷新列表把「待生码」更新为批次进度
+                this.loadDocList();
             }
         } catch (error) {
             this.state.doc = null;

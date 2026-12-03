@@ -28,11 +28,17 @@ class SnLabelDocPrint(models.AbstractModel):
         Prefers templates whose name contains 'PDA' or 'K300'
         (case-insensitive), preferring company-specific templates over
         shared ones; falls back to the first active stock.lot template.
+        Reprint-channel templates (name says 'reprint', see
+        sn.label.lot.print) are excluded: document labels are the
+        first-print channel and must not silently switch to the
+        current-quantity reprint layout.
         """
         templates = self.env['sn.label.template'].search([
             ('active', '=', True),
             ('model_name', '=', 'stock.lot'),
-        ], order='id asc')
+        ], order='id asc').filtered(
+            lambda t: not self.env['sn.label.lot.print']
+            ._is_reprint_template_name(t.name))
         if not templates:
             return templates
         company = self.env.company
@@ -96,13 +102,35 @@ class SnLabelDocPrint(models.AbstractModel):
         raise UserError(_('Document %s was not found.', ref))
 
     @api.model
-    def document_label_list(self, days=7):
-        """Recent completion receipts (WH/FR) for the PDA screen list.
+    def _excluded_receipt_dest_location_ids(self):
+        """Hook: location IDs to exclude from the pending finished-receipt
+        list (e.g. workshop line-side locations injected by sn_wsd_stock)."""
+        return set()
 
-        2026-12-01 现场反馈定稿：盲扫单据号不知道打哪张，列表先让现场
-        「看见单据」。单据号 = ``stock.picking.name``；制令单号单列
-        （无制令单的收货单留空）；打印进度 = 已有打印记录的批次数 /
-        批次行总数。扫码查找入口保留不变（picking → mes order 兜底）。
+    @api.model
+    def _prepare_pickings_for_print(self, pickings):
+        """Hook called before reading lot lines of ``pickings``.
+
+        Downstream modules (sn_wsd_stock) override this to auto-generate
+        batch material SNs on pending finished-goods completion receipts
+        that have not yet had lots assigned.
+        Returns True if any move lines were created.
+        """
+        return False
+
+    @api.model
+    def document_label_list(self, days=0, include_printed=False):
+        """Pending finished-goods receipts waiting for warehouse validation.
+
+        2026-12-02 现场口径：
+        - 仅展示入成品库且待仓库验证的完工入库单（state 为
+          confirmed/assigned/waiting，自动排除已过账的线边直验单与已验
+          证成品入库单，并排除线边目标库位作双保险）；
+        - 默认隐藏已全部打印完成的单（PC 或 PDA 任一通道写入
+          sn.label.print.log 均计为已打）；传入 ``include_printed=True``
+          时一并返回已打完的待验证单，便于现场二次重打；
+        - 尚未生成物料SN的待验证单（lot_count == 0）属于未打状态，默认
+          展示，点开时由 ``_prepare_pickings_for_print`` 自动建码挂行。
         """
         picking_model = self.env['stock.picking']
         picking_model.check_access('read')
@@ -110,12 +138,18 @@ class SnLabelDocPrint(models.AbstractModel):
             'picking_type_receipt_id')
         if not receipt_types:
             return []
-        since = fields.Datetime.now() - timedelta(days=days)
-        pickings = picking_model.search([
+        domain = [
             ('picking_type_id', 'in', receipt_types.ids),
-            ('state', '!=', 'cancel'),
-            ('scheduled_date', '>=', since),
-        ], order='scheduled_date desc, id desc', limit=100)
+            ('state', 'in', ('confirmed', 'assigned', 'waiting')),
+        ]
+        excluded_dest_ids = self._excluded_receipt_dest_location_ids()
+        if excluded_dest_ids:
+            domain.append(('location_dest_id', 'not in', list(excluded_dest_ids)))
+        if days and days > 0:
+            since = fields.Datetime.now() - timedelta(days=days)
+            domain.append(('scheduled_date', '>=', since))
+        pickings = picking_model.search(
+            domain, order='scheduled_date desc, id desc', limit=100)
         if not pickings:
             return []
         pickings.check_access('read')
@@ -128,19 +162,31 @@ class SnLabelDocPrint(models.AbstractModel):
             lot for lots in lots_by_picking.values() for lot in lots}
         printed_lot_ids = set()
         if all_lot_ids:
-            # 打印日志仅设计员可读，常规 PDA 用户经 sudo 只取存在性
+            # 打印日志仅设计员可读，常规 PDA 用户经 sudo 只取存在性（不区分 PC/PDA 通道）
             logs = self.env['sn.label.print.log'].sudo().search([
                 ('res_model', '=', 'stock.lot'),
                 ('res_id', 'in', list(all_lot_ids)),
             ])
             printed_lot_ids = set(logs.mapped('res_id'))
         products_by_picking = {}
+        tracked_picking_ids = set()
         for move in pickings.move_ids.filtered(
                 lambda m: m.state != 'cancel'):
             products_by_picking.setdefault(move.picking_id.id, []).append(
                 move.product_id)
+            if move.product_id.tracking != 'none':
+                tracked_picking_ids.add(move.picking_id.id)
         rows = []
         for picking in pickings:
+            picking_lots = lots_by_picking.get(picking.id, set())
+            lot_count = len(picking_lots)
+            # 散装/不追踪批次的产品不会生成物料 SN，不进入单据标签打印待办列表
+            if lot_count == 0 and picking.id not in tracked_picking_ids:
+                continue
+            printed_count = len(picking_lots & printed_lot_ids)
+            printed_complete = lot_count > 0 and printed_count >= lot_count
+            if not include_printed and printed_complete:
+                continue
             products = list(dict.fromkeys(
                 products_by_picking.get(picking.id, [])))
             products and products[0].check_access('read')
@@ -154,9 +200,9 @@ class SnLabelDocPrint(models.AbstractModel):
                     p.display_name for p in products),
                 'product_specs': ' / '.join(
                     p.material_specification or '' for p in products),
-                'lot_count': len(lots_by_picking.get(picking.id, ())),
-                'printed_count': len(
-                    lots_by_picking.get(picking.id, set()) & printed_lot_ids),
+                'lot_count': lot_count,
+                'printed_count': printed_count,
+                'printed_complete': printed_complete,
             })
         return rows
 
@@ -170,6 +216,8 @@ class SnLabelDocPrint(models.AbstractModel):
             'lines': [{'lot_id', 'lot_name', 'product_name', 'qty', 'printed'}]}``
         """
         doc, pickings = self._find_document(doc_ref)
+        if pickings and self._prepare_pickings_for_print(pickings):
+            pickings.invalidate_recordset(['move_line_ids'])
         move_lines = pickings.move_line_ids.filtered(
             lambda ml: ml.quantity > 0 and ml.lot_id,
         )

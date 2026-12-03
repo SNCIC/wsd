@@ -1345,7 +1345,7 @@ class MesOrder(models.Model):
         mo_qty = self.production_id.product_qty or 0.0
         per_board = (qty_scrap / mo_qty) if mo_qty else 0.0
         scrap_side_moves = self.production_id.move_raw_ids.filtered(
-            lambda m: m.state != 'cancel')
+            lambda m: m.state not in ('done', 'cancel'))
         if self.x_side:
             scrap_side_moves = scrap_side_moves.filtered(
                 lambda m: not m.bom_line_id
@@ -1488,20 +1488,33 @@ class MesOrder(models.Model):
                 order.state = 'picked'
 
     def _on_done(self):
-        """Close the MO once every MES order is done (架构设计 3.5).
+        """Close the MO once fully scheduled and every MES order is done (架构设计 3.5).
 
         The MES documents (requisitions, backflush moves, completion
         receipts) supersede the MO's own moves, so those are cancelled and
         the MO is marked done instead of running the native completion."""
         for order in self:
             mo = order.production_id
+            all_orders = mo.sudo().x_mes_order_ids
             # 释放口径（line-side-material-claim）：同 MO 下全部制令单都已
-            # 结束（完成或取消）才释放剩余占用。取消也算结束——否则全取消
-            # 的 MO 永远不满足条件，占着的料被占死、回不了空闲池。
-            if not (mo.x_mes_order_ids and all(
+            # 结束（完成或取消）且计划量已排满（单面满量 / 双面 T+B 均满量）
+            # 才关结 MO 并释放剩余占用。部分排产仍有余量待排时不得提前关结。
+            if not (all_orders and all(
                     o.state in ('done', 'cancelled')
-                    for o in mo.x_mes_order_ids)):
+                    for o in all_orders)):
                 continue
+            active_orders = all_orders.filtered(lambda o: o.state != 'cancelled')
+            target_qty = (mo.product_qty or 0.0) - 0.0001
+            if mo.x_board_side == 'double':
+                top_qty = sum(active_orders.filtered(
+                    lambda o: o.x_side == 'top').mapped('planned_qty'))
+                bottom_qty = sum(active_orders.filtered(
+                    lambda o: o.x_side == 'bottom').mapped('planned_qty'))
+                if top_qty < target_qty or bottom_qty < target_qty:
+                    continue
+            else:
+                if sum(active_orders.mapped('planned_qty')) < target_qty:
+                    continue
             (mo.move_raw_ids | mo.move_finished_ids).filtered(
                 lambda m: m.state not in ('done', 'cancel'))._action_cancel()
             mo.write({'state': 'done'})
@@ -1838,7 +1851,7 @@ class MesOrder(models.Model):
         mo_qty = self.production_id.product_qty or 0.0
         mo_ratio = (qty / mo_qty) if mo_qty else 0.0
         backflush_moves = self.production_id.move_raw_ids.filtered(
-            lambda m: m.state != 'cancel')
+            lambda m: m.state not in ('done', 'cancel'))
         if self.x_side:
             backflush_moves = backflush_moves.filtered(
                 lambda m: not m.bom_line_id
@@ -1981,16 +1994,14 @@ class MesOrder(models.Model):
         warehouse.picking_type_over_pick_id = picking_type.id
         return picking_type
 
-    def _mes_create_receipt(self, qty, destination, workshop=False,
-                            with_lot=False):
+    def _mes_create_receipt(self, qty, destination, workshop=False):
         """One completion receipt: production -> finished-goods stock
         (waiting for warehouse validation) or -> workshop line side
         (auto-validated). 成品 tracking='lot' 时（finished-goods-material-sn）：
-        成品库路径默认收货行不带码，等标签向导建码挂行（无码验证由原生缺批次
-        约束拦截）；线边直验在过账前按批级码规则自动生成挂行。
-        ``with_lot``：成品库路径也在建单时就生成码挂行——完工弹窗勾了
-        「完成后打印物料标签」时用，码由系统自动生成，过账闸的目的（入库
-        必须有码）仍由生成动作保证。"""
+        成品库路径默认收货行不带码，等收货单「打印物料标签」建码挂行（无码
+        验证由原生缺批次约束拦截）；线边直验在过账前按批级码规则自动生成
+        挂行。建码只在上述两条路径发生，工单弹窗不再建单即建码
+        （2026-12-02 移除 with_lot：嵌套 move line 建行丢 picking_id）。"""
         self.ensure_one()
         mo = self.production_id
         warehouse = mo.picking_type_id.warehouse_id
@@ -2023,10 +2034,9 @@ class MesOrder(models.Model):
             'x_mes_order_qty': qty,
         })
         # 线边直验：原生约束要求过账前 lot 就位——批级物料SN在此生成挂行；
-        # 成品库路径默认不生成（行不带码，等标签向导）；勾了「完成后打印
-        # 物料标签」时（with_lot）同样在此生成，过账后即可直接打印
+        # 成品库路径不生成（行不带码，等收货单「打印物料标签」挂码）
         lot = (self._mes_finished_material_lot(qty, picking)
-               if destination == 'lineside' or with_lot
+               if destination == 'lineside'
                else self.env['stock.lot'])
         move_vals = {
             'description_picking_manual': _('MES completion %(order)s', order=self.name),
@@ -2041,6 +2051,10 @@ class MesOrder(models.Model):
         if lot:
             # 批次挂到收货行（quantity 由行汇总），过账即带码
             move_vals['move_line_ids'] = [(0, 0, {
+                # picking_id 必须显式写：Odoo 19 的 stock.move.line.picking_id
+                # 是普通字段，嵌套建行只回填 move_id，picking.move_line_ids
+                # （One2many on picking_id）会取不到行，PDA 单据标签打印整单无 SN
+                'picking_id': picking.id,
                 'product_id': mo.product_id.id,
                 'product_uom_id': mo.product_uom_id.id,
                 'quantity': qty,
@@ -2058,6 +2072,7 @@ class MesOrder(models.Model):
             # 被可用性拦死（"缺少产品"）。picked 行与批次成品路径同口径，
             # 验证不过可用性（生产位允许负库存，倒冲组件已落该位对冲）
             move_vals['move_line_ids'] = [(0, 0, {
+                'picking_id': picking.id,
                 'product_id': mo.product_id.id,
                 'product_uom_id': mo.product_uom_id.id,
                 'quantity': qty,
@@ -2072,11 +2087,10 @@ class MesOrder(models.Model):
         picking.action_confirm()
         if destination == 'lineside':
             picking.button_validate()
-        elif mo.product_id.tracking == 'lot' and not with_lot:
+        elif mo.product_id.tracking == 'lot':
             # 确认即预留会在生产位留下无码预留行（可绕过原生约束直接过账）
-            # ——解除预留，让「无处理数量」成为默认闸，等标签向导挂码行。
-            # 已按 with_lot 挂好码行时不解除：那行就是要交给仓库验证和
-            # 打印用的
+            # ——解除预留，让「无处理数量」成为默认闸，等收货单「打印物料
+            # 标签」挂码行
             picking.do_unreserve()
         return picking
 
@@ -2277,8 +2291,7 @@ class MesOrder(models.Model):
                 continue
             order.action_close(auto=True)
 
-    def action_complete(self, qty, destination='stock', workshop=False,
-                        print_labels=False):
+    def action_complete(self, qty, destination='stock', workshop=False):
         """Complete (完工入库) -- the single execution entry used by both
         the form wizard and the shop-floor terminal.
 
@@ -2288,10 +2301,11 @@ class MesOrder(models.Model):
            the output quantity is fully received
 
         成品物料SN（finished-goods-material-sn）：tracking='lot' 时批级码由
-        sn_wsd_stock 扩展生成——线边直验过账前自动挂行；成品库路径默认行不
-        带码、等收货单「打印物料标签」挂码后过账。``print_labels`` 为真时
-        成品库路径也在建单时就把码挂好（完工弹窗「完成后打印物料标签」勾
-        选），调用方随即下发打印，操作者不必再进收货单。"""
+        sn_wsd_stock 扩展生成——线边直验过账前自动挂行；成品库路径建单不带
+        码、等收货单「打印物料标签」挂码后过账。该按钮是建码的唯一入口
+        （2026-12-02：删掉完工弹窗「完成后打印物料标签」的建单即建码路径，
+        那条路径用 move 嵌套行建行、拿不到 picking_id，PDA 单据标签打印
+        按 picking.move_line_ids 取行，整单 SN 全丢）。"""
         self.ensure_one()
         # 产出不要求在线（与 action_offline 语义一致）：下线只是停止投入
         # 新 SN，在制产出与完工入库照常进行；只要求单据处于生产中
@@ -2303,7 +2317,7 @@ class MesOrder(models.Model):
             raise ValidationError(_('The completion quantity must be positive.'))
         self._mes_backflush(qty)
         picking = self._mes_create_receipt(
-            qty, destination, workshop=workshop, with_lot=print_labels)
+            qty, destination, workshop=workshop)
         self.write({
             'x_done_qty': self.x_done_qty + qty,
             'x_done_date': fields.Datetime.now(),
@@ -2473,7 +2487,8 @@ class MesOrder(models.Model):
         batch_ratio = (qty_this / mo_qty) if mo_qty else 0.0
         total_ratio = (self.planned_qty / mo_qty) if mo_qty else 0.0
         open_pickings = self.picking_ids.filtered(lambda p: p.state != 'cancel')
-        moves = production.move_raw_ids.filtered(lambda m: m.state != 'cancel')
+        moves = production.move_raw_ids.filtered(
+            lambda m: m.state not in ('done', 'cancel'))
         if self.x_side:
             moves = moves.filtered(
                 lambda m: not m.bom_line_id
@@ -2581,7 +2596,7 @@ class MesOrder(models.Model):
             # 反映到领料（加替代料行=替代料领料出口、删组件=不再领）；
             # move 的量按整张 MO 展开成台数份额。预发行标志经 bom_line。
             mo_moves = order.production_id.move_raw_ids.filtered(
-                lambda m: m.state != 'cancel')
+                lambda m: m.state not in ('done', 'cancel'))
             if order.x_side:
                 mo_moves = mo_moves.filtered(
                     lambda m: not m.bom_line_id
@@ -2718,10 +2733,10 @@ class MesOrder(models.Model):
                 'the supplement.'))
         # 补料范围 = MO 组件（与领料同源）：MO 上加的行（如替代料）可补
         side_products = production.move_raw_ids.filtered(
-            lambda m: m.state != 'cancel').mapped('product_id')
+            lambda m: m.state not in ('done', 'cancel')).mapped('product_id')
         if order.x_side:
             side_products = production.move_raw_ids.filtered(
-                lambda m: m.state != 'cancel'
+                lambda m: m.state not in ('done', 'cancel')
                 and (not m.bom_line_id
                      or m.bom_line_id.x_board_side == order.x_side)
             ).mapped('product_id')
@@ -2844,7 +2859,7 @@ class MesOrder(models.Model):
             mo_qty = production.product_qty or 0.0
             batch_ratio = (qty / mo_qty) if mo_qty else 0.0
             return_moves = production.move_raw_ids.filtered(
-                lambda m: m.state != 'cancel'
+                lambda m: m.state not in ('done', 'cancel')
                 and (not m.bom_line_id or not m.bom_line_id.x_advance_issue))
             picking = StockPicking.create({
                 'picking_type_id': picking_type.id,

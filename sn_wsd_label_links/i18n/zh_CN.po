@@ -29,3 +29,8 @@ msgstr "打印标签"
 #: model:ir.ui.menu,name:sn_wsd_label_links.menu_workshop_fn_label_print
 msgid "Label Print"
 msgstr "标签打印"
+
+#. module: sn_wsd_label_links
+#: model:ir.ui.menu,name:sn_wsd_label_links.menu_workshop_fn_label_reprint
+msgid "Find & Reprint"
+msgstr "无码查盘补打"

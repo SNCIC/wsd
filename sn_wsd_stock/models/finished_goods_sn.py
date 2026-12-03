@@ -1,4 +1,4 @@
-from odoo import _, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 
@@ -78,6 +78,29 @@ class StockPickingFinishedSn(models.Model):
             raise UserError(_(
                 'Material labels are only available on completion receipts '
                 'linked to an MES order.'))
+        lots = self._ensure_finished_material_lots()
+        if not lots:
+            raise UserError(_(
+                'Nothing to print: no tracked product on this receipt.'))
+        action = self.env.ref(
+            'sn_wsd_stock.action_report_incoming_material_label_zpl'
+        ).report_action(lots, config=False)
+        action['close_on_report_download'] = True
+        return action
+
+    def _ensure_finished_material_lots(self):
+        """补齐完工收货单的批级物料SN并返回全部可打批次。
+
+        待验证移动没有带量批次行的：按需求量建 5 段码 lot 并挂 picked
+        收货行（与 PC「打印物料标签」同一入口逻辑，PDA 单据打印屏点开
+        无码单时复用）；已有带量批次行的批次原样返回。已完成单（线边
+        补打）没有待处理移动——重打行上已有的码（完成后的行只在 move
+        上可见，picking 级 one2many 为空）。
+        """
+        self.ensure_one()
+        order = self.x_mes_order_id
+        if not order:
+            return self.env['stock.lot']
         lots = self.env['stock.lot']
         for move in self.move_ids.filtered(
                 lambda m: m.state not in ('done', 'cancel')
@@ -104,18 +127,9 @@ class StockPickingFinishedSn(models.Model):
                 **order._mes_finished_line_lot_vals(lot),
             })
             lots |= lot
-        # 已完成单（线边补打）没有待处理移动——重打行上已有的码
-        # （完成后的行只在 move 上可见，picking 级 one2many 为空）
         if not lots:
             lots = self.move_ids.move_line_ids.mapped('lot_id')
-        if not lots:
-            raise UserError(_(
-                'Nothing to print: no tracked product on this receipt.'))
-        action = self.env.ref(
-            'sn_wsd_stock.action_report_incoming_material_label_zpl'
-        ).report_action(lots, config=False)
-        action['close_on_report_download'] = True
-        return action
+        return lots
 
 
 class MesOrderMeterLotEnrich(models.Model):
@@ -156,3 +170,57 @@ class MeterPackRecordSnLots(models.Model):
                 ('product_id', '=', record.product_id.id),
             ])
         return lots
+
+
+class SnLabelDocPrintFinishedSn(models.AbstractModel):
+    """PDA 单据标签打印适配成品入库单（2026-12-02）：
+
+    - 列表排除车间线边库位，确保仅展示入成品库（待仓库验证）的单据；
+    - PDA 点开尚未建码的待验证成品入库单时，自动按需求量生成批级物料
+      SN 并挂收货行（与 PC「打印物料标签」共用 _ensure_finished_material_lots），
+      现场可在 PDA 端一站式完成首打贴标。
+    """
+
+    _inherit = 'sn.label.doc.print'
+
+    @api.model
+    def _excluded_receipt_dest_location_ids(self):
+        excluded = set(super()._excluded_receipt_dest_location_ids())
+        workshop_model = self.env.get('sn.mrp.workshop')
+        if workshop_model is not None:
+            excluded.update(
+                workshop_model.sudo().search([
+                    ('component_location_id', '!=', False),
+                ]).mapped('component_location_id').ids
+            )
+        return excluded
+
+    @api.model
+    def _prepare_pickings_for_print(self, pickings):
+        created = super()._prepare_pickings_for_print(pickings)
+        excluded_dest_ids = self._excluded_receipt_dest_location_ids()
+        for picking in pickings:
+            if picking.state not in ('confirmed', 'assigned', 'waiting'):
+                continue
+            if not picking.x_mes_order_id:
+                continue
+            warehouse = picking.picking_type_id.warehouse_id
+            if (not warehouse
+                    or picking.picking_type_id != warehouse.picking_type_receipt_id):
+                continue
+            if picking.location_dest_id.id in excluded_dest_ids:
+                continue
+            # 仅对尚未有带量批次行的 tracking='lot' 移动补齐 5 段物料 SN
+            needs_lot = picking.move_ids.filtered(
+                lambda m: m.state not in ('done', 'cancel')
+                and m.product_id.tracking == 'lot'
+                and not m.move_line_ids.filtered(
+                    lambda l: l.quantity > 0 and l.lot_id)
+            )
+            if not needs_lot:
+                continue
+            picking.with_company(
+                picking.company_id).sudo()._ensure_finished_material_lots()
+            created = True
+        return created
+

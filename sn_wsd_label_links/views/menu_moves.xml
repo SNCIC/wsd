@@ -18,4 +18,12 @@
               action="sn_wsd_label.action_label_print_screen"
               sequence="65"
               groups="mrp.group_mrp_user,-base.group_user"/>
+
+    <!-- 无码查盘补打屏同时保留在 sn_wsd_label（标签中心）与 PDA 车间功能宫格（2026-12-01） -->
+    <menuitem id="menu_workshop_fn_label_reprint"
+              name="Find &amp; Reprint"
+              parent="sn_wsd_barcode.menu_workshop_functions"
+              action="sn_wsd_label.action_label_reprint_screen"
+              sequence="66"
+              groups="mrp.group_mrp_user,-base.group_user"/>
 </odoo>

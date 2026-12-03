@@ -21,4 +21,17 @@
     <menuitem id="menu_label_doc_screen" name="Document Labels" sequence="6"
               parent="menu_label_center" action="action_label_doc_screen"
               groups="mrp.group_mrp_user"/>
+
+    <!-- PDA no-code reprint screen (2026-12-01): the reel label is thrown
+         away with the outer packaging, so locate in-stock lots by product
+         code / location / SN fragment and reprint via PrintServer APP. -->
+    <record id="action_label_reprint_screen" model="ir.actions.client">
+        <field name="name">Find &amp; Reprint</field>
+        <field name="tag">sn_wsd_label.label_reprint_screen</field>
+    </record>
+
+    <menuitem id="menu_label_reprint_screen" name="Find &amp; Reprint" sequence="7"
+              parent="menu_label_center" action="action_label_reprint_screen"
+              active="True"
+              groups="mrp.group_mrp_user"/>
 </odoo>

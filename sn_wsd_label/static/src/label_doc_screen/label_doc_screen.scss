@@ -249,12 +249,28 @@ $o-sn-label-doc-bar-bg: #1e293b;
     }
 }
 
-// --- 近期完工入库单列表（2026-12-01：现场先看见单据再选着打） ---
+// --- 待验证成品入库单列表（2026-12-02：仅待验证、默认隐藏已打完） ---
 .o_sn_label_doc_doclist_card {
+    .o_sn_label_doc_list_header {
+        flex-wrap: wrap;
+    }
+
     .o_sn_label_doc_list_search {
         max-width: 320px;
         margin-inline-start: auto;
     }
+}
+
+.o_sn_label_doc_show_printed {
+    align-items: center;
+    color: #475569;
+    cursor: pointer;
+    display: flex;
+    font-size: 0.84rem;
+    font-weight: 600;
+    gap: 6px;
+    margin: 0;
+    white-space: nowrap;
 }
 
 .o_sn_label_doc_doclist {
@@ -279,6 +295,11 @@ $o-sn-label-doc-bar-bg: #1e293b;
         border-color: var(--o-action, #714B67);
         background: #f6f0f9;
     }
+
+    &.is-done {
+        background: #f8fafc;
+        opacity: 0.75;
+    }
 }
 
 .o_sn_label_doc_docrow_name {
@@ -297,6 +318,11 @@ $o-sn-label-doc-bar-bg: #1e293b;
 .o_sn_label_doc_docrow_progress {
     min-width: 90px;
     text-align: end;
+
+    &.is-pending-sn {
+        color: #b45309;
+        font-weight: 600;
+    }
 }
 
 .o_sn_label_doc_docrow .badge {

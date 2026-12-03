@@ -696,12 +696,12 @@ class TestMesOrder(TransactionCase):
             self._make_workcenter(self.op_out, line=self.line),
         )
 
-    def _order_with_output(self):
+    def _order_with_output(self, mo_qty=10, planned_qty=4):
         """One online station-mode order with a single SN walked through
         both operations (output quantity = 1)."""
         self._set_line_side()
-        mo = self._make_bom_mo(qty=10)
-        order = self._make_order(mo, 4)
+        mo = self._make_bom_mo(qty=mo_qty)
+        order = self._make_order(mo, planned_qty)
         self._gate_online(order)
         wc_in, wc_out = self._done_workcenters()
         serial = order.scan_enter('126100000006', wc_in)
@@ -733,7 +733,7 @@ class TestMesOrder(TransactionCase):
         return component, line_side
 
     def test_40_complete_to_stock_waits_for_validation(self):
-        order = self._order_with_output()
+        order = self._order_with_output(mo_qty=4, planned_qty=4)
         component, line_side = self._stock_line_side(order)
         order.action_complete(1.0, 'stock')
         receipt = order.picking_ids.filtered(
@@ -1555,6 +1555,10 @@ class TestMesOrder(TransactionCase):
         self.assertEqual(line.supplier_batch_no, 'HT2026-088')
         self.assertEqual(line.lot_id.material_sn_base, line.lot_id.name)
         self.assertEqual(line.lot_id.source_picking_id, receipt)
+        # 收货行必须带 picking_id：单据标签打印按 picking.move_line_ids 取行，
+        # 嵌套建行只回填 move_id 会让整单 SN 在 PDA 上消失（2026-12-02）
+        self.assertEqual(line.picking_id, receipt)
+        self.assertIn(line, receipt.move_line_ids)
         # 库存落线边且挂码
         quant = self.env['stock.quant'].search([
             ('product_id', '=', order.production_id.product_id.id),
@@ -1591,18 +1595,27 @@ class TestMesOrder(TransactionCase):
         with self.assertRaises(UserError):
             receipt.button_validate()
 
-    def test_92b_stock_completion_with_lot_when_printing(self):
-        """勾了「完成后打印物料标签」：成品库路径建单即生成码挂行，
-        不再需要先进收货单点打印。"""
+    def test_92b_completion_has_no_print_labels_option(self):
+        """2026-12-02：删掉「完成后打印物料标签」建单即建码路径。
+
+        那条路径用 move 嵌套行建行、拿不到 picking_id，而单据标签打印按
+        ``picking.move_line_ids``（One2many on picking_id）取行，会把整单
+        SN 弄丢（FR-2026-0007）。建码从此只走收货单「打印物料标签」。
+        """
+        wizard_model = self.env['sn.wsd.mes.done.wizard']
+        self.assertNotIn('print_labels', wizard_model._fields)
         order = self._order_with_lot_output(contract_no='HT2026-089')
         self._stock_line_side(order)
-        order.action_complete(1.0, 'stock', print_labels=True)
+        with self.assertRaises(TypeError):
+            order.action_complete(1.0, 'stock', print_labels=True)
+        self.assertFalse(
+            order.picking_ids.filtered(lambda p: p.state != 'cancel'))
+        order.action_complete(1.0, 'stock')
         receipt = order.picking_ids.filtered(lambda p: p.state != 'cancel')
-        self.assertNotEqual(receipt.state, 'done')
-        lines = receipt.move_ids.move_line_ids
-        self.assertTrue(lines, 'the batch must be generated with the receipt')
-        self.assertTrue(lines.lot_id, 'the receipt line must carry the SN')
-        self.assertAlmostEqual(sum(lines.mapped('quantity')), 1.0)
+        self.assertFalse(receipt.move_ids.move_line_ids)
+        self.assertFalse(self.env['stock.lot'].search([
+            ('source_picking_id', '=', receipt.id)]),
+            'completion must not pre-generate the batch code anymore')
 
     def test_93_sn_sequence_increments(self):
         """全局序列复用来料：两次完工序号递增、码唯一。"""
@@ -1660,3 +1673,66 @@ class TestMesOrder(TransactionCase):
         self.assertIn('report', str(action.get('type', '')))
         # 重打不新增码、不改行
         self.assertEqual(receipt.move_ids.move_line_ids.lot_id, lot_before)
+
+    def test_97_partial_schedule_done_keeps_mo_open(self):
+        """部分排产制令单完工时不得提前关结 MO；后续领料/倒冲也不应受历史 done 消耗行污染。"""
+        self._set_line_side()
+        mo = self._make_bom_mo(qty=10)
+        order1 = self._make_order(mo, 4)
+        order1.x_manage_mode = 'report'
+        component, line_side = self._stock_line_side(order1, qty=100)
+        self._stock_component(mo, qty=100)
+        order1.action_generate_picking(qty_this=4, use_line_side=False)
+        p1 = order1.picking_ids.filtered(lambda p: p.state != 'cancel')
+        p1.move_ids.picked = True
+        p1.button_validate()
+        in1 = order1.x_mes_route_id.operation_ids.filtered(
+            lambda r: r.operation_id == self.op_in)
+        out1 = order1.x_mes_route_id.operation_ids.filtered(
+            lambda r: r.operation_id == self.op_out)
+        order1.report_operation_qty(in1, 4)
+        order1.report_operation_qty(out1, 4)
+        order1.action_complete(4.0, 'stock')
+        self.assertEqual(order1.state, 'done')
+        # 尚有 6 台未排产：MO 不可提前关结，原始需求 move 不可 cancel
+        self.assertNotEqual(mo.state, 'done')
+        self.assertAlmostEqual(mo.x_mes_unscheduled_qty, 6.0)
+        open_raw = mo.move_raw_ids.filtered(
+            lambda m: m.state not in ('done', 'cancel'))
+        self.assertEqual(len(open_raw), 1)
+        self.assertAlmostEqual(open_raw.product_uom_qty, 20.0)
+
+        # 排满剩余 6 台：领料与倒冲只按原始需求壳计算（2 颗/台 × 6 = 12），
+        # 不把 order1 倒冲生成的 done 消耗行（8 颗）重复算进需求
+        order2 = self._make_order(mo, 6)
+        order2.x_manage_mode = 'report'
+        preview = order2._mes_line_side_preview(6.0)
+        self.assertEqual(len(preview), 1)
+        self.assertAlmostEqual(preview[0][1], 12.0)
+        order2.action_generate_picking(qty_this=6, use_line_side=False)
+        p2 = order2.picking_ids.filtered(lambda p: p.state != 'cancel')
+        self.assertEqual(len(p2.move_ids), 1)
+        self.assertAlmostEqual(p2.move_ids.product_uom_qty, 12.0)
+        p2.move_ids.picked = True
+        p2.button_validate()
+        # 倒冲前记录线边量，确认 order2 完工只扣 12 颗
+        qty_before = sum(self.env['stock.quant'].search([
+            ('product_id', '=', component.id),
+            ('location_id', '=', line_side.id),
+        ]).mapped('quantity'))
+        in2 = order2.x_mes_route_id.operation_ids.filtered(
+            lambda r: r.operation_id == self.op_in)
+        out2 = order2.x_mes_route_id.operation_ids.filtered(
+            lambda r: r.operation_id == self.op_out)
+        order2.report_operation_qty(in2, 6)
+        order2.report_operation_qty(out2, 6)
+        order2.action_complete(6.0, 'stock')
+        qty_after = sum(self.env['stock.quant'].search([
+            ('product_id', '=', component.id),
+            ('location_id', '=', line_side.id),
+        ]).mapped('quantity'))
+        self.assertAlmostEqual(qty_before - qty_after, 12.0)
+        # 全部排满且全部完工后 MO 关结
+        self.assertEqual(order2.state, 'done')
+        self.assertEqual(mo.state, 'done')
+

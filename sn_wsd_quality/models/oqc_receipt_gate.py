@@ -89,21 +89,18 @@ class MesOrderOqcReceiptGate(models.Model):
     # ------------------------------------------------------------------
     # 入库入口接线（决策 4）：倒冲/收货/数量累加之前，super 之前
     # ------------------------------------------------------------------
-    def action_complete(self, qty, destination='stock', workshop=False,
-                        print_labels=False):
+    def action_complete(self, qty, destination='stock', workshop=False):
         # 手动完工与车间终端完工的唯一执行入口：拒绝时无倒冲、无收货
         # 单、无完工数量变更（线边直验同在此入口内）
         self._check_oqc_receipt_release()
         return super().action_complete(
-            qty, destination=destination, workshop=workshop,
-            print_labels=print_labels)
+            qty, destination=destination, workshop=workshop)
 
-    def _mes_create_receipt(self, qty, destination, workshop=False,
-                            with_lot=False):
+    def _mes_create_receipt(self, qty, destination, workshop=False):
         # 同源复查：绕过 action_complete 的内部直调也不能缺检开单
         self._check_oqc_receipt_release()
         return super()._mes_create_receipt(
-            qty, destination, workshop=workshop, with_lot=with_lot)
+            qty, destination, workshop=workshop)
 
     def _mes_create_pallet_receipt(self, qty, cartons, origin_pallets=False):
         serials = cartons.x_meter_pack_record_ids.mapped(

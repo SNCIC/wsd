@@ -1,6 +1,6 @@
 {
     'name': 'SN WSD Label Center',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'summary': 'Designable label templates with ZPL / CPCL-JSON rendering',
     'category': 'Manufacturing/Manufacturing',
     'depends': ['mail', 'mrp', 'sn_wsd_field'],
@@ -13,6 +13,7 @@
         'views/label_print_wizard_views.xml',
         'views/label_print_log_views.xml',
         'views/label_pda_views.xml',
+        'data/label_template_reprint.xml',
         'report/label_print_reports.xml',
     ],
     'installable': True,

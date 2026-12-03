@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Reprint material label seed (no-code reprint, 2026-12-01).
+
+    The incoming material label binds the receipt-time snapshot
+    (initial quantity, receipt location). This reprint twin keeps the
+    same material SN (QR + bottom text) but binds the LIVE values:
+    core stock.lot.product_qty for the current on-hand quantity and
+    sn_wsd_label label_current_location for where the reel is now:
+    the quantity has typically changed by the time a leftover reel
+    needs its label again.
+
+    Layout (709x709 dots, mirrors the incoming label grid):
+      row1 y20   : Product Code | value   || On Hand (title) + live qty
+      row2 y128  : Product Name | value (full width to the QR column)
+      row3 y344  : Location     | value   || material SN QR
+      row4 y560  : Material SN title + full SN text
+
+    Only core stock.lot / sn_wsd_label fields are referenced so the seed
+    validates without sn_wsd_stock installed. noupdate="1" keeps on-site
+    designer tweaks safe across upgrades. The name says "Reprint" on
+    purpose: sn.label.lot.print resolves reprint templates by name, and
+    sn.label.doc.print excludes them from the first-print resolution.
+-->
+<!-- Layout row map (dot coordinates):
+      row1 y20..128, row2 y128..344, row3 y344..560, row4 y560..689;
+      column split at x150 (titles), value cells from x160.
+-->
+<odoo>
+    <data noupdate="1">
+        <record id="label_template_material_reprint" model="sn.label.template">
+            <field name="name">Material Reprint Label</field>
+            <field name="model_id" ref="stock.model_stock_lot"/>
+            <field name="width_dots">709</field>
+            <field name="height_dots">709</field>
+            <field name="dpi">203</field>
+            <field name="sn_field">name</field>
+            <field name="active" eval="True"/>
+        </record>
+
+        <!-- Frame: outer box + row separators + column separators -->
+        <record id="label_element_reprint_box_outer" model="sn.label.element">
+            <field name="template_id" ref="label_template_material_reprint"/>
+            <field name="sequence">10</field>
+            <field name="element_type">box</field>
+            <field name="x">20</field>
+            <field name="y">20</field>
+            <field name="width">669</field>
+            <field name="height">669</field>
+            <field name="thickness">3</field>
+        </record>
+        <record id="label_element_reprint_line_row_1" model="sn.label.element">
+            <field name="template_id" ref="label_template_material_reprint"/>
+            <field name="sequence">20</field>
+            <field name="element_type">line</field>
+            <field name="x">20</field>
+            <field name="y">128</field>
+            <field name="width">669</field>
+            <field name="height">0</field>
+            <field name="thickness">3</field>
+        </record>
+        <record id="label_element_reprint_line_row_2" model="sn.label.element">
+            <field name="template_id" ref="label_template_material_reprint"/>
+            <field name="sequence">30</field>
+            <field name="element_type">line</field>
+            <field name="x">20</field>
+            <field name="y">344</field>
+            <field name="width">669</field>
+            <field name="height">0</field>
+            <field name="thickness">3</field>
+        </record>
+        <record id="label_element_reprint_line_row_3" model="sn.label.element">
+            <field name="template_id" ref="label_template_material_reprint"/>
+            <field name="sequence">40</field>
+            <field name="element_type">line</field>
+            <field name="x">20</field>
+            <field name="y">560</field>
+            <field name="width">669</field>
+            <field name="height">0</field>
+            <field name="thickness">3</field>
+        </record>
+        <record id="label_element_reprint_line_col_1" model="sn.label.element">
+            <field name="template_id" ref="label_template_material_reprint"/>
+            <field name="sequence">50</field>
+            <field name="element_type">line</field>
+            <field name="x">150</field>
+            <field name="y">20</field>
+            <field name="width">0</field>
+            <field name="height">540</field>
+            <field name="thickness">3</field>
+        </record>
+        <record id="label_element_reprint_line_col_2" model="sn.label.element">
+            <field name="template_id" ref="label_template_material_reprint"/>
+            <field name="sequence">60</field>
+            <field name="element_type">line</field>
+            <field name="x">470</field>
+            <field name="y">20</field>
+            <field name="width">0</field>
+            <field name="height">108</field>
+            <field name="thickness">3</field>
+        </record>
+
+        <!-- Row titles -->
+        <record id="label_element_reprint_title_code" model="sn.label.element">
+            <field name="template_id" ref="label_template_material_reprint"/>
+            <field name="sequence">110</field>
+            <field name="element_type">text</field>
+            <field name="content">fixed</field>
+            <field name="fixed_text">Product Code</field>
+            <field name="x">30</field>
+            <field name="y">30</field>
+            <field name="width">115</field>
+            <field name="height">88</field>
+            <field name="font_size">30</field>
+            <field name="max_lines">2</field>
+        </record>
+        <record id="label_element_reprint_title_qty" model="sn.label.element">
+            <field name="template_id" ref="label_template_material_reprint"/>
+            <field name="sequence">120</field>
+            <field name="element_type">text</field>
+            <field name="content">fixed</field>
+            <field name="fixed_text">On Hand</field>
+            <field name="x">482</field>
+            <field name="y">28</field>
+            <field name="width">130</field>
+            <field name="height">38</field>
+            <field name="font_size">26</field>
+            <field name="max_lines">1</field>
+        </record>
+        <record id="label_element_reprint_title_name" model="sn.label.element">
+            <field name="template_id" ref="label_template_material_reprint"/>
+            <field name="sequence">130</field>
+            <field name="element_type">text</field>
+            <field name="content">fixed</field>
+            <field name="fixed_text">Product Name</field>
+            <field name="x">30</field>
+            <field name="y">138</field>
+            <field name="width">115</field>
+            <field name="height">88</field>
+            <field name="font_size">30</field>
+            <field name="max_lines">2</field>
+        </record>
+        <record id="label_element_reprint_title_location" model="sn.label.element">
+            <field name="template_id" ref="label_template_material_reprint"/>
+            <field name="sequence">140</field>
+            <field name="element_type">text</field>
+            <field name="content">fixed</field>
+            <field name="fixed_text">Location</field>
+            <field name="x">30</field>
+            <field name="y">354</field>
+            <field name="width">115</field>
+            <field name="height">88</field>
+            <field name="font_size">30</field>
+            <field name="max_lines">2</field>
+        </record>
+        <record id="label_element_reprint_title_sn" model="sn.label.element">
+            <field name="template_id" ref="label_template_material_reprint"/>
+            <field name="sequence">150</field>
+            <field name="element_type">text</field>
+            <field name="content">fixed</field>
+            <field name="fixed_text">Material SN</field>
+            <field name="x">35</field>
+            <field name="y">575</field>
+            <field name="width">150</field>
+            <field name="height">44</field>
+            <field name="font_size">28</field>
+            <field name="max_lines">1</field>
+        </record>
+
+        <!-- Live values: current on-hand quantity + current locations;
+             the material SN itself stays untouched. -->
+        <record id="label_element_reprint_value_code" model="sn.label.element">
+            <field name="template_id" ref="label_template_material_reprint"/>
+            <field name="sequence">210</field>
+            <field name="element_type">text</field>
+            <field name="content">field</field>
+            <field name="field_path">product_id.default_code</field>
+            <field name="x">160</field>
+            <field name="y">30</field>
+            <field name="width">300</field>
+            <field name="height">88</field>
+            <field name="font_size">36</field>
+            <field name="max_lines">2</field>
+        </record>
+        <record id="label_element_reprint_value_qty" model="sn.label.element">
+            <field name="template_id" ref="label_template_material_reprint"/>
+            <field name="sequence">220</field>
+            <field name="element_type">text</field>
+            <field name="content">field</field>
+            <field name="field_path">product_qty</field>
+            <field name="x">482</field>
+            <field name="y">66</field>
+            <field name="width">190</field>
+            <field name="height">50</field>
+            <field name="font_size">40</field>
+            <field name="max_lines">1</field>
+        </record>
+        <record id="label_element_reprint_value_name" model="sn.label.element">
+            <field name="template_id" ref="label_template_material_reprint"/>
+            <field name="sequence">230</field>
+            <field name="element_type">text</field>
+            <field name="content">field</field>
+            <field name="field_path">product_id.name</field>
+            <field name="x">160</field>
+            <field name="y">138</field>
+            <field name="width">300</field>
+            <field name="height">196</field>
+            <field name="font_size">32</field>
+            <field name="max_lines">4</field>
+        </record>
+        <record id="label_element_reprint_value_location" model="sn.label.element">
+            <field name="template_id" ref="label_template_material_reprint"/>
+            <field name="sequence">240</field>
+            <field name="element_type">text</field>
+            <field name="content">field</field>
+            <field name="field_path">label_current_location</field>
+            <field name="x">160</field>
+            <field name="y">354</field>
+            <field name="width">300</field>
+            <field name="height">196</field>
+            <field name="font_size">30</field>
+            <field name="max_lines">4</field>
+        </record>
+
+        <!-- Material SN: QR (original code, unchanged) + bottom full text -->
+        <record id="label_element_reprint_qr_sn" model="sn.label.element">
+            <field name="template_id" ref="label_template_material_reprint"/>
+            <field name="sequence">310</field>
+            <field name="element_type">qrcode</field>
+            <field name="content">field</field>
+            <field name="field_path">name</field>
+            <field name="x">495</field>
+            <field name="y">380</field>
+            <field name="width">165</field>
+            <field name="height">165</field>
+            <field name="rendering">bitmap</field>
+        </record>
+        <record id="label_element_reprint_sn_text" model="sn.label.element">
+            <field name="template_id" ref="label_template_material_reprint"/>
+            <field name="sequence">320</field>
+            <field name="element_type">text</field>
+            <field name="content">field</field>
+            <field name="field_path">name</field>
+            <field name="x">195</field>
+            <field name="y">572</field>
+            <field name="width">484</field>
+            <field name="height">98</field>
+            <field name="font_size">26</field>
+            <field name="max_lines">2</field>
+        </record>
+    </data>
+</odoo>
