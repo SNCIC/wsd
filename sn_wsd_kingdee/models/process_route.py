@@ -353,6 +353,23 @@ class SnWsdProcessRoute(models.Model):
         return numbers[0] if numbers else ""
 
     @api.model
+    def _kingdee_material_class(self, client, drawing):
+        """Business class of the material in this account (None when absent).
+
+        ``FErpClsID``: 1 purchased, 2 self-made, 3 outsourced. A route is only born
+        for the two last ones.
+        """
+        if not drawing:
+            return None
+        rows = list(client.iter_bill_query(
+            "BD_MATERIAL", "FNumber,FErpClsID",
+            filter_string="FNumber = '%s'" % drawing.replace("'", "''"),
+            page_size=1))
+        if not rows:
+            return None
+        return (rows[0].get("FErpClsID") or "").strip()
+
+    @api.model
     def _kingdee_material_exists(self, client, drawing):
         """Whether the account of this client holds the material."""
         if not drawing:
@@ -430,18 +447,32 @@ class SnWsdProcessRoute(models.Model):
                             client.bill_action("UnAudit", ROUTE_FORM_ID,
                                                numbers=[number], res_record=binding)
                         if not number:
-                            # The account does not hold a route for this drawing.
-                            # Creating one through the WebAPI is not supported by this
-                            # form: the Save accepts and silently drops FMATERIALID (with
-                            # the number, the id, or both), and an audited route gets a
-                            # workflow instance the API can neither un-audit nor delete.
-                            # Creation is therefore left to a human on the account side.
-                            skipped += 1
-                            errors.append("%s / %s: %s" % (
-                                route.code, binding.x_drawing_no, _(
-                                    "the account has no route for this drawing: "
-                                    "create it in Kingdee first")))
-                            continue
+                            # The account has no route for the drawing: create one, but
+                            # only for a material it holds and builds. The form drops
+                            # FMATERIALID silently for a purchased item, and an audited
+                            # route cannot be un-audited through the API any more, so the
+                            # material class is checked before the save.
+                            erp_class = route._kingdee_material_class(
+                                client, binding.x_drawing_no)
+                            if erp_class is None:
+                                skipped += 1
+                                errors.append("%s / %s: %s" % (
+                                    route.code, binding.x_drawing_no, _(
+                                        "the material is not in the account of this "
+                                        "company")))
+                                continue
+                            if erp_class not in ("2", "3"):
+                                skipped += 1
+                                errors.append("%s / %s: %s" % (
+                                    route.code, binding.x_drawing_no, _(
+                                        "the material is not manufactured: the account "
+                                        "builds no route for a purchased item")))
+                                continue
+                            if route.company_id.id not in next_number:
+                                next_number[route.company_id.id] = (
+                                    route._kingdee_max_route_number(client))
+                            next_number[route.company_id.id] += 1
+                            number = "RT%06d" % next_number[route.company_id.id]
                         payload = route._kingdee_payload(
                             client, binding, number=number)
                         client.save(ROUTE_FORM_ID, payload, res_record=binding)

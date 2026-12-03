@@ -4981,3 +4981,7 @@ msgstr "回写工艺路线：已保存 %(sent)s 条金蝶路线（新建 %(creat
 #. module: sn_wsd_kingdee
 msgid "the account has no route for this drawing: create it in Kingdee first"
 msgstr "金蝶中没有该图号的工艺路线：请先在金蝶建好再回写"
+
+#. module: sn_wsd_kingdee
+msgid "the material is not manufactured: the account builds no route for a purchased item"
+msgstr "该物料不是自制/委外物料：金蝶不为外购件建工艺路线"
