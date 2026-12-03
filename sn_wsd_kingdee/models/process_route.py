@@ -440,6 +440,19 @@ class SnWsdProcessRoute(models.Model):
                     with self.env.cr.savepoint():
                         number = binding.kingdee_route_number
                         header = route._kingdee_route_header(client, number) if number else {}
+                        holder = (header.get("FMATERIALID.FNumber") or "").strip()
+                        if holder and holder != (binding.x_drawing_no or "").strip():
+                            # The number on the binding belongs to another material: an
+                            # account route is one material's, so this drawing needs its
+                            # own. It is looked up, or created below.
+                            own = route._kingdee_account_route_number(
+                                client, binding.x_drawing_no)
+                            if own and own != number:
+                                number = own
+                                binding.write({"kingdee_route_number": own})
+                                header = route._kingdee_route_header(client, own)
+                            else:
+                                number, header = "", {}
                         if (header.get("FDocumentStatus") or "").strip() in ("C", "D"):
                             # An audited route cannot be changed through the API: the
                             # account links it to a workflow instance and refuses the
