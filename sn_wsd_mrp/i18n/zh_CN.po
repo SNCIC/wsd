@@ -3536,6 +3536,7 @@ msgstr "制令单台数"
 #: model:ir.ui.menu,name:sn_wsd_mrp.menu_sn_wsd_mes_orders
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_substitute_rule__mes_order_ids
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__mes_order_ids
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_mrp_plan_form
 msgid "MES Orders"
 msgstr "制令单"
 
@@ -5221,6 +5222,7 @@ msgstr "产出数量"
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__product_id
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_replenishment_demand_search
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__product_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_mrp_plan_search
 msgid "Product"
 msgstr "产品"
 
@@ -9978,6 +9980,7 @@ msgstr "运算"
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__run_name
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_mrp_plan_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_mrp_plan_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_mrp_run_list
 msgid "Run Number"
 msgstr "运算编号"
 
@@ -10012,6 +10015,7 @@ msgstr "计划订单"
 #. module: sn_wsd_mrp
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__name
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_mrp_plan_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_mrp_plan_list
 msgid "Plan Number"
 msgstr "计划单号"
 
@@ -10125,6 +10129,7 @@ msgstr "请购单"
 
 #. module: sn_wsd_mrp
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__production_ids
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_mrp_plan_form
 msgid "Production Orders"
 msgstr "生产订单"
 
@@ -10177,17 +10182,21 @@ msgstr "采购订单"
 
 #. module: sn_wsd_mrp
 #: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__sn_mrp_plan__supply_type__manufacture
+#: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__sn_mrp_plan_line__supply_type__manufacture
 msgid "Manufacture"
 msgstr "自制"
 
 #. module: sn_wsd_mrp
 #: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__sn_mrp_plan__supply_type__subcontract
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_mrp_plan_search
+#: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__sn_mrp_plan_line__supply_type__subcontract
 msgid "Subcontract"
 msgstr "委外"
 
 #. module: sn_wsd_mrp
 #: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__sn_mrp_plan__supply_type__purchase
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_mrp_plan_search
+#: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__sn_mrp_plan_line__supply_type__purchase
 msgid "Purchase"
 msgstr "采购"
 
