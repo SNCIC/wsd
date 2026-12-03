@@ -178,7 +178,10 @@ class SnWsdProcessRoute(models.Model):
                 binding.x_drawing_no if binding else self.display_name))
         header = self._kingdee_route_header(client, number)
         material = (header.get("FMATERIALID.FNumber") or "").strip()
-        if binding and not material:
+        if binding and not material and not header:
+            # A route the account does not hold yet is created for this drawing. An
+            # existing route without a material is generic on purpose: keeping it
+            # generic is what lets several drawings share it.
             material = (binding.x_drawing_no or "").strip()
         if not material:
             drawings = [drawing for drawing in self.x_drawing_ids.mapped("x_drawing_no")
@@ -211,7 +214,7 @@ class SnWsdProcessRoute(models.Model):
                 "FSeqName": "Main",
                 "FSeqType": "M",
                 "FSubEntity": self._kingdee_save_lines(
-                    client, unit, material, workcenters),
+                    client, unit, material, workcenters, binding),
             }],
         }
         if material:
@@ -240,7 +243,7 @@ class SnWsdProcessRoute(models.Model):
                 workcenters[operation] = workcenter
         return workcenters
 
-    def _kingdee_save_lines(self, client, unit, material, workcenters=None):
+    def _kingdee_save_lines(self, client, unit, material, workcenters=None, binding=None):
         """The operation lines of the route, in flow order, with their price."""
         org = client.get_default_org("create")
         nodes = sorted(self._flow_graph()["nodes"],
@@ -276,7 +279,8 @@ class SnWsdProcessRoute(models.Model):
                 "FScanFeatureCode": "N",
                 "FSelMoType": "A",
                 "FWorkTimeColect": "C",
-                "F_GYGX_Price": self._kingdee_operation_price(operation, material),
+                "F_GYGX_Price": self._kingdee_operation_price(
+                    operation, material or (binding and binding.x_drawing_no) or ""),
             })
         return lines
 
@@ -349,6 +353,17 @@ class SnWsdProcessRoute(models.Model):
         return numbers[0] if numbers else ""
 
     @api.model
+    def _kingdee_material_exists(self, client, drawing):
+        """Whether the account of this client holds the material."""
+        if not drawing:
+            return False
+        rows = list(client.iter_bill_query(
+            "BD_MATERIAL", "FNumber",
+            filter_string="FNumber = '%s'" % drawing.replace("'", "''"),
+            page_size=1))
+        return bool(rows)
+
+    @api.model
     def _kingdee_max_route_number(self, client):
         """Highest RT number of the account, to allocate the next one."""
         highest = 0
@@ -370,7 +385,12 @@ class SnWsdProcessRoute(models.Model):
             ("kingdee_dirty", "=", True),
             ("kingdee_sync_state", "in", list(KINGDEE_PENDING_STATES)),
         ]
-        routes = self.search(domain, limit=limit or 50, order="id")
+        selected = self.env.context.get("sn_kingdee_route_ids")
+        if selected:
+            # The list action: only the rows the user ticked, whatever their state.
+            routes = self.browse(selected).exists()
+        else:
+            routes = self.search(domain, limit=limit or 20, order="id")
         if dry_run:
             count = sum(len(route.x_drawing_ids) for route in routes)
             return self._kingdee_notify(_("Kingdee"), _(
@@ -378,11 +398,13 @@ class SnWsdProcessRoute(models.Model):
         if not routes:
             return self._kingdee_notify(_("Kingdee"), _(
                 "Push to Kingdee: every route is already in sync."))
-        client = self.env[CLIENT_MODEL]
-        sent = created = failed = 0
+        sent = created = failed = skipped = 0
         errors = []
-        next_number = None
+        next_number = {}
         for route in routes:
+            # The account of the route's company, never another one: a Save with the
+            # credentials of the wrong data centre creates a route there.
+            client = self.env[CLIENT_MODEL].with_company(route.company_id)
             bindings = route.x_drawing_ids
             if not bindings:
                 continue
@@ -390,22 +412,40 @@ class SnWsdProcessRoute(models.Model):
                 try:
                     with self.env.cr.savepoint():
                         number = binding.kingdee_route_number
+                        header = route._kingdee_route_header(client, number) if number else {}
+                        if number and not header:
+                            skipped += 1
+                            errors.append("%s / %s: %s" % (
+                                route.code, binding.x_drawing_no, _(
+                                    "the route %s is not in the account of this "
+                                    "company") % number))
+                            continue
                         if not number:
                             number = route._kingdee_account_route_number(
                                 client, binding.x_drawing_no)
                             if number:
                                 binding.write({"kingdee_route_number": number})
-                        header = route._kingdee_route_header(client, number) if number else {}
+                                header = route._kingdee_route_header(client, number)
                         if number and (header.get("FDocumentStatus") or "").strip() in ("C", "D"):
                             client.bill_action("UnAudit", ROUTE_FORM_ID,
                                                numbers=[number], res_record=binding)
                         if not number:
-                            # The account has no route for this drawing yet: allocate
-                            # the next number and write it back once the save succeeded.
-                            if next_number is None:
-                                next_number = route._kingdee_max_route_number(client)
-                            next_number += 1
-                            number = "RT%06d" % next_number
+                            # The account has neither a route for the drawing nor a
+                            # route of that number: create one, but only for a material
+                            # the account really holds.
+                            if not route._kingdee_material_exists(
+                                    client, binding.x_drawing_no):
+                                skipped += 1
+                                errors.append("%s / %s: %s" % (
+                                    route.code, binding.x_drawing_no, _(
+                                        "the material is not in the account of this "
+                                        "company")))
+                                continue
+                            if route.company_id.id not in next_number:
+                                next_number[route.company_id.id] = (
+                                    route._kingdee_max_route_number(client))
+                            next_number[route.company_id.id] += 1
+                            number = "RT%06d" % next_number[route.company_id.id]
                         payload = route._kingdee_payload(
                             client, binding, number=number)
                         client.save(ROUTE_FORM_ID, payload, res_record=binding)
@@ -421,8 +461,9 @@ class SnWsdProcessRoute(models.Model):
             route.with_context(sn_kingdee_syncing=True).write({"kingdee_dirty": False})
         message = _(
             "Push process routes to Kingdee: %(sent)s account route(s) saved "
-            "(%(created)s created), %(failed)s failed.") % {
-                "sent": sent, "created": created, "failed": failed}
+            "(%(created)s created), %(skipped)s skipped, %(failed)s failed.") % {
+                "sent": sent, "created": created, "skipped": skipped,
+                "failed": failed}
         if errors:
             message += "\n" + "\n".join(errors[:10])
             return self._kingdee_notify(_("Kingdee"), message, kind="danger",
