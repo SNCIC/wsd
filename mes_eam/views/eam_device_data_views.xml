@@ -10,6 +10,7 @@
                 <field name="equipment_id" optional="hide"/>
                 <field name="collect_time"/>
                 <field name="zone_count" string="Zones"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
                 <field name="create_date" string="Created on" optional="hide"/>
             </list>
         </field>
@@ -25,6 +26,7 @@
                         <group>
                             <field name="device_sn"/>
                             <field name="equipment_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                         <group>
                             <field name="collect_time"/>
@@ -84,6 +86,7 @@
                 <field name="equipment_id" optional="hide"/>
                 <field name="collect_time"/>
                 <field name="zone_count" string="Zones"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
                 <field name="create_date" string="Created on" optional="hide"/>
             </list>
         </field>
@@ -99,6 +102,7 @@
                         <group>
                             <field name="device_sn"/>
                             <field name="equipment_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                         <group>
                             <field name="collect_time"/>

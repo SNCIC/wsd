@@ -11,6 +11,13 @@ class ReflowDataRecord(models.Model):
     _rec_name = 'device_sn'
 
     device_sn = fields.Char(string='Device SN', required=True, index=True)
+    company_id = fields.Many2one(
+        'res.company',
+        string='Company',
+        index=True,
+        help='Company of the matched equipment ledger. Records pushed by '
+             'login-free devices without a matched equipment stay empty '
+             '(False), i.e. shared across companies.')
     collect_time = fields.Datetime(
         string='Collection Time', required=True,
         help='Timestamp reported by the device (stored as UTC).')
@@ -45,6 +52,24 @@ class ReflowDataRecord(models.Model):
             code = str(vals.get('device_sn') or '').strip()
             if not vals.get('equipment_id') and matched.get(code):
                 vals['equipment_id'] = matched[code].id
+        # Company backfill: inherit the matched equipment's company only
+        # when the caller did not pass one explicitly. Packets without a
+        # matched equipment stay company-less (False) instead of being
+        # rejected, so login-free collection keeps working.
+        equip_ids = {
+            vals['equipment_id'] for vals in vals_list
+            if not vals.get('company_id')
+            and isinstance(vals.get('equipment_id'), int)
+        }
+        equip_companies = {
+            eq.id: eq.company_id.id
+            for eq in equipment.browse(equip_ids)
+        } if equip_ids else {}
+        for vals in vals_list:
+            if not vals.get('company_id'):
+                company = equip_companies.get(vals.get('equipment_id'))
+                if company:
+                    vals['company_id'] = company
         return super().create(vals_list)
 
 

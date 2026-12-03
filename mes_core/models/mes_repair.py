@@ -16,6 +16,12 @@ class MesDefectCode(models.Model):
 
     code = fields.Char(string='Defect Code', required=True, index=True)
     name = fields.Char(string='Defect Name', required=True)
+    company_id = fields.Many2one(
+        'res.company',
+        string='Company',
+        index=True,
+        help='Leave empty to share across all companies.',
+    )
     category = fields.Selection(
         [
             ('smt', 'SMT'),
