@@ -567,7 +567,7 @@ class StockWarehouseOrderpoint(models.Model):
     def action_sn_open_demand_split(self):
         """Open the shortage of this rule, one row per demand document."""
         self.ensure_one()
-        self.env['sn.replenishment.demand']._refresh_demands(orderpoints=self)
+        self.env['sn.replenishment.demand']._refresh_demands()
         action = self.env['ir.actions.actions']._for_xml_id(
             'sn_wsd_mrp.action_sn_replenishment_demand')
         action['domain'] = [('orderpoint_id', '=', self.id)]

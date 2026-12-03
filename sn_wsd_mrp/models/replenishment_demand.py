@@ -151,17 +151,20 @@ class SnReplenishmentDemand(models.Model):
     )
 
     @api.model
-    def _refresh_demands(self, orderpoints=None):
-        """Rebuild the split rows of the given replenishment rules."""
+    def _refresh_demands(self):
+        """Rebuild the split rows of every shortage that is not snoozed."""
         Demands = self.sudo()
         Orderpoint = self.env['stock.warehouse.orderpoint'].sudo()
-        if orderpoints is None:
-            # The replenishment report only creates the rules of the products
-            # that must be reordered; build them first so the split covers the
-            # same shortages as the aggregated page.
-            Orderpoint._get_orderpoint_action()
-            orderpoints = Orderpoint.search([('qty_to_order', '>', 0)])
-        Demands.search([('orderpoint_id', 'in', orderpoints.ids)]).unlink()
+        # The replenishment report only creates the rules of the products that
+        # must be reordered; build them first so the split covers the same
+        # shortages as the aggregated page.
+        Orderpoint._get_orderpoint_action()
+        Demands.search([]).unlink()
+        today = fields.Date.context_today(self)
+        orderpoints = Orderpoint.search([
+            ('qty_to_order', '>', 0),
+            '|', ('snoozed_until', '=', False), ('snoozed_until', '<=', today),
+        ])
         vals_list = []
         for orderpoint in orderpoints:
             vals_list.extend(orderpoint._sn_demand_row_vals())
@@ -222,6 +225,64 @@ class SnReplenishmentDemand(models.Model):
             if orderpoint.exists() and orderpoint.qty_to_order_manual:
                 orderpoint.qty_to_order_manual = 0.0
         return self.env['sn.replenishment.demand'].action_refresh_demands()
+
+    def _sn_merged_source(self):
+        """Demand snapshot of a selection, merged into one procurement."""
+        def joined(values):
+            return ', '.join(dict.fromkeys(value for value in values if value))
+        dates = [date for date in self.mapped('required_date') if date]
+        return {
+            'sale_ids': self.sale_order_id.ids,
+            'mo_ids': self.production_id.ids,
+            'required_date': min(dates) if dates else False,
+            'contracts': joined(self.mapped('contract_number')),
+            'customers': joined(self.partner_id.mapped('name')),
+            'supply_numbers': joined(self.mapped('supply_order_number')),
+            'asset_numbers': joined(self.mapped('asset_number')),
+        }
+
+    def action_sn_order_selected(self):
+        """Order the selected rows, document by document.
+
+        Rows of the same replenishment rule are ordered in one procurement:
+        the rule orders for the product, so the quantities are summed and the
+        sources of the selected rows are handed over together.
+        """
+        rows = self.filtered(lambda row: row.suggested_qty > 0)
+        if not rows:
+            raise UserError(_('Select at least one demand with a quantity to order.'))
+        for orderpoint in rows.orderpoint_id:
+            selected = rows.filtered(lambda row, op=orderpoint: row.orderpoint_id == op)
+            qty = sum(selected.mapped('suggested_qty'))
+            if qty <= 0:
+                continue
+            source = selected._sn_merged_source()
+            targeted = orderpoint.with_context(sn_demand_source_override=source)
+            try:
+                targeted.write({'qty_to_order_manual': qty})
+                targeted.action_replenish()
+            finally:
+                if targeted.exists() and targeted.qty_to_order_manual:
+                    targeted.qty_to_order_manual = 0.0
+        return self.env['sn.replenishment.demand'].action_refresh_demands()
+
+    def action_sn_order_to_max_selected(self):
+        """Order up to the maximum of the rules of the selected rows."""
+        orderpoints = self.orderpoint_id
+        if not orderpoints:
+            raise UserError(_('Select at least one demand.'))
+        orderpoints.action_replenish(force_to_max=True)
+        return self.env['sn.replenishment.demand'].action_refresh_demands()
+
+    def action_sn_snooze_selected(self):
+        """Snooze the rules of the selected rows."""
+        orderpoints = self.orderpoint_id
+        if not orderpoints:
+            raise UserError(_('Select at least one demand.'))
+        action = self.env['ir.actions.actions']._for_xml_id(
+            'stock.action_orderpoint_snooze')
+        action['context'] = dict(self.env.context, default_orderpoint_ids=orderpoints.ids)
+        return action
 
     def action_sn_open_moves(self):
         """Open the pending moves of the demand."""

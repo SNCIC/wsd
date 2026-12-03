@@ -21,6 +21,12 @@
             <list string="Replenishment by Demand" create="false" edit="false" delete="false"
                   default_order="product_id, required_date, id">
                 <header>
+                    <button name="action_sn_order_selected" type="object"
+                            string="Order Selected" class="btn-primary"/>
+                    <button name="action_sn_order_to_max_selected" type="object"
+                            string="Order to Max"/>
+                    <button name="action_sn_snooze_selected" type="object"
+                            string="Snooze" class="text-warning"/>
                     <button name="%(stock.action_orderpoint_replenish)d"
                             type="action" string="By Product"/>
                     <button name="%(action_sn_replenishment_demand_refresh)d"
