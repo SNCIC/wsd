@@ -690,6 +690,7 @@ export class RouteFlowEditor extends Component {
             this.state.selected = {
                 uid: node.id, step_code: d.step_code || "", name: d.name || "",
                 time_cycle_manual: d.time_cycle_manual || 0,
+                price: d.price || 0,
                 sequence: d.sequence || 100, x_allow_entry: d.x_allow_entry || false,
                 x_allow_exit: d.x_allow_exit || false,
                 x_allow_serial_creation: d.x_allow_serial_creation || false,
@@ -721,6 +722,7 @@ export class RouteFlowEditor extends Component {
 
     // -- Field change handlers --
     onSequenceChange(ev) { if (this.state.selected) { this.state.selected.sequence = parseInt(ev.target.value, 10) || 100; this._syncToNode(); } }
+    onPriceChange(ev) { if (this.state.selected) { this.state.selected.price = parseFloat(ev.target.value) || 0; this._syncToNode(); } }
     onToggleStart() { if (!this.state.selected) return; this.state.selected.x_allow_entry = !this.state.selected.x_allow_entry; this._syncToNode(); }
     onToggleEnd() { if (!this.state.selected) return; this.state.selected.x_allow_exit = !this.state.selected.x_allow_exit; this._syncToNode(); }
 
@@ -729,7 +731,7 @@ export class RouteFlowEditor extends Component {
         const s = this.state.selected;
         this.selectedNode.setData({
             step_code: s.step_code, name: s.name,
-            time_cycle_manual: s.time_cycle_manual, sequence: s.sequence,
+            time_cycle_manual: s.time_cycle_manual, sequence: s.sequence, price: s.price,
             x_allow_entry: s.x_allow_entry, x_allow_exit: s.x_allow_exit, x_allow_serial_creation: s.x_allow_serial_creation,
         });
     }

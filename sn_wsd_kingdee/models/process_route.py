@@ -279,8 +279,10 @@ class SnWsdProcessRoute(models.Model):
                 "FScanFeatureCode": "N",
                 "FSelMoType": "A",
                 "FWorkTimeColect": "C",
-                "F_GYGX_Price": self._kingdee_operation_price(
-                    operation, material or (binding and binding.x_drawing_no) or ""),
+                "F_GYGX_Price": (float(node.get("price") or 0.0)
+                                 or self._kingdee_operation_price(
+                                     operation,
+                                     material or (binding and binding.x_drawing_no) or "")),
             })
         return lines
 
