@@ -11,7 +11,7 @@ class SnWsdApiRequestLog(models.Model):
 
     display_ref = fields.Char(compute='_compute_display_ref')
     endpoint = fields.Char(required=True, index=True,
-                           help='API path, e.g. /api/v1/scan-pass')
+                           help='API path, e.g. /api/v1/workorders/scan-pass')
     request_time = fields.Datetime(default=fields.Datetime.now, required=True,
                                    index=True)
     company_id = fields.Many2one('res.company', required=True,
@@ -38,8 +38,9 @@ class SnWsdApiRequestLog(models.Model):
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window',
-            'name': 'Test Results',
-            'res_model': 'sn.wsd.mes.test.result',
+            'name': 'Test Records',
+            'res_model': 'mes.test.record',
             'view_mode': 'list,form',
-            'domain': [('serial_identity_id.name', '=', self.sn)],
+            'domain': ['|', ('unit_id.sn', '=', self.sn),
+                       ('unit_id.external_sn', '=', self.sn)],
         }

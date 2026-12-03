@@ -1,15 +1,44 @@
+"""Device-API orchestration bridged on the lean MES kernel (Phase 2).
+
+The nine shop-floor device endpoints keep their frozen wire contracts
+(URLs, JSON field names, response shells, error-code grading) while every
+business side effect now lands on the new MES core models:
+
+* work order / production order -> ``mrp.production`` (mes_route_id)
+* station                       -> ``mrp.workcenter`` (station_code / code / name)
+* process step                  -> ``mes.route.node`` of the MO route
+* tracked SN                    -> ``mes.unit`` (auto-created on first scan)
+* station pass                  -> ``mes.unit.action_pass``
+* test results / AOI details    -> ``mes.test.record`` + ``mes.test.item``
+* defect dictionary             -> ``mes.defect.code``
+* nameplate binding             -> ``mes.unit.action_bind_external_sn``
+* component assembly            -> ``mes.unit.component``
+* SN allocation (next-sn/laser) -> ``mes.sn.pool`` / ``mes.barcode.rule``
+* laser print tasks             -> ``mes.label.print.log``
+
+Idempotent device resends (external_event_id / logCode / externalEventId)
+are answered from the ``sn.wsd.api.event`` ledger, so a replayed upload can
+never pass a station twice.
+"""
+
+import copy
+import json
 import re
 
-from odoo import _, api, models
-from odoo.addons.sn_wsd_device.device_time import parse_device_datetime
+from odoo import _, api, fields, models
+from odoo.addons.mes_eam.device_time import parse_device_datetime
 from odoo.exceptions import AccessDenied, ValidationError
 
-RESULT_PASS = 'ok'
-RESULT_FAIL = 'ng'
+RESULT_PASS = 'pass'
+RESULT_FAIL = 'fail'
 
 # device contract: M_STR2 may carry several defect codes separated by ';'
 # (half or full width); the first one is the pass primary code
 DEFECT_CODE_SPLIT = re.compile(r'[;；]')
+
+SCAN_PASS_ENDPOINT = '/api/v1/workorders/scan-pass'
+AOI_ENDPOINT = '/api/v1/aoi/results'
+UNBIND_ENDPOINT = '/api/v1/components/unbind'
 
 
 def split_defect_codes(raw):
@@ -42,6 +71,7 @@ class ApiNotFound(ValidationError):
 class ApiUnprocessable(ValidationError):
     """Business-rule rejection -> HTTP 422."""
 
+
 # AOI device contract (/api/v1/aoi/results): required top-level fields and
 # the confirmedResult value that marks a real defect line
 AOI_REQUIRED_FIELDS = (
@@ -50,26 +80,26 @@ AOI_REQUIRED_FIELDS = (
 )
 AOI_CONFIRMED_DEFECT = '确认不良'
 
-# old-API craft document fields -> document type codes (production.process.doc.type)
-PROCESS_DOC_FIELDS = {
-    'M_PARAMETER_PLAN': 'parameter_plan',
-    'M_PROGRAM_NUM': 'program_version',
-    'M_TEST_PLAN': 'test_plan',
-    'M_SOFTWARE_NUM': 'production_software',
-}
-
-# old-API component fields -> component binding types
+# old-API component fields -> component binding types (kept for reference
+# on the request log; the kernel stores the component SN itself)
 COMPONENT_FIELDS = {
     'M_MAIN_ID': 'main_pcb',
     'M_MODULE_ID': 'comm_module',
     'M_LEADSEAL_ID': 'leadseal',
 }
 
+# external component SNs with no dictionary product fall back on this
+# placeholder so mes.unit.component.product_id is always set
+EXTERNAL_COMPONENT_CODE = 'API-EXT-COMP'
+
+# station identifier columns tried in order when resolving a work center
+# (older Odoo revisions have no barcode column: only existing fields are
+# searched, so the resolver stays portable)
+WORKCENTER_CODE_FIELDS = ('station_code', 'code', 'barcode')
+
 
 class SnWsdApiService(models.AbstractModel):
-    """Device-API orchestration: one fat scan-pass call reuses the same
-    business services the shop-floor terminal runs on (identity registry,
-    station kernel, test results, bindings, consumption)."""
+    """SN WSD Device API Service (MES-kernel bridge)."""
     _name = 'sn.wsd.api.service'
     _description = 'SN WSD Device API Service'
 
@@ -82,35 +112,82 @@ class SnWsdApiService(models.AbstractModel):
         code = (data_auth or '').strip()
         if not code:
             raise ApiBadRequest(_('Organization is empty.'))
-        company = self.env['res.company'].search(
+        company = self.env['res.company'].sudo().search(
             [('company_registry', '=', code)], limit=1)
         if not company:
             raise ApiNotFound(_('Organization %s does not exist.', code))
         return company
 
+    def _resolve_workcenter(self, code):
+        """Station code -> mrp.workcenter.
+
+        The lean kernel identifies stations by ``station_code``; the plain
+        Odoo ``code`` / ``barcode`` / ``name`` columns are accepted as
+        fallbacks so legacy device configurations keep resolving."""
+        code = (code or '').strip()
+        if not code:
+            raise ApiBadRequest(_('Work station code is empty.'))
+        Workcenter = self.env['mrp.workcenter'].sudo()
+        for field_name in self._workcenter_code_fields():
+            workcenter = Workcenter.search(
+                [(field_name, '=', code)], limit=1)
+            if workcenter:
+                return workcenter
+        raise ApiNotFound(_('Work center %s does not exist.', code))
+
+    def _workcenter_code_fields(self):
+        model_fields = self.env['mrp.workcenter'].sudo()._fields
+        return [name for name in WORKCENTER_CODE_FIELDS if name in model_fields]
+
+    def _resolve_employee(self, code):
+        code = (code or '').strip()
+        if not code:
+            raise ApiBadRequest(_('Employee code is required.'))
+        employee = self.env['hr.employee'].sudo().search([
+            '|', ('barcode', '=', code), ('user_id.login', '=', code),
+        ], limit=1)
+        if not employee:
+            raise ApiNotFound(_('Employee %s does not exist in MES.', code))
+        return employee
+
+    @api.model
+    def _parse_iso_datetime(self, value, field_name):
+        """ISO 8601 device timestamp -> naive UTC datetime (an offset-less
+        value is read as the device wall-clock time, see
+        ``mes_eam.device_time``)."""
+        try:
+            return parse_device_datetime(value)
+        except (TypeError, ValueError):
+            raise ApiBadRequest(
+                _('Invalid %s: expected ISO 8601 datetime.', field_name))
+
+    def _normalize_result(self, raw):
+        raw = (raw or '').strip().lower()
+        if raw == 'ok':
+            return RESULT_PASS
+        if raw == 'ng':
+            return RESULT_FAIL
+        raise ApiUnprocessable(_('The test result must be OK or NG.'))
+
+    # ------------------------------------------------------------------
+    # defect dictionary (mes.defect.code)
+    # ------------------------------------------------------------------
     def _find_defect_code(self, *candidates):
         """Best-effort dictionary link for raw defect identifiers.
 
         Candidates are tried in order, each one by code first and then by
-        name, inside the current company (shared rows carrying no company
-        also match). Nothing found -> empty recordset: device channels never
-        block on the dictionary (2026-11-02 user rule), the upload still
-        lands and the verbatim text survives in the mirror columns / AOI
-        detail rows for a later manual backfill.
-        """
-        DefectCode = self.env['sn.wsd.quality.defect.code']
-        company_ids = [self.env.company.id, False]
+        name. Nothing found -> empty recordset: device channels never block
+        on the dictionary (2026-11-02 user rule), the upload still lands
+        and the verbatim text survives in the raw payload / test items for
+        a later manual backfill."""
+        DefectCode = self.env['mes.defect.code'].sudo()
         for raw in candidates:
             raw = (raw or '').strip()
             if not raw:
                 continue
-            defect = DefectCode.search([
-                ('code', '=ilike', raw),
-                ('company_id', 'in', company_ids),
-            ], limit=1) or DefectCode.search([
-                ('name', '=ilike', raw),
-                ('company_id', 'in', company_ids),
-            ], limit=1)
+            defect = DefectCode.search(
+                [('code', '=ilike', raw)], limit=1) or DefectCode.search(
+                [('name', '=ilike', raw)], limit=1)
             if defect:
                 return defect
         return DefectCode
@@ -126,17 +203,15 @@ class SnWsdApiService(models.AbstractModel):
 
     def _match_defect_codes(self, raw, tolerant=False):
         """M_STR2 may carry several ';' separated defect codes; the first
-        resolved one is the NG primary stamped on the pass row (single m2o,
-        same rule as the AOI first-confirmed-defect).
+        resolved one is the NG primary stamped on the fail pass (same rule
+        as the AOI first-confirmed-defect).
 
         Strict mode rejects the report when any code is unknown. Tolerant
-        mode is what every device channel uses (scan-pass since 2026-10-27,
-        AOI since 2026-11-02): unknown codes are skipped, the dictionary may
-        lag the shop floor and blocking the upload stops the line. The NG
-        ledger row lands without a dictionary code, staff backfills it
-        later, and the verbatim list always survives in the test-result
-        defect_code_raw mirror column."""
-        defects = self.env['sn.wsd.quality.defect.code']
+        mode is what every device channel uses (scan-pass since
+        2026-10-27, AOI since 2026-11-02): unknown codes are skipped, the
+        dictionary may lag the shop floor and blocking the upload stops
+        the line."""
+        defects = self.env['mes.defect.code']
         for part in split_defect_codes(raw):
             try:
                 defects |= self._match_defect_code(part)
@@ -145,278 +220,425 @@ class SnWsdApiService(models.AbstractModel):
                     raise
         return defects
 
-    # 拼版扇出停用（2026-09-12 用户确认可能用不到，只停过站扇出）：
-    # 扫一板只过一板，不再自动带出同拼版成员。laser 的 panelQty 自动
-    # 组拼版与 /api/v1/panels 管理接口保留，恢复扇出时取消下面两个方法
-    # 的注释并还原 scan_pass / submit_aoi_result 里的单板调用即可。
-    # def _pass_station_with_panel(self, identity, workcenter, result, defect,
-    #                              employee):
-    #     """Station-pass the scanned SN, fanning out to its panel members on
-    #     SMT orders (the scanned board carries the reported result, the
-    #     others pass OK)."""
-    #     probe_wip = self.env['sn.wsd.serial.wip'].search(
-    #         [('serial_identity_id', '=', identity.id)], limit=1)
-    #     probe_order = probe_wip.mes_order_id or self._find_live_order(workcenter)
-    #     members = self._panel_members(identity, probe_order)
-    #     # station pass for every member (first member = the scanned board)
-    #     finished = False
-    #     mes_order = probe_order
-    #     for member in (identity | (members - identity)):
-    #         member_result = result if member == identity else RESULT_PASS
-    #         member_defect = defect if member == identity else False
-    #         finished, mes_order = self._pass_station(
-    #             member, workcenter, member_result, member_defect, employee)
-    #     return finished, mes_order, members
+    # ------------------------------------------------------------------
+    # unit / MO / node resolution (mes.unit, mrp.production, mes.route.node)
+    # ------------------------------------------------------------------
+    def _find_unit(self, sn_name):
+        """SN -> mes.unit, by internal SN first then external nameplate SN
+        (a nameplate scanned as the SN resolves to its machine unit)."""
+        return self.env['mes.unit'].sudo()._find_unit_by_barcode(sn_name)
 
-    @api.model
-    def _parse_iso_datetime(self, value, field_name):
-        """ISO 8601 device timestamp -> naive UTC datetime (an offset-less
-        value is read as the device wall-clock time, see
-        `sn_wsd_device.device_time`)."""
-        try:
-            return parse_device_datetime(value)
-        except (TypeError, ValueError):
-            raise ApiBadRequest(
-                _('Invalid %s: expected ISO 8601 datetime.', field_name))
+    def _workcenter_identifiers(self, workcenter):
+        """Every identifier a device may report for this station."""
+        identifiers = set()
+        for field_name in self._workcenter_code_fields():
+            identifiers.add(getattr(workcenter, field_name))
+        identifiers.add(workcenter.name)
+        identifiers.discard(False)
+        identifiers.discard(None)
+        identifiers.discard('')
+        return identifiers
 
-    def _resolve_employee(self, code):
-        code = (code or '').strip()
-        if not code:
-            raise ApiBadRequest(_('Employee code is required.'))
-        employee = self.env['hr.employee'].search([
-            '|', ('barcode', '=', code), ('user_id.login', '=', code),
-        ], limit=1)
-        if not employee:
-            raise ApiNotFound(_('Employee %s does not exist in MES.', code))
-        return employee
+    def _node_matches_workcenter(self, node, workcenter):
+        """True when ``node`` may run on ``workcenter``: explicitly
+        authorized, or unassigned and matching the station identifier."""
+        if workcenter in node.workcenter_ids:
+            return True
+        if node.workcenter_ids:
+            return False
+        return bool({node.code, node.name} & self._workcenter_identifiers(workcenter))
 
-    def _resolve_workcenter(self, code):
-        code = (code or '').strip()
-        workcenter = self.env['mrp.workcenter'].search([('code', '=', code)], limit=1)
-        if not workcenter:
-            raise ApiNotFound(_('Work center %s does not exist.', code))
-        return workcenter
-
-    def _normalize_result(self, raw):
-        raw = (raw or '').strip().lower()
-        if raw == 'ok':
-            return RESULT_PASS
-        if raw == 'ng':
-            return RESULT_FAIL
-        raise ApiUnprocessable(_('The test result must be OK or NG.'))
-
-    def _latest_nameplate_binding(self, sn_name):
-        """Newest nameplate binding mapping the scanned nameplate SN to its
-        machine SN (nameplate resolution on the device API)."""
-        return self.env['sn.wsd.serial.binding'].search([
-            ('serial_identity_id.name', '=', sn_name),
-            ('binding_type', '=', 'nameplate'),
-            ('company_id', '=', self.env.company.id),
-        ], order='binding_date desc, id desc', limit=1)
-
-    def _resolve_identity(self, sn_name, nameplate_first=True):
-        """SN -> identity. A nameplate scanned as the SN resolves to its
-        machine SN through the latest nameplate binding."""
-        sn_name = (sn_name or '').strip()
-        if not sn_name:
-            raise ApiBadRequest(_('SN is required.'))
-        if nameplate_first:
-            binding = self._latest_nameplate_binding(sn_name)
-            if binding:
-                return binding.bound_serial_identity_id
-        identity = self.env['sn.wsd.serial.identity'].with_context(
-            active_test=False).search([
-                ('name', '=', sn_name),
-                ('company_id', '=', self.env.company.id),
-            ], limit=1)
-        if identity and not identity.active:
-            raise ApiUnprocessable(_('SN %s is inactive.', sn_name))
-        return identity or self.env['sn.wsd.serial.identity']
-
-    # 拼版扇出停用（2026-09-12）：与 _pass_station_with_panel 一起注释，
-    # 恢复时同取注释。
-    # def _panel_members(self, identity, mes_order):
-    #     """SMT orders only: identities of the panel boards of the scanned
-    #     SN inside this MES order (the scanned board included)."""
-    #     if not mes_order._is_smt_route_order():
-    #         return identity
-    #     board = self.env['sn.smt.pcb.board'].search([
-    #         ('pro_sn', '=', identity.name),
-    #         ('panel_id.production_id', '=', mes_order.production_id.id),
-    #         ('panel_id.state', '!=', 'done'),
-    #     ], limit=1)
-    #     if not board:
-    #         return identity
-    #     # SNs are printed (laser) and panel-associated with the MES order
-    #     # BEFORE station passing: all member identities already exist
-    #     members = self.env['sn.wsd.serial.identity'].search([
-    #         ('name', 'in', board.panel_id.board_ids.mapped('pro_sn')),
-    #         ('company_id', '=', identity.company_id.id),
-    #     ])
-    #     return members or identity
-
-    def _find_live_order(self, workcenter):
-        """The live (online) MES order running through this work center."""
-        operation = workcenter.x_operation_id
-        orders = self.env['sn.wsd.mes.order'].search([
-            ('state', 'not in', ('cancelled', 'done')),
-            ('x_online_date', '!=', False),
-            ('x_manage_mode', '=', 'station'),
-        ]).filtered(lambda o: (
-            not workcenter.x_production_line_id
-            or o.production_line_id == workcenter.x_production_line_id))
-        for order in orders:
-            if order.x_mes_route_id.operation_ids.filtered(
-                    lambda r: r.operation_id == operation):
-                return order
+    def _find_live_mo(self, workcenter, company):
+        """The live manufacturing order running through this work center:
+        the station's current MO first, then any open MO of the company
+        whose route runs a node executable on this station."""
+        mo = workcenter.current_mo_id
+        if mo and mo.company_id == company and mo.state not in ('done', 'cancel'):
+            return mo
+        productions = self.env['mrp.production'].sudo().search([
+            ('company_id', '=', company.id),
+            ('state', 'not in', ('done', 'cancel')),
+            ('mes_route_id', '!=', False),
+        ], order='id desc')
+        for production in productions:
+            if any(self._node_matches_workcenter(node, workcenter)
+                   for node in production.mes_route_id.node_ids):
+                return production
+        station = (workcenter.station_code or workcenter.code
+                   or workcenter.name)
         raise ApiUnprocessable(_(
-            'No online MES order runs through work center %s.',
-            workcenter.code or workcenter.name))
+            'No online manufacturing order runs through work center %s.',
+            station))
 
-    def _route_operation(self, mes_order, workcenter):
-        route_operation = mes_order.x_mes_route_id.operation_ids.filtered(
-            lambda r: r.operation_id == workcenter.x_operation_id)
-        if not route_operation:
-            raise ValidationError(_(
-                'Work center %s does not match any operation of MES order %s.',
-                workcenter.code or workcenter.name, mes_order.name))
-        return route_operation[:1]
-
-    # ------------------------------------------------------------------
-    # station kernel orchestration (one report = one station pass)
-    # ------------------------------------------------------------------
-    def _pass_station(self, identity, workcenter, result, defect, employee,
-                      equipment_code=False):
-        """One device report = one station pass on the reporting work center.
-
-        Strict one-scan-per-station: the reporting station records its own
-        verdict; nothing is parked at the successor and nothing is pulled
-        from an earlier station. The order comes from the SN's latest pass
-        record (the device contract carries no work order), a brand-new SN
-        binds to the live order running through the work center.
-        ``equipment_code`` (M_DEVICE_SN) rides into the kernel where the
-        device gate validates it (device-pass-gate)."""
-        operator_code = (
-            employee.barcode
-            or (employee.user_id.login if employee.user_id else False))
-        wip = self.env['sn.wsd.serial.wip'].search(
-            [('serial_identity_id', '=', identity.id)], limit=1)
-        if wip:
-            mes_order = wip.mes_order_id
-        else:
-            history = self.env['sn.wsd.serial.operation.history'].search([
-                ('serial_identity_id', '=', identity.id),
-                ('mes_order_id.state', 'not in', ('cancelled', 'done')),
-            ], order='id desc', limit=1)
-            mes_order = history.mes_order_id or self._find_live_order(workcenter)
-        finished = mes_order.pass_one_station(
-            identity, workcenter, result, ng_defect=defect,
-            operator_code=operator_code,
-            equipment_code=equipment_code or False)
-        return finished, mes_order
-
-    # ------------------------------------------------------------------
-    # craft documents / components / nameplate / tooling / packing
-    # ------------------------------------------------------------------
-    def _check_process_documents(self, production, route_operation, payload):
-        for field, type_code in PROCESS_DOC_FIELDS.items():
-            value = (payload.get(field) or '').strip()
-            if not value:
-                continue
-            doc = self.env['production.process.document'].search([
-                ('production_id', '=', production.id),
-                ('route_operation_code', '=', route_operation.operation_id.code or route_operation.operation_id.name),
-                ('type_id.code', '=', type_code),
-            ], limit=1)
-            # unmaintained lists are not enforced: only what the order
-            # actually maintains is checked (per operation + type)
-            if doc and value not in doc.code_ids.mapped('code'):
-                raise ValidationError(_(
-                    '%(field)s %(value)s is not maintained on operation '
-                    '%(op)s of manufacturing order %(order)s.',
-                    field=field, value=value,
-                    op=route_operation.display_label,
-                    order=production.display_name))
-
-    def _register_components(self, identity, route_operation, payload, test_result):
-        bindings = []
-        for field, component_type in COMPONENT_FIELDS.items():
-            raw = (payload.get(field) or '').strip()
-            for sn in filter(None, [part.strip() for part in raw.split('|')]):
-                bindings.append({
-                    'component_type': component_type,
-                    'component_sn': sn,
-                })
-        if bindings:
-            self.env['sn.wsd.meter.component.binding'].register_component_bindings(
-                identity, bindings,
-                workorder=route_operation, test_result=test_result)
-
-    def _bind_nameplate(self, machine_identity, nameplate_sn):
-        nameplate_sn = (nameplate_sn or '').strip()
-        if not nameplate_sn:
-            return
-        company = self.env.company
-        nameplate = self.env['sn.wsd.serial.identity'].get_or_create(
-            nameplate_sn, company, origin_type='external')
-        existing = self.env['sn.wsd.serial.binding'].search([
-            ('serial_identity_id', '=', nameplate.id),
-            ('bound_serial_identity_id', '=', machine_identity.id),
-            ('binding_type', '=', 'nameplate'),
-        ], limit=1)
-        if existing:
-            # re-binding an earlier pair (physical swap back): promote its
-            # historical row as current again instead of skipping silently
-            if not existing.is_current:
-                existing._promote_as_current()
-            return
-        # overwrite mode: a new row supersedes any previous binding of this
-        # nameplate; the old rows stay as history
-        self.env['sn.wsd.serial.binding'].create({
-            'serial_identity_id': nameplate.id,
-            'bound_serial_identity_id': machine_identity.id,
-            'binding_type': 'nameplate',
-            'source': 'api',
+    def _create_unit(self, sn_name, mo):
+        """Auto-create the tracked unit for a first-scan SN on ``mo``:
+        internal SN, PCBA carrier, parked on the route start nodes."""
+        route = mo.mes_route_id
+        if not route:
+            raise ApiUnprocessable(
+                _('Manufacturing order %s has no MES route.', mo.name))
+        start_nodes = route._get_start_nodes()
+        return self.env['mes.unit'].sudo().create({
+            'sn': sn_name,
+            'unit_type': 'pcba',
+            'mo_id': mo.id,
+            'product_id': mo.product_id.id,
+            'route_id': route.id,
+            'allowed_next_node_ids': [fields.Command.set(start_nodes.ids)],
+            'company_id': mo.company_id.id,
         })
 
-    def _handle_packing(self, identity, mes_order, route_operation, workcenter, payload, result):
+    def _resolve_node(self, unit, workcenter):
+        """Station -> the process node the scan reports on.
+
+        1. the unit's allowed next nodes explicitly authorized on the
+           station (the normal configured case);
+        2. any route node matching the station identifier (a wrong-station
+           scan then gets the kernel's precise sequence/authorization
+           rejection instead of a vague 422);
+        3. the unit's next node when the route leaves stations unassigned;
+        4. otherwise a business 422."""
+        mo = unit.mo_id
+        route = mo.mes_route_id
+        if not route:
+            raise ApiUnprocessable(
+                _('Manufacturing order %s has no MES route.', mo.name))
+        allowed = unit.allowed_next_node_ids
+        authorized = allowed.filtered(
+            lambda n: workcenter in n.workcenter_ids)
+        if authorized:
+            return authorized[:1]
+        matched = route.node_ids.filtered(
+            lambda n: self._node_matches_workcenter(n, workcenter))
+        if matched:
+            return matched[:1]
+        unassigned = allowed.filtered(lambda n: not n.workcenter_ids)
+        if unassigned:
+            return unassigned[:1]
+        raise ApiUnprocessable(_(
+            'Work center %s does not match any process node of '
+            'manufacturing order %s.', workcenter.name, mo.name))
+
+    def _resolve_or_create_unit(self, sn_name, workcenter, company):
+        """SN -> unit; a first-scan SN registers itself on the live MO of
+        the reporting station (device contract: no work order field)."""
+        if not (sn_name or '').strip():
+            raise ApiBadRequest(_('SN is required.'))
+        unit = self._find_unit(sn_name)
+        if not unit:
+            mo = self._find_live_mo(workcenter, company)
+            unit = self._create_unit(sn_name, mo)
+        elif unit.company_id != company:
+            # the kernel SN space is company-unique: a foreign-company SN
+            # cannot be silently forked like the old identity registry did
+            raise ApiUnprocessable(_(
+                'SN %s does not belong to organization %s.',
+                sn_name, company.name))
+        return unit
+
+    # ------------------------------------------------------------------
+    # test items (M_TEST_DETAIL / AOI defectDetails -> mes.test.item)
+    # ------------------------------------------------------------------
+    def _parse_test_items(self, test_detail):
+        """M_TEST_DETAIL -> mes.test.record item dicts.
+
+        Accepts the structured JSON array (preferred), a JSON array encoded
+        as text, and the legacy ``$`` / ``|`` delimited text. Values are
+        normalized to the kernel contract: numeric limits/values (0.0 when
+        not numeric, the raw text kept in measured_text) and a pass/fail
+        item result."""
+        if not test_detail:
+            return []
+        if isinstance(test_detail, str):
+            text = test_detail.strip()
+            if text.startswith('['):
+                try:
+                    test_detail = json.loads(text)
+                except ValueError:
+                    return []
+            else:
+                legacy = []
+                for line in text.split('$'):
+                    parts = [p.strip() for p in line.split('|')]
+                    if len(parts) >= 5:
+                        legacy.append({
+                            'item_name': parts[0],
+                            'low_limit': parts[1],
+                            'up_limit': parts[2],
+                            'item_value': parts[3],
+                            'item_result': parts[4],
+                        })
+                test_detail = legacy
+        if not isinstance(test_detail, list):
+            return []
+
+        def _num(value):
+            try:
+                return float(str(value).strip())
+            except (TypeError, ValueError):
+                return None
+
+        items = []
+        for detail in test_detail:
+            if not isinstance(detail, dict):
+                continue
+            name = str(detail.get('item_name') or detail.get('name')
+                       or 'ITEM').strip() or 'ITEM'
+            raw_result = str(
+                detail.get('item_result') or detail.get('result')
+                or 'OK').strip().upper()
+            measured = _num(detail.get('item_value'))
+            items.append({
+                'code': name,
+                'name': name,
+                'standard_val': 0.0,
+                'lower_limit': _num(detail.get('low_limit')) or 0.0,
+                'upper_limit': _num(detail.get('up_limit')) or 0.0,
+                'value': measured if measured is not None else 0.0,
+                'measured_text': (False if measured is not None
+                                  else str(detail.get('item_value') or '')),
+                'uom': '',
+                'result': ('fail' if raw_result in ('NG', 'FAIL', 'F')
+                           else 'pass'),
+            })
+        return items
+
+    def _aoi_test_items(self, details):
+        """AOI defectDetails -> verbatim test item lines (one per defect
+        line): code/name from the defect dictionary fields, the part /
+        position / confirmation / image in measured_text, fail result for
+        confirmed defects. The full raw payload is additionally kept on
+        mes.test.record.raw_json."""
+        items = []
+        for index, detail in enumerate(details, start=1):
+            confirmed = str(detail.get('confirmedResult') or '').strip()
+            items.append({
+                'code': str(detail.get('defectCode') or '').strip()
+                        or f'DEFECT-{index}',
+                'name': str(detail.get('defectName') or '').strip(),
+                'standard_val': 0.0,
+                'lower_limit': 0.0,
+                'upper_limit': 0.0,
+                'value': 0.0,
+                'measured_text': ' / '.join(filter(None, [
+                    str(detail.get('partId') or '').strip(),
+                    str(detail.get('position') or '').strip(),
+                    confirmed,
+                    str(detail.get('imagePath') or '').strip(),
+                ])),
+                'uom': '',
+                'result': ('fail' if confirmed == AOI_CONFIRMED_DEFECT
+                           else 'pass'),
+            })
+        return items
+
+    def _test_record_of(self, pass_result, unit, node):
+        """The mes.test.record of one pass: the kernel id when provided,
+        else the latest record of the unit (or of a panel child) at the
+        node (anti-bounce duplicates reuse the first record)."""
+        TestRecord = self.env['mes.test.record'].sudo()
+        test_record = TestRecord.browse(
+            pass_result.get('test_record_id') or False)
+        if test_record.exists():
+            return test_record
+        units = unit | unit.child_ids
+        return TestRecord.search([
+            ('unit_id', 'in', units.ids),
+            ('node_id', '=', node.id),
+        ], order='id desc', limit=1)
+
+    def _attach_raw_payload(self, test_record, payload, test_time=False):
+        """Keep the verbatim device payload (and the device test time) on
+        the test record: every uploaded field stays queryable."""
+        if not test_record:
+            return
+        vals = {'raw_json': json.dumps(payload, ensure_ascii=False)}
+        if test_time:
+            vals.update({'start_time': test_time, 'end_time': test_time})
+        test_record.write(vals)
+
+    # ------------------------------------------------------------------
+    # idempotency ledger (sn.wsd.api.event)
+    # ------------------------------------------------------------------
+    def _event_lookup(self, endpoint, external_event_id, source_system=False):
+        """A device resend carrying a known event id is answered with the
+        stored response of the first call, before any business side
+        effect."""
+        if not external_event_id:
+            return self.env['sn.wsd.api.event']
+        domain = [
+            ('external_event_id', '=', external_event_id),
+            ('endpoint', '=', endpoint),
+            ('company_id', '=', self.env.company.id),
+        ]
+        if source_system:
+            domain.append(('source_system', '=', source_system))
+        return self.env['sn.wsd.api.event'].sudo().search(domain, limit=1)
+
+    def _event_record(self, endpoint, external_event_id, response, sn=False,
+                      source_system=False, pass_log_id=False,
+                      test_record_id=False):
+        if not external_event_id:
+            return self.env['sn.wsd.api.event']
+        return self.env['sn.wsd.api.event'].sudo().create({
+            'external_event_id': external_event_id,
+            'endpoint': endpoint,
+            'source_system': source_system or False,
+            'company_id': self.env.company.id,
+            'sn': sn or False,
+            'response': response,
+            'pass_log_id': pass_log_id or False,
+            'test_record_id': test_record_id or False,
+        })
+
+    def _event_replay(self, endpoint, external_event_id,
+                      source_system=False, sn=False):
+        """Stored response of a replayed event, or False."""
+        existing = self._event_lookup(
+            endpoint, external_event_id, source_system=source_system)
+        if not existing:
+            return False
+        response = existing.response
+        if not isinstance(response, dict):
+            response = {
+                'ok': True, 'sn': existing.sn or sn,
+                'test_result_id': existing.test_record_id.id or False,
+            }
+        return copy.deepcopy(response)
+
+    # ------------------------------------------------------------------
+    # nameplate / component / packing bridges
+    # ------------------------------------------------------------------
+    def _bind_nameplate(self, unit, nameplate_sn, node=False, workcenter=False):
+        """M_STR1 -> mes.unit external nameplate SN.
+
+        Same code -> verification (idempotent); a different code -> the
+        kernel's controlled rebind (the old nameplate is voided, audited
+        in mes.code.binding.log)."""
+        nameplate_sn = (nameplate_sn or '').strip()
+        if not nameplate_sn:
+            return False
+        if unit.external_sn == nameplate_sn:
+            return False
+        if unit.external_sn:
+            unit.action_rebind_external_sn(
+                nameplate_sn, old_disposition='void',
+                reason=_('Device API nameplate swap'),
+                node=node, workcenter=workcenter)
+            return True
+        unit.action_bind_external_sn(
+            nameplate_sn, node=node, workcenter=workcenter,
+            reason=_('Device API nameplate binding'))
+        return True
+
+    def _external_component_product(self):
+        """Placeholder product for component SNs without a dictionary
+        entry (mes.unit.component.product_id is required)."""
+        product = self.env['product.product'].sudo().search([
+            ('default_code', '=', EXTERNAL_COMPONENT_CODE)], limit=1)
+        if not product:
+            product = self.env['product.product'].sudo().create({
+                'name': _('API External Component'),
+                'default_code': EXTERNAL_COMPONENT_CODE,
+                'type': 'consu',
+            })
+        return product
+
+    def _find_component_rows(self, unit, component_sns, exclude_parent=False):
+        domain = [
+            ('parent_unit_id', '!=', unit.id) if exclude_parent
+            else ('parent_unit_id', '=', unit.id),
+            '|', '|',
+            ('component_sn', 'in', component_sns),
+            ('child_unit_id.sn', 'in', component_sns),
+            ('lot_id.name', 'in', component_sns),
+        ]
+        return self.env['mes.unit.component'].sudo().search(domain)
+
+    def _bind_component(self, unit, component_sn, node=False, workcenter=False):
+        """One component SN -> mes.unit.component.
+
+        A known mes.unit SN binds as a child unit (main PCBA), a known
+        stock.lot binds by lot; anything else keeps the raw SN on a
+        placeholder product. Duplicate assembly on another parent is
+        rejected (old anti-double-assembly gate)."""
+        component_sn = (component_sn or '').strip()
+        if not component_sn:
+            return False
+        Component = self.env['mes.unit.component'].sudo()
+        existing = self._find_component_rows(unit, [component_sn])
+        if existing:
+            return existing[:1]  # same parent: idempotent re-report
+        duplicate = self._find_component_rows(
+            unit, [component_sn], exclude_parent=True)
+        if duplicate:
+            raise ValidationError(_(
+                'Component %s is already assembled on unit %s.',
+                component_sn, duplicate[0].parent_unit_id.sn))
+        child = self.env['mes.unit'].sudo().search(
+            [('sn', '=', component_sn)], limit=1)
+        if child and child != unit and child.company_id == unit.company_id:
+            return unit.action_bind_component(
+                product_id=child.product_id.id, child_unit_id=child.id)
+        lot = self.env['stock.lot'].sudo().search([
+            ('name', '=', component_sn),
+            ('company_id', 'in', [unit.company_id.id, False]),
+        ], limit=1)
+        if lot:
+            return unit.action_bind_component(
+                product_id=lot.product_id.id, lot_id=lot.id)
+        return unit.action_bind_component(
+            product_id=self._external_component_product().id,
+            component_sn=component_sn)
+
+    def _register_components(self, unit, payload, node=False, workcenter=False):
+        """M_MAIN_ID / M_MODULE_ID / M_LEADSEAL_ID (pipe separated) ->
+        component bindings on the unit."""
+        for field_name in COMPONENT_FIELDS:
+            raw = (payload.get(field_name) or '').strip()
+            for component_sn in filter(
+                    None, [part.strip() for part in raw.split('|')]):
+                self._bind_component(
+                    unit, component_sn, node=node, workcenter=workcenter)
+
+    def _get_or_create_package(self, code, package_type, unit):
+        package = self.env['mes.package'].sudo().search(
+            [('code', '=', code)], limit=1)
+        if package:
+            return package
+        return self.env['mes.package'].sudo().create({
+            'code': code,
+            'package_type': package_type,
+            'mo_id': unit.mo_id.id,
+            'product_id': unit.product_id.id,
+            'company_id': unit.company_id.id,
+        })
+
+    def _handle_packing(self, unit, payload, result):
+        """M_BOX_SN / M_SECOND_SN -> mes.package 3-code packing.
+
+        Guards kept from the device contract: NG cannot pack, an SN packs
+        once. Box + pallet links the box under the pallet; a pallet-only
+        scan packs into the pallet itself."""
         box = (payload.get('M_BOX_SN') or '').strip()
         pallet = (payload.get('M_SECOND_SN') or '').strip()
         if not box and not pallet:
             return False
         if result == RESULT_FAIL:
             raise ValidationError(_('The test result is NG.'))
-        pack_model = self.env['sn.wsd.meter.pack.record']
-        if pack_model.search_count([('serial_identity_id', '=', identity.id)]):
+        if unit.package_id:
             raise ValidationError(
-                _('SN %s already has a pack record.', identity.name))
-        for code in filter(None, [box, pallet]):
-            if pack_model.search_count([
-                    ('carton_no', '=', code), ('active', '=', True)]) or \
-                    pack_model.search_count([
-                        ('pallet_no', '=', code), ('active', '=', True)]):
-                raise ValidationError(
-                    _('Container %s already exists in stock.', code))
-        pack = pack_model.create({
-            'serial_identity_id': identity.id,
-            'production_id': mes_order.production_id.id,
-            'pack_route_operation_id': route_operation.id,
-            'carton_no': box or False,
-            'pallet_no': pallet or False,
-        })
-        barcode_fields = [
-            'M_PACK_LEFT_SEAL', 'M_PACK_LEFT_SEAL_RF', 'M_PACK_RIGHT_SEAL',
-            'M_PACK_RIGHT_SEAL_RF', 'M_PACK_DOOR_SEAL', 'M_PACK_DOOR_SEAL_RF',
-            'M_PACK_NAMEPLATE_RF', 'M_PACK_MODULE', 'M_PACK_MAC', 'M_PACK_TOP',
-            'M_PACK_LEFT', 'M_PACK_RIGHT', 'M_PACK_BACK',
-        ]
-        lines = []
-        for field in barcode_fields:
-            value = (payload.get(field) or '').strip()
-            if value:
-                lines.append((0, 0, {'code': field, 'value': value}))
-        if lines:
-            pack.barcode_line_ids = lines
+                _('SN %s already has a pack record.', unit.sn))
+        package = False
+        if box:
+            package = self._get_or_create_package(box, 'box', unit)
+        if pallet:
+            pallet_package = self._get_or_create_package(pallet, 'pallet', unit)
+            if package:
+                package.parent_id = pallet_package.id
+            else:
+                package = pallet_package
+        package.action_bind_unit(unit)
         return True
 
     # ------------------------------------------------------------------
@@ -424,112 +646,78 @@ class SnWsdApiService(models.AbstractModel):
     # ------------------------------------------------------------------
     @api.model
     def scan_pass(self, payload):
-        # M_DATA_AUTH scopes the whole call: identity registry, defect
-        # dictionary, live order and station kernel all resolve in company.
-        self = self.with_company(
-            self._resolve_company(payload.get('M_DATA_AUTH')))
-        # idempotency gate BEFORE the station pass: a device resend carrying
-        # the same event id must not pass the station twice (and must never
-        # be mistaken for a retest, which would spend a pass-count slot)
+        """POST /api/v1/workorders/scan-pass.
+
+        One fat device report: resolve/auto-create the mes.unit, pass it
+        through the station node (result / defect code / test items /
+        equipment code), bind the nameplate and components, pack, and land
+        the structured test record with the verbatim payload."""
+        payload = payload or {}
+        company = self._resolve_company(payload.get('M_DATA_AUTH'))
+        self = self.with_company(company)
+        # idempotency gate BEFORE the station pass: a device resend
+        # carrying the same event id must not pass the station twice
         external_event_id = (
-            payload.get('external_event_id') or payload.get('event_id') or ''
-        ).strip()
+            payload.get('external_event_id') or payload.get('event_id')
+            or '').strip()
         if external_event_id:
-            existing = self.env['sn.wsd.mes.test.result'].search([
-                ('external_event_id', '=', external_event_id),
-                ('company_id', '=', self.env.company.id),
-            ], limit=1)
-            if existing:
-                return {
-                    'ok': True,
-                    'sn': existing.serial_identity_id.name,
-                    'panel_qty': 1,
-                    'finished': False,
-                    'test_result_id': existing.id,
-                }
+            replay = self._event_replay(
+                SCAN_PASS_ENDPOINT, external_event_id)
+            if replay:
+                return replay
         employee = self._resolve_employee(payload.get('M_EMP'))
         workcenter = self._resolve_workcenter(payload.get('M_WORK_STATIONSN'))
         result = self._normalize_result(payload.get('M_TEST_RESULT'))
-        # SN format gate lives in the station kernel (enter_station): every
-        # channel (terminal / PDA / device API) validates there once. A
-        # nameplate scanned as M_SN resolves to its machine SN below, so
-        # only the machine SN (standard format) reaches the kernel.
-        sn_name = (payload.get('M_SN') or '').strip()
-        identity = self._resolve_identity(sn_name)
-        if not identity:
-            identity = self.env['sn.wsd.serial.identity'].get_or_create(
-                sn_name, self.env.company, origin_type='external')
-        defect = False
+        unit = self._resolve_or_create_unit(
+            payload.get('M_SN'), workcenter, company)
+        node = self._resolve_node(unit, workcenter)
+        defect = self.env['mes.defect.code']
         if result == RESULT_FAIL:
             # 未知缺陷码放行（2026-10-27 用户口径）：设备字典没维护的码
-            # 不再拒收，NG 台账照落、缺陷码人工事后从字典补；能解析的
-            # 码取第一个作主码。设备无法交互选码，同步豁免终端的
-            # "NG 必须带缺陷码"人机闸（终端通道闸门不动）
-            self = self.with_context(sn_wsd_ng_defect_pending=True)
+            # 不再拒收，能解析的码取第一个作主码（NG 维修单缺陷码），
+            # 原文串留在测试记录 raw_json 供人工事后补
             defect = self._match_defect_codes(
                 payload.get('M_STR2') or 'TEST1', tolerant=True)[:1]
-        # 拼版扇出停用（2026-09-12）：单板过站，见上方方法注释
-        # 设备闸门（device-pass-gate）：M_DEVICE_SN 有值才校验（内核内
-        # resolve_for_pass 硬拦未知码），解析结果回填测试结果 equipment_id
-        equipment_code = (payload.get('M_DEVICE_SN') or '').strip()
-        finished, mes_order = self._pass_station(
-            identity, workcenter, result, defect, employee,
-            equipment_code=equipment_code)
-        route_operation = self._route_operation(mes_order, workcenter)
-        equipment_id = False
-        if equipment_code:
-            # the gate just resolved this code in the same transaction;
-            # resolving again only links the ledger row to the test result
-            equipment_id = self.env[
-                'sn.wsd.device.equipment'].resolve_for_pass(
-                    equipment_code).id
-        # test result for the scanned board only (station pass already
-        # cleared the WIP row, so the order context is passed explicitly)
-        result_info = self.env['sn.wsd.mes.test.result'].ingest_meter_test_result(
-            serial_number=identity.name,
+        pass_result = unit.action_pass(
+            node=node,
+            workcenter=workcenter,
             result=result,
-            workcenter_code=workcenter.code,
-            operator_code=payload.get('M_EMP'),
-            payload=payload,
-            mes_order_id=mes_order.id,
-            route_operation_id=route_operation.id,
-            equipment_id=equipment_id,
+            defect_code=defect,
+            test_items=self._parse_test_items(payload.get('M_TEST_DETAIL')),
+            equipment_code=(payload.get('M_DEVICE_SN') or '').strip() or False,
+            note=False,
         )
-        test_result = self.env['sn.wsd.mes.test.result'].browse(
-            result_info['test_result_id']).exists()
-        production = mes_order.production_id
-        self._check_process_documents(production, route_operation, payload)
-        self._register_components(identity, route_operation, payload, test_result)
-        self._bind_nameplate(identity, payload.get('M_STR1'))
-        # M_TOOLING and device fields are record-only payloads (kept in the
-        # request log); key-material usage counting happens in the station
-        # kernel (leave_station) for every board that passes.
-        # SMT online material deduction, one board at a time (idempotent
-        # per SN+order)——拼版扇出停用后只扣本板
-        if mes_order._is_smt_route_order():
-            self.env['sn.smt.material.consumption'].consume_for_serial(
-                route_operation, identity=identity,
-                operator_code=payload.get('M_EMP'),
-                external_event_id=payload.get('external_event_id'),
-                source_system=payload.get('source_system'),
-            )
-        self._handle_packing(
-            identity, mes_order, route_operation, workcenter, payload, result)
-        return {
+        test_record = self._test_record_of(pass_result, unit, node)
+        self._attach_raw_payload(test_record, payload)
+        self._bind_nameplate(
+            unit, payload.get('M_STR1'), node=node, workcenter=workcenter)
+        self._register_components(
+            unit, payload, node=node, workcenter=workcenter)
+        self._handle_packing(unit, payload, result)
+        response = {
             'ok': True,
-            'sn': identity.name,
-            # 扇出停用：契约字段保留，恒为单板 1（旧设备报文不变）
-            'panel_qty': 1,
-            'finished': finished,
-            'test_result_id': result_info.get('test_result_id'),
+            'sn': unit.sn,
+            # 契约字段保留：单板恒为 1，拼版扫描为本拼版板数
+            'panel_qty': pass_result.get('panel_children_count') or 1,
+            'finished': pass_result.get('state') == 'done',
+            'test_result_id': test_record.id if test_record else False,
         }
+        if external_event_id:
+            self._event_record(
+                SCAN_PASS_ENDPOINT, external_event_id, response,
+                sn=unit.sn,
+                pass_log_id=pass_result.get('pass_log_id'),
+                test_record_id=test_record.id if test_record else False)
+        return response
 
     def unbind_components(self, payload):
-        """Component-unbind API (bind-error correction). Standard JSON
-        contract (camelCase, AOI style): sn / componentSns / workStation /
-        employee / externalEventId; the company comes from the work station
-        like AOI's machineName. Delegates to the unbind kernel -- never
-        touches the station kernel (no pass count, no consumption)."""
+        """POST /api/v1/components/unbind (bind-error correction).
+
+        Standard JSON contract (camelCase, AOI style): sn / componentSns /
+        workStation / employee / externalEventId; the company comes from
+        the work station like AOI's machineName. Removes the
+        mes.unit.component rows -- never touches the station kernel (no
+        pass count, no consumption)."""
         payload = payload or {}
         sn_name = str(payload.get('sn') or '').strip()
         work_station = str(payload.get('workStation') or '').strip()
@@ -546,58 +734,120 @@ class SnWsdApiService(models.AbstractModel):
         if not work_station:
             raise ApiBadRequest('Missing required field: workStation')
         workcenter = self._resolve_workcenter(work_station)
-        self = self.with_company(workcenter.company_id)
-        identity = self._resolve_identity(sn_name)
-        if not identity:
+        company = workcenter.company_id or self.env.company
+        self = self.with_company(company)
+        if external_event_id:
+            replay = self._event_replay(UNBIND_ENDPOINT, external_event_id)
+            if replay:
+                return replay
+        unit = self._find_unit(sn_name)
+        if not unit:
             raise ApiNotFound(_(
                 'SN %s is unknown; SNs register themselves when they '
                 'enter a start operation.', sn_name))
         if employee_code:
             self._resolve_employee(employee_code)
-        events = self.env['sn.wsd.meter.component.binding'].unbind_component_bindings(
-            identity, component_sns,
-            workcenter=workcenter,
-            operator_code=employee_code or False,
-            external_event_id=external_event_id or False)
-        return {
+        # 仅活单可解：完工/取消的制造订单上不再拆件
+        if unit.mo_id and unit.mo_id.state in ('done', 'cancel'):
+            raise ApiUnprocessable(_(
+                'Manufacturing order %s is closed; components cannot be '
+                'unbound.', unit.mo_id.name))
+        unique_sns = list(dict.fromkeys(component_sns))
+        rows = self._find_component_rows(unit, unique_sns)
+        bound = (set(rows.mapped('component_sn'))
+                 | set(rows.mapped('child_unit_id.sn'))
+                 | set(rows.mapped('lot_id.name')))
+        missing = [sn for sn in unique_sns if sn not in bound]
+        if missing:
+            # 批量原子：任一组件无生效绑定 -> 整笔 422，不部分解绑
+            raise ApiUnprocessable(_(
+                'Component(s) not bound on SN %s: %s.',
+                unit.sn, ', '.join(missing)))
+        rows.unlink()
+        response = {
             'ok': True,
-            'sn': identity.name,
-            'unbound': len(events),
+            'sn': unit.sn,
+            'unbound': len(rows),
         }
+        if external_event_id:
+            self._event_record(
+                UNBIND_ENDPOINT, external_event_id, response, sn=unit.sn)
+        return response
 
     @api.model
     def request_next_sn(self, payload):
-        """B2: a device (e.g. the laser printer) asks for the next SN of the
-        live order on its line; the SN identity is created and reserved."""
-        self = self.with_company(
-            self._resolve_company(payload.get('M_DATA_AUTH')))
+        """POST /api/v1/next-sn.
+
+        The live MO of the station hands out the next SN: the SN pool
+        first (mes.sn.pool, marked assigned), then a dynamic barcode rule
+        (mes.barcode.rule, scene 'sn'), and as a guaranteed fallback a
+        freshly generated tracked unit on the MO (numbers never repeat)."""
+        payload = payload or {}
+        company = self._resolve_company(payload.get('M_DATA_AUTH'))
+        self = self.with_company(company)
         workcenter = self._resolve_workcenter(payload.get('M_WORK_STATIONSN'))
-        mes_order = self._find_live_order(workcenter)
-        identity = mes_order.generate_sn()
-        return {'ok': True, 'sn': identity.name, 'mes_order': mes_order.name}
+        mo = self._find_live_mo(workcenter, company)
+        sn = self._allocate_sn(mo)
+        return {'ok': True, 'sn': sn, 'mes_order': mo.name}
+
+    def _allocate_sn(self, mo):
+        """Pool -> barcode rule -> tracked unit (never repeating)."""
+        Pool = self.env['mes.sn.pool'].sudo()
+        pool_domain = [
+            ('active', '=', True),
+            ('company_id', '=', mo.company_id.id),
+            ('pool_type', '=', 'sn'),
+        ]
+        # pools bound to this MO or product win over generic ones
+        pools = Pool.search(
+            pool_domain + ['|', ('mo_id', '=', mo.id),
+                           ('product_id', '=', mo.product_id.id)],
+            order='id asc')
+        pools += Pool.search(
+            pool_domain + [('mo_id', '=', False), ('product_id', '=', False)],
+            order='id asc')
+        for pool in pools:
+            if pool.available_count > 0:
+                lines = pool.action_allocate(count=1, mo=mo)
+                return lines[0].sn
+        rule = self.env['mes.barcode.rule'].sudo().search([
+            ('active', '=', True),
+            ('scene', '=', 'sn'),
+            ('company_id', '=', mo.company_id.id),
+            ('segment_ids', '!=', False),
+        ], order='id asc', limit=1)
+        if rule:
+            # the kernel rule reads its counter through raw SQL: flush the
+            # previous allocation of this transaction first so repeated
+            # next-sn calls never hand out the same number
+            self.env['mes.barcode.rule'].sudo().flush_model(
+                ['next_number', 'last_reset_key'])
+            codes = rule.action_generate_codes(count=1, product=mo.product_id)
+            if codes and codes[0]:
+                return codes[0]
+        units = mo.action_generate_mes_units(unit_type='pcba', qty=1)
+        return units[:1].sn
 
     # ------------------------------------------------------------------
     # AOI endpoint (/api/v1/aoi/results)
     # ------------------------------------------------------------------
     def _aoi_primary_defect(self, details):
-        """NG primary defect: best-effort link of the first confirmed defect
-        line (its defectCode, then its defectName).
+        """NG primary defect: best-effort link of the first confirmed
+        defect line (its defectCode, then its defectName).
 
         Never rejects the upload (2026-11-02 user rule: no defect-code
-        validation on device channels): an unmaintained code -- or a report
-        carrying no confirmed line at all -- simply leaves the header empty.
-        Every detail line still lands verbatim on the AOI detail rows, so
-        staff can backfill the code afterwards.
-        """
+        validation on device channels): an unmaintained code -- or a
+        report carrying no confirmed line at all -- simply leaves the
+        dictionary link empty."""
         for detail in details:
             if (detail.get('confirmedResult') or '').strip() == AOI_CONFIRMED_DEFECT:
                 return self._find_defect_code(
                     detail.get('defectCode'), detail.get('defectName'))
-        return self.env['sn.wsd.quality.defect.code']
+        return self.env['mes.defect.code']
 
     @api.model
     def submit_aoi_result(self, payload):
-        """AOI device upload: one call = AOI test result + station pass
+        """AOI device upload: one call = AOI test record + station pass
         through the same kernel as scan-pass. machineName carries the
         work-center code and the company comes from the work center (the
         device contract has no M_DATA_AUTH)."""
@@ -618,79 +868,49 @@ class SnWsdApiService(models.AbstractModel):
             self._parse_iso_datetime(payload.get('retestTime'), 'retestTime')
 
         workcenter = self._resolve_workcenter(payload.get('machineName'))
-        self = self.with_company(workcenter.company_id)
-        employee = self._resolve_employee(payload.get('operator'))
+        company = workcenter.company_id or self.env.company
+        self = self.with_company(company)
+        self._resolve_employee(payload.get('operator'))
         result = self._normalize_result(payload.get('stationResult'))
-        identity = self._resolve_identity(payload.get('productSn'))
-        if not identity:
-            identity = self.env['sn.wsd.serial.identity'].get_or_create(
-                (payload.get('productSn') or '').strip(), self.env.company,
-                origin_type='external')
-        defect = False
+        unit = self._resolve_or_create_unit(
+            payload.get('productSn'), workcenter, company)
+        defect = self.env['mes.defect.code']
         if result == RESULT_FAIL:
-            # 不良代码不校验（2026-11-02 用户口径）：字典缺口不再拒收。
-            # 能解析的主码照链、解析不到留空；同时豁免终端"NG 必须带
-            # 缺陷码"的人机闸，AOI 明细逐字落库供人工事后补码。
-            self = self.with_context(sn_wsd_ng_defect_pending=True)
+            # 不良代码不校验（2026-11-02 用户口径）：字典缺口不再拒收，
+            # 能解析的主码照链、解析不到留空；AOI 明细逐字落测试项与
+            # raw_json 供人工事后补码
             defect = self._aoi_primary_defect(details)
-
-        # idempotency gate BEFORE the station pass: a resent upload must not
-        # pass the station a second time
+        # idempotency gate BEFORE the station pass: a resent upload must
+        # not pass the station a second time
         external_event_id = (payload.get('logCode') or '').strip() or (
-            f"aoi:{payload.get('machineName')}:{identity.name}:"
+            f"aoi:{payload.get('machineName')}:{unit.sn}:"
             f"{payload.get('testTime')}")
-        existing = self.env['sn.wsd.mes.test.result'].search([
-            ('external_event_id', '=', external_event_id),
-            ('source_system', '=', 'AOI'),
-        ], limit=1)
-        if existing:
-            return {'ok': True, 'test_result_id': existing.id}
-
-        # 拼版扇出停用（2026-09-12）：单板过站，见 _pass_station_with_panel 注释
-        finished, mes_order = self._pass_station(
-            identity, workcenter, result, defect, employee)
-        route_operation = self._route_operation(mes_order, workcenter)
-        result_info = self.env['sn.wsd.mes.test.result'].ingest_meter_test_result(
-            serial_number=identity.name,
-            test_type='aoi',
+        replay = self._event_replay(
+            AOI_ENDPOINT, external_event_id, source_system='AOI')
+        if replay:
+            return replay
+        node = self._resolve_node(unit, workcenter)
+        pass_result = unit.action_pass(
+            node=node,
+            workcenter=workcenter,
             result=result,
-            workcenter_code=workcenter.code,
-            operator_code=payload.get('operator'),
-            tester_channel=(payload.get('fileName') or '').strip() or None,
-            note=(payload.get('stationInfo') or '').strip() or None,
-            payload=payload,
-            test_time=test_time,
-            external_event_id=external_event_id,
-            source_system='AOI',
-            mes_order_id=mes_order.id,
-            route_operation_id=route_operation.id,
+            defect_code=defect,
+            test_items=self._aoi_test_items(details),
+            channel_no=(payload.get('fileName') or '').strip() or False,
+            note=(payload.get('stationInfo') or '').strip() or False,
         )
-        test_result = self.env['sn.wsd.mes.test.result'].browse(
-            result_info.get('test_result_id')).exists()
-        if test_result and not result_info.get('duplicated'):
-            if defect:
-                test_result.defect_code_id = defect
-            self.env['sn.wsd.aoi.defect.detail'].create([{
-                'test_result_id': test_result.id,
-                'sequence': index,
-                'part_id': detail.get('partId'),
-                'position': detail.get('position'),
-                'defect_code': detail.get('defectCode'),
-                'defect_name': detail.get('defectName'),
-                'confirmed_result': detail.get('confirmedResult'),
-                'image_path': detail.get('imagePath'),
-                'payload': detail,
-            } for index, detail in enumerate(details, start=1)])
-        # SMT online-material deduction on the same kernel terms as scan-pass
-        # ——拼版扇出停用后只扣本板
-        if mes_order._is_smt_route_order():
-            self.env['sn.smt.material.consumption'].consume_for_serial(
-                route_operation, identity=identity,
-                operator_code=payload.get('operator'),
-                external_event_id=external_event_id,
-                source_system='AOI',
-            )
-        return {'ok': True, 'test_result_id': result_info.get('test_result_id')}
+        test_record = self._test_record_of(pass_result, unit, node)
+        self._attach_raw_payload(test_record, payload, test_time=test_time)
+        response = {
+            'ok': True,
+            'test_result_id': test_record.id if test_record else False,
+        }
+        self._event_record(
+            AOI_ENDPOINT, external_event_id, response, sn=unit.sn,
+            source_system='AOI',
+            pass_log_id=pass_result.get('pass_log_id'),
+            test_record_id=test_record.id if test_record else False)
+        return response
 
     # ------------------------------------------------------------------
     # Laser endpoint (/api/v1/laser/print-requests)
@@ -699,20 +919,21 @@ class SnWsdApiService(models.AbstractModel):
 
     @api.model
     def submit_laser_print_request(self, payload):
-        """Laser printer batch SN reservation: workOrderNo -> the
-        manufacturing order's product sequence (shared with the order-form
-        button and next-sn, numbers never repeat). Optional panelQty
-        auto-associates the printed SNs into panels in generation order (a
-        trailing short panel is created as-is, no divisibility check)."""
+        """Laser printer batch SN reservation: workOrderNo -> the MO's unit
+        sequence (shared with next-sn, numbers never repeat). Optional
+        panelQty groups the printed SNs into panel units in generation
+        order (a trailing short panel is created as-is). Every printed SN
+        lands a print task on mes.label.print.log when a scene 'sn' label
+        template is configured."""
         payload = payload or {}
-        self = self.with_company(
-            self._resolve_company(payload.get('M_DATA_AUTH')))
+        company = self._resolve_company(payload.get('M_DATA_AUTH'))
+        self = self.with_company(company)
         work_order_no = (payload.get('workOrderNo') or '').strip()
         if not work_order_no:
             raise ApiBadRequest(_('Missing required field: workOrderNo'))
-        production = self.env['mrp.production'].search([
+        production = self.env['mrp.production'].sudo().search([
             ('name', '=', work_order_no),
-            ('company_id', '=', self.env.company.id),
+            ('company_id', '=', company.id),
         ], limit=1)
         if not production:
             raise ApiNotFound(_(
@@ -736,33 +957,64 @@ class SnWsdApiService(models.AbstractModel):
         except (TypeError, ValueError):
             panel_qty = -1
         if panel_qty < 0:
-            raise ApiUnprocessable(_(
-                'Panel quantity must be a positive integer.'))
+            raise ApiUnprocessable(
+                _('Panel quantity must be a positive integer.'))
         self._resolve_employee(payload.get('operator'))
 
-        identity_model = self.env['sn.wsd.serial.identity']
-        serial_numbers = []
-        for _index in range(quantity):
-            identity = identity_model.generate_for_production(
-                production, origin_type='laser')
-            serial_numbers.append(identity.name)
+        units = production.action_generate_mes_units(
+            unit_type='pcba', qty=quantity)
+        serial_numbers = units.mapped('sn')
         if panel_qty > 0:
-            for start in range(0, quantity, panel_qty):
-                chunk = serial_numbers[start:start + panel_qty]
-                self.env['sn.smt.pcb.panel']._create_from_api({
-                    'productNo': work_order_no,
-                    'quantity': len(chunk),
-                    'bindings': [
-                        {'boardNo': index, 'proSn': serial_no}
-                        for index, serial_no in enumerate(chunk, start=1)
-                    ],
-                }, production_id=production.id)
+            self._group_into_panels(units, panel_qty, production)
+        self._record_print_logs(units, production)
         return {
             'ok': True,
             'productSnList': serial_numbers,
             'quantity': quantity,
             'panelQty': panel_qty,
         }
+
+    def _group_into_panels(self, units, panel_qty, production):
+        """Generation-order chunks -> panel units carrying the printed
+        boards as children (the kernel's panel pass drives them)."""
+        route = production.mes_route_id
+        start_nodes = route._get_start_nodes() if route \
+            else self.env['mes.route.node']
+        Unit = self.env['mes.unit'].sudo()
+        for start in range(0, len(units), panel_qty):
+            chunk = units[start:start + panel_qty]
+            Unit.create({
+                'sn': f'{chunk[0].sn}-PNL',
+                'unit_type': 'panel',
+                'mo_id': production.id,
+                'product_id': production.product_id.id,
+                'route_id': route.id,
+                'allowed_next_node_ids': [
+                    fields.Command.set(start_nodes.ids)],
+                'child_ids': [fields.Command.set(chunk.ids)],
+                'company_id': production.company_id.id,
+            })
+
+    def _record_print_logs(self, units, production):
+        """One mes.label.print.log print task per reserved SN (scene 'sn'
+        template, company scoped); skipped when no template is
+        maintained -- SN reservation itself never depends on labels."""
+        template = self.env['mes.label.template'].sudo(
+        ).find_matching_template(
+            scene='sn', product=production.product_id,
+            company=production.company_id)
+        if not template:
+            return
+        PrintLog = self.env['mes.label.print.log'].sudo()
+        for unit in units:
+            PrintLog.create({
+                'template_id': template.id,
+                'barcode_val': unit.sn,
+                'unit_id': unit.id,
+                'print_seq': 1,
+                'state': 'printed',
+                'company_id': production.company_id.id,
+            })
 
     # ------------------------------------------------------------------
     # Device login endpoint (/api/v1/auth/check)
@@ -777,8 +1029,8 @@ class SnWsdApiService(models.AbstractModel):
         redacted payload copy, so the request log never stores it."""
         payload = payload or {}
         credential = credential or {}
-        self = self.with_company(
-            self._resolve_company(payload.get('M_DATA_AUTH')))
+        company = self._resolve_company(payload.get('M_DATA_AUTH'))
+        self = self.with_company(company)
         user_name = (payload.get('userName') or '').strip()
         password = credential.get('password') or ''
         if not user_name and not password:
@@ -797,7 +1049,6 @@ class SnWsdApiService(models.AbstractModel):
             raise ApiUnauthorized(_('Invalid account or password.'))
         user = self.env['res.users'].sudo().search(
             [('login', '=', user_name)], limit=1)
-        company = self.env.company
         if not user or company.id not in user.company_ids.ids:
             raise ApiForbidden(_(
                 'Account %s does not belong to this organization.',
@@ -820,51 +1071,54 @@ class SnWsdApiService(models.AbstractModel):
     @api.model
     def search_mes_orders(self, payload):
         """work_order (manufacturing-order keyword) -> flat list of the
-        un-cancelled MES-order numbers below the matching productions."""
+        un-cancelled manufacturing-order numbers (the lean kernel has a
+        single order level: mrp.production)."""
         payload = payload or {}
-        self = self.with_company(
-            self._resolve_company(payload.get('M_DATA_AUTH')))
+        company = self._resolve_company(payload.get('M_DATA_AUTH'))
+        self = self.with_company(company)
         keyword = (payload.get('work_order') or '').strip()
         if not keyword:
             raise ApiBadRequest(_('Missing required field: work_order'))
         productions = self.env['mrp.production'].sudo().search([
             ('name', 'ilike', keyword),
-            ('company_id', '=', self.env.company.id),
-        ])
-        if not productions:
-            return []
-        orders = self.env['sn.wsd.mes.order'].sudo().search([
-            ('production_id', 'in', productions.ids),
-            ('state', '!=', 'cancelled'),
+            ('company_id', '=', company.id),
+            ('state', '!=', 'cancel'),
         ], order='id desc')
-        return orders.mapped('name')
+        return productions.mapped('name')
 
     @api.model
     def search_work_centers(self, payload):
-        """work_station keyword (empty = all) -> [[code, name]] pairs."""
+        """work_station keyword (empty = all) -> [[code, name]] pairs; the
+        code column is the MES station_code (legacy Odoo code as
+        fallback)."""
         payload = payload or {}
-        self = self.with_company(
-            self._resolve_company(payload.get('M_DATA_AUTH')))
+        company = self._resolve_company(payload.get('M_DATA_AUTH'))
+        self = self.with_company(company)
         keyword = (payload.get('work_station') or '').strip()
-        domain = [('company_id', '=', self.env.company.id)]
+        domain = [('company_id', '=', company.id)]
         if keyword:
-            domain = domain + [
-                '|', ('code', 'ilike', keyword), ('name', 'ilike', keyword)]
+            or_leaves = [('name', 'ilike', keyword)] + [
+                (field_name, 'ilike', keyword)
+                for field_name in self._workcenter_code_fields()]
+            # prefix-notation OR: company + every station identifier
+            domain = ['|'] * len(or_leaves) + domain + or_leaves
         workcenters = self.env['mrp.workcenter'].sudo().search(
-            domain, order='code asc, id asc')
-        return [[wc.code or '', wc.name or ''] for wc in workcenters]
+            domain, order='station_code asc, code asc, id asc')
+        return [[
+            wc.station_code or wc.code or '', wc.name or '']
+            for wc in workcenters]
 
     @api.model
     def search_defect_codes(self, payload):
-        """err_name keyword (empty = all) -> [[code, name]] pairs."""
+        """err_name keyword (empty = all) -> [[code, name]] pairs (the
+        kernel defect dictionary is company-shared)."""
         payload = payload or {}
-        self = self.with_company(
-            self._resolve_company(payload.get('M_DATA_AUTH')))
+        self._resolve_company(payload.get('M_DATA_AUTH'))
         keyword = (payload.get('err_name') or '').strip()
-        domain = [('company_id', '=', self.env.company.id)]
+        domain = []
         if keyword:
-            domain = domain + [
+            domain = [
                 '|', ('code', 'ilike', keyword), ('name', 'ilike', keyword)]
-        defects = self.env['sn.wsd.quality.defect.code'].sudo().search(
+        defects = self.env['mes.defect.code'].sudo().search(
             domain, order='code asc, id asc')
         return [[d.code or '', d.name or ''] for d in defects]

@@ -5,7 +5,7 @@ import time
 from psycopg2 import errors as pg_errors
 
 from odoo import _, http
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 from odoo.http import request
 
 from odoo.addons.sn_wsd_api.models.api_scan_pass import (
@@ -135,6 +135,11 @@ class SnWsdDeviceApi(http.Controller):
                 # ApiUnprocessable and ungraded business rejections
                 request.env.cr.rollback()
                 return fail(422, str(error))
+            except UserError as error:
+                # the lean MES kernel grades its business rejections
+                # (sequence errors, guards, locks) as UserError
+                request.env.cr.rollback()
+                return fail(422, str(error))
             except Exception as error:  # noqa: BLE001 - devices need a JSON body
                 request.env.cr.rollback()
                 _logger.exception('device api %s failed', endpoint)
@@ -157,8 +162,13 @@ class SnWsdDeviceApi(http.Controller):
         return request.make_json_response(result, status=status)
 
     def _service(self):
-        return request.env['sn.wsd.api.service'].sudo().with_context(
-            lang='zh_CN')
+        service = request.env['sn.wsd.api.service'].sudo()
+        # device messages render in Chinese; databases without the zh_CN
+        # language installed fall back to the English source terms
+        # instead of crashing every translation lookup
+        if request.env['res.lang']._get_data(code='zh_CN'):
+            service = service.with_context(lang='zh_CN')
+        return service
 
     @http.route('/api/v1/workorders/scan-pass', type='http', auth='public',
                 methods=['POST'], csrf=False)
