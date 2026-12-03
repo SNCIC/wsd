@@ -430,22 +430,18 @@ class SnWsdProcessRoute(models.Model):
                             client.bill_action("UnAudit", ROUTE_FORM_ID,
                                                numbers=[number], res_record=binding)
                         if not number:
-                            # The account has neither a route for the drawing nor a
-                            # route of that number: create one, but only for a material
-                            # the account really holds.
-                            if not route._kingdee_material_exists(
-                                    client, binding.x_drawing_no):
-                                skipped += 1
-                                errors.append("%s / %s: %s" % (
-                                    route.code, binding.x_drawing_no, _(
-                                        "the material is not in the account of this "
-                                        "company")))
-                                continue
-                            if route.company_id.id not in next_number:
-                                next_number[route.company_id.id] = (
-                                    route._kingdee_max_route_number(client))
-                            next_number[route.company_id.id] += 1
-                            number = "RT%06d" % next_number[route.company_id.id]
+                            # The account does not hold a route for this drawing.
+                            # Creating one through the WebAPI is not supported by this
+                            # form: the Save accepts and silently drops FMATERIALID (with
+                            # the number, the id, or both), and an audited route gets a
+                            # workflow instance the API can neither un-audit nor delete.
+                            # Creation is therefore left to a human on the account side.
+                            skipped += 1
+                            errors.append("%s / %s: %s" % (
+                                route.code, binding.x_drawing_no, _(
+                                    "the account has no route for this drawing: "
+                                    "create it in Kingdee first")))
+                            continue
                         payload = route._kingdee_payload(
                             client, binding, number=number)
                         client.save(ROUTE_FORM_ID, payload, res_record=binding)
