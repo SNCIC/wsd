@@ -232,6 +232,16 @@ class SnMrpPlan(models.Model):
         string='Workshop',
         ondelete='set null',
     )
+    production_line_id = fields.Many2one(
+        comodel_name='sn.mrp.production.line',
+        string='Production Line',
+        ondelete='set null',
+    )
+    subcontractor_id = fields.Many2one(
+        comodel_name='res.partner',
+        string='Subcontractor',
+        ondelete='set null',
+    )
     state = fields.Selection(
         selection=[
             ('draft', 'Draft'),
@@ -287,16 +297,27 @@ class SnMrpPlan(models.Model):
         inverse_name='plan_id',
         string='Components',
     )
+    mes_order_ids = fields.Many2many(
+        comodel_name='sn.wsd.mes.order',
+        relation='sn_mrp_plan_mes_order_rel',
+        column1='plan_id',
+        column2='mes_order_id',
+        string='MES Orders',
+        copy=False,
+        readonly=True,
+    )
     purchase_request_count = fields.Integer(compute='_compute_document_counts')
+    mes_order_count = fields.Integer(compute='_compute_document_counts')
     purchase_order_count = fields.Integer(compute='_compute_document_counts')
     production_count = fields.Integer(compute='_compute_document_counts')
 
-    @api.depends('purchase_request_ids', 'purchase_order_ids', 'production_ids')
+    @api.depends('purchase_request_ids', 'purchase_order_ids', 'production_ids', 'mes_order_ids')
     def _compute_document_counts(self):
         for plan in self:
             plan.purchase_request_count = len(plan.purchase_request_ids)
             plan.purchase_order_count = len(plan.purchase_order_ids)
             plan.production_count = len(plan.production_ids)
+            plan.mes_order_count = len(plan.mes_order_ids)
 
     def action_view_purchase_requests(self):
         self.ensure_one()
@@ -315,6 +336,12 @@ class SnMrpPlan(models.Model):
         self.ensure_one()
         action = self.env['ir.actions.actions']._for_xml_id('mrp.mrp_production_action')
         action['domain'] = [('id', 'in', self.production_ids.ids)]
+        return action
+
+    def action_view_mes_orders(self):
+        self.ensure_one()
+        action = self.env['ir.actions.actions']._for_xml_id('sn_wsd_mrp.action_sn_wsd_mes_orders')
+        action['domain'] = [('id', 'in', self.mes_order_ids.ids)]
         return action
 
     def action_confirm(self):
@@ -379,6 +406,74 @@ class SnMrpPlan(models.Model):
             'date_deadline': self.plan_finish_date and fields.Datetime.to_datetime(self.plan_finish_date),
         })
         self.sudo().production_ids = [Command.link(production.id)]
+
+
+    def _release_subcontract(self):
+        """Create the subcontracting manufacturing order (Odoo standard)."""
+        self.ensure_one()
+        if not self.bom_id or self.bom_id.type != 'subcontract':
+            raise UserError(_(
+                'Plan order %(plan)s needs a subcontracting bill of materials.',
+                plan=self.name))
+        subcontractor = self.subcontractor_id or self.bom_id.subcontractor_ids[:1]
+        if not subcontractor:
+            raise UserError(_(
+                'Plan order %(plan)s has no subcontractor: set one on the bill '
+                'of materials or on the plan order.', plan=self.name))
+        company = self.company_id
+        if 'subcontractor_id' not in self.env['mrp.production']._fields:
+            raise UserError(_('The subcontracting module is not installed.'))
+        location = False
+        if 'property_stock_subcontractor' in subcontractor._fields:
+            location = subcontractor.with_company(company).property_stock_subcontractor
+        location = location or getattr(company, 'subcontracting_location_id', False)
+        if not location:
+            raise UserError(_('The subcontracting location is not configured.'))
+        warehouse = self.orderpoint_id.warehouse_id or self.env['stock.warehouse'].search(
+            [('company_id', '=', company.id)], limit=1)
+        vals = {
+            'company_id': company.id,
+            'subcontractor_id': subcontractor.id,
+            'product_id': self.product_id.id,
+            'product_uom_id': self.product_uom_id.id,
+            'bom_id': self.bom_id.id,
+            'location_src_id': location.id,
+            'location_dest_id': location.id,
+            'product_qty': self.confirm_qty,
+            'origin': self.name,
+        }
+        if warehouse and 'subcontracting_type_id' in warehouse._fields \
+                and warehouse.subcontracting_type_id:
+            vals['picking_type_id'] = warehouse.subcontracting_type_id.id
+        if self.plan_start_date:
+            vals['date_start'] = fields.Datetime.to_datetime(self.plan_start_date)
+        if self.plan_finish_date:
+            vals['date_deadline'] = fields.Datetime.to_datetime(self.plan_finish_date)
+        production = self.env['mrp.production'].sudo().create(vals)
+        self.sudo().production_ids = [Command.link(production.id)]
+
+    def _release_production_line(self):
+        """Create the manufacturing order and schedule it on the production line."""
+        self.ensure_one()
+        line = self.production_line_id or self.workshop_id.production_line_ids[:1]
+        if not line:
+            raise UserError(_(
+                'Plan order %(plan)s has no production line: set the workshop or '
+                'the line of the plan order.', plan=self.name))
+        self._release_production()
+        production = self.production_ids[:1]
+        side = 'single'
+        board_side = getattr(self.product_id, 'x_board_side', False)
+        if board_side == 'double':
+            side = 'top'
+        mes = self.env['sn.wsd.mes.order'].sudo().create({
+            'production_id': production.id,
+            'production_line_id': line.id,
+            'date_plan': self.plan_start_date or self.demand_date or fields.Date.context_today(self),
+            'planned_qty': self.confirm_qty,
+            'x_side': side,
+        })
+        self.sudo().mes_order_ids = [Command.link(mes.id)]
 
     def _purchase_line_vals(self, order=False):
         self.ensure_one()

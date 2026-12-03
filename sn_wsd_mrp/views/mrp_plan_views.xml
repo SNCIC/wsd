@@ -100,6 +100,11 @@
                                 icon="fa-cogs" invisible="not production_count">
                             <field name="production_count" widget="statinfo" string="Production Orders"/>
                         </button>
+                        <button class="oe_stat_button" type="object"
+                                name="action_view_mes_orders"
+                                icon="fa-calendar" invisible="not mes_order_count">
+                            <field name="mes_order_count" widget="statinfo" string="MES Orders"/>
+                        </button>
                     </div>
                     <div class="oe_title">
                         <h1><field name="name" readonly="1"/></h1>
@@ -133,6 +138,8 @@
                             <field name="supplier_id" readonly="1" invisible="supply_type != 'purchase'"/>
                             <field name="planner_id"/>
                             <field name="workshop_id" readonly="1" invisible="not workshop_id"/>
+                            <field name="production_line_id" readonly="1" invisible="not production_line_id"/>
+                            <field name="subcontractor_id" readonly="1" invisible="supply_type != 'subcontract'"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                             <field name="data_source"/>
                         </group>

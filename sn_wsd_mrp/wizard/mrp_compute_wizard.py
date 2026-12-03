@@ -64,7 +64,7 @@ class SnMrpComputeWizard(models.TransientModel):
         demand = sum(group.mapped('demand_qty'))
         dates = [date for date in group.mapped('required_date') if date]
         demand_date = min(dates) if dates else fields.Date.context_today(self)
-        supply_type, release_type, bom = self._supply(product, orderpoint)
+        supply_type, release_type, bom, line = self._supply(product, orderpoint)
         plan_start = demand_date
         if bom and bom.produce_delay:
             plan_start = demand_date - relativedelta(days=bom.produce_delay)
@@ -88,6 +88,8 @@ class SnMrpComputeWizard(models.TransientModel):
             'release_type': release_type,
             'supplier_id': supplier.id if supplier else False,
             'workshop_id': bom.x_workshop_id.id if bom and 'x_workshop_id' in bom._fields else False,
+            'production_line_id': line.id if line else False,
+            'subcontractor_id': self._subcontractor(product, bom, supply_type),
             'line_ids': [
                 Command.create(self._line_vals(line, bom, confirm))
                 for line in (bom.bom_line_ids if bom else [])
@@ -95,20 +97,37 @@ class SnMrpComputeWizard(models.TransientModel):
         }
 
     def _supply(self, product, orderpoint):
+        Line = self.env['sn.mrp.production.line']
         actions = set(orderpoint.rule_ids.mapped('action')) if orderpoint else set()
         boms = product.bom_ids.filtered(lambda bom: bom.active)
-        if 'manufacture' in actions:
-            return 'manufacture', 'production', boms.filtered(
-                lambda bom: bom.type == 'normal')[:1]
-        if 'buy' in actions:
-            return 'purchase', self._purchase_release(product), self.env['mrp.bom']
         subcontract = boms.filtered(lambda bom: bom.type == 'subcontract')[:1]
         if subcontract:
-            return 'subcontract', 'subcontract', subcontract
+            return 'subcontract', 'subcontract', subcontract, Line
         normal = boms.filtered(lambda bom: bom.type == 'normal')[:1]
-        if normal:
-            return 'manufacture', 'production', normal
-        return 'purchase', self._purchase_release(product), self.env['mrp.bom']
+        if 'manufacture' in actions or (not actions and normal):
+            release = 'production'
+            line = Line
+            if normal:
+                line = self._line(normal)
+                if 'x_use_daily_plan' in product._fields and product.x_use_daily_plan:
+                    release = 'production_line'
+            return 'manufacture', release, normal, line
+        if 'buy' in actions:
+            return 'purchase', self._purchase_release(product), self.env['mrp.bom'], Line
+        return 'purchase', self._purchase_release(product), self.env['mrp.bom'], Line
+
+    def _line(self, bom):
+        workshop = bom.x_workshop_id if 'x_workshop_id' in bom._fields else False
+        return workshop.production_line_ids[:1] if workshop else self.env['sn.mrp.production.line']
+
+    def _subcontractor(self, product, bom, supply_type):
+        if supply_type != 'subcontract' or not bom:
+            return False
+        subcontractor = bom.subcontractor_ids[:1]
+        if subcontractor:
+            return subcontractor.id
+        seller = product.seller_ids[:1]
+        return seller.partner_id.id if seller else False
 
     def _purchase_release(self, product):
         if 'purchase_request' in product._fields and product.purchase_request:

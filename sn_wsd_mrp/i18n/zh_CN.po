@@ -3506,6 +3506,7 @@ msgstr "制令单台数"
 #: model:ir.actions.act_window,name:sn_wsd_mrp.action_sn_wsd_mes_orders
 #: model:ir.ui.menu,name:sn_wsd_mrp.menu_sn_wsd_mes_orders
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_substitute_rule__mes_order_ids
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__mes_order_ids
 msgid "MES Orders"
 msgstr "制令单"
 
@@ -5291,6 +5292,7 @@ msgstr "生产日期"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_mrp_production_filter_inherit_sn_wsd_mrp
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_wsd_mes_order_search
 #: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__sn_mrp_plan__release_type__production_line
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__production_line_id
 msgid "Production Line"
 msgstr "产线"
 
@@ -10227,3 +10229,32 @@ msgstr "计划订单 %(plan)s 没有 BOM。"
 #: code:addons/sn_wsd_mrp/models/mrp_plan.py:0
 msgid "Plan order %(plan)s has no supplier: add a vendor to the product."
 msgstr "计划订单 %(plan)s 没有供应商，请为物料维护供应商。"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__subcontractor_id
+msgid "Subcontractor"
+msgstr "委外供应商"
+
+#. module: sn_wsd_mrp
+#. odoo-python
+#: code:addons/sn_wsd_mrp/models/mrp_plan.py:0
+msgid "Plan order %(plan)s needs a subcontracting bill of materials."
+msgstr "计划订单 %(plan)s 需要委外 BOM。"
+
+#. module: sn_wsd_mrp
+#. odoo-python
+#: code:addons/sn_wsd_mrp/models/mrp_plan.py:0
+msgid "Plan order %(plan)s has no subcontractor: set one on the bill of materials or on the plan order."
+msgstr "计划订单 %(plan)s 没有委外供应商，请在 BOM 或计划订单上指定。"
+
+#. module: sn_wsd_mrp
+#. odoo-python
+#: code:addons/sn_wsd_mrp/models/mrp_plan.py:0
+msgid "The subcontracting location is not configured."
+msgstr "未配置委外库位。"
+
+#. module: sn_wsd_mrp
+#. odoo-python
+#: code:addons/sn_wsd_mrp/models/mrp_plan.py:0
+msgid "Plan order %(plan)s has no production line: set the workshop or the line of the plan order."
+msgstr "计划订单 %(plan)s 没有产线，请设置车间或产线。"
