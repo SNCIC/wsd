@@ -316,6 +316,16 @@ class SnWsdProcessRoute(models.Model):
                 res_record=self)
         return super()._kingdee_save_record()
 
+    def action_kingdee_pull(self):
+        result = super().action_kingdee_pull()
+        for route in self:
+            if route.kingdee_number:
+                # The account number of a route is its code; the read back used to
+                # leave the internal id on the number field, which no longer means
+                # anything (and is unique across the database, so it must stay empty).
+                route.write({"kingdee_number": False})
+        return result
+
     def _kingdee_mark_done(self, state, message, number=None, master_id=None,
                            name=None):
         result = super()._kingdee_mark_done(
@@ -430,6 +440,16 @@ class SnWsdProcessRoute(models.Model):
                     with self.env.cr.savepoint():
                         number = binding.kingdee_route_number
                         header = route._kingdee_route_header(client, number) if number else {}
+                        if (header.get("FDocumentStatus") or "").strip() in ("C", "D"):
+                            # An audited route cannot be changed through the API: the
+                            # account links it to a workflow instance and refuses the
+                            # un-audit, so it is reported instead of tried.
+                            skipped += 1
+                            errors.append("%s / %s: %s" % (
+                                route.code, binding.x_drawing_no, _(
+                                    "the route is audited in the account: un-audit it in "
+                                    "Kingdee before pushing")))
+                            continue
                         if number and not header:
                             skipped += 1
                             errors.append("%s / %s: %s" % (
@@ -443,9 +463,6 @@ class SnWsdProcessRoute(models.Model):
                             if number:
                                 binding.write({"kingdee_route_number": number})
                                 header = route._kingdee_route_header(client, number)
-                        if number and (header.get("FDocumentStatus") or "").strip() in ("C", "D"):
-                            client.bill_action("UnAudit", ROUTE_FORM_ID,
-                                               numbers=[number], res_record=binding)
                         if not number:
                             # The account has no route for the drawing: create one, but
                             # only for a material it holds and builds. The form drops

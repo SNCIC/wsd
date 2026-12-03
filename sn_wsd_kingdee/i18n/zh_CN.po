@@ -4985,3 +4985,7 @@ msgstr "金蝶中没有该图号的工艺路线：请先在金蝶建好再回写
 #. module: sn_wsd_kingdee
 msgid "the material is not manufactured: the account builds no route for a purchased item"
 msgstr "该物料不是自制/委外物料：金蝶不为外购件建工艺路线"
+
+#. module: sn_wsd_kingdee
+msgid "the route is audited in the account: un-audit it in Kingdee before pushing"
+msgstr "该路线在金蝶已审核：请先在金蝶反审核，再回写"

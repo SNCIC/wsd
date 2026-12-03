@@ -81,7 +81,7 @@
                             <field name="kingdee_sync_state" widget="badge"/>
                             <field name="kingdee_dirty"/>
                             <field name="kingdee_forbidden"/>
-                            <field name="kingdee_number"/>
+                            <field name="code" readonly="1"/>
                             <field name="kingdee_master_id"/>
                             <field name="kingdee_last_sync_at"/>
                         </group>
@@ -95,21 +95,9 @@
                                 type="object"
                                 string="Save to Kingdee"
                                 class="btn-primary me-2"/>
-                        <button name="action_kingdee_submit"
-                                type="object"
-                                string="Submit"
-                                class="btn-secondary me-2"
-                                invisible="not code"/>
-                        <button name="action_kingdee_audit"
-                                type="object"
-                                string="Audit"
-                                class="btn-secondary me-2"
-                                invisible="not code"/>
-                        <button name="action_kingdee_unaudit"
-                                type="object"
-                                string="Un-audit"
-                                class="btn-secondary me-2"
-                                invisible="not code"/>
+                        
+                        
+                        
                         <button name="action_kingdee_pull"
                                 type="object"
                                 string="Refresh from Kingdee"
