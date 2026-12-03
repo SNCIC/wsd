@@ -132,7 +132,7 @@ class SnWsdProcessRoute(models.Model):
             elif len(names) == 1:
                 route.x_drawing_label = names[0]
             else:
-                route.x_drawing_label = _("%s materials") % len(names)
+                route.x_drawing_label = "%s (+%s)" % (names[0], len(names) - 1)
 
     kingdee_dirty = fields.Boolean(
         string="To Send to Kingdee",
