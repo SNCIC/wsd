@@ -106,14 +106,11 @@
         </field>
     </record>
 
-    <!-- Operations taking material out of the warehouse (deliveries, MES
-         material issue / return / over-pick, outsourcing issue): print the
-         issue labels of the whole operation at once (non-reel tracked lines
-         only, quantity = the issued quantity). Reel materials keep their
-         receipt label and are skipped by the eligibility computation.
-         The button follows the document type only: receipts, storage, quality
-         control and plain internal transfers do not show it, and a document
-         with nothing to print reports it when clicked. -->
+    <!-- Every stock document prints the issue labels of the whole document at
+         once: every tracked material line, quantity = the quantity actually
+         moved, location = the operation destination. Only a cancelled
+         document hides the button; a document with nothing to print reports
+         it when clicked. -->
     <record id="view_picking_form_issue_labels" model="ir.ui.view">
         <field name="name">stock.picking.form.issue.labels</field>
         <field name="model">stock.picking</field>
@@ -128,9 +125,10 @@
         </field>
     </record>
 
-    <!-- Operation detail dialog (作业 tab -> Details): one button on top of
-         the dialog, above the operation lines, printing the whole operation
-         detail in one go. Same document type rule as the form header. -->
+    <!-- Operation detail dialog (operations tab -> Details): one button on top
+         of the dialog, above the operation lines, printing the whole operation
+         detail in one go. Same rule as the form header, and offered on
+         manufacturing components and finished moves as well. -->
     <record id="view_stock_move_operations_issue_labels" model="ir.ui.view">
         <field name="name">stock.move.operations.issue.labels</field>
         <field name="model">stock.move</field>

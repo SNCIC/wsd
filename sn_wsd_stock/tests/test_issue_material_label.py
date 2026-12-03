@@ -6,13 +6,12 @@ from odoo.tests import TransactionCase, tagged
 class TestIssueMaterialLabel(TransactionCase):
     """Issue material labels (领料标签).
 
-    Non-reel materials are issued / transferred by an exact quantity, so the
-    label is printed from the operation line (quantity = the issued quantity)
-    and reuses the incoming material layout on a stock.move.line bound
-    template. Scope: the documents taking material out of the warehouse
-    (deliveries, the MES material issue / return / over-pick and the
-    outsourcing issue); electronic reel materials, receipts, storage, quality
-    control and plain internal transfers stay out.
+    The label is printed from the operation line on every document and every
+    operation detail: the quantity is the quantity actually moved and the
+    location is the operation destination. Receipts, storage and quality
+    control transfers, the MES material issue / return / over-pick, the
+    outsourcing issue, deliveries, plain internal transfers and manufacturing
+    operations all offer the button; only a cancelled document hides it.
     """
 
     @classmethod
@@ -155,113 +154,12 @@ class TestIssueMaterialLabel(TransactionCase):
     # ------------------------------------------------------------------
     # Eligibility
     # ------------------------------------------------------------------
-    def test_reel_material_line_is_excluded(self):
+    def test_every_tracked_line_is_eligible(self):
+        """Reels included: the label describes what the operation moves."""
         lines = self.picking._issue_material_label_lines()
-        self.assertEqual(lines, self.line)
-        self.assertFalse(self.reel_line.x_can_print_issue_material_label)
+        self.assertEqual(lines, self.line + self.reel_line)
         self.assertTrue(self.line.x_can_print_issue_material_label)
-
-    def _create_return_line(self, picking, lot, quantity):
-        return self.env['stock.move.line'].create({
-            'picking_id': picking.id,
-            'company_id': self.company.id,
-            'product_id': lot.product_id.id,
-            'product_uom_id': lot.product_id.uom_id.id,
-            'quantity': quantity,
-            'location_id': self.line_side_location.id,
-            'location_dest_id': self.stock_location.id,
-            'lot_id': lot.id,
-            'lot_name': lot.name,
-        })
-
-    def test_reel_line_prints_on_standard_return(self):
-        """A reel coming back to stock is labelled from the return line: the
-        quantity is the returned quantity (a partial reel included) and the
-        location is the return destination, not the goods-in rack."""
-        return_picking = self.env['stock.picking'].create({
-            'picking_type_id': self.issue_type.id,
-            'location_id': self.line_side_location.id,
-            'location_dest_id': self.stock_location.id,
-            'company_id': self.company.id,
-            'return_id': self.picking.id,
-        })
-        line = self._create_return_line(return_picking, self.reel_lot, 1200)
-        self.assertTrue(return_picking._is_material_return())
-        self.assertTrue(line.x_can_print_issue_material_label)
-        self.assertEqual(return_picking._issue_material_label_lines(), line)
-        zpl = self._render_zpl(line)
-        self.assertEqual(zpl.count('^XA'), 1)
-        self.assertIn('^FD1200^FS', zpl)
-        self.assertNotIn('^FD5000^FS', zpl)
-        self.assertIn('^FDCAP-REEL^FS', zpl)
-        self.assertEqual(
-            line.material_label_location,
-            self.stock_location.complete_name.rsplit('/', 1)[-1].strip())
-
-    def test_reel_line_prints_on_mes_material_return(self):
-        """The MES material return has its own operation type and no return
-        link: its reels are labelled from the operation line as well."""
-        sequence = self.env['ir.sequence'].create({
-            'name': 'Material Return: %s' % self.warehouse.name,
-            'code': 'sn.wsd.mes.picking.return',
-            'prefix': 'TEST/MR/',
-            'padding': 4,
-            'number_next_actual': 990001,
-            'company_id': self.company.id,
-        })
-        return_type = self.env['stock.picking.type'].create({
-            'name': 'Material Return',
-            'code': 'internal',
-            'sequence_code': 'sn.wsd.mes.picking.return',
-            'sequence_id': sequence.id,
-            'warehouse_id': self.warehouse.id,
-            'company_id': self.company.id,
-            'default_location_src_id': self.line_side_location.id,
-            'default_location_dest_id': self.stock_location.id,
-        })
-        return_picking = self.env['stock.picking'].create({
-            'picking_type_id': return_type.id,
-            'location_id': self.line_side_location.id,
-            'location_dest_id': self.stock_location.id,
-            'company_id': self.company.id,
-        })
-        line = self._create_return_line(
-            return_picking, self.reel_lot, self.reel_lot.initial_quantity)
-        self.assertTrue(return_picking._is_material_return())
-        self.assertTrue(line.x_can_print_issue_material_label)
-        self.assertEqual(return_picking._issue_material_label_lines(), line)
-
-    def test_reel_line_stays_excluded_on_vendor_return(self):
-        """Goods sent back to the vendor do not come back to stock: the reel
-        keeps its goods-in label."""
-        sequence = self.env['ir.sequence'].create({
-            'name': 'Return to Vendor: %s' % self.warehouse.name,
-            'code': 'RTV',
-            'prefix': 'TEST/RTV/',
-            'padding': 4,
-            'number_next_actual': 990001,
-            'company_id': self.company.id,
-        })
-        vendor_return_type = self.env['stock.picking.type'].create({
-            'name': 'Return to Vendor',
-            'code': 'outgoing',
-            'sequence_code': 'RTV',
-            'sequence_id': sequence.id,
-            'warehouse_id': self.warehouse.id,
-            'company_id': self.company.id,
-        })
-        vendor_return = self.env['stock.picking'].create({
-            'picking_type_id': vendor_return_type.id,
-            'location_id': self.stock_location.id,
-            'location_dest_id': self.env.ref('stock.stock_location_suppliers').id,
-            'company_id': self.company.id,
-            'return_id': self.picking.id,
-        })
-        line = self._create_return_line(vendor_return, self.reel_lot, 5000)
-        self.assertFalse(vendor_return._is_material_return())
-        self.assertFalse(line.x_can_print_issue_material_label)
-        with self.assertRaises(UserError):
-            vendor_return.action_print_issue_material_labels()
+        self.assertTrue(self.reel_line.x_can_print_issue_material_label)
 
     def test_untracked_and_unissued_lines_are_excluded(self):
         untracked = self.env['product.product'].create({
@@ -298,19 +196,20 @@ class TestIssueMaterialLabel(TransactionCase):
             'lot_id': self.lot.id,
         })
         lines = self.picking._issue_material_label_lines()
-        self.assertEqual(lines, self.line)
+        self.assertEqual(lines, self.line + self.reel_line)
         self.assertNotIn(untracked_line, lines)
         self.assertNotIn(no_lot_line, lines)
         self.assertNotIn(zero_qty_line, lines)
 
-    def test_receipt_operation_is_out_of_scope(self):
+    def test_receipt_operation_is_eligible(self):
         receipt_type = self.env['stock.picking.type'].search([
             ('code', '=', 'incoming'),
             ('warehouse_id', '=', self.warehouse.id),
         ], limit=1)
+        suppliers = self.env.ref('stock.stock_location_suppliers')
         receipt = self.env['stock.picking'].create({
             'picking_type_id': receipt_type.id,
-            'location_id': self.env.ref('stock.stock_location_suppliers').id,
+            'location_id': suppliers.id,
             'location_dest_id': self.stock_location.id,
             'company_id': self.company.id,
         })
@@ -320,50 +219,34 @@ class TestIssueMaterialLabel(TransactionCase):
             'product_id': self.product.id,
             'product_uom_id': self.product.uom_id.id,
             'quantity': 10,
-            'location_id': self.env.ref('stock.stock_location_suppliers').id,
+            'location_id': suppliers.id,
             'location_dest_id': self.stock_location.id,
             'lot_id': self.lot.id,
+            'lot_name': self.lot.name,
         })
-        self.assertFalse(receipt.can_print_issue_material_labels)
-        self.assertFalse(line.x_can_print_issue_material_label)
-        with self.assertRaises(UserError):
-            receipt.action_print_issue_material_labels()
-        with self.assertRaises(UserError):
-            line.action_print_issue_material_label()
+        self.assertTrue(receipt.x_issue_label_available)
+        self.assertTrue(receipt.can_print_issue_material_labels)
+        self.assertTrue(line.x_can_print_issue_material_label)
+        self.assertEqual(receipt._issue_material_label_lines(), line)
+        action = receipt.action_print_issue_material_labels()
+        self.assertEqual(action['type'], 'ir.actions.report')
+        self.assertTrue(action['close_on_report_download'])
+        zpl = self._render_zpl(line)
+        self.assertEqual(zpl.count('^XA'), 1)
+        self.assertIn('^FD10^FS', zpl)
+        self.assertIn('^FDCAP-001^FS', zpl)
 
-    def test_plain_internal_transfer_is_out_of_scope(self):
-        """Only the documents taking material out of the warehouse print issue
-        labels: a plain internal transfer stays out."""
+    def test_plain_internal_transfer_is_eligible(self):
         if not self.warehouse.int_type_id:
             self.skipTest('The warehouse has no internal transfer type.')
         picking = self._create_picking(self.warehouse.int_type_id)
         line = self._create_line(self.lot, 12, picking)
-        self.assertFalse(picking._is_issue_material_label_picking())
-        self.assertFalse(picking.can_print_issue_material_labels)
-        self.assertFalse(line.x_can_print_issue_material_label)
-        self.assertFalse(picking._issue_material_label_lines())
-        with self.assertRaises(UserError):
-            picking.action_print_issue_material_labels()
-
-    def test_outgoing_delivery_is_eligible(self):
-        if not self.warehouse.out_type_id:
-            self.skipTest('The warehouse has no outgoing delivery type.')
-        customers = self.env.ref('stock.stock_location_customers')
-        picking = self._create_picking(self.warehouse.out_type_id, customers)
-        line = self._create_line(self.lot, 8.5, picking, customers)
+        self.assertTrue(picking._is_issue_material_label_picking())
         self.assertTrue(picking.can_print_issue_material_labels)
         self.assertTrue(line.x_can_print_issue_material_label)
         self.assertEqual(picking._issue_material_label_lines(), line)
-        zpl = self._render_zpl(line)
-        self.assertEqual(zpl.count('^XA'), 1)
-        self.assertIn('^FD8.5^FS', zpl)
-        # the label location is the last segment of the delivery destination
-        # (rendered as a bitmap when the location name is not ASCII)
-        self.assertEqual(
-            line.material_label_location,
-            customers.complete_name.rsplit('/', 1)[-1].strip())
 
-    def test_manufacturing_operation_is_out_of_scope(self):
+    def test_manufacturing_operation_is_eligible(self):
         if not self.warehouse.manu_type_id:
             self.skipTest('The warehouse has no manufacturing operation type.')
         picking = self.env['stock.picking'].create({
@@ -372,15 +255,50 @@ class TestIssueMaterialLabel(TransactionCase):
             'location_dest_id': self.stock_location.id,
             'company_id': self.company.id,
         })
-        self.assertFalse(picking._is_issue_material_label_picking())
-        self.assertFalse(picking.can_print_issue_material_labels)
+        line = self._create_line(self.lot, 4, picking)
+        self.assertTrue(picking.x_issue_label_available)
+        self.assertTrue(picking.can_print_issue_material_labels)
+        self.assertEqual(picking._issue_material_label_lines(), line)
+
+    def test_move_without_picking_is_eligible(self):
+        """Manufacturing components and finished moves open the same operation
+        detail without a stock document: the label is printed from the line."""
+        move = self.env['stock.move'].create({
+            'company_id': self.company.id,
+            'product_id': self.product.id,
+            'product_uom': self.product.uom_id.id,
+            'product_uom_qty': 10,
+            'location_id': self.stock_location.id,
+            'location_dest_id': self.line_side_location.id,
+        })
+        line = self.env['stock.move.line'].create({
+            'move_id': move.id,
+            'company_id': self.company.id,
+            'product_id': self.product.id,
+            'product_uom_id': self.product.uom_id.id,
+            'quantity': 10,
+            'location_id': self.stock_location.id,
+            'location_dest_id': self.line_side_location.id,
+            'lot_id': self.lot.id,
+            'lot_name': self.lot.name,
+        })
+        self.assertTrue(move.x_issue_label_available)
+        self.assertTrue(line.x_can_print_issue_material_label)
+        self.assertEqual(move._issue_material_label_lines(), line)
+        action = move.action_print_issue_material_labels()
+        self.assertEqual(action['type'], 'ir.actions.report')
+        zpl = self._render_zpl(line)
+        self.assertEqual(zpl.count('^XA'), 1)
+        self.assertIn('^FD10^FS', zpl)
 
     def test_cancelled_operation_is_out_of_scope(self):
         picking = self._create_picking(self.issue_type)
-        self._create_line(self.lot, 5, picking)
+        line = self._create_line(self.lot, 5, picking)
         self.assertTrue(picking.can_print_issue_material_labels)
         picking.write({'state': 'cancel'})
+        self.assertFalse(picking.x_issue_label_available)
         self.assertFalse(picking.can_print_issue_material_labels)
+        self.assertFalse(line.x_can_print_issue_material_label)
         with self.assertRaises(UserError):
             picking.action_print_issue_material_labels()
 
@@ -388,18 +306,20 @@ class TestIssueMaterialLabel(TransactionCase):
     # Rendering
     # ------------------------------------------------------------------
     def test_picking_action_renders_one_label_per_line(self):
-        second_line = self._create_line(self.lot, 5.5)
-        self.assertTrue(self.picking.can_print_issue_material_labels)
-        action = self.picking.action_print_issue_material_labels()
+        picking = self._create_picking(self.issue_type)
+        first_line = self._create_line(self.lot, 30, picking)
+        second_line = self._create_line(self.lot, 5.5, picking)
+        self.assertTrue(picking.can_print_issue_material_labels)
+        action = picking.action_print_issue_material_labels()
         self.assertEqual(action['type'], 'ir.actions.report')
         self.assertTrue(action['close_on_report_download'])
 
-        lines = self.picking._issue_material_label_lines()
-        self.assertEqual(lines, self.line + second_line)
+        lines = picking._issue_material_label_lines()
+        self.assertEqual(lines, first_line + second_line)
         zpl = self._render_zpl(lines)
         self.assertEqual(zpl.count('^XA'), 2)
         self.assertEqual(zpl.count('^XZ'), 2)
-        # quantity cell prints the issued quantity, not the batch quantity
+        # quantity cell prints the moved quantity, not the batch quantity
         self.assertEqual(zpl.count('^FD30^FS'), 1)
         self.assertEqual(zpl.count('^FD5.5^FS'), 1)
         self.assertNotIn('^FD100.5^FS', zpl)
@@ -425,13 +345,15 @@ class TestIssueMaterialLabel(TransactionCase):
         self.assertIn('^FD3^FS', zpl)
         self.assertNotIn('^FD100.5^FS', zpl)
 
-    def test_move_dialog_action_skips_reel_lines(self):
+    def test_reel_move_dialog_prints_reel_label(self):
         picking = self._create_picking(self.issue_type)
         move = self._create_move(picking, self.reel_product, 5000)
-        self._create_line(self.reel_lot, 5000, picking, move=move)
-        self.assertFalse(move._issue_material_label_lines())
-        with self.assertRaises(UserError):
-            move.action_print_issue_material_labels()
+        line = self._create_line(self.reel_lot, 5000, picking, move=move)
+        self.assertEqual(move._issue_material_label_lines(), line)
+        zpl = self._render_zpl(line)
+        self.assertEqual(zpl.count('^XA'), 1)
+        self.assertIn('^FD5000^FS', zpl)
+        self.assertIn('^FDCAP-REEL^FS', zpl)
 
     def test_single_line_action_renders_one_label(self):
         action = self.line.action_print_issue_material_label()
@@ -454,14 +376,29 @@ class TestIssueMaterialLabel(TransactionCase):
         self.assertIn('^FD30^FS', payload)
 
     def test_report_skips_ineligible_lines(self):
-        # the report is also bound to stock.move.line (Print menu): a reel
-        # material selected by mistake is skipped, eligible lines still print
-        zpl = self._render_zpl(self.line + self.reel_line)
+        # the report is also bound to stock.move.line (Print menu): a line
+        # with nothing moved selected by mistake is skipped, eligible lines
+        # still print
+        untracked = self.env['product.product'].create({
+            'name': 'Solder Wire',
+            'default_code': 'SOL-001',
+            'is_storable': True,
+        })
+        skipped = self.env['stock.move.line'].create({
+            'picking_id': self.picking.id,
+            'company_id': self.company.id,
+            'product_id': untracked.id,
+            'product_uom_id': untracked.uom_id.id,
+            'quantity': 3,
+            'location_id': self.stock_location.id,
+            'location_dest_id': self.line_side_location.id,
+        })
+        zpl = self._render_zpl(self.line + skipped)
         self.assertEqual(zpl.count('^XA'), 1)
         self.assertIn('^FD30^FS', zpl)
         logs = self.env['sn.label.print.log'].search([
             ('res_model', '=', 'stock.move.line'),
-            ('res_id', 'in', (self.line + self.reel_line).ids),
+            ('res_id', 'in', (self.line + skipped).ids),
         ])
         self.assertEqual(len(logs), 1)
         self.assertEqual(logs.res_id, self.line.id)
@@ -472,8 +409,24 @@ class TestIssueMaterialLabel(TransactionCase):
         self.assertEqual(logs.user_id, self.env.user)
 
     def test_nothing_eligible_raises_user_error(self):
+        untracked = self.env['product.product'].create({
+            'name': 'Solder Wire',
+            'default_code': 'SOL-001',
+            'is_storable': True,
+        })
+        line = self.env['stock.move.line'].create({
+            'picking_id': self.picking.id,
+            'company_id': self.company.id,
+            'product_id': untracked.id,
+            'product_uom_id': untracked.uom_id.id,
+            'quantity': 3,
+            'location_id': self.stock_location.id,
+            'location_dest_id': self.line_side_location.id,
+        })
         with self.assertRaises(UserError):
-            self._render_zpl(self.reel_line)
+            self._render_zpl(line)
+        with self.assertRaises(UserError):
+            line.action_print_issue_material_label()
 
     def test_location_is_the_operation_destination(self):
         self.assertEqual(self.line.material_label_location, 'Line Side')
