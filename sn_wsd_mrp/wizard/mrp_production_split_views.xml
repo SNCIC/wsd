@@ -13,7 +13,6 @@
             </xpath>
             <xpath expr="//field[@name='production_detailed_vals_ids']/list/field[@name='user_id']" position="after">
                 <field name="x_workshop_id"/>
-                <field name="x_production_line_id" domain="[('workshop_id', '=', x_workshop_id)]"/>
                 <field name="date_deadline"/>
             </xpath>
         </field>

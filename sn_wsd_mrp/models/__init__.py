@@ -7,6 +7,7 @@ from . import production_process_doc
 from . import meter_pack
 from . import mrp_production
 from . import mrp_production_mes
+from . import mrp_rework_return
 from . import mrp_workorder
 from . import mes_order
 from . import mes_order_pass_gate

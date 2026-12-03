@@ -2,6 +2,7 @@ from . import finished_goods_sn
 from . import incoming_material_label
 from . import meter_sn_register
 from . import mrp_unbuild
+from . import rework_disassembly_sn
 from . import issue_material_label
 from . import product_product
 from . import product_template

@@ -9,9 +9,10 @@
         <field name="priority">90</field>
         <field name="arch" type="xml">
             <xpath expr="//notebook" position="inside">
-                <page string="电表信息" name="wsd_meter_info">
+                <!-- Temporarily hidden per user request; fields remain on the model. -->
+                <page string="Meter Info" name="wsd_meter_info" invisible="1">
                     <group>
-                        <group string="产品规格">
+                        <group string="Product Specifications">
                             <field name="x_meter_product_type"/>
                             <field name="x_meter_model"/>
                             <field name="x_voltage_spec"/>
@@ -22,7 +23,7 @@
                             <field name="x_parameter_template"/>
                             <field name="x_inspection_standard"/>
                         </group>
-                        <group string="订单与批次">
+                        <group string="Order &amp; Batch">
                             <field name="x_customer_project"/>
                             <field name="x_tender_no"/>
                             <field name="x_contract_no"/>
@@ -30,7 +31,7 @@
                             <field name="x_delivery_batch_no"/>
                         </group>
                     </group>
-                    <group string="工艺开关">
+                    <group string="Process Switches">
                         <group>
                             <field name="x_need_burn_firmware"/>
                             <field name="x_need_initial_calibration"/>

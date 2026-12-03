@@ -66,11 +66,14 @@ class MrpProduction(models.Model):
         copy=True,
         index=True,
         tracking=True,
-        help='Kind of manufacturing order: regular production or rework.',
+        help='Kind of manufacturing order: regular production or rework. '
+             'Switching a draft order to rework clears its BOM components '
+             '(the rework feed is edited by hand); rework orders issue only '
+             'the components added after the switch.',
     )
     x_nameplate_begin = fields.Char(string='Nameplate Begin')
     x_nameplate_end = fields.Char(string='Nameplate End')
-    x_contract_no = fields.Char(string='Contract No')
+    x_contract_no = fields.Char(string='Contract No.')
 
     # Sale information of the replenishment need, read from the sale
     # references forwarded by the replenishment report.
@@ -102,6 +105,61 @@ class MrpProduction(models.Model):
         help='Asset number the customer assigned to the equipment of the '
              'source sales orders.',
     )
+
+    @api.depends(
+        'company_id', 'bom_id', 'product_id', 'product_qty', 'product_uom_id',
+        'location_src_id', 'never_product_template_attribute_value_ids',
+        'x_order_type',
+    )
+    def _compute_move_raw_ids(self):
+        rework_drafts = self.filtered(
+            lambda p: p.state == 'draft' and p.x_order_type == 'rework'
+        )
+        regular = self - rework_drafts
+        if regular:
+            super(MrpProduction, regular)._compute_move_raw_ids()
+        if not rework_drafts or self.env.context.get('skip_compute_move_raw_ids'):
+            return
+        for production in rework_drafts:
+            # 返工草稿单不按 BOM 展开组件：剔除 BOM 带出的组件行，保留手工
+            # 新增的返工领料行，后续改数量/库位不会再把原 BOM 重新塞回。
+            bom_moves = production.move_raw_ids.filtered(lambda m: m.bom_line_id)
+            if bom_moves:
+                production.move_raw_ids = [Command.delete(m.id) for m in bom_moves]
+
+    @api.onchange('x_order_type')
+    def _onchange_x_order_type_clear_components(self):
+        for production in self:
+            if production.state == 'draft' and production.x_order_type == 'rework':
+                if production.move_raw_ids:
+                    production.move_raw_ids = [
+                        Command.delete(move.id) for move in production.move_raw_ids
+                    ]
+
+    def write(self, vals):
+        if 'x_order_type' in vals:
+            locked = self.filtered(
+                lambda p: p.state != 'draft' and p.x_order_type != vals['x_order_type']
+            )
+            if locked:
+                raise UserError(_(
+                    'Order type can only be changed while the manufacturing '
+                    'order is in draft state.'
+                ))
+        switching_to_rework = self.env['mrp.production']
+        if vals.get('x_order_type') == 'rework' and 'move_raw_ids' not in vals:
+            switching_to_rework = self.filtered(
+                lambda p: p.state == 'draft' and p.x_order_type != 'rework'
+            )
+        res = super().write(vals)
+        if switching_to_rework:
+            # 后端直写切返工（未走 UI onchange）时同步清空原有草稿组件行
+            moves_to_clear = switching_to_rework.move_raw_ids.filtered(
+                lambda m: m.state == 'draft'
+            )
+            if moves_to_clear:
+                moves_to_clear.unlink()
+        return res
 
     @api.onchange('product_id')
     def _onchange_x_route_id_from_drawing_no(self):
@@ -176,7 +234,6 @@ class MrpProduction(models.Model):
     x_inspection_standard = fields.Char(string='Inspection Standard')
     x_customer_project = fields.Char(string='Customer Project')
     x_tender_no = fields.Char(string='Tender No.')
-    x_contract_no = fields.Char(string='Contract No.')
     x_production_batch_no = fields.Char(string='Production Batch No.')
     x_delivery_batch_no = fields.Char(string='Delivery Batch No.')
     x_need_burn_firmware = fields.Boolean(string='Need Firmware Burning', default=True)

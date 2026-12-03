@@ -78,3 +78,5 @@ access_stock_move_line_mes_user,stock.move.line mes user,stock.model_stock_move_
 access_stock_picking_type_mes_user,stock.picking.type mes user,stock.model_stock_picking_type,mrp.group_mrp_user,1,0,0,0
 access_stock_warehouse_mes_user,stock.warehouse mes user,stock.model_stock_warehouse,mrp.group_mrp_user,1,0,0,0
 access_sn_wsd_line_side_stock_user,sn.wsd.line.side.stock user,model_sn_wsd_line_side_stock,mrp.group_mrp_user,1,0,0,0
+access_sn_wsd_rework_disassembly_return_wizard_user,sn.wsd.rework.disassembly.return.wizard user,model_sn_wsd_rework_disassembly_return_wizard,mrp.group_mrp_user,1,1,1,1
+access_sn_wsd_rework_disassembly_return_wizard_line_user,sn.wsd.rework.disassembly.return.wizard.line user,model_sn_wsd_rework_disassembly_return_wizard_line,mrp.group_mrp_user,1,1,1,1

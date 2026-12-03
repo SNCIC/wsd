@@ -201,19 +201,29 @@
             </xpath>
             <xpath expr="//group[@name='group_extra_info']/field[@name='user_id']" position="after">
                 <field name="x_workshop_id"/>
-                <field name="x_order_type"/>
+                <field name="x_order_type" readonly="state != 'draft'"/>
                 <field name="x_mes_schedule_state" widget="badge"
                        decoration-danger="x_mes_schedule_state == 'unplanned'"
                        decoration-warning="x_mes_schedule_state == 'partial'"
                        decoration-success="x_mes_schedule_state == 'planned'"/>
-                <field name="x_nameplate_begin" />
-                <field name="x_nameplate_end" />
+                <label for="x_nameplate_begin" string="Nameplate Range"/>
+                <div class="o_row o_sn_wsd_range_row">
+                    <field name="x_nameplate_begin" nolabel="1" placeholder="Start"/>
+                    <span class="o_sn_wsd_range_sep">~</span>
+                    <field name="x_nameplate_end" nolabel="1" placeholder="End"/>
+                </div>
                 <field name="x_contract_no" />
                 <!-- SN segment (mo-sn-segment): planner-side, one optional
                      pair of bounds; not related to the nameplate range -->
-                <field name="x_sn_segment_start"/>
-                <field name="x_sn_segment_end"/>
-                <field name="x_sn_segment_length"/>
+                <label for="x_sn_segment_start" string="SN Segment"/>
+                <div class="o_row o_sn_wsd_range_row">
+                    <field name="x_sn_segment_start" nolabel="1" placeholder="Start"/>
+                    <span class="o_sn_wsd_range_sep">~</span>
+                    <field name="x_sn_segment_end" nolabel="1" placeholder="End"/>
+                    <span class="o_sn_wsd_range_len" invisible="not x_sn_segment_length">
+                        (<field name="x_sn_segment_length" nolabel="1"/>)
+                    </span>
+                </div>
             </xpath>
             <xpath expr="//div[@name='bom_div']" position="after">
                 <field name="x_route_id" groups="mrp.group_mrp_routings"/>

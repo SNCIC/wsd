@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sn_wsd_rework_disassembly_return_wizard_form" model="ir.ui.view">
+        <field name="name">sn.wsd.rework.disassembly.return.wizard.form</field>
+        <field name="model">sn.wsd.rework.disassembly.return.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Disassembly Return">
+                <group>
+                    <group>
+                        <field name="production_id" readonly="1"/>
+                        <field name="company_id" invisible="1"/>
+                    </group>
+                    <group>
+                        <field name="location_dest_id"/>
+                    </group>
+                </group>
+                <field name="line_ids" nolabel="1">
+                    <list editable="bottom">
+                        <field name="company_id" column_invisible="1"/>
+                        <field name="product_tracking" column_invisible="1"/>
+                        <field name="product_id"/>
+                        <field name="quantity"/>
+                        <field name="product_uom_id" groups="uom.group_uom"/>
+                        <field name="lot_name"
+                               readonly="product_tracking == 'none'"
+                               placeholder="Leave empty to auto-generate"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_confirm" type="object"
+                            string="Confirm Return" class="btn-primary" data-hotkey="q"/>
+                    <button string="Discard" special="cancel"
+                            class="btn-secondary" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_mrp_production_form_disassembly_return" model="ir.ui.view">
+        <field name="name">mrp.production.form.disassembly.return.sn.wsd.mrp</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_open_disassembly_return_wizard" type="object"
+                        string="Disassembly Return" class="btn-primary"
+                        invisible="x_order_type != 'rework' or state != 'done'"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_disassembly_returns" type="object"
+                        class="oe_stat_button" icon="fa-undo"
+                        invisible="not x_disassembly_return_count">
+                    <field name="x_disassembly_return_count" widget="statinfo"
+                           string="Disassembly Returns"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_stock_picking_form_disassembly_production" model="ir.ui.view">
+        <field name="name">stock.picking.form.disassembly.production.sn.wsd.mrp</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_disassembly_production" type="object"
+                        class="oe_stat_button" icon="fa-wrench"
+                        invisible="not x_disassembly_production_id">
+                    <field name="x_disassembly_production_id" widget="statinfo"
+                           string="Rework Manufacturing Order"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

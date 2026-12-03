@@ -700,6 +700,7 @@ msgstr "物料"
 #. module: sn_wsd_stock
 #. odoo-python
 #: code:addons/sn_wsd_stock/models/finished_goods_sn.py:0
+#: code:addons/sn_wsd_stock/models/rework_disassembly_sn.py:0
 msgid ""
 "Product %(product)s must have an internal reference to generate its "
 "material SN."
@@ -1076,12 +1077,14 @@ msgstr "物料标签 %s 已打印，不能再修改数量。"
 #. module: sn_wsd_stock
 #. odoo-python
 #: code:addons/sn_wsd_stock/wizard/incoming_material_label_wizard.py:0
+#: code:addons/sn_wsd_stock/models/rework_disassembly_sn.py:0
 msgid "The material serial sequence is not configured."
 msgstr "物料序列号序列未配置。"
 
 #. module: sn_wsd_stock
 #. odoo-python
 #: code:addons/sn_wsd_stock/wizard/incoming_material_label_wizard.py:0
+#: code:addons/sn_wsd_stock/models/rework_disassembly_sn.py:0
 msgid "The material SN already exists: %s"
 msgstr "物料 SN 已存在：%s"
 
@@ -2286,3 +2289,8 @@ msgstr "输入中存在重复表SN：%s"
 #: code:addons/sn_wsd_stock/models/meter_sn_register.py:0
 msgid "Only %(remaining)s unit(s) left to register on %(move)s."
 msgstr "%(move)s 仅剩 %(remaining)s 台可登记。"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields.selection,name:sn_wsd_stock.selection__stock_move__sn_operation_kind__mes_disassembly_return
+msgid "Disassembly Return"
+msgstr "拆卸退料"

@@ -1072,6 +1072,8 @@ msgstr "通信测试"
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_serial_wip__company_id
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_substitute_rule__company_id
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_process_section__company_id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_rework_disassembly_return_wizard__company_id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_rework_disassembly_return_wizard_line__company_id
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_production_process_doc_type_search
 msgid "Company"
 msgstr "公司"
@@ -1607,6 +1609,7 @@ msgstr "DIP插件"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_wsd_mes_pick_wizard_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_wsd_mes_return_wizard_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_wsd_mes_schedule_wizard_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_wsd_rework_disassembly_return_wizard_form
 msgid "Discard"
 msgstr "取消"
 
@@ -5449,6 +5452,7 @@ msgstr "质量追溯"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_mrp_workorder_form_sn_wsd_mrp
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_mes_schedule_wizard__qty
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_mes_pick_wizard_line__qty
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_rework_disassembly_return_wizard_line__quantity
 #: code:addons/sn_wsd_mrp/report/mes_issue_prn.py:0
 msgid "Quantity"
 msgstr "数量"
@@ -7620,6 +7624,7 @@ msgstr "解绑"
 #. module: sn_wsd_mrp
 #. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_mes_pick_wizard_line__product_uom_id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_rework_disassembly_return_wizard_line__product_uom_id
 #: code:addons/sn_wsd_mrp/report/mes_issue_prn.py:0
 msgid "Unit"
 msgstr "单位"
@@ -9536,6 +9541,7 @@ msgstr "空闲数量"
 
 #. module: sn_wsd_mrp
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_line_side_stock__lot_id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_rework_disassembly_return_wizard_line__lot_name
 msgid "Lot/Serial Number"
 msgstr "批次/序列号"
 
@@ -9589,6 +9595,46 @@ msgid "Regular Production"
 msgstr "常规生产"
 
 #. module: sn_wsd_mrp
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_mrp_production_form_sn_wsd_mrp
+msgid "Nameplate Range"
+msgstr "铭牌号段"
+
+#. module: sn_wsd_mrp
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_mrp_production_form_sn_wsd_mrp
+msgid "SN Segment"
+msgstr "SN 号段"
+
+#. module: sn_wsd_mrp
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_mrp_production_form_sn_wsd_mrp
+msgid "Start"
+msgstr "起始"
+
+#. module: sn_wsd_mrp
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_mrp_production_form_sn_wsd_mrp
+msgid "End"
+msgstr "结束"
+
+#. module: sn_wsd_mrp
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_mrp_production_form_meter_info
+msgid "Meter Info"
+msgstr "电表信息"
+
+#. module: sn_wsd_mrp
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_mrp_production_form_meter_info
+msgid "Product Specifications"
+msgstr "产品规格"
+
+#. module: sn_wsd_mrp
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_mrp_production_form_meter_info
+msgid "Order & Batch"
+msgstr "订单与批次"
+
+#. module: sn_wsd_mrp
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_mrp_production_form_meter_info
+msgid "Process Switches"
+msgstr "工艺开关"
+
+#. module: sn_wsd_mrp
 #: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__mrp_production__x_order_type__rework
 msgid "Rework Order"
 msgstr "返工"
@@ -9596,5 +9642,190 @@ msgstr "返工"
 #. module: sn_wsd_mrp
 #: model:ir.model.fields,help:sn_wsd_mrp.field_mrp_production__x_order_type
 msgid ""
-"Kind of manufacturing order: regular production or rework."
-msgstr "制造订单类型：常规生产或返工。"
+"Kind of manufacturing order: regular production or rework. Switching a draft "
+"order to rework clears its BOM components (the rework feed is edited by "
+"hand); rework orders issue only the components added after the switch."
+msgstr "制造订单类型：常规生产或返工。草稿单切换为返工会清空原 BOM 组件（返工领料改为手工编辑）；返工单只发切换后手工新增的组件。"
+
+#. module: sn_wsd_mrp
+#. odoo-python
+#: code:addons/sn_wsd_mrp/models/mrp_production.py:0
+msgid ""
+"Order type can only be changed while the manufacturing "
+"order is in draft state."
+msgstr "只有草稿状态的制造订单才能修改订单类型。"
+
+#. module: sn_wsd_mrp
+#. odoo-python
+#: code:addons/sn_wsd_mrp/models/mrp_rework_return.py:0
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_mrp_production__x_disassembly_return_ids
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_mrp_production_form_disassembly_return
+msgid "Disassembly Returns"
+msgstr "拆卸退料单"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_mrp_production__x_disassembly_return_count
+msgid "Disassembly Returns Count"
+msgstr "拆卸退料单数"
+
+#. module: sn_wsd_mrp
+#. odoo-python
+#: code:addons/sn_wsd_mrp/models/mrp_rework_return.py:0
+#: code:addons/sn_wsd_mrp/wizard/rework_disassembly_return_wizard.py:0
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_mrp_production_form_disassembly_return
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_wsd_rework_disassembly_return_wizard_form
+msgid "Disassembly Return"
+msgstr "拆卸退料"
+
+#. module: sn_wsd_mrp
+#. odoo-python
+#: code:addons/sn_wsd_mrp/models/mrp_rework_return.py:0
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_stock_picking__x_disassembly_production_id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_rework_disassembly_return_wizard__production_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_stock_picking_form_disassembly_production
+msgid "Rework Manufacturing Order"
+msgstr "返工制造订单"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_stock_warehouse__picking_type_disassembly_return_id
+msgid "Disassembly Return Operation"
+msgstr "拆卸退料作业类型"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,help:sn_wsd_mrp.field_stock_warehouse__picking_type_disassembly_return_id
+msgid ""
+"Internal operation type used to return components disassembled "
+"during rework from production back to stock; created on first use."
+msgstr "返工拆卸的组件从生产退回库存所用的内部作业类型；首次使用时创建。"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,help:sn_wsd_mrp.field_stock_picking__x_disassembly_production_id
+msgid ""
+"Rework manufacturing order from which the disassembled "
+"components were returned."
+msgstr "所退拆卸组件来源的返工制造订单。"
+
+#. module: sn_wsd_mrp
+#. odoo-python
+#: code:addons/sn_wsd_mrp/models/mrp_rework_return.py:0
+#: code:addons/sn_wsd_mrp/wizard/rework_disassembly_return_wizard.py:0
+msgid ""
+"Disassembly return is only available for rework orders."
+msgstr "拆卸退料仅适用于返工订单。"
+
+#. module: sn_wsd_mrp
+#. odoo-python
+#: code:addons/sn_wsd_mrp/models/mrp_rework_return.py:0
+#: code:addons/sn_wsd_mrp/wizard/rework_disassembly_return_wizard.py:0
+msgid ""
+"Disassembly return is only available after the manufacturing "
+"order is done."
+msgstr "拆卸退料仅在制造订单完工后可用。"
+
+#. module: sn_wsd_mrp
+#. odoo-python
+#: code:addons/sn_wsd_mrp/models/mrp_rework_return.py:0
+msgid "Minted material SN(s) for disassembly return: %s"
+msgstr "为拆卸退料新发物料SN：%s"
+
+#. module: sn_wsd_mrp
+#. odoo-python
+#: code:addons/sn_wsd_mrp/models/mrp_rework_return.py:0
+msgid ""
+"Serial-tracked product %(product)s requires a "
+"whole number quantity for disassembly return."
+msgstr "按序列号跟踪的物料 %(product)s 拆卸退料数量必须为整数。"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_rework_disassembly_return_wizard__location_dest_id
+msgid "Destination Location"
+msgstr "目标库位"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,help:sn_wsd_mrp.field_sn_wsd_rework_disassembly_return_wizard__location_dest_id
+msgid "Warehouse stock location receiving the disassembled materials."
+msgstr "接收拆卸物料的仓库库存库位。"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_rework_disassembly_return_wizard__line_ids
+msgid "Disassembled Materials"
+msgstr "拆卸物料"
+
+#. module: sn_wsd_mrp
+#. odoo-python
+#: code:addons/sn_wsd_mrp/wizard/rework_disassembly_return_wizard.py:0
+msgid ""
+"Destination location must be an internal stock location."
+msgstr "目标库位必须是内部库存库位。"
+
+#. module: sn_wsd_mrp
+#. odoo-python
+#: code:addons/sn_wsd_mrp/wizard/rework_disassembly_return_wizard.py:0
+msgid "Add at least one disassembled material line."
+msgstr "请至少添加一行拆卸物料。"
+
+#. module: sn_wsd_mrp
+#. odoo-python
+#: code:addons/sn_wsd_mrp/wizard/rework_disassembly_return_wizard.py:0
+msgid ""
+"Return quantity must be greater than zero for %(product)s."
+msgstr "物料 %(product)s 的退料数量必须大于零。"
+
+#. module: sn_wsd_mrp
+#. odoo-python
+#: code:addons/sn_wsd_mrp/wizard/rework_disassembly_return_wizard.py:0
+msgid ""
+"Serial-tracked product %(product)s requires a whole "
+"number quantity."
+msgstr "按序列号跟踪的物料 %(product)s 数量必须为整数。"
+
+#. module: sn_wsd_mrp
+#. odoo-python
+#: code:addons/sn_wsd_mrp/wizard/rework_disassembly_return_wizard.py:0
+msgid ""
+"Quantity must be 1 when specifying a serial number "
+"for %(product)s. Leave it empty to auto-generate one "
+"SN per unit."
+msgstr "为物料 %(product)s 指定序列号时数量必须为 1。留空则每台自动生成一个SN。"
+
+#. module: sn_wsd_mrp
+#. odoo-python
+#: code:addons/sn_wsd_mrp/wizard/rework_disassembly_return_wizard.py:0
+msgid "No warehouse found for company %(company)s."
+msgstr "未找到公司 %(company)s 对应的仓库。"
+
+#. module: sn_wsd_mrp
+#. odoo-python
+#: code:addons/sn_wsd_mrp/wizard/rework_disassembly_return_wizard.py:0
+msgid ""
+"No production location configured for %(order)s."
+msgstr "制造订单 %(order)s 未配置生产库位。"
+
+#. module: sn_wsd_mrp
+#. odoo-python
+#: code:addons/sn_wsd_mrp/wizard/rework_disassembly_return_wizard.py:0
+msgid ""
+"Created disassembly return %(picking)s for %(count)s line(s)."
+msgstr "已创建拆卸退料单 %(picking)s，共 %(count)s 行。"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_rework_disassembly_return_wizard_line__product_id
+msgid "Disassembled Material"
+msgstr "拆卸物料"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,help:sn_wsd_mrp.field_sn_wsd_rework_disassembly_return_wizard_line__lot_name
+msgid ""
+"Enter an existing or new lot/SN, or leave empty to auto-generate "
+"a material SN upon validation."
+msgstr "填写已有或新的批次/序列号，留空则验证时自动生成物料SN。"
+
+#. module: sn_wsd_mrp
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_wsd_rework_disassembly_return_wizard_form
+msgid "Confirm Return"
+msgstr "确认退料"
+
+#. module: sn_wsd_mrp
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_wsd_rework_disassembly_return_wizard_form
+msgid "Leave empty to auto-generate"
+msgstr "留空则自动生成"

@@ -31,6 +31,7 @@
         'wizard/batch_pass_wizard_views.xml',
         'wizard/process_doc_quick_entry_wizard_views.xml',
         'wizard/process_doc_copy_wizard_views.xml',
+        'wizard/rework_disassembly_return_wizard_views.xml',
         'views/batch_pass_log_views.xml',
         'views/mrp_production_views.xml',
         'views/mrp_production_meter_info_views.xml',  # LOCAL PATCH #8

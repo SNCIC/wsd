@@ -34,6 +34,7 @@ SN_OPERATION_KINDS = [
     ('sam', 'Stock After Manufacturing'),
     ('mes_issue', 'Material Issue'),
     ('mes_return', 'Material Return'),
+    ('mes_disassembly_return', 'Disassembly Return'),
     ('mes_over_pick', 'Material Over-pick'),
     ('mes_fg_receipt', 'Finished Goods Receipt'),
 ]
@@ -337,6 +338,7 @@ class StockMove(models.Model):
         'picking_type_id.warehouse_id.sam_type_id',
         'picking_type_id.warehouse_id.picking_type_issue_id',
         'picking_type_id.warehouse_id.picking_type_return_id',
+        'picking_type_id.warehouse_id.picking_type_disassembly_return_id',
         'picking_type_id.warehouse_id.picking_type_over_pick_id',
         'picking_type_id.warehouse_id.picking_type_receipt_id',
         'is_inventory',
@@ -407,6 +409,7 @@ class StockMove(models.Model):
             (warehouse.sam_type_id, 'sam'),
             (warehouse.picking_type_issue_id, 'mes_issue'),
             (warehouse.picking_type_return_id, 'mes_return'),
+            (warehouse.picking_type_disassembly_return_id, 'mes_disassembly_return'),
             (warehouse.picking_type_over_pick_id, 'mes_over_pick'),
             (warehouse.picking_type_receipt_id, 'mes_fg_receipt'),
         )

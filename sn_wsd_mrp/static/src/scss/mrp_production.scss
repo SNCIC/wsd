@@ -9,3 +9,37 @@
         white-space: nowrap;
     }
 }
+
+.o_sn_wsd_range_row {
+    align-items: center;
+    gap: 6px;
+
+    > .o_field_widget {
+        flex: 1 1 0;
+        min-width: 0;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+    input.o_input,
+    .o_field_char > span {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .o_sn_wsd_range_sep {
+        flex: 0 0 auto;
+        color: var(--o-gray-600, #6c757d);
+        user-select: none;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+    .o_sn_wsd_range_len {
+        flex: 0 0 auto;
+        color: var(--o-gray-600, #6c757d);
+        font-size: 0.85em;
+        white-space: nowrap;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+}
