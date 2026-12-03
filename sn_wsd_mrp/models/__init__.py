@@ -20,6 +20,7 @@ from . import stock_rule
 from . import stock_move
 from . import stock_orderpoint
 from . import replenishment_demand
+from . import mrp_plan
 from . import stock_lot
 from . import stock_package
 from . import process_section

@@ -80,3 +80,10 @@ access_stock_warehouse_mes_user,stock.warehouse mes user,stock.model_stock_wareh
 access_sn_wsd_line_side_stock_user,sn.wsd.line.side.stock user,model_sn_wsd_line_side_stock,mrp.group_mrp_user,1,0,0,0
 access_sn_replenishment_demand_user,sn.replenishment.demand user,model_sn_replenishment_demand,stock.group_stock_user,1,0,0,0
 access_sn_replenishment_demand_manager,sn.replenishment.demand manager,model_sn_replenishment_demand,stock.group_stock_manager,1,1,1,1
+access_sn_mrp_run_user,sn.mrp.run user,model_sn_mrp_run,stock.group_stock_user,1,0,0,0
+access_sn_mrp_run_manager,sn.mrp.run manager,model_sn_mrp_run,stock.group_stock_manager,1,1,1,1
+access_sn_mrp_plan_user,sn.mrp.plan user,model_sn_mrp_plan,stock.group_stock_user,1,0,0,0
+access_sn_mrp_plan_manager,sn.mrp.plan manager,model_sn_mrp_plan,stock.group_stock_manager,1,1,1,1
+access_sn_mrp_plan_line_user,sn.mrp.plan.line user,model_sn_mrp_plan_line,stock.group_stock_user,1,0,0,0
+access_sn_mrp_plan_line_manager,sn.mrp.plan.line manager,model_sn_mrp_plan_line,stock.group_stock_manager,1,1,1,1
+access_sn_mrp_compute_wizard_manager,sn.mrp.compute.wizard manager,model_sn_mrp_compute_wizard,stock.group_stock_manager,1,1,1,1
