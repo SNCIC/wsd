@@ -5016,3 +5016,11 @@ msgstr "物料名称"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_process_route__x_material_spec
 msgid "Specification"
 msgstr "规格型号"
+
+#. module: sn_wsd_kingdee
+msgid "the account route %(route)s belongs to material %(material)s"
+msgstr "金蝶路线 %(route)s 属于物料 %(material)s，与本图号不符"
+
+#. module: sn_wsd_kingdee
+msgid "a route that serves several drawings must exist in Kingdee before it is pushed"
+msgstr "一条服务多个图号的路线必须先在金蝶建好，才能回写"

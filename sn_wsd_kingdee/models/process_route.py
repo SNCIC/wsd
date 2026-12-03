@@ -514,21 +514,22 @@ class SnWsdProcessRoute(models.Model):
             for binding in unique.values():
                 try:
                     with self.env.cr.savepoint():
-                        number = binding.kingdee_route_number
+                        # One route, one account route: the number is the route code.
+                        number = (route.code if re.match(
+                            r"^RT\d+$", (route.code or "").strip()) else "")
+                        if not number:
+                            number = (binding.kingdee_route_number or "").strip()
                         header = route._kingdee_route_header(client, number) if number else {}
                         holder = (header.get("FMATERIALID.FNumber") or "").strip()
                         if holder and holder != (binding.x_drawing_no or "").strip():
-                            # The number on the binding belongs to another material: an
-                            # account route is one material's, so this drawing needs its
-                            # own. It is looked up, or created below.
-                            own = route._kingdee_account_route_number(
-                                client, binding.x_drawing_no)
-                            if own and own != number:
-                                number = own
-                                binding.write({"kingdee_route_number": own})
-                                header = route._kingdee_route_header(client, own)
-                            else:
-                                number, header = "", {}
+                            # The account route belongs to another material: the binding
+                            # is wrong, and saving would rewrite somebody else's route.
+                            skipped += 1
+                            errors.append("%s / %s: %s" % (
+                                route.code, binding.x_drawing_no, _(
+                                    "the account route %(route)s belongs to material "
+                                    "%(material)s") % {"route": number, "material": holder}))
+                            continue
                         if (header.get("FDocumentStatus") or "").strip() in ("C", "D"):
                             # An audited route cannot be changed through the API: the
                             # account links it to a workflow instance and refuses the
@@ -553,11 +554,15 @@ class SnWsdProcessRoute(models.Model):
                                 binding.write({"kingdee_route_number": number})
                                 header = route._kingdee_route_header(client, number)
                         if not number:
-                            # The account has no route for the drawing: create one, but
-                            # only for a material it holds and builds. The form drops
-                            # FMATERIALID silently for a purchased item, and an audited
-                            # route cannot be un-audited through the API any more, so the
-                            # material class is checked before the save.
+                            # The account has no route for it: create one, but only when
+                            # the route is one material's (a generic route is created in
+                            # the account, not here) and the account builds it.
+                            if len(bindings) != 1:
+                                skipped += 1
+                                errors.append("%s: %s" % (route.code, _(
+                                    "a route that serves several drawings must exist in "
+                                    "Kingdee before it is pushed")))
+                                continue
                             erp_class = route._kingdee_material_class(
                                 client, binding.x_drawing_no)
                             if erp_class is None:
