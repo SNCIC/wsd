@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.tools import float_compare
 
 from .constants import SIDE_LABELS, SIDE_SELECTION, STANDARD_SN_RE
 
@@ -2367,6 +2368,36 @@ class MesOrder(models.Model):
             row[0].removal_date or fields.Date.today(), row[0].id))
         return rows
 
+    def _mes_warehouse_available(self, product, location):
+        """源库位的可用量，**排除车间线边**（线边可能挂在库存库位下）。
+
+        线边库位在线上通常与 WH/Stock 平级，此时 child_of 本来就算不到它；
+        但历史配置里仍有车间把线边挂在 WH/Stock 之下，原生 child_of 会把
+        线边余量算成“仓库可用量”，导致：领料单直接从线边捡料、验证前重算
+        划归时也判不出缺口。这里按库位逐条累加，跳过线边本身及其子库位。
+        """
+        line_sides = self.env['sn.mrp.workshop'].search([]).mapped(
+            'component_location_id') | self.env['sn.mrp.workshop'].search(
+                []).mapped('finished_product_location_id')
+        line_sides = line_sides.filtered(lambda loc: loc)
+        groups = self.env['stock.quant']._read_group(
+            [
+                ('product_id', '=', product.id),
+                ('location_id', 'child_of', location.id),
+                ('quantity', '>', 0),
+            ],
+            groupby=['location_id'],
+            aggregates=['quantity:sum', 'reserved_quantity:sum'],
+        )
+        available = 0.0
+        for loc, quantity, reserved in groups:
+            if any(loc == line_side
+                   or loc.parent_path.startswith(line_side.parent_path)
+                   for line_side in line_sides):
+                continue
+            available += (quantity or 0.0) - (reserved or 0.0)
+        return available
+
     def _mes_claim_plan(self, product, location, need_base, allocated, out):
         """把 ``need_base``（产品基本单位）尽量从线边空闲量分配出去。
 
@@ -3129,8 +3160,124 @@ class StockPickingMesOrder(models.Model):
             'res_id': self.x_mes_order_id.id,
         }
 
+    def _mes_reclaim_shortage(self):
+        """Move the warehouse shortfall of a requisition onto line-side claims.
+
+        A requisition is a snapshot of the moment it was created: the upstream
+        order often finishes its receipt a few minutes later, so the picking was
+        built with a "take it from the warehouse" line while the material is now
+        sitting in the free line-side stock. Validating such a picking can only
+        fail with a shortage, and the shop floor ends up pushing the material
+        back into stock to feed it (pick-validate-reclaim).
+
+        Before validation, recompute the split: only the quantity the source
+        location really cannot cover is converted into a line-side claim (no
+        stock moves, only ownership). The warehouse line shrinks accordingly.
+        When the whole picking ends up claimed, it is cancelled and its units
+        are booked as claimed units, exactly like the pure-claim path of
+        ``action_generate_picking``.
+
+        :return: recordset of pickings cancelled because they became claim-only.
+        """
+        cancelled = self.browse()
+        ClaimLine = self.env['sn.wsd.mes.pick.claim.line']
+        for picking in self.filtered(lambda p: p.state not in ('done', 'cancel')):
+            order = picking.x_mes_order_id
+            warehouse = picking.picking_type_id.warehouse_id
+            if not order or not warehouse or order.state in ('done', 'cancelled'):
+                continue
+            if picking.picking_type_id != warehouse.picking_type_issue_id:
+                continue
+            line_side = order._mes_line_side_location()
+            if not line_side:
+                continue
+            mo_moves = order.production_id.move_raw_ids.filtered(
+                lambda m: m.state not in ('done', 'cancel'))
+            # Claims already on this picking hold their share of the free
+            # line-side stock, so a retried validation never claims twice.
+            allocated = {
+                (line.product_id.id, line.lot_id.id or 0): line.quantity
+                for line in picking.x_claim_line_ids}
+            claims = []
+            for move in picking.move_ids.filtered(
+                    lambda m: m.state not in ('done', 'cancel')):
+                # A line already scanned/picked by hand is a human decision.
+                if move.picked:
+                    continue
+                if not mo_moves.filtered(
+                        lambda m: m.product_id == move.product_id):
+                    continue
+                rounding = move.product_uom.rounding
+                missing = move.product_uom_qty - move.quantity
+                if float_compare(missing, 0.0, precision_rounding=rounding) <= 0:
+                    continue
+                missing_base = move.product_uom._compute_quantity(
+                    missing, move.product_id.uom_id)
+                available = order._mes_warehouse_available(
+                    move.product_id, move.location_id)
+                short_base = missing_base - available
+                if short_base <= 0.0001:
+                    continue
+                plan = []
+                taken = order._mes_claim_plan(
+                    move.product_id, line_side, short_base, allocated, plan)
+                if taken <= 0.0001:
+                    continue
+                claims.extend(plan)
+                taken_uom = move.product_id.uom_id._compute_quantity(
+                    taken, move.product_uom)
+                move.product_uom_qty = max(
+                    move.quantity, move.product_uom_qty - taken_uom)
+                if (float_compare(move.product_uom_qty, 0.0,
+                                  precision_rounding=rounding) <= 0
+                        and float_compare(move.quantity, 0.0,
+                                          precision_rounding=rounding) <= 0):
+                    move._do_unreserve()
+                    move.unlink()
+            if claims:
+                lines = ClaimLine.create([{
+                    'picking_id': picking.id,
+                    'mes_order_id': order.id,
+                    'product_id': product.id,
+                    'product_uom_id': uom.id,
+                    'lot_id': lot.id or False,
+                    'quantity': qty,
+                    'location_id': location.id,
+                    'company_id': order.company_id.id,
+                } for product, uom, lot, qty, location in claims])
+                order.message_post(body=_(
+                    'Requisition %(picking)s could not be covered by the '
+                    'warehouse: the shortfall was claimed from the free '
+                    'line-side stock of %(location)s at validation time.',
+                    picking=picking.display_name,
+                    location=line_side.display_name))
+            # The warehouse may have received the goods while the picking was
+            # waiting: re-run availability so the remaining lines can ship.
+            leftover = picking.move_ids.filtered(
+                lambda m: m.state not in ('done', 'cancel') and not m.picked)
+            if leftover:
+                leftover._action_assign()
+            if not picking.move_ids:
+                # Become a pure claim, exactly like action_generate_picking:
+                # cancel the empty picking, book the units as claimed units and
+                # reserve the claim now (the done hook will not run on it).
+                units = picking.x_mes_order_qty or 0.0
+                if units:
+                    order.x_line_side_claim_qty = (
+                        order.x_line_side_claim_qty or 0.0) + units
+                picking.x_claim_line_ids._mes_claim_reserve()
+                picking.action_cancel()
+                cancelled |= picking
+        return cancelled
+
     def button_validate(self):
-        res = super().button_validate()
+        # pick-validate-reclaim: a requisition built before the upstream receipt
+        # reached the line side would fail on a shortage the warehouse cannot
+        # cover. Re-split it against the current line-side free stock first.
+        reclaimed = self._mes_reclaim_shortage()
+        targets = self - reclaimed
+        res = super(StockPickingMesOrder, targets).button_validate() \
+            if targets else True
         # single-point released -> picked transition; _update_pick_state
         # itself skips orders that are no longer released (cancelled etc.)
         self.mapped('x_mes_order_id')._update_pick_state()

@@ -5652,6 +5652,15 @@ msgid "Replenishment Purchase Orders"
 msgstr "补货采购订单"
 
 #. module: sn_wsd_mrp
+#. odoo-python
+#: code:addons/sn_wsd_mrp/models/mes_order.py:0
+msgid ""
+"Requisition %(picking)s could not be covered by the warehouse: the shortfall "
+"was claimed from the free line-side stock of %(location)s at validation time."
+msgstr ""
+"领料单 %(picking)s 的缺口在仓库无法满足，验证时已按线边库位 %(location)s 的空闲量划归。"
+
+#. module: sn_wsd_mrp
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_mes_order_route_operation__report_ids
 msgid "Report"
 msgstr "报工"
