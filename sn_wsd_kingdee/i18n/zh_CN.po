@@ -4977,3 +4977,7 @@ msgstr "该物料不在本公司的金蝶账套中"
 #. module: sn_wsd_kingdee
 msgid "Push process routes to Kingdee: %(sent)s account route(s) saved (%(created)s created), %(skipped)s skipped, %(failed)s failed."
 msgstr "回写工艺路线：已保存 %(sent)s 条金蝶路线（新建 %(created)s 条），跳过 %(skipped)s 条，失败 %(failed)s 条。"
+
+#. module: sn_wsd_kingdee
+msgid "the account has no route for this drawing: create it in Kingdee first"
+msgstr "金蝶中没有该图号的工艺路线：请先在金蝶建好再回写"
