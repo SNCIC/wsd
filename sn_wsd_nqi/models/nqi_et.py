@@ -24,7 +24,7 @@ class NqiDevice(models.Model):
     )
 
     equipment_id = fields.Many2one(
-        'sn.wsd.device.equipment', string='Equipment Ledger',
+        'maintenance.equipment', string='Equipment Ledger',
         ondelete='set null', index=True)
     device_code = fields.Char()
     device_make_code = fields.Char()

@@ -4,8 +4,8 @@ detail expansion over the MTO chain.
 Level mapping (design decision 5): the plan header maps to a sales
 order line (task level) - PLAN_CODE defaults to "<sale order>-<line
 position>"; details map to manufacturing orders, which carry the product
-kind and the SN segment. MES orders are the execution layer and produce
-no NQI plan rows.
+kind and the SN segment (explicit segment columns when a deployment
+provides them, else the min/max SN of the MO's MES units).
 
 MTO chain in this Odoo version: ``mrp.production.sale_line_id`` links a
 top-level order to its sale line, and every order of the chain (boards
@@ -129,7 +129,8 @@ class NqiPtPlan(models.Model):
 
         One detail row per manufacturing order: TYPE from the product
         board/machine kind (01 meter / 02 PCB), COUNT from the order
-        quantity, SN segment bounds from the order segment fields.
+        quantity, SN segment bounds from the MO (explicit segment
+        columns when available, else its MES unit SN range).
         """
         Detail = self.env['sn.wsd.nqi.pt.plan.detail']
         for record in self:
@@ -155,16 +156,40 @@ class NqiPtPlan(models.Model):
                     '(check the MTO chain).',
                     record.sale_order_id.display_name))
             Detail.search([('plan_id', '=', record.id)]).unlink()
-            Detail.create([{
-                'plan_id': record.id,
-                'plan_code': record.plan_code,
-                'count': str(int(production.product_qty or 0)),
-                'type': PRODUCT_KIND_TO_TYPE.get(
-                    production.product_id._nqi_product_kind(), ''),
-                'start_serial_no': production.x_sn_segment_start or '',
-                'finish_serial_no': production.x_sn_segment_end or '',
-            } for production in orders])
+            details = []
+            for production in orders:
+                start, end = self._nqi_mo_sn_bounds(production)
+                details.append({
+                    'plan_id': record.id,
+                    'plan_code': record.plan_code,
+                    'count': str(int(production.product_qty or 0)),
+                    'type': PRODUCT_KIND_TO_TYPE.get(
+                        production.product_id._nqi_product_kind(), ''),
+                    'start_serial_no': start,
+                    'finish_serial_no': end,
+                })
+            Detail.create(details)
         return True
+
+    def _nqi_mo_sn_bounds(self, production):
+        """SN segment bounds of a manufacturing order.
+
+        Preferred source: explicit SN segment columns when a deployment
+        provides them on ``mrp.production`` (legacy compatibility). Lean
+        kernel fallback: the min/max SN of the MO's MES units (panels
+        excluded, they are carriers, not product SNs).
+        """
+        if 'x_sn_segment_start' in production._fields:
+            start = production.x_sn_segment_start or ''
+            end = production.x_sn_segment_end or ''
+            if start or end:
+                return start, end
+        units = production.mes_unit_ids.filtered(
+            lambda unit: unit.unit_type != 'panel')
+        sns = sorted(units.mapped('sn'))
+        if sns:
+            return sns[0], sns[-1]
+        return '', ''
 
     def _nqi_manufacturing_orders(self):
         """Manufacturing orders of the sales order's MTO chain."""

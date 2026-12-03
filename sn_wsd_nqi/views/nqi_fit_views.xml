@@ -5,7 +5,7 @@
         <field name="model">sn.wsd.nqi.fit.meter.info</field>
         <field name="arch" type="xml">
             <list decoration-warning="missing_count &gt; 0">
-                <field name="serial_identity_id"/>
+                <field name="unit_id"/>
                 <field name="serial_no"/>
                 <field name="make_plan_no"/>
                 <field name="assets_code"/>
@@ -28,7 +28,7 @@
                 <sheet>
                     <group>
                         <group string="Bring-in Anchor">
-                            <field name="serial_identity_id"/>
+                            <field name="unit_id"/>
                         </group>
                         <group string="NQI Columns">
                             <field name="serial_no"/>

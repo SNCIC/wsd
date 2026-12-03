@@ -16,7 +16,7 @@ class NqiAoi(models.Model):
     )
 
     test_result_id = fields.Many2one(
-        'sn.wsd.mes.test.result', string='MES Test Result',
+        'mes.test.record', string='MES Test Result',
         ondelete='set null', index=True)
     pcb_code = fields.Char(index=True)
     module_type = fields.Char()
@@ -58,7 +58,7 @@ class NqiBasicerr(models.Model):
     )
 
     test_result_id = fields.Many2one(
-        'sn.wsd.mes.test.result', string='MES Test Result',
+        'mes.test.record', string='MES Test Result',
         ondelete='set null', index=True)
     serial_no = fields.Char(index=True)
     detect_date = fields.Char(index=True)
@@ -162,7 +162,7 @@ class NqiConst(models.Model):
     )
 
     test_result_id = fields.Many2one(
-        'sn.wsd.mes.test.result', string='MES Test Result',
+        'mes.test.record', string='MES Test Result',
         ondelete='set null', index=True)
     serial_no = fields.Char(index=True)
     detect_date = fields.Char(index=True)
@@ -264,7 +264,7 @@ class NqiCreeping(models.Model):
     )
 
     test_result_id = fields.Many2one(
-        'sn.wsd.mes.test.result', string='MES Test Result',
+        'mes.test.record', string='MES Test Result',
         ondelete='set null', index=True)
     serial_no = fields.Char(index=True)
     detect_date = fields.Char(index=True)
@@ -335,7 +335,7 @@ class NqiDayerr(models.Model):
     )
 
     test_result_id = fields.Many2one(
-        'sn.wsd.mes.test.result', string='MES Test Result',
+        'mes.test.record', string='MES Test Result',
         ondelete='set null', index=True)
     serial_no = fields.Char(index=True)
     detect_date = fields.Char(index=True)
@@ -374,7 +374,7 @@ class NqiDemandvalue(models.Model):
     )
 
     test_result_id = fields.Many2one(
-        'sn.wsd.mes.test.result', string='MES Test Result',
+        'mes.test.record', string='MES Test Result',
         ondelete='set null', index=True)
     serial_no = fields.Char(index=True)
     detect_date = fields.Char(index=True)
@@ -470,7 +470,7 @@ class NqiEsamRead(models.Model):
     )
 
     test_result_id = fields.Many2one(
-        'sn.wsd.mes.test.result', string='MES Test Result',
+        'mes.test.record', string='MES Test Result',
         ondelete='set null', index=True)
     serial_no = fields.Char(index=True)
     detect_date = fields.Char(index=True)
@@ -533,7 +533,7 @@ class NqiFunction(models.Model):
     )
 
     test_result_id = fields.Many2one(
-        'sn.wsd.mes.test.result', string='MES Test Result',
+        'mes.test.record', string='MES Test Result',
         ondelete='set null', index=True)
     serial_no = fields.Char(index=True)
     detect_date = fields.Char(index=True)
@@ -578,7 +578,7 @@ class NqiHutchisonCombina(models.Model):
     )
 
     test_result_id = fields.Many2one(
-        'sn.wsd.mes.test.result', string='MES Test Result',
+        'mes.test.record', string='MES Test Result',
         ondelete='set null', index=True)
     serial_no = fields.Char(index=True)
     detect_date = fields.Char(index=True)
@@ -665,7 +665,7 @@ class NqiIntuit(models.Model):
     )
 
     test_result_id = fields.Many2one(
-        'sn.wsd.mes.test.result', string='MES Test Result',
+        'mes.test.record', string='MES Test Result',
         ondelete='set null', index=True)
     serial_no = fields.Char(index=True)
     detect_date = fields.Char(index=True)
@@ -695,7 +695,7 @@ class NqiMounting(models.Model):
     )
 
     test_result_id = fields.Many2one(
-        'sn.wsd.mes.test.result', string='MES Test Result',
+        'mes.test.record', string='MES Test Result',
         ondelete='set null', index=True)
     serial_no = fields.Char(index=True)
     pcb_code = fields.Char(index=True)
@@ -731,7 +731,7 @@ class NqiParameter(models.Model):
     )
 
     test_result_id = fields.Many2one(
-        'sn.wsd.mes.test.result', string='MES Test Result',
+        'mes.test.record', string='MES Test Result',
         ondelete='set null', index=True)
     plan_code = fields.Char(index=True)
     serial_no = fields.Char(index=True)
@@ -770,7 +770,7 @@ class NqiRfid(models.Model):
     )
 
     test_result_id = fields.Many2one(
-        'sn.wsd.mes.test.result', string='MES Test Result',
+        'mes.test.record', string='MES Test Result',
         ondelete='set null', index=True)
     serial_no = fields.Char(index=True)
     detect_date = fields.Char(index=True)
@@ -798,7 +798,7 @@ class NqiSingle(models.Model):
     )
 
     test_result_id = fields.Many2one(
-        'sn.wsd.mes.test.result', string='MES Test Result',
+        'mes.test.record', string='MES Test Result',
         ondelete='set null', index=True)
     pcb_code = fields.Char(index=True)
     module_type = fields.Char()
@@ -833,7 +833,7 @@ class NqiStarting(models.Model):
     )
 
     test_result_id = fields.Many2one(
-        'sn.wsd.mes.test.result', string='MES Test Result',
+        'mes.test.record', string='MES Test Result',
         ondelete='set null', index=True)
     serial_no = fields.Char(index=True)
     detect_date = fields.Char(index=True)
@@ -898,7 +898,7 @@ class NqiTimeError(models.Model):
     )
 
     test_result_id = fields.Many2one(
-        'sn.wsd.mes.test.result', string='MES Test Result',
+        'mes.test.record', string='MES Test Result',
         ondelete='set null', index=True)
     serial_no = fields.Char(index=True)
     detect_date = fields.Char(index=True)
@@ -926,7 +926,7 @@ class NqiTs(models.Model):
     )
 
     test_result_id = fields.Many2one(
-        'sn.wsd.mes.test.result', string='MES Test Result',
+        'mes.test.record', string='MES Test Result',
         ondelete='set null', index=True)
     serial_no = fields.Char(index=True)
     detect_date = fields.Char(index=True)
@@ -973,7 +973,7 @@ class NqiVolt(models.Model):
     )
 
     test_result_id = fields.Many2one(
-        'sn.wsd.mes.test.result', string='MES Test Result',
+        'mes.test.record', string='MES Test Result',
         ondelete='set null', index=True)
     serial_no = fields.Char(index=True)
     detect_date = fields.Char(index=True)
@@ -1002,7 +1002,7 @@ class NqiOther(models.Model):
     )
 
     test_result_id = fields.Many2one(
-        'sn.wsd.mes.test.result', string='MES Test Result',
+        'mes.test.record', string='MES Test Result',
         ondelete='set null', index=True)
     serial_no = fields.Char(index=True)
     pcb_code = fields.Char(index=True)
@@ -1050,7 +1050,7 @@ class NqiConsist(models.Model):
     )
 
     test_result_id = fields.Many2one(
-        'sn.wsd.mes.test.result', string='MES Test Result',
+        'mes.test.record', string='MES Test Result',
         ondelete='set null', index=True)
     serial_no = fields.Char(index=True)
     detect_date = fields.Char(index=True)
@@ -1157,7 +1157,7 @@ class NqiDemand(models.Model):
     )
 
     test_result_id = fields.Many2one(
-        'sn.wsd.mes.test.result', string='MES Test Result',
+        'mes.test.record', string='MES Test Result',
         ondelete='set null', index=True)
     serial_no = fields.Char(index=True)
     detect_date = fields.Char(index=True)
@@ -1259,7 +1259,7 @@ class NqiEq(models.Model):
     )
 
     test_result_id = fields.Many2one(
-        'sn.wsd.mes.test.result', string='MES Test Result',
+        'mes.test.record', string='MES Test Result',
         ondelete='set null', index=True)
     serial_no = fields.Char(index=True)
     detect_date = fields.Char(index=True)
@@ -1327,7 +1327,7 @@ class NqiError(models.Model):
     )
 
     test_result_id = fields.Many2one(
-        'sn.wsd.mes.test.result', string='MES Test Result',
+        'mes.test.record', string='MES Test Result',
         ondelete='set null', index=True)
     serial_no = fields.Char(index=True)
     detect_date = fields.Char(index=True)
@@ -1418,7 +1418,7 @@ class NqiEventRecord(models.Model):
     )
 
     test_result_id = fields.Many2one(
-        'sn.wsd.mes.test.result', string='MES Test Result',
+        'mes.test.record', string='MES Test Result',
         ondelete='set null', index=True)
     serial_no = fields.Char(index=True)
     detect_date = fields.Char(index=True)
@@ -1478,7 +1478,7 @@ class NqiFee(models.Model):
     )
 
     test_result_id = fields.Many2one(
-        'sn.wsd.mes.test.result', string='MES Test Result',
+        'mes.test.record', string='MES Test Result',
         ondelete='set null', index=True)
     serial_no = fields.Char(index=True)
     detect_date = fields.Char(index=True)
@@ -1553,7 +1553,7 @@ class NqiMaxDemandvalue(models.Model):
     )
 
     test_result_id = fields.Many2one(
-        'sn.wsd.mes.test.result', string='MES Test Result',
+        'mes.test.record', string='MES Test Result',
         ondelete='set null', index=True)
     serial_no = fields.Char(index=True)
     detect_date = fields.Char(index=True)
@@ -1621,7 +1621,7 @@ class NqiMaxDemandErr(models.Model):
     )
 
     test_result_id = fields.Many2one(
-        'sn.wsd.mes.test.result', string='MES Test Result',
+        'mes.test.record', string='MES Test Result',
         ondelete='set null', index=True)
     serial_no = fields.Char(index=True)
     detect_date = fields.Char(index=True)
@@ -1708,7 +1708,7 @@ class NqiOverload(models.Model):
     )
 
     test_result_id = fields.Many2one(
-        'sn.wsd.mes.test.result', string='MES Test Result',
+        'mes.test.record', string='MES Test Result',
         ondelete='set null', index=True)
     serial_no = fields.Char(index=True)
     detect_date = fields.Char(index=True)
@@ -1789,7 +1789,7 @@ class NqiPowerMeasure(models.Model):
     )
 
     test_result_id = fields.Many2one(
-        'sn.wsd.mes.test.result', string='MES Test Result',
+        'mes.test.record', string='MES Test Result',
         ondelete='set null', index=True)
     serial_no = fields.Char(index=True)
     detect_date = fields.Char(index=True)
@@ -1872,7 +1872,7 @@ class NqiStandard(models.Model):
     )
 
     test_result_id = fields.Many2one(
-        'sn.wsd.mes.test.result', string='MES Test Result',
+        'mes.test.record', string='MES Test Result',
         ondelete='set null', index=True)
     serial_no = fields.Char(index=True)
     detect_date = fields.Char(index=True)
@@ -1922,7 +1922,7 @@ class NqiVariation(models.Model):
     )
 
     test_result_id = fields.Many2one(
-        'sn.wsd.mes.test.result', string='MES Test Result',
+        'mes.test.record', string='MES Test Result',
         ondelete='set null', index=True)
     serial_no = fields.Char(index=True)
     detect_date = fields.Char(index=True)

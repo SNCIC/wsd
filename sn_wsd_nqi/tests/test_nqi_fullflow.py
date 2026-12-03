@@ -1,13 +1,17 @@
 """End-to-end flows on self-built data (no dependence on ambient rows):
 plan expansion over the MTO chain, history backfill, asset enrichment,
 the mapping engine, push retry, progress aggregation and queue health.
+
+Phase 3: the builders write straight onto the lean MES kernel
+(mrp.production / mes.unit / mes.pass.log / mes.test.record) instead
+of the retired sn_wsd_* MES stack.
 """
 import hashlib
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-from odoo import api
+from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import Form, TransactionCase
 
@@ -33,6 +37,48 @@ class TestNqiFullFlow(TransactionCase):
             [('company_id', '=', self.env.company.id)], limit=1)
         self.config = config or self.env['sn.wsd.nqi.config'].create({
             'company_id': self.env.company.id, 'enterprise_code': '88888'})
+        self.partner = self.env['res.partner'].create({
+            'name': 'NQI Flow Customer',
+            'email': 'nqi-flow@example.com',
+        })
+        self.workcenter = self.env['mrp.workcenter'].create({
+            'name': 'NQI Flow Station',
+            'wc_type': 'station',
+            'station_code': 'NQI-ST-FLOW',
+        })
+        self.route = self.env['mes.route'].create({
+            'name': 'NQI Flow Route',
+            'code': 'NQI-RT-FLOW',
+            'version': '1.0',
+            'default_track_mode': 'sn_pass',
+        })
+        self.node_asm, self.node_fct = self.env['mes.route.node'].create([
+            {
+                'route_id': self.route.id,
+                'sequence': 10,
+                'code': 'ASM',
+                'name': 'Assembly',
+                'node_type': 'start',
+                'workcenter_ids': [fields.Command.set(
+                    [self.workcenter.id])],
+            },
+            {
+                'route_id': self.route.id,
+                'sequence': 20,
+                'code': 'FCT',
+                'name': 'Final Test',
+                'node_type': 'inspect',
+                'workcenter_ids': [fields.Command.set(
+                    [self.workcenter.id])],
+            },
+        ])
+        self.env['mes.route.edge'].create({
+            'route_id': self.route.id,
+            'from_node_id': self.node_asm.id,
+            'to_node_id': self.node_fct.id,
+            'condition_type': 'pass',
+        })
+        self.route.action_activate()
 
     # ----- builders ------------------------------------------------------
 
@@ -44,63 +90,59 @@ class TestNqiFullFlow(TransactionCase):
         }).product_variant_id
 
     def _sale_order(self, *products):
+        # no demo data: the customer is built here, not ref()'d
         order = self.env['sale.order'].create({
-            'partner_id': self.env.ref('base.res_partner_2').id})
+            'partner_id': self.partner.id})
         lines = self.env['sale.order.line'].create([{
             'order_id': order.id, 'product_id': product.id,
         } for product in products])
         return order, lines
 
     def _mo(self, product, origin, line=None, qty=1000, segment=None):
-        start, end = segment or SEG_MACHINE
-        return self.env['mrp.production'].create({
+        mo = self.env['mrp.production'].create({
             'product_id': product.id,
             'product_qty': qty,
             'origin': origin,
             'sale_line_id': line.id if line else False,
-            'x_sn_segment_start': start,
-            'x_sn_segment_end': end,
+            'mes_route_id': self.route.id,
+        })
+        # the lean kernel has no SN segment columns: the boundary units
+        # of the MO carry the plan-detail serial bounds
+        start, end = segment or SEG_MACHINE
+        self.env['mes.unit'].create([{
+            'sn': sn,
+            'unit_type': 'fg',
+            'mo_id': mo.id,
+            'product_id': product.id,
+            'route_id': self.route.id,
+        } for sn in (start, end)])
+        return mo
+
+    def _unit(self, mo, sn):
+        return self.env['mes.unit'].create({
+            'sn': sn, 'unit_type': 'fg', 'mo_id': mo.id,
+            'product_id': mo.product_id.id,
+            'route_id': self.route.id,
         })
 
-    def _identity(self, name):
-        return self.env['sn.wsd.serial.identity'].create({
-            'name': name, 'origin_type': 'manual'})
-
-    def _mes_order(self, product_kind, production, exclude=None):
-        """A real MES order pointed at the given MO and product kind."""
-        domain = [('x_mes_route_id', '!=', False)]
-        if exclude is not None:
-            domain.append(('product_id', '!=', exclude.id))
-        order = self.env['sn.wsd.mes.order'].search(domain, limit=1)
-        order.product_id.product_tmpl_id.nqi_product_kind = product_kind
-        # a released MES order refuses ORM edits: wiring the MO here is
-        # fixture setup only, so it goes straight to the column
-        self.env.cr.execute(
-            'UPDATE sn_wsd_mes_order SET production_id = %s WHERE id = %s',
-            (production.id, order.id))
-        self.env.invalidate_all()
-        return order
-
-    def _history(self, order, sn, result='ok', at_output=True,
+    def _history(self, mo, unit, result='pass', at_output=True,
                  enqueue=True):
-        operation = order.x_daily_output_operation_id
-        if not at_output or not operation:
-            operation = order.x_mes_route_id.operation_ids[:1]
-        History = self.env['sn.wsd.serial.operation.history']
+        node = self.node_fct if at_output else self.node_asm
+        PassLog = self.env['mes.pass.log']
         if not enqueue:
-            History = History.with_context(nqi_skip_birth=True)
-        return History.create({
-            'serial_identity_id': sn.id,
-            'mes_order_id': order.id,
-            'route_operation_id': operation.id,
+            PassLog = PassLog.with_context(nqi_skip_birth=True)
+        return PassLog.create({
+            'unit_id': unit.id,
+            'mo_id': mo.id,
+            'node_id': node.id,
+            'workcenter_id': self.workcenter.id,
             'result': result,
-            'in_date': '2026-11-23 10:00:00',
-            'out_date': '2026-11-23 10:01:00',
+            'pass_time': '2026-11-23 10:01:00',
         })
 
     def _backfill(self, history):
         self.worker.run_backfill(
-            source_models=['sn.wsd.serial.operation.history'],
+            source_models=['mes.pass.log'],
             from_id=0, to_id=max(history.ids))
 
     # ----- plan expansion ------------------------------------------------
@@ -141,14 +183,13 @@ class TestNqiFullFlow(TransactionCase):
         self.assertEqual(len(plan.detail_ids), 2)  # repeatable
 
         # a process row born under the chain carries the header's code
-        mes_order = self._mes_order('board', board_mo)
-        sn = self._identity('299999900777')
-        history = self._history(mes_order, sn, at_output=False,
+        sn = self._unit(board_mo, '299999900777')
+        history = self._history(board_mo, sn, at_output=False,
                                 enqueue=False)
         self.env['sn.wsd.nqi.generation.mixin']._nqi_birth_mounting_rows(
             'sn.wsd.nqi.fit.pcb.mounting', history)
         rows = self.env['sn.wsd.nqi.fit.pcb.mounting'].search(
-            [('operation_history_id', '=', history.id)])
+            [('pass_log_id', '=', history.id)])
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows.make_plan_code, plan.plan_code)
         self.assertEqual(rows.pcb_code, '299999900777')
@@ -203,59 +244,49 @@ class TestNqiFullFlow(TransactionCase):
         machine = self._product('NQI-T-METER-E', 'machine')
         order, lines = self._sale_order(machine)
         mo = self._mo(machine, order.name, line=lines[0])
-        mes_order = self._mes_order('machine', mo)
-        sn = self._identity('199999900888')
+        sn = self._unit(mo, '199999900888')
         # events that never reached the queue (they predate the module,
         # or their enqueue failed): created with the hook switched off
-        self._history(mes_order, sn, enqueue=False)
-        self._history(mes_order, sn, at_output=False, enqueue=False)
-        history = self.env['sn.wsd.serial.operation.history'].search(
-            [('serial_identity_id', '=', sn.id)])
+        self._history(mo, sn, enqueue=False)
+        self._history(mo, sn, at_output=False, enqueue=False)
+        history = self.env['mes.pass.log'].search(
+            [('unit_id', '=', sn.id)])
         self.assertEqual(len(history), 2)
         Asset = self.env['sn.wsd.nqi.fit.meter.info']
         Process = self.env['sn.wsd.nqi.fit.meter.mounting']
-        self.assertFalse(Asset.search([('serial_no', '=', sn.name)]))
+        self.assertFalse(Asset.search([('serial_no', '=', sn.sn)]))
 
         self._backfill(history)
         self.worker.run_birth_queue()
-        self.assertEqual(len(Asset.search([('serial_no', '=', sn.name)])), 1)
-        self.assertEqual(len(Process.search([('serial_no', '=', sn.name)])), 2)
+        self.assertEqual(len(Asset.search([('serial_no', '=', sn.sn)])), 1)
+        self.assertEqual(len(Process.search([('serial_no', '=', sn.sn)])), 2)
 
         # replaying the window changes nothing
         self._backfill(history)
         self.worker.run_birth_queue()
-        self.assertEqual(len(Asset.search([('serial_no', '=', sn.name)])), 1)
-        self.assertEqual(len(Process.search([('serial_no', '=', sn.name)])), 2)
+        self.assertEqual(len(Asset.search([('serial_no', '=', sn.sn)])), 1)
+        self.assertEqual(len(Process.search([('serial_no', '=', sn.sn)])), 2)
 
     def _asset_with_nameplate(self, tag, serial):
         machine = self._product('NQI-T-METER-%s' % tag, 'machine')
         order, lines = self._sale_order(machine)
         mo = self._mo(machine, order.name, line=lines[0])
-        mes_order = self._mes_order('machine', mo)
-        sn = self._identity(serial)
+        sn = self._unit(mo, serial)
         nameplate = 'NP-%s-001' % tag
         # another nameplate bound to a different machine must not match
-        self.env['sn.wsd.serial.binding'].create({
-            'serial_identity_id': self._identity('NP-%s-OTHER' % tag).id,
-            'bound_serial_identity_id': self._identity(
-                serial[:-1] + '8').id,
-            'binding_type': 'nameplate',
-        })
-        self.env['sn.wsd.serial.binding'].create({
-            'serial_identity_id': self._identity(nameplate).id,
-            'bound_serial_identity_id': sn.id,
-            'binding_type': 'nameplate',
-        })
-        return mes_order, sn, nameplate, '%s-1' % order.name
+        self._unit(mo, serial[:-1] + '8').action_bind_external_sn(
+            'NP-%s-OTHER' % tag)
+        sn.action_bind_external_sn(nameplate)
+        return mo, sn, nameplate, '%s-1' % order.name
 
     def test_enrich_fills_nameplate_barcode_and_chain_columns(self):
-        mes_order, sn, nameplate, plan_code = self._asset_with_nameplate(
+        mo, sn, nameplate, plan_code = self._asset_with_nameplate(
             'F', '199999900999')
-        history = self._history(mes_order, sn, enqueue=False)
+        history = self._history(mo, sn, enqueue=False)
         self._backfill(history)
         self.worker.run_birth_queue()
         asset = self.env['sn.wsd.nqi.fit.meter.info'].search(
-            [('serial_no', '=', sn.name)])
+            [('serial_no', '=', sn.sn)])
         self.assertEqual(len(asset), 1)
         # born with the plan code; barcode/date/conclusion still missing
         self.assertEqual(asset.make_plan_no, plan_code)
@@ -269,14 +300,14 @@ class TestNqiFullFlow(TransactionCase):
         self.assertFalse(asset.missing_count)
 
     def test_auto_fill_action_reports_and_skips_pushed(self):
-        mes_order, sn, nameplate, _plan_code = self._asset_with_nameplate(
+        mo, sn, nameplate, _plan_code = self._asset_with_nameplate(
             'G', '199999900901')
-        history = self._history(mes_order, sn, enqueue=False)
+        history = self._history(mo, sn, enqueue=False)
         self.env['sn.wsd.nqi.fit.meter.info'].create({
-            'serial_no': sn.name, 'operation_history_id': history.id,
+            'serial_no': sn.sn, 'pass_log_id': history.id,
             'status': '1'})
         asset = self.env['sn.wsd.nqi.fit.meter.info'].search(
-            [('serial_no', '=', sn.name)])
+            [('serial_no', '=', sn.sn)])
         action = asset.action_try_auto_fill()
         self.assertEqual(action['type'], 'ir.actions.client')
         self.assertIn('1 of 1', action['params']['message'])
@@ -288,16 +319,17 @@ class TestNqiFullFlow(TransactionCase):
 
     # ----- mapping engine -------------------------------------------------
 
-    def _test_result(self, sn, details, **extra):
-        result = self.env['sn.wsd.mes.test.result'].create(dict({
-            'serial_identity_id': sn.id,
+    def _test_result(self, unit, details, **extra):
+        result = self.env['mes.test.record'].create(dict({
+            'unit_id': unit.id,
+            'node_id': self.node_fct.id,
+            'result': 'pass',
+            'start_time': '2026-11-23 10:00:00',
         }, **extra))
-        self.env['sn.wsd.mes.test.result.detail'].create([{
-            'test_result_id': result.id,
-            'sequence': sequence,
-            'project_name': project,
-            'actual_value': value,
-            'result': 'ok',
+        self.env['mes.test.item'].create([{
+            'test_record_id': result.id,
+            'item_code': project,
+            'measured_text': value,
         } for sequence, project, value in details])
         return result
 
@@ -317,6 +349,15 @@ class TestNqiFullFlow(TransactionCase):
             'source_key': key,
         })
 
+    def _mapping_unit(self, sn):
+        product = self._product('NQI-T-TESTBOX', 'machine')
+        mo = self.env['mrp.production'].create({
+            'product_id': product.id,
+            'product_qty': 10,
+            'mes_route_id': self.route.id,
+        })
+        return self._unit(mo, sn)
+
     def test_mapping_engine_points_and_row_sources(self):
         Basic = self.env['sn.wsd.nqi.mt.basicerr']
         self._mapping('sn.wsd.nqi.mt.basicerr', 'error',
@@ -324,13 +365,13 @@ class TestNqiFullFlow(TransactionCase):
         self._mapping('sn.wsd.nqi.mt.basicerr', 'load_current',
                       'detail_project', 'LOAD_CURRENT')
         self._mapping('sn.wsd.nqi.mt.basicerr', 'ave_err',
-                      'result_attr', 'basic_error')
+                      'result_attr', 'equipment_code')
         self._mapping('sn.wsd.nqi.mt.basicerr', 'conc_code', 'fixed', '1')
         self._mapping('sn.wsd.nqi.mt.basicerr', 'detect_circle',
                       'payload_key', 'test.circle')
         self._mapping('sn.wsd.nqi.mt.basicerr', 'err_up',
                       'result_attr', 'no_such_column')
-        sn = self._identity('199999910001')
+        sn = self._mapping_unit('199999910001')
         details = []
         for point in range(1, 7):
             details.append((point, 'ERROR', '0.%d' % point))
@@ -338,12 +379,14 @@ class TestNqiFullFlow(TransactionCase):
         # a project nobody mapped must not create anything
         details.append((1, 'UNMAPPED', 'x'))
         result = self._test_result(
-            sn, details, payload={'test': {'circle': 5}}, basic_error=0.125)
-        self._test_result(self._identity('199999910009'),
+            sn, details,
+            raw_json=json.dumps({'test': {'circle': 5}}),
+            equipment_code='NQI-BENCH-1')
+        self._test_result(self._mapping_unit('199999910009'),
                           [(1, 'SOMETHING_ELSE', 'x')])
 
         self.worker.run_test_mapping()
-        rows = Basic.search([('serial_no', '=', sn.name)],
+        rows = Basic.search([('serial_no', '=', sn.sn)],
                             order='detect_item_point')
         self.assertEqual(len(rows), 6)
         self.assertEqual(rows.mapped('detect_item_point'),
@@ -351,30 +394,30 @@ class TestNqiFullFlow(TransactionCase):
         self.assertEqual(rows[2].error, '0.3')
         self.assertEqual(rows[2].load_current, '3A')
         for row in rows:
-            self.assertEqual(row.ave_err, '0.125')
+            self.assertEqual(row.ave_err, 'NQI-BENCH-1')
             self.assertEqual(row.conc_code, '1')
             self.assertEqual(row.detect_circle, '5')
             self.assertFalse(row.err_up)  # dead source: left empty
-            self.assertEqual(row.detect_date, _fmt(result.test_time))
-            self.assertEqual(row.serial_no, sn.name)
-        # a result without the mapped projects yields no row
+            self.assertEqual(row.detect_date, _fmt(result.start_time))
+            self.assertEqual(row.serial_no, sn.sn)
+        # a record without the mapped projects yields no row
         self.assertFalse(Basic.search([('serial_no', '=', '199999910009')]))
 
         # re-running the same window adds nothing
         self.worker.run_test_mapping(since_id=0)
-        self.assertEqual(len(Basic.search([('serial_no', '=', sn.name)])), 6)
+        self.assertEqual(len(Basic.search([('serial_no', '=', sn.sn)])), 6)
 
     def test_mapping_engine_header_only_target(self):
         self._mapping('sn.wsd.nqi.mt.mounting', 'test_result',
                       'result_attr', 'result')
-        sn = self._identity('199999910002')
+        sn = self._mapping_unit('199999910002')
         result = self._test_result(sn, [(1, 'ANYTHING', 'x')])
         rows = self.env['sn.wsd.nqi.mt.mounting']
         self.assertFalse(rows.search([('test_result_id', '=', result.id)]))
         self.worker.run_test_mapping()
         rows = rows.search([('test_result_id', '=', result.id)])
         self.assertEqual(len(rows), 1)
-        self.assertEqual(rows.test_result, 'ok')
+        self.assertEqual(rows.test_result, 'pass')
 
     def test_guard_tolerates_one_bad_row_and_keeps_the_transaction(self):
         """A row the database refuses is skipped; the worker goes on
@@ -383,14 +426,13 @@ class TestNqiFullFlow(TransactionCase):
         # a mapping wired to a non-text column: the row of the point
         # that carries that project cannot be inserted
         self._mapping(basic, 'company_id', 'detail_project', 'BROKEN')
-        sn = self._identity('199999910003')
+        sn = self._mapping_unit('199999910003')
         result = self._test_result(sn, [
             (1, 'ERROR', '0.1'), (2, 'ERROR', '0.2'), (3, 'ERROR', '0.3')])
-        self.env['sn.wsd.mes.test.result.detail'].create([{
-            'test_result_id': result.id, 'sequence': sequence,
-            'project_name': 'BROKEN', 'actual_value': value,
-            'result': 'ok'}
-            for sequence, value in ((1, '1'), (2, 'not-a-company'), (3, '1'))])
+        self.env['mes.test.item'].create([{
+            'test_record_id': result.id, 'item_code': 'BROKEN',
+            'measured_text': value}
+            for _sequence, value in ((1, '1'), (2, 'not-a-company'), (3, '1'))])
         self.worker.run_test_mapping()
         rows = self.env[basic].search(
             [('test_result_id', '=', result.id)], order='detect_item_point')
@@ -406,7 +448,7 @@ class TestNqiFullFlow(TransactionCase):
         basic = 'sn.wsd.nqi.mt.basicerr'
         self._mapping(basic, 'error', 'detail_project', 'ERROR')
         duplicate = self._mapping(basic, 'error', 'detail_project', 'ERR_X')
-        sn = self._identity('199999910004')
+        sn = self._mapping_unit('199999910004')
         self._test_result(sn, [(1, 'ERROR', '0.1')])
         # deferred write: the unique key only bites when it is flushed
         duplicate.write({'source_key': 'ERROR'})
@@ -568,9 +610,16 @@ class TestNqiFullFlow(TransactionCase):
         order, lines = self._sale_order(meter)
         mo_meter = self._mo(meter, order.name, line=lines[0])
         mo_board = self._mo(board, order.name, segment=SEG_BOARD)
-        meter_order = self._mes_order('machine', mo_meter)
-        board_order = self._mes_order('board', mo_board,
-                                      exclude=meter_order.product_id)
+        # finished machines: units of the meter MO in state done
+        done_qty = 3
+        self.env['mes.unit'].create([{
+            'sn': '1999999%03d' % number,
+            'unit_type': 'fg',
+            'mo_id': mo_meter.id,
+            'product_id': meter.id,
+            'route_id': self.route.id,
+            'state': 'done',
+        } for number in range(1, done_qty + 1)])
         plan = self.env['sn.wsd.nqi.pt.plan'].create({
             'sale_order_id': order.id,
             'sale_order_line_id': lines[0].id,
@@ -581,6 +630,5 @@ class TestNqiFullFlow(TransactionCase):
         rows = self.env['sn.wsd.nqi.pt.process'].search(
             [('plan_code', '=', plan.plan_code)])
         self.assertEqual(len(rows), 1)
-        self.assertEqual(rows.plan_num, str(int(meter_order.planned_qty)))
-        self.assertEqual(
-            rows.finish_num, str(int(meter_order.x_output_qty)))
+        self.assertEqual(rows.plan_num, str(int(mo_meter.product_qty)))
+        self.assertEqual(rows.finish_num, str(done_qty))

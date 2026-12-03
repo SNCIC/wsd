@@ -4,8 +4,8 @@
     'category': 'Manufacturing/MES',
     'version': '19.0.1.1.0',
     'depends': [
-        'mail', 'sn_wsd_mrp', 'sn_wsd_api', 'sn_wsd_device',
-        'sn_wsd_quality', 'sn_wsd_workorder', 'hr',
+        'mail', 'hr', 'mrp', 'mes_core', 'mes_qms', 'mes_eam',
+        'sn_wsd_api',
     ],
     'data': [
         'security/nqi_security.xml',
