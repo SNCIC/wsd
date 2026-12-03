@@ -168,7 +168,7 @@ class SnWsdProcessRoute(models.Model):
         rows = list(client.iter_bill_query(
             ROUTE_FORM_ID,
             "FNumber,FMATERIALID.FNumber,FProcessType,FProDepartmentId.FNumber,"
-            "FUnitID.FNumber,FDocumentStatus",
+            "FUnitID.FNumber,FDocumentStatus,FID",
             filter_string="FNumber = '%s'" % number.replace("'", "''"),
             page_size=1))
         return rows[0] if rows else {}
@@ -244,8 +244,10 @@ class SnWsdProcessRoute(models.Model):
         }
         if material:
             values["FMATERIALID"] = {"FNumber": material}
-        master_id = (self.kingdee_master_id or "").strip()
+        master_id = str(header.get("FID") or self.kingdee_master_id or "").strip()
         if master_id.isdigit():
+            # The internal id tells Save to update the bill instead of creating a
+            # second one with the same number.
             values["FID"] = int(master_id)
         return values
 
