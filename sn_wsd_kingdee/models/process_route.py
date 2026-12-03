@@ -449,6 +449,17 @@ class SnWsdProcessRoute(models.Model):
                         payload = route._kingdee_payload(
                             client, binding, number=number)
                         client.save(ROUTE_FORM_ID, payload, res_record=binding)
+                        if not header:
+                            # A new route only counts when the account kept the
+                            # material: a route the account filed without one is rolled
+                            # back here instead of being left as an orphan.
+                            saved = route._kingdee_route_header(client, number)
+                            if not (saved.get("FMATERIALID.FNumber") or "").strip():
+                                client.bill_action("Delete", ROUTE_FORM_ID,
+                                                   numbers=[number], res_record=binding)
+                                raise UserError(_(
+                                    "the account saved %s without its material and the "
+                                    "route was removed again") % number)
                         if binding.kingdee_route_number != number:
                             binding.write({"kingdee_route_number": number})
                         if binding.kingdee_route_number == number and not header:
