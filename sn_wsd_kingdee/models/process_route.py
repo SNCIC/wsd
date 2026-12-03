@@ -112,27 +112,30 @@ class SnWsdProcessRoute(models.Model):
     # receives what the users maintain here.
     _kingdee_inbound_only = False
 
-    x_drawing_label = fields.Char(
-        string="Material", compute="_compute_x_drawing_label",
-        help="Drawing number of the route, or the number of drawings a generic route serves.")
+    x_material_code = fields.Char(
+        string="Material Code", compute="_compute_x_material")
+    x_material_name = fields.Char(
+        string="Material Name", compute="_compute_x_material")
+    x_material_spec = fields.Char(
+        string="Specification", compute="_compute_x_material")
+    x_material_count = fields.Integer(
+        string="Materials", compute="_compute_x_material")
 
     @api.depends("x_drawing_ids.x_drawing_no", "x_drawing_ids.product_id")
-    def _compute_x_drawing_label(self):
+    def _compute_x_material(self):
         for route in self:
             products = route.x_drawing_ids.mapped("product_id")
+            route.x_material_count = len(route.x_drawing_ids)
             if len(products) == 1:
                 product = products
-                spec = getattr(product, "material_specification", "") or ""
-                route.x_drawing_label = " ".join(
-                    part for part in (product.default_code, product.name, spec) if part)
-                continue
-            names = [name for name in route.x_drawing_ids.mapped("x_drawing_no") if name]
-            if not names:
-                route.x_drawing_label = ""
-            elif len(names) == 1:
-                route.x_drawing_label = names[0]
+                route.x_material_code = product.default_code or ""
+                route.x_material_name = product.name or ""
+                route.x_material_spec = getattr(
+                    product, "material_specification", "") or ""
             else:
-                route.x_drawing_label = "%s (+%s)" % (names[0], len(names) - 1)
+                route.x_material_code = False
+                route.x_material_name = False
+                route.x_material_spec = False
 
     kingdee_dirty = fields.Boolean(
         string="To Send to Kingdee",

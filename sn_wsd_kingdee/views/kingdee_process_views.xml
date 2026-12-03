@@ -140,7 +140,10 @@
         <field name="inherit_id" ref="sn_wsd_mrp.view_sn_wsd_process_route_list"/>
         <field name="arch" type="xml">
             <xpath expr="//list/field[@name='code']" position="after">
-                <field name="x_drawing_label" optional="show"/>
+                <field name="x_material_code" optional="show"/>
+                <field name="x_material_name" optional="show"/>
+                <field name="x_material_spec" optional="show"/>
+                <field name="x_material_count" optional="show"/>
             </xpath>
         </field>
     </record>

@@ -2559,6 +2559,7 @@ msgstr "物料属性，如 2"
 #. module: sn_wsd_kingdee
 #: model:sn.wsd.kingdee.sync.target,name:sn_wsd_kingdee.sync_target_material_in
 #: model:sn.wsd.kingdee.sync.target,name:sn_wsd_kingdee.sync_target_material_out
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_process_route__x_material_count
 msgid "Materials"
 msgstr "物料"
 
@@ -4999,3 +5000,19 @@ msgstr "%s 个物料"
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_process_route__x_drawing_label
 msgid "Drawing number of the route, or the number of drawings a generic route serves."
 msgstr "本路线物料的图号、名称与规格；通用路线显示所服务的物料数量。"
+
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_process_route__x_material_code
+msgid "Material Code"
+msgstr "物料编码"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_process_route__x_material_name
+msgid "Material Name"
+msgstr "物料名称"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_process_route__x_material_spec
+msgid "Specification"
+msgstr "规格型号"
