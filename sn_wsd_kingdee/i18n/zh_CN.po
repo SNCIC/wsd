@@ -4957,3 +4957,11 @@ msgstr "该路线没有任何图号绑定带金蝶路线号"
 #. module: sn_wsd_kingdee
 msgid "Push process routes to Kingdee: %(sent)s account route(s) saved, %(failed)s failed."
 msgstr "回写工艺路线：已保存 %(sent)s 条金蝶路线，失败 %(failed)s 条。"
+
+#. module: sn_wsd_kingdee
+msgid "Push process routes to Kingdee: %(sent)s account route(s) saved (%(created)s created), %(failed)s failed."
+msgstr "回写工艺路线：已保存 %(sent)s 条金蝶路线（新建 %(created)s 条），失败 %(failed)s 条。"
+
+#. module: sn_wsd_kingdee
+msgid "The account holds %(count)s routes for material %(material)s: link one of them to the drawing before pushing."
+msgstr "金蝶中物料 %(material)s 已有 %(count)s 条工艺路线：请先把其中一条关联到该图号再回写。"

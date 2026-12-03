@@ -34,6 +34,7 @@ workshop keeps that binding, and both are reported instead of overwritten.
 
 import json
 import logging
+import re
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
@@ -160,7 +161,7 @@ class SnWsdProcessRoute(models.Model):
             raise UserError(_(
                 "The route has no operation: the account refuses an empty route."))
 
-    def _kingdee_payload(self, client, binding=None):
+    def _kingdee_payload(self, client, binding=None, number=None):
         """Save payload of one drawing of the route (the account route of the binding).
 
         The account keeps one route per material; a MES template serves many
@@ -169,8 +170,8 @@ class SnWsdProcessRoute(models.Model):
         the template itself is described, which is what "save" on the form does.
         """
         self.ensure_one()
-        number = (binding.kingdee_route_number if binding
-                  else self._kingdee_number())
+        number = (number or (binding.kingdee_route_number if binding else "")
+                  or self._kingdee_number())
         if not number:
             raise UserError(_(
                 "%s has no Kingdee route number: the import did not link it.",
@@ -332,6 +333,34 @@ class SnWsdProcessRoute(models.Model):
         return result
 
     @api.model
+    def _kingdee_account_route_number(self, client, drawing):
+        """The account route already built for a drawing, when there is exactly one."""
+        rows = list(client.iter_bill_query(
+            ROUTE_FORM_ID, "FNumber",
+            filter_string="FMATERIALID.FNumber = '%s'" % drawing.replace("'", "''"),
+            page_size=5))
+        numbers = [(row.get("FNumber") or "").strip() for row in rows]
+        numbers = [number for number in numbers if number]
+        if len(numbers) > 1:
+            raise UserError(_(
+                "The account holds %(count)s routes for material %(material)s: "
+                "link one of them to the drawing before pushing.") % {
+                    "count": len(numbers), "material": drawing})
+        return numbers[0] if numbers else ""
+
+    @api.model
+    def _kingdee_max_route_number(self, client):
+        """Highest RT number of the account, to allocate the next one."""
+        highest = 0
+        for row in client.iter_bill_query(
+                ROUTE_FORM_ID, "FNumber", filter_string="FNumber like 'RT%'",
+                page_size=2000):
+            match = re.match(r"^RT(\d+)$", (row.get("FNumber") or "").strip())
+            if match:
+                highest = max(highest, int(match.group(1)))
+        return highest
+
+    @api.model
     def _kingdee_push_routes(self, filter_string="", limit=0, dry_run=False):
         """Send the routes changed here, and the ones whose push failed."""
         domain = [
@@ -350,34 +379,50 @@ class SnWsdProcessRoute(models.Model):
             return self._kingdee_notify(_("Kingdee"), _(
                 "Push to Kingdee: every route is already in sync."))
         client = self.env[CLIENT_MODEL]
-        sent = failed = 0
+        sent = created = failed = 0
         errors = []
+        next_number = None
         for route in routes:
-            bindings = route.x_drawing_ids.filtered("kingdee_route_number")
+            bindings = route.x_drawing_ids
             if not bindings:
-                failed += 1
-                errors.append("%s: %s" % (route.code, _(
-                    "no drawing of the route carries a Kingdee route number")))
                 continue
             for binding in bindings:
                 try:
                     with self.env.cr.savepoint():
-                        payload = route._kingdee_payload(client, binding)
                         number = binding.kingdee_route_number
-                        header = route._kingdee_route_header(client, number)
-                        if (header.get("FDocumentStatus") or "").strip() in ("C", "D"):
+                        if not number:
+                            number = route._kingdee_account_route_number(
+                                client, binding.x_drawing_no)
+                            if number:
+                                binding.write({"kingdee_route_number": number})
+                        header = route._kingdee_route_header(client, number) if number else {}
+                        if number and (header.get("FDocumentStatus") or "").strip() in ("C", "D"):
                             client.bill_action("UnAudit", ROUTE_FORM_ID,
                                                numbers=[number], res_record=binding)
+                        if not number:
+                            # The account has no route for this drawing yet: allocate
+                            # the next number and write it back once the save succeeded.
+                            if next_number is None:
+                                next_number = route._kingdee_max_route_number(client)
+                            next_number += 1
+                            number = "RT%06d" % next_number
+                        payload = route._kingdee_payload(
+                            client, binding, number=number)
                         client.save(ROUTE_FORM_ID, payload, res_record=binding)
+                        if binding.kingdee_route_number != number:
+                            binding.write({"kingdee_route_number": number})
+                        if binding.kingdee_route_number == number and not header:
+                            created += 1
                         sent += 1
                 except Exception as error:  # noqa: BLE001 - one drawing must not stop the rest
                     failed += 1
                     errors.append("%s / %s: %s" % (
-                        route.code, binding.x_drawing_no, error))
+                        route.code, binding.x_drawing_no or "?", error))
             route.with_context(sn_kingdee_syncing=True).write({"kingdee_dirty": False})
         message = _(
-            "Push process routes to Kingdee: %(sent)s account route(s) saved, "
-            "%(failed)s failed.") % {"sent": sent, "failed": failed}
+            "Push process routes to Kingdee: %(sent)s account route(s) saved "
+            "(%(created)s created), %(failed)s failed.") % {
+                "sent": sent, "created": created, "failed": failed}
         if errors:
             message += "\n" + "\n".join(errors[:10])
             return self._kingdee_notify(_("Kingdee"), message, kind="danger",
@@ -878,3 +923,22 @@ class SnWsdProcessRouteDrawing(models.Model):
         help="Number (FNumber) of the account route this drawing runs. Filled by the "
              "import; a binding without it is a route the account does not hold yet.",
     )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        bindings = super().create(vals_list)
+        if not self.env.context.get("sn_kingdee_syncing"):
+            bindings._kingdee_mark_route_dirty()
+        return bindings
+
+    def write(self, vals):
+        result = super().write(vals)
+        if (not self.env.context.get("sn_kingdee_syncing")
+                and {"x_drawing_no", "product_id", "route_id", "x_side"} & set(vals)):
+            self._kingdee_mark_route_dirty()
+        return result
+
+    def _kingdee_mark_route_dirty(self):
+        routes = self.mapped("route_id").filtered(lambda route: route.state == "confirmed")
+        if routes:
+            routes.with_context(sn_kingdee_syncing=True).write({"kingdee_dirty": True})
