@@ -10258,3 +10258,21 @@ msgstr "未配置委外库位。"
 #: code:addons/sn_wsd_mrp/models/mrp_plan.py:0
 msgid "Plan order %(plan)s has no production line: set the workshop or the line of the plan order."
 msgstr "计划订单 %(plan)s 没有产线，请设置车间或产线。"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__intercompany_order_ids
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_mrp_plan_form
+msgid "Intercompany Orders"
+msgstr "组织间订单"
+
+#. module: sn_wsd_mrp
+#. odoo-python
+#: code:addons/sn_wsd_mrp/models/mrp_plan.py:0
+msgid "No running inter-company agreement sells from %(company)s to another company."
+msgstr "没有从 %(company)s 销售给其他公司的生效组织间协议。"
+
+#. module: sn_wsd_mrp
+#. odoo-python
+#: code:addons/sn_wsd_mrp/models/mrp_plan.py:0
+msgid "Company %(company)s has no partner."
+msgstr "公司 %(company)s 没有合作伙伴记录。"

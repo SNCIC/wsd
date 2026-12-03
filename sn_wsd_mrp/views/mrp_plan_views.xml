@@ -105,6 +105,11 @@
                                 icon="fa-calendar" invisible="not mes_order_count">
                             <field name="mes_order_count" widget="statinfo" string="MES Orders"/>
                         </button>
+                        <button class="oe_stat_button" type="object"
+                                name="action_view_intercompany_orders"
+                                icon="fa-exchange" invisible="not intercompany_order_count">
+                            <field name="intercompany_order_count" widget="statinfo" string="Intercompany Orders"/>
+                        </button>
                     </div>
                     <div class="oe_title">
                         <h1><field name="name" readonly="1"/></h1>

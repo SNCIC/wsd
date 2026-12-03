@@ -307,17 +307,29 @@ class SnMrpPlan(models.Model):
         readonly=True,
     )
     purchase_request_count = fields.Integer(compute='_compute_document_counts')
+    intercompany_order_ids = fields.Many2many(
+        comodel_name='sale.order',
+        relation='sn_mrp_plan_sale_order_rel',
+        column1='plan_id',
+        column2='order_id',
+        string='Intercompany Orders',
+        copy=False,
+        readonly=True,
+    )
+    intercompany_order_count = fields.Integer(compute='_compute_document_counts')
     mes_order_count = fields.Integer(compute='_compute_document_counts')
     purchase_order_count = fields.Integer(compute='_compute_document_counts')
     production_count = fields.Integer(compute='_compute_document_counts')
 
-    @api.depends('purchase_request_ids', 'purchase_order_ids', 'production_ids', 'mes_order_ids')
+    @api.depends('purchase_request_ids', 'purchase_order_ids', 'production_ids',
+                 'mes_order_ids', 'intercompany_order_ids')
     def _compute_document_counts(self):
         for plan in self:
             plan.purchase_request_count = len(plan.purchase_request_ids)
             plan.purchase_order_count = len(plan.purchase_order_ids)
             plan.production_count = len(plan.production_ids)
             plan.mes_order_count = len(plan.mes_order_ids)
+            plan.intercompany_order_count = len(plan.intercompany_order_ids)
 
     def action_view_purchase_requests(self):
         self.ensure_one()
@@ -336,6 +348,12 @@ class SnMrpPlan(models.Model):
         self.ensure_one()
         action = self.env['ir.actions.actions']._for_xml_id('mrp.mrp_production_action')
         action['domain'] = [('id', 'in', self.production_ids.ids)]
+        return action
+
+    def action_view_intercompany_orders(self):
+        self.ensure_one()
+        action = self.env['ir.actions.actions']._for_xml_id('sale.action_orders')
+        action['domain'] = [('id', 'in', self.intercompany_order_ids.ids)]
         return action
 
     def action_view_mes_orders(self):
@@ -474,6 +492,46 @@ class SnMrpPlan(models.Model):
             'x_side': side,
         })
         self.sudo().mes_order_ids = [Command.link(mes.id)]
+
+
+    def _release_intercompany(self):
+        """Sell the supply to the counterpart company under the agreement.
+
+        The plan is computed in the supplying company: the inter-company sale
+        order confirmed here is turned into the matching purchase order of the
+        buying company by the trade agreement of sn_wsd_inter_company.
+        """
+        self.ensure_one()
+        company = self.company_id
+        agreement = self.env['sn.intercompany.agreement'].sudo().search([
+            ('state', '=', 'running'), ('active', '=', True),
+            '|',
+            '&', ('company_a_id', '=', company.id), ('a_sells_to_b', '=', True),
+            '&', ('company_b_id', '=', company.id), ('b_sells_to_a', '=', True),
+        ], limit=1)
+        if not agreement:
+            raise UserError(_(
+                'No running inter-company agreement sells from %(company)s to '
+                'another company.', company=company.name))
+        buyer = agreement.company_b_id if agreement.company_a_id == company else agreement.company_a_id
+        partner = buyer.partner_id
+        if not partner:
+            raise UserError(_('Company %(company)s has no partner.', company=buyer.name))
+        price = self.product_id.lst_price or self.product_id.standard_price
+        order = self.env['sale.order'].sudo().with_company(company).with_context(
+            sn_skip_zero_price_check=True).create({
+                'partner_id': partner.id,
+                'date_order': fields.Datetime.now(),
+                'commitment_date': fields.Datetime.to_datetime(
+                    self.plan_finish_date or self.demand_date or fields.Date.today()),
+                'order_line': [Command.create({
+                    'product_id': self.product_id.id,
+                    'product_uom_qty': self.confirm_qty,
+                    'price_unit': price,
+                })],
+            })
+        order.action_confirm()
+        self.sudo().intercompany_order_ids = [Command.link(order.id)]
 
     def _purchase_line_vals(self, order=False):
         self.ensure_one()
