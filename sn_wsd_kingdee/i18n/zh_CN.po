@@ -5024,3 +5024,8 @@ msgstr "金蝶路线 %(route)s 属于物料 %(material)s，与本图号不符"
 #. module: sn_wsd_kingdee
 msgid "a route that serves several drawings must exist in Kingdee before it is pushed"
 msgstr "一条服务多个图号的路线必须先在金蝶建好，才能回写"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom_line__x_line_no
+msgid "Line No."
+msgstr "序号"

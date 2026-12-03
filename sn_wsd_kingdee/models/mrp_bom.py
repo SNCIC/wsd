@@ -639,3 +639,19 @@ class MrpBomLine(models.Model):
         result = super().unlink()
         boms.exists()._kingdee_request_push()
         return result
+
+
+class MrpBomLine(models.Model):
+    """The component line, numbered the way the account lists it."""
+
+    _inherit = "mrp.bom.line"
+
+    x_line_no = fields.Integer(
+        string="Line No.", compute="_compute_x_line_no", store=True,
+        help="Position of the component in the list, in the order the account returns it.")
+
+    @api.depends("bom_id", "sequence")
+    def _compute_x_line_no(self):
+        for bom in self.bom_id:
+            for index, line in enumerate(bom.bom_line_ids.sorted("sequence"), start=1):
+                line.x_line_no = index

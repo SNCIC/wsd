@@ -148,6 +148,17 @@
         </field>
     </record>
 
+    <record id="view_mrp_bom_form_kingdee_line_no" model="ir.ui.view">
+        <field name="name">mrp.bom.form.inherit.sn.wsd.kingdee.line.no</field>
+        <field name="model">mrp.bom</field>
+        <field name="inherit_id" ref="mrp.mrp_bom_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='bom_line_ids']/list/field[@name='product_id']" position="before">
+                <field name="x_line_no" readonly="1" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
     <record id="view_sn_wsd_process_route_search_kingdee" model="ir.ui.view">
         <field name="name">sn.wsd.process.route.search.inherit.sn.wsd.kingdee</field>
         <field name="model">sn.wsd.process.route</field>
