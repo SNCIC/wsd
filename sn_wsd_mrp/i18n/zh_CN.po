@@ -1352,6 +1352,7 @@ msgstr "已创建 %(created)s 张清单、追加 %(appended)s 个编号、跳过
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__create_uid
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan_line__create_uid
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_compute_wizard__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__create_uid
 msgid "Created by"
 msgstr "创建者"
 
@@ -1412,6 +1413,7 @@ msgstr "今日创建"
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__create_date
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan_line__create_date
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_compute_wizard__create_date
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__create_date
 msgid "Created on"
 msgstr "创建时间"
 
@@ -1705,6 +1707,7 @@ msgstr "显示模块序列号"
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__display_name
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan_line__display_name
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_compute_wizard__display_name
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__display_name
 msgid "Display Name"
 msgstr "显示名称"
 
@@ -2483,6 +2486,7 @@ msgstr "ICT"
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__id
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan_line__id
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_compute_wizard__id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__id
 msgid "ID"
 msgstr "ID"
 
@@ -2788,6 +2792,7 @@ msgstr "最近补货时间"
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__write_uid
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan_line__write_uid
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_compute_wizard__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__write_uid
 msgid "Last Updated by"
 msgstr "最后更新者"
 
@@ -2833,6 +2838,7 @@ msgstr "最后更新者"
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__write_date
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan_line__write_date
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_compute_wizard__write_date
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__write_date
 msgid "Last Updated on"
 msgstr "最后更新时间"
 
@@ -5281,6 +5287,7 @@ msgstr "产品规格"
 #. module: sn_wsd_mrp
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_meter_serial__product_tmpl_id
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__product_tmpl_id
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__product_tmpl_id
 msgid "Product Template"
 msgstr "产品模板"
 
@@ -9058,6 +9065,7 @@ msgstr "客户为来源销售订单设备分配的资产号。"
 #: code:addons/sn_wsd_mrp/report/production_order_prn.py:0
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_replenishment_demand__production_id
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__production_id
+#: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__sn_replenishment_demand__source_type__production
 msgid "Production Order"
 msgstr "生产任务单"
 
