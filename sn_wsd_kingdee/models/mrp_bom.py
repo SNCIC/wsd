@@ -419,8 +419,9 @@ class MrpBom(models.Model):
                 "quantity": numerator / denominator,
                 "loss_rate": float(row.get("FSCRAPRATE") or 0.0),
                 "unit": str(row.get("FCHILDUNITID.FNumber") or "").strip(),
-                # The API returns the entries sorted by material code, not in the order
-                # of the account screen, so the sequence of an existing bill is kept.
+                # The account returns its entries in its own Seq order; the bill keeps
+                # that order so the shop floor and the account read the same list.
+                "sequence": (len(lines_of_bom) + 1) * 10,
             })
 
         workshop = self._kingdee_default_workshop()
@@ -506,6 +507,7 @@ class MrpBom(models.Model):
                 "product_qty": component["quantity"],
                 "loss_rate": component["loss_rate"],
                 "product_uom_id": child_unit.id,
+                "sequence": component.get("sequence", 10),
             }))
         if not lines:
             raise UserError(_("the bill has no component in the account"))
