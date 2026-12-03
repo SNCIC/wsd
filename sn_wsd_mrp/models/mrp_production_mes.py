@@ -329,7 +329,7 @@ class MrpProductionMesSchedule(models.Model):
                     move.product_uom._compute_quantity(move.product_uom_qty, product.uom_id)
             procurements = []
             for line in bom.bom_line_ids:
-                demand = line.product_qty * ratio  # in BOM-line UoM
+                demand = line._get_qty_with_loss() * ratio  # in BOM-line UoM
                 demand_product_uom = line.product_uom_id._compute_quantity(
                     demand, line.product_id.uom_id)
                 # forecast availability = on hand + incoming (confirmed

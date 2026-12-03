@@ -578,6 +578,12 @@ msgstr "组件用量的分母不能为零。"
 
 #. module: sn_wsd_bom
 #. odoo-python
+#: code:addons/sn_wsd_bom/wizard/bom_line_batch_update.py:0
+msgid "The loss rate must not be negative."
+msgstr "损耗率不能为负数。"
+
+#. module: sn_wsd_bom
+#. odoo-python
 #: code:addons/sn_wsd_bom/wizard/bom_import_wizard.py:0
 msgid ""
 "There is nothing to import. Run Parse & Preview first and check the report."
@@ -597,6 +603,21 @@ msgid "UoM"
 msgstr "单位"
 
 #. module: sn_wsd_bom
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_line_batch_update_form
+msgid "Loss Rate"
+msgstr "损耗率"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__loss_rate
+msgid "Loss Rate (%)"
+msgstr "损耗率(%)"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,help:sn_wsd_bom.field_sn_bom_line_batch_update__loss_rate
+msgid "Percentage of the standard quantity consumed by material loss."
+msgstr "按标准用量百分比表示的物料损耗。"
+
+#. module: sn_wsd_bom
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__update_advance_issue
 msgid "Update Advance Issue"
 msgstr "更新提前发料"
@@ -605,6 +626,11 @@ msgstr "更新提前发料"
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__update_board_side
 msgid "Update Board Side"
 msgstr "更新面别"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__update_loss_rate
+msgid "Update Loss Rate"
+msgstr "更新损耗率"
 
 #. module: sn_wsd_bom
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__update_sequence

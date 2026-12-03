@@ -28,6 +28,7 @@
                        options="{'hide_trailing_zeros': True}"/>
                 <field name="qty_denominator"/>
                 <field name="product_qty" readonly="1" force_save="1"/>
+                <field name="loss_rate" optional="show"/>
                 <field name="product_uom_id" groups="uom.group_uom" readonly="1"/>
                 <!-- Cost of the component: latest purchase price and the date
                      it was purchased, added by sn_wsd_cost. -->
@@ -76,6 +77,7 @@
                             <field name="qty_numerator"/>
                             <field name="qty_denominator"/>
                             <field name="product_qty" readonly="1"/>
+                            <field name="loss_rate"/>
                             <field name="product_uom_id"/>
                             <field name="sequence"/>
                             <field name="x_board_side"/>

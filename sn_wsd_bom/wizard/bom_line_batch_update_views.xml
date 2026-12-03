@@ -20,6 +20,10 @@
                            options="{'hide_trailing_zeros': True}"/>
                     <field name="qty_denominator" readonly="not update_usage"/>
                 </group>
+                <group string="Loss Rate">
+                    <field name="update_loss_rate"/>
+                    <field name="loss_rate" readonly="not update_loss_rate"/>
+                </group>
                 <group string="Board Side">
                     <field name="update_board_side"/>
                     <field name="x_board_side" readonly="not update_board_side"/>

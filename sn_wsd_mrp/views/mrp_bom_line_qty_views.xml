@@ -22,6 +22,9 @@
                 <attribute name="readonly">1</attribute>
                 <attribute name="force_save">1</attribute>
             </xpath>
+            <xpath expr="//field[@name='bom_line_ids']/list/field[@name='product_qty']" position="after">
+                <field name="loss_rate" optional="show"/>
+            </xpath>
         </field>
     </record>
 
@@ -39,6 +42,7 @@
                 <field name="product_code"/>
                 <field name="qty_numerator" options="{'hide_trailing_zeros': True}"/>
                 <field name="qty_denominator"/>
+                <field name="loss_rate"/>
             </xpath>
         </field>
     </record>

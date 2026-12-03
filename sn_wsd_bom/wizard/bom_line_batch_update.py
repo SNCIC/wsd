@@ -6,9 +6,9 @@ class SnBomLineBatchUpdate(models.TransientModel):
     """Batch update of the values shared by several BOM component lines.
 
     Only the fields that make sense to align across BOMs are offered: the
-    component usage (numerator / denominator), the board side, the advance
-    issue flag and the sequence. The component itself and its unit of measure
-    are left out on purpose, they are per line decisions.
+    component usage (numerator / denominator), the loss rate, the board side,
+    the advance issue flag and the sequence. The component itself and its unit
+    of measure are left out on purpose, they are per line decisions.
     """
 
     _name = 'sn.bom.line.batch.update'
@@ -36,6 +36,13 @@ class SnBomLineBatchUpdate(models.TransientModel):
     qty_denominator = fields.Integer(
         string='Denominator',
         default=1,
+    )
+
+    update_loss_rate = fields.Boolean(string='Update Loss Rate')
+    loss_rate = fields.Float(
+        string='Loss Rate (%)',
+        digits=(16, 4),
+        help='Percentage of the standard quantity consumed by material loss.',
     )
 
     update_board_side = fields.Boolean(string='Update Board Side')
@@ -80,6 +87,10 @@ class SnBomLineBatchUpdate(models.TransientModel):
                 'qty_numerator': self.qty_numerator,
                 'qty_denominator': self.qty_denominator,
             })
+        if self.update_loss_rate:
+            if self.loss_rate < 0:
+                raise UserError(_('The loss rate must not be negative.'))
+            values['loss_rate'] = self.loss_rate
         if self.update_board_side:
             if not self.x_board_side:
                 raise UserError(_('Choose the board side to set.'))

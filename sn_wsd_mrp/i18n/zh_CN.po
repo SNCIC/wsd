@@ -2894,6 +2894,19 @@ msgid "Loaded Quantity"
 msgstr "上料数量"
 
 #. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_mrp_bom_line__loss_rate
+msgid "Loss Rate (%)"
+msgstr "损耗率(%)"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,help:sn_wsd_mrp.field_mrp_bom_line__loss_rate
+msgid ""
+"Material loss of this component, as a percentage of the standard quantity. "
+"Production consumes the standard quantity multiplied by 1 + loss rate / 100,"
+" as in the ERP bill of materials."
+msgstr "本组件的物料损耗，按标准用量的百分比表示。生产按标准用量乘以 1 + 损耗率/100 消耗，与 ERP 物料清单一致。"
+
+#. module: sn_wsd_mrp
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_mrp_excess_return_line__lot_id
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_mrp_feeder_line__lot_id
 msgid "Lot"
@@ -8921,6 +8934,11 @@ msgstr "分子"
 #: model:ir.model.constraint,message:sn_wsd_mrp.constraint_mrp_bom_line_qty_denominator_not_zero
 msgid "The denominator of the component quantity must not be zero."
 msgstr "组件用量的分母不能为 0。"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.constraint,message:sn_wsd_mrp.constraint_mrp_bom_line_loss_rate_not_negative
+msgid "The loss rate of a component must not be negative."
+msgstr "组件损耗率不能为负数。"
 
 #. module: sn_wsd_mrp
 #: model:ir.model.fields,help:sn_wsd_mrp.field_mrp_bom_line__qty_denominator

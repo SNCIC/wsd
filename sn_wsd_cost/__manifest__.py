@@ -1,13 +1,13 @@
 {
     'name': 'SN WSD Cost',
-    'version': '19.0.1.0.3',
+    'version': '19.0.1.0.4',
     'summary': 'Latest purchase price of the materials and BoM cost computed from it',
     'description': 'Store the latest confirmed purchase price of every material with the '
                    'purchase date and vendor, and compute the BoM cost from those prices '
                    'instead of the standard cost. The BoM lines, the BoM overview screen '
                    'and its PDF export show the unit price and the purchase date next to '
                    'every component.',
-    'depends': ['purchase', 'mrp', 'sn_wsd_purchase'],
+    'depends': ['purchase', 'mrp', 'sn_wsd_purchase', 'sn_wsd_mrp'],
     'data': [
         'data/ir_cron.xml',
         'views/product_views.xml',

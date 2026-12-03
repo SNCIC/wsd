@@ -10,12 +10,13 @@ used to seed wsd mrp.bom.
 
 Column layout follows the ERP export template, e.g.:
 BOM层级 / 子项物料编码 / 物料名称 / 规格型号 / 物料属性 / BOM版本 / 数据状态 /
-单位 / 用量:分子 / 用量:分母 / 标准用量 / 子项类型 / 是否跳层 / 是否禁用 /
-生产车间 / 工艺路线 / 质检方案 / 默认仓库 / ...
+单位 / 用量:分子 / 用量:分母 / 标准用量 / 变动损耗率 / 子项类型 / 是否跳层 /
+是否禁用 / 生产车间 / 工艺路线 / 质检方案 / 默认仓库 / ...
 
 The component usage of the ERP is expressed by the ``用量:分子`` /
 ``用量:分母`` columns, so both values are returned next to the standard
-quantity of the export.
+quantity of the export. The ``变动损耗率`` (or ``损耗率``) column is the
+material loss the ERP adds to that usage.
 
 This module contains no Odoo import; it is a plain reusable helper.
 """
@@ -142,7 +143,7 @@ def parse_bom_xlsx(data):
                 'workshop','disabled','std_qty','num','den','depth',
                 'line_count','lines'}
         line = {'row','code','name','spec','uom','std_qty','num','den',
-                'disabled','workshop'}
+                'loss_rate','disabled','workshop'}
     """
     archive, sheets, rid_to_target, shared = _load_workbook(data)
     try:
@@ -166,6 +167,9 @@ def _build_result(sheet_name, header_cols, records):
     disabled_count = 0
     nodes = []
     stack = []  # list of (depth, node_dict)
+    # The export names the column ``变动损耗率``, ``变动损耗率%`` or ``损耗率``
+    # depending on the template: any header carrying the word is the loss rate.
+    loss_header = next((name for name in header_cols if '损耗率' in name), None)
 
     def cell(record, name):
         return _cell_text(record.get(name))
@@ -186,6 +190,7 @@ def _build_result(sheet_name, header_cols, records):
         den = _to_float(cell(record, '用量:分母'))
         if std_qty is None and num is not None and den:
             std_qty = num / den
+        loss_rate = _to_float(cell(record, loss_header)) if loss_header else None
         node = {
             'row': record['row'],
             'depth': depth,
@@ -200,6 +205,7 @@ def _build_result(sheet_name, header_cols, records):
             'std_qty': std_qty,
             'num': num,
             'den': den,
+            'loss_rate': loss_rate,
             'children': [],
         }
         while stack and stack[-1][0] >= depth:
@@ -220,6 +226,7 @@ def _build_result(sheet_name, header_cols, records):
             'std_qty': child['std_qty'],
             'num': child['num'],
             'den': child['den'],
+            'loss_rate': child['loss_rate'],
             'disabled': child['disabled'],
             'workshop': child['workshop'],
         }

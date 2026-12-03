@@ -31,8 +31,8 @@ class MrpBomLine(models.Model):
         compute='_compute_sn_cost',
         store=True,
         min_display_digits='Product Price',
-        help='Cost of the quantity consumed by this line, in the currency of '
-             'the company.',
+        help='Cost of the quantity consumed by this line, loss included, in '
+             'the currency of the company.',
     )
     sn_cost_date = fields.Date(
         string='Purchase Date',
@@ -61,6 +61,7 @@ class MrpBomLine(models.Model):
     @api.depends(
         'product_id',
         'product_qty',
+        'loss_rate',
         'product_uom_id',
         'bom_id.company_id',
         'product_id.standard_price',
@@ -91,7 +92,8 @@ class MrpBomLine(models.Model):
             cost = product._sn_get_cost_in_uom(uom)
             line.sn_unit_cost = cost['price']
             line.sn_cost_amount = company.currency_id.round(
-                cost['price'] * line.product_qty)
+                cost['price'] * line.product_qty
+                * (1.0 + (line.loss_rate or 0.0) / 100.0))
             line.sn_cost_date = cost['date'] \
                 if cost['source'] == 'purchase' else False
             line.sn_cost_source = cost['source']

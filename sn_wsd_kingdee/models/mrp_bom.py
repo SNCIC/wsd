@@ -265,11 +265,12 @@ class MrpBom(models.Model):
 
     def _kingdee_component(self, line, client):
         """One row of the component tree (``FTreeEntity``)."""
-        return {
+        component = {
             "FMATERIALIDCHILD": {
                 "FNumber": (line.product_id.default_code or "").strip()},
             "FNUMERATOR": line.product_qty or 1.0,
             "FDENOMINATOR": 1.0,
+            "FSCRAPRATE": line.loss_rate or 0.0,
             "FCHILDUNITID": {"FNumber": self._kingdee_component_unit(line, client)},
             "FDOSAGETYPE": BOM_DEFAULTS["bom_dosage_type"],
             "FMATERIALTYPE": BOM_DEFAULTS["bom_material_type"],
@@ -279,6 +280,11 @@ class MrpBom(models.Model):
             "FEFFECTDATE": BOM_DEFAULTS["bom_effective_date"],
             "FEXPIREDATE": BOM_DEFAULTS["bom_expiry_date"],
         }
+        if line.loss_rate:
+            # The account only issues the loss when this flag is set; the
+            # catalogue has it set on every component, loss or not.
+            component["FISGETSCRAP"] = True
+        return component
 
     # ------------------------------------------------------------------
     # Adoption of a bill the account already holds
@@ -356,7 +362,7 @@ class MrpBom(models.Model):
         for row in client.iter_bill_query(
                 BOM_FORM_ID,
                 "FNumber,FMATERIALIDCHILD.FNumber,FNUMERATOR,FDENOMINATOR,"
-                "FCHILDUNITID.FNumber",
+                "FSCRAPRATE,FCHILDUNITID.FNumber",
                 filter_string=component_filter):
             number = str(row.get("FNumber") or "").strip()
             child = str(row.get("FMATERIALIDCHILD.FNumber") or "").strip()
@@ -367,6 +373,7 @@ class MrpBom(models.Model):
             components.setdefault(number, []).append({
                 "code": child,
                 "quantity": numerator / denominator,
+                "loss_rate": float(row.get("FSCRAPRATE") or 0.0),
                 "unit": str(row.get("FCHILDUNITID.FNumber") or "").strip(),
             })
 
@@ -445,10 +452,13 @@ class MrpBom(models.Model):
                     "code": component["code"]})
             child_unit = self._kingdee_uom(component.get("unit")) or child.uom_id
             target.append(((component["code"] or "").strip(),
-                           round(component["quantity"], 6), child_unit.id))
+                           round(component["quantity"], 6),
+                           round(component["loss_rate"], 4),
+                           child_unit.id))
             lines.append(Command.create({
                 "product_id": child.id,
                 "product_qty": component["quantity"],
+                "loss_rate": component["loss_rate"],
                 "product_uom_id": child_unit.id,
             }))
         if not lines:
@@ -478,6 +488,7 @@ class MrpBom(models.Model):
             # comparison keeps every row instead of collapsing them by code.
             current = sorted(((line.product_id.default_code or "").strip(),
                               round(line.product_qty or 0, 6),
+                              round(line.loss_rate or 0.0, 4),
                               line.product_uom_id.id)
                              for line in bom.bom_line_ids)
             header_same = (

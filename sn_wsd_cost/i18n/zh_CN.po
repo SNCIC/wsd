@@ -89,6 +89,13 @@ msgstr "一个 BOM 周期的工序成本。"
 
 #. module: sn_wsd_cost
 #: model:ir.model.fields,help:sn_wsd_cost.field_mrp_bom_line__sn_cost_amount
+msgid ""
+"Cost of the quantity consumed by this line, loss included, in the currency "
+"of the company."
+msgstr "本行消耗数量的成本（含损耗），以公司本位币计。"
+
+#. module: sn_wsd_cost
+#: model:ir.model.fields,help:sn_wsd_cost.field_mrp_bom_line__sn_cost_amount
 msgid "Cost of the quantity consumed by this line."
 msgstr "本行消耗数量的成本。"
 

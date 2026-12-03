@@ -62,6 +62,7 @@
                                 <field name="qty_numerator" options="{'hide_trailing_zeros': True}"/>
                                 <field name="qty_denominator"/>
                                 <field name="product_qty" readonly="1" force_save="1"/>
+                                <field name="loss_rate"/>
                                 <field name="product_uom_id" groups="uom.group_uom" widget="many2one_uom"/>
                             </group>
                             <group>

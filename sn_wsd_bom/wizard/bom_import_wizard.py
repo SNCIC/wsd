@@ -381,6 +381,7 @@ class BomImportWizard(models.TransientModel):
                     'product_id': product_map[line['code']].id,
                     'product_uom_id': uom_map[line['uom']].id,
                     'sequence': seq,
+                    'loss_rate': float(line.get('loss_rate') or 0.0),
                 }
                 numerator = line.get('num')
                 denominator = line.get('den')
