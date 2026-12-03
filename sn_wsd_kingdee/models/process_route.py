@@ -343,10 +343,54 @@ class SnWsdProcessRoute(models.Model):
 
     def write(self, vals):
         result = super().write(vals)
-        if (not self.env.context.get("sn_kingdee_syncing")
-                and self._kingdee_route_watched(vals)):
-            self.with_context(sn_kingdee_syncing=True).write({"kingdee_dirty": True})
+        if not self.env.context.get("sn_kingdee_syncing"):
+            if "route_flow_json" in vals:
+                self._kingdee_sync_node_rates()
+            if self._kingdee_route_watched(vals):
+                self.with_context(sn_kingdee_syncing=True).write(
+                    {"kingdee_dirty": True})
         return result
+
+    def _kingdee_sync_node_rates(self):
+        """Write the price of each flow node back to the piece rate of the drawings.
+
+        The account keeps one price per route line; the payroll prices the pair
+        (product, operation). A node changed in the canvas is therefore spread over
+        every drawing the route serves, which is what the import does the other way.
+        """
+        if "sn.wsd.piece.rate" not in self.env:
+            return
+        Rate = self.env["sn.wsd.piece.rate"].sudo().with_context(
+            sn_kingdee_syncing=True)
+        for route in self:
+            products = route.x_drawing_ids.mapped("product_id")
+            if not products:
+                continue
+            try:
+                nodes = route._flow_graph()["nodes"]
+            except (TypeError, ValueError):
+                continue
+            for node in nodes:
+                operation_id = node.get("operation_id")
+                price = float(node.get("price") or 0.0)
+                if not operation_id or price <= 0.0:
+                    continue
+                for product in products:
+                    rate = Rate.search([
+                        ("company_id", "=", route.company_id.id),
+                        ("product_id", "=", product.id),
+                        ("operation_id", "=", operation_id),
+                    ], limit=1)
+                    if rate:
+                        if rate.price != price:
+                            rate.write({"price": price})
+                    else:
+                        Rate.create({
+                            "company_id": route.company_id.id,
+                            "product_id": product.id,
+                            "operation_id": operation_id,
+                            "price": price,
+                        })
 
     @api.model
     def _kingdee_account_route_number(self, client, drawing):
