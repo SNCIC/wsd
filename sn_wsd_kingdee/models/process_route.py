@@ -112,6 +112,21 @@ class SnWsdProcessRoute(models.Model):
     # receives what the users maintain here.
     _kingdee_inbound_only = False
 
+    x_drawing_label = fields.Char(
+        string="Material", compute="_compute_x_drawing_label",
+        help="Drawing number of the route, or the number of drawings a generic route serves.")
+
+    @api.depends("x_drawing_ids.x_drawing_no")
+    def _compute_x_drawing_label(self):
+        for route in self:
+            names = [name for name in route.x_drawing_ids.mapped("x_drawing_no") if name]
+            if not names:
+                route.x_drawing_label = ""
+            elif len(names) == 1:
+                route.x_drawing_label = names[0]
+            else:
+                route.x_drawing_label = _("%s materials") % len(names)
+
     kingdee_dirty = fields.Boolean(
         string="To Send to Kingdee",
         copy=False,

@@ -4989,3 +4989,7 @@ msgstr "该物料不是自制/委外物料：金蝶不为外购件建工艺路�
 #. module: sn_wsd_kingdee
 msgid "the route is audited in the account: un-audit it in Kingdee before pushing"
 msgstr "该路线在金蝶已审核：请先在金蝶反审核，再回写"
+
+#. module: sn_wsd_kingdee
+msgid "%s materials"
+msgstr "%s 个物料"

@@ -134,6 +134,17 @@
     sn_kingdee_route_ids=env.context.get('active_ids', []))._kingdee_push_routes()</field>
     </record>
 
+    <record id="view_sn_wsd_process_route_list_kingdee" model="ir.ui.view">
+        <field name="name">sn.wsd.process.route.list.inherit.sn.wsd.kingdee</field>
+        <field name="model">sn.wsd.process.route</field>
+        <field name="inherit_id" ref="sn_wsd_mrp.view_sn_wsd_process_route_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/field[@name='code']" position="after">
+                <field name="x_drawing_label" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
     <record id="view_sn_mrp_workshop_form_kingdee" model="ir.ui.view">
         <field name="name">sn.mrp.workshop.form.inherit.sn.wsd.kingdee</field>
         <field name="model">sn.mrp.workshop</field>
