@@ -1,0 +1,618 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Two standard printable documents of the QMS module:
+
+         * the quality inspection report of a qms.inspection, whose sheet
+           title and context follow the inspected stage (IQC / FAI / IPQC /
+           FQC / OQC);
+         * the incoming inspection request of a stock.picking, handed by
+           the warehouse to QC with the received materials.
+
+         Both actions carry binding_type=report, so they print from the
+         "Print" menu of their model's form and list views. -->
+
+    <!-- ========================= Paper formats ========================= -->
+
+    <record id="paperformat_qms_inspection" model="report.paperformat">
+        <field name="name">A4 QMS Quality Inspection Report</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="page_height">0</field>
+        <field name="page_width">0</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">12</field>
+        <field name="margin_bottom">12</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+        <field name="css_margins" eval="True"/>
+    </record>
+
+    <record id="paperformat_qms_inspection_request" model="report.paperformat">
+        <field name="name">A4 QMS Incoming Inspection Request</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="page_height">0</field>
+        <field name="page_width">0</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">10</field>
+        <field name="margin_bottom">10</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+        <field name="css_margins" eval="True"/>
+    </record>
+
+    <!-- ============ Report 1: Quality Inspection Report (5 stages) ============ -->
+
+    <record id="action_report_qms_inspection" model="ir.actions.report">
+        <field name="name">Quality Inspection Report</field>
+        <field name="model">qms.inspection</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">mes_qms.report_qms_inspection</field>
+        <field name="report_file">mes_qms.report_qms_inspection</field>
+        <field name="paperformat_id" ref="paperformat_qms_inspection"/>
+        <field name="print_report_name">'Quality Inspection Report - %s' % (object.code)</field>
+        <field name="binding_model_id" ref="model_qms_inspection"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_qms_inspection">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="mes_qms.report_qms_inspection_document"/>
+                <!-- One inspection per sheet: the break sits between the
+                     records, so the last one does not end on a blank page. -->
+                <div t-if="not o_last" style="page-break-after: always;"/>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_qms_inspection_document">
+        <t t-set="company" t-value="o.company_id"/>
+        <div class="article" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id">
+            <div class="page qms-inspection-record"
+                 style="font-family: SimSun, serif; color: #111; font-size: 11px;">
+                <style>
+                    .qms-inspection-record, .qms-inspection-record table,
+                    .qms-inspection-record td, .qms-inspection-record th,
+                    .qms-inspection-record span, .qms-inspection-record b {
+                        font-family: SimSun, serif;
+                    }
+                    .qms-inspection-record table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        border-spacing: 0;
+                    }
+                    .qms-inspection-record td, .qms-inspection-record th {
+                        padding: 3px 4px;
+                        vertical-align: middle;
+                    }
+                    /* Only the form blocks of the sheet carry rules: the head
+                       band, the number band and the signature band stay plain,
+                       and the border is switched off on every level of those
+                       three tables, where the report assets would otherwise
+                       show their own cell rules through. */
+                    .qms-inspection-record table.head,
+                    .qms-inspection-record table.head tr,
+                    .qms-inspection-record table.head td,
+                    .qms-inspection-record table.meta,
+                    .qms-inspection-record table.meta tr,
+                    .qms-inspection-record table.meta td,
+                    .qms-inspection-record table.signatures,
+                    .qms-inspection-record table.signatures tr,
+                    .qms-inspection-record table.signatures td {
+                        border: 0 none !important;
+                    }
+                    .qms-inspection-record table.info td,
+                    .qms-inspection-record table.aql td,
+                    .qms-inspection-record table.items td,
+                    .qms-inspection-record table.items th,
+                    .qms-inspection-record table.summary td,
+                    .qms-inspection-record table.summary th {
+                        border: 1px solid #111;
+                    }
+                    .qms-inspection-record .center { text-align: center; }
+                    .qms-inspection-record .right { text-align: right; }
+                    .qms-inspection-record .title {
+                        text-align: center;
+                        font-size: 20px;
+                        font-weight: 700;
+                        letter-spacing: 1px;
+                        margin: 0 0 1px;
+                    }
+                    /* The printed height of the mark, in millimetres: the
+                       logo file is cropped tight, so 12 mm stands against the
+                       20 px sheet title next to it. */
+                    .qms-inspection-record .logo {
+                        height: 12mm;
+                        width: auto;
+                        max-width: 100%;
+                    }
+                    .qms-inspection-record .label { white-space: nowrap; }
+                    .qms-inspection-record .meta { margin-top: 4px; }
+                    .qms-inspection-record .meta td { padding: 1px 2px; }
+                    .qms-inspection-record .plain-block { margin-top: 6px; }
+                    /* A long check list flows onto the next sheet, where the
+                       head row of the item table reads again. */
+                    .qms-inspection-record table.items thead {
+                        display: table-header-group;
+                    }
+                    .qms-inspection-record table.items tr {
+                        page-break-inside: avoid;
+                    }
+                    .qms-inspection-record table.items th {
+                        text-align: center;
+                        font-weight: 700;
+                    }
+                    .qms-inspection-record table.items td.center,
+                    .qms-inspection-record table.items td.result {
+                        text-align: center;
+                        white-space: nowrap;
+                    }
+                    .qms-inspection-record .result.pass { color: #0a7a2f; }
+                    .qms-inspection-record .result.fail { color: #b00; }
+                    .qms-inspection-record .result.pending { color: #666; }
+                    .qms-inspection-record .photo {
+                        height: 12mm;
+                        width: auto;
+                        max-width: 100%;
+                    }
+                    .qms-inspection-record .conclusion span {
+                        margin-right: 6px;
+                        white-space: nowrap;
+                    }
+                    .qms-inspection-record .verdict {
+                        font-size: 13px;
+                        font-weight: 700;
+                    }
+                    .qms-inspection-record .verdict.pass { color: #0a7a2f; }
+                    .qms-inspection-record .verdict.fail { color: #b00; }
+                    .qms-inspection-record .verdict.pending { color: #666; }
+                    .qms-inspection-record table.signatures {
+                        margin-top: 14px;
+                    }
+                    .qms-inspection-record table.signatures td {
+                        height: 10mm;
+                        padding: 2px 6px;
+                        font-size: 12px;
+                        vertical-align: bottom;
+                    }
+                </style>
+
+                <table class="plain head">
+                    <tr>
+                        <td style="width: 26%;">
+                            <img t-if="company.logo"
+                                 t-att-src="image_data_uri(company.logo)"
+                                 class="logo" alt="Logo"/>
+                        </td>
+                        <td class="center">
+                            <div class="title" t-out="o._qms_get_report_title()"/>
+                            <div class="center" style="font-size: 11px;">
+                                <span t-field="company.name"/>
+                            </div>
+                        </td>
+                        <td style="width: 26%;"/>
+                    </tr>
+                </table>
+
+                <table class="plain meta">
+                    <tr>
+                        <td style="width: 34%;">
+                            <span class="label">No.:</span>
+                            <b t-field="o.code"/>
+                        </td>
+                        <td class="center" style="width: 33%;">
+                            <span class="label">Stage:</span>
+                            <span t-field="o.stage"/>
+                        </td>
+                        <td class="right" style="width: 33%;">
+                            <span class="label">Status:</span>
+                            <span t-field="o.state"/>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <span class="label">Inspection Date:</span>
+                            <span t-if="o.inspected_at" t-field="o.inspected_at"
+                                  t-options='{"widget": "datetime", "format": "yyyy-MM-dd HH:mm"}'/>
+                            <span t-else="">&#8212;</span>
+                        </td>
+                        <td class="center">
+                            <span class="label">Inspector:</span>
+                            <span t-out="o.inspector_id.name or ''"/>
+                        </td>
+                        <td class="right">
+                            <span class="label">Verdict:</span>
+                            <span t-att-class="'verdict ' + (o.result or 'pending')"
+                                  t-field="o.result"/>
+                        </td>
+                    </tr>
+                </table>
+
+                <table class="info plain-block">
+                    <tr>
+                        <td class="label" style="width: 13%;">Product</td>
+                        <td style="width: 20%;" t-out="o.product_id.name or ''"/>
+                        <td class="label" style="width: 13%;">Product Code</td>
+                        <td style="width: 20%;" t-out="o.product_id.default_code or ''"/>
+                        <td class="label" style="width: 14%;">Lot / Batch</td>
+                        <td style="width: 20%;" t-out="o.lot_id.name or ''"/>
+                    </tr>
+                    <tr>
+                        <td class="label">Supplier / Customer</td>
+                        <td t-out="o.partner_id.name or ''"/>
+                        <td class="label">Manufacturing Order</td>
+                        <td t-out="o.mo_id.name or ''"/>
+                        <td class="label">Process Node</td>
+                        <td t-out="o.node_id.name or ''"/>
+                    </tr>
+                    <tr>
+                        <td class="label">Work Center</td>
+                        <td t-out="o.workcenter_id.name or ''"/>
+                        <td class="label">Stock Transfer</td>
+                        <td t-out="o.picking_id.name or ''"/>
+                        <td class="label">Inspection Spec (SIP)</td>
+                        <td t-out="o.spec_id.name or ''"/>
+                    </tr>
+                </table>
+
+                <!-- The sampling block always prints: without an AQL plan the
+                     sheet still records the lot, the sample the inspector
+                     drew, and the CR/MA/MI accept/reject thresholds the
+                     verdict was judged against. -->
+                <table class="aql plain-block">
+                    <thead>
+                        <tr>
+                            <th style="width: 20%;">Sampling Plan</th>
+                            <th style="width: 11%;">Lot / Batch Qty</th>
+                            <th style="width: 10%;">Code Letter</th>
+                            <th style="width: 10%;">Sample Qty</th>
+                            <th style="width: 12%;">Strictness</th>
+                            <th style="width: 12%;">CR Ac / Re (NG)</th>
+                            <th style="width: 12%;">MA Ac / Re (NG)</th>
+                            <th style="width: 13%;">MI Ac / Re (NG)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td t-out="o.aql_plan_id.name or 'Manual sampling'"/>
+                            <td class="center"><t t-out="'%.10g' % o.total_qty"/></td>
+                            <td class="center"><t t-out="o.sample_letter or '&#8212;'"/></td>
+                            <td class="center"><t t-out="o.sample_qty"/></td>
+                            <td class="center"><span t-field="o.strictness"/></td>
+                            <td class="center">
+                                <t t-out="o.ac_cr"/> / <t t-out="o.re_cr"/> (<t t-out="o.cr_qty"/>)
+                            </td>
+                            <td class="center">
+                                <t t-out="o.ac_ma"/> / <t t-out="o.re_ma"/> (<t t-out="o.ma_qty"/>)
+                            </td>
+                            <td class="center">
+                                <t t-out="o.ac_mi"/> / <t t-out="o.re_mi"/> (<t t-out="o.mi_qty"/>)
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <table class="items plain-block">
+                    <thead>
+                        <tr>
+                            <th style="width: 5%;">No.</th>
+                            <th style="width: 10%;">Item Code</th>
+                            <th style="width: 16%;">Check Item</th>
+                            <th style="width: 8%;">Defect</th>
+                            <th style="width: 19%;">Requirement</th>
+                            <th style="width: 19%;">Measured Value</th>
+                            <th style="width: 6%;">NG Qty</th>
+                            <th style="width: 9%;">Result</th>
+                            <th style="width: 8%;">Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="o.line_ids" t-as="line">
+                            <td class="center"><t t-out="line_index + 1"/></td>
+                            <td><t t-out="line.code or ''"/></td>
+                            <td><t t-out="line.name"/></td>
+                            <td class="center"><span t-field="line.defect_level"/></td>
+                            <td><t t-out="line._qms_get_report_requirement()"/></td>
+                            <td>
+                                <t t-out="line._qms_get_report_measured()"/>
+                                <img t-if="line.photo" class="photo"
+                                     t-att-src="image_data_uri(line.photo)"
+                                     alt="Evidence"/>
+                            </td>
+                            <td class="center"><t t-out="line.ng_qty"/></td>
+                            <td t-att-class="'result ' + (line.result or '')">
+                                <span t-field="line.result"/>
+                            </td>
+                            <td><t t-out="line.note or ''"/></td>
+                        </tr>
+                        <!-- A check list without lines still shows the table it
+                             should have been filled on. -->
+                        <tr t-if="not o.line_ids">
+                            <td colspan="9" class="center">&#8212;</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <table class="summary plain-block">
+                    <tr>
+                        <td class="label" style="width: 14%;">Verdict</td>
+                        <td style="width: 32%;" class="conclusion">
+                            <span t-att-class="'verdict ' + (o.result or 'pending')">
+                                <t t-if="o.result == 'pass'">&#9745;</t>
+                                <t t-else="">&#9744;</t>
+                                PASS
+                            </span>
+                            <span t-att-class="'verdict ' + (o.result or 'pending')">
+                                <t t-if="o.result == 'fail'">&#9745;</t>
+                                <t t-else="">&#9744;</t>
+                                FAIL
+                            </span>
+                            <span t-if="o.result == 'pending'">&#8212;</span>
+                        </td>
+                        <td class="label" style="width: 14%;">NG Found</td>
+                        <td style="width: 40%;">
+                            CR <t t-out="o.cr_qty"/> &#183;
+                            MA <t t-out="o.ma_qty"/> &#183;
+                            MI <t t-out="o.mi_qty"/>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">Notes / Defect Description</td>
+                        <td colspan="2"><span t-field="o.note"/></td>
+                        <td t-if="o.ncr_id">
+                            <span class="label">Triggered NCR / MRB:</span>
+                            <span t-out="o.ncr_id.name"/>
+                        </td>
+                        <td t-else=""/>
+                    </tr>
+                </table>
+
+                <table class="plain signatures">
+                    <tr>
+                        <td style="width: 30%;">
+                            <span class="label">Inspector:</span>
+                            <span t-out="o.inspector_id.name or ''"/>
+                        </td>
+                        <td style="width: 25%;">Inspector Signature:</td>
+                        <td style="width: 25%;">Reviewer / Approver Signature:</td>
+                        <td style="width: 20%;">Date:</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </template>
+
+    <!-- ============ Report 2: Incoming Inspection Request (stock.picking) ============ -->
+
+    <record id="action_report_qms_inspection_request" model="ir.actions.report">
+        <field name="name">Incoming Inspection Request</field>
+        <field name="model">stock.picking</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">mes_qms.report_qms_inspection_request</field>
+        <field name="report_file">mes_qms.report_qms_inspection_request</field>
+        <field name="paperformat_id" ref="paperformat_qms_inspection_request"/>
+        <field name="print_report_name">'Incoming Inspection Request - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_stock_picking"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_qms_inspection_request">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="mes_qms.report_qms_inspection_request_document"/>
+                <!-- One request per sheet, the same layout the inspection
+                     report keeps between its records. -->
+                <div t-if="not o_last" style="page-break-after: always;"/>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_qms_inspection_request_document">
+        <t t-set="company" t-value="o.company_id"/>
+        <t t-set="lines" t-value="o._qms_get_inspection_request_lines()"/>
+        <t t-set="waived" t-value="o._qms_is_inspection_request_waived(lines)"/>
+        <div class="article" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id">
+            <div class="page qms-inspection-request"
+                 style="font-family: SimSun, serif; color: #111; font-size: 12px;">
+                <style>
+                    .qms-inspection-request, .qms-inspection-request table,
+                    .qms-inspection-request td, .qms-inspection-request th,
+                    .qms-inspection-request span, .qms-inspection-request b {
+                        font-family: SimSun, serif;
+                    }
+                    .qms-inspection-request table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        border-spacing: 0;
+                    }
+                    .qms-inspection-request td, .qms-inspection-request th {
+                        vertical-align: middle;
+                    }
+                    /* Only the item table carries rules: the title band, the
+                       meta band and the signature band sit on the sheet
+                       without borders, and the border is switched off on
+                       every level of those three tables. */
+                    .qms-inspection-request table.items th,
+                    .qms-inspection-request table.items td {
+                        border: 1px solid #111;
+                        padding: 2px 3px;
+                    }
+                    .qms-inspection-request table.title,
+                    .qms-inspection-request table.title tr,
+                    .qms-inspection-request table.title td,
+                    .qms-inspection-request table.meta,
+                    .qms-inspection-request table.meta tr,
+                    .qms-inspection-request table.meta td,
+                    .qms-inspection-request table.signatures,
+                    .qms-inspection-request table.signatures tr,
+                    .qms-inspection-request table.signatures td {
+                        border: 0 none !important;
+                    }
+                    .qms-inspection-request .sheet-title {
+                        text-align: center;
+                        font-size: 22px;
+                        font-weight: 700;
+                        letter-spacing: 2px;
+                        line-height: 1.4;
+                        white-space: nowrap;
+                        padding-top: 1mm;
+                        margin: 0 0 1mm;
+                    }
+                    .qms-inspection-request .company-name {
+                        font-size: 14px;
+                        letter-spacing: 1px;
+                    }
+                    .qms-inspection-request table.meta td {
+                        height: 6mm;
+                        padding: 0 2px;
+                        font-size: 12px;
+                    }
+                    .qms-inspection-request table.meta {
+                        margin-top: 2mm;
+                    }
+                    .qms-inspection-request .center { text-align: center; }
+                    /* The rules are given in points on purpose: a 1px line is
+                       below the dot size of a dot-matrix printer and comes
+                       out dotted, 1pt keeps a continuous line. */
+                    .qms-inspection-request table.items th {
+                        font-weight: 700;
+                        text-align: center;
+                        border-width: 1pt;
+                    }
+                    .qms-inspection-request table.items td {
+                        border-width: 1pt;
+                        word-break: break-all;
+                    }
+                    .qms-inspection-request table.items {
+                        margin-top: 2mm;
+                    }
+                    /* The signature row sits at the bottom of the sheet, with
+                       the height of a hand signature. */
+                    .qms-inspection-request table.signatures {
+                        margin-top: 6mm;
+                    }
+                    .qms-inspection-request table.signatures td {
+                        height: 10mm;
+                        padding: 2px 6px;
+                        font-size: 13px;
+                        vertical-align: bottom;
+                    }
+                    .qms-inspection-request .waived-mark {
+                        border: 1pt solid #000;
+                        padding: 0 4px;
+                        font-size: 12px;
+                        font-weight: 700;
+                        letter-spacing: 1px;
+                        white-space: nowrap;
+                    }
+                    .qms-inspection-request .to-inspect {
+                        white-space: nowrap;
+                    }
+                </style>
+
+                <table class="plain title">
+                    <tr>
+                        <td class="sheet-title">
+                            <span class="company-name" t-field="company.name"/>
+                            <div style="display: inline;">Incoming Inspection Request</div>
+                        </td>
+                    </tr>
+                </table>
+
+                <table class="plain meta">
+                    <tr>
+                        <td style="width: 34%;">
+                            <span class="label">Supplier:</span>
+                            <span t-out="o.partner_id.name or ''"/>
+                        </td>
+                        <td style="width: 33%;">
+                            <span class="label">Document No.:</span>
+                            <b t-field="o.name"/>
+                        </td>
+                        <td style="width: 33%;">
+                            <span class="label">Source Document / PO:</span>
+                            <span t-out="o.origin or ''"/>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <span class="label">Scheduled Date:</span>
+                            <span t-if="o.scheduled_date" t-field="o.scheduled_date"
+                                  t-options='{"widget": "date", "format": "yyyy-MM-dd"}'/>
+                            <span t-else="">&#8212;</span>
+                        </td>
+                        <td>
+                            <span class="label">Completion Date:</span>
+                            <span t-if="o.date_done" t-field="o.date_done"
+                                  t-options='{"widget": "date", "format": "yyyy-MM-dd"}'/>
+                            <span t-else="">&#8212;</span>
+                        </td>
+                        <td>
+                            <span class="label">IQC Status:</span>
+                            <span t-field="o.qms_iqc_state"/>
+                        </td>
+                    </tr>
+                </table>
+
+                <table class="items">
+                    <thead>
+                        <tr>
+                            <th style="width: 5%;">No.</th>
+                            <th style="width: 16%;">Material Code</th>
+                            <th style="width: 29%;">Material Name</th>
+                            <th style="width: 9%;">Qty Received</th>
+                            <th style="width: 8%;">Unit</th>
+                            <th style="width: 16%;">Lot / Batch</th>
+                            <th style="width: 17%;">Incoming Inspection</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="lines" t-as="row">
+                            <td class="center"><t t-out="row['sequence']"/></td>
+                            <td><t t-out="row['product_code']"/></td>
+                            <td><t t-out="row['product_name']"/></td>
+                            <td class="center"><t t-out="row['quantity']"/></td>
+                            <td class="center"><t t-out="row['uom']"/></td>
+                            <td class="center"><t t-out="row['lot_name']"/></td>
+                            <td class="center">
+                                <span t-if="row['waived']" class="waived-mark">
+                                    &#10003; Waived
+                                </span>
+                                <span t-else="" class="to-inspect">To Inspect</span>
+                            </td>
+                        </tr>
+                        <!-- The paper form keeps room to add the materials
+                             missing on the transfer by hand: the table holds
+                             at least the five rows of the form. -->
+                        <tr t-foreach="[0] * (5 - len(lines))" t-as="blank_row">
+                            <td class="center">&#160;</td>
+                            <td/><td/><td/><td/><td/><td/>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <table class="plain signatures">
+                    <tr>
+                        <td style="width: 24%;">Warehouse Keeper:</td>
+                        <td style="width: 22%;">QC Inspector:</td>
+                        <td class="center" style="width: 12%;">
+                            <span t-if="waived" class="waived-mark">WAIVED</span>
+                        </td>
+                        <td style="width: 21%;">
+                            <span class="label">Prepared by:</span>
+                            <span t-out="o.create_uid.name or ''"/>
+                        </td>
+                        <td style="width: 21%;">Reviewed by:</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </template>
+</odoo>

@@ -20,6 +20,7 @@
         'views/qms_andon_views.xml',
         'views/qms_config_inherit_views.xml',
         'views/qms_menus.xml',
+        'report/qms_inspection_reports.xml',
     ],
     'application': False,
     'author': 'Odoo MES',

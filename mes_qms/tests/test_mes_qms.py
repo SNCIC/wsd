@@ -527,3 +527,114 @@ class TestMesQms(TransactionCase):
         self.assertTrue(ncr_scrap.scrap_move_id)
         self.assertEqual(ncr_scrap.scrap_move_id.location_dest_id.usage, 'inventory')
         self.assertEqual(ncr_scrap.scrap_move_id.product_uom_qty, 3.0)
+
+    def test_07_qms_report_templates_render_html(self):
+        """Both QWeb print reports render HTML without wkhtmltopdf.
+
+        The reports are rendered through ``_render_qweb_html`` only, so the
+        unit test checks that the QWeb templates compile and that their
+        helper methods feed the sheet (stage-adaptive title, AQL sampling
+        block, check line requirement/measured values, waived material
+        marks) in a headless test database.
+        """
+        # 1. A completed incoming inspection with a tolerance-judged numeric
+        #    item and a pass/fail item: the quality inspection report prints
+        #    its detail and verdict.
+        inspection = self.env['qms.inspection'].create({
+            'stage': 'iqc',
+            'product_id': self.raw_product.id,
+            'partner_id': self.vendor.id,
+            'aql_plan_id': self.aql_plan.id,
+            'total_qty': 500,
+            'line_ids': [
+                fields.Command.create({
+                    'code': 'R-NUM',
+                    'name': 'LCR Capacitance',
+                    'input_type': 'numeric',
+                    'defect_level': 'ma',
+                    'lower_limit': 95.0,
+                    'upper_limit': 105.0,
+                    'uom': 'nF',
+                    'measured_values': '99.8, 100.2',
+                }),
+                fields.Command.create({
+                    'code': 'R-PF',
+                    'name': 'Visual Check',
+                    'input_type': 'pass_fail',
+                    'defect_level': 'cr',
+                    'pass_fail_val': 'pass',
+                }),
+            ],
+        })
+        inspection.action_submit_result()
+        self.assertEqual(inspection.result, 'pass')
+
+        inspection_html, report_type = self.env['ir.actions.report']._render_qweb_html(
+            'mes_qms.report_qms_inspection', inspection.ids)
+        self.assertEqual(report_type, 'html')
+        inspection_html = inspection_html.decode('utf-8')
+        # Stage-adaptive sheet title, header data, sampling block, check line
+        # detail, verdict and signature bands all read on the sheet.
+        self.assertIn('Incoming Quality Inspection Report (IQC)', inspection_html)
+        self.assertIn(inspection.code, inspection_html)
+        self.assertIn(self.raw_product.name, inspection_html)
+        self.assertIn('LCR Capacitance', inspection_html)
+        self.assertIn('95 ~ 105 nF', inspection_html)
+        self.assertIn('99.8, 100.2 (avg 100)', inspection_html)
+        self.assertIn('PASS', inspection_html)
+        self.assertIn('Reviewer / Approver Signature', inspection_html)
+
+        # 2. An incoming receipt carrying one material ruled by an IQC SIP
+        #    and one material without any incoming specification: the request
+        #    sheet marks only the second one waived.
+        self.env['qms.spec'].create({
+            'code': 'SIP-IQC-REPORT',
+            'name': 'Capacitor Incoming SIP',
+            'stage': 'iqc',
+            'product_id': self.raw_product.id,
+        })
+        warehouse = self.env['stock.warehouse'].search([('company_id', '=', self.company.id)], limit=1)
+        supplier_loc = self.env.ref('stock.stock_location_suppliers')
+        receipt = self.env['stock.picking'].create({
+            'picking_type_id': warehouse.in_type_id.id,
+            'location_id': supplier_loc.id,
+            'location_dest_id': warehouse.lot_stock_id.id,
+            'partner_id': self.vendor.id,
+            'move_ids': [
+                fields.Command.create({
+                    'product_id': self.raw_product.id,
+                    'product_uom_qty': 500.0,
+                    'product_uom': self.raw_product.uom_id.id,
+                    'location_id': supplier_loc.id,
+                    'location_dest_id': warehouse.lot_stock_id.id,
+                }),
+                fields.Command.create({
+                    'product_id': self.fg_product.id,
+                    'product_uom_qty': 20.0,
+                    'product_uom': self.fg_product.uom_id.id,
+                    'location_id': supplier_loc.id,
+                    'location_dest_id': warehouse.lot_stock_id.id,
+                }),
+            ],
+        })
+        request_lines = receipt._qms_get_inspection_request_lines()
+        self.assertEqual(len(request_lines), 2)
+        self.assertFalse(request_lines[0]['waived'])
+        self.assertTrue(request_lines[1]['waived'])
+        self.assertFalse(receipt._qms_is_inspection_request_waived(request_lines))
+
+        request_html, report_type = self.env['ir.actions.report']._render_qweb_html(
+            'mes_qms.report_qms_inspection_request', receipt.ids)
+        self.assertEqual(report_type, 'html')
+        request_html = request_html.decode('utf-8')
+        # Sheet title, receipt header data, material detail and the per-move
+        # waived marks read on the request handed to QC.
+        self.assertIn('Incoming Inspection Request', request_html)
+        self.assertIn(receipt.name, request_html)
+        self.assertIn(self.vendor.name, request_html)
+        self.assertIn(self.raw_product.name, request_html)
+        self.assertIn(self.fg_product.name, request_html)
+        self.assertIn('500', request_html)
+        self.assertIn('To Inspect', request_html)
+        self.assertIn('Waived', request_html)
+        self.assertIn('QC Inspector', request_html)

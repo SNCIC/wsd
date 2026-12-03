@@ -437,3 +437,28 @@ class TestMesBarcodeLabel(TransactionCase):
         res_trav = lot_unit.action_print_unit_label()
         self.assertEqual(self.env['mes.label.print.log'].browse(res_trav['log_id']).template_id, trav_tmpl)
         self.assertIn('QTY:50', res_trav['zpl_output'])
+
+    def test_06_sn_label_bridge_optional_fallback(self):
+        """The sn_wsd_label bridge is optional: without it (or without a bridging
+        code) the built-in ZPL engine keeps rendering."""
+        if 'sn.label.template' in self.env:
+            self.skipTest('sn_wsd_label installed: bridge fallback path not reachable')
+        tmpl = self.env['mes.label.template'].create({
+            'name': 'Bridged SN ZPL',
+            'code': 'TMPL-SN-BRIDGE',
+            'scene': 'sn',
+            'engine': 'zpl',
+            'is_default': True,
+            'sn_label_template_code': 'SOME-WSD-TEMPLATE',
+            'zpl_body': '^XA^FDBRIDGE-FALLBACK:{{ sn }}^XZ',
+        })
+        # Bridging code set but sn_wsd_label absent -> original engine, no error
+        zpl = tmpl.render_zpl(unit=self.unit_1)
+        self.assertEqual(zpl, '^XA^FDBRIDGE-FALLBACK:INT-UNIT-0001^XZ')
+        # No bridging code at all -> original engine as well
+        tmpl.sn_label_template_code = False
+        self.assertEqual(tmpl.render_zpl(unit=self.unit_1), zpl)
+        # And the printing flow logs the original ZPL output
+        res = self.unit_1.action_print_unit_label()
+        self.assertEqual(res['engine'], 'zpl')
+        self.assertIn('BRIDGE-FALLBACK', res['zpl_output'])

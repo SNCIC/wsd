@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="maintenance_request_view_form_inherit_mes_eam" model="ir.ui.view">
+        <field name="name">maintenance.request.form.inherit.mes.eam</field>
+        <field name="model">maintenance.request</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_request_view_form"/>
+        <field name="arch" type="xml">
+            <button name="archive_equipment_request" position="before">
+                <button name="action_start_pm"
+                        string="Start PM"
+                        type="object"
+                        class="btn-secondary"
+                        invisible="maintenance_type != 'preventive' or done or archive"/>
+                <button name="action_complete_maintenance"
+                        string="Complete Maintenance"
+                        type="object"
+                        class="btn-primary"
+                        invisible="done or archive"/>
+                <button name="action_issue_spare_parts"
+                        string="Issue Spare Parts"
+                        type="object"
+                        class="btn-secondary"
+                        invisible="not spare_part_ids or archive"/>
+            </button>
+            <field name="equipment_id" position="after">
+                <field name="workcenter_id"/>
+                <field name="mo_id"/>
+                <field name="pm_plan_id" readonly="1" invisible="not pm_plan_id"/>
+                <field name="auto_create_downtime" invisible="maintenance_type != 'corrective'"/>
+                <field name="downtime_log_id" readonly="1" invisible="not downtime_log_id"/>
+                <field name="repair_start_time"/>
+                <field name="repair_end_time"/>
+                <field name="mttr_minutes" readonly="1"/>
+            </field>
+            <xpath expr="//notebook" position="inside">
+                <page string="Spare Parts" name="spare_parts">
+                    <field name="spare_part_ids">
+                        <list editable="bottom">
+                            <field name="product_id"/>
+                            <field name="lot_id"/>
+                            <field name="qty"/>
+                            <field name="uom_id"/>
+                            <field name="location_src_id"/>
+                            <field name="picking_id"/>
+                            <field name="state"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

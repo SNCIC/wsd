@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Native mrp.production scheduling gantt (Phase 1C: no sn_wsd_mrp
+         dependency). Dragging a pill writes date_start / date_finished;
+         models/mrp_production_gantt.py protects the dragged end date from
+         the native recompute. Pills are colored through the computed
+         x_gantt_color integer (string states map to color index 0). -->
+    <record id="mrp_production_gantt_view" model="ir.ui.view">
+        <field name="name">mrp.production.gantt</field>
+        <field name="model">mrp.production</field>
+        <field name="type">gantt</field>
+        <field name="arch" type="xml">
+            <gantt string="Manufacturing Schedule"
+                   date_start="date_start"
+                   date_stop="date_finished"
+                   default_group_by="product_id"
+                   default_scale="week"
+                   color="x_gantt_color"
+                   create="0">
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="product_qty"/>
+                <field name="product_uom_id"/>
+                <field name="state"/>
+                <field name="user_id"/>
+                <field name="mes_route_id"/>
+                <field name="components_availability"/>
+                <field name="x_gantt_color"/>
+            </gantt>
+        </field>
+    </record>
+
+    <!-- Extend the native MO search filter with MES / scheduling groups
+         (mes_route_id comes from mes_core). Inherits apply to every use of
+         the filter, including the gantt action below. -->
+    <record id="mrp_production_gantt_filter" model="ir.ui.view">
+        <field name="name">mrp.production.gantt.filter</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.view_mrp_production_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group" position="inside">
+                <filter string="MES Route" name="group_mes_route" domain="[]" context="{'group_by': 'mes_route_id'}"/>
+                <filter string="Responsible" name="group_user" domain="[]" context="{'group_by': 'user_id'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Mount the gantt view on the native Manufacturing Orders action.
+         search_view_id is restored to the native filter to undo the old
+         sn_wsd_mrp-era patch pointing at a now removed custom search view. -->
+    <record id="mrp.mrp_production_action" model="ir.actions.act_window">
+        <field name="view_mode">list,kanban,gantt,form,calendar,pivot,graph,activity</field>
+        <field name="search_view_id" ref="mrp.view_mrp_production_filter"/>
+    </record>
+
+    <!-- Standalone scheduling gantt entry point under the MES menu. -->
+    <record id="mrp_production_gantt_action" model="ir.actions.act_window">
+        <field name="name">Manufacturing Schedule</field>
+        <field name="res_model">mrp.production</field>
+        <field name="view_mode">gantt,list,form</field>
+        <field name="search_view_id" ref="mrp.view_mrp_production_filter"/>
+        <field name="context">{'search_default_todo': True}</field>
+        <field name="help" type="html">
+          <p class="o_view_nocontent_smiling_face">
+            No manufacturing order to schedule
+          </p><p>
+            Drag the pills to adjust the planned start and end dates of your manufacturing orders.
+          </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_mrp_production_gantt"
+              name="MO Scheduling (Gantt)"
+              parent="mes_core.mes_core_menu_root"
+              action="mrp_production_gantt_action"
+              sequence="35"
+              groups="mes_core.mes_core_group_user"/>
+</odoo>

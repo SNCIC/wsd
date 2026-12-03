@@ -15,6 +15,7 @@
                 <field name="product_id" optional="show"/>
                 <field name="is_default"/>
                 <field name="enforce_unique_print"/>
+                <field name="sn_label_template_code" optional="hide"/>
                 <field name="active" optional="hide"/>
             </list>
         </field>
@@ -44,6 +45,7 @@
                         </group>
                         <group>
                             <field name="dpi" invisible="engine != 'zpl'"/>
+                            <field name="sn_label_template_code" invisible="engine != 'zpl'"/>
                             <field name="label_width_mm"/>
                             <field name="label_height_mm"/>
                             <field name="qweb_report_id" invisible="engine != 'qweb'"/>

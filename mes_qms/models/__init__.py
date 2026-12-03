@@ -6,3 +6,4 @@ from . import qms_inspection
 from . import qms_ncr
 from . import qms_andon
 from . import qms_extensions
+from . import qms_report

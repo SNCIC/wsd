@@ -105,6 +105,10 @@ class MesLabelTemplate(models.Model):
         required=True,
         default=lambda self: self.env.company,
     )
+    sn_label_template_code = fields.Char(
+        string='WSD Label Template Code',
+        help='Optional code matching sn.label.template when sn_wsd_label is installed.',
+    )
 
     @api.constrains('engine', 'zpl_body')
     def _check_zpl_body(self):
@@ -195,9 +199,85 @@ class MesLabelTemplate(models.Model):
                 ctx[str(key)] = '' if val is False or val is None else str(val)
         return ctx
 
-    def render_zpl(self, values=None, unit=False, package=False, lot=False, barcode_val=False):
-        """Render ZPL commands by safe regex placeholder substitution."""
+    # ------------------------------------------------------------------
+    # Optional bridge to the sn_wsd_label rendering engine
+    # ------------------------------------------------------------------
+    def _get_sn_label_template(self):
+        """Resolve the optional bridged sn_wsd_label template.
+
+        sn_wsd_label identifies its templates by record ``name`` (it has no
+        dedicated code field), so ``sn_label_template_code`` is matched
+        against it; company-specific templates win over globally shared
+        ones. Returns ``False`` when the bridge is not configured or
+        sn_wsd_label is not installed, and raises a UserError when the code
+        matches no active template (an explicit misconfiguration must never
+        silently print a different label).
+        """
         self.ensure_one()
+        code = (self.sn_label_template_code or '').strip()
+        if not code or 'sn.label.template' not in self.env:
+            return False
+        candidates = self.env['sn.label.template'].search([
+            ('name', '=', code),
+            ('active', '=', True),
+        ])
+        for template in candidates:
+            if not template.company_id or template.company_id == self.company_id:
+                return template
+        raise UserError(_(
+            'Bridged WSD label template "%(code)s" was not found among the active '
+            'sn.label.template records (matched by name).',
+            code=code,
+        ))
+
+    def _render_sn_label_output(self, output='zpl', unit=False, package=False, lot=False, copies=1):
+        """Render this label through the sn_wsd_label engine (ZPL / CPCL / PNG).
+
+        Lightweight optional bridge: returns ``False`` when it does not
+        apply (no bridging code configured, or sn_wsd_label is not
+        installed) so the caller falls back to the built-in ZPL/QWeb
+        engines. When the bridge is configured, the sn.label.template
+        layout is rendered for the provided record (unit / package / lot)
+        whose model matches the bridged template's model.
+        """
+        self.ensure_one()
+        sn_template = self._get_sn_label_template()
+        if sn_template is False:
+            return False
+        record = next(
+            (candidate for candidate in (unit, package, lot)
+             if candidate and candidate._name == sn_template.model_name),
+            False,
+        )
+        if not record:
+            raise UserError(_(
+                'Bridged WSD label template "%(template)s" renders records of model '
+                '%(model)s, which does not match the printed unit / package / lot record.',
+                template=sn_template.name,
+                model=sn_template.model_name,
+            ))
+        renderer = self.env['sn.label.renderer']
+        layout = sn_template._to_layout_dict()
+        if output == 'zpl':
+            return renderer.render_zpl(layout, record, copies=copies)
+        if output == 'cpcl':
+            return renderer.render_cpcl_json(layout, record, copies=copies)
+        if output == 'png':
+            return renderer.render_png(layout, record)
+        raise UserError(_('Unknown bridged label output format: %s', output))
+
+    def render_zpl(self, values=None, unit=False, package=False, lot=False, barcode_val=False):
+        """Render ZPL commands by safe regex placeholder substitution.
+
+        Optional bridge hook: when ``sn_label_template_code`` is configured
+        and sn_wsd_label is installed, generation is delegated to the
+        sn.label.renderer dialect instead of the regex substitution below.
+        """
+        self.ensure_one()
+        bridged_output = self._render_sn_label_output(
+            output='zpl', unit=unit, package=package, lot=lot)
+        if bridged_output is not False:
+            return bridged_output
         if not self.zpl_body:
             raise UserError(_('Template %s does not have a ZPL body configured.', self.name))
         ctx = self._build_render_context(

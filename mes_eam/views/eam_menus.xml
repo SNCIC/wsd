@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="mes_eam_menu_root"
+              name="Equipment &amp; EAM"
+              parent="mes_core.mes_core_menu_root"
+              sequence="70"/>
+
+    <menuitem id="mes_eam_menu_equipment"
+              name="Equipment"
+              parent="mes_eam_menu_root"
+              action="maintenance.hr_equipment_action"
+              sequence="10"/>
+
+    <menuitem id="mes_eam_menu_daily_check"
+              name="Daily Checks"
+              parent="mes_eam_menu_root"
+              action="eam_daily_check_action"
+              sequence="20"/>
+
+    <menuitem id="mes_eam_menu_pm_plan"
+              name="PM Plans"
+              parent="mes_eam_menu_root"
+              action="eam_pm_plan_action"
+              sequence="30"/>
+
+    <menuitem id="mes_eam_menu_maintenance_request"
+              name="Maintenance &amp; Breakdowns"
+              parent="mes_eam_menu_root"
+              action="maintenance.hr_equipment_request_action"
+              sequence="40"/>
+
+    <menuitem id="mes_eam_menu_calibration"
+              name="Metrology Calibrations"
+              parent="mes_eam_menu_root"
+              action="eam_calibration_record_action"
+              sequence="50"/>
+
+    <menuitem id="mes_eam_menu_device_data"
+              name="Device Data Collection"
+              parent="mes_eam_menu_root"
+              sequence="60"/>
+
+    <menuitem id="mes_eam_menu_reflow_data"
+              name="Reflow Data"
+              parent="mes_eam_menu_device_data"
+              action="action_reflow_data"
+              sequence="10"/>
+
+    <menuitem id="mes_eam_menu_wave_data"
+              name="Wave Soldering Data"
+              parent="mes_eam_menu_device_data"
+              action="action_wave_data"
+              sequence="20"/>
+
+    <menuitem id="mes_eam_menu_aging_data"
+              name="Aging Data"
+              parent="mes_eam_menu_device_data"
+              action="action_aging_data"
+              sequence="30"/>
+
+    <menuitem id="mes_eam_menu_check_template"
+              name="Daily Check Templates"
+              parent="mes_core.mes_core_menu_config"
+              action="eam_daily_check_template_action"
+              sequence="40"/>
+</odoo>

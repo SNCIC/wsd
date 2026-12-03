@@ -1,11 +1,10 @@
 {
     'name': 'SN WSD Gantt',
     'version': '19.0.1.0.0',
-    'summary': 'Gantt view support for manufacturing schedules',
-    'depends': ['web', 'mrp', 'sn_wsd_mrp'],
+    'summary': 'Gantt view support for native mrp.production scheduling',
+    'depends': ['web', 'mrp', 'mes_core'],
     'data': [
-        'views/mrp_production_views.xml',
-        'views/mes_order_views.xml',
+        'views/mrp_production_gantt_views.xml',
     ],
     'assets': {
         'web._assets_primary_variables': [

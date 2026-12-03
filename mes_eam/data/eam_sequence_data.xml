@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_eam_daily_check" model="ir.sequence">
+        <field name="name">EAM Daily Check</field>
+        <field name="code">eam.daily.check</field>
+        <field name="prefix">CHK-%(year)s%(month)s%(day)s-</field>
+        <field name="padding">4</field>
+    </record>
+
+    <record id="seq_eam_calibration_record" model="ir.sequence">
+        <field name="name">EAM Calibration Record</field>
+        <field name="code">eam.calibration.record</field>
+        <field name="prefix">CAL-%(year)s%(month)s%(day)s-</field>
+        <field name="padding">4</field>
+    </record>
+</odoo>

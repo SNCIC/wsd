@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="maintenance_equipment_view_form_inherit_mes_eam" model="ir.ui.view">
+        <field name="name">maintenance.equipment.form.inherit.mes.eam</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_open_daily_checks"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-check-square-o">
+                    <field name="daily_check_count" widget="statinfo" string="Daily Checks"/>
+                </button>
+                <button name="action_open_pm_plans"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-calendar-check-o">
+                    <field name="pm_plan_count" widget="statinfo" string="PM Plans"/>
+                </button>
+                <button name="action_open_calibrations"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-balance-scale"
+                        invisible="not is_metrology">
+                    <field name="calibration_count" widget="statinfo" string="Calibrations"/>
+                </button>
+            </div>
+            <field name="category_id" position="after">
+                <field name="equipment_code"/>
+                <field name="workcenter_id"/>
+                <field name="asset_class"/>
+                <field name="eam_state" widget="badge"
+                       decoration-success="eam_state == 'running'"
+                       decoration-info="eam_state == 'idle'"
+                       decoration-warning="eam_state in ('daily_check_pending', 'pm')"
+                       decoration-danger="eam_state in ('repair', 'cal_expired', 'scrapped')"/>
+                <field name="is_station_locked" readonly="1"/>
+                <field name="lock_reason" invisible="not is_station_locked" readonly="1"/>
+            </field>
+            <group name="statistics" position="after">
+                <group string="MES EAM Reliability" name="eam_reliability">
+                    <field name="eam_mttr_min"/>
+                    <field name="eam_mtbf_hours"/>
+                </group>
+            </group>
+            <page name="maintenance" position="after">
+                <page string="EAM Daily Check &amp; PM" name="eam_tpm">
+                    <group>
+                        <group string="Daily Check Interlock">
+                            <field name="require_daily_check"/>
+                            <field name="check_template_id"/>
+                            <field name="last_daily_check_id"/>
+                            <field name="last_daily_check_date"/>
+                            <field name="last_daily_check_shift"/>
+                        </group>
+                        <group string="Counter &amp; PM Status">
+                            <field name="counter_uom"/>
+                            <field name="total_counter"/>
+                            <field name="counter_per_pass"/>
+                            <field name="pm_overdue_locked"/>
+                        </group>
+                    </group>
+                    <field name="pm_plan_ids">
+                        <list>
+                            <field name="name"/>
+                            <field name="trigger_type"/>
+                            <field name="next_pm_date"/>
+                            <field name="next_pm_counter"/>
+                            <field name="lock_on_overdue"/>
+                            <field name="is_due"/>
+                        </list>
+                    </field>
+                </page>
+                <page string="Metrology &amp; Calibration" name="eam_metrology">
+                    <group>
+                        <group>
+                            <field name="is_metrology"/>
+                            <field name="cal_lock_on_expire" invisible="not is_metrology"/>
+                            <field name="cal_status" widget="badge"
+                                   decoration-success="cal_status == 'valid'"
+                                   decoration-warning="cal_status == 'expiring_soon'"
+                                   decoration-danger="cal_status == 'expired'"
+                                   invisible="not is_metrology"/>
+                            <field name="cal_warning_days" invisible="not is_metrology"/>
+                        </group>
+                        <group invisible="not is_metrology">
+                            <field name="cal_cert_no"/>
+                            <field name="cal_agency"/>
+                            <field name="last_calibration_date"/>
+                            <field name="next_calibration_date"/>
+                        </group>
+                    </group>
+                    <field name="calibration_ids" invisible="not is_metrology">
+                        <list>
+                            <field name="name"/>
+                            <field name="cert_no"/>
+                            <field name="agency"/>
+                            <field name="calibration_date"/>
+                            <field name="next_calibration_date"/>
+                            <field name="result"/>
+                            <field name="state"/>
+                        </list>
+                    </field>
+                </page>
+            </page>
+        </field>
+    </record>
+
+    <record id="maintenance_equipment_view_list_inherit_mes_eam" model="ir.ui.view">
+        <field name="name">maintenance.equipment.list.inherit.mes.eam</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_tree"/>
+        <field name="arch" type="xml">
+            <field name="category_id" position="after">
+                <field name="equipment_code" optional="show"/>
+                <field name="workcenter_id" optional="show"/>
+                <field name="asset_class" optional="show"/>
+                <field name="eam_state" optional="show"/>
+                <field name="next_calibration_date" optional="hide"/>
+                <field name="is_station_locked" optional="show"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="mrp_workcenter_view_form_inherit_mes_eam" model="ir.ui.view">
+        <field name="name">mrp.workcenter.form.inherit.mes.eam</field>
+        <field name="model">mrp.workcenter</field>
+        <field name="inherit_id" ref="mes_core.mrp_workcenter_view"/>
+        <field name="arch" type="xml">
+            <field name="current_mo_id" position="after">
+                <field name="current_shift"/>
+                <field name="eam_locked" readonly="1"/>
+            </field>
+        </field>
+    </record>
+</odoo>
