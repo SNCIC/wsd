@@ -27,7 +27,7 @@ class TestMesBarcodeLabel(TransactionCase):
         })
         cls.route = cls.env['mes.route'].create({
             'name': 'Meter Assembly Route',
-            'code': 'RT-METER-01',
+            'code': 'RT-LBL-TEST-01',
             'product_ids': [fields.Command.link(cls.product.id)],
         })
         cls.mo = cls.env['mrp.production'].create({

@@ -1,0 +1,570 @@
+// PDA 快速打标屏（mes_barcode_label / Bluetooth Material Barcode Print）
+// 自包含移动优先样式：常驻蓝牙状态条 / 模式页签 / 扫描输入 / 两大数字输入
+// （标签数量 · 打印份数）/ 最近打印历史 / 预览弹窗 / 底部一键打印坞。
+// 单手操作：所有触控目标 ≥ 48px，主要按钮集中在拇指可达的底部。
+
+$o-mes-pda-bar-bg: #1e293b;
+$o-mes-pda-bg: #f1f5f9;
+$o-mes-pda-card: #ffffff;
+$o-mes-pda-border: #e2e8f0;
+$o-mes-pda-ink: #0f172a;
+$o-mes-pda-muted: #475569;
+$o-mes-pda-accent: #2563eb;
+$o-mes-pda-touch: 48px;
+
+.o_mes_pda_print_screen {
+    background: $o-mes-pda-bg;
+    color: $o-mes-pda-ink;
+    max-width: 720px;
+    margin: 0 auto;
+    width: 100%;
+
+    // ------------------------------------------------------------------
+    // 1) Bluetooth printer status bar (persistent)
+    // ------------------------------------------------------------------
+    .o_mes_pda_btbar {
+        align-items: center;
+        background: $o-mes-pda-bar-bg;
+        color: #fff;
+        display: flex;
+        gap: 10px;
+        padding: 8px 12px;
+
+        &.is-connected .o_mes_pda_btbar_icon { color: #4ade80; }
+        &.is-error .o_mes_pda_btbar_icon { color: #f87171; }
+
+        .o_mes_pda_btbar_icon {
+            font-size: 20px;
+            width: 24px;
+            text-align: center;
+        }
+
+        .o_mes_pda_btbar_info {
+            flex: 1 1 auto;
+            min-width: 0;
+
+            .o_mes_pda_btbar_name {
+                font-weight: 600;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .o_mes_pda_btbar_state {
+                font-size: 0.8rem;
+                opacity: 0.85;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+        }
+
+        .o_mes_pda_btbar_actions {
+            display: flex;
+            flex: 0 0 auto;
+            gap: 6px;
+
+            .o_mes_pda_btbar_btn {
+                background: rgba(255, 255, 255, 0.14);
+                border: 1px solid rgba(255, 255, 255, 0.25);
+                color: #fff;
+                font-size: 0.82rem;
+                font-weight: 600;
+                min-height: 36px;
+                min-width: 44px;
+                padding: 4px 10px;
+
+                &:hover { background: rgba(255, 255, 255, 0.24); color: #fff; }
+                &:disabled { opacity: 0.5; }
+            }
+
+            .o_mes_pda_btbar_forget {
+                background: transparent;
+                border-color: rgba(255, 255, 255, 0.18);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // 2) Mode tabs
+    // ------------------------------------------------------------------
+    .o_mes_pda_tabs {
+        background: $o-mes-pda-card;
+        border-bottom: 1px solid $o-mes-pda-border;
+        display: flex;
+        gap: 6px;
+        padding: 6px 10px;
+
+        .o_mes_pda_tab {
+            align-items: center;
+            background: transparent;
+            border: 0;
+            border-radius: 10px;
+            color: $o-mes-pda-muted;
+            display: flex;
+            flex: 1 1 50%;
+            font-size: 0.95rem;
+            font-weight: 600;
+            gap: 6px;
+            justify-content: center;
+            min-height: $o-mes-pda-touch;
+            padding: 6px 8px;
+            white-space: nowrap;
+
+            &.o_active {
+                background: #e0edff;
+                color: $o-mes-pda-accent;
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // 3) Body
+    // ------------------------------------------------------------------
+    .o_mes_pda_body {
+        padding-bottom: 8px;
+
+        &::-webkit-scrollbar { display: none; }
+    }
+
+    .o_mes_pda_feedback {
+        align-items: center;
+        border-radius: 10px;
+        display: flex;
+        flex-direction: column;
+        font-size: 1rem;
+        font-weight: 600;
+        gap: 4px;
+        justify-content: center;
+        line-height: 1.35;
+        margin: 10px 12px;
+        min-height: 52px;
+        padding: 12px 14px;
+        word-break: break-all;
+
+        &.is-success { background: #d1fae5; color: #065f46; }
+        &.is-danger { background: #fee2e2; color: #991b1b; }
+        &.is-warning { background: #fef3c7; color: #92400e; }
+        &.is-info { background: #dbeafe; color: #1e40af; }
+    }
+
+    .o_mes_pda_panel {
+        margin: 0 12px 10px;
+    }
+
+    .o_mes_pda_scan_form {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 8px;
+
+        .o_mes_pda_input {
+            flex: 1 1 auto;
+            font-size: 1.05rem;
+            min-height: $o-mes-pda-touch;
+            min-width: 0;
+        }
+
+        .o_mes_pda_find_btn {
+            flex: 0 0 92px;
+            font-size: 1rem;
+            font-weight: 600;
+            min-height: $o-mes-pda-touch;
+        }
+    }
+
+    .o_mes_pda_list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 4px;
+        max-height: 38vh;
+        overflow-y: auto;
+
+        &::-webkit-scrollbar { display: none; }
+
+        .o_mes_pda_row {
+            align-items: center;
+            background: $o-mes-pda-card;
+            border: 1px solid $o-mes-pda-border;
+            border-radius: 10px;
+            display: flex;
+            gap: 8px;
+            justify-content: space-between;
+            min-height: 56px;
+            padding: 8px 12px;
+            text-align: left;
+            width: 100%;
+
+            &.o_selected {
+                border-color: $o-mes-pda-accent;
+                box-shadow: inset 0 0 0 1px $o-mes-pda-accent;
+            }
+
+            .o_mes_pda_row_main {
+                flex: 1 1 auto;
+                min-width: 0;
+
+                .o_mes_pda_row_title {
+                    display: block;
+                    font-weight: 600;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                }
+
+                .o_mes_pda_row_sub {
+                    color: $o-mes-pda-muted;
+                    display: block;
+                    font-size: 0.82rem;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                }
+            }
+
+            .o_mes_pda_row_meta {
+                display: flex;
+                flex: 0 0 auto;
+                flex-direction: column;
+                align-items: flex-end;
+                gap: 4px;
+
+                .o_mes_pda_row_qty { font-weight: 600; }
+            }
+        }
+    }
+
+    .o_mes_pda_empty {
+        border: 1px dashed $o-mes-pda-border;
+        border-radius: 10px;
+        color: $o-mes-pda-muted;
+        font-size: 0.9rem;
+        margin: 4px 0 8px;
+        padding: 14px;
+        text-align: center;
+    }
+
+    // Auto-filled item card
+    .o_mes_pda_doc_card {
+        background: #eef7ff;
+        border: 1px solid #bcd7f8;
+        border-radius: 10px;
+        margin: 0 12px 10px;
+        padding: 8px 14px;
+
+        .o_mes_pda_doc_row {
+            display: flex;
+            gap: 10px;
+            padding: 3px 0;
+
+            .o_mes_pda_doc_label {
+                color: $o-mes-pda-muted;
+                flex: 0 0 84px;
+                font-size: 0.82rem;
+                font-weight: 600;
+                padding-top: 2px;
+            }
+
+            .o_mes_pda_doc_value {
+                flex: 1 1 auto;
+                font-weight: 600;
+                min-width: 0;
+                overflow-wrap: break-word;
+            }
+        }
+    }
+
+    // Shared print form
+    .o_mes_pda_form {
+        background: $o-mes-pda-card;
+        border: 1px solid $o-mes-pda-border;
+        border-radius: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin: 0 12px 10px;
+        padding: 12px;
+
+        .o_mes_pda_field_label {
+            color: $o-mes-pda-muted;
+            font-size: 0.84rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .o_mes_pda_barcode_input {
+            font-size: 1.1rem;
+            font-weight: 600;
+            min-height: $o-mes-pda-touch;
+        }
+
+        // The crucial pair: 标签数量 vs 打印份数
+        .o_mes_pda_qty_grid {
+            display: grid;
+            gap: 10px;
+            grid-template-columns: 1fr 1fr;
+
+            @media (max-width: 400px) {
+                grid-template-columns: 1fr;
+            }
+
+            .o_mes_pda_qty_box {
+                border: 1px solid $o-mes-pda-border;
+                border-radius: 10px;
+                padding: 8px 10px;
+
+                .o_mes_pda_qty_input {
+                    font-size: 2rem;
+                    font-weight: 700;
+                    height: 64px;
+                    text-align: center;
+                    width: 100%;
+                }
+
+                .o_mes_pda_copies_row {
+                    display: flex;
+                    gap: 6px;
+
+                    .o_mes_pda_copies_btn {
+                        flex: 0 0 56px;
+                        font-size: 1.5rem;
+                        font-weight: 700;
+                        line-height: 1;
+                    }
+
+                    .o_mes_pda_copies_input {
+                        flex: 1 1 auto;
+                        font-size: 1.6rem;
+                        font-weight: 700;
+                        height: 64px;
+                        text-align: center;
+                    }
+                }
+
+                .o_mes_pda_hint {
+                    color: $o-mes-pda-muted;
+                    font-size: 0.74rem;
+                    line-height: 1.3;
+                    margin-top: 4px;
+                    min-height: 2em;
+                }
+            }
+        }
+
+        .o_mes_pda_tmpl_row {
+            align-items: center;
+            background: #f8fafc;
+            border: 1px solid $o-mes-pda-border;
+            border-radius: 10px;
+            display: flex;
+            gap: 8px;
+            min-height: 46px;
+            padding: 6px 10px;
+
+            .o_mes_pda_tmpl_icon { color: $o-mes-pda-muted; }
+
+            .o_mes_pda_tmpl_name {
+                flex: 1 1 auto;
+                font-weight: 600;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .o_mes_pda_tmpl_badge {
+                background: #e2e8f0;
+                border-radius: 6px;
+                color: $o-mes-pda-muted;
+                flex: 0 0 auto;
+                font-size: 0.74rem;
+                font-weight: 700;
+                padding: 2px 8px;
+                text-transform: uppercase;
+            }
+
+            .o_mes_pda_gear {
+                flex: 0 0 auto;
+                font-size: 1.1rem;
+                min-height: 40px;
+                min-width: 44px;
+
+                &.o_active { color: $o-mes-pda-accent; }
+            }
+        }
+
+        .o_mes_pda_gear_panel {
+            background: #f8fafc;
+            border: 1px solid $o-mes-pda-border;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 10px;
+
+            .o_mes_pda_select { min-height: 44px; }
+        }
+    }
+
+    // Recent print history
+    .o_mes_pda_history {
+        margin: 0 12px 10px;
+
+        .o_mes_pda_history_header {
+            align-items: center;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+
+            .o_mes_pda_history_title {
+                font-size: 0.9rem;
+                font-weight: 700;
+            }
+
+            .o_mes_pda_history_refresh {
+                color: $o-mes-pda-accent;
+                font-size: 0.8rem;
+                min-height: 34px;
+                padding: 2px 10px;
+            }
+        }
+
+        .o_mes_pda_history_row {
+            align-items: center;
+            background: $o-mes-pda-card;
+            border: 1px solid $o-mes-pda-border;
+            border-radius: 10px;
+            display: flex;
+            gap: 8px;
+            margin-bottom: 6px;
+            padding: 8px 10px;
+
+            .o_mes_pda_history_info {
+                flex: 1 1 auto;
+                min-width: 0;
+
+                .o_mes_pda_history_barcode {
+                    font-weight: 700;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                }
+
+                .o_mes_pda_history_meta {
+                    color: $o-mes-pda-muted;
+                    font-size: 0.78rem;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                }
+            }
+
+            .o_mes_pda_history_actions {
+                display: flex;
+                flex: 0 0 auto;
+                gap: 6px;
+
+                .o_mes_pda_history_btn {
+                    font-size: 0.82rem;
+                    font-weight: 700;
+                    min-height: 44px;
+                    min-width: 84px;
+                    padding: 4px 8px;
+
+                    &.o_direct {
+                        background: #e0f2fe;
+                        border: 1px solid #7dd3fc;
+                        color: #075985;
+                    }
+
+                    &.o_edit {
+                        background: #fef9c3;
+                        border: 1px solid #fde047;
+                        color: #854d0e;
+                    }
+                }
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // 4) Preview fallback modal
+    // ------------------------------------------------------------------
+    .o_mes_pda_preview_backdrop {
+        align-items: center;
+        background: rgba(15, 23, 42, 0.55);
+        display: flex;
+        inset: 0;
+        justify-content: center;
+        padding: 16px;
+        position: fixed;
+        z-index: 1050;
+    }
+
+    .o_mes_pda_preview {
+        background: $o-mes-pda-card;
+        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        max-height: 80vh;
+        max-width: 560px;
+        padding: 14px;
+        width: 100%;
+
+        .o_mes_pda_preview_header {
+            align-items: center;
+            display: flex;
+            gap: 8px;
+
+            .o_mes_pda_preview_title {
+                flex: 1 1 auto;
+                font-weight: 700;
+            }
+
+            .btn-close { flex: 0 0 auto; }
+        }
+
+        .o_mes_pda_preview_cmd {
+            background: #0f172a;
+            border-radius: 8px;
+            color: #a5f3fc;
+            font-size: 0.78rem;
+            margin: 0;
+            max-height: 40vh;
+            overflow: auto;
+            padding: 10px;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .o_mes_pda_preview_hint {
+            color: $o-mes-pda-muted;
+            font-size: 0.82rem;
+        }
+
+        .o_mes_pda_preview_actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+
+            .btn { min-height: 44px; min-width: 110px; }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // 5) One-tap print dock
+    // ------------------------------------------------------------------
+    .o_mes_pda_dock {
+        background: $o-mes-pda-card;
+        border-top: 1px solid $o-mes-pda-border;
+        padding: 10px 12px;
+        padding-bottom: calc(10px + env(safe-area-inset-bottom));
+
+        .o_mes_pda_print_btn {
+            font-size: 1.25rem;
+            font-weight: 700;
+            min-height: 60px;
+            width: 100%;
+        }
+    }
+}

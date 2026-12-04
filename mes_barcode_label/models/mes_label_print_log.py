@@ -3,6 +3,8 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
+from .mes_label_template import _format_label_qty, RAW_ENGINES
+
 
 class MesLabelPrintLog(models.Model):
     _name = 'mes.label.print.log'
@@ -55,6 +57,19 @@ class MesLabelPrintLog(models.Model):
     )
     print_seq = fields.Integer(string='Print Sequence', default=1, readonly=True)
     is_reprint = fields.Boolean(string='Is Reprint', default=False, readonly=True, index=True)
+    qty = fields.Float(
+        string='Label Qty',
+        readonly=True,
+        digits='Product Unit',
+        help='Material quantity rendered on the label (the {{ qty }} template variable), '
+             'e.g. the partial reel/box quantity chosen on the PDA quick print screen.',
+    )
+    copies = fields.Integer(
+        string='Copies',
+        default=1,
+        readonly=True,
+        help='Number of label copies printed in this print job.',
+    )
     state = fields.Selection(
         [
             ('pending_approval', 'Pending Approval'),
@@ -217,7 +232,7 @@ class MesLabelPrintLog(models.Model):
             log.write(vals)
         return True
 
-    def action_execute_reprint(self, values=None):
+    def action_execute_reprint(self, values=None, qty=False, copies=1):
         """Execute a supervisor-approved reprint exactly once and record full audit trail."""
         self.ensure_one()
         if self.state != 'approved':
@@ -225,6 +240,17 @@ class MesLabelPrintLog(models.Model):
                 'Reprint cannot be executed in state %(state)s. Supervisor approval is required.',
                 state=self.state,
             ))
+
+        try:
+            copies_int = int(copies)
+        except (TypeError, ValueError):
+            copies_int = 1
+        if copies_int < 1:
+            raise UserError(_('The number of label copies must be a positive integer.'))
+
+        render_values = dict(values or {})
+        if qty is not False and qty is not None and 'qty' not in render_values:
+            render_values['qty'] = _format_label_qty(qty)
 
         prior_count = self.search_count([
             ('barcode_val', '=', self.barcode_val),
@@ -234,18 +260,29 @@ class MesLabelPrintLog(models.Model):
         ])
 
         zpl_output = False
-        if self.template_id.engine == 'zpl':
-            zpl_output = self.template_id.render_zpl(
-                values=values,
+        if self.template_id.engine in RAW_ENGINES:
+            single_output = self.template_id.render_zpl(
+                values=render_values,
                 unit=self.unit_id,
                 package=self.package_id,
                 lot=self.lot_id,
                 barcode_val=self.barcode_val,
             )
+            zpl_output = single_output * copies_int if copies_int > 1 else single_output
+
+        if qty is not False and qty is not None:
+            try:
+                logged_qty = float(qty)
+            except (TypeError, ValueError):
+                logged_qty = self.qty
+        else:
+            logged_qty = self.qty
 
         self.write({
             'state': 'printed',
             'print_seq': prior_count + 1,
+            'qty': logged_qty,
+            'copies': copies_int,
             'printed_by': self.env.user.id,
             'printed_at': fields.Datetime.now(),
             'zpl_output': zpl_output,
@@ -261,7 +298,10 @@ class MesLabelPrintLog(models.Model):
             'print_seq': self.print_seq,
             'is_reprint': True,
             'engine': self.template_id.engine,
+            'qty': self.qty,
+            'copies': copies_int,
             'zpl_output': zpl_output,
+            'raw_command': zpl_output,
             'report_action': report_action,
             'approved_by': self.approved_by.id,
             'reprint_reason': self.reprint_reason,

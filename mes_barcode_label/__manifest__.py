@@ -15,9 +15,17 @@
         'views/mes_label_template_views.xml',
         'views/mes_label_print_log_views.xml',
         'views/mes_unit_package_views.xml',
+        'views/mes_pda_print_views.xml',
         'views/mes_barcode_label_menus.xml',
     ],
     'application': False,
     'author': 'Odoo MES',
     'license': 'LGPL-3',
+    'assets': {
+        'web.assets_backend': [
+            'mes_barcode_label/static/src/pda_print/**/*.js',
+            'mes_barcode_label/static/src/pda_print/**/*.scss',
+            'mes_barcode_label/static/src/pda_print/**/*.xml',
+        ],
+    },
 }

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ==============================================================
+         PDA 快速打标屏（Bluetooth Material Barcode Print）
+         Standalone OWL client action: mobile-first full-screen quick print
+         with MO completion mode + no-code material/lot reprint mode,
+         persistent Bluetooth printer status bar and qty/copies editing.
+         ============================================================== -->
+    <record id="action_pda_quick_print" model="ir.actions.client">
+        <field name="name">PDA Quick Print</field>
+        <field name="tag">mes_barcode_label.pda_print_screen</field>
+    </record>
+
+    <!-- Main entry: first item of Barcode Governance -->
+    <menuitem id="mes_barcode_label_menu_pda_print"
+              name="PDA Quick Print"
+              parent="mes_barcode_label_menu_root"
+              action="action_pda_quick_print"
+              sequence="5"/>
+
+    <!-- Secondary entry: shopfloor operations grid (one tap from PDA home) -->
+    <menuitem id="mes_core_menu_pda_print"
+              name="PDA Quick Print"
+              parent="mes_core.mes_core_menu_workbench"
+              action="action_pda_quick_print"
+              sequence="40"/>
+
+    <!-- One-click 打印标签 buttons on the source documents -->
+
+    <record id="mrp_production_view_form_pda_label" model="ir.ui.view">
+        <field name="name">mrp.production.form.inherit.mes.pda.label.print</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_open_pda_label_print"
+                        string="Print Label"
+                        type="object"
+                        class="btn-secondary"
+                        icon="fa-barcode"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="mes_work_report_view_form_pda_label" model="ir.ui.view">
+        <field name="name">mes.work.report.form.inherit.mes.pda.label.print</field>
+        <field name="model">mes.work.report</field>
+        <field name="inherit_id" ref="mes_core.mes_work_report_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_open_pda_label_print"
+                        string="Print Label"
+                        type="object"
+                        class="btn-secondary"
+                        icon="fa-barcode"
+                        invisible="state == 'draft'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="stock_picking_view_form_pda_label" model="ir.ui.view">
+        <field name="name">stock.picking.form.inherit.mes.pda.label.print</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_open_pda_label_print"
+                        string="Print Label"
+                        type="object"
+                        class="btn-secondary"
+                        icon="fa-barcode"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -14,6 +14,7 @@ BARCODE_SCENE_SELECTION = [
     ('nameplate', 'External Nameplate SN'),
     ('box', 'Carton / Box Code'),
     ('pallet', 'Pallet Code'),
+    ('lot', 'Production Lot / Batch Code'),
     ('customer_material', 'Customer-Supplied Material'),
 ]
 
