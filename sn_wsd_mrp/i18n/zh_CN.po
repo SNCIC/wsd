@@ -607,6 +607,8 @@ msgstr "自动化线"
 #. module: sn_wsd_mrp
 #. odoo-python
 #: code:addons/sn_wsd_mrp/models/mrp_production.py:0
+#: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__sn_wsd_line_side_stock__status__available
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_wsd_line_side_stock_search
 msgid "Available"
 msgstr "可用"
 
@@ -10355,3 +10357,27 @@ msgstr "MES制令单数量"
 #: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_plan__intercompany_order_count
 msgid "Intercompany Order Count"
 msgstr "组织间订单数量"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_mrp_workshop__pending_location_id
+msgid "Pending Location"
+msgstr "待用库位"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,help:sn_wsd_mrp.field_sn_mrp_workshop__pending_location_id
+msgid "Internal location where the line-side components marked as on hold are kept. The MES never consumes them: a material on hold is not available for a claim, so the requisition buys the quantity from the warehouse instead."
+msgstr "线边被标记为待用的物料存放的内部库位。MES 不会领用：待用物料不能划归，领料时改为从仓库补料。"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_line_side_stock__on_hold
+#: model:ir.model.fields,help:sn_wsd_mrp.field_sn_wsd_line_side_stock__on_hold
+#: model:ir.model.fields.selection,name:sn_wsd_mrp.selection__sn_wsd_line_side_stock__status__on_hold
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_wsd_line_side_stock_search
+msgid "On Hold"
+msgstr "待用"
+
+#. module: sn_wsd_mrp
+#: model:ir.model.fields,field_description:sn_wsd_mrp.field_sn_wsd_line_side_stock__status
+#: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_sn_wsd_line_side_stock_search
+msgid "Stock Status"
+msgstr "库存状态"

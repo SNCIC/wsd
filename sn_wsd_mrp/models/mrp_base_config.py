@@ -31,6 +31,17 @@ class SnMrpWorkshop(models.Model):
         domain="[('usage', '=', 'internal'), ('company_id', '=', company_id)]",
         help='Internal location where components are delivered before manufacturing.',
     )
+    pending_location_id = fields.Many2one(
+        'stock.location',
+        string='Pending Location',
+        check_company=True,
+        readonly=True,
+        copy=False,
+        help='Internal location where the line-side components marked as on hold '
+             'are kept. The MES never consumes them: a material on hold is not '
+             'available for a claim, so the requisition buys the quantity from '
+             'the warehouse instead.',
+    )
     finished_product_location_id = fields.Many2one(
         'stock.location',
         string='Finished Product Location',
@@ -84,13 +95,64 @@ class SnMrpWorkshop(models.Model):
                 vals['code'] = code
         workshops = super().create(vals_list)
         workshops._ensure_line_side_replenishment()
+        workshops._ensure_pending_location()
         return workshops
 
     def write(self, vals):
         res = super().write(vals)
         if {'component_location_id', 'company_id'} & set(vals):
             self._ensure_line_side_replenishment()
+            self._ensure_pending_location()
         return res
+
+    # ------------------------------------------------------------------
+    # Line-side hold area
+    # ------------------------------------------------------------------
+    # A material on hold must be untouchable by the MES, and native
+    # reservation does not know about a flag on a quant: it reserves any free
+    # quant of the source location. The line therefore keeps its blocked
+    # stock in a separate location next to the store, so the exact-location
+    # reads of the claim plan and the child_of reservation of the manufacturing
+    # order both leave it alone without a single change in the consumption
+    # code.
+    def _pending_location_name(self, location):
+        return '%s (Pending)' % location.name
+
+    def _ensure_pending_location(self):
+        """Create the hold location of the workshop store when it is missing."""
+        Location = self.env['stock.location'].sudo()
+        for workshop in self:
+            line_side = workshop.component_location_id
+            if not line_side:
+                continue
+            company = workshop.company_id or line_side.company_id
+            pending = workshop.pending_location_id
+            if not pending or not pending.exists():
+                pending = Location.search([
+                    ('name', '=', workshop._pending_location_name(line_side)),
+                    ('location_id', '=', line_side.location_id.id),
+                    ('company_id', '=', company.id),
+                ], limit=1)
+            if not pending:
+                pending = Location.create({
+                    'name': workshop._pending_location_name(line_side),
+                    'location_id': line_side.location_id.id,
+                    'usage': 'internal',
+                    'company_id': company.id,
+                })
+            # The balance report keeps one row per store: the hold area is a
+            # shelf of the workshop store, not a store of its own. The field is
+            # computed by the stock report, so the location is flushed first:
+            # a write made while the creation is still pending would be
+            # replaced by the computed value.
+            if 'sn_report_location_id' in Location._fields:
+                pending.flush_recordset()
+                reported = line_side.sn_report_location_id or line_side
+                if pending.sn_report_location_id != reported:
+                    pending.sn_report_location_id = reported
+                    pending.flush_recordset()
+            if workshop.pending_location_id != pending:
+                workshop.pending_location_id = pending
 
     # ------------------------------------------------------------------
     # Line-side replenishment rules

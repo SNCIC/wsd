@@ -36,11 +36,13 @@ Environment:
 The import workbook carries one row per workshop x material x batch, with a
 header line:
 
-    workshop_code | product_code | lot_name | quantity | uom (optional)
+    workshop_code | product_code | lot_name | quantity | status | uom
 
-``lot_name`` is mandatory for a tracked material, ``uom`` only feeds the
-warnings.  The batch is created when the material already has no such batch,
-with the same fields the opening stock import fills.
+``lot_name`` is mandatory for a tracked material, ``status`` is ``available``
+when empty and ``on_hold`` for the material the MES must not claim (booked in
+the hold area of the workshop), ``uom`` only feeds the warnings.  The batch is
+created when the material already has no such batch, with the same fields the
+opening stock import fills.
 """
 
 import json
@@ -83,14 +85,19 @@ def business_date():
 
 
 def scope():
-    """Workshops in scope and their line-side locations."""
+    """Workshops in scope and the locations their stock may sit in.
+
+    The hold area counts as line-side stock: the board shows it and a reset
+    clears it, but the MES never claims it.
+    """
     domain = [('component_location_id', '!=', False)]
     codes = [code.strip() for code in env_value('LINE_SIDE_WORKSHOPS', '').split(',')
              if code.strip()]
     if codes:
         domain.append(('code', 'in', codes))
     workshops = env['sn.mrp.workshop'].search(domain)
-    return workshops, workshops.component_location_id
+    locations = workshops.component_location_id | workshops.pending_location_id
+    return workshops, locations
 
 
 def location_stats(location_ids):
@@ -179,17 +186,22 @@ def build_report(workshops, locations):
     rows = []
     for workshop in workshops:
         location = workshop.component_location_id
+        pending = workshop.pending_location_id
         stat = stats.get(location.id, {})
+        pending_stat = stats.get(pending.id, {}) if pending else {}
         rows.append({
             'workshop_code': workshop.code,
             'workshop': workshop.name,
             'location': location.complete_name,
+            'pending_location': pending.complete_name if pending else '',
             'quant_rows': stat.get('quant_rows', 0),
             'products': stat.get('products', 0),
             'quantity': round(float(stat.get('quantity') or 0.0), 3),
             'reserved': round(float(stat.get('reserved') or 0.0), 3),
             'reserved_rows': stat.get('reserved_rows', 0),
             'reserved_without_stock': stat.get('reserved_without_stock', 0),
+            'on_hold_rows': pending_stat.get('quant_rows', 0),
+            'on_hold_quantity': round(float(pending_stat.get('quantity') or 0.0), 3),
         })
     return {
         'mode': env_value('LINE_SIDE_MODE', 'report'),
@@ -320,7 +332,12 @@ def read_workbook(path):
 
 
 def import_mode(workshops, locations):
-    """Book the accurate list back in, one physical inventory per line."""
+    """Book the accurate list back in, one physical inventory per line.
+
+    A row carrying the ``on_hold`` status is booked in the hold area of the
+    workshop, not in the store: the MES then buys the quantity from the
+    warehouse instead of claiming it from the line.
+    """
     apply_mode = env_value('LINE_SIDE_APPLY') == '1'
     file_path = env_value('LINE_SIDE_FILE', '/tmp/line_side_stock.xlsx')
     workshop_by_code = {workshop.code: workshop for workshop in workshops}
@@ -331,6 +348,8 @@ def import_mode(workshops, locations):
         'date': str(business_date()),
         'rows': 0,
         'lines': 0,
+        'available_lines': 0,
+        'on_hold_lines': 0,
         'errors': [],
         'missing_products': [],
         'unknown_workshops': [],
@@ -339,17 +358,32 @@ def import_mode(workshops, locations):
         'serial_quantity': [],
         'duplicate_lines': [],
         'workshop_totals': {},
+        'status_totals': {},
         'lots_to_create': 0,
         'quants_applied': 0,
     }
 
+    def import_status(raw_status):
+        value = raw_status.replace(' ', '_')
+        if value in ('', 'available'):
+            return 'available'
+        if value in ('on_hold', 'pending'):
+            return 'on_hold'
+        return False
+
     product_by_code = {}
     lines = defaultdict(float)
+    lot_quantities = defaultdict(float)
     for record in read_workbook(file_path):
         report['rows'] += 1
         code = cell_text(record.get('workshop_code')).upper()
         product_code = cell_text(record.get('product_code'))
         lot_name = cell_text(record.get('lot_name'))
+        status = import_status(cell_text(record.get('status')).lower())
+        if status is False:
+            report['errors'].append(
+                '%s/%s: unknown status %r' % (code, product_code, record.get('status')))
+            continue
         raw_quantity = record.get('quantity')
         try:
             quantity = float(raw_quantity)
@@ -395,20 +429,34 @@ def import_mode(workshops, locations):
         if uom and uom != product.uom_id.name:
             report['uom_mismatch'].append(
                 '%s: sheet %s, material %s' % (product_code, uom, product.uom_id.name))
-        key = (workshop.component_location_id.id, product.id, lot_name)
+        key = (workshop.id, status, product.id, lot_name)
         if key in lines:
             report['duplicate_lines'].append(
                 '%s/%s/%s' % (code, product_code, lot_name))
         lines[key] += quantity
+        lot_quantities[(product.id, lot_name)] += quantity
         total = report['workshop_totals'].setdefault(code, 0.0)
         report['workshop_totals'][code] = round(total + quantity, 3)
+        status_total = report['status_totals'].setdefault(status, 0.0)
+        report['status_totals'][status] = round(status_total + quantity, 3)
 
     report['lines'] = len(lines)
+    report['on_hold_lines'] = sum(1 for key in lines if key[1] == 'on_hold')
+    report['available_lines'] = report['lines'] - report['on_hold_lines']
     if not apply_mode:
         return report
 
+    workshops._ensure_pending_location()
+    location_by_key = {}
+    for workshop in workshops:
+        for status in ('available', 'on_hold'):
+            location = workshop.pending_location_id if status == 'on_hold' \
+                else workshop.component_location_id
+            if location:
+                location_by_key[(workshop.id, status)] = location.id
+
     lot_by_key = {}
-    for (location_id, product_id, lot_name) in lines:
+    for (workshop_id, status, product_id, lot_name) in lines:
         product = env['product.product'].browse(product_id)
         lot = env['stock.lot']
         if lot_name:
@@ -427,10 +475,10 @@ def import_mode(workshops, locations):
                     'kingdee_number': '%s|%s' % (product.default_code or '', lot_name),
                     'supplier_batch_no': lot_name,
                     'arrival_batch_no': business_date().strftime('%Y%m%d'),
-                    'initial_quantity': lines[(location_id, product_id, lot_name)],
+                    'initial_quantity': lot_quantities[(product_id, lot_name)],
                 })
                 report['lots_to_create'] += 1
-        lot_by_key[(location_id, product_id, lot_name)] = lot
+        lot_by_key[(workshop_id, status, product_id, lot_name)] = lot
 
     quant_context = {
         'inventory_mode': True,
@@ -440,8 +488,9 @@ def import_mode(workshops, locations):
     }
     Quant = env['stock.quant'].with_context(quant_context)
     quants = env['stock.quant']
-    for (location_id, product_id, lot_name), quantity in lines.items():
-        lot = lot_by_key[(location_id, product_id, lot_name)]
+    for (workshop_id, status, product_id, lot_name), quantity in lines.items():
+        location_id = location_by_key[(workshop_id, status)]
+        lot = lot_by_key[(workshop_id, status, product_id, lot_name)]
         domain = [
             ('product_id', '=', product_id),
             ('location_id', '=', location_id),
