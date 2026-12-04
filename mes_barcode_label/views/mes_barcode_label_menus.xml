@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- Barcode Governance is a standalone top-level MES menu (was nested under SMT & Barcode),
+         so SN pools, reprint approval and label audit live in one dedicated place.
+         sequence 35 keeps it between "SMT Material & Tooling" (30) and "Quality (QMS)" (40). -->
     <menuitem id="mes_barcode_label_menu_root"
-              name="SN &amp; Barcode Governance"
-              parent="mes_core.mes_core_menu_smt_barcode"
-              sequence="30"/>
+              name="Barcode Governance"
+              parent="mes_core.mes_core_menu_root"
+              sequence="35"/>
 
     <menuitem id="mes_barcode_label_menu_sn_pool"
               name="External SN Pools"

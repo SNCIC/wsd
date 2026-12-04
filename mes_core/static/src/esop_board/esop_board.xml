@@ -51,6 +51,14 @@
                 </div>
 
                 <div class="o_esop_board_controls d-flex align-items-center gap-2 flex-shrink-0">
+                    <button t-if="this.canSwitchDoc"
+                            type="button"
+                            class="btn btn-sm o_esop_btn"
+                            t-on-click="this.toggleDocView"
+                            t-att-title="this.state.docView === 'file' ? '返回结构化步骤视图' : '查看原始 SOP 原件（PDF）'">
+                        <i t-attf-class="fa {{ this.state.docView === 'file' ? 'fa-list-ol' : 'fa-file-text-o' }} me-1" role="img" aria-hidden="true"/>
+                        <span class="d-none d-lg-inline" t-out="this.state.docView === 'file' ? '步骤视图' : '原件视图'"/>
+                    </button>
                     <button t-if="this.esopView === 'steps'"
                             type="button"
                             t-attf-class="btn btn-sm {{ this.state.autoplay ? 'o_esop_btn_active' : 'o_esop_btn' }}"

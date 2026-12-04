@@ -157,7 +157,7 @@
                             </field>
                         </page>
                         <page string="SOP Content" name="content">
-                            <group invisible="doc_type != 'file'">
+                            <group string="Main SOP File" invisible="doc_type != 'file'">
                                 <field name="file_name" invisible="1"/>
                                 <field name="is_pdf" invisible="1"/>
                                 <field name="file_data" filename="file_name" widget="pdf_viewer"
@@ -165,6 +165,16 @@
                                        readonly="state != 'draft'"/>
                                 <field name="file_data" filename="file_name" invisible="is_pdf"
                                        readonly="state != 'draft'"/>
+                            </group>
+                            <group string="Original SOP File (Optional)" invisible="doc_type != 'steps'">
+                                <div class="text-muted mb-2" colspan="2">Upload the signed / controlled original (PDF or image) alongside the structured steps. The station board then offers a toggle between the step view and the original document.</div>
+                                <field name="file_name" invisible="1"/>
+                                <field name="is_pdf" invisible="1"/>
+                                <field name="file_data" filename="file_name" widget="pdf_viewer"
+                                       nolabel="1" colspan="2" invisible="not is_pdf"
+                                       readonly="state != 'draft'"/>
+                                <field name="file_data" filename="file_name" nolabel="1" colspan="2"
+                                       invisible="is_pdf" readonly="state != 'draft'"/>
                             </group>
                             <group invisible="doc_type != 'url'">
                                 <field name="external_url" widget="url" placeholder="https://dms.example.com/esop/..." readonly="state != 'draft'"/>

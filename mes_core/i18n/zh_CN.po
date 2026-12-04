@@ -2558,6 +2558,11 @@ msgid "Operation Template"
 msgstr "标准工序模板"
 
 #. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
+msgid "Original SOP File (Optional)"
+msgstr "原始 SOP 文件（可选）"
+
+#. module: mes_core
 #: model:ir.model.constraint,message:mes_core.constraint_mes_operation_template_code_company_uniq
 msgid "Operation template code must be unique per company."
 msgstr "同一公司内标准工序模板编码必须唯一。"
@@ -4232,6 +4237,11 @@ msgid "Using MO Override Route"
 msgstr "使用本单专属工艺"
 
 #. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
+msgid "Upload the signed / controlled original (PDF or image) alongside the structured steps. The station board then offers a toggle between the step view and the original document."
+msgstr "在结构化步骤之外，同时挂上签核过的受控原件（PDF 或图片）。工位看板会多出一个「原件视图 / 步骤视图」切换按钮。"
+
+#. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_esop__version
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__version
 msgid "Version"
@@ -5220,8 +5230,8 @@ msgstr "生产管理"
 
 #. module: mes_core
 #: model:ir.ui.menu,name:mes_core.mes_core_menu_smt_barcode
-msgid "SMT & Barcode"
-msgstr "SMT 与条码"
+msgid "SMT Material & Tooling"
+msgstr "SMT 物料与治具"
 
 #. module: mes_core
 #: model:ir.ui.menu,name:mes_core.mes_core_menu_equipment_iot

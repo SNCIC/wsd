@@ -176,8 +176,8 @@ msgstr "条码 %s 尚未打印，请执行首次打印而非补打申请。"
 
 #. module: mes_barcode_label
 #: model:ir.ui.menu,name:mes_barcode_label.mes_barcode_label_menu_root
-msgid "Barcode & Labels"
-msgstr "条码与标签"
+msgid "Barcode Governance"
+msgstr "条码治理"
 
 #. module: mes_barcode_label
 #: model:ir.model.fields,field_description:mes_barcode_label.field_mes_barcode_rule_segment__rule_id
@@ -1231,11 +1231,6 @@ msgstr "短信发送错误"
 #: code:addons/mes_barcode_label/models/mes_sn_pool.py:0
 msgid "SN %s is already bound and cannot be reused."
 msgstr "序列号 %s 已绑定，无法重复使用。"
-
-#. module: mes_barcode_label
-#: model:ir.ui.menu,name:mes_barcode_label.mes_barcode_label_menu_root
-msgid "SN & Barcode Governance"
-msgstr "SN 与条码治理"
 
 #. module: mes_barcode_label
 #. odoo-python

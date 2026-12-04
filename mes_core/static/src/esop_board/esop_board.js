@@ -33,6 +33,7 @@ export class MesEsopBoard extends Component {
             node: null,
             esop: null,
             stepIndex: 0,
+            docView: "steps",
             autoplay: true,
             generatedAt: "",
         });
@@ -109,7 +110,16 @@ export class MesEsopBoard extends Component {
         if (key !== this.lastEsopKey) {
             this.lastEsopKey = key;
             this.state.stepIndex = 0;
+            this.state.docView = "steps";
         }
+    }
+
+    /**
+     * Toggle between the structured-steps view and the original SOP file
+     * (only available when the ESOP carries both).
+     */
+    toggleDocView() {
+        this.state.docView = this.state.docView === "file" ? "steps" : "file";
     }
 
     // ------------------------------------------------------------------
@@ -165,6 +175,14 @@ export class MesEsopBoard extends Component {
         return (this.esop && this.esop.steps) || [];
     }
 
+    /** True when the ESOP ships both structured steps and the original file. */
+    get canSwitchDoc() {
+        const esop = this.esop;
+        return Boolean(
+            esop && esop.doc_type === "steps" && esop.has_steps && esop.has_file,
+        );
+    }
+
     get currentStep() {
         const steps = this.esopSteps;
         if (!steps.length) {
@@ -203,7 +221,15 @@ export class MesEsopBoard extends Component {
             return "empty";
         }
         if (esop.doc_type === "steps") {
-            return esop.has_steps ? "steps" : "empty";
+            // A steps ESOP may also carry the original controlled document:
+            // the operator can flip to it with the "原件" toggle.
+            if (this.state.docView === "file" && esop.has_file) {
+                return esop.is_pdf ? "pdf" : "image";
+            }
+            if (esop.has_steps) {
+                return "steps";
+            }
+            return esop.has_file ? (esop.is_pdf ? "pdf" : "image") : "empty";
         }
         if (esop.doc_type === "file") {
             return esop.is_pdf ? "pdf" : "image";
