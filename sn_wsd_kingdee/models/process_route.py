@@ -32,6 +32,8 @@ value the account owns: it is updated on the nodes of the live route.
 import logging
 import re
 
+from datetime import date
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
@@ -244,6 +246,7 @@ class MesRoute(models.Model):
         unit = ((header.get("FUnitID.FNumber") or "").strip()
                 or client.get_setting("unit_number"))
         workcenters = self._kingdee_route_workcenters(client, number)
+        period_start, period_end = self._kingdee_price_period()
         values = {
             "FCreateOrgId": {"FNumber": client.get_default_org("create")},
             "FUseOrgId": {"FNumber": client.get_default_org("use")},
@@ -254,8 +257,8 @@ class MesRoute(models.Model):
             "FProduceType": "C",
             "FAutoInStore": "C",
             "FFailAutoInStore": "A",
-            "FEFFECTDATE": fields.Datetime.now().strftime("%Y-%m-%dT%H:%M:%S"),
-            "FExpireDate": "9999-12-31T00:00:00",
+            "FEFFECTDATE": period_start.strftime("%Y-%m-%dT00:00:00"),
+            "FExpireDate": period_end.strftime("%Y-%m-%dT00:00:00"),
             "FEntity": [{
                 "FSeqNumber": "0",
                 "FSeqName": "Main",
@@ -347,6 +350,28 @@ class MesRoute(models.Model):
                 "F_GYGX_Price": float(node.piece_unit_price or 0.0),
             })
         return lines
+
+    def _kingdee_price_period(self):
+        """Effective window written on the account route version.
+
+        The account dates the route version, the MES dates the rate version of
+        every node (``mes.node.rate``). The route gets the shared window of the
+        versions in force today; when the nodes disagree, or none is priced, the
+        route stays open from today, never truncated by a guess.
+        """
+        open_end = date(9999, 12, 31)
+        today = fields.Date.context_today(self)
+        Rate = self.env["mes.node.rate"].sudo()
+        windows = set()
+        for node in self.node_ids:
+            if node.piece_unit_price <= 0.0:
+                continue
+            rate = Rate._rate_for(node, today)
+            if rate:
+                windows.add((rate.date_start, rate.date_end or open_end))
+        if len(windows) == 1:
+            return windows.pop()
+        return today, open_end
 
     def _kingdee_save_record(self):
         """Un-audit an audited route before saving it again.

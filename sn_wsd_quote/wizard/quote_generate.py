@@ -62,7 +62,7 @@ class SnWsdQuoteGenerate(models.TransientModel):
         self._explode_bom(self.bom_id, 1.0 / (self.bom_id.product_qty or 1.0),
                           vals_list)
         if self.include_operations and route:
-            vals_list += self._operation_values(route)
+            vals_list += self._operation_values(quote, route)
         self.env['sn.wsd.quote.line'].create(
             [dict(vals, quote_id=quote.id) for vals in vals_list])
         quote.write({
@@ -121,15 +121,18 @@ class SnWsdQuoteGenerate(models.TransientModel):
     # ------------------------------------------------------------------
     # Operations
     # ------------------------------------------------------------------
-    def _operation_values(self, route):
+    def _operation_values(self, quote, route):
         """One operation line per process node of the MES route.
 
-        The price is the piece unit price of the node: the same price the MES
-        work reports settle the piece-rate payroll on. A node without a price
-        stays at zero, the price-missing flag of the line points it out.
+        The price is the piece unit price of the node in force on the quotation
+        date: the same price the MES work reports settle the piece-rate payroll
+        on, resolved the way the account resolves the operation price of a
+        reporting date. A node without a price stays at zero, the price-missing
+        flag of the line points it out.
         """
         vals_list = []
         sequence = 500
+        Rate = self.env['mes.node.rate'].sudo()
         for node in route.node_ids.sorted(
                 lambda node: (node.sequence, node.id)):
             vals_list.append({
@@ -139,7 +142,7 @@ class SnWsdQuoteGenerate(models.TransientModel):
                 'name': node.name,
                 'quantity': 1.0,
                 'loss_percent': 0.0,
-                'unit_price': node.piece_unit_price or 0.0,
+                'unit_price': Rate._price_for(node, quote.date),
                 'is_fixed': False,
             })
             sequence += 10
