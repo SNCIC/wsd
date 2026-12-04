@@ -1,6 +1,8 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_mes_smt_program_user,mes.smt.program user,model_mes_smt_program,mes_core.mes_core_group_user,1,0,0,0
 access_mes_smt_program_manager,mes.smt.program manager,model_mes_smt_program,mes_core.mes_core_group_manager,1,1,1,1
+access_mes_feeder_user,mes.feeder user,model_mes_feeder,mes_core.mes_core_group_user,1,1,0,0
+access_mes_feeder_manager,mes.feeder manager,model_mes_feeder,mes_core.mes_core_group_manager,1,1,1,1
 access_mes_smt_slot_user,mes.smt.slot user,model_mes_smt_slot,mes_core.mes_core_group_user,1,0,0,0
 access_mes_smt_slot_manager,mes.smt.slot manager,model_mes_smt_slot,mes_core.mes_core_group_manager,1,1,1,1
 access_mes_station_feed_user,mes.station.feed user,model_mes_station_feed,mes_core.mes_core_group_user,1,1,1,0
@@ -20,5 +22,3 @@ access_mes_carrier_binding_manager,mes.carrier.binding manager,model_mes_carrier
 access_mes_tooling_mount_wizard,mes.tooling.mount.wizard,model_mes_tooling_mount_wizard,mes_core.mes_core_group_user,1,1,1,1
 access_mes_carrier_bind_wizard,mes.carrier.bind.wizard,model_mes_carrier_bind_wizard,mes_core.mes_core_group_user,1,1,1,1
 access_mes_paste_open_wizard,mes.paste.open.wizard,model_mes_paste_open_wizard,mes_core.mes_core_group_user,1,1,1,1
-access_mes_material_trace_wizard_user,mes.material.trace.wizard user,model_mes_material_trace_wizard,mes_core.mes_core_group_user,1,1,1,1
-access_mes_material_trace_wizard_manager,mes.material.trace.wizard manager,model_mes_material_trace_wizard,mes_core.mes_core_group_manager,1,1,1,1
