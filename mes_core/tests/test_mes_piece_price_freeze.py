@@ -141,34 +141,43 @@ class TestMesWorkReportPieceAmount(TransactionCase):
     def test_02_piece_amount_formula(self):
         report = self._create_report(qty_good=10.0)
         report.action_confirm()
-        # qty_good 10 split across 2 members with equal weights -> 5 each
-        self.assertAlmostEqual(sum(report.line_ids.mapped('piece_qty')), 10.0, places=4)
+        # qty_good 10 shared 50% / 50% by the two team members
+        self.assertAlmostEqual(sum(report.line_ids.mapped('weight')), 100.0, places=2)
         for line in report.line_ids:
-            # normal report: factor 1.0 -> amount = qty * 0.5 * 1.0
+            # piece qty = good qty on every line (no per-operator split)
+            self.assertAlmostEqual(line.piece_qty, 10.0, places=4)
+            self.assertAlmostEqual(line.weight, 50.0, places=2)
+            # normal report: factor 1.0 (legacy field, unused in the formula)
             self.assertAlmostEqual(line.piece_rate_factor, 1.0, places=4)
-            self.assertAlmostEqual(line.piece_amount, line.piece_qty * 0.5, places=4)
+            # amount = good qty x (weight / 100) x unit price = 10 x 0.5 x 0.5
+            self.assertAlmostEqual(line.piece_amount, 10.0 * 0.5 * 0.5, places=4)
 
-        # Direct line formula check: qty * price * factor
+        # Direct line formula check: qty_good x (weight / 100) x price
         line = self.env['mes.work.report.line'].create({
             'report_id': report.id,
             'employee_id': self.team.member_ids[:1].employee_id.id,
+            'weight': 100.0,
             'piece_qty': 8.0,
             'piece_unit_price': 1.25,
             'piece_rate_factor': 0.5,
         })
-        self.assertAlmostEqual(line.piece_amount, 8.0 * 1.25 * 0.5, places=4)
+        # piece_qty is computed from the report good qty (8.0 is discarded)
+        self.assertAlmostEqual(line.piece_qty, 10.0, places=4)
+        self.assertAlmostEqual(line.piece_amount, 10.0 * 1.0 * 1.25, places=4)
 
     def test_03_rework_factor_zero_amount(self):
         # A normal report with 2 NG builds the pending NG pool (2) first
         normal = self._create_report(report_type='normal', qty_good=4.0)
         normal.write({'qty_ng': 2.0})
         normal.action_confirm()
-        # Rework report recovering the 2 NG: factor 0.0 -> piece amounts are zero
+        # Rework report recovering the 2 NG: unit price 0.0 (and legacy factor
+        # 0.0) -> piece amounts are zero
         rework = self._create_report(report_type='rework', qty_good=2.0)
         rework.action_confirm()
         self.assertTrue(rework.line_ids)
         for line in rework.line_ids:
             self.assertAlmostEqual(line.piece_rate_factor, 0.0, places=4)
+            self.assertAlmostEqual(line.piece_unit_price, 0.0, places=4)
             self.assertAlmostEqual(line.piece_amount, 0.0, places=4)
 
 

@@ -11,6 +11,7 @@
                 <field name="shift"/>
                 <field name="default_allocation_mode"/>
                 <field name="active_member_count"/>
+                <field name="total_weight" optional="show"/>
                 <field name="workcenter_ids" widget="many2many_tags"/>
                 <button name="action_set_on_duty" string="Set On Duty" type="object" class="btn-link"/>
             </list>
@@ -42,12 +43,18 @@
                     </group>
                     <notebook>
                         <page string="Team Members" name="members">
+                            <group>
+                                <field name="total_weight" readonly="1"/>
+                                <button name="action_equal_split_weights" string="Equal Split" type="object"
+                                        class="btn-secondary" invisible="active_member_count == 0"/>
+                            </group>
                             <field name="member_ids">
                                 <list editable="bottom">
                                     <field name="employee_id"/>
                                     <field name="role"/>
                                     <field name="weight"/>
-                                    <field name="active"/>
+                                    <field name="weight_fixed" widget="boolean_toggle"/>
+                                    <field name="active" widget="boolean_toggle"/>
                                 </list>
                             </field>
                         </page>

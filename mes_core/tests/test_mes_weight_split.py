@@ -1,0 +1,368 @@
+# Part of Odoo. See LICENSE file for full copyright and licensing details.
+
+"""Smart percentage weights (100% totals) for teams and work reports.
+
+Piece qty = good qty on every operator line; the weight is a percentage and
+the piece amount is derived: good qty x (weight / 100) x unit price. The team
+is only a template: editing one member/operator locks it (weight_fixed) and
+the remaining percentage is shared evenly between the unlocked ones.
+"""
+
+from uuid import uuid4
+
+from odoo import fields
+from odoo.exceptions import UserError, ValidationError
+from odoo.tests import Form, TransactionCase, tagged
+
+from odoo.addons.mes_core.models.mes_team import (
+    equal_split_weights,
+)
+
+
+def _line_index(proxy, employee_id):
+    """Index of the line of ``employee`` inside a Form x2many proxy."""
+    for idx, vals in enumerate(proxy._records):
+        emp = vals.get('employee_id')
+        emp_id = emp[0] if isinstance(emp, (list, tuple)) else emp
+        if emp_id == employee_id:
+            return idx
+    raise AssertionError('line not found')
+
+
+
+@tagged('post_install', '-at_install')
+class TestEqualSplitWeights(TransactionCase):
+
+    def test_01_even_share_math(self):
+        # single member takes the whole total
+        self.assertEqual(equal_split_weights(100.0, 1), [100.0])
+        # 3 members: 2 decimals each, the last one absorbs the residual
+        self.assertEqual(equal_split_weights(100.0, 3), [33.33, 33.33, 33.34])
+        # 6 members still add up to exactly 100.00
+        shares = equal_split_weights(100.0, 6)
+        self.assertEqual(len(shares), 6)
+        self.assertEqual(round(sum(shares), 2), 100.00)
+        # remainder after locked members is shared the same way
+        self.assertEqual(equal_split_weights(30.0, 2), [15.0, 15.0])
+        self.assertEqual(equal_split_weights(0.0, 2), [0.0, 0.0])
+        self.assertEqual(equal_split_weights(100.0, 0), [])
+
+
+@tagged('post_install', '-at_install')
+class TestMesTeamWeightSplit(TransactionCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.uniq = 'TW' + uuid4().hex[:6].upper()
+        cls.emp_a = cls.env['hr.employee'].create({'name': 'Weight Op A'})
+        cls.emp_b = cls.env['hr.employee'].create({'name': 'Weight Op B'})
+        cls.emp_c = cls.env['hr.employee'].create({'name': 'Weight Op C'})
+
+    def _team(self, weights=None):
+        """Team with the employees; explicit weights (percentages, None =
+        unlocked member created without weight) or none at all."""
+        emps = (self.emp_a, self.emp_b, self.emp_c)
+        if weights is not None:
+            emps = emps[:len(weights)]
+        member_cmds = []
+        for idx, emp in enumerate(emps):
+            vals = {'employee_id': emp.id}
+            if weights and weights[idx] is not None:
+                vals['weight'] = weights[idx]
+            member_cmds.append(fields.Command.create(vals))
+        return self.env['mes.team'].create({
+            'code': f'{self.uniq}-TEAM-{uuid4().hex[:4]}',
+            'name': 'Weight Team',
+            'member_ids': member_cmds,
+        })
+
+    def _member(self, team, employee):
+        return team.member_ids.filtered(lambda m: m.employee_id == employee)
+
+    def test_01_members_created_without_weight_share_100(self):
+        """Members added without an explicit weight automatically split the
+        100% evenly (unlocked, so any later change re-shares them)."""
+        team = self._team()
+        self.assertEqual(team.active_member_count, 3)
+        self.assertAlmostEqual(team.total_weight, 100.00, places=2)
+        self.assertEqual(
+            sorted(team.member_ids.mapped('weight')), [33.33, 33.33, 33.34])
+        self.assertFalse(any(team.member_ids.mapped('weight_fixed')))
+
+    def test_02_form_edit_locks_member_and_shares_rest(self):
+        """Typing a weight locks that member; the other unlocked members
+        share the remaining percentage evenly (no rounding drift)."""
+        team = self._team()
+        with Form(team) as f:
+            with f.member_ids.edit(_line_index(f.member_ids, self.emp_b.id)) as line:
+                line.weight = 40.0
+        locked = self._member(team, self.emp_b)
+        self.assertAlmostEqual(locked.weight, 40.0, places=2)
+        self.assertTrue(locked.weight_fixed)
+        for employee in (self.emp_a, self.emp_c):
+            member = self._member(team, employee)
+            self.assertAlmostEqual(member.weight, 30.0, places=2)
+            self.assertFalse(member.weight_fixed)
+        self.assertAlmostEqual(team.total_weight, 100.00, places=2)
+
+    def test_03_form_clearing_weight_unlocks_member(self):
+        """Clearing a weight unlocks the member, which then takes an even
+        share of the remainder again."""
+        team = self._team(weights=[50.0, 30.0, 20.0])
+        # all members were created with explicit weights: they are all locked
+        self.assertTrue(all(team.member_ids.mapped('weight_fixed')))
+        with Form(team) as f:
+            with f.member_ids.edit(_line_index(f.member_ids, self.emp_b.id)) as line:
+                line.weight = 0.0
+        unlocked = self._member(team, self.emp_b)
+        self.assertFalse(unlocked.weight_fixed)
+        # A and C keep their locked weights (50% and 20%); B absorbs the
+        # remaining 30% as the only unlocked member
+        self.assertAlmostEqual(unlocked.weight, 30.0, places=2)
+        self.assertAlmostEqual(self._member(team, self.emp_a).weight, 50.0, places=2)
+        self.assertAlmostEqual(self._member(team, self.emp_c).weight, 20.0, places=2)
+        self.assertAlmostEqual(team.total_weight, 100.00, places=2)
+
+    def test_04_form_remove_and_toggle_members(self):
+        """Removing a line or toggling a member off duty re-shares the 100%
+        between the remaining active members."""
+        team = self._team()
+        with Form(team) as f:
+            f.member_ids.remove(1)  # emp_b
+        self.assertEqual(team.active_member_count, 2)
+        for employee in (self.emp_a, self.emp_c):
+            self.assertAlmostEqual(self._member(team, employee).weight, 50.0, places=2)
+
+        with Form(team) as f:
+            with f.member_ids.edit(_line_index(f.member_ids, self.emp_c.id)) as line:
+                line.active = False
+        self.assertEqual(team.active_member_count, 1)
+        self.assertAlmostEqual(self._member(team, self.emp_a).weight, 100.0, places=2)
+        # the off-duty member is excluded from the template total
+        self.assertAlmostEqual(team.total_weight, 100.00, places=2)
+
+    def test_05_action_equal_split(self):
+        """The Equal Split button drops every lock and gives each active
+        member the same share."""
+        team = self._team(weights=[70.0, 20.0, 10.0])
+        self.assertTrue(all(team.member_ids.mapped('weight_fixed')))
+        team.action_equal_split_weights()
+        self.assertEqual(
+            sorted(team.member_ids.mapped('weight')), [33.33, 33.33, 33.34])
+        self.assertFalse(any(team.member_ids.mapped('weight_fixed')))
+        self.assertAlmostEqual(team.total_weight, 100.00, places=2)
+
+    def test_06_orm_write_and_unlink_reshare(self):
+        """Server-side changes (RPC / imports) keep the 100% invariant:
+        toggling on-duty, adding and removing members re-share the remainder."""
+        team = self._team()
+        # toggle off duty
+        self._member(team, self.emp_c).write({'active': False})
+        for employee in (self.emp_a, self.emp_b):
+            self.assertAlmostEqual(self._member(team, employee).weight, 50.0, places=2)
+        # new member without weight joins the crew
+        emp_d = self.env['hr.employee'].create({'name': 'Weight Op D'})
+        self.env['mes.team.member'].create({
+            'team_id': team.id,
+            'employee_id': emp_d.id,
+        })
+        weights = {m.employee_id.name: m.weight for m in team.member_ids.filtered('active')}
+        self.assertAlmostEqual(weights['Weight Op A'], 33.33, places=2)
+        self.assertAlmostEqual(weights['Weight Op D'], 33.34, places=2)
+        self.assertAlmostEqual(sum(weights.values()), 100.00, places=2)
+        # a member leaves the crew
+        self._member(team, emp_d).unlink()
+        self.assertAlmostEqual(self._member(team, self.emp_a).weight, 50.0, places=2)
+        self.assertAlmostEqual(self._member(team, self.emp_b).weight, 50.0, places=2)
+
+    def test_07_new_locked_member_resharing_unlocked(self):
+        """Adding a locked member keeps the locked weights and re-shares only
+        the unlocked ones."""
+        team = self._team(weights=[60.0, None])
+        # A is locked at 60%; B is unlocked and shares the remainder (40%)
+        self.assertAlmostEqual(self._member(team, self.emp_b).weight, 40.0, places=2)
+        self.assertFalse(self._member(team, self.emp_b).weight_fixed)
+        # a newcomer locked at 10% leaves 30% for B
+        emp_d = self.env['hr.employee'].create({'name': 'Weight Op D'})
+        self.env['mes.team.member'].create({
+            'team_id': team.id,
+            'employee_id': emp_d.id,
+            'weight': 10.0,
+        })
+        self.assertAlmostEqual(self._member(team, self.emp_a).weight, 60.0, places=2)
+        self.assertTrue(self._member(team, self.emp_a).weight_fixed)
+        self.assertAlmostEqual(self._member(team, emp_d).weight, 10.0, places=2)
+        self.assertTrue(self._member(team, emp_d).weight_fixed)
+        self.assertAlmostEqual(self._member(team, self.emp_b).weight, 30.0, places=2)
+        self.assertAlmostEqual(team.total_weight, 100.00, places=2)
+
+    def test_08_constraint_weights_must_total_100(self):
+        """A team with active members whose weights do not add up to 100% is
+        rejected."""
+        with self.assertRaises(ValidationError):
+            self._team(weights=[50.0, 40.0, 10.5])
+
+    def test_09_constraint_weight_range(self):
+        """Each active member weight is a percentage: 0 < weight <= 100."""
+        with self.assertRaises(ValidationError):
+            self._team(weights=[150.0, -10.0, -40.0])
+
+
+@tagged('post_install', '-at_install')
+class TestMesWorkReportWeightSplit(TransactionCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.uniq = 'RW' + uuid4().hex[:6].upper()
+        cls.emp_a = cls.env['hr.employee'].create({'name': 'Report Op A'})
+        cls.emp_b = cls.env['hr.employee'].create({'name': 'Report Op B'})
+        cls.team = cls.env['mes.team'].create({
+            'code': f'{cls.uniq}-TEAM',
+            'name': 'Report Weight Team',
+            'default_allocation_mode': 'weight',
+            'member_ids': [
+                # A is locked at 60%; B is created without weight so it stays
+                # unlocked and shares the remaining 40%
+                fields.Command.create({'employee_id': cls.emp_a.id, 'weight': 60.0}),
+                fields.Command.create({'employee_id': cls.emp_b.id}),
+            ],
+        })
+        cls.wc = cls.env['mrp.workcenter'].create({
+            'name': 'Report Weight Station',
+            'wc_type': 'station',
+            'station_code': f'{cls.uniq}-ST',
+        })
+        cls.product = cls.env['product.product'].create({
+            'name': 'Report Weight Product',
+            'type': 'consu',
+            'is_storable': True,
+        })
+        cls.route = cls.env['mes.route'].create({
+            'name': 'Report Weight Route',
+            'code': f'RT-{cls.uniq}',
+            'version': '1.0',
+            'default_track_mode': 'batch_report',
+            'product_ids': [fields.Command.set([cls.product.id])],
+        })
+        cls.node = cls.env['mes.route.node'].create({
+            'route_id': cls.route.id,
+            'sequence': 10,
+            'code': 'OP-RW',
+            'name': 'Report Weight Operation',
+            'node_type': 'start',
+            'track_mode': 'batch_report',
+            'workcenter_ids': [fields.Command.set([cls.wc.id])],
+            'piece_unit_price': 0.25,
+        })
+        cls.route.action_activate()
+        cls.mo = cls.env['mrp.production'].create({
+            'product_id': cls.product.id,
+            'product_qty': 100.0,
+            'mes_route_id': cls.route.id,
+        })
+        cls.mo.action_confirm()
+
+    def _draft_report(self, qty_good=10.0, report_type='normal', team=True):
+        rep = self.env['mes.work.report'].create({
+            'mo_id': self.mo.id,
+            'node_id': self.node.id,
+            'workcenter_id': self.wc.id,
+            'report_type': report_type,
+            'team_id': self.team.id if team else False,
+            'qty_good': qty_good,
+        })
+        if team:
+            rep.action_load_team_members()
+        return rep
+
+    def _line(self, rep, employee):
+        return rep.line_ids.filtered(lambda l: l.employee_id == employee)
+
+    def test_01_team_template_copied_onto_lines(self):
+        """Loading the team copies weight AND weight_fixed, and defaults the
+        unit price from the node (0.0 for rework)."""
+        rep = self._draft_report(qty_good=10.0)
+        self.assertEqual(len(rep.line_ids), 2)
+        line_a = self._line(rep, self.emp_a)
+        line_b = self._line(rep, self.emp_b)
+        self.assertAlmostEqual(line_a.weight, 60.0, places=2)
+        self.assertTrue(line_a.weight_fixed)  # locked on the team template
+        self.assertAlmostEqual(line_b.weight, 40.0, places=2)
+        self.assertFalse(line_b.weight_fixed)  # unlocked on the team template
+        self.assertAlmostEqual(line_a.piece_unit_price, 0.25, places=4)
+        self.assertAlmostEqual(rep.total_weight, 100.00, places=2)
+
+    def test_02_piece_qty_equals_good_qty_and_amount_formula(self):
+        """Every line carries the full good qty; the amount is derived:
+        good qty x (weight / 100) x unit price."""
+        rep = self._draft_report(qty_good=10.0)
+        rep.action_confirm()
+        for line in rep.line_ids:
+            self.assertAlmostEqual(line.piece_qty, 10.0, places=4)
+        self.assertAlmostEqual(self._line(rep, self.emp_a).piece_amount, 10.0 * 0.60 * 0.25, places=2)
+        self.assertAlmostEqual(self._line(rep, self.emp_b).piece_amount, 10.0 * 0.40 * 0.25, places=2)
+        # changing the reported good qty re-computes qty and amounts
+        rep.write({'qty_good': 20.0})
+        for line in rep.line_ids:
+            self.assertAlmostEqual(line.piece_qty, 20.0, places=4)
+        self.assertAlmostEqual(self._line(rep, self.emp_a).piece_amount, 20.0 * 0.60 * 0.25, places=2)
+
+    def test_03_confirm_rejects_weight_sum_below_100(self):
+        """Confirming a report whose operator weights do not cover 100% is
+        blocked before any wage is computed."""
+        rep = self.env['mes.work.report'].create({
+            'mo_id': self.mo.id,
+            'node_id': self.node.id,
+            'workcenter_id': self.wc.id,
+            'qty_good': 10.0,
+            'line_ids': [
+                fields.Command.create({'employee_id': self.emp_a.id, 'weight': 60.0}),
+                fields.Command.create({'employee_id': self.emp_b.id, 'weight': 30.0}),
+            ],
+        })
+        with self.assertRaisesRegex(UserError, 'must add up to 100'):
+            rep.action_confirm()
+        self.assertEqual(rep.state, 'draft')
+
+    def test_04_form_edit_locks_line_and_shares_rest(self):
+        """Same smart split as the team form: typing a weight locks the
+        operator line, the remaining percentage is shared evenly."""
+        rep = self._draft_report(qty_good=10.0)
+        with Form(rep) as f:
+            with f.line_ids.edit(_line_index(f.line_ids, self.emp_a.id)) as line:
+                line.weight = 70.0
+        line_a = self._line(rep, self.emp_a)
+        line_b = self._line(rep, self.emp_b)
+        self.assertAlmostEqual(line_a.weight, 70.0, places=2)
+        self.assertTrue(line_a.weight_fixed)
+        self.assertAlmostEqual(line_b.weight, 30.0, places=2)
+        self.assertFalse(line_b.weight_fixed)
+        self.assertAlmostEqual(rep.total_weight, 100.00, places=2)
+        # the amounts follow the corrected weights without touching the price
+        self.assertAlmostEqual(line_a.piece_amount, 10.0 * 0.70 * 0.25, places=2)
+        self.assertAlmostEqual(line_b.piece_amount, 10.0 * 0.30 * 0.25, places=2)
+
+    def test_05_action_equal_split(self):
+        """The Equal Split button on the report resets every lock and shares
+        the 100% evenly."""
+        rep = self._draft_report(qty_good=10.0)
+        rep.action_equal_split_weights()
+        self.assertEqual(sorted(rep.line_ids.mapped('weight')), [50.0, 50.0])
+        self.assertFalse(any(rep.line_ids.mapped('weight_fixed')))
+        rep.action_confirm()
+        for line in rep.line_ids:
+            self.assertAlmostEqual(line.piece_amount, 10.0 * 0.5 * 0.25, places=2)
+
+    def test_06_rework_report_defaults_zero_unit_price(self):
+        """Rework reports carry no piece-rate: unit price defaults to 0.0 so
+        the amounts are zero."""
+        normal = self._draft_report(qty_good=8.0)
+        normal.write({'qty_ng': 2.0})
+        normal.action_confirm()
+        rework = self._draft_report(qty_good=2.0, report_type='rework')
+        rework.action_confirm()
+        for line in rework.line_ids:
+            self.assertAlmostEqual(line.piece_unit_price, 0.0, places=4)
+            self.assertAlmostEqual(line.piece_amount, 0.0, places=4)

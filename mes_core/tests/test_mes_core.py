@@ -552,12 +552,14 @@ class TestMesCore(TransactionCase):
             'default_allocation_mode': 'weight',
             'workcenter_ids': [fields.Command.set([self.wc_smt.id, self.wc_dip.id])],
             'member_ids': [
-                fields.Command.create({'employee_id': emp_leader.id, 'role': 'leader', 'weight': 1.2}),
-                fields.Command.create({'employee_id': emp_op1.id, 'role': 'operator', 'weight': 1.0}),
-                fields.Command.create({'employee_id': emp_op2.id, 'role': 'operator', 'weight': 0.8}),
+                # percentage weights: the team template must total 100%
+                fields.Command.create({'employee_id': emp_leader.id, 'role': 'leader', 'weight': 40.0}),
+                fields.Command.create({'employee_id': emp_op1.id, 'role': 'operator', 'weight': 35.0}),
+                fields.Command.create({'employee_id': emp_op2.id, 'role': 'operator', 'weight': 25.0}),
             ],
         })
         self.assertEqual(team.active_member_count, 3)
+        self.assertAlmostEqual(team.total_weight, 100.0, places=2)
 
         # Set team on duty -> workcenter records current_team_id
         team.action_set_on_duty()
@@ -570,7 +572,10 @@ class TestMesCore(TransactionCase):
         log = self.env['mes.pass.log'].browse(res['pass_log_id'])
         self.assertEqual(log.team_id, team)
 
-        # Team work report auto-allocates qty_good by weight (1.2 : 1.0 : 0.8 = 40% : 33.33% : 26.67%)
+        # Team work report copies the team weights (40% / 35% / 25%); every
+        # line carries the full good qty (piece qty = good qty) and the
+        # percentage allocates the piece amount
+        self.node_dip.with_context(mes_skip_route_lock=True).write({'piece_unit_price': 0.5})
         t0 = datetime(2026, 11, 28, 8, 0, 0)
         t1 = datetime(2026, 11, 28, 12, 0, 0)
         rep = self.env['mes.work.report'].create({
@@ -585,10 +590,69 @@ class TestMesCore(TransactionCase):
         })
         rep.action_confirm()
         self.assertEqual(len(rep.line_ids), 3)
-        self.assertAlmostEqual(sum(rep.line_ids.mapped('piece_qty')), 30.0, places=4)
+        self.assertAlmostEqual(rep.total_weight, 100.0, places=2)
+        # piece qty = good qty on every operator line (no split anymore)
+        for line in rep.line_ids:
+            self.assertAlmostEqual(line.piece_qty, 30.0, places=4)
+        self.assertAlmostEqual(sum(rep.line_ids.mapped('piece_qty')), 90.0, places=4)
         self.assertAlmostEqual(rep.labor_hours, 12.0, places=2)
         leader_line = rep.line_ids.filtered(lambda l: l.employee_id == emp_leader)
-        self.assertAlmostEqual(leader_line.piece_qty, 12.0, places=4)
+        self.assertAlmostEqual(leader_line.weight, 40.0, places=2)
+        # amount = good qty x (weight / 100) x unit price = 30 x 0.40 x 0.5
+        self.assertAlmostEqual(leader_line.piece_amount, 6.0, places=2)
+        self.assertAlmostEqual(
+            sum(rep.line_ids.mapped('piece_amount')), round(30.0 * 0.5, 2), places=2)
+
+    def test_09b_team_onchange_bring_members(self):
+        """Selecting the production team on the form populates the operator
+        lines straight away (no Load Team button needed)."""
+        emp_leader = self.env['hr.employee'].create({'name': 'Onchange Leader'})
+        emp_op1 = self.env['hr.employee'].create({'name': 'Onchange Op B'})
+        team = self.env['mes.team'].create({
+            'code': f'{self.wc_uniq}-TEAM-ONCHG',
+            'name': 'Onchange Crew',
+            'shift': 'night',
+            'default_allocation_mode': 'weight',
+            'member_ids': [
+                fields.Command.create({'employee_id': emp_leader.id, 'weight': 60.0}),
+                fields.Command.create({'employee_id': emp_op1.id, 'weight': 40.0}),
+            ],
+        })
+        mo = self._create_mo(qty=10.0)
+        rep = self.env['mes.work.report'].new({
+            'mo_id': mo.id,
+            'node_id': self.node_dip.id,
+            'workcenter_id': self.wc_dip.id,
+            'report_type': 'normal',
+        })
+        rep.team_id = team
+        rep._onchange_team_id()
+        # shift/allocation follow the team
+        self.assertEqual(rep.shift, 'night')
+        self.assertEqual(rep.allocation_mode, 'weight')
+        # members are brought out with their weights (nothing saved yet)
+        self.assertEqual(len(rep.line_ids), 2)
+        self.assertEqual(
+            set(rep.line_ids.mapped('employee_id').ids),
+            {emp_leader.id, emp_op1.id},
+        )
+        self.assertEqual(
+            sorted(rep.line_ids.mapped('weight')),
+            [40.0, 60.0],
+        )
+
+        # a team without on-duty members explains itself instead of silently
+        # bringing nobody out
+        empty_team = self.env['mes.team'].create({
+            'code': f'{self.wc_uniq}-TEAM-EMPTY',
+            'name': 'Empty Crew',
+            'member_ids': [
+                fields.Command.create({'employee_id': emp_op1.id, 'active': False}),
+            ],
+        })
+        rep.team_id = empty_team
+        with self.assertRaisesRegex(UserError, 'no active on-duty members'):
+            rep._onchange_team_id()
 
     def test_10_operation_template_library(self):
         tpl = self.env['mes.operation.template'].create({

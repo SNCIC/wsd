@@ -37,6 +37,8 @@
                 <header>
                     <button name="action_load_team_members" string="Load Team &amp; Allocate" type="object" class="btn-secondary" invisible="state != 'draft' or not team_id"/>
                     <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_open_wage_fix_wizard" string="Fix Wages" type="object" class="btn-warning"
+                            invisible="state not in ('confirmed', 'cancelled')" groups="mes_core.mes_core_group_manager"/>
                     <button name="action_cancel" string="Cancel" type="object" invisible="state == 'cancelled'"/>
                     <button name="action_reset_draft" string="Reset to Draft" type="object" invisible="state != 'cancelled'"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,confirmed"/>
@@ -45,9 +47,12 @@
                     <group>
                         <group>
                             <field name="name" readonly="1"/>
-                            <field name="mo_id"/>
-                            <field name="node_id"/>
-                            <field name="workcenter_id"/>
+                            <field name="mo_id"
+                                   domain="[('state', 'in', ['confirmed', 'progress', 'to_close']), ('mes_route_id', '!=', False)]"/>
+                            <field name="route_id" readonly="1"/>
+                            <field name="node_id" domain="[('route_id', '=', route_id)]"/>
+                            <field name="node_workcenter_ids" invisible="1"/>
+                            <field name="workcenter_id" domain="[('id', 'in', node_workcenter_ids)]"/>
                             <field name="team_id"/>
                             <field name="allocation_mode"/>
                             <field name="report_type"/>
@@ -72,15 +77,19 @@
                     </group>
                     <notebook>
                         <page string="Operators" name="operators">
-                            <field name="line_ids">
+                            <group>
+                                <field name="total_weight" readonly="1"/>
+                                <button name="action_equal_split_weights" string="Equal Split" type="object"
+                                        class="btn-secondary" invisible="state != 'draft' or not line_ids"/>
+                            </group>
+                            <field name="line_ids" readonly="state != 'draft'">
                                 <list editable="bottom">
                                     <field name="employee_id"/>
-                                    <field name="weight" optional="hide"/>
+                                    <field name="weight"/>
+                                    <field name="weight_fixed" widget="boolean_toggle"/>
                                     <field name="work_hours" optional="show"/>
-                                    <field name="piece_qty"/>
                                     <field name="piece_unit_price" optional="show"/>
-                                    <field name="piece_rate_factor"/>
-                                    <field name="piece_amount"/>
+                                    <field name="piece_amount" readonly="1" sum="Total"/>
                                 </list>
                             </field>
                         </page>

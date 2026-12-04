@@ -3,6 +3,8 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
+from .mes_team import WEIGHT_TOLERANCE, WEIGHT_TOTAL, equal_split_weights
+
 
 class MesWorkReport(models.Model):
     _name = 'mes.work.report'
@@ -30,11 +32,26 @@ class MesWorkReport(models.Model):
         index=True,
         check_company=True,
     )
+    route_id = fields.Many2one(
+        'mes.route',
+        string='MES Route',
+        related='mo_id.mes_route_id',
+        readonly=True,
+        help='Route of the reported manufacturing order: the process node '
+             'dropdown only offers the nodes of this route.',
+    )
     node_id = fields.Many2one(
         'mes.route.node',
         string='Process Node',
         required=True,
         index=True,
+    )
+    node_workcenter_ids = fields.Many2many(
+        'mrp.workcenter',
+        compute='_compute_node_workcenter_ids',
+        string='Allowed Work Centers',
+        help='Work centers allowed for the selected process node; falls back to '
+             'every work center when the node does not restrict them.',
     )
     workcenter_id = fields.Many2one(
         'mrp.workcenter',
@@ -135,6 +152,13 @@ class MesWorkReport(models.Model):
         index=True,
     )
     line_ids = fields.One2many('mes.work.report.line', 'report_id', string='Team / Operator Allocation')
+    total_weight = fields.Float(
+        string='Total Weight (%)',
+        compute='_compute_total_weight',
+        digits=(16, 2),
+        help='Sum of the operator weights. The weights are percentages, so '
+             'confirming a report with operator lines requires a total of 100.00%.',
+    )
     downtime_ids = fields.One2many('mes.downtime.log', 'report_id', string='Downtime Logs')
     scrapped_unit_ids = fields.Many2many(
         'mes.unit',
@@ -157,6 +181,14 @@ class MesWorkReport(models.Model):
         readonly=True,
         index='btree_not_null',
         copy=False,
+    )
+    lot_id = fields.Many2one(
+        'stock.lot',
+        string='Finished Lot / Batch',
+        readonly=True,
+        copy=False,
+        index='btree_not_null',
+        check_company=True,
     )
     company_id = fields.Many2one(
         'res.company',
@@ -184,6 +216,11 @@ class MesWorkReport(models.Model):
     def _compute_labor_hours(self):
         for rep in self:
             rep.labor_hours = sum(rep.line_ids.mapped('work_hours'))
+
+    @api.depends('line_ids.weight')
+    def _compute_total_weight(self):
+        for rep in self:
+            rep.total_weight = sum(rep.line_ids.mapped('weight'))
 
     @api.depends('machine_hours', 'downtime_ids.duration_min', 'qty_good', 'qty_ng', 'qty_scrap')
     def _compute_oee(self):
@@ -232,37 +269,144 @@ class MesWorkReport(models.Model):
         if self.team_id:
             self.shift = self.team_id.shift
             self.allocation_mode = self.team_id.default_allocation_mode
+            self._onchange_load_team_lines()
 
-    def _allocate_team_lines(self):
-        """Distribute machine_hours and qty_good across line_ids with zero rounding drift."""
+    def _onchange_load_team_lines(self):
+        """选班组即带出在岗成员，无需再点"载入班组并分摊"按钮。
+
+        Form-level counterpart of action_load_team_members(): members land as
+        one2many commands on the in-memory record, so nothing is written to
+        the database until the report is saved. Confirmation still runs the
+        allocation when quantities arrive later.
+        """
+        active_members = self.team_id.member_ids.filtered('active')
+        if not active_members:
+            raise UserError(_(
+                'Team %s has no active on-duty members.', self.team_id.name))
+        self.line_ids = [fields.Command.clear()] + [
+            fields.Command.create(vals)
+            for vals in self._team_member_line_vals(active_members)
+        ]
+        # mirror the button's immediate allocation so the form shows the
+        # split as soon as the team is picked (qty is usually still 0 here;
+        # confirm() re-allocates once the operator enters quantities)
+        self._allocate_team_lines()
+
+    def _team_member_line_vals(self, members):
+        """One operator line dict per active team member: the team is the
+        template, so weight / weight_fixed are copied as-is and the piece
+        unit price defaults from the process node (rework reports start at
+        0.0: no piece-rate on a rework)."""
+        factor = 0.0 if self.report_type == 'rework' else 1.0
+        unit_price = 0.0 if self.report_type == 'rework' else (self.node_id.piece_unit_price or 0.0)
+        return [
+            {
+                'employee_id': member.employee_id.id,
+                'weight': member.weight,
+                'weight_fixed': member.weight_fixed,
+                'work_hours': self.machine_hours or 0.0,
+                'piece_rate_factor': factor,
+                'piece_unit_price': unit_price,
+            }
+            for member in members
+        ]
+
+    @api.depends('node_id', 'node_id.workcenter_ids')
+    def _compute_node_workcenter_ids(self):
+        """Work center candidates for the form dropdown: the node's allowed
+        stations when it restricts them, otherwise every work center (nodes
+        without stations stay reportable on any station)."""
+        Workcenter = self.env['mrp.workcenter']
+        for rep in self:
+            if rep.node_id and rep.node_id.workcenter_ids:
+                rep.node_workcenter_ids = rep.node_id.workcenter_ids
+            else:
+                rep.node_workcenter_ids = Workcenter.search([])
+
+    @api.onchange('mo_id')
+    def _onchange_mo_id(self):
+        """Switching the order drops process node / work center values that do
+        not belong to the new order's route, so a report can never carry a
+        leftover node from another product's route."""
+        if self.node_id and self.route_id and self.node_id.route_id != self.route_id:
+            self.node_id = False
+        if (
+            self.workcenter_id
+            and self.node_id
+            and self.node_id.workcenter_ids
+            and self.workcenter_id not in self.node_id.workcenter_ids
+        ):
+            self.workcenter_id = False
+
+    @api.constrains('mo_id', 'node_id')
+    def _check_node_belongs_to_mo_route(self):
+        """One product, one route: the reported node must sit on the route of
+        the reported order (guards API calls and imports that bypass the
+        form's filtered dropdown)."""
+        for rep in self:
+            route = rep.mo_id.mes_route_id
+            if not route:
+                raise ValidationError(_(
+                    'Manufacturing Order %s has no MES Route; assign one before reporting work.',
+                    rep.mo_id.display_name,
+                ))
+            if rep.node_id.route_id != route:
+                raise ValidationError(_(
+                    'Process node %(node)s does not belong to route %(route)s of order %(mo)s.',
+                    node=rep.node_id.display_name,
+                    route=route.display_name,
+                    mo=rep.mo_id.display_name,
+                ))
+
+    @api.onchange('line_ids')
+    def _onchange_line_ids(self):
+        """Same smart split as the team form: the operator lines whose weight
+        was typed are locked (weight_fixed is set by the line onchange), the
+        remaining percentage is shared evenly between the other lines so the
+        report keeps totaling 100%."""
+        self._apply_weight_autosplit()
+
+    def _apply_weight_autosplit(self):
+        """Share the weight left over by the fixed lines evenly between the
+        unfixed lines (2-decimal split, the last line absorbs the rounding
+        residual). Works on in-memory records (form onchange) and on saved
+        records (action buttons)."""
         for rep in self:
             lines = rep.line_ids
             if not lines:
                 continue
-            mode = rep.allocation_mode or 'equal'
-            if mode == 'hours':
-                weights = [max(l.work_hours, 0.0) for l in lines]
-                if sum(weights) <= 0:
-                    weights = [1.0] * len(lines)
-            elif mode == 'weight':
-                weights = [max(l.weight or 1.0, 0.0) for l in lines]
-            else:
-                weights = [1.0] * len(lines)
+            fixed = lines.filtered('weight_fixed')
+            unfixed = lines - fixed
+            if not unfixed:
+                continue
+            remaining = round(WEIGHT_TOTAL - sum(fixed.mapped('weight')), 2)
+            for line, share in zip(unfixed, equal_split_weights(remaining, len(unfixed))):
+                if line.weight != share:
+                    line.weight = share
 
-            total_w = sum(weights) or 1.0
-            remaining_qty = round(rep.qty_good, 4)
+    def action_equal_split_weights(self):
+        """'Equal Split' button: drop every lock and give each operator line
+        the same percentage of the 100%."""
+        for rep in self:
+            for line, share in zip(rep.line_ids, equal_split_weights(WEIGHT_TOTAL, len(rep.line_ids))):
+                line.write({'weight': share, 'weight_fixed': False})
+
+    def _allocate_team_lines(self):
+        """Propagate the report machine hours to operator lines that have no
+        typed hours yet.
+
+        Piece quantities are no longer split across operators: piece_qty is
+        the report good quantity on every line (see _compute_piece_qty) and
+        the weight percentage allocates the piece amount directly."""
+        for rep in self:
+            if rep.allocation_mode == 'hours':
+                continue
             default_hours = rep.machine_hours if rep.machine_hours > 0 else 0.0
-
-            for idx, (line, w) in enumerate(zip(lines, weights)):
-                if idx == len(lines) - 1:
-                    share_qty = round(remaining_qty, 4)
-                else:
-                    share_qty = round(rep.qty_good * (w / total_w), 4)
-                    remaining_qty = round(remaining_qty - share_qty, 4)
-                vals = {'piece_qty': share_qty}
-                if mode != 'hours' and line.work_hours <= 0 and default_hours > 0:
-                    vals['work_hours'] = round(default_hours, 4)
-                line.write(vals)
+            if default_hours <= 0:
+                continue
+            for line in rep.line_ids:
+                if line.work_hours <= 0:
+                    line.work_hours = round(default_hours, 4)
 
     def action_load_team_members(self):
         """Populate line_ids from team_id active members and run allocation."""
@@ -273,18 +417,9 @@ class MesWorkReport(models.Model):
             if not active_members:
                 raise UserError(_('Team %s has no active on-duty members.', rep.team_id.name))
             rep.line_ids.unlink()
-            factor = 0.0 if rep.report_type == 'rework' else 1.0
-            node_unit_price = rep.node_id.piece_unit_price or 0.0
             self.env['mes.work.report.line'].create([
-                {
-                    'report_id': rep.id,
-                    'employee_id': m.employee_id.id,
-                    'weight': m.weight,
-                    'work_hours': rep.machine_hours or 0.0,
-                    'piece_rate_factor': factor,
-                    'piece_unit_price': node_unit_price,
-                }
-                for m in active_members
+                dict(vals, report_id=rep.id)
+                for vals in self._team_member_line_vals(active_members)
             ])
             rep._allocate_team_lines()
 
@@ -320,8 +455,21 @@ class MesWorkReport(models.Model):
             # Auto-populate & allocate team members if a team is selected
             if rep.team_id and not rep.line_ids:
                 rep.action_load_team_members()
-            elif rep.line_ids and all(l.piece_qty == 0 for l in rep.line_ids) and rep.qty_good > 0:
+            elif rep.line_ids:
                 rep._allocate_team_lines()
+            # Weights are percentages of the report good quantity: the operator
+            # lines must cover exactly 100% before wages can be computed
+            if rep.line_ids:
+                total_weight = sum(rep.line_ids.mapped('weight'))
+                if abs(total_weight - WEIGHT_TOTAL) > WEIGHT_TOLERANCE:
+                    raise UserError(_(
+                        'The operator weights of report %s must add up to 100%% '
+                        '(current total: %s). Lock the operators whose share is '
+                        'decided and let the others split the remainder, or use '
+                        'the Equal Split button.',
+                        rep.name,
+                        f'{total_weight:.2f}',
+                    ))
             # Mark any physically scrapped SN units during a batch operation as scrapped
             if rep.scrapped_unit_ids:
                 rep.scrapped_unit_ids.write({
@@ -364,6 +512,25 @@ class MesWorkReport(models.Model):
         if any(r.synced_to_erp for r in self):
             raise UserError(_('Cannot reset work reports to draft after they have been synced to ERP.'))
         self.write({'state': 'draft'})
+
+    def action_open_wage_fix_wizard(self):
+        """Controlled correction of piece-rate data on confirmed/cancelled
+        reports (wages live in MES only, so this stays available after the
+        ERP sync; the wizard leaves a before/after trail in the chatter)."""
+        self.ensure_one()
+        if self.state == 'draft':
+            raise UserError(_(
+                'Report %s is still a draft: edit the operator lines directly.',
+                self.display_name,
+            ))
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Wage Correction'),
+            'res_model': 'mes.work.report.wage.fix.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {'default_report_id': self.id},
+        }
 
     @api.model
     def _aggregate_pass_log_qty(self, logs):
@@ -440,9 +607,29 @@ class MesWorkReportLine(models.Model):
         index=True,
     )
     employee_id = fields.Many2one('hr.employee', string='Employee', required=True)
-    weight = fields.Float(string='Weight', default=1.0)
+    weight = fields.Float(
+        string='Weight (%)',
+        default=0.0,
+        digits=(16, 2),
+        help='Share of the report piece-rate in percent (0 < weight <= 100). '
+             'Lines with a fixed weight keep their exact value; the others '
+             'automatically share the remaining percentage evenly.',
+    )
+    weight_fixed = fields.Boolean(
+        string='Fixed Weight',
+        default=False,
+        help='Lock this operator weight: editing a weight locks it, clearing it '
+             'unlocks it so the operator shares the remaining percentage again.',
+    )
     work_hours = fields.Float(string='Work Hours', default=0.0)
-    piece_qty = fields.Float(string='Piece Qty', default=0.0)
+    piece_qty = fields.Float(
+        string='Piece Qty',
+        compute='_compute_piece_qty',
+        store=True,
+        help='Piece quantity = good quantity of the report: every operator line '
+             'carries the full good qty and the weight percentage allocates '
+             'the piece amount (no per-operator quantity split anymore).',
+    )
     piece_unit_price = fields.Float(
         string='Unit Price',
         digits='Product Price',
@@ -454,7 +641,7 @@ class MesWorkReportLine(models.Model):
         digits='Product Price',
         compute='_compute_piece_amount',
         store=True,
-        help='Piece amount = piece qty x unit price x piece rate factor.',
+        help='Piece amount = good qty x (weight / 100) x unit price.',
     )
     piece_rate_factor = fields.Float(
         string='Piece Rate Factor',
@@ -462,10 +649,25 @@ class MesWorkReportLine(models.Model):
         help='Multiplier for piece-rate payroll (e.g. 0.0 or 0.5 for rework reports).',
     )
 
-    @api.depends('piece_qty', 'piece_unit_price', 'piece_rate_factor')
+    @api.depends('report_id.qty_good')
+    def _compute_piece_qty(self):
+        for line in self:
+            line.piece_qty = line.report_id.qty_good
+
+    @api.depends('report_id.qty_good', 'weight', 'piece_unit_price')
     def _compute_piece_amount(self):
         for line in self:
-            line.piece_amount = line.piece_qty * line.piece_unit_price * line.piece_rate_factor
+            line.piece_amount = round(
+                line.report_id.qty_good * (line.weight / 100.0) * line.piece_unit_price,
+                2,
+            )
+
+    @api.onchange('weight')
+    def _onchange_weight(self):
+        """Manual edit on the form: typing a weight locks the operator line
+        (its value is kept exactly as typed), clearing it unlocks the line (it
+        then gets an even share of the remaining percentage)."""
+        self.weight_fixed = (self.weight or 0.0) > 0
 
     @api.onchange('report_id')
     def _onchange_report_id(self):
