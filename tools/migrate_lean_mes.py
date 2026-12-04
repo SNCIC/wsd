@@ -1175,6 +1175,9 @@ def run(env):
         except Exception as error:  # noqa: BLE001 - one phase must not stop the rest
             state.count(name, 'phase_error')
             print('   %s failed: %s' % (name, error))
+            if os.environ.get('MES_MIGRATION_TRACEBACK'):
+                import traceback
+                traceback.print_exc()
             env.cr.rollback()
     if APPLY:
         env.cr.commit()
