@@ -1,5 +1,11 @@
+from datetime import date
+
 from odoo import fields
 from odoo.tests import TransactionCase, tagged
+
+# Fixture rates start before any date a test back-dates a settlement to, so the
+# version covers the whole test calendar (the migration backfills the same way).
+RATE_START = date(2000, 1, 1)
 
 
 @tagged('post_install', '-at_install')
@@ -116,17 +122,14 @@ class PieceRateTestCommon(TransactionCase):
         })
 
     def _rate(self, price=0.3, operation=None):
+        """Rate version in force today for the product at the operation.
+
+        The price is versioned: an unchanged price keeps the version, a new
+        one opens a version from today (or updates it in place while it has
+        not priced any settlement yet).
+        """
         operation = operation or self.op_a
-        existing = self.env['sn.wsd.piece.rate'].search([
-            ('company_id', '=', self.env.company.id),
-            ('product_id', '=', self.order.product_id.id),
-            ('operation_id', '=', operation.id),
-        ], limit=1)
-        if existing:
-            existing.price = price
-            return existing
-        return self.env['sn.wsd.piece.rate'].create({
-            'product_id': self.order.product_id.id,
-            'operation_id': operation.id,
-            'price': price,
-        })
+        rate, _action = self.env['sn.wsd.piece.rate']._ensure_version(
+            self.env.company, self.order.product_id, operation, price,
+            date=RATE_START)
+        return rate

@@ -4,7 +4,7 @@
         <field name="name">sn.wsd.piece.rate.tree</field>
         <field name="model">sn.wsd.piece.rate</field>
         <field name="arch" type="xml">
-            <list editable="bottom">
+            <list editable="bottom" default_order="product_id, operation_id, date_start desc">
                 <field name="company_id" groups="base.group_multi_company"/>
                 <field name="product_code" readonly="1"/>
                 <field name="product_id" string="Material Name"
@@ -12,6 +12,13 @@
                 <field name="material_specification"/>
                 <field name="operation_id"/>
                 <field name="price"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="validity_state" widget="badge"
+                       decoration-success="validity_state == 'current'"
+                       decoration-muted="validity_state == 'expired'"
+                       decoration-info="validity_state == 'future'"/>
+                <field name="settlement_count"/>
             </list>
         </field>
     </record>
@@ -26,7 +33,21 @@
                 <field name="product_id"/>
                 <field name="operation_id"/>
                 <field name="price"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
                 <field name="company_id" groups="base.group_multi_company"/>
+                <separator/>
+                <filter name="f_current" string="Currently Valid"
+                        domain="[('date_start', '&lt;=', context_today().strftime('%Y-%m-%d')),
+                                 '|', ('date_end', '=', False),
+                                      ('date_end', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="f_future" string="Scheduled"
+                        domain="[('date_start', '&gt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="f_expired" string="Expired"
+                        domain="[('date_end', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="f_no_end" string="Open Ended"
+                        domain="[('date_end', '=', False)]"/>
                 <group>
                     <filter name="g_product" string="Product" context="{'group_by': 'product_id'}"/>
                     <filter name="g_operation" string="Operation" context="{'group_by': 'operation_id'}"/>
@@ -40,19 +61,79 @@
         <field name="model">sn.wsd.piece.rate</field>
         <field name="arch" type="xml">
             <form>
+                <header>
+                    <button name="action_open_change_wizard"
+                            type="object" string="Change Price" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_versions" type="object"
+                                class="oe_stat_button" icon="fa-history">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Versions</span>
+                            </div>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="product_code" readonly="1"/>
+                            <field name="product_id" string="Material Name"
+                                   context="{'display_default_code': False}"/>
+                            <field name="material_specification"/>
+                            <field name="operation_id"/>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="validity_state" widget="badge"
+                                   decoration-success="validity_state == 'current'"
+                                   decoration-muted="validity_state == 'expired'"
+                                   decoration-info="validity_state == 'future'"/>
+                            <field name="is_used" readonly="1"/>
+                            <field name="settlement_count" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Validity">
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                        </group>
+                        <group string="Price">
+                            <field name="price" readonly="is_used"/>
+                        </group>
+                    </group>
+                    <div class="text-muted">
+                        A version that already priced settlements keeps its
+                        price: use "Change Price" to open a new version from a
+                        later date. The previous version keeps its period and
+                        its settlements.
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_sn_wsd_piece_rate_change_form" model="ir.ui.view">
+        <field name="name">sn.wsd.piece.rate.change.form</field>
+        <field name="model">sn.wsd.piece.rate.change.wizard</field>
+        <field name="arch" type="xml">
+            <form>
                 <group>
                     <group>
-                        <field name="product_code" readonly="1"/>
-                        <field name="product_id" string="Material Name"
-                               context="{'display_default_code': False}"/>
-                        <field name="material_specification"/>
+                        <field name="product_id"/>
                         <field name="operation_id"/>
-                        <field name="price"/>
+                        <field name="current_price"/>
+                        <field name="settlement_count"/>
                     </group>
                     <group>
-                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="date_start"/>
+                        <field name="price"/>
                     </group>
                 </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Open New Version"
+                            class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
             </form>
         </field>
     </record>
@@ -61,6 +142,6 @@
         <field name="name">Piece Rates</field>
         <field name="res_model">sn.wsd.piece.rate</field>
         <field name="view_mode">list,form</field>
-        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Create your first piece rate</p><p>One rate per product and operation: the crew is paid this amount for each OK unit.</p></field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Create your first piece rate</p><p>A rate is a version valid for a period: the crew is paid this amount for each OK unit whose business date falls inside it.</p></field>
     </record>
 </odoo>

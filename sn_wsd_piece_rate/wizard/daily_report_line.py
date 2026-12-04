@@ -97,19 +97,18 @@ class PieceReportWizardLine(models.TransientModel):
     @api.depends('company_id', 'mes_order_id.product_id',
                  'route_operation_id.operation_id')
     def _compute_piece_price(self):
-        """Price of the rate master for (company, product, operation);
-        0.0 = unconfigured (the rate constraint enforces price > 0)."""
+        """Price of the rate version in force today for (company, product,
+        operation); 0.0 = no valid version (the rate constraint enforces
+        price > 0)."""
         Rate = self.env['sn.wsd.piece.rate'].sudo()
+        today = fields.Date.context_today(self)
         for line in self:
             price = 0.0
             if line.company_id and line.mes_order_id.product_id \
                     and line.route_operation_id.operation_id:
-                rate = Rate.search([
-                    ('company_id', '=', line.company_id.id),
-                    ('product_id', '=', line.mes_order_id.product_id.id),
-                    ('operation_id', '=',
-                     line.route_operation_id.operation_id.id),
-                ], limit=1)
+                rate = Rate._rate_for(
+                    line.company_id, line.mes_order_id.product_id,
+                    line.route_operation_id.operation_id, today)
                 price = rate.price or 0.0
             line.piece_price = price
 
@@ -386,7 +385,8 @@ class PieceReportWizardLine(models.TransientModel):
             self.qty_ok,
             [(p.employee_id, p.performance_ratio)
              for p in self.participant_ids],
-            enforce=True)
+            enforce=True,
+            date=fields.Date.context_today(self))
 
 
 class PieceReportWizardParticipant(models.TransientModel):

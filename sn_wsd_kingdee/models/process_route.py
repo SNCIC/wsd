@@ -35,6 +35,7 @@ workshop keeps that binding, and both are reported instead of overwritten.
 import json
 import logging
 import re
+from datetime import date
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
@@ -57,6 +58,8 @@ KINGDEE_ROUTE_HEADER_FIELDS = (
     "FProcessType",
     "FDocumentStatus",
     "FForbidStatus",
+    "FEFFECTDATE",
+    "FExpireDate",
     "FID",
 )
 
@@ -220,6 +223,7 @@ class SnWsdProcessRoute(models.Model):
         unit = ((header.get("FUnitID.FNumber") or "").strip()
                 or client.get_setting("unit_number"))
         workcenters = self._kingdee_route_workcenters(client, number)
+        period_start, period_end = self._kingdee_price_period(material)
         values = {
             "FCreateOrgId": {"FNumber": client.get_default_org("create")},
             "FUseOrgId": {"FNumber": client.get_default_org("use")},
@@ -232,8 +236,8 @@ class SnWsdProcessRoute(models.Model):
             "FProduceType": "C",
             "FAutoInStore": "C",
             "FFailAutoInStore": "A",
-            "FEFFECTDATE": fields.Datetime.now().strftime("%Y-%m-%dT%H:%M:%S"),
-            "FExpireDate": "9999-12-31T00:00:00",
+            "FEFFECTDATE": period_start.strftime("%Y-%m-%dT00:00:00"),
+            "FExpireDate": period_end.strftime("%Y-%m-%dT00:00:00"),
             "FEntity": [{
                 "FSeqNumber": "0",
                 "FSeqName": "Main",
@@ -314,7 +318,11 @@ class SnWsdProcessRoute(models.Model):
         return lines
 
     def _kingdee_operation_price(self, operation, material):
-        """Piece rate of the operation for the material the route is built for."""
+        """Piece rate of the operation for the material the route is built for.
+
+        The account route line carries one price: the version in force today
+        (the periods live on the rate versions, see ``_kingdee_price_period``).
+        """
         if "sn.wsd.piece.rate" not in self.env or not material:
             return 0.0
         product = self.env["product.product"].with_context(
@@ -324,12 +332,44 @@ class SnWsdProcessRoute(models.Model):
             ], limit=1)
         if not product:
             return 0.0
-        rate = self.env["sn.wsd.piece.rate"].sudo().search([
-            ("company_id", "=", self.company_id.id),
-            ("product_id", "=", product.id),
-            ("operation_id", "=", operation.id),
-        ], limit=1)
+        rate = self.env["sn.wsd.piece.rate"].sudo()._rate_for(
+            self.company_id, product, operation,
+            fields.Date.context_today(self))
         return rate.price or 0.0
+
+    def _kingdee_price_period(self, material):
+        """Effective window written on the account route version.
+
+        The account dates the route version, the MES dates the rate version.
+        The route gets the shared window of the rate versions in force today;
+        when the lines of the route disagree, or none is priced, the route
+        stays open from today — never truncated by a guess.
+        """
+        open_end = date(9999, 12, 31)
+        today = fields.Date.context_today(self)
+        if "sn.wsd.piece.rate" not in self.env or not material:
+            return today, open_end
+        product = self.env["product.product"].with_context(
+            active_test=False).search([
+                ("default_code", "=", material),
+                ("company_id", "in", [False, self.company_id.id]),
+            ], limit=1)
+        if not product:
+            return today, open_end
+        Rate = self.env["sn.wsd.piece.rate"].sudo()
+        Operation = self.env["sn.wsd.operation"]
+        windows = set()
+        for node in self._flow_graph()["nodes"]:
+            operation_id = node.get("operation_id")
+            if not operation_id:
+                continue
+            rate = Rate._rate_for(
+                self.company_id, product, Operation.browse(operation_id), today)
+            if rate:
+                windows.add((rate.date_start, rate.date_end or open_end))
+        if len(windows) == 1:
+            return windows.pop()
+        return today, open_end
 
     def _kingdee_save_record(self):
         """Un-audit an audited route before saving it again.
@@ -384,11 +424,17 @@ class SnWsdProcessRoute(models.Model):
         The account keeps one price per route line; the payroll prices the pair
         (product, operation). A node changed in the canvas is therefore spread over
         every drawing the route serves, which is what the import does the other way.
+
+        The price is versioned: an unchanged price keeps the version in force,
+        a changed one opens a new version from today and closes the previous
+        one the day before, so periods already paid keep their price.
         """
         if "sn.wsd.piece.rate" not in self.env:
             return
         Rate = self.env["sn.wsd.piece.rate"].sudo().with_context(
             sn_kingdee_syncing=True)
+        Operation = self.env["sn.wsd.operation"]
+        today = fields.Date.context_today(self)
         for route in self:
             products = route.x_drawing_ids.mapped("product_id")
             if not products:
@@ -402,22 +448,11 @@ class SnWsdProcessRoute(models.Model):
                 price = float(node.get("price") or 0.0)
                 if not operation_id or price <= 0.0:
                     continue
+                operation = Operation.browse(operation_id)
                 for product in products:
-                    rate = Rate.search([
-                        ("company_id", "=", route.company_id.id),
-                        ("product_id", "=", product.id),
-                        ("operation_id", "=", operation_id),
-                    ], limit=1)
-                    if rate:
-                        if rate.price != price:
-                            rate.write({"price": price})
-                    else:
-                        Rate.create({
-                            "company_id": route.company_id.id,
-                            "product_id": product.id,
-                            "operation_id": operation_id,
-                            "price": price,
-                        })
+                    Rate._ensure_version(
+                        route.company_id, product, operation, price,
+                        date=today)
 
     @api.model
     def _kingdee_account_route_number(self, client, drawing):
@@ -736,7 +771,8 @@ class SnWsdProcessRoute(models.Model):
             self._kingdee_route_bind(
                 route, drawing, product, summary, number)
             summary["prices"] += self._kingdee_route_prices(
-                lines, operations, product, company, number, summary)
+                lines, operations, product, company, number, summary,
+                header)
         return self._kingdee_route_notification(summary, dry_run=dry_run)
 
     # ------------------------------------------------------------------
@@ -1040,8 +1076,12 @@ class SnWsdProcessRoute(models.Model):
     # ------------------------------------------------------------------
     @api.model
     def _kingdee_route_prices(self, lines, operations, product, company, number,
-                              summary):
+                              summary, header=None):
         """Store the piece rate of every priced operation, and return the count.
+
+        The route version dates the price: the route header carries the
+        生效日期/失效日期 of the period, so the price lands on the rate version
+        covering it instead of overwriting the price of every period.
 
         A line the account left at zero keeps the price the MES holds: zero is
         the absence of a price on the account side, not a price of zero — writing
@@ -1058,25 +1098,16 @@ class SnWsdProcessRoute(models.Model):
             # drawings are still imported, the prices simply have no table.
             return 0
         Rate = self.env["sn.wsd.piece.rate"].sudo()
+        date_start, date_end = Rate._kingdee_period(header or {})
         written = 0
         for line, operation in zip(lines, operations):
             if line["price"] <= 0.0:
                 continue
-            rate = Rate.search([
-                ("company_id", "=", company.id),
-                ("product_id", "=", product.id),
-                ("operation_id", "=", operation.id),
-            ], limit=1)
-            if rate:
-                if rate.price != line["price"]:
-                    rate.write({"price": line["price"]})
-            else:
-                Rate.create({
-                    "company_id": company.id,
-                    "product_id": product.id,
-                    "operation_id": operation.id,
-                    "price": line["price"],
-                })
+            rate, _action = Rate._ensure_version(
+                company, product, operation, line["price"],
+                date_start, date_end)
+            if rate and rate.kingdee_route_number != number:
+                rate.write({"kingdee_route_number": number})
             written += 1
         return written
 

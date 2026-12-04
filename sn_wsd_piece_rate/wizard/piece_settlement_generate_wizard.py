@@ -128,31 +128,29 @@ class PieceSettlementGenerateWizard(models.TransientModel):
         return vals_list
 
     def _ensure_piece_rates(self, lines):
-        """report-daily-price-inline: create the typed prices into the rate
-        master (company / product / operation), get-or-create so several
-        lines of the same tuple share one row and an existing rate always
-        wins over a typed value. Runs in the submit transaction, before
-        report_operation_qty: the auto-draft hook then resolves the price
-        of the very row just created."""
+        """report-daily-price-inline: create the typed prices as a new rate
+        version, get-or-create so several lines of the same tuple share one
+        version and a version already in force always wins over a typed
+        value. Runs in the submit transaction, before report_operation_qty:
+        the auto-draft hook then resolves the price of the very row just
+        created. A rate already used by settlements is closed the day before
+        instead of being rewritten."""
         Rate = self.env['sn.wsd.piece.rate'].sudo()
+        today = fields.Date.context_today(self)
         for line in lines:
             if line.qty_ok <= 0 or line.piece_price > 0 \
                     or line.x_new_price <= 0:
                 continue
-            existing = Rate.search([
-                ('company_id', '=', line.company_id.id),
-                ('product_id', '=', line.mes_order_id.product_id.id),
-                ('operation_id', '=',
-                 line.route_operation_id.operation_id.id),
-            ], limit=1)
-            if not existing:
-                Rate.create({
-                    'company_id': line.company_id.id,
-                    'product_id': line.mes_order_id.product_id.id,
-                    'operation_id':
-                        line.route_operation_id.operation_id.id,
-                    'price': line.x_new_price,
-                })
+            product = line.mes_order_id.product_id
+            operation = line.route_operation_id.operation_id
+            # The first line of the batch that types a price wins: a version
+            # already in force (created by a previous line in this same
+            # submit) is kept as-is.
+            if Rate._rate_for(line.company_id, product, operation, today):
+                continue
+            Rate._ensure_version(
+                line.company_id, product, operation, line.x_new_price,
+                date=today)
 
     def action_active_fill_from_team(self):
         """Detail panel button: fill the selected line's participants from

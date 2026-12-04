@@ -99,11 +99,9 @@ class MesOperationReport(models.Model):
     def _compute_rate_info(self):
         Rate = self.env['sn.wsd.piece.rate'].sudo()
         for rep in self:
-            rate = Rate.search([
-                ('company_id', '=', rep.company_id.id),
-                ('product_id', '=', rep.mes_order_id.product_id.id),
-                ('operation_id', '=', rep.route_operation_id.operation_id.id),
-            ], limit=1)
+            rate = Rate._rate_for(
+                rep.company_id, rep.mes_order_id.product_id,
+                rep.route_operation_id.operation_id, rep._report_date())
             rep.x_rate_type = rate.x_rate_type or 'piece'
             rep.x_unit_price = rate.price
             base = rep.x_man_hours if rep.x_rate_type == 'hour' else rep.qty_ok

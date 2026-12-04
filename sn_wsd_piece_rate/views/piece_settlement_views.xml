@@ -121,6 +121,16 @@
                                    invisible="manage_mode != 'station'"/>
                             <field name="qty_ok" readonly="state != 'draft'"/>
                             <field name="price" readonly="1"/>
+                            <field name="rate_id" readonly="1"
+                                   groups="sn_wsd_piece_rate.group_piece_rate_manager"
+                                   invisible="not rate_id"
+                                   options="{'no_open': True}"/>
+                            <field name="rate_date_start" readonly="1"
+                                   groups="sn_wsd_piece_rate.group_piece_rate_manager"
+                                   invisible="not rate_id"/>
+                            <field name="rate_date_end" readonly="1"
+                                   groups="sn_wsd_piece_rate.group_piece_rate_manager"
+                                   invisible="not rate_id"/>
                             <field name="amount" readonly="1"/>
                             <field name="currency_id" invisible="1"/>
                             <field name="company_id" groups="base.group_multi_company"/>

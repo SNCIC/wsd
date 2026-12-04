@@ -1,3 +1,6 @@
+from datetime import timedelta
+
+from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
@@ -97,15 +100,27 @@ class TestPieceSettlement(PieceRateTestCommon):
             settlement._resolve_rate_price()
 
     def test_price_snapshot_immutable(self):
-        """结算后改单价表，已生成单据快照与金额不变。"""
-        rate = self._rate(0.3)
+        """结算后开新版本：已生成单据快照与金额不变，新单据取新价。"""
+        today = fields.Date.context_today(self)
+        rate = self.env['sn.wsd.piece.rate'].create({
+            'product_id': self.order.product_id.id,
+            'operation_id': self.op_a.id,
+            'price': 0.3,
+            'date_start': today - timedelta(days=30),
+        })
         settlement = self._settlement(500.0)
         settlement._resolve_rate_price()
-        rate.price = 0.35
+        self.assertEqual(settlement.rate_id, rate)
+        with self.assertRaises(UserError):
+            rate.price = 0.35
+        self.assertTrue(rate.is_used)
+        new_rate = rate._apply_price_change(0.35, today)
+        self.assertEqual(rate.date_end, today - timedelta(days=1))
         self.assertAlmostEqual(settlement.price, 0.3)
         self.assertAlmostEqual(settlement.amount, 150.0, places=2)
         other = self._settlement(100.0)
         other._resolve_rate_price()
+        self.assertEqual(other.rate_id, new_rate)
         self.assertAlmostEqual(other.price, 0.35)
 
 

@@ -120,19 +120,17 @@ class SnWsdQuoteGenerate(models.TransientModel):
     def _operation_values(self, quote):
         """One operation line per operation of the process route.
 
-        The price is the piece rate of the product at the operation. Without a
-        piece rate the work-center hourly cost of the operation duration is
+        The price is the piece rate version in force on the quotation date.
+        Without a rate the work-center hourly cost of the operation duration is
         used, which is the same basis as the BoM overview.
         """
         vals_list = []
         sequence = 500
         for route_operation in self.route_id.route_operation_ids.sorted(
                 lambda operation: (operation.sequence, operation.id)):
-            rate = self.env['sn.wsd.piece.rate'].search([
-                ('company_id', '=', quote.company_id.id),
-                ('product_id', '=', quote.product_id.id),
-                ('operation_id', '=', route_operation.operation_id.id),
-            ], limit=1)
+            rate = self.env['sn.wsd.piece.rate']._rate_for(
+                quote.company_id, quote.product_id,
+                route_operation.operation_id, quote.date)
             if rate:
                 price = rate.price
             else:

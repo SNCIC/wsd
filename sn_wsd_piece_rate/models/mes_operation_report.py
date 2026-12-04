@@ -106,22 +106,20 @@ class MesOperationReport(models.Model):
 
     @api.model
     def _check_allocation_required(self, company, product, operation,
-                                   qty_ok, participants, enforce=False):
-        """Daily-reporting submit guard: when a piece rate is configured
-        for (company, product, operation) and qty_ok > 0, the line must
-        carry at least one participant and the ratios must total 100%
-        (+/- 0.01). No rate configured (or a pure NG/scrap line) → not
-        enforced, unless enforce=True (report-daily-price-inline: the
-        daily-reporting submit types the price on the spot, so the check
-        runs even while no rate row exists yet). participants is an
-        iterable of (employee, ratio)."""
+                                   qty_ok, participants, enforce=False,
+                                   date=None):
+        """Daily-reporting submit guard: when a piece rate is in force for
+        (company, product, operation) on the reporting date and qty_ok > 0,
+        the line must carry at least one participant and the ratios must
+        total 100% (+/- 0.01). No rate valid on that date (or a pure
+        NG/scrap line) → not enforced, unless enforce=True
+        (report-daily-price-inline: the daily-reporting submit types the
+        price on the spot, so the check runs even while no rate row exists
+        yet). participants is an iterable of (employee, ratio)."""
         if not company or not product or not operation or qty_ok <= 0:
             return
-        rate = self.env['sn.wsd.piece.rate'].sudo().search([
-            ('company_id', '=', company.id),
-            ('product_id', '=', product.id),
-            ('operation_id', '=', operation.id),
-        ], limit=1)
+        rate = self.env['sn.wsd.piece.rate'].sudo()._rate_for(
+            company, product, operation, date)
         if not rate:
             if not enforce:
                 return
@@ -233,12 +231,9 @@ class MesOperationReport(models.Model):
                     else fields.Date.context_today(report))
             if CloseLog._month_closed(report.company_id, date):
                 continue
-            rate = Rate.search([
-                ('company_id', '=', report.company_id.id),
-                ('product_id', '=', report.mes_order_id.product_id.id),
-                ('operation_id', '=',
-                 report.route_operation_id.operation_id.id),
-            ], limit=1)
+            rate = Rate._rate_for(
+                report.company_id, report.mes_order_id.product_id,
+                report.route_operation_id.operation_id, date)
             if not rate:
                 continue
             settlement = Settlement.create({

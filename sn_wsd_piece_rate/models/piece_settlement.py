@@ -71,10 +71,20 @@ class SnWsdPieceSettlement(models.Model):
              'pass pays once. Voiding releases them.',
     )
     qty_ok = fields.Float(string='OK Quantity', digits='Product Unit of Measure', copy=False)
+    rate_id = fields.Many2one(
+        'sn.wsd.piece.rate', string='Rate Version', index=True,
+        check_company=True, ondelete='restrict', copy=False,
+        help='Version of the piece rate that priced this settlement: the '
+             'business date of the settlement falls inside its period. '
+             'Kept for traceability, the amount follows the price snapshot.')
+    rate_date_start = fields.Date(
+        related='rate_id.date_start', string='Rate From')
+    rate_date_end = fields.Date(
+        related='rate_id.date_end', string='Rate To')
     price = fields.Float(
         string='Price Snapshot', digits=(12, 5), copy=False,
-        help='Unit price resolved from the rate table when the settlement '
-             'was sourced. Later rate changes do not affect it.')
+        help='Unit price resolved from the rate version in force on the '
+             'business date. Later rate changes do not affect it.')
     currency_id = fields.Many2one(
         'res.currency', related='company_id.currency_id', store=True)
     amount = fields.Monetary(string='Amount', compute='_compute_amount', store=True)
@@ -277,22 +287,25 @@ class SnWsdPieceSettlement(models.Model):
     # ------------------------------------------------------------------
 
     def _resolve_rate_price(self):
-        """Resolve the piece rate for (company, product, operation) and
-        snapshot it on the settlement. Hard-blocks when unconfigured."""
+        """Resolve the rate version in force on the business date and
+        snapshot its price on the settlement. Hard-blocks when no version
+        covers the date."""
         Rate = self.env['sn.wsd.piece.rate'].sudo()
         for settlement in self:
-            rate = Rate.search([
-                ('company_id', '=', settlement.company_id.id),
-                ('product_id', '=', settlement.product_id.id),
-                ('operation_id', '=', settlement.operation_id.id),
-            ], limit=1)
+            date = settlement.date or fields.Date.context_today(settlement)
+            rate = Rate._rate_for(
+                settlement.company_id, settlement.product_id,
+                settlement.operation_id, date)
             if not rate:
                 raise UserError(_(
-                    'No piece rate is configured for product %(product)s on '
-                    'operation %(operation)s. Please maintain it first.',
+                    'No piece rate is valid on %(date)s for product '
+                    '%(product)s on operation %(operation)s. Maintain the '
+                    'rate: a version may have expired.',
+                    date=date,
                     product=settlement.product_id.display_name,
                     operation=settlement.operation_id.display_name))
             settlement.price = rate.price
+            settlement.rate_id = rate.id
 
     @api.onchange('route_operation_id')
     def _onchange_route_operation_id_resolve_price(self):

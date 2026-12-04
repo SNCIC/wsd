@@ -40,13 +40,11 @@ class SnWsdPieceSettlement(models.Model):
 
     def _resolve_rate_price(self):
         res = super()._resolve_rate_price()
-        Rate = self.env['sn.wsd.piece.rate'].sudo()
         for settlement in self:
-            rate = Rate.search([
-                ('company_id', '=', settlement.company_id.id),
-                ('product_id', '=', settlement.product_id.id),
-                ('operation_id', '=', settlement.operation_id.id),
-            ], limit=1)
+            # The base resolution already picked the version in force on the
+            # business date and stored it on the settlement: reuse it instead
+            # of searching again with a different (undated) filter.
+            rate = settlement.rate_id.sudo()
             rate_type = rate.x_rate_type or 'piece'
             if rate_type == 'hour' and settlement.manage_mode == 'station':
                 raise UserError(_('过站口径的结算单按件结算，计时单价请用于报工模式工序。'))

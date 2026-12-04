@@ -1,6 +1,6 @@
 {
     'name': 'SN WSD Quote',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'summary': 'Quotation estimate: BoM material cost at the latest purchase prices, '
                'operation cost, expenses, margin and quantity tiers',
     'description': 'Independent quotation estimate worksheet. A quote is built from '

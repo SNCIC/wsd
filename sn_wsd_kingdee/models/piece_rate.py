@@ -7,6 +7,18 @@ the material this route is built for". The MES keys a piece rate the same way,
 on ``(product, operation)``, so a priced line becomes a piece rate for every
 drawing the route is bound to.
 
+**The route period is the price period.** A route carries the 生效日期 of the
+version it belongs to (``FEFFECTDATE``, required) and its 失效日期
+(``FExpireDate``, required, ``9999-12-31`` for an open end). A material therefore
+has several routes over time, each with its own prices. They are read as
+versions of the piece rate: ``date_start``/``date_end`` on
+``sn.wsd.piece.rate``, so a settlement keeps resolving the version in force on
+its business date.
+
+**Only live routes are read.** A route that is not audited (``FDocumentStatus``
+其它 than ``C``) or that is forbidden (``FForbidStatus = B``) does not price
+production in the account either, so it is skipped instead of being imported.
+
 **The route is the bridge, not the material.** A route of the account names one
 material, but a MES route is bound to many drawings (a drawing is bound to the
 route it runs), so the price of a line is written for each drawing of the route.
@@ -24,6 +36,7 @@ price of zero, and writing it would erase a rate a human maintained.
 
 import json
 import logging
+from datetime import date
 
 from odoo import _, api, fields, models
 
@@ -33,8 +46,12 @@ _logger = logging.getLogger(__name__)
 
 ROUTE_FORM_ID = "ENG_Route"
 
-# The header only needs the number; everything else is on the line.
-KINGDEE_PRICE_HEADER_FIELDS = ("FNumber",)
+# The header only needs the number and the period of the route version.
+KINGDEE_PRICE_HEADER_FIELDS = (
+    "FNumber",
+    "FEFFECTDATE",
+    "FExpireDate",
+)
 
 # One row per priced operation line. ``FProcessId.FNumber`` is the operation code
 # the route flow node carries in ``step_code``.
@@ -48,11 +65,22 @@ KINGDEE_PRICE_ENTRY_FIELDS = (
 
 PRICE_FILTER = "F_GYGX_Price > 0"
 
+# Audited and not forbidden: the routes the account itself prices production on.
+LIVE_ROUTE_FILTER = "FDocumentStatus = 'C' AND FForbidStatus = 'A'"
+
+OPEN_END_YEAR = 9999
+
 
 class SnWsdPieceRate(models.Model):
-    """A unit price of an operation, read from the account's process routes."""
+    """A version of an operation's unit price, read from a process route."""
 
     _inherit = "sn.wsd.piece.rate"
+
+    kingdee_route_number = fields.Char(
+        string="Kingdee Route", index=True, copy=False, readonly=True,
+        help="Number of the account route version the price was read from. "
+             "Every route version is a price version.",
+    )
 
     # ------------------------------------------------------------------
     # The price travels with the route
@@ -127,15 +155,21 @@ class SnWsdPieceRate(models.Model):
     @api.model
     def _kingdee_import_company_prices(self, company, filter_string, limit,
                                        dry_run, summary):
-        """Read the priced lines of one company and write its piece rates."""
+        """Read the priced lines of one company and write its piece rate versions."""
         model = self.with_company(company)
         client = model.env[CLIENT_MODEL]
         route_filter = filter_string or ""
+        header_filter = ("(%s) AND %s" % (route_filter, LIVE_ROUTE_FILTER)
+                         if route_filter else LIVE_ROUTE_FILTER)
         price_filter = ("(%s) AND %s" % (route_filter, PRICE_FILTER)
                         if route_filter else PRICE_FILTER)
-        headers = list(client.iter_bill_query(
-            ROUTE_FORM_ID, ",".join(KINGDEE_PRICE_HEADER_FIELDS),
-            filter_string=route_filter))
+        windows = {}
+        for row in client.iter_bill_query(
+                ROUTE_FORM_ID, ",".join(KINGDEE_PRICE_HEADER_FIELDS),
+                filter_string=header_filter):
+            number = (row.get("FNumber") or "").strip()
+            if number:
+                windows[number] = self._kingdee_period(row)
         entries = {}
         for row in client.iter_bill_query(
                 ROUTE_FORM_ID, ",".join(KINGDEE_PRICE_ENTRY_FIELDS),
@@ -146,21 +180,17 @@ class SnWsdPieceRate(models.Model):
 
         Rate = model.env["sn.wsd.piece.rate"].sudo().with_context(
             sn_kingdee_syncing=True)
-        existing = {
-            (rate.product_id.id, rate.operation_id.id): rate
-            for rate in Rate.search([("company_id", "=", company.id)])
-        }
         Route = model.env["sn.wsd.process.route"].sudo()
         Product = model.env["product.product"].with_context(active_test=False)
+        Operation = model.env["sn.wsd.operation"].sudo()
         seen = {}
         handled = 0
-        for header in headers:
-            number = (header.get("FNumber") or "").strip()
-            if not number:
+        for number, lines in entries.items():
+            if number not in windows:
                 continue
-            lines = [line for line in entries.get(number, [])
-                     if self._kingdee_price(line) > 0.0]
-            if not lines:
+            date_start, date_end = windows[number]
+            live = [line for line in lines if self._kingdee_price(line) > 0.0]
+            if not live:
                 continue
             if limit and handled >= limit:
                 break
@@ -179,7 +209,7 @@ class SnWsdPieceRate(models.Model):
                 summary["errors"].append("%s: %s" % (number, _(
                     "the route binds no drawing with a product")))
                 continue
-            for line in lines:
+            for line in live:
                 code = (line.get("FProcessId.FNumber") or "").strip()
                 operation_id = operations.get(code)
                 summary["lines"] += 1
@@ -190,42 +220,44 @@ class SnWsdPieceRate(models.Model):
                     continue
                 price = self._kingdee_price(line)
                 for product in targets:
-                    key = (product.id, operation_id)
+                    key = (product.id, operation_id, date_start)
                     previous = seen.get(key)
                     if previous is not None and previous != price:
-                        # Two routes bind the same drawing to the same operation and
-                        # price it differently. Taking the last one would make the
-                        # value flip on every run; the first one is kept and the
-                        # conflict is reported.
+                        # Two route versions of the same material start on the
+                        # same day and price the operation differently. Taking
+                        # the last one would make the value flip on every run;
+                        # the first one is kept and the conflict is reported.
                         summary["conflicts"] += 1
                         summary["errors"].append("%s: %s" % (number, _(
-                            "conflicting price for %(product)s / %(operation)s: "
-                            "%(price)s against %(previous)s") % {
+                            "conflicting price for %(product)s / %(operation)s "
+                            "from %(date)s: %(price)s against %(previous)s") % {
                                 "product": product.display_name,
                                 "operation": operation_id,
+                                "date": date_start,
                                 "price": price,
                                 "previous": previous,
                             }))
                         continue
                     seen[key] = price
-                    rate = existing.get(key)
-                    if rate:
-                        if rate.price == price:
-                            summary["unchanged"] += 1
-                            continue
-                        summary["updated"] += 1
-                        if not dry_run:
-                            rate.write({"price": price})
-                        rate.price = price
+                    if dry_run:
+                        rate = Rate.search([
+                            ("company_id", "=", company.id),
+                            ("product_id", "=", product.id),
+                            ("operation_id", "=", operation_id),
+                            ("date_start", "=", date_start),
+                        ], limit=1)
+                        action = "unchanged" if rate and rate.price == price \
+                            else ("updated" if rate else "created")
                     else:
-                        summary["created"] += 1
-                        if not dry_run:
-                            existing[key] = Rate.create({
-                                "company_id": company.id,
-                                "product_id": product.id,
-                                "operation_id": operation_id,
-                                "price": price,
-                            })
+                        rate, action = Rate._ensure_version(
+                            company, product, Operation.browse(operation_id),
+                            price, date_start, date_end)
+                        if rate and rate.kingdee_route_number != number:
+                            rate.write({"kingdee_route_number": number})
+                    if action == "skipped":
+                        summary["skipped"] += 1
+                        continue
+                    summary[action] += 1
                     summary["rates"] += 1
 
     # ------------------------------------------------------------------
@@ -237,6 +269,29 @@ class SnWsdPieceRate(models.Model):
             return float(line.get("F_GYGX_Price") or 0.0)
         except (TypeError, ValueError):
             return 0.0
+
+    @api.model
+    def _kingdee_period(self, header):
+        """(date_start, date_end) of a route version; end is False when open."""
+        start = self._kingdee_date(header.get("FEFFECTDATE"))
+        end = self._kingdee_date(header.get("FExpireDate"))
+        if not start:
+            start = fields.Date.context_today(self)
+        if end and end.year >= OPEN_END_YEAR:
+            end = False
+        if end and end < start:
+            end = False
+        return start, end
+
+    @staticmethod
+    def _kingdee_date(value):
+        """Date part of an account date or datetime value."""
+        text = (value or "").strip()[:10]
+        try:
+            year, month, day = (int(part) for part in text.split("-"))
+            return date(year, month, day)
+        except (TypeError, ValueError):
+            return None
 
     @api.model
     def _kingdee_price_route(self, Route, company, number):
@@ -295,14 +350,14 @@ class SnWsdPieceRate(models.Model):
         if dry_run:
             message = _(
                 "Preview operation prices: %(companies)s company(ies), "
-                "%(routes)s route(s) with a price, %(matched)s matched, "
+                "%(routes)s route version(s) with a price, %(matched)s matched, "
                 "%(missing)s without a route, %(lines)s priced line(s); "
                 "%(created)s to create, %(updated)s to update, %(unchanged)s "
                 "unchanged.") % counts
         else:
             message = _(
                 "Import operation prices from Kingdee: %(companies)s company(ies), "
-                "%(routes)s route(s) with a price, %(matched)s matched, "
+                "%(routes)s route version(s) with a price, %(matched)s matched, "
                 "%(missing)s without a route, %(lines)s priced line(s); "
                 "%(created)s created, %(updated)s updated, %(unchanged)s "
                 "unchanged.") % counts

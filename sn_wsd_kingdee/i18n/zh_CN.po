@@ -5029,3 +5029,51 @@ msgstr "一条服务多个图号的路线必须先在金蝶建好，才能回写
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom_line__x_line_no
 msgid "Line No."
 msgstr "序号"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/piece_rate.py:0
+msgid ""
+"Import operation prices from Kingdee: %(companies)s company(ies), %(routes)s"
+" route version(s) with a price, %(matched)s matched, %(missing)s without a "
+"route, %(lines)s priced line(s); %(created)s created, %(updated)s updated, "
+"%(unchanged)s unchanged."
+msgstr ""
+"从金蝶导入工序单价：%(companies)s 个公司，%(routes)s 个有单价的工艺路线版本，%(matched)s "
+"个匹配，%(missing)s 个无对应路线，%(lines)s 条有价工序行；新建 %(created)s，更新 %(updated)s，未变 "
+"%(unchanged)s。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_piece_rate__kingdee_route_number
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_process_route_drawing__kingdee_route_number
+msgid "Kingdee Route"
+msgstr "金蝶工艺路线"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_piece_rate__kingdee_route_number
+msgid ""
+"Number of the account route version the price was read from. Every route "
+"version is a price version."
+msgstr "读取单价的工艺路线版本号。每个路线版本对应一个单价版本。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/piece_rate.py:0
+msgid ""
+"Preview operation prices: %(companies)s company(ies), %(routes)s route "
+"version(s) with a price, %(matched)s matched, %(missing)s without a route, "
+"%(lines)s priced line(s); %(created)s to create, %(updated)s to update, "
+"%(unchanged)s unchanged."
+msgstr ""
+"预览工序单价：%(companies)s 个公司，%(routes)s 个有单价的工艺路线版本，%(matched)s 个匹配，%(missing)s "
+"个无对应路线，%(lines)s 条有价工序行；将新建 %(created)s，更新 %(updated)s，未变 %(unchanged)s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/piece_rate.py:0
+msgid ""
+"conflicting price for %(product)s / %(operation)s from %(date)s: %(price)s "
+"against %(previous)s"
+msgstr ""
+"产品 %(product)s 在工序 %(operation)s 上自 %(date)s 起的单价冲突：%(price)s 与 "
+"%(previous)s。"
