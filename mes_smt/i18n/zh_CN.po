@@ -122,7 +122,9 @@ msgid "Attachment Count"
 msgstr "附件数量"
 
 #. module: mes_smt
+#: model:ir.model.fields.selection,name:mes_smt.selection__mes_feeder__state__available
 #: model:ir.model.fields.selection,name:mes_smt.selection__mes_tooling__state__available
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_feeder_view_search
 msgid "Available"
 msgstr "可用"
 
@@ -290,6 +292,7 @@ msgstr "以逗号分隔的元件位号，支持范围写法，例如 C1,C2,C5-C8
 
 #. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_carrier_binding__company_id
+#: model:ir.model.fields,field_description:mes_smt.field_mes_feeder__company_id
 #: model:ir.model.fields,field_description:mes_smt.field_mes_msd_log__company_id
 #: model:ir.model.fields,field_description:mes_smt.field_mes_paste_log__company_id
 #: model:ir.model.fields,field_description:mes_smt.field_mes_smt_program__company_id
@@ -336,11 +339,13 @@ msgid "Current Exposure Start"
 msgstr "当前暴露开始时间"
 
 #. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mes_feeder__current_mo_id
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling__current_mo_id
 msgid "Current MO"
 msgstr "当前制造订单"
 
 #. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mes_feeder__current_workcenter_id
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling__current_workcenter_id
 msgid "Current Work Center"
 msgstr "当前工作中心"
@@ -429,6 +434,8 @@ msgid "Feed Mode"
 msgstr "上料模式"
 
 #. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.xml:0
 #: model:ir.model.fields,field_description:mes_smt.field_mes_station_feed__feeder_code
 msgid "Feeder Barcode"
 msgstr "飞达条码"
@@ -451,7 +458,9 @@ msgid "Feeder Slots"
 msgstr "飞达站位"
 
 #. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mes_feeder__feeder_type
 #: model:ir.model.fields,field_description:mes_smt.field_mes_smt_slot__feeder_type
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_feeder_view_search
 msgid "Feeder Type"
 msgstr "飞达类型"
 
@@ -558,14 +567,18 @@ msgid "If checked, some messages have a delivery error."
 msgstr "如果勾选，表示部分消息发送失败。"
 
 #. module: mes_smt
+#: model:ir.model.fields.selection,name:mes_smt.selection__mes_feeder__state__maintenance
 #: model:ir.model.fields.selection,name:mes_smt.selection__mes_tooling__state__maintenance
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_feeder_view_search
 msgid "In Maintenance"
 msgstr "保养中"
 
 #. module: mes_smt
 #. odoo-javascript
 #: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.js:0
+#: model:ir.model.fields.selection,name:mes_smt.selection__mes_feeder__state__in_use
 #: model:ir.model.fields.selection,name:mes_smt.selection__mes_tooling__state__in_use
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_feeder_view_search
 msgid "In Use"
 msgstr "使用中"
 
@@ -690,6 +703,7 @@ msgstr "已上料"
 
 #. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_station_feed__loaded_at
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_station_feed_view_search
 msgid "Loaded At"
 msgstr "上料时间"
 
@@ -998,6 +1012,7 @@ msgstr "同一供应商批次下所有料盘共用的原厂周期码 (Date Code)
 #: model:ir.model.fields,field_description:mes_smt.field_mes_station_feed__mo_id
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_log__mo_id
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_mount_wizard__mo_id
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_station_feed_view_search
 msgid "Manufacturing Order"
 msgstr "制造订单"
 
@@ -1222,7 +1237,9 @@ msgid "Note"
 msgstr "备注"
 
 #. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mes_feeder__note
 #: model:ir.model.fields,field_description:mes_smt.field_mes_smt_program__note
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_feeder_view_form
 #: model_terms:ir.ui.view,arch_db:mes_smt.mes_smt_program_view_form
 msgid "Notes"
 msgstr "备注"
@@ -1395,6 +1412,7 @@ msgstr "该元器件贴装的工艺面（正面/反面请拆分为独立明细�
 
 #. module: mes_smt
 #: model:ir.model,name:mes_smt.model_product_template
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_station_feed_view_search
 msgid "Product"
 msgstr "产品"
 
@@ -1608,6 +1626,7 @@ msgstr "扫描料盘或批次条码后按回车..."
 #: model:ir.model.fields.selection,name:mes_smt.selection__mes_msd_log__action__scrap
 #: model:ir.model.fields.selection,name:mes_smt.selection__mes_paste_log__action__scrap
 #: model:ir.model.fields.selection,name:mes_smt.selection__mes_tooling_log__action__scrap
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_feeder_view_form
 #: model_terms:ir.ui.view,arch_db:mes_smt.mes_tooling_view_form
 msgid "Scrap"
 msgstr "报废"
@@ -1615,6 +1634,7 @@ msgstr "报废"
 #. module: mes_smt
 #. odoo-javascript
 #: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.js:0
+#: model:ir.model.fields.selection,name:mes_smt.selection__mes_feeder__state__scrapped
 #: model:ir.model.fields.selection,name:mes_smt.selection__mes_tooling__state__scrapped
 #: model:ir.model.fields.selection,name:mes_smt.selection__stock_lot__msd_state__scrapped
 #: model:ir.model.fields.selection,name:mes_smt.selection__stock_lot__paste_state__scrapped
@@ -1754,8 +1774,10 @@ msgid "Station feed record not found."
 msgstr "未找到工位上料记录。"
 
 #. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mes_feeder__state
 #: model:ir.model.fields,field_description:mes_smt.field_mes_smt_program__state
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling__state
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_feeder_view_search
 msgid "Status"
 msgstr "状态"
 
@@ -1779,6 +1801,7 @@ msgid "Stencil %(code)s tension out of spec [%(min)s, %(max)s] N/cm: %(vals)s."
 msgstr "钢网 %(code)s 张力超出规格范围 [%(min)s, %(max)s] N/cm：%(vals)s。"
 
 #. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mes_feeder__location_code
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling__location_code
 msgid "Storage Location"
 msgstr "存放位置"
@@ -2044,7 +2067,6 @@ msgid "Vendor"
 msgstr "供应商"
 
 #. module: mes_smt
-#: model:ir.model.fields,field_description:mes_smt.field_mes_material_trace_wizard__vendor_lot
 #: model:ir.model.fields,field_description:mes_smt.field_mes_station_feed__vendor_lot
 #: model:ir.model.fields,field_description:mes_smt.field_stock_lot__vendor_lot
 msgid "Vendor Lot / Date Code"
@@ -2090,6 +2112,8 @@ msgstr "勾选后，操作员在 DIP 或组装工位必须扫码并绑定此元�
 #: model:ir.model.fields,field_description:mes_smt.field_mes_paste_open_wizard__workcenter_id
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_log__workcenter_id
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_mount_wizard__workcenter_id
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_feeder_view_search
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_station_feed_view_search
 msgid "Work Center"
 msgstr "工作中心"
 
@@ -2143,7 +2167,6 @@ msgstr "已绑定 %s 个单元：%s"
 
 #. module: mes_smt
 #: model_terms:ir.ui.view,arch_db:mes_smt.mes_carrier_bind_wizard_view_form
-#: model_terms:ir.ui.view,arch_db:mes_smt.mes_material_trace_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:mes_smt.mes_paste_open_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:mes_smt.mes_tooling_mount_wizard_view_form
 msgid "Cancel"
@@ -2371,77 +2394,12 @@ msgstr "不支持的锡膏操作：%s"
 #: code:addons/mes_smt/models/mes_paste_log.py:0
 msgid "Scrapped from PDA"
 msgstr "PDA 端报废"
-
-#. module: mes_smt
-#. odoo-python
-#: code:addons/mes_smt/wizard/mes_material_trace_wizard.py:0
-msgid "Please select a Reel / Batch Lot to trace."
-msgstr "请选择要追溯的料盘 / 批次。"
-
-#. module: mes_smt
-#. odoo-python
-#: code:addons/mes_smt/wizard/mes_material_trace_wizard.py:0
-msgid "Please enter a Vendor Lot / Date Code to trace."
-msgstr "请输入要追溯的供应商批次 / 周期码。"
-
-#. module: mes_smt
-#. odoo-python
-#: code:addons/mes_smt/wizard/mes_material_trace_wizard.py:0
-msgid "Affected Units for Lot %s"
-msgstr "批次 %s 涉及的单元"
-
-#. module: mes_smt
-#. odoo-python
-#: code:addons/mes_smt/wizard/mes_material_trace_wizard.py:0
-msgid "Affected Units for Vendor Lot %s"
-msgstr "供应商批次 %s 涉及的单元"
-
-#. module: mes_smt
-#: model:ir.model,name:mes_smt.model_mes_material_trace_wizard
-msgid "SMT Material Recall / Reverse Traceability Wizard"
-msgstr "SMT 物料召回 / 反向追溯向导"
-
-#. module: mes_smt
-#: model:ir.model.fields,field_description:mes_smt.field_mes_material_trace_wizard__trace_mode
-msgid "Trace Mode"
-msgstr "追溯方式"
-
-#. module: mes_smt
-#: model:ir.model.fields.selection,name:mes_smt.selection__mes_material_trace_wizard__trace_mode__lot
-msgid "By Reel / Lot"
-msgstr "按料盘 / 批次"
-
-#. module: mes_smt
-#: model:ir.model.fields.selection,name:mes_smt.selection__mes_material_trace_wizard__trace_mode__vendor_lot
-msgid "By Vendor Lot / Date Code"
-msgstr "按供应商批次 / 周期码"
-
-#. module: mes_smt
-#: model:ir.model.fields,field_description:mes_smt.field_mes_material_trace_wizard__lot_id
-msgid "Reel / Batch Lot"
-msgstr "料盘 / 批次"
-
-#. module: mes_smt
-#: model:ir.actions.act_window,name:mes_smt.mes_material_trace_wizard_action
-#: model_terms:ir.ui.view,arch_db:mes_smt.mes_material_trace_wizard_view_form
-msgid "Material Reverse Traceability"
-msgstr "物料反向追溯"
-
 #. module: mes_smt
 #: model:ir.ui.menu,name:mes_smt.mes_smt_menu_material_trace
-msgid "Material Recall / Traceability"
-msgstr "物料召回 / 追溯"
-
-#. module: mes_smt
-#: model_terms:ir.ui.view,arch_db:mes_smt.mes_material_trace_wizard_view_form
-msgid "Find Affected Units"
-msgstr "查询受影响单元"
-
-#. module: mes_smt
-#: model_terms:ir.ui.view,arch_db:mes_smt.mes_material_trace_wizard_view_form
-msgid "e.g. DC2026W12"
-msgstr "如 DC2026W12"
-
+#: model:ir.actions.act_window,name:mes_smt.mes_material_trace_action
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_station_feed_view_search
+msgid "Material Reverse Traceability"
+msgstr "物料反向追溯"
 #. module: mes_smt
 #: model_terms:ir.ui.view,arch_db:mes_smt.mes_unit_view_form_inherit_smt_feeds
 msgid "View Station Feeds"
@@ -2666,3 +2624,263 @@ msgstr "上料防错"
 #: model:ir.ui.menu,name:mes_smt.mes_smt_menu_consumables
 msgid "Tooling & Consumables"
 msgstr "工装与辅料"
+
+#. module: mes_smt
+#: model:ir.model.constraint,message:mes_smt.constraint_mes_feeder_code_company_uniq
+msgid "Feeder code must be unique per company."
+msgstr "同一公司内飞达编号必须唯一。"
+
+#. module: mes_smt
+#: model:ir.model,name:mes_smt.model_mes_feeder
+msgid "MES SMT Feeder Master"
+msgstr "MES SMT 飞达台账"
+
+#. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mes_feeder__code
+msgid "Feeder Code"
+msgstr "飞达编号"
+
+#. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mes_feeder__name
+msgid "Feeder Name"
+msgstr "飞达名称"
+
+#. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mes_feeder__brand_model
+msgid "Brand / Model"
+msgstr "品牌 / 型号"
+
+#. module: mes_smt
+#: model:ir.model.fields,help:mes_smt.field_mes_feeder__feeder_type
+msgid "Tape width or feeder specification, e.g. 8mm, 12mm, 16mm, 24mm, Tray."
+msgstr "料带宽或飞达规格，例如 8mm、12mm、16mm、24mm、托盘 (Tray)。"
+
+#. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mes_feeder__last_maintenance_date
+msgid "Last Maintenance Date"
+msgstr "上次保养日期"
+
+#. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mes_feeder__maintenance_interval_days
+msgid "Maintenance Interval (Days)"
+msgstr "保养周期（天）"
+
+#. module: mes_smt
+#: model:ir.model.fields,help:mes_smt.field_mes_feeder__maintenance_interval_days
+msgid "Calibration/maintenance interval in days; 0 disables due-date check."
+msgstr "校准/保养周期（天）；0 表示不启用到期校验。"
+
+#. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mes_feeder__next_maintenance_date
+msgid "Next Maintenance Date"
+msgstr "下次保养日期"
+
+#. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mes_feeder__current_slot_no
+msgid "Current Slot No."
+msgstr "当前站位号"
+
+#. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mes_station_feed__feeder_id
+msgid "Feeder"
+msgstr "飞达"
+
+#. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mrp_workcenter__smt_feeder_check_mode
+msgid "SMT Feeder Check Mode"
+msgstr "SMT 飞达校验模式"
+
+#. module: mes_smt
+#: model:ir.model.fields,help:mes_smt.field_mrp_workcenter__smt_feeder_check_mode
+msgid ""
+"Controls feeder barcode validation during SMT reel loading:\n"
+"- No Check: feeder barcode is optional and stored for traceability only.\n"
+"- Basic: feeder barcode is required and cannot be active on two slots "
+"simultaneously.\n"
+"- Strict: feeder must exist in MES Feeder Master, be available, within "
+"maintenance due date, and match the slot feeder type."
+msgstr ""
+"控制 SMT 料盘上料时的飞达条码校验：\n"
+"- 不校验：飞达条码选填，仅作追溯记录保存。\n"
+"- 基础：飞达条码必填，且同一飞达不得同时在两个站位活跃占用。\n"
+"- 严格：飞达必须存在于 MES 飞达台账、状态可用、未超保养到期日，且与站位飞达"
+"规格一致。"
+
+#. module: mes_smt
+#: model:ir.model.fields.selection,name:mes_smt.selection__mrp_workcenter__smt_feeder_check_mode__none
+msgid "No Check (Optional Record Only)"
+msgstr "不校验（仅记录，选填）"
+
+#. module: mes_smt
+#: model:ir.model.fields.selection,name:mes_smt.selection__mrp_workcenter__smt_feeder_check_mode__basic
+msgid "Basic (Required & No Duplicate Active Slot)"
+msgstr "基础（必填且禁止跨站位重复占用）"
+
+#. module: mes_smt
+#: model:ir.model.fields.selection,name:mes_smt.selection__mrp_workcenter__smt_feeder_check_mode__strict
+msgid "Strict (Feeder Master, Status, Maintenance & Type)"
+msgstr "严格（校验飞达台账、状态、保养与规格）"
+
+#. module: mes_smt
+#: model:ir.actions.act_window,name:mes_smt.mes_feeder_action
+#: model:ir.ui.menu,name:mes_smt.mes_smt_menu_feeder
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_feeder_view_list
+msgid "SMT Feeders"
+msgstr "SMT 飞达"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_feeder_view_form
+msgid "SMT Feeder"
+msgstr "SMT 飞达"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_feeder_view_form
+msgid "Start Maintenance"
+msgstr "开始保养"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_feeder_view_form
+msgid "Complete Maintenance"
+msgstr "完成保养"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_feeder_view_form
+msgid "e.g. FD-8MM-001"
+msgstr "如 FD-8MM-001"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_feeder_view_form
+msgid "Feeder Info"
+msgstr "飞达信息"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_feeder_view_form
+msgid "Maintenance & Current Assignment"
+msgstr "保养与当前占用"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_feeder_view_search
+msgid "Search SMT Feeders"
+msgstr "搜索 SMT 飞达"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_feeder.py:0
+msgid ""
+"Feeder %(code)s is currently in use on %(wc)s (Slot %(slot)s). Unload it "
+"before maintenance."
+msgstr "飞达 %(code)s 正在 %(wc)s 上使用（站位 %(slot)s），请先卸料再保养。"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_feeder.py:0
+msgid "Scrapped feeder %s cannot enter maintenance."
+msgstr "已报废的飞达 %s 不能进入保养。"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_feeder.py:0
+msgid "Scrapped feeder %s cannot be restored to available."
+msgstr "已报废的飞达 %s 无法恢复为可用。"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_feeder.py:0
+msgid "Feeder %s is currently in use."
+msgstr "飞达 %s 正在使用中。"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_feeder.py:0
+msgid ""
+"Feeder %(code)s is currently in use on %(wc)s (Slot %(slot)s). Unload it "
+"before scrapping."
+msgstr "飞达 %(code)s 正在 %(wc)s 上使用（站位 %(slot)s），请先卸料再报废。"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_station_feed.py:0
+msgid "Feeder barcode is required on %(wc)s (Feeder Check Mode: %(mode)s)."
+msgstr "%(wc)s 要求扫描飞达条码（飞达校验模式：%(mode)s）。"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_station_feed.py:0
+msgid ""
+"Feeder %(feeder)s is already actively loaded on %(wc)s (Slot %(slot)s). "
+"Please unload it before reusing."
+msgstr "飞达 %(feeder)s 已在 %(wc)s（站位 %(slot)s）活跃上料，请先卸载后再复用。"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_station_feed.py:0
+msgid "Feeder \"%(code)s\" is not registered in MES Feeder Master."
+msgstr "飞达 \"%(code)s\" 未在 MES 飞达台账中登记。"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_station_feed.py:0
+msgid "Feeder %(code)s is in state \"%(state)s\" and cannot be loaded."
+msgstr "飞达 %(code)s 当前状态为 \"%(state)s\"，无法上料。"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_station_feed.py:0
+msgid ""
+"Feeder %(code)s maintenance is overdue (due date: %(due)s). Complete "
+"maintenance before loading."
+msgstr "飞达 %(code)s 保养已逾期（到期日：%(due)s），请先完成保养再上料。"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_station_feed.py:0
+msgid ""
+"Feeder type mismatch for slot %(slot)s: expected %(expected)s, scanned "
+"feeder %(code)s is %(actual)s."
+msgstr "站位 %(slot)s 飞达规格不匹配：要求 %(expected)s，扫描的飞达 %(code)s 为 %(actual)s。"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_station_feed_view_search
+msgid "On Station"
+msgstr "在机上"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_station_feed_view_search
+msgid "Unloaded"
+msgstr "已卸料"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_station_feed_view_search
+msgid "Loaded Today"
+msgstr "今日上料"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_station_feed_view_search
+msgid "Loaded Last 7 Days"
+msgstr "近 7 天上料"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_station_feed_view_search
+msgid "Loaded Last 30 Days"
+msgstr "近 30 天上料"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_station_feed_view_search
+msgid "Lot"
+msgstr "料盘 / 批次"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_station_feed_view_list
+msgid "Affected Units"
+msgstr "受影响单品"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_station_feed_view_form
+msgid "View Affected Units"
+msgstr "查看受影响单品"
+
+#. module: mes_smt
+#: code:addons/mes_smt/models/mes_station_feed.py:0
+msgid "Affected Units for Lot %s"
+msgstr "批次 %s 的受影响单品"
+

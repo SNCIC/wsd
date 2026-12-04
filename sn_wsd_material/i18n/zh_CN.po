@@ -26,3 +26,44 @@ msgstr ""
 #: model:ir.model.fields,field_description:sn_wsd_material.field_stock_quant__material_specification
 msgid "Material Specification"
 msgstr "规格型号"
+
+#. module: sn_wsd_material
+#: model:ir.model.fields,field_description:sn_wsd_material.field_mrp_bom__product_code
+#: model:ir.model.fields,field_description:sn_wsd_material.field_stock_move__product_code
+#: model:ir.model.fields,field_description:sn_wsd_material.field_stock_move_line__product_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_mrp_bom_list_material_specification
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_mrp_bom_search_material_specification
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_quant_inventory_list_material_specification
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_quant_tree_simple_material_specification
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_quant_list_material_specification
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_scrap_list_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_move_line_operation_tree_material_specification
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_move_line_detailed_operation_tree_material_specification
+msgid "Material Code"
+msgstr "物料编码"
+
+#. module: sn_wsd_material
+#: model:ir.model.fields,field_description:sn_wsd_material.field_mrp_bom__product_name
+#: model:ir.model.fields,field_description:sn_wsd_material.field_stock_move__product_name
+#: model:ir.model.fields,field_description:sn_wsd_material.field_stock_move_line__product_name
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_mrp_bom_list_material_specification
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_mrp_bom_search_material_specification
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_quant_inventory_list_material_specification
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_quant_tree_simple_material_specification
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_quant_list_material_specification
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_scrap_list_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_scrap_form_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_move_line_operation_tree_material_specification
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_move_line_detailed_operation_tree_material_specification
+msgid "Material Name"
+msgstr "物料名称"
+
+#. module: sn_wsd_material
+#: model:ir.model.fields,field_description:sn_wsd_material.field_mrp_bom_line__loss_rate
+msgid "Loss Rate (%)"
+msgstr "损耗率(%)"
+
+#. module: sn_wsd_material
+#: model:ir.model.fields,help:sn_wsd_material.field_mrp_bom_line__loss_rate
+msgid "Material loss of this component, as a percentage of the standard quantity. Production consumes the standard quantity multiplied by 1 + loss rate / 100, as in the ERP bill of materials."
+msgstr "组件的物料损耗，以标准用量的百分比表示。生产按标准用量×(1+损耗率/100)发料，与 ERP 物料清单一致。"

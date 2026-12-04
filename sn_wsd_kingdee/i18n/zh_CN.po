@@ -370,6 +370,7 @@ msgstr "审核"
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_picking__kingdee_sync_state__audited
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__uom_uom__kingdee_sync_state__audited
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom__kingdee_sync_state__audited
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route__kingdee_sync_state__audited
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_process_route__kingdee_sync_state__audited
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_operation__kingdee_sync_state__audited
 msgid "Audited"
@@ -1188,6 +1189,7 @@ msgstr "实体"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_sync_log_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_partner_kingdee_search
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom__kingdee_sync_state__error
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route__kingdee_sync_state__error
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_process_route__kingdee_sync_state__error
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_operation__kingdee_sync_state__error
 msgid "Error"
@@ -1971,6 +1973,7 @@ msgstr "金蝶结算币别"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_sync_state
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_process_route__kingdee_sync_state
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_operation__kingdee_sync_state
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__kingdee_sync_state
 msgid "Kingdee Status"
 msgstr "金蝶状态"
 
@@ -2560,6 +2563,7 @@ msgstr "物料属性，如 2"
 #: model:sn.wsd.kingdee.sync.target,name:sn_wsd_kingdee.sync_target_material_in
 #: model:sn.wsd.kingdee.sync.target,name:sn_wsd_kingdee.sync_target_material_out
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_process_route__x_material_count
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__kingdee_material_count
 msgid "Materials"
 msgstr "物料"
 
@@ -2717,6 +2721,7 @@ msgstr "尚无推送日报"
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_picking__kingdee_sync_state__not_synced
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__uom_uom__kingdee_sync_state__not_synced
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom__kingdee_sync_state__not_synced
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route__kingdee_sync_state__not_synced
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_process_route__kingdee_sync_state__not_synced
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_operation__kingdee_sync_state__not_synced
 msgid "Not Synchronized"
@@ -3542,6 +3547,7 @@ msgstr "保存到金蝶"
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_picking__kingdee_sync_state__saved
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__uom_uom__kingdee_sync_state__saved
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom__kingdee_sync_state__saved
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route__kingdee_sync_state__saved
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_process_route__kingdee_sync_state__saved
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_operation__kingdee_sync_state__saved
 msgid "Saved"
@@ -3764,6 +3770,7 @@ msgstr "提交并审核"
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_picking__kingdee_sync_state__submitted
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__uom_uom__kingdee_sync_state__submitted
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom__kingdee_sync_state__submitted
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route__kingdee_sync_state__submitted
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_process_route__kingdee_sync_state__submitted
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_operation__kingdee_sync_state__submitted
 msgid "Submitted"
@@ -4877,6 +4884,7 @@ msgstr "工序单价冲突：%(product)s / %(operation)s 为 %(price)s，与已�
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_process_route__kingdee_dirty
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__kingdee_dirty
 msgid "To Send to Kingdee"
 msgstr "待回写金蝶"
 
@@ -5004,11 +5012,13 @@ msgstr "本路线物料的图号、名称与规格；通用路线显示所服务
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_process_route__x_material_code
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__kingdee_material_code
 msgid "Material Code"
 msgstr "物料编码"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_process_route__x_material_name
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__kingdee_material_name
 msgid "Material Name"
 msgstr "物料名称"
 

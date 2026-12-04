@@ -1646,8 +1646,8 @@ msgstr "OQC 状态"
 #. module: mes_qms
 #. odoo-python
 #: code:addons/mes_qms/models/qms_andon.py:0
-msgid "Only quality inspectors or MES managers can unlock Andon alerts."
-msgstr "仅品质检验员或 MES 管理员可解锁安灯预警。"
+msgid "Only MES managers can unlock Andon alerts."
+msgstr "仅 MES 管理员可解锁安灯预警。"
 
 #. module: mes_qms
 #: model:ir.model.fields.selection,name:mes_qms.selection__qms_ncr__state__open
