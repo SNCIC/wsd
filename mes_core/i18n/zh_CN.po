@@ -823,6 +823,7 @@ msgstr "当前制造订单"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit__current_node_id
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_search
 msgid "Current Node"
 msgstr "当前工序节点"
 
@@ -996,6 +997,7 @@ msgstr "指导书类型"
 
 #. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_unit__state__done
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_search
 msgid "Done"
 msgstr "已完成"
 
@@ -1390,6 +1392,7 @@ msgstr "起始节点"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit__is_frozen
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_search
 msgid "Frozen"
 msgstr "已冻结"
 
@@ -1558,6 +1561,7 @@ msgstr "若由班组协同生产，选择班组后将自动按规则分摊工时
 
 #. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_unit__state__in_progress
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_search
 msgid "In Progress"
 msgstr "进行中"
 
@@ -2103,6 +2107,7 @@ msgstr "人工批量报工"
 #: model:ir.model.fields,field_description:mes_core.field_mes_generate_units_wizard__mo_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__mo_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_wage_report__mo_id
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_search
 msgid "Manufacturing Order"
 msgstr "制造订单"
 
@@ -2265,6 +2270,7 @@ msgstr "不良（NG）"
 
 #. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_unit__state__ng
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_search
 msgid "NG (Blocked)"
 msgstr "不良（已拦截）"
 
@@ -3112,6 +3118,7 @@ msgstr "未找到工序节点。"
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_search
 #: model:ir.model.fields,field_description:mes_core.field_mes_wage_report__product_id
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_wage_report_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_search
 msgid "Product"
 msgstr "产品"
 
@@ -3676,6 +3683,7 @@ msgstr "报废拆分：%s"
 #. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_repair_order__state__scrapped
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_unit__state__scrapped
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_search
 msgid "Scrapped"
 msgstr "已报废"
 
@@ -3967,6 +3975,7 @@ msgstr "工位校验已拒绝此次扫描。"
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_search
 #: model:ir.model.fields,field_description:mes_core.field_mes_wage_adjustment__state
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_wage_adjustment_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_search
 msgid "Status"
 msgstr "状态"
 
@@ -5496,6 +5505,7 @@ msgstr "解除时间"
 #: code:addons/mes_core/models/mes_unit.py:0
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_unit__state__hold
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_form
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_search
 msgid "Quality Hold"
 msgstr "质量暂扣"
 
@@ -6011,6 +6021,7 @@ msgstr "本年"
 
 #. module: mes_core
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_wage_report_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_search
 msgid "Not Synced to ERP"
 msgstr "未同步至 ERP"
 
@@ -6280,3 +6291,13 @@ msgstr ""
 #: code:addons/mes_core/wizard/mes_work_report_wage_fix_wizard.py:0
 msgid "The operator weights must add up to 100%% (current total: %s)."
 msgstr "作业员权重合计必须为 100%%（当前合计：%s）。"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_search
+msgid "Trace Units"
+msgstr "追溯单品"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_search
+msgid "Package"
+msgstr "包装"
