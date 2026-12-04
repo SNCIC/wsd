@@ -14,3 +14,5 @@ from . import mes_package
 from . import mes_work_report
 from . import mes_repair
 from . import mes_erp_sync
+from . import mes_wage_report
+from . import mes_wage_adjustment

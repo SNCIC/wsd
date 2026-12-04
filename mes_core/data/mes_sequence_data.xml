@@ -27,4 +27,11 @@
         <field name="prefix">SYNC-%(year)s%(month)s%(day)s-</field>
         <field name="padding">4</field>
     </record>
+
+    <record id="seq_mes_wage_adjustment" model="ir.sequence">
+        <field name="name">MES Wage Adjustment</field>
+        <field name="code">mes.wage.adjustment</field>
+        <field name="prefix">ADJ-%(year)s%(month)s%(day)s-</field>
+        <field name="padding">4</field>
+    </record>
 </odoo>

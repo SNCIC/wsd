@@ -251,6 +251,7 @@ class MrpProduction(models.Model):
         if not self.mes_route_id:
             raise UserError(_('Please assign an active MES Route before generating units.'))
         default_unit_type = 'lot' if self.mes_route_id.default_track_mode == 'lot_pass' else 'pcba'
+        default_sn_mode = 'auto' if default_unit_type == 'lot' else 'range'
         remaining = max(self.product_qty - self.mes_unit_count, 0.0)
         default_qty = remaining if remaining > 0 else self.product_qty
         return {
@@ -262,18 +263,40 @@ class MrpProduction(models.Model):
             'context': {
                 'default_mo_id': self.id,
                 'default_unit_type': default_unit_type,
+                'default_sn_mode': default_sn_mode,
                 'default_qty': default_qty or 1.0,
             },
         }
 
-    def action_generate_mes_units(self, unit_type='pcba', prefix=None, qty=None, lot_size=None):
-        """Generate MES units (PCBA, FG, or Lot / Flow Cards) for this manufacturing order."""
+    def action_generate_mes_units(self, unit_type='pcba', prefix=None, qty=None, lot_size=None,
+                                  sn_start=None, sn_end=None, sn_padding=5):
+        """Generate MES units (PCBA, FG, or Lot / Flow Cards) for this manufacturing order.
+
+        When ``sn_start``/``sn_end`` are given, serial numbers follow that explicit
+        numeric range (``<prefix>-00001`` .. ``<prefix>-NNNNN``) instead of continuing
+        the auto sequence; the generated count (end - start + 1) is fully independent
+        of the order quantity (e.g. a 1-30000 range on a 20 pcs order is valid).
+        """
         self.ensure_one()
         if not self.mes_route_id:
             raise UserError(_('Please assign an active MES Route before generating units.'))
         start_nodes = self.mes_route_id._get_start_nodes()
         if not start_nodes:
             raise UserError(_('MES Route %s has no start node configured.', self.mes_route_id.display_name))
+
+        sn_prefix = (prefix or '').strip() or f"{self.name.replace('/', '-')}-{unit_type.upper()}"
+
+        if sn_start is not None or sn_end is not None:
+            if sn_start is None or sn_end is None:
+                raise UserError(_('Both start and end numbers are required for SN range generation.'))
+            return self._generate_mes_units_by_range(
+                unit_type=unit_type,
+                sn_prefix=sn_prefix,
+                sn_start=int(sn_start),
+                sn_end=int(sn_end),
+                sn_padding=int(sn_padding) if sn_padding is not None else 5,
+                start_nodes=start_nodes,
+            )
 
         target_qty = float(qty if qty is not None else self.product_qty)
         if target_qty <= 0:
@@ -283,7 +306,6 @@ class MrpProduction(models.Model):
             ('mo_id', '=', self.id),
             ('unit_type', '=', unit_type),
         ])
-        sn_prefix = prefix or f"{self.name.replace('/', '-')}-{unit_type.upper()}"
         vals_list = []
         if unit_type == 'lot':
             batch_size = float(lot_size) if lot_size and float(lot_size) > 0 else target_qty
@@ -324,6 +346,89 @@ class MrpProduction(models.Model):
                 })
         return self.env['mes.unit'].create(vals_list)
 
+    def _generate_mes_units_by_range(self, unit_type, sn_prefix, sn_start, sn_end, sn_padding, start_nodes):
+        """Generate single units whose SN numbers cover the explicit ``sn_start``..``sn_end``
+        range (inclusive). The count is intentionally independent of the MO quantity;
+        large ranges (20k-30k+) are routed to a single-statement bulk insert."""
+        self.ensure_one()
+        if unit_type not in ('pcba', 'fg'):
+            raise UserError(_(
+                'SN number ranges are only supported for single-unit types '
+                '(PCBA / Finished Goods), not Lot / Flow Cards.'
+            ))
+        if sn_start < 1:
+            raise UserError(_('Start number must be at least 1.'))
+        if sn_end < sn_start:
+            raise UserError(_('End number cannot be lower than start number.'))
+        if not 1 <= sn_padding <= 10:
+            raise UserError(_('SN number padding must be between 1 and 10 digits.'))
+        if sn_end > 10 ** sn_padding - 1:
+            raise UserError(_(
+                'End number %(end)s does not fit in %(padding)s digit(s): '
+                'the largest representable number is %(max)s. '
+                'Increase the SN number padding.',
+                end=sn_end,
+                padding=sn_padding,
+                max=10 ** sn_padding - 1,
+            ))
+
+        conflicts = self.env['mes.unit']._find_sn_range_conflicts(sn_prefix, sn_start, sn_end)
+        if conflicts:
+            raise UserError(_(
+                'The following SNs already exist: %s. '
+                'Choose another range or prefix.',
+                ', '.join(conflicts[:10]) + ('…' if len(conflicts) > 10 else ''),
+            ))
+
+        count = sn_end - sn_start + 1
+        if count >= self.env['mes.unit'].BULK_CREATE_THRESHOLD:
+            return self.env['mes.unit']._create_units_by_range(
+                sn_prefix=sn_prefix,
+                sn_start=sn_start,
+                sn_end=sn_end,
+                padding=sn_padding,
+                unit_type=unit_type,
+                mo=self,
+                start_node_ids=start_nodes.ids,
+            )
+
+        vals_list = [
+            {
+                'sn': f"{sn_prefix}-{num:0{sn_padding}d}",
+                'unit_type': unit_type,
+                'qty': 1.0,
+                'initial_qty': 1.0,
+                'mo_id': self.id,
+                'product_id': self.product_id.id,
+                'route_id': self.mes_route_id.id,
+                'company_id': self.company_id.id,
+                'allowed_next_node_ids': [fields.Command.set(start_nodes.ids)],
+            }
+            for num in range(sn_start, sn_end + 1)
+        ]
+        return self.env['mes.unit'].create(vals_list)
+
+    def action_view_mes_units(self):
+        """Smart button: open the paginated MES units list for this MO.
+
+        Replaces the embedded one2many on the form so orders carrying tens of
+        thousands of units stay responsive (the action list paginates).
+        """
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('MES Units'),
+            'res_model': 'mes.unit',
+            'view_mode': 'list,form',
+            'domain': [('mo_id', '=', self.id)],
+            'context': {
+                'default_mo_id': self.id,
+                'default_product_id': self.product_id.id,
+                'default_route_id': self.mes_route_id.id,
+                'default_company_id': self.company_id.id,
+            },
+        }
+
     def _check_mes_no_block_nodes_complete(self):
         """Validate that all no_block batch_report nodes have sufficient confirmed output before MO close."""
         self.ensure_one()
@@ -353,3 +458,24 @@ class MrpProduction(models.Model):
                     done=done_qty,
                     mo=self.name,
                 ))
+
+    def action_open_work_report(self):
+        """Open the MES Shopfloor Work Report view pre-filled for this Manufacturing Order."""
+        self.ensure_one()
+        action = self.env['ir.actions.act_window']._for_xml_id('mes_core.mes_work_report_action')
+        ctx = dict(self.env.context, default_mo_id=self.id)
+        if self.mes_route_id:
+            batch_nodes = self.mes_route_id.node_ids.filtered(lambda n: n.track_mode == 'batch_report')
+            if len(batch_nodes) == 1:
+                ctx['default_node_id'] = batch_nodes.id
+        action['domain'] = [('mo_id', '=', self.id)]
+        action['context'] = ctx
+        return action
+
+    def _get_mes_pending_store_pickings(self):
+        """Return pending downstream Store Finished Product pickings (3-step manufacturing)."""
+        self.ensure_one()
+        dest_pickings = self.move_finished_ids.mapped('move_dest_ids.picking_id').filtered(
+            lambda p: p.state not in ('done', 'cancel')
+        )
+        return dest_pickings

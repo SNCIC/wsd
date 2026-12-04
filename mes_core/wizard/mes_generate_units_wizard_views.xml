@@ -13,7 +13,18 @@
                     </group>
                     <group>
                         <field name="unit_type"/>
-                        <field name="qty"/>
+                        <field name="sn_mode" invisible="unit_type == 'lot'"/>
+                        <field name="sn_start"
+                               invisible="sn_mode != 'range' or unit_type == 'lot'"
+                               required="sn_mode == 'range'"/>
+                        <field name="sn_end"
+                               invisible="sn_mode != 'range' or unit_type == 'lot'"
+                               required="sn_mode == 'range'"/>
+                        <field name="sn_padding"
+                               invisible="sn_mode != 'range' or unit_type == 'lot'"/>
+                        <field name="range_unit_count"
+                               invisible="sn_mode != 'range' or unit_type == 'lot'"/>
+                        <field name="qty" invisible="sn_mode == 'range'"/>
                         <field name="lot_size" invisible="unit_type != 'lot'" required="unit_type == 'lot'"/>
                         <field name="prefix" placeholder="Optional custom SN prefix"/>
                     </group>

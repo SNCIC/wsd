@@ -51,6 +51,32 @@ class MesErpSyncBatch(models.Model):
     )
     unit_ids = fields.One2many('mes.unit', 'sync_batch_id', string='Synced Units')
     work_report_ids = fields.One2many('mes.work.report', 'sync_batch_id', string='Synced Terminal Reports')
+    package_id = fields.Many2one(
+        'mes.package',
+        string='Source Pallet / Package',
+        readonly=True,
+        copy=False,
+        index='btree_not_null',
+        check_company=True,
+    )
+    lot_name = fields.Char(
+        string='Batch Lot Name',
+        copy=False,
+        help='Optional lot/batch code for lot-tracked finished products. Defaults to batch reference if omitted.',
+    )
+    lot_id = fields.Many2one(
+        'stock.lot',
+        string='ERP Lot / Batch',
+        readonly=True,
+        copy=False,
+        index='btree_not_null',
+        check_company=True,
+    )
+    auto_validate_store = fields.Boolean(
+        string='Auto-Validate 3-Step Store Picking',
+        default=False,
+        help='When enabled for 3-step manufacturing, automatically validates the downstream Store Finished Product picking.',
+    )
     qty_done = fields.Float(string='Good Qty to Post', default=0.0)
     qty_scrapped = fields.Float(string='Scrapped Qty', default=0.0)
     total_machine_hours = fields.Float(string='Total Machine Hours', default=0.0)
@@ -161,15 +187,38 @@ class MesErpSyncBatch(models.Model):
                 mo._check_mes_no_block_nodes_complete()
 
             if batch.qty_done > 0:
-                new_producing = min(mo.product_qty, mo.qty_producing + batch.qty_done)
-                mo.qty_producing = new_producing
-                mo.set_qty_producing()
+                done_units = batch.unit_ids.filtered(lambda u: u.state == 'done')
+                tracking = mo.product_id.tracking
+                lot_pkg_map = {}
+                if tracking == 'serial' and done_units:
+                    lot_pkg_map = batch._post_serial_units_to_mo(mo, done_units)
+                elif tracking == 'lot':
+                    batch._post_lot_to_mo(mo)
+                else:
+                    new_producing = min(mo.product_qty, mo.qty_producing + batch.qty_done)
+                    mo.qty_producing = new_producing
+                    mo.set_qty_producing()
+
                 # Mark raw material moves as picked so button_mark_done posts consumption cleanly
                 for move in mo.move_raw_ids.filtered(lambda m: m.state not in ('done', 'cancel')):
                     if not move.picked:
                         move.picked = True
                 if batch.sync_mode == 'complete_mo':
                     mo.with_context(skip_backorder=True, skip_consumption=True).button_mark_done()
+                    if lot_pkg_map:
+                        finished_lines = mo.move_finished_ids.filtered(
+                            lambda m: m.product_id == mo.product_id
+                        ).move_line_ids
+                        for ml in finished_lines:
+                            pkg_id = lot_pkg_map.get(ml.lot_id.id)
+                            if pkg_id and not ml.result_package_id:
+                                ml.result_package_id = pkg_id
+                    if batch.auto_validate_store:
+                        pending_store = mo._get_mes_pending_store_pickings()
+                        for picking in pending_store:
+                            for move in picking.move_ids.filtered(lambda m: m.state not in ('done', 'cancel')):
+                                move.picked = True
+                            picking.button_validate()
 
             batch.unit_ids.write({'synced_to_erp': True})
             batch.work_report_ids.write({'synced_to_erp': True})
@@ -178,6 +227,79 @@ class MesErpSyncBatch(models.Model):
                 'synced_at': fields.Datetime.now(),
                 'error_message': False,
             })
+
+    def _post_serial_units_to_mo(self, mo, done_units):
+        """Post each serial-tracked MES unit to MO using its nameplate SN (external_sn) as stock.lot (qty=1)."""
+        self.ensure_one()
+        StockLot = self.env['stock.lot']
+        StockQuant = self.env['stock.quant']
+
+        lot_pkg_map = {}
+        lots = StockLot
+        for unit in done_units:
+            lot_code = (unit.external_sn or '').strip()
+            if not lot_code:
+                raise UserError(_(
+                    'Unit %s is missing a nameplate SN (external_sn) required for serial-tracked ERP receipt.',
+                    unit.sn,
+                ))
+            lot = StockLot.search([
+                ('name', '=', lot_code),
+                ('product_id', '=', mo.product_id.id),
+                ('company_id', '=', mo.company_id.id),
+            ], limit=1)
+            if lot:
+                on_hand = sum(StockQuant.search([
+                    ('lot_id', '=', lot.id),
+                    ('location_id.usage', '=', 'internal'),
+                ]).mapped('quantity'))
+                if on_hand > 0:
+                    raise UserError(_(
+                        'Nameplate SN %s already has on-hand inventory in ERP.',
+                        lot_code,
+                    ))
+            else:
+                lot = StockLot.create({
+                    'name': lot_code,
+                    'product_id': mo.product_id.id,
+                    'company_id': mo.company_id.id,
+                })
+            lots |= lot
+            if unit.package_id:
+                lot_pkg_map[lot.id] = unit.package_id._get_or_create_stock_package().id
+
+        new_producing = min(mo.product_qty, mo.qty_producing + len(lots))
+        mo.lot_producing_ids = [fields.Command.set(lots.ids)]
+        mo.qty_producing = new_producing
+        mo.set_qty_producing()
+        return lot_pkg_map
+
+    def _post_lot_to_mo(self, mo):
+        """Post lot-tracked finished goods to MO using batch lot_name (or batch reference) as stock.lot."""
+        self.ensure_one()
+        StockLot = self.env['stock.lot']
+        lot_code = (self.lot_name or '').strip() or self.name
+        lot = self.lot_id
+        if not lot:
+            lot = StockLot.search([
+                ('name', '=', lot_code),
+                ('product_id', '=', mo.product_id.id),
+                ('company_id', '=', mo.company_id.id),
+            ], limit=1)
+            if not lot:
+                lot = StockLot.create({
+                    'name': lot_code,
+                    'product_id': mo.product_id.id,
+                    'company_id': mo.company_id.id,
+                })
+            self.write({'lot_id': lot.id, 'lot_name': lot.name})
+        if self.work_report_ids:
+            self.work_report_ids.write({'lot_id': lot.id})
+
+        new_producing = min(mo.product_qty, mo.qty_producing + self.qty_done)
+        mo.lot_producing_ids = [fields.Command.set([lot.id])]
+        mo.qty_producing = new_producing
+        mo.set_qty_producing()
 
     @api.model
     def _cron_auto_sync_to_erp(self):

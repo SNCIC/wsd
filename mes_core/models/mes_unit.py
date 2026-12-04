@@ -12,6 +12,12 @@ class MesUnit(models.Model):
     _order = 'id desc'
     _check_company_auto = True
 
+    # Above this count, range generation switches from the ORM create() path
+    # to the single-statement bulk INSERT (_create_units_by_range). Production
+    # orders routinely generate 20k-30k serialized units, which the ORM path
+    # cannot do in a reasonable request time.
+    BULK_CREATE_THRESHOLD = 2000
+
     _sn_uniq = models.UniqueIndex('(sn)')
     # NOTE: partial unique index on external_sn is created in init() (raw SQL with WHERE
     # clause) instead of models.UniqueIndex for Odoo 19 compatibility.
@@ -118,6 +124,7 @@ class MesUnit(models.Model):
             ('in_progress', 'In Progress'),
             ('ng', 'NG (Blocked)'),
             ('in_repair', 'In Repair'),
+            ('hold', 'Quality Hold'),
             ('done', 'Done'),
             ('scrapped', 'Scrapped'),
             ('merged', 'Merged'),
@@ -127,6 +134,17 @@ class MesUnit(models.Model):
         required=True,
         index=True,
     )
+    hold_previous_state = fields.Char(
+        string='State Before Hold',
+        readonly=True,
+        copy=False,
+    )
+    hold_reason = fields.Text(string='Hold Reason', readonly=True, copy=False)
+    hold_by_id = fields.Many2one('res.users', string='Held By', readonly=True, copy=False)
+    hold_at = fields.Datetime(string='Held At', readonly=True, copy=False)
+    release_note = fields.Text(string='Release Note', readonly=True, copy=False)
+    released_by_id = fields.Many2one('res.users', string='Released By', readonly=True, copy=False)
+    released_at = fields.Datetime(string='Released At', readonly=True, copy=False)
     repair_count = fields.Integer(string='Repair Count', default=0)
     aging_checkin_at = fields.Datetime(string='Aging Check-In Time')
     is_frozen = fields.Boolean(
@@ -187,6 +205,92 @@ class MesUnit(models.Model):
             if 'initial_qty' not in vals or vals['initial_qty'] is False:
                 vals['initial_qty'] = vals.get('qty', 1.0)
         return super().create(vals_list)
+
+    @api.model
+    def _find_sn_range_conflicts(self, sn_prefix, sn_start, sn_end):
+        """Return the existing SNs whose number collides with ``sn_start``..``sn_end``.
+
+        Every SN of the family starts with ``sn_prefix + '-'`` and '.' is the next
+        ASCII character after '-', so the string range ``>= prefix-`` / ``< prefix.``
+        captures the whole family in one index scan, whatever padding was used.
+        Numeric suffixes are then compared against the requested range: this
+        flags logical collisions across different paddings (``PREFIX-5`` vs
+        ``PREFIX-00005``), not just exact string duplicates.
+        """
+        lo = f"{sn_prefix}-"
+        hi = f"{sn_prefix}."
+        self.env['mes.unit'].flush_model(['sn'])
+        self.env.cr.execute(
+            "SELECT sn FROM mes_unit WHERE sn >= %s AND sn < %s",
+            (lo, hi),
+        )
+        wanted = range(sn_start, sn_end + 1)
+        conflicts = []
+        for (sn,) in self.env.cr.fetchall():
+            suffix = sn[len(lo):]
+            if suffix.isdigit() and int(suffix) in wanted:
+                conflicts.append(sn)
+        return conflicts
+
+    @api.model
+    def _create_units_by_range(self, sn_prefix, sn_start, sn_end, padding, unit_type, mo, start_node_ids):
+        """Bulk-create single units covering the explicit SN number range.
+
+        One ``INSERT .. generate_series`` statement for the units plus one
+        ``INSERT .. unnest`` for the allowed-node relation: 30k units insert in
+        about a second where the ORM path would need minutes.
+
+        This deliberately bypasses ``create()``: range generation is pure data
+        insertion (``initial_qty`` mirrors the ORM create() override above and
+        state/qty defaults are written explicitly). Keep this method in sync
+        with ``create()`` if hooks or defaults are ever added. The sn unique
+        index still applies, and callers pre-check conflicts through
+        ``_find_sn_range_conflicts``.
+        """
+        cr = self.env.cr
+        now = cr.now()
+        uid = self.env.uid
+        cr.execute(
+            """
+            INSERT INTO mes_unit
+                (sn, unit_type, qty, initial_qty, mo_id, product_id, route_id,
+                 company_id, state, create_uid, create_date, write_uid, write_date)
+            SELECT %(prefix)s || '-' || lpad(n::text, %(padding)s, '0'),
+                   %(unit_type)s, 1.0, 1.0, %(mo_id)s, %(product_id)s, %(route_id)s,
+                   %(company_id)s, 'new', %(uid)s, %(now)s, %(uid)s, %(now)s
+            FROM generate_series(%(start)s, %(end)s) AS n(n)
+            RETURNING id
+            """,
+            {
+                'prefix': sn_prefix,
+                'padding': padding,
+                'unit_type': unit_type,
+                'mo_id': mo.id,
+                'product_id': mo.product_id.id,
+                'route_id': mo.mes_route_id.id,
+                'company_id': mo.company_id.id,
+                'uid': uid,
+                'now': now,
+                'start': sn_start,
+                'end': sn_end,
+            },
+        )
+        ids = [row[0] for row in cr.fetchall()]
+        if start_node_ids:
+            cr.execute(
+                """
+                INSERT INTO mes_unit_allowed_next_node_rel (unit_id, node_id)
+                SELECT t.unit_id, n.node_id
+                FROM unnest(%s::int[]) AS t(unit_id)
+                CROSS JOIN unnest(%s::int[]) AS n(node_id)
+                """,
+                (ids, list(start_node_ids)),
+            )
+        units = self.browse(ids)
+        # raw SQL bypassed the ORM cache; drop it so the next read sees the new
+        # units (o2m caches on the MO, counters, ...)
+        self.env.invalidate_all()
+        return units
 
     def action_split(self, split_qty, new_sn=False):
         """Split a portion of a lot carrier into a new child lot carrier."""
@@ -644,7 +748,13 @@ class MesUnit(models.Model):
                 'state': self.state,
             }
 
-        # 5. State block check (NG / In Repair / Scrapped / Done / Merged)
+        # 5. State block check (Hold / NG / In Repair / Scrapped / Done / Merged)
+        if self.state == 'hold':
+            raise UserError(_(
+                'Unit %(sn)s is on Quality Hold and cannot be processed. Reason: %(reason)s',
+                sn=self.sn,
+                reason=self.hold_reason or _('Unspecified'),
+            ))
         if self.state == 'scrapped':
             raise UserError(_('Unit %s is scrapped and cannot be processed.', self.sn))
         if self.state == 'done':
@@ -882,6 +992,90 @@ class MesUnit(models.Model):
             'operator_id': self.env.user.id,
             'assembled_at': fields.Datetime.now(),
         })
+
+    def action_quality_hold(self, reason):
+        """Place one or more units on Quality Hold (freeze) to block further pass/packing."""
+        reason_clean = (reason or '').strip()
+        if not reason_clean:
+            raise UserError(_('A hold reason is required to place units on Quality Hold.'))
+        now = fields.Datetime.now()
+        affected = self.env['mes.unit']
+        for unit in self:
+            if unit.state in ('scrapped', 'merged'):
+                raise UserError(_(
+                    'Unit %(sn)s is %(state)s and cannot be placed on Quality Hold.',
+                    sn=unit.sn,
+                    state=unit.state,
+                ))
+            if unit.state == 'hold':
+                continue
+            unit.write({
+                'hold_previous_state': unit.state,
+                'state': 'hold',
+                'hold_reason': reason_clean,
+                'hold_by_id': self.env.user.id,
+                'hold_at': now,
+            })
+            affected |= unit
+            if unit.unit_type == 'panel' and unit.child_ids:
+                eligible_children = unit.child_ids.filtered(
+                    lambda c: not c.is_xout and c.state not in ('hold', 'scrapped', 'merged')
+                )
+                if eligible_children:
+                    affected |= eligible_children.action_quality_hold(reason_clean)
+        return affected
+
+    def action_quality_release(self, release_note):
+        """Release one or more held units back to their pre-hold state."""
+        note_clean = (release_note or '').strip()
+        if not note_clean:
+            raise UserError(_('A release note is required to release units from Quality Hold.'))
+        now = fields.Datetime.now()
+        affected = self.env['mes.unit']
+        for unit in self:
+            if unit.state != 'hold':
+                continue
+            restored_state = unit.hold_previous_state or 'in_progress'
+            unit.write({
+                'state': restored_state,
+                'release_note': note_clean,
+                'released_by_id': self.env.user.id,
+                'released_at': now,
+            })
+            affected |= unit
+            if unit.unit_type == 'panel' and unit.child_ids:
+                held_children = unit.child_ids.filtered(lambda c: c.state == 'hold')
+                if held_children:
+                    affected |= held_children.action_quality_release(note_clean)
+        return affected
+
+    def action_open_hold_wizard(self):
+        self.ensure_one()
+        return {
+            'name': _('Quality Hold'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'mes.unit.hold.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_action_type': 'hold',
+                'default_unit_ids': [fields.Command.set([self.id])],
+            },
+        }
+
+    def action_open_release_wizard(self):
+        self.ensure_one()
+        return {
+            'name': _('Release Quality Hold'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'mes.unit.hold.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_action_type': 'release',
+                'default_unit_ids': [fields.Command.set([self.id])],
+            },
+        }
 
 
 class MesUnitComponent(models.Model):

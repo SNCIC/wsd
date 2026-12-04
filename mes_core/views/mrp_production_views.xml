@@ -5,9 +5,25 @@
         <field name="model">mrp.production</field>
         <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
         <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_open_work_report"
+                        string="Work Report"
+                        type="object"
+                        class="btn-secondary"
+                        invisible="not mes_route_id or state in ('draft', 'cancel')"/>
+            </xpath>
             <field name="product_id" position="after">
                 <field name="material_specification" readonly="1"/>
             </field>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_mes_units"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-barcode"
+                        invisible="mes_unit_count == 0">
+                    <field name="mes_unit_count" widget="statinfo" string="MES Units"/>
+                </button>
+            </xpath>
             <xpath expr="//div[@name='bom_div']" position="after">
                 <field name="mes_applicable_route_ids" invisible="1"/>
                 <field name="mes_route_is_override" invisible="1"/>
@@ -43,18 +59,6 @@
                                     invisible="not mes_route_id or state in ('done', 'cancel')"/>
                         </group>
                     </group>
-                    <field name="mes_unit_ids" readonly="1">
-                        <list>
-                            <field name="sn"/>
-                            <field name="external_sn"/>
-                            <field name="unit_type"/>
-                            <field name="qty" optional="show"/>
-                            <field name="current_node_id"/>
-                            <field name="state" widget="badge"/>
-                            <field name="repair_count"/>
-                            <field name="synced_to_erp"/>
-                        </list>
-                    </field>
                 </page>
             </xpath>
         </field>
@@ -68,6 +72,20 @@
             <field name="product_id" position="after">
                 <field name="material_specification" optional="show"/>
             </field>
+        </field>
+    </record>
+
+    <!-- Add "Operation Type" (picking_type_id) to the MO list "Group By"
+         menu. Inherits the native search view so every MO action (list,
+         kanban, gantt, ...) benefits from it. -->
+    <record id="mrp_production_view_search_inherit_mes_core" model="ir.ui.view">
+        <field name="name">mrp.production.search.inherit.mes.core</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.view_mrp_production_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group" position="inside">
+                <filter string="Operation Type" name="group_picking_type" domain="[]" context="{'group_by': 'picking_type_id'}"/>
+            </xpath>
         </field>
     </record>
 </odoo>

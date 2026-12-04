@@ -41,7 +41,7 @@
                             <select class="form-select"
                                     t-att-value="this.state.selectedWorkcenterId"
                                     t-on-change="this.onWorkcenterChange">
-                                <t t-foreach="this.state.workcenters" t-as="wc" t-key="wc.id">
+                                <t t-foreach="this.getFilteredWorkcenters()" t-as="wc" t-key="wc.id">
                                     <option t-att-value="wc.id"
                                             t-att-selected="wc.id === this.state.selectedWorkcenterId"
                                             t-out="wc.name"/>

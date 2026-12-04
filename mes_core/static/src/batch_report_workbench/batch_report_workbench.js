@@ -49,7 +49,7 @@ export class MesBatchReportWorkbench extends Component {
             this.orm.searchRead(
                 "mes.route.node",
                 [["track_mode", "=", "batch_report"]],
-                ["id", "code", "name", "track_mode", "route_id"],
+                ["id", "code", "name", "track_mode", "route_id", "workcenter_ids"],
                 { order: "sequence, id" },
             ),
             this.orm.searchRead(
@@ -80,10 +80,12 @@ export class MesBatchReportWorkbench extends Component {
             this.state.selectedMoId = mos[0].id;
         }
         this._syncSelectedNodeForMo();
+        this._syncSelectedWorkcenterForNode();
         if (workcenters.length && !this.state.selectedWorkcenterId) {
-            this.state.selectedWorkcenterId = workcenters[0].id;
-            if (workcenters[0].current_team_id && !this.state.selectedTeamId) {
-                this.state.selectedTeamId = workcenters[0].current_team_id[0];
+            const fallback = workcenters[0];
+            this.state.selectedWorkcenterId = fallback.id;
+            if (fallback.current_team_id && !this.state.selectedTeamId) {
+                this.state.selectedTeamId = fallback.current_team_id[0];
             }
         }
     }
@@ -99,6 +101,19 @@ export class MesBatchReportWorkbench extends Component {
         );
     }
 
+    getFilteredWorkcenters() {
+        // mirror the server-side form domain: a node that restricts its
+        // stations filters the work center dropdown, otherwise every
+        // station stays selectable
+        const node = this.state.nodes.find((n) => n.id === this.state.selectedNodeId);
+        const allowed = node?.workcenter_ids;
+        if (!allowed || !allowed.length) {
+            return this.state.workcenters;
+        }
+        const allowedIds = new Set(allowed.map((wc) => Array.isArray(wc) ? wc[0] : wc));
+        return this.state.workcenters.filter((wc) => allowedIds.has(wc.id));
+    }
+
     _syncSelectedNodeForMo() {
         const filtered = this.getFilteredNodes();
         if (!filtered.some((n) => n.id === this.state.selectedNodeId)) {
@@ -106,13 +121,22 @@ export class MesBatchReportWorkbench extends Component {
         }
     }
 
+    _syncSelectedWorkcenterForNode() {
+        const filtered = this.getFilteredWorkcenters();
+        if (!filtered.some((wc) => wc.id === this.state.selectedWorkcenterId)) {
+            this.state.selectedWorkcenterId = filtered.length ? filtered[0].id : 0;
+        }
+    }
+
     onMoChange(ev) {
         this.state.selectedMoId = Number(ev.target.value) || 0;
         this._syncSelectedNodeForMo();
+        this._syncSelectedWorkcenterForNode();
     }
 
     onNodeChange(ev) {
         this.state.selectedNodeId = Number(ev.target.value) || 0;
+        this._syncSelectedWorkcenterForNode();
     }
 
     onWorkcenterChange(ev) {

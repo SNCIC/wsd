@@ -47,15 +47,21 @@ class SnWsdDeviceApi(http.Controller):
         replayed on a fresh transaction: an attempt is only retried when it
         rolled back in full, so the report is never applied twice."""
         start = time.time()
+        # raw device result, normalized for the request log's selection
+        # field: anything other than ok/ng (e.g. a typo like "maybe") used to
+        # crash the log insert inside the error path itself, masking the real
+        # business 422 with an HTML 500. The verbatim payload is still stored
+        # in the log's payload column.
+        raw_result = (
+            payload.get('M_TEST_RESULT') or payload.get('stationResult') or '')
+        raw_result = str(raw_result).strip().lower()
         base_vals = {
             'endpoint': endpoint,
             'workcenter_code': (
                 payload.get('M_WORK_STATIONSN') or payload.get('machineName')),
             'employee_code': payload.get('M_EMP') or payload.get('operator'),
             'sn': payload.get('M_SN') or payload.get('productSn'),
-            'test_result': (
-                (payload.get('M_TEST_RESULT') or payload.get('stationResult') or '')
-                .strip().lower() or None),
+            'test_result': raw_result if raw_result in ('ok', 'ng') else None,
             'payload': payload,
         }
 

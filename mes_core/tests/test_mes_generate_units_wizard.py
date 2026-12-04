@@ -66,14 +66,25 @@ class TestMesGenerateUnitsWizard(TransactionCase):
         mo.action_confirm()
         return mo
 
-    def _make_wizard(self, mo, unit_type='pcba', qty=10.0, lot_size=1.0, prefix=None):
+    def _make_wizard(self, mo, unit_type='pcba', qty=10.0, lot_size=1.0, prefix=None,
+                      sn_mode='auto', sn_start=1, sn_end=0, sn_padding=5):
         return self.env['mes.generate.units.wizard'].create({
             'mo_id': mo.id,
             'unit_type': unit_type,
             'qty': qty,
             'lot_size': lot_size,
             'prefix': prefix,
+            'sn_mode': sn_mode,
+            'sn_start': sn_start,
+            'sn_end': sn_end,
+            'sn_padding': sn_padding,
         })
+
+    def _make_range_wizard(self, mo, sn_start, sn_end, sn_padding=3, unit_type='pcba', prefix=None):
+        return self._make_wizard(
+            mo, unit_type=unit_type, qty=1.0, prefix=prefix,
+            sn_mode='range', sn_start=sn_start, sn_end=sn_end, sn_padding=sn_padding,
+        )
 
     def test_01_open_wizard_action_context(self):
         """The MO button opens the wizard with sensible defaults."""
@@ -86,12 +97,16 @@ class TestMesGenerateUnitsWizard(TransactionCase):
         self.assertEqual(ctx['default_mo_id'], mo.id)
         self.assertEqual(ctx['default_unit_type'], 'pcba')
         self.assertEqual(ctx['default_qty'], 10.0)
+        # Single-unit MOs default to the custom SN range mode
+        self.assertEqual(ctx['default_sn_mode'], 'range')
 
-        # Lot routes default to flow cards and prefill the remaining qty
+        # Lot routes default to flow cards, prefill the remaining qty and
+        # keep the auto numbering (ranges do not apply to flow cards)
         mo_lot = self._create_mo(qty=8.0, route=self.lot_route)
         action_lot = mo_lot.action_open_generate_mes_units_wizard()
         self.assertEqual(action_lot['context']['default_unit_type'], 'lot')
         self.assertEqual(action_lot['context']['default_qty'], 8.0)
+        self.assertEqual(action_lot['context']['default_sn_mode'], 'auto')
 
         # MO without route refuses to open the wizard
         mo_noroute = self.env['mrp.production'].create({
@@ -194,3 +209,140 @@ class TestMesGenerateUnitsWizard(TransactionCase):
         units = mo.action_generate_mes_units(unit_type='pcba')
         self.assertEqual(len(units), 10)
         self.assertEqual(mo.mes_unit_count, 12)
+
+    # ------------------------------------------------------------------
+    # Range mode: explicit SN number range, independent of the MO qty
+    # ------------------------------------------------------------------
+
+    def test_09_range_generation_001_to_100(self):
+        """A 001-100 range generates exactly 100 units with matching SNs,
+        regardless of the (much smaller) order quantity."""
+        mo = self._create_mo(qty=8.0)
+        wizard = self._make_range_wizard(mo, sn_start=1, sn_end=100, sn_padding=3)
+        self.assertEqual(wizard.range_unit_count, 100)
+        wizard.action_generate()
+
+        mo.invalidate_recordset(['mes_unit_ids', 'mes_unit_count'])
+        units = mo.mes_unit_ids.sorted('sn')
+        self.assertEqual(len(units), 100)
+        self.assertEqual(mo.mes_unit_count, 100)
+        self.assertEqual(set(units.mapped('unit_type')), {'pcba'})
+        self.assertTrue(all(u.qty == 1.0 and u.initial_qty == 1.0 for u in units))
+        expected_prefix = mo.name.replace('/', '-') + '-PCBA-'
+        self.assertEqual(units[0].sn, f"{expected_prefix}001")
+        self.assertEqual(units[-1].sn, f"{expected_prefix}100")
+        # every unit may start at the route start node
+        self.assertTrue(all(
+            u.allowed_next_node_ids == self.node_start for u in units))
+
+    def test_10_range_not_bound_to_order_qty(self):
+        """Range counts far above and below the order qty are both valid."""
+        mo = self._create_mo(qty=20000.0)
+        units = mo.action_generate_mes_units(
+            unit_type='fg', sn_start=101, sn_end=300, sn_padding=5)
+        self.assertEqual(len(units), 200)
+        # and a range larger than the qty works too (spare numbering)
+        units2 = mo.action_generate_mes_units(
+            unit_type='fg', sn_start=500, sn_end=900, sn_padding=5)
+        self.assertEqual(len(units2), 401)
+        self.assertEqual(mo.mes_unit_count, 601)
+
+    def test_11_range_custom_prefix_and_padding(self):
+        """Custom prefix and padding shape the generated SNs."""
+        mo = self._create_mo(qty=10.0)
+        units = mo.action_generate_mes_units(
+            unit_type='pcba', prefix='BOARD', sn_start=7, sn_end=9, sn_padding=4)
+        self.assertEqual(units.mapped('sn'), ['BOARD-0007', 'BOARD-0008', 'BOARD-0009'])
+
+    def test_12_range_duplicate_sns_rejected(self):
+        """Regenerating an overlapping range fails with the conflicting SNs."""
+        mo = self._create_mo(qty=10.0)
+        mo.action_generate_mes_units(unit_type='pcba', prefix='DUP', sn_start=1, sn_end=5, sn_padding=3)
+        # exact overlap
+        with self.assertRaisesRegex(UserError, 'DUP-001'):
+            mo.action_generate_mes_units(unit_type='pcba', prefix='DUP', sn_start=1, sn_end=3, sn_padding=3)
+        # partial overlap
+        with self.assertRaisesRegex(UserError, 'DUP-004'):
+            mo.action_generate_mes_units(unit_type='pcba', prefix='DUP', sn_start=3, sn_end=8, sn_padding=3)
+        # same number rendered with a different padding still conflicts logically
+        with self.assertRaisesRegex(UserError, 'DUP-002'):
+            mo.action_generate_mes_units(unit_type='pcba', prefix='DUP', sn_start=2, sn_end=2, sn_padding=5)
+        # a disjoint range is fine
+        units = mo.action_generate_mes_units(unit_type='pcba', prefix='DUP', sn_start=6, sn_end=9, sn_padding=3)
+        self.assertEqual(len(units), 4)
+        self.assertEqual(mo.mes_unit_count, 9)
+
+    def test_13_range_validation_errors(self):
+        """Range guard clauses: lot type, start/end order, padding limits."""
+        mo = self._create_mo(qty=10.0)
+        with self.assertRaisesRegex(UserError, 'only supported for single-unit'):
+            mo.action_generate_mes_units(unit_type='lot', sn_start=1, sn_end=10)
+        with self.assertRaisesRegex(UserError, 'Start number must be at least 1'):
+            mo.action_generate_mes_units(unit_type='pcba', sn_start=0, sn_end=10)
+        with self.assertRaisesRegex(UserError, 'cannot be lower than start'):
+            mo.action_generate_mes_units(unit_type='pcba', sn_start=10, sn_end=5)
+        with self.assertRaisesRegex(UserError, 'padding must be between 1 and 10'):
+            mo.action_generate_mes_units(unit_type='pcba', sn_start=1, sn_end=10, sn_padding=0)
+        # 100000 does not fit in 5 digits
+        with self.assertRaisesRegex(UserError, 'does not fit in 5 digit'):
+            mo.action_generate_mes_units(unit_type='pcba', sn_start=1, sn_end=100000, sn_padding=5)
+        # wizard-level validation mirrors the model-level one
+        wizard = self._make_range_wizard(mo, sn_start=10, sn_end=5)
+        with self.assertRaisesRegex(UserError, 'cannot be lower than start'):
+            wizard.action_generate()
+
+    def test_14_range_bulk_sql_path(self):
+        """Ranges at or above BULK_CREATE_THRESHOLD insert through the
+        generate_series statement and land identically to the ORM path."""
+        mo = self._create_mo(qty=5.0)
+        unit_model = self.env['mes.unit']
+        count = unit_model.BULK_CREATE_THRESHOLD + 1
+        import time
+        t0 = time.time()
+        units = mo.action_generate_mes_units(
+            unit_type='pcba', prefix='BULK', sn_start=1, sn_end=count, sn_padding=5)
+        elapsed = time.time() - t0
+
+        self.assertEqual(len(units), count)
+        mo.invalidate_recordset(['mes_unit_ids', 'mes_unit_count'])
+        self.assertEqual(mo.mes_unit_count, count)
+        prefix = 'BULK-'
+        sns = set(units.mapped('sn'))
+        self.assertIn('BULK-00001', sns)
+        self.assertIn(f"BULK-{count:05d}", sns)
+        self.assertEqual(len(sns), count)
+        # spot-check ORM-visible columns written by the raw INSERT
+        sample = units[:1] + units[-1:]
+        for u in sample:
+            self.assertEqual(u.unit_type, 'pcba')
+            self.assertEqual((u.qty, u.initial_qty), (1.0, 1.0))
+            self.assertEqual(u.state, 'new')
+            self.assertEqual(u.mo_id, mo)
+            self.assertEqual(u.product_id, mo.product_id)
+            self.assertEqual(u.route_id, mo.mes_route_id)
+            self.assertEqual(u.company_id, mo.company_id)
+            self.assertTrue(u.create_uid)
+            self.assertTrue(u.create_date)
+        self.assertEqual(sample.mapped('allowed_next_node_ids'), self.node_start)
+        # 2001 rows via one INSERT should stay well under a second-ish budget;
+        # generous CI margin to avoid flakiness
+        self.assertLess(elapsed, 15.0)
+
+    def test_15_range_below_threshold_uses_orm(self):
+        """Small ranges keep using the ORM create() path."""
+        from unittest.mock import patch
+        mo = self._create_mo(qty=5.0)
+        with patch.object(type(self.env['mes.unit']), '_create_units_by_range',
+                          side_effect=AssertionError('should not bulk insert')) as mock_bulk:
+            units = mo.action_generate_mes_units(
+                unit_type='pcba', prefix='ORM', sn_start=1, sn_end=3, sn_padding=5)
+        mock_bulk.assert_not_called()
+        self.assertEqual(units.mapped('sn'), ['ORM-00001', 'ORM-00002', 'ORM-00003'])
+
+    def test_16_lot_resets_range_mode(self):
+        """Switching the wizard to Lot / Flow Cards resets a range sn_mode."""
+        mo = self._create_mo(qty=10.0)
+        wizard = self._make_range_wizard(mo, sn_start=1, sn_end=100, sn_padding=3)
+        wizard.unit_type = 'lot'
+        wizard._onchange_unit_type()
+        self.assertEqual(wizard.sn_mode, 'auto')
