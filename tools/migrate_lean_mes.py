@@ -339,6 +339,38 @@ def _operation_code(env, operation_id):
 
 _OPERATION_CODES = {}
 _NODE_INDEX = {}
+_ROUTE_OP_OPERATION = {}
+_ROUTE_NODE_BY_CODE = {}
+
+
+def _route_operation_code(env, route_operation_id):
+    """Operation code of a legacy MES order route operation."""
+    if not route_operation_id:
+        return ''
+    if not _ROUTE_OP_OPERATION:
+        if table_exists(env.cr, 'sn_wsd_mes_order_route_operation'):
+            for row in fetch(env.cr, """
+                SELECT id, operation_id FROM sn_wsd_mes_order_route_operation
+            """):
+                _ROUTE_OP_OPERATION[row['id']] = row['operation_id'] or False
+    return _operation_code(env, _ROUTE_OP_OPERATION.get(route_operation_id))
+
+
+def _node_of_production(env, production, route_operation_id):
+    """Node of the MO route priced/walked by a legacy MES order route operation."""
+    route = production.mes_route_id or production.product_id.mes_default_route_id
+    if not route or not route.node_ids:
+        return env['mes.route.node'].browse()
+    code = _route_operation_code(env, route_operation_id)
+    if not code:
+        return route.node_ids[:1]
+    if route.id not in _ROUTE_NODE_BY_CODE:
+        index = {}
+        for node in route.node_ids:
+            node_code = node.template_id.code if node.template_id else node.code
+            index.setdefault(node_code, node)
+        _ROUTE_NODE_BY_CODE[route.id] = index
+    return _ROUTE_NODE_BY_CODE[route.id].get(code, route.node_ids[:1])
 
 
 # ----------------------------------------------------------------------------
@@ -556,7 +588,9 @@ def phase_units(env, state):
     rows = limit_sql(fetch(env.cr, """
         SELECT si.id, si.name, si.company_id, si.active,
                si.origin_production_id,
-               w.mes_order_id, w.route_operation_id, w.workcenter_id, w.in_date
+               w.mes_order_id, w.route_operation_id, w.workcenter_id, w.in_date,
+               h.mes_order_id AS history_order_id,
+               h.route_operation_id AS history_node_id
         FROM sn_wsd_serial_identity si
         LEFT JOIN LATERAL (
             SELECT mes_order_id, route_operation_id, workcenter_id, in_date
@@ -565,6 +599,13 @@ def phase_units(env, state):
             ORDER BY w.in_date DESC NULLS LAST, w.id DESC
             LIMIT 1
         ) w ON TRUE
+        LEFT JOIN LATERAL (
+            SELECT mes_order_id, route_operation_id
+            FROM sn_wsd_serial_operation_history h
+            WHERE h.serial_identity_id = si.id
+            ORDER BY coalesce(h.out_date, h.in_date) DESC NULLS LAST, h.id DESC
+            LIMIT 1
+        ) h ON TRUE
         ORDER BY si.id
     """))
     orders = {}
@@ -578,7 +619,9 @@ def phase_units(env, state):
         if state.get('mes.unit', key):
             state.count('units', 'already')
             continue
-        production_id = orders.get(row['mes_order_id']) or row['origin_production_id']
+        production_id = (orders.get(row['mes_order_id'])
+                         or orders.get(row['history_order_id'])
+                         or row['origin_production_id'])
         if not production_id:
             state.count('units', 'no_production')
             continue
@@ -599,10 +642,9 @@ def phase_units(env, state):
             report_action(env, 'mes.unit', key, existing, state, 'units', 'matched')
             continue
         node = env['mes.route.node'].browse()
-        if row['route_operation_id']:
-            node = state.get('mes.route.node',
-                             'sn_wsd_process_route_operation_%s'
-                             % row['route_operation_id'])
+        legacy_node_id = row['route_operation_id'] or row['history_node_id']
+        if legacy_node_id:
+            node = _node_of_production(env, production, legacy_node_id)
         node = node or route.node_ids[:1]
         if not APPLY:
             state.count('units', 'would_create')
@@ -614,7 +656,7 @@ def phase_units(env, state):
             'route_id': route.id,
             'company_id': row['company_id'],
             'current_node_id': node.id if node else False,
-            'state': 'in_progress' if row['route_operation_id'] else 'new',
+            'state': 'in_progress' if legacy_node_id else 'new',
             'initial_qty': 1.0,
             'qty': 1.0,
         })
@@ -648,8 +690,10 @@ def phase_pass_logs(env, state):
         unit = state.get('mes.unit', 'sn_wsd_serial_identity_%s'
                          % row['serial_identity_id'])
         production_id = orders.get(row['mes_order_id'])
-        node = state.get('mes.route.node', 'sn_wsd_process_route_operation_%s'
-                         % row['route_operation_id'])
+        production = env['mrp.production'].browse(production_id) if production_id \
+            else env['mrp.production'].browse()
+        node = _node_of_production(env, production, row['route_operation_id']) \
+            if production else env['mes.route.node'].browse()
         if not unit or not production_id or not node:
             state.count('pass_logs', 'no_unit_or_node')
             continue
@@ -717,12 +761,13 @@ def phase_work_reports(env, state):
             state.count('work_reports', 'already')
             continue
         production_id = orders.get(row['mes_order_id'])
-        node = state.get('mes.route.node', 'sn_wsd_process_route_operation_%s'
-                         % row['route_operation_id'])
+        production = env['mrp.production'].browse(production_id) if production_id \
+            else env['mrp.production'].browse()
+        node = _node_of_production(env, production, row['route_operation_id']) \
+            if production else env['mes.route.node'].browse()
         if not production_id or not node:
             state.count('work_reports', 'no_mo_or_node')
             continue
-        production = env['mrp.production'].browse(production_id)
         if production.mes_route_id and node.route_id != production.mes_route_id:
             state.count('work_reports', 'route_mismatch')
             continue
@@ -797,10 +842,7 @@ def phase_repairs(env, state):
             state.count('repairs', 'no_production')
             continue
         production = env['mrp.production'].browse(production_id)
-        node = state.get('mes.route.node', 'sn_wsd_process_route_operation_%s'
-                         % row['route_operation_id'])
-        node = node or (production.mes_route_id.node_ids[:1]
-                        if production.mes_route_id else env['mes.route.node'].browse())
+        node = _node_of_production(env, production, row['route_operation_id'])
         if not node:
             state.count('repairs', 'no_node')
             continue
