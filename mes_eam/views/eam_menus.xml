@@ -2,8 +2,8 @@
 <odoo>
     <menuitem id="mes_eam_menu_root"
               name="Equipment &amp; EAM"
-              parent="mes_core.mes_core_menu_root"
-              sequence="70"/>
+              parent="mes_core.mes_core_menu_equipment_iot"
+              sequence="10"/>
 
     <menuitem id="mes_eam_menu_equipment"
               name="Equipment"
@@ -35,32 +35,27 @@
               action="eam_calibration_record_action"
               sequence="50"/>
 
-    <menuitem id="mes_eam_menu_device_data"
-              name="Device Data Collection"
-              parent="mes_eam_menu_root"
-              sequence="60"/>
-
     <menuitem id="mes_eam_menu_reflow_data"
               name="Reflow Data"
-              parent="mes_eam_menu_device_data"
+              parent="mes_core.mes_core_menu_device_iot"
               action="action_reflow_data"
               sequence="10"/>
 
     <menuitem id="mes_eam_menu_wave_data"
               name="Wave Soldering Data"
-              parent="mes_eam_menu_device_data"
+              parent="mes_core.mes_core_menu_device_iot"
               action="action_wave_data"
               sequence="20"/>
 
     <menuitem id="mes_eam_menu_aging_data"
               name="Aging Data"
-              parent="mes_eam_menu_device_data"
+              parent="mes_core.mes_core_menu_device_iot"
               action="action_aging_data"
               sequence="30"/>
 
     <menuitem id="mes_eam_menu_check_template"
               name="Daily Check Templates"
-              parent="mes_core.mes_core_menu_config"
+              parent="mes_core.mes_core_menu_config_rules"
               action="eam_daily_check_template_action"
-              sequence="40"/>
+              sequence="30"/>
 </odoo>

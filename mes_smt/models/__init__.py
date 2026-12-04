@@ -9,4 +9,5 @@ from . import stock_lot
 from . import mes_smt_program
 from . import mes_station_feed
 from . import mes_tooling
+from . import mes_wizard
 from . import mrp_workcenter

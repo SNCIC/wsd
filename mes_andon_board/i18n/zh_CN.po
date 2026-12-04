@@ -1221,3 +1221,9 @@ msgid ""
 msgstr ""
 "|\n"
 "                            离线:"
+
+#. module: mes_andon_board
+#. odoo-python
+#: code:addons/mes_andon_board/models/mes_iot_device.py:0
+msgid "Unit %(sn)s is already packed in %(box)s and cannot be packed again."
+msgstr "单元 %(sn)s 已装入 %(box)s，不能重复装箱。"

@@ -39,6 +39,13 @@
         <field name="model">mes.package</field>
         <field name="inherit_id" ref="mes_core.mes_package_view_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_create_fqc_inspection"
+                        string="Create FQC"
+                        type="object"
+                        class="btn-secondary"
+                        invisible="packed_qty &lt;= 0 or fqc_passed"/>
+            </xpath>
             <field name="capacity" position="after">
                 <field name="qc_state" widget="badge"/>
                 <field name="fqc_passed"/>
@@ -94,12 +101,14 @@
                         invisible="picking_type_code != 'incoming' or state in ('done', 'cancel')"/>
                 <button name="action_create_oqc_inspection" string="Create OQC" type="object"
                         invisible="picking_type_code != 'outgoing' or state in ('done', 'cancel')"/>
+                <button name="action_create_fqc_inspection" string="Create FQC" type="object"
+                        invisible="picking_type_code == 'outgoing' or state in ('done', 'cancel') or not mes_package_ids"/>
             </xpath>
             <field name="origin" position="after">
                 <field name="qms_iqc_required" invisible="picking_type_code != 'incoming'"/>
                 <field name="qms_iqc_state" invisible="picking_type_code != 'incoming'"/>
                 <field name="qms_oqc_state" invisible="picking_type_code != 'outgoing'"/>
-                <field name="mes_package_ids" widget="many2many_tags" invisible="picking_type_code != 'outgoing'"/>
+                <field name="mes_package_ids" widget="many2many_tags" invisible="picking_type_code == 'incoming'"/>
             </field>
         </field>
     </record>
@@ -145,6 +154,32 @@
             <field name="currency_id" position="after">
                 <field name="qms_fg_qc_trigger_mode"/>
             </field>
+        </field>
+    </record>
+
+    <record id="mrp_production_view_form_qms" model="ir.ui.view">
+        <field name="name">mrp.production.form.inherit.mes.qms</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_create_fqc_inspection"
+                        string="Create FQC"
+                        type="object"
+                        class="btn-secondary"
+                        invisible="state in ('draft', 'cancel')"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="mes_route_view_form_qms" model="ir.ui.view">
+        <field name="name">mes.route.form.inherit.mes.qms</field>
+        <field name="model">mes.route</field>
+        <field name="inherit_id" ref="mes_core.mes_route_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='node_ids']/list/field[@name='max_rework_count']" position="after">
+                <field name="trigger_fqc" readonly="is_locked" optional="show"/>
+            </xpath>
         </field>
     </record>
 </odoo>

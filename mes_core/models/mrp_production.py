@@ -245,8 +245,29 @@ class MrpProduction(models.Model):
         ))
         return new_route.action_open_dag_designer()
 
-    def action_generate_mes_units(self, unit_type='pcba', prefix=None, qty=None):
-        """Generate MES units (PCBA or FG) for this manufacturing order."""
+    def action_open_generate_mes_units_wizard(self):
+        """Open wizard to generate MES units with custom quantity, spare SNs, or lot flow cards."""
+        self.ensure_one()
+        if not self.mes_route_id:
+            raise UserError(_('Please assign an active MES Route before generating units.'))
+        default_unit_type = 'lot' if self.mes_route_id.default_track_mode == 'lot_pass' else 'pcba'
+        remaining = max(self.product_qty - self.mes_unit_count, 0.0)
+        default_qty = remaining if remaining > 0 else self.product_qty
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Generate MES Units'),
+            'res_model': 'mes.generate.units.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_mo_id': self.id,
+                'default_unit_type': default_unit_type,
+                'default_qty': default_qty or 1.0,
+            },
+        }
+
+    def action_generate_mes_units(self, unit_type='pcba', prefix=None, qty=None, lot_size=None):
+        """Generate MES units (PCBA, FG, or Lot / Flow Cards) for this manufacturing order."""
         self.ensure_one()
         if not self.mes_route_id:
             raise UserError(_('Please assign an active MES Route before generating units.'))
@@ -254,7 +275,7 @@ class MrpProduction(models.Model):
         if not start_nodes:
             raise UserError(_('MES Route %s has no start node configured.', self.mes_route_id.display_name))
 
-        target_qty = int(qty if qty is not None else self.product_qty)
+        target_qty = float(qty if qty is not None else self.product_qty)
         if target_qty <= 0:
             raise UserError(_('Quantity to generate must be positive.'))
 
@@ -264,17 +285,43 @@ class MrpProduction(models.Model):
         ])
         sn_prefix = prefix or f"{self.name.replace('/', '-')}-{unit_type.upper()}"
         vals_list = []
-        for idx in range(1, target_qty + 1):
-            seq_no = existing_count + idx
-            vals_list.append({
-                'sn': f"{sn_prefix}-{seq_no:05d}",
-                'unit_type': unit_type,
-                'mo_id': self.id,
-                'product_id': self.product_id.id,
-                'route_id': self.mes_route_id.id,
-                'company_id': self.company_id.id,
-                'allowed_next_node_ids': [fields.Command.set(start_nodes.ids)],
-            })
+        if unit_type == 'lot':
+            batch_size = float(lot_size) if lot_size and float(lot_size) > 0 else target_qty
+            remaining = target_qty
+            idx = 1
+            while remaining > 1e-9:
+                card_qty = min(batch_size, remaining)
+                seq_no = existing_count + idx
+                vals_list.append({
+                    'sn': f"{sn_prefix}-{seq_no:05d}",
+                    'unit_type': 'lot',
+                    'qty': card_qty,
+                    'initial_qty': card_qty,
+                    'mo_id': self.id,
+                    'product_id': self.product_id.id,
+                    'route_id': self.mes_route_id.id,
+                    'company_id': self.company_id.id,
+                    'allowed_next_node_ids': [fields.Command.set(start_nodes.ids)],
+                })
+                remaining -= card_qty
+                idx += 1
+        else:
+            count = int(target_qty)
+            if count <= 0:
+                raise UserError(_('Quantity to generate must be at least 1 for serialized units.'))
+            for idx in range(1, count + 1):
+                seq_no = existing_count + idx
+                vals_list.append({
+                    'sn': f"{sn_prefix}-{seq_no:05d}",
+                    'unit_type': unit_type,
+                    'qty': 1.0,
+                    'initial_qty': 1.0,
+                    'mo_id': self.id,
+                    'product_id': self.product_id.id,
+                    'route_id': self.mes_route_id.id,
+                    'company_id': self.company_id.id,
+                    'allowed_next_node_ids': [fields.Command.set(start_nodes.ids)],
+                })
         return self.env['mes.unit'].create(vals_list)
 
     def _check_mes_no_block_nodes_complete(self):

@@ -2,8 +2,8 @@
 <odoo>
     <menuitem id="mes_barcode_label_menu_root"
               name="SN &amp; Barcode Governance"
-              parent="mes_core.mes_core_menu_root"
-              sequence="80"/>
+              parent="mes_core.mes_core_menu_smt_barcode"
+              sequence="30"/>
 
     <menuitem id="mes_barcode_label_menu_sn_pool"
               name="External SN Pools"
@@ -25,9 +25,9 @@
 
     <menuitem id="mes_barcode_label_menu_rule"
               name="Dynamic Barcode Rules"
-              parent="mes_core.mes_core_menu_config"
+              parent="mes_core.mes_core_menu_config_rules"
               action="mes_barcode_rule_action"
-              sequence="50"/>
+              sequence="20"/>
 
     <!-- Hide duplicate MES Label Templates menu; label layout design is unified in Label Center (sn_wsd_label).
          Keep model/action intact to avoid breaking tests and bridging logic. -->

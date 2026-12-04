@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_unit_view_form_inherit_smt_feeds" model="ir.ui.view">
+        <field name="name">mes.unit.form.inherit.smt.feeds</field>
+        <field name="model">mes.unit</field>
+        <field name="inherit_id" ref="mes_core.mes_unit_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_view_station_feeds"
+                        string="View Station Feeds"
+                        type="object"
+                        class="btn-secondary"
+                        icon="fa-cubes"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="mes_material_trace_wizard_view_form" model="ir.ui.view">
+        <field name="name">mes.material.trace.wizard.form</field>
+        <field name="model">mes.material.trace.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Material Reverse Traceability">
+                <group>
+                    <field name="trace_mode" widget="radio"/>
+                    <field name="lot_id" invisible="trace_mode != 'lot'" required="trace_mode == 'lot'" options="{'no_create': True}"/>
+                    <field name="vendor_lot" invisible="trace_mode != 'vendor_lot'" required="trace_mode == 'vendor_lot'" placeholder="e.g. DC2026W12"/>
+                </group>
+                <footer>
+                    <button name="action_trace" string="Find Affected Units" type="object" class="btn-primary"
+                            data-hotkey="q"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="mes_material_trace_wizard_action" model="ir.actions.act_window">
+        <field name="name">Material Reverse Traceability</field>
+        <field name="res_model">mes.material.trace.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

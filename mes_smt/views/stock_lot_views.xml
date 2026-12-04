@@ -18,6 +18,28 @@
             <group name="description" position="before">
                 <notebook invisible="not is_solder_paste and msl_level in (False, 'none', '1')">
                     <page string="Solder Paste Lifecycle" name="solder_paste" invisible="not is_solder_paste">
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            <button name="action_paste_start_thaw" type="object" string="Start Thawing"
+                                    class="btn-primary" icon="fa-snowflake-o"
+                                    invisible="paste_state != 'refrigerated'"/>
+                            <button name="action_paste_return_fridge" type="object" string="Return to Fridge"
+                                    invisible="paste_state != 'thawing'"/>
+                            <button name="action_paste_start_mix" type="object" string="Start Mixing"
+                                    class="btn-primary" icon="fa-refresh"
+                                    invisible="paste_state != 'thawing'"/>
+                            <button name="action_paste_finish_mix" type="object" string="Finish Mixing"
+                                    class="btn-primary" invisible="paste_state != 'mixing'"/>
+                            <button name="%(mes_smt.action_mes_paste_open_wizard)d" type="action"
+                                    string="Open for Use" class="btn-primary" icon="fa-flask"
+                                    context="{'default_lot_id': id}"
+                                    invisible="paste_state != 'mixing' or not mix_end_at"/>
+                            <button name="action_paste_check_expiry" type="object" string="Check Open Shelf-Life"
+                                    invisible="paste_state != 'in_use'"/>
+                            <button name="action_paste_exhaust" type="object" string="Mark Exhausted"
+                                    invisible="paste_state != 'in_use'"/>
+                            <button name="action_paste_scrap" type="object" string="Scrap Paste"
+                                    invisible="paste_state in ('scrapped',)"/>
+                        </div>
                         <group>
                             <group>
                                 <field name="paste_state" widget="badge"

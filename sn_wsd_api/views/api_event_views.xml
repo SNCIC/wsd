@@ -45,6 +45,6 @@
     </record>
 
     <menuitem id="menu_sn_wsd_api_event" name="Device API Events"
-              parent="mes_core.mes_core_menu_root"
-              action="action_sn_wsd_api_event" sequence="91"/>
+              parent="mes_core.mes_core_menu_iot_logs"
+              action="action_sn_wsd_api_event" sequence="20"/>
 </odoo>

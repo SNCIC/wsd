@@ -93,6 +93,8 @@
                                     <field name="is_panel_split" readonly="is_locked"/>
                                     <field name="min_stay_minutes" readonly="is_locked"/>
                                     <field name="max_rework_count" readonly="is_locked"/>
+                                    <field name="allow_inline_retest" readonly="is_locked" optional="show"/>
+                                    <field name="inline_retest_limit" readonly="is_locked" optional="show"/>
                                     <field name="piece_unit_price" readonly="is_locked" optional="show"/>
                                 </list>
                             </field>

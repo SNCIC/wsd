@@ -1383,3 +1383,8 @@ msgstr "OK（并发冲突，已重试 %s 次）"
 msgid "The station was updated by another scan at the same time (%(error)s); please scan the SN again."
 msgstr "本工位同时收到其他板的过站请求（%(error)s），重试后仍未成功，请重新扫描该 SN。"
 
+
+#. module: sn_wsd_api
+#: model:ir.ui.menu,name:sn_wsd_api.menu_sn_wsd_api_event
+msgid "Device API Events"
+msgstr "设备接口事件"

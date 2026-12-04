@@ -131,6 +131,27 @@ class MesStationFeed(models.Model):
         # Hard MSD poka-yoke check before allowing reel onto machine
         lot._check_msd_ready_for_feed(now=now)
 
+        # [Poka-yoke] Prevent the same reel lot from being simultaneously active
+        # on two different machines / slots (physical reel cannot be in two places)
+        active_same_lot = self.search([
+            ('lot_id', '=', lot.id),
+            ('is_active', '=', True),
+        ])
+        other_station = active_same_lot.filtered(
+            lambda f: f.workcenter_id != workcenter or f.slot_no != slot.slot_no
+        )
+        if other_station:
+            conflict = other_station[0]
+            raise UserError(_(
+                'Reel %(reel)s is already actively loaded on %(wc)s (Slot %(slot)s) '
+                'for MO %(mo)s. Please unload it from %(wc)s before transferring it '
+                'to another station.',
+                reel=lot.name,
+                wc=conflict.workcenter_id.name,
+                slot=conflict.slot_no or '-',
+                mo=conflict.mo_id.name,
+            ))
+
         # Close any currently active reel on the same station & slot
         previous_feeds = self.search([
             ('feed_mode', '=', 'reel'),
@@ -443,4 +464,21 @@ class MesStationFeed(models.Model):
             'id': feed.id,
             'lot_name': lot_name,
             'slot_no': slot_no,
+        }
+
+
+class MesUnitSmtTrace(models.Model):
+    _inherit = 'mes.unit'
+
+    def action_view_station_feeds(self):
+        """Open all station material feeds whose active window covers this unit's pass logs."""
+        self.ensure_one()
+        feeds = self.env['mes.station.feed'].get_feeds_for_unit(self)
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Station Feeds for %s', self.sn),
+            'res_model': 'mes.station.feed',
+            'view_mode': 'list,form',
+            'domain': [('id', 'in', feeds.ids)],
+            'context': {'create': False},
         }

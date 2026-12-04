@@ -278,7 +278,7 @@ class MesIotDevice(models.Model):
             raise
 
     def _do_heartbeat(self, payload, remote_ip, request_id):
-        now = fields.Datetime.now()
+        now = self.env.cr.now()
         cmd, reason = self._compute_control_command()
         vals = {
             'last_heartbeat': now,
@@ -370,7 +370,7 @@ class MesIotDevice(models.Model):
             raise
 
     def _log_rejected(self, endpoint, payload, request_id, remote_ip, error_msg):
-        now = fields.Datetime.now()
+        now = self.env.cr.now()
         sn = str(payload.get('sn') or '').strip()
         cmd, reason = self._compute_control_command(pass_error=error_msg)
         response = {
@@ -410,7 +410,7 @@ class MesIotDevice(models.Model):
         log.flush_recordset()
 
     def _execute_api(self, endpoint, payload, request_id, remote_ip):
-        now = fields.Datetime.now()
+        now = self.env.cr.now()
         sn = str(payload.get('sn') or '').strip()
         result_val = str(payload.get('result') or 'pass').strip().lower()
         note = payload.get('note') if isinstance(payload.get('note'), str) else False
@@ -471,10 +471,171 @@ class MesIotDevice(models.Model):
         self._write_api_result(endpoint, payload, request_id, remote_ip, now, sn, response, 'ok', 200, False)
         return response, 200
 
+    def _process_pack_api(self, payload, remote_ip=None):
+        """Minimalist edge packing API: {box_code, sn/sns, workcenter/station_code}.
+
+        Single atomic transaction (rollback all on any failure):
+        1. Pass each SN through standard action_pass (anti-skip, pass log, advance to done).
+        2. Auto-create package if absent, or append SNs to existing package (forbid duplicate SN).
+        3. Auto-seal when full; partial/tail boxes stay valid without blocking inbound or query.
+        """
+        self.ensure_one()
+        now = self.env.cr.now()
+        self.sudo().write({
+            'last_heartbeat': now,
+            'last_ip': remote_ip or self.last_ip,
+            'state': 'online',
+        })
+        cmd, reason = self._compute_control_command()
+        if cmd in ('LOCK', 'HOLD'):
+            return {
+                'ok': False,
+                'error': reason,
+                'control_command': cmd,
+                'device_code': self.code,
+            }, 409
+
+        box_code = (payload.get('box_code') or payload.get('package_code') or '').strip()
+        if not box_code:
+            return {'ok': False, 'error': 'box_code is required.', 'control_command': 'HOLD'}, 400
+
+        # Accept single `sn` or list `sns` / `units`
+        raw_sns = payload.get('sns') or payload.get('units')
+        if raw_sns is None and payload.get('sn'):
+            raw_sns = [payload.get('sn')]
+        if isinstance(raw_sns, str):
+            raw_sns = [raw_sns]
+        if not isinstance(raw_sns, list) or not raw_sns:
+            return {'ok': False, 'error': 'sn or sns is required.', 'control_command': 'HOLD'}, 400
+
+        # Resolve packing workcenter (payload workcenter_id / station_code -> device workcenter)
+        workcenter = self.workcenter_id
+        wc_ref = payload.get('workcenter_id') or payload.get('station_code') or payload.get('workcenter_code')
+        if wc_ref:
+            wc_model = self.env['mrp.workcenter'].sudo()
+            if isinstance(wc_ref, int) and not isinstance(wc_ref, bool):
+                wc = wc_model.browse(wc_ref).exists()
+            else:
+                token = str(wc_ref).strip()
+                wc = wc_model.search([
+                    '|', ('station_code', '=', token), ('name', '=', token),
+                    ('company_id', 'in', [self.company_id.id, False]),
+                ], limit=1)
+            if not wc:
+                return {'ok': False, 'error': f'Work center "{wc_ref}" not found.', 'control_command': 'HOLD'}, 404
+            workcenter = wc
+
+        # Resolve units and prevent duplicate SNs in the same request
+        unit_model = self.env['mes.unit'].sudo()
+        items = []
+        seen_unit_ids = set()
+        for entry in raw_sns:
+            if isinstance(entry, str):
+                code = entry.strip()
+                ext_sn = False
+            elif isinstance(entry, dict):
+                code = (entry.get('sn') or entry.get('external_sn') or '').strip()
+                ext_sn = (entry.get('external_sn') or '').strip() or False
+            else:
+                return {'ok': False, 'error': 'Each item in sns must be a string or object.', 'control_command': 'HOLD'}, 400
+            if not code:
+                return {'ok': False, 'error': 'Empty SN in request.', 'control_command': 'HOLD'}, 400
+            unit = unit_model._find_unit_by_barcode(code)
+            if not unit or unit.company_id != self.company_id:
+                return {'ok': False, 'error': f'Unit "{code}" not found.', 'control_command': 'HOLD'}, 404
+            if unit.id in seen_unit_ids:
+                return {'ok': False, 'error': f'Duplicate SN "{unit.sn}" in request.', 'control_command': 'HOLD'}, 400
+            seen_unit_ids.add(unit.id)
+            items.append((unit, ext_sn))
+
+        mo = items[0][0].mo_id
+
+        # Resolve packing process node (payload -> device default -> MO route pack node)
+        pack_node = self.env['mes.route.node']
+        try:
+            if payload.get('node_id') or payload.get('node_code') or self.default_node_id:
+                pack_node = self._resolve_node_from_payload(payload)
+            elif mo.mes_route_id:
+                pack_node = mo.mes_route_id.node_ids.filtered(lambda n: n.node_type == 'pack')[:1]
+        except UserError as exc:
+            return {'ok': False, 'error': str(exc), 'control_command': 'HOLD'}, 400
+        if not pack_node:
+            return {'ok': False, 'error': 'Packing process node not configured on device or MO route.', 'control_command': 'HOLD'}, 400
+
+        pkg_model = self.env['mes.package'].sudo()
+        req_capacity = payload.get('capacity')
+
+        try:
+            with self.env.cr.savepoint():
+                # Step 1: Standard pass check & execution for every SN (anti-skip + advance to done)
+                passed_sns = []
+                for unit, _ext_sn in items:
+                    if unit.package_id:
+                        raise UserError(_(
+                            'Unit %(sn)s is already packed in %(box)s and cannot be packed again.',
+                            sn=unit.sn,
+                            box=unit.package_id.code,
+                        ))
+                    unit.action_pass(
+                        node=pack_node,
+                        workcenter=workcenter,
+                        result='pass',
+                        equipment_code=self.code,
+                    )
+                    passed_sns.append(unit.sn)
+
+                # Step 2: Auto-create package if not exists, or append to existing package
+                pkg = pkg_model.search([
+                    ('code', '=', box_code),
+                    ('company_id', '=', self.company_id.id),
+                ], limit=1)
+                if not pkg:
+                    cap = int(req_capacity) if req_capacity else max(len(items), 1)
+                    pkg = pkg_model.create({
+                        'code': box_code,
+                        'package_type': 'box',
+                        'mo_id': mo.id,
+                        'product_id': mo.product_id.id,
+                        'capacity': max(cap, 1),
+                        'company_id': self.company_id.id,
+                    })
+
+                bound_sns = []
+                for unit, ext_sn in items:
+                    pkg.action_bind_unit(unit, external_sn=ext_sn)
+                    bound_sns.append(unit.sn)
+
+                # Step 3: Auto-mark full box as sealed; tail/partial boxes stay open and valid
+                if pkg.state == 'open' and pkg.packed_qty >= pkg.capacity:
+                    pkg.action_seal()
+        except UserError as exc:
+            return {
+                'ok': False,
+                'error': str(exc),
+                'control_command': 'HOLD',
+                'device_code': self.code,
+            }, 400
+
+        return {
+            'ok': True,
+            'device_code': self.code,
+            'control_command': 'OK',
+            'data': {
+                'package_id': pkg.id,
+                'box_code': pkg.code,
+                'mo_id': pkg.mo_id.id if pkg.mo_id else False,
+                'state': pkg.state,
+                'packed_qty': pkg.packed_qty,
+                'capacity': pkg.capacity,
+                'passed_sns': passed_sns,
+                'bound_sns': bound_sns,
+            },
+        }, 200
+
     @api.model
     def _cron_check_device_heartbeats(self, now=None):
         """Mark online devices as offline when their last heartbeat exceeds timeout."""
-        now = now or fields.Datetime.now()
+        now = now or self.env.cr.now()
         online_devices = self.search([('state', '=', 'online'), ('active', '=', True)])
         stale = self.browse()
         for dev in online_devices:
@@ -487,7 +648,7 @@ class MesIotDevice(models.Model):
     @api.model
     def get_shopfloor_board_data(self, workcenter_id=False):
         """Aggregate real-time FPY, output achievement, device heartbeats, and active Andon alerts."""
-        now = fields.Datetime.now()
+        now = self.env.cr.now()
         day_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
         company_ids = self.env.companies.ids
 
@@ -662,6 +823,10 @@ class MesIotApiLog(models.Model):
     _order = 'create_date desc, id desc'
     _check_company_auto = True
 
+    _device_endpoint_request_uniq = models.UniqueIndex(
+        '(device_id, endpoint, request_id) WHERE request_id IS NOT NULL'
+    )
+
     device_id = fields.Many2one(
         'mes.iot.device',
         string='Device',
@@ -720,14 +885,3 @@ class MesIotApiLog(models.Model):
         required=True,
         default=lambda self: self.env.company,
     )
-
-    def init(self):
-        # Idempotency guard: at most one log row per (device, endpoint,
-        # request_id) whenever the client sends a request_id. Rows without
-        # request_id (plain audits) are unconstrained, hence the partial index.
-        self.env.cr.execute(
-            "CREATE UNIQUE INDEX IF NOT EXISTS "
-            "mes_iot_api_log_device_endpoint_request_uniq ON mes_iot_api_log "
-            "(device_id, endpoint, request_id) "
-            "WHERE request_id IS NOT NULL"
-        )

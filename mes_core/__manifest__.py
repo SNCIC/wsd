@@ -12,6 +12,8 @@
         'security/mes_core_rules.xml',
         'data/mes_sequence_data.xml',
         'data/mes_operation_template_data.xml',
+        'data/mes_erp_sync_cron.xml',
+        'wizard/mes_generate_units_wizard_views.xml',
         'views/mrp_workcenter_views.xml',
         'views/mes_team_views.xml',
         'views/mes_operation_template_views.xml',

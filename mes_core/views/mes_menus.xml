@@ -29,38 +29,43 @@
               groups="mes_core.mes_core_group_user"/>
 
     <menuitem id="mes_core_menu_workbench"
-              name="Shopfloor Workbenches"
+              name="Shopfloor Operations"
               parent="mes_core_menu_root"
-              sequence="30"/>
+              sequence="10"/>
 
     <menuitem id="mes_core_menu_pda_workbench"
               name="Shopfloor PDA Terminal"
               parent="mes_core_menu_workbench"
               action="mes_pda_workbench_action"
-              sequence="5"/>
+              sequence="10"/>
 
     <menuitem id="mes_core_menu_scan_workbench"
               name="Full-Screen Scan Station"
               parent="mes_core_menu_workbench"
               action="mes_scan_workbench_action"
-              sequence="10"/>
+              sequence="20"/>
 
     <menuitem id="mes_core_menu_esop_board"
               name="Station ESOP Display"
               parent="mes_core_menu_workbench"
               action="mes_esop_board_action"
-              sequence="12"/>
+              sequence="30"/>
 
     <menuitem id="mes_core_menu_batch_report_workbench"
               name="Batch Report Console"
               parent="mes_core_menu_workbench"
               action="mes_batch_report_workbench_action"
+              sequence="40"/>
+
+    <menuitem id="mes_core_menu_production"
+              name="Production Management"
+              parent="mes_core_menu_root"
               sequence="20"/>
 
     <menuitem id="mes_core_menu_execution"
               name="Execution &amp; Traceability"
-              parent="mes_core_menu_root"
-              sequence="40"/>
+              parent="mes_core_menu_production"
+              sequence="10"/>
 
     <menuitem id="mes_core_menu_unit"
               name="Tracked Units (SN / Panel)"
@@ -88,8 +93,8 @@
 
     <menuitem id="mes_core_menu_operations"
               name="Reporting, OEE &amp; Repair"
-              parent="mes_core_menu_root"
-              sequence="50"/>
+              parent="mes_core_menu_production"
+              sequence="20"/>
 
     <menuitem id="mes_core_menu_work_report"
               name="Work Reports"
@@ -109,45 +114,76 @@
               action="mes_repair_order_action"
               sequence="30"/>
 
+    <menuitem id="mes_core_menu_smt_barcode"
+              name="SMT &amp; Barcode"
+              parent="mes_core_menu_root"
+              sequence="30"/>
+
+    <menuitem id="mes_core_menu_equipment_iot"
+              name="Equipment &amp; IoT"
+              parent="mes_core_menu_root"
+              sequence="50"/>
+
+    <menuitem id="mes_core_menu_device_iot"
+              name="Device Data &amp; IoT"
+              parent="mes_core_menu_equipment_iot"
+              sequence="20"/>
+
+    <menuitem id="mes_core_menu_iot_logs"
+              name="API &amp; Sync Logs"
+              parent="mes_core_menu_equipment_iot"
+              sequence="30"
+              groups="mes_core.mes_core_group_manager"/>
+
     <menuitem id="mes_core_menu_erp_sync"
               name="ERP Sync Batches"
-              parent="mes_core_menu_operations"
+              parent="mes_core_menu_iot_logs"
               action="mes_erp_sync_batch_action"
-              sequence="40"/>
+              sequence="50"/>
 
     <menuitem id="mes_core_menu_config"
               name="Configuration"
               parent="mes_core_menu_root"
-              sequence="99"
+              sequence="90"
               groups="mes_core.mes_core_group_manager"/>
+
+    <menuitem id="mes_core_menu_config_process"
+              name="Process &amp; Master Data"
+              parent="mes_core_menu_config"
+              sequence="10"/>
 
     <menuitem id="mes_core_menu_route"
               name="MES Routes (DAG)"
-              parent="mes_core_menu_config"
+              parent="mes_core_menu_config_process"
               action="mes_route_action"
               sequence="10"/>
 
     <menuitem id="mes_core_menu_operation_template"
               name="Standard Operation Templates"
-              parent="mes_core_menu_config"
+              parent="mes_core_menu_config_process"
               action="mes_operation_template_action"
-              sequence="12"/>
+              sequence="20"/>
 
     <menuitem id="mes_core_menu_esop"
               name="Product ESOPs"
-              parent="mes_core_menu_config"
+              parent="mes_core_menu_config_process"
               action="mes_esop_action"
-              sequence="13"/>
+              sequence="30"/>
 
     <menuitem id="mes_core_menu_defect_code"
               name="Defect Codes"
-              parent="mes_core_menu_config"
+              parent="mes_core_menu_config_process"
               action="mes_defect_code_action"
-              sequence="15"/>
+              sequence="40"/>
 
     <menuitem id="mes_core_menu_team"
               name="Production Teams"
-              parent="mes_core_menu_config"
+              parent="mes_core_menu_config_process"
               action="mes_team_action"
-              sequence="18"/>
+              sequence="50"/>
+
+    <menuitem id="mes_core_menu_config_rules"
+              name="Rules &amp; Templates"
+              parent="mes_core_menu_config"
+              sequence="30"/>
 </odoo>

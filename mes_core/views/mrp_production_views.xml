@@ -31,7 +31,7 @@
                             <field name="mes_scrapped_unit_count"/>
                         </group>
                         <group>
-                            <button name="action_generate_mes_units"
+                            <button name="action_open_generate_mes_units_wizard"
                                     string="Generate MES Units"
                                     type="object"
                                     class="btn-primary"

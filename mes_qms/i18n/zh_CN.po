@@ -423,6 +423,14 @@ msgid "Cancelled"
 msgstr "已取消"
 
 #. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_extensions.py:0
+msgid ""
+"Cannot create an FQC inspection for a draft or cancelled Manufacturing "
+"Order."
+msgstr "草稿或已取消的制造订单无法创建 FQC 检验单。"
+
+#. module: mes_qms
 #: model:ir.model.fields,field_description:mes_qms.field_qms_check_item_library__category
 msgid "Category"
 msgstr "分类"
@@ -534,6 +542,13 @@ msgstr "联系人"
 #: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__action_taken
 msgid "Containment / Corrective Action"
 msgstr "围堵 / 纠正措施"
+
+#. module: mes_qms
+#: model_terms:ir.ui.view,arch_db:mes_qms.mes_package_view_form_qms
+#: model_terms:ir.ui.view,arch_db:mes_qms.mrp_production_view_form_qms
+#: model_terms:ir.ui.view,arch_db:mes_qms.stock_picking_view_form_qms
+msgid "Create FQC"
+msgstr "创建 FQC"
 
 #. module: mes_qms
 #: model_terms:ir.ui.view,arch_db:mes_qms.stock_picking_view_form_qms
@@ -806,6 +821,12 @@ msgstr "成品质量门禁模式"
 #: model:ir.model.fields.selection,name:mes_qms.selection__qms_spec__stage__fqc
 msgid "FQC (Final Before Inbound)"
 msgstr "FQC（入库前终检）"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_extensions.py:0
+msgid "FQC Inspection"
+msgstr "FQC 检验单"
 
 #. module: mes_qms
 #: model:ir.model.fields,field_description:mes_qms.field_mes_package__fqc_passed
@@ -1685,6 +1706,24 @@ msgid "Package %s failed quality inspection and cannot be put away."
 msgstr "包装箱 %s 品质检验不合格，无法上架入库。"
 
 #. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_extensions.py:0
+msgid "Package %s has no bound units yet."
+msgstr "包装箱 %s 尚未绑定任何产品单元。"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_mes_route_node__trigger_fqc
+msgid "Trigger FQC"
+msgstr "触发 FQC"
+
+#. module: mes_qms
+#: model:ir.model.fields,help:mes_qms.field_mes_route_node__trigger_fqc
+msgid ""
+"Automatically create an FQC inspection order (based on MO planned qty) "
+"when good output is recorded at this node."
+msgstr "该工序记录合格产出时，自动创建 FQC 检验单（按制造订单计划数量计算 AQL）。"
+
+#. module: mes_qms
 #: model_terms:ir.ui.view,arch_db:mes_qms.qms_inspection_view_form
 msgid "Packages & Units"
 msgstr "包装箱与产品"
@@ -2288,6 +2327,12 @@ msgstr "待检"
 #: model:ir.model,name:mes_qms.model_stock_picking
 msgid "Transfer"
 msgstr "调拨"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_extensions.py:0
+msgid "Transfer %(pick)s has no sealed MES Package pending FQC to inspect."
+msgstr "调拨单 %(pick)s 上没有待 FQC 检验的已封箱包装箱。"
 
 #. module: mes_qms
 #. odoo-python

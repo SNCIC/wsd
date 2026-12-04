@@ -54,6 +54,16 @@ class ResPartner(models.Model):
     )
 
 
+class MesRouteNodeQms(models.Model):
+    _inherit = 'mes.route.node'
+
+    trigger_fqc = fields.Boolean(
+        string='Trigger FQC',
+        default=False,
+        help='Automatically create an FQC inspection order (based on MO planned qty) when good output is recorded at this node.',
+    )
+
+
 class MrpWorkcenter(models.Model):
     _inherit = 'mrp.workcenter'
 
@@ -147,7 +157,7 @@ class MrpWorkcenter(models.Model):
     def action_lock_by_quality(self, trigger_rule, detail, mo=False, node=False):
         """Lock work center due to IPQC/Andon violation and log OEE quality downtime."""
         self.ensure_one()
-        now = fields.Datetime.now()
+        now = self.env.cr.now()
         company_id = self.company_id.id or self.env.company.id
         downtime = self.env['mes.downtime.log'].create({
             'workcenter_id': self.id,
@@ -310,6 +320,29 @@ class MrpWorkcenter(models.Model):
                         min=min_rate,
                     )
                     self.action_lock_by_quality('batch_yield', detail, mo=mo, node=node)
+        if node and node.trigger_fqc and qty_good > 0 and mo:
+            insp_model = self.env['qms.inspection'].sudo()
+            # Least-privilege sudo: station operators only have read access on
+            # qms.inspection, while the auto FQC gate is a system action
+            # scoped to this work center's company.
+            existing_fqc = insp_model.search([
+                ('stage', '=', 'fqc'),
+                ('mo_id', '=', mo.id),
+                ('node_id', '=', node.id),
+                # Odoo 19: qms.inspection cancelled state is 'cancelled'
+                ('state', '!=', 'cancelled'),
+            ], limit=1)
+            if not existing_fqc:
+                insp = insp_model.create({
+                    'stage': 'fqc',
+                    'product_id': mo.product_id.id,
+                    'mo_id': mo.id,
+                    'node_id': node.id,
+                    'workcenter_id': self.id,
+                    'total_qty': max(mo.product_qty, 1.0),
+                    'company_id': mo.company_id.id or self.env.company.id,
+                })
+                insp.action_load_spec_and_aql()
         return res
 
 
@@ -418,6 +451,29 @@ class MesPackage(models.Model):
         company = self.company_id or self.env.company
         return company.qms_fg_qc_trigger_mode or 'before_inbound'
 
+    def action_create_fqc_inspection(self):
+        """Create an FQC inspection for this package (full or tail box) and open it."""
+        self.ensure_one()
+        if self.packed_qty <= 0:
+            raise UserError(_('Package %s has no bound units yet.', self.code))
+        insp = self.env['qms.inspection'].create({
+            'stage': 'fqc',
+            'product_id': self.product_id.id,
+            'mo_id': self.mo_id.id if self.mo_id else False,
+            'package_ids': [fields.Command.set([self.id])],
+            'total_qty': self.packed_qty or 1,
+            'company_id': self.company_id.id or self.env.company.id,
+        })
+        insp.action_load_spec_and_aql()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('FQC Inspection'),
+            'res_model': 'qms.inspection',
+            'res_id': insp.id,
+            'view_mode': 'form',
+            'target': 'current',
+        }
+
     def action_seal(self):
         res = super().action_seal()
         for pkg in self:
@@ -428,6 +484,22 @@ class MesPackage(models.Model):
                 pkg.qc_state = 'pending_oqc'
             else:
                 pkg.qc_state = 'pending_fqc'
+                existing_fqc = pkg.inspection_ids.filtered(
+                    lambda i: i.stage == 'fqc' and i.state != 'cancelled'
+                )
+                if not existing_fqc and pkg.product_id:
+                    # Least-privilege sudo: packing operators only have read
+                    # access on qms.inspection, while the auto FQC gate is a
+                    # system action scoped to this package's company.
+                    insp = self.env['qms.inspection'].sudo().create({
+                        'stage': 'fqc',
+                        'product_id': pkg.product_id.id,
+                        'mo_id': pkg.mo_id.id if pkg.mo_id else False,
+                        'package_ids': [fields.Command.set([pkg.id])],
+                        'total_qty': pkg.packed_qty or 1,
+                        'company_id': pkg.company_id.id or self.env.company.id,
+                    })
+                    insp.action_load_spec_and_aql()
         return res
 
     def action_check_inbound_allowed(self):
@@ -558,6 +630,31 @@ class StockPicking(models.Model):
         self.qms_oqc_state = 'pending'
         return insp
 
+    def action_create_fqc_inspection(self):
+        """Create FQC inspection for finished goods inbound transfer packages."""
+        self.ensure_one()
+        sealed_pkgs = self.mes_package_ids.filtered(
+            lambda p: p.state == 'sealed' and not p.fqc_passed
+        )
+        if not sealed_pkgs:
+            raise UserError(_(
+                'Transfer %(pick)s has no sealed MES Package pending FQC to inspect.',
+                pick=self.name,
+            ))
+        first_pkg = sealed_pkgs[:1]
+        total_qty = sum(sealed_pkgs.mapped('packed_qty')) or len(sealed_pkgs)
+        insp = self.env['qms.inspection'].create({
+            'stage': 'fqc',
+            'picking_id': self.id,
+            'product_id': first_pkg.product_id.id,
+            'mo_id': first_pkg.mo_id.id if first_pkg.mo_id else False,
+            'package_ids': [fields.Command.set(sealed_pkgs.ids)],
+            'total_qty': total_qty,
+            'company_id': self.company_id.id or self.env.company.id,
+        })
+        insp.action_load_spec_and_aql()
+        return insp
+
     def button_validate(self):
         for picking in self:
             if picking.qms_iqc_required and picking.qms_iqc_state != 'passed':
@@ -577,3 +674,29 @@ class StockPicking(models.Model):
                 if picking.mes_package_ids:
                     picking.mes_package_ids.action_check_shipment_allowed(partner=picking.partner_id)
         return super().button_validate()
+
+
+class MrpProductionQms(models.Model):
+    _inherit = 'mrp.production'
+
+    def action_create_fqc_inspection(self):
+        """Trigger FQC inspection directly from a Manufacturing Order (AQL based on MO planned qty)."""
+        self.ensure_one()
+        if self.state in ('draft', 'cancel'):
+            raise UserError(_('Cannot create an FQC inspection for a draft or cancelled Manufacturing Order.'))
+        insp = self.env['qms.inspection'].create({
+            'stage': 'fqc',
+            'product_id': self.product_id.id,
+            'mo_id': self.id,
+            'total_qty': max(self.product_qty, 1.0),
+            'company_id': self.company_id.id or self.env.company.id,
+        })
+        insp.action_load_spec_and_aql()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('FQC Inspection'),
+            'res_model': 'qms.inspection',
+            'res_id': insp.id,
+            'view_mode': 'form',
+            'target': 'current',
+        }

@@ -29,6 +29,18 @@
         <field name="arch" type="xml">
             <form string="Tooling / Carrier">
                 <header>
+                    <button name="%(mes_smt.action_mes_tooling_mount_wizard)d" type="action"
+                            string="Mount &amp; Tension Check" class="btn-primary" icon="fa-wrench"
+                            context="{'default_tooling_id': id}"
+                            invisible="tooling_type not in ('stencil', 'squeegee', 'test_fixture') or state != 'available'"/>
+                    <button name="action_unmount_machine_tooling" type="object" string="Unmount / Return"
+                            invisible="tooling_type not in ('stencil', 'squeegee', 'test_fixture') or state != 'in_use'"/>
+                    <button name="%(mes_smt.action_mes_carrier_bind_wizard)d" type="action"
+                            string="Bind Units" class="btn-primary" icon="fa-object-group"
+                            context="{'default_tooling_id': id}"
+                            invisible="tooling_type not in ('smt_carrier', 'wave_pallet', 'aging_rack') or state not in ('available', 'in_use')"/>
+                    <button name="action_unbind_all" type="object" string="Unbind All"
+                            invisible="tooling_type not in ('smt_carrier', 'wave_pallet', 'aging_rack') or state != 'in_use'"/>
                     <button name="action_clean" string="Record Cleaning" type="object"
                             class="btn-primary" invisible="state not in ('cleaning_required', 'in_use', 'available')"/>
                     <button name="action_set_maintenance" string="Maintenance" type="object"

@@ -323,6 +323,11 @@ class MesTooling(models.Model):
             })
         bindings = binding_model.create(vals_list)
         self.write({'state': 'in_use'})
+        self._log_tooling(
+            'bind',
+            note=_('Bound %s unit(s): %s', len(bindings), ', '.join(bindings.mapped('unit_id.sn'))),
+            now=now,
+        )
         return bindings
 
     def action_carrier_pass(self, node, workcenter, result='pass', **kwargs):
@@ -386,6 +391,7 @@ class MesToolingLog(models.Model):
             ('clean', 'Cleaned'),
             ('clean_alert', 'Cleaning Required'),
             ('maintenance', 'Maintenance'),
+            ('bind', 'Carrier Bind'),
             ('unbind', 'Carrier Unbind'),
             ('scrap', 'Scrap'),
         ],

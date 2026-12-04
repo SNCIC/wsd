@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Machine tooling mount wizard (5-point tension poka-yoke) -->
+    <record id="mes_tooling_mount_wizard_view_form" model="ir.ui.view">
+        <field name="name">mes.tooling.mount.wizard.form</field>
+        <field name="model">mes.tooling.mount.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Mount Tooling &amp; Tension Inspection">
+                <field name="tooling_id" invisible="1"/>
+                <group>
+                    <group>
+                        <field name="mo_id" options="{'no_create': True}"/>
+                        <field name="workcenter_id" options="{'no_create': True}"/>
+                        <field name="mount_side"/>
+                    </group>
+                    <group>
+                        <field name="min_tension"/>
+                        <field name="max_tension"/>
+                    </group>
+                </group>
+                <group string="5-Point Tension Inspection (N/cm)">
+                    <group>
+                        <field name="tension_1"/>
+                        <field name="tension_2"/>
+                        <field name="tension_3"/>
+                    </group>
+                    <group>
+                        <field name="tension_4"/>
+                        <field name="tension_5"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_confirm" string="Mount Tooling" type="object" class="btn-primary"
+                            data-hotkey="q"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_mes_tooling_mount_wizard" model="ir.actions.act_window">
+        <field name="name">Mount Tooling &amp; Tension Inspection</field>
+        <field name="res_model">mes.tooling.mount.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Carrier unit binding wizard -->
+    <record id="mes_carrier_bind_wizard_view_form" model="ir.ui.view">
+        <field name="name">mes.carrier.bind.wizard.form</field>
+        <field name="model">mes.carrier.bind.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Bind Units to Carrier">
+                <field name="tooling_id" invisible="1"/>
+                <group>
+                    <field name="sn_input" placeholder="e.g. WH-MO-03731-PCBA-00001"/>
+                    <field name="slot_no"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" string="Bind Units" type="object" class="btn-primary"
+                            data-hotkey="q"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_mes_carrier_bind_wizard" model="ir.actions.act_window">
+        <field name="name">Bind Units to Carrier</field>
+        <field name="res_model">mes.carrier.bind.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Solder paste open-for-use wizard -->
+    <record id="mes_paste_open_wizard_view_form" model="ir.ui.view">
+        <field name="name">mes.paste.open.wizard.form</field>
+        <field name="model">mes.paste.open.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Open Solder Paste for Use">
+                <field name="lot_id" invisible="1"/>
+                <group>
+                    <group>
+                        <field name="mo_id" options="{'no_create': True}"/>
+                        <field name="workcenter_id" options="{'no_create': True}"/>
+                    </group>
+                    <group>
+                        <field name="temperature"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_confirm" string="Open &amp; Load Paste" type="object" class="btn-primary"
+                            data-hotkey="q"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_mes_paste_open_wizard" model="ir.actions.act_window">
+        <field name="name">Open Solder Paste for Use</field>
+        <field name="res_model">mes.paste.open.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

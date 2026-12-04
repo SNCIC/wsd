@@ -374,6 +374,8 @@ class MesRoute(models.Model):
                     'is_panel_split': n.is_panel_split,
                     'min_stay_minutes': n.min_stay_minutes,
                     'max_rework_count': n.max_rework_count,
+                    'allow_inline_retest': n.allow_inline_retest,
+                    'inline_retest_limit': n.inline_retest_limit,
                     'piece_unit_price': n.piece_unit_price,
                     'pos_x': n.pos_x,
                     'pos_y': n.pos_y,
@@ -460,6 +462,7 @@ class MesRoute(models.Model):
         allowed = {
             'code', 'name', 'node_type', 'track_mode', 'gate_policy',
             'is_panel_split', 'min_stay_minutes', 'max_rework_count',
+            'allow_inline_retest', 'inline_retest_limit',
             'piece_unit_price', 'pos_x', 'pos_y', 'sequence', 'template_id',
         }
         clean = {}
@@ -495,6 +498,7 @@ class MesRoute(models.Model):
         allowed = {
             'code', 'name', 'node_type', 'track_mode', 'gate_policy',
             'is_panel_split', 'min_stay_minutes', 'max_rework_count',
+            'allow_inline_retest', 'inline_retest_limit',
             'piece_unit_price', 'pos_x', 'pos_y', 'sequence',
         }
         clean = {k: v for k, v in (vals or {}).items() if k in allowed}
@@ -689,6 +693,18 @@ class MesRouteNode(models.Model):
         string='Max Rework Count',
         default=3,
         help='Maximum repair/rework cycles allowed before mandatory scrap review.',
+    )
+    allow_inline_retest = fields.Boolean(
+        string='Allow Inline Retest',
+        default=False,
+        help='If enabled, a FAIL scan at this node allows re-scanning PASS directly at the same node '
+             'without forcing a repair order.',
+    )
+    inline_retest_limit = fields.Integer(
+        string='Inline Retest Limit',
+        default=2,
+        help='Maximum consecutive FAIL scans allowed for inline retest before blocking as NG and '
+             'creating a repair order (0 = unlimited).',
     )
     piece_unit_price = fields.Float(
         string='Piece Unit Price',

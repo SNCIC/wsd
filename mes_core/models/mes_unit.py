@@ -752,6 +752,8 @@ class MesUnit(models.Model):
         if not is_lot:
             if effective_result == 'pass':
                 next_nodes = node._resolve_next_sn_nodes(condition='pass', unit=self)
+                if self.return_node_id == node:
+                    update_vals['return_node_id'] = False
                 if next_nodes:
                     update_vals['state'] = 'in_progress'
                     update_vals['allowed_next_node_ids'] = [fields.Command.set(next_nodes.ids)]
@@ -759,13 +761,37 @@ class MesUnit(models.Model):
                     update_vals['state'] = 'done'
                     update_vals['allowed_next_node_ids'] = [fields.Command.clear()]
             else:
-                # FAIL -> block unit, record return_node_id, route to fail branch / repair
-                update_vals['state'] = 'ng'
-                update_vals['return_node_id'] = node.id
+                # Check if inline retest is allowed at this node (misjudged FAIL can re-scan PASS here)
                 fail_nodes = node._resolve_next_sn_nodes(condition='fail', unit=self)
-                update_vals['allowed_next_node_ids'] = [fields.Command.set(fail_nodes.ids)]
-                if not fail_nodes or any(n.node_type == 'repair' for n in fail_nodes):
-                    repair_order = self._create_ng_repair_order(node, defect_code, qty_ng=1.0, repair_mode='single_sn')
+                inline_retest_ok = False
+                if node.allow_inline_retest:
+                    recent_logs = self.env['mes.pass.log'].search(
+                        [('unit_id', '=', self.id), ('node_id', '=', node.id)],
+                        order='id desc',
+                        limit=(max(node.inline_retest_limit, 1) + 1) if node.inline_retest_limit > 0 else 100,
+                    )
+                    consecutive_fails = 0
+                    for rlog in recent_logs:
+                        if rlog.result == 'fail':
+                            consecutive_fails += 1
+                        else:
+                            break
+                    if node.inline_retest_limit <= 0 or consecutive_fails <= node.inline_retest_limit:
+                        inline_retest_ok = True
+
+                if inline_retest_ok:
+                    # Stay in_progress and allow re-scanning at the same node (and optional fail branch nodes)
+                    update_vals['state'] = 'in_progress'
+                    update_vals['return_node_id'] = node.id
+                    allowed_ids = list(dict.fromkeys([node.id] + fail_nodes.ids))
+                    update_vals['allowed_next_node_ids'] = [fields.Command.set(allowed_ids)]
+                else:
+                    # FAIL -> block unit, record return_node_id, route to fail branch / repair
+                    update_vals['state'] = 'ng'
+                    update_vals['return_node_id'] = node.id
+                    update_vals['allowed_next_node_ids'] = [fields.Command.set(fail_nodes.ids)]
+                    if not fail_nodes or any(n.node_type == 'repair' for n in fail_nodes):
+                        repair_order = self._create_ng_repair_order(node, defect_code, qty_ng=1.0, repair_mode='single_sn')
         else:
             if pass_good > 0:
                 if pass_ng > 0:

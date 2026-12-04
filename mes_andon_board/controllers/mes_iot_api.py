@@ -111,3 +111,17 @@ class MesIotApiController(http.Controller):
             remote_ip=request.httprequest.remote_addr,
         )
         return request.make_json_response(body, status=200)
+
+    @http.route('/api/mes/v1/pack', type='http', auth='public', methods=['POST'], csrf=False)
+    def api_mes_v1_pack(self):
+        payload, err = self._parse_json_body()
+        if err:
+            return self._body_error_response(err)
+        device = self._authenticate_device(payload)
+        if not device:
+            return self._unauthorized_response()
+        body, status = device._process_pack_api(
+            payload,
+            remote_ip=request.httprequest.remote_addr,
+        )
+        return request.make_json_response(body, status=status)

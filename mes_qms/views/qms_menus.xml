@@ -3,7 +3,7 @@
     <menuitem id="mes_qms_menu_root"
               name="Quality (QMS)"
               parent="mes_core.mes_core_menu_root"
-              sequence="60"
+              sequence="40"
               groups="mes_qms.qms_group_inspector"/>
 
     <menuitem id="mes_qms_menu_inspection"
@@ -27,7 +27,7 @@
     <menuitem id="mes_qms_menu_config"
               name="QMS Configuration"
               parent="mes_core.mes_core_menu_config"
-              sequence="30"
+              sequence="20"
               groups="mes_qms.qms_group_manager"/>
 
     <menuitem id="mes_qms_menu_spec"

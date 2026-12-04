@@ -205,6 +205,7 @@ msgstr "防潮箱 / 烤箱编号"
 
 #. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_carrier_binding__tooling_id
+#: model:ir.model.fields,field_description:mes_smt.field_mes_carrier_bind_wizard__tooling_id
 msgid "Carrier"
 msgstr "载具"
 
@@ -405,6 +406,8 @@ msgid "Empty"
 msgstr "未上料"
 
 #. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.js:0
 #: model:ir.model.fields.selection,name:mes_smt.selection__stock_lot__paste_state__exhausted
 msgid "Exhausted"
 msgstr "已耗尽"
@@ -560,6 +563,8 @@ msgid "In Maintenance"
 msgstr "保养中"
 
 #. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.js:0
 #: model:ir.model.fields.selection,name:mes_smt.selection__mes_tooling__state__in_use
 msgid "In Use"
 msgstr "使用中"
@@ -987,9 +992,12 @@ msgstr "同一供应商批次下所有料盘共用的原厂周期码 (Date Code)
 #. module: mes_smt
 #. odoo-javascript
 #: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.xml:0
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.xml:0
 #: model:ir.model.fields,field_description:mes_smt.field_mes_paste_log__mo_id
+#: model:ir.model.fields,field_description:mes_smt.field_mes_paste_open_wizard__mo_id
 #: model:ir.model.fields,field_description:mes_smt.field_mes_station_feed__mo_id
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_log__mo_id
+#: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_mount_wizard__mo_id
 msgid "Manufacturing Order"
 msgstr "制造订单"
 
@@ -1056,6 +1064,7 @@ msgstr "开封后最长使用时长（小时）"
 
 #. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling__max_tension
+#: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_mount_wizard__max_tension
 msgid "Max Tension (N/cm)"
 msgstr "最大张力 (N/cm)"
 
@@ -1110,6 +1119,7 @@ msgstr "最短搅拌时长（分钟）"
 
 #. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling__min_tension
+#: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_mount_wizard__min_tension
 msgid "Min Tension (N/cm)"
 msgstr "最小张力 (N/cm)"
 
@@ -1156,6 +1166,8 @@ msgid "Mix Start Time"
 msgstr "搅拌开始时间"
 
 #. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.js:0
 #: model:ir.model.fields.selection,name:mes_smt.selection__stock_lot__paste_state__mixing
 msgid "Mixing"
 msgstr "搅拌中"
@@ -1168,6 +1180,7 @@ msgstr "装机 / 领用"
 #. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_smt_program__mount_side
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling__mount_side
+#: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_mount_wizard__mount_side
 msgid "Mount Side"
 msgstr "贴装面"
 
@@ -1271,6 +1284,8 @@ msgid ""
 msgstr "只有未开封且正在回温的锡膏才能退回冷藏（批次 %(lot)s 当前状态为 %(state)s）。"
 
 #. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.xml:0
 #: model:ir.model.fields.selection,name:mes_smt.selection__mes_paste_log__action__open_use
 msgid "Open & Load"
 msgstr "开封并上料"
@@ -1456,6 +1471,7 @@ msgstr "重置为草稿"
 
 #. module: mes_smt
 #: model:ir.model.fields.selection,name:mes_smt.selection__mes_paste_log__action__return_fridge
+#: model_terms:ir.ui.view,arch_db:mes_smt.view_production_lot_form_inherit_mes_smt
 msgid "Return to Fridge"
 msgstr "退回冷藏"
 
@@ -1587,6 +1603,8 @@ msgid "Scan reel or lot barcode and press Enter..."
 msgstr "扫描料盘或批次条码后按回车..."
 
 #. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.xml:0
 #: model:ir.model.fields.selection,name:mes_smt.selection__mes_msd_log__action__scrap
 #: model:ir.model.fields.selection,name:mes_smt.selection__mes_paste_log__action__scrap
 #: model:ir.model.fields.selection,name:mes_smt.selection__mes_tooling_log__action__scrap
@@ -1595,6 +1613,8 @@ msgid "Scrap"
 msgstr "报废"
 
 #. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.js:0
 #: model:ir.model.fields.selection,name:mes_smt.selection__mes_tooling__state__scrapped
 #: model:ir.model.fields.selection,name:mes_smt.selection__stock_lot__msd_state__scrapped
 #: model:ir.model.fields.selection,name:mes_smt.selection__stock_lot__paste_state__scrapped
@@ -1686,6 +1706,7 @@ msgstr "锡膏日志"
 
 #. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_paste_log__lot_id
+#: model:ir.model.fields,field_description:mes_smt.field_mes_paste_open_wizard__lot_id
 msgid "Solder Paste Lot"
 msgstr "锡膏批次"
 
@@ -1803,6 +1824,8 @@ msgid "Thaw Start Time"
 msgstr "回温开始时间"
 
 #. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.js:0
 #: model:ir.model.fields.selection,name:mes_smt.selection__stock_lot__paste_state__thawing
 msgid "Thawing"
 msgstr "回温中"
@@ -1816,6 +1839,7 @@ msgstr "时间戳"
 
 #. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_log__tooling_id
+#: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_mount_wizard__tooling_id
 msgid "Tooling"
 msgstr "工装治具"
 
@@ -1979,6 +2003,7 @@ msgstr "下料时间"
 
 #. module: mes_smt
 #: model:ir.model.fields.selection,name:mes_smt.selection__mes_tooling_log__action__unmount
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_tooling_view_form
 msgid "Unmount / Return"
 msgstr "卸机 / 归还"
 
@@ -2019,6 +2044,7 @@ msgid "Vendor"
 msgstr "供应商"
 
 #. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mes_material_trace_wizard__vendor_lot
 #: model:ir.model.fields,field_description:mes_smt.field_mes_station_feed__vendor_lot
 #: model:ir.model.fields,field_description:mes_smt.field_stock_lot__vendor_lot
 msgid "Vendor Lot / Date Code"
@@ -2061,7 +2087,9 @@ msgstr "勾选后，操作员在 DIP 或组装工位必须扫码并绑定此元�
 #. module: mes_smt
 #: model:ir.model,name:mes_smt.model_mrp_workcenter
 #: model:ir.model.fields,field_description:mes_smt.field_mes_paste_log__workcenter_id
+#: model:ir.model.fields,field_description:mes_smt.field_mes_paste_open_wizard__workcenter_id
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_log__workcenter_id
+#: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_mount_wizard__workcenter_id
 msgid "Work Center"
 msgstr "工作中心"
 
@@ -2106,3 +2134,535 @@ msgstr "如 B01"
 #: code:addons/mes_smt/static/src/pda_feed/pda_smt_feed_app.xml:0
 msgid "e.g. FD-B01"
 msgstr "如 FD-B01"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_tooling.py:0
+msgid "Bound %s unit(s): %s"
+msgstr "已绑定 %s 个单元：%s"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_carrier_bind_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_material_trace_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_paste_open_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_tooling_mount_wizard_view_form
+msgid "Cancel"
+msgstr "取消"
+
+#. module: mes_smt
+#: model:ir.model.fields.selection,name:mes_smt.selection__mes_tooling_log__action__bind
+msgid "Carrier Bind"
+msgstr "载具绑定"
+
+#. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mes_carrier_bind_wizard__slot_no
+msgid "Carrier Slot (optional)"
+msgstr "载具槽位（可选）"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.view_production_lot_form_inherit_mes_smt
+msgid "Check Open Shelf-Life"
+msgstr "检查开封时效"
+
+#. module: mes_smt
+#: model:ir.model,name:mes_smt.model_mes_carrier_bind_wizard
+msgid "MES Carrier Unit Binding Wizard"
+msgstr "MES 载具单元绑定向导"
+
+#. module: mes_smt
+#: model:ir.model,name:mes_smt.model_mes_paste_open_wizard
+msgid "MES Solder Paste Open & Load Wizard"
+msgstr "MES 锡膏开封上机向导"
+
+#. module: mes_smt
+#: model:ir.model,name:mes_smt.model_mes_tooling_mount_wizard
+msgid "MES Tooling Mount & 5-Point Tension Wizard"
+msgstr "MES 工装上机与 5 点张力向导"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.view_production_lot_form_inherit_mes_smt
+msgid "Mark Exhausted"
+msgstr "标记用尽"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_tooling_mount_wizard_view_form
+msgid "Mount Tooling"
+msgstr "上机登记"
+
+#. module: mes_smt
+#: model:ir.actions.act_window,name:mes_smt.action_mes_tooling_mount_wizard
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_tooling_mount_wizard_view_form
+msgid "Mount Tooling & Tension Inspection"
+msgstr "工装上机与张力点检"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_tooling_view_form
+msgid "Mount & Tension Check"
+msgstr "上机与张力点检"
+
+#. module: mes_smt
+#: model:ir.actions.act_window,name:mes_smt.action_mes_paste_open_wizard
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_paste_open_wizard_view_form
+msgid "Open Solder Paste for Use"
+msgstr "锡膏开封上机"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_paste_open_wizard_view_form
+msgid "Open & Load Paste"
+msgstr "开封上机"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.view_production_lot_form_inherit_mes_smt
+msgid "Open for Use"
+msgstr "开封上机"
+
+#. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mes_paste_open_wizard__workcenter_id
+msgid "Printer / Work Center"
+msgstr "印刷机 / 工作中心"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_tooling_mount_wizard_view_form
+msgid "5-Point Tension Inspection (N/cm)"
+msgstr "5 点张力点检 (N/cm)"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_wizard.py:0
+msgid "Please scan or type at least one unit SN."
+msgstr "请至少扫描或输入一个单元 SN。"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.view_production_lot_form_inherit_mes_smt
+msgid "Scrap Paste"
+msgstr "报废锡膏"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.view_production_lot_form_inherit_mes_smt
+msgid "Start Thawing"
+msgstr "开始回温"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.view_production_lot_form_inherit_mes_smt
+msgid "Start Mixing"
+msgstr "开始搅拌"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.view_production_lot_form_inherit_mes_smt
+msgid "Finish Mixing"
+msgstr "完成搅拌"
+
+#. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mes_paste_open_wizard__temperature
+msgid "Ambient Temperature (C)"
+msgstr "环境温度 (C)"
+
+#. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_mount_wizard__tension_1
+msgid "Tension Point 1 (N/cm)"
+msgstr "张力点 1 (N/cm)"
+
+#. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_mount_wizard__tension_2
+msgid "Tension Point 2 (N/cm)"
+msgstr "张力点 2 (N/cm)"
+
+#. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_mount_wizard__tension_3
+msgid "Tension Point 3 (N/cm)"
+msgstr "张力点 3 (N/cm)"
+
+#. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_mount_wizard__tension_4
+msgid "Tension Point 4 (N/cm)"
+msgstr "张力点 4 (N/cm)"
+
+#. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_mount_wizard__tension_5
+msgid "Tension Point 5 (N/cm)"
+msgstr "张力点 5 (N/cm)"
+
+#. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mes_carrier_bind_wizard__sn_input
+msgid "Unit SN(s)"
+msgstr "单元 SN（可多个）"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_wizard.py:0
+msgid "Unit SN \"%s\" not found."
+msgstr "未找到单元 SN“%s”。"
+
+#. module: mes_smt
+#: model:ir.actions.act_window,name:mes_smt.action_mes_carrier_bind_wizard
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_carrier_bind_wizard_view_form
+msgid "Bind Units to Carrier"
+msgstr "绑定单元到载具"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_carrier_bind_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_tooling_view_form
+msgid "Bind Units"
+msgstr "绑定单元"
+
+#. module: mes_smt
+#: model:ir.model.fields,help:mes_smt.field_mes_carrier_bind_wizard__sn_input
+msgid "Scan or type one or more unit SNs (separated by newline, comma or space)."
+msgstr "扫描或输入一个或多个单元 SN（换行、逗号或空格分隔）。"
+
+#. module: mes_smt
+#: model:ir.model.fields,help:mes_smt.field_mes_carrier_bind_wizard__slot_no
+msgid "Optional first slot number; leave empty to auto-number from current occupancy."
+msgstr "可选起始槽位号；留空则按当前占用自动编号。"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_tooling_view_form
+msgid "Unbind All"
+msgstr "全部解绑"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_carrier_bind_wizard_view_form
+msgid "e.g. WH-MO-03731-PCBA-00001"
+msgstr "如 WH-MO-03731-PCBA-00001"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_station_feed.py:0
+msgid ""
+"Reel %(reel)s is already actively loaded on %(wc)s (Slot %(slot)s) for MO "
+"%(mo)s. Please unload it from %(wc)s before transferring it to another "
+"station."
+msgstr ""
+"料盘 %(reel)s 已在机台 %(wc)s（站位 %(slot)s、工单 %(mo)s）上料在用。请先在 "
+"%(wc)s 下料，再转挂到其他机台。"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_station_feed.py:0
+msgid "Station Feeds for %s"
+msgstr "%s 的工位上料记录"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_paste_log.py:0
+msgid "Solder paste lot \"%s\" not found."
+msgstr "未找到锡膏批次“%s”。"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_paste_log.py:0
+msgid "Lot \"%s\" is not configured as solder paste."
+msgstr "批次“%s”未配置为锡膏。"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_paste_log.py:0
+msgid "Manufacturing Order and Work Center are required to open and load solder paste."
+msgstr "开封并上料锡膏前必须选择制造订单和工作中心。"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_paste_log.py:0
+msgid "Unsupported solder paste action: %s"
+msgstr "不支持的锡膏操作：%s"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_paste_log.py:0
+msgid "Scrapped from PDA"
+msgstr "PDA 端报废"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/wizard/mes_material_trace_wizard.py:0
+msgid "Please select a Reel / Batch Lot to trace."
+msgstr "请选择要追溯的料盘 / 批次。"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/wizard/mes_material_trace_wizard.py:0
+msgid "Please enter a Vendor Lot / Date Code to trace."
+msgstr "请输入要追溯的供应商批次 / 周期码。"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/wizard/mes_material_trace_wizard.py:0
+msgid "Affected Units for Lot %s"
+msgstr "批次 %s 涉及的单元"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/wizard/mes_material_trace_wizard.py:0
+msgid "Affected Units for Vendor Lot %s"
+msgstr "供应商批次 %s 涉及的单元"
+
+#. module: mes_smt
+#: model:ir.model,name:mes_smt.model_mes_material_trace_wizard
+msgid "SMT Material Recall / Reverse Traceability Wizard"
+msgstr "SMT 物料召回 / 反向追溯向导"
+
+#. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mes_material_trace_wizard__trace_mode
+msgid "Trace Mode"
+msgstr "追溯方式"
+
+#. module: mes_smt
+#: model:ir.model.fields.selection,name:mes_smt.selection__mes_material_trace_wizard__trace_mode__lot
+msgid "By Reel / Lot"
+msgstr "按料盘 / 批次"
+
+#. module: mes_smt
+#: model:ir.model.fields.selection,name:mes_smt.selection__mes_material_trace_wizard__trace_mode__vendor_lot
+msgid "By Vendor Lot / Date Code"
+msgstr "按供应商批次 / 周期码"
+
+#. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mes_material_trace_wizard__lot_id
+msgid "Reel / Batch Lot"
+msgstr "料盘 / 批次"
+
+#. module: mes_smt
+#: model:ir.actions.act_window,name:mes_smt.mes_material_trace_wizard_action
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_material_trace_wizard_view_form
+msgid "Material Reverse Traceability"
+msgstr "物料反向追溯"
+
+#. module: mes_smt
+#: model:ir.ui.menu,name:mes_smt.mes_smt_menu_material_trace
+msgid "Material Recall / Traceability"
+msgstr "物料召回 / 追溯"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_material_trace_wizard_view_form
+msgid "Find Affected Units"
+msgstr "查询受影响单元"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_material_trace_wizard_view_form
+msgid "e.g. DC2026W12"
+msgstr "如 DC2026W12"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_unit_view_form_inherit_smt_feeds
+msgid "View Station Feeds"
+msgstr "查看工位上料记录"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.js:0
+msgid "Solder Paste Management Ready"
+msgstr "锡膏管理就绪"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.js:0
+msgid "Scan or select a solder paste lot, then choose an action."
+msgstr "扫描或选择锡膏批次，然后选择操作。"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.js:0
+msgid "Thaw, mix, open/load, fridge & scrap"
+msgstr "回温、搅拌、开封上料、冷藏与报废"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.js:0
+msgid "Solder Paste"
+msgstr "锡膏作业"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.js:0
+msgid "Refrigerated"
+msgstr "已冷藏"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.js:0
+msgid "%s (EXPIRED)"
+msgstr "%s（已超时）"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.js:0
+msgid "Thaw: %(count)s/%(max)s"
+msgstr "回温次数：%(count)s/%(max)s"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.js:0
+msgid "Thaw Left: %s"
+msgstr "剩余回温：%s"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.js:0
+msgid "Thaw Ready (%s)"
+msgstr "回温完成（%s）"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.js:0
+msgid "Mix Left: %s"
+msgstr "剩余搅拌：%s"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.js:0
+msgid "Mix Ready"
+msgstr "搅拌完成"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.js:0
+msgid "Open Left: %s"
+msgstr "剩余开封时限：%s"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.js:0
+msgid "MISSING PASTE LOT"
+msgstr "缺少锡膏批次"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.js:0
+msgid "Please scan or enter a solder paste lot barcode first."
+msgstr "请先扫描或输入锡膏批次条码。"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.js:0
+msgid "UNKNOWN PASTE LOT - %s"
+msgstr "未知锡膏批次 - %s"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.js:0
+msgid "Lot is not in the active solder paste list (it may be exhausted or scrapped)."
+msgstr "该批次不在当前锡膏列表中（可能已耗尽或已报废）。"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.js:0
+msgid "EXPIRED - %s"
+msgstr "已超时 - %s"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.js:0
+msgid "Open time left: %s"
+msgstr "开封剩余时间：%s"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.js:0
+msgid "SUCCESS - %s"
+msgstr "成功 - %s"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.js:0
+msgid "State updated to: %s"
+msgstr "状态已更新为：%s"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.js:0
+msgid "OPERATION BLOCKED"
+msgstr "操作被拦截"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.js:0
+msgid "Paste operation failed."
+msgstr "锡膏操作失败。"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.xml:0
+msgid "Solder Paste Operations"
+msgstr "锡膏作业操作"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.xml:0
+msgid "Work Center / Printer"
+msgstr "工作中心 / 印刷机"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.xml:0
+msgid "-- Select Station --"
+msgstr "-- 选择工位 --"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.xml:0
+msgid "-- Select MO --"
+msgstr "-- 选择工单 --"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.xml:0
+msgid "Solder Paste Lot Barcode"
+msgstr "锡膏批次条码"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.xml:0
+msgid "Scan or enter solder paste lot..."
+msgstr "扫描或输入锡膏批次..."
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.xml:0
+msgid "Refresh"
+msgstr "刷新"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.xml:0
+msgid "Start Thaw"
+msgstr "开始回温"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.xml:0
+msgid "Start Mix"
+msgstr "开始搅拌"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.xml:0
+msgid "Finish Mix"
+msgstr "完成搅拌"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.xml:0
+msgid "Return Fridge"
+msgstr "退回冷藏"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.xml:0
+msgid "Active Solder Paste Lots"
+msgstr "当前锡膏批次"
+
+#. module: mes_smt
+#. odoo-javascript
+#: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.xml:0
+msgid "No active solder paste lots found."
+msgstr "未找到在用锡膏批次。"
+
+#. module: mes_smt
+#: model:ir.ui.menu,name:mes_smt.mes_smt_menu_root
+msgid "SMT Material Control"
+msgstr "上料防错"
+
+#. module: mes_smt
+#: model:ir.ui.menu,name:mes_smt.mes_smt_menu_consumables
+msgid "Tooling & Consumables"
+msgstr "工装与辅料"

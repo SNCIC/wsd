@@ -1740,6 +1740,7 @@ msgid "Lot %s must share the same MO, product, and route as %s."
 msgstr "批次 %s 必须与 %s 属于同一制造订单、产品和工艺路线。"
 
 #. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__mes_generate_units_wizard__unit_type__lot
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_unit__unit_type__lot
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_operation_template_view_search
 msgid "Lot / Flow Card"
@@ -5092,3 +5093,157 @@ msgid ""
 "Drag the handle to reorder steps. Use the external-link button on a row to "
 "open the full step form with illustration, parameters and caution note."
 msgstr "拖动手柄调整步骤顺序；点击行内外链按钮可打开含示意图、参数与警示的完整步骤表单。"
+
+#. module: mes_core
+#: model:ir.model,name:mes_core.model_mes_generate_units_wizard
+msgid "Generate MES Units Wizard"
+msgstr "生成 MES 单元向导"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_route_node__allow_inline_retest
+msgid "Allow Inline Retest"
+msgstr "允许原工序原地重测"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_route_node__allow_inline_retest
+msgid ""
+"If enabled, a FAIL scan at this node allows re-scanning PASS directly at "
+"the same node without forcing a repair order."
+msgstr "启用后，该工序 FAIL 后可直接在原工序重扫 PASS 恢复正常流转，无需强制生成维修工单。"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_route_node__inline_retest_limit
+msgid "Inline Retest Limit"
+msgstr "原地重测次数上限"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_route_node__inline_retest_limit
+msgid ""
+"Maximum consecutive FAIL scans allowed for inline retest before blocking as "
+"NG and creating a repair order (0 = unlimited)."
+msgstr "原地重测允许的最大连续 FAIL 次数，超限后判定 NG 并生成维修工单（0 = 不限制）。"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_generate_units_wizard__qty
+msgid "Quantity to Generate"
+msgstr "本次生成数量"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_generate_units_wizard__qty
+msgid "Supports partial batch generation (< MO qty) or spare SN generation (> MO qty)."
+msgstr "支持分批生成（小于工单数量）或生成备品 SN（大于工单数量）。"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_generate_units_wizard__mo_qty
+msgid "MO Planned Qty"
+msgstr "工单计划数量"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_generate_units_wizard__existing_unit_count
+msgid "Already Generated Units"
+msgstr "已生成单元数"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_generate_units_wizard__lot_size
+msgid "Qty per Lot / Flow Card"
+msgstr "每张流转卡数量"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_generate_units_wizard__lot_size
+msgid "Quantity per generated Lot / Flow Card when Unit Type is Lot / Flow Card."
+msgstr "单元类型为“批次 / 流转卡”时，每张生成的流转卡承载的数量。"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_generate_units_wizard__prefix
+msgid "SN Prefix (Optional)"
+msgstr "SN 前缀（可选）"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_generate_units_wizard__prefix
+msgid "Leave empty to use the default MO-based SN prefix."
+msgstr "留空则使用默认的基于工单号的 SN 前缀。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mrp_production.py:0
+msgid "Quantity to generate must be at least 1 for serialized units."
+msgstr "序列号单元的生成数量至少为 1。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/wizard/mes_generate_units_wizard.py:0
+msgid "Quantity to generate must be greater than zero."
+msgstr "生成数量必须大于零。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/wizard/mes_generate_units_wizard.py:0
+msgid "Qty per Lot / Flow Card must be greater than zero."
+msgstr "每张流转卡数量必须大于零。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/wizard/mes_generate_units_wizard.py:0
+msgid "MES Units Generated"
+msgstr "已生成 MES 单元"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/wizard/mes_generate_units_wizard.py:0
+msgid "Successfully generated %(count)s MES unit(s) for %(mo)s."
+msgstr "已为 %(mo)s 成功生成 %(count)s 个 MES 单元。"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_generate_units_wizard_view_form
+msgid "Optional custom SN prefix"
+msgstr "可选自定义 SN 前缀"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_generate_units_wizard_view_form
+msgid "Generate"
+msgstr "生成"
+
+#. module: mes_core
+#: model:ir.actions.server,name:mes_core.ir_cron_mes_erp_auto_sync_ir_actions_server
+msgid "MES: Auto Sync Completed Units to ERP"
+msgstr "MES：自动同步完工单元至 ERP"
+
+#. module: mes_core
+#: model:ir.ui.menu,name:mes_core.mes_core_menu_workbench
+msgid "Shopfloor Operations"
+msgstr "现场作业"
+
+#. module: mes_core
+#: model:ir.ui.menu,name:mes_core.mes_core_menu_production
+msgid "Production Management"
+msgstr "生产管理"
+
+#. module: mes_core
+#: model:ir.ui.menu,name:mes_core.mes_core_menu_smt_barcode
+msgid "SMT & Barcode"
+msgstr "SMT 与条码"
+
+#. module: mes_core
+#: model:ir.ui.menu,name:mes_core.mes_core_menu_equipment_iot
+msgid "Equipment & IoT"
+msgstr "设备与物联"
+
+#. module: mes_core
+#: model:ir.ui.menu,name:mes_core.mes_core_menu_device_iot
+msgid "Device Data & IoT"
+msgstr "数采与边缘"
+
+#. module: mes_core
+#: model:ir.ui.menu,name:mes_core.mes_core_menu_iot_logs
+msgid "API & Sync Logs"
+msgstr "接口与日志"
+
+#. module: mes_core
+#: model:ir.ui.menu,name:mes_core.mes_core_menu_config_process
+msgid "Process & Master Data"
+msgstr "工艺与基础"
+
+#. module: mes_core
+#: model:ir.ui.menu,name:mes_core.mes_core_menu_config_rules
+msgid "Rules & Templates"
+msgstr "规则与模板"

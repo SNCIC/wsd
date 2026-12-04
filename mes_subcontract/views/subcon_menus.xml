@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- Temporarily hidden per MES menu consolidation (Plan 2).
     <menuitem id="mes_subcontract_menu_root"
               name="Subcontracting"
-              parent="mes_core.mes_core_menu_root"
-              sequence="85"
+              parent="mes_core.mes_core_menu_production"
+              sequence="30"
               groups="mes_core.mes_core_group_user"/>
 
     <menuitem id="mes_subcontract_menu_reel"
@@ -23,4 +24,5 @@
               parent="mes_subcontract_menu_root"
               action="mes_subcon_statement_action"
               sequence="30"/>
+    -->
 </odoo>

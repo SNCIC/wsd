@@ -17,3 +17,8 @@ access_mes_tooling_log_user,mes.tooling.log user,model_mes_tooling_log,mes_core.
 access_mes_tooling_log_manager,mes.tooling.log manager,model_mes_tooling_log,mes_core.mes_core_group_manager,1,1,1,1
 access_mes_carrier_binding_user,mes.carrier.binding user,model_mes_carrier_binding,mes_core.mes_core_group_user,1,1,1,0
 access_mes_carrier_binding_manager,mes.carrier.binding manager,model_mes_carrier_binding,mes_core.mes_core_group_manager,1,1,1,1
+access_mes_tooling_mount_wizard,mes.tooling.mount.wizard,model_mes_tooling_mount_wizard,mes_core.mes_core_group_user,1,1,1,1
+access_mes_carrier_bind_wizard,mes.carrier.bind.wizard,model_mes_carrier_bind_wizard,mes_core.mes_core_group_user,1,1,1,1
+access_mes_paste_open_wizard,mes.paste.open.wizard,model_mes_paste_open_wizard,mes_core.mes_core_group_user,1,1,1,1
+access_mes_material_trace_wizard_user,mes.material.trace.wizard user,model_mes_material_trace_wizard,mes_core.mes_core_group_user,1,1,1,1
+access_mes_material_trace_wizard_manager,mes.material.trace.wizard manager,model_mes_material_trace_wizard,mes_core.mes_core_group_manager,1,1,1,1
