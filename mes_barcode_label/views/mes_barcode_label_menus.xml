@@ -32,15 +32,15 @@
               action="mes_barcode_rule_action"
               sequence="20"/>
 
-    <!-- Hide duplicate MES Label Templates menu; label layout design is unified in Label Center (sn_wsd_label).
-         Keep model/action intact to avoid breaking tests and bridging logic. -->
-    <record id="mes_barcode_label_menu_template" model="ir.ui.menu">
-        <field name="active" eval="False"/>
-    </record>
-
     <menuitem id="mes_barcode_label_menu_template"
               name="Label Templates (ZPL / QWeb)"
               parent="mes_core.mes_core_menu_config"
               action="mes_label_template_action"
               sequence="55"/>
+
+    <!-- Hide duplicate MES Label Templates menu; label layout design is unified in Label Center (sn_wsd_label).
+         Keep model/action intact to avoid breaking tests and bridging logic. -->
+    <record id="mes_barcode_label_menu_template" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
 </odoo>

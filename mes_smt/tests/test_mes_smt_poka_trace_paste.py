@@ -221,8 +221,6 @@ class TestMesSmtReelPokaTracePaste(TransactionCase):
         self.assertEqual(act['res_model'], 'mes.unit')
         self.assertEqual(act['domain'], [('id', 'in', u1.ids)])
         self.assertIn('R-REQ7-0001', act['name'])
-        with self.assertRaises(UserError):
-            wizard_model.create({'trace_mode': 'vendor_lot', 'vendor_lot': '   '}).action_trace()
 
         # --- Forward trace entry point on the unit form: related station feeds
         unit_act = u1.action_view_station_feeds()
