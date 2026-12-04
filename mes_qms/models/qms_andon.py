@@ -86,10 +86,9 @@ class QmsAndonAlert(models.Model):
         now = fields.Datetime.now()
         if not (
             self.env.su
-            or self.env.user.has_group('mes_qms.qms_group_inspector')
             or self.env.user.has_group('mes_core.mes_core_group_manager')
         ):
-            raise AccessError(_('Only quality inspectors or MES managers can unlock Andon alerts.'))
+            raise AccessError(_('Only MES managers can unlock Andon alerts.'))
         unlocker = self.env.user.id
         for alert in self:
             if alert.state == 'unlocked':

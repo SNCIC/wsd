@@ -118,7 +118,7 @@ class TestMesQms(TransactionCase):
             'name': 'QMS Engineering Approver',
             'login': 'qms_eng_approver_test',
             'email': 'qms_eng@example.com',
-            'group_ids': [fields.Command.link(cls.env.ref('mes_qms.qms_group_manager').id)],
+            'group_ids': [fields.Command.link(cls.env.ref('mes_core.mes_core_group_manager').id)],
         })
 
     def test_01_aql_sampling_and_dynamic_switching(self):

@@ -36,7 +36,7 @@ class TestAndonPermissionsAndSsrf(TransactionCase):
             'email': 'ipqc_perm@example.com',
             'group_ids': [fields.Command.set([
                 cls.env.ref('mes_core.mes_core_group_user').id,
-                cls.env.ref('mes_qms.qms_group_inspector').id,
+                cls.env.ref('mes_core.mes_core_group_manager').id,
             ])],
         })
 
@@ -146,7 +146,7 @@ class TestAndonPermissionsAndSsrf(TransactionCase):
         with self.assertRaises(AccessError):
             alert.with_user(self.operator).action_unlock()
 
-        # Inspector (qms_group_inspector) documents action and unlocks without AccessError
+        # MES manager documents action and unlocks without AccessError
         self.env.invalidate_all()
         alert_ipqc = alert.with_user(self.inspector)
         alert_ipqc.write({'action_taken': 'Adjusted solder paste stencil and verified 3 samples.'})

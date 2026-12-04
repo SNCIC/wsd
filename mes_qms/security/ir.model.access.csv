@@ -1,30 +1,21 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_qms_aql_plan_mes_user,qms.aql.plan mes user,model_qms_aql_plan,mes_core.mes_core_group_user,1,0,0,0
-access_qms_aql_plan_inspector,qms.aql.plan inspector,model_qms_aql_plan,mes_qms.qms_group_inspector,1,0,0,0
-access_qms_aql_plan_manager,qms.aql.plan manager,model_qms_aql_plan,mes_qms.qms_group_manager,1,1,1,1
+access_qms_aql_plan_manager,qms.aql.plan manager,model_qms_aql_plan,mes_core.mes_core_group_manager,1,1,1,1
 access_qms_aql_table_mes_user,qms.aql.table mes user,model_qms_aql_table,mes_core.mes_core_group_user,1,0,0,0
-access_qms_aql_table_inspector,qms.aql.table inspector,model_qms_aql_table,mes_qms.qms_group_inspector,1,0,0,0
-access_qms_aql_table_manager,qms.aql.table manager,model_qms_aql_table,mes_qms.qms_group_manager,1,1,1,1
+access_qms_aql_table_manager,qms.aql.table manager,model_qms_aql_table,mes_core.mes_core_group_manager,1,1,1,1
 access_qms_check_item_library_mes_user,qms.check.item.library mes user,model_qms_check_item_library,mes_core.mes_core_group_user,1,0,0,0
-access_qms_check_item_library_inspector,qms.check.item.library inspector,model_qms_check_item_library,mes_qms.qms_group_inspector,1,0,0,0
-access_qms_check_item_library_manager,qms.check.item.library manager,model_qms_check_item_library,mes_qms.qms_group_manager,1,1,1,1
+access_qms_check_item_library_manager,qms.check.item.library manager,model_qms_check_item_library,mes_core.mes_core_group_manager,1,1,1,1
 access_qms_spec_mes_user,qms.spec mes user,model_qms_spec,mes_core.mes_core_group_user,1,0,0,0
-access_qms_spec_inspector,qms.spec inspector,model_qms_spec,mes_qms.qms_group_inspector,1,0,0,0
-access_qms_spec_manager,qms.spec manager,model_qms_spec,mes_qms.qms_group_manager,1,1,1,1
+access_qms_spec_manager,qms.spec manager,model_qms_spec,mes_core.mes_core_group_manager,1,1,1,1
 access_qms_spec_item_mes_user,qms.spec.item mes user,model_qms_spec_item,mes_core.mes_core_group_user,1,0,0,0
-access_qms_spec_item_inspector,qms.spec.item inspector,model_qms_spec_item,mes_qms.qms_group_inspector,1,0,0,0
-access_qms_spec_item_manager,qms.spec.item manager,model_qms_spec_item,mes_qms.qms_group_manager,1,1,1,1
-access_qms_inspection_mes_user,qms.inspection mes user,model_qms_inspection,mes_core.mes_core_group_user,1,0,0,0
-access_qms_inspection_inspector,qms.inspection inspector,model_qms_inspection,mes_qms.qms_group_inspector,1,1,1,0
-access_qms_inspection_manager,qms.inspection manager,model_qms_inspection,mes_qms.qms_group_manager,1,1,1,1
-access_qms_inspection_line_mes_user,qms.inspection.line mes user,model_qms_inspection_line,mes_core.mes_core_group_user,1,0,0,0
-access_qms_inspection_line_inspector,qms.inspection.line inspector,model_qms_inspection_line,mes_qms.qms_group_inspector,1,1,1,0
-access_qms_inspection_line_manager,qms.inspection.line manager,model_qms_inspection_line,mes_qms.qms_group_manager,1,1,1,1
-access_qms_ncr_mes_user,qms.ncr mes user,model_qms_ncr,mes_core.mes_core_group_user,1,0,0,0
-access_qms_ncr_inspector,qms.ncr inspector,model_qms_ncr,mes_qms.qms_group_inspector,1,1,1,0
-access_qms_ncr_manager,qms.ncr manager,model_qms_ncr,mes_qms.qms_group_manager,1,1,1,1
-access_qms_andon_alert_mes_user,qms.andon.alert mes user,model_qms_andon_alert,mes_core.mes_core_group_user,1,0,1,0
-access_qms_andon_alert_inspector,qms.andon.alert inspector,model_qms_andon_alert,mes_qms.qms_group_inspector,1,1,1,0
-access_qms_andon_alert_manager,qms.andon.alert manager,model_qms_andon_alert,mes_qms.qms_group_manager,1,1,1,1
+access_qms_spec_item_manager,qms.spec.item manager,model_qms_spec_item,mes_core.mes_core_group_manager,1,1,1,1
+access_qms_inspection_mes_user,qms.inspection mes user,model_qms_inspection,mes_core.mes_core_group_user,1,1,1,0
+access_qms_inspection_manager,qms.inspection manager,model_qms_inspection,mes_core.mes_core_group_manager,1,1,1,1
+access_qms_inspection_line_mes_user,qms.inspection.line mes user,model_qms_inspection_line,mes_core.mes_core_group_user,1,1,1,0
+access_qms_inspection_line_manager,qms.inspection.line manager,model_qms_inspection_line,mes_core.mes_core_group_manager,1,1,1,1
+access_qms_ncr_mes_user,qms.ncr mes user,model_qms_ncr,mes_core.mes_core_group_user,1,1,1,0
+access_qms_ncr_manager,qms.ncr manager,model_qms_ncr,mes_core.mes_core_group_manager,1,1,1,1
+access_qms_andon_alert_mes_user,qms.andon.alert mes user,model_qms_andon_alert,mes_core.mes_core_group_user,1,1,1,0
+access_qms_andon_alert_manager,qms.andon.alert manager,model_qms_andon_alert,mes_core.mes_core_group_manager,1,1,1,1
 access_mes_repair_line_mes_user,mes.repair.line mes user,model_mes_repair_line,mes_core.mes_core_group_user,1,1,1,0
 access_mes_repair_line_manager,mes.repair.line manager,model_mes_repair_line,mes_core.mes_core_group_manager,1,1,1,1
