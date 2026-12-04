@@ -285,8 +285,9 @@ def phase_routes(env, state):
                 'name': operation_row['name']
                 or (template.name if template else operation_code),
                 'node_type': 'start' if not nodes else 'normal',
-                'workcenter_ids': [(6, 0, [operation_row['workcenter_id']])
-                                   if operation_row['workcenter_id'] else []],
+                'workcenter_ids': ([(6, 0, [operation_row['workcenter_id']])]
+                                   if operation_row['workcenter_id']
+                                   else [(5, 0, 0)]),
             }
             if template:
                 values = template._prepare_route_node_vals(route, extra)
