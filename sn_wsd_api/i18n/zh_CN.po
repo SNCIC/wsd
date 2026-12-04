@@ -1388,3 +1388,10 @@ msgstr "本工位同时收到其他板的过站请求（%(error)s），重试后
 #: model:ir.ui.menu,name:sn_wsd_api.menu_sn_wsd_api_event
 msgid "Device API Events"
 msgstr "设备接口事件"
+
+#. module: sn_wsd_api
+#. odoo-python
+#: code:addons/sn_wsd_api/models/api_scan_pass.py:0
+msgid "Serial number %s does not exist."
+msgstr "序列号 %s 不存在。"
+

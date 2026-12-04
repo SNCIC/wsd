@@ -319,6 +319,21 @@ class SnWsdApiService(models.AbstractModel):
             'Work center %s does not match any process node of '
             'manufacturing order %s.', workcenter.name, mo.name))
 
+    def _resolve_unit(self, sn_name, company):
+        """SN -> existing mes.unit (strict lookup matching mes_andon_board:
+        never auto-create a unit or infer a manufacturing order)."""
+        sn = (sn_name or '').strip()
+        if not sn:
+            raise ApiBadRequest(_('SN is required.'))
+        unit = self._find_unit(sn)
+        if not unit:
+            raise ApiUnprocessable(_('Serial number %s does not exist.', sn))
+        if unit.company_id != company:
+            raise ApiUnprocessable(_(
+                'SN %s does not belong to organization %s.',
+                sn, company.name))
+        return unit
+
     def _resolve_or_create_unit(self, sn_name, workcenter, company):
         """SN -> unit; a first-scan SN registers itself on the live MO of
         the reporting station (device contract: no work order field)."""
@@ -648,7 +663,7 @@ class SnWsdApiService(models.AbstractModel):
     def scan_pass(self, payload):
         """POST /api/v1/workorders/scan-pass.
 
-        One fat device report: resolve/auto-create the mes.unit, pass it
+        One fat device report: resolve the existing mes.unit, pass it
         through the station node (result / defect code / test items /
         equipment code), bind the nameplate and components, pack, and land
         the structured test record with the verbatim payload."""
@@ -668,8 +683,7 @@ class SnWsdApiService(models.AbstractModel):
         employee = self._resolve_employee(payload.get('M_EMP'))
         workcenter = self._resolve_workcenter(payload.get('M_WORK_STATIONSN'))
         result = self._normalize_result(payload.get('M_TEST_RESULT'))
-        unit = self._resolve_or_create_unit(
-            payload.get('M_SN'), workcenter, company)
+        unit = self._resolve_unit(payload.get('M_SN'), company)
         node = self._resolve_node(unit, workcenter)
         defect = self.env['mes.defect.code']
         if result == RESULT_FAIL:
