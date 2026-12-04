@@ -11,16 +11,30 @@
               action="mes_smt_program_action"
               sequence="10"/>
 
+    <menuitem id="mes_smt_menu_feeder"
+              name="SMT Feeders"
+              parent="mes_smt_menu_root"
+              action="mes_feeder_action"
+              sequence="15"/>
+
     <menuitem id="mes_smt_menu_station_feed"
               name="Station Material Feeds"
               parent="mes_smt_menu_root"
               action="mes_station_feed_action"
               sequence="20"/>
 
+    <record id="mes_material_trace_action" model="ir.actions.act_window">
+        <field name="name">Material Reverse Traceability</field>
+        <field name="res_model">mes.station.feed</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="mes_station_feed_view_search"/>
+        <field name="context">{'search_default_group_lot': 1}</field>
+    </record>
+
     <menuitem id="mes_smt_menu_material_trace"
-              name="Material Recall / Traceability"
+              name="Material Reverse Traceability"
               parent="mes_smt_menu_root"
-              action="mes_material_trace_wizard_action"
+              action="mes_material_trace_action"
               sequence="30"/>
 
     <menuitem id="mes_smt_menu_consumables"

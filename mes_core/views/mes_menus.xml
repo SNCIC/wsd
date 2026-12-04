@@ -12,11 +12,6 @@
         <field name="target">fullscreen</field>
     </record>
 
-    <record id="mes_batch_report_workbench_action" model="ir.actions.client">
-        <field name="name">Batch Report Workbench</field>
-        <field name="tag">mes_core_batch_report_workbench</field>
-    </record>
-
     <record id="mes_esop_board_action" model="ir.actions.client">
         <field name="name">Station ESOP Display</field>
         <field name="tag">mes_core_esop_board</field>
@@ -26,6 +21,7 @@
     <menuitem id="mes_core_menu_root"
               name="MES"
               sequence="56"
+              action="mes_unit_action"
               groups="mes_core.mes_core_group_user"/>
 
     <menuitem id="mes_core_menu_workbench"
@@ -50,12 +46,6 @@
               parent="mes_core_menu_workbench"
               action="mes_esop_board_action"
               sequence="30"/>
-
-    <menuitem id="mes_core_menu_batch_report_workbench"
-              name="Batch Report Console"
-              parent="mes_core_menu_workbench"
-              action="mes_batch_report_workbench_action"
-              sequence="40"/>
 
     <menuitem id="mes_core_menu_production"
               name="Production Management"
@@ -113,6 +103,20 @@
               parent="mes_core_menu_operations"
               action="mes_repair_order_action"
               sequence="30"/>
+
+    <menuitem id="mes_core_menu_wage_summary"
+              name="Wage Summary"
+              parent="mes_core_menu_operations"
+              action="mes_wage_report_action_summary"
+              sequence="60"
+              groups="mes_core.mes_core_group_manager"/>
+
+    <menuitem id="mes_core_menu_wage_adjustment"
+              name="Wage Adjustments"
+              parent="mes_core_menu_operations"
+              action="mes_wage_adjustment_action"
+              sequence="63"
+              groups="mes_core.mes_core_group_manager"/>
 
     <menuitem id="mes_core_menu_smt_barcode"
               name="SMT Material &amp; Tooling"

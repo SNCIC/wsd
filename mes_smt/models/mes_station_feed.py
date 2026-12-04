@@ -48,6 +48,12 @@ class MesStationFeed(models.Model):
         index='btree_not_null',
     )
     slot_no = fields.Char(string='Slot No.', index='btree_not_null')
+    feeder_id = fields.Many2one(
+        'mes.feeder',
+        string='Feeder',
+        index='btree_not_null',
+        check_company=True,
+    )
     feeder_code = fields.Char(string='Feeder Barcode')
     product_id = fields.Many2one(
         'product.product',
@@ -131,6 +137,76 @@ class MesStationFeed(models.Model):
         # Hard MSD poka-yoke check before allowing reel onto machine
         lot._check_msd_ready_for_feed(now=now)
 
+        # Configurable SMT feeder poka-yoke controlled by mrp.workcenter.smt_feeder_check_mode
+        feeder_token = (str(feeder_code or '')).strip() or False
+        check_mode = workcenter.smt_feeder_check_mode or 'none'
+        feeder = self.env['mes.feeder'].search([
+            ('code', '=ilike', feeder_token),
+            ('company_id', '=', mo.company_id.id),
+        ], limit=1) if feeder_token else self.env['mes.feeder']
+
+        if check_mode in ('basic', 'strict'):
+            if not feeder_token:
+                raise UserError(_(
+                    'Feeder barcode is required on %(wc)s (Feeder Check Mode: %(mode)s).',
+                    wc=workcenter.name,
+                    mode=check_mode,
+                ))
+            active_same_feeder = self.search([
+                ('feed_mode', '=', 'reel'),
+                ('feeder_code', '=ilike', feeder_token),
+                ('is_active', '=', True),
+                ('company_id', '=', mo.company_id.id),
+            ])
+            other_feeder_slot = active_same_feeder.filtered(
+                lambda f: f.workcenter_id != workcenter or f.slot_no != slot.slot_no
+            )
+            if other_feeder_slot:
+                conflict = other_feeder_slot[0]
+                raise UserError(_(
+                    'Feeder %(feeder)s is already actively loaded on %(wc)s (Slot %(slot)s). '
+                    'Please unload it before reusing.',
+                    feeder=feeder_token,
+                    wc=conflict.workcenter_id.name,
+                    slot=conflict.slot_no or '-',
+                ))
+
+        if check_mode == 'strict':
+            if not feeder:
+                raise UserError(_(
+                    'Feeder "%(code)s" is not registered in MES Feeder Master.',
+                    code=feeder_token,
+                ))
+            same_slot_in_use = (
+                feeder.state == 'in_use'
+                and feeder.current_workcenter_id == workcenter
+                and feeder.current_slot_no == slot.slot_no
+            )
+            if feeder.state != 'available' and not same_slot_in_use:
+                raise UserError(_(
+                    'Feeder %(code)s is in state "%(state)s" and cannot be loaded.',
+                    code=feeder.code,
+                    state=feeder.state,
+                ))
+            check_date = now.date() if hasattr(now, 'date') else fields.Date.context_today(self)
+            if feeder.next_maintenance_date and feeder.next_maintenance_date < check_date:
+                raise UserError(_(
+                    'Feeder %(code)s maintenance is overdue (due date: %(due)s). '
+                    'Complete maintenance before loading.',
+                    code=feeder.code,
+                    due=feeder.next_maintenance_date,
+                ))
+            if slot.feeder_type and feeder.feeder_type:
+                if slot.feeder_type.strip().lower() != feeder.feeder_type.strip().lower():
+                    raise UserError(_(
+                        'Feeder type mismatch for slot %(slot)s: expected %(expected)s, '
+                        'scanned feeder %(code)s is %(actual)s.',
+                        slot=slot.slot_no,
+                        expected=slot.feeder_type,
+                        code=feeder.code,
+                        actual=feeder.feeder_type,
+                    ))
+
         # [Poka-yoke] Prevent the same reel lot from being simultaneously active
         # on two different machines / slots (physical reel cannot be in two places)
         active_same_lot = self.search([
@@ -162,14 +238,15 @@ class MesStationFeed(models.Model):
         if previous_feeds:
             previous_feeds.action_unload(now=now)
 
-        return self.create({
+        feed = self.create({
             'feed_mode': 'reel',
             'mo_id': mo.id,
             'workcenter_id': workcenter.id,
             'program_id': program.id,
             'slot_id': slot.id,
             'slot_no': slot.slot_no,
-            'feeder_code': feeder_code or False,
+            'feeder_id': feeder.id if feeder else False,
+            'feeder_code': feeder.code if feeder else feeder_token,
             'product_id': lot.product_id.id,
             'lot_id': lot.id,
             'loaded_at': now,
@@ -177,6 +254,9 @@ class MesStationFeed(models.Model):
             'operator_id': self.env.user.id,
             'company_id': mo.company_id.id,
         })
+        if feeder and feeder.state == 'available':
+            feeder._mark_in_use(mo, workcenter, slot.slot_no)
+        return feed
 
     @api.model
     def action_load_batch(self, mo, workcenter, lot, now=None):
@@ -237,11 +317,18 @@ class MesStationFeed(models.Model):
         now = now or fields.Datetime.now()
         active_feeds = self.filtered('is_active')
         if active_feeds:
+            feeders = active_feeds.mapped('feeder_id')
             active_feeds.write({
                 'is_active': False,
                 'unloaded_at': now,
                 'unload_operator_id': self.env.user.id,
             })
+            if feeders:
+                still_active_feeder_ids = set(self.search([
+                    ('feeder_id', 'in', feeders.ids),
+                    ('is_active', '=', True),
+                ]).mapped('feeder_id').ids)
+                feeders.filtered(lambda f: f.id not in still_active_feeder_ids)._mark_released()
 
     @api.model
     def get_feeds_for_unit(self, unit):
@@ -260,21 +347,21 @@ class MesStationFeed(models.Model):
         return feeds
 
     @api.model
-    def get_affected_units_by_lot(self, lot):
+    def get_affected_units_by_lot(self, lot, feed_domain=None, pass_time_domain=None):
         """Trace all mes.unit records that passed stations during a specific lot's active feed windows."""
-        feeds = self.search([('lot_id', '=', lot.id)])
-        return self._get_units_for_feeds(feeds)
+        feeds = self.search([('lot_id', '=', lot.id)] + (feed_domain or []))
+        return self._get_units_for_feeds(feeds, pass_time_domain=pass_time_domain)
 
     @api.model
-    def get_affected_units_by_vendor_lot(self, vendor_lot):
+    def get_affected_units_by_vendor_lot(self, vendor_lot, feed_domain=None, pass_time_domain=None):
         """Dual-dimension recall: find all units affected by any reel/lot sharing a vendor Date Code."""
         if not vendor_lot:
             return self.env['mes.unit']
-        feeds = self.search([('vendor_lot', '=', vendor_lot)])
-        return self._get_units_for_feeds(feeds)
+        feeds = self.search([('vendor_lot', '=', vendor_lot)] + (feed_domain or []))
+        return self._get_units_for_feeds(feeds, pass_time_domain=pass_time_domain)
 
     @api.model
-    def _get_units_for_feeds(self, feeds):
+    def _get_units_for_feeds(self, feeds, pass_time_domain=None):
         units = self.env['mes.unit']
         pass_log_model = self.env['mes.pass.log']
         for feed in feeds:
@@ -285,9 +372,24 @@ class MesStationFeed(models.Model):
             ]
             if feed.unloaded_at:
                 domain.append(('pass_time', '<=', feed.unloaded_at))
+            if pass_time_domain:
+                domain += list(pass_time_domain)
             logs = pass_log_model.search(domain)
             units |= logs.mapped('unit_id')
         return units
+
+    def action_view_affected_units(self):
+        """Reverse traceability: open the units that passed while this feed's lot was on station."""
+        self.ensure_one()
+        units = self._get_units_for_feeds(self)
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Affected Units for Lot %s', self.lot_id.name),
+            'res_model': 'mes.unit',
+            'view_mode': 'list,form',
+            'domain': [('id', 'in', units.ids)],
+            'context': {'create': False},
+        }
 
     @api.model
     def action_open_pda_feed(self):
@@ -342,6 +444,7 @@ class MesStationFeed(models.Model):
                     'name': wc.name,
                     'station_code': wc.station_code or '',
                     'current_mo_id': wc.current_mo_id.id or 0,
+                    'smt_feeder_check_mode': wc.smt_feeder_check_mode or 'none',
                 }
                 for wc in wcs
             ],

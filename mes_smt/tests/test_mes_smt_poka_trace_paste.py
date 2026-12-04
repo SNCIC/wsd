@@ -179,12 +179,11 @@ class TestMesSmtReelPokaTracePaste(TransactionCase):
         self.assertEqual(feed2.workcenter_id, self.wc_smt_top)
 
     # ------------------------------------------------------------------
-    # Requirement 7: material reverse traceability wizard + unit button
+    # Requirement 7: material reverse traceability (feed grid + unit button)
     # ------------------------------------------------------------------
 
     def test_08_material_trace_wizard_and_unit_feeds_button(self):
         feed_model = self.env['mes.station.feed']
-        wizard_model = self.env['mes.material.trace.wizard']
 
         reel_a = self.env['stock.lot'].create({
             'name': 'R-REQ7-0001',
@@ -209,20 +208,19 @@ class TestMesSmtReelPokaTracePaste(TransactionCase):
         u2.action_pass(self.node_bot, self.wc_smt_bot, result='pass')
         u2.pass_log_ids.write({'pass_time': t1 + timedelta(minutes=10)})
 
-        # --- Lot-mode reverse trace
-        act = wizard_model.create({'trace_mode': 'lot', 'lot_id': reel_a.id}).action_trace()
+        # --- Lot-mode reverse trace (feed API)
+        units = feed_model.get_affected_units_by_lot(reel_a)
+        self.assertEqual(units, u1)
+
+        # --- Vendor-lot (Date Code) dual-dimension recall (feed API)
+        units = feed_model.get_affected_units_by_vendor_lot('DC2026W51')
+        self.assertEqual(units, u1 | u2)
+
+        # --- Per-feed drill-down action
+        act = feed_a.action_view_affected_units()
         self.assertEqual(act['res_model'], 'mes.unit')
         self.assertEqual(act['domain'], [('id', 'in', u1.ids)])
         self.assertIn('R-REQ7-0001', act['name'])
-
-        # --- Vendor-lot (Date Code) dual-dimension recall
-        act = wizard_model.create({'trace_mode': 'vendor_lot', 'vendor_lot': 'DC2026W51'}).action_trace()
-        self.assertEqual(sorted(act['domain'][0][2]), sorted((u1 | u2).ids))
-        self.assertIn('DC2026W51', act['name'])
-
-        # --- Wizard input validation
-        with self.assertRaises(UserError):
-            wizard_model.create({'trace_mode': 'lot', 'lot_id': False}).action_trace()
         with self.assertRaises(UserError):
             wizard_model.create({'trace_mode': 'vendor_lot', 'vendor_lot': '   '}).action_trace()
 

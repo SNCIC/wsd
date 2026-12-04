@@ -7,6 +7,9 @@
     <record id="sn_wsd_label.menu_label_center" model="ir.ui.menu">
         <field name="parent_id" ref="mrp.menu_mrp_root"/>
         <field name="sequence">50</field>
+        <!-- 隐藏（用户要求）：标签中心整棵菜单暂不对外展示，入口收敛后再恢复。
+             置 active=False 后子菜单（模板/规则/打印日志/打印屏）一并隐藏。 -->
+        <field name="active" eval="False"/>
     </record>
 
     <record id="sn_wsd_label.menu_label_print_screen" model="ir.ui.menu">
