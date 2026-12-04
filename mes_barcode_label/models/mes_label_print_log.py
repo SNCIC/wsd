@@ -55,6 +55,24 @@ class MesLabelPrintLog(models.Model):
         index='btree_not_null',
         check_company=True,
     )
+    move_line_id = fields.Many2one(
+        'stock.move.line',
+        string='Stock Move Line',
+        index='btree_not_null',
+        check_company=True,
+    )
+    product_id = fields.Many2one(
+        'product.product',
+        string='Product',
+        index='btree_not_null',
+        check_company=True,
+    )
+    print_qty = fields.Float(
+        string='Printed Label Qty',
+        readonly=True,
+        help='Label quantity explicitly requested on the PDA workshop print screens '
+             '(finished goods receipt / raw material reprint).',
+    )
     print_seq = fields.Integer(string='Print Sequence', default=1, readonly=True)
     is_reprint = fields.Boolean(string='Is Reprint', default=False, readonly=True, index=True)
     qty = fields.Float(

@@ -3,7 +3,8 @@
 import re
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.fields import Domain
 
 from .mes_barcode_rule import BARCODE_SCENE_SELECTION
 
@@ -11,6 +12,8 @@ ZPL_UNSAFE_RE = re.compile(r'[\^~\x00-\x1f\x7f]')
 RAW_UNSAFE_RE = re.compile(r'[\x00-\x1f\x7f]')
 PLACEHOLDER_RE = re.compile(r'\{\{\s*([a-zA-Z0-9_]+)\s*\}\}')
 RAW_ENGINES = ('zpl', 'cpcl', 'tspl')
+# Upper bound for PDA label copies in a single Bluetooth print job.
+MAX_PDA_COPIES = 999
 # Engine preference for PDA Bluetooth printing: portable CPCL first, then
 # TSPL, then desktop ZPL. QWeb/PDF templates are useless over Bluetooth.
 PDA_ENGINE_PREFERENCE = ('cpcl', 'tspl', 'zpl')
@@ -183,11 +186,18 @@ class MesLabelTemplate(models.Model):
             'lot_name': '',
             'product_code': '',
             'product_name': '',
+            'product_barcode': '',
             'material_specification': '',
             'mo_name': '',
+            'picking_name': '',
+            'doc_name': '',
+            'workshop_name': '',
+            'uom_name': '',
             'partner_name': self.partner_id.name or '',
             'partner_ref': self.partner_id.ref or '',
             'qty': '',
+            'print_qty': '',
+            'copies': '1',
             'print_date': today_str,
             'template_code': self.code or '',
         }
@@ -198,21 +208,27 @@ class MesLabelTemplate(models.Model):
                 'barcode': barcode_val or unit.external_sn or unit.sn or '',
                 'product_code': unit.product_id.default_code or '',
                 'product_name': unit.product_id.name or '',
+                'product_barcode': unit.product_id.barcode or '',
                 'material_specification': unit.product_id.material_specification or '',
                 'mo_name': unit.mo_id.name or '',
                 'package_code': unit.package_id.code if unit.package_id else '',
             })
             if unit.unit_type == 'lot':
-                ctx['qty'] = str(int(unit.qty) if float(unit.qty).is_integer() else unit.qty)
+                qty_str = _format_label_qty(unit.qty)
+                ctx['qty'] = qty_str
+                ctx['print_qty'] = qty_str
         if package:
+            qty_str = _format_label_qty(package.packed_qty)
             ctx.update({
                 'package_code': package.code or '',
                 'barcode': barcode_val or package.code or '',
                 'product_code': package.product_id.default_code or '',
                 'product_name': package.product_id.name or '',
+                'product_barcode': package.product_id.barcode or '',
                 'material_specification': package.product_id.material_specification or '',
                 'mo_name': package.mo_id.name if package.mo_id else '',
-                'qty': str(package.packed_qty),
+                'qty': qty_str,
+                'print_qty': qty_str,
             })
         if lot:
             ctx.update({
@@ -220,11 +236,17 @@ class MesLabelTemplate(models.Model):
                 'barcode': barcode_val or lot.name or '',
                 'product_code': lot.product_id.default_code or '',
                 'product_name': lot.product_id.name or '',
+                'product_barcode': lot.product_id.barcode or '',
                 'material_specification': lot.product_id.material_specification or '',
+                'uom_name': lot.product_id.uom_id.name or '',
             })
         if values:
             for key, val in values.items():
                 ctx[str(key)] = '' if val is False or val is None else str(val)
+            if ctx.get('print_qty') and not ctx.get('qty'):
+                ctx['qty'] = ctx['print_qty']
+            elif ctx.get('qty') and not ctx.get('print_qty'):
+                ctx['print_qty'] = ctx['qty']
         return ctx
 
     # ------------------------------------------------------------------
@@ -294,23 +316,32 @@ class MesLabelTemplate(models.Model):
             return renderer.render_png(layout, record)
         raise UserError(_('Unknown bridged label output format: %s', output))
 
-    def render_raw_command(self, values=None, unit=False, package=False, lot=False, barcode_val=False):
+    def render_raw_command(self, values=None, unit=False, package=False, lot=False, barcode_val=False, copies=1):
         """Render ZPL / CPCL / TSPL raw printer commands by safe regex placeholder substitution.
 
         Optional bridge hook: for ZPL templates, when ``sn_label_template_code``
         is configured and sn_wsd_label is installed, generation is delegated
         to the sn.label.renderer dialect instead of the regex substitution below.
+
+        ``copies`` repeats the command body when the body has no ``{{ copies }}``
+        placeholder (CPCL bodies end with a single-label PRINT command), and is
+        substituted as ``{{ copies }}`` otherwise.
         """
         self.ensure_one()
         if self.engine == 'zpl':
             bridged_output = self._render_sn_label_output(
-                output='zpl', unit=unit, package=package, lot=lot)
+                output='zpl', unit=unit, package=package, lot=lot, copies=copies)
             if bridged_output is not False:
                 return bridged_output
         if not self.zpl_body:
             raise UserError(_('Template %s does not have a command body configured.', self.name))
+        copies_int = int(copies or 1)
+        if copies_int < 1 or copies_int > MAX_PDA_COPIES:
+            raise UserError(_('Copies must be between 1 and %s.', MAX_PDA_COPIES))
+        merged_values = dict(values or {})
+        merged_values.setdefault('copies', str(copies_int))
         ctx = self._build_render_context(
-            values=values,
+            values=merged_values,
             unit=unit,
             package=package,
             lot=lot,
@@ -323,7 +354,13 @@ class MesLabelTemplate(models.Model):
             # Strip ZPL control chars (^ ~) and control/newline chars to prevent command injection
             return unsafe_re.sub('', ctx.get(key, ''))
 
-        return PLACEHOLDER_RE.sub(_replace, self.zpl_body)
+        rendered = PLACEHOLDER_RE.sub(_replace, self.zpl_body)
+        has_copies_placeholder = any(
+            m.group(1) == 'copies' for m in PLACEHOLDER_RE.finditer(self.zpl_body)
+        )
+        if copies_int > 1 and not has_copies_placeholder:
+            return '\n'.join([rendered] * copies_int)
+        return rendered
 
     def render_zpl(self, values=None, unit=False, package=False, lot=False, barcode_val=False):
         """Render ZPL commands by safe regex placeholder substitution."""
@@ -358,6 +395,41 @@ class MesLabelTemplate(models.Model):
         variable (PDA "改数重打" edits it), ``copies`` repeats the raw printer
         command for multi-copy print jobs; both are logged on the print log.
         """
+        return self._execute_print_label(
+            barcode_val=barcode_val,
+            values=values,
+            unit=unit,
+            package=package,
+            lot=lot,
+            approval_log=approval_log,
+            qty=qty,
+            copies=copies,
+            allow_reprint=False,
+        )
+
+    def _execute_print_label(
+        self,
+        barcode_val,
+        values=None,
+        unit=False,
+        package=False,
+        lot=False,
+        move_line=False,
+        product=False,
+        approval_log=False,
+        copies=1,
+        qty=False,
+        print_qty=0.0,
+        reprint_note=False,
+        allow_reprint=False,
+    ):
+        """Shared print engine behind action_print_label and the PDA workshop RPCs.
+
+        ``allow_reprint`` lets the print-only PDA workshop flows bypass the
+        anti-reprint block (they never modify stock, only log); ``move_line`` /
+        ``product`` / ``print_qty`` / ``reprint_note`` enrich the audit log for
+        those flows.
+        """
         self.ensure_one()
         clean_barcode = (barcode_val or '').strip()
         if not clean_barcode:
@@ -369,6 +441,8 @@ class MesLabelTemplate(models.Model):
             copies_int = 1
         if copies_int < 1:
             raise UserError(_('The number of label copies must be a positive integer.'))
+        if copies_int > MAX_PDA_COPIES:
+            raise UserError(_('Copies must be between 1 and %s.', MAX_PDA_COPIES))
 
         render_values = dict(values or {})
         if qty is not False and qty is not None and 'qty' not in render_values:
@@ -382,7 +456,7 @@ class MesLabelTemplate(models.Model):
             ('company_id', '=', self.company_id.id),
         ])
 
-        if prior_count > 0 and self.enforce_unique_print:
+        if prior_count > 0 and self.enforce_unique_print and not allow_reprint:
             if not approval_log:
                 raise UserError(_(
                     'Anti-reprint block: barcode %(code)s (scene: %(scene)s) was already printed %(cnt)s time(s). '
@@ -399,29 +473,39 @@ class MesLabelTemplate(models.Model):
 
         zpl_output = False
         if self.engine in RAW_ENGINES:
-            single_output = self.render_raw_command(
+            # Multi-copy PDA jobs repeat the whole command body: CPCL bodies
+            # end with a single-label PRINT command and TSPL with PRINT n.
+            zpl_output = self.render_raw_command(
                 values=render_values,
                 unit=unit,
                 package=package,
                 lot=lot,
                 barcode_val=clean_barcode,
+                copies=copies_int,
             )
-            # Multi-copy PDA jobs repeat the whole command body: CPCL bodies
-            # end with a single-label PRINT command and TSPL with PRINT n.
-            zpl_output = single_output * copies_int if copies_int > 1 else single_output
 
+        resolved_product = (
+            product
+            or (unit.product_id if unit else False)
+            or (package.product_id if package else False)
+            or (lot.product_id if lot else False)
+            or (move_line.product_id if move_line else False)
+        )
         label_qty = self._resolve_label_qty(qty, unit=unit, package=package)
 
         now = fields.Datetime.now()
-        log = PrintLog.create({
+        log_vals = {
             'template_id': self.id,
             'barcode_val': clean_barcode,
             'unit_id': unit.id if unit else False,
             'package_id': package.id if package else False,
             'lot_id': lot.id if lot else False,
+            'move_line_id': move_line.id if move_line else False,
+            'product_id': resolved_product.id if resolved_product else False,
             'print_seq': prior_count + 1,
             'is_reprint': prior_count > 0,
             'qty': label_qty,
+            'print_qty': float(print_qty or 0.0),
             'copies': copies_int,
             'state': 'printed',
             'requested_by': self.env.user.id,
@@ -430,7 +514,10 @@ class MesLabelTemplate(models.Model):
             'printed_at': now,
             'zpl_output': zpl_output,
             'company_id': self.company_id.id,
-        })
+        }
+        if reprint_note:
+            log_vals['reprint_note'] = reprint_note
+        log = PrintLog.create(log_vals)
 
         report_action = False
         if self.engine == 'qweb':
@@ -444,6 +531,7 @@ class MesLabelTemplate(models.Model):
             'engine': self.engine,
             'qty': label_qty,
             'copies': copies_int,
+            'print_qty': float(print_qty or 0.0),
             'zpl_output': zpl_output,
             'raw_command': zpl_output,
             'report_action': report_action,
@@ -464,203 +552,86 @@ class MesLabelTemplate(models.Model):
         return 0.0
 
     # ------------------------------------------------------------------
-    # PDA Quick Print screen (OWL client action) backend support
+    # PDA Bluetooth print RPC (low-level entry point)
     # ------------------------------------------------------------------
 
-    @api.model
-    def _pda_template_candidate_domains(self, scene, product=False):
-        """Template priority levels for the PDA auto-match: product-specific
-        first, then the scene global default."""
-        base_domain = [
-            ('scene', '=', scene),
-            ('active', '=', True),
-            ('company_id', '=', self.env.company.id),
-        ]
-        domains = []
-        if product:
-            domains.append(base_domain + [('product_id', '=', product.id)])
-        domains.append(base_domain + [('is_default', '=', True)])
-        return domains
+    def _pda_print_label_internal(
+        self,
+        scene,
+        barcode_val,
+        values=None,
+        unit_id=False,
+        package_id=False,
+        lot_id=False,
+        product_id=False,
+        partner_id=False,
+        move_line_id=False,
+        engine=False,
+        copies=1,
+        qty=None,
+        reprint_note=False,
+        allow_reprint=False,
+        fallback_scenes=(),
+    ):
+        """Resolve a template (with optional scene fallbacks) and execute a print job."""
+        unit = self.env['mes.unit'].browse(unit_id) if unit_id else False
+        package = self.env['mes.package'].browse(package_id) if package_id else False
+        lot = self.env['stock.lot'].browse(lot_id) if lot_id else False
+        move_line = self.env['stock.move.line'].browse(move_line_id) if move_line_id else False
+        product = (
+            self.env['product.product'].browse(product_id) if product_id
+            else (
+                unit.product_id if unit
+                else (
+                    package.product_id if package
+                    else (
+                        lot.product_id if lot
+                        else (move_line.product_id if move_line else False)
+                    )
+                )
+            )
+        )
+        partner = self.env['res.partner'].browse(partner_id) if partner_id else False
 
-    @api.model
-    def _pda_resolve_template(self, scene, product=False, engine=False):
-        """Auto-match a Bluetooth-ready template for the PDA screen.
-
-        Priority: product-specific template > scene default template; within
-        each level prefer portable engines (CPCL > TSPL > ZPL) unless an
-        explicit engine was requested. QWeb/PDF templates never match here.
-        """
-        engines = [engine] if engine else list(PDA_ENGINE_PREFERENCE)
-        for domain in self._pda_template_candidate_domains(scene, product=product):
-            for candidate_engine in engines:
-                tmpl = self.search(
-                    domain + [('engine', '=', candidate_engine)], limit=1)
-                if tmpl:
-                    return tmpl
-        return self.browse()
-
-    @api.model
-    def _pda_template_info(self, tmpl):
-        """Serialize a template for the PDA screen (matched badge + gear switcher)."""
+        tmpl = self.browse()
+        for candidate_scene in (scene, *fallback_scenes):
+            tmpl = self.find_matching_template(
+                scene=candidate_scene,
+                partner=partner,
+                product=product,
+                engine=engine,
+            )
+            if tmpl:
+                break
         if not tmpl:
-            return False
-        return {
-            'id': tmpl.id,
-            'name': tmpl.name,
-            'code': tmpl.code,
-            'scene': tmpl.scene,
-            'engine': tmpl.engine,
-            'is_product_specific': bool(tmpl.product_id),
-            'is_default': bool(tmpl.is_default),
-            'enforce_unique_print': bool(tmpl.enforce_unique_print),
-        }
+            raise UserError(_(
+                'No active label template found for scene %(scene)s (engine: %(engine)s).',
+                scene=scene,
+                engine=engine or 'any',
+            ))
 
-    @api.model
-    def action_pda_list_templates(self, scene, product_id=False, engine=False):
-        """PDA RPC: auto-matched template + the scene candidates for the gear switcher.
+        merged_values = dict(values or {})
+        has_qty = qty is not None and qty is not False and qty != ''
+        if has_qty:
+            qty_str = _format_label_qty(qty)
+            merged_values.setdefault('qty', qty_str)
+            merged_values.setdefault('print_qty', qty_str)
+        merged_values.setdefault('copies', str(int(copies or 1)))
 
-        :param scene: business scene key (e.g. 'traveler' for MO completion, 'lot' for reprints)
-        :param product_id: optional product.product for product-specific matching
-        :param engine: optional explicit engine filter (cpcl / tspl / zpl)
-        :return: {'matched': template info or False, 'candidates': [template info]}
-        """
-        product = self.env['product.product'].browse(product_id) if product_id else False
-        matched = self._pda_resolve_template(scene, product=product, engine=engine)
-        candidates = []
-        if not engine:
-            # Offer every raw-engine template of the scene (QWeb cannot print over Bluetooth)
-            candidates = self.search([
-                ('scene', '=', scene),
-                ('active', '=', True),
-                ('company_id', '=', self.env.company.id),
-                ('engine', 'in', list(RAW_ENGINES)),
-            ], order='is_default, product_id desc, id')
-        else:
-            candidates = self.search([
-                ('scene', '=', scene),
-                ('active', '=', True),
-                ('company_id', '=', self.env.company.id),
-                ('engine', '=', engine),
-            ], order='is_default, product_id desc, id')
-        return {
-            'matched': self._pda_template_info(matched),
-            'candidates': [self._pda_template_info(t) for t in candidates],
-        }
-
-    @api.model
-    def action_pda_list_mos(self, term='', limit=20, mo_id=False):
-        """PDA RPC (Mode A): active manufacturing orders for scan / pick.
-
-        :param term: scan text matched against MO name / product code / product name
-        :param limit: max rows (default 20)
-        :param mo_id: when given, fetch exactly this MO (document button pre-fill)
-        :return: list of MO dicts with product / spec / lot / qty for auto-fill
-        """
-        domain = [('state', 'in', ('confirmed', 'progress', 'to_close'))]
-        if mo_id:
-            domain = [('id', '=', int(mo_id))]
-        else:
-            term = (term or '').strip()
-            if term:
-                domain = domain + [
-                    '|', '|',
-                    ('name', 'ilike', term),
-                    ('product_id.default_code', 'ilike', term),
-                    ('product_id.name', 'ilike', term),
-                ]
-        productions = self.env['mrp.production'].search(domain, limit=limit)
-        result = []
-        for mo in productions:
-            lot = mo.lot_producing_ids[:1]
-            qty = mo.qty_producing or mo.product_qty
-            result.append({
-                'id': mo.id,
-                'name': mo.name,
-                'state': mo.state,
-                'product_id': mo.product_id.id,
-                'product_code': mo.product_id.default_code or '',
-                'product_name': mo.product_id.name or '',
-                'material_specification': mo.product_id.material_specification or '',
-                'lot_id': lot.id or False,
-                'lot_name': lot.name or '',
-                'qty': qty,
-                'uom': mo.product_id.uom_id.name or '',
-            })
-        return result
-
-    @api.model
-    def action_pda_search_material(self, term='', limit=20):
-        """PDA RPC (Mode B): fuzzy search products (default_code / name) and stock lots.
-
-        :param term: scanned barcode or fuzzy text; empty term returns no rows
-        :return: {'products': [...], 'lots': [...]} for the result list
-        """
-        term = (term or '').strip()
-        if not term:
-            return {'products': [], 'lots': []}
-        products = self.env['product.product'].search(
-            ['|', ('default_code', 'ilike', term), ('name', 'ilike', term)],
-            limit=limit,
+        return tmpl._execute_print_label(
+            barcode_val=barcode_val,
+            values=merged_values,
+            unit=unit,
+            package=package,
+            lot=lot,
+            move_line=move_line,
+            product=product,
+            copies=copies,
+            qty=qty if has_qty else False,
+            print_qty=float(qty) if has_qty else 0.0,
+            reprint_note=reprint_note,
+            allow_reprint=allow_reprint,
         )
-        lots = self.env['stock.lot'].search(
-            [('name', 'ilike', term)], limit=limit,
-        )
-        product_lines = [{
-            'kind': 'product',
-            'product_id': product.id,
-            'product_code': product.default_code or '',
-            'product_name': product.name or '',
-            'material_specification': product.material_specification or '',
-            'tracking': product.tracking,
-            'uom': product.uom_id.name or '',
-            'lot_id': False,
-            'lot_name': '',
-            'on_hand': False,
-        } for product in products]
-        lot_lines = [{
-            'kind': 'lot',
-            'product_id': lot.product_id.id,
-            'product_code': lot.product_id.default_code or '',
-            'product_name': lot.product_id.name or '',
-            'material_specification': lot.product_id.material_specification or '',
-            'tracking': lot.product_id.tracking,
-            'uom': lot.product_id.uom_id.name or '',
-            'lot_id': lot.id,
-            'lot_name': lot.name or '',
-            'on_hand': lot.product_qty,
-        } for lot in lots]
-        return {'products': product_lines, 'lots': lot_lines}
-
-    @api.model
-    def action_pda_recent_prints(self, limit=5):
-        """PDA RPC: the current user's last printed labels for quick reprint.
-
-        :param limit: number of history rows (default 5)
-        :return: list of print log dicts (barcode, qty, copies, template, records)
-        """
-        try:
-            limit_int = max(1, int(limit))
-        except (TypeError, ValueError):
-            limit_int = 5
-        logs = self.env['mes.label.print.log'].search([
-            ('state', '=', 'printed'),
-            ('printed_by', '=', self.env.user.id),
-        ], order='printed_at desc, id desc', limit=limit_int)
-        return [{
-            'log_id': log.id,
-            'barcode_val': log.barcode_val,
-            'scene': log.scene,
-            'engine': log.engine,
-            'qty': log.qty,
-            'copies': log.copies,
-            'is_reprint': log.is_reprint,
-            'printed_at': fields.Datetime.to_string(log.printed_at) if log.printed_at else '',
-            'template_id': log.template_id.id,
-            'template_name': log.template_id.name,
-            'unit_id': log.unit_id.id or False,
-            'package_id': log.package_id.id or False,
-            'lot_id': log.lot_id.id or False,
-        } for log in logs]
 
     @api.model
     def action_pda_print_label(
@@ -674,69 +645,575 @@ class MesLabelTemplate(models.Model):
         product_id=False,
         partner_id=False,
         engine=False,
-        template_id=False,
-        qty=False,
         copies=1,
+        qty=None,
+        move_line_id=False,
     ):
-        """PDA RPC entry point: resolve template and return raw ZPL/CPCL/TSPL
-        command payload for Bluetooth printing.
-
-        The template is auto-matched (product-specific > scene default, CPCL/
-        TSPL first) unless ``template_id`` or an explicit ``engine`` forces a
-        choice. ``qty`` is rendered into the {{ qty }} template variable and
-        logged together with ``copies`` (both editable on the PDA screen so a
-        reprint can change the printed quantity without touching the copies).
-        """
-        try:
-            copies_int = int(copies)
-        except (TypeError, ValueError):
-            copies_int = 1
-        if copies_int < 1:
-            raise UserError(_('The number of label copies must be a positive integer.'))
-
-        unit = self.env['mes.unit'].browse(unit_id) if unit_id else False
-        package = self.env['mes.package'].browse(package_id) if package_id else False
-        lot = self.env['stock.lot'].browse(lot_id) if lot_id else False
-        product = (
-            self.env['product.product'].browse(product_id) if product_id
-            else (unit.product_id if unit else (package.product_id if package else (lot.product_id if lot else False)))
-        )
-        partner = self.env['res.partner'].browse(partner_id) if partner_id else False
-
-        if template_id:
-            tmpl = self.env['mes.label.template'].browse(int(template_id)).exists()
-            if not tmpl or not tmpl.active:
-                raise UserError(_('The selected label template no longer exists or is archived.'))
-            if tmpl.engine not in RAW_ENGINES:
-                raise UserError(_(
-                    'Template %(name)s uses the %(engine)s engine which cannot print over '
-                    'Bluetooth; pick a CPCL / TSPL / ZPL template instead.',
-                    name=tmpl.name,
-                    engine=tmpl.engine,
-                ))
-        else:
-            tmpl = self._pda_resolve_template(
-                scene=scene,
-                product=product,
-                engine=engine,
-            )
-            if not tmpl:
-                raise UserError(_(
-                    'No Bluetooth-ready (CPCL / TSPL / ZPL) label template found for scene '
-                    '%(scene)s. Maintain one in Label Templates or switch the engine with the '
-                    'gear icon.',
-                    scene=scene,
-                ))
-        res = tmpl.action_print_label(
+        """PDA RPC entry point: resolve template and return raw ZPL/CPCL/TSPL command payload for Bluetooth printing."""
+        return self._pda_print_label_internal(
+            scene=scene,
             barcode_val=barcode_val,
             values=values,
-            unit=unit,
-            package=package,
-            lot=lot,
+            unit_id=unit_id,
+            package_id=package_id,
+            lot_id=lot_id,
+            product_id=product_id,
+            partner_id=partner_id,
+            move_line_id=move_line_id,
+            engine=engine,
+            copies=copies,
             qty=qty,
-            copies=copies_int,
+            allow_reprint=False,
         )
-        res['scene'] = tmpl.scene
-        res['template_id'] = tmpl.id
-        res['template_name'] = tmpl.name
-        return res
+
+    # ------------------------------------------------------------------
+    # PDA Workshop Label Printing (Finished Goods Receipt & Raw Material)
+    # ------------------------------------------------------------------
+
+    def _get_pda_workshop_context(self, picking_type_id=False):
+        user = self.env.user
+        company = self.env.company
+        bound_types = user.mes_workshop_picking_type_ids.filtered(
+            lambda pt: pt.active and (not pt.company_id or pt.company_id == company)
+        ).sorted(key=lambda pt: (pt.sequence, pt.id))
+
+        requested_id = int(picking_type_id) if picking_type_id else 0
+        if bound_types:
+            scope_mode = 'single' if len(bound_types) == 1 else 'multi'
+            allowed_types = bound_types
+            selected_type = (
+                allowed_types.filtered(lambda pt: pt.id == requested_id)[:1]
+                if requested_id
+                else self.env['stock.picking.type']
+            )
+            if not selected_type:
+                selected_type = allowed_types[:1]
+        else:
+            scope_mode = 'all'
+            allowed_types = self.env['stock.picking.type'].search(
+                [
+                    ('company_id', 'in', [company.id, False]),
+                    ('code', 'in', ('mrp_operation', 'internal', 'incoming')),
+                ],
+                order='sequence, id',
+            )
+            selected_type = (
+                allowed_types.filtered(lambda pt: pt.id == requested_id)[:1]
+                if requested_id
+                else self.env['stock.picking.type']
+            )
+
+        ctx = {
+            'user_id': user.id,
+            'user_name': user.name or '',
+            'scope_mode': scope_mode,
+            'selected_picking_type_id': selected_type.id if selected_type else 0,
+            'selected_picking_type_name': selected_type.display_name if selected_type else '',
+            'picking_types': [
+                {
+                    'id': pt.id,
+                    'name': pt.name or '',
+                    'display_name': pt.display_name or pt.name or '',
+                    'code': pt.code or '',
+                    'warehouse_name': pt.warehouse_id.name or '',
+                }
+                for pt in allowed_types
+            ],
+        }
+        return ctx, selected_type, bound_types
+
+    def _get_workshop_location_ids(self, picking_type):
+        if not picking_type:
+            return []
+        locs = self.env['stock.location']
+        if picking_type.code == 'mrp_operation':
+            if picking_type.default_location_src_id and picking_type.default_location_src_id.usage == 'internal':
+                locs |= picking_type.default_location_src_id
+            elif picking_type.warehouse_id.pbm_loc_id and picking_type.warehouse_id.pbm_loc_id.usage == 'internal':
+                locs |= picking_type.warehouse_id.pbm_loc_id
+        else:
+            if picking_type.default_location_dest_id and picking_type.default_location_dest_id.usage == 'internal':
+                locs |= picking_type.default_location_dest_id
+            elif picking_type.default_location_src_id and picking_type.default_location_src_id.usage == 'internal':
+                locs |= picking_type.default_location_src_id
+        if not locs and picking_type.warehouse_id.lot_stock_id:
+            locs |= picking_type.warehouse_id.lot_stock_id
+        return locs.ids
+
+    def _move_line_matches_picking_types(self, line, picking_types):
+        pt_ids = set(picking_types.ids)
+        candidates = [
+            line.picking_id.picking_type_id.id,
+            line.move_id.picking_type_id.id,
+            line.move_id.production_id.picking_type_id.id,
+            line.move_id.production_id.bom_id.picking_type_id.id,
+        ]
+        for orig_mo in line.move_id.move_orig_ids.production_id:
+            candidates.append(orig_mo.picking_type_id.id)
+            candidates.append(orig_mo.bom_id.picking_type_id.id)
+        return any(cid in pt_ids for cid in candidates if cid)
+
+    def _build_fg_receipt_domain(self, selected_type, search='', include_printed=False):
+        domain = (
+            Domain('company_id', '=', self.env.company.id)
+            & Domain('state', '=', 'done')
+            & Domain('quantity', '>', 0)
+            & Domain('location_dest_id.usage', '=', 'internal')
+            & Domain('move_id.raw_material_production_id', '=', False)
+        )
+        if selected_type:
+            pt_id = selected_type.id
+            domain &= (
+                Domain('picking_id.picking_type_id', '=', pt_id)
+                | Domain('move_id.picking_type_id', '=', pt_id)
+                | Domain('move_id.production_id.picking_type_id', '=', pt_id)
+                | Domain('move_id.production_id.bom_id.picking_type_id', '=', pt_id)
+                | Domain('move_id.move_orig_ids.production_id.picking_type_id', '=', pt_id)
+                | Domain('move_id.move_orig_ids.production_id.bom_id.picking_type_id', '=', pt_id)
+            )
+        else:
+            domain &= (
+                Domain('move_id.production_id', '!=', False)
+                | Domain('move_id.move_orig_ids.production_id', '!=', False)
+                | Domain('picking_id.picking_type_id.code', '=', 'incoming')
+            )
+
+        clean_search = (search or '').strip()
+        if not include_printed and not clean_search:
+            domain &= Domain('mes_label_print_count', '=', 0)
+        if clean_search:
+            domain &= (
+                Domain('reference', 'ilike', clean_search)
+                | Domain('picking_id.name', 'ilike', clean_search)
+                | Domain('move_id.production_id.name', 'ilike', clean_search)
+                | Domain('product_id.name', 'ilike', clean_search)
+                | Domain('product_id.default_code', 'ilike', clean_search)
+                | Domain('product_id.barcode', 'ilike', clean_search)
+                | Domain('lot_id.name', 'ilike', clean_search)
+                | Domain('lot_name', 'ilike', clean_search)
+            )
+        return domain
+
+    @api.model
+    def action_pda_get_fg_receipt_lines(self, picking_type_id=False, search='', include_printed=False, limit=50):
+        """Return finished goods / production receipt stock.move.line records for PDA label printing."""
+        workshop_ctx, selected_type, _bound = self._get_pda_workshop_context(picking_type_id)
+        safe_limit = min(max(int(limit or 50), 1), 200)
+        domain = self._build_fg_receipt_domain(
+            selected_type=selected_type,
+            search=search,
+            include_printed=bool(include_printed),
+        )
+        lines = self.env['stock.move.line'].search(domain, order='date desc, id desc', limit=safe_limit)
+        items = []
+        for line in lines:
+            mo = line.move_id.production_id or line.move_id.move_orig_ids.production_id[:1]
+            picking = line.picking_id
+            doc_name = picking.name if picking else (mo.name if mo else (line.reference or ''))
+            pt = (
+                (mo.picking_type_id if mo else False)
+                or (picking.picking_type_id if picking else False)
+                or line.picking_type_id
+            )
+            lot_name = line.lot_id.name if line.lot_id else (line.lot_name or '')
+            barcode_val = (
+                lot_name
+                or line.product_id.barcode
+                or line.product_id.default_code
+                or doc_name
+            )
+            items.append({
+                'move_line_id': line.id,
+                'doc_name': doc_name,
+                'mo_name': mo.name if mo else '',
+                'picking_name': picking.name if picking else '',
+                'picking_type_id': pt.id if pt else 0,
+                'picking_type_name': pt.display_name if pt else '',
+                'product_id': line.product_id.id,
+                'product_name': line.product_id.name or '',
+                'product_code': line.product_id.default_code or '',
+                'product_barcode': line.product_id.barcode or '',
+                'lot_id': line.lot_id.id if line.lot_id else 0,
+                'lot_name': lot_name,
+                'barcode_val': barcode_val,
+                'quantity': line.quantity,
+                'qty_display': _format_label_qty(line.quantity),
+                'uom_name': line.product_uom_id.name or line.product_id.uom_id.name or '',
+                'date': fields.Datetime.to_string(line.date) if line.date else '',
+                'print_count': line.mes_label_print_count,
+            })
+        return {
+            'workshop': workshop_ctx,
+            'lines': items,
+        }
+
+    @api.model
+    def action_pda_print_fg_receipt_label(self, move_line_id, copies=1, engine=False):
+        """Print Bluetooth label for a finished goods receipt move line without modifying inventory."""
+        line = self.env['stock.move.line'].browse(int(move_line_id or 0))
+        if not line.exists():
+            raise UserError(_('Stock move line not found.'))
+        if line.company_id and line.company_id != self.env.company:
+            raise AccessError(_('You cannot print labels for another company.'))
+        line.check_access('read')
+
+        _workshop_ctx, _selected, bound_types = self._get_pda_workshop_context()
+        if bound_types and not self._move_line_matches_picking_types(line, bound_types):
+            raise AccessError(_('This receipt line does not belong to your assigned workshop.'))
+
+        copies = int(copies or 1)
+        if copies < 1 or copies > MAX_PDA_COPIES:
+            raise UserError(_('Copies must be between 1 and %s.', MAX_PDA_COPIES))
+
+        mo = line.move_id.production_id or line.move_id.move_orig_ids.production_id[:1]
+        picking = line.picking_id
+        doc_name = picking.name if picking else (mo.name if mo else (line.reference or ''))
+        pt = (
+            (mo.picking_type_id if mo else False)
+            or (picking.picking_type_id if picking else False)
+            or line.picking_type_id
+        )
+        lot_name = line.lot_id.name if line.lot_id else (line.lot_name or '')
+        barcode_val = (
+            lot_name
+            or line.product_id.barcode
+            or line.product_id.default_code
+            or doc_name
+        )
+        qty_str = _format_label_qty(line.quantity)
+        values = {
+            'product_code': line.product_id.default_code or '',
+            'product_name': line.product_id.name or '',
+            'product_barcode': line.product_id.barcode or '',
+            'lot_name': lot_name,
+            'mo_name': mo.name if mo else '',
+            'picking_name': picking.name if picking else '',
+            'doc_name': doc_name,
+            'workshop_name': pt.display_name if pt else '',
+            'uom_name': line.product_uom_id.name or line.product_id.uom_id.name or '',
+            'qty': qty_str,
+            'print_qty': qty_str,
+            'copies': str(copies),
+        }
+        result = self._pda_print_label_internal(
+            scene='lot',
+            barcode_val=barcode_val,
+            values=values,
+            lot_id=line.lot_id.id if line.lot_id else False,
+            product_id=line.product_id.id,
+            move_line_id=line.id,
+            engine=engine,
+            copies=copies,
+            qty=line.quantity,
+            allow_reprint=True,
+        )
+
+        # Shopfloor operators may only have read access on done stock.move.line records;
+        # use minimal sudo strictly to increment the print counter without touching stock.
+        new_count = line.mes_label_print_count + 1
+        line.sudo().write({'mes_label_print_count': new_count})
+
+        result.update({
+            'move_line_id': line.id,
+            'print_count': new_count,
+            'doc_name': doc_name,
+            'product_name': line.product_id.name or '',
+            'lot_name': lot_name,
+        })
+        return result
+
+    def _build_raw_issue_domain(self, selected_type, workshop_loc_ids, search=''):
+        domain = (
+            Domain('company_id', '=', self.env.company.id)
+            & Domain('state', '=', 'done')
+            & Domain('quantity', '>', 0)
+            & Domain('move_id.production_id', '=', False)
+            & (
+                Domain('picking_id.picking_type_id.code', '=', 'internal')
+                | Domain('move_id.raw_material_production_id', '!=', False)
+            )
+        )
+        if selected_type:
+            pt_id = selected_type.id
+            scope_dom = (
+                Domain('picking_id.picking_type_id', '=', pt_id)
+                | Domain('move_id.raw_material_production_id.picking_type_id', '=', pt_id)
+                | Domain('move_id.raw_material_production_id.bom_id.picking_type_id', '=', pt_id)
+            )
+            if workshop_loc_ids:
+                scope_dom |= Domain('location_dest_id', 'child_of', workshop_loc_ids)
+            domain &= scope_dom
+
+        clean_search = (search or '').strip()
+        if clean_search:
+            domain &= (
+                Domain('reference', 'ilike', clean_search)
+                | Domain('picking_id.name', 'ilike', clean_search)
+                | Domain('move_id.raw_material_production_id.name', 'ilike', clean_search)
+                | Domain('product_id.name', 'ilike', clean_search)
+                | Domain('product_id.default_code', 'ilike', clean_search)
+                | Domain('product_id.barcode', 'ilike', clean_search)
+                | Domain('lot_id.name', 'ilike', clean_search)
+                | Domain('lot_name', 'ilike', clean_search)
+            )
+        return domain
+
+    def _get_workshop_lot_qty_map(self, workshop_loc_ids, lot_ids):
+        if not lot_ids:
+            return {}
+        quant_domain = [
+            ('company_id', '=', self.env.company.id),
+            ('lot_id', 'in', list(lot_ids)),
+            ('quantity', '>', 0),
+        ]
+        if workshop_loc_ids:
+            quant_domain.append(('location_id', 'child_of', workshop_loc_ids))
+        else:
+            quant_domain.append(('location_id.usage', '=', 'internal'))
+        groups = self.env['stock.quant']._read_group(
+            quant_domain,
+            groupby=['lot_id'],
+            aggregates=['quantity:sum'],
+        )
+        return {lot.id: qty for lot, qty in groups if lot}
+
+    @api.model
+    def action_pda_get_raw_material_issues(self, picking_type_id=False, search='', limit=50):
+        """Return recent raw material issue lines scoped to the selected workshop."""
+        workshop_ctx, selected_type, _bound = self._get_pda_workshop_context(picking_type_id)
+        safe_limit = min(max(int(limit or 50), 1), 200)
+        workshop_loc_ids = self._get_workshop_location_ids(selected_type)
+        domain = self._build_raw_issue_domain(selected_type, workshop_loc_ids, search=search)
+        lines = self.env['stock.move.line'].search(domain, order='date desc, id desc', limit=safe_limit)
+
+        lot_ids = [line.lot_id.id for line in lines if line.lot_id]
+        qty_map = self._get_workshop_lot_qty_map(workshop_loc_ids, lot_ids)
+
+        items = []
+        for line in lines:
+            raw_mo = line.move_id.raw_material_production_id
+            picking = line.picking_id
+            doc_name = picking.name if picking else (raw_mo.name if raw_mo else (line.reference or ''))
+            lot_name = line.lot_id.name if line.lot_id else (line.lot_name or '')
+            workshop_qty = qty_map.get(line.lot_id.id, 0.0) if line.lot_id else 0.0
+            items.append({
+                'move_line_id': line.id,
+                'doc_name': doc_name,
+                'product_id': line.product_id.id,
+                'product_name': line.product_id.name or '',
+                'product_code': line.product_id.default_code or '',
+                'product_barcode': line.product_id.barcode or '',
+                'lot_id': line.lot_id.id if line.lot_id else 0,
+                'lot_name': lot_name,
+                'barcode_val': lot_name or line.product_id.barcode or line.product_id.default_code or doc_name,
+                'issued_qty': line.quantity,
+                'issued_qty_display': _format_label_qty(line.quantity),
+                'workshop_qty': workshop_qty,
+                'workshop_qty_display': _format_label_qty(workshop_qty),
+                'uom_name': line.product_uom_id.name or line.product_id.uom_id.name or '',
+                'location_dest_name': line.location_dest_id.display_name or '',
+                'date': fields.Datetime.to_string(line.date) if line.date else '',
+                'print_count': line.mes_label_print_count,
+            })
+        return {
+            'workshop': workshop_ctx,
+            'lines': items,
+        }
+
+    @api.model
+    def action_pda_search_raw_material_lots(self, picking_type_id=False, search='', product_id=False, limit=50):
+        """Search raw material lots ranked by: workshop stock > recent workshop issues > other history."""
+        workshop_ctx, selected_type, _bound = self._get_pda_workshop_context(picking_type_id)
+        safe_limit = min(max(int(limit or 50), 1), 200)
+        workshop_loc_ids = self._get_workshop_location_ids(selected_type)
+        clean_search = (search or '').strip()
+        target_product_id = int(product_id) if product_id else 0
+
+        lot_domain = Domain('company_id', '=', self.env.company.id)
+        if target_product_id:
+            lot_domain &= Domain('product_id', '=', target_product_id)
+        if clean_search:
+            lot_domain &= (
+                Domain('name', 'ilike', clean_search)
+                | Domain('product_id.name', 'ilike', clean_search)
+                | Domain('product_id.default_code', 'ilike', clean_search)
+                | Domain('product_id.barcode', 'ilike', clean_search)
+            )
+
+        candidate_lots = self.env['stock.lot'].search(lot_domain, order='id desc', limit=200)
+        if not candidate_lots:
+            return {
+                'workshop': workshop_ctx,
+                'products': [],
+                'lots': [],
+            }
+
+        lot_ids = candidate_lots.ids
+        qty_map = self._get_workshop_lot_qty_map(workshop_loc_ids, lot_ids)
+
+        issue_domain = (
+            self._build_raw_issue_domain(selected_type, workshop_loc_ids, search='')
+            & Domain('lot_id', 'in', lot_ids)
+        )
+        issue_lines = self.env['stock.move.line'].search(issue_domain, order='date desc, id desc', limit=400)
+        recent_issue_by_lot = {}
+        for line in issue_lines:
+            if line.lot_id and line.lot_id.id not in recent_issue_by_lot:
+                recent_issue_by_lot[line.lot_id.id] = line
+
+        # Also check general internal issues if no workshop-specific issue found for a lot
+        missing_lot_ids = [lid for lid in lot_ids if lid not in recent_issue_by_lot]
+        general_issue_by_lot = {}
+        if missing_lot_ids and selected_type:
+            gen_domain = (
+                self._build_raw_issue_domain(self.env['stock.picking.type'], [], search='')
+                & Domain('lot_id', 'in', missing_lot_ids)
+            )
+            gen_lines = self.env['stock.move.line'].search(gen_domain, order='date desc, id desc', limit=200)
+            for line in gen_lines:
+                if line.lot_id and line.lot_id.id not in general_issue_by_lot:
+                    general_issue_by_lot[line.lot_id.id] = line
+
+        ranked_rows = []
+        products_map = {}
+        for lot in candidate_lots:
+            prod = lot.product_id
+            if prod.id not in products_map:
+                products_map[prod.id] = {
+                    'id': prod.id,
+                    'name': prod.name or '',
+                    'code': prod.default_code or '',
+                }
+            workshop_qty = qty_map.get(lot.id, 0.0)
+            issue_line = recent_issue_by_lot.get(lot.id) or general_issue_by_lot.get(lot.id)
+            if workshop_qty > 0:
+                tier = 1
+                tier_label = 'workshop_stock'
+            elif lot.id in recent_issue_by_lot:
+                tier = 2
+                tier_label = 'recent_issue'
+            else:
+                tier = 3
+                tier_label = 'history'
+
+            issue_dt = issue_line.date if issue_line else False
+            issue_ts = issue_dt.timestamp() if issue_dt else 0.0
+            issue_doc = ''
+            if issue_line:
+                raw_mo = issue_line.move_id.raw_material_production_id
+                issue_doc = (
+                    issue_line.picking_id.name if issue_line.picking_id
+                    else (raw_mo.name if raw_mo else (issue_line.reference or ''))
+                )
+            issued_qty = issue_line.quantity if issue_line else 0.0
+            default_qty = workshop_qty if workshop_qty > 0 else (issued_qty if issued_qty > 0 else 1.0)
+
+            ranked_rows.append((
+                (tier, -workshop_qty, -issue_ts, -lot.id),
+                {
+                    'lot_id': lot.id,
+                    'lot_name': lot.name or '',
+                    'product_id': prod.id,
+                    'product_name': prod.name or '',
+                    'product_code': prod.default_code or '',
+                    'product_barcode': prod.barcode or '',
+                    'uom_name': prod.uom_id.name or '',
+                    'tier': tier,
+                    'tier_label': tier_label,
+                    'workshop_qty': workshop_qty,
+                    'workshop_qty_display': _format_label_qty(workshop_qty),
+                    'issued_qty': issued_qty,
+                    'issued_qty_display': _format_label_qty(issued_qty),
+                    'default_print_qty': default_qty,
+                    'default_print_qty_display': _format_label_qty(default_qty),
+                    'last_issue_doc': issue_doc,
+                    'last_issue_date': fields.Datetime.to_string(issue_dt) if issue_dt else '',
+                    'move_line_id': issue_line.id if issue_line else 0,
+                },
+            ))
+
+        ranked_rows.sort(key=lambda pair: pair[0])
+        sorted_lots = [row for _sort_key, row in ranked_rows[:safe_limit]]
+        products_list = sorted(products_map.values(), key=lambda p: (p['code'], p['name'], p['id']))
+        return {
+            'workshop': workshop_ctx,
+            'products': products_list[:30],
+            'lots': sorted_lots,
+        }
+
+    @api.model
+    def action_pda_reprint_raw_material_label(
+        self,
+        product_id,
+        lot_id=False,
+        barcode_val='',
+        print_qty=0.0,
+        copies=1,
+        move_line_id=False,
+        engine=False,
+    ):
+        """Reprint a raw material label with custom print_qty without modifying any stock move or inventory."""
+        product = self.env['product.product'].browse(int(product_id or 0))
+        if not product.exists():
+            raise UserError(_('Product not found.'))
+        qty_val = float(print_qty or 0.0)
+        if qty_val <= 0:
+            raise UserError(_('Label quantity must be greater than zero.'))
+        copies = int(copies or 1)
+        if copies < 1 or copies > MAX_PDA_COPIES:
+            raise UserError(_('Copies must be between 1 and %s.', MAX_PDA_COPIES))
+
+        lot = self.env['stock.lot'].browse(int(lot_id)) if lot_id else self.env['stock.lot']
+        if lot and not lot.exists():
+            raise UserError(_('Lot not found.'))
+        move_line = self.env['stock.move.line'].browse(int(move_line_id)) if move_line_id else self.env['stock.move.line']
+        if move_line and move_line.exists():
+            if move_line.company_id and move_line.company_id != self.env.company:
+                raise AccessError(_('You cannot reference a stock move line from another company.'))
+            move_line.check_access('read')
+        else:
+            move_line = self.env['stock.move.line']
+
+        lot_name = lot.name if lot else (move_line.lot_name if move_line else '')
+        doc_name = ''
+        if move_line:
+            raw_mo = move_line.move_id.raw_material_production_id
+            doc_name = (
+                move_line.picking_id.name if move_line.picking_id
+                else (raw_mo.name if raw_mo else (move_line.reference or ''))
+            )
+        clean_barcode = (barcode_val or '').strip() or lot_name or product.barcode or product.default_code or doc_name
+        qty_str = _format_label_qty(qty_val)
+        values = {
+            'product_code': product.default_code or '',
+            'product_name': product.name or '',
+            'product_barcode': product.barcode or '',
+            'lot_name': lot_name,
+            'picking_name': move_line.picking_id.name if move_line and move_line.picking_id else '',
+            'doc_name': doc_name,
+            'uom_name': product.uom_id.name or '',
+            'qty': qty_str,
+            'print_qty': qty_str,
+            'copies': str(copies),
+        }
+        result = self._pda_print_label_internal(
+            scene='reel',
+            fallback_scenes=('lot',),
+            barcode_val=clean_barcode,
+            values=values,
+            lot_id=lot.id if lot else False,
+            product_id=product.id,
+            move_line_id=move_line.id if move_line else False,
+            engine=engine,
+            copies=copies,
+            qty=qty_val,
+            reprint_note=_('PDA raw material reprint (label qty: %s)', qty_str),
+            allow_reprint=True,
+        )
+        result.update({
+            'product_name': product.name or '',
+            'lot_name': lot_name,
+            'print_qty': qty_val,
+            'print_qty_display': qty_str,
+        })
+        return result

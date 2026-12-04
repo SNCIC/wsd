@@ -48,7 +48,7 @@
                         <button type="button"
                                 t-attf-class="btn btn-sm flex-shrink-0 {{ this.state.activeAppId === app.id ? 'btn-light text-dark fw-bold' : 'btn-outline-light' }}"
                                 t-on-click="() => this.selectApp(app.id)">
-                            <i t-attf-class="fa {{ app.icon }} me-1" role="img" aria-hidden="true"/>
+                            <i t-if="app.icon" t-attf-class="fa {{ app.icon }} me-1" role="img" aria-hidden="true"/>
                             <t t-out="app.title"/>
                         </button>
                     </t>
@@ -70,7 +70,7 @@
                                 <button type="button"
                                         t-attf-class="o_mes_pda_tile card w-100 h-100 text-start border-0 shadow-sm p-3 o_mes_pda_tile_{{ app.accent }}"
                                         t-on-click="() => this.selectApp(app.id)">
-                                    <div class="o_mes_pda_tile_icon mb-2">
+                                    <div t-if="app.icon" class="o_mes_pda_tile_icon mb-2">
                                         <i t-attf-class="fa {{ app.icon }} fa-2x" role="img" aria-hidden="true"/>
                                     </div>
                                     <div class="fw-bold fs-6 text-dark" t-out="app.title"/>

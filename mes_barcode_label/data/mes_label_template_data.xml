@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="mes_label_template_pda_fg_receipt_cpcl" model="mes.label.template">
+        <field name="name">PDA Finished Goods Receipt (CPCL)</field>
+        <field name="code">PDA-FG-RECEIPT-CPCL</field>
+        <field name="scene">lot</field>
+        <field name="engine">cpcl</field>
+        <field name="is_default">True</field>
+        <field name="enforce_unique_print">False</field>
+        <field name="label_width_mm">60.0</field>
+        <field name="label_height_mm">40.0</field>
+        <field name="zpl_body">! 0 200 200 320 {{ copies }}
+TEXT 4 0 20 16 {{ product_name }}
+TEXT 7 0 20 56 CODE: {{ product_code }}  QTY: {{ qty }} {{ uom_name }}
+TEXT 7 0 20 88 DOC: {{ doc_name }}  LOT: {{ lot_name }}
+BARCODE 128 1 1 64 20 124 {{ barcode }}
+TEXT 7 0 20 198 {{ barcode }}  {{ print_date }}
+PRINT</field>
+    </record>
+
+    <record id="mes_label_template_pda_raw_material_cpcl" model="mes.label.template">
+        <field name="name">PDA Raw Material Reprint (CPCL)</field>
+        <field name="code">PDA-RAW-MAT-CPCL</field>
+        <field name="scene">reel</field>
+        <field name="engine">cpcl</field>
+        <field name="is_default">True</field>
+        <field name="enforce_unique_print">False</field>
+        <field name="label_width_mm">60.0</field>
+        <field name="label_height_mm">40.0</field>
+        <field name="zpl_body">! 0 200 200 320 {{ copies }}
+TEXT 4 0 20 16 {{ product_name }}
+TEXT 7 0 20 56 CODE: {{ product_code }}  QTY: {{ print_qty }} {{ uom_name }}
+TEXT 7 0 20 88 LOT: {{ lot_name }}  DOC: {{ doc_name }}
+BARCODE 128 1 1 64 20 124 {{ barcode }}
+TEXT 7 0 20 198 {{ barcode }}  {{ print_date }}
+PRINT</field>
+    </record>
+</odoo>

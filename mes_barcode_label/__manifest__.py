@@ -9,13 +9,14 @@
     'data': [
         'security/ir.model.access.csv',
         'security/mes_barcode_label_rules.xml',
+        'data/mes_label_template_data.xml',
         'report/mes_label_report.xml',
         'views/mes_barcode_rule_views.xml',
         'views/mes_sn_pool_views.xml',
         'views/mes_label_template_views.xml',
         'views/mes_label_print_log_views.xml',
         'views/mes_unit_package_views.xml',
-        'views/mes_pda_print_views.xml',
+        'views/res_users_views.xml',
         'views/mes_barcode_label_menus.xml',
     ],
     'application': False,
@@ -23,9 +24,7 @@
     'license': 'LGPL-3',
     'assets': {
         'web.assets_backend': [
-            'mes_barcode_label/static/src/pda_print/**/*.js',
-            'mes_barcode_label/static/src/pda_print/**/*.scss',
-            'mes_barcode_label/static/src/pda_print/**/*.xml',
+            'mes_barcode_label/static/src/**/*',
         ],
     },
 }

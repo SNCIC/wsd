@@ -405,6 +405,7 @@ class TestMesBarcodeLabel(TransactionCase):
 
     def test_05_lot_unit_traveler_label_default_and_fallback(self):
         """Lot units default to 'traveler' scene on action_print_unit_label and fall back to 'sn' if absent."""
+        self.env['mes.label.template'].search([('scene', 'in', ('sn', 'traveler'))]).write({'active': False})
         lot_unit = self.env['mes.unit'].create({
             'sn': 'LOT-LBL-0001',
             'unit_type': 'lot',

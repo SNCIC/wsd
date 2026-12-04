@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="mes_barcode_label.PdaFgReceiptLabelApp">
+        <div class="o_mes_pda_label_page d-flex flex-column gap-3">
+            <div class="o_mes_pda_card p-3">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                    <div>
+                        <div class="fw-bold fs-5">Finished Goods Label Print</div>
+                        <div class="small text-muted">
+                            Operator: <span class="fw-semibold text-dark" t-out="this.state.workshop.user_name"/>
+                            <span class="mx-2">|</span>
+                            Workshop:
+                            <t t-if="this.state.workshop.scope_mode === 'single'">
+                                <span class="fw-semibold text-dark" t-out="this.state.workshop.selected_picking_type_name"/>
+                            </t>
+                            <t t-elif="this.state.workshop.scope_mode === 'multi'">
+                                <select class="form-select form-select-sm d-inline-block w-auto ms-1"
+                                        t-on-change="this.onWorkshopChange">
+                                    <t t-foreach="this.state.workshop.picking_types" t-as="pt" t-key="pt.id">
+                                        <option t-att-value="pt.id"
+                                                t-att-selected="pt.id === this.state.selectedPickingTypeId"
+                                                t-out="pt.display_name"/>
+                                    </t>
+                                </select>
+                            </t>
+                            <t t-else="">
+                                <select class="form-select form-select-sm d-inline-block w-auto ms-1"
+                                        t-on-change="this.onWorkshopChange">
+                                    <option value="0" t-att-selected="!this.state.selectedPickingTypeId">All Workshops</option>
+                                    <t t-foreach="this.state.workshop.picking_types" t-as="pt" t-key="pt.id">
+                                        <option t-att-value="pt.id"
+                                                t-att-selected="pt.id === this.state.selectedPickingTypeId"
+                                                t-out="pt.display_name"/>
+                                    </t>
+                                </select>
+                            </t>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <button type="button"
+                                t-attf-class="btn btn-sm {{ this.state.includePrinted ? 'btn-warning fw-bold' : 'btn-outline-secondary' }}"
+                                t-on-click="this.toggleIncludePrinted">
+                            <t t-if="this.state.includePrinted">Show Printed: ON</t>
+                            <t t-else="">Show Printed</t>
+                        </button>
+                        <button type="button"
+                                class="btn btn-sm btn-outline-primary"
+                                t-att-disabled="this.state.loading"
+                                t-on-click="this.loadLines">
+                            Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <input type="text"
+                           class="form-control"
+                           placeholder="Search order no., product, lot, or barcode (includes printed)"
+                           t-att-value="this.state.search"
+                           t-on-input="this.onSearchInput"
+                           t-on-keydown="this.onSearchKeydown"/>
+                    <button type="button"
+                            class="btn btn-primary"
+                            t-att-disabled="this.state.loading"
+                            t-on-click="this.loadLines">
+                        Search
+                    </button>
+                    <button t-if="this.state.search"
+                            type="button"
+                            class="btn btn-outline-secondary"
+                            t-on-click="this.clearSearch">
+                        Clear
+                    </button>
+                </div>
+            </div>
+
+            <div t-if="this.state.bannerStatus !== 'idle'"
+                 t-attf-class="o_mes_pda_banner o_mes_pda_banner_{{ this.state.bannerStatus }}">
+                <div class="fw-bold" t-out="this.state.bannerTitle"/>
+                <div class="small mt-1" t-out="this.state.bannerDetail"/>
+            </div>
+
+            <div t-if="this.state.loading" class="o_mes_pda_card p-4 text-center text-muted">
+                Loading finished goods receipt lines...
+            </div>
+            <div t-elif="!this.state.lines.length" class="o_mes_pda_card p-4 text-center text-muted">
+                No matching finished goods receipt lines found.
+            </div>
+            <div t-else="" class="d-flex flex-column gap-2">
+                <t t-foreach="this.state.lines" t-as="line" t-key="line.move_line_id">
+                    <div class="o_mes_pda_label_card p-3">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                            <div class="fw-bold text-dark">
+                                <span t-out="line.doc_name"/>
+                                <span t-if="line.picking_type_name" class="small fw-normal text-muted ms-2" t-out="line.picking_type_name"/>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <span t-if="line.print_count > 0" class="o_mes_pda_label_tag o_mes_pda_label_tag_printed">
+                                    Printed <t t-out="line.print_count"/> time(s)
+                                </span>
+                                <span class="small text-muted" t-out="line.date"/>
+                            </div>
+                        </div>
+
+                        <div class="row g-2 small mb-3">
+                            <div class="col-12 col-md-6">
+                                <span class="text-muted">Product: </span>
+                                <span class="fw-semibold text-dark" t-out="line.product_name"/>
+                                <span t-if="line.product_code" class="text-muted ms-1">[<t t-out="line.product_code"/>]</span>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <span class="text-muted">Lot: </span>
+                                <span class="fw-semibold text-dark" t-out="line.lot_name or '-'"/>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <span class="text-muted">Qty: </span>
+                                <span class="fw-bold text-dark" t-out="line.qty_display"/>
+                                <span class="text-muted ms-1" t-out="line.uom_name"/>
+                            </div>
+                            <div t-if="line.product_barcode" class="col-12">
+                                <span class="text-muted">Barcode: </span>
+                                <span class="text-dark" t-out="line.product_barcode"/>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="small text-muted">Copies</span>
+                                <div class="o_mes_pda_label_stepper">
+                                    <button type="button"
+                                            class="o_mes_pda_label_stepper_btn"
+                                            t-on-click="() => this.adjustCopies(line.move_line_id, -1)">
+                                        -
+                                    </button>
+                                    <span class="o_mes_pda_label_stepper_val" t-out="this.getCopies(line.move_line_id)"/>
+                                    <button type="button"
+                                            class="o_mes_pda_label_stepper_btn"
+                                            t-on-click="() => this.adjustCopies(line.move_line_id, 1)">
+                                        +
+                                    </button>
+                                </div>
+                            </div>
+
+                            <button type="button"
+                                    t-attf-class="btn o_mes_pda_btn_lg px-4 {{ line.print_count > 0 ? 'btn-warning' : 'btn-primary' }}"
+                                    t-att-disabled="this.state.printingLineId === line.move_line_id"
+                                    t-on-click="() => this.printLine(line)">
+                                <t t-if="this.state.printingLineId === line.move_line_id">Printing...</t>
+                                <t t-elif="line.print_count > 0">Reprint</t>
+                                <t t-else="">Print Label</t>
+                            </button>
+                        </div>
+                    </div>
+                </t>
+            </div>
+        </div>
+    </t>
+</templates>
