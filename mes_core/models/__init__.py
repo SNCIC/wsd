@@ -7,6 +7,7 @@ from . import product_product
 from . import mrp_workcenter
 from . import mrp_production
 from . import mes_route
+from . import mes_node_rate
 from . import mes_unit
 from . import mes_code_binding_log
 from . import mes_test

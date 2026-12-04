@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_node_rate_view_search" model="ir.ui.view">
+        <field name="name">mes.node.rate.search</field>
+        <field name="model">mes.node.rate</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="node_id"/>
+                <field name="route_id"/>
+                <field name="date_start"/>
+                <filter name="filter_current" string="Current"
+                        domain="[('validity_state', '=', 'current')]"/>
+                <filter name="filter_future" string="Scheduled"
+                        domain="[('validity_state', '=', 'future')]"/>
+                <separator/>
+                <group>
+                    <filter name="group_route" string="Route"
+                            context="{'group_by': 'route_id'}"/>
+                    <filter name="group_node" string="Process Node"
+                            context="{'group_by': 'node_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="mes_node_rate_view_list" model="ir.ui.view">
+        <field name="name">mes.node.rate.list</field>
+        <field name="model">mes.node.rate</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="route_id" optional="show"/>
+                <field name="node_id" readonly="1"/>
+                <field name="price"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="validity_state" widget="badge"
+                       decoration-info="validity_state == 'current'"
+                       decoration-warning="validity_state == 'future'"
+                       decoration-muted="validity_state == 'expired'"/>
+                <field name="report_line_count" optional="show"/>
+                <field name="is_used" column_invisible="1"/>
+                <button name="action_open_change_wizard" type="object"
+                        string="Change Price" icon="fa-money"
+                        invisible="is_used"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mes_node_rate_view_form" model="ir.ui.view">
+        <field name="name">mes.node.rate.form</field>
+        <field name="model">mes.node.rate</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_open_change_wizard" type="object"
+                            string="Change Price" class="btn-primary"
+                            invisible="is_used"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="display_label" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="route_id" readonly="1"/>
+                            <field name="node_id" readonly="1"/>
+                            <field name="company_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="price" readonly="is_used"/>
+                            <field name="date_start" readonly="is_used"/>
+                            <field name="date_end" readonly="is_used"/>
+                            <field name="validity_state" widget="badge"/>
+                            <field name="report_line_count"/>
+                            <field name="is_used" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="mes_node_rate_action" model="ir.actions.act_window">
+        <field name="name">Piece Rate Versions</field>
+        <field name="res_model">mes.node.rate</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="mes_node_rate_view_search"/>
+        <field name="context">{'search_default_filter_current': 1}</field>
+    </record>
+
+    <menuitem id="mes_core_menu_node_rate"
+              name="Piece Rate Versions"
+              parent="mes_core_menu_config_process"
+              action="mes_node_rate_action"
+              sequence="25"/>
+</odoo>

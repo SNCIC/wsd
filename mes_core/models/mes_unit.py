@@ -150,7 +150,6 @@ class MesUnit(models.Model):
     is_frozen = fields.Boolean(
         string='Frozen',
         default=False,
-        tracking=True,
         help='Frozen units are blocked from passing any station until they are unfrozen.',
     )
     freeze_reason = fields.Char(

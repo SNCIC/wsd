@@ -730,6 +730,14 @@ class MesRouteNode(models.Model):
     )
     outgoing_edge_ids = fields.One2many('mes.route.edge', 'from_node_id', string='Outgoing Edges')
     incoming_edge_ids = fields.One2many('mes.route.edge', 'to_node_id', string='Incoming Edges')
+    node_rate_ids = fields.One2many(
+        'mes.node.rate',
+        'node_id',
+        string='Piece Rate Versions',
+        readonly=True,
+        help='History of the piece unit price of this node, one version per '
+             'effective period.',
+    )
 
     @api.model
     def _get_executed_node_ids_by_mo(self, mo_ids):
@@ -810,6 +818,7 @@ class MesRouteNode(models.Model):
                     route.display_name,
                 ))
         nodes = super().create(vals_list)
+        nodes._init_rate_versions()
         nodes.mapped('route_id')._sync_mo_wip_routing()
         return nodes
 
@@ -818,9 +827,34 @@ class MesRouteNode(models.Model):
         if not skip_lock and not (set(vals.keys()) <= _POSITION_ONLY_FIELDS):
             self._check_not_locked(_('modify'))
         res = super().write(vals)
+        if 'piece_unit_price' in vals:
+            self._sync_rate_version()
         if set(vals.keys()) & _NODE_ROUTING_FIELDS:
             self.mapped('route_id')._sync_mo_wip_routing()
         return res
+
+    def _init_rate_versions(self):
+        """Seed the piece-rate history of a new node with its current price."""
+        Rate = self.env['mes.node.rate'].sudo()
+        for node in self:
+            if not node.piece_unit_price:
+                continue
+            if Rate.search_count([('node_id', '=', node.id)]):
+                continue
+            Rate._ensure_version(node, node.piece_unit_price)
+
+    def _sync_rate_version(self):
+        """Record a price written on the node as a new rate version.
+
+        The route designer, the account import and the inline list all write
+        ``piece_unit_price``: every change opens (or reuses) the version of the
+        day, so the history follows the price without a second entry point.
+        """
+        if self.env.context.get('mes_skip_rate_version'):
+            return
+        Rate = self.env['mes.node.rate'].sudo()
+        for node in self:
+            Rate._ensure_version(node, node.piece_unit_price or 0.0)
 
     def unlink(self):
         if not (self.env.context.get('mes_skip_route_lock') or self.env.context.get('install_mode')):

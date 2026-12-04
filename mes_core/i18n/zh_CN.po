@@ -663,6 +663,7 @@ msgstr "采集未同步单品"
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__company_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_esop_step__company_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_wage_adjustment__company_id
+#: model:ir.model.fields,field_description:mes_core.field_mes_node_rate__company_id
 msgid "Company"
 msgstr "公司"
 
@@ -976,6 +977,7 @@ msgstr "有向边（DAG）"
 #: model:ir.model.fields,field_description:mes_core.field_mrp_workcenter__display_name
 #: model:ir.model.fields,field_description:mes_core.field_product_product__display_name
 #: model:ir.model.fields,field_description:mes_core.field_product_template__display_name
+#: model:ir.model.fields,field_description:mes_core.field_mes_node_rate__display_label
 msgid "Display Name"
 msgstr "显示名称"
 
@@ -3094,6 +3096,7 @@ msgstr "优先级"
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__node_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_wage_report__node_id
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_wage_report_view_search
+#: model:ir.model.fields,field_description:mes_core.field_mes_node_rate__node_id
 msgid "Process Node"
 msgstr "工序节点"
 
@@ -3505,6 +3508,7 @@ msgstr "根本原因分析"
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_edge__route_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_node__route_id
+#: model:ir.model.fields,field_description:mes_core.field_mes_node_rate__route_id
 msgid "Route"
 msgstr "工艺路线"
 
@@ -6073,6 +6077,7 @@ msgstr "调整日期"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_wage_adjustment__note
+#: model:ir.model.fields,field_description:mes_core.field_mes_node_rate_change_wizard__note
 msgid "Reason"
 msgstr "调整原因"
 
@@ -6301,3 +6306,174 @@ msgstr "追溯单品"
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_search
 msgid "Package"
 msgstr "包装"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_node_rate__price
+msgid "Price per Unit"
+msgstr "单价"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_node_rate__date_start
+msgid "Effective From"
+msgstr "生效日期"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_node_rate__date_end
+msgid "Effective To"
+msgstr "失效日期"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_node_rate__validity_state
+msgid "Validity"
+msgstr "有效状态"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_node_rate__report_line_count
+msgid "Work Report Lines"
+msgstr "报工明细行"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_node_rate__is_used
+msgid "Used"
+msgstr "已使用"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_work_report_line__node_rate_id
+msgid "Piece Rate Version"
+msgstr "计件单价版本"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_route_node__node_rate_ids
+#: model:ir.ui.menu,name:mes_core.mes_core_menu_node_rate
+#: model:ir.actions.act_window,name:mes_core.mes_node_rate_action
+msgid "Piece Rate Versions"
+msgstr "计件单价版本"
+
+#. module: mes_core
+#: model:ir.model,name:mes_core.model_mes_node_rate
+msgid "MES Process Node Piece Rate Version"
+msgstr "MES 工序节点计件单价版本"
+
+#. module: mes_core
+#: model:ir.model,name:mes_core.model_mes_node_rate_change_wizard
+msgid "Change Process Node Piece Rate Price"
+msgstr "调整工序节点计件单价"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_node_rate_change_wizard__rate_id
+msgid "Current Version"
+msgstr "当前版本"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_node_rate_change_wizard__price
+msgid "New Price"
+msgstr "新单价"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_node_rate_change_wizard__current_price
+msgid "Current Price"
+msgstr "当前单价"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_node_rate__price
+msgid "Amount paid to the crew for one OK unit of this node. A rate is a version valid for a period: a change opens a new version instead of rewriting history, and work report lines store a price snapshot."
+msgstr "班组每完成一个合格品在该节点获得的金额。单价按有效期分版本：调价会新增版本而不是改写历史，报工明细行保存单价快照。"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_node_rate__date_start
+msgid "First business day this version prices. A work report resolves the version whose period contains its business date."
+msgstr "该版本开始计价的第一个业务日。报工按其业务日期匹配所属期间的版本。"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_node_rate__date_end
+msgid "Last business day this version prices (inclusive). Leave it empty for a version that stays valid until a newer one starts."
+msgstr "该版本计价的最后一个业务日（含当天）。留空表示一直有效，直到有更新的版本开始。"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_node_rate__validity_state
+msgid "Where the version stands against today, independent of the business date a work report resolves."
+msgstr "该版本相对今天的状态，与报工解析时使用的业务日期无关。"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_node_rate__report_line_count
+msgid "Work report lines priced by this version. A used version keeps its price: open a new version to change it."
+msgstr "由该版本计价的报工明细行数量。已使用的版本保留原单价：如需调整请新增版本。"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_work_report_line__node_rate_id
+msgid "Version that priced this line: a used version keeps its price."
+msgstr "为该行计价的单价版本：已使用的版本保留其单价。"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_route_node__node_rate_ids
+msgid "History of the piece unit price of this node, one version per effective period."
+msgstr "该节点计件单价的历史，每个有效期一个版本。"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_node_rate_change_wizard__price
+msgid "Price per OK unit from the effective date on. The current version is closed the day before, so the periods already paid keep their price."
+msgstr "从生效日期起的合格品单价。当前版本会提前一天截止，已支付期间保持原单价。"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_node_rate_change_wizard__date_start
+msgid "First business day the new price applies to."
+msgstr "新单价开始适用的第一个业务日。"
+
+#. module: mes_core
+#: code:addons/mes_core/models/mes_node_rate.py:100
+msgid "A piece rate version already starts on this date for this process node."
+msgstr "该工序节点在此日期已存在计件单价版本。"
+
+#. module: mes_core
+#: code:addons/mes_core/models/mes_node_rate.py:105
+msgid "The piece rate price must be greater than zero."
+msgstr "计件单价必须大于零。"
+
+#. module: mes_core
+#: code:addons/mes_core/models/mes_node_rate.py:109
+msgid "The end date of the piece rate cannot be before its start date."
+msgstr "计件单价的失效日期不能早于生效日期。"
+
+#. module: mes_core
+#: code:addons/mes_core/models/mes_node_rate.py:125
+#, python-format
+msgid "The period %(start)s - %(end)s overlaps version %(other)s (%(other_start)s - %(other_end)s) of the same process node."
+msgstr "期间 %(start)s - %(end)s 与同一工序节点的版本 %(other)s（%(other_start)s - %(other_end)s）重叠。"
+
+#. module: mes_core
+#: code:addons/mes_core/models/mes_node_rate.py:129
+msgid "open"
+msgstr "未结束"
+
+#. module: mes_core
+#: code:addons/mes_core/models/mes_node_rate.py:205
+#, python-format
+msgid "Piece rate %(rate)s already priced work reports: its price is frozen. Use \"Change Price\" to open a new version from a later date."
+msgstr "计件单价 %(rate)s 已用于报工计价，单价已冻结。请使用“调价”从更晚的日期新增版本。"
+
+#. module: mes_core
+#: code:addons/mes_core/models/mes_node_rate.py:338
+#: code:addons/mes_core/wizard/mes_node_rate_change_wizard.py:61
+msgid "Select the date the new price starts on."
+msgstr "请选择新单价的生效日期。"
+
+#. module: mes_core
+#: code:addons/mes_core/models/mes_node_rate.py:341
+#, python-format
+msgid "The new price must start after %(start)s, the start of the current version."
+msgstr "新单价必须晚于当前版本的生效日期 %(start)s。"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_node_rate_view_list
+msgid "Change Price"
+msgstr "调价"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_node_rate_view_search
+msgid "Scheduled"
+msgstr "未生效"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_node_rate_view_search
+msgid "Current"
+msgstr "当前"

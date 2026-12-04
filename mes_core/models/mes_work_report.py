@@ -292,13 +292,31 @@ class MesWorkReport(models.Model):
         # confirm() re-allocates once the operator enters quantities)
         self._allocate_team_lines()
 
+    def _piece_rate_date(self):
+        """Business date that resolves the piece rate version of the report."""
+        self.ensure_one()
+        if self.start_time:
+            return fields.Date.context_today(self, self.start_time)
+        return fields.Date.context_today(self)
+
+    def _piece_rate(self):
+        """Piece rate version in force on the business date of the report."""
+        self.ensure_one()
+        if not self.node_id:
+            return self.env['mes.node.rate']
+        return self.env['mes.node.rate'].sudo()._rate_for(
+            self.node_id, self._piece_rate_date())
+
     def _team_member_line_vals(self, members):
         """One operator line dict per active team member: the team is the
         template, so weight / weight_fixed are copied as-is and the piece
-        unit price defaults from the process node (rework reports start at
-        0.0: no piece-rate on a rework)."""
-        factor = 0.0 if self.report_type == 'rework' else 1.0
-        unit_price = 0.0 if self.report_type == 'rework' else (self.node_id.piece_unit_price or 0.0)
+        unit price defaults from the rate version in force on the report date
+        (rework reports start at 0.0: no piece-rate on a rework)."""
+        rework = self.report_type == 'rework'
+        factor = 0.0 if rework else 1.0
+        rate = self.env['mes.node.rate'].browse() if rework else self._piece_rate()
+        unit_price = 0.0 if rework else (
+            rate.price if rate else (self.node_id.piece_unit_price or 0.0))
         return [
             {
                 'employee_id': member.employee_id.id,
@@ -307,6 +325,7 @@ class MesWorkReport(models.Model):
                 'work_hours': self.machine_hours or 0.0,
                 'piece_rate_factor': factor,
                 'piece_unit_price': unit_price,
+                'node_rate_id': rate.id if rate else False,
             }
             for member in members
         ]
@@ -634,7 +653,17 @@ class MesWorkReportLine(models.Model):
         string='Unit Price',
         digits='Product Price',
         default=0.0,
-        help='Piece-rate unit price defaulted from the process node of the work report.',
+        help='Piece-rate unit price defaulted from the rate version of the '
+             'process node in force on the report date.',
+    )
+    node_rate_id = fields.Many2one(
+        'mes.node.rate',
+        string='Piece Rate Version',
+        readonly=True,
+        index=True,
+        ondelete='set null',
+        copy=False,
+        help='Version that priced this line: a used version keeps its price.',
     )
     piece_amount = fields.Float(
         string='Piece Amount',
@@ -671,10 +700,15 @@ class MesWorkReportLine(models.Model):
 
     @api.onchange('report_id')
     def _onchange_report_id(self):
-        """Default the line unit price from the report's process node when added manually."""
+        """Default the line unit price from the rate version of the report's
+        process node when the line is added manually."""
         for line in self:
-            if line.report_id and line.report_id.node_id:
-                line.piece_unit_price = line.report_id.node_id.piece_unit_price
+            if not (line.report_id and line.report_id.node_id):
+                continue
+            rate = line.report_id._piece_rate()
+            line.node_rate_id = rate
+            line.piece_unit_price = rate.price if rate else (
+                line.report_id.node_id.piece_unit_price or 0.0)
 
 
 class MesDowntimeLog(models.Model):
