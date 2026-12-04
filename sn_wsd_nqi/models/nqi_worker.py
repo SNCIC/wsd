@@ -17,11 +17,13 @@ write failing there would be swallowed by the guard and fail again on
 the next statement of the transaction, outside any guard.
 """
 import hashlib
+import json
 import logging
 
 from odoo import _, api, fields, models
 
-from .nqi_generation import DATETIME_FORMAT, _enqueue_birth, _fmt
+from .nqi_generation import (
+    DATETIME_FORMAT, _birth_company_id, _enqueue_birth, _fmt)
 
 _logger = logging.getLogger(__name__)
 
@@ -29,9 +31,9 @@ LOCK_ENRICH = 'nqi_enrich'
 LOCK_TESTS = 'nqi_test_results'
 LOCK_QUEUE = 'nqi_birth_queue'
 BIRTH_SOURCES = (
-    'sn.wsd.serial.operation.history',
-    'sn.wsd.serial.binding',
-    'sn.wsd.meter.component.binding',
+    'mes.pass.log',
+    'mes.unit.component',
+    'mes.code.binding.log',
 )
 BATCH_SIZE = 500
 QUEUE_MAX_FAILURES = 5
@@ -54,6 +56,26 @@ def _nqi_to_text(value):
     if isinstance(value, float):
         return '%.10g' % value
     return str(value)
+
+
+def _nqi_field_value(field, value):
+    """Adapt a source value to the type of the mapped target column.
+
+    Mirror columns are text, but a mapping may point at any column of
+    the mirror model. An id/number column must receive the number
+    itself: the ORM silently drops a plain string on such a column to
+    NULL (the row then dies on the NOT NULL/FK constraint instead of
+    carrying the value). A value that does not fit the column is kept
+    as is, so the refused write skips that row under the guard rather
+    than silently corrupting it.
+    """
+    if field.type in ('many2one', 'many2one_reference', 'integer'):
+        text = _nqi_to_text(value)
+        try:
+            return int(text)
+        except ValueError:
+            return value
+    return _nqi_to_text(value)
 
 
 def _failed(result):
@@ -190,19 +212,21 @@ class NqiWorker(models.Model):
                              % row.source_model)
         sources = self.env[row.source_model].sudo().browse(
             row.source_ids or []).exists()
-        if row.source_model == 'sn.wsd.serial.operation.history':
+        if row.source_model == 'mes.pass.log':
             self.env['sn.wsd.nqi.fit.meter.info'].sudo(
-            )._nqi_birth_from_history(sources)
+            )._nqi_birth_from_pass_logs(sources)
             self.env['sn.wsd.nqi.fit.pcb.mounting'].sudo(
             )._nqi_birth_mounting(sources)
             self.env['sn.wsd.nqi.fit.meter.mounting'].sudo(
                 )._nqi_birth_mounting(sources)
-        elif row.source_model == 'sn.wsd.serial.binding':
+        elif row.source_model == 'mes.unit.component':
             self.env['sn.wsd.nqi.fit.pcb.serial.bind'].sudo(
-            )._nqi_birth_from_bindings(sources)
-        elif row.source_model == 'sn.wsd.meter.component.binding':
+            )._nqi_birth_from_components(sources)
             self.env['sn.wsd.nqi.fit.component.bind'].sudo(
                 )._nqi_birth_from_component_bindings(sources)
+        elif row.source_model == 'mes.code.binding.log':
+            self.env['sn.wsd.nqi.fit.meter.info'].sudo(
+            )._nqi_birth_from_nameplate_logs(sources)
 
     @api.model
     def run_backfill(self, source_models=None, from_id=0, to_id=None,
@@ -226,7 +250,8 @@ class NqiWorker(models.Model):
                     break
                 _enqueue_birth(
                     self.env.cr, self.env.uid,
-                    batch[0].company_id.id, model_name, batch.ids)
+                    _birth_company_id(model_name, batch), model_name,
+                    batch.ids)
                 total += len(batch)
                 last = max(batch.ids)
                 if len(batch) < chunk:
@@ -268,43 +293,36 @@ class NqiWorker(models.Model):
         return _('Enriched %(count)s asset rows', count=total)
 
     def _enrich_asset_row(self, row):
-        record = row.operation_history_id.sudo()
+        record = row.pass_log_id.sudo()
         values = {}
         if record:
-            sn = record.serial_identity_id
-            # the nameplate mapping binds the nameplate SN *to* the
-            # machine SN, so look the machine up on the bound side
-            if sn and not row.barcode:
-                binding = self.env['sn.wsd.serial.binding'].sudo().search([
-                    ('bound_serial_identity_id', '=', sn.id),
-                    ('binding_type', '=', 'nameplate'),
-                ], order='is_current desc, binding_date desc, id desc',
-                    limit=1)
-                if binding:
-                    values['barcode'] = binding.serial_identity_id.name
-            if not row.test_date and record.out_date:
-                values['test_date'] = record.out_date.strftime(
+            unit = record.unit_id
+            # the nameplate SN is bound to the unit itself
+            # (mes.unit.external_sn / bind_nameplate audit log)
+            if unit and not row.barcode and unit.external_sn:
+                values['barcode'] = unit.external_sn
+            if not row.test_date and record.pass_time:
+                values['test_date'] = record.pass_time.strftime(
                     DATETIME_FORMAT.split(' ')[0])
             if not row.conc_code:
                 values['conc_code'] = (
-                    '1' if record.result == 'ok'
-                    else '2' if record.result == 'ng' else '3')
+                    '1' if record.result == 'pass'
+                    else '2' if record.result == 'fail' else '3')
         if not row.make_plan_no and record:
-            plan_code = self._resolve_plan_code(record.mes_order_id)
+            plan_code = self._resolve_plan_code(record.mo_id)
             if plan_code:
                 values['make_plan_no'] = plan_code
         if values:
             row.write(values)
         return True
 
-    def _resolve_plan_code(self, mes_order, cache=None):
-        """Plan code of the NQI plan a MES order feeds.
+    def _resolve_plan_code(self, production, cache=None):
+        """Plan code of the NQI plan a manufacturing order feeds.
 
-        MES order -> manufacturing order -> sales order line. Only an
-        unambiguous line resolves (direct link, or a single-line order);
-        the plan header's own code wins over the default "<order>-<n>".
+        Manufacturing order -> sales order line. Only an unambiguous
+        line resolves (direct link, or a single-line order); the plan
+        header's own code wins over the default "<order>-<n>".
         """
-        production = mes_order.production_id
         if not production:
             return ''
         if cache is not None and production.id in cache:
@@ -331,7 +349,7 @@ class NqiWorker(models.Model):
     # ----- test-result mapping engine ------------------------------------
 
     def _nqi_source_value(self, result, mapping):
-        """Value a row-level mapping extracts from a test result."""
+        """Value a row-level mapping extracts from a test record."""
         kind = mapping.source_kind
         key = (mapping.source_key or '').strip()
         if kind == 'fixed':
@@ -339,20 +357,21 @@ class NqiWorker(models.Model):
         try:
             if kind == 'result_attr':
                 if key == 'nqi_plan_code':
-                    # NQI plan code of the MES order the result belongs to
-                    return self._resolve_plan_code(result.mes_order_id)
+                    # NQI plan code of the MO the record belongs to
+                    return self._resolve_plan_code(result.mo_id)
                 value = result
                 for part in key.split('.'):
                     value = value[part]
                 return value
             if kind == 'payload_key':
-                value = result.payload
+                # raw_json is text: parse it, then walk the key path
+                value = json.loads(result.raw_json) if result.raw_json else None
                 for part in key.split('.'):
                     if not isinstance(value, dict):
                         return False
                     value = value.get(part)
                 return value
-        except (KeyError, TypeError):
+        except (KeyError, TypeError, ValueError):
             return False
         return False
 
@@ -392,7 +411,7 @@ class NqiWorker(models.Model):
         index = self._nqi_mapping_index()
         if not index:
             return _('No active field mappings.')
-        Result = self.env['sn.wsd.mes.test.result'].sudo()
+        Result = self.env['mes.test.record'].sudo()
         last = (self._get_watermark('tests')
                 if since_id is None else since_id)
         created = scanned = 0
@@ -412,20 +431,20 @@ class NqiWorker(models.Model):
                  created=created, scanned=scanned)
 
     def _map_test_result(self, result, index):
-        """Mirror rows of one test result, per configured target model.
+        """Mirror rows of one test record, per configured target model.
 
         Point n merges the n-th occurrence of every mapped project of
-        the result, so a 6-point test yields 6 rows numbered 1..6; the
+        the record, so a 6-point test yields 6 rows numbered 1..6; the
         point number lands on the table's locator column. Models mapped
-        from the result header only (no detail project) get one row per
-        result.
+        from the record header only (no detail project) get one row per
+        record.
         """
         created = 0
-        sn = result.serial_identity_id
+        sn = result.unit_id
         if not sn:
             return 0
-        details = result.detail_ids.sorted(
-            key=lambda detail: (detail.sequence, detail.id))
+        details = result.item_ids.sorted(
+            key=lambda item: (item.id, ))
         for model_name, spec in index.items():
             target = self.env[model_name].sudo()
             present = target._fields
@@ -437,17 +456,19 @@ class NqiWorker(models.Model):
             points = {}
             for project, mappings in spec['detail'].items():
                 occurrences = details.filtered(
-                    lambda detail, name=project:
-                    detail.project_name == name)
+                    lambda item, name=project:
+                    item.item_code == name)
                 for number, detail in enumerate(occurrences, start=1):
                     bucket = points.setdefault(number, {})
                     for mapping in mappings:
                         if mapping.nqi_field in present:
-                            bucket[mapping.nqi_field] = (
-                                detail.actual_value or '')
-            # detail mappings drive the rows: a result without those
-            # projects yields nothing. A model mapped from the result
-            # header only gets exactly one row per result.
+                            bucket[mapping.nqi_field] = _nqi_field_value(
+                                present[mapping.nqi_field],
+                                detail.measured_text
+                                or _nqi_to_text(detail.measured_val))
+            # detail mappings drive the rows: a record without those
+            # projects yields nothing. A model mapped from the record
+            # header only gets exactly one row per record.
             if spec['detail']:
                 point_count = max(points) if points else 0
             else:
@@ -457,15 +478,16 @@ class NqiWorker(models.Model):
             base = {
                 'company_id': result.company_id.id,
                 'test_result_id': result.id,
-                'detect_date': _fmt(result.test_time),
+                'detect_date': _fmt(result.start_time),
             }
             if 'serial_no' in present:
-                base['serial_no'] = sn.name
+                base['serial_no'] = sn.sn
             elif 'pcb_code' in present:
-                base['pcb_code'] = sn.name
+                base['pcb_code'] = sn.sn
             for mapping in spec['row']:
                 if mapping.nqi_field in present:
-                    base[mapping.nqi_field] = _nqi_to_text(
+                    base[mapping.nqi_field] = _nqi_field_value(
+                        present[mapping.nqi_field],
                         self._nqi_source_value(result, mapping))
             locator = next(
                 (name for name in ('detect_item_point', 'para_index',
@@ -491,25 +513,26 @@ class NqiWorker(models.Model):
 
     @api.model
     def run_progress(self):
-        """Aggregate MES order quantities into PT_PRODUCTION_PROCESS.
+        """Aggregate manufacturing order quantities into
+        PT_PRODUCTION_PROCESS.
 
-        One row per NQI plan. Plan and finished quantities sum the MES
-        orders of the plan's machine-kind product (every MES order of
-        the chain when the plan sells no machine-kind product).
+        One row per NQI plan. Plan and finished quantities sum the MOs
+        of the plan's machine-kind product (every MO of the chain when
+        the plan sells no machine-kind product).
         """
         Process = self.env['sn.wsd.nqi.pt.process'].sudo()
-        MesOrder = self.env['sn.wsd.mes.order'].sudo()
+        Production = self.env['mrp.production'].sudo()
         plans = self.env['sn.wsd.nqi.pt.plan'].sudo().search([
             ('sale_order_line_id', '!=', False)])
         for plan in plans:
             line = plan.sale_order_line_id
-            orders = MesOrder.search(
-                [('production_id', 'in', plan._nqi_manufacturing_orders().ids),
-                 ('state', '!=', 'cancelled')])
+            orders = Production.search(
+                [('id', 'in', plan._nqi_manufacturing_orders().ids),
+                 ('state', '!=', 'cancel')])
             if not orders:
-                orders = MesOrder.search(
+                orders = Production.search(
                     [('product_id', '=', line.product_id.id),
-                     ('state', '!=', 'cancelled')])
+                     ('state', '!=', 'cancel')])
             machine = orders.filtered(
                 lambda order: order.product_id._nqi_product_kind()
                 == 'machine')
@@ -519,9 +542,9 @@ class NqiWorker(models.Model):
                 ('plan_code', '=', plan.plan_code),
             ], limit=1)
             values = {
-                'plan_num': str(int(sum(counted.mapped('planned_qty')))),
+                'plan_num': str(int(sum(counted.mapped('product_qty')))),
                 'finish_num': str(int(sum(
-                    counted.mapped('x_output_qty')))),
+                    counted.mapped('mes_done_unit_count')))),
             }
             bidding = plan.bidding_ids[:1]
             if bidding.bidding_party_a:

@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_sn_pool_view_list" model="ir.ui.view">
+        <field name="name">mes.sn.pool.list</field>
+        <field name="model">mes.sn.pool</field>
+        <field name="arch" type="xml">
+            <list string="External SN Pools" decoration-danger="is_low_watermark">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="pool_type"/>
+                <field name="partner_id" optional="show"/>
+                <field name="product_id" optional="show"/>
+                <field name="material_specification" optional="show"/>
+                <field name="total_count"/>
+                <field name="available_count"/>
+                <field name="assigned_count"/>
+                <field name="bound_count"/>
+                <field name="void_count" optional="show"/>
+                <field name="low_watermark"/>
+                <field name="is_low_watermark" widget="boolean_toggle" readonly="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mes_sn_pool_view_form" model="ir.ui.view">
+        <field name="name">mes.sn.pool.form</field>
+        <field name="model">mes.sn.pool</field>
+        <field name="arch" type="xml">
+            <form string="External SN Pool">
+                <header>
+                    <button name="action_import_lines"
+                            string="Import SNs"
+                            type="object"
+                            class="btn-primary"
+                            invisible="not import_text"/>
+                    <button name="action_generate_from_rule"
+                            string="Generate 10 from Rule"
+                            type="object"
+                            invisible="not barcode_rule_id"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not is_low_watermark">
+                        Low Watermark Alert: available SNs (<field name="available_count" readonly="1" class="oe_inline"/>)
+                        is at or below threshold (<field name="low_watermark" readonly="1" class="oe_inline"/>).
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="e.g. Customer A Smart Meter Nameplate Pool"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="pool_type"/>
+                            <field name="partner_id"/>
+                            <field name="product_id"/>
+                            <field name="material_specification" readonly="1"/>
+                            <field name="mo_id"/>
+                            <field name="barcode_rule_id"/>
+                        </group>
+                        <group>
+                            <field name="low_watermark"/>
+                            <field name="is_low_watermark"/>
+                            <field name="total_count"/>
+                            <field name="available_count"/>
+                            <field name="assigned_count"/>
+                            <field name="bound_count"/>
+                            <field name="void_count"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="SN Entries" name="lines">
+                            <field name="line_ids" readonly="1">
+                                <list>
+                                    <field name="sn"/>
+                                    <field name="state" widget="badge"
+                                           decoration-info="state == 'available'"
+                                           decoration-warning="state == 'assigned'"
+                                           decoration-success="state == 'bound'"
+                                           decoration-danger="state == 'void'"/>
+                                    <field name="mo_id" optional="show"/>
+                                    <field name="unit_id" optional="show"/>
+                                    <field name="package_id" optional="show"/>
+                                    <field name="assigned_by" optional="show"/>
+                                    <field name="assigned_at" optional="show"/>
+                                    <field name="bound_at" optional="show"/>
+                                    <field name="void_reason" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Bulk Import (CSV / Lines)" name="import">
+                            <field name="import_text" placeholder="Paste SNs separated by newlines or commas..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="mes_sn_pool_line_view_list" model="ir.ui.view">
+        <field name="name">mes.sn.pool.line.list</field>
+        <field name="model">mes.sn.pool.line</field>
+        <field name="arch" type="xml">
+            <list string="SN Pool Entries">
+                <field name="sn"/>
+                <field name="pool_id"/>
+                <field name="partner_id" optional="show"/>
+                <field name="product_id" optional="show"/>
+                <field name="material_specification" optional="show"/>
+                <field name="mo_id" optional="show"/>
+                <field name="unit_id"/>
+                <field name="package_id"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'available'"
+                       decoration-warning="state == 'assigned'"
+                       decoration-success="state == 'bound'"
+                       decoration-danger="state == 'void'"/>
+                <field name="assigned_at" optional="show"/>
+                <field name="bound_at" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mes_sn_pool_action" model="ir.actions.act_window">
+        <field name="name">External SN Pools</field>
+        <field name="res_model">mes.sn.pool</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="mes_sn_pool_line_action" model="ir.actions.act_window">
+        <field name="name">SN Pool Entries</field>
+        <field name="res_model">mes.sn.pool.line</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

@@ -1,6 +1,6 @@
 {
     'name': 'SN WSD Material',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'summary': 'Material specification fields on business document lines',
     'category': 'Inventory/Inventory',
     'depends': [
@@ -9,9 +9,10 @@
         'purchase_request',
         'stock',
         'mrp',
-        'sn_wsd_mrp',
+        'mes_core',
     ],
     'data': [
+        'security/ir.model.access.csv',
         'views/sale_order_line_views.xml',
         'views/purchase_order_line_views.xml',
         'views/purchase_request_views.xml',
@@ -19,6 +20,8 @@
         'views/mrp_bom_line_views.xml',
         'views/inventory_views.xml',
         'views/search_views.xml',
+        'views/product_views.xml',
+        'views/brand_views.xml',
     ],
     'installable': True,
     'application': False,

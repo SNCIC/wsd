@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_subcon_backflush_view_list" model="ir.ui.view">
+        <field name="name">mes.subcon.backflush.list</field>
+        <field name="model">mes.subcon.backflush</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code"/>
+                <field name="backflush_date"/>
+                <field name="partner_id"/>
+                <field name="product_id"/>
+                <field name="material_specification" optional="show"/>
+                <field name="bom_id"/>
+                <field name="received_qty"/>
+                <field name="good_qty"/>
+                <field name="ng_qty"/>
+                <field name="has_excess_loss" widget="boolean_toggle" readonly="1"/>
+                <field name="total_excess_cost" sum="Total Excess Deduction"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'computed'"
+                       decoration-success="state == 'done'"
+                       decoration-muted="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mes_subcon_backflush_view_form" model="ir.ui.view">
+        <field name="name">mes.subcon.backflush.form</field>
+        <field name="model">mes.subcon.backflush</field>
+        <field name="arch" type="xml">
+            <form string="Subcontract Loss Backflush">
+                <header>
+                    <button name="action_compute_lines" string="Calculate BOM Loss" type="object"
+                            class="btn-secondary" invisible="state in ('done', 'cancelled')"/>
+                    <button name="action_execute_backflush" string="Execute Backflush &amp; Write-Off" type="object"
+                            class="btn-primary" invisible="state in ('done', 'cancelled')"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            invisible="state in ('done', 'cancelled')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,computed,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="code" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="product_id"/>
+                            <field name="material_specification" readonly="1"/>
+                            <field name="bom_id"/>
+                            <field name="picking_id"/>
+                            <field name="purchase_id"/>
+                        </group>
+                        <group>
+                            <field name="backflush_date"/>
+                            <field name="received_qty"/>
+                            <field name="good_qty"/>
+                            <field name="ng_qty"/>
+                            <field name="has_excess_loss"/>
+                            <field name="total_excess_cost"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Component Loss Breakdown" name="lines">
+                            <field name="line_ids" readonly="state == 'done'">
+                                <list editable="bottom" decoration-danger="is_excess_loss">
+                                    <field name="product_id"/>
+                                    <field name="material_specification" readonly="1"/>
+                                    <field name="reel_id"/>
+                                    <field name="bom_qty_per_unit"/>
+                                    <field name="theoretical_qty"/>
+                                    <field name="allowed_loss_rate"/>
+                                    <field name="allowed_loss_qty"/>
+                                    <field name="standard_consume_qty"/>
+                                    <field name="actual_consumed_qty"/>
+                                    <field name="actual_loss_qty"/>
+                                    <field name="excess_loss_qty"/>
+                                    <field name="is_excess_loss"/>
+                                    <field name="unit_price"/>
+                                    <field name="excess_deduction_amount" sum="Total Excess Deduction"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note" placeholder="Backflush remarks..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="mes_subcon_backflush_view_search" model="ir.ui.view">
+        <field name="name">mes.subcon.backflush.search</field>
+        <field name="model">mes.subcon.backflush</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code"/>
+                <field name="partner_id"/>
+                <field name="product_id"/>
+                <filter string="Excess Loss Warning" name="excess" domain="[('has_excess_loss', '=', True)]"/>
+                <filter string="Pending Execution" name="pending" domain="[('state', 'in', ('draft', 'computed'))]"/>
+                <group>
+                    <filter string="Subcontractor" name="group_partner" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="mes_subcon_backflush_action" model="ir.actions.act_window">
+        <field name="name">Loss Backflush Orders</field>
+        <field name="res_model">mes.subcon.backflush</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="mes_subcon_backflush_view_search"/>
+    </record>
+</odoo>

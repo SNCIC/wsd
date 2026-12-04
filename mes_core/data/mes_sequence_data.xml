@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_mes_package" model="ir.sequence">
+        <field name="name">MES Package</field>
+        <field name="code">mes.package</field>
+        <field name="prefix">BOX-%(year)s%(month)s%(day)s-</field>
+        <field name="padding">4</field>
+    </record>
+
+    <record id="seq_mes_work_report" model="ir.sequence">
+        <field name="name">MES Work Report</field>
+        <field name="code">mes.work.report</field>
+        <field name="prefix">WR-%(year)s%(month)s%(day)s-</field>
+        <field name="padding">4</field>
+    </record>
+
+    <record id="seq_mes_repair_order" model="ir.sequence">
+        <field name="name">MES Repair Order</field>
+        <field name="code">mes.repair.order</field>
+        <field name="prefix">RPR-%(year)s%(month)s%(day)s-</field>
+        <field name="padding">4</field>
+    </record>
+
+    <record id="seq_mes_erp_sync_batch" model="ir.sequence">
+        <field name="name">MES ERP Sync Batch</field>
+        <field name="code">mes.erp.sync.batch</field>
+        <field name="prefix">SYNC-%(year)s%(month)s%(day)s-</field>
+        <field name="padding">4</field>
+    </record>
+
+    <record id="seq_mes_wage_adjustment" model="ir.sequence">
+        <field name="name">MES Wage Adjustment</field>
+        <field name="code">mes.wage.adjustment</field>
+        <field name="prefix">ADJ-%(year)s%(month)s%(day)s-</field>
+        <field name="padding">4</field>
+    </record>
+</odoo>

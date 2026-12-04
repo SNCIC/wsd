@@ -1,0 +1,24 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_mes_smt_program_user,mes.smt.program user,model_mes_smt_program,mes_core.mes_core_group_user,1,0,0,0
+access_mes_smt_program_manager,mes.smt.program manager,model_mes_smt_program,mes_core.mes_core_group_manager,1,1,1,1
+access_mes_feeder_user,mes.feeder user,model_mes_feeder,mes_core.mes_core_group_user,1,1,0,0
+access_mes_feeder_manager,mes.feeder manager,model_mes_feeder,mes_core.mes_core_group_manager,1,1,1,1
+access_mes_smt_slot_user,mes.smt.slot user,model_mes_smt_slot,mes_core.mes_core_group_user,1,0,0,0
+access_mes_smt_slot_manager,mes.smt.slot manager,model_mes_smt_slot,mes_core.mes_core_group_manager,1,1,1,1
+access_mes_station_feed_user,mes.station.feed user,model_mes_station_feed,mes_core.mes_core_group_user,1,1,1,0
+access_mes_station_feed_manager,mes.station.feed manager,model_mes_station_feed,mes_core.mes_core_group_manager,1,1,1,1
+access_mes_paste_log_user,mes.paste.log user,model_mes_paste_log,mes_core.mes_core_group_user,1,0,1,0
+access_mes_paste_log_manager,mes.paste.log manager,model_mes_paste_log,mes_core.mes_core_group_manager,1,1,1,1
+access_mes_msl_rule_user,mes.msl.rule user,model_mes_msl_rule,mes_core.mes_core_group_user,1,0,0,0
+access_mes_msl_rule_manager,mes.msl.rule manager,model_mes_msl_rule,mes_core.mes_core_group_manager,1,1,1,1
+access_mes_msd_log_user,mes.msd.log user,model_mes_msd_log,mes_core.mes_core_group_user,1,0,1,0
+access_mes_msd_log_manager,mes.msd.log manager,model_mes_msd_log,mes_core.mes_core_group_manager,1,1,1,1
+access_mes_tooling_user,mes.tooling user,model_mes_tooling,mes_core.mes_core_group_user,1,1,0,0
+access_mes_tooling_manager,mes.tooling manager,model_mes_tooling,mes_core.mes_core_group_manager,1,1,1,1
+access_mes_tooling_log_user,mes.tooling.log user,model_mes_tooling_log,mes_core.mes_core_group_user,1,0,1,0
+access_mes_tooling_log_manager,mes.tooling.log manager,model_mes_tooling_log,mes_core.mes_core_group_manager,1,1,1,1
+access_mes_carrier_binding_user,mes.carrier.binding user,model_mes_carrier_binding,mes_core.mes_core_group_user,1,1,1,0
+access_mes_carrier_binding_manager,mes.carrier.binding manager,model_mes_carrier_binding,mes_core.mes_core_group_manager,1,1,1,1
+access_mes_tooling_mount_wizard,mes.tooling.mount.wizard,model_mes_tooling_mount_wizard,mes_core.mes_core_group_user,1,1,1,1
+access_mes_carrier_bind_wizard,mes.carrier.bind.wizard,model_mes_carrier_bind_wizard,mes_core.mes_core_group_user,1,1,1,1
+access_mes_paste_open_wizard,mes.paste.open.wizard,model_mes_paste_open_wizard,mes_core.mes_core_group_user,1,1,1,1

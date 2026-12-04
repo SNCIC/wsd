@@ -206,16 +206,17 @@
             <field name="form_id">ENG_BOM</field>
         </record>
 
-        <!-- The process data of the account. Both objects are read only: the account
-             owns its operations and its routes, the MES mirrors them. The routes are
-             the ones the account holds as audited; a draft route there is work in
-             progress and is left alone unless the filter is cleared. -->
+        <!-- The process data of the account, mirrored onto the MES core: the
+             operations land on mes.operation.template and the routes on mes.route
+             (their operation lines as nodes carrying the piece unit price). The
+             routes are the ones the account holds as audited; a draft route there
+             is work in progress and is left alone unless the filter is cleared. -->
         <record id="sync_target_operation_in" model="sn.wsd.kingdee.sync.target">
             <field name="name">Operations</field>
             <field name="module">mrp</field>
             <field name="direction">in</field>
             <field name="sequence">30</field>
-            <field name="model_id" ref="sn_wsd_mrp.model_sn_wsd_operation"/>
+            <field name="model_id" ref="mes_core.model_mes_operation_template"/>
             <field name="form_id">ENG_Process</field>
             <field name="sync_filter">FDocumentStatus = 'C'</field>
         </record>
@@ -225,21 +226,22 @@
             <field name="module">mrp</field>
             <field name="direction">in</field>
             <field name="sequence">40</field>
-            <field name="model_id" ref="sn_wsd_mrp.model_sn_wsd_process_route"/>
+            <field name="model_id" ref="mes_core.model_mes_route"/>
             <field name="form_id">ENG_Route</field>
             <field name="sync_filter">FDocumentStatus = 'C'</field>
         </record>
 
         <!-- The operation price (工序单价) of the account's route lines. It runs on
-             the routes already loaded: the route number and the step code of its flow
-             are what tie a line to a piece rate. Both companies are walked, each one
+             the routes already loaded: the route number and the operation code of
+             its nodes are what tie a line to a node, and the value is stored on
+             mes.route.node.piece_unit_price. Both companies are walked, each one
              with its own account. -->
         <record id="sync_target_rate_in" model="sn.wsd.kingdee.sync.target">
             <field name="name">Operation Prices</field>
             <field name="module">mrp</field>
             <field name="direction">in</field>
             <field name="sequence">50</field>
-            <field name="model_id" ref="sn_wsd_piece_rate.model_sn_wsd_piece_rate"/>
+            <field name="model_id" ref="mes_core.model_mes_route_node"/>
             <field name="form_id">ENG_Route</field>
             <field name="sync_filter">FDocumentStatus = 'C'</field>
         </record>
@@ -253,7 +255,7 @@
             <field name="module">mrp</field>
             <field name="direction">out</field>
             <field name="sequence">25</field>
-            <field name="model_id" ref="sn_wsd_mrp.model_sn_wsd_operation"/>
+            <field name="model_id" ref="mes_core.model_mes_operation_template"/>
             <field name="form_id">ENG_Process</field>
         </record>
 
@@ -262,18 +264,19 @@
             <field name="module">mrp</field>
             <field name="direction">out</field>
             <field name="sequence">15</field>
-            <field name="model_id" ref="sn_wsd_mrp.model_sn_wsd_process_route"/>
+            <field name="model_id" ref="mes_core.model_mes_route"/>
             <field name="form_id">ENG_Route</field>
         </record>
-        <!-- The numbers a route needs: department and work center of a workshop.
-             Read only; a workshop is never created or renamed from the account. -->
-        <record id="sync_target_workshop_in" model="sn.wsd.kingdee.sync.target">
-            <field name="name">Workshops</field>
+        <!-- The number a pushed route line needs: the work center of the account
+             the work center here is linked to. Read only; a work center is never
+             created or renamed from the account. -->
+        <record id="sync_target_workcenter_in" model="sn.wsd.kingdee.sync.target">
+            <field name="name">Work Centers</field>
             <field name="module">mrp</field>
             <field name="direction">in</field>
             <field name="sequence">60</field>
-            <field name="model_id" ref="sn_wsd_mrp.model_sn_mrp_workshop"/>
-            <field name="form_id">BD_Department</field>
+            <field name="model_id" ref="mrp.model_mrp_workcenter"/>
+            <field name="form_id">ENG_WorkCenter</field>
         </record>
     </data>
 </odoo>

@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="qms_check_item_library_view_list" model="ir.ui.view">
+        <field name="name">qms.check.item.library.list</field>
+        <field name="model">qms.check.item.library</field>
+        <field name="arch" type="xml">
+            <list string="Check Item Library">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="category"/>
+                <field name="input_type"/>
+                <field name="defect_level"/>
+                <field name="lower_limit"/>
+                <field name="upper_limit"/>
+                <field name="uom"/>
+                <field name="auto_validator"/>
+                <field name="is_required"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="qms_check_item_library_view_form" model="ir.ui.view">
+        <field name="name">qms.check.item.library.form</field>
+        <field name="model">qms.check.item.library</field>
+        <field name="arch" type="xml">
+            <form string="Check Item Library">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="category"/>
+                            <field name="input_type"/>
+                            <field name="defect_level"/>
+                        </group>
+                        <group>
+                            <field name="lower_limit" invisible="input_type != 'numeric'"/>
+                            <field name="upper_limit" invisible="input_type != 'numeric'"/>
+                            <field name="uom" invisible="input_type != 'numeric'"/>
+                            <field name="selection_options" invisible="input_type != 'selection'"/>
+                            <field name="auto_validator"/>
+                            <field name="is_required"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="qms_spec_view_list" model="ir.ui.view">
+        <field name="name">qms.spec.list</field>
+        <field name="model">qms.spec</field>
+        <field name="arch" type="xml">
+            <list string="Inspection Specifications (SIP)">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="stage"/>
+                <field name="partner_id" optional="show"/>
+                <field name="product_id" optional="show"/>
+                <field name="material_specification" optional="show"/>
+                <field name="categ_id" optional="show"/>
+                <field name="node_id" optional="show"/>
+                <field name="aql_plan_id"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="qms_spec_view_form" model="ir.ui.view">
+        <field name="name">qms.spec.form</field>
+        <field name="model">qms.spec</field>
+        <field name="arch" type="xml">
+            <form string="Inspection Specification (SIP)">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="stage"/>
+                            <field name="aql_plan_id"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="product_id"/>
+                            <field name="material_specification" readonly="1"/>
+                            <field name="categ_id"/>
+                            <field name="node_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Custom Check Items" name="items">
+                            <field name="item_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="library_item_id"/>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="input_type"/>
+                                    <field name="defect_level"/>
+                                    <field name="lower_limit"/>
+                                    <field name="upper_limit"/>
+                                    <field name="uom"/>
+                                    <field name="selection_options" optional="hide"/>
+                                    <field name="auto_validator" optional="show"/>
+                                    <field name="is_required"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="qms_check_item_library_action" model="ir.actions.act_window">
+        <field name="name">Check Item Library</field>
+        <field name="res_model">qms.check.item.library</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="qms_spec_action" model="ir.actions.act_window">
+        <field name="name">Inspection Specifications (SIP)</field>
+        <field name="res_model">qms.spec</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

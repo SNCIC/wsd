@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sn_wsd_brand_user,sn.wsd.brand user,model_sn_wsd_brand,mrp.group_mrp_user,1,0,0,0
+access_sn_wsd_brand_purchase_user,sn.wsd.brand purchase user,model_sn_wsd_brand,purchase.group_purchase_user,1,0,0,0
+access_sn_wsd_brand_manager,sn.wsd.brand manager,model_sn_wsd_brand,purchase.group_purchase_manager,1,1,1,1

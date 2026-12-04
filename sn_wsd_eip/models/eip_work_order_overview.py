@@ -1,7 +1,7 @@
 """Work order data overview: the server side.
 
 One page shows every piece of collected EIP production data of one
-work order (the MES order number): process steps, raw-material
+work order (the MO number): process steps, raw-material
 inspection, packing storage, shipping. Two model methods feed the OWL
 client action:
 
@@ -14,10 +14,10 @@ collection row into the ORM; the detail is paginated on the server and
 the problems of a page are read in one query. The query count of both
 calls is fixed, it does not grow with the row count.
 
-The MES order number is the work order key and nothing more: it
-is matched against the work order column of the collected rows and
-rides in the payload. The page derives nothing else through the MES
-order (user decision 2026-11-26).
+The manufacturing order number is the work order key and nothing
+more: it is matched against the work order column of the collected
+rows and rides in the payload. The page derives nothing else through
+the MO (user decision 2026-11-26).
 
 Counting rule of the pass summary: units are SN, deduplicated -- one
 unit tested three times is one unit. Every flag column counts the
@@ -70,7 +70,7 @@ TAB_FLAGS = {'pass': PASS_FLAGS, 'raw': DOC_FLAGS, 'pack': DOC_FLAGS,
 
 # what an interface code collects. Process steps are the EIP interface
 # codes of the two production-data specs -- nothing to do with the
-# route of the MES order (user decision 2026-11-26).
+# route of the MO (user decision 2026-11-26).
 PACK_CODES = ('1090', '2090')
 SHIP_CODES = ('1091', '2091')
 PROCESS_RANGES = {'meter': (1001, 1011), 'collector': (2001, 2010)}
@@ -172,7 +172,7 @@ LIVE_UNKNOWN_CODES = ('1007', '2006')
 LIVE_FLAG_TABLE = 'eip_overview_live_flags'
 
 
-# ``{identity}`` is the SN identity table, filled in at call time.
+# ``{identity}`` is the mes.unit table, filled in at call time.
 # The units CTE is the heart: one row per (step, SN) -- a unit tested
 # three times is one unit -- carrying "has any row in that state" flags.
 # Every flag column then counts units, so the columns overlap (a unit
@@ -186,12 +186,13 @@ _PASS_SUMMARY = (
     "         COALESCE(NULLIF(cf.value, ''), r.conclusion::text) "
     "           AS conclusion_eff, "
     "         r.check_time, r.production_order_no, r.test_name,"
-    # dedupe key: the SN number itself. Taken from the identity while
-    # the row is linked, else from the snapshot column (clear-pass
-    # drops the link, the snapshot stays) -- a unit is one unit either way
-    "         COALESCE(si.name, r.sn_name) AS sn_key"
+    # dedupe key: the SN number itself. Taken from the unit while the
+    # row is linked, else from the snapshot column (dropping the pass
+    # anchor drops the link, the snapshot stays) -- a unit is one unit
+    # either way
+    "         COALESCE(si.sn, r.sn_name) AS sn_key"
     "  FROM sn_wsd_eip_pass_record r"
-    "  LEFT JOIN {identity} si ON si.id = r.serial_identity_id"
+    "  LEFT JOIN {identity} si ON si.id = r.unit_id"
     "  LEFT JOIN sn_wsd_eip_clean_fix cf "
     "         ON cf.source_id = r.id AND cf.field_name = 'conclusion'"
     "  WHERE r.company_id = %(company)s AND r.work_order_no = %(wo)s), "
@@ -272,7 +273,7 @@ class EipPassRecordOverview(models.Model):
         # the benchmark). Scoped to this transaction / request.
         cr.execute("SET LOCAL work_mem = '128MB'")
         cr.execute(_PASS_SUMMARY.format(
-            identity=self.env['sn.wsd.serial.identity']._table),
+            identity=self.env['mes.unit']._table),
             params)
         pass_rows = cr.fetchall()
         cr.execute(
@@ -362,9 +363,9 @@ class EipPassRecordOverview(models.Model):
 
     def _overview_header(self, pass_rows, params):
         """Head line: production order and first / last check, all
-        read off the collected rows themselves. The MES order number
-        is only the work order key here -- nothing is looked up
-        through the MES order."""
+        read off the collected rows themselves. The MO number is only
+        the work order key here -- nothing is looked up through the
+        MO."""
         production_order_no = ''
         first_time = last_time = None
         planned_qty = None
@@ -394,7 +395,7 @@ class EipPassRecordOverview(models.Model):
         # the production quantity of the work order: the EIP work
         # order ledger of this number (the overview key is the work
         # order number, so this is a by-number read; nothing is read
-        # through the MES order)
+        # through the MO)
         work = self.env['sn.wsd.eip.work.order'].search([
             ('wo_no', '=', params['wo']),
             ('company_id', '=', params['company'])], limit=1)

@@ -1,0 +1,481 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="mes_core.RouteDesigner">
+        <div class="o_mes_route_designer">
+            <!-- Top Toolbar -->
+            <div class="o_dag_toolbar">
+                <div class="o_dag_title_group">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" t-on-click="this.openRouteForm">
+                        ← 返回表单
+                    </button>
+                    <h4 class="mb-0 ms-2" t-if="this.state.route">
+                        <t t-out="this.state.route.name"/>
+                        <small class="text-muted ms-2">
+                            [<t t-out="this.state.route.code"/> v<t t-out="this.state.route.version"/>]
+                        </small>
+                    </h4>
+                    <span t-if="this.state.route?.is_mo_override" class="badge text-bg-info ms-2">
+                        MO 专属工艺: <t t-out="this.state.route.mo_name"/>
+                    </span>
+                    <span t-if="this.isRouteLocked" class="badge text-bg-warning ms-2">
+                        🔒 已锁定（只读）
+                    </span>
+                    <span t-if="this.state.statusMsg" class="badge text-bg-success ms-3">
+                        <t t-out="this.state.statusMsg"/>
+                    </span>
+                </div>
+                <div class="o_dag_tools">
+                    <button type="button" class="btn btn-sm btn-outline-primary" t-on-click="this.onAutoLayout" t-att-disabled="this.state.busy">
+                        一键自动排版
+                    </button>
+                    <div class="btn-group btn-group-sm ms-2">
+                        <button type="button" class="btn btn-outline-secondary" t-on-click="this.zoomOut">-</button>
+                        <button type="button" class="btn btn-outline-secondary" t-on-click="this.zoomReset">
+                            <t t-out="Math.round(this.state.zoom * 100)"/>%
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" t-on-click="this.zoomIn">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main 3-Column Body -->
+            <div class="o_dag_body">
+                <!-- Left Palette -->
+                <div class="o_dag_palette">
+                    <div class="o_dag_section_title">标准工序模板库（拖拽/点击）</div>
+                    <div class="o_dag_cat_chips mb-2">
+                        <t t-foreach="this.templateCategoryMeta" t-as="cat" t-key="cat.key">
+                            <button type="button"
+                                    class="o_dag_cat_chip"
+                                    t-att-class="{'o_active': this.state.templateCategory === cat.key}"
+                                    t-on-click="() => this.setTemplateCategory(cat.key)">
+                                <t t-out="cat.label"/>
+                            </button>
+                        </t>
+                    </div>
+                    <input type="text"
+                           class="form-control form-control-sm mb-2"
+                           placeholder="可选过滤：编码或名称..."
+                           t-att-value="this.state.templateSearch"
+                           t-on-input="this.onTemplateSearchInput"/>
+                    <div class="o_dag_template_list mb-3">
+                        <t t-foreach="this.filteredTemplates" t-as="tpl" t-key="tpl.id">
+                            <t t-set="tmeta" t-value="this.getNodeMeta(tpl.node_type)"/>
+                            <div class="o_dag_palette_item o_dag_tpl_item"
+                                 draggable="true"
+                                 t-on-dragstart="(ev) => this.onTemplateDragStart(tpl.id, ev)"
+                                 t-on-click="() => this.onTemplateClick(tpl.id)">
+                                <span class="o_dag_color_dot" t-att-style="'background:' + tmeta.color"/>
+                                <div class="o_dag_tpl_text">
+                                    <div class="o_dag_tpl_name"><t t-out="tpl.name"/></div>
+                                    <div class="o_dag_tpl_code"><t t-out="tpl.code"/></div>
+                                </div>
+                            </div>
+                        </t>
+                        <div t-if="!this.filteredTemplates.length" class="small text-muted text-center py-2">
+                            无匹配模板
+                        </div>
+                    </div>
+
+                    <div class="o_dag_section_title">空白自定义工序</div>
+                    <t t-foreach="this.nodeTypeMeta" t-as="item" t-key="item.type">
+                        <div class="o_dag_palette_item"
+                             draggable="true"
+                             t-on-dragstart="(ev) => this.onPaletteDragStart(item.type, ev)"
+                             t-on-click="() => this.onPaletteClick(item.type)">
+                            <span class="o_dag_color_dot" t-att-style="'background:' + item.color"/>
+                            <t t-out="item.label"/>
+                        </div>
+                    </t>
+                    <div class="o_dag_help_box">
+                        <div class="fw-bold mb-1">操作提示</div>
+                        <div>1. 从上方模板库或空白节点拖拽/点击添加到画布</div>
+                        <div>2. 拖动节点卡片调整位置（自动保存）</div>
+                        <div>3. 按住节点 <b>上/下/左/右 ● 圆点</b> 拖到目标节点连线，或<b>拖到空白处松手直接建下游工序并连线</b></div>
+                        <div>4. 点击节点或连线标签在右侧编辑属性</div>
+                    </div>
+                </div>
+
+                <!-- Center Canvas -->
+                <div class="o_dag_canvas_wrap"
+                     t-ref="canvasWrapRef"
+                     t-on-dragover="this.onCanvasDragOver"
+                     t-on-drop="this.onCanvasDrop"
+                     t-on-click="this.clearSelection">
+                    <div class="o_dag_canvas"
+                         t-att-style="'transform: scale(' + this.state.zoom + '); transform-origin: 0 0;'">
+                        <!-- SVG Edges Layer -->
+                        <svg class="o_dag_svg" width="2600" height="1600">
+                            <defs>
+                                <marker id="dag-arrow-pass" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                    <path d="M0,0 L0,6 L9,3 z" fill="#16a34a"/>
+                                </marker>
+                                <marker id="dag-arrow-fail" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                    <path d="M0,0 L0,6 L9,3 z" fill="#dc2626"/>
+                                </marker>
+                                <marker id="dag-arrow-sample" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                    <path d="M0,0 L0,6 L9,3 z" fill="#d97706"/>
+                                </marker>
+                                <marker id="dag-arrow-rework_limit" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                    <path d="M0,0 L0,6 L9,3 z" fill="#7c3aed"/>
+                                </marker>
+                            </defs>
+
+                            <t t-foreach="this.state.edges" t-as="edge" t-key="edge.id">
+                                <t t-set="geom" t-value="this.getEdgeGeometry(edge)"/>
+                                <t t-set="emeta" t-value="this.getEdgeMeta(edge.condition_type)"/>
+                                <g class="o_dag_edge_group"
+                                   t-on-click="(ev) => this.selectEdge(edge.id, ev)">
+                                    <path t-att-d="geom.path" fill="none" stroke="transparent" stroke-width="14"/>
+                                    <path t-att-d="geom.path"
+                                          fill="none"
+                                          t-att-stroke="emeta.color"
+                                          t-att-stroke-width="this.state.selectedKind === 'edge' &amp;&amp; this.state.selectedId === edge.id ? 4 : 2.5"
+                                          t-att-stroke-dasharray="emeta.dash"
+                                          t-att-marker-end="'url(#dag-arrow-' + edge.condition_type + ')'"/>
+                                </g>
+                            </t>
+
+                            <!-- Live connecting preview -->
+                            <path t-if="this.state.connectingFromId"
+                                  t-att-d="this.getConnectingPreviewPath()"
+                                  fill="none"
+                                  stroke="#2563eb"
+                                  stroke-width="2.5"
+                                  stroke-dasharray="5,5"/>
+                        </svg>
+
+                        <!-- Edge Midpoint Labels -->
+                        <t t-foreach="this.state.edges" t-as="edge" t-key="'lbl_' + edge.id">
+                            <t t-set="geom" t-value="this.getEdgeGeometry(edge)"/>
+                            <t t-set="emeta" t-value="this.getEdgeMeta(edge.condition_type)"/>
+                            <div class="o_dag_edge_label"
+                                 t-att-class="{'o_selected': this.state.selectedKind === 'edge' &amp;&amp; this.state.selectedId === edge.id}"
+                                 t-att-style="'left:' + geom.midX + 'px; top:' + geom.midY + 'px; border-color:' + emeta.color + '; color:' + emeta.color"
+                                 t-on-click="(ev) => this.selectEdge(edge.id, ev)">
+                                <t t-out="this.getEdgeLabel(edge)"/>
+                            </div>
+                        </t>
+
+                        <!-- Draggable Nodes -->
+                        <t t-foreach="this.state.nodes" t-as="node" t-key="node.id">
+                            <t t-set="nmeta" t-value="this.getNodeMeta(node.node_type)"/>
+                            <div class="o_dag_node"
+                                 t-att-class="{'o_selected': this.state.selectedKind === 'node' &amp;&amp; this.state.selectedId === node.id, 'o_locked': node.is_locked}"
+                                 t-att-style="'left:' + node.pos_x + 'px; top:' + node.pos_y + 'px; border-top-color:' + nmeta.color"
+                                 t-on-mousedown="(ev) => this.onNodeMouseDown(node, ev)"
+                                 t-on-mouseup="(ev) => this.onNodeMouseUp(node, ev)"
+                                 t-on-click.stop="() => this.selectNode(node.id)">
+                                <div class="o_dag_port o_dag_port_top"
+                                     t-if="!this.isRouteLocked"
+                                     title="上端点：按住拖到目标节点以连线"
+                                     t-on-mousedown="(ev) => this.onPortMouseDown(node, 'top', ev)"/>
+                                <div class="o_dag_port o_dag_port_bottom"
+                                     t-if="!this.isRouteLocked"
+                                     title="下端点：按住拖到目标节点以连线"
+                                     t-on-mousedown="(ev) => this.onPortMouseDown(node, 'bottom', ev)"/>
+                                <div class="o_dag_port o_dag_port_left"
+                                     t-if="!this.isRouteLocked"
+                                     title="左端点：按住拖到目标节点以连线"
+                                     t-on-mousedown="(ev) => this.onPortMouseDown(node, 'left', ev)"/>
+                                <div class="o_dag_port o_dag_port_right"
+                                     t-if="!this.isRouteLocked"
+                                     title="右端点：按住拖到目标节点以连线"
+                                     t-on-mousedown="(ev) => this.onPortMouseDown(node, 'right', ev)"/>
+                                <div class="o_dag_node_header">
+                                    <span class="o_dag_node_badge" t-att-style="'background:' + nmeta.color">
+                                        <t t-out="nmeta.short"/>
+                                    </span>
+                                    <span class="o_dag_node_code">
+                                        <t t-out="node.code"/>
+                                    </span>
+                                    <span t-if="node.is_locked" class="badge text-bg-secondary ms-auto" title="已锁定，不可修改或删除">
+                                        🔒
+                                    </span>
+                                </div>
+                                <div class="o_dag_node_title">
+                                    <t t-out="node.name"/>
+                                </div>
+                                <div class="o_dag_node_footer">
+                                    <span class="badge"
+                                          t-att-class="node.track_mode === 'sn_pass' ? 'text-bg-primary' : (node.track_mode === 'lot_pass' ? 'text-bg-info' : 'text-bg-warning')">
+                                        <t t-if="node.track_mode === 'sn_pass'">SN</t>
+                                        <t t-elif="node.track_mode === 'lot_pass'">LOT</t>
+                                        <t t-else="">BATCH</t>
+                                    </span>
+                                    <span t-if="node.is_panel_split" class="badge text-bg-info ms-1">分板</span>
+                                    <span t-if="node.min_stay_minutes &gt; 0" class="badge text-bg-secondary ms-1">
+                                        <t t-out="node.min_stay_minutes"/>m
+                                    </span>
+                                </div>
+                            </div>
+                        </t>
+
+                        <!-- Drop-on-Blank Quick Create Node + Edge Popover -->
+                        <div t-if="this.state.quickCreate"
+                             class="o_dag_quick_create"
+                             t-att-style="'left:' + this.state.quickCreate.popX + 'px; top:' + this.state.quickCreate.popY + 'px;'"
+                             t-on-click.stop="">
+                            <div class="o_dag_qc_header">
+                                <span class="fw-bold small">拖线新建下游工序</span>
+                                <button type="button" class="btn-close btn-close-sm" t-on-click="this.closeQuickCreate"/>
+                            </div>
+                            <div class="o_dag_qc_cond mb-2">
+                                <button type="button"
+                                        class="btn btn-xs"
+                                        t-att-class="this.state.quickCreate.conditionType === 'pass' ? 'btn-success' : 'btn-outline-secondary'"
+                                        t-on-click="() => this.setQuickCreateField('conditionType', 'pass')">PASS</button>
+                                <button type="button"
+                                        class="btn btn-xs"
+                                        t-att-class="this.state.quickCreate.conditionType === 'fail' ? 'btn-danger' : 'btn-outline-secondary'"
+                                        t-on-click="() => this.setQuickCreateField('conditionType', 'fail')">NG/FAIL</button>
+                                <button type="button"
+                                        class="btn btn-xs"
+                                        t-att-class="this.state.quickCreate.conditionType === 'sample' ? 'btn-warning' : 'btn-outline-secondary'"
+                                        t-on-click="() => this.setQuickCreateField('conditionType', 'sample')">抽检</button>
+                                <button type="button"
+                                        class="btn btn-xs"
+                                        t-att-class="this.state.quickCreate.conditionType === 'rework_limit' ? 'btn-primary' : 'btn-outline-secondary'"
+                                        t-on-click="() => this.setQuickCreateField('conditionType', 'rework_limit')">超次</button>
+                            </div>
+                            <div class="o_dag_cat_chips mb-2">
+                                <t t-foreach="this.templateCategoryMeta" t-as="cat" t-key="'qc_' + cat.key">
+                                    <button type="button"
+                                            class="o_dag_cat_chip"
+                                            t-att-class="{'o_active': this.state.quickCreate.category === cat.key}"
+                                            t-on-click="() => this.setQuickCreateField('category', cat.key)">
+                                        <t t-out="cat.label"/>
+                                    </button>
+                                </t>
+                            </div>
+                            <div class="o_dag_qc_list mb-2">
+                                <t t-foreach="this.quickCreateTemplates" t-as="tpl" t-key="'qct_' + tpl.id">
+                                    <t t-set="tmeta" t-value="this.getNodeMeta(tpl.node_type)"/>
+                                    <div class="o_dag_qc_item"
+                                         t-on-click="() => this.quickCreateFromTemplate(tpl.id)">
+                                        <span class="o_dag_color_dot" t-att-style="'background:' + tmeta.color"/>
+                                        <span class="o_dag_qc_item_name"><t t-out="tpl.name"/></span>
+                                        <span class="o_dag_qc_item_code"><t t-out="tpl.code"/></span>
+                                    </div>
+                                </t>
+                                <div t-if="!this.quickCreateTemplates.length" class="small text-muted text-center py-2">
+                                    该分类暂无模板
+                                </div>
+                            </div>
+                            <div class="o_dag_qc_custom">
+                                <div class="small text-muted mb-1">或新建当前路线临时工序（不写入全局模板）</div>
+                                <div class="d-flex gap-1 mb-1">
+                                    <input type="text"
+                                           class="form-control form-control-sm"
+                                           placeholder="临时工序名称..."
+                                           t-att-value="this.state.quickCreate.customName"
+                                           t-on-input="(ev) => this.setQuickCreateField('customName', ev.target.value)"/>
+                                    <select class="form-select form-select-sm" style="width: 96px;"
+                                            t-att-value="this.state.quickCreate.customType"
+                                            t-on-change="(ev) => this.setQuickCreateField('customType', ev.target.value)">
+                                        <t t-foreach="this.nodeTypeMeta" t-as="m" t-key="'qcm_' + m.type">
+                                            <option t-att-value="m.type" t-att-selected="this.state.quickCreate.customType === m.type">
+                                                <t t-out="m.short"/>
+                                            </option>
+                                        </t>
+                                    </select>
+                                </div>
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-primary w-100"
+                                        t-on-click="this.quickCreateCustomNode"
+                                        t-att-disabled="this.state.busy">
+                                    + 创建临时工序并连线
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Property Inspector -->
+                <div class="o_dag_inspector">
+                    <t t-if="this.state.selectedKind === 'node' &amp;&amp; this.state.nodeForm">
+                        <div class="o_dag_section_title">节点属性编辑</div>
+                        <div t-if="this.isSelectedNodeLocked" class="alert alert-warning py-1 px-2 small mb-2">
+                            🔒 该节点已锁定（已过站/有实绩或标准路线已生效），不可修改或删除。
+                        </div>
+                        <fieldset t-att-disabled="this.isSelectedNodeLocked">
+                        <div class="mb-2">
+                            <label class="form-label small mb-1">节点编码</label>
+                            <input type="text"
+                                   class="form-control form-control-sm"
+                                   t-att-value="this.state.nodeForm.code"
+                                   t-on-input="(ev) => this.setNodeField('code', ev.target.value)"/>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small mb-1">工序名称</label>
+                            <input type="text"
+                                   class="form-control form-control-sm"
+                                   t-att-value="this.state.nodeForm.name"
+                                   t-on-input="(ev) => this.setNodeField('name', ev.target.value)"/>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small mb-1">节点类型</label>
+                            <select class="form-select form-select-sm"
+                                    t-att-value="this.state.nodeForm.node_type"
+                                    t-on-change="(ev) => this.setNodeField('node_type', ev.target.value)">
+                                <t t-foreach="this.nodeTypeMeta" t-as="m" t-key="m.type">
+                                    <option t-att-value="m.type" t-att-selected="this.state.nodeForm.node_type === m.type">
+                                        <t t-out="m.label"/>
+                                    </option>
+                                </t>
+                            </select>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small mb-1">追踪模式</label>
+                            <select class="form-select form-select-sm"
+                                    t-att-value="this.state.nodeForm.track_mode"
+                                    t-on-change="(ev) => this.setNodeField('track_mode', ev.target.value)">
+                                <option value="sn_pass" t-att-selected="this.state.nodeForm.track_mode === 'sn_pass'">SN 过站模式 (sn_pass)</option>
+                                <option value="lot_pass" t-att-selected="this.state.nodeForm.track_mode === 'lot_pass'">批次/流转卡过站 (lot_pass)</option>
+                                <option value="batch_report" t-att-selected="this.state.nodeForm.track_mode === 'batch_report'">批量报工模式 (batch_report)</option>
+                            </select>
+                        </div>
+                        <div class="mb-2" t-if="this.state.nodeForm.track_mode === 'batch_report'">
+                            <label class="form-label small mb-1">报工水位卡控策略</label>
+                            <select class="form-select form-select-sm"
+                                    t-att-value="this.state.nodeForm.gate_policy"
+                                    t-on-change="(ev) => this.setNodeField('gate_policy', ev.target.value)">
+                                <option value="quota_check" t-att-selected="this.state.nodeForm.gate_policy === 'quota_check'">数量水位卡控 (quota_check)</option>
+                                <option value="no_block" t-att-selected="this.state.nodeForm.gate_policy === 'no_block'">宽松不阻塞 (no_block)</option>
+                            </select>
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="form-label small mb-1">最小停留(分)</label>
+                                <input type="number"
+                                       class="form-control form-control-sm"
+                                       t-att-value="this.state.nodeForm.min_stay_minutes"
+                                       t-on-input="(ev) => this.setNodeNumberField('min_stay_minutes', ev.target.value, 0)"/>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small mb-1">最大返修次数</label>
+                                <input type="number"
+                                       class="form-control form-control-sm"
+                                       t-att-value="this.state.nodeForm.max_rework_count"
+                                       t-on-input="(ev) => this.setNodeNumberField('max_rework_count', ev.target.value, 0)"/>
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small mb-1">计件单价 (Piece Unit Price)</label>
+                            <input type="number"
+                                   step="0.01"
+                                   min="0"
+                                   class="form-control form-control-sm"
+                                   t-att-value="this.state.nodeForm.piece_unit_price"
+                                   t-att-disabled="this.isSelectedNodeLocked"
+                                   t-on-input="(ev) => this.setNodeNumberField('piece_unit_price', ev.target.value, 0)"/>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   id="dagPanelSplit"
+                                   t-att-checked="this.state.nodeForm.is_panel_split"
+                                   t-on-change="(ev) => this.setNodeField('is_panel_split', ev.target.checked)"/>
+                            <label class="form-check-label small" for="dagPanelSplit">分板站 (拼板拆单板)</label>
+                        </div>
+                        <details class="mb-3">
+                            <summary class="form-label small mb-1" style="cursor: pointer;">
+                                允许执行的工作中心（已选 <t t-out="this.state.nodeForm.workcenter_ids.length"/> 个，默认继承模板，按需覆盖）
+                            </summary>
+                            <div class="o_dag_wc_list mt-1">
+                                <t t-foreach="this.state.workcenters" t-as="wc" t-key="wc.id">
+                                    <label class="d-flex align-items-center gap-1 small mb-1">
+                                        <input type="checkbox"
+                                               t-att-checked="this.state.nodeForm.workcenter_ids.includes(wc.id)"
+                                               t-on-change="() => this.toggleWorkcenter(wc.id)"/>
+                                        <t t-out="wc.name"/>
+                                    </label>
+                                </t>
+                            </div>
+                        </details>
+                        </fieldset>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-sm btn-primary flex-grow-1" t-on-click="this.saveNodeForm" t-att-disabled="this.state.busy || this.isSelectedNodeLocked">
+                                保存节点
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-danger" t-on-click="this.deleteSelectedNode" t-att-disabled="this.state.busy || this.isSelectedNodeLocked">
+                                删除
+                            </button>
+                        </div>
+                    </t>
+
+                    <t t-elif="this.state.selectedKind === 'edge' &amp;&amp; this.state.edgeForm">
+                        <div class="o_dag_section_title">连线分支规则编辑</div>
+                        <div t-if="this.isSelectedEdgeLocked" class="alert alert-warning py-1 px-2 small mb-2">
+                            🔒 该连线已锁定（目标节点已过站或标准路线已生效），不可修改或删除。
+                        </div>
+                        <fieldset t-att-disabled="this.isSelectedEdgeLocked">
+                        <div class="small text-muted mb-2">
+                            <div>起点：<b><t t-out="this.getNodeById(this.state.edgeForm.from_node_id)?.name"/></b></div>
+                            <div>终点：<b><t t-out="this.getNodeById(this.state.edgeForm.to_node_id)?.name"/></b></div>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small mb-1">分支条件</label>
+                            <select class="form-select form-select-sm"
+                                    t-att-value="this.state.edgeForm.condition_type"
+                                    t-on-change="(ev) => this.setEdgeField('condition_type', ev.target.value)">
+                                <option value="pass" t-att-selected="this.state.edgeForm.condition_type === 'pass'">PASS (正常通过)</option>
+                                <option value="fail" t-att-selected="this.state.edgeForm.condition_type === 'fail'">NG / FAIL (不良分支)</option>
+                                <option value="sample" t-att-selected="this.state.edgeForm.condition_type === 'sample'">Sampling (按比例抽检)</option>
+                                <option value="rework_limit" t-att-selected="this.state.edgeForm.condition_type === 'rework_limit'">Rework Limit (超次报废)</option>
+                            </select>
+                        </div>
+                        <div class="mb-2" t-if="this.state.edgeForm.condition_type === 'sample'">
+                            <label class="form-label small mb-1">抽检频率 (每 N 片抽 1 片)</label>
+                            <input type="number"
+                                   class="form-control form-control-sm"
+                                   t-att-value="this.state.edgeForm.sample_rate"
+                                   t-on-input="(ev) => this.setEdgeNumberField('sample_rate', ev.target.value, 0)"/>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small mb-1">匹配优先级 (越小越优先)</label>
+                            <input type="number"
+                                   class="form-control form-control-sm"
+                                   t-att-value="this.state.edgeForm.priority"
+                                   t-on-input="(ev) => this.setEdgeNumberField('priority', ev.target.value, 10)"/>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   id="dagDynamicRet"
+                                   t-att-checked="this.state.edgeForm.is_dynamic_return"
+                                   t-on-change="(ev) => this.setEdgeField('is_dynamic_return', ev.target.checked)"/>
+                            <label class="form-check-label small" for="dagDynamicRet">
+                                动态回流至触发 NG 的原测试站
+                            </label>
+                        </div>
+                        </fieldset>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-sm btn-primary flex-grow-1" t-on-click="this.saveEdgeForm" t-att-disabled="this.state.busy || this.isSelectedEdgeLocked">
+                                保存连线
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-danger" t-on-click="this.deleteSelectedEdge" t-att-disabled="this.state.busy || this.isSelectedEdgeLocked">
+                                删除
+                            </button>
+                        </div>
+                    </t>
+
+                    <t t-else="">
+                        <div class="o_dag_section_title">属性面板</div>
+                        <p class="small text-muted">
+                            点击画布上的任意<b>工序节点</b>或<b>连线标签</b>，即可在此编辑详细属性、工作中心与分支条件。
+                        </p>
+                        <hr/>
+                        <div class="small">
+                            <div class="fw-bold mb-2">连线颜色图例</div>
+                            <div class="mb-1"><span class="o_dag_legend_line" style="background:#16a34a"/> PASS 主干流转</div>
+                            <div class="mb-1"><span class="o_dag_legend_line" style="background:#dc2626"/> NG / FAIL 不良分支</div>
+                            <div class="mb-1"><span class="o_dag_legend_line" style="background:#d97706"/> 抽检分叉 (1/N)</div>
+                            <div class="mb-1"><span class="o_dag_legend_line" style="background:#7c3aed"/> 返修超次报废分支</div>
+                        </div>
+                    </t>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

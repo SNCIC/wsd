@@ -60,6 +60,7 @@ msgstr "已排除 %s 行禁用行"
 
 #. module: sn_wsd_bom
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__x_advance_issue
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__x_advance_issue
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_line_batch_update_form
 msgid "Advance Issue"
@@ -178,9 +179,15 @@ msgstr "受阻："
 
 #. module: sn_wsd_bom
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__x_board_side
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__x_board_side
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_line_batch_update_form
 msgid "Board Side"
 msgstr "面别"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_product_template__x_board_side
+msgid "Board Side Type"
+msgstr "板面类型"
 
 #. module: sn_wsd_bom
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_line_batch_update_form
@@ -244,6 +251,7 @@ msgstr "数据状态"
 #. odoo-javascript
 #: code:addons/sn_wsd_bom/static/src/components/bom_overview_table/mrp_bom_overview_table.xml:0
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__qty_denominator
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__qty_denominator
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.report_mrp_bom_inherit_sn_wsd_bom
 msgid "Denominator"
 msgstr "分母"
@@ -362,6 +370,19 @@ msgid "Lines Created"
 msgstr "新建行"
 
 #. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__product_code
+msgid "Material Code"
+msgstr "物料编码"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__product_name
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_mrp_bom_form_qty_fraction
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_mrp_bom_line_form_qty_fraction
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_list
+msgid "Material Name"
+msgstr "物料名称"
+
+#. module: sn_wsd_bom
 #. odoo-python
 #: code:addons/sn_wsd_bom/wizard/bom_import_wizard.py:0
 msgid "Missing UoMs"
@@ -406,6 +427,7 @@ msgstr "文件中未找到可导入的内容。"
 #. odoo-javascript
 #: code:addons/sn_wsd_bom/static/src/components/bom_overview_table/mrp_bom_overview_table.xml:0
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__qty_numerator
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__qty_numerator
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.report_mrp_bom_inherit_sn_wsd_bom
 msgid "Numerator"
 msgstr "分子"
@@ -769,3 +791,49 @@ msgstr "未找到单位：%s"
 #: code:addons/sn_wsd_bom/wizard/bom_import_wizard.py:0
 msgid "workshop not found: %s"
 msgstr "未找到车间：%s"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,help:sn_wsd_bom.field_mrp_bom_line__qty_numerator
+#: model:ir.model.fields,help:sn_wsd_bom.field_mrp_bom_line__qty_denominator
+msgid "The component quantity is the numerator divided by the denominator, as in the ERP bill of materials."
+msgstr "组件用量为分子除以分母，与 ERP 物料清单一致。"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields.selection,name:sn_wsd_bom.selection__mrp_bom_line__x_board_side__single
+msgid "Single"
+msgstr "单面"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields.selection,name:sn_wsd_bom.selection__mrp_bom_line__x_board_side__top
+msgid "Top (T)"
+msgstr "正面(T)"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields.selection,name:sn_wsd_bom.selection__mrp_bom_line__x_board_side__bottom
+msgid "Bottom (B)"
+msgstr "反面(B)"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields.selection,name:sn_wsd_bom.selection__product_template__x_board_side__single
+msgid "Single Side"
+msgstr "单面板"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields.selection,name:sn_wsd_bom.selection__product_template__x_board_side__double
+msgid "Double Side"
+msgstr "双面板"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,help:sn_wsd_bom.field_mrp_bom_line__x_board_side
+msgid "Which side of the board this component goes on. New lines default to the board type of the BOM product: single-board products default to Single, double-board products to Top (T)."
+msgstr "该组件贴装在板的哪一面。新行默认取 BOM 产品的板面类型：单面板产品默认单面，双面板产品默认正面(T)。"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,help:sn_wsd_bom.field_mrp_bom_line__x_advance_issue
+msgid "Pre-issued to the line side instead of being picked per manufacturing order."
+msgstr "提前发料到线边，而不是按工单逐单领料。"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,help:sn_wsd_bom.field_product_template__x_board_side
+msgid "Single: one single-side process route. Double: one Top (T) and one Bottom (B) process route, scheduled independently per side. Defaults to Single; switch to Double for double-sided boards."
+msgstr "单面：单一单面工艺路线。双面：Top(T) 与 Bottom(B) 两条工艺路线，按面分别排程。默认单面；双面板请切换为双面。"

@@ -6,14 +6,61 @@ from .demo_data import get_ai_demo_data
 
 DIMENSIONS = ('workorder', 'team', 'equipment')
 
+# 单班有效作业时间（分钟），用于推算设备机时与稼动率（可用率口径）
+SHIFT_MINUTES = 480
+
 
 class SnWsdAiDashboardService(models.AbstractModel):
     _name = 'sn.wsd.ai.dashboard.service'
     _description = 'Multi-Dimension Dashboard Service'
 
+    # ------------------------------------------------------------------
+    # 设备维度取数：maintenance.equipment + mes.pass.log / mes.downtime.log
+    # ------------------------------------------------------------------
+    def _equipment_daily_stats(self, workcenter, today_start):
+        """设备（按绑定工位）当日运行统计：机时 / 稼动率 / 产量。
+
+        机时 = 班次时间 - 停机时间（mes.downtime.log 当日时长）；
+        稼动率 = 机时 / 班次时间（可用率口径）；
+        产量 = 当日过站合格数量（mes.pass.log qty_good）。
+        """
+        downtime_min = 0.0
+        good = 0.0
+        ng = 0.0
+        has_activity = False
+        if workcenter:
+            downtimes = self.env['mes.downtime.log'].search([
+                ('workcenter_id', '=', workcenter.id),
+                ('start_time', '>=', today_start),
+            ])
+            downtime_min = sum(downtimes.mapped('duration_min') or [])
+            has_activity = bool(downtimes)
+            grouped = self.env['mes.pass.log']._read_group(
+                [
+                    ('workcenter_id', '=', workcenter.id),
+                    ('pass_time', '>=', today_start),
+                ],
+                groupby=['result'],
+                aggregates=['qty_good:sum', 'qty_ng:sum'],
+            )
+            for _result, qty_good, qty_ng in grouped:
+                good += qty_good or 0.0
+                ng += qty_ng or 0.0
+                has_activity = True
+        run_hours = max(0.0, (SHIFT_MINUTES - downtime_min) / 60.0)
+        oee = round(run_hours / SHIFT_MINUTES * 100.0, 1)
+        return {
+            'run_hours': run_hours,
+            'oee': oee if oee <= 100.0 else 100.0,
+            'good': good,
+            'ng': ng,
+            'downtime_min': downtime_min,
+            'has_activity': has_activity,
+        }
+
     @api.model
     def _real_workorder_data(self, today_start_str, today):
-        orders = self.env['sn.wsd.mes.order'].search([], order='id desc', limit=12)
+        orders = self.env['mrp.production'].search([], order='id desc', limit=12)
         rows = []
         comparison_labels = []
         comparison_planned = []
@@ -22,11 +69,12 @@ class SnWsdAiDashboardService(models.AbstractModel):
         worktime_values = []
         for order in orders:
             name = order.name or '-'
-            planned = order.planned_qty or 0.0
-            # produced_qty 是最新代码里 MES 制令单的产出聚合字段
-            actual = order.produced_qty or 0.0
+            planned = order.product_qty or 0.0
+            # qty_produced 是原生 mrp.production 的已产出量（完工入库口径）
+            actual = order.qty_produced or 0.0
             rate = round(actual / planned * 100.0, 1) if planned else 0.0
-            state_label = '完成' if order.state == 'done' else '进行中' if order.state != 'cancelled' else '已取消'
+            state_label = '完成' if order.state == 'done' \
+                else '已取消' if order.state == 'cancel' else '进行中'
             level = 'ok' if order.state == 'done' else 'normal'
             if order.state != 'done' and rate < 70:
                 level = 'warning'
@@ -41,8 +89,8 @@ class SnWsdAiDashboardService(models.AbstractModel):
                 comparison_actual.append(actual)
                 worktime_labels.append(name[:10])
                 worktime_values.append(round(actual * 0.17, 1))
-        total_output = sum(o.produced_qty or 0.0 for o in orders)
-        total_planned = sum(o.planned_qty or 0.0 for o in orders)
+        total_output = sum(o.qty_produced or 0.0 for o in orders)
+        total_planned = sum(o.product_qty or 0.0 for o in orders)
         total_hours = round(total_output * 0.17, 1)
         return {
             'dimension_label': '工单',
@@ -53,7 +101,7 @@ class SnWsdAiDashboardService(models.AbstractModel):
                 {'label': '目标达成率',
                  'value': round(total_output / total_planned * 100.0, 1) if total_planned else 0.0,
                  'suffix': '%', 'digits': 1, 'color': 'amber'},
-                {'label': '进行中工单', 'value': len([o for o in orders if o.state not in ('done', 'cancelled')]),
+                {'label': '进行中工单', 'value': len([o for o in orders if o.state not in ('done', 'cancel')]),
                  'suffix': '', 'digits': 0, 'color': 'purple'},
                 {'label': '异常工单', 'value': 0, 'suffix': '', 'digits': 0, 'color': 'red'},
             ],
@@ -71,7 +119,7 @@ class SnWsdAiDashboardService(models.AbstractModel):
 
     @api.model
     def _real_equipment_data(self, today):
-        equipments = self.env['sn.wsd.device.equipment'].search([], limit=12)
+        equipments = self.env['maintenance.equipment'].search([], limit=12)
         if not equipments:
             # 未维护设备档案时退化为按工作中心展示，避免设备维度整屏空白
             return self._workcenter_equipment_data()
@@ -81,38 +129,45 @@ class SnWsdAiDashboardService(models.AbstractModel):
         comparison_actual = []
         worktime_labels = []
         worktime_values = []
-        status_label_map = {'enabled': '运行', 'repair': '维修', 'sealed': '封存', 'scrapped': '报废'}
-        status_level_map = {'enabled': 'ok', 'repair': 'danger', 'sealed': 'idle', 'scrapped': 'idle'}
+        status_label_map = {
+            'running': '运行', 'idle': '待机', 'daily_check_pending': '待点检',
+            'pm': '保养中', 'repair': '维修', 'cal_expired': '校准过期',
+            'scrapped': '报废',
+        }
+        status_level_map = {
+            'running': 'ok', 'repair': 'danger', 'idle': 'idle',
+            'scrapped': 'idle',
+        }
         oee_sum = 0.0
         oee_count = 0
         machine_hours = 0.0
+        now = fields.Datetime.context_timestamp(self, fields.Datetime.now())
+        local_midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+        today_start = fields.Datetime.now() - (now - local_midnight)
         for eq in equipments:
-            latest_oee = self.env['sn.wsd.device.oee.record'].search(
-                [('equipment_id', '=', eq.id), ('date', '=', today)],
-                order='id desc', limit=1,
-            )
-            oee = round(latest_oee.oee_value, 1) if latest_oee else 0.0
-            run_hours = latest_oee.run_hours if latest_oee else 0.0
-            output = round((latest_oee.theoretical_output or 0.0) * (oee / 100.0)) if latest_oee else 0
-            if latest_oee and latest_oee.oee_value:
-                oee_sum += latest_oee.oee_value
+            stats = self._equipment_daily_stats(eq.workcenter_id, today_start)
+            output = int(stats['good'])
+            run_hours = stats['run_hours']
+            if stats['has_activity']:
+                oee_sum += stats['oee']
                 oee_count += 1
             machine_hours += run_hours
-            label = status_label_map.get(eq.equipment_status, eq.equipment_status or '-')
-            level = status_level_map.get(eq.equipment_status, 'idle')
+            label = status_label_map.get(eq.eam_state, eq.eam_state or '-')
+            level = status_level_map.get(eq.eam_state, 'idle')
             rows.append({
-                'cells': [eq.code or '-', eq.name or '-', label,
-                          f'{output}', f'{run_hours:g} h', f'{oee}%'],
+                'cells': [eq.equipment_code or eq.name or '-', eq.name or '-', label,
+                          f'{output}', f'{run_hours:g} h', f"{stats['oee']:g}%"],
                 'level': level,
             })
             if len(comparison_labels) < 6:
-                comparison_labels.append((eq.code or '-')[:10])
-                comparison_planned.append(round(latest_oee.theoretical_output or 0.0) if latest_oee else 0)
+                comparison_labels.append((eq.equipment_code or eq.name or '-')[:10])
+                # 计划 = 合格 + 不良（当日过站总量），实际 = 合格产出
+                comparison_planned.append(round(stats['good'] + stats['ng']))
                 comparison_actual.append(output)
-                worktime_labels.append((eq.code or '-')[:10])
+                worktime_labels.append((eq.equipment_code or eq.name or '-')[:10])
                 worktime_values.append(round(run_hours, 1))
         avg_oee = round(oee_sum / oee_count, 1) if oee_count else 0.0
-        running = len([e for e in equipments if e.equipment_status == 'enabled'])
+        running = len([e for e in equipments if e.eam_state == 'running'])
         return {
             'dimension_label': '设备',
             'kpi': [
@@ -120,7 +175,8 @@ class SnWsdAiDashboardService(models.AbstractModel):
                 {'label': '运行中', 'value': running, 'suffix': ' 台', 'digits': 0, 'color': 'green'},
                 {'label': '总机时', 'value': round(machine_hours), 'suffix': ' h', 'digits': 0, 'color': 'amber'},
                 {'label': '平均稼动率', 'value': avg_oee, 'suffix': '%', 'digits': 1, 'color': 'purple'},
-                {'label': '故障/维修', 'value': len([e for e in equipments if e.equipment_status == 'repair']),
+                {'label': '故障/维修', 'value': len([e for e in equipments
+                                                   if e.eam_state in ('repair', 'pm')]),
                  'suffix': ' 台', 'digits': 0, 'color': 'red'},
                 {'label': '今日盘点', 'value': 0, 'suffix': '', 'digits': 0, 'color': 'cyan'},
             ],
@@ -140,7 +196,7 @@ class SnWsdAiDashboardService(models.AbstractModel):
     def _workcenter_equipment_data(self):
         """设备档案为空时的降级视图：按工作中心统计过站通过与不良数。"""
         workcenters = self.env['mrp.workcenter'].search([], limit=12)
-        History = self.env['sn.wsd.serial.operation.history']
+        History = self.env['mes.pass.log']
         rows = []
         comparison_labels = []
         comparison_actual = []
@@ -149,21 +205,22 @@ class SnWsdAiDashboardService(models.AbstractModel):
         total_ok = 0
         for workcenter in workcenters:
             ok_qty = History.search_count([
-                ('workcenter_id', '=', workcenter.id), ('result', '=', 'ok')])
+                ('workcenter_id', '=', workcenter.id), ('result', '=', 'pass')])
             ng_qty = History.search_count([
                 ('workcenter_id', '=', workcenter.id),
-                ('result', 'in', ('ng', 'scrap'))])
+                ('result', '=', 'fail')])
             total = ok_qty + ng_qty
             rate = round(ok_qty / total * 100.0, 1) if total else 0.0
             rows.append({
-                'cells': [workcenter.code or '-', workcenter.name or '-', '运行',
+                'cells': [workcenter.code or workcenter.station_code or '-',
+                          workcenter.name or '-', '运行',
                           '%d' % ok_qty, '%d' % ng_qty, '%.1f%%' % rate],
                 'level': 'warning' if ng_qty else 'ok',
             })
             if len(comparison_labels) < 6:
-                comparison_labels.append((workcenter.code or '-')[:10])
+                comparison_labels.append((workcenter.code or workcenter.station_code or '-')[:10])
                 comparison_actual.append(ok_qty)
-                worktime_labels.append((workcenter.code or '-')[:10])
+                worktime_labels.append((workcenter.code or workcenter.station_code or '-')[:10])
                 worktime_values.append(ng_qty)
             total_ok += ok_qty
         return {
@@ -192,24 +249,21 @@ class SnWsdAiDashboardService(models.AbstractModel):
     def _real_team_data(self, today_start_str):
         """按操作员聚合为班组视角（每名操作员代表一个作业组）。
 
-        数据源用 sn.wsd.serial.operation.history：上游做 SN 统一时删除了
-        sn.wsd.mes.sn.travel，过站记录统一收敛到该模型。
+        数据源用 mes.pass.log：过站记录统一收敛到该模型（append-only）。
         """
-        histories = self.env['sn.wsd.serial.operation.history'].search([
-            ('out_date', '>=', today_start_str),
-            ('result', 'in', ('ok', 'ng')),
+        histories = self.env['mes.pass.log'].search([
+            ('pass_time', '>=', today_start_str),
         ])
         if not histories:
             # 今日尚无过站记录时回退最近 7 天，避免班组维度整屏空白
             week_ago = fields.Datetime.to_string(
                 fields.Datetime.now() - datetime.timedelta(days=7))
-            histories = self.env['sn.wsd.serial.operation.history'].search([
-                ('out_date', '>=', week_ago),
-                ('result', 'in', ('ok', 'ng')),
+            histories = self.env['mes.pass.log'].search([
+                ('pass_time', '>=', week_ago),
             ])
         by_operator = {}
         for history in histories:
-            key = history.operator_code or '未分配'
+            key = history.operator_id.name or '未分配'
             by_operator.setdefault(key, 0)
             by_operator[key] += 1
         rows = []
@@ -259,7 +313,7 @@ class SnWsdAiDashboardService(models.AbstractModel):
         dim = dimension if dimension in DIMENSIONS else 'workorder'
         # 无 MES 业务数据时启用集中管理的占位演示数据（见 demo_data.py），
         # 存在真实数据后自动切回真实聚合。
-        if not self.env['sn.wsd.mes.order'].search_count([]):
+        if not self.env['mrp.production'].search_count([]):
             return get_ai_demo_data(dim)
 
         today = fields.Date.context_today(self)
@@ -275,17 +329,16 @@ class SnWsdAiDashboardService(models.AbstractModel):
         else:
             dim_data = self._real_workorder_data(today_start_str, today)
 
-        # 趋势：近 12 小时出站（过站记录统一取 serial.operation.history）
-        histories = self.env['sn.wsd.serial.operation.history'].search([
-            ('out_date', '>=', today_start_str),
-            ('result', 'in', ('ok', 'ng', 'scrap')),
+        # 趋势：近 12 小时过站（mes.pass.log）
+        histories = self.env['mes.pass.log'].search([
+            ('pass_time', '>=', today_start_str),
         ])
         buckets = {}
         for h in range(12):
             buckets[(now.hour - 11 + h) % 24] = 0
         for history in histories:
-            if history.out_date:
-                local_dt = fields.Datetime.context_timestamp(self, history.out_date)
+            if history.pass_time:
+                local_dt = fields.Datetime.context_timestamp(self, history.pass_time)
                 if local_dt.hour in buckets:
                     buckets[local_dt.hour] += 1
         trend_labels = []
@@ -298,22 +351,20 @@ class SnWsdAiDashboardService(models.AbstractModel):
             trend_pass.append(0.0)
 
         # 实时动态：最近的异常过站
-        fails = self.env['sn.wsd.serial.operation.history'].search([
-            ('out_date', '>=', today_start_str),
-            ('result', 'in', ('ng', 'scrap')),
-        ], order='out_date desc', limit=8)
-        result_label = {'ng': '不良', 'scrap': '报废'}
+        fails = self.env['mes.pass.log'].search([
+            ('pass_time', '>=', today_start_str),
+            ('result', '=', 'fail'),
+        ], order='pass_time desc', limit=8)
         live = [
             {
                 'time': fields.Datetime.context_timestamp(
-                    self, f.out_date).strftime('%H:%M') if f.out_date else '',
+                    self, f.pass_time).strftime('%H:%M') if f.pass_time else '',
                 'type': 'quality',
-                'level': 'danger' if f.result == 'ng' else 'warning',
-                'message': '%s %s SN:%s' % (
-                    f.workcenter_id.code or '-',
-                    result_label.get(f.result, f.result),
-                    f.serial_identity_id.name or '-'),
-                'ref': f.mes_order_id.name or '-',
+                'level': 'danger',
+                'message': '%s 不良 SN:%s' % (
+                    f.workcenter_id.code or f.workcenter_id.station_code or '-',
+                    f.unit_id.sn or '-'),
+                'ref': f.mo_id.name or '-',
             }
             for f in fails
         ]

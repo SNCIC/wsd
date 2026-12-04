@@ -2,9 +2,9 @@
 
 A workshop line-side store is the ``component_location_id`` of
 ``sn.mrp.workshop``: a plain internal location that sits next to WH/Stock and
-that the MES consumes its components from.  The stock board
-(``sn.wsd.line.side.stock``) reads it straight from ``stock.quant``, and the
-MES orders claim their material by reserving quants of that location.
+that the MES consumes its components from.  The stock board reads it straight
+from ``stock.quant``, and the MES orders claim their material by reserving
+quants of that location.
 
 When the line-side quantities are not trustworthy any more the store has to be
 reset as a whole: release every open claim, book the on-hand quantity down to

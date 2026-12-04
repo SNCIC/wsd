@@ -19,13 +19,15 @@ class TestEipExtract(eip_test_common.EipCaptureCase):
         # B = aging (1011, exit); C stays unmapped and unused
         Mapping = cls.env['sn.wsd.eip.operation.mapping']
         Mapping.search([('info_code', '=', '1003')]).unlink()
-        Mapping.create({'operation_id': cls.op_a.id, 'info_code': '1009'})
-        cls.reflow_equipment = cls.env['sn.wsd.device.equipment'].create({
-            'code': 'RF-ZONE-01', 'name': 'Reflow Zone Oven'})
-        cls.aging_equipment = cls.env['sn.wsd.device.equipment'].create({
-            'code': 'AGE-ZONE-01', 'name': 'Aging Room 1'})
-        cls.aging_other = cls.env['sn.wsd.device.equipment'].create({
-            'code': 'AGE-ZONE-02', 'name': 'Aging Room 2'})
+        Mapping.create({'node_id': cls.node_a.id, 'info_code': '1009'})
+        cls.reflow_equipment = cls.env['maintenance.equipment'].create({
+            'name': 'Reflow Zone Oven', 'equipment_code': 'RF-ZONE-01',
+            'workcenter_id': cls.wc_a.id})
+        cls.aging_equipment = cls.env['maintenance.equipment'].create({
+            'name': 'Aging Room 1', 'equipment_code': 'AGE-ZONE-01',
+            'workcenter_id': cls.wc_b.id})
+        cls.aging_other = cls.env['maintenance.equipment'].create({
+            'name': 'Aging Room 2', 'equipment_code': 'AGE-ZONE-02'})
 
     def _zone_mapping(self, eip_field, zone_name, code='1009'):
         return self.env['sn.wsd.eip.value.mapping'].create({
@@ -52,14 +54,8 @@ class TestEipExtract(eip_test_common.EipCaptureCase):
         })
 
     def _setup_order_wcs(self):
-        order = self._make_order_online()
-        wcs = self._wcs()
-        Bridge = self.env['sn.wsd.workcenter.equipment']
-        Bridge.create({'workcenter_id': wcs['a'].id,
-                       'equipment_id': self.reflow_equipment.id})
-        Bridge.create({'workcenter_id': wcs['b'].id,
-                       'equipment_id': self.aging_equipment.id})
-        return order, wcs
+        order = self._make_mo()
+        return order, dict(self.wcs)
 
     # ------------------------------------------------------------------
     # bucket 2: zone packets
@@ -80,7 +76,7 @@ class TestEipExtract(eip_test_common.EipCaptureCase):
         self._push_reflow_packet('RF-ZONE-99', datetime(2026, 11, 2, 7, 30),
                                  {'Z6': 111.0})
         with freeze_time(datetime(2026, 11, 2, 12, 0)):
-            self._pass(order, wcs['a'], '126100000001', 'ok')
+            self._pass(order, 'a', '126100000001', 'ok')
         row = self._rows('126100000001')
         self.assertEqual(row.welding_zone, 247.3)
         # same field fed by several zones: max (cooling: min)
@@ -94,7 +90,7 @@ class TestEipExtract(eip_test_common.EipCaptureCase):
         self._push_reflow_packet('RF-ZONE-01', datetime(2026, 11, 2, 7, 0),
                                  {'Z6': 247.3})
         with freeze_time(datetime(2026, 11, 2, 12, 0)):
-            self._pass(order, wcs['a'], '126100000002', 'ok')
+            self._pass(order, 'a', '126100000002', 'ok')
         row = self._rows('126100000002')
         self.assertFalse(row.welding_zone)
         self.assertFalse(row.values_extracted)
@@ -105,7 +101,7 @@ class TestEipExtract(eip_test_common.EipCaptureCase):
         self._push_reflow_packet('RF-ZONE-01', datetime(2026, 11, 2, 7, 0),
                                  {'Z6': 247.3})
         with freeze_time(datetime(2026, 11, 2, 12, 0)):
-            self._pass(order, wcs['a'], '126100000003', 'ok')
+            self._pass(order, 'a', '126100000003', 'ok')
         row = self._rows('126100000003')
         self.assertEqual(row.welding_zone, 247.3)
         # the covering packet arrives after the pass: a later rerun takes
@@ -121,7 +117,7 @@ class TestEipExtract(eip_test_common.EipCaptureCase):
         self._push_reflow_packet('RF-ZONE-01', datetime(2026, 11, 2, 7, 0),
                                  {'Z6': 247.3})
         with freeze_time(datetime(2026, 11, 2, 12, 0)):
-            self._pass(order, wcs['a'], '126100000004', 'ok')
+            self._pass(order, 'a', '126100000004', 'ok')
         row = self._rows('126100000004')
         row.state = 'delivered'
         self._push_reflow_packet('RF-ZONE-01', datetime(2026, 11, 2, 11, 30),
@@ -133,11 +129,17 @@ class TestEipExtract(eip_test_common.EipCaptureCase):
     # bucket 3: aging window points (walk A first: the route is linear
     # and skip-station is strict)
     # ------------------------------------------------------------------
-    def _walk_to_aging(self, order, wcs, sn_name):
+    def _walk_to_aging(self, order, sn_name):
+        unit = self._unit(sn_name, order)
         with freeze_time(datetime(2026, 11, 2, 8, 0)):
-            self._pass(order, wcs['a'], sn_name, 'ok')
-            serial = order.scan_enter(sn_name, wcs['b'])
-        return serial
+            unit.action_pass(self.node_a, self.wc_a, result='pass')
+            unit.action_pass(self.node_b, self.wc_b,
+                             aging_action='check_in')
+        return unit
+
+    def _leave_aging(self, unit):
+        with freeze_time(datetime(2026, 11, 2, 16, 0)):
+            unit.action_pass(self.node_b, self.wc_b, result='pass')
 
     def _aging_row(self, sn_name):
         return self._rows(sn_name).filtered(
@@ -152,9 +154,8 @@ class TestEipExtract(eip_test_common.EipCaptureCase):
         # other room's points must not leak into the window
         self._push_aging_point('AGE-ZONE-02',
                                datetime(2026, 11, 2, 10, 0), 99.0)
-        serial = self._walk_to_aging(order, wcs, '126100000005')
-        with freeze_time(datetime(2026, 11, 2, 16, 0)):
-            order.leave_station(serial, 'ok')
+        unit = self._walk_to_aging(order, '126100000005')
+        self._leave_aging(unit)
         row = self._aging_row('126100000005')
         self.assertTrue(row)
         points = row.line_ids.filtered(
@@ -171,9 +172,8 @@ class TestEipExtract(eip_test_common.EipCaptureCase):
         order, wcs = self._setup_order_wcs()
         self._push_aging_point('AGE-ZONE-01',
                                datetime(2026, 11, 2, 9, 0), 70.0)
-        serial = self._walk_to_aging(order, wcs, '126100000006')
-        with freeze_time(datetime(2026, 11, 2, 16, 0)):
-            order.leave_station(serial, 'ok')
+        unit = self._walk_to_aging(order, '126100000006')
+        self._leave_aging(unit)
         row = self._aging_row('126100000006')
         self.assertEqual(len(row.line_ids), 1)
         self.assertEqual(row.agingroom_temperature, 70.0)
@@ -189,9 +189,8 @@ class TestEipExtract(eip_test_common.EipCaptureCase):
 
     def test_22_aging_no_points(self):
         order, wcs = self._setup_order_wcs()
-        serial = self._walk_to_aging(order, wcs, '126100000007')
-        with freeze_time(datetime(2026, 11, 2, 16, 0)):
-            order.leave_station(serial, 'ok')
+        unit = self._walk_to_aging(order, '126100000007')
+        self._leave_aging(unit)
         row = self._aging_row('126100000007')
         self.assertTrue(row)
         self.assertFalse(row.line_ids)
@@ -201,9 +200,8 @@ class TestEipExtract(eip_test_common.EipCaptureCase):
         order, wcs = self._setup_order_wcs()
         self._push_aging_point('AGE-ZONE-01',
                                datetime(2026, 11, 2, 9, 0), 70.0)
-        serial = self._walk_to_aging(order, wcs, '126100000008')
-        with freeze_time(datetime(2026, 11, 2, 16, 0)):
-            order.leave_station(serial, 'ok')
+        unit = self._walk_to_aging(order, '126100000008')
+        self._leave_aging(unit)
         row = self._aging_row('126100000008')
         row.state = 'delivered'
         self._push_aging_point('AGE-ZONE-01',

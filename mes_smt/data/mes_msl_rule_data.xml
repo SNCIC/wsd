@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="mes_msl_rule_1" model="mes.msl.rule">
+        <field name="name">MSL-1 (Unlimited)</field>
+        <field name="msl_level">1</field>
+        <field name="floor_life_hours">0.0</field>
+        <field name="warning_hours">0.0</field>
+        <field name="bake_temp">125.0</field>
+        <field name="bake_hours">0.0</field>
+        <field name="max_bake_count">0</field>
+    </record>
+
+    <record id="mes_msl_rule_2" model="mes.msl.rule">
+        <field name="name">MSL-2 (1 Year)</field>
+        <field name="msl_level">2</field>
+        <field name="floor_life_hours">8760.0</field>
+        <field name="warning_hours">24.0</field>
+        <field name="bake_temp">125.0</field>
+        <field name="bake_hours">8.0</field>
+        <field name="max_bake_count">2</field>
+    </record>
+
+    <record id="mes_msl_rule_2a" model="mes.msl.rule">
+        <field name="name">MSL-2a (4 Weeks)</field>
+        <field name="msl_level">2a</field>
+        <field name="floor_life_hours">672.0</field>
+        <field name="warning_hours">8.0</field>
+        <field name="bake_temp">125.0</field>
+        <field name="bake_hours">12.0</field>
+        <field name="max_bake_count">2</field>
+    </record>
+
+    <record id="mes_msl_rule_3" model="mes.msl.rule">
+        <field name="name">MSL-3 (168 Hours / 7 Days)</field>
+        <field name="msl_level">3</field>
+        <field name="floor_life_hours">168.0</field>
+        <field name="warning_hours">4.0</field>
+        <field name="bake_temp">125.0</field>
+        <field name="bake_hours">24.0</field>
+        <field name="max_bake_count">2</field>
+    </record>
+
+    <record id="mes_msl_rule_4" model="mes.msl.rule">
+        <field name="name">MSL-4 (72 Hours)</field>
+        <field name="msl_level">4</field>
+        <field name="floor_life_hours">72.0</field>
+        <field name="warning_hours">4.0</field>
+        <field name="bake_temp">125.0</field>
+        <field name="bake_hours">24.0</field>
+        <field name="max_bake_count">2</field>
+    </record>
+
+    <record id="mes_msl_rule_5" model="mes.msl.rule">
+        <field name="name">MSL-5 (48 Hours)</field>
+        <field name="msl_level">5</field>
+        <field name="floor_life_hours">48.0</field>
+        <field name="warning_hours">4.0</field>
+        <field name="bake_temp">125.0</field>
+        <field name="bake_hours">48.0</field>
+        <field name="max_bake_count">2</field>
+    </record>
+
+    <record id="mes_msl_rule_5a" model="mes.msl.rule">
+        <field name="name">MSL-5a (24 Hours)</field>
+        <field name="msl_level">5a</field>
+        <field name="floor_life_hours">24.0</field>
+        <field name="warning_hours">4.0</field>
+        <field name="bake_temp">125.0</field>
+        <field name="bake_hours">48.0</field>
+        <field name="max_bake_count">2</field>
+    </record>
+
+    <record id="mes_msl_rule_6" model="mes.msl.rule">
+        <field name="name">MSL-6 (Mandatory Bake Before Use)</field>
+        <field name="msl_level">6</field>
+        <field name="floor_life_hours">6.0</field>
+        <field name="warning_hours">1.0</field>
+        <field name="bake_temp">125.0</field>
+        <field name="bake_hours">48.0</field>
+        <field name="max_bake_count">2</field>
+    </record>
+</odoo>

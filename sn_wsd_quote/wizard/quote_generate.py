@@ -10,8 +10,8 @@ class SnWsdQuoteGenerate(models.TransientModel):
     The materials are exploded down to the purchased components: every leaf
     becomes a material line carrying the quantity it takes to build one unit of
     the quoted product and the latest purchase price of the material. The
-    operations are read from the process route, priced by the piece rate of the
-    product, and by the work-center cost when no piece rate is defined.
+    operations are read from the MES route (the selected route, or the default
+    route of the product), priced by the piece unit price of each node.
     """
 
     _name = 'sn.wsd.quote.generate'
@@ -29,8 +29,11 @@ class SnWsdQuoteGenerate(models.TransientModel):
         required=True,
     )
     route_id = fields.Many2one(
-        comodel_name='sn.wsd.process.route',
+        comodel_name='mes.route',
         string='Process Route',
+        domain="[('state', '=', 'active'), ('is_mo_override', '=', False)]",
+        help='MES route the operation costs are read from. Defaults to the '
+             'default route of the quoted product.',
     )
     explode_sub_boms = fields.Boolean(
         string='Explode Sub-BoMs',
@@ -52,18 +55,19 @@ class SnWsdQuoteGenerate(models.TransientModel):
     def action_generate(self):
         self.ensure_one()
         quote = self.quote_id
+        route = self.route_id or quote.product_id.mes_default_route_id
         if self.clear_existing:
             quote.line_ids.unlink()
         vals_list = []
         self._explode_bom(self.bom_id, 1.0 / (self.bom_id.product_qty or 1.0),
                           vals_list)
-        if self.include_operations and self.route_id:
-            vals_list += self._operation_values(quote)
+        if self.include_operations and route:
+            vals_list += self._operation_values(route)
         self.env['sn.wsd.quote.line'].create(
             [dict(vals, quote_id=quote.id) for vals in vals_list])
         quote.write({
             'bom_id': self.bom_id.id,
-            'route_id': self.route_id.id,
+            'route_id': route.id,
         })
         return {
             'type': 'ir.actions.act_window',
@@ -117,35 +121,25 @@ class SnWsdQuoteGenerate(models.TransientModel):
     # ------------------------------------------------------------------
     # Operations
     # ------------------------------------------------------------------
-    def _operation_values(self, quote):
-        """One operation line per operation of the process route.
+    def _operation_values(self, route):
+        """One operation line per process node of the MES route.
 
-        The price is the piece rate version in force on the quotation date.
-        Without a rate the work-center hourly cost of the operation duration is
-        used, which is the same basis as the BoM overview.
+        The price is the piece unit price of the node: the same price the MES
+        work reports settle the piece-rate payroll on. A node without a price
+        stays at zero, the price-missing flag of the line points it out.
         """
         vals_list = []
         sequence = 500
-        for route_operation in self.route_id.route_operation_ids.sorted(
-                lambda operation: (operation.sequence, operation.id)):
-            rate = self.env['sn.wsd.piece.rate']._rate_for(
-                quote.company_id, quote.product_id,
-                route_operation.operation_id, quote.date)
-            if rate:
-                price = rate.price
-            else:
-                work_center = route_operation.workcenter_id
-                price = (work_center.costs_hour or 0.0) \
-                    * (route_operation.time_cycle_manual or 0.0) / 60.0
+        for node in route.node_ids.sorted(
+                lambda node: (node.sequence, node.id)):
             vals_list.append({
                 'line_type': 'operation',
                 'sequence': sequence,
-                'operation_id': route_operation.operation_id.id,
-                'name': route_operation.name
-                or route_operation.operation_id.name,
+                'operation_id': node.id,
+                'name': node.name,
                 'quantity': 1.0,
                 'loss_percent': 0.0,
-                'unit_price': price,
+                'unit_price': node.piece_unit_price or 0.0,
                 'is_fixed': False,
             })
             sequence += 10

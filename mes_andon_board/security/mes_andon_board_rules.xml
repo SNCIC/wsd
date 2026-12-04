@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record model="ir.rule" id="rule_mes_iot_device_company">
+            <field name="name">mes.iot.device multi-company</field>
+            <field name="model_id" ref="model_mes_iot_device"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record model="ir.rule" id="rule_mes_iot_api_log_company">
+            <field name="name">mes.iot.api.log multi-company</field>
+            <field name="model_id" ref="model_mes_iot_api_log"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record model="ir.rule" id="rule_mes_andon_rule_company">
+            <field name="name">mes.andon.rule multi-company</field>
+            <field name="model_id" ref="model_mes_andon_rule"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record model="ir.rule" id="rule_mes_andon_push_log_company">
+            <field name="name">mes.andon.push.log multi-company</field>
+            <field name="model_id" ref="model_mes_andon_push_log"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+    </data>
+</odoo>

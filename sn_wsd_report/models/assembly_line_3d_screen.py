@@ -57,10 +57,11 @@ class SnWsdAssemblyLine3DScreenService(models.AbstractModel):
     数据口径：
     - 工区容量 = 设备台数 × 每台表位数（初调/复检 60，出厂参数 15）。
     - 在测表数 = 容量 × 在位率，按工区节拍与缓冲估算；接入采集后可换实际值。
-    - 直通率 / NG 数：取 sn.wsd.mes.test.result 最近一个有记录的班次，
+    - 直通率 / NG 数：取 mes.test.record 最近一个有记录的班次，
       OK 记录数 /（OK + NG）。
-    - 工区产出：优先按测试记录的 workcenter_code 对应到工区取真实值；
-      未接入设备的工区按下游产出 ÷ 工区良率从后往前推算，
+    - 工区产出：优先按测试记录的 equipment_code 对应到工区取真实值；
+      未接入设备的工区改用 MES 工序节点台账（mes.route.node 过站聚合），
+      再不行按下游产出 ÷ 工区良率从后往前推算，
       并标记 source='estimated'，前端显示"推算"。
     - 节拍达成率：标准节拍 / 实际节拍，实际节拍按工区稳定系数推算。
     """
@@ -75,24 +76,24 @@ class SnWsdAssemblyLine3DScreenService(models.AbstractModel):
         优先取最近一个有记录的自然日；若该日记录不足 MIN_SAMPLE 条，说明产线
         刚接入或当日数据不全，自动扩到最近 7 天，保证产量/良率有统计意义。
         """
-        TestResult = self.env['sn.wsd.mes.test.result']
-        latest = TestResult.search([], order='test_time desc', limit=1)
+        TestResult = self.env['mes.test.record']
+        latest = TestResult.search([], order='start_time desc', limit=1)
         if not latest:
             return False, TestResult, 1
-        day = latest.test_time.date()
+        day = latest.start_time.date()
         start = datetime.combine(day, time.min)
         end = start + timedelta(days=1)
         rows = TestResult.search([
-            ('test_time', '>=', start),
-            ('test_time', '<', end),
-        ], order='test_time')
+            ('start_time', '>=', start),
+            ('start_time', '<', end),
+        ], order='start_time')
         span = 1
         if len(rows) < MIN_SAMPLE:
             span = 7
             rows = TestResult.search([
-                ('test_time', '>=', start - timedelta(days=6)),
-                ('test_time', '<', end),
-            ], order='test_time')
+                ('start_time', '>=', start - timedelta(days=6)),
+                ('start_time', '<', end),
+            ], order='start_time')
         return day, rows, span
 
     def _test_stats(self, rows):
@@ -100,42 +101,74 @@ class SnWsdAssemblyLine3DScreenService(models.AbstractModel):
         ng = 0
         by_workcenter = {}
         for row in rows:
-            is_ok = (row.result or '').lower() == 'ok'
+            is_ok = (row.result or '').lower() == 'pass'
             if is_ok:
                 ok += 1
             else:
                 ng += 1
-            key = (row.workcenter_code or '').upper()
+            key = (row.equipment_code or '').upper()
             bucket = by_workcenter.setdefault(key, [0, 0])
             bucket[0 if is_ok else 1] += 1
-        serials = len(set(rows.mapped('serial_identity_id').ids)) if rows else 0
+        serials = len(set(rows.mapped('unit_id').ids)) if rows else 0
         return {
             'ok': ok,
             'ng': ng,
             'total': ok + ng,
             'serials': serials,
             'by_workcenter': by_workcenter,
-            'first_time': rows[:1].test_time if rows else False,
-            'last_time': rows[-1:].test_time if rows else False,
+            'first_time': rows[:1].start_time if rows else False,
+            'last_time': rows[-1:].start_time if rows else False,
         }
 
     def _equipment_map(self):
         codes = [a[8] for a in AREAS]
-        equipment = self.env['sn.wsd.device.equipment'].search([('code', 'in', codes)])
-        return {eq.code: eq for eq in equipment}
+        equipment = self.env['maintenance.equipment'].search(
+            [('equipment_code', 'in', codes)])
+        return {eq.equipment_code: eq for eq in equipment}
 
     def _route_ops_map(self):
-        """MES 工单工序台账（sn.wsd.mes.order.route.operation）：
-        工序号 x_step_code（OP10~OP70）-> 最近一条**有过站数据**的工序记录，
-        含进站数 x_entered_qty / 合格 x_ok_qty / 不良 x_ng_qty / 在制 x_wip_qty。
-        看板各工序优先用工位实采（test.result），无实采时取该台账作为 MES 过站数据源。"""
-        Ops = self.env['sn.wsd.mes.order.route.operation']
+        """MES 工序节点台账（mes.route.node）：
+        工序号 code（OP10~OP70）-> 最近一条**有过站数据**的工序节点，
+        含过站数 entered（该节点过站总数）/ 合格 ok / 不良 ng / 在制 wip
+        （当前停在该节点的未完工单元数）。
+        看板各工序优先用工位实采（mes.test.record），无实采时取该台账作为
+        MES 过站数据源。"""
+        nodes = self.env['mes.route.node'].search([], order='id desc')
+        if not nodes:
+            return {}
+        entered = {}
+        ok_qty = {}
+        ng_qty = {}
+        for node, count in self.env['mes.pass.log']._read_group(
+                [('node_id', 'in', nodes.ids)], ['node_id'], ['__count']):
+            entered[node.id] = count
+        for node, good in self.env['mes.pass.log']._read_group(
+                [('node_id', 'in', nodes.ids), ('result', '=', 'pass')],
+                ['node_id'], ['qty_good:sum']):
+            ok_qty[node.id] = good or 0.0
+        for node, ng in self.env['mes.pass.log']._read_group(
+                [('node_id', 'in', nodes.ids), ('result', '=', 'fail')],
+                ['node_id'], ['qty_ng:sum']):
+            ng_qty[node.id] = ng or 0.0
+        wip_qty = {}
+        for node, count in self.env['mes.unit']._read_group(
+                [('current_node_id', 'in', nodes.ids),
+                 ('state', 'in', ('in_progress', 'ng', 'in_repair'))],
+                ['current_node_id'], ['__count']):
+            wip_qty[node.id] = count
         mapping = {}
-        for op in Ops.search([], order='id desc'):
-            key = (op.x_step_code or '').upper().strip()
-            has_data = bool(op.x_entered_qty or op.x_ok_qty or op.x_wip_qty)
+        for op in nodes:
+            key = (op.code or '').upper().strip()
+            has_data = bool(entered.get(op.id) or ok_qty.get(op.id)
+                            or wip_qty.get(op.id))
             if key and has_data and key not in mapping:
-                mapping[key] = op
+                mapping[key] = {
+                    'node': op,
+                    'entered': int(entered.get(op.id, 0)),
+                    'ok': ok_qty.get(op.id, 0.0),
+                    'ng': ng_qty.get(op.id, 0.0),
+                    'wip': int(wip_qty.get(op.id, 0)),
+                }
         return mapping
 
     def _find_route_op(self, route_ops, op, name):
@@ -143,7 +176,7 @@ class SnWsdAssemblyLine3DScreenService(models.AbstractModel):
         if op in route_ops:
             return route_ops[op]
         for rec in route_ops.values():
-            if (rec.name or '').startswith(name):
+            if (rec['node'].name or '').startswith(name):
                 return rec
         return None
 
@@ -175,20 +208,21 @@ class SnWsdAssemblyLine3DScreenService(models.AbstractModel):
             wip = 0
             source_detail = ''
             if real and sum(real):
-                # 数据源 1：MES 工位实采过站记录（sn.wsd.mes.test.result）
+                # 数据源 1：MES 工位实采测试记录（mes.test.record）
                 output = real[0] + real[1]
                 ok, ng = real[0], real[1]
                 source = 'real'
                 source_detail = 'MES 过站实采 · 工位 %s' % wc
-            elif route_op and (route_op.x_entered_qty or route_op.x_ok_qty or route_op.x_wip_qty):
-                # 数据源 2：MES 工单工序台账（sn.wsd.mes.order.route.operation）对应工序
-                output = route_op.x_entered_qty or 0
-                ok = route_op.x_ok_qty or 0
-                ng = route_op.x_ng_qty or 0
-                wip = route_op.x_wip_qty or 0
+            elif route_op and (route_op['entered'] or route_op['ok'] or route_op['wip']):
+                # 数据源 2：MES 工序节点台账（mes.route.node 过站聚合）对应工序
+                output = route_op['entered'] or 0
+                ok = route_op['ok'] or 0
+                ng = route_op['ng'] or 0
+                wip = route_op['wip'] or 0
                 source = 'route'
-                source_detail = 'MES 工序台账 %s %s · 工单 %s' % (
-                    route_op.x_step_code or op, route_op.name or '', route_op.mes_order_id.name or '')
+                source_detail = 'MES 工序台账 %s %s · 工艺 %s' % (
+                    route_op['node'].code or op, route_op['node'].name or '',
+                    route_op['node'].route_id.name or '')
             else:
                 # 数据源 3：无 MES 数据，按下游产出与良率推算
                 output = chain.get(code, base)
@@ -322,18 +356,19 @@ class SnWsdAssemblyLine3DScreenService(models.AbstractModel):
         model_name = 'DTSD666 三相表'
         if last_row:
             try:
-                sn = last_row.serial_identity_id.display_name or last_row.name or '-'
-            except Exception:  # noqa: BLE001 - 序列号模型可缺失，不影响看板
-                sn = last_row.name or '-'
-            model_name = last_row.product_id.display_name or model_name
+                unit = last_row.unit_id
+                sn = unit.sn or unit.display_name or '-'
+                model_name = unit.product_id.display_name or model_name
+            except Exception:  # noqa: BLE001 - 单元/产品可缺失，不影响看板
+                sn = last_row.equipment_code or '-'
 
         workorder = self.env['mrp.production'].search(
             [('state', 'in', ('confirmed', 'progress', 'to_close'))],
             order='id desc', limit=1) or self.env['mrp.production'].search([], order='id desc', limit=1)
         operator = 'A 班 · 整机装配组'
         started = '-'
-        if rows and rows[0].test_time:
-            started = fields.Datetime.context_timestamp(self, rows[0].test_time).strftime('%H:%M')
+        if rows and rows[0].start_time:
+            started = fields.Datetime.context_timestamp(self, rows[0].start_time).strftime('%H:%M')
 
         steps = []
         for index, area in enumerate(areas):
@@ -418,7 +453,7 @@ class SnWsdAssemblyLine3DScreenService(models.AbstractModel):
             'line': {
                 'name': '整机自动线',
                 'code': 'L-ASM-01',
-                'route': self.env['sn.wsd.process.route'].search([], limit=1).name or '整机装配工艺',
+                'route': self.env['mes.route'].search([], limit=1).name or '整机装配工艺',
                 'online': True,
             },
             'user': {

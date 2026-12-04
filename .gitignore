@@ -55,3 +55,12 @@ odoo.community.conf
 .zcode/
 wsd-doc/
 .workbuddy/
+
+# Pi coding-agent session artifacts
+.pi/
+
+# Local demo/receipt scratch data
+.demo-receipt-*/
+
+# Compiled translation catalogs (generated, not source)
+**/i18n/messages.mo

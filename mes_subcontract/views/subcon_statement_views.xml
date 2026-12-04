@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_subcon_statement_view_list" model="ir.ui.view">
+        <field name="name">mes.subcon.statement.list</field>
+        <field name="model">mes.subcon.statement</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code"/>
+                <field name="partner_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="total_received_good_qty"/>
+                <field name="total_received_ng_qty"/>
+                <field name="total_excess_loss_qty"/>
+                <field name="processing_fee_amount" sum="Total Processing Fee"/>
+                <field name="excess_deduction_amount" sum="Total Excess Deduction"/>
+                <field name="net_payable_amount" sum="Total Net Payable"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'confirmed'"
+                       decoration-success="state == 'settled'"
+                       decoration-muted="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mes_subcon_statement_view_form" model="ir.ui.view">
+        <field name="name">mes.subcon.statement.form</field>
+        <field name="model">mes.subcon.statement</field>
+        <field name="arch" type="xml">
+            <form string="Subcontracting Reconciliation Statement">
+                <header>
+                    <button name="action_generate_lines" string="Generate Statement Lines" type="object"
+                            class="btn-secondary" invisible="state != 'draft'"/>
+                    <button name="action_confirm" string="Confirm Statement" type="object"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_settle" string="Mark Settled" type="object"
+                            class="btn-primary" invisible="state != 'confirmed'"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object"
+                            invisible="state not in ('confirmed', 'cancelled')"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            invisible="state in ('settled', 'cancelled')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,settled"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="code" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Statement Period">
+                            <field name="partner_id"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="currency_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Financial Summary">
+                            <field name="processing_fee_amount"/>
+                            <field name="excess_deduction_amount"/>
+                            <field name="net_payable_amount"/>
+                            <field name="confirmed_by"/>
+                            <field name="confirmed_at"/>
+                        </group>
+                    </group>
+                    <group string="Material &amp; Output Summary">
+                        <group>
+                            <field name="total_issued_qty"/>
+                            <field name="total_theoretical_qty"/>
+                            <field name="total_allowed_loss_qty"/>
+                            <field name="total_actual_loss_qty"/>
+                        </group>
+                        <group>
+                            <field name="total_excess_loss_qty"/>
+                            <field name="total_balance_qty"/>
+                            <field name="total_received_good_qty"/>
+                            <field name="total_received_ng_qty"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Reconciliation Lines" name="lines">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom" decoration-danger="qty_excess_loss &gt; 0">
+                                    <field name="line_type"/>
+                                    <field name="product_id"/>
+                                    <field name="material_specification" readonly="1"/>
+                                    <field name="qty_issued"/>
+                                    <field name="qty_good"/>
+                                    <field name="qty_ng"/>
+                                    <field name="qty_theoretical"/>
+                                    <field name="qty_allowed_loss"/>
+                                    <field name="qty_actual_loss"/>
+                                    <field name="qty_excess_loss"/>
+                                    <field name="qty_balance"/>
+                                    <field name="unit_price"/>
+                                    <field name="processing_amount" sum="Total Fee"/>
+                                    <field name="deduction_amount" sum="Total Deduction"/>
+                                    <field name="net_amount" sum="Net"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Source Documents" name="sources">
+                            <group>
+                                <field name="reel_ids" widget="many2many_tags" readonly="1"/>
+                                <field name="backflush_ids" widget="many2many_tags" readonly="1"/>
+                                <field name="purchase_ids" widget="many2many_tags" readonly="1"/>
+                            </group>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note" placeholder="Statement remarks..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="mes_subcon_statement_view_search" model="ir.ui.view">
+        <field name="name">mes.subcon.statement.search</field>
+        <field name="model">mes.subcon.statement</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code"/>
+                <field name="partner_id"/>
+                <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Confirmed" name="confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter string="Settled" name="settled" domain="[('state', '=', 'settled')]"/>
+                <group>
+                    <filter string="Subcontractor" name="group_partner" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="mes_subcon_statement_action" model="ir.actions.act_window">
+        <field name="name">Subcontract Statements</field>
+        <field name="res_model">mes.subcon.statement</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="mes_subcon_statement_view_search"/>
+    </record>
+</odoo>

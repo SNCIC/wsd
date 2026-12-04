@@ -18,8 +18,8 @@ class NqiMeterInfo(models.Model):
         'status',
     )
 
-    serial_identity_id = fields.Many2one(
-        'sn.wsd.serial.identity', string='SN Identity',
+    unit_id = fields.Many2one(
+        'mes.unit', string='MES Unit',
         ondelete='set null', index=True)
     serial_no = fields.Char(index=True)
     make_plan_no = fields.Char()

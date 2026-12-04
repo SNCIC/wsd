@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record model="ir.rule" id="rule_qms_aql_plan_company">
+            <field name="name">qms.aql.plan multi-company</field>
+            <field name="model_id" ref="model_qms_aql_plan"/>
+            <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+        </record>
+
+        <record model="ir.rule" id="rule_qms_spec_company">
+            <field name="name">qms.spec multi-company</field>
+            <field name="model_id" ref="model_qms_spec"/>
+            <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+        </record>
+
+        <record model="ir.rule" id="rule_qms_inspection_company">
+            <field name="name">qms.inspection multi-company</field>
+            <field name="model_id" ref="model_qms_inspection"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record model="ir.rule" id="rule_qms_ncr_company">
+            <field name="name">qms.ncr multi-company</field>
+            <field name="model_id" ref="model_qms_ncr"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record model="ir.rule" id="rule_qms_andon_alert_company">
+            <field name="name">qms.andon.alert multi-company</field>
+            <field name="model_id" ref="model_qms_andon_alert"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+    </data>
+</odoo>

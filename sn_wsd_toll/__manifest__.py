@@ -1,18 +1,17 @@
 {
     'name': 'SN WSD Toll Manufacturing',
-    'version': '19.0.1.0.6',
+    'version': '19.0.1.0.7',
     'summary': 'Toll manufacturing: customer-supplied material ownership, loss settlement and customer portal',
     'category': 'Manufacturing',
     'depends': [
         'stock',
         'mrp',
+        'mes_core',
         'account',
         'portal',
         'sale_mrp',
         'sale_stock',
         'sn_wsd_stock',
-        'sn_wsd_mrp',
-        'sn_wsd_piece_rate',
     ],
     'data': [
         'security/toll_security.xml',

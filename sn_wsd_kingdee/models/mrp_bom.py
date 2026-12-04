@@ -424,13 +424,6 @@ class MrpBom(models.Model):
                 "sequence": (len(lines_of_bom) + 1) * 10,
             })
 
-        workshop = self._kingdee_default_workshop()
-        if headers and not workshop and "x_workshop_id" in self._fields:
-            raise UserError(_(
-                "Set a workshop for the company before importing bills of materials: "
-                "a bill requires one here.",
-            ))
-
         done = 0
         for header in headers:
             if limit and done >= limit:
@@ -450,7 +443,7 @@ class MrpBom(models.Model):
                 with self.env.cr.savepoint():
                     outcome = self._kingdee_import_bom(
                         number, parent_code, header,
-                        components.get(number) or [], workshop, dry_run)
+                        components.get(number) or [], dry_run)
                 summary[outcome] += 1
             except Exception as error:  # noqa: BLE001 - one bill must not stop the run
                 summary["failed"] += 1
@@ -458,15 +451,8 @@ class MrpBom(models.Model):
                     summary["errors"].append("%s: %s" % (number, error))
         return summary
 
-    def _kingdee_default_workshop(self):
-        """Workshop a bill created from the account belongs to."""
-        if "x_workshop_id" not in self._fields:
-            return self.env["sn.mrp.workshop"]
-        return self.env["sn.mrp.workshop"].search(
-            [("company_id", "=", self.env.company.id)], limit=1)
-
     def _kingdee_import_bom(self, number, parent_code, header, components,
-                            workshop, dry_run):
+                            dry_run):
         """Create or update one bill; return ``created``/``updated``/``skipped``."""
         Product = self.env["product.template"].with_context(active_test=False)
         Variant = self.env["product.product"].with_context(active_test=False)
@@ -575,8 +561,6 @@ class MrpBom(models.Model):
                 dict(values, bom_line_ids=[Command.clear()] + lines, **stamp))
             return "archived" if summary_archived else "updated"
         create_values = dict(values, bom_line_ids=lines, **stamp)
-        if workshop:
-            create_values["x_workshop_id"] = workshop.id
         self.create(create_values)
         return "created"
 

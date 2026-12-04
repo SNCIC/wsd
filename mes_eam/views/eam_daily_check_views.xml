@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="eam_daily_check_template_view_list" model="ir.ui.view">
+        <field name="name">eam.daily.check.template.list</field>
+        <field name="model">eam.daily.check.template</field>
+        <field name="arch" type="xml">
+            <list string="Daily Check Templates">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="equipment_category_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="eam_daily_check_template_view_form" model="ir.ui.view">
+        <field name="name">eam.daily.check.template.form</field>
+        <field name="model">eam.daily.check.template</field>
+        <field name="arch" type="xml">
+            <form string="Daily Check Template">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                        </group>
+                        <group>
+                            <field name="equipment_category_id"/>
+                            <field name="active"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Check Items" name="items">
+                            <field name="item_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="check_method"/>
+                                    <field name="standard_desc"/>
+                                    <field name="value_type"/>
+                                    <field name="min_val"/>
+                                    <field name="max_val"/>
+                                    <field name="uom"/>
+                                    <field name="is_mandatory"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="eam_daily_check_template_action" model="ir.actions.act_window">
+        <field name="name">Daily Check Templates</field>
+        <field name="res_model">eam.daily.check.template</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="eam_daily_check_view_list" model="ir.ui.view">
+        <field name="name">eam.daily.check.list</field>
+        <field name="model">eam.daily.check</field>
+        <field name="arch" type="xml">
+            <list string="Daily Checks">
+                <field name="name"/>
+                <field name="equipment_id"/>
+                <field name="workcenter_id"/>
+                <field name="check_date"/>
+                <field name="shift"/>
+                <field name="operator_id"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'passed'"
+                       decoration-danger="state == 'failed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="eam_daily_check_view_form" model="ir.ui.view">
+        <field name="name">eam.daily.check.form</field>
+        <field name="model">eam.daily.check</field>
+        <field name="arch" type="xml">
+            <form string="Equipment Daily Check">
+                <header>
+                    <button name="action_submit" string="Submit Check" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,passed,failed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="equipment_id" readonly="state != 'draft'"/>
+                            <field name="workcenter_id" readonly="1"/>
+                            <field name="template_id" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="check_date" readonly="state != 'draft'"/>
+                            <field name="shift" readonly="state != 'draft'"/>
+                            <field name="operator_id" readonly="state != 'draft'"/>
+                            <field name="checked_at" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Check Items" name="lines">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="standard_desc"/>
+                                    <field name="value_type"/>
+                                    <field name="min_val"/>
+                                    <field name="max_val"/>
+                                    <field name="measured_val"/>
+                                    <field name="uom"/>
+                                    <field name="result"/>
+                                    <field name="is_mandatory"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Remarks" name="remarks">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="eam_daily_check_view_search" model="ir.ui.view">
+        <field name="name">eam.daily.check.search</field>
+        <field name="model">eam.daily.check</field>
+        <field name="arch" type="xml">
+            <search string="Daily Checks">
+                <field name="name"/>
+                <field name="equipment_id"/>
+                <field name="workcenter_id"/>
+                <filter string="Passed" name="passed" domain="[('state', '=', 'passed')]"/>
+                <filter string="Failed" name="failed" domain="[('state', '=', 'failed')]"/>
+                <group>
+                    <filter string="Equipment" name="group_equipment" context="{'group_by': 'equipment_id'}"/>
+                    <filter string="Date" name="group_date" context="{'group_by': 'check_date'}"/>
+                    <filter string="Shift" name="group_shift" context="{'group_by': 'shift'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="eam_daily_check_action" model="ir.actions.act_window">
+        <field name="name">Daily Checks</field>
+        <field name="res_model">eam.daily.check</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

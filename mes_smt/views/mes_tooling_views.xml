@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_tooling_view_list" model="ir.ui.view">
+        <field name="name">mes.tooling.list</field>
+        <field name="model">mes.tooling</field>
+        <field name="arch" type="xml">
+            <list string="Tooling &amp; Carriers">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="tooling_type"/>
+                <field name="mount_side" optional="show"/>
+                <field name="total_use_count"/>
+                <field name="max_use_count"/>
+                <field name="since_clean_count" optional="show"/>
+                <field name="current_workcenter_id" optional="show"/>
+                <field name="location_code" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'available'"
+                       decoration-info="state == 'in_use'"
+                       decoration-warning="state in ('cleaning_required', 'maintenance')"
+                       decoration-danger="state == 'scrapped'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mes_tooling_view_form" model="ir.ui.view">
+        <field name="name">mes.tooling.form</field>
+        <field name="model">mes.tooling</field>
+        <field name="arch" type="xml">
+            <form string="Tooling / Carrier">
+                <header>
+                    <button name="%(mes_smt.action_mes_tooling_mount_wizard)d" type="action"
+                            string="Mount &amp; Tension Check" class="btn-primary" icon="fa-wrench"
+                            context="{'default_tooling_id': id}"
+                            invisible="tooling_type not in ('stencil', 'squeegee', 'test_fixture') or state != 'available'"/>
+                    <button name="action_unmount_machine_tooling" type="object" string="Unmount / Return"
+                            invisible="tooling_type not in ('stencil', 'squeegee', 'test_fixture') or state != 'in_use'"/>
+                    <button name="%(mes_smt.action_mes_carrier_bind_wizard)d" type="action"
+                            string="Bind Units" class="btn-primary" icon="fa-object-group"
+                            context="{'default_tooling_id': id}"
+                            invisible="tooling_type not in ('smt_carrier', 'wave_pallet', 'aging_rack') or state not in ('available', 'in_use')"/>
+                    <button name="action_unbind_all" type="object" string="Unbind All"
+                            invisible="tooling_type not in ('smt_carrier', 'wave_pallet', 'aging_rack') or state != 'in_use'"/>
+                    <button name="action_clean" string="Record Cleaning" type="object"
+                            class="btn-primary" invisible="state not in ('cleaning_required', 'in_use', 'available')"/>
+                    <button name="action_set_maintenance" string="Maintenance" type="object"
+                            invisible="state in ('maintenance', 'scrapped')"/>
+                    <button name="action_complete_maintenance" string="Finish Maintenance" type="object"
+                            class="btn-primary" invisible="state != 'maintenance'"/>
+                    <button name="action_scrap" string="Scrap" type="object"
+                            invisible="state == 'scrapped'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="available,in_use,cleaning_required,maintenance,scrapped"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="tooling_type"/>
+                            <field name="mount_side"/>
+                            <field name="product_ids" widget="many2many_tags"/>
+                            <field name="location_code"/>
+                        </group>
+                        <group>
+                            <field name="total_use_count"/>
+                            <field name="max_use_count"/>
+                            <field name="since_clean_count"/>
+                            <field name="clean_interval"/>
+                            <field name="min_tension" invisible="tooling_type != 'stencil'"/>
+                            <field name="max_tension" invisible="tooling_type != 'stencil'"/>
+                            <field name="capacity" invisible="tooling_type not in ('smt_carrier', 'wave_pallet', 'aging_rack')"/>
+                            <field name="current_mo_id"/>
+                            <field name="current_workcenter_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Carrier Bindings" name="bindings"
+                              invisible="tooling_type not in ('smt_carrier', 'wave_pallet', 'aging_rack')">
+                            <field name="binding_ids" readonly="1">
+                                <list>
+                                    <field name="unit_id"/>
+                                    <field name="slot_no"/>
+                                    <field name="bound_at"/>
+                                    <field name="unbound_at"/>
+                                    <field name="is_active"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Tooling Logs" name="logs">
+                            <field name="log_ids" readonly="1">
+                                <list>
+                                    <field name="timestamp"/>
+                                    <field name="action" widget="badge"/>
+                                    <field name="tension_values"/>
+                                    <field name="mo_id"/>
+                                    <field name="workcenter_id"/>
+                                    <field name="operator_id"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="mes_carrier_binding_view_list" model="ir.ui.view">
+        <field name="name">mes.carrier.binding.list</field>
+        <field name="model">mes.carrier.binding</field>
+        <field name="arch" type="xml">
+            <list string="Carrier Bindings">
+                <field name="tooling_id"/>
+                <field name="unit_id"/>
+                <field name="slot_no"/>
+                <field name="bound_at"/>
+                <field name="unbound_at"/>
+                <field name="is_active"/>
+                <field name="operator_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mes_tooling_action" model="ir.actions.act_window">
+        <field name="name">Tooling &amp; Carriers</field>
+        <field name="res_model">mes.tooling</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="mes_carrier_binding_action" model="ir.actions.act_window">
+        <field name="name">Carrier Bindings</field>
+        <field name="res_model">mes.carrier.binding</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

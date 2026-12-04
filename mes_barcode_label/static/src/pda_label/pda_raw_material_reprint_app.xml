@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="mes_barcode_label.PdaRawMaterialReprintApp">
+        <div class="o_mes_pda_label_page d-flex flex-column gap-3">
+            <div class="o_mes_pda_card p-3">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                    <div>
+                        <div class="fw-bold fs-5">Raw Material Label Reprint</div>
+                        <div class="small text-muted">
+                            Operator: <span class="fw-semibold text-dark" t-out="this.state.workshop.user_name"/>
+                            <span class="mx-2">|</span>
+                            Workshop:
+                            <t t-if="this.state.workshop.scope_mode === 'single'">
+                                <span class="fw-semibold text-dark" t-out="this.state.workshop.selected_picking_type_name"/>
+                            </t>
+                            <t t-elif="this.state.workshop.scope_mode === 'multi'">
+                                <select class="form-select form-select-sm d-inline-block w-auto ms-1"
+                                        t-on-change="this.onWorkshopChange">
+                                    <t t-foreach="this.state.workshop.picking_types" t-as="pt" t-key="pt.id">
+                                        <option t-att-value="pt.id"
+                                                t-att-selected="pt.id === this.state.selectedPickingTypeId"
+                                                t-out="pt.display_name"/>
+                                    </t>
+                                </select>
+                            </t>
+                            <t t-else="">
+                                <select class="form-select form-select-sm d-inline-block w-auto ms-1"
+                                        t-on-change="this.onWorkshopChange">
+                                    <option value="0" t-att-selected="!this.state.selectedPickingTypeId">All Workshops</option>
+                                    <t t-foreach="this.state.workshop.picking_types" t-as="pt" t-key="pt.id">
+                                        <option t-att-value="pt.id"
+                                                t-att-selected="pt.id === this.state.selectedPickingTypeId"
+                                                t-out="pt.display_name"/>
+                                    </t>
+                                </select>
+                            </t>
+                        </div>
+                    </div>
+                    <button type="button"
+                            class="btn btn-sm btn-outline-primary"
+                            t-att-disabled="this.state.loading"
+                            t-on-click="this.loadData">
+                        Refresh
+                    </button>
+                </div>
+
+                <div class="btn-group w-100 mb-2" role="group">
+                    <button type="button"
+                            t-attf-class="btn {{ this.state.mode === 'recent_issues' ? 'btn-primary fw-bold' : 'btn-outline-secondary' }}"
+                            t-on-click="() => this.switchMode('recent_issues')">
+                        Recent Issues
+                    </button>
+                    <button type="button"
+                            t-attf-class="btn {{ this.state.mode === 'by_material' ? 'btn-primary fw-bold' : 'btn-outline-secondary' }}"
+                            t-on-click="() => this.switchMode('by_material')">
+                        By Material &amp; Lot
+                    </button>
+                </div>
+
+                <div class="input-group">
+                    <input type="text"
+                           class="form-control"
+                           placeholder="Search product name, code, lot, or issue order no."
+                           t-att-value="this.state.search"
+                           t-on-input="this.onSearchInput"
+                           t-on-keydown="this.onSearchKeydown"/>
+                    <button type="button"
+                            class="btn btn-primary"
+                            t-att-disabled="this.state.loading"
+                            t-on-click="this.loadData">
+                        Search
+                    </button>
+                    <button t-if="this.state.search || this.state.selectedProductId"
+                            type="button"
+                            class="btn btn-outline-secondary"
+                            t-on-click="this.clearSearch">
+                        Clear
+                    </button>
+                </div>
+            </div>
+
+            <div t-if="this.state.bannerStatus !== 'idle'"
+                 t-attf-class="o_mes_pda_banner o_mes_pda_banner_{{ this.state.bannerStatus }}">
+                <div class="fw-bold" t-out="this.state.bannerTitle"/>
+                <div class="small mt-1" t-out="this.state.bannerDetail"/>
+            </div>
+
+            <div t-if="this.state.selectedItem" class="o_mes_pda_card p-3 border-primary">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                    <div class="fw-bold text-primary">Selected Material for Reprint</div>
+                    <button type="button"
+                            class="btn btn-sm btn-outline-secondary"
+                            t-on-click="this.clearSelection">
+                        Clear Selection
+                    </button>
+                </div>
+                <div class="row g-2 small mb-3">
+                    <div class="col-12 col-md-6">
+                        <span class="text-muted">Product: </span>
+                        <span class="fw-semibold text-dark" t-out="this.state.selectedItem.product_name"/>
+                        <span t-if="this.state.selectedItem.product_code" class="text-muted ms-1">
+                            [<t t-out="this.state.selectedItem.product_code"/>]
+                        </span>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <span class="text-muted">Lot: </span>
+                        <span class="fw-semibold text-dark" t-out="this.state.selectedItem.lot_name or '-'"/>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <span class="text-muted">Original Issued Qty: </span>
+                        <span class="fw-bold text-dark" t-out="this.state.selectedItem.issued_qty_display"/>
+                        <span class="text-muted ms-1" t-out="this.state.selectedItem.uom_name"/>
+                    </div>
+                </div>
+
+                <div class="row g-3 align-items-end">
+                    <div class="col-12 col-md-5">
+                        <label class="form-label small fw-semibold mb-1">Label Quantity (Print Only)</label>
+                        <div class="input-group">
+                            <input type="number"
+                                   step="any"
+                                   min="0"
+                                   class="form-control fw-bold"
+                                   t-att-value="this.state.labelQtyInput"
+                                   t-on-input="this.onLabelQtyInput"/>
+                            <span class="input-group-text" t-out="this.state.selectedItem.uom_name or 'Qty'"/>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label small fw-semibold mb-1">Copies</label>
+                        <div>
+                            <div class="o_mes_pda_label_stepper">
+                                <button type="button"
+                                        class="o_mes_pda_label_stepper_btn"
+                                        t-on-click="() => this.adjustCopies(-1)">
+                                    -
+                                </button>
+                                <span class="o_mes_pda_label_stepper_val" t-out="this.state.copies"/>
+                                <button type="button"
+                                        class="o_mes_pda_label_stepper_btn"
+                                        t-on-click="() => this.adjustCopies(1)">
+                                    +
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4 d-grid">
+                        <button type="button"
+                                class="btn btn-warning o_mes_pda_btn_lg"
+                                t-att-disabled="this.state.printing"
+                                t-on-click="this.reprintSelected">
+                            <t t-if="this.state.printing">Printing...</t>
+                            <t t-else="">Reprint Label</t>
+                        </button>
+                    </div>
+                </div>
+                <div class="small text-muted mt-2">
+                    Note: Changing Label Quantity only updates the printed label and print log; original issue orders and inventory balances are never modified.
+                </div>
+            </div>
+
+            <div t-if="this.state.loading" class="o_mes_pda_card p-4 text-center text-muted">
+                Loading raw material records...
+            </div>
+
+            <t t-elif="this.state.mode === 'recent_issues'">
+                <div t-if="!this.state.issueLines.length" class="o_mes_pda_card p-4 text-center text-muted">
+                    No recent raw material issues found for this workshop.
+                </div>
+                <div t-else="" class="d-flex flex-column gap-2">
+                    <t t-foreach="this.state.issueLines" t-as="line" t-key="line.move_line_id">
+                        <div t-attf-class="o_mes_pda_label_card p-3 {{ this.state.selectedItem and this.state.selectedItem.key === ('issue_' + line.move_line_id) ? 'o_mes_pda_label_card_selected' : '' }}">
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                                <div class="fw-bold text-dark" t-out="line.doc_name"/>
+                                <div class="small text-muted" t-out="line.date"/>
+                            </div>
+                            <div class="row g-2 small mb-2">
+                                <div class="col-12 col-md-6">
+                                    <span class="text-muted">Product: </span>
+                                    <span class="fw-semibold text-dark" t-out="line.product_name"/>
+                                    <span t-if="line.product_code" class="text-muted ms-1">[<t t-out="line.product_code"/>]</span>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <span class="text-muted">Lot: </span>
+                                    <span class="fw-semibold text-dark" t-out="line.lot_name or '-'"/>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <span class="text-muted">Issued Qty: </span>
+                                    <span class="fw-bold text-dark" t-out="line.issued_qty_display"/>
+                                    <span class="text-muted ms-1" t-out="line.uom_name"/>
+                                </div>
+                                <div class="col-6 col-md-6">
+                                    <span class="text-muted">Destination: </span>
+                                    <span class="text-dark" t-out="line.location_dest_name"/>
+                                </div>
+                                <div class="col-6 col-md-6">
+                                    <span class="text-muted">Workshop Qty: </span>
+                                    <span class="fw-semibold text-dark" t-out="line.workshop_qty_display"/>
+                                    <span class="text-muted ms-1" t-out="line.uom_name"/>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-primary"
+                                        t-on-click="() => this.selectIssueLine(line)">
+                                    Select for Reprint
+                                </button>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </t>
+
+            <t t-else="">
+                <div t-if="this.state.products.length > 1" class="d-flex flex-wrap gap-1">
+                    <button type="button"
+                            t-attf-class="btn btn-sm {{ !this.state.selectedProductId ? 'btn-dark' : 'btn-outline-secondary' }}"
+                            t-on-click="() => this.selectProductFilter(0)">
+                        All Materials
+                    </button>
+                    <t t-foreach="this.state.products" t-as="prod" t-key="prod.id">
+                        <button type="button"
+                                t-attf-class="btn btn-sm {{ this.state.selectedProductId === prod.id ? 'btn-dark' : 'btn-outline-secondary' }}"
+                                t-on-click="() => this.selectProductFilter(prod.id)">
+                            <t t-if="prod.code"><t t-out="prod.code"/> - </t>
+                            <t t-out="prod.name"/>
+                        </button>
+                    </t>
+                </div>
+
+                <div t-if="!this.state.lots.length" class="o_mes_pda_card p-4 text-center text-muted">
+                    No matching material lots found.
+                </div>
+                <div t-else="" class="d-flex flex-column gap-2">
+                    <t t-foreach="this.state.lots" t-as="lot" t-key="lot.lot_id">
+                        <div t-attf-class="o_mes_pda_label_card p-3 {{ this.state.selectedItem and this.state.selectedItem.key === ('lot_' + lot.lot_id) ? 'o_mes_pda_label_card_selected' : '' }}">
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                                <div class="fw-bold text-dark">
+                                    <span t-out="lot.lot_name"/>
+                                    <span t-att-class="this.getTierClass(lot.tier_label) + ' ms-2'" t-out="this.getTierText(lot.tier_label)"/>
+                                </div>
+                                <div class="small text-muted" t-out="lot.last_issue_date"/>
+                            </div>
+                            <div class="row g-2 small mb-2">
+                                <div class="col-12 col-md-6">
+                                    <span class="text-muted">Product: </span>
+                                    <span class="fw-semibold text-dark" t-out="lot.product_name"/>
+                                    <span t-if="lot.product_code" class="text-muted ms-1">[<t t-out="lot.product_code"/>]</span>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <span class="text-muted">Workshop Qty: </span>
+                                    <span class="fw-bold text-dark" t-out="lot.workshop_qty_display"/>
+                                    <span class="text-muted ms-1" t-out="lot.uom_name"/>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <span class="text-muted">Original Issued Qty: </span>
+                                    <span class="fw-semibold text-dark" t-out="lot.issued_qty_display"/>
+                                    <span class="text-muted ms-1" t-out="lot.uom_name"/>
+                                </div>
+                                <div t-if="lot.last_issue_doc" class="col-12">
+                                    <span class="text-muted">Last Issue Order: </span>
+                                    <span class="text-dark" t-out="lot.last_issue_doc"/>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-primary"
+                                        t-on-click="() => this.selectLot(lot)">
+                                    Select for Reprint
+                                </button>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

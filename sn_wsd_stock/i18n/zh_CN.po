@@ -496,6 +496,10 @@ msgstr "批次/序列号"
 
 #. module: sn_wsd_stock
 #: model:sn.label.element,fixed_text:sn_wsd_stock.label_element_incoming_title_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_picking_form_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_move_tree_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_stock_move_operations_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_mrp_production_form_move_material_code
 msgid "Material Code"
 msgstr "物料编码"
 
@@ -538,6 +542,10 @@ msgstr "物料明细"
 
 #. module: sn_wsd_stock
 #: model:sn.label.element,fixed_text:sn_wsd_stock.label_element_incoming_title_material_name
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_picking_form_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_move_tree_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_stock_move_operations_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_mrp_production_form_move_material_code
 msgid "Material Name"
 msgstr "物料名称"
 

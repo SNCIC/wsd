@@ -2,7 +2,7 @@
 <odoo>
 
     <!-- Work order data overview: one page, every collected record of
-         one work order (the MES order number), summary numbers that
+         one work order (the MO number), summary numbers that
          drill down to their records. OWL client action. -->
     <record id="action_eip_work_order_overview" model="ir.actions.client">
         <field name="name">Work Order Data Overview</field>

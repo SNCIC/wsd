@@ -99,7 +99,7 @@ class NqiEtDeviceBringIn(models.Model):
             equipment = record.equipment_id
             if equipment:
                 _fill_if_empty(record, {
-                    'device_code': equipment.code,
+                    'device_code': equipment.equipment_code or equipment.name,
                     'device_name': equipment.name,
                 })
 

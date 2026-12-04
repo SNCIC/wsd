@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="mes_core.PdaScanApp">
+        <div class="row g-3">
+            <div class="col-12 col-lg-7">
+                <div class="o_mes_pda_card p-3 mb-3">
+                    <div class="row g-2 mb-3">
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label fw-semibold small mb-1">Work Center / Station</label>
+                            <select class="form-select"
+                                    t-att-value="this.state.selectedWorkcenterId"
+                                    t-on-change="this.onSelectWorkcenter">
+                                <t t-foreach="this.state.workcenters" t-as="wc" t-key="wc.id">
+                                    <option t-att-value="wc.id" t-att-selected="wc.id === this.state.selectedWorkcenterId">
+                                        <t t-out="wc.station_code ? '[' + wc.station_code + '] ' + wc.name : wc.name"/>
+                                    </option>
+                                </t>
+                            </select>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label fw-semibold small mb-1">Process Node</label>
+                            <select class="form-select"
+                                    t-att-value="this.state.selectedNodeId"
+                                    t-on-change="this.onSelectNode">
+                                <t t-foreach="this.state.nodes" t-as="node" t-key="node.id">
+                                    <option t-att-value="node.id" t-att-selected="node.id === this.state.selectedNodeId">
+                                        <t t-out="'[' + node.code + '] ' + node.name"/>
+                                    </option>
+                                </t>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="btn-group w-100 mb-3" role="group">
+                        <button type="button"
+                                t-attf-class="btn o_mes_pda_btn_lg {{ this.state.selectedResult === 'pass' ? 'btn-success' : 'btn-outline-success' }}"
+                                t-on-click="() => this.setResultMode('pass')">
+                            PASS
+                        </button>
+                        <button type="button"
+                                t-attf-class="btn o_mes_pda_btn_lg {{ this.state.selectedResult === 'fail' ? 'btn-danger' : 'btn-outline-danger' }}"
+                                t-on-click="() => this.setResultMode('fail')">
+                            NG / FAIL
+                        </button>
+                    </div>
+
+                    <div t-if="this.state.selectedResult === 'fail'" class="mb-3">
+                        <label class="form-label fw-semibold small mb-1">Defect Code</label>
+                        <select class="form-select"
+                                t-att-value="this.state.selectedDefectId"
+                                t-on-change="this.onSelectDefect">
+                            <option value="0" t-att-selected="this.state.selectedDefectId === 0">-- Select Defect Code --</option>
+                            <t t-foreach="this.state.defectCodes" t-as="df" t-key="df.id">
+                                <option t-att-value="df.id" t-att-selected="df.id === this.state.selectedDefectId">
+                                    <t t-out="'[' + df.code + '] ' + df.name"/>
+                                </option>
+                            </t>
+                        </select>
+                    </div>
+
+                    <div t-if="this.isLotPassNode()" class="row g-2 mb-3">
+                        <div class="col-4">
+                            <label class="form-label fw-semibold small mb-1">Good Qty</label>
+                            <input type="number" min="0" step="any" class="form-control"
+                                   placeholder="Full lot"
+                                   t-model="this.state.qtyGoodInput"
+                                   t-att-disabled="this.state.busy"/>
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label fw-semibold small mb-1">NG Qty</label>
+                            <input type="number" min="0" step="any" class="form-control"
+                                   placeholder="0"
+                                   t-model="this.state.qtyNgInput"
+                                   t-att-disabled="this.state.busy"/>
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label fw-semibold small mb-1">Scrap Qty</label>
+                            <input type="number" min="0" step="any" class="form-control"
+                                   placeholder="0"
+                                   t-model="this.state.qtyScrapInput"
+                                   t-att-disabled="this.state.busy"/>
+                        </div>
+                    </div>
+
+                    <div class="input-group mb-3">
+                        <input type="text"
+                               class="form-control o_mes_pda_scan_input"
+                               placeholder="Scan SN / Panel and press Enter..."
+                               t-att-inputmode="this.props.scannerMode ? 'none' : 'text'"
+                               t-ref="scanInputRef"
+                               t-model="this.state.snInput"
+                               t-att-disabled="this.state.busy"
+                               t-on-keydown="this.onScanKeydown"/>
+                        <button type="button"
+                                class="btn btn-primary px-4 o_mes_pda_btn_lg"
+                                t-att-disabled="this.state.busy"
+                                t-on-click="this.submitScan">
+                            Submit
+                        </button>
+                    </div>
+
+                    <div t-attf-class="o_mes_pda_banner o_mes_pda_banner_{{ this.state.bannerStatus }}">
+                        <div class="fs-5 fw-bold" t-out="this.state.bannerTitle"/>
+                        <div class="small mt-1" t-out="this.state.bannerDetail"/>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-5">
+                <div class="o_mes_pda_card p-3">
+                    <h6 class="fw-bold mb-2">Recent Scans</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-striped mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>SN</th>
+                                    <th>Result</th>
+                                    <th>Next</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-if="!this.state.recentLogs.length">
+                                    <td colspan="4" class="text-muted text-center py-3">No scans yet</td>
+                                </tr>
+                                <t t-foreach="this.state.recentLogs" t-as="log" t-key="log.id">
+                                    <tr>
+                                        <td class="small" t-out="log.time"/>
+                                        <td class="fw-semibold small" t-out="log.sn"/>
+                                        <td class="small" t-out="log.result"/>
+                                        <td class="small" t-out="log.detail"/>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

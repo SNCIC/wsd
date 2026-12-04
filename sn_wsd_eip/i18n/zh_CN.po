@@ -1517,10 +1517,10 @@ msgstr "停用的接口不会被调用。"
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_value_mapping__display_name
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_value_mixin__display_name
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_work_order__display_name
-#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_mes_test_result__display_name
-#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_mes_test_result_detail__display_name
-#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_serial_binding__display_name
-#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_serial_operation_history__display_name
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_mes_test_record__display_name
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_mes_test_item__display_name
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_mes_code_binding_log__display_name
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_mes_pass_log__display_name
 msgid "Display Name"
 msgstr "显示名称"
 
@@ -2480,10 +2480,10 @@ msgstr "被推单据的可读键（单号）。"
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_value_mapping__id
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_value_mixin__id
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_work_order__id
-#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_mes_test_result__id
-#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_mes_test_result_detail__id
-#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_serial_binding__id
-#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_serial_operation_history__id
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_mes_test_record__id
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_mes_test_item__id
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_mes_code_binding_log__id
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_mes_pass_log__id
 msgid "ID"
 msgstr "ID"
 
@@ -3038,17 +3038,17 @@ msgid "MEASURED_VALUE"
 msgstr "实测值"
 
 #. module: sn_wsd_eip
-#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__mes_order_id
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__mo_id
 msgid "MES Order"
 msgstr "制令单"
 
 #. module: sn_wsd_eip
-#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_work_order__mes_order_ids
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_work_order__mo_ids
 msgid "Linked MES Orders"
 msgstr "关联制令单"
 
 #. module: sn_wsd_eip
-#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_work_order__mes_order_id
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_work_order__mo_id
 msgid "Main MES Order"
 msgstr "主制令单"
 
@@ -3068,12 +3068,12 @@ msgid ""
 msgstr "主制令单 %(order)s 必须同时在关联制令单列表中。"
 
 #. module: sn_wsd_eip
-#: model:ir.model,name:sn_wsd_eip.model_sn_wsd_mes_test_result
+#: model:ir.model,name:sn_wsd_eip.model_mes_test_record
 msgid "MES Test Result"
 msgstr "MES测试结果"
 
 #. module: sn_wsd_eip
-#: model:ir.model,name:sn_wsd_eip.model_sn_wsd_mes_test_result_detail
+#: model:ir.model,name:sn_wsd_eip.model_mes_test_item
 msgid "MES Test Result Detail Item"
 msgstr "MES测试结果明细项"
 
@@ -3089,7 +3089,7 @@ msgid "MODEL_CODE"
 msgstr "规格型号"
 
 #. module: sn_wsd_eip
-#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pack_record__serial_identity_id
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pack_record__unit_id
 msgid "Machine SN"
 msgstr "整机SN"
 
@@ -3125,7 +3125,7 @@ msgid "Manufacturer leave date; weekly dates become Monday."
 msgstr "制造商出厂日期；按周给的日期默认周一。"
 
 #. module: sn_wsd_eip
-#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__production_id
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__mo_id
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_production_order__production_id
 msgid "Manufacturing Order"
 msgstr "制造订单"
@@ -3423,7 +3423,7 @@ msgid "Name of the delivered goods used on the supply note."
 msgstr "供货单或电话沟通中使用的交付货物名称。"
 
 #. module: sn_wsd_eip
-#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pack_record__binding_id
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pack_record__binding_log_id
 msgid "Nameplate Binding"
 msgstr "铭牌绑定"
 
@@ -3791,8 +3791,8 @@ msgstr "更新时发送的 operatetype 请求头字面量。"
 #. module: sn_wsd_eip
 #. odoo-javascript
 #: code:addons/sn_wsd_eip/static/src/js/work_order_overview.js:0
-#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_operation_mapping__operation_id
-#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__operation_id
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_operation_mapping__node_id
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__node_id
 msgid "Operation"
 msgstr "工序"
 
@@ -3805,12 +3805,12 @@ msgid "Operation Type"
 msgstr "操作类型"
 
 #. module: sn_wsd_eip
-#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_value_mapping__operation_ids
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_value_mapping__node_ids
 msgid "Operations"
 msgstr "工序"
 
 #. module: sn_wsd_eip
-#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_value_mapping__operation_ids
+#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_value_mapping__node_ids
 msgid ""
 "Operations mapped to this interface code (from the EIP operation code "
 "mapping) -- shown beside the code so the target station is visible while "
@@ -4022,7 +4022,7 @@ msgid "Pass Data Collection"
 msgstr "过站数采配置"
 
 #. module: sn_wsd_eip
-#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__history_id
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__pass_log_id
 msgid "Pass History"
 msgstr "过站历史"
 
@@ -4100,7 +4100,7 @@ msgid "Pick a work order to fill the report"
 msgstr "选择工单，自动带入报工信息"
 
 #. module: sn_wsd_eip
-#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_work_order__mes_order_id
+#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_work_order__mo_id
 msgid ""
 "Picks the main MES order; its number becomes the work order number and its "
 "manufacturing order the production order number. The numbers are copies, the"
@@ -4108,7 +4108,7 @@ msgid ""
 msgstr "选择主制令单；其单号成为工单号，其制造订单号成为生产订单号。单号是拷贝，不选制令单也能用。"
 
 #. module: sn_wsd_eip
-#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_work_order__mes_order_ids
+#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_work_order__mo_ids
 msgid ""
 "Every MES order whose collected production data is reported under this work "
 "order, the main one included. One MES order can only be linked to one work "
@@ -5228,7 +5228,7 @@ msgid "Returned Rows"
 msgstr "返回条数"
 
 #. module: sn_wsd_eip
-#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__route_operation_id
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__node_id
 msgid "Route Operation"
 msgstr "工序实例"
 
@@ -5240,7 +5240,7 @@ msgstr "行数"
 #. module: sn_wsd_eip
 #. odoo-javascript
 #: code:addons/sn_wsd_eip/static/src/js/work_order_overview.js:0
-#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__serial_identity_id
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__unit_id
 msgid "SN"
 msgstr "SN"
 
@@ -5250,7 +5250,7 @@ msgid "SN (snapshot)"
 msgstr "SN（快照）"
 
 #. module: sn_wsd_eip
-#: model:ir.model,name:sn_wsd_eip.model_sn_wsd_serial_operation_history
+#: model:ir.model,name:sn_wsd_eip.model_mes_pass_log
 msgid "SN Operation History"
 msgstr "SN 操作历史"
 
@@ -5375,7 +5375,7 @@ msgid "Sequence"
 msgstr "序号"
 
 #. module: sn_wsd_eip
-#: model:ir.model,name:sn_wsd_eip.model_sn_wsd_serial_binding
+#: model:ir.model,name:sn_wsd_eip.model_mes_code_binding_log
 msgid "Serial Identity Binding"
 msgstr "SN 真身绑定"
 
@@ -5802,14 +5802,14 @@ msgstr "测试明细项"
 #. module: sn_wsd_eip
 #: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_value_mapping__source_kind
 msgid ""
-"Test Detail Item: match sn.wsd.mes.test.result.detail by project name "
-"(device payload items). Device Zone Packet: match reflow/wave zone names in "
-"the nearest packet. Detail Translation: per-line translation of the "
-"1007/2006 expansion (name + matched upper limit -> type code, test name and "
-"washed value)."
+"Test Detail Item: match mes.test.item by item name (device payload "
+"items). Device Zone Packet: match reflow/wave zone names in the nearest "
+"packet. Detail Translation: per-line translation of the 1007/2006 "
+"expansion (name + matched upper limit -> type code, test name and washed "
+"value)."
 msgstr ""
 "测试明细：按项目名匹配 "
-"sn.wsd.mes.test.result.detail（设备报文明细项）。设备温区包：在就近的回流焊/波峰焊包里按温区名匹配。"
+"mes.test.item（设备报文明细项）。设备温区包：在就近的回流焊/波峰焊包里按温区名匹配。"
 
 #. module: sn_wsd_eip
 #: model_terms:ir.ui.view,arch_db:sn_wsd_eip.view_eip_value_mapping_search
@@ -6040,7 +6040,7 @@ msgid ""
 msgstr "规范 11 个接口已预置；操作类型字面量在这里维护，联调时改请求头大小写无需改代码。"
 
 #. module: sn_wsd_eip
-#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_pass_record__history_id
+#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_pass_record__pass_log_id
 msgid ""
 "The station-pass ledger row this collection row was born from; unique anchor"
 " (clear-pass keeps the row, drops the anchor)."

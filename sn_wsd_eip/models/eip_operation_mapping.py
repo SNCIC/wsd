@@ -2,14 +2,14 @@ from odoo import _, fields, models
 
 
 class EipOperationMapping(models.Model):
-    """Standard operation -> EIP interface code (INFO_TYPE_CODE).
+    """Process node -> EIP interface code (INFO_TYPE_CODE).
 
-    Only operations mapped here produce EIP collection rows at station
-    pass. One operation may carry SEVERAL codes: real stations feed more
+    Only route nodes mapped here produce EIP collection rows at station
+    pass. One node may carry SEVERAL codes: real stations feed more
     than one interface from one scan (the DIP board-test station reports
     1003 FCT and 1005 battery current; meter calibration reports 1006
     and 1007), so a pass spawns one collection row per mapped code. The
-    mapping carries the spec family dimension: the same operation (an
+    mapping carries the spec family dimension: the same node (an
     AOI station, say) gets 1001 on the electricity-meter line and 2001
     on the collection-device line, chosen per product at capture time.
     Legacy single-family setups keep one meter row.
@@ -26,13 +26,16 @@ class EipOperationMapping(models.Model):
         default=lambda self: self.env.company,
         index=True,
     )
-    operation_id = fields.Many2one(
-        'sn.wsd.operation',
-        string='Operation',
+    node_id = fields.Many2one(
+        'mes.route.node',
+        string='Process Node',
         required=True,
         index=True,
         ondelete='cascade',
-        check_company=True,
+        help='Route node whose station passes are collected. Capture '
+             'follows node clones too (route new versions / MO override '
+             'forks carry the same route code + node code), so a mapping '
+             'kept on the standard node keeps feeding the forked ones.',
     )
     family = fields.Selection(
         selection=[
@@ -56,7 +59,7 @@ class EipOperationMapping(models.Model):
     note = fields.Char(string='Notes')
 
     _operation_uniq = models.Constraint(
-        'unique(company_id, operation_id, family, info_code)',
-        'The operation already has this EIP code mapping for this spec '
-        'family.',
+        'unique(company_id, node_id, family, info_code)',
+        'The process node already has this EIP code mapping for this '
+        'spec family.',
     )

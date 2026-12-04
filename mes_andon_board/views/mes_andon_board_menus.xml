@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_andon_board_action" model="ir.actions.client">
+        <field name="name">Shopfloor Operations &amp; Quality Board</field>
+        <field name="tag">mes_andon_board_dashboard</field>
+        <field name="target">fullscreen</field>
+    </record>
+
+    <menuitem id="mes_andon_board_menu_dashboard"
+              name="Live Shopfloor TV Board"
+              parent="mes_core.mes_core_menu_workbench"
+              action="mes_andon_board_action"
+              sequence="50"
+              groups="mes_core.mes_core_group_user"/>
+
+    <menuitem id="mes_andon_board_menu_devices"
+              name="IoT Edge Devices"
+              parent="mes_core.mes_core_menu_device_iot"
+              action="mes_iot_device_action"
+              sequence="40"
+              groups="mes_core.mes_core_group_user"/>
+
+    <menuitem id="mes_andon_board_menu_api_logs"
+              name="IoT API Audit Logs"
+              parent="mes_core.mes_core_menu_iot_logs"
+              action="mes_iot_api_log_action"
+              sequence="30"
+              groups="mes_core.mes_core_group_manager"/>
+
+    <menuitem id="mes_andon_board_menu_push_logs"
+              name="Andon Push Logs"
+              parent="mes_core.mes_core_menu_iot_logs"
+              action="mes_andon_push_log_action"
+              sequence="40"
+              groups="mes_core.mes_core_group_manager"/>
+
+    <menuitem id="mes_andon_board_menu_rules"
+              name="Andon Escalation Rules"
+              parent="mes_core.mes_core_menu_config_rules"
+              action="mes_andon_rule_action"
+              sequence="40"
+              groups="mes_core.mes_core_group_manager"/>
+</odoo>

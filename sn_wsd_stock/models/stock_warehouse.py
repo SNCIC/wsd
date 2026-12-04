@@ -50,6 +50,15 @@ class StockWarehouse(models.Model):
              "subcontractor. The operation type is created by hand, so it is "
              "linked here rather than created with the warehouse.",
     )
+    picking_type_receipt_id = fields.Many2one(
+        'stock.picking.type',
+        string='Finished Goods Receipt Type',
+        copy=False,
+        check_company=True,
+        help="Operation type of the completion receipts: the finished goods "
+             "of a manufacturing order entering the stock, waiting for the "
+             "warehouse to validate them and print their material labels.",
+    )
 
     def _pre_putaway_lot_settings(self):
         """Lot handling of the operations preceding the storage transfer.
@@ -166,6 +175,57 @@ class StockWarehouse(models.Model):
             warehouse.write(values)
         return self.sn_consignment_in_type_id
 
+    def _get_fg_receipt_create_values(self):
+        """Values of the finished goods receipt operation (completion receipt).
+
+        The finished goods of a manufacturing order enter the stock through
+        this operation, either posted by the MES/ERP bridge or validated by
+        the warehouse: the tracked products get their material labels printed
+        on the document (see finished_goods_sn.py).
+        """
+        self.ensure_one()
+        return {
+            'name': _('Finished Goods Receipts'),
+            'code': 'internal',
+            'sequence_code': 'FGR',
+            'default_location_src_id': self._get_fg_receipt_source_location().id,
+            'default_location_dest_id': self.lot_stock_id.id,
+            'barcode': self.code.replace(" ", "").upper() + 'FGR',
+            'company_id': self.company_id.id,
+        }
+
+    def _get_fg_receipt_source_location(self):
+        """Virtual production location the finished goods come from.
+
+        Odoo 19 creates a production location per company; the stock
+        location of the warehouse is the fallback of a database without
+        one, so the operation type is always usable.
+        """
+        self.ensure_one()
+        production_location = self.env['stock.location'].search([
+            ('usage', '=', 'production'),
+            ('company_id', 'in', [self.company_id.id, False]),
+        ], limit=1)
+        return production_location or self.lot_stock_id
+
+    def _ensure_fg_receipt_type(self):
+        """Return the finished goods receipt operation, creating it when missing.
+
+        The operation type is created with the warehouse, but a warehouse
+        installed before this feature only gets it once the warehouse is
+        written. Creating it lazily keeps the module upgrade safe: the barcode
+        module adds required columns to the operation types and is loaded
+        after this one.
+        """
+        self.ensure_one()
+        if self.picking_type_receipt_id.active:
+            return self.picking_type_receipt_id
+        warehouse = self.sudo()
+        values = warehouse._create_or_update_sequences_and_picking_types()
+        if values:
+            warehouse.write(values)
+        return self.picking_type_receipt_id
+
     def _get_picking_type_update_values(self):
         values = super()._get_picking_type_update_values()
         for picking_type, lot_settings in (
@@ -182,6 +242,11 @@ class StockWarehouse(models.Model):
                 self.wh_input_stock_loc_id
                 if self.reception_steps != 'one_step'
                 else self.lot_stock_id).id,
+        }
+        values['picking_type_receipt_id'] = {
+            'active': self.active,
+            'default_location_src_id': self._get_fg_receipt_source_location().id,
+            'default_location_dest_id': self.lot_stock_id.id,
         }
         adjustment_location = self._get_inventory_adjustment_location()
         values['other_in_type_id'] = {
@@ -234,7 +299,11 @@ class StockWarehouse(models.Model):
             self._get_consignment_in_create_values(),
             sequence=max_sequence + 3,
         )
-        return values, max_sequence + 4
+        values['picking_type_receipt_id'] = dict(
+            self._get_fg_receipt_create_values(),
+            sequence=max_sequence + 4,
+        )
+        return values, max_sequence + 5
 
     def _get_other_operation_create_values(self, kind):
         """Values of the other receipt and other delivery operations.
@@ -300,6 +369,13 @@ class StockWarehouse(models.Model):
             'name': _('%(name)s Sequence consignment receipts', name=name),
             'prefix': code + '/' + (
                 self.sn_consignment_in_type_id.sequence_code or 'CIN') + '/',
+            'padding': 5,
+            'company_id': self.company_id.id,
+        }
+        values['picking_type_receipt_id'] = {
+            'name': _('%(name)s Sequence finished goods receipts', name=name),
+            'prefix': code + '/' + (
+                self.picking_type_receipt_id.sequence_code or 'FGR') + '/',
             'padding': 5,
             'company_id': self.company_id.id,
         }

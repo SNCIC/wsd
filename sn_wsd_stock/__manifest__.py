@@ -3,7 +3,7 @@
     'version': '19.0.1.40.0',
     'summary': 'Incoming material labels, internal lot generation and operation detail reports',
     'category': 'Supply Chain/Inventory',
-    'depends': ['stock', 'mail', 'resource', 'sn_wsd_mrp', 'sn_wsd_prn', 'sn_wsd_label', 'sn_wsd_list', 'sn_wsd_material'],
+    'depends': ['stock', 'mail', 'resource', 'mes_core', 'sn_wsd_prn', 'sn_wsd_label', 'sn_wsd_list', 'sn_wsd_material'],
     'data': [
         'security/company_rules.xml',
         'security/ir.model.access.csv',

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_partner_view_form_mes_subcontract" model="ir.ui.view">
+        <field name="name">res.partner.form.inherit.mes.subcontract</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="mrp_subcontracting.view_partner_mrp_subcontracting_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='property_stock_subcontractor']" position="after">
+                <field name="mes_subcon_enabled"/>
+                <field name="mes_subcon_iqc_required"/>
+                <field name="mes_subcon_loss_rate"/>
+                <field name="mes_subcon_auto_backflush"/>
+                <button name="action_create_subcon_location"
+                        string="Create Subcontractor Location"
+                        type="object"
+                        class="btn-link"
+                        invisible="property_stock_subcontractor"/>
+                <button name="action_view_subcon_reels"
+                        string="View Reel Ledger"
+                        type="object"
+                        class="btn-link"
+                        invisible="mes_subcon_reel_count == 0"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="mrp_bom_view_form_mes_subcontract" model="ir.ui.view">
+        <field name="name">mrp.bom.form.inherit.mes.subcontract</field>
+        <field name="model">mrp.bom</field>
+        <field name="inherit_id" ref="mrp_subcontracting.mrp_bom_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='subcontractor_ids']" position="after">
+                <field name="mes_subcon_loss_rate" invisible="type != 'subcontract'"/>
+                <field name="mes_subcon_iqc_required" invisible="type != 'subcontract'"/>
+            </xpath>
+            <xpath expr="//field[@name='bom_line_ids']/list/field[@name='product_qty']" position="after">
+                <field name="mes_subcon_loss_rate" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="stock_picking_view_form_mes_subcontract" model="ir.ui.view">
+        <field name="name">stock.picking.form.inherit.mes.subcontract</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_record_subcon_reels"
+                        string="Record Subcon Reels"
+                        type="object"
+                        invisible="picking_type_code != 'internal' or state != 'done'"/>
+                <button name="action_trigger_subcon_iqc"
+                        string="Trigger Subcon IQC"
+                        type="object"
+                        invisible="picking_type_code != 'incoming' or state in ('done', 'cancel') or mes_subcon_iqc_triggered"/>
+                <button name="action_create_subcon_backflush"
+                        string="Create Loss Backflush"
+                        type="object"
+                        invisible="picking_type_code != 'incoming' or state == 'cancel'"/>
+            </xpath>
+            <field name="origin" position="after">
+                <field name="mes_is_subcon_receipt" invisible="picking_type_code != 'incoming'"/>
+                <field name="mes_subcon_iqc_triggered" invisible="picking_type_code != 'incoming'" readonly="1"/>
+            </field>
+        </field>
+    </record>
+</odoo>

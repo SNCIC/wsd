@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_erp_sync_batch_view_list" model="ir.ui.view">
+        <field name="name">mes.erp.sync.batch.list</field>
+        <field name="model">mes.erp.sync.batch</field>
+        <field name="arch" type="xml">
+            <list string="ERP Sync Batches">
+                <field name="name"/>
+                <field name="mo_id"/>
+                <field name="product_id"/>
+                <field name="material_specification" optional="show"/>
+                <field name="sync_mode"/>
+                <field name="qty_done"/>
+                <field name="qty_scrapped"/>
+                <field name="synced_at"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'synced'"
+                       decoration-danger="state == 'failed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mes_erp_sync_batch_view_form" model="ir.ui.view">
+        <field name="name">mes.erp.sync.batch.form</field>
+        <field name="model">mes.erp.sync.batch</field>
+        <field name="arch" type="xml">
+            <form string="ERP Sync Batch">
+                <header>
+                    <button name="action_collect_units" string="Collect Unsynced Units" type="object" invisible="state != 'draft'"/>
+                    <button name="action_sync_to_erp" string="Sync to ERP" type="object" class="btn-primary" invisible="state == 'synced'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,synced"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" readonly="1"/>
+                            <field name="mo_id"/>
+                            <field name="product_id"/>
+                            <field name="material_specification" readonly="1"/>
+                            <field name="sync_mode"/>
+                        </group>
+                        <group>
+                            <field name="qty_done"/>
+                            <field name="qty_scrapped"/>
+                            <field name="total_machine_hours"/>
+                            <field name="total_labor_hours"/>
+                            <field name="synced_at" readonly="1"/>
+                        </group>
+                    </group>
+                    <field name="error_message" readonly="1" invisible="not error_message"/>
+                    <notebook>
+                        <page string="Included Units" name="units">
+                            <field name="unit_ids" readonly="1">
+                                <list>
+                                    <field name="sn"/>
+                                    <field name="external_sn"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="synced_to_erp"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Included Terminal Reports" name="work_reports">
+                            <field name="work_report_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="node_id"/>
+                                    <field name="workcenter_id"/>
+                                    <field name="report_type" widget="badge"/>
+                                    <field name="qty_good"/>
+                                    <field name="qty_ng"/>
+                                    <field name="qty_scrap"/>
+                                    <field name="synced_to_erp"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="mes_erp_sync_batch_action" model="ir.actions.act_window">
+        <field name="name">ERP Sync Batches</field>
+        <field name="res_model">mes.erp.sync.batch</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

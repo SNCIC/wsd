@@ -38,21 +38,18 @@ PICKING_STATE_LABELS = {
     'cancel': '已取消',
 }
 
-MES_STATE_LABELS = {
-    'released': '已下达',
-    'picked': '已领料',
-    'in_progress': '生产中',
-    'done': '已完工',
-    'cancelled': '已取消',
-}
+# 精简 MES 内核直接复用原生 mrp.production 展示，不再有独立制令单层；
+# 这里保留节点上的工单状态标签（MO 状态口径）。
+MES_STATE_LABELS = MO_STATE_LABELS
 
 RESULT_LABELS = {
-    'ok': '通过',
-    'ng': '不良',
-    'scrap': '报废',
+    'pass': '通过',
+    'fail': '不良',
     'hold': '挂起',
-    'in_progress': '在制',
 }
+
+# 在制单元状态（mes.unit.state）
+WIP_UNIT_STATES = ('in_progress', 'ng', 'in_repair')
 
 
 class SnWsdOrderFlowDashboardService(models.AbstractModel):
@@ -91,6 +88,7 @@ class SnWsdOrderFlowDashboardService(models.AbstractModel):
     @api.model
     def get_order_flow_data(self, so_id=None):
         SaleOrder = self.env['sale.order']
+        Production = self.env['mrp.production']
         today = fields.Date.context_today(self)
         now = fields.Datetime.context_timestamp(self, fields.Datetime.now())
 
@@ -117,45 +115,48 @@ class SnWsdOrderFlowDashboardService(models.AbstractModel):
         # ------------------------------------------------------------------
         # linked records
         # ------------------------------------------------------------------
-        # 最新代码里 MO 通过 origin 关联销售订单，MES 制令单再通过
-        # production_id 反向关联 MO；补货单生成的 MO 不带 origin，改用
-        # reference_ids.sale_ids 兜底。旧写法只按单条 MO 取制令单，
-        # 双面板（一个 MO 两张制令单）会漏关联。
-        mos = self.env['mrp.production'].search([('origin', '=', order.name)])
-        if not mos:
-            mos = self.env['mrp.production'].search(
-                [('reference_ids.sale_ids', 'in', [order.id])])
+        # 原生 MO 通过 origin 关联销售订单；sale_mrp 桥接模块安装时再用
+        # sale_line_id 直连销售订单行兜底。一个销售订单可能拆多张 MO，
+        # 全部取出后取首张展开流程。
+        mos = Production.search([('origin', '=', order.name)])
+        if not mos and 'sale_line_id' in Production._fields:
+            mos = Production.search(
+                [('sale_line_id', 'in', order.order_line.ids)])
         mo = mos[:1]
-        mes = self.env['sn.wsd.mes.order'].search(
-            [('production_id', 'in', mos.ids)], order='id', limit=1) if mos else \
-            self.env['sn.wsd.mes.order']
-        mroute = mes.x_mes_route_id if mes else self.env['sn.wsd.mes.order.route']
-        mops = mroute.operation_ids.sorted('sequence') if mroute else \
-            self.env['sn.wsd.mes.order.route.operation']
+        # 精简 MES 内核的工艺路线挂在 MO 上（mes_route_id），工序即
+        # mes.route.node（按 sequence 排列的 DAG 节点）。
+        mroute = mo.mes_route_id if mo else self.env['mes.route']
+        mops = mroute.node_ids.sorted('sequence') if mroute else \
+            self.env['mes.route.node']
 
         pickings = self.env['stock.picking'].search([
             ('origin', '=', order.name), ('state', '!=', 'cancel')])
         delivery = pickings.filtered(
             lambda p: p.picking_type_id.code == 'outgoing')[:1]
-        issue_pickings = mes.picking_ids.filtered(
-            lambda p: p.state != 'cancel') if mes else \
+        # 领料单：原生 MO 关联调拨（picking_ids，按生产组聚合）
+        issue_pickings = mo.picking_ids.filtered(
+            lambda p: p.state != 'cancel') if mo else \
             self.env['stock.picking']
         issue_done = issue_pickings.filtered(lambda p: p.state == 'done')
-        receipt = self.env['stock.picking'].search([
-            ('x_mes_order_id', '=', mes.id),
-            ('picking_type_id.code', 'in', ('incoming', 'internal')),
+        # 完工入库：包含该 MO 成品移动的调拨（stock.move.production_id）
+        receipt_domain = [
+            ('move_ids.production_id', '=', mo.id),
             ('state', '!=', 'cancel'),
-        ], order='id desc', limit=1) if mes else self.env['stock.picking']
+        ] if mo else [('id', '=', 0)]
+        receipt = self.env['stock.picking'].search(
+            receipt_domain, order='id desc', limit=1)
 
         # ------------------------------------------------------------------
         # node status
         # ------------------------------------------------------------------
-        planned_qty = mes.planned_qty if mes else (mo.product_qty if mo else 0.0)
-        # produced_qty 是最新代码里 MES 制令单的产出聚合字段；
-        # x_done_qty 是完工入库数量，x_sn_wip_count 是官方在制 SN 台数。
-        output_qty = mes.produced_qty if mes else 0.0
-        done_qty = mes.x_done_qty if mes else 0.0
-        wip_qty = mes.x_sn_wip_count if mes else 0
+        planned_qty = mo.product_qty if mo else 0.0
+        # qty_produced 是原生 mrp.production 的已产出量（完工入库口径）；
+        # 在制单元（mes.unit）停在 in_progress / ng / in_repair 状态即为在制。
+        output_qty = mo.qty_produced if mo else 0.0
+        done_qty = mo.qty_produced if mo else 0.0
+        wip_qty = self.env['mes.unit'].search_count(
+            [('mo_id', '=', mo.id), ('state', 'in', WIP_UNIT_STATES)]
+        ) if mo else 0
 
         # 节点 1：销售接单
         sale_time = self._dt_str(order.date_order)
@@ -177,7 +178,7 @@ class SnWsdOrderFlowDashboardService(models.AbstractModel):
                 'material', 'done' if all_done else 'active',
                 _('领料 %s 单') % len(issue_pickings),
                 self._dt_str(last_dt) if all_done else _('发料中'),
-                self._fmt_qty(mes.picked_qty if mes else 0.0),
+                self._fmt_qty(self._picked_qty(issue_done)),
             )
         else:
             material_node = self._node(
@@ -185,10 +186,8 @@ class SnWsdOrderFlowDashboardService(models.AbstractModel):
 
         # 节点 3：生产开工
         if mo:
-            started = mo.state in ('progress', 'to_close', 'done') or \
-                (mes and mes.x_online_date)
-            mo_time = self._dt_str(
-                mes.x_online_date or mo.date_start or mo.create_date)
+            started = mo.state in ('progress', 'to_close', 'done')
+            mo_time = self._dt_str(mo.date_start or mo.create_date)
             production_node = self._node(
                 'production', 'done' if started else 'active',
                 _('%s · %s') % (mo.name, mo.product_id.display_name or ''),
@@ -201,7 +200,7 @@ class SnWsdOrderFlowDashboardService(models.AbstractModel):
                 'production', 'pending', _('待排产'), '', '')
 
         # 节点 4：工序过站
-        stations = self._station_rows(mes, mops, planned_qty)
+        stations = self._station_rows(mo, mops, planned_qty)
         if stations:
             passed_total = sum(s['passed'] for s in stations)
             last_exit = max(
@@ -219,19 +218,19 @@ class SnWsdOrderFlowDashboardService(models.AbstractModel):
                 'stations', 'pending', _('待上线'), '', '')
 
         # 节点 5：质量测试
-        tests = self.env['sn.wsd.mes.test.result'].search(
-            [('mes_order_id', '=', mes.id)] if mes else
-            [('id', '=', 0)], order='test_time desc', limit=40)
+        tests = self.env['mes.test.record'].search(
+            [('mo_id', '=', mo.id)] if mo else
+            [('id', '=', 0)], order='start_time desc', limit=40)
         test_total = len(tests)
-        test_ok = len(tests.filtered(lambda t: t.result == 'ok'))
-        test_ng = len(tests.filtered(lambda t: t.result in ('ng', 'hold')))
+        test_ok = len(tests.filtered(lambda t: t.result == 'pass'))
+        test_ng = len(tests.filtered(lambda t: t.result == 'fail'))
         test_last = tests[:1]
         test_node = self._node(
             'test', 'done' if test_total and (mo and mo.state == 'done')
             else ('active' if test_total else 'pending'),
             _('直通率 %s%%') % (
                 round(test_ok / test_total * 100.0, 1) if test_total else '0'),
-            self._dt_str(test_last.test_time) if test_last else '',
+            self._dt_str(test_last.start_time) if test_last else '',
             _('%s / %s 笔') % (self._fmt_qty(test_ok), self._fmt_qty(test_total)),
             _('NG %s') % self._fmt_qty(test_ng) if test_ng else '',
         )
@@ -244,9 +243,9 @@ class SnWsdOrderFlowDashboardService(models.AbstractModel):
                 _('完工入库 %s') % (receipt.name or ''),
                 self._dt_str(
                     max((p.date_done for p in
-                         self.env['stock.picking'].search([
-                             ('x_mes_order_id', '=', mes.id),
-                             ('state', '=', 'done')]) if p.date_done),
+                         self.env['stock.picking'].search(
+                             receipt_domain + [('state', '=', 'done')])
+                         if p.date_done),
                         default=None)),
                 self._fmt_qty(done_qty),
             )
@@ -276,29 +275,27 @@ class SnWsdOrderFlowDashboardService(models.AbstractModel):
         # 明细：测试记录 / SN 追踪
         # ------------------------------------------------------------------
         test_rows = [{
-            'time': self._dt_str(t.test_time),
-            'serial_no': t.serial_identity_id.name or '-',
-            'station': t.workcenter_code or '-',
-            'test_type': t.test_type,
+            'time': self._dt_str(t.start_time),
+            'serial_no': t.unit_id.sn or '-',
+            'station': t.equipment_code or '-',
+            'test_type': t.node_id.name or '-',
             'result': t.result,
             'result_label': RESULT_LABELS.get(t.result, t.result),
-            'cycle_sec': round(t.cycle_time_sec or 0.0, 1),
-            'status': 'danger' if t.result == 'ng'
-                else 'warning' if t.result == 'hold' else 'normal',
+            'cycle_sec': round(t.duration_sec or 0.0, 1),
+            'status': 'danger' if t.result == 'fail' else 'normal',
         } for t in tests[:10]]
 
-        histories = self.env['sn.wsd.serial.operation.history'].search(
-            [('mes_order_id', '=', mes.id)] if mes else [('id', '=', 0)],
-            order='out_date desc, id desc', limit=14)
+        histories = self.env['mes.pass.log'].search(
+            [('mo_id', '=', mo.id)] if mo else [('id', '=', 0)],
+            order='pass_time desc, id desc', limit=14)
         trace_rows = [{
-            'time': self._dt_str(h.out_date or h.in_date),
-            'serial_no': h.serial_identity_id.name or '-',
+            'time': self._dt_str(h.pass_time),
+            'serial_no': h.unit_id.sn or '-',
             'station': h.workcenter_id.code or '-',
-            'operation': h.route_operation_id.name or '-',
+            'operation': h.node_id.name or '-',
             'result': h.result,
             'result_label': RESULT_LABELS.get(h.result, h.result),
-            'status': 'danger' if h.result in ('ng', 'scrap')
-                else 'warning' if h.result == 'in_progress' else 'normal',
+            'status': 'danger' if h.result == 'fail' else 'normal',
         } for h in histories]
 
         # ------------------------------------------------------------------
@@ -310,10 +307,9 @@ class SnWsdOrderFlowDashboardService(models.AbstractModel):
         return {
             'summary': {
                 'order_count': len(orders),
-                # 在产口径取 MES 制令单在制状态数，旧写法把全部销售订单数
-                # 当成在产订单数。
-                'in_production': self.env['sn.wsd.mes.order'].search_count(
-                    [('state', 'in', ('picked', 'in_progress'))]),
+                # 在产口径取原生生产订单进行中状态数
+                'in_production': Production.search_count(
+                    [('state', 'in', ('confirmed', 'progress'))]),
                 'done_output': output_qty,
                 'wip_qty': wip_qty,
                 'shipped_qty': shipped,
@@ -336,10 +332,8 @@ class SnWsdOrderFlowDashboardService(models.AbstractModel):
             'traces': trace_rows,
             'order_info': {
                 'name': order.name,
-                # 客户优先取销售订单，最新代码里 MES 制令单也有 x_partner_id
-                # （从来源销售单解析），备单场景可作为兜底。
-                'partner': order.partner_id.name
-                    or (mes.x_partner_id.name if mes else '') or '-',
+                # 客户优先取销售订单
+                'partner': order.partner_id.name or '-',
                 'product': order.order_line[:1].product_id.display_name or '-',
                 'qty': self._fmt_qty(
                     sum(order.order_line.mapped('product_uom_qty'))),
@@ -348,17 +342,18 @@ class SnWsdOrderFlowDashboardService(models.AbstractModel):
                 'state': SALE_STATE_LABELS.get(order.state, order.state),
                 'mo_name': mo.name if mo else '-',
                 'mo_state': MO_STATE_LABELS.get(mo.state, mo.state) if mo else '-',
-                'mes_name': mes.name if mes else '-',
-                'mes_state': MES_STATE_LABELS.get(mes.state, mes.state) if mes else '-',
-                'line': mes.production_line_id.name or '-' if mes else '-',
-                'plan_date': fields.Date.to_string(mes.date_plan) if mes
-                    and mes.date_plan else '-',
+                # 兼容前端字段：精简内核无独立制令单，直接回填 MO 信息
+                'mes_name': mo.name if mo else '-',
+                'mes_state': MES_STATE_LABELS.get(mo.state, mo.state) if mo else '-',
+                'line': self._mo_line_name(mo),
+                'plan_date': self._dt_str(mo.date_start) if mo
+                    and mo.date_start else '-',
                 'planned_qty': self._fmt_qty(planned_qty),
                 'output_qty': self._fmt_qty(output_qty),
-                # 完成进度统一取官方 x_progress_rate（完工入库÷排产，
-                # 双面板 T 面按产出÷排产），不再用产出÷排产自行推算。
-                'progress_rate': round(mes.x_progress_rate or 0.0, 1)
-                    if mes else 0.0,
+                # 完成进度取产出÷排产（qty_produced 为完工入库口径）
+                'progress_rate': round(
+                    (mo.qty_produced or 0.0) / mo.product_qty * 100.0, 1)
+                    if mo and mo.product_qty else 0.0,
             },
         }
 
@@ -367,36 +362,57 @@ class SnWsdOrderFlowDashboardService(models.AbstractModel):
         return ('%d' % round(value)) if abs(value - round(value)) < 0.001 \
             else '%.1f' % value
 
+    def _mo_line_name(self, mo):
+        """生产订单所属产线：取首个工序工位所在产线。"""
+        if not mo or not mo.workorder_ids:
+            return '-'
+        workcenter = mo.workorder_ids[:1].workcenter_id
+        if workcenter and workcenter.parent_id \
+                and workcenter.parent_id.wc_type == 'line':
+            return workcenter.parent_id.name or '-'
+        return '-'
+
+    def _picked_qty(self, issue_done):
+        """已领料数量：领料单已完成移动的数量合计。"""
+        return sum(
+            issue_done.move_ids.filtered(lambda m: m.state == 'done')
+            .mapped('quantity')) or 0.0
+
     # ------------------------------------------------------------------
     # station rows
     # ------------------------------------------------------------------
-    def _station_rows(self, mes, mops, planned_qty):
+    def _station_rows(self, mo, mops, planned_qty):
         rows = []
-        if not mes:
+        if not mo:
             return rows
+        PassLog = self.env['mes.pass.log']
+        Unit = self.env['mes.unit']
         for m_op in mops:
-            histories = m_op.serial_history_ids
-            wips = m_op.serial_wip_ids
-            ok_histories = histories.filtered(lambda h: h.result == 'ok')
-            passed_sns = set(ok_histories.mapped('serial_identity_id').ids)
+            histories = PassLog.search([
+                ('mo_id', '=', mo.id), ('node_id', '=', m_op.id)])
+            wips = Unit.search_count([
+                ('mo_id', '=', mo.id), ('current_node_id', '=', m_op.id),
+                ('state', 'in', WIP_UNIT_STATES)])
+            ok_histories = histories.filtered(lambda h: h.result == 'pass')
+            passed_sns = set(ok_histories.mapped('unit_id').ids)
             ng_sns = set(histories.filtered(
-                lambda h: h.result in ('ng', 'scrap')
-            ).mapped('serial_identity_id').ids)
-            wip_sns = set(wips.mapped('serial_identity_id').ids)
-            out_dts = ok_histories.mapped('out_date')
+                lambda h: h.result == 'fail').mapped('unit_id').ids)
+            out_dts = ok_histories.mapped('pass_time')
+            workcenter = m_op.workcenter_ids[:1]
             rows.append({
                 'op_id': m_op.id,
-                'step_code': m_op.x_step_code or '-',
+                'step_code': m_op.code or '-',
                 'name': m_op.name or '-',
-                'workcenter': m_op.workcenter_id.code or '-',
+                'workcenter': (workcenter.code or workcenter.name or '-')
+                    if workcenter else '-',
                 'passed': len(passed_sns),
-                'wip': len(wip_sns),
+                'wip': wips,
                 'ng': len(ng_sns),
                 'qty_total': planned_qty,
                 'pass_rate': round(len(passed_sns) / planned_qty * 100.0, 1)
                     if planned_qty else 0.0,
-                'in_dt': min(histories.mapped('in_date')) if histories
-                    and all(histories.mapped('in_date')) else None,
+                'in_dt': min(histories.mapped('pass_time')) if histories
+                    else None,
                 'out_dt': max(out_dts) if out_dts else None,
             })
         return rows

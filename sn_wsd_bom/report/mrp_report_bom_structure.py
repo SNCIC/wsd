@@ -1,5 +1,6 @@
 from odoo import api, models
-from odoo.addons.sn_wsd_mrp.models.mrp_bom_line_qty import fraction_from_qty
+
+from ..models.mrp_bom_line import fraction_from_qty
 
 
 class ReportMrpReportBomStructure(models.AbstractModel):

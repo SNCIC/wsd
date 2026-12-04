@@ -87,7 +87,7 @@
                     <group string="Processing Fee">
                         <group>
                             <field name="pricing_method" readonly="state != 'draft'"/>
-                            <field name="piece_rate_id"
+                            <field name="route_id"
                                    invisible="pricing_method != 'piece_rate'"
                                    readonly="state != 'draft'"
                                    options="{'no_create': True}"/>

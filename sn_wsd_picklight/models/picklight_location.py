@@ -26,6 +26,14 @@ class PicklightShelf(models.Model):
         'sn.wsd.picklight.config', string='Service Configuration',
         required=True, check_company=True)
     active = fields.Boolean(string='Active', default=True)
+    equipment_id = fields.Many2one(
+        'maintenance.equipment', string='Equipment',
+        check_company=True, index=True,
+        help="The maintenance equipment record of the shelf device: the "
+             "picklight hardware is maintained and calibrated through the "
+             "equipment record (device codes stay on the shelf code, "
+             "keeping the string-based device protocol compatible).",
+    )
     location_ids = fields.One2many(
         'sn.wsd.picklight.location', 'shelf_id', string='Picklight Locations')
     battery_level = fields.Integer(string='Battery (%)', readonly=True)

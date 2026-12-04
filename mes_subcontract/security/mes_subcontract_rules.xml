@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record model="ir.rule" id="rule_mes_subcon_reel_company">
+            <field name="name">mes.subcon.reel multi-company</field>
+            <field name="model_id" ref="model_mes_subcon_reel"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record model="ir.rule" id="rule_mes_subcon_backflush_company">
+            <field name="name">mes.subcon.backflush multi-company</field>
+            <field name="model_id" ref="model_mes_subcon_backflush"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record model="ir.rule" id="rule_mes_subcon_statement_company">
+            <field name="name">mes.subcon.statement multi-company</field>
+            <field name="model_id" ref="model_mes_subcon_statement"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+    </data>
+</odoo>

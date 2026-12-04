@@ -17,10 +17,6 @@
                             t-on-click="() => this.actionService.doAction('sn_wsd_barcode.stock_picking_type_action_kanban')">
                         <t t-out="warehouseOperationsLabel"/>
                     </button>
-                    <button t-if="productionEnabled" class="o_button_workshop btn btn-block btn-primary mb-3 p-3 w-100"
-                            t-on-click="() => this.actionService.doAction('sn_wsd_barcode.sn_wsd_barcode_workshop_functions_action')">
-                        <t t-out="productionOperationsLabel"/>
-                    </button>
                     <button t-if="mesWarehouse" t-attf-class="o_button_inventory btn btn-block btn-{{this.quantCount ? 'info' : 'secondary'}} mb-3 p-3 w-100"
                             t-on-click="() => this.actionService.doAction('sn_wsd_barcode.sn_wsd_barcode_inventory_client_action')">
                         <t t-out="countInventoryLabel"/>

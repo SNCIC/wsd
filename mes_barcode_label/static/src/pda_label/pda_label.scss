@@ -1,0 +1,73 @@
+.o_mes_pda_label_page {
+    max-width: 960px;
+    margin: 0 auto;
+}
+
+.o_mes_pda_label_card {
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background-color: #ffffff;
+    transition: border-color 0.12s ease, box-shadow 0.12s ease;
+
+    &.o_mes_pda_label_card_selected {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.2);
+    }
+}
+
+.o_mes_pda_label_stepper {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: #f8fafc;
+
+    .o_mes_pda_label_stepper_btn {
+        min-width: 38px;
+        min-height: 38px;
+        border: 0;
+        background-color: transparent;
+        font-weight: 700;
+        color: #0f172a;
+
+        &:hover {
+            background-color: #e2e8f0;
+        }
+    }
+
+    .o_mes_pda_label_stepper_val {
+        min-width: 36px;
+        text-align: center;
+        font-weight: 700;
+        color: #0f172a;
+    }
+}
+
+.o_mes_pda_label_tag {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.o_mes_pda_label_tag_stock {
+    background-color: #d1fae5;
+    color: #065f46;
+}
+
+.o_mes_pda_label_tag_issue {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.o_mes_pda_label_tag_history {
+    background-color: #e2e8f0;
+    color: #334155;
+}
+
+.o_mes_pda_label_tag_printed {
+    background-color: #fef3c7;
+    color: #92400e;
+}

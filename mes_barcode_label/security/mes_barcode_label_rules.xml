@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record model="ir.rule" id="rule_mes_barcode_rule_company">
+            <field name="name">mes.barcode.rule multi-company</field>
+            <field name="model_id" ref="model_mes_barcode_rule"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record model="ir.rule" id="rule_mes_sn_pool_company">
+            <field name="name">mes.sn.pool multi-company</field>
+            <field name="model_id" ref="model_mes_sn_pool"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record model="ir.rule" id="rule_mes_sn_pool_line_company">
+            <field name="name">mes.sn.pool.line multi-company</field>
+            <field name="model_id" ref="model_mes_sn_pool_line"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record model="ir.rule" id="rule_mes_label_template_company">
+            <field name="name">mes.label.template multi-company</field>
+            <field name="model_id" ref="model_mes_label_template"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record model="ir.rule" id="rule_mes_label_print_log_company">
+            <field name="name">mes.label.print.log multi-company</field>
+            <field name="model_id" ref="model_mes_label_print_log"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,15 @@
+# Part of Odoo. See LICENSE file for full copyright and licensing details.
+
+from . import (
+    aging_data,
+    eam_calibration,
+    eam_daily_check,
+    eam_pm_plan,
+    eam_spare_part,
+    maintenance_equipment,
+    maintenance_request,
+    mes_unit,
+    mrp_workcenter,
+    reflow_data,
+    wave_data,
+)

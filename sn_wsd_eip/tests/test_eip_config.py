@@ -14,6 +14,8 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import TransactionCase, tagged
 from odoo.tools import mute_logger
 
+from .eip_test_common import eip_create_company
+
 
 @tagged('post_install', '-at_install')
 class TestEipConfig(TransactionCase):
@@ -131,7 +133,7 @@ class TestEipConfig(TransactionCase):
     def test_40_material_mapping_company_isolation(self):
         Mapping = self.env['sn.wsd.eip.material.mapping']
         company_a = self.env.company
-        company_b = self.env['res.company'].create({'name': 'EIP Co B'})
+        company_b = eip_create_company(self.env, 'EIP Co B')
         Mapping.create({
             'company_id': company_a.id, 'eip_material_code': 'M1'})
         # same EIP code in another company is allowed
@@ -158,7 +160,7 @@ class TestEipConfig(TransactionCase):
             config.write({'pull_page_size': 0})
         # create path is guarded as well; a fresh company keeps the
         # unique(company_id) SQL constraint out of the way
-        cap_company = self.env['res.company'].create({'name': 'EIP Cap Co'})
+        cap_company = eip_create_company(self.env, 'EIP Cap Co')
         with self.assertRaises(ValidationError):
             Config.create(dict(self._config_values(cap_company),
                                pull_page_size=5000))
@@ -221,7 +223,7 @@ class TestEipConfig(TransactionCase):
         Config = self.env['sn.wsd.eip.config']
         Mapping = self.env['sn.wsd.eip.material.mapping']
         company_a = self.env.company
-        company_b = self.env['res.company'].create({'name': 'EIP Co B'})
+        company_b = eip_create_company(self.env, 'EIP Co B')
         mrp_users = self.env.ref('sn_wsd_eip.group_eip_user')
         mrp_managers = self.env.ref('sn_wsd_eip.group_eip_manager')
         # (4, id) appends the group, base.group_user stays on board

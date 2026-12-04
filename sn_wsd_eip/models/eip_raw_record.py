@@ -150,15 +150,18 @@ class EipRawRecord(models.Model):
         FIFO, delivering them inside the same statement."""
         self.env.flush_all()
         self.env.cr.execute(
-            "UPDATE sn_wsd_eip_raw_record r "
-            "SET state = 'delivered', "
-            "    delivered_time = (now() AT TIME ZONE 'UTC') "
-            "WHERE r.id IN ("
+            "WITH candidates AS ("
             "  SELECT id FROM sn_wsd_eip_raw_record"
             "  WHERE state = 'pending' AND info_type_code = %s"
             "  ORDER BY id LIMIT %s"
-            "  FOR UPDATE SKIP LOCKED) "
-            "RETURNING id",
+            "  FOR UPDATE SKIP LOCKED"
+            ") "
+            "UPDATE sn_wsd_eip_raw_record r "
+            "SET state = 'delivered', "
+            "    delivered_time = (now() AT TIME ZONE 'UTC') "
+            "FROM candidates c "
+            "WHERE r.id = c.id "
+            "RETURNING r.id",
             (code, amount))
         ids = sorted(row[0] for row in self.env.cr.fetchall())
         self.invalidate_model()

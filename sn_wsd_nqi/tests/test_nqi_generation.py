@@ -1,58 +1,124 @@
+from odoo import fields
 from odoo.tests import TransactionCase
 
 
 class TestNqiGeneration(TransactionCase):
-    """Birth pipeline: enqueue on event, dequeue via the worker."""
+    """Birth pipeline: enqueue on event, dequeue via the worker.
+
+    Events are written straight onto the lean MES kernel (mes.pass.log,
+    mes.unit.component) exactly like the kernel write paths do, so the
+    create hooks fire on the hot path under test.
+    """
+
+    def setUp(self):
+        super().setUp()
+        self.workcenter = self.env['mrp.workcenter'].create({
+            'name': 'NQI Gen Station',
+            'wc_type': 'station',
+            'station_code': 'NQI-ST-GEN',
+        })
+        self.route = self.env['mes.route'].create({
+            'name': 'NQI Gen Route',
+            'code': 'NQI-RT-GEN',
+            'version': '1.0',
+            'default_track_mode': 'sn_pass',
+        })
+        node_vals = [
+            {
+                'route_id': self.route.id,
+                'sequence': 10,
+                'code': 'ASM',
+                'name': 'Assembly',
+                'node_type': 'start',
+                'workcenter_ids': [fields.Command.set([self.workcenter.id])],
+            },
+            {
+                'route_id': self.route.id,
+                'sequence': 20,
+                'code': 'FCT',
+                'name': 'Final Test',
+                'node_type': 'inspect',
+                'workcenter_ids': [fields.Command.set([self.workcenter.id])],
+            },
+        ]
+        self.node_asm, self.node_fct = self.env['mes.route.node'].create(
+            node_vals)
+        self.env['mes.route.edge'].create({
+            'route_id': self.route.id,
+            'from_node_id': self.node_asm.id,
+            'to_node_id': self.node_fct.id,
+            'condition_type': 'pass',
+        })
+        self.route.action_activate()
+
+    def _product(self, kind):
+        return self.env['product.template'].create({
+            'name': 'NQI-T-GEN-%s' % kind,
+            'default_code': 'NQI-T-GEN-%s' % kind,
+            'nqi_product_kind': kind,
+        }).product_variant_id
+
+    def _mo(self, product):
+        return self.env['mrp.production'].create({
+            'product_id': product.id,
+            'product_qty': 10,
+            'mes_route_id': self.route.id,
+        })
+
+    def _unit(self, mo, sn):
+        return self.env['mes.unit'].create({
+            'sn': sn,
+            'unit_type': 'fg',
+            'mo_id': mo.id,
+            'product_id': mo.product_id.id,
+            'route_id': self.route.id,
+            'allowed_next_node_ids': [
+                fields.Command.set([self.node_asm.id])],
+        })
+
+    def _pass(self, unit, node, result='pass', enqueue=True):
+        PassLog = self.env['mes.pass.log']
+        if not enqueue:
+            PassLog = PassLog.with_context(nqi_skip_birth=True)
+        return PassLog.create({
+            'unit_id': unit.id,
+            'mo_id': unit.mo_id.id,
+            'node_id': node.id,
+            'workcenter_id': self.workcenter.id,
+            'result': result,
+            'pass_time': '2026-11-23 10:01:00',
+        })
 
     def _drain(self):
         self.env['sn.wsd.nqi.worker'].run_birth_queue()
 
-    def _mes_order(self):
-        return self.env['sn.wsd.mes.order'].search([
-            ('x_mes_route_id', '!=', False),
-            ('product_id', '!=', False),
-        ], limit=1) or None
-
-    def _identity(self, name):
-        return self.env['sn.wsd.serial.identity'].create({
-            'name': name,
-            'origin_type': 'manual',
-        })
-
-    def _history(self, order, sn, result='ok', output=True):
-        operation = order.x_daily_output_operation_id
-        if not output or not operation:
-            operation = order.x_mes_route_id.operation_ids[:1]
-        return self.env['sn.wsd.serial.operation.history'].create({
-            'serial_identity_id': sn.id,
-            'mes_order_id': order.id,
-            'route_operation_id': operation.id,
-            'result': result,
-            'in_date': '2026-11-23 10:00:00',
-            'out_date': '2026-11-23 10:01:00',
-        })
-
     def test_output_pass_births_asset_once(self):
-        order = self._mes_order()
-        if not order or not order.x_daily_output_operation_id:
-            self.skipTest('needs a MES order with route and output op')
-        order.product_id.product_tmpl_id.nqi_product_kind = 'machine'
-        sn = self._identity('126110003901')
-        self._history(order, sn)
-        self._history(order, sn)  # replay: different event, same SN
+        mo = self._mo(self._product('machine'))
+        unit = self._unit(mo, '126110003901')
+        # terminal node: the machine completes its route
+        self._pass(unit, self.node_fct)
+        self._pass(unit, self.node_fct)  # replay: another event, same SN
         self._drain()
         assets = self.env['sn.wsd.nqi.fit.meter.info'].search([
             ('serial_no', '=', '126110003901')])
         self.assertEqual(len(assets), 1)
         self.assertEqual(assets.status, '1')
+        self.assertTrue(assets.pass_log_id)
+        self.assertEqual(assets.unit_id, unit)
+
+    def test_in_progress_pass_births_no_asset(self):
+        mo = self._mo(self._product('machine'))
+        unit = self._unit(mo, '126110003905')
+        # a non-terminal pass of a machine-kind SN is not an output pass
+        self._pass(unit, self.node_asm)
+        self._drain()
+        self.assertFalse(self.env['sn.wsd.nqi.fit.meter.info'].search([
+            ('serial_no', '=', '126110003905')]))
 
     def test_mounting_rows_follow_product_axis(self):
-        order = self._mes_order()
-        if not order:
-            self.skipTest('needs a MES order')
-        order.product_id.product_tmpl_id.nqi_product_kind = 'board'
-        sn = self._identity('226110003902')
-        self._history(order, sn, output=False)
+        mo = self._mo(self._product('board'))
+        unit = self._unit(mo, '226110003902')
+        self._pass(unit, self.node_asm)
         self._drain()
         board_rows = self.env['sn.wsd.nqi.fit.pcb.mounting'].search([
             ('pcb_code', '=', '226110003902')])
@@ -60,18 +126,58 @@ class TestNqiGeneration(TransactionCase):
             ('serial_no', '=', '226110003902')])
         self.assertEqual(len(board_rows), 1)
         self.assertEqual(len(machine_rows), 0)
+        self.assertEqual(board_rows.device_code, 'NQI-ST-GEN')
+        self.assertEqual(board_rows.para_index, '10')
+
+    def test_mounting_row_reads_the_interlocked_equipment(self):
+        equipment = self.env['maintenance.equipment'].create({
+            'name': 'NQI Bench',
+            'equipment_code': 'NQI-EQ-01',
+            'workcenter_id': self.workcenter.id,
+        })
+        mo = self._mo(self._product('board'))
+        unit = self._unit(mo, '226110003906')
+        self._pass(unit, self.node_asm)
+        self._drain()
+        row = self.env['sn.wsd.nqi.fit.pcb.mounting'].search([
+            ('pcb_code', '=', '226110003906')])
+        self.assertEqual(row.device_code, 'NQI-EQ-01')
+        self.assertEqual(row.operator_code, self.env.user.login)
 
     def test_binding_births_bridge_row(self):
-        board_sn = self._identity('226110003903')
-        machine_sn = self._identity('126110003903')
-        self.env['sn.wsd.serial.binding'].create({
-            'serial_identity_id': board_sn.id,
-            'bound_serial_identity_id': machine_sn.id,
-            'binding_type': 'machine',
+        machine_mo = self._mo(self._product('machine'))
+        board_mo = self._mo(self._product('board'))
+        board = self._unit(board_mo, '226110003903')
+        machine = self._unit(machine_mo, '126110003903')
+        self.env['mes.unit.component'].create({
+            'parent_unit_id': machine.id,
+            'child_unit_id': board.id,
+            'product_id': board.product_id.id,
         })
         self._drain()
         bridges = self.env['sn.wsd.nqi.fit.pcb.serial.bind'].search([
             ('serial_no', '=', '126110003903'),
             ('pcb_code', '=', '226110003903')])
         self.assertEqual(len(bridges), 1)
-        self.assertTrue(bridges.binding_id)
+        self.assertTrue(bridges.component_id)
+        # a board assembly is not a keyed component binding
+        self.assertFalse(self.env['sn.wsd.nqi.fit.component.bind'].search([
+            ('pcb_code', '=', '126110003903')]))
+
+    def test_component_sn_births_component_bind_row(self):
+        mo = self._mo(self._product('machine'))
+        parent = self._unit(mo, '126110003904')
+        component = self._product('board')
+        self.env['mes.unit.component'].create({
+            'parent_unit_id': parent.id,
+            'product_id': component.id,
+            'component_sn': 'ESAM-226110003904',
+        })
+        self._drain()
+        rows = self.env['sn.wsd.nqi.fit.component.bind'].search([
+            ('pcb_code', '=', '126110003904')])
+        self.assertEqual(len(rows), 1)
+        self.assertTrue(rows.component_id)
+        # a keyed component is not a board bridge
+        self.assertFalse(self.env['sn.wsd.nqi.fit.pcb.serial.bind'].search([
+            ('serial_no', '=', '126110003904')]))

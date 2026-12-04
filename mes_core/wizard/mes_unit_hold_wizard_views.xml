@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_unit_hold_wizard_view_form" model="ir.ui.view">
+        <field name="name">mes.unit.hold.wizard.form</field>
+        <field name="model">mes.unit.hold.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Batch Quality Hold / Release">
+                <group>
+                    <group>
+                        <field name="action_type" widget="radio"/>
+                        <field name="unit_count" readonly="1"/>
+                    </group>
+                    <group>
+                        <field name="mo_id"/>
+                        <field name="node_id"/>
+                    </group>
+                </group>
+                <group>
+                    <field name="reason" placeholder="Enter quality hold reason or containment release note..."/>
+                </group>
+                <field name="unit_ids">
+                    <list>
+                        <field name="sn"/>
+                        <field name="mo_id"/>
+                        <field name="current_node_id"/>
+                        <field name="state" widget="badge"
+                               decoration-info="state in ('new', 'in_progress')"
+                               decoration-danger="state in ('ng', 'hold', 'scrapped')"
+                               decoration-warning="state == 'in_repair'"
+                               decoration-success="state == 'done'"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_mes_unit_batch_hold_release" model="ir.actions.act_window">
+        <field name="name">Batch Quality Hold / Release</field>
+        <field name="res_model">mes.unit.hold.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="model_mes_unit"/>
+        <field name="binding_view_types">list,form</field>
+    </record>
+</odoo>

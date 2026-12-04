@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="mes_core.BatchReportWorkbench">
+        <div class="o_mes_core_batch_workbench p-4">
+            <h2 class="mb-3 fw-bold">
+                <i class="fa fa-clipboard me-2" role="img" aria-hidden="true"/>
+                MES Batch Work Report Console
+            </h2>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Manufacturing Order</label>
+                            <select class="form-select"
+                                    t-att-value="this.state.selectedMoId"
+                                    t-on-change="this.onMoChange">
+                                <t t-foreach="this.state.mos" t-as="mo" t-key="mo.id">
+                                    <option t-att-value="mo.id"
+                                            t-att-selected="mo.id === this.state.selectedMoId"
+                                            t-out="mo.name"/>
+                                </t>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Process Node</label>
+                            <t t-set="filteredNodes" t-value="this.getFilteredNodes()"/>
+                            <select class="form-select"
+                                    t-att-value="this.state.selectedNodeId"
+                                    t-on-change="this.onNodeChange">
+                                <option t-if="!filteredNodes.length" value="0">-- No batch nodes on MO route --</option>
+                                <t t-foreach="filteredNodes" t-as="node" t-key="node.id">
+                                    <option t-att-value="node.id"
+                                            t-att-selected="node.id === this.state.selectedNodeId"
+                                            t-out="'[' + node.code + '] ' + node.name"/>
+                                </t>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Work Center</label>
+                            <select class="form-select"
+                                    t-att-value="this.state.selectedWorkcenterId"
+                                    t-on-change="this.onWorkcenterChange">
+                                <t t-foreach="this.getFilteredWorkcenters()" t-as="wc" t-key="wc.id">
+                                    <option t-att-value="wc.id"
+                                            t-att-selected="wc.id === this.state.selectedWorkcenterId"
+                                            t-out="wc.name"/>
+                                </t>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Production Team (班组)</label>
+                            <select class="form-select"
+                                    t-att-value="this.state.selectedTeamId"
+                                    t-on-change="this.onTeamChange">
+                                <option value="0">-- 个人 / 不选班组 --</option>
+                                <t t-foreach="this.state.teams" t-as="team" t-key="team.id">
+                                    <option t-att-value="team.id"
+                                            t-att-selected="team.id === this.state.selectedTeamId"
+                                            t-out="'[' + team.code + '] ' + team.name + ' (' + team.active_member_count + '人)'"/>
+                                </t>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Report Type</label>
+                            <div class="btn-group w-100" role="group">
+                                <button type="button"
+                                        t-attf-class="btn {{ this.state.reportType === 'normal' ? 'btn-primary' : 'btn-outline-primary' }}"
+                                        t-on-click="() => this.setReportType('normal')">
+                                    Normal
+                                </button>
+                                <button type="button"
+                                        t-attf-class="btn {{ this.state.reportType === 'rework' ? 'btn-warning' : 'btn-outline-warning' }}"
+                                        t-on-click="() => this.setReportType('rework')">
+                                    Rework
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Good Qty</label>
+                            <input type="number" min="0" class="form-control" t-model="this.state.qtyGood"/>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">NG Qty</label>
+                            <input type="number" min="0" class="form-control" t-model="this.state.qtyNg"/>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Scrap Qty</label>
+                            <input type="number" min="0" class="form-control" t-model="this.state.qtyScrap"/>
+                        </div>
+                    </div>
+
+                    <button type="button"
+                            class="btn btn-success btn-lg"
+                            t-att-disabled="this.state.busy"
+                            t-on-click="this.submitReport">
+                        Submit &amp; Confirm Report
+                    </button>
+                </div>
+            </div>
+
+            <h5 class="fw-semibold mb-2">Recent Work Reports</h5>
+            <table class="table table-sm table-striped">
+                <thead>
+                    <tr>
+                        <th>Ref</th>
+                        <th>MO</th>
+                        <th>Node</th>
+                        <th>Team</th>
+                        <th>Type</th>
+                        <th>Good</th>
+                        <th>NG</th>
+                        <th>Scrap</th>
+                        <th>State</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <t t-foreach="this.state.recentReports" t-as="rep" t-key="rep.id">
+                        <tr>
+                            <td class="fw-semibold" t-out="rep.name"/>
+                            <td t-out="rep.mo_id ? rep.mo_id[1] : ''"/>
+                            <td t-out="rep.node_id ? rep.node_id[1] : ''"/>
+                            <td t-out="rep.team_id ? rep.team_id[1] : ''"/>
+                            <td t-out="rep.report_type"/>
+                            <td t-out="rep.qty_good"/>
+                            <td t-out="rep.qty_ng"/>
+                            <td t-out="rep.qty_scrap"/>
+                            <td t-out="rep.state"/>
+                        </tr>
+                    </t>
+                </tbody>
+            </table>
+        </div>
+    </t>
+</templates>

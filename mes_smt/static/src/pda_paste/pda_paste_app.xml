@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="mes_smt.PdaPasteApp">
+        <div class="row g-3">
+            <div class="col-12 col-lg-7">
+                <div class="o_mes_pda_card p-3">
+                    <h6 class="fw-bold mb-2">Solder Paste Operations</h6>
+
+                    <!-- Station & MO context (required for Open & Load) -->
+                    <div class="row g-2 mb-3">
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label fw-semibold small mb-1">Work Center / Printer</label>
+                            <select class="form-select"
+                                    t-att-value="this.state.selectedWorkcenterId"
+                                    t-on-change="this.onSelectWorkcenter">
+                                <option value="0">-- Select Station --</option>
+                                <t t-foreach="this.state.workcenters" t-as="wc" t-key="wc.id">
+                                    <option t-att-value="wc.id" t-att-selected="wc.id === this.state.selectedWorkcenterId">
+                                        <t t-out="wc.station_code ? '[' + wc.station_code + '] ' + wc.name : wc.name"/>
+                                    </option>
+                                </t>
+                            </select>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label fw-semibold small mb-1">Manufacturing Order</label>
+                            <select class="form-select"
+                                    t-att-value="this.state.selectedMoId"
+                                    t-on-change="this.onSelectMo">
+                                <option value="0">-- Select MO --</option>
+                                <t t-foreach="this.state.mos" t-as="mo" t-key="mo.id">
+                                    <option t-att-value="mo.id" t-att-selected="mo.id === this.state.selectedMoId">
+                                        <t t-out="mo.name + ' - ' + mo.product_name"/>
+                                    </option>
+                                </t>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Lot Scan Input -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small mb-1">Solder Paste Lot Barcode</label>
+                        <div class="input-group">
+                            <input type="text"
+                                   class="form-control o_mes_pda_scan_input"
+                                   placeholder="Scan or enter solder paste lot..."
+                                   t-att-inputmode="this.props.scannerMode ? 'none' : 'text'"
+                                   t-ref="lotInputRef"
+                                   t-model="this.state.lotBarcode"
+                                   t-att-disabled="this.state.busy"
+                                   t-on-keydown="this.onLotKeydown"/>
+                            <button type="button"
+                                    class="btn btn-outline-secondary"
+                                    t-att-disabled="this.state.busy"
+                                    t-on-click="this.refreshData">
+                                <i class="fa fa-refresh" role="img" aria-hidden="true"/> Refresh
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Lifecycle Action Buttons -->
+                    <div class="row g-2 mb-2">
+                        <div class="col-6 col-md-4">
+                            <button type="button"
+                                    class="btn btn-primary o_mes_pda_btn_lg w-100"
+                                    t-att-disabled="this.state.busy"
+                                    t-on-click="() => this.executeAction('thaw_start')">
+                                <i class="fa fa-thermometer-half me-1" role="img" aria-hidden="true"/> Start Thaw
+                            </button>
+                        </div>
+                        <div class="col-6 col-md-4">
+                            <button type="button"
+                                    class="btn btn-info o_mes_pda_btn_lg w-100 text-white"
+                                    t-att-disabled="this.state.busy"
+                                    t-on-click="() => this.executeAction('mix_start')">
+                                <i class="fa fa-cog me-1" role="img" aria-hidden="true"/> Start Mix
+                            </button>
+                        </div>
+                        <div class="col-6 col-md-4">
+                            <button type="button"
+                                    class="btn btn-info o_mes_pda_btn_lg w-100 text-white"
+                                    t-att-disabled="this.state.busy"
+                                    t-on-click="() => this.executeAction('mix_end')">
+                                <i class="fa fa-check-circle me-1" role="img" aria-hidden="true"/> Finish Mix
+                            </button>
+                        </div>
+                        <div class="col-6 col-md-4">
+                            <button type="button"
+                                    class="btn btn-success o_mes_pda_btn_lg w-100"
+                                    t-att-disabled="this.state.busy"
+                                    t-on-click="() => this.executeAction('open_use')">
+                                <i class="fa fa-play me-1" role="img" aria-hidden="true"/> Open &amp; Load
+                            </button>
+                        </div>
+                        <div class="col-6 col-md-4">
+                            <button type="button"
+                                    class="btn btn-secondary o_mes_pda_btn_lg w-100"
+                                    t-att-disabled="this.state.busy"
+                                    t-on-click="() => this.executeAction('return_fridge')">
+                                <i class="fa fa-snowflake-o me-1" role="img" aria-hidden="true"/> Return Fridge
+                            </button>
+                        </div>
+                        <div class="col-6 col-md-4">
+                            <button type="button"
+                                    class="btn btn-danger o_mes_pda_btn_lg w-100"
+                                    t-att-disabled="this.state.busy"
+                                    t-on-click="() => this.executeAction('scrap')">
+                                <i class="fa fa-trash me-1" role="img" aria-hidden="true"/> Scrap
+                            </button>
+                        </div>
+                    </div>
+
+                    <div t-attf-class="o_mes_pda_banner o_mes_pda_banner_{{ this.state.bannerStatus }}">
+                        <div class="fs-5 fw-bold" t-out="this.state.bannerTitle"/>
+                        <div class="small mt-1" t-out="this.state.bannerDetail"/>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-5">
+                <div class="o_mes_pda_card p-3">
+                    <h6 class="fw-bold mb-2 d-flex justify-content-between align-items-center">
+                        <span>Active Solder Paste Lots</span>
+                        <span class="badge bg-secondary" t-out="this.state.pasteLots.length"/>
+                    </h6>
+                    <div class="list-group list-group-flush">
+                        <div t-if="!this.state.pasteLots.length" class="text-muted small py-2">
+                            No active solder paste lots found.
+                        </div>
+                        <t t-foreach="this.state.pasteLots" t-as="lot" t-key="lot.id">
+                            <div class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2"
+                                 style="cursor: pointer;"
+                                 t-on-click="() => this.onSelectPasteLot(lot.name)">
+                                <div>
+                                    <div class="fw-semibold small">
+                                        <t t-out="lot.name"/>
+                                        <span t-attf-class="badge ms-1 {{ this.getStateBadgeClass(lot) }}"
+                                              t-out="this.getStateBadgeText(lot)"/>
+                                    </div>
+                                    <div class="small text-muted" t-out="lot.product_name"/>
+                                    <div class="small text-muted" t-out="this.getThawCountText(lot)"/>
+                                </div>
+                                <div class="text-end small flex-shrink-0">
+                                    <div t-att-class="this.getCountdownClass(lot)"
+                                         t-out="this.getCountdownText(lot)"/>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

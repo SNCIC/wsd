@@ -1,14 +1,15 @@
 """EIP value-extraction mapping (buckets 1 and 2).
 
-Bucket 1 -- test detail items: match sn.wsd.mes.test.result.detail rows
-by project name and copy actual_value (device payload items, filled at
-the test-result backfill phase).
+Bucket 1 -- test items: match mes.test.item rows by item name and
+ copy the measured value (device payload items, filled at the
+test-record backfill phase).
 
 Bucket 2 -- device zone packets: match reflow/wave zone names inside the
 nearest packet and aggregate (max per field, min for the cooling zone).
 
 Bucket 3 (aging window points) is built-in logic, not a mapping source:
-1011 rows take their points by device + enter/leave window directly.
+1011 rows take their points by device + check-in/check-out window
+directly.
 """
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
@@ -114,9 +115,9 @@ class EipValueMapping(models.Model):
             ('detail_translate', 'Detail Translation (1007/2006)'),
         ],
         string='Source Kind', required=True,
-        help='Test Detail Item: match sn.wsd.mes.test.result.detail by '
-             'project name (device payload items). Device Zone Packet: '
-             'match reflow/wave zone names in the nearest packet. Detail '
+        help='Test Detail Item: match mes.test.item by item name '
+             '(device payload items). Device Zone Packet: match '
+             'reflow/wave zone names in the nearest packet. Detail '
              'Translation: per-line translation of the 1007/2006 '
              'expansion (name + matched upper limit -> type code, test '
              'name and washed value).')
@@ -148,23 +149,23 @@ class EipValueMapping(models.Model):
     sample_value = fields.Char(
         string='Sample Value', store=False,
         help='Trial input for the transform test button.')
-    operation_ids = fields.Many2many(
-        'sn.wsd.operation',
-        string='Operations',
-        compute='_compute_operation_ids',
-        help='Operations mapped to this interface code (from the EIP '
+    node_ids = fields.Many2many(
+        'mes.route.node',
+        string='Process Nodes',
+        compute='_compute_node_ids',
+        help='Route nodes mapped to this interface code (from the EIP '
              'operation code mapping) -- shown beside the code so the '
              'target station is visible while maintaining value keys.')
 
     @api.depends('info_type_code', 'company_id')
-    def _compute_operation_ids(self):
+    def _compute_node_ids(self):
         OpMapping = self.env['sn.wsd.eip.operation.mapping']
         for mapping in self:
             op_maps = OpMapping.search([
                 ('info_code', '=', mapping.info_type_code),
                 ('company_id', 'in', [mapping.company_id.id, False]),
             ])
-            mapping.operation_ids = op_maps.operation_id
+            mapping.node_ids = op_maps.node_id
 
     _transform_fn_cache = {}
 

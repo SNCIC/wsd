@@ -1,0 +1,1219 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+#  	* mes_subcontract
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 11:33+0000\n"
+"PO-Revision-Date: 2026-12-03 11:33+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__message_needaction
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__message_needaction
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__message_needaction
+msgid "Action Needed"
+msgstr "需要处理"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush_line__actual_consumed_qty
+msgid "Actual Consumed Qty"
+msgstr "实际耗用数量"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__qty_actual_loss
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement_line__qty_actual_loss
+msgid "Actual Loss"
+msgstr "实际损耗"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush_line__actual_loss_qty
+msgid "Actual Loss Qty"
+msgstr "实际损耗数量"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_reel_view_form
+msgid "Additional reel notes..."
+msgstr "料盘补充备注..."
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__qty_allowed_loss
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement_line__qty_allowed_loss
+msgid "Allowed Loss"
+msgstr "允许损耗"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush_line__allowed_loss_rate
+msgid "Allowed Loss (%)"
+msgstr "允许损耗率 (%)"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush_line__allowed_loss_qty
+msgid "Allowed Loss Qty"
+msgstr "允许损耗数量"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mrp_bom__mes_subcon_loss_rate
+msgid "Allowed Loss Rate (%)"
+msgstr "允许损耗率 (%)"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_reel_view_search
+msgid "At Subcontractor (Balance > 0)"
+msgstr "在委外商处（结存 > 0）"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__message_attachment_count
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__message_attachment_count
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__message_attachment_count
+msgid "Attachment Count"
+msgstr "附件数量"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_res_partner__mes_subcon_auto_backflush
+#: model:ir.model.fields,field_description:mes_subcontract.field_res_users__mes_subcon_auto_backflush
+msgid "Auto-Prepare Backflush on IQC Pass"
+msgstr "IQC 合格后自动生成倒冲单"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush_line__bom_qty_per_unit
+msgid "BOM Qty / Unit"
+msgstr "单件 BOM 用量"
+
+#. module: mes_subcontract
+#. odoo-python
+#: code:addons/mes_subcontract/models/subcon_backflush.py:0
+msgid "Backflush %s is already completed."
+msgstr "倒冲单 %s 已完成。"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__backflush_date
+msgid "Backflush Date"
+msgstr "倒冲日期"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__code
+msgid "Backflush No."
+msgstr "倒冲单号"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush_line__backflush_id
+msgid "Backflush Order"
+msgstr "倒冲单"
+
+#. module: mes_subcontract
+#. odoo-python
+#: code:addons/mes_subcontract/models/subcon_backflush.py:0
+msgid ""
+"Backflush completed with EXCESS LOSS warning: %(summary)s (Deduction: "
+"%(cost).2f)."
+msgstr "倒冲已完成，存在超损预警：%(summary)s（扣款：%(cost).2f）。"
+
+#. module: mes_subcontract
+#. odoo-python
+#: code:addons/mes_subcontract/models/subcon_backflush.py:0
+msgid "Backflush completed within standard allowed loss."
+msgstr "倒冲已完成，损耗在标准允许范围内。"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_backflush_view_form
+msgid "Backflush remarks..."
+msgstr "倒冲备注..."
+
+#. module: mes_subcontract
+#: model:ir.model.fields.selection,name:mes_subcontract.selection__mes_subcon_backflush__state__done
+msgid "Backflushed"
+msgstr "已倒冲"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__qty_balance
+msgid "Balance Qty"
+msgstr "结存数量"
+
+#. module: mes_subcontract
+#: model:ir.model,name:mes_subcontract.model_mrp_bom
+msgid "Bill of Material"
+msgstr "物料清单"
+
+#. module: mes_subcontract
+#: model:ir.model,name:mes_subcontract.model_mrp_bom_line
+msgid "Bill of Material Line"
+msgstr "物料清单明细行"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_backflush_view_form
+msgid "Calculate BOM Loss"
+msgstr "计算 BOM 损耗"
+
+#. module: mes_subcontract
+#: model:ir.model.fields.selection,name:mes_subcontract.selection__mes_subcon_backflush__state__computed
+msgid "Calculated"
+msgstr "已计算"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_backflush_view_form
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_statement_view_form
+msgid "Cancel"
+msgstr "取消"
+
+#. module: mes_subcontract
+#: model:ir.model.fields.selection,name:mes_subcontract.selection__mes_subcon_backflush__state__cancelled
+#: model:ir.model.fields.selection,name:mes_subcontract.selection__mes_subcon_statement__state__cancelled
+msgid "Cancelled"
+msgstr "已取消"
+
+#. module: mes_subcontract
+#. odoo-python
+#: code:addons/mes_subcontract/models/subcon_backflush.py:0
+msgid "Cannot cancel a completed backflush (%s)."
+msgstr "无法取消已完成的倒冲单 (%s)。"
+
+#. module: mes_subcontract
+#. odoo-python
+#: code:addons/mes_subcontract/models/subcon_backflush.py:0
+msgid "Cannot execute a cancelled backflush (%s)."
+msgstr "无法执行已取消的倒冲单 (%s)。"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement_line__qty_balance
+msgid "Closing Balance"
+msgstr "期末结存"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__company_id
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__company_id
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__company_id
+msgid "Company"
+msgstr "公司"
+
+#. module: mes_subcontract
+#. odoo-python
+#: code:addons/mes_subcontract/models/subcon_extensions.py:0
+msgid "Company %s has no subcontracting root location configured."
+msgstr "公司 %s 未配置委外根库位。"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush_line__product_id
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__product_id
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_reel_view_search
+msgid "Component"
+msgstr "组件"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_reel_view_form
+msgid "Component & Reel"
+msgstr "元器件与料盘"
+
+#. module: mes_subcontract
+#: model:ir.model.fields.selection,name:mes_subcontract.selection__mes_subcon_statement_line__line_type__component
+msgid "Component Consumption & Loss"
+msgstr "元器件耗用与损耗"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_backflush_view_form
+msgid "Component Loss Breakdown"
+msgstr "元器件损耗明细"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__line_ids
+msgid "Component Loss Lines"
+msgstr "元器件损耗明细行"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mrp_bom_line__mes_subcon_loss_rate
+msgid "Component Loss Rate (%)"
+msgstr "元器件损耗率 (%)"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_reel__unit_price
+msgid "Component unit cost used for excess loss deduction."
+msgstr "用于超损扣款计算的元器件单位成本。"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,help:mes_subcontract.field_mrp_bom_line__mes_subcon_loss_rate
+msgid ""
+"Component-specific allowed loss rate (%). Leave 0 to inherit from BOM or "
+"subcontractor."
+msgstr "元器件专属允许损耗率 (%)。留 0 则继承 BOM 或委外商配置。"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_statement_view_form
+msgid "Confirm Statement"
+msgstr "确认对账单"
+
+#. module: mes_subcontract
+#: model:ir.model.fields.selection,name:mes_subcontract.selection__mes_subcon_statement__state__confirmed
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_statement_view_search
+msgid "Confirmed"
+msgstr "已确认"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__confirmed_at
+msgid "Confirmed At"
+msgstr "确认时间"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__confirmed_by
+msgid "Confirmed By"
+msgstr "确认人"
+
+#. module: mes_subcontract
+#: model:ir.model.fields.selection,name:mes_subcontract.selection__mes_subcon_reel__state__consumed
+msgid "Consumed"
+msgstr "已耗用"
+
+#. module: mes_subcontract
+#: model:ir.model,name:mes_subcontract.model_res_partner
+msgid "Contact"
+msgstr "联系人"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_res_partner__mes_subcon_loss_rate
+#: model:ir.model.fields,field_description:mes_subcontract.field_res_users__mes_subcon_loss_rate
+msgid "Contract Allowed Loss Rate (%)"
+msgstr "合同允许损耗率 (%)"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.stock_picking_view_form_mes_subcontract
+msgid "Create Loss Backflush"
+msgstr "创建损耗倒冲单"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.res_partner_view_form_mes_subcontract
+msgid "Create Subcontractor Location"
+msgstr "创建委外商库位"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__create_uid
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush_line__create_uid
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__create_uid
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__create_uid
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement_line__create_uid
+msgid "Created by"
+msgstr "创建人"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__create_date
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush_line__create_date
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__create_date
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__create_date
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement_line__create_date
+msgid "Created on"
+msgstr "创建时间"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__currency_id
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement_line__currency_id
+msgid "Currency"
+msgstr "币种"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,help:mes_subcontract.field_res_partner__mes_subcon_loss_rate
+#: model:ir.model.fields,help:mes_subcontract.field_res_users__mes_subcon_loss_rate
+msgid ""
+"Default allowed material loss rate (%) for subcontracting BOM backflush."
+msgstr "委外 BOM 倒冲的默认允许物料损耗率 (%)。"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__display_name
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush_line__display_name
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__display_name
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__display_name
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement_line__display_name
+#: model:ir.model.fields,field_description:mes_subcontract.field_mrp_bom__display_name
+#: model:ir.model.fields,field_description:mes_subcontract.field_mrp_bom_line__display_name
+#: model:ir.model.fields,field_description:mes_subcontract.field_qms_inspection__display_name
+#: model:ir.model.fields,field_description:mes_subcontract.field_res_partner__display_name
+#: model:ir.model.fields,field_description:mes_subcontract.field_stock_picking__display_name
+msgid "Display Name"
+msgstr "显示名称"
+
+#. module: mes_subcontract
+#: model:ir.model.fields.selection,name:mes_subcontract.selection__mes_subcon_backflush__state__draft
+#: model:ir.model.fields.selection,name:mes_subcontract.selection__mes_subcon_statement__state__draft
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_statement_view_search
+msgid "Draft"
+msgstr "草稿"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush_line__excess_deduction_amount
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement_line__deduction_amount
+msgid "Excess Deduction"
+msgstr "超损扣款"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush_line__is_excess_loss
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__qty_excess_loss
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement_line__qty_excess_loss
+msgid "Excess Loss"
+msgstr "超损"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__excess_deduction_amount
+msgid "Excess Loss Deduction"
+msgstr "超损扣款"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush_line__excess_loss_qty
+msgid "Excess Loss Qty"
+msgstr "超损数量"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__has_excess_loss
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_backflush_view_search
+msgid "Excess Loss Warning"
+msgstr "超损预警"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_backflush_view_form
+msgid "Execute Backflush & Write-Off"
+msgstr "执行倒冲与核销"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_statement_view_form
+msgid "Financial Summary"
+msgstr "财务汇总"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__message_follower_ids
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__message_follower_ids
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__message_follower_ids
+msgid "Followers"
+msgstr "关注者"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__message_partner_ids
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__message_partner_ids
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "关注者（合作伙伴）"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_statement_view_form
+msgid "Generate Statement Lines"
+msgstr "生成对账明细"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__good_qty
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement_line__qty_good
+msgid "Good Qty"
+msgstr "良品数量"
+
+#. module: mes_subcontract
+#. odoo-python
+#: code:addons/mes_subcontract/models/subcon_backflush.py:0
+msgid "Good and NG quantities cannot be negative."
+msgstr "良品与不良品数量不能为负数。"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_reel_view_search
+msgid "Has Excess Loss"
+msgstr "存在超损"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__has_message
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__has_message
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__has_message
+msgid "Has Message"
+msgstr "有消息"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__id
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush_line__id
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__id
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__id
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement_line__id
+#: model:ir.model.fields,field_description:mes_subcontract.field_mrp_bom__id
+#: model:ir.model.fields,field_description:mes_subcontract.field_mrp_bom_line__id
+#: model:ir.model.fields,field_description:mes_subcontract.field_qms_inspection__id
+#: model:ir.model.fields,field_description:mes_subcontract.field_res_partner__id
+#: model:ir.model.fields,field_description:mes_subcontract.field_stock_picking__id
+msgid "ID"
+msgstr "ID"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_backflush__message_needaction
+#: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_reel__message_needaction
+#: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_statement__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "如果勾选，表示有新消息需要您处理。"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_backflush__message_has_error
+#: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_backflush__message_has_sms_error
+#: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_reel__message_has_error
+#: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_reel__message_has_sms_error
+#: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_statement__message_has_error
+#: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_statement__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "如果勾选，表示部分消息发送失败。"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__backflush_ids
+msgid "Included Backflushes"
+msgstr "包含的倒冲单"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__purchase_ids
+msgid "Included Purchase Orders"
+msgstr "包含的采购订单"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__reel_ids
+msgid "Included Reels"
+msgstr "包含的料盘"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__message_is_follower
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__message_is_follower
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__message_is_follower
+msgid "Is Follower"
+msgstr "是关注者"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__issue_date
+msgid "Issue Date"
+msgstr "发料日期"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__picking_id
+msgid "Issue Transfer"
+msgstr "发料调拨单"
+
+#. module: mes_subcontract
+#: model:ir.model.fields.selection,name:mes_subcontract.selection__mes_subcon_reel__state__issued
+msgid "Issued"
+msgstr "已领用"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__qty_issued
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement_line__qty_issued
+msgid "Issued Qty"
+msgstr "发料数量"
+
+#. module: mes_subcontract
+#. odoo-python
+#: code:addons/mes_subcontract/models/subcon_reel.py:0
+msgid "Issued quantity cannot be negative."
+msgstr "发料数量不能为负数。"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__write_uid
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush_line__write_uid
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__write_uid
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__write_uid
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement_line__write_uid
+msgid "Last Updated by"
+msgstr "最后更新人"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__write_date
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush_line__write_date
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__write_date
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__write_date
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement_line__write_date
+msgid "Last Updated on"
+msgstr "最后更新时间"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__code
+msgid "Ledger No."
+msgstr "台账编号"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement_line__line_type
+msgid "Line Type"
+msgstr "行类型"
+
+#. module: mes_subcontract
+#: model:ir.actions.act_window,name:mes_subcontract.mes_subcon_backflush_action
+#: model:ir.ui.menu,name:mes_subcontract.mes_subcontract_menu_backflush
+msgid "Loss Backflush Orders"
+msgstr "损耗倒冲单"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_stock_picking__mes_is_subcon_receipt
+msgid "MES Subcontract Receipt"
+msgstr "MES 委外收货"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_res_partner__mes_subcon_enabled
+#: model:ir.model.fields,field_description:mes_subcontract.field_res_users__mes_subcon_enabled
+msgid "MES Subcontract Reel Tracking"
+msgstr "MES 委外料盘追踪"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_statement_view_form
+msgid "Mark Settled"
+msgstr "标记为已结算"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,help:mes_subcontract.field_stock_picking__mes_is_subcon_receipt
+msgid ""
+"Marks an incoming transfer as a subcontracting receipt for MES IQC and "
+"backflush."
+msgstr "将入库调拨单标记为委外收货，以触发 MES IQC 检验与倒冲。"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_statement_view_form
+msgid "Material & Output Summary"
+msgstr "物料与产出汇总"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__material_specification
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush_line__material_specification
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__material_specification
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement_line__material_specification
+msgid "Material Specification"
+msgstr "规格型号"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__message_has_error
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__message_has_error
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__message_has_error
+msgid "Message Delivery error"
+msgstr "消息发送错误"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__message_ids
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__message_ids
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__message_ids
+msgid "Messages"
+msgstr "消息"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__ng_qty
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement_line__qty_ng
+msgid "NG Qty"
+msgstr "不良数量"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_statement_view_form
+msgid "Net"
+msgstr "净额"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement_line__net_amount
+msgid "Net Amount"
+msgstr "净金额"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__net_payable_amount
+msgid "Net Payable Amount"
+msgstr "应付净额"
+
+#. module: mes_subcontract
+#. odoo-python
+#: code:addons/mes_subcontract/models/subcon_backflush.py:0
+#: code:addons/mes_subcontract/models/subcon_reel.py:0
+#: code:addons/mes_subcontract/models/subcon_statement.py:0
+msgid "New"
+msgstr "新建"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__note
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__note
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__note
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_backflush_view_form
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_statement_view_form
+msgid "Notes"
+msgstr "备注"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__message_needaction_counter
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__message_needaction_counter
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__message_needaction_counter
+msgid "Number of Actions"
+msgstr "待处理数"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__message_has_error_counter
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__message_has_error_counter
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__message_has_error_counter
+msgid "Number of errors"
+msgstr "错误数量"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_backflush__message_needaction_counter
+#: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_reel__message_needaction_counter
+#: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_statement__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "需要处理的消息数"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_backflush__message_has_error_counter
+#: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_reel__message_has_error_counter
+#: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_statement__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "发送失败的消息数"
+
+#. module: mes_subcontract
+#. odoo-python
+#: code:addons/mes_subcontract/models/subcon_statement.py:0
+msgid "Only confirmed statements can be marked settled (%s)."
+msgstr "只有已确认的对账单才能标记为已结算 (%s)。"
+
+#. module: mes_subcontract
+#. odoo-python
+#: code:addons/mes_subcontract/models/subcon_statement.py:0
+msgid "Only draft statements can be confirmed (%s)."
+msgstr "只有草稿状态的对账单才能确认 (%s)。"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,help:mes_subcontract.field_res_partner__mes_subcon_auto_backflush
+#: model:ir.model.fields,help:mes_subcontract.field_res_users__mes_subcon_auto_backflush
+msgid ""
+"Opt-in: automatically create and calculate a loss backflush order when "
+"subcontract receipt IQC passes."
+msgstr "可选启用：委外收货 IQC 检验合格后，自动创建并计算损耗倒冲单。"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,help:mes_subcontract.field_res_partner__mes_subcon_enabled
+#: model:ir.model.fields,help:mes_subcontract.field_res_users__mes_subcon_enabled
+msgid ""
+"Opt-in: automatically track issued reels/lots in MES Subcontractor Reel "
+"Ledger."
+msgstr "可选启用：在 MES 委外商料盘台账中自动追踪已发出的料盘/批次。"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,help:mes_subcontract.field_res_partner__mes_subcon_iqc_required
+#: model:ir.model.fields,help:mes_subcontract.field_res_users__mes_subcon_iqc_required
+msgid ""
+"Opt-in: automatically trigger IQC inspection and block putaway on subcontract"
+" receipts."
+msgstr "可选启用：委外收货时自动触发 IQC 检验并拦截入库。"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,help:mes_subcontract.field_mrp_bom__mes_subcon_iqc_required
+msgid "Opt-in: require IQC inspection on subcontract receipts using this BOM."
+msgstr "可选启用：使用此 BOM 的委外收货必须进行 IQC 检验。"
+
+#. module: mes_subcontract
+#: model:ir.model.fields.selection,name:mes_subcontract.selection__mes_subcon_reel__state__partial
+msgid "Partially Consumed"
+msgstr "部分耗用"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_backflush_view_search
+msgid "Pending Execution"
+msgstr "待执行"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__date_to
+msgid "Period End"
+msgstr "账期结束"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__date_from
+msgid "Period Start"
+msgstr "账期开始"
+
+#. module: mes_subcontract
+#. odoo-python
+#: code:addons/mes_subcontract/models/subcon_statement.py:0
+msgid "Period Start cannot be later than Period End."
+msgstr "账期开始日期不能晚于账期结束日期。"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush_line__reel_id
+msgid "Primary Reel"
+msgstr "主料盘"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement_line__processing_amount
+#: model:ir.model.fields.selection,name:mes_subcontract.selection__mes_subcon_statement_line__line_type__processing
+msgid "Processing Fee"
+msgstr "加工费"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__processing_fee_amount
+msgid "Processing Fee Total"
+msgstr "加工费合计"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement_line__product_id
+msgid "Product"
+msgstr "产品"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__purchase_id
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__purchase_id
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_reel_view_search
+msgid "Purchase Order"
+msgstr "采购订单"
+
+#. module: mes_subcontract
+#: model:ir.model,name:mes_subcontract.model_qms_inspection
+msgid "QMS Unified Quality Inspection Order"
+msgstr "QMS 统一质量检验单"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_reel_view_form
+msgid "Quantities & Loss Tracking"
+msgstr "数量与损耗追踪"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__picking_id
+msgid "Receipt Transfer"
+msgstr "收货调拨单"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__received_qty
+msgid "Received Qty"
+msgstr "收货数量"
+
+#. module: mes_subcontract
+#. odoo-python
+#: code:addons/mes_subcontract/models/subcon_backflush.py:0
+msgid "Received quantity must be positive."
+msgstr "收货数量必须大于零。"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_statement_view_form
+msgid "Reconciliation Lines"
+msgstr "对账明细行"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.stock_picking_view_form_mes_subcontract
+msgid "Record Subcon Reels"
+msgstr "登记委外料盘"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__lot_id
+msgid "Reel / Lot"
+msgstr "料盘 / 批次"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__reel_code
+msgid "Reel ID"
+msgstr "料盘编号"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mrp_bom__mes_subcon_iqc_required
+#: model:ir.model.fields,field_description:mes_subcontract.field_res_partner__mes_subcon_iqc_required
+#: model:ir.model.fields,field_description:mes_subcontract.field_res_users__mes_subcon_iqc_required
+msgid "Require Subcontract Receipt IQC"
+msgstr "要求委外收货 IQC"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_statement_view_form
+msgid "Reset to Draft"
+msgstr "重置为草稿"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_reel_view_form
+msgid "Return Remaining Balance"
+msgstr "退回剩余结存"
+
+#. module: mes_subcontract
+#. odoo-python
+#: code:addons/mes_subcontract/models/subcon_reel.py:0
+msgid ""
+"Return quantity (%(ret).4f) exceeds remaining balance (%(bal).4f) on reel "
+"%(code)s."
+msgstr "料盘 %(code)s 的退料数量 (%(ret).4f) 超出剩余结存 (%(bal).4f)。"
+
+#. module: mes_subcontract
+#. odoo-python
+#: code:addons/mes_subcontract/models/subcon_reel.py:0
+msgid "Return quantity must be greater than zero on reel %s."
+msgstr "料盘 %s 的退料数量必须大于零。"
+
+#. module: mes_subcontract
+#: model:ir.model.fields.selection,name:mes_subcontract.selection__mes_subcon_reel__state__returned
+msgid "Returned"
+msgstr "已退回"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__qty_returned
+msgid "Returned Qty"
+msgstr "退回数量"
+
+#. module: mes_subcontract
+#. odoo-python
+#: code:addons/mes_subcontract/models/subcon_reel.py:0
+msgid "Returned quantity cannot be negative."
+msgstr "退回数量不能为负数。"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__message_has_sms_error
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__message_has_sms_error
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "短信发送错误"
+
+#. module: mes_subcontract
+#: model:ir.model.fields.selection,name:mes_subcontract.selection__mes_subcon_statement__state__settled
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_statement_view_search
+msgid "Settled"
+msgstr "已结算"
+
+#. module: mes_subcontract
+#. odoo-python
+#: code:addons/mes_subcontract/models/subcon_statement.py:0
+msgid "Settled statement %s cannot be cancelled."
+msgstr "已结算的对账单 %s 无法取消。"
+
+#. module: mes_subcontract
+#. odoo-python
+#: code:addons/mes_subcontract/models/subcon_statement.py:0
+msgid "Settled statement %s cannot be reset to draft."
+msgstr "已结算的对账单 %s 无法重置为草稿。"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_statement_view_form
+msgid "Source Documents"
+msgstr "来源单据"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush_line__standard_consume_qty
+msgid "Standard Consume Qty"
+msgstr "标准耗用数量"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,help:mes_subcontract.field_mrp_bom__mes_subcon_loss_rate
+msgid ""
+"Standard allowed material loss rate (%) for subcontracting BOM backflush."
+msgstr "委外 BOM 倒冲的标准允许物料损耗率 (%)。"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement_line__statement_id
+msgid "Statement"
+msgstr "对账单"
+
+#. module: mes_subcontract
+#. odoo-python
+#: code:addons/mes_subcontract/models/subcon_statement.py:0
+msgid "Statement %s can only be regenerated in Draft state."
+msgstr "对账单 %s 只能在草稿状态下重新生成。"
+
+#. module: mes_subcontract
+#. odoo-python
+#: code:addons/mes_subcontract/models/subcon_statement.py:0
+msgid "Statement %s has no lines. Generate statement lines first."
+msgstr "对账单 %s 没有明细行，请先生成对账明细。"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__line_ids
+msgid "Statement Lines"
+msgstr "对账明细行"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__code
+msgid "Statement No."
+msgstr "对账单号"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_statement_view_form
+msgid "Statement Period"
+msgstr "对账周期"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_statement_view_form
+msgid "Statement remarks..."
+msgstr "对账单备注..."
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__state
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__state
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__state
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_backflush_view_search
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_reel_view_search
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_statement_view_search
+msgid "Status"
+msgstr "状态"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_stock_picking__mes_subcon_backflush_ids
+msgid "Subcon Backflushes"
+msgstr "委外倒冲单"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_stock_picking__mes_subcon_iqc_triggered
+msgid "Subcon IQC Triggered"
+msgstr "已触发委外 IQC"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_stock_picking__mes_subcon_reel_ids
+msgid "Subcon Reel Entries"
+msgstr "委外料盘记录"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_res_partner__mes_subcon_reel_count
+#: model:ir.model.fields,field_description:mes_subcontract.field_res_users__mes_subcon_reel_count
+msgid "Subcon Reels"
+msgstr "委外料盘"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__bom_id
+msgid "Subcontract BOM"
+msgstr "委外物料清单"
+
+#. module: mes_subcontract
+#. odoo-python
+#: code:addons/mes_subcontract/models/subcon_backflush.py:0
+msgid "Subcontract BOM %s has no component lines."
+msgstr "委外物料清单 %s 没有组件明细行。"
+
+#. module: mes_subcontract
+#: model:ir.model,name:mes_subcontract.model_mes_subcon_backflush
+msgid "Subcontract BOM Loss Backflush & Excess Write-Off"
+msgstr "委外 BOM 损耗倒冲与超损核销"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_backflush_view_form
+msgid "Subcontract Loss Backflush"
+msgstr "委外损耗倒冲"
+
+#. module: mes_subcontract
+#: model:ir.model,name:mes_subcontract.model_mes_subcon_backflush_line
+msgid "Subcontract Loss Backflush Line"
+msgstr "委外损耗倒冲明细行"
+
+#. module: mes_subcontract
+#: model:ir.actions.act_window,name:mes_subcontract.mes_subcon_statement_action
+#: model:ir.ui.menu,name:mes_subcontract.mes_subcontract_menu_statement
+msgid "Subcontract Statements"
+msgstr "委外对账单"
+
+#. module: mes_subcontract
+#. odoo-python
+#: code:addons/mes_subcontract/models/subcon_extensions.py:0
+msgid ""
+"Subcontract receipt %(pick)s is blocked by IQC gate (status: %(state)s). "
+"Complete IQC inspection before putaway."
+msgstr "委外收货单 %(pick)s 被 IQC 门禁拦截（状态：%(state)s）。请先完成 IQC 检验后再入库。"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__product_id
+msgid "Subcontracted Product"
+msgstr "委外加工产品"
+
+#. module: mes_subcontract
+#: model:ir.ui.menu,name:mes_subcontract.mes_subcontract_menu_root
+msgid "Subcontracting"
+msgstr "委外加工"
+
+#. module: mes_subcontract
+#: model:ir.model,name:mes_subcontract.model_mes_subcon_statement
+msgid "Subcontracting Monthly Reconciliation Statement"
+msgstr "委外加工月度对账单"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_statement_view_form
+msgid "Subcontracting Reconciliation Statement"
+msgstr "委外加工对账单"
+
+#. module: mes_subcontract
+#: model:ir.model,name:mes_subcontract.model_mes_subcon_statement_line
+msgid "Subcontracting Reconciliation Statement Line"
+msgstr "委外加工对账单明细行"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__partner_id
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__partner_id
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__partner_id
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_backflush_view_search
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_reel_view_search
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_statement_view_search
+msgid "Subcontractor"
+msgstr "委外商"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_reel_view_form
+msgid "Subcontractor & Source"
+msgstr "委外商与来源"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__location_id
+msgid "Subcontractor Location"
+msgstr "委外商库位"
+
+#. module: mes_subcontract
+#: model:ir.actions.act_window,name:mes_subcontract.mes_subcon_reel_action
+#: model:ir.ui.menu,name:mes_subcontract.mes_subcontract_menu_reel
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_reel_view_form
+msgid "Subcontractor Reel Ledger"
+msgstr "委外商料盘台账"
+
+#. module: mes_subcontract
+#. odoo-python
+#: code:addons/mes_subcontract/models/subcon_extensions.py:0
+msgid "Subcontractor Reels - %s"
+msgstr "委外商料盘 - %s"
+
+#. module: mes_subcontract
+#: model:ir.model,name:mes_subcontract.model_mes_subcon_reel
+msgid "Subcontractor Virtual Location Reel Ledger"
+msgstr "委外商虚拟库位料盘台账"
+
+#. module: mes_subcontract
+#. odoo-python
+#: code:addons/mes_subcontract/models/subcon_extensions.py:0
+msgid "Subcontractor partner is required on transfer %s."
+msgstr "调拨单 %s 必须指定委外商合作伙伴。"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__qty_theoretical_used
+msgid "Theoretical Consumed"
+msgstr "理论耗用"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush_line__theoretical_qty
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement_line__qty_theoretical
+msgid "Theoretical Qty"
+msgstr "理论数量"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__total_actual_loss_qty
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_reel_view_list
+msgid "Total Actual Loss"
+msgstr "实际总损耗"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__total_allowed_loss_qty
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_reel_view_list
+msgid "Total Allowed Loss"
+msgstr "允许总损耗"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_reel_view_list
+msgid "Total Balance"
+msgstr "总结存"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__total_balance_qty
+msgid "Total Closing Balance"
+msgstr "期末总结存"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_statement_view_form
+msgid "Total Deduction"
+msgstr "总扣款"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__total_excess_cost
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_backflush_view_form
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_backflush_view_list
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_statement_view_list
+msgid "Total Excess Deduction"
+msgstr "超损总扣款"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__total_excess_loss_qty
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_reel_view_list
+msgid "Total Excess Loss"
+msgstr "总超损"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_statement_view_form
+msgid "Total Fee"
+msgstr "总费用"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_reel_view_list
+msgid "Total Issued"
+msgstr "总发料"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__total_issued_qty
+msgid "Total Issued Qty"
+msgstr "总发料数量"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_statement_view_list
+msgid "Total Net Payable"
+msgstr "应付总净额"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_statement_view_list
+msgid "Total Processing Fee"
+msgstr "总加工费"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__total_received_good_qty
+msgid "Total Received Good Qty"
+msgstr "总收货良品数"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__total_received_ng_qty
+msgid "Total Received NG Qty"
+msgstr "总收货不良品数"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_reel_view_list
+msgid "Total Returned"
+msgstr "总退回"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_reel_view_list
+msgid "Total Theoretical"
+msgstr "总理论用量"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__total_theoretical_qty
+msgid "Total Theoretical Consumed"
+msgstr "总理论耗用"
+
+#. module: mes_subcontract
+#: model:ir.model,name:mes_subcontract.model_stock_picking
+msgid "Transfer"
+msgstr "调拨"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.stock_picking_view_form_mes_subcontract
+msgid "Trigger Subcon IQC"
+msgstr "触发委外 IQC"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_backflush__material_specification
+#: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_backflush_line__material_specification
+#: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_reel__material_specification
+#: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_statement_line__material_specification
+msgid ""
+"Unified material specification / 规格型号 (Kingdee FSpecification), shown beside "
+"the material code wherever a product is used."
+msgstr "统一物料规格 / 规格型号（对应金蝶 FSpecification），在所有引用产品处与物料编码一同显示。"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_reel__reel_code
+msgid "Unique reel or batch identifier sent to the subcontractor."
+msgstr "发往委外商的唯一料盘或批次标识。"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush_line__unit_price
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__unit_price
+msgid "Unit Cost"
+msgstr "单位成本"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement_line__unit_price
+msgid "Unit Price / Cost"
+msgstr "单价 / 成本"
+
+#. module: mes_subcontract
+#: model_terms:ir.ui.view,arch_db:mes_subcontract.res_partner_view_form_mes_subcontract
+msgid "View Reel Ledger"
+msgstr "查看料盘台账"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__website_message_ids
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__website_message_ids
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__website_message_ids
+msgid "Website Messages"
+msgstr "网站消息"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_backflush__website_message_ids
+#: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_reel__website_message_ids
+#: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_statement__website_message_ids
+msgid "Website communication history"
+msgstr "网站沟通记录"

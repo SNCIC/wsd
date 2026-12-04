@@ -19,7 +19,7 @@
                 <field name="result_message" optional="show"/>
                 <field name="duration_ms" optional="hide"/>
                 <button name="action_open_test_results" type="object"
-                        icon="fa-flask" string="Test Results"/>
+                        icon="fa-flask" string="Test Records"/>
             </list>
         </field>
     </record>
@@ -90,6 +90,6 @@
     </record>
 
     <menuitem id="menu_sn_wsd_api_request_log" name="Device API Logs"
-              parent="sn_wsd_mrp.menu_sn_wsd_traceability"
-              action="action_sn_wsd_api_request_log" sequence="90"/>
+              parent="mes_core.mes_core_menu_iot_logs"
+              action="action_sn_wsd_api_request_log" sequence="10"/>
 </odoo>

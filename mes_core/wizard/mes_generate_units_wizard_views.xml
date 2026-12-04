@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_generate_units_wizard_view_form" model="ir.ui.view">
+        <field name="name">mes.generate.units.wizard.form</field>
+        <field name="model">mes.generate.units.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Generate MES Units">
+                <group>
+                    <group>
+                        <field name="mo_id"/>
+                        <field name="mo_qty"/>
+                        <field name="existing_unit_count"/>
+                    </group>
+                    <group>
+                        <field name="unit_type"/>
+                        <field name="sn_mode" invisible="unit_type == 'lot'"/>
+                        <field name="sn_start"
+                               invisible="sn_mode != 'range' or unit_type == 'lot'"
+                               required="sn_mode == 'range'"/>
+                        <field name="sn_end"
+                               invisible="sn_mode != 'range' or unit_type == 'lot'"
+                               required="sn_mode == 'range'"/>
+                        <field name="sn_padding"
+                               invisible="sn_mode != 'range' or unit_type == 'lot'"/>
+                        <field name="range_unit_count"
+                               invisible="sn_mode != 'range' or unit_type == 'lot'"/>
+                        <field name="qty" invisible="sn_mode == 'range'"/>
+                        <field name="lot_size" invisible="unit_type != 'lot'" required="unit_type == 'lot'"/>
+                        <field name="prefix" placeholder="Optional custom SN prefix"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_generate" string="Generate" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

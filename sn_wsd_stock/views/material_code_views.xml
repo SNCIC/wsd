@@ -70,18 +70,4 @@
             </xpath>
         </field>
     </record>
-    <record id="view_mrp_excess_return_form_move_material_code" model="ir.ui.view">
-        <field name="name">mrp.excess.return.form.move.material.code</field>
-        <field name="model">mrp.excess.return</field>
-        <field name="inherit_id" ref="sn_wsd_mrp.view_mrp_excess_return_form"/>
-        <field name="arch" type="xml">
-            <xpath expr="//field[@name='move_ids']/list/field[@name='product_id']" position="before">
-                <field name="product_code" string="Material Code"/>
-            </xpath>
-            <xpath expr="//field[@name='move_ids']/list/field[@name='product_id']" position="attributes">
-                <attribute name="string">Material Name</attribute>
-                <attribute name="context">{'display_default_code': False}</attribute>
-            </xpath>
-        </field>
-    </record>
 </odoo>

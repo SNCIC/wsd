@@ -7,123 +7,112 @@
          res_ids is the JSON id array the wizard parses) and a list header
          button (wizard default_get reads active_ids). Both call the
          sn_wsd_label wizard action; no business code here.
+
+         Targets are the lean MES core models (mes.package, mes.tooling),
+         the maintenance equipment of mes_eam and the native stock.lot,
+         the carton/pallet/stencil/equipment/batch labels being printed
+         from them.
          ================================================================== -->
 
-    <!-- ======================= sn.tooling ======================= -->
-    <record id="view_sn_tooling_form_print_label" model="ir.ui.view">
-        <field name="name">sn.tooling.form.print.label</field>
-        <field name="model">sn.tooling</field>
-        <field name="inherit_id" ref="sn_wsd_tooling.view_sn_tooling_form"/>
+    <!-- ======================= mes.tooling ======================= -->
+    <record id="view_mes_tooling_form_print_label" model="ir.ui.view">
+        <field name="name">mes.tooling.form.print.label</field>
+        <field name="model">mes.tooling</field>
+        <field name="inherit_id" ref="mes_smt.mes_tooling_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//header/field[@name='state']" position="before">
                 <button name="sn_wsd_label.action_sn_label_print_wizard" type="action"
                         string="Print Label"
-                        context="{'default_res_model': 'sn.tooling', 'default_res_ids': [id]}"/>
+                        context="{'default_res_model': 'mes.tooling', 'default_res_ids': [id]}"/>
             </xpath>
         </field>
     </record>
 
-    <record id="view_sn_tooling_list_print_label" model="ir.ui.view">
-        <field name="name">sn.tooling.list.print.label</field>
-        <field name="model">sn.tooling</field>
-        <field name="inherit_id" ref="sn_wsd_tooling.view_sn_tooling_list"/>
+    <record id="view_mes_tooling_list_print_label" model="ir.ui.view">
+        <field name="name">mes.tooling.list.print.label</field>
+        <field name="model">mes.tooling</field>
+        <field name="inherit_id" ref="mes_smt.mes_tooling_view_list"/>
         <field name="arch" type="xml">
             <xpath expr="//list" position="inside">
                 <header>
                     <button name="sn_wsd_label.action_sn_label_print_wizard" type="action"
                             string="Print Label"
-                            context="{'default_res_model': 'sn.tooling'}"/>
+                            context="{'default_res_model': 'mes.tooling'}"/>
                 </header>
             </xpath>
         </field>
     </record>
 
-    <!-- ==================== sn.consumable.info ==================== -->
-    <record id="view_sn_consumable_info_form_print_label" model="ir.ui.view">
-        <field name="name">sn.consumable.info.form.print.label</field>
-        <field name="model">sn.consumable.info</field>
-        <field name="inherit_id" ref="sn_wsd_consumable.view_sn_consumable_info_form"/>
+    <!-- ==================== mes.package (box / pallet) ==================== -->
+    <record id="view_mes_package_form_print_label" model="ir.ui.view">
+        <field name="name">mes.package.form.print.label</field>
+        <field name="model">mes.package</field>
+        <field name="inherit_id" ref="mes_core.mes_package_view_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//header/field[@name='aux_state']" position="before">
+            <xpath expr="//header/field[@name='state']" position="before">
                 <button name="sn_wsd_label.action_sn_label_print_wizard" type="action"
                         string="Print Label"
-                        context="{'default_res_model': 'sn.consumable.info', 'default_res_ids': [id]}"/>
+                        context="{'default_res_model': 'mes.package', 'default_res_ids': [id]}"/>
             </xpath>
         </field>
     </record>
 
-    <record id="view_sn_consumable_info_list_print_label" model="ir.ui.view">
-        <field name="name">sn.consumable.info.list.print.label</field>
-        <field name="model">sn.consumable.info</field>
-        <field name="inherit_id" ref="sn_wsd_consumable.view_sn_consumable_info_list"/>
+    <record id="view_mes_package_list_print_label" model="ir.ui.view">
+        <field name="name">mes.package.list.print.label</field>
+        <field name="model">mes.package</field>
+        <field name="inherit_id" ref="mes_core.mes_package_view_list"/>
         <field name="arch" type="xml">
             <xpath expr="//list" position="inside">
                 <header>
                     <button name="sn_wsd_label.action_sn_label_print_wizard" type="action"
                             string="Print Label"
-                            context="{'default_res_model': 'sn.consumable.info'}"/>
+                            context="{'default_res_model': 'mes.package'}"/>
                 </header>
             </xpath>
         </field>
     </record>
 
-    <!-- ================ sn.wsd.device.equipment ================= -->
-    <record id="view_equipment_form_print_label" model="ir.ui.view">
-        <field name="name">sn.wsd.device.equipment.form.print.label</field>
-        <field name="model">sn.wsd.device.equipment</field>
-        <field name="inherit_id" ref="sn_wsd_device.view_equipment_form"/>
+    <!-- ================ maintenance.equipment (mes_eam) ================ -->
+    <record id="view_maintenance_equipment_form_print_label" model="ir.ui.view">
+        <field name="name">maintenance.equipment.form.print.label</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//sheet[1]" position="before">
-                <header>
-                    <button name="sn_wsd_label.action_sn_label_print_wizard" type="action"
-                            string="Print Label"
-                            context="{'default_res_model': 'sn.wsd.device.equipment', 'default_res_ids': [id]}"/>
-                </header>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="sn_wsd_label.action_sn_label_print_wizard" type="action"
+                        class="oe_stat_button" icon="fa-print"
+                        string="Print Label"
+                        context="{'default_res_model': 'maintenance.equipment', 'default_res_ids': [id]}"/>
             </xpath>
         </field>
     </record>
 
-    <record id="view_equipment_list_print_label" model="ir.ui.view">
-        <field name="name">sn.wsd.device.equipment.list.print.label</field>
-        <field name="model">sn.wsd.device.equipment</field>
-        <field name="inherit_id" ref="sn_wsd_device.view_equipment_list"/>
-        <field name="arch" type="xml">
-            <xpath expr="//list" position="inside">
-                <header>
-                    <button name="sn_wsd_label.action_sn_label_print_wizard" type="action"
-                            string="Print Label"
-                            context="{'default_res_model': 'sn.wsd.device.equipment'}"/>
-                </header>
-            </xpath>
-        </field>
-    </record>
-
-    <!-- ================ sn.wsd.meter.pack.record ================ -->
-    <record id="view_sn_wsd_meter_pack_record_form_print_label" model="ir.ui.view">
-        <field name="name">sn.wsd.meter.pack.record.form.print.label</field>
-        <field name="model">sn.wsd.meter.pack.record</field>
-        <field name="inherit_id" ref="sn_wsd_mrp.view_sn_wsd_meter_pack_record_form"/>
-        <field name="arch" type="xml">
-            <xpath expr="//sheet[1]" position="before">
-                <header>
-                    <button name="sn_wsd_label.action_sn_label_print_wizard" type="action"
-                            string="Print Label"
-                            context="{'default_res_model': 'sn.wsd.meter.pack.record', 'default_res_ids': [id]}"/>
-                </header>
-            </xpath>
-        </field>
-    </record>
-
-    <record id="view_sn_wsd_meter_pack_record_list_print_label" model="ir.ui.view">
-        <field name="name">sn.wsd.meter.pack.record.list.print.label</field>
-        <field name="model">sn.wsd.meter.pack.record</field>
-        <field name="inherit_id" ref="sn_wsd_mrp.view_sn_wsd_meter_pack_record_tree"/>
+    <record id="view_maintenance_equipment_list_print_label" model="ir.ui.view">
+        <field name="name">maintenance.equipment.list.print.label</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_tree"/>
         <field name="arch" type="xml">
             <xpath expr="//list" position="inside">
                 <header>
                     <button name="sn_wsd_label.action_sn_label_print_wizard" type="action"
                             string="Print Label"
-                            context="{'default_res_model': 'sn.wsd.meter.pack.record'}"/>
+                            context="{'default_res_model': 'maintenance.equipment'}"/>
+                </header>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ======================== stock.lot ======================== -->
+    <record id="view_stock_lot_list_print_label" model="ir.ui.view">
+        <field name="name">stock.lot.list.print.label</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <header>
+                    <button name="sn_wsd_label.action_sn_label_print_wizard" type="action"
+                            string="Print Label"
+                            context="{'default_res_model': 'stock.lot'}"/>
                 </header>
             </xpath>
         </field>

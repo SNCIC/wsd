@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_mes_subcon_reel_user,mes.subcon.reel user,model_mes_subcon_reel,mes_core.mes_core_group_user,1,1,1,0
+access_mes_subcon_reel_manager,mes.subcon.reel manager,model_mes_subcon_reel,mes_core.mes_core_group_manager,1,1,1,1
+access_mes_subcon_backflush_user,mes.subcon.backflush user,model_mes_subcon_backflush,mes_core.mes_core_group_user,1,1,1,0
+access_mes_subcon_backflush_manager,mes.subcon.backflush manager,model_mes_subcon_backflush,mes_core.mes_core_group_manager,1,1,1,1
+access_mes_subcon_backflush_line_user,mes.subcon.backflush.line user,model_mes_subcon_backflush_line,mes_core.mes_core_group_user,1,1,1,0
+access_mes_subcon_backflush_line_manager,mes.subcon.backflush.line manager,model_mes_subcon_backflush_line,mes_core.mes_core_group_manager,1,1,1,1
+access_mes_subcon_statement_user,mes.subcon.statement user,model_mes_subcon_statement,mes_core.mes_core_group_user,1,0,0,0
+access_mes_subcon_statement_manager,mes.subcon.statement manager,model_mes_subcon_statement,mes_core.mes_core_group_manager,1,1,1,1
+access_mes_subcon_statement_line_user,mes.subcon.statement.line user,model_mes_subcon_statement_line,mes_core.mes_core_group_user,1,0,0,0
+access_mes_subcon_statement_line_manager,mes.subcon.statement.line manager,model_mes_subcon_statement_line,mes_core.mes_core_group_manager,1,1,1,1

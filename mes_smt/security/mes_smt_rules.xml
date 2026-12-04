@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record model="ir.rule" id="rule_mes_smt_program_company">
+            <field name="name">mes.smt.program multi-company</field>
+            <field name="model_id" ref="model_mes_smt_program"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record model="ir.rule" id="rule_mes_station_feed_company">
+            <field name="name">mes.station.feed multi-company</field>
+            <field name="model_id" ref="model_mes_station_feed"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record model="ir.rule" id="rule_mes_feeder_company">
+            <field name="name">mes.feeder multi-company</field>
+            <field name="model_id" ref="model_mes_feeder"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record model="ir.rule" id="rule_mes_paste_log_company">
+            <field name="name">mes.paste.log multi-company</field>
+            <field name="model_id" ref="model_mes_paste_log"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record model="ir.rule" id="rule_mes_msd_log_company">
+            <field name="name">mes.msd.log multi-company</field>
+            <field name="model_id" ref="model_mes_msd_log"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record model="ir.rule" id="rule_mes_tooling_company">
+            <field name="name">mes.tooling multi-company</field>
+            <field name="model_id" ref="model_mes_tooling"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record model="ir.rule" id="rule_mes_tooling_log_company">
+            <field name="name">mes.tooling.log multi-company</field>
+            <field name="model_id" ref="model_mes_tooling_log"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record model="ir.rule" id="rule_mes_carrier_binding_company">
+            <field name="name">mes.carrier.binding multi-company</field>
+            <field name="model_id" ref="model_mes_carrier_binding"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+    </data>
+</odoo>

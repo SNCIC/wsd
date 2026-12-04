@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Barcode Governance is a standalone top-level MES menu (was nested under SMT & Barcode),
+         so SN pools, reprint approval and label audit live in one dedicated place.
+         sequence 35 keeps it between "SMT Material & Tooling" (30) and "Quality (QMS)" (40). -->
+    <menuitem id="mes_barcode_label_menu_root"
+              name="Barcode Governance"
+              parent="mes_core.mes_core_menu_root"
+              sequence="35"/>
+
+    <menuitem id="mes_barcode_label_menu_sn_pool"
+              name="External SN Pools"
+              parent="mes_barcode_label_menu_root"
+              action="mes_sn_pool_action"
+              sequence="10"/>
+
+    <menuitem id="mes_barcode_label_menu_sn_pool_line"
+              name="SN Pool Entries"
+              parent="mes_barcode_label_menu_root"
+              action="mes_sn_pool_line_action"
+              sequence="20"/>
+
+    <menuitem id="mes_barcode_label_menu_print_log"
+              name="Reprint Approval &amp; Audit"
+              parent="mes_barcode_label_menu_root"
+              action="mes_label_print_log_action"
+              sequence="30"/>
+
+    <menuitem id="mes_barcode_label_menu_rule"
+              name="Dynamic Barcode Rules"
+              parent="mes_core.mes_core_menu_config_rules"
+              action="mes_barcode_rule_action"
+              sequence="20"/>
+
+    <!-- Hide duplicate MES Label Templates menu; label layout design is unified in Label Center (sn_wsd_label).
+         Keep model/action intact to avoid breaking tests and bridging logic. -->
+    <record id="mes_barcode_label_menu_template" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
+
+    <menuitem id="mes_barcode_label_menu_template"
+              name="Label Templates (ZPL / QWeb)"
+              parent="mes_core.mes_core_menu_config"
+              action="mes_label_template_action"
+              sequence="55"/>
+</odoo>

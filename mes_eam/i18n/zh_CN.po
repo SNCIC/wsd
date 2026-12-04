@@ -1,0 +1,1753 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+#  	* mes_eam
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 11:33+0000\n"
+"PO-Revision-Date: 2026-12-03 11:33+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__message_needaction
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__message_needaction
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__message_needaction
+msgid "Action Needed"
+msgstr "需要处理"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template__active
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__active
+msgid "Active"
+msgstr "启用"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_mrp_workcenter__current_shift
+msgid "Active shift on this work center, used for daily check validation."
+msgstr "该工作中心当前的启用班次，用于日常点检校验。"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__warning_days
+msgid "Advance Warning (Days)"
+msgstr "提前预警（天）"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_request__mo_id
+msgid "Affected MO"
+msgstr "受影响制造订单"
+
+#. module: mes_eam
+#: model:ir.ui.menu,name:mes_eam.mes_eam_menu_aging_data
+msgid "Aging Data"
+msgstr "老化数据"
+
+#. module: mes_eam
+#: model:ir.actions.act_window,name:mes_eam.action_aging_data
+msgid "Aging Data Collection"
+msgstr "老化数据采集"
+
+#. module: mes_eam
+#: model:ir.model,name:mes_eam.model_sn_wsd_device_aging_record
+msgid "Aging Room Temperature Record"
+msgstr "老化炉温度记录"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__asset_class
+msgid "Asset Class"
+msgstr "资产类别"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__message_attachment_count
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__message_attachment_count
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__message_attachment_count
+msgid "Attachment Count"
+msgstr "附件数量"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_request__auto_create_downtime
+msgid "Auto Log OEE Downtime"
+msgstr "自动记录 OEE 停机"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/eam_pm_plan.py:0
+msgid "Auto-triggered PM (%s)."
+msgstr "自动触发预防性维护（%s）。"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_maintenance_request__auto_create_downtime
+msgid ""
+"Automatically open a mes.downtime.log when a corrective breakdown request is "
+"created."
+msgstr "创建故障报修请求时自动生成 mes.downtime.log 停机记录。"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__maintenance_equipment__asset_class__auxiliary
+msgid "Auxiliary / Utility"
+msgstr "辅助 / 公用设施"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_maintenance_equipment__cal_lock_on_expire
+msgid ""
+"Block passing and test uploads on the bound station once calibration is "
+"overdue."
+msgstr "一旦校准超期，拦截绑定工位的过站及测试数据上传。"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__maintenance_equipment__counter_uom__boards
+msgid "Boards Passed"
+msgstr "过板数"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_mrp_workcenter__equipment_ids
+msgid "Bound Equipment"
+msgstr "绑定设备"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__workcenter_id
+msgid "Bound Work Center"
+msgstr "绑定工作中心"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_equipment.py:0
+msgid "Breakdown: %s"
+msgstr "设备故障：%s"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_pm_plan_view_search
+msgid "Calendar"
+msgstr "日历周期"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__eam_pm_plan__trigger_type__both
+msgid "Calendar & Counter (Whichever Comes First)"
+msgstr "日历与计数器（先到为准）"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__eam_pm_plan__trigger_type__calendar
+msgid "Calendar Cycle"
+msgstr "日历周期"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/eam_pm_plan.py:0
+msgid "Calendar PM interval (days) must be positive."
+msgstr "日历预防性维护周期（天）必须为正数。"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_pm_plan_view_form
+msgid "Calendar Trigger"
+msgstr "日历触发"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/eam_pm_plan.py:0
+msgid "Calendar due %(due)s"
+msgstr "日历到期日期 %(due)s"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__cal_agency
+msgid "Calibration Agency"
+msgstr "校准机构"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__agency
+msgid "Calibration Agency / Lab"
+msgstr "校准机构 / 实验室"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__cal_cert_no
+msgid "Calibration Certificate No."
+msgstr "校准证书编号"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__calibration_date
+msgid "Calibration Date"
+msgstr "校准日期"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__maintenance_equipment__eam_state__cal_expired
+msgid "Calibration Expired (Locked)"
+msgstr "校准已过期（已锁定）"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_equipment.py:0
+#: model:ir.actions.act_window,name:mes_eam.eam_calibration_record_action
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__calibration_ids
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_calibration_record_view_list
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_calibration_record_view_search
+msgid "Calibration Records"
+msgstr "校准记录"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__calibration_count
+msgid "Calibration Records Count"
+msgstr "校准记录数"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__name
+msgid "Calibration Reference"
+msgstr "校准单号"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__result
+msgid "Calibration Result"
+msgstr "校准结果"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__cal_status
+msgid "Calibration Status"
+msgstr "校准状态"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__cal_warning_days
+msgid "Calibration Warning Days"
+msgstr "校准预警天数"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_equipment.py:0
+msgid "Calibration expired"
+msgstr "校准已过期"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.maintenance_equipment_view_form_inherit_mes_eam
+msgid "Calibrations"
+msgstr "计量校准"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__maintenance_request__state__cancelled
+msgid "Cancelled"
+msgstr "已取消"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__cert_no
+msgid "Certificate No."
+msgstr "证书编号"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_pm_plan_view_form
+msgid "Check & Trigger PM"
+msgstr "检查并触发 PM"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__check_date
+msgid "Check Date"
+msgstr "点检日期"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__name
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__name
+msgid "Check Item"
+msgstr "点检项目"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template__item_ids
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_daily_check_template_view_form
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_daily_check_view_form
+msgid "Check Items"
+msgstr "点检项目"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__line_ids
+msgid "Check Lines"
+msgstr "点检明细行"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__check_method
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__check_method
+msgid "Check Method"
+msgstr "点检方法"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__name
+msgid "Check Reference"
+msgstr "点检单号"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__template_id
+msgid "Check Template"
+msgstr "点检模板"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_aging_record__collect_time
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__collect_time
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__collect_time
+msgid "Collection Time"
+msgstr "采集时间"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__company_id
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__company_id
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template__company_id
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__company_id
+#: model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__company_id
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_aging_record__company_id
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__company_id
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__company_id
+msgid "Company"
+msgstr "公司"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_sn_wsd_device_reflow_record__company_id
+#: model:ir.model.fields,help:mes_eam.field_sn_wsd_device_wave_record__company_id
+msgid ""
+"Company of the matched equipment ledger. Records pushed by login-free devices"
+" without a matched equipment stay empty (False), i.e. shared across "
+"companies."
+msgstr "匹配设备台账所属的公司。免登录设备推送且未匹配到设备时公司留空（False），即各公司共享。"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.maintenance_request_view_form_inherit_mes_eam
+msgid "Complete Maintenance"
+msgstr "完成维护"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_calibration_record_view_form
+msgid "Confirm Calibration"
+msgstr "确认校准"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__eam_calibration_record__state__confirmed
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_calibration_record_view_search
+msgid "Confirmed"
+msgstr "已确认"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_pm_plan_view_search
+msgid "Counter"
+msgstr "计数器"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.maintenance_equipment_view_form_inherit_mes_eam
+msgid "Counter & PM Status"
+msgstr "计数器与 PM 状态"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__counter_interval
+msgid "Counter Interval"
+msgstr "计数器周期"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/eam_pm_plan.py:0
+msgid "Counter PM interval must be positive."
+msgstr "计数器预防性维护周期必须为正数。"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__counter_per_pass
+msgid "Counter Per Pass"
+msgstr "单次过站计数增量"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_pm_plan_view_form
+msgid "Counter Trigger"
+msgstr "计数器触发"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__counter_uom
+msgid "Counter Unit"
+msgstr "计数单位"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_maintenance_equipment__counter_per_pass
+msgid ""
+"Counter amount automatically added each time a unit passes the bound work "
+"center."
+msgstr "每次单品通过绑定工作中心时自动累加的计数值。"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/eam_pm_plan.py:0
+msgid "Counter threshold %(cur)s / %(thr)s"
+msgstr "计数器阈值 %(cur)s / %(thr)s"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__create_uid
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__create_uid
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__create_uid
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template__create_uid
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__create_uid
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__create_uid
+#: model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__create_uid
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_aging_record__create_uid
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__create_uid
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_zone__create_uid
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__create_uid
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__create_uid
+msgid "Created by"
+msgstr "创建人"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__create_date
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__create_date
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__create_date
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template__create_date
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__create_date
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__create_date
+#: model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__create_date
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_aging_record__create_date
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__create_date
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_zone__create_date
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__create_date
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__create_date
+#: model_terms:ir.ui.view,arch_db:mes_eam.view_aging_record_list
+#: model_terms:ir.ui.view,arch_db:mes_eam.view_reflow_record_list
+#: model_terms:ir.ui.view,arch_db:mes_eam.view_wave_record_list
+msgid "Created on"
+msgstr "创建时间"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__total_counter
+msgid "Cumulative Counter"
+msgstr "累计计数"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_maintenance_equipment__total_counter
+msgid ""
+"Cumulative operating counter (e.g. placement points, cycles, running hours)."
+msgstr "累计运行计数器（例如贴片点数、模次、运行时长）。"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_mrp_workcenter__current_shift
+msgid "Current Shift"
+msgstr "当前班次"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__maintenance_equipment__counter_uom__cycles
+msgid "Cycles / Shots"
+msgstr "模次 / 循环次数"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__check_id
+msgid "Daily Check"
+msgstr "日常点检"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.maintenance_equipment_view_form_inherit_mes_eam
+msgid "Daily Check Interlock"
+msgstr "日常点检互锁"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__maintenance_equipment__eam_state__daily_check_pending
+msgid "Daily Check Pending"
+msgstr "待日常点检"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__check_template_id
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_daily_check_template_view_form
+msgid "Daily Check Template"
+msgstr "日常点检模板"
+
+#. module: mes_eam
+#: model:ir.actions.act_window,name:mes_eam.eam_daily_check_template_action
+#: model:ir.ui.menu,name:mes_eam.mes_eam_menu_check_template
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_daily_check_template_view_list
+msgid "Daily Check Templates"
+msgstr "日常点检模板"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_equipment.py:0
+#: model:ir.actions.act_window,name:mes_eam.eam_daily_check_action
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__daily_check_ids
+#: model:ir.ui.menu,name:mes_eam.mes_eam_menu_daily_check
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_daily_check_view_list
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_daily_check_view_search
+#: model_terms:ir.ui.view,arch_db:mes_eam.maintenance_equipment_view_form_inherit_mes_eam
+msgid "Daily Checks"
+msgstr "日常点检"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__daily_check_count
+msgid "Daily Checks Count"
+msgstr "日常点检数"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_equipment.py:0
+msgid ""
+"Daily check required: equipment %(name)s has not passed the %(shift)s shift "
+"daily check for %(date)s."
+msgstr "需要日常点检：设备 %(name)s 尚未通过 %(date)s %(shift)s 班次的日常点检。"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_daily_check_view_search
+msgid "Date"
+msgstr "日期"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check__shift__day
+#: model:ir.model.fields.selection,name:mes_eam.selection__maintenance_equipment__last_daily_check_shift__day
+#: model:ir.model.fields.selection,name:mes_eam.selection__mrp_workcenter__current_shift__day
+msgid "Day Shift"
+msgstr "白班"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_eam_spare_part_line__uom_id
+msgid "Default unit of measure used for all stock operations."
+msgstr "所有库存操作使用的默认计量单位。"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_calibration_record_view_form
+msgid "Deviation & Notes"
+msgstr "偏差与备注"
+
+#. module: mes_eam
+#: model:ir.ui.menu,name:mes_eam.mes_eam_menu_device_data
+msgid "Device Data Collection"
+msgstr "设备数据采集"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_aging_record__device_sn
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__device_sn
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__device_sn
+msgid "Device SN"
+msgstr "设备 SN"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__display_name
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__display_name
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__display_name
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template__display_name
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__display_name
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__display_name
+#: model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__display_name
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__display_name
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_request__display_name
+#: model:ir.model.fields,field_description:mes_eam.field_mes_test_record__display_name
+#: model:ir.model.fields,field_description:mes_eam.field_mrp_workcenter__display_name
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_aging_record__display_name
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__display_name
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_zone__display_name
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__display_name
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__display_name
+#: model:ir.model.fields,field_description:mes_eam.field_stock_picking__display_name
+msgid "Display Name"
+msgstr "显示名称"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__maintenance_request__state__done
+msgid "Done"
+msgstr "已完成"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__eam_calibration_record__state__draft
+#: model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check__state__draft
+msgid "Draft"
+msgstr "草稿"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.maintenance_equipment_view_form_inherit_mes_eam
+msgid "EAM Daily Check & PM"
+msgstr "EAM 日常点检与 PM"
+
+#. module: mes_eam
+#: model:ir.model,name:mes_eam.model_eam_daily_check_line
+msgid "EAM Daily Check Line"
+msgstr "EAM 日常点检明细行"
+
+#. module: mes_eam
+#: model:ir.model,name:mes_eam.model_eam_daily_check_template
+msgid "EAM Daily Check Template"
+msgstr "EAM 日常点检模板"
+
+#. module: mes_eam
+#: model:ir.model,name:mes_eam.model_eam_daily_check_template_item
+msgid "EAM Daily Check Template Item"
+msgstr "EAM 日常点检模板项"
+
+#. module: mes_eam
+#: model:ir.model,name:mes_eam.model_eam_daily_check
+msgid "EAM Equipment Daily Check Order"
+msgstr "EAM 设备日常点检单"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_mrp_workcenter__eam_locked
+msgid "EAM Locked"
+msgstr "EAM 已锁定"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__eam_mtbf_hours
+msgid "EAM MTBF (hours)"
+msgstr "EAM MTBF（小时）"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__eam_mttr_min
+msgid "EAM MTTR (min)"
+msgstr "EAM MTTR（分钟）"
+
+#. module: mes_eam
+#: model:ir.model,name:mes_eam.model_eam_spare_part_line
+msgid "EAM Maintenance Spare Part Consumption Line"
+msgstr "EAM 维护备件消耗明细行"
+
+#. module: mes_eam
+#: model:ir.model,name:mes_eam.model_eam_calibration_record
+msgid "EAM Metrology Calibration Record"
+msgstr "EAM 计量校准记录"
+
+#. module: mes_eam
+#: model:ir.model,name:mes_eam.model_eam_pm_plan
+msgid "EAM Preventive Maintenance Plan (Calendar & Counter)"
+msgstr "EAM 预防性维护计划（日历与计数器）"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__eam_state
+msgid "EAM Status"
+msgstr "EAM 状态"
+
+#. module: mes_eam
+#: model:ir.actions.server,name:mes_eam.ir_cron_eam_check_pm_plans_ir_actions_server
+msgid "EAM: Check Calendar & Counter PM Plans"
+msgstr "EAM：检查日历与计数器 PM 计划"
+
+#. module: mes_eam
+#: model:ir.actions.server,name:mes_eam.ir_cron_eam_check_calibration_expiry_ir_actions_server
+msgid "EAM: Check Metrology Calibration Expiry"
+msgstr "EAM：检查计量校准到期状态"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_maintenance_equipment__is_metrology
+msgid "Enable calibration certificate tracking and expiry station lock."
+msgstr "启用校准证书追踪及过期工位锁机功能。"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__equipment_id
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__equipment_id
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_aging_record__equipment_id
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__equipment_id
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__equipment_id
+#: model:ir.ui.menu,name:mes_eam.mes_eam_menu_equipment
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_daily_check_view_search
+msgid "Equipment"
+msgstr "设备"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_equipment.py:0
+msgid ""
+"Equipment %(name)s is locked due to expired calibration (due %(due)s). "
+"Complete recalibration before operating."
+msgstr "设备 %(name)s 因计量校准过期（到期日 %(due)s）已被锁定，请先完成重新校准后再操作。"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_equipment.py:0
+msgid "Equipment %s is currently under breakdown repair."
+msgstr "设备 %s 当前正在故障维修中。"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_equipment.py:0
+msgid "Equipment %s is currently under preventive maintenance."
+msgstr "设备 %s 当前正在执行预防性维护（PM）。"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_equipment.py:0
+msgid "Equipment %s is locked due to overdue preventive maintenance (PM)."
+msgstr "设备 %s 因预防性维护（PM）超期已被锁定。"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_equipment.py:0
+msgid "Equipment %s is scrapped and cannot be used."
+msgstr "设备 %s 已报废，无法使用。"
+
+#. module: mes_eam
+#: model:ir.ui.menu,name:mes_eam.mes_eam_menu_root
+msgid "Equipment & EAM"
+msgstr "设备与 EAM"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template__equipment_category_id
+msgid "Equipment Category"
+msgstr "设备类别"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__equipment_code
+msgid "Equipment Code"
+msgstr "设备编码"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_mrp_workcenter__equipment_count
+msgid "Equipment Count"
+msgstr "设备数量"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_daily_check_view_form
+msgid "Equipment Daily Check"
+msgstr "设备日常点检"
+
+#. module: mes_eam
+#: model:ir.model.constraint,message:mes_eam.constraint_maintenance_equipment_equipment_code_company_uniq
+msgid "Equipment code must be unique per company."
+msgstr "每家公司的设备编码必须唯一。"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_equipment.py:0
+msgid "Equipment scrapped"
+msgstr "设备已报废"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__maintenance_equipment__cal_status__expired
+msgid "Expired"
+msgstr "已过期"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__maintenance_equipment__cal_status__expiring_soon
+msgid "Expiring Soon"
+msgstr "即将过期"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check_line__result__fail
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_calibration_record_view_search
+msgid "Fail"
+msgstr "不合格"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__eam_calibration_record__result__fail
+msgid "Fail (Out of Tolerance)"
+msgstr "不合格（超差）"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check__state__failed
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_daily_check_view_search
+msgid "Failed"
+msgstr "失败"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__maintenance_equipment__asset_class__fixture
+msgid "Fixture / Tooling"
+msgstr "治具 / 工装"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__message_follower_ids
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__message_follower_ids
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__message_follower_ids
+msgid "Followers"
+msgstr "关注者"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__message_partner_ids
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__message_partner_ids
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "关注者（合作伙伴）"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__request_ids
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_pm_plan_view_form
+msgid "Generated PM Requests"
+msgstr "已生成的 PM 请求"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__has_message
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__has_message
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__has_message
+msgid "Has Message"
+msgstr "有消息"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__id
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__id
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__id
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template__id
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__id
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__id
+#: model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__id
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__id
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_request__id
+#: model:ir.model.fields,field_description:mes_eam.field_mes_test_record__id
+#: model:ir.model.fields,field_description:mes_eam.field_mrp_workcenter__id
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_aging_record__id
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__id
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_zone__id
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__id
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__id
+#: model:ir.model.fields,field_description:mes_eam.field_stock_picking__id
+msgid "ID"
+msgstr "ID"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__maintenance_equipment__eam_state__idle
+msgid "Idle"
+msgstr "空闲"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_eam_calibration_record__message_needaction
+#: model:ir.model.fields,help:mes_eam.field_eam_daily_check__message_needaction
+#: model:ir.model.fields,help:mes_eam.field_eam_pm_plan__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "如果勾选，表示有新消息需要您处理。"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_eam_calibration_record__message_has_error
+#: model:ir.model.fields,help:mes_eam.field_eam_calibration_record__message_has_sms_error
+#: model:ir.model.fields,help:mes_eam.field_eam_daily_check__message_has_error
+#: model:ir.model.fields,help:mes_eam.field_eam_daily_check__message_has_sms_error
+#: model:ir.model.fields,help:mes_eam.field_eam_pm_plan__message_has_error
+#: model:ir.model.fields,help:mes_eam.field_eam_pm_plan__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "如果勾选，表示部分消息发送失败。"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__maintenance_request__state__in_progress
+msgid "In Progress"
+msgstr "进行中"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__value_type
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__value_type
+msgid "Input Type"
+msgstr "录入类型"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_pm_plan_view_form
+msgid "Instructions"
+msgstr "作业指导"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__interval_days
+msgid "Interval (Days)"
+msgstr "周期（天）"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__message_is_follower
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__message_is_follower
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__message_is_follower
+msgid "Is Follower"
+msgstr "是关注者"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.maintenance_request_view_form_inherit_mes_eam
+msgid "Issue Spare Parts"
+msgstr "领用备件"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__eam_spare_part_line__state__issued
+msgid "Issued"
+msgstr "已领用"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__last_calibration_date
+msgid "Last Calibration Date"
+msgstr "上次校准日期"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__last_daily_check_shift
+msgid "Last Checked Shift"
+msgstr "上次点检班次"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__last_daily_check_id
+msgid "Last Daily Check"
+msgstr "最近日常点检"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__last_daily_check_date
+msgid "Last Daily Check Date"
+msgstr "上次日常点检日期"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__last_pm_counter
+msgid "Last PM Counter"
+msgstr "上次 PM 计数值"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__last_pm_date
+msgid "Last PM Date"
+msgstr "上次 PM 日期"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__write_uid
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__write_uid
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__write_uid
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template__write_uid
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__write_uid
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__write_uid
+#: model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__write_uid
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_aging_record__write_uid
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__write_uid
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_zone__write_uid
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__write_uid
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__write_uid
+msgid "Last Updated by"
+msgstr "最后更新人"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__write_date
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__write_date
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__write_date
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template__write_date
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__write_date
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__write_date
+#: model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__write_date
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_aging_record__write_date
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__write_date
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_zone__write_date
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__write_date
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__write_date
+msgid "Last Updated on"
+msgstr "最后更新时间"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__last_request_id
+msgid "Latest PM Request"
+msgstr "最新 PM 请求"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__lock_reason
+msgid "Lock Reason"
+msgstr "锁定原因"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__lock_on_overdue
+msgid "Lock Station When Overdue"
+msgstr "超期时锁定工位"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__cal_lock_on_expire
+msgid "Lock Station on Calibration Expiry"
+msgstr "校准过期时锁定工位"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_pm_plan_view_search
+msgid "Lock on Overdue"
+msgstr "超期锁机"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__lot_id
+msgid "Lot / Serial Number"
+msgstr "批次 / 序列号"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.maintenance_equipment_view_form_inherit_mes_eam
+msgid "MES EAM Reliability"
+msgstr "MES 设备可靠性指标"
+
+#. module: mes_eam
+#: model:ir.model,name:mes_eam.model_mes_test_record
+msgid "MES Equipment Test Record"
+msgstr "MES 设备测试记录"
+
+#. module: mes_eam
+#: model:ir.ui.menu,name:mes_eam.mes_eam_menu_maintenance_request
+msgid "Maintenance & Breakdowns"
+msgstr "维护与故障报修"
+
+#. module: mes_eam
+#: model:ir.model,name:mes_eam.model_maintenance_equipment
+msgid "Maintenance Equipment"
+msgstr "维护设备"
+
+#. module: mes_eam
+#: model:ir.model,name:mes_eam.model_maintenance_request
+#: model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__request_id
+#: model:ir.model.fields,field_description:mes_eam.field_stock_picking__eam_request_id
+msgid "Maintenance Request"
+msgstr "维护请求"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__maintenance_team_id
+msgid "Maintenance Team"
+msgstr "维护团队"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__is_mandatory
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__is_mandatory
+msgid "Mandatory"
+msgstr "必检"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/eam_daily_check.py:0
+msgid "Mandatory check item \"%(item)s\" on %(check)s has not been completed."
+msgstr "点检单 %(check)s 上的必检项目“%(item)s”尚未完成。"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__material_specification
+msgid "Material Specification"
+msgstr "规格型号"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__max_val
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__max_val
+msgid "Max Value"
+msgstr "最大值"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_maintenance_equipment__eam_mtbf_hours
+msgid ""
+"Mean Time Between Failures in hours based on corrective maintenance history."
+msgstr "基于故障维修历史计算的平均故障间隔时间（小时）。"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_maintenance_equipment__eam_mttr_min
+msgid ""
+"Mean Time To Repair in minutes from closed corrective maintenance requests."
+msgstr "基于已关闭故障维修请求计算的平均修复时间（分钟）。"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__measured_val
+msgid "Measured Value"
+msgstr "实测值"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__deviation_note
+msgid "Measurement / Deviation Notes"
+msgstr "测量值 / 偏差说明"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__message_has_error
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__message_has_error
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__message_has_error
+msgid "Message Delivery error"
+msgstr "消息发送错误"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__message_ids
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__message_ids
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__message_ids
+msgid "Messages"
+msgstr "消息"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.maintenance_equipment_view_form_inherit_mes_eam
+msgid "Metrology & Calibration"
+msgstr "计量与校准"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__maintenance_equipment__asset_class__metrology
+msgid "Metrology / Calibration Instrument"
+msgstr "计量 / 校准仪器"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_calibration_record_view_form
+msgid "Metrology Calibration Record"
+msgstr "计量校准记录"
+
+#. module: mes_eam
+#: model:ir.ui.menu,name:mes_eam.mes_eam_menu_calibration
+msgid "Metrology Calibrations"
+msgstr "计量校准"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__equipment_id
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__is_metrology
+msgid "Metrology Instrument"
+msgstr "计量器具"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_equipment.py:0
+msgid ""
+"Metrology instrument %(name)s calibration expired on %(due)s and is now "
+"locked."
+msgstr "计量器具 %(name)s 的校准已于 %(due)s 过期，现已锁定。"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check__shift__mid
+#: model:ir.model.fields.selection,name:mes_eam.selection__maintenance_equipment__last_daily_check_shift__mid
+#: model:ir.model.fields.selection,name:mes_eam.selection__mrp_workcenter__current_shift__mid
+msgid "Mid Shift"
+msgstr "中班"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__min_val
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__min_val
+msgid "Min Value"
+msgstr "最小值"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/eam_daily_check.py:0
+msgid "Min value cannot be greater than max value on item %s."
+msgstr "项目 %s 的最小值不能大于最大值。"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_equipment.py:0
+#: model:ir.model.fields.selection,name:mes_eam.selection__maintenance_equipment__cal_status__not_applicable
+msgid "N/A"
+msgstr "不适用"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/eam_calibration.py:0
+#: code:addons/mes_eam/models/eam_daily_check.py:0
+msgid "New"
+msgstr "新建"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__next_calibration_date
+msgid "Next Calibration Date"
+msgstr "下次校准日期"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__next_calibration_date
+msgid "Next Calibration Due Date"
+msgstr "下次校准到期日"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__next_pm_counter
+msgid "Next PM Counter Threshold"
+msgstr "下次 PM 计数阈值"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__next_pm_date
+msgid "Next PM Due Date"
+msgstr "下次 PM 到期日"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/eam_calibration.py:0
+msgid "Next calibration due date must be after calibration date."
+msgstr "下次校准到期日必须晚于本次校准日期。"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check__shift__night
+#: model:ir.model.fields.selection,name:mes_eam.selection__maintenance_equipment__last_daily_check_shift__night
+#: model:ir.model.fields.selection,name:mes_eam.selection__mrp_workcenter__current_shift__night
+msgid "Night Shift"
+msgstr "夜班"
+
+#. module: mes_eam
+#: model_terms:ir.actions.act_window,help:mes_eam.action_aging_data
+msgid "No aging data yet"
+msgstr "暂无老化数据"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_request.py:0
+msgid "No pending spare parts to issue on request %s."
+msgstr "维护请求 %s 没有待领用的备件。"
+
+#. module: mes_eam
+#: model_terms:ir.actions.act_window,help:mes_eam.action_reflow_data
+msgid "No reflow data yet"
+msgstr "暂无回流焊数据"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_request.py:0
+msgid "No warehouse configured for company %s."
+msgstr "公司 %s 未配置仓库。"
+
+#. module: mes_eam
+#: model_terms:ir.actions.act_window,help:mes_eam.action_wave_data
+msgid "No wave soldering data yet"
+msgstr "暂无波峰焊数据"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__note
+msgid "Note"
+msgstr "备注"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__message_needaction_counter
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__message_needaction_counter
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__message_needaction_counter
+msgid "Number of Actions"
+msgstr "待处理数"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__message_has_error_counter
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__message_has_error_counter
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__message_has_error_counter
+msgid "Number of errors"
+msgstr "错误数量"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_eam_calibration_record__message_needaction_counter
+#: model:ir.model.fields,help:mes_eam.field_eam_daily_check__message_needaction_counter
+#: model:ir.model.fields,help:mes_eam.field_eam_pm_plan__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "需要处理的消息数"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_eam_calibration_record__message_has_error_counter
+#: model:ir.model.fields,help:mes_eam.field_eam_daily_check__message_has_error_counter
+#: model:ir.model.fields,help:mes_eam.field_eam_pm_plan__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "发送失败的消息数"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check_line__value_type__numeric
+#: model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check_template_item__value_type__numeric
+msgid "Numeric Range"
+msgstr "数值范围"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_request__downtime_log_id
+msgid "OEE Downtime Log"
+msgstr "OEE 停机日志"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__eam_pm_plan__trigger_type__counter
+msgid "Operating Counter"
+msgstr "运行计数器"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__operator_id
+msgid "Operator"
+msgstr "作业员"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_sn_wsd_device_aging_record__equipment_id
+#: model:ir.model.fields,help:mes_eam.field_sn_wsd_device_reflow_record__equipment_id
+#: model:ir.model.fields,help:mes_eam.field_sn_wsd_device_wave_record__equipment_id
+msgid ""
+"Optional EAM ledger entry matched from device_sn (equipment code). The device"
+" code itself is always stored, so packets are never rejected when no "
+"equipment has been created yet."
+msgstr "根据设备 SN（设备编码）匹配的可选 EAM 台账记录。设备编码本身始终保存，因此尚未创建设备时数据包也不会被拒收。"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__overdue_grace_counter
+msgid "Overdue Grace (Counter)"
+msgstr "超期宽限值（计数）"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__overdue_grace_days
+msgid "Overdue Grace (Days)"
+msgstr "超期宽限期（天）"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__is_due
+msgid "PM Due"
+msgstr "PM 到期"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__instruction_text
+msgid "PM Instructions"
+msgstr "PM 保养指导"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__pm_overdue_locked
+msgid "PM Overdue Lock"
+msgstr "PM 超期锁机"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_request__pm_plan_id
+msgid "PM Plan"
+msgstr "PM 计划"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__name
+msgid "PM Plan Name"
+msgstr "PM 计划名称"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_equipment.py:0
+#: model:ir.actions.act_window,name:mes_eam.eam_pm_plan_action
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__pm_plan_ids
+#: model:ir.ui.menu,name:mes_eam.mes_eam_menu_pm_plan
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_pm_plan_view_list
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_pm_plan_view_search
+#: model_terms:ir.ui.view,arch_db:mes_eam.maintenance_equipment_view_form_inherit_mes_eam
+msgid "PM Plans"
+msgstr "PM 计划"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__pm_plan_count
+msgid "PM Plans Count"
+msgstr "PM 计划数"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_equipment.py:0
+msgid "PM overdue"
+msgstr "PM 已超期"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check_line__result__pass
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_calibration_record_view_search
+msgid "Pass"
+msgstr "合格"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__eam_calibration_record__result__pass
+msgid "Pass (Qualified)"
+msgstr "合格（通过）"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check_line__value_type__pass_fail
+#: model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check_template_item__value_type__pass_fail
+msgid "Pass / Fail"
+msgstr "合格 / 不合格"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check__state__passed
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_daily_check_view_search
+msgid "Passed"
+msgstr "已通过"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check_line__result__pending
+#: model:ir.model.fields.selection,name:mes_eam.selection__eam_spare_part_line__state__draft
+msgid "Pending"
+msgstr "待处理"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__maintenance_equipment__counter_uom__points
+msgid "Placement Points"
+msgstr "贴片点数"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_pm_plan_view_form
+msgid "Preventive Maintenance Plan"
+msgstr "预防性维护计划"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__maintenance_equipment__asset_class__production
+msgid "Production Equipment"
+msgstr "生产设备"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__qty
+msgid "Quantity"
+msgstr "数量"
+
+#. module: mes_eam
+#: model_terms:ir.actions.act_window,help:mes_eam.action_aging_data
+msgid ""
+"Records appear automatically when aging-room devices push\n"
+"                temperature points to POST /api/device/aging."
+msgstr "老化房设备向 POST /api/device/aging 推送温度点后，记录将自动生成。"
+
+#. module: mes_eam
+#: model_terms:ir.actions.act_window,help:mes_eam.action_reflow_data
+msgid ""
+"Records appear automatically when devices push data to\n"
+"                POST /api/device/reflow."
+msgstr "设备向 POST /api/device/reflow 推送数据后，记录将自动生成。"
+
+#. module: mes_eam
+#: model_terms:ir.actions.act_window,help:mes_eam.action_wave_data
+msgid ""
+"Records appear automatically when devices push data to\n"
+"                POST /api/device/wave."
+msgstr "设备向 POST /api/device/wave 推送数据后，记录将自动生成。"
+
+#. module: mes_eam
+#: model:ir.ui.menu,name:mes_eam.mes_eam_menu_reflow_data
+msgid "Reflow Data"
+msgstr "回流焊数据"
+
+#. module: mes_eam
+#: model:ir.actions.act_window,name:mes_eam.action_reflow_data
+msgid "Reflow Data Collection"
+msgstr "回流焊数据采集"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_zone__reflow_record_id
+msgid "Reflow Record"
+msgstr "回流焊记录"
+
+#. module: mes_eam
+#: model:ir.model,name:mes_eam.model_sn_wsd_device_reflow_record
+msgid "Reflow Soldering Data Record"
+msgstr "回流焊数据记录"
+
+#. module: mes_eam
+#: model:ir.model,name:mes_eam.model_sn_wsd_device_reflow_zone
+msgid "Reflow Soldering Zone Temperature"
+msgstr "回流焊温区温度"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__note
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_daily_check_view_form
+msgid "Remarks"
+msgstr "备注"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_request__mttr_minutes
+msgid "Repair Duration (min)"
+msgstr "维修时长（分钟）"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_request__repair_end_time
+msgid "Repair End Time"
+msgstr "维修结束时间"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_request__repair_start_time
+msgid "Repair Start Time"
+msgstr "维修开始时间"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__require_daily_check
+msgid "Require Daily Check"
+msgstr "需要日常点检"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_calibration_record_view_form
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_daily_check_view_form
+msgid "Reset to Draft"
+msgstr "重置为草稿"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__result
+msgid "Result"
+msgstr "结果"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__maintenance_equipment__eam_state__running
+msgid "Running"
+msgstr "运行中"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__maintenance_equipment__counter_uom__hours
+msgid "Running Hours"
+msgstr "运行时长（小时）"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__message_has_sms_error
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__message_has_sms_error
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "短信发送错误"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__maintenance_equipment__eam_state__scrapped
+msgid "Scrapped"
+msgstr "已报废"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__sequence
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__sequence
+msgid "Sequence"
+msgstr "序号"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_maintenance_equipment__pm_overdue_locked
+msgid "Set automatically when an overdue PM plan enforces station lock."
+msgstr "当超期的预防性维护计划触发工位锁定时自动设置。"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__shift
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_daily_check_view_search
+msgid "Shift"
+msgstr "班次"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__location_src_id
+msgid "Source Location"
+msgstr "源库位"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__picking_id
+msgid "Spare Issue Transfer"
+msgstr "备件领用调拨"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__product_id
+msgid "Spare Part"
+msgstr "备件"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_request.py:0
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_request__spare_picking_ids
+msgid "Spare Part Transfers"
+msgstr "备件调拨单"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_request__spare_part_ids
+#: model_terms:ir.ui.view,arch_db:mes_eam.maintenance_request_view_form_inherit_mes_eam
+msgid "Spare Parts"
+msgstr "备件"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_request__spare_picking_count
+msgid "Spare Transfers Count"
+msgstr "备件调拨次数"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/eam_spare_part.py:0
+msgid "Spare part quantity must be greater than zero."
+msgstr "备件数量必须大于零。"
+
+#. module: mes_eam
+#: model:ir.model.constraint,message:mes_eam.constraint_eam_spare_part_line_qty_positive
+msgid "Spare part quantity must be strictly positive."
+msgstr "备件数量必须严格大于零。"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__standard_desc
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__standard_desc
+msgid "Standard / Criteria"
+msgstr "标准 / 判定准则"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.maintenance_request_view_form_inherit_mes_eam
+msgid "Start PM"
+msgstr "开始保养"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__is_station_locked
+msgid "Station Locked"
+msgstr "工位已锁定"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__state
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__state
+#: model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__state
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_request__state
+msgid "Status"
+msgstr "状态"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_daily_check_view_form
+msgid "Submit Check"
+msgstr "提交点检"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__checked_at
+msgid "Submitted At"
+msgstr "提交时间"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_aging_record__temperature
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_zone__temperature
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__temperature
+msgid "Temperature"
+msgstr "温度"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__zone_line_ids
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__zone_line_ids
+#: model_terms:ir.ui.view,arch_db:mes_eam.view_reflow_record_form
+#: model_terms:ir.ui.view,arch_db:mes_eam.view_wave_record_form
+msgid "Temperature Data"
+msgstr "温度数据"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__template_id
+msgid "Template"
+msgstr "模板"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template__code
+msgid "Template Code"
+msgstr "模板编码"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template__name
+msgid "Template Name"
+msgstr "模板名称"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_sn_wsd_device_aging_record__collect_time
+#: model:ir.model.fields,help:mes_eam.field_sn_wsd_device_reflow_record__collect_time
+#: model:ir.model.fields,help:mes_eam.field_sn_wsd_device_wave_record__collect_time
+msgid "Timestamp reported by the device (stored as UTC)."
+msgstr "设备上报的时间戳（以 UTC 存储）。"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.view_aging_record_search
+#: model_terms:ir.ui.view,arch_db:mes_eam.view_reflow_record_search
+#: model_terms:ir.ui.view,arch_db:mes_eam.view_wave_record_search
+msgid "Today"
+msgstr "今天"
+
+#. module: mes_eam
+#: model:ir.model,name:mes_eam.model_stock_picking
+msgid "Transfer"
+msgstr "调拨"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__trigger_type
+msgid "Trigger Mode"
+msgstr "触发模式"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_eam_pm_plan__counter_interval
+msgid ""
+"Trigger PM every N counter units (e.g. 1,000,000 placement points or 500 "
+"running hours)."
+msgstr "每累计 N 个计数单位触发一次预防性维护（例如 1,000,000 贴片点数或 500 运行小时）。"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__maintenance_equipment__eam_state__pm
+msgid "Under PM"
+msgstr "保养中"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__maintenance_equipment__eam_state__repair
+msgid "Under Repair"
+msgstr "维修中"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_equipment.py:0
+msgid "Under breakdown repair"
+msgstr "故障维修中"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_equipment.py:0
+msgid "Under preventive maintenance"
+msgstr "预防性维护中"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_eam_spare_part_line__material_specification
+msgid ""
+"Unified material specification / 规格型号 (Kingdee FSpecification), shown beside "
+"the material code wherever a product is used."
+msgstr "统一物料规格 / 规格型号（对应金蝶 FSpecification），在所有引用产品处与物料编码一同显示。"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_maintenance_equipment__equipment_code
+msgid "Unique code used by shopfloor terminals and test benches."
+msgstr "车间终端和测试治具使用的唯一编码。"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__uom
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__uom
+#: model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__uom_id
+msgid "Unit"
+msgstr "单品"
+
+#. module: mes_eam
+#: model:ir.model.fields.selection,name:mes_eam.selection__maintenance_equipment__cal_status__valid
+msgid "Valid"
+msgstr "有效"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__has_measured_val
+msgid "Value Entered"
+msgstr "录入值"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__wave_record_id
+msgid "Wave Record"
+msgstr "波峰焊记录"
+
+#. module: mes_eam
+#: model:ir.ui.menu,name:mes_eam.mes_eam_menu_wave_data
+msgid "Wave Soldering Data"
+msgstr "波峰焊数据"
+
+#. module: mes_eam
+#: model:ir.actions.act_window,name:mes_eam.action_wave_data
+msgid "Wave Soldering Data Collection"
+msgstr "波峰焊数据采集"
+
+#. module: mes_eam
+#: model:ir.model,name:mes_eam.model_sn_wsd_device_wave_record
+msgid "Wave Soldering Data Record"
+msgstr "波峰焊数据记录"
+
+#. module: mes_eam
+#: model:ir.model,name:mes_eam.model_sn_wsd_device_wave_zone
+msgid "Wave Soldering Zone Temperature"
+msgstr "波峰焊温区温度"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__website_message_ids
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__website_message_ids
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__website_message_ids
+msgid "Website Messages"
+msgstr "网站消息"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_eam_calibration_record__website_message_ids
+#: model:ir.model.fields,help:mes_eam.field_eam_daily_check__website_message_ids
+#: model:ir.model.fields,help:mes_eam.field_eam_pm_plan__website_message_ids
+msgid "Website communication history"
+msgstr "网站沟通记录"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_eam_pm_plan__lock_on_overdue
+msgid ""
+"When enabled, exceeding the PM threshold plus grace locks the bound work "
+"center."
+msgstr "启用后，超出预防性维护阈值及宽限期将锁定绑定的工作中心。"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_maintenance_equipment__require_daily_check
+msgid ""
+"When enabled, passing units on the bound work center is blocked until the "
+"current shift daily check passes."
+msgstr "启用后，在当前班次日常点检通过前，绑定的工作中心禁止过站。"
+
+#. module: mes_eam
+#: model:ir.model,name:mes_eam.model_mrp_workcenter
+#: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__workcenter_id
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__workcenter_id
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__workcenter_id
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_request__workcenter_id
+msgid "Work Center"
+msgstr "工作中心"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_eam_calibration_record__workcenter_id
+#: model:ir.model.fields,help:mes_eam.field_eam_daily_check__workcenter_id
+#: model:ir.model.fields,help:mes_eam.field_eam_pm_plan__workcenter_id
+#: model:ir.model.fields,help:mes_eam.field_maintenance_equipment__workcenter_id
+#: model:ir.model.fields,help:mes_eam.field_maintenance_request__workcenter_id
+msgid "Work center or station interlocked with this equipment."
+msgstr "与此设备互锁的工作中心或工位。"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_zone__zone_name
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__zone_name
+msgid "Zone"
+msgstr "温区"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__zone_count
+#: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__zone_count
+msgid "Zone Count"
+msgstr "温区数量"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.view_reflow_record_list
+#: model_terms:ir.ui.view,arch_db:mes_eam.view_wave_record_list
+msgid "Zones"
+msgstr "温区数据"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/eam_pm_plan.py:0
+msgid "[PM] %(plan)s - %(eq)s"
+msgstr "[PM] %(plan)s - %(eq)s"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_equipment.py:0
+msgid "current"
+msgstr "当前"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_pm_plan_view_form
+msgid "e.g. SMT Mounter 1M Points PM"
+msgstr "例如：SMT 贴片机百万点保养"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_request.py:0
+msgid "eam_request_id"
+msgstr "维保申请 ID"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_equipment.py:0
+msgid "equipment_id"
+msgstr "设备 ID"

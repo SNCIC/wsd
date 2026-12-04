@@ -1,6 +1,6 @@
 {
     "name": "SN WSD Kingdee Cloud Galaxy Integration",
-    "version": "19.0.9.50",
+    "version": "19.0.9.51",
     "category": "Tools",
     "summary": "Synchronize Odoo with Kingdee Cloud Galaxy (K/3 Cloud) through the WebAPI Python SDK",
     "author": "SNCIC",
@@ -9,18 +9,18 @@
     # ``uom`` comes with ``product``; ``hr`` is needed by the department, employee and
     # job master data; ``stock`` by the warehouses and the batch master file.
     # ``purchase``, ``sale`` and ``mrp`` own the documents pushed to the account; they
-    # are installed by the modules that extend them (sn_wsd_purchase, sn_wsd_sale,
-    # sn_wsd_mrp), so depending on them here adds no module to the database.
+    # are installed by the modules that extend them, so depending on them here adds
+    # no module to the database.
     # ``account`` is depended on explicitly because the customer import resolves the
     # receivable condition through ``account.payment.term`` (see
     # models/account_payment_term.py); it is already installed by ``sale``/``purchase``.
-    # ``sn_wsd_mrp`` is depended on for the order of the inheritance chain only: it
-    # requires a material code at creation, so the numbering of this module has to run
-    # before that check and therefore load after it.
-    # ``sn_wsd_piece_rate`` carries the piece rate the account keeps on the operation
-    # lines of its process routes (工序单价), so the price import needs it.
+    # ``mes_core`` owns the manufacturing master data this integration mirrors: the
+    # routes of the account land on ``mes.route`` (nodes as ``mes.route.node`` with
+    # their piece unit price on ``piece_unit_price``), the operations on
+    # ``mes.operation.template`` and the manufacturing orders are the native
+    # ``mrp.production`` the MES core already runs on.
     "depends": ["base", "web", "product", "hr", "stock", "purchase", "sale", "mrp",
-                "account", "sn_wsd_mrp", "sn_wsd_piece_rate"],
+                "account", "mes_core"],
     # The Kingdee WebAPI SDK is delivered as a local wheel (it is not published
     # on PyPI). It is imported lazily by models/kingdee_client.py so this module
     # remains installable and configurable before the wheel is deployed.

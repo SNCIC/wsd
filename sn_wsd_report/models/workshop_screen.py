@@ -4,14 +4,26 @@ import pytz
 
 from odoo import api, fields, models, _
 
-HISTORY_MODEL = 'sn.wsd.serial.operation.history'
+# 过站流水（旧 sn.wsd.serial.operation.history 已退场，统一收敛到精简 MES
+# 内核的 append-only 过站日志）
+HISTORY_MODEL = 'mes.pass.log'
 
-# MES 制令单状态（sn.wsd.mes.order.state）
+# 生产订单状态（原生 mrp.production.state）映射到看板展示状态：
+# progress / to_close 都归入「生产中」，cancel 归入「已取消」，避免前端
+# 订单行样式（orderStateClass 只识别 in_progress / done）退化。
+MO_STATE_TO_SCREEN = {
+    'draft': 'draft',
+    'confirmed': 'confirmed',
+    'progress': 'in_progress',
+    'to_close': 'in_progress',
+    'done': 'done',
+    'cancel': 'cancelled',
+}
+
+# 看板展示状态标签
 STATE_LABELS = {
     'draft': '草稿',
     'confirmed': '已确认',
-    'released': '已下达',
-    'picked': '已领料',
     'in_progress': '生产中',
     'done': '已完工',
     'cancelled': '已取消',
@@ -28,33 +40,29 @@ SALE_STATE_LABELS = {
 }
 
 RESULT_LABELS = {
-    'ok': '通过',
-    'ng': '不良',
-    'scrap': '报废',
-    'in_progress': '在制',
+    'pass': '通过',
+    'fail': '不良',
 }
 
 INSPECTION_TYPE_LABELS = {
     'fai': '首件检验',
     'iqc': '来料检验',
     'ipqc': '过程检验',
+    'fqc': '完工检验',
     'oqc': '出货检验',
 }
 
 INSPECTION_RESULT_LABELS = {
     'pending': '待判定',
     'pass': '合格',
-    'partial': '部分合格',
     'fail': '不合格',
-    'concession': '让步接收',
-    'reject': '拒收',
 }
 
 
 def _local_day_bounds(env, day):
     """把某个本地日期换算成 UTC 的 [起, 止) 时间区间（naive datetime）。
 
-    `out_date` 落库是 UTC，报表按用户时区的自然日统计才不会把凌晨
+    过站时间（pass_time）落库是 UTC，报表按用户时区的自然日统计才不会把凌晨
     8 点前的过站算到前一天。
     """
     tz_name = env.context.get('tz') or env.user.tz or 'UTC'
@@ -71,7 +79,9 @@ class SnWsdWorkshopScreenService(models.AbstractModel):
     """车间展示大屏数据服务。
 
     面向车间现场挂墙大屏，按车间维度汇总：产线/工位/工单/在制/过站。
-    所有数据取真实业务表，不做演示数据填充。
+    车间/产线/工位采用精简 MES 内核的 mrp.workcenter 层级
+    （wc_type: workshop → line → station），所有数据取真实业务表，
+    不做演示数据填充。
     """
 
     _name = 'sn.wsd.workshop.screen.service'
@@ -80,16 +90,55 @@ class SnWsdWorkshopScreenService(models.AbstractModel):
     # ---------------------------------------------------------------- helpers
     @api.model
     def _get_workshop(self, workshop_id=None):
-        Workshop = self.env['sn.mrp.workshop']
+        """车间取 mrp.workcenter（wc_type=workshop）；未建车间层级时退化为
+        产线视图，避免大屏整屏空白。"""
+        Workshop = self.env['mrp.workcenter']
         workshops = Workshop.search(
-            [('active', '=', True)], order='sequence, code, id')
+            [('wc_type', '=', 'workshop'), ('active', '=', True)],
+            order='sequence, id')
         if not workshops:
-            workshops = Workshop.search([], order='id')
+            workshops = Workshop.search(
+                [('wc_type', '=', 'line'), ('active', '=', True)],
+                order='sequence, id')
         if workshop_id:
             current = workshops.filtered(lambda w: w.id == workshop_id)[:1]
             if current:
                 return workshops, current
         return workshops, workshops[:1]
+
+    @api.model
+    def _workshop_lines(self, workshop):
+        """车间下的产线（wc_type=line）。"""
+        if not workshop:
+            return self.env['mrp.workcenter']
+        if workshop.wc_type == 'workshop':
+            return workshop.child_ids.filtered(
+                lambda w: w.active and w.wc_type == 'line')
+        return workshop
+
+    @api.model
+    def _workshop_stations(self, workshop):
+        """车间（含产线降级）下的工位（wc_type=station），按 sequence 排列。"""
+        if not workshop:
+            return self.env['mrp.workcenter']
+        return self.env['mrp.workcenter'].search(
+            [('id', 'child_of', workshop.id), ('wc_type', '=', 'station')],
+            order='sequence, id')
+
+    @staticmethod
+    def _mo_screen_state(mo):
+        return MO_STATE_TO_SCREEN.get(mo.state, mo.state or '')
+
+    @api.model
+    def _mo_line_name(self, mo):
+        """生产订单所属产线：取首个工序的工位所在产线。"""
+        if not mo or not mo.workorder_ids:
+            return '-'
+        workcenter = mo.workorder_ids[:1].workcenter_id
+        if workcenter and workcenter.parent_id \
+                and workcenter.parent_id.wc_type == 'line':
+            return workcenter.parent_id.name or '-'
+        return '-'
 
     @api.model
     def _empty_payload(self):
@@ -141,38 +190,41 @@ class SnWsdWorkshopScreenService(models.AbstractModel):
             return payload
 
         History = self.env[HISTORY_MODEL]
-        lines = current.production_line_ids
-        stations = self.env['mrp.workcenter'].search(
-            [('x_workshop_id', '=', current.id)],
-            order='x_production_line_id, sequence, id',
-        )
-        # 最新代码里 sn.wsd.mes.order 已带 x_workshop_id（related + store + index）。
-        # 直接按车间取制令单，再用 mes_order_id 关联过站/在制记录，替代旧的
-        # 跨表路径 mes_order_id.x_workshop_id：少一次 JOIN，且工单本身可被复用。
-        workshop_orders = self.env['sn.wsd.mes.order'].search(
-            [('x_workshop_id', '=', current.id)], order='id desc')
+        lines = self._workshop_lines(current)
+        stations = self._workshop_stations(current)
+        # 车间生产订单：优先取工位当前在跑的 MO，再补齐工序排到本车间
+        # 工位上的 MO（原生 mrp.production，无独立制令单层）。
+        if stations:
+            mo_domain = [
+                '|',
+                ('id', 'in', stations.mapped('current_mo_id').ids),
+                ('workorder_ids.workcenter_id', 'in', stations.ids),
+            ]
+        else:
+            mo_domain = [('id', '=', 0)]
+        workshop_orders = self.env['mrp.production'].search(
+            mo_domain, order='id desc')
         orders = workshop_orders[:8]
         active_orders = orders.filtered(
-            lambda o: o.state not in ('done', 'cancelled'))
+            lambda o: o.state not in ('done', 'cancel'))
 
-        domain_ws = [('mes_order_id', 'in', workshop_orders.ids)] \
-            if workshop_orders else [('id', '=', 0)]
+        # 过站流水按车间工位过滤（替代旧制令单维度过滤）
+        domain_ws = [('workcenter_id', 'in', stations.ids)] \
+            if stations else [('id', '=', 0)]
 
         # 数据日期：取最近一条过站记录的本地日期。现场停线/休息日打开大屏时
         # 不会满屏 0，页面顶部会显式标注“数据日期”。
-        latest = History.search(
-            domain_ws + [('out_date', '!=', False)],
-            order='out_date desc', limit=1)
+        latest = History.search(domain_ws, order='pass_time desc', limit=1)
         if latest:
             data_date = fields.Datetime.context_timestamp(
-                self, latest.out_date).date()
+                self, latest.pass_time).date()
         else:
             data_date = today
 
         day_start, day_end = _local_day_bounds(self.env, data_date)
         day_histories = History.search(domain_ws + [
-            ('out_date', '>=', day_start),
-            ('out_date', '<', day_end),
+            ('pass_time', '>=', day_start),
+            ('pass_time', '<', day_end),
         ])
 
         day_stats = {}
@@ -180,19 +232,40 @@ class SnWsdWorkshopScreenService(models.AbstractModel):
             bucket = day_stats.setdefault(history.workcenter_id.id, {
                 'ok': 0, 'ng': 0, 'scrap': 0, 'total': 0,
             })
-            bucket['total'] += 1
-            if history.result == 'ok':
-                bucket['ok'] += 1
-            elif history.result == 'ng':
-                bucket['ng'] += 1
-            elif history.result == 'scrap':
-                bucket['scrap'] += 1
+            good = history.qty_good if history.result == 'pass' else 0.0
+            ng = history.qty_ng or 0.0
+            scrap = history.qty_scrap or 0.0
+            total = good + ng + scrap
+            if total <= 0.0:
+                total = 1.0
+                if history.result == 'pass':
+                    good = 1.0
+                else:
+                    ng = 1.0
+            bucket['total'] += total
+            bucket['ok'] += good
+            bucket['ng'] += ng
+            bucket['scrap'] += scrap
 
+        # 在制（WIP）：未完工单元停在哪个工位（按当前工序节点允许的工位归集）
         wip_stats = {}
-        wips = self.env['sn.wsd.serial.wip'].search(domain_ws)
-        for wip in wips:
-            wip_stats[wip.workcenter_id.id] = wip_stats.get(
-                wip.workcenter_id.id, 0) + 1
+        station_ids = set(stations.ids)
+        wip_units = self.env['mes.unit'].search(
+            [('mo_id', 'in', workshop_orders.ids),
+             ('state', 'in', ('in_progress', 'ng', 'in_repair'))]
+            if workshop_orders else [('id', '=', 0)])
+        node_ids = set(wip_units.mapped('current_node_id').ids)
+        node_wc = {}
+        for node in (self.env['mes.route.node'].browse(node_ids) if node_ids
+                     else self.env['mes.route.node']):
+            wc = node.workcenter_ids.filtered(
+                lambda w: w.id in station_ids)[:1]
+            if wc:
+                node_wc[node.id] = wc.id
+        for unit in wip_units:
+            wc_id = node_wc.get(unit.current_node_id.id)
+            if wc_id:
+                wip_stats[wc_id] = wip_stats.get(wc_id, 0) + 1
 
         # 工位流转：按产线顺序 + 工位 sequence
         max_day_ok = max((row['ok'] for row in day_stats.values()), default=0)
@@ -210,9 +283,9 @@ class SnWsdWorkshopScreenService(models.AbstractModel):
                 status = 'idle'
             station_flow.append({
                 'id': station.id,
-                'code': station.code or station.name or '-',
+                'code': station.station_code or station.code or station.name or '-',
                 'name': station.name or '',
-                'line': station.x_production_line_id.name or '',
+                'line': station.parent_id.name or '',
                 'ok': stats['ok'],
                 'ng': stats['ng'] + stats['scrap'],
                 'total': stats['total'],
@@ -229,55 +302,46 @@ class SnWsdWorkshopScreenService(models.AbstractModel):
         trend_start, _dummy = _local_day_bounds(self.env, trend_days[0])
         _dummy, trend_end = _local_day_bounds(self.env, trend_days[-1])
         trend_histories = History.search(domain_ws + [
-            ('out_date', '>=', trend_start),
-            ('out_date', '<', trend_end),
+            ('pass_time', '>=', trend_start),
+            ('pass_time', '<', trend_end),
         ])
         buckets = {day: {'ok': 0, 'ng': 0} for day in trend_days}
         for history in trend_histories:
-            if not history.out_date:
+            if not history.pass_time:
                 continue
-            day = fields.Datetime.context_timestamp(self, history.out_date).date()
+            day = fields.Datetime.context_timestamp(self, history.pass_time).date()
             bucket = buckets.get(day)
             if bucket is None:
                 continue
-            if history.result == 'ok':
-                bucket['ok'] += 1
-            elif history.result in ('ng', 'scrap'):
-                bucket['ng'] += 1
+            if history.result == 'pass':
+                bucket['ok'] += history.qty_good or 1
+            else:
+                bucket['ng'] += (history.qty_ng or 0) + (history.qty_scrap or 0) or 1
         trend = [{
             'label': day.strftime('%m-%d'),
             'ok': buckets[day]['ok'],
             'ng': buckets[day]['ng'],
         } for day in trend_days]
 
-        # ---- 订单完成进度（销售订单 → 生产订单 → MES 制令单） ----
-        # 最新代码里 MO 通过 origin 携带销售订单号，并通过 x_mes_order_ids
-        # 直连 MES 制令单；sale_line_id 在本环境恒为空，已不能再用来反查。
-        # 产出取制令单 produced_qty（最新代码的产出聚合口径），完成进度取
-        # x_progress_rate（完工入库÷排产；双面板 T 面按产出÷排产），不再用
-        # 「已发货就把产出猜成订单量」的兜底。
+        # ---- 订单完成进度（销售订单 → 原生生产订单 mrp.production） ----
+        # MO 通过 origin 携带销售订单号；sale_mrp 桥接模块安装时再用
+        # sale_line_id 直连销售订单行作为第二关联路径兜底。
         sale_orders = self.env['sale.order'].search(
             [('state', 'in', ('sale', 'done'))],
             order='date_order desc, id desc', limit=6)
-        MesOrder = self.env['sn.wsd.mes.order']
+        Production = self.env['mrp.production']
+        has_sale_line = 'sale_line_id' in Production._fields
         sales_progress = []
         for order in sale_orders:
             order_qty = sum(order.order_line.mapped('product_uom_qty')) or 0.0
-            mos = self.env['mrp.production'].search([('origin', '=', order.name)])
-            if not mos:
-                # 补货单生成的 MO 不带 origin，最新代码把来源销售单挂在
-                # reference_ids.sale_ids 上，作为第二关联路径兜底。
-                mos = self.env['mrp.production'].search(
-                    [('reference_ids.sale_ids', 'in', [order.id])])
-            mes_orders = MesOrder.search([('production_id', 'in', mos.ids)]) \
-                if mos else MesOrder
-            produced = sum(mes_orders.mapped('produced_qty') or [])
-            planned = sum(mes_orders.mapped('planned_qty') or [])
-            progress = round(
-                sum(m.x_progress_rate * m.planned_qty for m in mes_orders)
-                / planned, 1) if planned else 0.0
-            partner = order.partner_id.display_name or (
-                mes_orders[:1].x_partner_id.display_name if mes_orders else '') or '-'
+            mos = Production.search([('origin', '=', order.name)])
+            if not mos and has_sale_line:
+                mos = Production.search(
+                    [('sale_line_id', 'in', order.order_line.ids)])
+            produced = sum(mos.mapped('qty_produced') or [])
+            planned = sum(mos.mapped('product_qty') or [])
+            progress = round(produced / planned * 100.0, 1) if planned else 0.0
+            partner = order.partner_id.display_name or '-'
             sales_progress.append({
                 'name': order.name,
                 'partner': partner,
@@ -288,16 +352,17 @@ class SnWsdWorkshopScreenService(models.AbstractModel):
                 'date': fields.Date.to_string(order.date_order.date()) if order.date_order else '',
             })
 
-        # ---- 设备点检完成情况（近 8 天） ----
-        check_tasks = self.env['sn.wsd.device.check.task'].search([
-            ('task_date', '>=', fields.Date.to_string(trend_days[0])),
-            ('task_date', '<=', fields.Date.to_string(data_date)),
+        # ---- 设备点检完成情况（近 8 天，eam.daily.check） ----
+        check_tasks = self.env['eam.daily.check'].search([
+            ('check_date', '>=', fields.Date.to_string(trend_days[0])),
+            ('check_date', '<=', fields.Date.to_string(data_date)),
         ])
-        check_completed = check_tasks.filtered(lambda t: t.task_status == 'completed')
-        check_failed = check_completed.filtered(lambda t: t.overall_result == 'fail')
+        check_completed = check_tasks.filtered(lambda t: t.state == 'passed')
+        check_failed = check_tasks.filtered(lambda t: t.state == 'failed')
         check_pending = check_tasks.filtered(
-            lambda t: t.task_status in ('pending', 'in_progress'))
-        check_overdue = check_tasks.filtered(lambda t: t.task_status == 'overdue')
+            lambda t: t.state == 'draft' and t.check_date >= today)
+        check_overdue = check_tasks.filtered(
+            lambda t: t.state == 'draft' and t.check_date < today)
         check_total = len(check_tasks)
         check_summary = {
             'days': len(trend_days),
@@ -307,11 +372,11 @@ class SnWsdWorkshopScreenService(models.AbstractModel):
             'overdue': len(check_overdue),
             'failed': len(check_failed),
             'rate': round(len(check_completed) / check_total * 100.0, 1) if check_total else 0.0,
-            'today_total': len(check_tasks.filtered(lambda t: t.task_date == today)),
+            'today_total': len(check_tasks.filtered(lambda t: t.check_date == today)),
             'today_completed': len(
-                check_completed.filtered(lambda t: t.task_date == today)),
-            'equipment_count': self.env['sn.wsd.device.equipment'].search_count(
-                [('equipment_status', '=', 'enabled')]),
+                check_completed.filtered(lambda t: t.check_date == today)),
+            'equipment_count': self.env['maintenance.equipment'].search_count(
+                [('active', '=', True), ('eam_state', '!=', 'scrapped')]),
         }
 
         # ---- 设备级点检明细：设备名 + 完成状态（成功 / 不成功） ----
@@ -319,7 +384,7 @@ class SnWsdWorkshopScreenService(models.AbstractModel):
         for task in check_tasks:
             equipment = task.equipment_id
             row = equipment_rows.setdefault(equipment.id or 0, {
-                'code': equipment.code or '-',
+                'code': equipment.equipment_code or equipment.name or '-',
                 'name': equipment.name or '未登记设备',
                 'total': 0,
                 'completed': 0,
@@ -329,13 +394,13 @@ class SnWsdWorkshopScreenService(models.AbstractModel):
                 'overdue': 0,
             })
             row['total'] += 1
-            if task.task_status == 'completed':
+            if task.state in ('passed', 'failed'):
                 row['completed'] += 1
-                if task.overall_result == 'fail':
+                if task.state == 'failed':
                     row['failed'] += 1
                 else:
                     row['passed'] += 1
-            elif task.task_status == 'overdue':
+            elif task.state == 'draft' and task.check_date < today:
                 row['overdue'] += 1
             else:
                 row['pending'] += 1
@@ -358,20 +423,22 @@ class SnWsdWorkshopScreenService(models.AbstractModel):
         check_equipment.sort(key=lambda row: (
             status_order.get(row['status'], 9), -row['total'], row['code']))
 
-        # ---- 近 8 天 TOP5 不良（质量检验缺陷明细） ----
-        defect_lines = self.env['sn.wsd.quality.inspection.defect.line'].search([
-            ('inspection_id.finish_time', '>=', trend_start),
-            ('inspection_id.finish_time', '<', trend_end),
+        # ---- 近 8 天 TOP5 不良（qms.inspection 质量检验不良项） ----
+        defect_lines = self.env['qms.inspection.line'].search([
+            ('inspection_id.state', '=', 'done'),
+            ('inspection_id.inspected_at', '>=', trend_start),
+            ('inspection_id.inspected_at', '<', trend_end),
+            ('ng_qty', '>', 0),
         ])
         defect_agg = {}
         for line in defect_lines:
-            key = line.defect_code_id.id or 0
+            key = line.name or line.code or '未归类'
             row = defect_agg.setdefault(key, {
-                'code': line.defect_code_id.code or '-',
-                'name': line.defect_code_id.name or '未归类',
+                'code': line.code or '-',
+                'name': line.name or '未归类',
                 'qty': 0.0,
             })
-            row['qty'] += line.defect_qty or 0.0
+            row['qty'] += line.ng_qty or 0
         defect_total = sum(row['qty'] for row in defect_agg.values())
         defect_top = sorted(
             defect_agg.values(), key=lambda row: row['qty'], reverse=True)[:5]
@@ -380,15 +447,17 @@ class SnWsdWorkshopScreenService(models.AbstractModel):
             row['ratio'] = round(row['qty'] / max_defect * 100.0, 1) if max_defect else 0.0
             row['share'] = round(row['qty'] / defect_total * 100.0, 1) if defect_total else 0.0
 
-        # ---- 近 8 天质量抽检情况 ----
-        inspections = self.env['sn.wsd.quality.inspection'].search([
-            ('finish_time', '>=', trend_start),
-            ('finish_time', '<', trend_end),
+        # ---- 近 8 天质量抽检情况（qms.inspection） ----
+        inspections = self.env['qms.inspection'].search([
+            ('inspected_at', '>=', trend_start),
+            ('inspected_at', '<', trend_end),
             ('state', '=', 'done'),
         ])
         by_type = {}
         for inspection in inspections:
-            key = inspection.inspection_type or 'other'
+            key = inspection.stage or 'other'
+            defect_qty = (inspection.cr_qty or 0) + (inspection.ma_qty or 0) \
+                + (inspection.mi_qty or 0)
             row = by_type.setdefault(key, {
                 'type': key,
                 'label': INSPECTION_TYPE_LABELS.get(key, key),
@@ -397,8 +466,8 @@ class SnWsdWorkshopScreenService(models.AbstractModel):
                 'defect_qty': 0.0,
             })
             row['count'] += 1
-            row['sample_qty'] += inspection.inspected_qty or inspection.sample_size or 0
-            row['defect_qty'] += inspection.defect_qty or 0
+            row['sample_qty'] += inspection.sample_qty or inspection.total_qty or 0
+            row['defect_qty'] += defect_qty
         for row in by_type.values():
             base = row['sample_qty']
             row['pass_rate'] = round(
@@ -422,15 +491,16 @@ class SnWsdWorkshopScreenService(models.AbstractModel):
             day: {'sample': 0.0, 'defect': 0.0, 'count': 0} for day in trend_days
         }
         for inspection in inspections:
-            if not inspection.finish_time:
+            if not inspection.inspected_at:
                 continue
             day = fields.Datetime.context_timestamp(
-                self, inspection.finish_time).date()
+                self, inspection.inspected_at).date()
             bucket = quality_buckets.get(day)
             if bucket is None:
                 continue
-            bucket['sample'] += inspection.inspected_qty or inspection.sample_size or 0
-            bucket['defect'] += inspection.defect_qty or 0
+            bucket['sample'] += inspection.sample_qty or inspection.total_qty or 0
+            bucket['defect'] += (inspection.cr_qty or 0) + (inspection.ma_qty or 0) \
+                + (inspection.mi_qty or 0)
             bucket['count'] += 1
         quality_daily = []
         for day in trend_days:
@@ -448,27 +518,25 @@ class SnWsdWorkshopScreenService(models.AbstractModel):
             })
 
         # 最近过站流水
-        recent = History.search(
-            domain_ws + [('out_date', '!=', False)],
-            order='out_date desc, id desc', limit=14)
+        recent = History.search(domain_ws, order='pass_time desc, id desc', limit=14)
         traces = [{
             'time': fields.Datetime.context_timestamp(
-                self, history.out_date).strftime('%m-%d %H:%M'),
-            'serial': history.serial_identity_id.name or '-',
+                self, history.pass_time).strftime('%m-%d %H:%M'),
+            'serial': history.unit_id.sn or '-',
             'station': history.workcenter_id.code or history.workcenter_id.name or '-',
-            'operation': history.route_operation_id.display_name or '-',
+            'operation': history.node_id.display_name or '-',
             'result': RESULT_LABELS.get(history.result, history.result or ''),
-            'status': 'danger' if history.result in ('ng', 'scrap') else 'normal',
+            'status': 'danger' if history.result == 'fail' else 'normal',
         } for history in recent]
 
         # 异常清单
         abnormal = History.search(
-            domain_ws + [('result', 'in', ('ng', 'scrap')), ('out_date', '!=', False)],
-            order='out_date desc, id desc', limit=8)
+            domain_ws + [('result', '=', 'fail')],
+            order='pass_time desc, id desc', limit=8)
         alerts = [{
             'time': fields.Datetime.context_timestamp(
-                self, history.out_date).strftime('%m-%d %H:%M'),
-            'serial': history.serial_identity_id.name or '-',
+                self, history.pass_time).strftime('%m-%d %H:%M'),
+            'serial': history.unit_id.sn or '-',
             'station': history.workcenter_id.code or history.workcenter_id.name or '-',
             'result': RESULT_LABELS.get(history.result, history.result or ''),
         } for history in abnormal]
@@ -476,14 +544,11 @@ class SnWsdWorkshopScreenService(models.AbstractModel):
         day_ok = sum(row['ok'] for row in day_stats.values())
         day_total = sum(row['total'] for row in day_stats.values())
         wip_total = sum(wip_stats.values())
-        plan_qty = sum(order.planned_qty or 0.0 for order in active_orders)
-        # produced_qty 是最新代码里 MES 制令单的产出聚合字段（镜像 x_output_qty）；
-        # 完成率改用官方 x_progress_rate 按排产量加权，含完工入库口径。
-        plan_done = sum(order.produced_qty or 0.0 for order in active_orders)
-        completion = (
-            sum((order.x_progress_rate or 0.0) * (order.planned_qty or 0.0)
-                for order in active_orders) / plan_qty
-        ) if plan_qty else 0.0
+        plan_qty = sum(order.product_qty or 0.0 for order in active_orders)
+        # qty_produced 是原生 mrp.production 的已产出量（完工入库口径），
+        # 完成率按排产量加权汇总。
+        plan_done = sum(order.qty_produced or 0.0 for order in active_orders)
+        completion = plan_done / plan_qty if plan_qty else 0.0
 
         rank = sorted(station_flow, key=lambda item: item['ok'], reverse=True)[:8]
         max_rank = max((item['ok'] for item in rank), default=0)
@@ -518,8 +583,9 @@ class SnWsdWorkshopScreenService(models.AbstractModel):
                 'lines': [{
                     'id': line.id,
                     'name': line.name or '',
-                    'code': line.code or '',
-                    'station_count': len(line.station_ids),
+                    'code': line.code or line.station_code or '',
+                    'station_count': len(line.child_ids.filtered(
+                        lambda w: w.wc_type == 'station')),
                 } for line in lines],
             },
             'station_flow': station_flow,
@@ -532,16 +598,21 @@ class SnWsdWorkshopScreenService(models.AbstractModel):
             'orders': [{
                 'name': order.name or '',
                 'product': order.product_id.display_name or '-',
-                'line': order.production_line_id.name or '-',
-                'plan_qty': order.planned_qty or 0.0,
-                'output_qty': order.produced_qty or 0.0,
-                'input_qty': order.x_input_qty or 0.0,
-                # 进度统一取最新代码的官方口径 x_progress_rate，
-                # 不再用 产出÷排产 自行推算。
-                'progress': round(order.x_progress_rate or 0.0, 1),
-                'state': order.state,
-                'state_label': STATE_LABELS.get(order.state, order.state or ''),
-                'date_plan': fields.Date.to_string(order.date_plan) if order.date_plan else '',
+                'line': self._mo_line_name(order),
+                'plan_qty': order.product_qty or 0.0,
+                'output_qty': order.qty_produced or 0.0,
+                'input_qty': order.mes_unit_count or 0.0,
+                # 进度取原生产出÷排产（qty_produced 为完工入库口径）。
+                'progress': round(
+                    (order.qty_produced or 0.0) / order.product_qty * 100.0, 1)
+                    if order.product_qty else 0.0,
+                'state': self._mo_screen_state(order),
+                'state_label': STATE_LABELS.get(
+                    self._mo_screen_state(order), order.state or ''),
+                'date_plan': fields.Date.to_string(
+                    fields.Datetime.context_timestamp(
+                        self, order.date_start).date())
+                    if order.date_start else '',
             } for order in orders],
             'rank': rank,
             'trend': trend,

@@ -1,19 +1,159 @@
 # Translation of Odoo Server.
-# This file contains the translation of the following module:
-# 	* sn_wsd_gantt
+# This file contains the translation of the following modules:
+#  	* sn_wsd_gantt
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-22 00:00+0000\n"
-"PO-Revision-Date: 2026-07-22 00:00+0000\n"
+"POT-Creation-Date: 2026-12-03 11:33+0000\n"
+"PO-Revision-Date: 2026-12-03 11:33+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
+"Language: zh_CN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: \n"
-"Plural-Forms: \n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_model.js:0
+msgid "%(hour)sh%(minute)s"
+msgstr "%(hour)s 小时 %(minute)s 分"
+
+#. module: sn_wsd_gantt
+#. odoo-python
+#: code:addons/sn_wsd_gantt/models/models.py:0
+msgid "%s cannot be scheduled in the past"
+msgstr "%s 不能排到过去的时间"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_model.js:0
+msgid "%sh"
+msgstr "%s 小时"
+
+#. module: sn_wsd_gantt
+#: model:ir.model,name:sn_wsd_gantt.model_ir_actions_act_window_view
+msgid "Action Window View"
+msgstr "动作窗口视图"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_renderer_controls.js:0
+#: code:addons/sn_wsd_gantt/static/src/gantt_renderer_controls.xml:0
+msgid "Activate dense mode"
+msgstr "切换紧凑模式"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_renderer_controls.js:0
+#: code:addons/sn_wsd_gantt/static/src/gantt_renderer_controls.xml:0
+msgid "Activate sparse mode"
+msgstr "切换宽松模式"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_scale_selector.xml:0
+msgid "Apply"
+msgstr "应用"
+
+#. module: sn_wsd_gantt
+#: model:ir.model,name:sn_wsd_gantt.model_base
+msgid "Base"
+msgstr "基础"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_controller.js:0
+msgid "Bye-bye, record!"
+msgstr "再见，记录！"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_renderer_controls.xml:0
+msgid "Collapse rows"
+msgstr "折叠行"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_controller.js:0
+msgid "Create"
+msgstr "创建"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_arch_parser.js:0
+msgid "Day"
+msgstr "日"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_controller.js:0
+msgid "Delete"
+msgstr "删除"
+
+#. module: sn_wsd_gantt
+#: model:ir.model.fields,field_description:sn_wsd_gantt.field_ir_actions_act_window_view__display_name
+#: model:ir.model.fields,field_description:sn_wsd_gantt.field_ir_ui_view__display_name
+#: model:ir.model.fields,field_description:sn_wsd_gantt.field_mrp_production__display_name
+msgid "Display Name"
+msgstr "显示名称"
+
+#. module: sn_wsd_gantt
+#: model_terms:ir.actions.act_window,help:sn_wsd_gantt.mrp_production_gantt_action
+msgid ""
+"Drag the pills to adjust the planned start and end dates of your "
+"manufacturing orders."
+msgstr "拖动甘特条即可调整制造订单的计划开始与结束日期。"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_renderer.js:0
+msgid "Edit"
+msgstr "编辑"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_renderer.js:0
+msgid "Ending date cannot be before the starting date"
+msgstr "结束日期不能早于开始日期"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_renderer_controls.xml:0
+msgid "Expand rows"
+msgstr "展开行"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_renderer.js:0
+msgid "Failed to undo reschedule"
+msgstr "撤销重新排程失败"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_renderer_controls.xml:0
+msgid "Focus Today"
+msgstr "回到今天"
+
+#. module: sn_wsd_gantt
+#: model:ir.model.fields.selection,name:sn_wsd_gantt.selection__ir_actions_act_window_view__view_mode__gantt
+#: model:ir.model.fields.selection,name:sn_wsd_gantt.selection__ir_ui_view__type__gantt
+msgid "Gantt"
+msgstr "甘特"
+
+#. module: sn_wsd_gantt
+#: model:ir.model.fields,field_description:sn_wsd_gantt.field_mrp_production__x_gantt_color
+msgid "Gantt Color"
+msgstr "甘特颜色"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_arch_parser.js:0
+msgid "Gantt View"
+msgstr "甘特视图"
 
 #. module: sn_wsd_gantt
 #. odoo-python
@@ -24,65 +164,300 @@ msgstr "甘特子节点只能是 field 或 template，实际为 %s"
 #. module: sn_wsd_gantt
 #. odoo-python
 #: code:addons/sn_wsd_gantt/models/ir_ui_view.py:0
+msgid "Gantt must have a 'date_start' attribute"
+msgstr "甘特视图必须定义 date_start 属性"
+
+#. module: sn_wsd_gantt
+#. odoo-python
+#: code:addons/sn_wsd_gantt/models/ir_ui_view.py:0
+msgid "Gantt must have a 'date_stop' attribute"
+msgstr "甘特视图必须定义 date_stop 属性"
+
+#. module: sn_wsd_gantt
+#. odoo-python
+#: code:addons/sn_wsd_gantt/models/ir_ui_view.py:0
+msgid ""
+"Gantt must have a 'dependency_inverted_field' attribute once the "
+"'dependency_field' is specified"
+msgstr "指定 dependency_field 后，甘特视图必须同时定义 dependency_inverted_field 属性"
+
+#. module: sn_wsd_gantt
+#: model:ir.model.fields,help:sn_wsd_gantt.field_mrp_production__x_gantt_color
+msgid "Gantt pill color index derived from the manufacturing order state."
+msgstr "根据制造订单状态派生的甘特条颜色索引。"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_scale_selector.js:0
+msgid "Gantt start date"
+msgstr "甘特开始日期"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_scale_selector.js:0
+msgid "Gantt stop date"
+msgstr "甘特结束日期"
+
+#. module: sn_wsd_gantt
+#. odoo-python
+#: code:addons/sn_wsd_gantt/models/ir_ui_view.py:0
 msgid "Gantt view can contain only one templates tag"
 msgstr "甘特视图只能包含一个 templates 标签"
 
 #. module: sn_wsd_gantt
-#: model_terms:ir.ui.view,arch_db:sn_wsd_gantt.mrp_production_gantt_search_view
+#: model:ir.model.fields,field_description:sn_wsd_gantt.field_ir_actions_act_window_view__id
+#: model:ir.model.fields,field_description:sn_wsd_gantt.field_ir_ui_view__id
+#: model:ir.model.fields,field_description:sn_wsd_gantt.field_mrp_production__id
+msgid "ID"
+msgstr "ID"
+
+#. module: sn_wsd_gantt
+#. odoo-python
+#: code:addons/sn_wsd_gantt/models/models.py:0
+msgid "Impossible to schedule in the past."
+msgstr "无法排到过去的时间。"
+
+#. module: sn_wsd_gantt
+#. odoo-python
+#: code:addons/sn_wsd_gantt/models/models.py:0
+msgid "Insufficient fields for Gantt View!"
+msgstr "甘特视图字段不足！"
+
+#. module: sn_wsd_gantt
+#. odoo-python
+#: code:addons/sn_wsd_gantt/models/ir_ui_view.py:0
+msgid ""
+"Invalid attributes (%(invalid_attributes)s) in gantt view. Attributes must be"
+" in (%(valid_attributes)s)"
+msgstr "甘特视图存在无效属性（%(invalid_attributes)s），属性必须在（%(valid_attributes)s）之内"
+
+#. module: sn_wsd_gantt
+#. odoo-python
+#: code:addons/sn_wsd_gantt/models/ir_ui_view.py:0
+msgid "Invalid default_range '%s' in gantt"
+msgstr "甘特视图中的 default_range“%s”无效"
+
+#. module: sn_wsd_gantt
+#. odoo-python
+#: code:addons/sn_wsd_gantt/models/ir_ui_view.py:0
+msgid "Invalid default_scale '%s' in gantt"
+msgstr "甘特视图中的 default_scale“%s”无效"
+
+#. module: sn_wsd_gantt
+#. odoo-python
+#: code:addons/sn_wsd_gantt/models/ir_ui_view.py:0
+msgid "Invalid display_mode '%s' in gantt"
+msgstr "甘特视图中的 display_mode“%s”无效"
+
+#. module: sn_wsd_gantt
+#. odoo-python
+#: code:addons/sn_wsd_gantt/models/models.py:0
+msgid "Invalid reschedule method %s"
+msgstr "无效的重新排程方法 %s"
+
+#. module: sn_wsd_gantt
+#: model_terms:ir.ui.view,arch_db:sn_wsd_gantt.mrp_production_gantt_filter
+msgid "MES Route"
+msgstr "MES 工艺路线"
+
+#. module: sn_wsd_gantt
+#: model:ir.ui.menu,name:sn_wsd_gantt.menu_mrp_production_gantt
+msgid "MO Scheduling (Gantt)"
+msgstr "制造订单排程（甘特）"
+
+#. module: sn_wsd_gantt
+#: model:ir.model,name:sn_wsd_gantt.model_mrp_production
 msgid "Manufacturing Order"
 msgstr "制造订单"
 
 #. module: sn_wsd_gantt
-#: model_terms:ir.ui.view,arch_db:sn_wsd_gantt.mrp_production_gantt_search_view
-msgid "Material Availability"
-msgstr "物料可用性"
+#: model:ir.actions.act_window,name:sn_wsd_gantt.mrp_production_gantt_action
+#: model_terms:ir.ui.view,arch_db:sn_wsd_gantt.mrp_production_gantt_view
+msgid "Manufacturing Schedule"
+msgstr "制造排程"
 
 #. module: sn_wsd_gantt
-msgid "MES Order Schedule"
-msgstr "制令单排程"
-
-
-#. module: sn_wsd_gantt
-#: model_terms:ir.ui.view,arch_db:sn_wsd_gantt.mrp_production_gantt_search_view
-msgid "Operation Type"
-msgstr "操作类型"
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_arch_parser.js:0
+msgid "Month"
+msgstr "月"
 
 #. module: sn_wsd_gantt
-#: model_terms:ir.ui.view,arch_db:sn_wsd_gantt.mrp_production_gantt_search_view
-msgid "Product"
-msgstr "产品"
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_renderer.js:0
+msgid "Name"
+msgstr "名称"
 
 #. module: sn_wsd_gantt
-#: model_terms:ir.ui.view,arch_db:sn_wsd_gantt.mrp_production_gantt_search_view
-msgid "Production Line"
-msgstr "产线"
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_controller.xml:0
+msgid "New"
+msgstr "新建"
 
 #. module: sn_wsd_gantt
-#: model_terms:ir.ui.view,arch_db:sn_wsd_gantt.mrp_production_gantt_search_view
+#: model_terms:ir.actions.act_window,help:sn_wsd_gantt.mrp_production_gantt_action
+msgid "No manufacturing order to schedule"
+msgstr "暂无可排程的制造订单"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_controller.js:0
+msgid "No, keep it"
+msgstr "不，保留"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_controller.js:0
+msgid "Open"
+msgstr "打开"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_multi_selection_buttons.xml:0
+#: code:addons/sn_wsd_gantt/static/src/gantt_renderer.js:0
+msgid "Plan"
+msgstr "排程"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_arch_parser.js:0
+msgid "Quarter"
+msgstr "季度"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_renderer.js:0
+msgid "Record could not be removed"
+msgstr "无法删除记录"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_renderer.js:0
+msgid "Record duplicated"
+msgstr "记录已复制"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_renderer.js:0
+msgid "Record removed"
+msgstr "记录已删除"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_renderer.js:0
+msgid "Record reschedule undone"
+msgstr "已撤销记录的重新排程"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_renderer.js:0
+msgid "Record rescheduled"
+msgstr "记录已重新排程"
+
+#. module: sn_wsd_gantt
+#: model_terms:ir.ui.view,arch_db:sn_wsd_gantt.mrp_production_gantt_filter
 msgid "Responsible"
 msgstr "负责人"
 
 #. module: sn_wsd_gantt
-#: model_terms:ir.ui.view,arch_db:sn_wsd_gantt.mrp_production_gantt_search_view
-msgid "Search Manufacturing Schedule"
-msgstr "搜索制造排程"
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_renderer.js:0
+msgid "Start"
+msgstr "开始"
 
 #. module: sn_wsd_gantt
-#: model_terms:ir.ui.view,arch_db:sn_wsd_gantt.mrp_production_gantt_search_view
-msgid "Start Date"
-msgstr "开始日期"
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_renderer.js:0
+msgid "Starting date cannot be after the ending date"
+msgstr "开始日期不能晚于结束日期"
 
 #. module: sn_wsd_gantt
-#: model_terms:ir.ui.view,arch_db:sn_wsd_gantt.mrp_production_gantt_search_view
-msgid "Status"
-msgstr "状态"
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_renderer.js:0
+msgid "Stop"
+msgstr "结束"
 
 #. module: sn_wsd_gantt
-#: model_terms:ir.ui.view,arch_db:sn_wsd_gantt.mrp_production_gantt_search_view
-msgid "Work Center"
-msgstr "工作中心"
+#. odoo-python
+#: code:addons/sn_wsd_gantt/models/models.py:0
+msgid "Tasks rescheduled"
+msgstr "任务已重新排程"
 
 #. module: sn_wsd_gantt
-#: model_terms:ir.ui.view,arch_db:sn_wsd_gantt.mrp_production_gantt_search_view
-msgid "Workshop"
-msgstr "车间"
+#. odoo-python
+#: code:addons/sn_wsd_gantt/models/models.py:0
+msgid "The dependencies are not valid, there is a cycle."
+msgstr "前置依赖无效：存在循环依赖。"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_renderer_controls.xml:0
+msgid "Today"
+msgstr "今天"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_renderer_controls.xml:0
+msgid "Toolbar menu"
+msgstr "工具栏菜单"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_renderer.js:0
+msgid "Total"
+msgstr "合计"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_model.js:0
+msgid "Undefined %s"
+msgstr "未定义 %s"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_renderer.js:0
+#: model:ir.model,name:sn_wsd_gantt.model_ir_ui_view
+msgid "View"
+msgstr "视图"
+
+#. module: sn_wsd_gantt
+#: model:ir.model.fields,field_description:sn_wsd_gantt.field_ir_actions_act_window_view__view_mode
+#: model:ir.model.fields,field_description:sn_wsd_gantt.field_ir_ui_view__type
+msgid "View Type"
+msgstr "视图类型"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_arch_parser.js:0
+msgid "Week"
+msgstr "周"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_arch_parser.js:0
+msgid "Week %(week)s, %(startDate)s - %(endDate)s"
+msgstr "第 %(week)s 周，%(startDate)s - %(endDate)s"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_arch_parser.js:0
+msgid "Year"
+msgstr "年"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_arch_parser.js:0
+msgid "hours"
+msgstr "小时"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_arch_parser.js:0
+msgid "minutes"
+msgstr "分钟"
+
+#. module: sn_wsd_gantt
+#. odoo-javascript
+#: code:addons/sn_wsd_gantt/static/src/gantt_arch_parser.js:0
+msgid "months"
+msgstr "个月"

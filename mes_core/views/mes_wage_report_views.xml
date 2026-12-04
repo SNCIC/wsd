@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_wage_report_view_list" model="ir.ui.view">
+        <field name="name">mes.wage.report.list</field>
+        <field name="model">mes.wage.report</field>
+        <field name="arch" type="xml">
+            <list string="Wage Detail">
+                <field name="date"/>
+                <field name="employee_id"/>
+                <field name="employee_barcode" optional="hide"/>
+                <field name="team_id" optional="show"/>
+                <field name="node_id"/>
+                <field name="workcenter_id" optional="show"/>
+                <field name="mo_name" optional="hide"/>
+                <field name="product_id" optional="hide"/>
+                <field name="report_name" optional="hide"/>
+                <field name="report_type" optional="hide"/>
+                <field name="shift" optional="hide"/>
+                <field name="synced_to_erp" optional="hide"/>
+                <field name="piece_qty" sum="Total"/>
+                <field name="piece_unit_price"/>
+                <field name="piece_rate_factor"/>
+                <field name="work_hours" sum="Total"/>
+                <field name="piece_amount" sum="Total"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mes_wage_report_view_search" model="ir.ui.view">
+        <field name="name">mes.wage.report.search</field>
+        <field name="model">mes.wage.report</field>
+        <field name="arch" type="xml">
+            <search string="Wage Detail">
+                <field name="employee_id"/>
+                <field name="node_id"/>
+                <field name="workcenter_id"/>
+                <field name="team_id"/>
+                <field name="mo_id"/>
+                <field name="report_id"/>
+                <filter string="This Month" name="month_current"
+                        domain="[('date', '&gt;=', context_today().strftime('%Y-%m-01'))]"/>
+                <filter string="Last Month" name="month_previous"
+                        domain="[('date', '&gt;=', (context_today() - relativedelta(months=1)).strftime('%Y-%m-01')),
+                                ('date', '&lt;', context_today().strftime('%Y-%m-01'))]"/>
+                <filter string="This Year" name="year_current"
+                        domain="[('date', '&gt;=', context_today().strftime('%Y-01-01'))]"/>
+                <filter string="Rework" name="type_rework"
+                        domain="[('report_type', '=', 'rework')]"/>
+                <separator/>
+                <filter string="Not Synced to ERP" name="not_synced"
+                        domain="[('synced_to_erp', '=', False)]"/>
+                <group>
+                    <filter string="Employee" name="group_employee" context="{'group_by': 'employee_id'}"/>
+                    <filter string="Month" name="group_month" context="{'group_by': 'month'}"/>
+                    <filter string="Date" name="group_date" context="{'group_by': 'date:day'}"/>
+                    <filter string="Team" name="group_team" context="{'group_by': 'team_id'}"/>
+                    <filter string="Process Node" name="group_node" context="{'group_by': 'node_id'}"/>
+                    <filter string="Work Center" name="group_workcenter" context="{'group_by': 'workcenter_id'}"/>
+                    <filter string="Product" name="group_product" context="{'group_by': 'product_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="mes_wage_report_view_pivot" model="ir.ui.view">
+        <field name="name">mes.wage.report.pivot</field>
+        <field name="model">mes.wage.report</field>
+        <field name="arch" type="xml">
+            <pivot string="Wage Pivot">
+                <field name="employee_id" type="row"/>
+                <field name="month" type="column"/>
+                <field name="piece_amount" type="measure"/>
+                <field name="work_hours" type="measure"/>
+                <field name="piece_qty" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="mes_wage_report_action_summary" model="ir.actions.act_window">
+        <field name="name">Wage Summary</field>
+        <field name="res_model">mes.wage.report</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="search_view_id" ref="mes_wage_report_view_search"/>
+        <field name="context">{'search_default_group_employee': 1, 'search_default_month_current': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No wage data yet</p>
+            <p>Confirm work reports with operator lines: their piece-rate data shows up here.</p>
+        </field>
+    </record>
+</odoo>

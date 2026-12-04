@@ -50,6 +50,7 @@
                 <field name="name"/>
                 <field name="shelf_type"/>
                 <field name="config_id"/>
+                <field name="equipment_id" optional="show"/>
                 <field name="battery_level"/>
                 <field name="humidity"/>
                 <field name="temperature"/>
@@ -70,6 +71,7 @@
                         <field name="shelf_type"/>
                         <field name="company_id"/>
                         <field name="config_id"/>
+                        <field name="equipment_id"/>
                         <field name="active"/>
                     </group>
                     <group>

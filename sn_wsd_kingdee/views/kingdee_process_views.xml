@@ -6,73 +6,71 @@
         the calls that move it and the history of the calls. A route is pushed back
         (save, submit, audit), an operation is only read.
     -->
-    <record id="view_sn_wsd_operation_form_kingdee" model="ir.ui.view">
-        <field name="name">sn.wsd.operation.form.inherit.sn.wsd.kingdee</field>
-        <field name="model">sn.wsd.operation</field>
-        <field name="inherit_id" ref="sn_wsd_mrp.view_sn_wsd_operation_form"/>
+    <record id="view_mes_operation_template_form_kingdee" model="ir.ui.view">
+        <field name="name">mes.operation.template.form.inherit.sn.wsd.kingdee</field>
+        <field name="model">mes.operation.template</field>
+        <field name="inherit_id" ref="mes_core.mes_operation_template_view_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//sheet" position="inside">
-                <notebook>
-                    <page string="Kingdee" name="kingdee">
-                        <group>
-                            <group string="Synchronization">
-                                <field name="kingdee_sync_state" widget="badge"/>
-                                <field name="kingdee_forbidden"/>
-                                <field name="kingdee_number"/>
-                                <field name="kingdee_master_id"/>
-                                <field name="kingdee_last_sync_at"/>
-                            </group>
-                            <group string="Status">
-                                <field name="kingdee_sync_message" readonly="1"
-                                       nolabel="1" colspan="2"/>
-                            </group>
+            <xpath expr="//notebook" position="inside">
+                <page string="Kingdee" name="kingdee">
+                    <group>
+                        <group string="Synchronization">
+                            <field name="kingdee_sync_state" widget="badge"/>
+                            <field name="kingdee_forbidden"/>
+                            <field name="kingdee_number"/>
+                            <field name="kingdee_master_id"/>
+                            <field name="kingdee_last_sync_at"/>
                         </group>
-                        <div class="mt8">
-                            <button name="action_kingdee_save"
-                                    type="object"
-                                    string="Save to Kingdee"
-                                    class="btn-primary me-2"/>
-                            <button name="action_kingdee_pull"
-                                    type="object"
-                                    string="Refresh from Kingdee"
-                                    class="btn-secondary"
-                                    invisible="not kingdee_number"/>
-                        </div>
-                        <separator string="History"/>
-                        <field name="kingdee_log_ids" readonly="1">
-                            <list create="false" delete="false" default_order="id desc">
-                                <field name="create_date"/>
-                                <field name="api_name"/>
-                                <field name="direction"/>
-                                <field name="state"
-                                       decoration-danger="state == 'error'"
-                                       decoration-success="state == 'success'"/>
-                                <field name="duration_ms"/>
-                                <field name="error_message" optional="show"/>
-                            </list>
-                        </field>
-                    </page>
-                </notebook>
+                        <group string="Status">
+                            <field name="kingdee_sync_message" readonly="1"
+                                   nolabel="1" colspan="2"/>
+                        </group>
+                    </group>
+                    <div class="mt8">
+                        <button name="action_kingdee_save"
+                                type="object"
+                                string="Save to Kingdee"
+                                class="btn-primary me-2"/>
+                        <button name="action_kingdee_pull"
+                                type="object"
+                                string="Refresh from Kingdee"
+                                class="btn-secondary"
+                                invisible="not kingdee_number"/>
+                    </div>
+                    <separator string="History"/>
+                    <field name="kingdee_log_ids" readonly="1">
+                        <list create="false" delete="false" default_order="id desc">
+                            <field name="create_date"/>
+                            <field name="api_name"/>
+                            <field name="direction"/>
+                            <field name="state"
+                                   decoration-danger="state == 'error'"
+                                   decoration-success="state == 'success'"/>
+                            <field name="duration_ms"/>
+                            <field name="error_message" optional="show"/>
+                        </list>
+                    </field>
+                </page>
             </xpath>
         </field>
     </record>
 
-    <record id="view_sn_wsd_operation_list_kingdee" model="ir.ui.view">
-        <field name="name">sn.wsd.operation.list.inherit.sn.wsd.kingdee</field>
-        <field name="model">sn.wsd.operation</field>
-        <field name="inherit_id" ref="sn_wsd_mrp.view_sn_wsd_operation_list"/>
+    <record id="view_mes_operation_template_list_kingdee" model="ir.ui.view">
+        <field name="name">mes.operation.template.list.inherit.sn.wsd.kingdee</field>
+        <field name="model">mes.operation.template</field>
+        <field name="inherit_id" ref="mes_core.mes_operation_template_view_list"/>
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='name']" position="after">
+            <xpath expr="//list/field[@name='name']" position="after">
                 <field name="kingdee_number" optional="show"/>
                 <field name="kingdee_sync_state" optional="show"/>
             </xpath>
         </field>
     </record>
 
-    <record id="view_sn_wsd_process_route_form_kingdee" model="ir.ui.view">
-        <field name="name">sn.wsd.process.route.form.inherit.sn.wsd.kingdee</field>
-        <field name="model">sn.wsd.process.route</field>
-        <field name="inherit_id" ref="sn_wsd_mrp.view_sn_wsd_process_route_form"/>
+    <record id="view_mes_route_form_kingdee" model="ir.ui.view">
+        <field name="name">mes.route.form.inherit.sn.wsd.kingdee</field>
+        <field name="model">mes.route</field>
+        <field name="inherit_id" ref="mes_core.mes_route_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//notebook" position="inside">
                 <page string="Kingdee" name="kingdee">
@@ -94,10 +92,8 @@
                         <button name="action_kingdee_save"
                                 type="object"
                                 string="Save to Kingdee"
-                                class="btn-primary me-2"/>
-                        
-                        
-                        
+                                class="btn-primary me-2"
+                                invisible="is_mo_override"/>
                         <button name="action_kingdee_pull"
                                 type="object"
                                 string="Refresh from Kingdee"
@@ -126,28 +122,31 @@
          sends exactly what was chosen, never a batch nobody selected. -->
     <record id="action_server_kingdee_push_routes" model="ir.actions.server">
         <field name="name">Push to Kingdee</field>
-        <field name="model_id" ref="sn_wsd_mrp.model_sn_wsd_process_route"/>
-        <field name="binding_model_id" ref="sn_wsd_mrp.model_sn_wsd_process_route"/>
+        <field name="model_id" ref="mes_core.model_mes_route"/>
+        <field name="binding_model_id" ref="mes_core.model_mes_route"/>
         <field name="binding_view_types">list</field>
         <field name="state">code</field>
-        <field name="code">action = env['sn.wsd.process.route'].with_context(
+        <field name="code">action = env['mes.route'].with_context(
     sn_kingdee_route_ids=env.context.get('active_ids', []))._kingdee_push_routes()</field>
     </record>
 
-    <record id="view_sn_wsd_process_route_list_kingdee" model="ir.ui.view">
-        <field name="name">sn.wsd.process.route.list.inherit.sn.wsd.kingdee</field>
-        <field name="model">sn.wsd.process.route</field>
-        <field name="inherit_id" ref="sn_wsd_mrp.view_sn_wsd_process_route_list"/>
+    <record id="view_mes_route_list_kingdee" model="ir.ui.view">
+        <field name="name">mes.route.list.inherit.sn.wsd.kingdee</field>
+        <field name="model">mes.route</field>
+        <field name="inherit_id" ref="mes_core.mes_route_view_list"/>
         <field name="arch" type="xml">
             <xpath expr="//list/field[@name='code']" position="after">
-                <field name="x_material_code" optional="show"/>
-                <field name="x_material_name" optional="show"/>
-                <field name="x_material_spec" optional="show"/>
-                <field name="x_material_count" optional="show"/>
+                <field name="kingdee_material_code" optional="show"/>
+                <field name="kingdee_material_name" optional="show"/>
+                <field name="kingdee_material_count" optional="hide"/>
+                <field name="kingdee_sync_state" optional="show"/>
+                <field name="kingdee_dirty" optional="hide"/>
             </xpath>
         </field>
     </record>
 
+    <!-- The component number follows the drag order of the bill lines and is
+         carried by the account bill as the sequence of the entry. -->
     <record id="view_mrp_bom_form_kingdee_line_no" model="ir.ui.view">
         <field name="name">mrp.bom.form.inherit.sn.wsd.kingdee.line.no</field>
         <field name="model">mrp.bom</field>
@@ -159,29 +158,13 @@
         </field>
     </record>
 
-    <record id="view_sn_wsd_process_route_search_kingdee" model="ir.ui.view">
-        <field name="name">sn.wsd.process.route.search.inherit.sn.wsd.kingdee</field>
-        <field name="model">sn.wsd.process.route</field>
-        <field name="inherit_id" ref="sn_wsd_mrp.view_sn_wsd_process_route_search"/>
+    <record id="view_mrp_workcenter_form_kingdee" model="ir.ui.view">
+        <field name="name">mrp.workcenter.form.inherit.sn.wsd.kingdee</field>
+        <field name="model">mrp.workcenter</field>
+        <field name="inherit_id" ref="mes_core.mrp_workcenter_view"/>
         <field name="arch" type="xml">
-            <xpath expr="//search" position="inside">
-                <field name="x_material_code"/>
-                <field name="x_material_name"/>
-                <field name="x_material_spec"/>
-            </xpath>
-        </field>
-    </record>
-
-    <record id="view_sn_mrp_workshop_form_kingdee" model="ir.ui.view">
-        <field name="name">sn.mrp.workshop.form.inherit.sn.wsd.kingdee</field>
-        <field name="model">sn.mrp.workshop</field>
-        <field name="inherit_id" ref="sn_wsd_mrp.view_sn_mrp_workshop_form"/>
-        <field name="arch" type="xml">
-            <xpath expr="//sheet" position="inside">
-                <group string="Kingdee" name="kingdee">
-                    <field name="kingdee_department_number"/>
-                    <field name="kingdee_workcenter_number"/>
-                </group>
+            <xpath expr="//field[@name='station_code']" position="after">
+                <field name="kingdee_workcenter_number"/>
             </xpath>
         </field>
     </record>

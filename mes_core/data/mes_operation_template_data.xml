@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="op_tpl_smt_bot" model="mes.operation.template">
+        <field name="sequence">10</field>
+        <field name="code">SMT-BOT</field>
+        <field name="name">SMT B面贴片与回流</field>
+        <field name="category">smt</field>
+        <field name="node_type">start</field>
+        <field name="track_mode">sn_pass</field>
+        <field name="note">B面锡膏印刷、SPI检测、贴片与回流焊。</field>
+    </record>
+    <record id="op_tpl_smt_top" model="mes.operation.template">
+        <field name="sequence">20</field>
+        <field name="code">SMT-TOP</field>
+        <field name="name">SMT A面贴片与回流</field>
+        <field name="category">smt</field>
+        <field name="node_type">normal</field>
+        <field name="track_mode">sn_pass</field>
+        <field name="note">A面锡膏印刷、SPI检测、贴片与回流焊。</field>
+    </record>
+    <record id="op_tpl_aoi" model="mes.operation.template">
+        <field name="sequence">30</field>
+        <field name="code">AOI</field>
+        <field name="name">3D AOI 光学检测</field>
+        <field name="category">smt</field>
+        <field name="node_type">inspect</field>
+        <field name="track_mode">sn_pass</field>
+        <field name="note">炉后光学检测，NG 自动流向复判或维修站。</field>
+    </record>
+    <record id="op_tpl_xray" model="mes.operation.template">
+        <field name="sequence">35</field>
+        <field name="code">XRAY</field>
+        <field name="name">X-Ray 抽检</field>
+        <field name="category">quality</field>
+        <field name="node_type">sample</field>
+        <field name="track_mode">sn_pass</field>
+        <field name="note">BGA/QFN 焊点空洞率按比例抽检。</field>
+    </record>
+    <record id="op_tpl_dip" model="mes.operation.template">
+        <field name="sequence">40</field>
+        <field name="code">DIP</field>
+        <field name="name">分板与 DIP 插件波峰焊</field>
+        <field name="category">dip</field>
+        <field name="node_type">normal</field>
+        <field name="track_mode">sn_pass</field>
+        <field name="is_panel_split" eval="True"/>
+        <field name="note">拼板分板、手插/机插插件料、无铅波峰焊。</field>
+    </record>
+    <record id="op_tpl_fct" model="mes.operation.template">
+        <field name="sequence">50</field>
+        <field name="code">FCT</field>
+        <field name="name">PCBA FCT 功能测试</field>
+        <field name="category">test</field>
+        <field name="node_type">inspect</field>
+        <field name="track_mode">sn_pass</field>
+        <field name="note">PCBA 固件烧录与通电功能测试。</field>
+    </record>
+    <record id="op_tpl_assy" model="mes.operation.template">
+        <field name="sequence">60</field>
+        <field name="code">FG-ASSY</field>
+        <field name="name">整机装配</field>
+        <field name="category">assembly</field>
+        <field name="node_type">start</field>
+        <field name="track_mode">sn_pass</field>
+        <field name="note">PCBA、显示屏、互感器与外壳组件扫码绑定装配。</field>
+    </record>
+    <record id="op_tpl_debug" model="mes.operation.template">
+        <field name="sequence">65</field>
+        <field name="code">FG-DEBUG</field>
+        <field name="name">整机调试</field>
+        <field name="category">test</field>
+        <field name="node_type">inspect</field>
+        <field name="track_mode">sn_pass</field>
+        <field name="note">整机参数初始化与功能联调。</field>
+    </record>
+    <record id="op_tpl_aging" model="mes.operation.template">
+        <field name="sequence">70</field>
+        <field name="code">FG-AGING</field>
+        <field name="name">高温老化测试</field>
+        <field name="category">test</field>
+        <field name="node_type">inspect</field>
+        <field name="track_mode">sn_pass</field>
+        <field name="min_stay_minutes">240</field>
+        <field name="note">老化房进/出站扫码，强制校验满 4 小时老化时长。</field>
+    </record>
+    <record id="op_tpl_calib" model="mes.operation.template">
+        <field name="sequence">75</field>
+        <field name="code">FG-CALIB</field>
+        <field name="name">校表与检表</field>
+        <field name="category">test</field>
+        <field name="node_type">inspect</field>
+        <field name="track_mode">sn_pass</field>
+        <field name="note">对接检定台自动上传各表位精度误差明细。</field>
+    </record>
+    <record id="op_tpl_pack" model="mes.operation.template">
+        <field name="sequence">80</field>
+        <field name="code">FG-PACK</field>
+        <field name="name">三码包装与封箱</field>
+        <field name="category">packing</field>
+        <field name="node_type">pack</field>
+        <field name="track_mode">sn_pass</field>
+        <field name="note">厂内 SN 绑定外部铭牌码与外箱箱号，打印箱标。</field>
+    </record>
+    <record id="op_tpl_repair" model="mes.operation.template">
+        <field name="sequence">85</field>
+        <field name="code">REPAIR</field>
+        <field name="name">通用不良维修站</field>
+        <field name="category">quality</field>
+        <field name="node_type">repair</field>
+        <field name="track_mode">sn_pass</field>
+        <field name="max_rework_count">3</field>
+        <field name="note">登记不良代码、故障位号与维修措施，修毕强制回流原测试站。</field>
+    </record>
+    <record id="op_tpl_manual_glue" model="mes.operation.template">
+        <field name="sequence">90</field>
+        <field name="code">MANUAL-GLUE</field>
+        <field name="name">手工点胶/剪脚 (批量报工)</field>
+        <field name="category">general</field>
+        <field name="node_type">normal</field>
+        <field name="track_mode">batch_report</field>
+        <field name="gate_policy">quota_check</field>
+        <field name="note">无单板 SN 手工辅助工序，走班组批量报工与数量水位卡控。</field>
+    </record>
+    <record id="op_tpl_molding" model="mes.operation.template">
+        <field name="sequence">95</field>
+        <field name="code">INJ-MOLD</field>
+        <field name="name">注塑成型 (批量报工)</field>
+        <field name="category">molding</field>
+        <field name="node_type">start</field>
+        <field name="track_mode">batch_report</field>
+        <field name="gate_policy">quota_check</field>
+        <field name="note">注塑机按模次×有效穴数自动或批量报工。</field>
+    </record>
+</odoo>

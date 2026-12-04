@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_station_feed_view_list" model="ir.ui.view">
+        <field name="name">mes.station.feed.list</field>
+        <field name="model">mes.station.feed</field>
+        <field name="arch" type="xml">
+            <list string="Station Material Feeds" create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_open_pda_feed" string="Scan Load (PDA)" type="object"
+                            class="btn-primary" display="always"/>
+                </header>
+                <field name="loaded_at"/>
+                <field name="feed_mode" widget="badge"/>
+                <field name="mo_id"/>
+                <field name="workcenter_id"/>
+                <field name="slot_no" optional="show"/>
+                <field name="product_id"/>
+                <field name="material_specification" optional="show"/>
+                <field name="lot_id"/>
+                <field name="vendor_lot" optional="show"/>
+                <field name="unloaded_at" optional="show"/>
+                <field name="is_active" widget="boolean_toggle" readonly="1"/>
+                <field name="operator_id" optional="hide"/>
+                <button name="action_view_affected_units" type="object" string="Affected Units"
+                        icon="fa-crosshairs"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mes_station_feed_view_form" model="ir.ui.view">
+        <field name="name">mes.station.feed.form</field>
+        <field name="model">mes.station.feed</field>
+        <field name="arch" type="xml">
+            <form string="Station Material Feed" create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_unload" string="Unload Material" type="object"
+                            class="btn-primary" invisible="not is_active"/>
+                    <button name="action_open_pda_feed" string="Scan Load (PDA)" type="object"
+                            class="btn-secondary"/>
+                    <button name="action_view_affected_units" string="View Affected Units" type="object"
+                            class="btn-secondary" icon="fa-crosshairs"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="feed_mode"/>
+                            <field name="mo_id"/>
+                            <field name="workcenter_id"/>
+                            <field name="program_id" invisible="feed_mode != 'reel'"/>
+                            <field name="slot_id" invisible="feed_mode != 'reel'"/>
+                            <field name="slot_no" invisible="feed_mode != 'reel'"/>
+                            <field name="feeder_id" invisible="feed_mode != 'reel'"/>
+                            <field name="feeder_code" invisible="feed_mode != 'reel'"/>
+                        </group>
+                        <group>
+                            <field name="product_id"/>
+                            <field name="material_specification" readonly="1"/>
+                            <field name="lot_id"/>
+                            <field name="vendor_lot"/>
+                            <field name="is_active"/>
+                            <field name="loaded_at"/>
+                            <field name="unloaded_at"/>
+                            <field name="operator_id"/>
+                            <field name="unload_operator_id"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="mes_station_feed_view_search" model="ir.ui.view">
+        <field name="name">mes.station.feed.search</field>
+        <field name="model">mes.station.feed</field>
+        <field name="arch" type="xml">
+            <search string="Material Reverse Traceability">
+                <field name="lot_id"/>
+                <field name="vendor_lot"/>
+                <field name="product_id"/>
+                <field name="mo_id"/>
+                <field name="workcenter_id"/>
+                <field name="feeder_code"/>
+                <field name="slot_no"/>
+                <filter string="On Station" name="on_station" domain="[('is_active', '=', True)]"/>
+                <filter string="Unloaded" name="unloaded" domain="[('is_active', '=', False)]"/>
+                <separator/>
+                <filter string="Loaded Today" name="loaded_today"
+                        domain="[('loaded_at', '>=', datetime.datetime.combine(context_today(), datetime.time(0, 0, 0)))]"/>
+                <filter string="Loaded Last 7 Days" name="loaded_week"
+                        domain="[('loaded_at', '>=', datetime.datetime.combine(context_today() - datetime.timedelta(days=7), datetime.time(0, 0, 0)))]"/>
+                <filter string="Loaded Last 30 Days" name="loaded_month"
+                        domain="[('loaded_at', '>=', datetime.datetime.combine(context_today() - datetime.timedelta(days=30), datetime.time(0, 0, 0)))]"/>
+                <group>
+                    <filter string="Lot" name="group_lot" domain="[]" context="{'group_by': 'lot_id'}"/>
+                    <filter string="Product" name="group_product" domain="[]" context="{'group_by': 'product_id'}"/>
+                    <filter string="Work Center" name="group_workcenter" domain="[]" context="{'group_by': 'workcenter_id'}"/>
+                    <filter string="Manufacturing Order" name="group_mo" domain="[]" context="{'group_by': 'mo_id'}"/>
+                    <filter string="Loaded At" name="group_loaded_day" domain="[]" context="{'group_by': 'loaded_at:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="mes_unit_view_form_inherit_smt_feeds" model="ir.ui.view">
+        <field name="name">mes.unit.form.inherit.smt.feeds</field>
+        <field name="model">mes.unit</field>
+        <field name="inherit_id" ref="mes_core.mes_unit_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_view_station_feeds"
+                        string="View Station Feeds"
+                        type="object"
+                        class="btn-secondary"
+                        icon="fa-cubes"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="mes_material_trace_view_list" model="ir.ui.view">
+        <field name="name">mes.station.feed.list.trace</field>
+        <field name="model">mes.station.feed</field>
+        <field name="arch" type="xml">
+            <list string="Material Reverse Traceability" create="0" edit="0" delete="0">
+                <field name="loaded_at"/>
+                <field name="feed_mode" widget="badge" optional="hide"/>
+                <field name="mo_id"/>
+                <field name="workcenter_id"/>
+                <field name="slot_no" optional="show"/>
+                <field name="product_id"/>
+                <field name="material_specification" optional="show"/>
+                <field name="lot_id"/>
+                <field name="vendor_lot" optional="show"/>
+                <field name="unloaded_at" optional="show"/>
+                <field name="is_active" widget="boolean_toggle" readonly="1" optional="hide"/>
+                <field name="operator_id" optional="hide"/>
+                <button name="action_view_affected_units" type="object" string="Affected Units"
+                        icon="fa-crosshairs"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mes_station_feed_action" model="ir.actions.act_window">
+        <field name="name">Station Material Feeds</field>
+        <field name="res_model">mes.station.feed</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="mes_station_feed_view_search"/>
+    </record>
+</odoo>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- MES QMS uses the shared two-tier MES groups:
+         mes_core.mes_core_group_user (用户) / mes_core.mes_core_group_manager (管理员) -->
+</odoo>

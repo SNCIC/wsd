@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Default Electronics Industry AQL Plan (GB/T 2828.1 Level II, CR=0, MA=0.65, MI=1.5) -->
+    <record id="qms_aql_plan_default_level_ii" model="qms.aql.plan">
+        <field name="name">GB/T 2828.1 Level II Standard (MA 0.65 / MI 1.5)</field>
+        <field name="code">AQL-II-STD</field>
+        <field name="inspection_level">II</field>
+        <field name="default_strictness">normal</field>
+        <field name="aql_cr">0.0</field>
+        <field name="aql_ma">0.65</field>
+        <field name="aql_mi">1.5</field>
+    </record>
+
+    <!-- ======================== LEVEL II NORMAL AQL 0.65 ======================== -->
+    <record id="aql_ii_norm_065_f" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">normal</field><field name="aql_value">0.65</field>
+        <field name="lot_min">1</field><field name="lot_max">280</field>
+        <field name="sample_letter">F</field><field name="sample_qty">20</field><field name="ac">0</field><field name="re">1</field>
+    </record>
+    <record id="aql_ii_norm_065_j" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">normal</field><field name="aql_value">0.65</field>
+        <field name="lot_min">281</field><field name="lot_max">1200</field>
+        <field name="sample_letter">J</field><field name="sample_qty">80</field><field name="ac">1</field><field name="re">2</field>
+    </record>
+    <record id="aql_ii_norm_065_k" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">normal</field><field name="aql_value">0.65</field>
+        <field name="lot_min">1201</field><field name="lot_max">3200</field>
+        <field name="sample_letter">K</field><field name="sample_qty">125</field><field name="ac">2</field><field name="re">3</field>
+    </record>
+    <record id="aql_ii_norm_065_l" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">normal</field><field name="aql_value">0.65</field>
+        <field name="lot_min">3201</field><field name="lot_max">10000</field>
+        <field name="sample_letter">L</field><field name="sample_qty">200</field><field name="ac">3</field><field name="re">4</field>
+    </record>
+    <record id="aql_ii_norm_065_m" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">normal</field><field name="aql_value">0.65</field>
+        <field name="lot_min">10001</field><field name="lot_max">35000</field>
+        <field name="sample_letter">M</field><field name="sample_qty">315</field><field name="ac">5</field><field name="re">6</field>
+    </record>
+    <record id="aql_ii_norm_065_n" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">normal</field><field name="aql_value">0.65</field>
+        <field name="lot_min">35001</field><field name="lot_max">150000</field>
+        <field name="sample_letter">N</field><field name="sample_qty">500</field><field name="ac">7</field><field name="re">8</field>
+    </record>
+    <record id="aql_ii_norm_065_p" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">normal</field><field name="aql_value">0.65</field>
+        <field name="lot_min">150001</field><field name="lot_max">10000000</field>
+        <field name="sample_letter">P</field><field name="sample_qty">800</field><field name="ac">10</field><field name="re">11</field>
+    </record>
+
+    <!-- ======================== LEVEL II TIGHTENED AQL 0.65 ======================== -->
+    <record id="aql_ii_tight_065_g" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">tightened</field><field name="aql_value">0.65</field>
+        <field name="lot_min">1</field><field name="lot_max">280</field>
+        <field name="sample_letter">G</field><field name="sample_qty">32</field><field name="ac">0</field><field name="re">1</field>
+    </record>
+    <record id="aql_ii_tight_065_k" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">tightened</field><field name="aql_value">0.65</field>
+        <field name="lot_min">281</field><field name="lot_max">3200</field>
+        <field name="sample_letter">K</field><field name="sample_qty">125</field><field name="ac">1</field><field name="re">2</field>
+    </record>
+    <record id="aql_ii_tight_065_l" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">tightened</field><field name="aql_value">0.65</field>
+        <field name="lot_min">3201</field><field name="lot_max">10000</field>
+        <field name="sample_letter">L</field><field name="sample_qty">200</field><field name="ac">2</field><field name="re">3</field>
+    </record>
+    <record id="aql_ii_tight_065_m" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">tightened</field><field name="aql_value">0.65</field>
+        <field name="lot_min">10001</field><field name="lot_max">35000</field>
+        <field name="sample_letter">M</field><field name="sample_qty">315</field><field name="ac">3</field><field name="re">4</field>
+    </record>
+    <record id="aql_ii_tight_065_n" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">tightened</field><field name="aql_value">0.65</field>
+        <field name="lot_min">35001</field><field name="lot_max">10000000</field>
+        <field name="sample_letter">N</field><field name="sample_qty">500</field><field name="ac">5</field><field name="re">6</field>
+    </record>
+
+    <!-- ======================== LEVEL II REDUCED AQL 0.65 ======================== -->
+    <record id="aql_ii_red_065_d" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">reduced</field><field name="aql_value">0.65</field>
+        <field name="lot_min">1</field><field name="lot_max">500</field>
+        <field name="sample_letter">D</field><field name="sample_qty">8</field><field name="ac">0</field><field name="re">1</field>
+    </record>
+    <record id="aql_ii_red_065_j" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">reduced</field><field name="aql_value">0.65</field>
+        <field name="lot_min">501</field><field name="lot_max">1200</field>
+        <field name="sample_letter">J</field><field name="sample_qty">32</field><field name="ac">0</field><field name="re">2</field>
+    </record>
+    <record id="aql_ii_red_065_k" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">reduced</field><field name="aql_value">0.65</field>
+        <field name="lot_min">1201</field><field name="lot_max">3200</field>
+        <field name="sample_letter">K</field><field name="sample_qty">50</field><field name="ac">1</field><field name="re">2</field>
+    </record>
+    <record id="aql_ii_red_065_l" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">reduced</field><field name="aql_value">0.65</field>
+        <field name="lot_min">3201</field><field name="lot_max">10000</field>
+        <field name="sample_letter">L</field><field name="sample_qty">80</field><field name="ac">1</field><field name="re">3</field>
+    </record>
+    <record id="aql_ii_red_065_m" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">reduced</field><field name="aql_value">0.65</field>
+        <field name="lot_min">10001</field><field name="lot_max">10000000</field>
+        <field name="sample_letter">M</field><field name="sample_qty">125</field><field name="ac">2</field><field name="re">4</field>
+    </record>
+
+    <!-- ======================== LEVEL II NORMAL AQL 1.5 ======================== -->
+    <record id="aql_ii_norm_15_d" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">normal</field><field name="aql_value">1.5</field>
+        <field name="lot_min">1</field><field name="lot_max">90</field>
+        <field name="sample_letter">D</field><field name="sample_qty">8</field><field name="ac">0</field><field name="re">1</field>
+    </record>
+    <record id="aql_ii_norm_15_g" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">normal</field><field name="aql_value">1.5</field>
+        <field name="lot_min">91</field><field name="lot_max">280</field>
+        <field name="sample_letter">G</field><field name="sample_qty">32</field><field name="ac">1</field><field name="re">2</field>
+    </record>
+    <record id="aql_ii_norm_15_h" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">normal</field><field name="aql_value">1.5</field>
+        <field name="lot_min">281</field><field name="lot_max">500</field>
+        <field name="sample_letter">H</field><field name="sample_qty">50</field><field name="ac">2</field><field name="re">3</field>
+    </record>
+    <record id="aql_ii_norm_15_j" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">normal</field><field name="aql_value">1.5</field>
+        <field name="lot_min">501</field><field name="lot_max">1200</field>
+        <field name="sample_letter">J</field><field name="sample_qty">80</field><field name="ac">3</field><field name="re">4</field>
+    </record>
+    <record id="aql_ii_norm_15_k" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">normal</field><field name="aql_value">1.5</field>
+        <field name="lot_min">1201</field><field name="lot_max">3200</field>
+        <field name="sample_letter">K</field><field name="sample_qty">125</field><field name="ac">5</field><field name="re">6</field>
+    </record>
+    <record id="aql_ii_norm_15_l" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">normal</field><field name="aql_value">1.5</field>
+        <field name="lot_min">3201</field><field name="lot_max">10000</field>
+        <field name="sample_letter">L</field><field name="sample_qty">200</field><field name="ac">7</field><field name="re">8</field>
+    </record>
+    <record id="aql_ii_norm_15_m" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">normal</field><field name="aql_value">1.5</field>
+        <field name="lot_min">10001</field><field name="lot_max">35000</field>
+        <field name="sample_letter">M</field><field name="sample_qty">315</field><field name="ac">10</field><field name="re">11</field>
+    </record>
+    <record id="aql_ii_norm_15_n" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">normal</field><field name="aql_value">1.5</field>
+        <field name="lot_min">35001</field><field name="lot_max">10000000</field>
+        <field name="sample_letter">N</field><field name="sample_qty">500</field><field name="ac">14</field><field name="re">15</field>
+    </record>
+
+    <!-- ======================== LEVEL II TIGHTENED AQL 1.5 ======================== -->
+    <record id="aql_ii_tight_15_e" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">tightened</field><field name="aql_value">1.5</field>
+        <field name="lot_min">1</field><field name="lot_max">150</field>
+        <field name="sample_letter">E</field><field name="sample_qty">13</field><field name="ac">0</field><field name="re">1</field>
+    </record>
+    <record id="aql_ii_tight_15_g" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">tightened</field><field name="aql_value">1.5</field>
+        <field name="lot_min">151</field><field name="lot_max">500</field>
+        <field name="sample_letter">H</field><field name="sample_qty">50</field><field name="ac">1</field><field name="re">2</field>
+    </record>
+    <record id="aql_ii_tight_15_j" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">tightened</field><field name="aql_value">1.5</field>
+        <field name="lot_min">501</field><field name="lot_max">1200</field>
+        <field name="sample_letter">J</field><field name="sample_qty">80</field><field name="ac">2</field><field name="re">3</field>
+    </record>
+    <record id="aql_ii_tight_15_k" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">tightened</field><field name="aql_value">1.5</field>
+        <field name="lot_min">1201</field><field name="lot_max">3200</field>
+        <field name="sample_letter">K</field><field name="sample_qty">125</field><field name="ac">3</field><field name="re">4</field>
+    </record>
+    <record id="aql_ii_tight_15_l" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">tightened</field><field name="aql_value">1.5</field>
+        <field name="lot_min">3201</field><field name="lot_max">10000</field>
+        <field name="sample_letter">L</field><field name="sample_qty">200</field><field name="ac">5</field><field name="re">6</field>
+    </record>
+    <record id="aql_ii_tight_15_m" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">tightened</field><field name="aql_value">1.5</field>
+        <field name="lot_min">10001</field><field name="lot_max">10000000</field>
+        <field name="sample_letter">M</field><field name="sample_qty">315</field><field name="ac">8</field><field name="re">9</field>
+    </record>
+
+    <!-- ======================== LEVEL II REDUCED AQL 1.5 ======================== -->
+    <record id="aql_ii_red_15_b" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">reduced</field><field name="aql_value">1.5</field>
+        <field name="lot_min">1</field><field name="lot_max">150</field>
+        <field name="sample_letter">B</field><field name="sample_qty">3</field><field name="ac">0</field><field name="re">1</field>
+    </record>
+    <record id="aql_ii_red_15_g" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">reduced</field><field name="aql_value">1.5</field>
+        <field name="lot_min">151</field><field name="lot_max">280</field>
+        <field name="sample_letter">G</field><field name="sample_qty">13</field><field name="ac">0</field><field name="re">2</field>
+    </record>
+    <record id="aql_ii_red_15_h" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">reduced</field><field name="aql_value">1.5</field>
+        <field name="lot_min">281</field><field name="lot_max">500</field>
+        <field name="sample_letter">H</field><field name="sample_qty">20</field><field name="ac">1</field><field name="re">2</field>
+    </record>
+    <record id="aql_ii_red_15_j" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">reduced</field><field name="aql_value">1.5</field>
+        <field name="lot_min">501</field><field name="lot_max">1200</field>
+        <field name="sample_letter">J</field><field name="sample_qty">32</field><field name="ac">1</field><field name="re">3</field>
+    </record>
+    <record id="aql_ii_red_15_k" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">reduced</field><field name="aql_value">1.5</field>
+        <field name="lot_min">1201</field><field name="lot_max">3200</field>
+        <field name="sample_letter">K</field><field name="sample_qty">50</field><field name="ac">2</field><field name="re">4</field>
+    </record>
+    <record id="aql_ii_red_15_l" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">reduced</field><field name="aql_value">1.5</field>
+        <field name="lot_min">3201</field><field name="lot_max">10000</field>
+        <field name="sample_letter">L</field><field name="sample_qty">80</field><field name="ac">3</field><field name="re">5</field>
+    </record>
+    <record id="aql_ii_red_15_m" model="qms.aql.table">
+        <field name="level">II</field><field name="strictness">reduced</field><field name="aql_value">1.5</field>
+        <field name="lot_min">10001</field><field name="lot_max">10000000</field>
+        <field name="sample_letter">M</field><field name="sample_qty">125</field><field name="ac">5</field><field name="re">7</field>
+    </record>
+</odoo>

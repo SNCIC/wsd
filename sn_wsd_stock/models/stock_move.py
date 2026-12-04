@@ -1,17 +1,16 @@
 from collections import defaultdict
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
 
 # Kinds of operation a stock move belongs to, in the order the detail reports
-# list them. The kind is read from the operation type of the transfer: the
-# operation types are created with the warehouse (or lazily by the MES module)
-# and have no xmlid, so a report cannot filter on a fixed record. The code of
-# the operation type cannot tell them apart either: the other receipts, the
-# vendor return and the receipt share the incoming code, the other deliveries
-# and the delivery share the outgoing code, and the quality control, the
-# storage and the MES operations share the internal one. The inventory losses
-# and gains have no operation type any more: the difference of a physical
+# list them. The kind is read on the operation type of the transfer: the
+# operation types are created with the warehouse and have no xmlid, so a
+# report cannot filter on a fixed record. The code of the operation type
+# cannot tell them apart either: the other receipts, the vendor return and
+# the receipt share the incoming code, the other deliveries and the delivery
+# share the outgoing code, and the quality control, the storage and the
+# finished goods receipt share the internal one. The inventory losses and
+# gains have no operation type any more: the difference of a physical
 # inventory is booked on the stock moves of the stock module, whose side
 # carrying the inventory usage location gives the direction.
 SN_OPERATION_KINDS = [
@@ -32,16 +31,8 @@ SN_OPERATION_KINDS = [
     ('manufacture', 'Manufacturing'),
     ('pbm', 'Picking Before Manufacturing'),
     ('sam', 'Stock After Manufacturing'),
-    ('mes_issue', 'Material Issue'),
-    ('mes_return', 'Material Return'),
-    ('mes_over_pick', 'Material Over-pick'),
     ('mes_fg_receipt', 'Finished Goods Receipt'),
 ]
-
-# Documents of one print job: the print bridge hands the buffer of a job to the
-# spooler as a whole, the same limit as the print controllers of sn_wsd_prn.
-SN_PRINT_MAX_DOCUMENTS = 50
-
 
 class StockMove(models.Model):
     """Columns of the operation detail reports.
@@ -51,10 +42,10 @@ class StockMove(models.Model):
     reception steps create: the receipt itself, the quality control and the
     storage transfer. The other receipts and deliveries, the vendor returns,
     the pick, pack and delivery steps, the internal transfers, the
-    manufacturing operations and the MES requisitions each have their own type
-    too. The reports list one line per move of those operations; the document
-    information the lines repeat is carried by related fields so that the list
-    can print it once per document (see the merged cells list of
+    manufacturing operations and the finished goods receipts each have their
+    own type too. The reports list one line per move of those operations; the
+    document information the lines repeat is carried by related fields so that
+    the list can print it once per document (see the merged cells list of
     ``sn_wsd_list``).
     """
 
@@ -187,13 +178,6 @@ class StockMove(models.Model):
         string='Receiving Employee',
         readonly=True,
         store=True,
-    )
-    sn_mes_order_id = fields.Many2one(
-        related='picking_id.x_mes_order_id',
-        string='MES Order',
-        readonly=True,
-        store=True,
-        index=True,
     )
     sn_production_id = fields.Many2one(
         'mrp.production',
@@ -335,9 +319,6 @@ class StockMove(models.Model):
         'picking_type_id.warehouse_id.manu_type_id',
         'picking_type_id.warehouse_id.pbm_type_id',
         'picking_type_id.warehouse_id.sam_type_id',
-        'picking_type_id.warehouse_id.picking_type_issue_id',
-        'picking_type_id.warehouse_id.picking_type_return_id',
-        'picking_type_id.warehouse_id.picking_type_over_pick_id',
         'picking_type_id.warehouse_id.picking_type_receipt_id',
         'is_inventory',
         'location_id.usage',
@@ -405,9 +386,6 @@ class StockMove(models.Model):
             (warehouse.manu_type_id, 'manufacture'),
             (warehouse.pbm_type_id, 'pbm'),
             (warehouse.sam_type_id, 'sam'),
-            (warehouse.picking_type_issue_id, 'mes_issue'),
-            (warehouse.picking_type_return_id, 'mes_return'),
-            (warehouse.picking_type_over_pick_id, 'mes_over_pick'),
             (warehouse.picking_type_receipt_id, 'mes_fg_receipt'),
         )
         for operation_type, kind in operation_types:
@@ -460,43 +438,14 @@ class StockMove(models.Model):
             }
         return self.action_open_reference()
 
-    def _sn_get_mes_issue_prn_pickings(self):
-        """Documents printed from a selection of material issue lines.
-
-        The detail reports list the lines of the documents, so a selection
-        carries several lines of the same transfer: the sheet is printed once
-        per document, and the print count of each document advances by one. A
-        cancelled document is left out, as on its form, where the print
-        buttons are hidden.
-        """
-        pickings = self.mapped('picking_id').filtered(
-            lambda picking: picking.sn_prn_mes_issue
-            and picking.state != 'cancel')
-        if not pickings:
-            raise UserError(_(
-                'Select the lines of at least one material issue document.'))
-        if len(pickings) > SN_PRINT_MAX_DOCUMENTS:
-            raise UserError(_(
-                'One print job takes at most %(limit)s documents: the '
-                'selection holds %(count)s. Split the selection.',
-                limit=SN_PRINT_MAX_DOCUMENTS, count=len(pickings)))
-        return pickings
-
-    def sn_action_print_mes_issue_prn(self):
-        """Download the material issue sheets of the selected documents."""
-        pickings = self._sn_get_mes_issue_prn_pickings()
-        return pickings.action_print_mes_issue_prn()
-
-    def sn_action_print_mes_issue_detail_prn(self):
-        """Download the detailed material issue sheets of the documents."""
-        pickings = self._sn_get_mes_issue_prn_pickings()
-        return pickings.action_print_mes_issue_detail_prn()
-
-    @api.depends('production_id', 'raw_material_production_id')
+    @api.depends('production_id', 'raw_material_production_id',
+                 'created_production_id')
     def _compute_sn_production_id(self):
         for move in self:
             move.sn_production_id = (
-                move.production_id or move.raw_material_production_id)
+                move.production_id
+                or move.raw_material_production_id
+                or move.created_production_id)
 
     @api.depends(
         'move_line_ids.lot_id',

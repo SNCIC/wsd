@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="qms_ncr_view_list" model="ir.ui.view">
+        <field name="name">qms.ncr.list</field>
+        <field name="model">qms.ncr</field>
+        <field name="arch" type="xml">
+            <list string="Non-Conformance Reports (MRB)">
+                <field name="name"/>
+                <field name="stage" widget="badge"/>
+                <field name="inspection_id"/>
+                <field name="product_id"/>
+                <field name="material_specification" optional="show"/>
+                <field name="defect_qty"/>
+                <field name="disposition"/>
+                <field name="capa_requested"/>
+                <field name="state" widget="badge"
+                       decoration-warning="state in ('open', 'mrb_review')"
+                       decoration-info="state == 'approved'"
+                       decoration-success="state == 'closed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="qms_ncr_view_form" model="ir.ui.view">
+        <field name="name">qms.ncr.form</field>
+        <field name="model">qms.ncr</field>
+        <field name="arch" type="xml">
+            <form string="Non-Conformance Report (MRB)">
+                <header>
+                    <button name="action_submit_mrb" string="Submit to MRB" type="object" class="btn-primary"
+                            invisible="state != 'open'"/>
+                    <button name="action_approve_mrb" string="Approve Disposition" type="object" class="btn-primary"
+                            invisible="state not in ('open', 'mrb_review')"/>
+                    <button name="action_execute_disposition" string="Execute Disposition" type="object" class="btn-primary"
+                            invisible="state != 'approved'"/>
+                    <button name="action_request_capa" string="Trigger 8D CAPA" type="object"
+                            invisible="capa_requested or state == 'cancelled'"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            invisible="state in ('closed', 'cancelled')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="open,mrb_review,approved,closed"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" readonly="1"/>
+                            <field name="stage"/>
+                            <field name="inspection_id"/>
+                            <field name="product_id"/>
+                            <field name="material_specification" readonly="1"/>
+                            <field name="partner_id"/>
+                            <field name="defect_qty"/>
+                        </group>
+                        <group>
+                            <field name="disposition"/>
+                            <field name="concession_tag" readonly="1"/>
+                            <field name="mrb_approver_ids" widget="many2many_tags"/>
+                            <field name="picking_id"/>
+                            <field name="mo_id"/>
+                            <field name="workcenter_id"/>
+                            <field name="repair_order_id" readonly="1"/>
+                            <field name="scrap_move_id" readonly="1"/>
+                            <field name="capa_requested" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="package_ids" widget="many2many_tags"/>
+                        <field name="root_cause"/>
+                        <field name="capa_note"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="qms_ncr_action" model="ir.actions.act_window">
+        <field name="name">MRB / Non-Conformance (NCR)</field>
+        <field name="res_model">qms.ncr</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

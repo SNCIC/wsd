@@ -132,15 +132,18 @@ class EipPushWorker(models.AbstractModel):
         # writes first so the SELECT sees them
         self.env.flush_all()
         self.env.cr.execute(
-            "UPDATE sn_wsd_eip_push_queue q SET state = 'pushing' "
-            "WHERE q.id IN ("
+            "WITH candidates AS ("
             "  SELECT id FROM sn_wsd_eip_push_queue"
             "  WHERE state = 'pending' AND company_id = %s"
             "    AND (next_attempt_at IS NULL"
             "         OR next_attempt_at <= (now() AT TIME ZONE 'UTC'))"
             "  ORDER BY id LIMIT %s"
-            "  FOR UPDATE SKIP LOCKED) "
-            "RETURNING id",
+            "  FOR UPDATE SKIP LOCKED"
+            ") "
+            "UPDATE sn_wsd_eip_push_queue q SET state = 'pushing' "
+            "FROM candidates c "
+            "WHERE q.id = c.id "
+            "RETURNING q.id",
             (config.company_id.id, limit))
         ids = sorted(row[0] for row in self.env.cr.fetchall())
         # the UPDATE bypassed the ORM: drop the model cache (an empty

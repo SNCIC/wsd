@@ -1,0 +1,446 @@
+// ==================================================================
+// Station ESOP fullscreen board - dark industrial tech theme
+// High contrast, readable from distance on shopfloor displays
+// ==================================================================
+.o_esop_board {
+    background:
+        radial-gradient(1200px 600px at 85% -10%, rgba(34, 211, 238, 0.10), transparent 60%),
+        radial-gradient(900px 500px at -10% 110%, rgba(59, 130, 246, 0.10), transparent 60%),
+        linear-gradient(180deg, #0a0f1c 0%, #0b1220 100%);
+    color: #e5edf8;
+    font-size: 1rem;
+
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: #2b3b55 transparent;
+    }
+}
+
+// ------------------------------------------------------------------
+// Top bar
+// ------------------------------------------------------------------
+.o_esop_board_topbar {
+    background: rgba(17, 26, 44, 0.92);
+    border: 1px solid #22304a;
+    box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.06), 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+
+.o_esop_board_station {
+    .fa-industry {
+        color: #22d3ee;
+        font-size: 1.4rem;
+    }
+    span.fw-bold {
+        color: #9fb4d4;
+        letter-spacing: 0.12em;
+    }
+}
+
+.o_esop_board_station_select {
+    background-color: #0f1a2e;
+    border: 1px solid #2b3b55;
+    color: #e5edf8;
+    font-weight: 600;
+    min-width: 260px;
+
+    &:focus {
+        border-color: #22d3ee;
+        box-shadow: 0 0 0 0.15rem rgba(34, 211, 238, 0.2);
+    }
+}
+
+.o_esop_badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.7rem;
+    border-radius: 0.45rem;
+    font-weight: 600;
+    white-space: nowrap;
+    border: 1px solid transparent;
+}
+
+.o_esop_badge_mo {
+    background: rgba(59, 130, 246, 0.16);
+    border-color: rgba(59, 130, 246, 0.45);
+    color: #93c5fd;
+}
+
+.o_esop_badge_product {
+    background: rgba(34, 211, 238, 0.12);
+    border-color: rgba(34, 211, 238, 0.4);
+    color: #67e8f9;
+}
+
+.o_esop_badge_qty {
+    background: rgba(52, 211, 153, 0.12);
+    border-color: rgba(52, 211, 153, 0.4);
+    color: #6ee7b7;
+}
+
+.o_esop_badge_node {
+    background: rgba(167, 139, 250, 0.14);
+    border-color: rgba(167, 139, 250, 0.45);
+    color: #c4b5fd;
+}
+
+.o_esop_badge_version {
+    background: rgba(245, 158, 11, 0.14);
+    border-color: rgba(245, 158, 11, 0.45);
+    color: #fcd34d;
+}
+
+.o_esop_badge_critical {
+    background: rgba(239, 68, 68, 0.18);
+    border-color: rgba(239, 68, 68, 0.55);
+    color: #fca5a5;
+    font-size: 1rem;
+}
+
+.o_esop_badge_time {
+    background: rgba(148, 163, 184, 0.14);
+    border-color: rgba(148, 163, 184, 0.4);
+    color: #cbd5e1;
+}
+
+.o_esop_board_controls {
+    .o_esop_btn {
+        background: rgba(15, 26, 46, 0.9);
+        border: 1px solid #2b3b55;
+        color: #cdd9ec;
+
+        &:hover {
+            border-color: #22d3ee;
+            color: #ffffff;
+        }
+    }
+
+    .o_esop_btn_active {
+        background: rgba(34, 211, 238, 0.16);
+        border: 1px solid #22d3ee;
+        color: #67e8f9;
+    }
+
+    .o_esop_btn_exit {
+        border-color: rgba(239, 68, 68, 0.5);
+        color: #fca5a5;
+
+        &:hover {
+            background: rgba(239, 68, 68, 0.18);
+            color: #ffffff;
+        }
+    }
+}
+
+.o_esop_step_counter {
+    font-weight: 700;
+    color: #22d3ee;
+    font-size: 1.05rem;
+    letter-spacing: 0.05em;
+}
+
+.o_esop_board_error {
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.55);
+    color: #fecaca;
+    font-weight: 600;
+}
+
+// ------------------------------------------------------------------
+// Main body
+// ------------------------------------------------------------------
+.o_esop_board_main {
+    background: rgba(13, 20, 33, 0.85);
+    border: 1px solid #22304a;
+    box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.35);
+}
+
+.o_esop_board_loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+    color: #22d3ee;
+}
+
+.o_esop_empty_text {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #9fb4d4;
+    letter-spacing: 0.08em;
+}
+
+.o_esop_empty_sub {
+    font-size: 1.05rem;
+    color: #64748b;
+}
+
+.o_esop_board_main .fa-file-o {
+    font-size: 5rem;
+    color: #2b3b55;
+}
+
+// Step header
+.o_esop_step_number {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #22d3ee;
+    letter-spacing: 0.1em;
+    padding: 0.2rem 0.8rem;
+    border: 1px solid rgba(34, 211, 238, 0.45);
+    border-radius: 0.45rem;
+    background: rgba(34, 211, 238, 0.08);
+    white-space: nowrap;
+}
+
+.o_esop_step_title {
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.2;
+}
+
+// Step visual (left HD image)
+.o_esop_step_visual {
+    flex: 0 0 55%;
+    max-width: 55%;
+    min-width: 0;
+    background: #060b14;
+    border: 1px solid #1d2a42;
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+
+.o_esop_step_img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.o_esop_step_nocart {
+    color: #334a6e;
+    font-size: 1.3rem;
+    font-weight: 600;
+
+    .fa-picture-o {
+        font-size: 4rem;
+    }
+}
+
+// Step details (right)
+.o_esop_step_details {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.o_esop_param_card {
+    background: linear-gradient(180deg, rgba(34, 211, 238, 0.10) 0%, rgba(15, 26, 46, 0.6) 100%);
+    border: 1px solid rgba(34, 211, 238, 0.35);
+    border-radius: 0.5rem;
+    padding: 0.5rem 1rem;
+    min-width: 180px;
+}
+
+.o_esop_param_label {
+    color: #67e8f9;
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: 0.04em;
+}
+
+.o_esop_param_value {
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 1.7rem;
+    line-height: 1.15;
+}
+
+.o_esop_section_title {
+    color: #8ba0bf;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    font-size: 0.95rem;
+    margin-bottom: 0.4rem;
+    border-bottom: 1px solid #1d2a42;
+    padding-bottom: 0.25rem;
+}
+
+.o_esop_instruction_text {
+    white-space: pre-wrap;
+    font-size: 1.35rem;
+    line-height: 1.55;
+    color: #dbe7f7;
+}
+
+.o_esop_note_text {
+    white-space: pre-wrap;
+    font-family: inherit;
+    font-size: 1.05rem;
+    color: #a9bcd8;
+    margin: 0;
+}
+
+// Bottom red poka-yoke banner
+.o_esop_caution_banner {
+    background: linear-gradient(90deg, rgba(239, 68, 68, 0.22) 0%, rgba(239, 68, 68, 0.10) 100%);
+    border: 2px solid #ef4444;
+    border-left: 10px solid #ef4444;
+    border-radius: 0.5rem;
+    padding: 0.6rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    box-shadow: 0 0 24px rgba(239, 68, 68, 0.25);
+    animation: o_esop_caution_pulse 2.4s ease-in-out infinite;
+}
+
+.o_esop_caution_title {
+    color: #f87171;
+    font-size: 1.3rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    white-space: nowrap;
+
+    .fa-exclamation-triangle {
+        margin-right: 0.5rem;
+        font-size: 1.6rem;
+    }
+}
+
+.o_esop_caution_text {
+    color: #fecaca;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+@keyframes o_esop_caution_pulse {
+    0%, 100% {
+        box-shadow: 0 0 18px rgba(239, 68, 68, 0.22);
+    }
+    50% {
+        box-shadow: 0 0 34px rgba(239, 68, 68, 0.45);
+    }
+}
+
+// Step rail
+.o_esop_rail_btn {
+    background: rgba(15, 26, 46, 0.85);
+    border: 1px solid #2b3b55;
+    color: #9fb4d4;
+    border-radius: 2rem;
+    padding: 0.25rem 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+
+    &:hover {
+        border-color: #22d3ee;
+        color: #ffffff;
+    }
+}
+
+.o_esop_rail_btn_active {
+    background: rgba(34, 211, 238, 0.18);
+    border-color: #22d3ee;
+    color: #ffffff;
+}
+
+.o_esop_rail_btn_critical {
+    border-color: rgba(239, 68, 68, 0.55);
+    color: #fca5a5;
+}
+
+// Autoplay progress bar
+.o_esop_progress {
+    height: 5px;
+    border-radius: 3px;
+    background: #12203a;
+    overflow: hidden;
+}
+
+.o_esop_progress_bar {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, #0891b2, #22d3ee);
+    border-radius: 3px;
+    animation-name: o_esop_progress_fill;
+    animation-timing-function: linear;
+    animation-iteration-count: 1;
+}
+
+@keyframes o_esop_progress_fill {
+    from {
+        width: 0;
+    }
+    to {
+        width: 100%;
+    }
+}
+
+// Document modes
+.o_esop_doc_title {
+    .o_esop_open_link {
+        color: #67e8f9;
+        text-decoration: none;
+        font-weight: 600;
+
+        &:hover {
+            color: #ffffff;
+            text-decoration: underline;
+        }
+    }
+}
+
+.o_esop_pdf_frame {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    border: 1px solid #1d2a42;
+    border-radius: 0.5rem;
+    background: #ffffff;
+}
+
+.o_esop_image {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    background: #ffffff;
+    border-radius: 0.5rem;
+    border: 1px solid #1d2a42;
+}
+
+.o_esop_html_card {
+    background: #f8fafc;
+    color: #1e293b;
+    border-radius: 0.5rem;
+    border: 1px solid #1d2a42;
+    padding: 1.2rem 1.6rem;
+    overflow: auto;
+}
+
+// Footer
+.o_esop_board_footer {
+    color: #64748b;
+    font-size: 0.95rem;
+
+    > div:first-child .fa-book {
+        color: #22d3ee;
+    }
+
+    .fw-bold {
+        color: #cdd9ec;
+    }
+}
+
+.o_esop_footer_badge {
+    background: rgba(148, 163, 184, 0.14);
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    color: #cbd5e1;
+    border-radius: 2rem;
+    padding: 0.1rem 0.7rem;
+    font-weight: 600;
+}
+
+.o_esop_footer_meta {
+    white-space: nowrap;
+}

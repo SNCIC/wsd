@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_subcon_reel_view_list" model="ir.ui.view">
+        <field name="name">mes.subcon.reel.list</field>
+        <field name="model">mes.subcon.reel</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code"/>
+                <field name="issue_date"/>
+                <field name="partner_id"/>
+                <field name="location_id"/>
+                <field name="purchase_id"/>
+                <field name="product_id"/>
+                <field name="material_specification" optional="show"/>
+                <field name="reel_code"/>
+                <field name="lot_id"/>
+                <field name="qty_issued" sum="Total Issued"/>
+                <field name="qty_theoretical_used" sum="Total Theoretical"/>
+                <field name="qty_allowed_loss" sum="Total Allowed Loss"/>
+                <field name="qty_actual_loss" sum="Total Actual Loss"/>
+                <field name="qty_excess_loss" sum="Total Excess Loss"/>
+                <field name="qty_returned" sum="Total Returned"/>
+                <field name="qty_balance" sum="Total Balance"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'issued'"
+                       decoration-warning="state == 'partial'"
+                       decoration-success="state in ('consumed', 'returned')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mes_subcon_reel_view_form" model="ir.ui.view">
+        <field name="name">mes.subcon.reel.form</field>
+        <field name="model">mes.subcon.reel</field>
+        <field name="arch" type="xml">
+            <form string="Subcontractor Reel Ledger">
+                <header>
+                    <button name="action_record_return" string="Return Remaining Balance" type="object"
+                            class="btn-secondary" invisible="qty_balance &lt;= 0"/>
+                    <field name="state" widget="statusbar" statusbar_visible="issued,partial,consumed,returned"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="code" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Subcontractor &amp; Source">
+                            <field name="partner_id"/>
+                            <field name="location_id"/>
+                            <field name="purchase_id"/>
+                            <field name="picking_id"/>
+                            <field name="issue_date"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Component &amp; Reel">
+                            <field name="product_id"/>
+                            <field name="material_specification" readonly="1"/>
+                            <field name="lot_id"/>
+                            <field name="reel_code"/>
+                            <field name="unit_price"/>
+                        </group>
+                    </group>
+                    <group string="Quantities &amp; Loss Tracking">
+                        <group>
+                            <field name="qty_issued"/>
+                            <field name="qty_theoretical_used"/>
+                            <field name="qty_returned"/>
+                            <field name="qty_balance"/>
+                        </group>
+                        <group>
+                            <field name="qty_allowed_loss"/>
+                            <field name="qty_actual_loss"/>
+                            <field name="qty_excess_loss"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="Additional reel notes..."/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="mes_subcon_reel_view_search" model="ir.ui.view">
+        <field name="name">mes.subcon.reel.search</field>
+        <field name="model">mes.subcon.reel</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code"/>
+                <field name="partner_id"/>
+                <field name="product_id"/>
+                <field name="reel_code"/>
+                <field name="purchase_id"/>
+                <filter string="At Subcontractor (Balance &gt; 0)" name="active_balance" domain="[('qty_balance', '&gt;', 0)]"/>
+                <filter string="Has Excess Loss" name="excess_loss" domain="[('qty_excess_loss', '&gt;', 0)]"/>
+                <group>
+                    <filter string="Subcontractor" name="group_partner" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Component" name="group_product" context="{'group_by': 'product_id'}"/>
+                    <filter string="Purchase Order" name="group_po" context="{'group_by': 'purchase_id'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="mes_subcon_reel_action" model="ir.actions.act_window">
+        <field name="name">Subcontractor Reel Ledger</field>
+        <field name="res_model">mes.subcon.reel</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="mes_subcon_reel_view_search"/>
+    </record>
+</odoo>

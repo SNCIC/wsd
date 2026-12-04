@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="qms_item_appearance" model="qms.check.item.library">
+        <field name="code">CHK-APP-01</field>
+        <field name="name">Appearance &amp; Cosmetic Inspection</field>
+        <field name="category">appearance</field>
+        <field name="input_type">pass_fail</field>
+        <field name="defect_level">mi</field>
+        <field name="is_required" eval="True"/>
+    </record>
+
+    <record id="qms_item_label_vendor_lot" model="qms.check.item.library">
+        <field name="code">CHK-LBL-01</field>
+        <field name="name">Vendor Label / Date Code / RoHS Verification</field>
+        <field name="category">label</field>
+        <field name="input_type">pass_fail</field>
+        <field name="defect_level">ma</field>
+        <field name="is_required" eval="True"/>
+    </record>
+
+    <record id="qms_item_lcr_value" model="qms.check.item.library">
+        <field name="code">CHK-ELC-01</field>
+        <field name="name">LCR Component Value Measurement</field>
+        <field name="category">electrical</field>
+        <field name="input_type">numeric</field>
+        <field name="defect_level">ma</field>
+        <field name="lower_limit">95.0</field>
+        <field name="upper_limit">105.0</field>
+        <field name="uom">nF</field>
+        <field name="is_required" eval="True"/>
+    </record>
+
+    <record id="qms_item_clock_error" model="qms.check.item.library">
+        <field name="code">CHK-ELC-02</field>
+        <field name="name">Daily Clock Error Re-Verification</field>
+        <field name="category">electrical</field>
+        <field name="input_type">numeric</field>
+        <field name="defect_level">ma</field>
+        <field name="lower_limit">-0.5</field>
+        <field name="upper_limit">0.5</field>
+        <field name="uom">s/d</field>
+        <field name="is_required" eval="True"/>
+    </record>
+
+    <record id="qms_item_3code_verify" model="qms.check.item.library">
+        <field name="code">CHK-PKG-01</field>
+        <field name="name">3-Code Consistency (Internal SN / Nameplate / Carton)</field>
+        <field name="category">packaging</field>
+        <field name="input_type">pass_fail</field>
+        <field name="defect_level">cr</field>
+        <field name="auto_validator">verify_3codes</field>
+        <field name="is_required" eval="True"/>
+    </record>
+
+    <record id="qms_item_carton_photo" model="qms.check.item.library">
+        <field name="code">CHK-PKG-02</field>
+        <field name="name">Outer Carton Shipping Mark Photo Evidence</field>
+        <field name="category">packaging</field>
+        <field name="input_type">photo</field>
+        <field name="defect_level">mi</field>
+        <field name="is_required" eval="True"/>
+    </record>
+
+    <record id="qms_item_esd_check" model="qms.check.item.library">
+        <field name="code">CHK-PRC-01</field>
+        <field name="name">ESD Wrist Strap &amp; Ionizer Patrol Check</field>
+        <field name="category">process</field>
+        <field name="input_type">selection</field>
+        <field name="selection_options">OK,Needs Adjustment,NG</field>
+        <field name="defect_level">ma</field>
+        <field name="is_required" eval="True"/>
+    </record>
+</odoo>

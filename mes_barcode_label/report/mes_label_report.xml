@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_mes_label" model="ir.actions.report">
+        <field name="name">MES Label (QWeb)</field>
+        <field name="model">mes.label.print.log</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">mes_barcode_label.report_mes_label</field>
+        <field name="binding_model_id" ref="model_mes_label_print_log"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_mes_label_document">
+        <div class="page" style="border: 1px solid #222; padding: 12px; margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ccc; padding-bottom: 6px; margin-bottom: 8px;">
+                <strong style="font-size: 16px;" t-out="doc.template_id.qweb_header_title or doc.template_id.name"/>
+                <span style="font-size: 12px;">
+                    Print #<t t-out="doc.print_seq"/>
+                    <t t-if="doc.is_reprint"> (REPRINT)</t>
+                </span>
+            </div>
+            <div style="text-align: center; margin: 10px 0;">
+                <div style="font-family: monospace; font-size: 20px; font-weight: bold; letter-spacing: 2px;" t-out="doc.barcode_val"/>
+            </div>
+            <table class="table table-sm table-borderless" style="font-size: 12px; margin-bottom: 0;">
+                <tbody>
+                    <tr>
+                        <th style="width: 28%;">Scene</th>
+                        <td t-out="doc.scene"/>
+                        <th style="width: 22%;">Template</th>
+                        <td t-out="doc.template_id.code"/>
+                    </tr>
+                    <tr t-if="doc.unit_id">
+                        <th>Unit SN</th>
+                        <td t-out="doc.unit_id.sn"/>
+                        <th>Product</th>
+                        <td t-out="doc.unit_id.product_id.display_name"/>
+                    </tr>
+                    <tr t-if="doc.unit_id and doc.unit_id.product_id.material_specification">
+                        <th>Specification</th>
+                        <td colspan="3" t-out="doc.unit_id.product_id.material_specification"/>
+                    </tr>
+                    <tr t-if="doc.unit_id and doc.unit_id.external_sn">
+                        <th>External SN</th>
+                        <td t-out="doc.unit_id.external_sn"/>
+                        <th>MO</th>
+                        <td t-out="doc.unit_id.mo_id.name"/>
+                    </tr>
+                    <tr t-if="doc.package_id">
+                        <th>Package</th>
+                        <td t-out="doc.package_id.code"/>
+                        <th>Packed Qty</th>
+                        <td><t t-out="doc.package_id.packed_qty"/> / <t t-out="doc.package_id.capacity"/></td>
+                    </tr>
+                    <tr t-if="doc.lot_id">
+                        <th>Lot / Reel</th>
+                        <td t-out="doc.lot_id.name"/>
+                        <th>Product</th>
+                        <td t-out="doc.lot_id.product_id.display_name"/>
+                    </tr>
+                    <tr t-if="doc.lot_id and doc.lot_id.product_id.material_specification">
+                        <th>Specification</th>
+                        <td colspan="3" t-out="doc.lot_id.product_id.material_specification"/>
+                    </tr>
+                    <tr>
+                        <th>Printed By</th>
+                        <td t-out="doc.printed_by.name or doc.requested_by.name"/>
+                        <th>Printed At</th>
+                        <td t-out="doc.printed_at"/>
+                    </tr>
+                    <tr t-if="doc.is_reprint">
+                        <th>Reprint Reason</th>
+                        <td t-out="doc.reprint_reason"/>
+                        <th>Approved By</th>
+                        <td t-out="doc.approved_by.name"/>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </template>
+
+    <template id="report_mes_label">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.basic_layout">
+                    <t t-call="mes_barcode_label.report_mes_label_document"/>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

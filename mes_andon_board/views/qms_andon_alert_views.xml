@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="qms_andon_alert_view_list_inherit_andon_board" model="ir.ui.view">
+        <field name="name">qms.andon.alert.list.inherit.andon.board</field>
+        <field name="model">qms.andon.alert</field>
+        <field name="inherit_id" ref="mes_qms.qms_andon_alert_view_list"/>
+        <field name="arch" type="xml">
+            <field name="trigger_rule" position="after">
+                <field name="escalation_level" widget="badge"
+                       decoration-info="escalation_level == 'l1'"
+                       decoration-warning="escalation_level == 'l2'"
+                       decoration-danger="escalation_level == 'l3'"/>
+                <field name="elapsed_minutes"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="qms_andon_alert_view_form_inherit_andon_board" model="ir.ui.view">
+        <field name="name">qms.andon.alert.form.inherit.andon.board</field>
+        <field name="model">qms.andon.alert</field>
+        <field name="inherit_id" ref="mes_qms.qms_andon_alert_view_form"/>
+        <field name="arch" type="xml">
+            <button name="action_unlock" position="after">
+                <button name="action_evaluate_escalation" string="Evaluate Escalation" type="object"
+                        invisible="state != 'locked'"/>
+            </button>
+            <field name="trigger_rule" position="after">
+                <field name="escalation_rule_id"/>
+                <field name="escalation_level"/>
+                <field name="elapsed_minutes"/>
+            </field>
+            <field name="downtime_log_id" position="after">
+                <field name="l1_notified_at"/>
+                <field name="l2_notified_at"/>
+                <field name="l3_notified_at"/>
+            </field>
+            <xpath expr="//field[@name='action_taken']/parent::group" position="after">
+                <notebook>
+                    <page string="Webhook Push Logs">
+                        <field name="push_log_ids" readonly="1">
+                            <list>
+                                <field name="create_date"/>
+                                <field name="escalation_level"/>
+                                <field name="channel"/>
+                                <field name="recipient_names"/>
+                                <field name="state"/>
+                                <field name="retry_count"/>
+                                <field name="error_message"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+            </xpath>
+        </field>
+    </record>
+</odoo>
