@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_feeder_view_list" model="ir.ui.view">
+        <field name="name">mes.feeder.view.list</field>
+        <field name="model">mes.feeder</field>
+        <field name="arch" type="xml">
+            <list string="SMT Feeders"
+                  decoration-success="state == 'available'"
+                  decoration-info="state == 'in_use'"
+                  decoration-warning="state == 'maintenance'"
+                  decoration-muted="state == 'scrapped'">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="feeder_type"/>
+                <field name="brand_model" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'available'"
+                       decoration-info="state == 'in_use'"
+                       decoration-warning="state == 'maintenance'"
+                       decoration-danger="state == 'scrapped'"/>
+                <field name="current_workcenter_id" optional="show"/>
+                <field name="current_slot_no" optional="show"/>
+                <field name="current_mo_id" optional="hide"/>
+                <field name="next_maintenance_date" optional="show"/>
+                <field name="location_code" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mes_feeder_view_form" model="ir.ui.view">
+        <field name="name">mes.feeder.view.form</field>
+        <field name="model">mes.feeder</field>
+        <field name="arch" type="xml">
+            <form string="SMT Feeder">
+                <header>
+                    <button name="action_start_maintenance" type="object"
+                            string="Start Maintenance"
+                            invisible="state != 'available'"/>
+                    <button name="action_complete_maintenance" type="object"
+                            string="Complete Maintenance" class="btn-primary"
+                            invisible="state != 'maintenance'"/>
+                    <button name="action_scrap" type="object"
+                            string="Scrap"
+                            invisible="state in ('in_use', 'scrapped')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="available,in_use,maintenance,scrapped"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="code" placeholder="e.g. FD-8MM-001"/></h1>
+                    </div>
+                    <group>
+                        <group string="Feeder Info">
+                            <field name="name"/>
+                            <field name="feeder_type"/>
+                            <field name="brand_model"/>
+                            <field name="location_code"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Maintenance &amp; Current Assignment">
+                            <field name="maintenance_interval_days"/>
+                            <field name="last_maintenance_date"/>
+                            <field name="next_maintenance_date"/>
+                            <field name="current_workcenter_id"/>
+                            <field name="current_slot_no"/>
+                            <field name="current_mo_id"/>
+                        </group>
+                    </group>
+                    <group string="Notes">
+                        <field name="note" nolabel="1"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="mes_feeder_view_search" model="ir.ui.view">
+        <field name="name">mes.feeder.view.search</field>
+        <field name="model">mes.feeder</field>
+        <field name="arch" type="xml">
+            <search string="Search SMT Feeders">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="feeder_type"/>
+                <field name="current_workcenter_id"/>
+                <filter string="Available" name="available" domain="[('state', '=', 'available')]"/>
+                <filter string="In Use" name="in_use" domain="[('state', '=', 'in_use')]"/>
+                <filter string="In Maintenance" name="maintenance" domain="[('state', '=', 'maintenance')]"/>
+                <group>
+                    <filter string="Feeder Type" name="group_type" context="{'group_by': 'feeder_type'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Work Center" name="group_wc" context="{'group_by': 'current_workcenter_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="mes_feeder_action" model="ir.actions.act_window">
+        <field name="name">SMT Feeders</field>
+        <field name="res_model">mes.feeder</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

@@ -13,6 +13,12 @@
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
         </record>
 
+        <record model="ir.rule" id="rule_mes_feeder_company">
+            <field name="name">mes.feeder multi-company</field>
+            <field name="model_id" ref="model_mes_feeder"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
         <record model="ir.rule" id="rule_mes_paste_log_company">
             <field name="name">mes.paste.log multi-company</field>
             <field name="model_id" ref="model_mes_paste_log"/>

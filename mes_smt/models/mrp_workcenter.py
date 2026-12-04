@@ -9,6 +9,24 @@ from .mes_tooling import MACHINE_TOOLING_TYPES
 class MrpWorkcenter(models.Model):
     _inherit = 'mrp.workcenter'
 
+    smt_feeder_check_mode = fields.Selection(
+        [
+            ('none', 'No Check (Optional Record Only)'),
+            ('basic', 'Basic (Required & No Duplicate Active Slot)'),
+            ('strict', 'Strict (Feeder Master, Status, Maintenance & Type)'),
+        ],
+        string='SMT Feeder Check Mode',
+        default='none',
+        required=True,
+        help=(
+            'Controls feeder barcode validation during SMT reel loading:\n'
+            '- No Check: feeder barcode is optional and stored for traceability only.\n'
+            '- Basic: feeder barcode is required and cannot be active on two slots simultaneously.\n'
+            '- Strict: feeder must exist in MES Feeder Master, be available, within maintenance due date, '
+            'and match the slot feeder type.'
+        ),
+    )
+
     def _mes_check_execution_guards(self, mo, node, qty=1.0, mode='sn_pass', **kwargs):
         res = super()._mes_check_execution_guards(mo, node, qty=qty, mode=mode, **kwargs)
         if kwargs.get('is_panel_child'):

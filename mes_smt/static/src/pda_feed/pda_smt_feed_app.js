@@ -74,6 +74,15 @@ export class MesPdaSmtFeedApp extends Component {
         }
     }
 
+    get selectedWorkcenter() {
+        return this.state.workcenters.find((w) => w.id === this.state.selectedWorkcenterId) || null;
+    }
+
+    get isFeederRequired() {
+        const mode = this.selectedWorkcenter?.smt_feeder_check_mode || "none";
+        return mode === "basic" || mode === "strict";
+    }
+
     focusPrimaryInput() {
         const el = this.state.feedMode === "reel" ? this.slotInputRef.el : this.lotInputRef.el;
         if (el) {

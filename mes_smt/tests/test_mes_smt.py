@@ -626,3 +626,127 @@ class TestMesSmt(TransactionCase):
         dip_res = feed_model.pda_load_feed('batch', self.mo.id, self.wc_dip.id, 'PDA-DIP-RLY-01')
         self.assertEqual(dip_res['feed_mode'], 'batch')
         self.assertEqual(dip_res['lot_name'], 'PDA-DIP-RLY-01')
+
+    def test_07_workcenter_feeder_check_modes(self):
+        """Test configurable mrp.workcenter.smt_feeder_check_mode: none, basic, and strict."""
+        feed_model = self.env['mes.station.feed']
+        feeder_model = self.env['mes.feeder']
+        now = fields.Datetime.now()
+        today = now.date()
+
+        prog = self.env['mes.smt.program'].create({
+            'name': 'Feeder Check Program',
+            'code': 'PRG-FEEDER-CHK',
+            'product_id': self.pcba_product.id,
+            'bom_id': self.bom.id,
+            'mount_side': 'bot',
+            'slot_ids': [
+                fields.Command.create({
+                    'slot_no': 'F01',
+                    'feeder_type': '8mm',
+                    'product_id': self.cap_100nf.id,
+                }),
+                fields.Command.create({
+                    'slot_no': 'F02',
+                    'feeder_type': '12mm',
+                    'product_id': self.res_10k.id,
+                }),
+            ],
+        })
+        prog.action_activate()
+
+        lot_cap_1 = self.env['stock.lot'].create({'name': 'FD-REEL-CAP-01', 'product_id': self.cap_100nf.id})
+        lot_cap_2 = self.env['stock.lot'].create({'name': 'FD-REEL-CAP-02', 'product_id': self.cap_100nf.id})
+        lot_res_1 = self.env['stock.lot'].create({'name': 'FD-REEL-RES-01', 'product_id': self.res_10k.id})
+
+        # 1. Mode 'none' (default): feeder_code is optional
+        self.assertEqual(self.wc_smt_bot.smt_feeder_check_mode, 'none')
+        f_none = feed_model.action_load_reel(self.mo, self.wc_smt_bot, prog, 'F01', lot_cap_1, feeder_code=False, now=now)
+        self.assertTrue(f_none.is_active)
+        f_none.action_unload(now=now)
+
+        # 2. Mode 'basic': feeder_code required & no duplicate active slot
+        self.wc_smt_bot.smt_feeder_check_mode = 'basic'
+        with self.assertRaises(UserError):
+            feed_model.action_load_reel(self.mo, self.wc_smt_bot, prog, 'F01', lot_cap_1, feeder_code=False, now=now)
+
+        f_basic = feed_model.action_load_reel(self.mo, self.wc_smt_bot, prog, 'F01', lot_cap_1, feeder_code='FD-BASIC-01', now=now)
+        self.assertEqual(f_basic.feeder_code, 'FD-BASIC-01')
+
+        # Duplicate active feeder on another slot blocked
+        with self.assertRaises(UserError):
+            feed_model.action_load_reel(self.mo, self.wc_smt_bot, prog, 'F02', lot_res_1, feeder_code='FD-BASIC-01', now=now)
+
+        # Reloading the same slot with the same feeder (splicing/changeover) is allowed
+        f_basic_2 = feed_model.action_load_reel(self.mo, self.wc_smt_bot, prog, 'F01', lot_cap_2, feeder_code='FD-BASIC-01', now=now)
+        self.assertFalse(f_basic.is_active)
+        self.assertTrue(f_basic_2.is_active)
+        f_basic_2.action_unload(now=now)
+
+        # 3. Mode 'strict': must exist in mes.feeder, be available, not overdue, and match feeder_type
+        self.wc_smt_bot.smt_feeder_check_mode = 'strict'
+        # Unregistered feeder blocked
+        with self.assertRaises(UserError):
+            feed_model.action_load_reel(self.mo, self.wc_smt_bot, prog, 'F01', lot_cap_1, feeder_code='FD-UNKNOWN', now=now)
+
+        feeder_8mm = feeder_model.create({
+            'code': 'FD-8MM-001',
+            'name': '8mm Electric Feeder #1',
+            'feeder_type': '8mm',
+            'maintenance_interval_days': 90,
+            'next_maintenance_date': today + timedelta(days=30),
+        })
+        feeder_12mm = feeder_model.create({
+            'code': 'FD-12MM-001',
+            'name': '12mm Electric Feeder #1',
+            'feeder_type': '12mm',
+            'maintenance_interval_days': 90,
+            'next_maintenance_date': today + timedelta(days=30),
+        })
+
+        # Feeder type mismatch blocked (12mm feeder on 8mm slot F01)
+        with self.assertRaises(UserError):
+            feed_model.action_load_reel(self.mo, self.wc_smt_bot, prog, 'F01', lot_cap_1, feeder_code='FD-12MM-001', now=now)
+
+        # Overdue maintenance blocked
+        feeder_8mm.next_maintenance_date = today - timedelta(days=1)
+        with self.assertRaises(UserError):
+            feed_model.action_load_reel(self.mo, self.wc_smt_bot, prog, 'F01', lot_cap_1, feeder_code='FD-8MM-001', now=now)
+
+        # Maintenance workflow: start -> blocked -> complete -> available with updated due date
+        feeder_8mm.action_start_maintenance()
+        self.assertEqual(feeder_8mm.state, 'maintenance')
+        with self.assertRaises(UserError):
+            feed_model.action_load_reel(self.mo, self.wc_smt_bot, prog, 'F01', lot_cap_1, feeder_code='FD-8MM-001', now=now)
+        feeder_8mm.action_complete_maintenance(maintenance_date=today)
+        self.assertEqual(feeder_8mm.state, 'available')
+        self.assertEqual(feeder_8mm.next_maintenance_date, today + timedelta(days=90))
+
+        # Valid load transitions feeder to in_use and links feeder_id
+        f_strict = feed_model.action_load_reel(self.mo, self.wc_smt_bot, prog, 'F01', lot_cap_1, feeder_code='FD-8MM-001', now=now)
+        self.assertEqual(f_strict.feeder_id, feeder_8mm)
+        self.assertEqual(feeder_8mm.state, 'in_use')
+        self.assertEqual(feeder_8mm.current_workcenter_id, self.wc_smt_bot)
+        self.assertEqual(feeder_8mm.current_slot_no, 'F01')
+
+        # Cannot start maintenance or scrap while in_use
+        with self.assertRaises(UserError):
+            feeder_8mm.action_start_maintenance()
+        with self.assertRaises(UserError):
+            feeder_8mm.action_scrap()
+
+        # Unload releases feeder back to available
+        f_strict.action_unload(now=now)
+        self.assertEqual(feeder_8mm.state, 'available')
+        self.assertFalse(feeder_8mm.current_workcenter_id)
+
+        # Scrap blocks loading
+        feeder_12mm.action_scrap()
+        self.assertEqual(feeder_12mm.state, 'scrapped')
+        with self.assertRaises(UserError):
+            feed_model.action_load_reel(self.mo, self.wc_smt_bot, prog, 'F02', lot_res_1, feeder_code='FD-12MM-001', now=now)
+
+        # PDA context exposes smt_feeder_check_mode
+        ctx = feed_model.pda_get_feed_context(workcenter_id=self.wc_smt_bot.id)
+        wc_ctx = next(w for w in ctx['workcenters'] if w['id'] == self.wc_smt_bot.id)
+        self.assertEqual(wc_ctx['smt_feeder_check_mode'], 'strict')

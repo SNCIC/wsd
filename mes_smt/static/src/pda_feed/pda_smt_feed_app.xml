@@ -69,7 +69,10 @@
                                    t-on-keydown="this.onSlotKeydown"/>
                         </div>
                         <div class="col-6">
-                            <label class="form-label fw-semibold small mb-1">Feeder Barcode (Opt.)</label>
+                            <label class="form-label fw-semibold small mb-1">
+                                <t t-if="this.isFeederRequired">Feeder Barcode <span class="text-danger">*</span></t>
+                                <t t-else="">Feeder Barcode (Opt.)</t>
+                            </label>
                             <input type="text"
                                    class="form-control o_mes_pda_scan_input"
                                    placeholder="e.g. FD-B01"
