@@ -8,8 +8,23 @@ station passes), the payroll history (work reports) and the quality and repair
 history.
 
 Run it with the Odoo shell, once the ``mes_*`` modules are installed and before
-the legacy modules are uninstalled: the legacy tables are read through SQL, so
-they only need to still exist in the database.
+the legacy tables are dropped: they are read through SQL, so they only need to
+still exist in the database.
+
+The verified order on the merged code:
+
+    # 1. retire the legacy modules (their models are gone from the addons tree)
+    odoo-bin shell ... < myaddons/tools/retire_legacy_mes_modules.py
+    odoo-bin -u base --stop-after-init          # modules become 'uninstalled',
+                                                # their tables are left in place
+    # 2. install the lean modules, in dependency order
+    odoo-bin -i mes_core,mes_qms,mes_smt,mes_eam --stop-after-init
+    odoo-bin -u sn_wsd_stock,sn_wsd_api,sn_wsd_barcode --stop-after-init
+    odoo-bin -i mes_barcode_label,mes_andon_board,mes_subcontract --stop-after-init
+    # 3. upgrade the surviving ERP/WMS/BI modules
+    # 4. migrate the data (dry run first, then MES_MIGRATION_APPLY=1)
+    MES_MIGRATION_APPLY=1 odoo-bin shell ... < myaddons/tools/migrate_lean_mes.py
+    # 5. drop the legacy tables once the migrated data is verified
 
     MES_MIGRATION_APPLY=1 /opt/odoo/venv/bin/python3 odoo-bin shell \
         -c /etc/odoo19.conf -d odoo19 --no-http \
