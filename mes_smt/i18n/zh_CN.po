@@ -2398,6 +2398,7 @@ msgstr "PDA 端报废"
 #: model:ir.ui.menu,name:mes_smt.mes_smt_menu_material_trace
 #: model:ir.actions.act_window,name:mes_smt.mes_material_trace_action
 #: model_terms:ir.ui.view,arch_db:mes_smt.mes_station_feed_view_search
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_material_trace_view_list
 msgid "Material Reverse Traceability"
 msgstr "物料反向追溯"
 #. module: mes_smt
@@ -2871,6 +2872,7 @@ msgstr "料盘 / 批次"
 
 #. module: mes_smt
 #: model_terms:ir.ui.view,arch_db:mes_smt.mes_station_feed_view_list
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_material_trace_view_list
 msgid "Affected Units"
 msgstr "受影响单品"
 

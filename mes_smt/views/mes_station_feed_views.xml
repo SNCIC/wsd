@@ -116,6 +116,29 @@
         </field>
     </record>
 
+    <record id="mes_material_trace_view_list" model="ir.ui.view">
+        <field name="name">mes.station.feed.list.trace</field>
+        <field name="model">mes.station.feed</field>
+        <field name="arch" type="xml">
+            <list string="Material Reverse Traceability" create="0" edit="0" delete="0">
+                <field name="loaded_at"/>
+                <field name="feed_mode" widget="badge" optional="hide"/>
+                <field name="mo_id"/>
+                <field name="workcenter_id"/>
+                <field name="slot_no" optional="show"/>
+                <field name="product_id"/>
+                <field name="material_specification" optional="show"/>
+                <field name="lot_id"/>
+                <field name="vendor_lot" optional="show"/>
+                <field name="unloaded_at" optional="show"/>
+                <field name="is_active" widget="boolean_toggle" readonly="1" optional="hide"/>
+                <field name="operator_id" optional="hide"/>
+                <button name="action_view_affected_units" type="object" string="Affected Units"
+                        icon="fa-crosshairs"/>
+            </list>
+        </field>
+    </record>
+
     <record id="mes_station_feed_action" model="ir.actions.act_window">
         <field name="name">Station Material Feeds</field>
         <field name="res_model">mes.station.feed</field>
