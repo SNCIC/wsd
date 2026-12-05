@@ -855,6 +855,13 @@ msgid "DAG manufacturing route driving shopfloor execution for this MO."
 msgstr "驱动此制造订单车间执行的 DAG 工艺路线。"
 
 #. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mrp_production__mes_order_type
+msgid ""
+"Classifies the Manufacturing Order as a normal production order or a rework "
+"order."
+msgstr "标识该制造订单是正常生产订单还是返工订单。"
+
+#. module: mes_core
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_operation_template_view_search
 msgid "DIP"
 msgstr "DIP 插件"
@@ -1884,6 +1891,12 @@ msgstr "MES 包装（箱 / 栈板）"
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_package_view_list
 msgid "MES Packages"
 msgstr "MES 包装"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mrp_production__mes_order_type
+#: model_terms:ir.ui.view,arch_db:mes_core.mrp_production_view_search_inherit_mes_core
+msgid "MES Order Type"
+msgstr "MES 订单类型"
 
 #. module: mes_core
 #: model:ir.model,name:mes_core.model_mes_esop
@@ -3185,6 +3198,22 @@ msgstr "生产班组"
 #: code:addons/mes_core/static/src/batch_report_workbench/batch_report_workbench.xml:0
 msgid "Production Team (班组)"
 msgstr "生产班组"
+
+#. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__mrp_production__mes_order_type__production
+msgid "Production Order"
+msgstr "生产订单"
+
+#. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__mrp_production__mes_order_type__rework
+#: model_terms:ir.ui.view,arch_db:mes_core.mrp_production_view_search_inherit_mes_core
+msgid "Rework Order"
+msgstr "返工订单"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mrp_production_view_search_inherit_mes_core
+msgid "Rework Orders"
+msgstr "返工订单"
 
 #. module: mes_core
 #: model:ir.actions.act_window,name:mes_core.mes_team_action

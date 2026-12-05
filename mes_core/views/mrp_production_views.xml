@@ -15,6 +15,9 @@
             <field name="product_id" position="after">
                 <field name="material_specification" readonly="1"/>
             </field>
+            <field name="user_id" position="after">
+                <field name="mes_order_type" readonly="state in ('done', 'cancel')"/>
+            </field>
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button name="action_view_mes_units"
                         type="object"
@@ -70,6 +73,7 @@
         <field name="inherit_id" ref="mrp.mrp_production_tree_view"/>
         <field name="arch" type="xml">
             <field name="product_id" position="after">
+                <field name="mes_order_type" optional="show" decoration-info="mes_order_type == 'rework'"/>
                 <field name="material_specification" optional="show"/>
             </field>
         </field>
@@ -85,6 +89,10 @@
         <field name="arch" type="xml">
             <xpath expr="//group" position="inside">
                 <filter string="Operation Type" name="group_picking_type" domain="[]" context="{'group_by': 'picking_type_id'}"/>
+                <filter string="MES Order Type" name="group_mes_order_type" domain="[]" context="{'group_by': 'mes_order_type'}"/>
+            </xpath>
+            <xpath expr="//search" position="inside">
+                <filter string="Rework Orders" name="filter_mes_rework_orders" domain="[('mes_order_type', '=', 'rework')]"/>
             </xpath>
         </field>
     </record>

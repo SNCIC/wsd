@@ -7,6 +7,18 @@ from odoo.exceptions import UserError
 class MrpProduction(models.Model):
     _inherit = 'mrp.production'
 
+    mes_order_type = fields.Selection(
+        selection=[
+            ('production', 'Production Order'),
+            ('rework', 'Rework Order'),
+        ],
+        string='MES Order Type',
+        default='production',
+        required=True,
+        index=True,
+        help='Classifies the Manufacturing Order as a normal production order or a rework order.',
+    )
+
     material_specification = fields.Char(
         string='Material Specification',
         related='product_id.material_specification',
