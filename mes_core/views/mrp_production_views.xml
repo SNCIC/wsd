@@ -89,7 +89,7 @@
         <field name="arch" type="xml">
             <xpath expr="//group" position="inside">
                 <filter string="Operation Type" name="group_picking_type" domain="[]" context="{'group_by': 'picking_type_id'}"/>
-                <filter string="MES Order Type" name="group_mes_order_type" domain="[]" context="{'group_by': 'mes_order_type'}"/>
+                <filter string="Production Order Type" name="group_mes_order_type" domain="[]" context="{'group_by': 'mes_order_type'}"/>
             </xpath>
             <xpath expr="//search" position="inside">
                 <filter string="Rework Orders" name="filter_mes_rework_orders" domain="[('mes_order_type', '=', 'rework')]"/>
