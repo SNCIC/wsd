@@ -592,6 +592,13 @@ class MesRoute(models.Model):
                     if (after.get("FDocumentStatus") or "").strip() == "A":
                         client.bill_action("Submit", ROUTE_FORM_ID,
                                            numbers=[number], res_record=route)
+                    route.with_context(sn_kingdee_syncing=True).write({
+                        "kingdee_sync_state": "submitted",
+                        "kingdee_dirty": False,
+                        "kingdee_last_sync_at": fields.Datetime.now(),
+                        "kingdee_sync_message": _(
+                            "Saved and submitted to Kingdee."),
+                    })
                     if not header:
                         # A new route only counts when the account kept the
                         # material: a route the account filed without one is rolled
