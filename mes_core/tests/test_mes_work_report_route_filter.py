@@ -10,8 +10,9 @@ from odoo.tests import TransactionCase, tagged
 @tagged('post_install', '-at_install')
 class TestMesWorkReportRouteFilter(TransactionCase):
     """One product, one route: the work report follows the route of its
-    manufacturing order — the node must belong to that route, and the form
-    offers only that route's nodes / the node's allowed work centers."""
+    manufacturing order — the node must belong to that route, and the
+    node's work center list only defaults the selection (any station stays
+    reportable)."""
 
     @classmethod
     def setUpClass(cls):
@@ -145,22 +146,35 @@ class TestMesWorkReportRouteFilter(TransactionCase):
                 'qty_good': 1.0,
             })
 
-    def test_04_node_workcenters_follow_node(self):
-        """The work center candidates are the node's allowed stations, and
-        fall back to every station when the node is unbound."""
+    def test_04_node_workcenters_default_selection(self):
+        """The node's work center list only defaults the selection: switching
+        to a node with defaults brings out its first station, an unbound node
+        keeps the current choice, and any station stays reportable."""
         mo = self._create_mo(self.product_a, self.route_a)
-        rep = self.env['mes.work.report'].create({
+        rep = self.env['mes.work.report'].new({
             'mo_id': mo.id,
-            'node_id': self.node_a.id,
-            'workcenter_id': self.wc_a.id,
+            'node_id': self.node_a_free.id,
+            'workcenter_id': self.wc_b.id,
             'report_type': 'normal',
             'qty_good': 1.0,
         })
-        self.assertEqual(rep.node_workcenter_ids, self.wc_a + self.wc_free)
-
-        rep.node_id = self.node_a_free.id
-        self.assertIn(self.wc_b, rep.node_workcenter_ids)
-        self.assertIn(self.wc_a, rep.node_workcenter_ids)
+        # node_a defaults to [wc_a, wc_free]: switching nodes brings out wc_a
+        rep.node_id = self.node_a
+        rep._onchange_node_id()
+        self.assertEqual(rep.workcenter_id, self.wc_a)
+        # an unbound node leaves the current work center untouched
+        rep.node_id = self.node_a_free
+        rep._onchange_node_id()
+        self.assertEqual(rep.workcenter_id, self.wc_a)
+        # a station outside the node's list stays reportable (no restriction)
+        rep2 = self.env['mes.work.report'].create({
+            'mo_id': mo.id,
+            'node_id': self.node_a.id,
+            'workcenter_id': self.wc_b.id,
+            'report_type': 'normal',
+            'qty_good': 1.0,
+        })
+        self.assertEqual(rep2.workcenter_id, self.wc_b)
 
     def test_05_onchange_mo_drops_foreign_node(self):
         """Switching the order drops a node that belongs to the previous

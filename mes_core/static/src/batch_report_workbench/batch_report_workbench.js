@@ -102,16 +102,18 @@ export class MesBatchReportWorkbench extends Component {
     }
 
     getFilteredWorkcenters() {
-        // mirror the server-side form domain: a node that restricts its
-        // stations filters the work center dropdown, otherwise every
-        // station stays selectable
+        // the node's workcenter list is a preference, not a restriction:
+        // every station stays selectable, the node's defaults just come first
         const node = this.state.nodes.find((n) => n.id === this.state.selectedNodeId);
-        const allowed = node?.workcenter_ids;
-        if (!allowed || !allowed.length) {
+        const defaults = node?.workcenter_ids;
+        if (!defaults || !defaults.length) {
             return this.state.workcenters;
         }
-        const allowedIds = new Set(allowed.map((wc) => Array.isArray(wc) ? wc[0] : wc));
-        return this.state.workcenters.filter((wc) => allowedIds.has(wc.id));
+        const defaultIds = new Set(defaults.map((wc) => Array.isArray(wc) ? wc[0] : wc));
+        return [
+            ...this.state.workcenters.filter((wc) => defaultIds.has(wc.id)),
+            ...this.state.workcenters.filter((wc) => !defaultIds.has(wc.id)),
+        ];
     }
 
     _syncSelectedNodeForMo() {
@@ -122,9 +124,15 @@ export class MesBatchReportWorkbench extends Component {
     }
 
     _syncSelectedWorkcenterForNode() {
-        const filtered = this.getFilteredWorkcenters();
-        if (!filtered.some((wc) => wc.id === this.state.selectedWorkcenterId)) {
-            this.state.selectedWorkcenterId = filtered.length ? filtered[0].id : 0;
+        // switching node defaults the work center to the node's first
+        // preferred station; any other station stays selectable
+        const node = this.state.nodes.find((n) => n.id === this.state.selectedNodeId);
+        const defaults = node?.workcenter_ids;
+        if (defaults?.length) {
+            const first = Array.isArray(defaults[0]) ? defaults[0][0] : defaults[0];
+            this.state.selectedWorkcenterId = first;
+        } else if (!this.state.workcenters.some((wc) => wc.id === this.state.selectedWorkcenterId)) {
+            this.state.selectedWorkcenterId = this.state.workcenters.length ? this.state.workcenters[0].id : 0;
         }
     }
 

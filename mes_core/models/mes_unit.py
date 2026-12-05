@@ -689,15 +689,7 @@ class MesUnit(models.Model):
                 unit_mo=self.mo_id.name,
             ))
 
-        # 2. Workcenter authorization for node
-        if node.workcenter_ids and workcenter not in node.workcenter_ids:
-            raise UserError(_(
-                'Work center %(wc)s is not authorized for process node %(node)s.',
-                wc=workcenter.name,
-                node=node.name,
-            ))
-
-        # 3. Anti-bounce / idempotency check (2-second window)
+        # 2. Anti-bounce / idempotency check (2-second window)
         recent_log = self.env['mes.pass.log'].search([
             ('unit_id', '=', self.id),
             ('node_id', '=', node.id),
@@ -715,7 +707,7 @@ class MesUnit(models.Model):
                 'next_nodes': self.allowed_next_node_ids.mapped('name'),
             }
 
-        # 4. Panel batch pass handling
+        # 3. Panel batch pass handling
         if self.unit_type == 'panel':
             active_children = self.child_ids.filtered(
                 lambda c: not c.is_xout and c.state != 'scrapped'
@@ -764,7 +756,7 @@ class MesUnit(models.Model):
                 'state': self.state,
             }
 
-        # 5. State block check (Hold / NG / In Repair / Scrapped / Done / Merged)
+        # 4. State block check (Hold / NG / In Repair / Scrapped / Done / Merged)
         if self.state == 'hold':
             raise UserError(_(
                 'Unit %(sn)s is on Quality Hold and cannot be processed. Reason: %(reason)s',
@@ -788,7 +780,7 @@ class MesUnit(models.Model):
                     expected=', '.join(self.allowed_next_node_ids.mapped('name')) or _('Repair Station'),
                 ))
 
-        # 6. Route sequence check (anti-skip)
+        # 5. Route sequence check (anti-skip)
         if node not in self.allowed_next_node_ids:
             expected_names = ', '.join(self.allowed_next_node_ids.mapped('name')) or _('None')
             raise UserError(_(
@@ -798,7 +790,7 @@ class MesUnit(models.Model):
                 actual=node.name,
             ))
 
-        # 7. Aging check-in / check-out dwell time guard
+        # 6. Aging check-in / check-out dwell time guard
         if node.min_stay_minutes > 0:
             if aging_action == 'check_in':
                 self.write({'aging_checkin_at': now, 'state': 'in_progress'})
@@ -826,20 +818,20 @@ class MesUnit(models.Model):
                     required=node.min_stay_minutes,
                 ))
 
-        # 8. Resolve quantities & mixed-route upstream batch waterline check
+        # 7. Resolve quantities & mixed-route upstream batch waterline check
         pass_good, pass_ng, pass_scrap = self._resolve_lot_pass_quantities(result, qty_good, qty_ng, qty_scrap)
         effective_result = 'pass' if pass_good > 0 else 'fail'
         if pass_good > 0:
             node._check_upstream_batch_gates(self.mo_id, incoming_qty=pass_good)
 
-        # 9. Detect whether this pass is a rework re-test at this node
+        # 8. Detect whether this pass is a rework re-test at this node
         is_rework = bool(self.env['mes.pass.log'].search_count([
             ('unit_id', '=', self.id),
             ('node_id', '=', node.id),
             ('result', '=', 'fail'),
         ])) or (self.repair_count > 0 and self.return_node_id == node)
 
-        # 10. Append-only pass log
+        # 9. Append-only pass log
         pass_log = self.env['mes.pass.log'].create({
             'unit_id': self.id,
             'mo_id': self.mo_id.id,
@@ -857,7 +849,7 @@ class MesUnit(models.Model):
             'company_id': self.company_id.id,
         })
 
-        # 11. Optional structured test record
+        # 10. Optional structured test record
         test_record = False
         if test_items is not None or equipment_code or channel_no:
             test_record = self.env['mes.test.record'].create_from_pass(
@@ -867,7 +859,7 @@ class MesUnit(models.Model):
                 channel_no=channel_no,
             )
 
-        # 12. Compute state transition, partial NG/scrap split (for lots), and next allowed nodes
+        # 11. Compute state transition, partial NG/scrap split (for lots), and next allowed nodes
         repair_order = False
         ng_lot = self.env['mes.unit']
         scrap_lot = self.env['mes.unit']
