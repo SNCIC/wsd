@@ -10165,7 +10165,7 @@ msgstr "采购"
 #: model:ir.ui.menu,name:sn_wsd_planning.menu_sn_mrp_planning
 #: model:ir.ui.menu,name:sn_wsd_planning.menu_sn_planning_root
 msgid "Planning"
-msgstr "计划管理"
+msgstr "计划"
 
 #. module: sn_wsd_planning
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_compute_wizard_form
