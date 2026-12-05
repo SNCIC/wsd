@@ -447,7 +447,12 @@ def _node_by_product_operation(env):
     if _NODE_INDEX:
         return _NODE_INDEX
     for route in env['mes.route'].search([]):
-        for product in route.product_ids:
+        products = route.product_ids
+        if not products and route.mo_id:
+            # an MO route is the route the order really walks: its nodes carry
+            # the prices of the product of that order
+            products = route.mo_id.product_id
+        for product in products:
             for node in route.node_ids:
                 code = node.template_id.code if node.template_id else node.code
                 _NODE_INDEX.setdefault((product.id, code), node)
