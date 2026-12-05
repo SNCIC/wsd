@@ -586,6 +586,12 @@ class MesRoute(models.Model):
                     payload = route._kingdee_payload(
                         client, number=number, header=header)
                     client.save(ROUTE_FORM_ID, payload, res_record=route)
+                    # The account approves a route only once it is submitted, so the
+                    # push leaves it submitted rather than as a draft nobody sees.
+                    after = route._kingdee_route_header(client, number)
+                    if (after.get("FDocumentStatus") or "").strip() == "A":
+                        client.bill_action("Submit", ROUTE_FORM_ID,
+                                           numbers=[number], res_record=route)
                     if not header:
                         # A new route only counts when the account kept the
                         # material: a route the account filed without one is rolled
