@@ -493,6 +493,14 @@ def phase_teams(env, state):
         team_members = by_team[row['id']]
         ratios = [float(m['performance_ratio'] or 0.0) for m in team_members]
         percent = sum(ratios) > 1.5
+        weights = [ratio * (1.0 if percent else 100.0) for ratio in ratios]
+        total = sum(weights) or 1.0
+        weights = [round(weight / total * 100.0, 2) for weight in weights]
+        if weights:
+            residual = round(100.0 - sum(weights), 2)
+            if residual:
+                largest = max(range(len(weights)), key=lambda index: weights[index])
+                weights[largest] = round(weights[largest] + residual, 2)
         if not APPLY:
             state.count('teams', 'would_create')
             state.count('team_members', 'would_create', len(team_members))
@@ -505,9 +513,10 @@ def phase_teams(env, state):
             'shift': SHIFT_MAP.get((row['shift_name'] or '').strip().lower(), 'day'),
             'member_ids': [(0, 0, {
                 'employee_id': member['employee_id'],
-                'weight': (float(member['performance_ratio'] or 0.0) * (1.0 if percent else 100.0)),
+                'weight': weight,
+                'weight_fixed': True,
                 'role': 'leader' if member['is_leader'] else 'operator',
-            }) for member in team_members],
+            }) for member, weight in zip(team_members, weights)],
             'leader_id': leader['employee_id'] if leader else False,
         })
         report_action(env, 'mes.team', key, team, state, 'teams')
