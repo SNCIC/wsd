@@ -21,7 +21,7 @@
                                invisible="sn_mode != 'range' or unit_type == 'lot'"
                                required="sn_mode == 'range'"/>
                         <field name="sn_padding"
-                               invisible="sn_mode != 'range' or unit_type == 'lot'"/>
+                               invisible="sn_mode != 'range' or unit_type == 'lot' or not prefix"/>
                         <field name="range_unit_count"
                                invisible="sn_mode != 'range' or unit_type == 'lot'"/>
                         <field name="qty" invisible="sn_mode == 'range'"/>

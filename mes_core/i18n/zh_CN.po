@@ -5410,8 +5410,10 @@ msgstr "SN 前缀（可选）"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_generate_units_wizard__prefix
-msgid "Leave empty to use the default MO-based SN prefix."
-msgstr "留空则使用默认的基于工单号的 SN 前缀。"
+msgid ""
+"Range mode: leave empty to use the start and end numbers as the complete "
+"SNs. Auto mode: leave empty to use the default MO-based SN prefix."
+msgstr "号码范围模式：留空则起始/结束号码就是完整 SN 本身。自动模式：留空则使用 MO 默认前缀。"
 
 #. module: mes_core
 #. odoo-python
@@ -5705,11 +5707,6 @@ msgid "Custom SN number range"
 msgstr "自定义 SN 号码范围"
 
 #. module: mes_core
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_generate_units_wizard__sn_mode__full_range
-msgid "Full SN range (complete SNs)"
-msgstr "完整号段（直接输入起止 SN）"
-
-#. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_generate_units_wizard__sn_mode
 msgid "SN Numbering"
 msgstr "SN 编号方式"
@@ -5718,12 +5715,13 @@ msgstr "SN 编号方式"
 #: model:ir.model.fields,help:mes_core.field_mes_generate_units_wizard__sn_mode
 msgid ""
 "Auto continues the sequential numbering of already generated units. Range "
-"generates an explicit start-end number range (e.g. 001-100) independent of "
-"the order quantity. Full SN range generates the complete SNs verbatim "
-"between a start SN and an end SN (e.g. 126120000001-126120000012)."
+"generates an explicit start-end number range independent of the order "
+"quantity: with a prefix, SNs are prefix + zero-padded number; with the "
+"prefix left empty, the start and end numbers are the complete SNs (e.g. "
+"126120000001-126120000012)."
 msgstr ""
-"自动模式续接已生成单元的顺序编号；号码范围模式生成指定的起止号码区间（如 001-100），数量与工单数量无关；"
-"完整号段模式按起始 SN 至结束 SN（如 126120000001-126120000012）原样生成完整 SN。"
+"自动模式续接已生成单元的顺序编号；号码范围模式生成指定的起止号码区间，数量与工单数量无关："
+"填前缀时 SN = 前缀 + 补零号码；前缀留空时，起始/结束号码就是完整 SN 本身（如 126120000001-126120000012）。"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_generate_units_wizard__sn_start
@@ -5732,8 +5730,10 @@ msgstr "起始号码"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_generate_units_wizard__sn_start
-msgid "First number of the SN range (inclusive)."
-msgstr "SN 号码范围的起始号码（含）。"
+msgid ""
+"First number of the SN range (inclusive). With no prefix this is the "
+"complete SN itself (e.g. 126120000001); its width is kept."
+msgstr "SN 号码范围的起始号码（含）。不填前缀时它就是完整 SN 本身（如 126120000001），位数保持不变。"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_generate_units_wizard__sn_end
@@ -5761,31 +5761,6 @@ msgstr "SN 号码的补零位数，例如 5 位渲染为 00001。"
 #: model:ir.model.fields,field_description:mes_core.field_mes_generate_units_wizard__range_unit_count
 msgid "Units to Generate"
 msgstr "待生成数量"
-
-#. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_generate_units_wizard__full_sn_start
-msgid "Start SN"
-msgstr "起始号段"
-
-#. module: mes_core
-#: model:ir.model.fields,help:mes_core.field_mes_generate_units_wizard__full_sn_start
-msgid ""
-"First complete SN of the range (e.g. 126120000001). Digits only, leading "
-"zeros are kept."
-msgstr "号段范围的起始完整 SN（如 126120000001）。仅数字，保留前导零。"
-
-#. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_generate_units_wizard__full_sn_end
-msgid "End SN"
-msgstr "结束号段"
-
-#. module: mes_core
-#: model:ir.model.fields,help:mes_core.field_mes_generate_units_wizard__full_sn_end
-msgid ""
-"Last complete SN of the range (inclusive). Must have the same number of "
-"digits as the start SN; the generated count equals end - start + 1 and is "
-"not limited by the order quantity."
-msgstr "号段范围的结束完整 SN（含）。须与起始 SN 位数相同；生成数量 = 结束 - 起始 + 1，不受工单数量限制。"
 
 #. module: mes_core
 #. odoo-python
@@ -5843,41 +5818,15 @@ msgstr "号码区间生成必须同时填写起始号码和结束号码。"
 #. odoo-python
 #: code:addons/mes_core/models/mrp_production.py:0
 #: code:addons/mes_core/wizard/mes_generate_units_wizard.py:0
-msgid "Both start and end SNs are required for full SN range generation."
-msgstr "完整号段生成必须同时填写起始 SN 和结束 SN。"
+msgid "Start and end numbers must contain digits only."
+msgstr "起始号码和结束号码只能包含数字。"
 
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mrp_production.py:0
 #: code:addons/mes_core/wizard/mes_generate_units_wizard.py:0
-msgid "Full SN range values must contain digits only."
-msgstr "完整号段的起止 SN 只能包含数字。"
-
-#. module: mes_core
-#. odoo-python
-#: code:addons/mes_core/models/mrp_production.py:0
-#: code:addons/mes_core/wizard/mes_generate_units_wizard.py:0
-msgid "Start SN and End SN must have the same number of digits."
-msgstr "起始 SN 与结束 SN 的位数必须相同。"
-
-#. module: mes_core
-#. odoo-python
-#: code:addons/mes_core/models/mrp_production.py:0
-#: code:addons/mes_core/wizard/mes_generate_units_wizard.py:0
-msgid "Full SN values cannot exceed 18 digits."
-msgstr "完整号段 SN 不能超过 18 位。"
-
-#. module: mes_core
-#. odoo-python
-#: code:addons/mes_core/wizard/mes_generate_units_wizard.py:0
-msgid "End SN cannot be lower than start SN."
-msgstr "结束 SN 不能小于起始 SN。"
-
-#. module: mes_core
-#. odoo-python
-#: code:addons/mes_core/models/mrp_production.py:0
-msgid "End SN %(end)s does not fit in %(padding)s digit(s)."
-msgstr "结束 SN %(end)s 超出 %(padding)s 位。"
+msgid "SN numbers cannot exceed 18 digits."
+msgstr "SN 号码不能超过 18 位。"
 
 #. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_generate_units_wizard__unit_type__pcba

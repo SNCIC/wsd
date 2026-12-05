@@ -43,15 +43,18 @@ class MesGenerateUnitsWizard(models.TransientModel):
         default='auto',
         required=True,
         help='Auto continues the sequential numbering of already generated units. '
-             'Range generates an explicit start-end number range (e.g. 001-100) '
-             'independent of the order quantity.',
+             'Range generates an explicit start-end number range independent of '
+             'the order quantity: with a prefix, SNs are prefix + zero-padded '
+             'number; with the prefix left empty, the start and end numbers are '
+             'the complete SNs (e.g. 126120000001-126120000012).',
     )
-    sn_start = fields.Integer(
+    sn_start = fields.Char(
         string='Start Number',
-        default=1,
-        help='First number of the SN range (inclusive).',
+        default='1',
+        help='First number of the SN range (inclusive). With no prefix this is '
+             'the complete SN itself (e.g. 126120000001); its width is kept.',
     )
-    sn_end = fields.Integer(
+    sn_end = fields.Char(
         string='End Number',
         help='Last number of the SN range (inclusive). The generated unit count '
              'equals end - start + 1 and is not limited by the order quantity.',
@@ -79,18 +82,23 @@ class MesGenerateUnitsWizard(models.TransientModel):
     )
     prefix = fields.Char(
         string='SN Prefix (Optional)',
-        help='Leave empty to use the default MO-based SN prefix.',
+        help='Range mode: leave empty to use the start and end numbers as the '
+             'complete SNs. Auto mode: leave empty to use the default MO-based '
+             'SN prefix.',
     )
 
     @api.depends('sn_mode', 'sn_start', 'sn_end')
     def _compute_range_unit_count(self):
         for wizard in self:
+            start = (wizard.sn_start or '').strip()
+            end = (wizard.sn_end or '').strip()
             if (
                 wizard.sn_mode == 'range'
-                and wizard.sn_start >= 1
-                and wizard.sn_end >= wizard.sn_start
+                and start.isdigit()
+                and end.isdigit()
+                and int(end) >= int(start) >= 1
             ):
-                wizard.range_unit_count = wizard.sn_end - wizard.sn_start + 1
+                wizard.range_unit_count = int(end) - int(start) + 1
             else:
                 wizard.range_unit_count = 0
 
@@ -111,21 +119,30 @@ class MesGenerateUnitsWizard(models.TransientModel):
                 'SN number ranges are only supported for single-unit types '
                 '(PCBA / Finished Goods), not Lot / Flow Cards.'
             ))
-        if self.sn_start < 1:
+        start = (self.sn_start or '').strip()
+        end = (self.sn_end or '').strip()
+        if not start or not end:
+            raise UserError(_('Both start and end numbers are required for SN range generation.'))
+        if not start.isdigit() or not end.isdigit():
+            raise UserError(_('Start and end numbers must contain digits only.'))
+        if len(start) > 18 or len(end) > 18:
+            raise UserError(_('SN numbers cannot exceed 18 digits.'))
+        if int(start) < 1:
             raise UserError(_('Start number must be at least 1.'))
-        if self.sn_end < self.sn_start:
+        if int(end) < int(start):
             raise UserError(_('End number cannot be lower than start number.'))
-        if not 1 <= self.sn_padding <= 10:
-            raise UserError(_('SN number padding must be between 1 and 10 digits.'))
-        if self.sn_end > 10 ** self.sn_padding - 1:
-            raise UserError(_(
-                'End number %(end)s does not fit in %(padding)s digit(s): '
-                'the largest representable number is %(max)s. '
-                'Increase the SN number padding.',
-                end=self.sn_end,
-                padding=self.sn_padding,
-                max=10 ** self.sn_padding - 1,
-            ))
+        if (self.prefix or '').strip():
+            if not 1 <= self.sn_padding <= 10:
+                raise UserError(_('SN number padding must be between 1 and 10 digits.'))
+            if int(end) > 10 ** self.sn_padding - 1:
+                raise UserError(_(
+                    'End number %(end)s does not fit in %(padding)s digit(s): '
+                    'the largest representable number is %(max)s. '
+                    'Increase the SN number padding.',
+                    end=int(end),
+                    padding=self.sn_padding,
+                    max=10 ** self.sn_padding - 1,
+                ))
 
     def action_generate(self):
         self.ensure_one()
@@ -139,8 +156,8 @@ class MesGenerateUnitsWizard(models.TransientModel):
             units = self.mo_id.action_generate_mes_units(
                 unit_type=self.unit_type,
                 prefix=(self.prefix or '').strip() or None,
-                sn_start=self.sn_start,
-                sn_end=self.sn_end,
+                sn_start=self.sn_start.strip(),
+                sn_end=self.sn_end.strip(),
                 sn_padding=self.sn_padding,
             )
         else:
