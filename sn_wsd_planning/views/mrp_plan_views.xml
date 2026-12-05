@@ -6,6 +6,12 @@
         <field name="arch" type="xml">
             <list string="Plan Orders" create="false" delete="false" edit="false"
                   default_order="run_id desc, product_id, id">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm"
+                            class="btn-primary"/>
+                    <button name="action_release" type="object" string="Release Plan"/>
+                    <button name="action_close" type="object" string="Close"/>
+                </header>
                 <field name="run_name" string="Run Number"/>
                 <field name="state" widget="badge"
                        decoration-info="state == 'draft'"

@@ -1,3 +1,5 @@
+from collections import defaultdict
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Command
@@ -346,45 +348,78 @@ class SnMrpPlan(models.Model):
         self.write({'state': 'confirmed'})
 
     def action_release(self):
-        released = self.env['sn.mrp.plan']
-        for plan in self:
-            if plan.state not in ('draft', 'confirmed'):
-                continue
-            if plan.confirm_qty <= 0:
-                continue
-            release = getattr(plan, '_release_%s' % plan.release_type, None)
-            if not release:
-                raise UserError(_(
-                    'Releasing plan order %(plan)s as %(type)s is not available yet.',
-                    plan=plan.name, type=plan.release_type))
+        plans = self.filtered(
+            lambda plan: plan.state in ('draft', 'confirmed') and plan.confirm_qty > 0)
+        if not plans:
+            return True
+        plans._release_purchase_requisitions()
+        plans._release_purchase_orders()
+        for plan in plans.filtered(
+                lambda plan: plan.release_type in ('production', 'subcontract')):
+            release = getattr(plan, '_release_%s' % plan.release_type)
             release()
-            plan.state = 'released'
-            released |= plan
+        plans._release_intercompanies()
+        plans.write({'state': 'released'})
         return True
 
     def action_close(self):
         self.write({'state': 'closed'})
 
-    def _release_purchase_requisition(self):
-        self.ensure_one()
-        request = self.env['purchase.request'].sudo().create({
-            'requested_by': self.planner_id.id or self.env.uid,
-            'company_id': self.company_id.id,
-            'origin': self.name,
-            'line_ids': [Command.create(self._purchase_line_vals())],
-        })
-        self.sudo().purchase_request_ids = [Command.link(request.id)]
+    def _release_purchase_requisitions(self):
+        """One request per company and planner, one line per material."""
+        plans = self.filtered(lambda plan: plan.release_type == 'purchase_requisition')
+        groups = defaultdict(lambda: self.env['sn.mrp.plan'])
+        for plan in plans:
+            groups[(plan.company_id.id, plan.planner_id.id or self.env.uid)] |= plan
+        for (company_id, user_id), group in groups.items():
+            request = self.env['purchase.request'].sudo().create({
+                'requested_by': user_id,
+                'company_id': company_id,
+                'origin': ', '.join(group.mapped('name')),
+                'line_ids': [
+                    Command.create(vals) for vals in group._merged_purchase_line_vals()
+                ],
+            })
+            group.sudo().purchase_request_ids = [Command.link(request.id)]
 
-    def _release_purchase_order(self):
-        self.ensure_one()
-        supplier = self._get_supplier()
-        order = self.env['purchase.order'].sudo().create({
-            'partner_id': supplier.id,
-            'company_id': self.company_id.id,
-            'origin': self.name,
-            'order_line': [Command.create(self._purchase_line_vals(order=True))],
-        })
-        self.sudo().purchase_order_ids = [Command.link(order.id)]
+    def _release_purchase_orders(self):
+        """One request for quotation per company and vendor, one line per material."""
+        plans = self.filtered(lambda plan: plan.release_type == 'purchase_order')
+        groups = defaultdict(lambda: self.env['sn.mrp.plan'])
+        for plan in plans:
+            groups[(plan.company_id.id, plan._get_supplier().id)] |= plan
+        for (company_id, supplier_id), group in groups.items():
+            order = self.env['purchase.order'].sudo().create({
+                'partner_id': supplier_id,
+                'company_id': company_id,
+                'origin': ', '.join(group.mapped('name')),
+                'order_line': [
+                    Command.create(vals) for vals in group._merged_purchase_line_vals(order=True)
+                ],
+            })
+            group.sudo().purchase_order_ids = [Command.link(order.id)]
+
+    def _merged_purchase_line_vals(self, order=False):
+        """Merge the plans of the same product into one purchasing line."""
+        merged = {}
+        for plan in self:
+            date = plan.plan_finish_date or plan.demand_date or fields.Date.today()
+            values = merged.get(plan.product_id.id)
+            if not values:
+                merged[plan.product_id.id] = {
+                    'plan': plan,
+                    'qty': plan.confirm_qty,
+                    'date': date,
+                }
+            else:
+                values['qty'] += plan.confirm_qty
+                if date and (not values['date'] or date < values['date']):
+                    values['date'] = date
+        return [
+            values['plan']._purchase_line_vals(
+                order=order, qty=values['qty'], date=values['date'])
+            for values in merged.values()
+        ]
 
     def _release_production(self):
         self.ensure_one()
@@ -447,13 +482,51 @@ class SnMrpPlan(models.Model):
         production = self.env['mrp.production'].sudo().create(vals)
         self.sudo().production_ids = [Command.link(production.id)]
 
-    def _release_intercompany(self):
-        """Sell the supply to the counterpart company under the agreement.
+    def _release_intercompanies(self):
+        """One inter-company sale order per buyer, one line per material.
 
-        The plan is computed in the supplying company: the inter-company sale
-        order confirmed here is turned into the matching purchase order of the
-        buying company by the trade agreement of sn_wsd_inter_company.
+        The plan is computed in the supplying company: the confirmed sale order
+        is turned into the purchase order of the buying company by the trade
+        agreement of sn_wsd_inter_company.
         """
+        plans = self.filtered(lambda plan: plan.release_type == 'intercompany')
+        groups = defaultdict(lambda: self.env['sn.mrp.plan'])
+        for plan in plans:
+            agreement, buyer = plan._intercompany_target()
+            groups[(plan.company_id.id, agreement.id, buyer.id)] |= plan
+        for (company_id, agreement_id, buyer_id), group in groups.items():
+            agreement = self.env['sn.intercompany.agreement'].sudo().browse(agreement_id)
+            buyer = self.env['res.company'].browse(buyer_id)
+            lines = {}
+            dates = []
+            for plan in group:
+                price = plan.product_id.lst_price or plan.product_id.standard_price
+                if hasattr(agreement, '_price_for'):
+                    price = agreement._price_for(plan.product_id, price, buyer)
+                values = lines.get(plan.product_id.id)
+                if not values:
+                    lines[plan.product_id.id] = {
+                        'product_id': plan.product_id.id,
+                        'product_uom_qty': plan.confirm_qty,
+                        'price_unit': price,
+                    }
+                else:
+                    values['product_uom_qty'] += plan.confirm_qty
+                if plan.plan_finish_date or plan.demand_date:
+                    dates.append(plan.plan_finish_date or plan.demand_date)
+            order = self.env['sale.order'].sudo().with_company(
+                self.env['res.company'].browse(company_id)).with_context(
+                    sn_skip_zero_price_check=True).create({
+                        'partner_id': buyer.partner_id.id,
+                        'date_order': fields.Datetime.now(),
+                        'commitment_date': fields.Datetime.to_datetime(
+                            min(dates) if dates else fields.Date.today()),
+                        'order_line': [Command.create(vals) for vals in lines.values()],
+                    })
+            order.action_confirm()
+            group.sudo().intercompany_order_ids = [Command.link(order.id)]
+
+    def _intercompany_target(self):
         self.ensure_one()
         company = self.company_id
         agreement = self.env['sn.intercompany.agreement'].sudo().search([
@@ -467,46 +540,30 @@ class SnMrpPlan(models.Model):
                 'No running inter-company agreement sells from %(company)s to '
                 'another company.', company=company.name))
         buyer = agreement.company_b_id if agreement.company_a_id == company else agreement.company_a_id
-        partner = buyer.partner_id
-        if not partner:
+        if not buyer.partner_id:
             raise UserError(_('Company %(company)s has no partner.', company=buyer.name))
-        price = self.product_id.lst_price or self.product_id.standard_price
-        if hasattr(agreement, '_price_for'):
-            price = agreement._price_for(self.product_id, price, buyer)
-        order = self.env['sale.order'].sudo().with_company(company).with_context(
-            sn_skip_zero_price_check=True).create({
-                'partner_id': partner.id,
-                'date_order': fields.Datetime.now(),
-                'commitment_date': fields.Datetime.to_datetime(
-                    self.plan_finish_date or self.demand_date or fields.Date.today()),
-                'order_line': [Command.create({
-                    'product_id': self.product_id.id,
-                    'product_uom_qty': self.confirm_qty,
-                    'price_unit': price,
-                })],
-            })
-        order.action_confirm()
-        self.sudo().intercompany_order_ids = [Command.link(order.id)]
+        return agreement, buyer
 
-    def _purchase_line_vals(self, order=False):
+    def _purchase_line_vals(self, order=False, qty=None, date=None):
         self.ensure_one()
+        quantity = qty if qty is not None else self.confirm_qty
+        date = date or self.plan_finish_date or self.demand_date or fields.Date.today()
         supplier = self._get_supplier()
         seller = self.product_id.with_company(self.company_id)._select_seller(
-            partner_id=supplier, quantity=self.confirm_qty)
+            partner_id=supplier, quantity=quantity)
         vals = {
             'product_id': self.product_id.id,
-            'product_qty': self.confirm_qty,
+            'product_qty': quantity,
             'product_uom_id': self.product_id.uom_id.id,
             'name': self.product_id.display_name,
         }
         if order:
             vals.update({
                 'price_unit': seller.price if seller else self.product_id.standard_price,
-                'date_planned': fields.Datetime.to_datetime(
-                    self.plan_finish_date or self.demand_date or fields.Date.today()),
+                'date_planned': fields.Datetime.to_datetime(date),
             })
         else:
-            vals['date_required'] = self.demand_date or fields.Date.today()
+            vals['date_required'] = date
         return vals
 
     def _get_supplier(self):

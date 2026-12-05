@@ -969,6 +969,7 @@ msgstr "清除的在制行"
 #: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_wsd_carton_pallet_binding_log__event_type__close
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_run_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_list
 msgid "Close"
 msgstr "关闭"
 
@@ -1189,6 +1190,7 @@ msgstr "基于最近批次计算"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_mrp_substitute_wizard_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_wsd_batch_pass_wizard_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_list
 msgid "Confirm"
 msgstr "确认"
 
@@ -10192,6 +10194,7 @@ msgstr "补货运算"
 
 #. module: sn_wsd_planning
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_list
 msgid "Release Plan"
 msgstr "投放"
 
