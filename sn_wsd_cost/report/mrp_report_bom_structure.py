@@ -35,6 +35,18 @@ class ReportMrpReportBomStructure(models.AbstractModel):
         doc['has_cost_info'] = self._has_cost_info(doc)
         return doc
 
+    FINANCE_GROUPS = (
+        "account.group_account_invoice",
+        "account.group_account_user",
+        "account.group_account_manager",
+    )
+
+    @api.model
+    def _is_finance_user(self):
+        """Only the finance team reads prices and costs on a bill."""
+        user = self.env.user
+        return any(user.has_group(group) for group in self.FINANCE_GROUPS)
+
     @api.model
     def _has_cost_info(self, data):
         """Whether the price and purchase date columns carry a value.
@@ -43,6 +55,8 @@ class ReportMrpReportBomStructure(models.AbstractModel):
         when that price comes from the vendor pricelist instead of a purchase
         order: only the purchase date stays empty in that case.
         """
+        if not self._is_finance_user():
+            return False
         if data.get('sn_unit_cost'):
             return True
         return any(
