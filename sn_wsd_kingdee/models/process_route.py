@@ -399,6 +399,36 @@ class MesRoute(models.Model):
             return windows.pop()
         return today, open_end
 
+    def _kingdee_create_missing_operations(self, client):
+        """Create in the account the operations its routes do not know yet.
+
+        A line whose operation is unknown to the account keeps its description but
+        loses its 作业: the master data has to exist before the route is saved.
+        """
+        codes = {node.code for node in self.node_ids if node.code}
+        if not codes:
+            return
+        known = set()
+        for row in client.iter_bill_query(
+                OPERATION_FORM_ID, "FNumber",
+                filter_string="FNumber in (%s)" % ",".join(
+                    "'%s'" % code.replace("'", "''") for code in codes),
+                page_size=200):
+            known.add((row.get("FNumber") or "").strip())
+        for node in self.node_ids:
+            if not node.code or node.code in known:
+                continue
+            template = node.template_id
+            if not template:
+                continue
+            try:
+                template.action_kingdee_save()
+            except Exception as error:  # noqa: BLE001 - the route still gets its report
+                self._kingdee_notify(_("Kingdee"), _(
+                    "The operation %(name)s could not be created in Kingdee: %(error)s") % {
+                        "name": template.display_name, "error": error})
+        return
+
     def _kingdee_save_record(self):
         """Un-audit an audited route before saving it again.
 
@@ -589,6 +619,7 @@ class MesRoute(models.Model):
                                 number = "RT%06d" % next_number[route.company_id.id]
                     payload = route._kingdee_payload(
                         client, number=number, header=header)
+                    route._kingdee_create_missing_operations(client)
                     client.save(ROUTE_FORM_ID, payload, res_record=route)
                     # The account approves a route only once it is submitted, so the
                     # push leaves it submitted rather than as a draft nobody sees.

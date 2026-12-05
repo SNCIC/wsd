@@ -280,5 +280,8 @@ msgstr "单价的来源：采购订单、供应商价目表或物料标准成本
 
 
 #. module: sn_wsd_cost
+#. odoo-javascript
+#: code:addons/sn_wsd_cost/static/src/components/bom_overview_table/mrp_bom_overview_table.xml:0
+#: code:addons/sn_wsd_cost/static/src/components/bom_overview_line/mrp_bom_overview_line.xml:0
 msgid "Loss Rate (%)"
 msgstr "损耗率 (%)"
