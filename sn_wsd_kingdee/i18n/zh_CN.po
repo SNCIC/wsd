@@ -5108,3 +5108,15 @@ msgstr "流程"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__rating_ids
 msgid "Ratings"
 msgstr "评价"
+
+#. module: sn_wsd_kingdee
+msgid "Saved and submitted to Kingdee."
+msgstr "已保存并提交到金蝶。"
+
+#. module: sn_wsd_kingdee
+msgid "Route %s must be audited in Kingdee before it is activated here."
+msgstr "路线 %s 需在金蝶审核后才能在此启用。"
+
+#. module: sn_wsd_kingdee
+msgid "the route is submitted in the account: withdraw it in Kingdee before pushing"
+msgstr "该路线在金蝶已提交：请先在金蝶撤回，再回写"
