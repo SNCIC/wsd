@@ -284,7 +284,7 @@
     <menuitem id="menu_sn_planning_demand"
               name="Replenishment Demand"
               parent="menu_sn_planning_root"
-              action="action_sn_replenishment_demand_refresh"
+              action="action_sn_replenishment_demand"
               sequence="2"/>
     <menuitem id="menu_sn_planning_run"
               name="Replenishment Runs"

@@ -173,6 +173,10 @@ class SnReplenishmentDemand(models.Model):
         return True
 
     @api.model
+    def _cron_refresh_demands(self):
+        self._refresh_demands()
+
+    @api.model
     def action_refresh_demands(self):
         """Menu entry point: refresh every shortage, then open the split list."""
         self._refresh_demands()
