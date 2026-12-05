@@ -885,7 +885,9 @@ def phase_work_reports(env, state):
             continue
         workcenter_id = (row['legacy_workcenter_id']
                          or (node.workcenter_ids[:1].id
-                             if node.workcenter_ids else False))
+                             if node.workcenter_ids else False)
+                         or (production.workorder_ids[:1].workcenter_id.id
+                             if production.workorder_ids else False))
         if not workcenter_id:
             state.count('work_reports', 'no_workcenter')
             continue
@@ -1261,6 +1263,30 @@ def phase_equipment(env, state):
 # ----------------------------------------------------------------------------
 # runner
 # ----------------------------------------------------------------------------
+def phase_repair_units(env, state):
+    """Point the migrated units at the route and node their MO really walks.
+
+    A unit created before its MO route existed sits on the (empty) standard
+    route with no current node. Once the MO route carries nodes, the unit takes
+    it and the node of its latest station pass, so the open WIP shows where the
+    board stands.
+    """
+    Unit = env['mes.unit']
+    units = Unit.search([('current_node_id', '=', False)])
+    for unit in units:
+        route = unit.mo_id.mes_route_id
+        if not route or not route.node_ids:
+            continue
+        last = unit.pass_log_ids.sorted(
+            key=lambda log: (log.pass_time or fields.Datetime.now(), log.id))[-1:]
+        node = last.node_id if last else route.node_ids[:1]
+        if not APPLY:
+            state.count('repair_units', 'would_update')
+            continue
+        unit.write({'route_id': route.id, 'current_node_id': node.id})
+        state.count('repair_units', 'updated')
+
+
 PHASE_FUNCTIONS = {
     'operations': phase_operations,
     'routes': phase_routes,
@@ -1269,6 +1295,7 @@ PHASE_FUNCTIONS = {
     'defect_codes': phase_defect_codes,
     'units': phase_units,
     'pass_logs': phase_pass_logs,
+    'repair_units': phase_repair_units,
     'work_reports': phase_work_reports,
     'repairs': phase_repairs,
     'inspections': phase_inspections,
