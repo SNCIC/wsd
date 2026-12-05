@@ -10,13 +10,15 @@ class MrpProduction(models.Model):
     mes_order_type = fields.Selection(
         selection=[
             ('production', 'Production Order'),
+            ('stock', 'Stock Production Order'),
             ('rework', 'Rework Order'),
         ],
         string='Production Order Type',
         default='production',
         required=True,
         index=True,
-        help='Classifies the Manufacturing Order as a normal production order or a rework order.',
+        help='Classifies the Manufacturing Order as a normal production order, a make-to-stock '
+             'replenishment order or a rework order.',
     )
 
     material_specification = fields.Char(

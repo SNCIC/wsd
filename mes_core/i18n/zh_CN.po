@@ -857,9 +857,9 @@ msgstr "驱动此制造订单车间执行的 DAG 工艺路线。"
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mrp_production__mes_order_type
 msgid ""
-"Classifies the Manufacturing Order as a normal production order or a rework "
-"order."
-msgstr "标识该制造订单是正常生产订单还是返工订单。"
+"Classifies the Manufacturing Order as a normal production order, a make-to-"
+"stock replenishment order or a rework order."
+msgstr "标识该制造订单是正常生产订单、备货补货订单还是返工订单。"
 
 #. module: mes_core
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_operation_template_view_search
@@ -3250,6 +3250,11 @@ msgstr "生产班组"
 #: model:ir.model.fields.selection,name:mes_core.selection__mrp_production__mes_order_type__production
 msgid "Production Order"
 msgstr "生产订单"
+
+#. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__mrp_production__mes_order_type__stock
+msgid "Stock Production Order"
+msgstr "备货生产"
 
 #. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__mrp_production__mes_order_type__rework
