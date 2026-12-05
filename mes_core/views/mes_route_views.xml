@@ -89,7 +89,7 @@
                                     <field name="track_mode" readonly="is_locked"/>
                                     <field name="report_mode" readonly="is_locked"/>
                                     <field name="gate_policy" invisible="track_mode != 'batch_report'" readonly="is_locked"/>
-                                    <field name="workcenter_ids" widget="many2many_tags" readonly="is_locked" optional="hide"/>
+                                    <field name="workcenter_ids" widget="many2many_tags" readonly="is_locked" optional="show"/>
                                     <field name="is_panel_split" readonly="is_locked"/>
                                     <field name="min_stay_minutes" readonly="is_locked"/>
                                     <field name="max_rework_count" readonly="is_locked"/>
