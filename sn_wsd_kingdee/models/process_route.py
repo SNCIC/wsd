@@ -119,9 +119,11 @@ class MesRoute(models.Model):
     _kingdee_inbound_only = False
 
     kingdee_material_code = fields.Char(
-        string="Material Code", compute="_compute_kingdee_material")
+        string="Material Code", compute="_compute_kingdee_material",
+        search="_search_kingdee_material_code")
     kingdee_material_name = fields.Char(
-        string="Material Name", compute="_compute_kingdee_material")
+        string="Material Name", compute="_compute_kingdee_material",
+        search="_search_kingdee_material_name")
     kingdee_material_count = fields.Integer(
         string="Materials", compute="_compute_kingdee_material")
     kingdee_material_spec = fields.Char(
