@@ -35,9 +35,56 @@ msgid "Delete Image"
 msgstr "删除图片"
 
 #. module: sn_wsd_base
+#. odoo-javascript
+#: code:addons/sn_wsd_base/static/src/js/image_viewer/image_viewer_dialog.js:0
+msgid "Download"
+msgstr "下载"
+
+#. module: sn_wsd_base
+#. odoo-javascript
+#: code:addons/sn_wsd_base/static/src/js/image_viewer/image_viewer_field.js:0
+msgid "Field serving the full size image opened in the viewer."
+msgstr "查看器中打开的原图字段。"
+
+#. module: sn_wsd_base
+#. odoo-javascript
+#: code:addons/sn_wsd_base/static/src/js/image_viewer/image_viewer_field.js:0
+msgid "Image"
+msgstr "图片"
+
+#. module: sn_wsd_base
+#: model_terms:ir.ui.view,arch_db:sn_wsd_base.view_product_template_list_image
+msgid "Image"
+msgstr "图片"
+
+#. module: sn_wsd_base
+#. odoo-javascript
+#: code:addons/sn_wsd_base/static/src/js/image_viewer/image_viewer_field.js:0
+msgid "Image Viewer"
+msgstr "图片查看器"
+
+#. module: sn_wsd_base
 #: model_terms:ir.ui.view,arch_db:sn_wsd_base.stock_location_search_view_hierarchical
 msgid "Locations"
 msgstr "位置"
+
+#. module: sn_wsd_base
+#. odoo-javascript
+#: code:addons/sn_wsd_base/static/src/js/image_viewer/image_viewer_dialog.js:0
+msgid "Reset"
+msgstr "还原"
+
+#. module: sn_wsd_base
+#. odoo-javascript
+#: code:addons/sn_wsd_base/static/src/js/image_viewer/image_viewer_dialog.js:0
+msgid "Rotate left"
+msgstr "向左旋转"
+
+#. module: sn_wsd_base
+#. odoo-javascript
+#: code:addons/sn_wsd_base/static/src/js/image_viewer/image_viewer_dialog.js:0
+msgid "Rotate right"
+msgstr "向右旋转"
 
 #. module: sn_wsd_base
 #: model:ir.model.fields,field_description:sn_wsd_base.field_stock_location__sn_storage_area_id
@@ -61,6 +108,24 @@ msgstr ""
 "取自身）。"
 
 #. module: sn_wsd_base
+#. odoo-javascript
+#: code:addons/sn_wsd_base/static/src/js/image_viewer/image_viewer_field.js:0
+msgid "Viewer image"
+msgstr "查看器图片"
+
+#. module: sn_wsd_base
 #: model_terms:ir.ui.view,arch_db:sn_wsd_base.stock_location_search_view_hierarchical
 msgid "Warehouses"
 msgstr "仓库"
+
+#. module: sn_wsd_base
+#. odoo-javascript
+#: code:addons/sn_wsd_base/static/src/js/image_viewer/image_viewer_dialog.js:0
+msgid "Zoom in"
+msgstr "放大"
+
+#. module: sn_wsd_base
+#. odoo-javascript
+#: code:addons/sn_wsd_base/static/src/js/image_viewer/image_viewer_dialog.js:0
+msgid "Zoom out"
+msgstr "缩小"

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Product picture opens the full size viewer on click. The official
+         product template form is shared by the template and variant forms. -->
+    <record id="view_product_form_image_viewer" model="ir.ui.view">
+        <field name="name">product.template.form.image.viewer</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='image_1920']" position="attributes">
+                <attribute name="widget">image_viewer</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Optional thumbnail column on the product list: toggled from the list
+         header gear menu, visible by default. -->
+    <record id="view_product_template_list_image" model="ir.ui.view">
+        <field name="name">product.template.list.image</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_tree_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/field[@name='name']" position="before">
+                <field name="image_128" string="Image" widget="image_viewer"
+                       options="{'size': [40, 40], 'img_class': 'object-fit-contain',
+                                 'viewer_image': 'image_1920'}"
+                       optional="show" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
