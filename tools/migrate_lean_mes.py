@@ -506,7 +506,7 @@ def phase_teams(env, state):
             'member_ids': [(0, 0, {
                 'employee_id': member['employee_id'],
                 'weight': (float(member['performance_ratio'] or 0.0) * (1.0 if percent else 100.0)),
-                'role': 'leader' if member['is_leader'] else 'member',
+                'role': 'leader' if member['is_leader'] else 'operator',
             }) for member in team_members],
             'leader_id': leader['employee_id'] if leader else False,
         })
