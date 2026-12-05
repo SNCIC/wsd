@@ -24,8 +24,12 @@ Environment:
     ROUTE_NODES_COMPANY         comma separated company ids, default: every
                                 company bound to an account
     ROUTE_NODES_CHUNK           route numbers per account query, default 40
-    ROUTE_NODES_ACTIVATE        "1" also restores the active state of the
-                                audited routes that the migration left in draft
+    ROUTE_NODES_ACTIVATE        "1" also activates the routes the account has
+                                audited (FDocumentStatus C, not disabled) and
+                                that are still in draft: the migration left them
+                                draft because a route without nodes cannot be
+                                activated. Routes the account keeps in another
+                                state stay draft.
     ROUTE_NODES_INCLUDE_DISABLED "1" also fills the routes disabled in the account
 
 Run it with the Odoo shell, dry run first:
@@ -93,6 +97,19 @@ def read_account_routes(client, codes):
     return headers, entries
 
 
+def read_account_headers(client, codes):
+    """Header rows of the account routes of ``codes``."""
+    filter_string = kingdee_filter(codes)
+    headers = {}
+    for row in client.iter_bill_query(
+            ROUTE_FORM_ID, HEADER_FIELDS, filter_string=filter_string,
+            page_size=max(len(codes) + 1, 50)):
+        number = (row.get("FNumber") or "").strip()
+        if number:
+            headers[number] = row
+    return headers
+
+
 def run(env):
     print("route nodes from Kingdee: %s" % ("APPLY" if APPLY else "DRY RUN"))
     company_ids = [cid for cid in
@@ -104,7 +121,8 @@ def run(env):
         companies = env["res.company"].search([("active", "=", True)])
 
     totals = {"routes": 0, "filled": 0, "nodes": 0, "missing": 0,
-              "skipped": 0, "failed": 0, "operations": 0}
+              "skipped": 0, "failed": 0, "operations": 0,
+              "activated": 0, "activate_failed": 0}
     mismatches = []
 
     for company in companies:
@@ -186,9 +204,6 @@ def run(env):
                         # must not enter the push queue: nothing is sent back.
                         route.with_context(sn_kingdee_syncing=True).write({
                             "kingdee_dirty": False})
-                        if ACTIVATE and route.state != "active" \
-                                and (header.get("FDocumentStatus") or "") == AUDITED_STATUS:
-                            route.action_activate()
                 except Exception as error:  # noqa: BLE001 - one route must not stop the rest
                     totals["failed"] += 1
                     print("   %s: %s" % (code, error))
@@ -201,9 +216,18 @@ def run(env):
                 env.cr.commit()
             print("   %s: %s/%s route(s) handled" % (company.name, handled, len(routes)))
 
-        # Report the routes that already had nodes but disagree with the account:
-        # read only, they are left for a human decision.
-        for chunk in chunks(with_nodes, CHUNK):
+        # The routes with nodes: restore the audited ones and report the node
+        # count that disagrees with the account. A route the repair has just
+        # filled is part of this search.
+        node_routes = Route.search([
+            ("company_id", "=", company.id),
+            ("is_mo_override", "=", False),
+            ("node_ids", "!=", False),
+            ("state", "!=", "obsolete"),
+            ("code", "!=", False),
+        ], order="code, id")
+        activated = 0
+        for chunk in chunks(node_routes, CHUNK):
             codes = [route.code.strip() for route in chunk if route.code]
             if not codes:
                 continue
@@ -217,11 +241,34 @@ def run(env):
                 if lines and len(route.node_ids) != len(lines):
                     mismatches.append((company.name, code,
                                        len(route.node_ids), len(lines)))
+                if not (APPLY and ACTIVATE) or route.state == "active":
+                    continue
+                if (header.get("FForbidStatus") or "") == FORBIDDEN_STATUS:
+                    continue
+                if (header.get("FDocumentStatus") or "") != AUDITED_STATUS:
+                    continue
+                try:
+                    with env.cr.savepoint():
+                        route.action_activate()
+                        route.with_context(sn_kingdee_syncing=True).write({
+                            "kingdee_dirty": False})
+                except Exception as error:  # noqa: BLE001 - one route must not stop the rest
+                    totals["activate_failed"] += 1
+                    print("   activate %s: %s" % (code, error))
+                    continue
+                totals["activated"] += 1
+                activated += 1
+            if APPLY and ACTIVATE:
+                env.cr.commit()
+        if ACTIVATE:
+            print("   %s: %s route(s) activated" % (company.name, activated))
 
     print()
     print("routes read: %(routes)s, filled: %(filled)s, nodes: %(nodes)s, "
           "missing in account: %(missing)s, skipped: %(skipped)s, "
-          "failed: %(failed)s, operations created: %(operations)s" % totals)
+          "failed: %(failed)s, operations created: %(operations)s, "
+          "activated: %(activated)s, activation failed: %(activate_failed)s"
+          % totals)
     if mismatches:
         print("routes whose node count differs from the account (untouched): %s"
               % len(mismatches))
