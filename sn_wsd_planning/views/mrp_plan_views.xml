@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sn_mrp_plan_list" model="ir.ui.view">
+        <field name="name">sn.mrp.plan.list</field>
+        <field name="model">sn.mrp.plan</field>
+        <field name="arch" type="xml">
+            <list string="Plan Orders" create="false" delete="false" edit="false"
+                  default_order="run_id desc, product_id, id">
+                <field name="run_name" string="Run Number"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state in ('confirmed', 'released')"
+                       decoration-muted="state == 'closed'"/>
+                <field name="release_type" widget="badge"
+                       decoration-info="release_type == 'purchase_requisition'"
+                       decoration-warning="release_type in ('production', 'subcontract')"/>
+                <field name="name" string="Plan Number"/>
+                <field name="product_id"/>
+                <field name="material_specification"/>
+                <field name="product_uom_id" groups="uom.group_uom"/>
+                <field name="demand_qty"/>
+                <field name="order_qty"/>
+                <field name="confirm_qty"/>
+                <field name="demand_date"/>
+                <field name="sale_order_id"/>
+                <field name="customer_id" optional="show"/>
+                <field name="production_id" optional="hide"/>
+                <field name="supply_type" optional="hide"/>
+                <field name="plan_start_date" optional="hide"/>
+                <field name="plan_finish_date" optional="hide"/>
+                <field name="bom_id" optional="hide"/>
+                <field name="planner_id" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_sn_mrp_plan_search" model="ir.ui.view">
+        <field name="name">sn.mrp.plan.search</field>
+        <field name="model">sn.mrp.plan</field>
+        <field name="arch" type="xml">
+            <search string="Plan Orders">
+                <field name="run_name" string="Run Number"/>
+                <field name="name" string="Plan Number"/>
+                <field name="product_id"/>
+                <field name="sale_order_id"/>
+                <field name="customer_id"/>
+                <field name="production_id"/>
+                <separator/>
+                <filter name="filter_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="filter_confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="filter_released" string="Released to Supply" domain="[('state', '=', 'released')]"/>
+                <separator/>
+                <filter name="filter_purchase" string="Purchase"
+                        domain="[('release_type', 'in', ['purchase_requisition', 'purchase_order'])]"/>
+                <filter name="filter_production" string="Production"
+                        domain="[('release_type', 'in', ['production'])]"/>
+                <filter name="filter_subcontract" string="Subcontract"
+                        domain="[('release_type', '=', 'subcontract')]"/>
+                <group>
+                    <filter name="group_run" string="Run" context="{'group_by': 'run_id'}"/>
+                    <filter name="group_product" string="Product" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_customer" string="Customer" context="{'group_by': 'customer_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_release" string="Release Type" context="{'group_by': 'release_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_sn_mrp_plan_form" model="ir.ui.view">
+        <field name="name">sn.mrp.plan.form</field>
+        <field name="model">sn.mrp.plan</field>
+        <field name="arch" type="xml">
+            <form create="false" duplicate="false">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_release" type="object" string="Release Plan"
+                            class="btn-primary" invisible="state not in ('draft', 'confirmed')"/>
+                    <button name="action_close" type="object" string="Close"
+                            invisible="state == 'closed'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,confirmed,released,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" type="object"
+                                name="action_view_purchase_requests"
+                                icon="fa-file-text-o" invisible="not purchase_request_count">
+                            <field name="purchase_request_count" widget="statinfo" string="Requisitions"/>
+                        </button>
+                        <button class="oe_stat_button" type="object"
+                                name="action_view_purchase_orders"
+                                icon="fa-shopping-cart" invisible="not purchase_order_count">
+                            <field name="purchase_order_count" widget="statinfo" string="Purchase Orders"/>
+                        </button>
+                        <button class="oe_stat_button" type="object"
+                                name="action_view_productions"
+                                icon="fa-cogs" invisible="not production_count">
+                            <field name="production_count" widget="statinfo" string="Production Orders"/>
+                        </button>
+                        <button class="oe_stat_button" type="object"
+                                name="action_view_intercompany_orders"
+                                icon="fa-exchange" invisible="not intercompany_order_count">
+                            <field name="intercompany_order_count" widget="statinfo" string="Intercompany Orders"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                        <h3 class="text-muted">
+                            <field name="run_name" readonly="1"/> ·
+                            <field name="product_id" readonly="1"/>
+                        </h3>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="product_id" readonly="1"/>
+                            <field name="material_specification" readonly="1"/>
+                            <field name="product_uom_id" readonly="1" groups="uom.group_uom"/>
+                            <field name="bom_id" readonly="1" invisible="not bom_id"/>
+                            <field name="demand_type" readonly="1"/>
+                            <field name="sale_order_id" readonly="1"/>
+                            <field name="sale_line_id" readonly="1" invisible="not sale_line_id"/>
+                            <field name="customer_id" readonly="1" invisible="not customer_id"/>
+                            <field name="production_id" readonly="1" invisible="not production_id"/>
+                            <field name="orderpoint_id" readonly="1" invisible="not orderpoint_id"/>
+                        </group>
+                        <group>
+                            <field name="demand_qty" readonly="1"/>
+                            <field name="order_qty" readonly="1"/>
+                            <field name="confirm_qty"/>
+                            <field name="demand_date" readonly="1"/>
+                            <field name="plan_start_date" readonly="1"/>
+                            <field name="plan_finish_date" readonly="1"/>
+                            <field name="supply_type" readonly="1"/>
+                            <field name="release_type" readonly="1"/>
+                            <field name="supplier_id" readonly="1" invisible="supply_type != 'purchase'"/>
+                            <field name="planner_id"/>
+                            <field name="workshop_id" readonly="1" invisible="not workshop_id"/>
+                            <field name="subcontractor_id" readonly="1" invisible="supply_type != 'subcontract'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="data_source"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Components" name="components">
+                            <field name="line_ids" readonly="0">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="product_id"/>
+                                    <field name="product_uom_id" groups="uom.group_uom"/>
+                                    <field name="std_qty"/>
+                                    <field name="plan_qty"/>
+                                    <field name="must_qty"/>
+                                    <field name="scrap_rate"/>
+                                    <field name="dosage_type"/>
+                                    <field name="location_id"/>
+                                    <field name="offset_days"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Released Documents" name="documents">
+                            <group>
+                                <field name="purchase_request_ids" widget="many2many_tags"
+                                       invisible="not purchase_request_ids"/>
+                                <field name="purchase_order_ids" widget="many2many_tags"
+                                       invisible="not purchase_order_ids"/>
+                                <field name="production_ids" widget="many2many_tags"
+                                       invisible="not production_ids"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_sn_mrp_plan" model="ir.actions.act_window">
+        <field name="name">Plan Orders</field>
+        <field name="res_model">sn.mrp.plan</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_sn_mrp_plan_list"/>
+        <field name="search_view_id" ref="view_sn_mrp_plan_search"/>
+        <field name="context">{'create': False}</field>
+    </record>
+
+    <record id="view_sn_mrp_run_list" model="ir.ui.view">
+        <field name="name">sn.mrp.run.list</field>
+        <field name="model">sn.mrp.run</field>
+        <field name="arch" type="xml">
+            <list string="Replenishment Runs" create="false" delete="false">
+                <field name="name" string="Run Number"/>
+                <field name="date"/>
+                <field name="user_id"/>
+                <field name="plan_count"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_sn_mrp_run_form" model="ir.ui.view">
+        <field name="name">sn.mrp.run.form</field>
+        <field name="model">sn.mrp.run</field>
+        <field name="arch" type="xml">
+            <form create="false">
+                <header>
+                    <button name="action_close" type="object" string="Close"
+                            invisible="state == 'closed'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="done,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date"/>
+                            <field name="user_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="plan_count"/>
+                            <field name="note"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Plan Orders">
+                            <field name="plan_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="product_id"/>
+                                    <field name="demand_qty"/>
+                                    <field name="confirm_qty"/>
+                                    <field name="release_type"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_sn_mrp_run" model="ir.actions.act_window">
+        <field name="name">Replenishment Runs</field>
+        <field name="res_model">sn.mrp.run</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_sn_mrp_run_list"/>
+        <field name="context">{'create': False}</field>
+    </record>
+
+    <record id="action_sn_mrp_compute" model="ir.actions.act_window">
+        <field name="name">Replenishment Calculation</field>
+        <field name="res_model">sn.mrp.compute.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_sn_planning_root"
+              name="Planning"
+              web_icon="sn_wsd_planning,static/description/icon.png"
+              sequence="46"/>
+    <menuitem id="menu_sn_planning_plan"
+              name="Plan Orders"
+              parent="menu_sn_planning_root"
+              action="action_sn_mrp_plan"
+              sequence="1"/>
+    <menuitem id="menu_sn_planning_demand"
+              name="Replenishment Demand"
+              parent="menu_sn_planning_root"
+              action="action_sn_replenishment_demand_refresh"
+              sequence="2"/>
+    <menuitem id="menu_sn_planning_run"
+              name="Replenishment Runs"
+              parent="menu_sn_planning_root"
+              action="action_sn_mrp_run"
+              sequence="3"/>
+    <menuitem id="menu_sn_planning_compute"
+              name="Run Calculation"
+              parent="menu_sn_planning_root"
+              action="action_sn_mrp_compute"
+              sequence="4"/>
+    <menuitem id="menu_sn_planning_replenish"
+              name="Replenishment"
+              parent="menu_sn_planning_root"
+              action="stock.action_orderpoint_replenish"
+              sequence="5"/>
+</odoo>

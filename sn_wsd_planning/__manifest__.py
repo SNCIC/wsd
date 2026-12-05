@@ -1,0 +1,32 @@
+# Part of Odoo. See LICENSE file for full copyright and licensing details.
+
+{
+    'name': 'Planning',
+    'version': '19.0.1.0.0',
+    'category': 'Inventory/Inventory',
+    'summary': 'Replenishment demand, plan orders and their release to purchase, '
+               'production, subcontracting and inter-company',
+    'depends': [
+        'mes_core',
+        'sn_wsd_bom',
+        'sn_wsd_purchase',
+        'sn_wsd_inter_company',
+        'purchase_request',
+        'purchase_stock',
+        'sale_stock',
+        'mrp',
+        'stock',
+    ],
+    'data': [
+        'security/ir.model.access.csv',
+        'data/mrp_plan_sequences.xml',
+        'views/replenishment_demand_views.xml',
+        'views/stock_orderpoint_views.xml',
+        'views/stock_move_demand_views.xml',
+        'views/mrp_plan_views.xml',
+        'wizard/mrp_compute_wizard_views.xml',
+    ],
+    'application': True,
+    'author': 'WSD',
+    'license': 'LGPL-3',
+}

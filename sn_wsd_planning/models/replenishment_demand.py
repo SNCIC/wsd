@@ -1,0 +1,294 @@
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
+
+from odoo.fields import Command
+
+
+class SnReplenishmentDemand(models.Model):
+    """One demand document of a shortage, one row per sale line or production.
+
+    The replenishment report aggregates a product and a location, so a
+    material needed by several orders shows as a single quantity and purchasing
+    cannot tell which order the material is bought for. This model splits that
+    quantity by demand document and allocates the quantity to order over the
+    documents, earliest required date first.
+    """
+
+    _name = 'sn.replenishment.demand'
+    _description = 'Replenishment Demand'
+    _order = 'product_id, required_date, id'
+    _check_company_auto = True
+
+    company_id = fields.Many2one(
+        comodel_name='res.company',
+        string='Company',
+        required=True,
+        default=lambda self: self.env.company,
+        index=True,
+    )
+    product_id = fields.Many2one(
+        comodel_name='product.product',
+        string='Product',
+        required=True,
+        ondelete='cascade',
+        index=True,
+    )
+    product_tmpl_id = fields.Many2one(
+        related='product_id.product_tmpl_id',
+        store=True,
+        index=True,
+    )
+    material_specification = fields.Char(
+        related='product_id.material_specification',
+        string='Material Specification',
+    )
+    product_uom_id = fields.Many2one(
+        related='product_id.uom_id',
+        string='Unit',
+    )
+    location_id = fields.Many2one(
+        comodel_name='stock.location',
+        string='Location',
+        required=True,
+        ondelete='cascade',
+    )
+    warehouse_id = fields.Many2one(
+        related='location_id.warehouse_id',
+        store=True,
+    )
+    orderpoint_id = fields.Many2one(
+        comodel_name='stock.warehouse.orderpoint',
+        string='Replenishment Rule',
+        ondelete='cascade',
+        index=True,
+    )
+    source_type = fields.Selection(
+        selection=[
+            ('sale', 'Sales Order'),
+            ('production', 'Production Order'),
+            ('other', 'Other Demand'),
+        ],
+        string='Demand Type',
+        required=True,
+    )
+    sale_order_id = fields.Many2one(
+        comodel_name='sale.order',
+        string='Sales Order',
+        ondelete='set null',
+    )
+    sale_line_id = fields.Many2one(
+        comodel_name='sale.order.line',
+        string='Sales Order Line',
+        ondelete='set null',
+    )
+    partner_id = fields.Many2one(
+        comodel_name='res.partner',
+        string='Customer',
+        ondelete='set null',
+    )
+    contract_number = fields.Char(
+        string='Contract',
+        help='Contract number of the sale order, the order number when the '
+             'order carries no contract.',
+    )
+    supply_order_number = fields.Char(string='Supply Order Number')
+    asset_number = fields.Char(string='Asset Number')
+    production_id = fields.Many2one(
+        comodel_name='mrp.production',
+        string='Production Order',
+        ondelete='set null',
+    )
+    required_date = fields.Date(
+        string='Required Date',
+        help='Date the demand needs the material, read on the sale order line '
+             'or on the production plan.',
+    )
+    plan_date = fields.Date(
+        string='Plan Date',
+        help='Earliest daily plan day of the production order.',
+    )
+    demand_qty = fields.Float(
+        string='Demand Quantity',
+        digits='Product Unit',
+    )
+    ordered_qty = fields.Float(
+        string='Ordered Quantity',
+        digits='Product Unit',
+        help='Quantity already ordered for this demand by a request or a '
+             'purchase order generated from this row.',
+    )
+    suggested_qty = fields.Float(
+        string='Suggested Quantity',
+        digits='Product Unit',
+        help='Part of the quantity to order allocated to this demand: the '
+             'quantity to order is shared over the demands, earliest required '
+             'date first.',
+    )
+    on_hand = fields.Float(
+        string='On Hand',
+        digits='Product Unit',
+    )
+    forecast = fields.Float(
+        string='Forecast',
+        digits='Product Unit',
+    )
+    risk_level = fields.Selection(
+        selection=[
+            ('none', 'No Risk'),
+            ('warning', 'At Risk'),
+            ('critical', 'Stockout Imminent'),
+        ],
+        string='Stockout Risk',
+    )
+    stoppage_date = fields.Date(string='Stockout Date')
+    move_ids = fields.Many2many(
+        comodel_name='stock.move',
+        relation='sn_replenishment_demand_move_rel',
+        column1='demand_id',
+        column2='move_id',
+        string='Stock Moves',
+        readonly=True,
+    )
+
+    @api.model
+    def _refresh_demands(self):
+        """Rebuild the split rows of every shortage that is not snoozed."""
+        Demands = self.sudo()
+        Orderpoint = self.env['stock.warehouse.orderpoint'].sudo()
+        # The replenishment report only creates the rules of the products that
+        # must be reordered; build them first so the split covers the same
+        # shortages as the aggregated page.
+        Orderpoint._get_orderpoint_action()
+        Demands.search([]).unlink()
+        today = fields.Date.context_today(self)
+        orderpoints = Orderpoint.search([
+            ('qty_to_order', '>', 0),
+            '|', ('snoozed_until', '=', False), ('snoozed_until', '<=', today),
+        ])
+        vals_list = []
+        for orderpoint in orderpoints:
+            vals_list.extend(orderpoint._sn_demand_row_vals())
+        if vals_list:
+            Demands.create(vals_list)
+        return True
+
+    @api.model
+    def action_refresh_demands(self):
+        """Menu entry point: refresh every shortage, then open the split list."""
+        self._refresh_demands()
+        action = self.env['ir.actions.actions']._for_xml_id(
+            'sn_wsd_planning.action_sn_replenishment_demand')
+        action['context'] = dict(self.env.context, create=False)
+        return action
+
+    def action_sn_open_orderpoint(self):
+        """Open the replenishment rule of the demand, where the order is placed."""
+        self.ensure_one()
+        action = self.env['ir.actions.actions']._for_xml_id(
+            'stock.action_orderpoint_replenish')
+        action['domain'] = [('id', '=', self.orderpoint_id.id)]
+        action['context'] = dict(self.env.context, create=False)
+        return action
+
+    def action_sn_replenish_row(self):
+        """Order the quantity allocated to this demand only.
+
+        The replenishment rule orders for the product, not for a document: the
+        quantity is forced to the share of this demand, the order is launched,
+        and the source of the demand is handed to the procurement so the
+        generated request or order line carries this sale order or production
+        order and no other.
+        """
+        self.ensure_one()
+        orderpoint = self.orderpoint_id
+        qty = self.suggested_qty or 0.0
+        if not orderpoint:
+            raise UserError(_('The replenishment rule of this demand no longer exists.'))
+        if qty <= 0:
+            raise UserError(_('This demand has nothing left to order.'))
+        source = {
+            'sale_ids': self.sale_order_id.ids,
+            'mo_ids': self.production_id.ids,
+            'required_date': self.required_date,
+            'contracts': self.contract_number or '',
+            'customers': self.partner_id.name or '',
+            'supply_numbers': self.supply_order_number or '',
+            'asset_numbers': self.asset_number or '',
+        }
+        orderpoint = orderpoint.with_context(sn_demand_source_override=source)
+        try:
+            orderpoint.write({'qty_to_order_manual': qty})
+            orderpoint.action_replenish()
+        finally:
+            # The orderpoint method clears the manual quantity on success; a
+            # failed procurement must not leave the forced quantity behind.
+            if orderpoint.exists() and orderpoint.qty_to_order_manual:
+                orderpoint.qty_to_order_manual = 0.0
+        return self.env['sn.replenishment.demand'].action_refresh_demands()
+
+    def _sn_merged_source(self):
+        """Demand snapshot of a selection, merged into one procurement."""
+        def joined(values):
+            return ', '.join(dict.fromkeys(value for value in values if value))
+        dates = [date for date in self.mapped('required_date') if date]
+        return {
+            'sale_ids': self.sale_order_id.ids,
+            'mo_ids': self.production_id.ids,
+            'required_date': min(dates) if dates else False,
+            'contracts': joined(self.mapped('contract_number')),
+            'customers': joined(self.partner_id.mapped('name')),
+            'supply_numbers': joined(self.mapped('supply_order_number')),
+            'asset_numbers': joined(self.mapped('asset_number')),
+        }
+
+    def action_sn_order_selected(self):
+        """Order the selected rows, document by document.
+
+        Rows of the same replenishment rule are ordered in one procurement:
+        the rule orders for the product, so the quantities are summed and the
+        sources of the selected rows are handed over together.
+        """
+        rows = self.filtered(lambda row: row.suggested_qty > 0)
+        if not rows:
+            raise UserError(_('Select at least one demand with a quantity to order.'))
+        for orderpoint in rows.orderpoint_id:
+            selected = rows.filtered(lambda row, op=orderpoint: row.orderpoint_id == op)
+            qty = sum(selected.mapped('suggested_qty'))
+            if qty <= 0:
+                continue
+            source = selected._sn_merged_source()
+            targeted = orderpoint.with_context(sn_demand_source_override=source)
+            try:
+                targeted.write({'qty_to_order_manual': qty})
+                targeted.action_replenish()
+            finally:
+                if targeted.exists() and targeted.qty_to_order_manual:
+                    targeted.qty_to_order_manual = 0.0
+        return self.env['sn.replenishment.demand'].action_refresh_demands()
+
+    def action_sn_order_to_max_selected(self):
+        """Order up to the maximum of the rules of the selected rows."""
+        orderpoints = self.orderpoint_id
+        if not orderpoints:
+            raise UserError(_('Select at least one demand.'))
+        orderpoints.action_replenish(force_to_max=True)
+        return self.env['sn.replenishment.demand'].action_refresh_demands()
+
+    def action_sn_snooze_selected(self):
+        """Snooze the rules of the selected rows."""
+        orderpoints = self.orderpoint_id
+        if not orderpoints:
+            raise UserError(_('Select at least one demand.'))
+        action = self.env['ir.actions.actions']._for_xml_id(
+            'stock.action_orderpoint_snooze')
+        action['context'] = dict(self.env.context, default_orderpoint_ids=orderpoints.ids)
+        return action
+
+    def action_sn_open_moves(self):
+        """Open the pending moves of the demand."""
+        self.ensure_one()
+        action = self.env['ir.actions.actions']._for_xml_id(
+            'sn_wsd_planning.action_sn_demand_stock_move')
+        action['domain'] = [('id', 'in', self.move_ids.ids)]
+        action['context'] = dict(self.env.context, create=False)
+        return action

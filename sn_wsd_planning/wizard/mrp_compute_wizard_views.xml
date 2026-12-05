@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sn_mrp_compute_wizard_form" model="ir.ui.view">
+        <field name="name">sn.mrp.compute.wizard.form</field>
+        <field name="model">sn.mrp.compute.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Replenishment Calculation">
+                <group>
+                    <field name="company_id" groups="base.group_multi_company"/>
+                    <field name="sale_order_ids" widget="many2many_tags"
+                           placeholder="Every shortage of the company"/>
+                </group>
+                <footer>
+                    <button name="action_compute" type="object" string="Run Calculation"
+                            class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_warehouse_orderpoint_tree_editable_material_spec" model="ir.ui.view">
+        <field name="name">stock.warehouse.orderpoint.list.material.spec</field>
+        <field name="model">stock.warehouse.orderpoint</field>
+        <field name="inherit_id" ref="stock.view_warehouse_orderpoint_tree_editable"/>
+        <field name="arch" type="xml">
+            <field name="product_id" position="after">
+                <field name="material_specification" optional="show"/>
+            </field>
+            <field name="active" position="before">
+                <header>
+                    <button name="%(action_sn_replenishment_demand_refresh)d"
+                            type="action" string="Split by Demand"/>
+                </header>
+            </field>
+            <!-- The quantity to order hides the documents behind it: show the
+                 sale orders, contracts and customers of the pending demand so
+                 the purchasing clerk knows what the material is bought for. -->
+            <field name="qty_forecast" position="after">
+                <button name="action_sn_open_demand" type="object" icon="fa-list"
+                        title="Demand Details" invisible="not sn_demand_qty"/>
+                <button name="action_sn_open_demand_split" type="object" icon="fa-columns"
+                        title="Split by Demand" invisible="not sn_demand_qty"/>
+                <field name="sn_demand_sale_orders" optional="show" width="140"/>
+                <field name="sn_demand_contracts" optional="show" width="120"/>
+                <field name="sn_demand_customers" optional="show" width="120"/>
+                <field name="sn_demand_mos" optional="hide" width="120"/>
+                <field name="sn_source_count" optional="hide"/>
+                <field name="sn_demand_qty" optional="hide"/>
+            </field>
+            <field name="deadline_date" position="after">
+                <field name="sn_required_date" optional="show"/>
+                <field name="sn_planned_date" optional="hide"/>
+                <field name="sn_stoppage_date" optional="show"
+                       decoration-danger="sn_stoppage_date and sn_stoppage_date &lt;= current_date"/>
+                <field name="sn_stoppage_qty" optional="hide"/>
+                <field name="sn_risk_level" widget="badge" optional="show"
+                       decoration-danger="sn_risk_level == 'critical'"
+                       decoration-warning="sn_risk_level == 'warning'"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- Search filters of the demand traceability: the replenishment report is
+         shared with purchasing, who filters the shortages by sale order,
+         contract or customer instead of scrolling the whole list. -->
+    <record id="stock_reorder_report_search_sn_demand" model="ir.ui.view">
+        <field name="name">stock.warehouse.orderpoint.reorder.search.sn.demand</field>
+        <field name="model">stock.warehouse.orderpoint</field>
+        <field name="inherit_id" ref="stock.stock_reorder_report_search"/>
+        <field name="arch" type="xml">
+            <field name="effective_route_id" position="after">
+                <field name="sn_demand_sale_orders"/>
+                <field name="sn_demand_contracts"/>
+                <field name="sn_demand_customers"/>
+            </field>
+            <filter name="filter_to_reorder" position="after">
+                <filter name="filter_sn_stockout" string="Stockout Risk"
+                        domain="[('sn_stoppage_date', '!=', False)]"/>
+                <filter name="filter_sn_sales_demand" string="Has Sales Demand"
+                        domain="[('sn_has_sale_demand', '=', True)]"/>
+                <filter name="filter_sn_no_source" string="No Demand Source"
+                        domain="[('sn_source_count', '=', 0)]"/>
+            </filter>
+        </field>
+    </record>
+</odoo>
