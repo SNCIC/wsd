@@ -202,9 +202,9 @@ class SnMrpPlan(models.Model):
     released_qty = fields.Float(
         string='Released Quantity',
         digits='Product Unit',
-        compute='_compute_released_qty',
-        help='Quantity already covered by the request, purchase, production or '
-             'inter-company documents released from this plan order.',
+        readonly=True,
+        copy=False,
+        help='Quantity already released by this plan order.',
     )
     demand_date = fields.Date(string='Demand Date')
     plan_start_date = fields.Date(string='Suggested Start Date')
@@ -321,57 +321,6 @@ class SnMrpPlan(models.Model):
     purchase_order_count = fields.Integer(compute='_compute_document_counts')
     production_count = fields.Integer(compute='_compute_document_counts')
 
-    @api.depends('purchase_request_ids', 'purchase_order_ids', 'production_ids',
-                 'intercompany_order_ids')
-    def _compute_document_counts(self):
-        for plan in self:
-            plan.purchase_request_count = len(plan.purchase_request_ids)
-            plan.purchase_order_count = len(plan.purchase_order_ids)
-            plan.production_count = len(plan.production_ids)
-            plan.intercompany_order_count = len(plan.intercompany_order_ids)
-
-    def action_view_purchase_requests(self):
-        self.ensure_one()
-        action = self.env['ir.actions.actions']._for_xml_id(
-            'purchase_request.purchase_request_form_action')
-        action['domain'] = [('id', 'in', self.purchase_request_ids.ids)]
-        return action
-
-    def action_view_purchase_orders(self):
-        self.ensure_one()
-        action = self.env['ir.actions.actions']._for_xml_id('purchase.purchase_rfq')
-        action['domain'] = [('id', 'in', self.purchase_order_ids.ids)]
-        return action
-
-    def action_view_productions(self):
-        self.ensure_one()
-        action = self.env['ir.actions.actions']._for_xml_id('mrp.mrp_production_action')
-        action['domain'] = [('id', 'in', self.production_ids.ids)]
-        return action
-
-    def action_view_intercompany_orders(self):
-        self.ensure_one()
-        action = self.env['ir.actions.actions']._for_xml_id('sale.action_orders')
-        action['domain'] = [('id', 'in', self.intercompany_order_ids.ids)]
-        return action
-
-    @api.depends('purchase_request_ids', 'purchase_order_ids', 'production_ids',
-                 'intercompany_order_ids', 'product_id', 'product_uom_id')
-    def _compute_released_qty(self):
-        for plan in self:
-            qty = 0.0
-            for line in plan.purchase_request_ids.line_ids:
-                if line.product_id == plan.product_id:
-                    qty += line.product_qty
-            for line in plan.purchase_order_ids.order_line:
-                if line.product_id == plan.product_id:
-                    qty += line.product_qty
-            qty += sum(plan.production_ids.mapped('product_qty'))
-            for line in plan.intercompany_order_ids.order_line:
-                if line.product_id == plan.product_id:
-                    qty += line.product_uom_qty
-            plan.released_qty = qty
-
     def _release_qty(self):
         self.ensure_one()
         remaining = max(self.confirm_qty - self.released_qty, 0.0)
@@ -405,6 +354,7 @@ class SnMrpPlan(models.Model):
             and plan._release_qty() > 0)
         if not plans:
             return True
+        quantities = {plan.id: plan._release_qty() for plan in plans}
         plans._release_purchase_requisitions()
         plans._release_purchase_orders()
         for plan in plans.filtered(
@@ -413,7 +363,8 @@ class SnMrpPlan(models.Model):
             release()
         plans._release_intercompanies()
         for plan in plans:
-            if plan._release_qty() <= 0:
+            plan.released_qty += quantities[plan.id]
+            if plan.released_qty >= plan.confirm_qty - 0.0001:
                 plan.state = 'released'
             elif plan.released_qty > 0:
                 plan.state = 'partial'
