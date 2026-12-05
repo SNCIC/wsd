@@ -31,6 +31,16 @@
         </xpath>
 
         <!-- The top-level product is not a component line: no fraction. -->
+        <xpath expr="//th[@name='th_mrp_bom_qty']" position="inside">
+            <span class="small text-muted">(Loss %)</span>
+        </xpath>
+
+        <xpath expr="//td[@name='td_mrp_bom_qty']" position="inside">
+            <span t-if="data.get('loss_rate')" class="small text-muted">
+                (<t t-esc="data['loss_rate']" t-options='{"widget": "float", "precision": 2}'/>%)
+            </span>
+        </xpath>
+
         <xpath expr="//td[@name='td_mrp_bom_qty']" position="before">
             <td class="text-end"/>
             <td class="text-end"/>
@@ -58,6 +68,12 @@
 
         <xpath expr="//td[hasclass('text-end')][not(@t-if)][not(@name)]" position="attributes">
             <attribute name="name">td_mrp_bom_qty_line</attribute>
+        </xpath>
+
+        <xpath expr="//td[@name='td_mrp_bom_qty_line']" position="inside">
+            <span t-if="l.get('loss_rate')" class="small text-muted">
+                (<t t-esc="l['loss_rate']" t-options='{"widget": "float", "precision": 2}'/>%)
+            </span>
         </xpath>
 
         <xpath expr="//td[@name='td_mrp_bom_qty_line']" position="before">

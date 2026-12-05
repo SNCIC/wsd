@@ -70,6 +70,7 @@ class ReportMrpReportBomStructure(models.AbstractModel):
         res['product_code'] = bom_line.product_id.default_code or ''
         res['qty_numerator'] = bom_line.qty_numerator
         res['qty_denominator'] = bom_line.qty_denominator
+        res['loss_rate'] = getattr(bom_line, "loss_rate", 0.0) or 0.0
         return res
 
     @api.model
@@ -91,6 +92,7 @@ class ReportMrpReportBomStructure(models.AbstractModel):
             if position >= len(lines):
                 return position
             lines[position]['material_specification'] = component.get('material_specification', '')
+            lines[position]['loss_rate'] = component.get('loss_rate') or 0.0
             position += 1
             if component.get('components'):
                 position = self._set_line_specifications(lines, position, component)
