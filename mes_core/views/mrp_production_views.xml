@@ -12,12 +12,28 @@
                         class="btn-secondary"
                         invisible="not mes_route_id or state in ('draft', 'cancel')"/>
             </xpath>
+            <!-- "Scheduled Date" (安排的日期) → planned start; date_finished is the
+                 computed planned finish (start + BOM produce_delay), actual after done. -->
+            <xpath expr="//label[@name='scheduled_date']" position="attributes">
+                <attribute name="string">Planned Start</attribute>
+            </xpath>
+            <!-- Manually maintained planned finish next to the planned start. -->
+            <xpath expr="//div[@name='date_start']" position="after">
+                <field name="mes_planned_date_finished" readonly="state in ('done', 'cancel')"/>
+            </xpath>
             <field name="product_id" position="after">
                 <field name="material_specification" readonly="1"/>
             </field>
             <field name="user_id" position="after">
                 <field name="mes_order_type" readonly="state in ('done', 'cancel')"/>
             </field>
+            <!-- MES tracks output SNs via mes.unit; hide the native lot/serial block -->
+            <xpath expr="//label[@for='lot_producing_ids']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//label[@for='lot_producing_ids']/following-sibling::div[1]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button name="action_view_mes_units"
                         type="object"
@@ -27,6 +43,11 @@
                     <field name="mes_unit_count" widget="statinfo" string="MES Units"/>
                 </button>
             </xpath>
+            <!-- Components tab: enable multi-row selection + bulk delete on the
+                 embedded list (native x2many lists have no selectors). -->
+            <field name="move_raw_ids" position="attributes">
+                <attribute name="widget">x2many_multidelete</attribute>
+            </field>
             <xpath expr="//div[@name='bom_div']" position="after">
                 <field name="mes_applicable_route_ids" invisible="1"/>
                 <field name="mes_route_is_override" invisible="1"/>
@@ -46,6 +67,8 @@
                     <group>
                         <group>
                             <field name="mes_unit_count"/>
+                            <field name="mes_issued_sets_qty"/>
+                            <field name="mes_output_qty"/>
                             <field name="mes_done_unit_count"/>
                             <field name="mes_scrapped_unit_count"/>
                         </group>
@@ -75,6 +98,26 @@
             <field name="product_id" position="after">
                 <field name="mes_order_type" optional="show" decoration-info="mes_order_type == 'rework'"/>
                 <field name="material_specification" optional="show"/>
+            </field>
+            <field name="product_qty" position="attributes">
+                <!-- Distinguish the planned qty column from MES Output Qty -->
+                <attribute name="string">Planned Quantity</attribute>
+            </field>
+            <field name="product_qty" position="after">
+                <field name="mes_issued_sets_qty" optional="show"/>
+                <field name="mes_output_qty" optional="show"/>
+            </field>
+            <!-- Planned start (renamed) + manually maintained planned finish next to it.
+                 Native date_finished keeps its neutral "End" label: expected finish
+                 before completion, actual finish (stamped by button_mark_done) after. -->
+            <field name="date_start" position="attributes">
+                <attribute name="string">Planned Start</attribute>
+            </field>
+            <field name="date_start" position="after">
+                <field name="mes_planned_date_finished" optional="show"/>
+            </field>
+            <field name="date_finished" position="attributes">
+                <attribute name="optional">show</attribute>
             </field>
         </field>
     </record>

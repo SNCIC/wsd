@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mes_core.X2ManyMultiDelete">
+        <div t-if="canDeleteSelection" class="o_x2m_multidelete_bar d-flex justify-content-end mt-1 mb-1">
+            <button type="button" class="btn btn-sm btn-danger" t-on-click="() => this.deleteSelected()">
+                <t t-esc="deleteSelectedLabel"/>
+            </button>
+        </div>
+        <t t-call="web.X2ManyField"/>
+    </t>
+
+</templates>

@@ -1,5 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import math
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
@@ -10,13 +12,15 @@ class MrpProduction(models.Model):
     mes_order_type = fields.Selection(
         selection=[
             ('production', 'Production Order'),
+            ('stock', 'Stock Production Order'),
             ('rework', 'Rework Order'),
         ],
         string='Production Order Type',
         default='production',
         required=True,
         index=True,
-        help='Classifies the Manufacturing Order as a normal production order or a rework order.',
+        help='Classifies the Manufacturing Order as a normal production order, a make-to-stock '
+             'replenishment order or a rework order.',
     )
 
     material_specification = fields.Char(
@@ -59,10 +63,34 @@ class MrpProduction(models.Model):
         string='MES Scrapped Units',
         compute='_compute_mes_counts',
     )
+    mes_output_qty = fields.Float(
+        string='MES Output Quantity',
+        compute='_compute_mes_counts',
+        digits='Product Unit',
+        help='Sum of quantities of done MES units (passed output; scrapped, in-flight and panel units excluded).',
+    )
+    mes_planned_date_finished = fields.Datetime(
+        string='Planned Finish',
+        copy=False,
+        tracking=True,
+        help='Manually maintained planned finish datetime. Native date_finished only shifts '
+             'date_start by the BOM manufacturing lead time (quantity-blind) and becomes the '
+             'actual finish once the MO is done, so it cannot serve as the planned finish.',
+    )
     mes_sync_batch_ids = fields.One2many(
         'mes.erp.sync.batch',
         'mo_id',
         string='ERP Sync Batches',
+    )
+    mes_issued_sets_qty = fields.Float(
+        string='Issued Material Sets',
+        compute='_compute_mes_issued_sets_qty',
+        digits='Product Unit',
+        help='Product sets the raw materials actually issued to the shop floor can '
+             'build: per component, the done quantity of its supply picking moves '
+             'divided by the per-unit demand; the smallest component wins. Stays 0 '
+             'until the warehouse validates a component picking (two/three-step '
+             'manufacturing). Pure quantity ratio, no unit conversion.',
     )
 
     @api.depends('product_id', 'company_id')
@@ -133,26 +161,61 @@ class MrpProduction(models.Model):
                     vals['mes_route_id'] = default_route.id
         return super().create(vals_list)
 
+    @api.depends(
+        'product_qty',
+        'move_raw_ids.product_uom_qty',
+        'move_raw_ids.move_orig_ids.state',
+        'move_raw_ids.move_orig_ids.quantity',
+    )
+    def _compute_mes_issued_sets_qty(self):
+        """Sets of finished products the issued components can build (short-board).
+
+        Per component: the done quantity of its supply picking moves
+        (``move_orig_ids``, the two/three-step Pick Components picking) divided by
+        the per-unit demand gives the sets that component supports; the smallest
+        value over all components wins. A component with no supply moves counts
+        as 0 issued, so an MO whose picking has not been validated reads 0.
+        Pure quantity ratio: demand and supply moves are assumed to share the
+        product's unit (the account works in pieces), no UoM conversion.
+        """
+        for mo in self:
+            sets = None
+            for move in mo.move_raw_ids:
+                demand = move.product_uom_qty or 0.0
+                if demand <= 0.0:
+                    continue
+                issued = sum(
+                    orig.quantity or 0.0
+                    for orig in move.move_orig_ids.filtered(lambda m: m.state == 'done')
+                )
+                # epsilon floors float noise (e.g. 499.9999999 -> 500), never a real set
+                component_sets = math.floor(issued / demand * (mo.product_qty or 0.0) + 1e-6)
+                sets = component_sets if sets is None else min(sets, component_sets)
+            mo.mes_issued_sets_qty = sets if sets is not None else 0.0
+
     def _compute_mes_counts(self):
         unit_model = self.env['mes.unit']
         counts = unit_model._read_group(
             [('mo_id', 'in', self.ids), ('unit_type', '!=', 'panel')],
             ['mo_id', 'state'],
-            ['__count'],
+            ['__count', 'qty:sum'],
         )
         totals = {}
         dones = {}
         scraps = {}
-        for mo, state, count in counts:
+        outputs = {}
+        for mo, state, count, qty_sum in counts:
             totals[mo.id] = totals.get(mo.id, 0) + count
             if state == 'done':
                 dones[mo.id] = dones.get(mo.id, 0) + count
+                outputs[mo.id] = outputs.get(mo.id, 0.0) + (qty_sum or 0.0)
             elif state == 'scrapped':
                 scraps[mo.id] = scraps.get(mo.id, 0) + count
         for mo in self:
             mo.mes_unit_count = totals.get(mo.id, 0)
             mo.mes_done_unit_count = dones.get(mo.id, 0)
             mo.mes_scrapped_unit_count = scraps.get(mo.id, 0)
+            mo.mes_output_qty = outputs.get(mo.id, 0.0)
 
     def write(self, vals):
         if 'mes_route_id' in vals and not self.env.context.get('mes_allow_route_fork'):
@@ -472,12 +535,7 @@ class MrpProduction(models.Model):
         )
         if not no_block_nodes:
             return
-        done_units = self.env['mes.unit'].search([
-            ('mo_id', '=', self.id),
-            ('unit_type', '!=', 'panel'),
-            ('state', '=', 'done'),
-        ])
-        done_qty = sum(u.qty or 1.0 for u in done_units)
+        done_qty = self.mes_output_qty
         if not done_qty:
             return
         for node in no_block_nodes:
