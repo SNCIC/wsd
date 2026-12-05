@@ -639,6 +639,7 @@ msgstr "损耗率"
 
 #. module: sn_wsd_bom
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__loss_rate
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.report_mrp_bom_inherit_sn_wsd_bom
 msgid "Loss Rate (%)"
 msgstr "损耗率(%)"
 

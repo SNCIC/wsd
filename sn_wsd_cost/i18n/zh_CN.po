@@ -277,3 +277,8 @@ msgid ""
 "Where the unit price comes from: a purchase order, the vendor pricelist or "
 "the standard cost of the material."
 msgstr "单价的来源：采购订单、供应商价目表或物料标准成本。"
+
+
+#. module: sn_wsd_cost
+msgid "Loss Rate (%)"
+msgstr "损耗率 (%)"
