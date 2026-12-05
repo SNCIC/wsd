@@ -379,6 +379,20 @@ class SnMrpPlan(models.Model):
             return min(self.release_now_qty, remaining)
         return remaining
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        counters = {}
+        for vals in vals_list:
+            run_id = vals.get('run_id')
+            if not run_id:
+                continue
+            if run_id not in counters:
+                counters[run_id] = len(self.env['sn.mrp.run'].browse(run_id).plan_ids)
+            counters[run_id] += 1
+            vals['name'] = '%s-%02d' % (
+                self.env['sn.mrp.run'].browse(run_id).name, counters[run_id])
+        return super().create(vals_list)
+
     def action_confirm(self):
         for plan in self:
             if plan.confirm_qty <= 0:

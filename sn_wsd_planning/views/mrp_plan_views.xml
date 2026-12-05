@@ -12,7 +12,7 @@
                     <button name="action_release" type="object" string="Release Plan"/>
                     <button name="action_close" type="object" string="Close"/>
                 </header>
-                <field name="run_name" string="Run Number"/>
+                <field name="name" string="Plan Number"/>
                 <field name="state" widget="badge"
                        decoration-info="state == 'draft'"
                        decoration-success="state in ('confirmed', 'released')"
@@ -21,7 +21,6 @@
                 <field name="release_type" widget="badge"
                        decoration-info="release_type == 'purchase_requisition'"
                        decoration-warning="release_type in ('production', 'subcontract')"/>
-                <field name="name" string="Plan Number"/>
                 <field name="product_id"/>
                 <field name="material_specification"/>
                 <field name="product_uom_id" groups="uom.group_uom"/>
@@ -38,6 +37,7 @@
                 <field name="plan_finish_date" optional="hide"/>
                 <field name="bom_id" optional="hide"/>
                 <field name="planner_id" optional="hide"/>
+                <field name="run_name" optional="hide"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
             </list>
         </field>
@@ -49,7 +49,6 @@
         <field name="arch" type="xml">
             <search string="Plan Orders">
                 <field name="run_name" string="Run Number"/>
-                <field name="name" string="Plan Number"/>
                 <field name="product_id"/>
                 <field name="sale_order_id"/>
                 <field name="customer_id"/>
