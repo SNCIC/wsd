@@ -985,6 +985,7 @@ msgstr "完结本 T 面单（不产生库存收货）？其自身物料（先按
 #. module: sn_wsd_planning
 #: model:ir.model.fields.selection,name:sn_wsd_planning.selection__stock_package__x_wsd_pack_state__closed
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_search
+#: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_mrp_plan__state__closed
 msgid "Closed"
 msgstr "已关闭"
 
@@ -1196,6 +1197,7 @@ msgstr "确认"
 #: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_wsd_process_route__state__confirmed
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_wsd_process_route_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_search
+#: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_mrp_plan__state__confirmed
 msgid "Confirmed"
 msgstr "已确认"
 
@@ -10099,6 +10101,7 @@ msgstr "请购单"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__production_ids
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_form
 msgid "Production Orders"
 msgstr "生产订单"
 
