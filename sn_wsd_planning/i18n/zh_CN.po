@@ -5686,6 +5686,7 @@ msgstr "替代报废序列号"
 
 #. module: sn_wsd_planning
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_mrp_production_form_mes_orders
+#: model:ir.ui.menu,name:sn_wsd_planning.menu_sn_planning_replenish
 msgid "Replenishment"
 msgstr "补货建议"
 
@@ -9974,6 +9975,7 @@ msgstr "计划订单"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_run_form
 #: model:ir.actions.act_window,name:sn_wsd_planning.action_sn_mrp_plan
 #: model:ir.ui.menu,name:sn_wsd_planning.menu_sn_mrp_plan
+#: model:ir.ui.menu,name:sn_wsd_planning.menu_sn_planning_plan
 msgid "Plan Orders"
 msgstr "计划订单"
 
@@ -10161,12 +10163,14 @@ msgstr "采购"
 
 #. module: sn_wsd_planning
 #: model:ir.ui.menu,name:sn_wsd_planning.menu_sn_mrp_planning
+#: model:ir.ui.menu,name:sn_wsd_planning.menu_sn_planning_root
 msgid "Planning"
 msgstr "计划管理"
 
 #. module: sn_wsd_planning
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_compute_wizard_form
 #: model:ir.ui.menu,name:sn_wsd_planning.menu_sn_mrp_compute
+#: model:ir.ui.menu,name:sn_wsd_planning.menu_sn_planning_compute
 msgid "Run Calculation"
 msgstr "执行运算"
 
@@ -10191,6 +10195,7 @@ msgstr "已投放"
 #: model:ir.actions.act_window,name:sn_wsd_planning.action_sn_mrp_run
 #: model:ir.ui.menu,name:sn_wsd_planning.menu_sn_mrp_run
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_run_list
+#: model:ir.ui.menu,name:sn_wsd_planning.menu_sn_planning_run
 msgid "Replenishment Runs"
 msgstr "补货运算"
 
