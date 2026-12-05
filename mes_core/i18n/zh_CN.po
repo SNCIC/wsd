@@ -3105,9 +3105,17 @@ msgid "Please select at least one lot to merge into %s."
 msgstr "请至少选择一个要并入 %s 的批次。"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mrp_production_view_list_inherit_mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mrp_production__mes_planned_date_finished
 msgid "Planned Finish"
 msgstr "计划结束时间"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mrp_production__mes_planned_date_finished
+msgid ""
+"Manually maintained planned finish datetime. Native date_finished only shifts "
+"date_start by the BOM manufacturing lead time (quantity-blind) and becomes the "
+"actual finish once the MO is done, so it cannot serve as the planned finish."
+msgstr "手工维护的计划结束时间。原生结束时间仅由计划开始加 BOM 制造周期平移（不随数量变化），且完工后会被实际结束时间覆盖，无法承担计划结束语义。"
 
 #. module: mes_core
 #: model_terms:ir.ui.view,arch_db:mes_core.mrp_production_view_list_inherit_mes_core

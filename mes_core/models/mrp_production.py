@@ -65,6 +65,14 @@ class MrpProduction(models.Model):
         digits='Product Unit',
         help='Sum of quantities of done MES units (passed output; scrapped, in-flight and panel units excluded).',
     )
+    mes_planned_date_finished = fields.Datetime(
+        string='Planned Finish',
+        copy=False,
+        tracking=True,
+        help='Manually maintained planned finish datetime. Native date_finished only shifts '
+             'date_start by the BOM manufacturing lead time (quantity-blind) and becomes the '
+             'actual finish once the MO is done, so it cannot serve as the planned finish.',
+    )
     mes_sync_batch_ids = fields.One2many(
         'mes.erp.sync.batch',
         'mo_id',
