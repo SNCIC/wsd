@@ -18,6 +18,13 @@
             <field name="user_id" position="after">
                 <field name="mes_order_type" readonly="state in ('done', 'cancel')"/>
             </field>
+            <!-- MES tracks output SNs via mes.unit; hide the native lot/serial block -->
+            <xpath expr="//label[@for='lot_producing_ids']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//label[@for='lot_producing_ids']/following-sibling::div[1]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button name="action_view_mes_units"
                         type="object"
