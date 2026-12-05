@@ -182,6 +182,10 @@ def run(env):
                         Route._kingdee_route_rebuild(
                             route, lines, operations, sync_values,
                             route.name or account_name)
+                        # What was written is what the account holds, so the route
+                        # must not enter the push queue: nothing is sent back.
+                        route.with_context(sn_kingdee_syncing=True).write({
+                            "kingdee_dirty": False})
                         if ACTIVATE and route.state != "active" \
                                 and (header.get("FDocumentStatus") or "") == AUDITED_STATUS:
                             route.action_activate()
