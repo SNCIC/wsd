@@ -5,6 +5,7 @@
     <menuitem id="menu_eip_root"
               name="EIP"
               sequence="70"
+              web_icon="sn_wsd_eip,static/description/icon.png"
               groups="group_eip_user"/>
 
     <!-- Group 0: production-data serving, gateway-facing ledgers
