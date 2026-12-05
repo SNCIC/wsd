@@ -124,6 +124,8 @@ class MesRoute(models.Model):
         string="Material Name", compute="_compute_kingdee_material")
     kingdee_material_count = fields.Integer(
         string="Materials", compute="_compute_kingdee_material")
+    kingdee_material_spec = fields.Char(
+        string="Specification", compute="_compute_kingdee_material")
 
     @api.depends("product_ids.default_code", "product_ids.name")
     def _compute_kingdee_material(self):
@@ -134,9 +136,12 @@ class MesRoute(models.Model):
                 product = products[0]
                 route.kingdee_material_code = product.default_code or ""
                 route.kingdee_material_name = product.name or ""
+                route.kingdee_material_spec = getattr(
+                    product, "material_specification", "") or ""
             else:
                 route.kingdee_material_code = False
                 route.kingdee_material_name = False
+                route.kingdee_material_spec = False
 
     x_flow_text = fields.Char(
         string="Flow", compute="_compute_x_flow_text",

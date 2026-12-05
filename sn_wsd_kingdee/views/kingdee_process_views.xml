@@ -138,6 +138,7 @@
             <xpath expr="//list/field[@name='code']" position="after">
                 <field name="kingdee_material_code" optional="show"/>
                 <field name="kingdee_material_name" optional="show"/>
+                <field name="kingdee_material_spec" optional="show"/>
                 <field name="kingdee_material_count" optional="hide"/>
                 <field name="kingdee_sync_state" optional="show"/>
                 <field name="kingdee_dirty" optional="hide"/>

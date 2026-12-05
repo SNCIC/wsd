@@ -1720,6 +1720,7 @@ msgstr "金蝶云星空服务地址，必须以 /k3cloud/ 结尾。"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_last_sync_at
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_process_route__kingdee_last_sync_at
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_operation__kingdee_last_sync_at
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__kingdee_last_sync_at
 msgid "Kingdee Last Sync"
 msgstr "金蝶最后同步"
 
@@ -1771,6 +1772,7 @@ msgstr "金蝶日志"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_master_id
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_process_route__kingdee_master_id
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_operation__kingdee_master_id
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__kingdee_master_id
 msgid "Kingdee Master ID"
 msgstr "金蝶内码"
 
@@ -1819,6 +1821,7 @@ msgstr "金蝶物料属性"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_sync_message
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_process_route__kingdee_sync_message
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_operation__kingdee_sync_message
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__kingdee_sync_message
 msgid "Kingdee Message"
 msgstr "金蝶消息"
 
@@ -1846,6 +1849,7 @@ msgstr "金蝶消息"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_name
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_process_route__kingdee_name
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_operation__kingdee_name
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__kingdee_name
 msgid "Kingdee Name"
 msgstr "金蝶名称"
 
@@ -1873,6 +1877,7 @@ msgstr "金蝶名称"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_number
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_process_route__kingdee_number
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_operation__kingdee_number
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__kingdee_number
 msgid "Kingdee Number"
 msgstr "金蝶编码"
 
@@ -4690,6 +4695,7 @@ msgstr "在金蝶中反禁用"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_template__kingdee_forbidden
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_process_route__kingdee_forbidden
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_operation__kingdee_forbidden
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__kingdee_forbidden
 msgid "Disabled in Kingdee"
 msgstr "金蝶已禁用"
 
@@ -5024,6 +5030,7 @@ msgstr "物料名称"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_process_route__x_material_spec
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__kingdee_material_spec
 msgid "Specification"
 msgstr "规格型号"
 
@@ -5087,3 +5094,9 @@ msgid ""
 msgstr ""
 "产品 %(product)s 在工序 %(operation)s 上自 %(date)s 起的单价冲突：%(price)s 与 "
 "%(previous)s。"
+
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__x_flow_text
+msgid "Flow"
+msgstr "流程"
