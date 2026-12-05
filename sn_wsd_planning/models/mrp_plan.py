@@ -321,6 +321,40 @@ class SnMrpPlan(models.Model):
     purchase_order_count = fields.Integer(compute='_compute_document_counts')
     production_count = fields.Integer(compute='_compute_document_counts')
 
+    @api.depends('purchase_request_ids', 'purchase_order_ids', 'production_ids',
+                 'intercompany_order_ids')
+    def _compute_document_counts(self):
+        for plan in self:
+            plan.purchase_request_count = len(plan.purchase_request_ids)
+            plan.purchase_order_count = len(plan.purchase_order_ids)
+            plan.production_count = len(plan.production_ids)
+            plan.intercompany_order_count = len(plan.intercompany_order_ids)
+
+    def action_view_purchase_requests(self):
+        self.ensure_one()
+        action = self.env['ir.actions.actions']._for_xml_id(
+            'purchase_request.purchase_request_form_action')
+        action['domain'] = [('id', 'in', self.purchase_request_ids.ids)]
+        return action
+
+    def action_view_purchase_orders(self):
+        self.ensure_one()
+        action = self.env['ir.actions.actions']._for_xml_id('purchase.purchase_rfq')
+        action['domain'] = [('id', 'in', self.purchase_order_ids.ids)]
+        return action
+
+    def action_view_productions(self):
+        self.ensure_one()
+        action = self.env['ir.actions.actions']._for_xml_id('mrp.mrp_production_action')
+        action['domain'] = [('id', 'in', self.production_ids.ids)]
+        return action
+
+    def action_view_intercompany_orders(self):
+        self.ensure_one()
+        action = self.env['ir.actions.actions']._for_xml_id('sale.action_orders')
+        action['domain'] = [('id', 'in', self.intercompany_order_ids.ids)]
+        return action
+
     def _release_qty(self):
         self.ensure_one()
         remaining = max(self.confirm_qty - self.released_qty, 0.0)
