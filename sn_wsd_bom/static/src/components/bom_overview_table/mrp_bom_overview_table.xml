@@ -25,11 +25,13 @@
                 title="Component usage of the BOM line in the unit of measure of the line.">Numerator</th>
             <th class="text-end"
                 title="Component usage of the BOM line in the unit of measure of the line.">Denominator</th>
+            <th class="text-end" title="Scrap percentage applied to the quantity of the component.">Loss Rate (%)</th>
         </xpath>
 
         <xpath expr="//td[@name='td_mrp_bom_f']" position="after">
             <td/>
             <td t-if="showSpecification"/>
+            <td class="text-end"/>
             <td class="text-end"/>
             <td class="text-end"/>
         </xpath>

@@ -11,9 +11,6 @@
         <xpath expr="//td[@name='td_mrp_bom']" position="after">
             <td t-if="data['has_specifications']">
                 <span t-esc="data['material_specification']"/>
-                <span t-if="data.get('loss_rate')" class="small text-muted">
-                    (<t t-esc="data['loss_rate']" t-options='{"widget": "float", "precision": 2}'/>%)
-                </span>
             </td>
         </xpath>
 
@@ -27,6 +24,7 @@
         <xpath expr="//th[@name='th_mrp_bom_qty']" position="before">
             <th class="text-end">Numerator</th>
             <th class="text-end">Denominator</th>
+            <th class="text-end">Loss Rate (%)</th>
         </xpath>
 
         <xpath expr="//td[contains(@t-options, 'float')][hasclass('text-end')][not(@name)][not(@t-if)]" position="attributes">
@@ -37,6 +35,9 @@
         <xpath expr="//td[@name='td_mrp_bom_qty']" position="before">
             <td class="text-end"/>
             <td class="text-end"/>
+            <td class="text-end">
+                <t t-if="data.get('loss_rate')" t-esc="data['loss_rate']" t-options='{"widget": "float", "precision": 2}'/>
+            </td>
         </xpath>
 
         <xpath expr="//td[@name='td_mrp_bom_f']" position="after">
@@ -56,9 +57,6 @@
         <xpath expr="//td[@name='td_mrp_code']" position="after">
             <td t-if="data['has_specifications']">
                 <span t-esc="l.get('material_specification', '')"/>
-                <span t-if="l.get('loss_rate')" class="small text-muted">
-                    (<t t-esc="l['loss_rate']" t-options='{"widget": "float", "precision": 2}'/>%)
-                </span>
             </td>
         </xpath>
 
@@ -72,6 +70,9 @@
             </td>
             <td class="text-end">
                 <t t-if="l.get('qty_denominator')" t-esc="l['qty_denominator']" t-options='{"widget": "float", "precision": 0}'/>
+            </td>
+            <td class="text-end">
+                <t t-if="l.get('loss_rate')" t-esc="l['loss_rate']" t-options='{"widget": "float", "precision": 2}'/>
             </td>
         </xpath>
     </template>

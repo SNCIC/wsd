@@ -14,9 +14,6 @@
             </td>
             <td t-if="showSpecification">
                 <span t-esc="data.material_specification"/>
-                <span t-if="data.loss_rate" class="text-muted small">
-                    (<t t-esc="formatFloat(data.loss_rate, {'digits': [false, 2]})"/>%)
-                </span>
             </td>
         </xpath>
 
@@ -32,6 +29,9 @@
             </td>
             <td class="text-end">
                 <t t-esc="data.qty_denominator === false ? '' : data.qty_denominator"/>
+            </td>
+            <td class="text-end">
+                <t t-if="data.loss_rate" t-esc="formatFloat(data.loss_rate, {'digits': [false, 2]})"/>
             </td>
         </xpath>
     </t>
