@@ -141,7 +141,7 @@
             <!-- The material code leads the list: the shop floor looks a material up
                  by its code, not by its name. -->
             <xpath expr="//list/field[@name='default_code']" position="replace"/>
-            <xpath expr="//list/field[@name='name']" position="before">
+            <xpath expr="//list/field[@name='image_128']" position="after">
                 <field name="default_code"/>
             </xpath>
         </field>
