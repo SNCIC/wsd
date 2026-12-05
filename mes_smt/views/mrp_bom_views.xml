@@ -14,11 +14,4 @@
         </field>
     </record>
 
-    <record id="mrp_bom_view_list_inherit_mes_smt" model="ir.ui.view">
-        <field name="name">mrp.bom.list.inherit.mes.smt</field>
-        <field name="model">mrp.bom</field>
-        <field name="inherit_id" ref="mrp.mrp_bom_tree_view"/>
-        <field name="arch" type="xml">
-        </field>
-    </record>
 </odoo>
