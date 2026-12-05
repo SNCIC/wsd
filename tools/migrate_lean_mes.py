@@ -593,7 +593,7 @@ def _production_routes(env, state):
         if route and route.node_ids:
             if not production.mes_route_id:
                 if APPLY:
-                    production.write({'mes_route_id': route.id})
+                    production.with_context(mes_allow_route_fork=True).write({'mes_route_id': route.id})
                     state.count('units', 'mo_route_set')
                 else:
                     state.count('units', 'mo_route_would_set')
@@ -607,7 +607,7 @@ def _production_routes(env, state):
             continue
         mo_route = _build_mo_route(env, state, order, production, order_operations)
         if mo_route:
-            production.write({'mes_route_id': mo_route.id})
+            production.with_context(mes_allow_route_fork=True).write({'mes_route_id': mo_route.id})
             state.count('units', 'mo_route_built')
 
 
