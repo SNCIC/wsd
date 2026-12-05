@@ -12,20 +12,20 @@
                   default_order="parent_product_code, bom_version, sequence">
                 <field name="bom_id" column_invisible="1"/>
                 <field name="categ_id" column_invisible="1"/>
-                <field name="bom_code"/>
+                <field name="bom_code" column_invisible="1"/>
                 <button name="action_open_bom" type="object" icon="fa-external-link"
                         title="Open the BOM"/>
-                <field name="bom_version" optional="show"/>
+                <field name="bom_version" column_invisible="1"/>
                 <field name="parent_product_code"/>
                 <field name="parent_product_name"/>
                 <field name="bom_active" widget="boolean_toggle" readonly="1"/>
                 <field name="parent_material_specification"/>
                 <field name="sequence" string="No."/>
-                <field name="product_code"/>
+                <field name="product_code" string="Component Material Code"/>
                 <field name="product_id" readonly="1"
-                       string="Material Name"
+                       string="Component Material Name"
                        context="{'display_default_code': False}"/>
-                <field name="material_specification"/>
+                <field name="material_specification" string="Component Specification"/>
                 <field name="qty_numerator"
                        options="{'hide_trailing_zeros': True}"/>
                 <field name="qty_denominator"/>
@@ -71,8 +71,8 @@
                     <group>
                         <group string="Component">
                             <field name="product_id" readonly="1"/>
-                            <field name="product_code"/>
-                            <field name="material_specification"/>
+                            <field name="product_code" string="Component Material Code"/>
+                            <field name="material_specification" string="Component Specification"/>
                         </group>
                         <group string="Usage">
                             <field name="qty_numerator"/>
@@ -98,10 +98,10 @@
                 <field name="bom_code"/>
                 <field name="parent_product_code"/>
                 <field name="parent_product_name"/>
-                <field name="product_code"/>
+                <field name="product_code" string="Component Material Code"/>
                 <field name="product_id"/>
                 <field name="parent_material_specification"/>
-                <field name="material_specification"/>
+                <field name="material_specification" string="Component Specification"/>
                 <field name="categ_id"/>
                 <separator/>
                 <filter name="bom_active" string="Production Ready"

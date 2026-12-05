@@ -845,3 +845,24 @@ msgstr "提前发料到线边，而不是按工单逐单领料。"
 #: model:ir.model.fields,help:sn_wsd_bom.field_product_template__x_board_side
 msgid "Single: one single-side process route. Double: one Top (T) and one Bottom (B) process route, scheduled independently per side. Defaults to Single; switch to Double for double-sided boards."
 msgstr "单面：单一单面工艺路线。双面：Top(T) 与 Bottom(B) 两条工艺路线，按面分别排程。默认单面；双面板请切换为双面。"
+
+
+#. module: sn_wsd_bom
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_list
+msgid "Component Material Code"
+msgstr "组件物料编码"
+
+#. module: sn_wsd_bom
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_list
+msgid "Component Material Name"
+msgstr "组件物料名称"
+
+#. module: sn_wsd_bom
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_list
+msgid "Component Specification"
+msgstr "组件规格型号"
+
+#. module: sn_wsd_bom
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_list
+msgid "Open the BOM"
+msgstr "打开 BOM"
