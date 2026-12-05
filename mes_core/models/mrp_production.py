@@ -59,6 +59,12 @@ class MrpProduction(models.Model):
         string='MES Scrapped Units',
         compute='_compute_mes_counts',
     )
+    mes_output_qty = fields.Float(
+        string='MES Output Quantity',
+        compute='_compute_mes_counts',
+        digits='Product Unit',
+        help='Sum of quantities of done MES units (passed output; scrapped, in-flight and panel units excluded).',
+    )
     mes_sync_batch_ids = fields.One2many(
         'mes.erp.sync.batch',
         'mo_id',
@@ -138,21 +144,24 @@ class MrpProduction(models.Model):
         counts = unit_model._read_group(
             [('mo_id', 'in', self.ids), ('unit_type', '!=', 'panel')],
             ['mo_id', 'state'],
-            ['__count'],
+            ['__count', 'qty:sum'],
         )
         totals = {}
         dones = {}
         scraps = {}
-        for mo, state, count in counts:
+        outputs = {}
+        for mo, state, count, qty_sum in counts:
             totals[mo.id] = totals.get(mo.id, 0) + count
             if state == 'done':
                 dones[mo.id] = dones.get(mo.id, 0) + count
+                outputs[mo.id] = outputs.get(mo.id, 0.0) + (qty_sum or 0.0)
             elif state == 'scrapped':
                 scraps[mo.id] = scraps.get(mo.id, 0) + count
         for mo in self:
             mo.mes_unit_count = totals.get(mo.id, 0)
             mo.mes_done_unit_count = dones.get(mo.id, 0)
             mo.mes_scrapped_unit_count = scraps.get(mo.id, 0)
+            mo.mes_output_qty = outputs.get(mo.id, 0.0)
 
     def write(self, vals):
         if 'mes_route_id' in vals and not self.env.context.get('mes_allow_route_fork'):
@@ -472,12 +481,7 @@ class MrpProduction(models.Model):
         )
         if not no_block_nodes:
             return
-        done_units = self.env['mes.unit'].search([
-            ('mo_id', '=', self.id),
-            ('unit_type', '!=', 'panel'),
-            ('state', '=', 'done'),
-        ])
-        done_qty = sum(u.qty or 1.0 for u in done_units)
+        done_qty = self.mes_output_qty
         if not done_qty:
             return
         for node in no_block_nodes:

@@ -1878,6 +1878,16 @@ msgid "MES Manufacturing Route (DAG)"
 msgstr "MES 制造工艺路线（DAG）"
 
 #. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mrp_production__mes_output_qty
+msgid "MES Output Quantity"
+msgstr "产出数量"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mrp_production__mes_output_qty
+msgid "Sum of quantities of done MES units (passed output; scrapped, in-flight and panel units excluded)."
+msgstr "完工 MES 单位的数量合计（合格产出；不含报废、在制与面板单位）。"
+
+#. module: mes_core
 #. odoo-javascript
 #: code:addons/mes_core/static/src/pda_workbench/pda_workbench.xml:0
 msgid "MES PDA"

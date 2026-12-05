@@ -453,3 +453,32 @@ class TestMesGenerateUnitsWizard(TransactionCase):
         self.assertEqual(units.mapped('sn'), ['P0007', 'P0008', 'P0009'])
         with self.assertRaisesRegex(UserError, 'does not fit in 2 digit'):
             mo.action_generate_mes_units(unit_type='pcba', prefix='P', sn_start='1', sn_end='100', sn_padding=2)
+
+    def test_23_output_qty_sums_done_units_only(self):
+        """MO output qty aggregates done unit quantities, ignoring other states."""
+        mo = self._create_mo(qty=10.0)
+        units = mo.action_generate_mes_units(unit_type='pcba', qty=4.0)
+        units[0].write({'state': 'done'})
+        units[1].write({'state': 'done'})
+        units[2].write({'state': 'scrapped'})
+        # units[3] stays 'new'
+        mo.invalidate_recordset(['mes_output_qty', 'mes_unit_count', 'mes_done_unit_count', 'mes_scrapped_unit_count'])
+        self.assertEqual(mo.mes_output_qty, 2.0)
+        self.assertEqual(mo.mes_unit_count, 4)
+        self.assertEqual(mo.mes_done_unit_count, 2)
+        self.assertEqual(mo.mes_scrapped_unit_count, 1)
+
+        # Zero output before anything passes
+        mo2 = self._create_mo(qty=5.0)
+        mo2.action_generate_mes_units(unit_type='pcba', qty=3.0)
+        mo2.invalidate_recordset(['mes_output_qty'])
+        self.assertEqual(mo2.mes_output_qty, 0.0)
+
+    def test_24_output_qty_sums_lot_card_quantities(self):
+        """Lot flow cards contribute their qty, not a unit count."""
+        mo = self._create_mo(qty=10.0, route=self.lot_route)
+        lots = mo.action_generate_mes_units(unit_type='lot', qty=10.0, lot_size=4.0)
+        self.assertEqual([l.qty for l in lots.sorted('id')], [4.0, 4.0, 2.0])
+        lots.sorted('id')[:2].write({'state': 'done'})  # 8.0 passed
+        mo.invalidate_recordset(['mes_output_qty'])
+        self.assertEqual(mo.mes_output_qty, 8.0)

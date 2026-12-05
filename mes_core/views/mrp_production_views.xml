@@ -58,6 +58,7 @@
                     <group>
                         <group>
                             <field name="mes_unit_count"/>
+                            <field name="mes_output_qty"/>
                             <field name="mes_done_unit_count"/>
                             <field name="mes_scrapped_unit_count"/>
                         </group>
@@ -87,6 +88,9 @@
             <field name="product_id" position="after">
                 <field name="mes_order_type" optional="show" decoration-info="mes_order_type == 'rework'"/>
                 <field name="material_specification" optional="show"/>
+            </field>
+            <field name="product_qty" position="after">
+                <field name="mes_output_qty" optional="show"/>
             </field>
         </field>
     </record>
