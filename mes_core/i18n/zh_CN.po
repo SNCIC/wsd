@@ -1878,6 +1878,24 @@ msgid "MES Manufacturing Route (DAG)"
 msgstr "MES 制造工艺路线（DAG）"
 
 #. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mrp_production__mes_issued_sets_qty
+msgid "Issued Material Sets"
+msgstr "领料套数"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mrp_production__mes_issued_sets_qty
+msgid ""
+"Product sets the raw materials actually issued to the shop floor can "
+"build: per component, the done quantity of its supply picking moves "
+"divided by the per-unit demand; the smallest component wins. Stays 0 "
+"until the warehouse validates a component picking (two/three-step "
+"manufacturing). Pure quantity ratio, no unit conversion."
+msgstr ""
+"按已实际发到车间的原料折算的成品套数：对每个组件，其发料单已验证数量除以单台用量，"
+"取所有组件的最小值（短板）。仓库未验证发料单前保持为 0（两步/三步制造）。纯数量比"
+"值，不做单位换算。"
+
+#. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mrp_production__mes_output_qty
 msgid "MES Output Quantity"
 msgstr "产出数量"

@@ -67,6 +67,7 @@
                     <group>
                         <group>
                             <field name="mes_unit_count"/>
+                            <field name="mes_issued_sets_qty"/>
                             <field name="mes_output_qty"/>
                             <field name="mes_done_unit_count"/>
                             <field name="mes_scrapped_unit_count"/>
@@ -103,6 +104,7 @@
                 <attribute name="string">Planned Quantity</attribute>
             </field>
             <field name="product_qty" position="after">
+                <field name="mes_issued_sets_qty" optional="show"/>
                 <field name="mes_output_qty" optional="show"/>
             </field>
             <!-- Planned start (renamed) + manually maintained planned finish next to it.

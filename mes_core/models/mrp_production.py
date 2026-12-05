@@ -1,5 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import math
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
@@ -80,6 +82,16 @@ class MrpProduction(models.Model):
         'mo_id',
         string='ERP Sync Batches',
     )
+    mes_issued_sets_qty = fields.Float(
+        string='Issued Material Sets',
+        compute='_compute_mes_issued_sets_qty',
+        digits='Product Unit',
+        help='Product sets the raw materials actually issued to the shop floor can '
+             'build: per component, the done quantity of its supply picking moves '
+             'divided by the per-unit demand; the smallest component wins. Stays 0 '
+             'until the warehouse validates a component picking (two/three-step '
+             'manufacturing). Pure quantity ratio, no unit conversion.',
+    )
 
     @api.depends('product_id', 'company_id')
     def _compute_mes_applicable_route_ids(self):
@@ -148,6 +160,38 @@ class MrpProduction(models.Model):
                 if default_route:
                     vals['mes_route_id'] = default_route.id
         return super().create(vals_list)
+
+    @api.depends(
+        'product_qty',
+        'move_raw_ids.product_uom_qty',
+        'move_raw_ids.move_orig_ids.state',
+        'move_raw_ids.move_orig_ids.quantity',
+    )
+    def _compute_mes_issued_sets_qty(self):
+        """Sets of finished products the issued components can build (short-board).
+
+        Per component: the done quantity of its supply picking moves
+        (``move_orig_ids``, the two/three-step Pick Components picking) divided by
+        the per-unit demand gives the sets that component supports; the smallest
+        value over all components wins. A component with no supply moves counts
+        as 0 issued, so an MO whose picking has not been validated reads 0.
+        Pure quantity ratio: demand and supply moves are assumed to share the
+        product's unit (the account works in pieces), no UoM conversion.
+        """
+        for mo in self:
+            sets = None
+            for move in mo.move_raw_ids:
+                demand = move.product_uom_qty or 0.0
+                if demand <= 0.0:
+                    continue
+                issued = sum(
+                    orig.quantity or 0.0
+                    for orig in move.move_orig_ids.filtered(lambda m: m.state == 'done')
+                )
+                # epsilon floors float noise (e.g. 499.9999999 -> 500), never a real set
+                component_sets = math.floor(issued / demand * (mo.product_qty or 0.0) + 1e-6)
+                sets = component_sets if sets is None else min(sets, component_sets)
+            mo.mes_issued_sets_qty = sets if sets is not None else 0.0
 
     def _compute_mes_counts(self):
         unit_model = self.env['mes.unit']
