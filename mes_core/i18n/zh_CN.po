@@ -3106,8 +3106,19 @@ msgstr "请至少选择一个要并入 %s 的批次。"
 
 #. module: mes_core
 #: model_terms:ir.ui.view,arch_db:mes_core.mrp_production_view_list_inherit_mes_core
+msgid "Planned Finish"
+msgstr "计划结束时间"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mrp_production_view_list_inherit_mes_core
 msgid "Planned Quantity"
 msgstr "计划数量"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mrp_production_view_list_inherit_mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mrp_production_form_view
+msgid "Planned Start"
+msgstr "计划开始时间"
 
 #. module: mes_core
 #. odoo-javascript

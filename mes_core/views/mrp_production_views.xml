@@ -12,6 +12,11 @@
                         class="btn-secondary"
                         invisible="not mes_route_id or state in ('draft', 'cancel')"/>
             </xpath>
+            <!-- "Scheduled Date" (安排的日期) → planned start; date_finished is the
+                 computed planned finish (start + BOM produce_delay), actual after done. -->
+            <xpath expr="//label[@name='scheduled_date']" position="attributes">
+                <attribute name="string">Planned Start</attribute>
+            </xpath>
             <field name="product_id" position="after">
                 <field name="material_specification" readonly="1"/>
             </field>
@@ -95,6 +100,15 @@
             </field>
             <field name="product_qty" position="after">
                 <field name="mes_output_qty" optional="show"/>
+            </field>
+            <!-- Rename native date columns to explicit planned-start/finish terms.
+                 date_finished computes as date_start + BOM produce_delay (days). -->
+            <field name="date_start" position="attributes">
+                <attribute name="string">Planned Start</attribute>
+            </field>
+            <field name="date_finished" position="attributes">
+                <attribute name="string">Planned Finish</attribute>
+                <attribute name="optional">show</attribute>
             </field>
         </field>
     </record>
