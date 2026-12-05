@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import { X2ManyField } from "@web/views/fields/x2many/x2many_field";
+import { X2ManyField, x2ManyField } from "@web/views/fields/x2many/x2many_field";
 import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
 
@@ -46,4 +46,13 @@ export class X2ManyMultiDeleteField extends X2ManyField {
     }
 }
 
-registry.category("fields").add("x2many_multidelete", X2ManyMultiDeleteField);
+// Must be registered as a descriptor spreading x2ManyField (not a bare
+// component): extractProps/useSubView build the sub-view props (views,
+// viewMode, relatedFields...) the widget relies on. A bare component breaks
+// the generic Field wrapper with "Cannot read properties of undefined".
+export const x2ManyMultiDeleteField = {
+    ...x2ManyField,
+    component: X2ManyMultiDeleteField,
+};
+
+registry.category("fields").add("x2many_multidelete", x2ManyMultiDeleteField);
