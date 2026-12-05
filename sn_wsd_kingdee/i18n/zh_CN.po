@@ -1745,6 +1745,7 @@ msgstr "金蝶最后同步"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_log_ids
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_uom_uom__kingdee_log_ids
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_log_ids
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__kingdee_log_ids
 msgid "Kingdee Logs"
 msgstr "金蝶日志"
 
@@ -4464,6 +4465,7 @@ msgstr "记录创建后立即推送到金蝶，并在金蝶会读取的字段发
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_mixin__kingdee_auto_push_attempts
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_auto_push_attempts
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__kingdee_auto_push_attempts
 msgid "Automatic Push Attempts"
 msgstr "自动推送失败次数"
 
@@ -4475,6 +4477,7 @@ msgstr "上次成功以来自动推送失败的次数。定时重试前的等待
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_mixin__kingdee_auto_push_retry_at
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_auto_push_retry_at
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__kingdee_auto_push_retry_at
 msgid "Automatic Push Retry"
 msgstr "自动推送重试时间"
 
@@ -5100,3 +5103,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__x_flow_text
 msgid "Flow"
 msgstr "流程"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__rating_ids
+msgid "Ratings"
+msgstr "评价"
