@@ -5196,6 +5196,7 @@ msgstr "产出数量"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_replenishment_demand__product_id
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_replenishment_demand_search
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__product_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_search
 msgid "Product"
 msgstr "产品"
 
@@ -9802,6 +9803,7 @@ msgstr "需求类型"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_replenishment_demand__sale_order_id
 #: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_replenishment_demand__source_type__sale
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__sale_order_id
+#: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_mrp_plan__demand_type__sale
 msgid "Sales Order"
 msgstr "销售订单"
 
@@ -10159,6 +10161,7 @@ msgstr "自制"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_mrp_plan__supply_type__subcontract
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_search
 msgid "Subcontract"
 msgstr "委外"
 
