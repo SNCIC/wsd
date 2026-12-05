@@ -67,17 +67,6 @@
         </field>
     </record>
 
-    <record id="view_product_product_form_material_code" model="ir.ui.view">
-        <field name="name">product.product.form.material.code</field>
-        <field name="model">product.product</field>
-        <field name="inherit_id" ref="product.product_normal_form_view"/>
-        <field name="arch" type="xml">
-            <xpath expr="//field[@name='default_code']" position="attributes">
-                <attribute name="string">Material Code</attribute>
-            </xpath>
-        </field>
-    </record>
-
     <record id="view_product_product_easy_form_material_code" model="ir.ui.view">
         <field name="name">product.product.easy.form.material.code</field>
         <field name="model">product.product</field>
