@@ -130,6 +130,17 @@
     sn_kingdee_route_ids=env.context.get('active_ids', []))._kingdee_push_routes()</field>
     </record>
 
+    <record id="product_template_tree_kingdee_order" model="ir.ui.view">
+        <field name="name">product.template.list.inherit.sn.wsd.kingdee.order</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_tree_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="default_order">default_code asc</attribute>
+            </xpath>
+        </field>
+    </record>
+
     <record id="view_mes_route_list_kingdee" model="ir.ui.view">
         <field name="name">mes.route.list.inherit.sn.wsd.kingdee</field>
         <field name="model">mes.route</field>
