@@ -47,6 +47,11 @@ class ReportMrpReportBomStructure(models.AbstractModel):
         )
         bom_product = res.get('product') or bom.product_tmpl_id.product_variant_id
         res['material_specification'] = bom_product.product_tmpl_id.material_specification or ''
+        # The overview shows the product name and the material code in two
+        # separate columns: carry both, the parent only carries the combined
+        # display name.
+        res['product_name'] = bom_product.name or ''
+        res['product_code'] = bom_product.default_code or ''
         # The top-level product is not a component line and has no usage
         # fraction. A sub-BoM keeps the fraction of the line it is reached by.
         res['qty_numerator'] = bom_line.qty_numerator if bom_line else False
@@ -61,6 +66,8 @@ class ReportMrpReportBomStructure(models.AbstractModel):
             product_info, ignore_stock,
         )
         res['material_specification'] = bom_line.product_id.material_specification or ''
+        res['product_name'] = bom_line.product_id.name or ''
+        res['product_code'] = bom_line.product_id.default_code or ''
         res['qty_numerator'] = bom_line.qty_numerator
         res['qty_denominator'] = bom_line.qty_denominator
         return res

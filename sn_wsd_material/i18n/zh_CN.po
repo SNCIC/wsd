@@ -33,6 +33,11 @@ msgstr "规格型号"
 #: model:ir.model.fields,field_description:sn_wsd_material.field_stock_move_line__product_code
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_mrp_bom_list_material_specification
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_mrp_bom_search_material_specification
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_product_product_easy_form_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_product_product_form_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_product_product_list_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_product_template_list_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_product_template_only_form_material_code
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_quant_inventory_list_material_specification
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_quant_tree_simple_material_specification
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_quant_list_material_specification
@@ -67,3 +72,19 @@ msgstr "损耗率(%)"
 #: model:ir.model.fields,help:sn_wsd_material.field_mrp_bom_line__loss_rate
 msgid "Material loss of this component, as a percentage of the standard quantity. Production consumes the standard quantity multiplied by 1 + loss rate / 100, as in the ERP bill of materials."
 msgstr "组件的物料损耗，以标准用量的百分比表示。生产按标准用量×(1+损耗率/100)发料，与 ERP 物料清单一致。"
+
+#. module: sn_wsd_material
+#: model:ir.model.fields,field_description:sn_wsd_material.field_product_product__brand_id
+#: model:ir.model.fields,field_description:sn_wsd_material.field_product_template__brand_id
+msgid "Brand"
+msgstr "品牌"
+
+#. module: sn_wsd_material
+#: model:ir.model.fields,help:sn_wsd_material.field_product_template__brand_id
+msgid "Brand of the material, printed on the purchase contract."
+msgstr "物料的品牌，打印在采购合同上。"
+
+#. module: sn_wsd_material
+#: model:ir.model.fields,field_description:sn_wsd_material.field_sn_wsd_brand__name
+msgid "Brand Name"
+msgstr "品牌名称"

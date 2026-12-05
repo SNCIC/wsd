@@ -370,9 +370,17 @@ msgid "Lines Created"
 msgstr "新建行"
 
 #. module: sn_wsd_bom
+#. odoo-javascript
+#: code:addons/sn_wsd_bom/static/src/components/bom_overview_table/mrp_bom_overview_table.xml:0
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__product_code
 msgid "Material Code"
 msgstr "物料编码"
+
+#. module: sn_wsd_bom
+#. odoo-javascript
+#: code:addons/sn_wsd_bom/static/src/components/bom_overview_table/mrp_bom_overview_table.xml:0
+msgid "Product Name"
+msgstr "产品名称"
 
 #. module: sn_wsd_bom
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__product_name

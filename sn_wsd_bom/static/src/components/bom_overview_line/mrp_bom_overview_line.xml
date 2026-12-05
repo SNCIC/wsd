@@ -2,7 +2,16 @@
 <templates xml:space="preserve">
 
     <t t-name="sn_wsd_bom.BomOverviewLine" t-inherit="mrp.BomOverviewLine" t-inherit-mode="extension">
+        <!-- The product cell only shows the name: the material code gets its
+             own column, right after it. -->
+        <xpath expr="//td[@name='td_mrp_bom']/div/a" position="attributes">
+            <attribute name="t-esc">data.product_name or data.name</attribute>
+        </xpath>
+
         <xpath expr="//td[@name='td_mrp_bom']" position="after">
+            <td class="text-nowrap">
+                <span t-esc="data.product_code or ''"/>
+            </td>
             <td t-if="showSpecification">
                 <span t-esc="data.material_specification"/>
             </td>
