@@ -371,7 +371,7 @@ def _node_of_production(env, production, route_operation_id):
             node_code = node.template_id.code if node.template_id else node.code
             index.setdefault(node_code, node)
         _ROUTE_NODE_BY_CODE[route.id] = index
-    return _ROUTE_NODE_BY_CODE[route.id].get(code, route.node_ids[:1])
+    return _ROUTE_NODE_BY_CODE[route.id].get(code, env['mes.route.node'].browse())
 
 
 # ----------------------------------------------------------------------------
@@ -555,11 +555,19 @@ def phase_defect_codes(env, state):
 # phase 6: units (SN traceability)
 # ----------------------------------------------------------------------------
 def _production_routes(env, state):
-    """Set mes_route_id on the manufacturing orders of the legacy MES orders."""
+    """Give the manufacturing orders of the legacy MES orders their MES route.
+
+    The legacy shopfloor scheduled every MES order on its own copy of the
+    route: the operations that were actually walked live on
+    ``sn.wsd.mes.order.route.operation``, while the process route of the
+    product is often empty. When the mapped route carries no node, the order
+    gets a private MO route (``is_mo_override``) built from those operations,
+    which is what the lean core does when a shop edits an MO route.
+    """
     if not table_exists(env.cr, 'sn_wsd_mes_order'):
         return
     orders = fetch(env.cr, """
-        SELECT id, production_id FROM sn_wsd_mes_order
+        SELECT id, name, production_id FROM sn_wsd_mes_order
         WHERE production_id IS NOT NULL
     """)
     routes = {}
@@ -567,19 +575,104 @@ def _production_routes(env, state):
         routes = {row['mes_order_id']: row['route_id'] for row in fetch(env.cr, """
             SELECT mes_order_id, route_id FROM sn_wsd_mes_order_route
         """)}
+    operations = {}
+    if table_exists(env.cr, 'sn_wsd_mes_order_route_operation'):
+        for row in fetch(env.cr, """
+            SELECT id, mes_order_id, operation_id, workcenter_id, name, sequence
+            FROM sn_wsd_mes_order_route_operation
+            ORDER BY mes_order_id, sequence, id
+        """):
+            operations.setdefault(row['mes_order_id'], []).append(row)
     for order in orders:
+        production = env['mrp.production'].browse(order['production_id'])
+        if not production:
+            continue
         legacy_route = routes.get(order['id'])
         route = state.get('mes.route', 'sn_wsd_process_route_%s' % legacy_route) \
             if legacy_route else env['mes.route'].browse()
-        if not route:
+        if route and route.node_ids:
+            if not production.mes_route_id:
+                if APPLY:
+                    production.write({'mes_route_id': route.id})
+                    state.count('units', 'mo_route_set')
+                else:
+                    state.count('units', 'mo_route_would_set')
             continue
-        production = env['mrp.production'].browse(order['production_id'])
-        if production and not production.mes_route_id and route.node_ids:
-            if APPLY:
-                production.write({'mes_route_id': route.id})
-                state.count('units', 'mo_route_set')
-            else:
-                state.count('units', 'mo_route_would_set')
+        # the process route carries no operation: build the order route
+        order_operations = operations.get(order['id']) or []
+        if not order_operations:
+            continue
+        if not APPLY:
+            state.count('units', 'mo_route_would_build')
+            continue
+        mo_route = _build_mo_route(env, state, order, production, order_operations)
+        if mo_route:
+            production.write({'mes_route_id': mo_route.id})
+            state.count('units', 'mo_route_built')
+
+
+def _build_mo_route(env, state, order, production, operations):
+    """Create (once) the private MO route of a legacy MES order."""
+    key = 'mo_route_%s' % order['id']
+    existing = state.get('mes.route', key)
+    if existing:
+        return existing
+    Node = env['mes.route.node'].with_context(mes_skip_route_lock=True)
+    Edge = env['mes.route.edge'].with_context(mes_skip_route_lock=True)
+    code = 'MO-%s' % order['id']
+    route = env['mes.route'].create({
+        'code': code,
+        'name': order['name'] or code,
+        'version': '1.0',
+        'company_id': production.company_id.id,
+        'state': 'draft',
+        'is_mo_override': True,
+        'mo_id': production.id,
+        'default_track_mode': 'sn_pass',
+        'note': 'Route of legacy MES order %s' % (order['name'] or order['id']),
+    })
+    used_codes = set()
+    nodes = []
+    previous = env['mes.route.node'].browse()
+    for sequence, operation_row in enumerate(operations, start=10):
+        operation_code = _operation_code(env, operation_row['operation_id'])
+        template = env['mes.operation.template'].search([
+            ('code', '=', operation_code),
+            ('company_id', '=', production.company_id.id),
+        ], limit=1)
+        if not template:
+            template = env['mes.operation.template'].search([
+                ('code', '=', operation_code),
+            ], limit=1)
+        node_code = _node_code(operation_code, used_codes)
+        values = {
+            'route_id': route.id,
+            'code': node_code,
+            'name': operation_row['name']
+            or (template.name if template else node_code),
+            'sequence': operation_row['sequence'] or sequence,
+            'node_type': 'start' if not nodes else 'normal',
+            'track_mode': 'sn_pass',
+            'template_id': template.id if template else False,
+            'workcenter_ids': ([(6, 0, [operation_row['workcenter_id']])]
+                               if operation_row['workcenter_id']
+                               else [(5, 0, 0)]),
+        }
+        node = Node.create(values)
+        nodes.append(node)
+        state.mark('mes.route.node', 'sn_wsd_mes_order_route_operation_%s'
+                   % operation_row['id'], node)
+        if previous:
+            Edge.create({
+                'route_id': route.id,
+                'from_node_id': previous.id,
+                'to_node_id': node.id,
+                'condition_type': 'pass',
+            })
+        previous = node
+    state.mark('mes.route', key, route)
+    state.count('routes', 'mo_routes_built')
+    return route
 
 
 def phase_units(env, state):
@@ -640,6 +733,18 @@ def phase_units(env, state):
             ('sn', '=', row['name']),
         ], limit=1)
         if existing:
+            if production.mes_route_id.node_ids and (
+                    existing.route_id != production.mes_route_id
+                    or not existing.current_node_id):
+                if APPLY:
+                    current = _node_of_production(
+                        env, production, row['route_operation_id']
+                        or row['history_node_id']) or production.mes_route_id.node_ids[:1]
+                    existing.write({
+                        'route_id': production.mes_route_id.id,
+                        'current_node_id': current.id if current else False,
+                    })
+                    state.count('units', 'repaired')
             report_action(env, 'mes.unit', key, existing, state, 'units', 'matched')
             continue
         node = env['mes.route.node'].browse()
@@ -673,8 +778,10 @@ def phase_pass_logs(env, state):
     rows = limit_sql(fetch(env.cr, """
         SELECT h.id, h.serial_identity_id, h.mes_order_id, h.route_operation_id,
                h.workcenter_id, h.result, h.in_date, h.out_date, h.x_is_rework,
-               h.company_id
+               h.company_id, ro.workcenter_id AS legacy_workcenter_id
         FROM sn_wsd_serial_operation_history h
+        LEFT JOIN sn_wsd_mes_order_route_operation ro
+               ON ro.id = h.route_operation_id
         ORDER BY h.id
     """))
     orders = {}
@@ -709,8 +816,9 @@ def phase_pass_logs(env, state):
         ]):
             state.count('pass_logs', 'matched')
             continue
-        workcenter_id = row['workcenter_id'] or (
-            node.workcenter_ids[:1].id if node.workcenter_ids else False)
+        workcenter_id = (row['workcenter_id'] or row['legacy_workcenter_id']
+                         or (node.workcenter_ids[:1].id
+                             if node.workcenter_ids else False))
         if not workcenter_id:
             state.count('pass_logs', 'no_workcenter')
             continue
@@ -739,8 +847,11 @@ def phase_work_reports(env, state):
         return
     rows = limit_sql(fetch(env.cr, """
         SELECT r.id, r.mes_order_id, r.route_operation_id, r.qty_ok, r.qty_ng,
-               r.qty_scrap, r.reported_by, r.reported_at, r.company_id
+               r.qty_scrap, r.reported_by, r.reported_at, r.company_id,
+               ro.workcenter_id AS legacy_workcenter_id
         FROM sn_wsd_mes_operation_report r
+        LEFT JOIN sn_wsd_mes_order_route_operation ro
+               ON ro.id = r.route_operation_id
         ORDER BY r.id
     """))
     participants = defaultdict(list)
@@ -772,7 +883,9 @@ def phase_work_reports(env, state):
         if production.mes_route_id and node.route_id != production.mes_route_id:
             state.count('work_reports', 'route_mismatch')
             continue
-        workcenter_id = node.workcenter_ids[:1].id if node.workcenter_ids else False
+        workcenter_id = (row['legacy_workcenter_id']
+                         or (node.workcenter_ids[:1].id
+                             if node.workcenter_ids else False))
         if not workcenter_id:
             state.count('work_reports', 'no_workcenter')
             continue
