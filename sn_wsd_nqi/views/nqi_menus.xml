@@ -3,6 +3,7 @@
     <!-- Root menu: mirrors the NQI data model document structure. -->
     <menuitem id="menu_nqi_root"
               name="NQI Information"
+              web_icon="sn_wsd_nqi,static/description/icon.png"
               sequence="60"
               groups="sn_wsd_nqi.group_nqi_user"/>
 
