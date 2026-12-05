@@ -10329,3 +10329,10 @@ msgstr "已投放数量"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__supplier_id
 msgid "Supplier"
 msgstr "供应商"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__remaining_qty
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_form
+msgid "Remaining Quantity"
+msgstr "未投放数量"

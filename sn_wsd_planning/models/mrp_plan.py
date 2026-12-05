@@ -199,6 +199,12 @@ class SnMrpPlan(models.Model):
         help='Quantity to release in the next release. Zero releases the '
              'remaining confirmed quantity.',
     )
+    remaining_qty = fields.Float(
+        string='Remaining Quantity',
+        digits='Product Unit',
+        compute='_compute_remaining_qty',
+        help='Confirmed quantity not released yet.',
+    )
     released_qty = fields.Float(
         string='Released Quantity',
         digits='Product Unit',
@@ -354,6 +360,11 @@ class SnMrpPlan(models.Model):
         action = self.env['ir.actions.actions']._for_xml_id('sale.action_orders')
         action['domain'] = [('id', 'in', self.intercompany_order_ids.ids)]
         return action
+
+    @api.depends('confirm_qty', 'released_qty')
+    def _compute_remaining_qty(self):
+        for plan in self:
+            plan.remaining_qty = max(plan.confirm_qty - plan.released_qty, 0.0)
 
     def _release_qty(self):
         self.ensure_one()

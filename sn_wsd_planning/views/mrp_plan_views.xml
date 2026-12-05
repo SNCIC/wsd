@@ -28,6 +28,7 @@
                 <field name="order_qty"/>
                 <field name="confirm_qty"/>
                 <field name="released_qty" optional="hide"/>
+                <field name="remaining_qty" optional="show"/>
                 <field name="demand_date"/>
                 <field name="sale_order_id"/>
                 <field name="customer_id" optional="show"/>
@@ -141,6 +142,7 @@
                             <field name="confirm_qty"/>
                             <field name="release_now_qty"/>
                             <field name="released_qty" readonly="1"/>
+                            <field name="remaining_qty" readonly="1"/>
                             <field name="demand_date" readonly="1"/>
                             <field name="plan_start_date" readonly="1"/>
                             <field name="plan_finish_date" readonly="1"/>
