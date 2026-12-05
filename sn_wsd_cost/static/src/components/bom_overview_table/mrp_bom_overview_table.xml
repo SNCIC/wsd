@@ -3,6 +3,10 @@
 
     <t t-name="sn_wsd_cost.BomOverviewTable" t-inherit="mrp.BomOverviewTable" t-inherit-mode="extension">
         <xpath expr="//th[@name='th_mrp_bom_h']" position="after">
+            <th class="text-end" title="Scrap percentage applied to the component quantity.">Loss Rate (%)</th>
+        </xpath>
+
+        <xpath expr="//th[@name='th_mrp_bom_h']" position="after">
             <th t-if="showCostInfo" class="text-end"
                 title="Latest purchase price of the component, in the unit of measure of the line.">Unit Price</th>
             <th t-if="showCostInfo" class="text-center"
