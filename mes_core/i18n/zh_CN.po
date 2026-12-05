@@ -2191,6 +2191,16 @@ msgid "Manufacturing order currently running on this line or station."
 msgstr "当前产线或工位正在执行的制造订单。"
 
 #. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_work_report__material_code
+msgid "Material Code"
+msgstr "物料代码"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_work_report__material_name
+msgid "Material Name"
+msgstr "物料名称"
+
+#. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_downtime_log__reason_code__material_shortage
 msgid "Material Shortage"
 msgstr "缺料"
@@ -2202,6 +2212,7 @@ msgstr "缺料"
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__material_specification
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit__material_specification
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit_component__material_specification
+#: model:ir.model.fields,field_description:mes_core.field_mes_work_report__material_specification
 #: model:ir.model.fields,field_description:mes_core.field_mrp_production__material_specification
 #: model:ir.model.fields,field_description:mes_core.field_product_product__material_specification
 #: model:ir.model.fields,field_description:mes_core.field_product_template__material_specification

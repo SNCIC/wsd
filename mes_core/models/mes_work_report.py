@@ -40,6 +40,21 @@ class MesWorkReport(models.Model):
         help='Route of the reported manufacturing order: the process node '
              'dropdown only offers the nodes of this route.',
     )
+    material_code = fields.Char(
+        string='Material Code',
+        related='mo_id.product_id.default_code',
+        readonly=True,
+    )
+    material_name = fields.Char(
+        string='Material Name',
+        related='mo_id.product_id.name',
+        readonly=True,
+    )
+    material_specification = fields.Char(
+        string='Material Specification',
+        related='mo_id.product_id.material_specification',
+        readonly=True,
+    )
     node_id = fields.Many2one(
         'mes.route.node',
         string='Process Node',
