@@ -34,6 +34,11 @@
                     <field name="mes_unit_count" widget="statinfo" string="MES Units"/>
                 </button>
             </xpath>
+            <!-- Components tab: enable multi-row selection + bulk delete on the
+                 embedded list (native x2many lists have no selectors). -->
+            <field name="move_raw_ids" position="attributes">
+                <attribute name="widget">x2many_multidelete</attribute>
+            </field>
             <xpath expr="//div[@name='bom_div']" position="after">
                 <field name="mes_applicable_route_ids" invisible="1"/>
                 <field name="mes_route_is_override" invisible="1"/>

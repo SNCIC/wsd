@@ -940,6 +940,12 @@ msgid "Defect code must be unique."
 msgstr "不良代码必须唯一。"
 
 #. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/views/fields/x2many_multidelete/x2many_multidelete.js:0
+msgid "Delete Selected (%s)"
+msgstr "删除选中（%s）"
+
+#. module: mes_core
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
 msgid "Describe what changed in this revision..."
 msgstr "描述本版本的变更内容..."
