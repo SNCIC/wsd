@@ -22,6 +22,7 @@
               name="MES"
               sequence="56"
               action="mes_unit_action"
+              web_icon="mes_core,static/description/icon.png"
               groups="mes_core.mes_core_group_user"/>
 
     <menuitem id="mes_core_menu_workbench"

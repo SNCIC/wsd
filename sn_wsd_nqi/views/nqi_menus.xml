@@ -4,6 +4,7 @@
     <menuitem id="menu_nqi_root"
               name="NQI Information"
               sequence="60"
+              web_icon="sn_wsd_nqi,static/description/icon.png"
               groups="sn_wsd_nqi.group_nqi_user"/>
 
     <!-- Chapter 1: R&D business -->

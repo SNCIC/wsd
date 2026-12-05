@@ -112,7 +112,8 @@
         </field>
     </record>
 
-    <menuitem id="menu_label_center" name="Label Center" sequence="70"/>
+    <menuitem id="menu_label_center" name="Label Center" sequence="70"
+              web_icon="sn_wsd_label,static/description/icon.png"/>
     <menuitem id="menu_label_templates" name="Label Templates" sequence="10"
               parent="menu_label_center" action="action_sn_label_template"
               groups="sn_wsd_label.group_designer"/>
