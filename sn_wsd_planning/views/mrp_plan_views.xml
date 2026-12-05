@@ -155,7 +155,7 @@
                         </group>
                     </group>
                     <notebook>
-                        <page string="Components" name="components">
+                        <page string="Components" name="components" invisible="supply_type == 'purchase'">
                             <field name="line_ids" readonly="0">
                                 <list editable="bottom">
                                     <field name="sequence" widget="handle"/>
