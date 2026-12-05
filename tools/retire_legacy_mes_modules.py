@@ -5,18 +5,28 @@ so Odoo can no longer load them: the uninstall has to go through the module
 list instead of the UI (``button_immediate_uninstall`` reloads the registry and
 fails on a module that is not loadable).
 
-Two steps, run with the merged code deployed:
+Two ways, run with the merged code deployed and the service stopped:
 
-    # 1. mark the modules for removal (their models are not loaded any more)
+    # A. direct uninstall (what was verified on the shopfloor databases).
+    #    ``module_uninstall`` drops the module records and their data without
+    #    reloading the registry, so the views of the standard modules are not
+    #    re-validated against the retired models on the way out.
+    MES_RETIRE_DIRECT=1 python3 odoo-bin shell -c /etc/odoo19.conf -d odoo19 \
+        --no-http < myaddons/tools/retire_legacy_mes_modules.py
+
+    # B. mark and let the loader do it. A ``-u base`` reloads every installed
+    #    module and validates the stored views first, which fails when a
+    #    surviving module still shows a field or a button of a retired one;
+    #    keep it for a database that has no such leftover view.
     python3 odoo-bin shell -c /etc/odoo19.conf -d odoo19 --no-http \
         < myaddons/tools/retire_legacy_mes_modules.py
-
-    # 2. let the module loader drop the module records
     python3 odoo-bin -c /etc/odoo19.conf -d odoo19 --stop-after-init -u base
 
 Their tables are left in the database: they are the read-only source of
 ``tools/migrate_lean_mes.py``. Drop them once the migrated data is verified.
 """
+
+import os
 
 RETIRED = [
     'sn_wsd_mrp',
@@ -38,18 +48,22 @@ RETIRED = [
 ]
 
 Module = env['ir.module.module'].sudo()  # noqa: F821 - provided by the shell
-marked = []
-for name in RETIRED:
-    module = Module.search([('name', '=', name)], limit=1)
-    if not module:
-        print('missing:', name)
-        continue
-    if module.state == 'uninstalled':
-        print('already uninstalled:', name)
-        continue
-    module.write({'state': 'to remove'})
-    marked.append(name)
-
-env.cr.commit()  # noqa: F821
-print('marked %d module(s) for removal: %s' % (len(marked), ', '.join(marked)))
-print('now run: odoo-bin -c <config> -d <db> --stop-after-init -u base')
+DIRECT = os.environ.get('MES_RETIRE_DIRECT') == '1'
+modules = Module.search([('name', 'in', RETIRED), ('state', '!=', 'uninstalled')])
+if DIRECT:
+    print('uninstalling %d module(s): %s'
+          % (len(modules), ', '.join(modules.mapped('name'))))
+    modules.module_uninstall()
+    env.cr.commit()  # noqa: F821
+    print('uninstalled; their tables are kept for the data migration')
+else:
+    marked = []
+    for module in modules:
+        if not module:
+            continue
+        module.write({'state': 'to remove'})
+        marked.append(module.name)
+    env.cr.commit()  # noqa: F821
+    print('marked %d module(s) for removal: %s'
+          % (len(marked), ', '.join(marked)))
+    print('now run: odoo-bin -c <config> -d <db> --stop-after-init -u base')
