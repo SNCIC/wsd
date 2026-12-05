@@ -607,22 +607,27 @@ class MesRoute(models.Model):
     # ------------------------------------------------------------------
     @api.model_create_multi
     def create(self, vals_list):
-        """Number a copied route again ("RT204030-COPY" -> next RT number).
+        """Number a new route the way the account does.
 
-        Only a code that starts like an account number but is not one is replaced:
-        the codes the MES builds itself are left alone.
+        The account runs one series, ``RT`` plus six digits (RT000001, RT000002...),
+        and the legacy codes (RT2xxxxx, RT9xxxxx) are history. A route created without
+        a code, or a copy left as ``RT204030-COPY``, takes the next number of the
+        running series; a code the MES builds itself (an MO override) is kept.
         """
         for vals in vals_list:
             code = (vals.get("code") or "").strip()
-            if not code or not re.match(r"^RT\d+", code) or re.match(r"^RT\d+$", code):
+            if code and "-COPY" not in code.upper():
                 continue
-            company_id = vals.get("company_id") or self.env.company.id
-            last = self.sudo().with_context(active_test=False).search(
-                [("company_id", "=", company_id), ("code", "=like", "RT%")],
-                order="code desc", limit=1)
-            match = re.match(r"^RT(\d+)$", (last.code or "").strip())
-            vals["code"] = "RT%06d" % ((int(match.group(1)) if match else 0) + 1)
+            vals["code"] = self._kingdee_next_route_code()
         return super().create(vals_list)
+
+    @api.model
+    def _kingdee_next_route_code(self):
+        """Next number of the running series, read from the routes themselves."""
+        last = self.sudo().with_context(active_test=False).search(
+            [("code", "=like", "RT0%")], order="code desc", limit=1)
+        match = re.match(r"^RT0(\d{5})$", (last.code or "").strip())
+        return "RT%06d" % ((int(match.group(1)) if match else 0) + 1)
 
     @api.model
     def _kingdee_import_routes(self, filter_string="", limit=0, dry_run=False,
