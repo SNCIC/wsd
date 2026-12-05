@@ -1,6 +1,6 @@
 {
     "name": "SN WSD Kingdee Cloud Galaxy Integration",
-    "version": "19.0.9.65",
+    "version": "19.0.9.66",
     "category": "Tools",
     "summary": "Synchronize Odoo with Kingdee Cloud Galaxy (K/3 Cloud) through the WebAPI Python SDK",
     "author": "SNCIC",
@@ -20,7 +20,7 @@
     # ``mes.operation.template`` and the manufacturing orders are the native
     # ``mrp.production`` the MES core already runs on.
     "depends": ["base", "web", "product", "hr", "stock", "purchase", "sale", "mrp",
-                "account", "mes_core"],
+                "account", "mes_core", "sn_wsd_base"],
     # The Kingdee WebAPI SDK is delivered as a local wheel (it is not published
     # on PyPI). It is imported lazily by models/kingdee_client.py so this module
     # remains installable and configurable before the wheel is deployed.

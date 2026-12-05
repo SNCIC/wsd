@@ -138,8 +138,18 @@
             <xpath expr="//list" position="attributes">
                 <attribute name="default_order">default_code asc</attribute>
             </xpath>
-            <!-- The material code leads the list: the shop floor looks a material up
-                 by its code, not by its name. -->
+
+        </field>
+    </record>
+
+    <record id="view_product_template_list_code_first" model="ir.ui.view">
+        <field name="name">product.template.list.inherit.sn.wsd.kingdee.code.first</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="sn_wsd_base.view_product_template_list_image"/>
+        <field name="arch" type="xml">
+            <!-- The picture, then the material code, then the name: the shop floor
+                 looks a material up by its code. This view runs after the picture
+                 column exists, so both elements are there to be moved. -->
             <xpath expr="//list/field[@name='default_code']" position="replace"/>
             <xpath expr="//list/field[@name='image_128']" position="after">
                 <field name="default_code"/>
