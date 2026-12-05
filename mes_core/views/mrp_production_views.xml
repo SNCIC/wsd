@@ -89,6 +89,10 @@
                 <field name="mes_order_type" optional="show" decoration-info="mes_order_type == 'rework'"/>
                 <field name="material_specification" optional="show"/>
             </field>
+            <field name="product_qty" position="attributes">
+                <!-- Distinguish the planned qty column from MES Output Qty -->
+                <attribute name="string">Planned Quantity</attribute>
+            </field>
             <field name="product_qty" position="after">
                 <field name="mes_output_qty" optional="show"/>
             </field>

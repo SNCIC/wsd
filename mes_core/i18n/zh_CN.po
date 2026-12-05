@@ -3105,6 +3105,11 @@ msgid "Please select at least one lot to merge into %s."
 msgstr "请至少选择一个要并入 %s 的批次。"
 
 #. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mrp_production_view_list_inherit_mes_core
+msgid "Planned Quantity"
+msgstr "计划数量"
+
+#. module: mes_core
 #. odoo-javascript
 #: code:addons/mes_core/static/src/route_designer/route_designer.js:0
 msgid "Position saved"
