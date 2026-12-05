@@ -1,8 +1,44 @@
 /** @odoo-module **/
 
 import { X2ManyField, x2ManyField } from "@web/views/fields/x2many/x2many_field";
+import { ListRenderer } from "@web/views/list/list_renderer";
 import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
+import { patch } from "@web/core/utils/patch";
+import { StaticList } from "@web/model/relational_model/static_list";
+
+/**
+ * Embedded x2many lists are StaticList datapoints, which unlike DynamicList
+ * have no toggleSelection() and whose selection getter always returns [].
+ * The header "select all" checkbox and the checked state therefore must be
+ * computed from the records themselves.
+ */
+function staticListSelection(list) {
+    return list.records.filter((record) => record.selected);
+}
+
+patch(ListRenderer.prototype, {
+    toggleSelection() {
+        if (!(this.props.list instanceof StaticList)) {
+            return super.toggleSelection(...arguments);
+        }
+        if (!this.canSelectRecord) {
+            return;
+        }
+        const records = this.props.list.records;
+        const select = staticListSelection(this.props.list).length < records.length;
+        for (const record of records) {
+            record.toggleSelection(select);
+        }
+    },
+    get selectAll() {
+        if (!(this.props.list instanceof StaticList)) {
+            return super.selectAll;
+        }
+        const list = this.props.list;
+        return list.records.length > 0 && staticListSelection(list).length === list.records.length;
+    },
+});
 
 /**
  * One2many field widget adding multi-row delete to an embedded list.
@@ -25,7 +61,8 @@ export class X2ManyMultiDeleteField extends X2ManyField {
     }
 
     get selection() {
-        return this.list.selection;
+        // StaticList.selection is always empty; read the records instead.
+        return this.list instanceof StaticList ? staticListSelection(this.list) : this.list.selection;
     }
 
     get canDeleteSelection() {
