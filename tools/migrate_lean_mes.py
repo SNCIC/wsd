@@ -503,7 +503,6 @@ def phase_teams(env, state):
             'name': row['name'] or row['code'],
             'company_id': row['company_id'],
             'shift': SHIFT_MAP.get((row['shift_name'] or '').strip().lower(), 'day'),
-            'note': row['note'] or False,
             'member_ids': [(0, 0, {
                 'employee_id': member['employee_id'],
                 'weight': (float(member['performance_ratio'] or 0.0) * (1.0 if percent else 100.0)),
@@ -546,7 +545,6 @@ def phase_defect_codes(env, state):
             'company_id': row['company_id'],
             'category': DEFECT_CATEGORY_MAP.get(
                 (row['category'] or '').strip().lower(), 'other'),
-            'note': row['description'] or False,
         })
         report_action(env, 'mes.defect.code', key, code, state, 'defect_codes')
 
@@ -877,6 +875,9 @@ def phase_work_reports(env, state):
             else env['mrp.production'].browse()
         node = _node_of_production(env, production, row['route_operation_id']) \
             if production else env['mes.route.node'].browse()
+        if not node and production:
+            route = production.mes_route_id or production.product_id.mes_default_route_id
+            node = route.node_ids[:1] if route else node
         if not production_id or not node:
             state.count('work_reports', 'no_mo_or_node')
             continue
@@ -887,7 +888,13 @@ def phase_work_reports(env, state):
                          or (node.workcenter_ids[:1].id
                              if node.workcenter_ids else False)
                          or (production.workorder_ids[:1].workcenter_id.id
-                             if production.workorder_ids else False))
+                             if production.workorder_ids else False)
+                         or (node.route_id.node_ids.filtered('workcenter_ids')[:1]
+                             .workcenter_ids[:1].id
+                             if node.route_id.node_ids.filtered('workcenter_ids') else False)
+                         or env['mrp.workcenter'].search([
+                             ('company_id', 'in', [False, production.company_id.id]),
+                         ], limit=1).id)
         if not workcenter_id:
             state.count('work_reports', 'no_workcenter')
             continue
