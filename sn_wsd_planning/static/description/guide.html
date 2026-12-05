@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<title>计划应用使用说明</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", "Microsoft YaHei", Arial, sans-serif; color:#2b2b2b; margin:0; padding:32px; background:#f6f4f7; }
+  .wrap { max-width: 920px; margin: 0 auto; background:#fff; border-radius:12px; padding:32px 40px; box-shadow:0 4px 18px rgba(80,50,80,.12); }
+  h1 { color:#5b365b; margin-top:0; }
+  h2 { color:#7c4d7c; border-left:5px solid #e8b54b; padding-left:10px; margin-top:32px; }
+  table { border-collapse:collapse; width:100%; margin:12px 0; }
+  th, td { border:1px solid #e2dce5; padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:#f3eef4; }
+  code { background:#f3eef4; padding:1px 5px; border-radius:4px; }
+  .step { background:#faf7fb; border:1px solid #ece5ef; border-radius:10px; padding:12px 16px; margin:10px 0; }
+  .step b { color:#7c4d7c; }
+  .note { background:#fff8e6; border:1px solid #f0d9a0; border-radius:8px; padding:10px 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>计划应用使用说明</h1>
+  <p>这个应用把销售订单和生产需求算成补货计划，并把计划投放成采购申请、采购订单、生产订单、委外订单或组织间订单。</p>
+
+  <h2>三个页面的区别</h2>
+  <table>
+    <tr><th>页面</th><th>是什么</th><th>什么时候用</th></tr>
+    <tr><td><b>计划订单</b></td><td>一张张“补货计划单据”，有运算编号、确认数量、状态</td><td>需要审批、投放成采购/生产单据时</td></tr>
+    <tr><td><b>补货需求</b></td><td>实时缺料清单，同一物料按销售订单行/生产单分行</td><td>想马上知道“这料是给哪张单的”，或只补其中一行时</td></tr>
+    <tr><td><b>补货建议</b></td><td>官方的库存补货规则（一物料一行）</td><td>调整最小/最大库存、维护补货规则时</td></tr>
+  </table>
+
+  <h2>标准流程（五步）</h2>
+  <div class="step"><b>1. 执行运算</b>：计划 → 执行运算。选择要算的销售订单（不选＝全公司），点“执行运算”。系统生成一个 <b>运算编号</b>（MRP…）和对应的计划订单。</div>
+  <div class="step"><b>2. 核对计划订单</b>：计划 → 计划订单，按运算编号查看。每行是一个物料的一个需求来源，核对净需求、建议补货量、确认订单量和需求日期，确认数量可按实际修改。</div>
+  <div class="step"><b>3. 确认</b>：选中计划订单（或打开单据）点“确认”。</div>
+  <div class="step"><b>4. 投放</b>：点“投放”。系统按“投放类型”生成单据：
+    <ul>
+      <li>采购申请 → 请购单</li>
+      <li>采购订单 → 询价单（采购确认后成为采购订单）</li>
+      <li>生产订单 → 生产订单</li>
+      <li>委外订单 → 标准委外生产单</li>
+      <li>组织间 → 组织间销售订单，并由协议生成对方公司的采购订单</li>
+    </ul>
+    生成后，单据可以从计划订单右上角的智能按钮打开。</div>
+  <div class="step"><b>5. 跟踪</b>：计划订单状态变为“已投放”，智能按钮显示请购单/采购单/生产单数量；销售订单侧可随时回到计划订单按销售订单筛选，查看这张单的全部补货。</div>
+
+  <h2>只想临时补一行</h2>
+  <p>计划 → 补货需求，找到该行点购物车按钮“只补这一行”，系统按这一行的建议数量直接下单，不经过计划订单审批。下单后该行显示“已下单数量”，建议量自动扣减。</p>
+
+  <h2>状态说明</h2>
+  <table>
+    <tr><th>状态</th><th>含义</th></tr>
+    <tr><td>草稿</td><td>刚由运算生成，尚未确认</td></tr>
+    <tr><td>已确认</td><td>数量已核对，可以投放</td></tr>
+    <tr><td>已投放</td><td>已生成采购/生产/委外/组织间单据</td></tr>
+    <tr><td>已关闭</td><td>不再处理</td></tr>
+  </table>
+
+  <h2>常见问题</h2>
+  <p class="note"><b>运算后没有计划订单</b>：说明当前没有缺料（预测库存足够），或销售订单没有待出库需求。</p>
+  <p class="note"><b>投放提示没有供应商</b>：给物料维护供应商（采购类），或给 BOM 指定委外供应商（委外类）。</p>
+  <p class="note"><b>组织间投放提示没有协议</b>：需要在“组织间协议”里有一条生效的、从本公司销售给对方的协议。</p>
+  <p class="note"><b>计划订单和补货需求数字对不上</b>：计划订单是运算当时的快照；补货需求是实时数据，库存/单据变化后会不同。以计划订单为准做审批，以补货需求为准看当前缺口。</p>
+</div>
+</body>
+</html>

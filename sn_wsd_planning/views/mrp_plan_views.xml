@@ -288,4 +288,14 @@
               parent="menu_sn_planning_root"
               action="stock.action_orderpoint_replenish"
               sequence="5"/>
+    <record id="action_sn_planning_guide" model="ir.actions.act_url">
+        <field name="name">Guide</field>
+        <field name="url">/sn_wsd_planning/static/description/guide.html</field>
+        <field name="target">new</field>
+    </record>
+    <menuitem id="menu_sn_planning_guide"
+              name="Guide"
+              parent="menu_sn_planning_root"
+              action="action_sn_planning_guide"
+              sequence="9"/>
 </odoo>

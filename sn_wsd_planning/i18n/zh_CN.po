@@ -1738,6 +1738,7 @@ msgstr "下载"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_wsd_process_route_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_mrp_excess_return_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_search
+#: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_mrp_plan__state__draft
 msgid "Draft"
 msgstr "草稿"
 
@@ -3231,6 +3232,7 @@ msgstr "退料作业"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_stock_warehouse_orderpoint__material_specification
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_wsd_mes_pick_wizard_line__material_specification
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_replenishment_demand__material_specification
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__material_specification
 msgid "Material Specification"
 msgstr "物料规格"
 
@@ -9947,6 +9949,7 @@ msgstr "运算"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__run_name
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_run_list
 msgid "Run Number"
 msgstr "运算编号"
 
@@ -9982,6 +9985,7 @@ msgstr "计划订单"
 #. module: sn_wsd_planning
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__name
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_list
 msgid "Plan Number"
 msgstr "计划单号"
 
@@ -10286,3 +10290,9 @@ msgstr "公司 %(company)s 没有合作伙伴记录。"
 #: model:ir.ui.menu,name:sn_wsd_planning.menu_sn_planning_demand
 msgid "Replenishment Demand"
 msgstr "补货需求"
+
+#. module: sn_wsd_planning
+#: model:ir.ui.menu,name:sn_wsd_planning.menu_sn_planning_guide
+#: model:ir.actions.act_url,name:sn_wsd_planning.action_sn_planning_guide
+msgid "Guide"
+msgstr "使用说明"
