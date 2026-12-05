@@ -143,6 +143,14 @@ class MesRoute(models.Model):
                 route.kingdee_material_name = False
                 route.kingdee_material_spec = False
 
+    @api.model
+    def _search_kingdee_material_code(self, operator, value):
+        return [("product_ids.default_code", operator, value)]
+
+    @api.model
+    def _search_kingdee_material_name(self, operator, value):
+        return [("product_ids.name", operator, value)]
+
     x_flow_text = fields.Char(
         string="Flow", compute="_compute_x_flow_text",
         help="Operations of the route, in order, as the list shows them.")
