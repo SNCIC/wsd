@@ -7,7 +7,6 @@
                 title="Latest purchase price of the component, in the unit of measure of the line.">Unit Price</th>
             <th t-if="showCostInfo" class="text-center"
                 title="Confirmation date of the purchase the price comes from.">Purchase Date</th>
-            <th class="text-end" title="Scrap percentage applied to the component quantity.">Loss Rate (%)</th>
         </xpath>
 
         <xpath expr="//td[@name='td_mrp_bom_f']" position="after">
