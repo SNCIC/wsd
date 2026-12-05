@@ -1425,6 +1425,7 @@ msgstr "已从金蝶导入，该记录在金蝶中已禁用。"
 #. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_route_form_kingdee
 msgid "Imported from Kingdee."
 msgstr "已从金蝶导入。"
 
@@ -3387,6 +3388,7 @@ msgstr "仍需推送到金蝶的该对象记录（从未保存或上次失败）
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_uom_form_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_wsd_process_route_form_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_wsd_operation_form_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_route_form_kingdee
 msgid "Refresh from Kingdee"
 msgstr "从金蝶刷新"
 
@@ -3532,6 +3534,7 @@ msgstr "保存参数"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_partner_form_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_wsd_process_route_form_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_route_form_kingdee
 msgid "Save to Kingdee"
 msgstr "保存到金蝶"
 
@@ -3686,6 +3689,7 @@ msgstr "状态"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_wsd_process_route_form_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_wsd_operation_form_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_route_form_kingdee
 msgid "Status"
 msgstr "状态"
 
@@ -3862,6 +3866,7 @@ msgstr "同步日志"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_wsd_process_route_form_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_wsd_operation_form_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_route_form_kingdee
 msgid "Synchronization"
 msgstr "同步"
 
@@ -4637,6 +4642,7 @@ msgstr "物料分组"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_wsd_process_route_form_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_wsd_operation_form_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_route_form_kingdee
 msgid "History"
 msgstr "历史记录"
 
