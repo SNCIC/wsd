@@ -1,3 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_sn_replenishment_demand_user,sn.replenishment.demand user,model_sn_replenishment_demand,stock.group_stock_user,1,0,0,0
 access_sn_replenishment_demand_manager,sn.replenishment.demand manager,model_sn_replenishment_demand,stock.group_stock_manager,1,1,1,1
 access_sn_mrp_run_user,sn.mrp.run user,model_sn_mrp_run,stock.group_stock_user,1,0,0,0
