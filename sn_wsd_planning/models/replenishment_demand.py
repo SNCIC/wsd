@@ -177,9 +177,36 @@ class SnReplenishmentDemand(models.Model):
         self._refresh_demands()
 
     @api.model
+    def _mark_stale(self):
+        params = self.env['ir.config_parameter'].sudo()
+        if params.get_param('sn_wsd_planning.demand_stale') != '1':
+            params.set_param('sn_wsd_planning.demand_stale', '1')
+
+    @api.model
+    def _is_stale(self):
+        if not self.search_count([]):
+            return True
+        return self.env['ir.config_parameter'].sudo().get_param(
+            'sn_wsd_planning.demand_stale') == '1'
+
+    @api.model
+    def action_open_demands(self):
+        """Open the cached rows, recomputing them only when the data moved."""
+        if self._is_stale():
+            self._refresh_demands()
+            self.env['ir.config_parameter'].sudo().set_param(
+                'sn_wsd_planning.demand_stale', '0')
+        action = self.env['ir.actions.actions']._for_xml_id(
+            'sn_wsd_planning.action_sn_replenishment_demand')
+        action['context'] = dict(self.env.context, create=False)
+        return action
+
+    @api.model
     def action_refresh_demands(self):
         """Menu entry point: refresh every shortage, then open the split list."""
         self._refresh_demands()
+        self.env['ir.config_parameter'].sudo().set_param(
+            'sn_wsd_planning.demand_stale', '0')
         action = self.env['ir.actions.actions']._for_xml_id(
             'sn_wsd_planning.action_sn_replenishment_demand')
         action['context'] = dict(self.env.context, create=False)

@@ -4,6 +4,21 @@ from odoo import api, fields, models
 class StockMove(models.Model):
     _inherit = 'stock.move'
 
+    def create(self, vals_list):
+        moves = super().create(vals_list)
+        self.env['sn.replenishment.demand']._mark_stale()
+        return moves
+
+    def write(self, vals):
+        res = super().write(vals)
+        self.env['sn.replenishment.demand']._mark_stale()
+        return res
+
+    def unlink(self):
+        res = super().unlink()
+        self.env['sn.replenishment.demand']._mark_stale()
+        return res
+
     # Demand drill-down of the replenishment report. A move knows the sale
     # line it fulfils and the reference shared by the documents of its flow,
     # but the purchasing clerk reading the replenishment needs the names on

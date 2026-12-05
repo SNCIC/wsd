@@ -142,6 +142,17 @@ class StockWarehouseOrderpoint(models.Model):
         readonly=True,
     )
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super().create(vals_list)
+        records.env['sn.replenishment.demand']._mark_stale()
+        return records
+
+    def write(self, vals):
+        res = super().write(vals)
+        self.env['sn.replenishment.demand']._mark_stale()
+        return res
+
     @api.model
     def _orderpoint_workshop_stores(self):
         """Map a stock location id to the workshop stores planned with it."""
