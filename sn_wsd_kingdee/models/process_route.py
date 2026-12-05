@@ -406,12 +406,22 @@ class MesRoute(models.Model):
         step a user would otherwise have to know about.
         """
         client = self.env[CLIENT_MODEL]
+        number = self._kingdee_number()
         header = self._kingdee_route_header(client)
-        if (header.get("FDocumentStatus") or "").strip() in ("C", "D"):
+        status = (header.get("FDocumentStatus") or "").strip()
+        if status in ("C", "D"):
             client.bill_action(
-                "UnAudit", ROUTE_FORM_ID, numbers=[self._kingdee_number()],
-                res_record=self)
-        return super()._kingdee_save_record()
+                "UnAudit", ROUTE_FORM_ID, numbers=[number], res_record=self)
+        result = super()._kingdee_save_record()
+        # The account approves a route only once it is submitted: a saved bill stays a
+        # draft nobody can approve. The audit itself stays in the account.
+        after = self._kingdee_route_header(client, number)
+        if (after.get("FDocumentStatus") or "").strip() == "A":
+            client.bill_action("Submit", ROUTE_FORM_ID, numbers=[number],
+                               res_record=self)
+            self._kingdee_mark_done(
+                "submitted", _("Saved and submitted to Kingdee."))
+        return result
 
     def _kingdee_mark_done(self, state, message, number=None, master_id=None,
                            name=None):
@@ -521,7 +531,14 @@ class MesRoute(models.Model):
                     if not number:
                         number = (route.kingdee_number or "").strip()
                     header = route._kingdee_route_header(client, number) if number else {}
-                    if (header.get("FDocumentStatus") or "").strip() in ("C", "D"):
+                    status = (header.get("FDocumentStatus") or "").strip()
+                    if status == "B":
+                        skipped += 1
+                        errors.append("%s: %s" % (route.code, _(
+                            "the route is submitted in the account: withdraw it in "
+                            "Kingdee before pushing")))
+                        continue
+                    if status in ("C", "D"):
                         # An audited route cannot be changed through the API: the
                         # account links it to a workflow instance and refuses the
                         # un-audit, so it is reported instead of tried.
@@ -605,6 +622,21 @@ class MesRoute(models.Model):
     # ------------------------------------------------------------------
     # Console entry point: import
     # ------------------------------------------------------------------
+    def action_activate(self):
+        """A route goes live only once the account has approved it.
+
+        The shop floor must not start an order on a route the account has not
+        audited: the account is the authority on the process.
+        """
+        blocked = self.filtered(
+            lambda route: not route.is_mo_override
+            and route.kingdee_sync_state != "audited")
+        if blocked:
+            raise UserError(_(
+                "Route %s must be audited in Kingdee before it is activated here.",
+                blocked[0].display_name))
+        return super().action_activate()
+
     @api.model_create_multi
     def create(self, vals_list):
         """Number a new route the way the account does.

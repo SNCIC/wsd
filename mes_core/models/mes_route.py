@@ -678,7 +678,7 @@ class MesRouteNode(models.Model):
         'mes_route_node_workcenter_rel',
         'node_id',
         'workcenter_id',
-        string='Allowed Work Centers',
+        string='Work Center',
     )
     is_panel_split = fields.Boolean(
         string='Panel Split Station',
