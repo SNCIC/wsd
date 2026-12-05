@@ -8,8 +8,6 @@
             <field name="code">model._cron_refresh_demands()</field>
             <field name="interval_number">15</field>
             <field name="interval_type">minutes</field>
-            <field name="numbercall">-1</field>
-            <field name="doall" eval="False"/>
             <field name="active" eval="True"/>
         </record>
     </data>

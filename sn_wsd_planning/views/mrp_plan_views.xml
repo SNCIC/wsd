@@ -285,22 +285,22 @@
               name="Replenishment Demand"
               parent="menu_sn_planning_root"
               action="action_sn_replenishment_demand"
-              sequence="2"/>
+              sequence="5"/>
     <menuitem id="menu_sn_planning_run"
               name="Replenishment Runs"
               parent="menu_sn_planning_root"
               action="action_sn_mrp_run"
-              sequence="3"/>
+              sequence="2"/>
     <menuitem id="menu_sn_planning_compute"
               name="Run Calculation"
               parent="menu_sn_planning_root"
               action="action_sn_mrp_compute"
-              sequence="4"/>
+              sequence="3"/>
     <menuitem id="menu_sn_planning_replenish"
               name="Replenishment"
               parent="menu_sn_planning_root"
               action="stock.action_orderpoint_replenish"
-              sequence="5"/>
+              sequence="4"/>
     <record id="action_sn_planning_guide" model="ir.actions.act_url">
         <field name="name">Guide</field>
         <field name="url">/sn_wsd_planning/static/description/guide.html</field>
