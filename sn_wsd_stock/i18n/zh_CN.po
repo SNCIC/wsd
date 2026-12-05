@@ -2323,3 +2323,11 @@ msgstr "输入中存在重复表SN：%s"
 #: code:addons/sn_wsd_stock/models/meter_sn_register.py:0
 msgid "Only %(remaining)s unit(s) left to register on %(move)s."
 msgstr "%(move)s 仅剩 %(remaining)s 台可登记。"
+
+
+#. module: sn_wsd_stock
+#: model:ir.ui.menu,name:sn_wsd_stock.menu_sn_wsd_qc_step_detail
+#: model:ir.actions.act_window,name:sn_wsd_stock.action_sn_wsd_qc_step_detail
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_qc_step_detail_list
+msgid "Quality Control Details"
+msgstr "质检明细"

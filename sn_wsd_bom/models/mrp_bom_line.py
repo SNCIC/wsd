@@ -229,3 +229,15 @@ class MrpBomLine(models.Model):
             template = line.bom_id.product_tmpl_id
             line.x_board_side = (
                 'top' if template.x_board_side == 'double' else 'single')
+
+
+    def action_open_bom(self):
+        """Open the bill the line belongs to, for the detail list."""
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "res_model": "mrp.bom",
+            "res_id": self.bom_id.id,
+            "view_mode": "form",
+            "target": "current",
+        }
