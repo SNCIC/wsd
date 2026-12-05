@@ -7,6 +7,18 @@ from odoo.exceptions import UserError
 class MrpProduction(models.Model):
     _inherit = 'mrp.production'
 
+    mes_order_type = fields.Selection(
+        selection=[
+            ('production', 'Production Order'),
+            ('rework', 'Rework Order'),
+        ],
+        string='Production Order Type',
+        default='production',
+        required=True,
+        index=True,
+        help='Classifies the Manufacturing Order as a normal production order or a rework order.',
+    )
+
     material_specification = fields.Char(
         string='Material Specification',
         related='product_id.material_specification',
@@ -272,10 +284,16 @@ class MrpProduction(models.Model):
                                   sn_start=None, sn_end=None, sn_padding=5):
         """Generate MES units (PCBA, FG, or Lot / Flow Cards) for this manufacturing order.
 
-        When ``sn_start``/``sn_end`` are given, serial numbers follow that explicit
-        numeric range (``<prefix>-00001`` .. ``<prefix>-NNNNN``) instead of continuing
-        the auto sequence; the generated count (end - start + 1) is fully independent
-        of the order quantity (e.g. a 1-30000 range on a 20 pcs order is valid).
+        When ``sn_start``/``sn_end`` are given (accepted as strings so complete
+        SNs like 126120000001 fit), serial numbers follow that explicit numeric
+        range instead of continuing the auto sequence; the generated count
+        (end - start + 1) is fully independent of the order quantity (e.g. a
+        1-30000 range on a 20 pcs order is valid).
+
+        With a prefix the SN is the prefix glued to the zero-padded number with
+        no separator (``PREFIX00001``); with the prefix left empty the numbers
+        ARE the complete SNs (``126120000001``..``126120000012``), rendered at
+        the width of the start number (leading zeros kept).
         """
         self.ensure_one()
         if not self.mes_route_id:
@@ -284,19 +302,27 @@ class MrpProduction(models.Model):
         if not start_nodes:
             raise UserError(_('MES Route %s has no start node configured.', self.mes_route_id.display_name))
 
-        sn_prefix = (prefix or '').strip() or f"{self.name.replace('/', '-')}-{unit_type.upper()}"
-
         if sn_start is not None or sn_end is not None:
             if sn_start is None or sn_end is None:
                 raise UserError(_('Both start and end numbers are required for SN range generation.'))
+            start_clean = str(sn_start).strip()
+            end_clean = str(sn_end).strip()
+            if not start_clean.isdigit() or not end_clean.isdigit():
+                raise UserError(_('Start and end numbers must contain digits only.'))
+            if len(start_clean) > 18 or len(end_clean) > 18:
+                raise UserError(_('SN numbers cannot exceed 18 digits.'))
+            sn_prefix = (prefix or '').strip()
             return self._generate_mes_units_by_range(
                 unit_type=unit_type,
-                sn_prefix=sn_prefix,
-                sn_start=int(sn_start),
-                sn_end=int(sn_end),
-                sn_padding=int(sn_padding) if sn_padding is not None else 5,
+                sn_prefix=sn_prefix or False,
+                sn_start=int(start_clean),
+                sn_end=int(end_clean),
+                sn_padding=len(start_clean) if not sn_prefix
+                else (int(sn_padding) if sn_padding is not None else 5),
                 start_nodes=start_nodes,
             )
+
+        sn_prefix = (prefix or '').strip() or f"{self.name.replace('/', '-')}-{unit_type.upper()}"
 
         target_qty = float(qty if qty is not None else self.product_qty)
         if target_qty <= 0:
@@ -315,7 +341,7 @@ class MrpProduction(models.Model):
                 card_qty = min(batch_size, remaining)
                 seq_no = existing_count + idx
                 vals_list.append({
-                    'sn': f"{sn_prefix}-{seq_no:05d}",
+                    'sn': f"{sn_prefix}{seq_no:05d}",
                     'unit_type': 'lot',
                     'qty': card_qty,
                     'initial_qty': card_qty,
@@ -334,7 +360,7 @@ class MrpProduction(models.Model):
             for idx in range(1, count + 1):
                 seq_no = existing_count + idx
                 vals_list.append({
-                    'sn': f"{sn_prefix}-{seq_no:05d}",
+                    'sn': f"{sn_prefix}{seq_no:05d}",
                     'unit_type': unit_type,
                     'qty': 1.0,
                     'initial_qty': 1.0,
@@ -347,8 +373,13 @@ class MrpProduction(models.Model):
         return self.env['mes.unit'].create(vals_list)
 
     def _generate_mes_units_by_range(self, unit_type, sn_prefix, sn_start, sn_end, sn_padding, start_nodes):
-        """Generate single units whose SN numbers cover the explicit ``sn_start``..``sn_end``
-        range (inclusive). The count is intentionally independent of the MO quantity;
+        """Generate single units whose SNs cover the explicit ``sn_start``..``sn_end``
+        range (inclusive).
+
+        With a prefix the SN is the prefix glued to the zero-padded number with no
+        separator (``PREFIX00001``); without one the SN is the zero-padded number
+        itself (``126120000001``, leading zeros kept at the caller's width).
+        The count is intentionally independent of the MO quantity;
         large ranges (20k-30k+) are routed to a single-statement bulk insert."""
         self.ensure_one()
         if unit_type not in ('pcba', 'fg'):
@@ -360,17 +391,18 @@ class MrpProduction(models.Model):
             raise UserError(_('Start number must be at least 1.'))
         if sn_end < sn_start:
             raise UserError(_('End number cannot be lower than start number.'))
-        if not 1 <= sn_padding <= 10:
-            raise UserError(_('SN number padding must be between 1 and 10 digits.'))
-        if sn_end > 10 ** sn_padding - 1:
-            raise UserError(_(
-                'End number %(end)s does not fit in %(padding)s digit(s): '
-                'the largest representable number is %(max)s. '
-                'Increase the SN number padding.',
-                end=sn_end,
-                padding=sn_padding,
-                max=10 ** sn_padding - 1,
-            ))
+        if sn_prefix:
+            if not 1 <= sn_padding <= 10:
+                raise UserError(_('SN number padding must be between 1 and 10 digits.'))
+            if sn_end > 10 ** sn_padding - 1:
+                raise UserError(_(
+                    'End number %(end)s does not fit in %(padding)s digit(s): '
+                    'the largest representable number is %(max)s. '
+                    'Increase the SN number padding.',
+                    end=sn_end,
+                    padding=sn_padding,
+                    max=10 ** sn_padding - 1,
+                ))
 
         conflicts = self.env['mes.unit']._find_sn_range_conflicts(sn_prefix, sn_start, sn_end)
         if conflicts:
@@ -392,9 +424,10 @@ class MrpProduction(models.Model):
                 start_node_ids=start_nodes.ids,
             )
 
+        prefix_str = sn_prefix or ''
         vals_list = [
             {
-                'sn': f"{sn_prefix}-{num:0{sn_padding}d}",
+                'sn': f"{prefix_str}{num:0{sn_padding}d}",
                 'unit_type': unit_type,
                 'qty': 1.0,
                 'initial_qty': 1.0,

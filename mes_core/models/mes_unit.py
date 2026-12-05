@@ -209,24 +209,36 @@ class MesUnit(models.Model):
     def _find_sn_range_conflicts(self, sn_prefix, sn_start, sn_end):
         """Return the existing SNs whose number collides with ``sn_start``..``sn_end``.
 
-        Every SN of the family starts with ``sn_prefix + '-'`` and '.' is the next
-        ASCII character after '-', so the string range ``>= prefix-`` / ``< prefix.``
-        captures the whole family in one index scan, whatever padding was used.
+        Prefix families (``sn_prefix`` truthy): every SN of the family is
+        ``sn_prefix`` immediately followed by digits (the number is glued to the
+        prefix with no separator). The family is fetched with an exact
+        ``left(sn, N) = prefix`` match -- deliberately NOT a string-range bound:
+        under non-C database collations punctuation sorts before digits, so a
+        bound like ``sn < prefix || ':'`` silently excludes the whole family.
         Numeric suffixes are then compared against the requested range: this
-        flags logical collisions across different paddings (``PREFIX-5`` vs
-        ``PREFIX-00005``), not just exact string duplicates.
+        flags logical collisions across different paddings (``PREFIX5`` vs
+        ``PREFIX00005``), not just exact string duplicates.
+
+        Plain-number families (``sn_prefix`` falsy, complete numeric SNs such as
+        ``126120000001``): digit-only SNs are compared numerically, so cross-width
+        variants (``42`` vs ``000000000042``) are flagged too.
         """
-        lo = f"{sn_prefix}-"
-        hi = f"{sn_prefix}."
         self.env['mes.unit'].flush_model(['sn'])
+        if not sn_prefix:
+            self.env.cr.execute(
+                "SELECT sn FROM mes_unit "
+                "WHERE sn ~ '^[0-9]+$' AND sn::bigint >= %s AND sn::bigint <= %s",
+                (sn_start, sn_end),
+            )
+            return [sn for (sn,) in self.env.cr.fetchall()]
         self.env.cr.execute(
-            "SELECT sn FROM mes_unit WHERE sn >= %s AND sn < %s",
-            (lo, hi),
+            "SELECT sn FROM mes_unit WHERE left(sn, %s) = %s",
+            (len(sn_prefix), sn_prefix),
         )
         wanted = range(sn_start, sn_end + 1)
         conflicts = []
         for (sn,) in self.env.cr.fetchall():
-            suffix = sn[len(lo):]
+            suffix = sn[len(sn_prefix):]
             if suffix.isdigit() and int(suffix) in wanted:
                 conflicts.append(sn)
         return conflicts
@@ -239,6 +251,9 @@ class MesUnit(models.Model):
         ``INSERT .. unnest`` for the allowed-node relation: 30k units insert in
         about a second where the ORM path would need minutes.
 
+        With a prefix the SN is ``prefix || zero-padded number``; without one
+        (full-SN numbering) it is the zero-padded number itself.
+
         This deliberately bypasses ``create()``: range generation is pure data
         insertion (``initial_qty`` mirrors the ORM create() override above and
         state/qty defaults are written explicitly). Keep this method in sync
@@ -249,19 +264,21 @@ class MesUnit(models.Model):
         cr = self.env.cr
         now = cr.now()
         uid = self.env.uid
+        sn_expr = "%(prefix)s || lpad(n::text, %(padding)s, '0')" if sn_prefix \
+            else "lpad(n::text, %(padding)s, '0')"
         cr.execute(
-            """
+            f"""
             INSERT INTO mes_unit
                 (sn, unit_type, qty, initial_qty, mo_id, product_id, route_id,
                  company_id, state, create_uid, create_date, write_uid, write_date)
-            SELECT %(prefix)s || '-' || lpad(n::text, %(padding)s, '0'),
+            SELECT {sn_expr},
                    %(unit_type)s, 1.0, 1.0, %(mo_id)s, %(product_id)s, %(route_id)s,
                    %(company_id)s, 'new', %(uid)s, %(now)s, %(uid)s, %(now)s
             FROM generate_series(%(start)s, %(end)s) AS n(n)
             RETURNING id
             """,
             {
-                'prefix': sn_prefix,
+                'prefix': sn_prefix or '',
                 'padding': padding,
                 'unit_type': unit_type,
                 'mo_id': mo.id,

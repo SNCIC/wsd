@@ -985,6 +985,9 @@ def phase_repairs(env, state):
             continue
         unit = state.get('mes.unit', 'sn_wsd_serial_identity_%s'
                          % row['serial_identity_id'])
+        defect_code = state.get(
+            'mes.defect.code', 'sn_wsd_quality_defect_code_%s'
+            % row['defect_code_id']) if row['defect_code_id'] else None
         if not APPLY:
             state.count('repairs', 'would_create')
             continue
@@ -1002,7 +1005,7 @@ def phase_repairs(env, state):
             'trigger_node_id': node.id,
             'unit_id': unit.id if unit else False,
             'repair_mode': 'single_sn' if unit else 'batch',
-            'defect_code_id': row['defect_code_id'] or False,
+            'defect_code_id': defect_code.id if defect_code else False,
             'qty_ng': row['defect_qty'] or 0.0,
             'qty_repaired': row['repair_qty'] or 0.0,
             'started_at': row['reported_time'] or False,

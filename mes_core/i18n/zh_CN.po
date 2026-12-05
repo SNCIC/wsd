@@ -855,6 +855,13 @@ msgid "DAG manufacturing route driving shopfloor execution for this MO."
 msgstr "驱动此制造订单车间执行的 DAG 工艺路线。"
 
 #. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mrp_production__mes_order_type
+msgid ""
+"Classifies the Manufacturing Order as a normal production order or a rework "
+"order."
+msgstr "标识该制造订单是正常生产订单还是返工订单。"
+
+#. module: mes_core
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_operation_template_view_search
 msgid "DIP"
 msgstr "DIP 插件"
@@ -1884,6 +1891,12 @@ msgstr "MES 包装（箱 / 栈板）"
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_package_view_list
 msgid "MES Packages"
 msgstr "MES 包装"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mrp_production__mes_order_type
+#: model_terms:ir.ui.view,arch_db:mes_core.mrp_production_view_search_inherit_mes_core
+msgid "Production Order Type"
+msgstr "生产订单类型"
 
 #. module: mes_core
 #: model:ir.model,name:mes_core.model_mes_esop
@@ -3192,6 +3205,22 @@ msgstr "生产班组"
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_team_view_list
 msgid "Production Teams"
 msgstr "生产班组"
+
+#. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__mrp_production__mes_order_type__production
+msgid "Production Order"
+msgstr "生产订单"
+
+#. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__mrp_production__mes_order_type__rework
+#: model_terms:ir.ui.view,arch_db:mes_core.mrp_production_view_search_inherit_mes_core
+msgid "Rework Order"
+msgstr "返工订单"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mrp_production_view_search_inherit_mes_core
+msgid "Rework Orders"
+msgstr "返工订单"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mrp_workcenter__current_team_id
@@ -5381,8 +5410,10 @@ msgstr "SN 前缀（可选）"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_generate_units_wizard__prefix
-msgid "Leave empty to use the default MO-based SN prefix."
-msgstr "留空则使用默认的基于工单号的 SN 前缀。"
+msgid ""
+"Range mode: leave empty to use the start and end numbers as the complete "
+"SNs. Auto mode: leave empty to use the default MO-based SN prefix."
+msgstr "号码范围模式：留空则起始/结束号码就是完整 SN 本身。自动模式：留空则使用 MO 默认前缀。"
 
 #. module: mes_core
 #. odoo-python
@@ -5684,9 +5715,13 @@ msgstr "SN 编号方式"
 #: model:ir.model.fields,help:mes_core.field_mes_generate_units_wizard__sn_mode
 msgid ""
 "Auto continues the sequential numbering of already generated units. Range "
-"generates an explicit start-end number range (e.g. 001-100) independent of "
-"the order quantity."
-msgstr "自动模式续接已生成单元的顺序编号；范围模式生成指定的起止号码区间（如 001-100），数量与工单数量无关。"
+"generates an explicit start-end number range independent of the order "
+"quantity: with a prefix, SNs are prefix + zero-padded number; with the "
+"prefix left empty, the start and end numbers are the complete SNs (e.g. "
+"126120000001-126120000012)."
+msgstr ""
+"自动模式续接已生成单元的顺序编号；号码范围模式生成指定的起止号码区间，数量与工单数量无关："
+"填前缀时 SN = 前缀 + 补零号码；前缀留空时，起始/结束号码就是完整 SN 本身（如 126120000001-126120000012）。"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_generate_units_wizard__sn_start
@@ -5695,8 +5730,10 @@ msgstr "起始号码"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_generate_units_wizard__sn_start
-msgid "First number of the SN range (inclusive)."
-msgstr "SN 号码范围的起始号码（含）。"
+msgid ""
+"First number of the SN range (inclusive). With no prefix this is the "
+"complete SN itself (e.g. 126120000001); its width is kept."
+msgstr "SN 号码范围的起始号码（含）。不填前缀时它就是完整 SN 本身（如 126120000001），位数保持不变。"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_generate_units_wizard__sn_end
@@ -5769,6 +5806,27 @@ msgstr "结束号码 %(end)s 超出 %(padding)s 位可表示的最大值 %(max)s
 #: code:addons/mes_core/models/mrp_production.py:0
 msgid "The following SNs already exist: %s. Choose another range or prefix."
 msgstr "以下 SN 已存在：%s。请更换号码范围或前缀。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mrp_production.py:0
+#: code:addons/mes_core/wizard/mes_generate_units_wizard.py:0
+msgid "Both start and end numbers are required for SN range generation."
+msgstr "号码区间生成必须同时填写起始号码和结束号码。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mrp_production.py:0
+#: code:addons/mes_core/wizard/mes_generate_units_wizard.py:0
+msgid "Start and end numbers must contain digits only."
+msgstr "起始号码和结束号码只能包含数字。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mrp_production.py:0
+#: code:addons/mes_core/wizard/mes_generate_units_wizard.py:0
+msgid "SN numbers cannot exceed 18 digits."
+msgstr "SN 号码不能超过 18 位。"
 
 #. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_generate_units_wizard__unit_type__pcba
