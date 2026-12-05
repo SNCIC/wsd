@@ -1558,6 +1558,7 @@ msgstr "种类"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_wsd_process_route_form_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_wsd_operation_form_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_mrp_workshop_form_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_route_form_kingdee
 msgid "Kingdee"
 msgstr "金蝶"
 
