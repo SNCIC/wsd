@@ -14,6 +14,21 @@
         </field>
     </record>
 
+    <!-- The identity block (material code, specification, mnemonic code, brand,
+         barcode) reads on the left and the product type block on the right: the
+         two columns of the general page are reversed on large screens, while
+         narrow screens keep stacking the type block first. -->
+    <record id="view_product_template_form_columns_swapped" model="ir.ui.view">
+        <field name="name">product.template.form.columns.swapped</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='general_information']/group[1]" position="attributes">
+                <attribute name="class">flex-lg-row-reverse</attribute>
+            </xpath>
+        </field>
+    </record>
+
     <!-- Material identity block: the specification (inserted by mes_core, whose
          view is applied first) leads, then the mnemonic code and its brand, so
          the three read together right below the material code. -->
