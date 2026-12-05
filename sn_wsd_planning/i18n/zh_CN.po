@@ -10305,3 +10305,22 @@ msgstr "补货需求"
 #: model:ir.actions.act_url,name:sn_wsd_planning.action_sn_planning_guide
 msgid "Guide"
 msgstr "使用说明"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_mrp_plan__state__partial
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_search
+msgid "Partially Released"
+msgstr "部分投放"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__release_now_qty
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_form
+msgid "Release Now Quantity"
+msgstr "本次投放数量"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__released_qty
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_form
+msgid "Released Quantity"
+msgstr "已投放数量"

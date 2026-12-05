@@ -193,6 +193,19 @@ class SnMrpPlan(models.Model):
         help='Quantity released to the supply document. It defaults to the '
              'suggested quantity and can be adjusted by the planner.',
     )
+    release_now_qty = fields.Float(
+        string='Release Now Quantity',
+        digits='Product Unit',
+        help='Quantity to release in the next release. Zero releases the '
+             'remaining confirmed quantity.',
+    )
+    released_qty = fields.Float(
+        string='Released Quantity',
+        digits='Product Unit',
+        compute='_compute_released_qty',
+        help='Quantity already covered by the request, purchase, production or '
+             'inter-company documents released from this plan order.',
+    )
     demand_date = fields.Date(string='Demand Date')
     plan_start_date = fields.Date(string='Suggested Start Date')
     plan_finish_date = fields.Date(string='Suggested Finish Date')
@@ -242,6 +255,7 @@ class SnMrpPlan(models.Model):
         selection=[
             ('draft', 'Draft'),
             ('confirmed', 'Confirmed'),
+            ('partial', 'Partially Released'),
             ('released', 'Released to Supply'),
             ('closed', 'Closed'),
         ],
@@ -341,6 +355,30 @@ class SnMrpPlan(models.Model):
         action['domain'] = [('id', 'in', self.intercompany_order_ids.ids)]
         return action
 
+    @api.depends('purchase_request_ids', 'purchase_order_ids', 'production_ids',
+                 'intercompany_order_ids', 'product_id', 'product_uom_id')
+    def _compute_released_qty(self):
+        for plan in self:
+            qty = 0.0
+            for line in plan.purchase_request_ids.line_ids:
+                if line.product_id == plan.product_id:
+                    qty += line.product_qty
+            for line in plan.purchase_order_ids.order_line:
+                if line.product_id == plan.product_id:
+                    qty += line.product_qty
+            qty += sum(plan.production_ids.mapped('product_qty'))
+            for line in plan.intercompany_order_ids.order_line:
+                if line.product_id == plan.product_id:
+                    qty += line.product_uom_qty
+            plan.released_qty = qty
+
+    def _release_qty(self):
+        self.ensure_one()
+        remaining = max(self.confirm_qty - self.released_qty, 0.0)
+        if self.release_now_qty > 0:
+            return min(self.release_now_qty, remaining)
+        return remaining
+
     def action_confirm(self):
         for plan in self:
             if plan.confirm_qty <= 0:
@@ -349,7 +387,8 @@ class SnMrpPlan(models.Model):
 
     def action_release(self):
         plans = self.filtered(
-            lambda plan: plan.state in ('draft', 'confirmed') and plan.confirm_qty > 0)
+            lambda plan: plan.state in ('draft', 'confirmed', 'partial')
+            and plan._release_qty() > 0)
         if not plans:
             return True
         plans._release_purchase_requisitions()
@@ -359,7 +398,14 @@ class SnMrpPlan(models.Model):
             release = getattr(plan, '_release_%s' % plan.release_type)
             release()
         plans._release_intercompanies()
-        plans.write({'state': 'released'})
+        for plan in plans:
+            if plan._release_qty() <= 0:
+                plan.state = 'released'
+            elif plan.released_qty > 0:
+                plan.state = 'partial'
+            else:
+                plan.state = 'confirmed'
+        plans.write({'release_now_qty': 0.0})
         return True
 
     def action_close(self):
@@ -408,11 +454,11 @@ class SnMrpPlan(models.Model):
             if not values:
                 merged[plan.product_id.id] = {
                     'plan': plan,
-                    'qty': plan.confirm_qty,
+                    'qty': plan._release_qty(),
                     'date': date,
                 }
             else:
-                values['qty'] += plan.confirm_qty
+                values['qty'] += plan._release_qty()
                 if date and (not values['date'] or date < values['date']):
                     values['date'] = date
         return [
@@ -428,7 +474,7 @@ class SnMrpPlan(models.Model):
         production = self.env['mrp.production'].sudo().create({
             'product_id': self.product_id.id,
             'bom_id': self.bom_id.id,
-            'product_qty': self.confirm_qty,
+            'product_qty': self._release_qty(),
             'product_uom_id': self.product_uom_id.id,
             'company_id': self.company_id.id,
             'origin': self.name,
@@ -469,7 +515,7 @@ class SnMrpPlan(models.Model):
             'bom_id': self.bom_id.id,
             'location_src_id': location.id,
             'location_dest_id': location.id,
-            'product_qty': self.confirm_qty,
+            'product_qty': self._release_qty(),
             'origin': self.name,
         }
         if warehouse and 'subcontracting_type_id' in warehouse._fields \
@@ -507,7 +553,7 @@ class SnMrpPlan(models.Model):
                 if not values:
                     lines[plan.product_id.id] = {
                         'product_id': plan.product_id.id,
-                        'product_uom_qty': plan.confirm_qty,
+                        'product_uom_qty': plan._release_qty(),
                         'price_unit': price,
                     }
                 else:
@@ -546,7 +592,7 @@ class SnMrpPlan(models.Model):
 
     def _purchase_line_vals(self, order=False, qty=None, date=None):
         self.ensure_one()
-        quantity = qty if qty is not None else self.confirm_qty
+        quantity = qty if qty is not None else self._release_qty()
         date = date or self.plan_finish_date or self.demand_date or fields.Date.today()
         supplier = self._get_supplier()
         seller = self.product_id.with_company(self.company_id)._select_seller(

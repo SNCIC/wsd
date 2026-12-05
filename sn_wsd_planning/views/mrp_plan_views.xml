@@ -16,6 +16,7 @@
                 <field name="state" widget="badge"
                        decoration-info="state == 'draft'"
                        decoration-success="state in ('confirmed', 'released')"
+                       decoration-warning="state == 'partial'"
                        decoration-muted="state == 'closed'"/>
                 <field name="release_type" widget="badge"
                        decoration-info="release_type == 'purchase_requisition'"
@@ -27,6 +28,7 @@
                 <field name="demand_qty"/>
                 <field name="order_qty"/>
                 <field name="confirm_qty"/>
+                <field name="released_qty" optional="hide"/>
                 <field name="demand_date"/>
                 <field name="sale_order_id"/>
                 <field name="customer_id" optional="show"/>
@@ -55,6 +57,8 @@
                 <separator/>
                 <filter name="filter_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
                 <filter name="filter_confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="filter_partial" string="Partially Released"
+                        domain="[('state', '=', 'partial')]"/>
                 <filter name="filter_released" string="Released to Supply" domain="[('state', '=', 'released')]"/>
                 <separator/>
                 <filter name="filter_purchase" string="Purchase"
@@ -87,7 +91,7 @@
                     <button name="action_close" type="object" string="Close"
                             invisible="state == 'closed'"/>
                     <field name="state" widget="statusbar"
-                           statusbar_visible="draft,confirmed,released,closed"/>
+                           statusbar_visible="draft,confirmed,partial,released,closed"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
@@ -136,6 +140,8 @@
                             <field name="demand_qty" readonly="1"/>
                             <field name="order_qty" readonly="1"/>
                             <field name="confirm_qty"/>
+                            <field name="release_now_qty"/>
+                            <field name="released_qty" readonly="1"/>
                             <field name="demand_date" readonly="1"/>
                             <field name="plan_start_date" readonly="1"/>
                             <field name="plan_finish_date" readonly="1"/>
