@@ -533,6 +533,10 @@ class MesRoute(models.Model):
                     header = route._kingdee_route_header(client, number) if number else {}
                     status = (header.get("FDocumentStatus") or "").strip()
                     if status == "B":
+                        route.with_context(sn_kingdee_syncing=True).write({
+                            "kingdee_sync_state": "submitted",
+                            "kingdee_dirty": False,
+                        })
                         skipped += 1
                         errors.append("%s: %s" % (route.code, _(
                             "the route is submitted in the account: withdraw it in "
