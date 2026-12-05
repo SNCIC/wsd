@@ -138,6 +138,17 @@ class MesRoute(models.Model):
                 route.kingdee_material_code = False
                 route.kingdee_material_name = False
 
+    x_flow_text = fields.Char(
+        string="Flow", compute="_compute_x_flow_text",
+        help="Operations of the route, in order, as the list shows them.")
+
+    @api.depends("node_ids.name", "node_ids.sequence")
+    def _compute_x_flow_text(self):
+        for route in self:
+            nodes = route.node_ids.sorted(lambda node: (node.sequence or 0, node.id))
+            names = [node.name for node in nodes if node.name]
+            route.x_flow_text = " → ".join(names[:10])
+
     kingdee_dirty = fields.Boolean(
         string="To Send to Kingdee",
         copy=False,
@@ -579,6 +590,25 @@ class MesRoute(models.Model):
     # ------------------------------------------------------------------
     # Console entry point: import
     # ------------------------------------------------------------------
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Number a copied route again ("RT204030-COPY" -> next RT number).
+
+        Only a code that starts like an account number but is not one is replaced:
+        the codes the MES builds itself are left alone.
+        """
+        for vals in vals_list:
+            code = (vals.get("code") or "").strip()
+            if not code or not re.match(r"^RT\d+", code) or re.match(r"^RT\d+$", code):
+                continue
+            company_id = vals.get("company_id") or self.env.company.id
+            last = self.sudo().with_context(active_test=False).search(
+                [("company_id", "=", company_id), ("code", "=like", "RT%")],
+                order="code desc", limit=1)
+            match = re.match(r"^RT(\d+)$", (last.code or "").strip())
+            vals["code"] = "RT%06d" % ((int(match.group(1)) if match else 0) + 1)
+        return super().create(vals_list)
+
     @api.model
     def _kingdee_import_routes(self, filter_string="", limit=0, dry_run=False,
                                include_disabled=False, **kwargs):

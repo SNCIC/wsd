@@ -141,6 +141,19 @@
                 <field name="kingdee_material_count" optional="hide"/>
                 <field name="kingdee_sync_state" optional="show"/>
                 <field name="kingdee_dirty" optional="hide"/>
+                <field name="x_flow_text" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_mes_route_search_kingdee" model="ir.ui.view">
+        <field name="name">mes.route.search.inherit.sn.wsd.kingdee</field>
+        <field name="model">mes.route</field>
+        <field name="inherit_id" ref="mes_core.mes_route_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="kingdee_material_code"/>
+                <field name="kingdee_material_name"/>
             </xpath>
         </field>
     </record>
