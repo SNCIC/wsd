@@ -23,6 +23,7 @@ def migrate(cr, version):
     if not moves:
         return
     moves._compute_sn_production_id()
+    linked = moves.filtered('sn_production_id')
     _logger.info(
-        "sn_wsd_stock: material issue moves linked to their order: %s",
-        len(moves))
+        "sn_wsd_stock: material issue moves recomputed: %s, linked to their order: %s",
+        len(moves), len(linked))
