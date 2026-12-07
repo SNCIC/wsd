@@ -5245,3 +5245,80 @@ msgstr "工序工作中心：读取金蝶行 %(read)s 条，回填工序 %(updat
 msgid "Operation Work Centers"
 msgstr "工序工作中心"
 
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking_type__kingdee_workshop_numbers
+msgid "Kingdee Workshops"
+msgstr "金蝶车间编码"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_stock_picking_type__kingdee_workshop_numbers
+msgid ""
+"Production workshops of the account this operation type manufactures for, as the "
+"BD_Department numbers a material carries on FWorkShopId, separated by commas (e.g. "
+"ZN0305,ZN0306)."
+msgstr "该作业类型负责生产的金蝶车间，填物料 FWorkShopId 上的部门编码，多个用逗号分隔（如 ZN0305,ZN0306）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking_type__kingdee_workshop_default
+msgid "Default for a Kingdee Workshop"
+msgstr "金蝶车间默认作业类型"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_stock_picking_type__kingdee_workshop_default
+msgid ""
+"Operation type of a material whose workshop is not listed on another operation "
+"type of the company."
+msgstr "当物料的生产车间没有列在同一公司的其它作业类型上时，使用本作业类型。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking_type.py:0
+#, python-format
+msgid ""
+"%(name)s already is the default operation type of the Kingdee workshops of "
+"%(company)s."
+msgstr "%(name)s 已经是 %(company)s 金蝶车间的默认作业类型。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_template__kingdee_workshop_number
+msgid "Kingdee Workshop"
+msgstr "金蝶生产车间"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_template__kingdee_workshop_number
+msgid ""
+"Production workshop of the material in the account (FWorkShopId, a BD_Department "
+"number such as ZN0305). Read from Kingdee."
+msgstr "物料在金蝶的生产车间（FWorkShopId，部门编码，如 ZN0305）。由金蝶读取。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_template__kingdee_workshop_name
+msgid "Kingdee Workshop Name"
+msgstr "金蝶车间名称"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_template__kingdee_workshop_name
+msgid ""
+"Name the account gives to the workshop above, so the screen shows the code and what "
+"it stands for. Read from Kingdee."
+msgstr "金蝶给该车间的名称（如 生产部—SMT车间），便于界面同时显示编码与含义。由金蝶读取。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_template__sn_operation_type_id
+msgid "Operation Type (Workshop)"
+msgstr "作业类型（车间）"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_template__sn_operation_type_id
+msgid ""
+"Operation type the workshop of this material manufactures with. The bills of "
+"materials of the product take it, so an order built on one runs on that operation "
+"type and on its locations."
+msgstr "该物料的生产车间对应的作业类型。物料清单会沿用它，据此创建的制造订单按该作业类型及其库位执行。"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.product_template_form_view_kingdee
+msgid "Production"
+msgstr "生产"
+
+

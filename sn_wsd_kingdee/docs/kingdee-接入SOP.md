@@ -253,3 +253,22 @@ PY
 
 排查入口：表单"金蝶"页签的历史记录、`Kingdee → Sync Logs`（按 `api_name` = `UnAudit`/`Save`/`Submit`/`ExecuteBillQuery` 过滤）。
 
+## 6.4 生产车间 → 物料清单的作业类型（ENG_Route 之外的一条入站链路）
+
+金蝶**物料**的生产页签有"生产车间"（`BD_MATERIAL.FWorkShopId`，引用 `BD_Department`，如 `ZN0305 生产部—SMT车间`）。这条数据落到：
+
+| 落点 | 说明 |
+| :--- | :--- |
+| `product.template.kingdee_workshop_number/_name` | 金蝶读回，只读展示；物料按公司归属，两个账套各读各的 |
+| `product.template.sn_operation_type_id` | 按该车间在**本公司**的映射算出的作业类型（`stock.picking.type`，`code = mrp_operation`） |
+| `mrp.bom.picking_type_id`（作业类型） | 物料导入时回写到该产品的**所有非虚拟** BOM；新建 BOM 也按产品的作业类型默认（`mrp.bom.create`） |
+
+映射配在**作业类型**上（库存 → 配置 → 作业类型 → 制造类单据类型）：
+`Kingdee Workshops`（金蝶车间编码，多个用逗号分隔）+ `Default for a Kingdee Workshop`（本公司默认，只能有一个）。
+解析顺序：车间编码命中某个作业类型 → 用它；没命中 → 用本公司的默认作业类型；物料没有车间 → 不动 BOM 已有的值。
+
+**两个账套必须分开配**：中南（AcctID `6528c3d653ecff`）与浙江南锦（`673f21eb8b58c4`）是同一个服务器上两个独立账套，部门编码、车间、作业类型都各自一套；查找一律限定在 `product.company_id` 内，跨公司不会命中。
+
+**副作用要知道**：`mrp.bom.picking_type_id` 是标准字段，Odoo 建制造订单时取 BOM 的这个值（`mrp_production.py:347`），由此决定 MO 的**源/目标库位**（`:372-376`，即该作业类型的预生产/后生产库位），`_bom_find(picking_type=…)`（`mrp_bom.py:379`）也会按它筛选 BOM。改映射后重跑一次物料同步即可回填，历史 MO 不受影响。
+
+

@@ -79,6 +79,11 @@
                     <field name="kingdee_forbidden" optional="hide"/>
                     <field name="kingdee_number" optional="hide"/>
                 </xpath>
+                <xpath expr="//list/field[@name='type']" position="after">
+                    <!-- The operation type of a bill follows the production workshop the
+                         account states for its material. -->
+                    <field name="picking_type_id" optional="show"/>
+                </xpath>
             </field>
         </record>
     </data>

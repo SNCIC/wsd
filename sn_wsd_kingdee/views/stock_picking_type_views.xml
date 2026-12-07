@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The operation type manufactures for one or several workshops of the account:
+         it carries the workshop numbers of its materials and the company's default.
+         Both belong to the manufacturing operation types only. -->
+    <record id="view_picking_type_form_kingdee" model="ir.ui.view">
+        <field name="name">stock.picking.type.form.inherit.sn.wsd.kingdee</field>
+        <field name="model">stock.picking.type</field>
+        <field name="inherit_id" ref="stock.view_picking_type_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='general']/group[@name='first']" position="after">
+                <group name="kingdee" string="Kingdee"
+                       invisible="code != 'mrp_operation'">
+                    <field name="kingdee_workshop_numbers"
+                           placeholder="e.g. ZN0305,ZN0306"/>
+                    <field name="kingdee_workshop_default"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -22,6 +22,7 @@ from . import hr_employee_public
 from . import hr_job
 from . import res_bank
 from . import stock_picking
+from . import stock_picking_type
 from . import purchase_order
 from . import sale_order
 from . import mrp_production

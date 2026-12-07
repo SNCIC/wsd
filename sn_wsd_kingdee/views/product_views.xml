@@ -48,6 +48,16 @@
                                 <field name="kingdee_master_id"/>
                                 <field name="kingdee_last_sync_at"/>
                             </group>
+                            <group string="Production">
+                                <label for="kingdee_workshop_number"/>
+                                <div class="o_row">
+                                    <field name="kingdee_workshop_number" nolabel="1"
+                                           readonly="1"/>
+                                    <field name="kingdee_workshop_name" nolabel="1"
+                                           readonly="1" class="text-muted"/>
+                                </div>
+                                <field name="sn_operation_type_id" readonly="1"/>
+                            </group>
                         </group>
                         <div class="mt16">
                             <button name="action_kingdee_save"

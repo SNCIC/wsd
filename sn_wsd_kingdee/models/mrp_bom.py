@@ -189,8 +189,36 @@ class MrpBom(models.Model):
     # ------------------------------------------------------------------
     # CRUD and automatic push
     # ------------------------------------------------------------------
+    @api.model
+    def _kingdee_apply_workshop_operation_type(self, vals_list):
+        """Start a bill with the operation type of the workshop of its product.
+
+        The account states the production workshop of a material and the product
+        carries the operation type that workshop manufactures with (see
+        ``product.template.sn_operation_type_id``): a bill created here inherits it,
+        so a new version needs nothing typed in and the orders built on it run on
+        the workshop's operation type. An operation type the caller gives always
+        wins.
+        """
+        product_ids = {
+            vals["product_tmpl_id"] for vals in vals_list
+            if vals.get("product_tmpl_id") and not vals.get("picking_type_id")}
+        if not product_ids:
+            return
+        products = {
+            product.id: product
+            for product in self.env["product.template"].sudo().browse(product_ids)}
+        for vals in vals_list:
+            if vals.get("picking_type_id"):
+                continue
+            product = products.get(vals.get("product_tmpl_id"))
+            picking_type = product and product.sn_operation_type_id
+            if picking_type:
+                vals["picking_type_id"] = picking_type.id
+
     @api.model_create_multi
     def create(self, vals_list):
+        self._kingdee_apply_workshop_operation_type(vals_list)
         boms = super().create(vals_list)
         for bom in boms:
             number = bom._kingdee_number()

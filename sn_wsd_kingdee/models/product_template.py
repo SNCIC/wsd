@@ -104,6 +104,8 @@ KINGDEE_MATERIAL_FIELDS = (
     "FMaterialGroup.FName",
     "FBaseUnitId.FNumber",
     "FBaseUnitId.FName",
+    "FWorkShopId.FNumber",
+    "FWorkShopId.FName",
 )
 
 # Inbound field mapping (Kingdee field -> Odoo field). It holds the values the
@@ -120,6 +122,8 @@ KINGDEE_MATERIAL_VALUE_MAP = {
     "FMaterialGroup.FName": "kingdee_material_group_name",
     "FBaseUnitId.FNumber": "kingdee_unit_number",
     "FBaseUnitId.FName": "kingdee_unit_name",
+    "FWorkShopId.FNumber": "kingdee_workshop_number",
+    "FWorkShopId.FName": "kingdee_workshop_name",
     "FSpecification": "material_specification",
     "FMnemonicCode": "mnemonic_code",
 }
@@ -234,6 +238,57 @@ class ProductTemplate(models.Model):
         help="Name the account gives to the unit (BD_UNIT), so the screen shows the code "
              "and what it stands for. Read from Kingdee.",
     )
+    kingdee_workshop_number = fields.Char(
+        string="Kingdee Workshop", copy=False, readonly=True,
+        help="Production workshop of the material in the account (FWorkShopId, a "
+             "BD_Department number such as ZN0305). Read from Kingdee.",
+    )
+    kingdee_workshop_name = fields.Char(
+        string="Kingdee Workshop Name", copy=False, readonly=True,
+        help="Name the account gives to the workshop above, so the screen shows the "
+             "code and what it stands for. Read from Kingdee.",
+    )
+    sn_operation_type_id = fields.Many2one(
+        "stock.picking.type",
+        string="Operation Type (Workshop)",
+        compute="_compute_sn_operation_type",
+        store=True,
+        check_company=True,
+        help="Operation type the workshop of this material manufactures with. The "
+             "bills of materials of the product take it, so an order built on one "
+             "runs on that operation type and on its locations.",
+    )
+
+    @api.depends("kingdee_workshop_number", "company_id")
+    def _compute_sn_operation_type(self):
+        PickingType = self.env["stock.picking.type"].sudo()
+        for product in self:
+            product.sn_operation_type_id = PickingType._kingdee_for_workshop(
+                product.kingdee_workshop_number,
+                product.company_id or self.env.company)
+
+    def _sn_apply_bom_operation_type(self):
+        """Give the bills of materials of these products the operation type of their workshop.
+
+        The account states the workshop of a material; a bill of materials carries
+        the operation type that manufactures it, and an order built on the bill runs
+        with that type (its source and destination locations included). Only a
+        product the account maps to a type is touched: a product without a workshop
+        keeps the type its bills already carry.
+        """
+        Bom = self.env["mrp.bom"].sudo().with_context(active_test=False)
+        for product in self:
+            picking_type = product.sn_operation_type_id
+            if not picking_type:
+                continue
+            boms = Bom.search([
+                ("product_tmpl_id", "=", product.id),
+                ("company_id", "=", product.company_id.id),
+                ("type", "!=", "phantom"),
+            ])
+            for bom in boms:
+                if bom.picking_type_id != picking_type:
+                    bom.write({"picking_type_id": picking_type.id})
 
     # ------------------------------------------------------------------
     # Kingdee hooks
@@ -877,6 +932,10 @@ class ProductTemplate(models.Model):
         result = super().write(vals)
         if "uom_id" in vals:
             self._kingdee_carry_unit_number()
+        if {"kingdee_workshop_number", "company_id"} & set(vals):
+            # The workshop the account states drives the operation type of the bills
+            # of materials: the bill is what a manufacturing order is built on.
+            self._sn_apply_bom_operation_type()
         self._kingdee_auto_push_after_write(vals)
         if "active" in vals:
             # Archiving is not a field the account reads: it moves the disable state
