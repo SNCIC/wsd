@@ -48,6 +48,13 @@
             <field name="move_raw_ids" position="attributes">
                 <attribute name="widget">x2many_multidelete</attribute>
             </field>
+            <!-- Components tab: the native "Consumed" column binds stock.move.quantity,
+                 which is the RESERVED quantity while the MO is running and only becomes
+                 consumption at completion (Odoo 17+ merged semantics). Relabel it so
+                 confirmed orders no longer read as already consumed. -->
+            <xpath expr="//field[@name='move_raw_ids']//field[@name='quantity']" position="attributes">
+                <attribute name="string">Reserved / Consumed</attribute>
+            </xpath>
             <!-- Components tab: three-segment supply split for the mts_else_mto
                  lineside rule (warehouse picking / lineside own stock / shortage).
                  The native location_id ("From") column is already optional="hide"

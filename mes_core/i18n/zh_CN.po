@@ -3401,6 +3401,11 @@ msgid "Rework Orders"
 msgstr "返工订单"
 
 #. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mrp_production_form_view
+msgid "Reserved / Consumed"
+msgstr "已预留/已消耗"
+
+#. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mrp_workcenter__current_team_id
 msgid ""
 "Production team currently operating this line or station (tagged on pass "
