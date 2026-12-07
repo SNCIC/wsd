@@ -226,6 +226,8 @@ msgstr "用于所有库存作业的默认计量单位。"
 #. module: sn_wsd_stock
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_line__location_dest_id
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard_line__location_dest_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_mes_issue_detail_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_qc_step_detail_list
 msgid "Destination Location"
 msgstr "目的位置"
 
@@ -546,6 +548,7 @@ msgstr "物料明细"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_move_tree_material_code
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_stock_move_operations_material_code
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_mrp_production_form_move_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_line_side_stock_list
 msgid "Material Name"
 msgstr "物料名称"
 
@@ -728,6 +731,7 @@ msgstr "产出料盘批次"
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard__product_id
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_incoming_material_label_wizard_line__product_id
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_meter_sn_register__product_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_line_side_stock_search
 msgid "Product"
 msgstr "物料"
 
@@ -1831,11 +1835,13 @@ msgstr "本行所属单据已打印的次数。计数按单据统计，因此明
 
 #. module: sn_wsd_stock
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_mes_issue_detail_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_stock_picking_form_mes_material_prn
 msgid "Print Material Issue"
 msgstr "打印生产领料单"
 
 #. module: sn_wsd_stock
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_mes_issue_detail_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_stock_picking_form_mes_material_prn
 msgid "Print Material Issue (Detail)"
 msgstr "打印生产领料单（详细）"
 
@@ -2064,6 +2070,7 @@ msgstr "正常"
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_product_template__sn_hold_state
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_production_lot_form_quality_hold
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.product_template_form_quality_hold
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_stock_hold_form
 msgid "Quality Hold"
 msgstr "质量封存"
 
@@ -2448,7 +2455,7 @@ msgstr "该待用库位所属的线边仓。"
 
 #. module: sn_wsd_stock
 #: model:ir.actions.act_window,name:sn_wsd_stock.action_sn_wsd_mes_issue_detail
-#: model:ir.ui.menu,name:sn_wsd_stock.menu_sn_wsd_pbm_detail
+#: model:ir.ui.menu,name:sn_wsd_stock.menu_sn_wsd_mes_issue_detail
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_mes_issue_detail_list
 msgid "Material Issue Details"
 msgstr "领料明细"
@@ -2539,3 +2546,58 @@ msgstr "产品名称："
 #: code:addons/sn_wsd_stock/report/mes_issue_prn.py:0
 msgid "Product Specification:"
 msgstr "产品规格型号："
+
+#. module: sn_wsd_stock
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_mes_issue_detail_list
+msgid "Contact"
+msgstr "往来单位"
+
+#. module: sn_wsd_stock
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_mes_issue_detail_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_qc_step_detail_list
+msgid "Document No."
+msgstr "单据号"
+
+#. module: sn_wsd_stock
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_mes_issue_detail_list
+msgid "Operation Type"
+msgstr "作业类型"
+
+#. module: sn_wsd_stock
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_mes_issue_detail_list
+msgid "Warehouse"
+msgstr "仓库"
+
+#. module: sn_wsd_stock
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_inventory_operation_detail_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_mes_issue_detail_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_qc_step_detail_list
+msgid "Total Quantity"
+msgstr "数量合计"
+
+#. module: sn_wsd_stock
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_line_side_stock_list
+msgid "Total Free"
+msgstr "可用合计"
+
+#. module: sn_wsd_stock
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_line_side_stock_list
+msgid "Total On Hand"
+msgstr "现有合计"
+
+#. module: sn_wsd_stock
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_line_side_stock_list
+msgid "Total Reserved"
+msgstr "预留合计"
+
+#. module: sn_wsd_stock
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_mes_detail_list
+msgid "Finished Goods Receipt Details"
+msgstr "完工入库明细"
+
+#. module: sn_wsd_stock
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_mes_detail_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_mes_issue_detail_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_operation_detail_search
+msgid "Manufacturing Order"
+msgstr "制造订单"

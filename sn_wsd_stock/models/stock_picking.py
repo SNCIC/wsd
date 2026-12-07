@@ -203,3 +203,17 @@ class StockPicking(models.Model):
             return True
         return LEGACY_MES_KINDS.get(
             picking_type.sequence_code) == 'mes_issue'
+
+    def _sn_is_mes_requisition(self):
+        """Whether the transfer is a requisition of a manufacturing order.
+
+        Covers the material issue document (``_sn_is_material_issue``) and the
+        return and over-pick of the retired MES requisitions, which share the
+        same operation type as the issue of their flow: the three of them move
+        electronic reels as whole reels.
+        """
+        self.ensure_one()
+        picking_type = self.picking_type_id
+        if self._sn_is_material_issue():
+            return True
+        return picking_type.sequence_code in LEGACY_MES_KINDS

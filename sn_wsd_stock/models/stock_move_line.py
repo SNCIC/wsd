@@ -1,4 +1,4 @@
-from odoo import models
+from odoo import api, models
 
 # Directions that consume the stock: goods leaving to a customer or entering
 # production. Moving goods inside the warehouse, sending them back to the
@@ -30,3 +30,68 @@ class StockMoveLine(models.Model):
             if line.lot_id:
                 line.lot_id._sn_check_usable()
             line.product_id.product_tmpl_id._sn_check_usable()
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        lines = super().create(vals_list)
+        lines._sn_issue_reel_sync_qty()
+        return lines
+
+    def write(self, vals):
+        result = super().write(vals)
+        if 'lot_id' in vals:
+            # Only the lines the batch was put on: the quantity written by the
+            # sync itself does not carry a batch, so it cannot loop.
+            self.filtered('lot_id')._sn_issue_reel_sync_qty()
+        return result
+
+    def _sn_issue_reel_sync_qty(self):
+        """Issue an electronic reel as the whole reel, not the demand.
+
+        A reel cannot be cut: a material issue documents the reel leaving the
+        stock, so the quantity of the line is the current balance of its batch
+        at the source location, even when the manufacturing order asked for
+        less. The material left over stays on the line side and is returned by
+        the usual return. The rule covers the material issue document of the
+        current flow (the pick components picking) and the issue, return and
+        over-pick of the retired MES requisitions, on both directions: the
+        source location of a return is the line side, where the reels came
+        back from. Every other material moves the exact demand quantity.
+        """
+        categories = None
+        for line in self:
+            picking = line.picking_id or line.move_id.picking_id
+            if not picking or picking.state in ('done', 'cancel'):
+                continue
+            if not picking._sn_is_mes_requisition():
+                continue
+            if line.product_id.tracking != 'lot' or not line.lot_id:
+                continue
+            if categories is None:
+                categories = self.env[
+                    'product.category']._reel_material_category_ids()
+            if line.product_id.categ_id.id not in categories:
+                continue
+            balance = line._sn_issue_reel_balance()
+            if balance > 0 and abs(line.quantity - balance) > 0.0001:
+                line.quantity = balance
+
+    def _sn_issue_reel_balance(self):
+        """Stock of the batch at the source location of the line.
+
+        The batch of the line is the reel: the quantity read here is what the
+        reel still holds where the operation takes it, not what the order
+        asked for.
+        """
+        self.ensure_one()
+        groups = self.env['stock.quant']._read_group(
+            [
+                ('product_id', '=', self.product_id.id),
+                ('lot_id', '=', self.lot_id.id),
+                ('location_id', '=', self.location_id.id),
+                ('quantity', '>', 0),
+            ],
+            groupby=[],
+            aggregates=['quantity:sum'],
+        )
+        return (groups[0][0] or 0.0) if groups else 0.0
