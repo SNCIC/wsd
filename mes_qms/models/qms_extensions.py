@@ -24,33 +24,13 @@ class ResCompany(models.Model):
     )
 
 
-class ProductCategory(models.Model):
-    _inherit = 'product.category'
-
-    qms_fg_qc_trigger_mode = fields.Selection(
-        FG_QC_TRIGGER_MODE_SELECTION,
-        string='FG Quality Gate Mode',
-        help='Overrides company default for products in this category. Leave empty to inherit.',
-    )
-
-
-class ProductTemplate(models.Model):
-    _inherit = 'product.template'
-
-    qms_fg_qc_trigger_mode = fields.Selection(
-        FG_QC_TRIGGER_MODE_SELECTION,
-        string='FG Quality Gate Mode',
-        help='Overrides category and company default for this product. Leave empty to inherit.',
-    )
-
-
 class ResPartner(models.Model):
     _inherit = 'res.partner'
 
     qms_fg_qc_trigger_mode = fields.Selection(
         FG_QC_TRIGGER_MODE_SELECTION,
         string='Customer FG Quality Gate Mode',
-        help='Highest priority override for shipments to this customer. Leave empty to inherit.',
+        help='Overrides company default for shipments to this customer. Leave empty to inherit.',
     )
 
 
@@ -440,14 +420,10 @@ class MesPackage(models.Model):
     )
 
     def _get_effective_fg_qc_mode(self, partner=None):
-        """Resolve FG QC trigger mode: Customer > Product > Category > Company default."""
+        """Resolve FG QC trigger mode: Customer > Company default."""
         self.ensure_one()
         if partner and partner.qms_fg_qc_trigger_mode:
             return partner.qms_fg_qc_trigger_mode
-        if self.product_id and self.product_id.product_tmpl_id.qms_fg_qc_trigger_mode:
-            return self.product_id.product_tmpl_id.qms_fg_qc_trigger_mode
-        if self.product_id and self.product_id.categ_id.qms_fg_qc_trigger_mode:
-            return self.product_id.categ_id.qms_fg_qc_trigger_mode
         company = self.company_id or self.env.company
         return company.qms_fg_qc_trigger_mode or 'before_inbound'
 
@@ -610,25 +586,150 @@ class StockPicking(models.Model):
             })
         return created
 
-    def action_create_oqc_inspection(self):
-        """Create OQC inspection for outgoing picking packages and block shipment until PASS."""
+    def _get_effective_fg_qc_mode(self):
+        """Resolve FG QC trigger mode for this picking: Customer > Company default."""
         self.ensure_one()
+        if self.partner_id and self.partner_id.qms_fg_qc_trigger_mode:
+            return self.partner_id.qms_fg_qc_trigger_mode
+        company = self.company_id or self.env.company
+        return company.qms_fg_qc_trigger_mode or 'before_inbound'
+
+    def action_expand_packages_to_move_lines(self):
+        """Expand attached MES packages/pallets into stock.move.line records using bound stock.lot SNs."""
+        self.ensure_one()
+        if self.picking_type_code != 'outgoing':
+            raise UserError(_('Package expansion is only supported on outgoing deliveries.'))
+        if self.state in ('done', 'cancel'):
+            raise UserError(_('Cannot expand packages on a %s delivery.', self.state))
         if not self.mes_package_ids:
-            raise UserError(_('Please attach at least one MES Package before creating an OQC inspection.'))
-        first_pkg = self.mes_package_ids[:1]
-        total_qty = sum(self.mes_package_ids.mapped('packed_qty')) or len(self.mes_package_ids)
-        insp = self.env['qms.inspection'].create({
-            'stage': 'oqc',
+            raise UserError(_('Please attach at least one MES Package before expanding.'))
+
+        StockLot = self.env['stock.lot']
+        StockMove = self.env['stock.move']
+        StockMoveLine = self.env['stock.move.line']
+        company = self.company_id or self.env.company
+
+        existing_lot_ids = set(self.move_line_ids.mapped('lot_id').ids)
+        created_lines = StockMoveLine
+        for pkg in self.mes_package_ids:
+            units = pkg._get_all_units()
+            if not units:
+                continue
+            stock_pkg_id = pkg.stock_package_id.id if pkg.stock_package_id else False
+            for unit in units:
+                sn_code = (unit.external_sn or unit.sn or '').strip()
+                if not sn_code:
+                    continue
+                lot = StockLot.search([
+                    ('name', '=', sn_code),
+                    ('product_id', '=', unit.product_id.id),
+                    ('company_id', '=', company.id),
+                ], limit=1)
+                if not lot:
+                    raise UserError(_(
+                        'SN %(sn)s in package %(pkg)s has no matching ERP Lot/Serial. '
+                        'Please sync the package to ERP inventory first.',
+                        sn=sn_code,
+                        pkg=pkg.code,
+                    ))
+                if lot.id in existing_lot_ids:
+                    continue
+                move = self.move_ids.filtered(
+                    lambda m, p=unit.product_id: m.product_id == p and m.state not in ('done', 'cancel')
+                )[:1]
+                if not move:
+                    # Odoo 19: stock.move carries product_uom (not uom_id)
+                    move = StockMove.create({
+                        'picking_id': self.id,
+                        'product_id': unit.product_id.id,
+                        'product_uom_qty': unit.qty or 1.0,
+                        'product_uom': unit.product_id.uom_id.id,
+                        'location_id': self.location_id.id,
+                        'location_dest_id': self.location_dest_id.id,
+                        'company_id': company.id,
+                    })
+                line_vals = {
+                    'picking_id': self.id,
+                    'move_id': move.id,
+                    'product_id': unit.product_id.id,
+                    # Odoo 19: stock.move.line carries product_uom_id
+                    'product_uom_id': unit.product_id.uom_id.id,
+                    'location_id': self.location_id.id,
+                    'location_dest_id': self.location_dest_id.id,
+                    'lot_id': lot.id,
+                    'quantity': unit.qty or 1.0,
+                    'company_id': company.id,
+                }
+                if stock_pkg_id:
+                    line_vals['package_id'] = stock_pkg_id
+                created_lines |= StockMoveLine.create(line_vals)
+                existing_lot_ids.add(lot.id)
+
+        return {
             'picking_id': self.id,
-            'partner_id': self.partner_id.id if self.partner_id else False,
-            'product_id': first_pkg.product_id.id,
-            'package_ids': [fields.Command.set(self.mes_package_ids.ids)],
-            'total_qty': total_qty,
-            'company_id': self.company_id.id or self.env.company.id,
-        })
-        insp.action_load_spec_and_aql()
-        self.qms_oqc_state = 'pending'
-        return insp
+            'picking_name': self.name,
+            'expanded_count': len(created_lines),
+            'lot_names': created_lines.mapped('lot_id.name'),
+        }
+
+    def action_scan_package_for_delivery(self, package_code):
+        """PDA RPC entry point: scan a box/pallet code onto an outgoing delivery and expand its Lots."""
+        self.ensure_one()
+        code = (package_code or '').strip()
+        if not code:
+            raise UserError(_('Package code is required.'))
+        pkg = self.env['mes.package'].search([('code', '=', code)], limit=1)
+        if not pkg:
+            raise UserError(_('Package / Pallet %s does not exist.', code))
+        if pkg not in self.mes_package_ids:
+            self.write({'mes_package_ids': [fields.Command.link(pkg.id)]})
+        return self.action_expand_packages_to_move_lines()
+
+    def action_create_oqc_inspection(self):
+        """Create OQC inspection(s) for outgoing picking (supports both packaged FG and unpackaged batch lots)."""
+        self.ensure_one()
+        created = self.env['qms.inspection']
+        moves_with_product = self.move_ids.filtered(lambda m: m.product_id)
+        if moves_with_product:
+            product_qty_map = {}
+            for move in moves_with_product:
+                qty = move.quantity or move.product_uom_qty or 1.0
+                product_qty_map[move.product_id] = product_qty_map.get(move.product_id, 0.0) + qty
+            for product, total_qty in product_qty_map.items():
+                matching_pkgs = self.mes_package_ids.filtered(lambda p: p.product_id == product)
+                vals = {
+                    'stage': 'oqc',
+                    'picking_id': self.id,
+                    'partner_id': self.partner_id.id if self.partner_id else False,
+                    'product_id': product.id,
+                    'total_qty': total_qty or 1.0,
+                    'company_id': self.company_id.id or self.env.company.id,
+                }
+                if matching_pkgs:
+                    vals['package_ids'] = [fields.Command.set(matching_pkgs.ids)]
+                insp = self.env['qms.inspection'].create(vals)
+                insp.action_load_spec_and_aql()
+                created |= insp
+        elif self.mes_package_ids:
+            first_pkg = self.mes_package_ids[:1]
+            total_qty = sum(self.mes_package_ids.mapped('packed_qty')) or len(self.mes_package_ids)
+            insp = self.env['qms.inspection'].create({
+                'stage': 'oqc',
+                'picking_id': self.id,
+                'partner_id': self.partner_id.id if self.partner_id else False,
+                'product_id': first_pkg.product_id.id,
+                'package_ids': [fields.Command.set(self.mes_package_ids.ids)],
+                'total_qty': total_qty,
+                'company_id': self.company_id.id or self.env.company.id,
+            })
+            insp.action_load_spec_and_aql()
+            created |= insp
+        else:
+            raise UserError(_('Please add delivery move lines or attach MES Packages before creating an OQC inspection.'))
+
+        if created:
+            self.qms_oqc_state = 'pending'
+        return created
 
     def action_create_fqc_inspection(self):
         """Create FQC inspection for finished goods inbound transfer packages."""
@@ -665,10 +766,18 @@ class StockPicking(models.Model):
                     state=picking.qms_iqc_state,
                 ))
             if picking.picking_type_code == 'outgoing':
+                mode = picking._get_effective_fg_qc_mode()
                 if picking.qms_oqc_state in ('pending', 'failed'):
                     raise UserError(_(
                         'Delivery %(pick)s is blocked by OQC gate (status: %(state)s).',
                         pick=picking.name,
+                        state=picking.qms_oqc_state,
+                    ))
+                if mode in ('before_shipment', 'both') and picking.qms_oqc_state != 'passed':
+                    raise UserError(_(
+                        'Delivery %(pick)s requires OQC approval before shipment (mode: %(mode)s, status: %(state)s).',
+                        pick=picking.name,
+                        mode=mode,
                         state=picking.qms_oqc_state,
                     ))
                 if picking.mes_package_ids:

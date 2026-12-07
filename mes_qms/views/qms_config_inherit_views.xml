@@ -101,6 +101,8 @@
                         invisible="picking_type_code != 'incoming' or state in ('done', 'cancel')"/>
                 <button name="action_create_oqc_inspection" string="Create OQC" type="object"
                         invisible="picking_type_code != 'outgoing' or state in ('done', 'cancel')"/>
+                <button name="action_expand_packages_to_move_lines" string="Expand Packages" type="object"
+                        invisible="picking_type_code != 'outgoing' or not mes_package_ids or state in ('done', 'cancel')"/>
                 <button name="action_create_fqc_inspection" string="Create FQC" type="object"
                         invisible="picking_type_code == 'outgoing' or state in ('done', 'cancel') or not mes_package_ids"/>
             </xpath>
@@ -109,28 +111,6 @@
                 <field name="qms_iqc_state" invisible="picking_type_code != 'incoming'"/>
                 <field name="qms_oqc_state" invisible="picking_type_code != 'outgoing'"/>
                 <field name="mes_package_ids" widget="many2many_tags" invisible="picking_type_code == 'incoming'"/>
-            </field>
-        </field>
-    </record>
-
-    <record id="product_template_view_form_qms" model="ir.ui.view">
-        <field name="name">product.template.form.inherit.mes.qms</field>
-        <field name="model">product.template</field>
-        <field name="inherit_id" ref="product.product_template_form_view"/>
-        <field name="arch" type="xml">
-            <field name="categ_id" position="after">
-                <field name="qms_fg_qc_trigger_mode"/>
-            </field>
-        </field>
-    </record>
-
-    <record id="product_category_view_form_qms" model="ir.ui.view">
-        <field name="name">product.category.form.inherit.mes.qms</field>
-        <field name="model">product.category</field>
-        <field name="inherit_id" ref="product.product_category_form_view"/>
-        <field name="arch" type="xml">
-            <field name="parent_id" position="after">
-                <field name="qms_fg_qc_trigger_mode"/>
             </field>
         </field>
     </record>
