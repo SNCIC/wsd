@@ -4,10 +4,10 @@ from odoo.tools import SQL, drop_view_if_exists
 
 
 class SnWsdLineSideStock(models.Model):
-    """Line-side stock of the workshops, read from a SQL view.
+    """Line-side stock of the stores, read from a SQL view.
 
-    One row per stock quant that sits in a workshop component (line-side)
-    location or in its hold area. ``free_qty`` is the part of the on-hand
+    One row per stock quant that sits in a line-side store (a location flagged
+    as such) or in its hold area. ``free_qty`` is the part of the on-hand
     quantity that no reservation holds yet, i.e. what the shop floor can still
     pick; ``reserved_quantity`` is the part already claimed.
 
@@ -15,8 +15,12 @@ class SnWsdLineSideStock(models.Model):
     free quantity: the shop floor never claims it, and the box on the row moves
     the quant between the two locations. Keeping the blocked stock in its own
     location is what makes reservation skip it, since the reservation of the
-    manufacturing order searches the component location and its children, never
-    its siblings.
+    manufacturing order searches the store and its children, never its
+    siblings.
+
+    The workshop column is a label only: a store that no workshop owns (an
+    assembly line declared directly as a location) still shows up, with an
+    empty workshop.
 
     A view keeps the page cheap: the join and the free-quantity arithmetic
     happen once in the database instead of on every quant read.
@@ -25,7 +29,7 @@ class SnWsdLineSideStock(models.Model):
     _name = 'sn.wsd.line.side.stock'
     _description = 'Workshop Line-side Stock'
     _rec_name = 'product_id'
-    _order = 'workshop_id, product_id, lot_id'
+    _order = 'location_id, product_id, lot_id'
     _auto = False
 
     workshop_id = fields.Many2one(
@@ -76,20 +80,24 @@ class SnWsdLineSideStock(models.Model):
                    q.lot_id,
                    q.quantity,
                    q.reserved_quantity,
-                   CASE WHEN q.location_id = w.component_location_id
+                   CASE WHEN cur.sn_line_side_store_id IS NULL
                         THEN q.quantity - q.reserved_quantity
                         ELSE 0
                    END AS free_qty,
-                   CASE WHEN q.location_id = w.component_location_id
+                   CASE WHEN cur.sn_line_side_store_id IS NULL
                         THEN 'available'
                         ELSE 'on_hold'
                    END AS status,
                    q.company_id
               FROM stock_quant q
-              JOIN sn_mrp_workshop w
-                ON w.component_location_id = q.location_id
-                OR w.pending_location_id = q.location_id
+              JOIN stock_location cur ON cur.id = q.location_id
+              LEFT JOIN stock_location base
+                     ON base.id = COALESCE(cur.sn_line_side_store_id, cur.id)
+              LEFT JOIN sn_mrp_workshop w
+                     ON w.component_location_id = base.id
              WHERE q.quantity > 0
+               AND (cur.sn_line_side IS TRUE
+                    OR cur.sn_line_side_store_id IS NOT NULL)
         """)
 
     @api.depends('status')
@@ -103,15 +111,10 @@ class SnWsdLineSideStock(models.Model):
             target_on_hold = bool(row.on_hold)
             if target_on_hold == (row.status == 'on_hold'):
                 continue
-            workshop = row.workshop_id
-            workshop._ensure_pending_location()
-            target = workshop.pending_location_id if target_on_hold \
-                else workshop.component_location_id
-            if not target:
-                raise UserError(_(
-                    'Workshop %(workshop)s has no %(kind)s location configured.',
-                    workshop=workshop.display_name,
-                    kind='hold' if target_on_hold else 'line-side'))
+            location = row.location_id
+            store = location.sn_line_side_store_id or location
+            pending = store._ensure_line_side_hold_area()
+            target = pending if target_on_hold else store
             quant = self.env['stock.quant'].browse(row.id).exists()
             if not quant or quant.quantity <= 0:
                 continue

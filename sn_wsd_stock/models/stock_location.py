@@ -1,4 +1,5 @@
-from odoo import api, models
+from odoo import api, fields, models, _
+from odoo.exceptions import UserError
 
 # Names of the inventory adjustment location, in the languages the databases
 # may carry: the location is created by Odoo without a XML id and is translated
@@ -11,6 +12,68 @@ INVENTORY_ADJUSTMENT_NAMES = (
 
 class StockLocation(models.Model):
     _inherit = 'stock.location'
+
+    sn_line_side = fields.Boolean(
+        string='Line-side Store',
+        help='Internal location that feeds a production line. Its stock shows on '
+             'the line-side board, and its hold area keeps the material the shop '
+             'floor must not use.',
+    )
+    sn_line_side_pending_id = fields.Many2one(
+        'stock.location',
+        string='Hold Area',
+        copy=False,
+        check_company=True,
+        readonly=True,
+        help='Sibling location of the store where the material on hold is kept.',
+    )
+    sn_line_side_store_id = fields.Many2one(
+        'stock.location',
+        string='Source Store',
+        copy=False,
+        check_company=True,
+        readonly=True,
+        help='Store this hold area belongs to.',
+    )
+
+    def _ensure_line_side_hold_area(self):
+        """Create (or find) the hold area of a line-side store and link both."""
+        self.ensure_one()
+        if self.sn_line_side_pending_id:
+            return self.sn_line_side_pending_id
+        if not self.location_id:
+            raise UserError(_(
+                'Give the line-side store a parent location before marking it '
+                'as a store.'))
+        company = self.company_id or self.env.company
+        name = '%s (Pending)' % self.name
+        pending = self.search([
+            ('name', '=', name),
+            ('location_id', '=', self.location_id.id),
+            ('company_id', '=', company.id),
+            ('usage', '=', 'internal'),
+        ], limit=1)
+        if not pending:
+            pending = self.create({
+                'name': name,
+                'location_id': self.location_id.id,
+                'usage': 'internal',
+                'company_id': company.id,
+            })
+        pending.sn_line_side_store_id = self
+        self.write({
+            'sn_line_side': True,
+            'sn_line_side_pending_id': pending.id,
+        })
+        return pending
+
+    def write(self, vals):
+        res = super().write(vals)
+        if vals.get('sn_line_side') and 'sn_line_side_pending_id' not in vals:
+            for location in self:
+                if not location.sn_line_side_pending_id:
+                    location._ensure_line_side_hold_area()
+        return res
 
     @api.model
     def _sn_get_inventory_adjustment_location(self, company=None):

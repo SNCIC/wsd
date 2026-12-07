@@ -10,7 +10,7 @@
         <field name="arch" type="xml">
             <list string="Line-side Stock"
                   create="false" edit="true" delete="false"
-                  default_order="workshop_id, product_id, lot_id"
+                  default_order="location_id, product_id, lot_id"
                   decoration-muted="free_qty &lt;= 0">
                 <field name="workshop_id"/>
                 <field name="location_id" optional="show"/>

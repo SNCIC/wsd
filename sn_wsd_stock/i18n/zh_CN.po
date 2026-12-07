@@ -2352,6 +2352,7 @@ msgstr "空闲数量"
 #: model:ir.actions.act_window,name:sn_wsd_stock.action_sn_wsd_line_side_stock
 #: model:ir.ui.menu,name:sn_wsd_stock.menu_sn_wsd_line_side_stock
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_line_side_stock_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_location_form_sn_line_side
 msgid "Line-side Stock"
 msgstr "线边库存"
 
@@ -2414,3 +2415,33 @@ msgstr "库存状态"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_line_side_stock_search
 msgid "Workshop"
 msgstr "车间"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_location__sn_line_side
+msgid "Line-side Store"
+msgstr "线边仓"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_location__sn_line_side_pending_id
+msgid "Hold Area"
+msgstr "待用库位"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_location__sn_line_side_store_id
+msgid "Source Store"
+msgstr "所属线边仓"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,help:sn_wsd_stock.field_stock_location__sn_line_side
+msgid "Internal location that feeds a production line. Its stock shows on the line-side board, and its hold area keeps the material the shop floor must not use."
+msgstr "给产线供料的内部库位。它的库存显示在线边库存看板上，待用库位存放车间不能使用的物料。"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,help:sn_wsd_stock.field_stock_location__sn_line_side_pending_id
+msgid "Sibling location of the store where the material on hold is kept."
+msgstr "与线边仓同级的待用库位，存放被标记为待用的物料。"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,help:sn_wsd_stock.field_stock_location__sn_line_side_store_id
+msgid "Store this hold area belongs to."
+msgstr "该待用库位所属的线边仓。"

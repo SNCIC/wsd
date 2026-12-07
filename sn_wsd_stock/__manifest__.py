@@ -1,6 +1,6 @@
 {
     'name': 'SN WSD Stock',
-    'version': '19.0.1.41.0',
+    'version': '19.0.1.42.0',
     'summary': 'Incoming material labels, internal lot generation and operation detail reports',
     'category': 'Supply Chain/Inventory',
     'depends': ['stock', 'mail', 'resource', 'mes_core', 'sn_wsd_bom', 'sn_wsd_prn', 'sn_wsd_label', 'sn_wsd_list', 'sn_wsd_material'],
@@ -30,6 +30,7 @@
         'views/inventory_operation_views.xml',
         'views/sn_other_operation_type_views.xml',
         'views/line_side_stock_views.xml',
+        'views/stock_location_line_side_views.xml',
     ],
     'assets': {
         'web.assets_backend': [

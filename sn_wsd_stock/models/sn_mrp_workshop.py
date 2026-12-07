@@ -29,27 +29,12 @@ class SnMrpWorkshop(models.Model):
         return '%s (Pending)' % location.name
 
     def _ensure_pending_location(self):
-        """Create the hold location of the workshop store when it is missing."""
-        Location = self.env['stock.location'].sudo()
+        """Link the workshop store and its hold area."""
         for workshop in self:
             line_side = workshop.component_location_id
             if not line_side or not line_side.active:
                 continue
-            company = workshop.company_id or line_side.company_id
-            pending = workshop.pending_location_id
-            if not pending or not pending.exists():
-                pending = Location.search([
-                    ('name', '=', workshop._pending_location_name(line_side)),
-                    ('location_id', '=', line_side.location_id.id),
-                    ('company_id', '=', company.id),
-                ], limit=1)
-            if not pending:
-                pending = Location.create({
-                    'name': workshop._pending_location_name(line_side),
-                    'location_id': line_side.location_id.id,
-                    'usage': 'internal',
-                    'company_id': company.id,
-                })
+            pending = line_side._ensure_line_side_hold_area()
             if workshop.pending_location_id != pending:
                 workshop.pending_location_id = pending
 
