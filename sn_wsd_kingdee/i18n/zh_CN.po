@@ -5149,3 +5149,28 @@ msgstr "金蝶已持有相同的工序与单价：本次没有发送任何内容
 #, python-format
 msgid "Kingdee does not hold the route %s."
 msgstr "金蝶中不存在工艺路线 %s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
+#, python-format
+msgid ""
+"Kingdee does not know these operations of %(route)s: %(codes)s. A line without its "
+"operation is saved without one and cannot be scheduled, so the route was not sent. "
+"%(reasons)s"
+msgstr "金蝶中不存在这些作业：%(codes)s（工艺路线 %(route)s）。缺少作业的工序行会被保存成没有作业的行、无法排产，因此本次没有推送。%(reasons)s"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
+#, python-format
+msgid "%(code)s (%(name)s) belongs to %(template_company)s while the route belongs to %(route_company)s: its account is a different one"
+msgstr "%(code)s（%(name)s）属于%(template_company)s，而工艺路线属于%(route_company)s：两者是不同的金蝶账套"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
+#, python-format
+msgid "%(code)s: the node has no operation template."
+msgstr "%(code)s：该工序节点没有对应的作业模板。"
+

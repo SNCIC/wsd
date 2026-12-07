@@ -459,35 +459,93 @@ class MesRoute(models.Model):
         except (TypeError, ValueError):
             return fields.Date.context_today(self)
 
-    def _kingdee_create_missing_operations(self, client):
-        """Create in the account the operations its routes do not know yet.
-
-        A line whose operation is unknown to the account keeps its description but
-        loses its 作业: the master data has to exist before the route is saved.
-        """
-        codes = {node.code for node in self.node_ids if node.code}
+    @api.model
+    def _kingdee_operations_known(self, client, codes):
+        """Codes of ``codes`` the account already holds as operations."""
         if not codes:
-            return
+            return set()
         known = set()
         for row in client.iter_bill_query(
                 "ENG_Process", "FNumber",
                 filter_string="FNumber in (%s)" % ",".join(
-                    "'%s'" % code.replace("'", "''") for code in codes),
+                    "'%s'" % code.replace("'", "''") for code in sorted(codes)),
                 page_size=200):
-            known.add((row.get("FNumber") or "").strip())
-        for node in self.node_ids:
-            if not node.code or node.code in known:
+            number = (row.get("FNumber") or "").strip()
+            if number in codes:
+                known.add(number)
+        return known
+
+    def _kingdee_create_operations(self, codes):
+        """Create the operations of ``codes`` the account does not hold.
+
+        Returns a line per operation it could not create, saying why: a node with
+        no template, a template of another company (its own save goes to that
+        company's account, not to the one of the route) and the answer of the
+        account itself.
+        """
+        nodes = self.node_ids.filtered(
+            lambda node: (node.code or "").strip() in codes)
+        reported = []
+        done = set()
+        for node in nodes:
+            code = (node.code or "").strip()
+            if code in done:
                 continue
+            done.add(code)
             template = node.template_id
             if not template:
+                reported.append(_("%(code)s: the node has no operation template.",
+                                  code=code))
+                continue
+            if template.company_id and template.company_id != self.company_id:
+                reported.append(_(
+                    "%(code)s (%(name)s) belongs to %(template_company)s while the "
+                    "route belongs to %(route_company)s: its account is a different "
+                    "one", code=code, name=template.display_name,
+                    template_company=template.company_id.display_name,
+                    route_company=self.company_id.display_name))
                 continue
             try:
                 template.action_kingdee_save()
-            except Exception as error:  # noqa: BLE001 - the route still gets its report
-                self._kingdee_notify(_("Kingdee"), _(
-                    "The operation %(name)s could not be created in Kingdee: %(error)s") % {
-                        "name": template.display_name, "error": error})
-        return
+            except Exception as error:  # noqa: BLE001 - reported with the route
+                reported.append("%s: %s" % (code, error))
+                continue
+            # The save of a template reports a refusal of the account on the
+            # template instead of raising, so its state is what says whether the
+            # operation really exists now.
+            if template.kingdee_sync_state in KINGDEE_PENDING_STATES:
+                reported.append("%s: %s" % (
+                    code, template.kingdee_sync_message or ""))
+        return reported
+
+    def _kingdee_ensure_operations(self, client):
+        """Make sure every operation of this route exists in the route's account.
+
+        Kingdee saves a line whose operation it does not know *without* the
+        operation: the route keeps a description and a price but no operation, and
+        no production order can be scheduled on it. The operations are therefore
+        created first and the account is read back: a route is only sent when all
+        of them resolve.
+        """
+        codes = {
+            (node.code or "").strip() for node in self.node_ids
+            if (node.code or "").strip()}
+        if not codes:
+            return
+        missing = codes - self._kingdee_operations_known(client, codes)
+        if not missing:
+            return
+        reported = self._kingdee_create_operations(missing)
+        missing = codes - self._kingdee_operations_known(client, codes)
+        if not missing:
+            return
+        raise UserError(_(
+            "Kingdee does not know these operations of %(route)s: %(codes)s. A line "
+            "without its operation is saved without one and cannot be scheduled, so "
+            "the route was not sent. %(reasons)s") % {
+                "route": self.display_name,
+                "codes": ", ".join(sorted(missing)),
+                "reasons": "; ".join(reported) or ""})
 
     def _kingdee_route_matches(self, entries):
         """Whether the account already holds the operations and prices of this route.
@@ -539,6 +597,10 @@ class MesRoute(models.Model):
                 number=number)
             return None
         audited = (header.get("FDocumentStatus") or "").strip() == "C"
+        # The operations first: a line Kingdee cannot resolve is saved without its
+        # operation, and un-auditing a route for a payload that must not be sent
+        # would be the very damage this push has to avoid.
+        self._kingdee_ensure_operations(client)
         if audited:
             client.bill_action(
                 "UnAudit", ROUTE_FORM_ID, numbers=[number], res_record=self)
@@ -786,7 +848,7 @@ class MesRoute(models.Model):
                                 number = "RT%06d" % next_number[route.company_id.id]
                     payload = route._kingdee_payload(
                         client, number=number, header=header)
-                    route._kingdee_create_missing_operations(client)
+                    route._kingdee_ensure_operations(client)
                     client.save(ROUTE_FORM_ID, payload, res_record=route)
                     # The account approves a route only once it is submitted, so the
                     # push leaves it submitted rather than as a draft nobody sees.
