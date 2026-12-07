@@ -1015,6 +1015,8 @@ msgstr "指导书类型"
 #. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_unit__state__done
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_search
+#. odoo-javascript
+#: code:addons/mes_core/static/src/scan_workbench/scan_workbench.xml:0
 msgid "Done"
 msgstr "已完成"
 
@@ -1083,6 +1085,7 @@ msgstr "动态返回触发不良节点"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__lot_id
+#: model:ir.model.fields,field_description:mes_core.field_mes_unit__erp_lot_id
 msgid "ERP Lot / Batch"
 msgstr "ERP 批次 / 批号"
 
@@ -6598,3 +6601,350 @@ msgstr "未生效"
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_node_rate_view_search
 msgid "Current"
 msgstr "当前"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mrp_production__mes_sn_mode
+msgid "MES SN Mode"
+msgstr "MES SN 模式"
+
+#. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__mrp_production__mes_sn_mode__dynamic
+msgid "Dynamic Claim / Auto Bind"
+msgstr "动态认领 / 自动登记"
+
+#. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__mrp_production__mes_sn_mode__pre_assigned
+msgid "Pre-Assigned SNs"
+msgstr "预绑定 SN"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mrp_production__mes_sn_mode
+msgid ""
+"How this order accepts serial numbers at its first station.\n"
+"\"Pre-Assigned SNs\" (set automatically when MES units are generated or SNs "
+"reserved for the order, e.g. laser printing) strictly rejects any scan whose "
+"SN is not already one of the order's units.\n"
+"\"Dynamic Claim / Auto Bind\" lets an unknown SN register itself on the order "
+"and lets a done unit from a previous (SMT) order be claimed under the same "
+"SN (one code through both orders)."
+msgstr ""
+"该工单在起始工位接受序列号的方式。\n"
+"“预绑定 SN”（生成 MES 单元或为工单预留 SN（如镭雕领号）时自动切换）严格拒绝扫描不属于本工单的 SN。\n"
+"“动态认领 / 自动登记”允许未知 SN 直接登记上单，也允许把前段（SMT）工单已完工的单元按同一 SN 认领过来（一码到底）。"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mrp_production__mes_source_mo_ids
+msgid "Source Manufacturing Orders"
+msgstr "来源制造订单"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mrp_production__mes_source_mo_ids
+msgid ""
+"Optional restriction of the upstream (SMT) orders whose done units may be "
+"claimed by this order at its first station. Several DIP orders may share "
+"the same SMT source (1 SMT -> N DIP); the final ownership is decided by "
+"which order claims the board first. Leave empty to accept any done source "
+"order."
+msgstr ""
+"可选：限定本工单起始工位可认领哪些上游（SMT）工单的完工单元。多张 DIP 工单可绑定同一张 SMT 工单"
+"（1 SMT → N DIP），最终归属由哪张工单先认领决定。留空表示接受任意已完工的来源工单。"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mrp_production__mes_check_issued_lot
+msgid "Check Issued Lot on Claim"
+msgstr "认领校验领用批次"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mrp_production__mes_check_issued_lot
+msgid ""
+"When claiming a done unit from a source order, verify that its ERP lot is "
+"among the lots issued to this order (multi-lot issuance supported) and that "
+"the number of units already claimed from that lot stays within the issued "
+"quantity (prevents cross-lot mixing and single-lot over-claiming)."
+msgstr ""
+"认领来源工单的完工单元时，校验其 ERP 批次在本工单的已领用批次内（支持多批次领料），"
+"且该批次已认领数量不超过领用数量（防跨批混料与单批超领）。"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_unit__source_unit_id
+msgid "Source Unit (Claimed From)"
+msgstr "来源单元（认领自）"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_unit__source_unit_id
+msgid ""
+"Upstream (SMT) unit this unit was dynamically claimed from at this order's "
+"first station; the SN continues through both orders."
+msgstr "本单元在本工单起始工位动态认领所来自的上游（SMT）单元；同一 SN 贯穿两张工单。"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_unit__downstream_unit_ids
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_form
+msgid "Downstream Claimed Units"
+msgstr "下游认领单元"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_unit__erp_lot_id
+msgid ""
+"ERP lot this unit was posted under when its order synced to ERP (the SMT "
+"batch a DIP order consumes when claiming this unit)."
+msgstr "该单元随工单同步 ERP 时记入的 ERP 批次（DIP 工单认领本单元时所消耗的 SMT 批次）。"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mrp_production_form_view
+msgid "Cross-Order SN Claiming (SMT -> DIP)"
+msgstr "跨工单 SN 认领（SMT → DIP）"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_form
+msgid "Revoke Claim"
+msgstr "撤销认领"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_form
+msgid ""
+"Revoke this cross-order claim and delete the claimed unit (with its first-"
+"station pass log)? The source unit becomes claimable again."
+msgstr "撤销该跨工单认领并删除认领单元（含首站过站日志）？来源单元将恢复可认领。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid "The same serial number can only exist once per manufacturing order."
+msgstr "同一序列号在同一制造订单内只能存在一条记录。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid "Manufacturing order not found."
+msgstr "未找到制造订单。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid "Manufacturing order %s is closed and cannot claim serial numbers."
+msgstr "制造订单 %s 已关闭，不能再认领序列号。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid "Manufacturing order %s has no MES route."
+msgstr "制造订单 %s 未配置 MES 工艺路线。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid ""
+"Serial number %(sn)s has not completed manufacturing order %(mo)s yet "
+"(state: %(state)s) and cannot be claimed by %(target)s."
+msgstr "序列号 %(sn)s 尚未完成制造订单 %(mo)s（状态：%(state)s），不能被 %(target)s 认领。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid ""
+"Serial number %(sn)s is frozen and cannot be claimed by %(target)s. Unfreeze "
+"it first. (Freeze reason: %(reason)s)"
+msgstr "序列号 %(sn)s 已冻结，不能被 %(target)s 认领。请先解除冻结。（冻结原因：%(reason)s）"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid ""
+"Serial number %(sn)s has already been claimed by manufacturing order %(mo)s "
+"and cannot be claimed again by %(target)s."
+msgstr "序列号 %(sn)s 已被制造订单 %(mo)s 认领，不能再被 %(target)s 重复认领。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid ""
+"Serial number %(sn)s comes from manufacturing order %(source)s, which is "
+"not among the source orders allowed for %(target)s."
+msgstr "序列号 %(sn)s 来自制造订单 %(source)s，不在 %(target)s 允许的来源工单范围内。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid ""
+"Product %(product)s of serial number %(sn)s is not a component of "
+"manufacturing order %(target)s (BOM mismatch)."
+msgstr "序列号 %(sn)s 的产品 %(product)s 不是制造订单 %(target)s 的物料（BOM 不匹配）。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid ""
+"Serial number %(sn)s has no ERP lot yet (its manufacturing order is not "
+"synced to ERP); lot-checked claiming is impossible. Disable \"Check Issued "
+"Lot on Claim\" or sync the source order first."
+msgstr ""
+"序列号 %(sn)s 还没有 ERP 批次（其制造订单未同步 ERP），无法进行批次校验认领。"
+"请关闭“认领校验领用批次”或先同步来源工单。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid ""
+"ERP lot %(lot)s of serial number %(sn)s is not among the lots issued to "
+"manufacturing order %(target)s."
+msgstr "序列号 %(sn)s 的 ERP 批次 %(lot)s 不在制造订单 %(target)s 的已领用批次内。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid ""
+"ERP lot %(lot)s of manufacturing order %(target)s is exhausted: %(issued)s "
+"issued, %(claimed)s already claimed. Serial number %(sn)s cannot be claimed "
+"from this lot."
+msgstr ""
+"制造订单 %(target)s 的 ERP 批次 %(lot)s 已认领满：领用 %(issued)s、已认领 %(claimed)s。"
+"序列号 %(sn)s 无法再从该批次认领。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid ""
+"Manufacturing order %(target)s reached its planned quantity "
+"(%(count)s/%(planned)s) and cannot claim serial number %(sn)s."
+msgstr "制造订单 %(target)s 已达计划数量（%(count)s/%(planned)s），不能再认领序列号 %(sn)s。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid ""
+"Serial number %(sn)s does not belong to manufacturing order %(mo)s: the "
+"order runs with pre-assigned SNs and only accepts its own units."
+msgstr "序列号 %(sn)s 不属于制造订单 %(mo)s：该工单为预绑定 SN 模式，只接受自身已生成的 SN。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid ""
+"Serial number %(sn)s is not registered on manufacturing order %(mo)s and "
+"node %(node)s is not one of its start nodes (%(starts)s): claim or register "
+"it at a start node first."
+msgstr ""
+"序列号 %(sn)s 未登记在制造订单 %(mo)s 上，且工序 %(node)s 不是起始工序（%(starts)s）："
+"请先在起始工序认领或登记。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid ""
+"Source SMT serial number %(sn)s not found: manufacturing order %(mo)s "
+"expects done units from %(sources)s."
+msgstr "找不到前段 SMT 序列号 %(sn)s：制造订单 %(mo)s 的来源工单为 %(sources)s。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid ""
+"Serial number %(sn)s is still in progress on manufacturing order %(mo)s and "
+"cannot be registered on %(target)s."
+msgstr "序列号 %(sn)s 仍在制造订单 %(mo)s 上流转中，不能登记到 %(target)s。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid ""
+"Manufacturing order %(mo)s reached its planned quantity (%(count)s/%(planned)"
+"s): cannot register new serial number %(sn)s."
+msgstr "制造订单 %(mo)s 已达计划数量（%(count)s/%(planned)s）：不能再登记新序列号 %(sn)s。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid "Only MES Managers / Engineers are allowed to revoke a claim."
+msgstr "只有 MES 经理 / 工程师才能撤销认领。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid "Serial number %s is not a claimed unit."
+msgstr "序列号 %s 不是认领生成的单元。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid "Serial number %s is already synced to ERP; its claim can no longer be revoked."
+msgstr "序列号 %s 已同步 ERP，认领关系无法撤销。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid ""
+"Serial number %(sn)s already passed beyond the first station(s) of its "
+"route (%(nodes)s); revoking the claim is only allowed while it passed the "
+"first station at most."
+msgstr "序列号 %(sn)s 已通过首站之后的工序（%(nodes)s）：仅过首站时才允许撤销认领。"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/pda_workbench/pda_scan_app.xml:0
+#: code:addons/mes_core/static/src/scan_workbench/scan_workbench.xml:0
+msgid "Manufacturing Order (select or scan)"
+msgstr "制造订单（选择或扫码）"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/pda_workbench/pda_scan_app.xml:0
+#: code:addons/mes_core/static/src/scan_workbench/scan_workbench.xml:0
+msgid "Scan MO no..."
+msgstr "扫码工单号..."
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/pda_workbench/pda_scan_app.xml:0
+#: code:addons/mes_core/static/src/scan_workbench/scan_workbench.xml:0
+msgid "-- No MO filter (legacy) --"
+msgstr "-- 不过滤工单（兼容模式）--"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/pda_workbench/pda_scan_app.xml:0
+#: code:addons/mes_core/static/src/scan_workbench/scan_workbench.xml:0
+msgid "MO Progress"
+msgstr "工单进度"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/pda_workbench/pda_scan_app.xml:0
+#: code:addons/mes_core/static/src/scan_workbench/scan_workbench.xml:0
+msgid "Online"
+msgstr "已上线"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/pda_workbench/pda_scan_app.xml:0
+#: code:addons/mes_core/static/src/scan_workbench/scan_workbench.xml:0
+msgid "Plan"
+msgstr "计划数"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/pda_workbench/pda_scan_app.js:0
+#: code:addons/mes_core/static/src/scan_workbench/scan_workbench.js:0
+msgid "Claimed from MO: %s"
+msgstr "认领自工单：%s"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/pda_workbench/pda_scan_app.js:0
+#: code:addons/mes_core/static/src/scan_workbench/scan_workbench.js:0
+msgid "MO Not Found"
+msgstr "未找到工单"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/pda_workbench/pda_scan_app.js:0
+#: code:addons/mes_core/static/src/scan_workbench/scan_workbench.js:0
+msgid "No open manufacturing order matches %s."
+msgstr "没有匹配 %s 的未完工制造订单。"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/pda_workbench/pda_scan_app.js:0
+#: code:addons/mes_core/static/src/scan_workbench/scan_workbench.js:0
+msgid "Select manufacturing order and station, then scan a board or panel barcode."
+msgstr "请先选择制造订单与工位，再扫描单板或拼板条码。"

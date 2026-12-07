@@ -269,6 +269,106 @@ class SnWsdApiService(models.AbstractModel):
             'No online manufacturing order runs through work center %s.',
             station))
 
+    def _resolve_payload_mo(self, payload, company):
+        """Optional manufacturing-order number of a device report -> mrp.production.
+
+        Accepted spellings (first non-empty wins): ``M_MO_NUMBER`` (M-contract),
+        ``mo_number``, ``workOrderNo`` (camelCase contract), ``work_order``
+        (dictionary-endpoint keyword). An unknown number is a graded 422, never
+        a silent fallback: the device explicitly named the order. Reports
+        without any MO field return the empty order (legacy behavior)."""
+        raw = (
+            payload.get('M_MO_NUMBER')
+            or payload.get('mo_number')
+            or payload.get('workOrderNo')
+            or payload.get('work_order')
+            or ''
+        )
+        mo_number = str(raw).strip()
+        if not mo_number:
+            return self.env['mrp.production']
+        production = self.env['mrp.production'].sudo().search([
+            ('name', '=', mo_number),
+            ('company_id', '=', company.id),
+        ], limit=1)
+        if not production:
+            raise ApiNotFound(_(
+                'Manufacturing order %s does not exist.', mo_number))
+        return production
+
+    def _find_claim_target_mo(self, workcenter, company, exclude_mo):
+        """The open order a done board is claimed onto at this station: the
+        station's current MO first, then any open MO of the company whose
+        route START node matches the station. ``exclude_mo`` (the source
+        order) is never returned; empty recordset when nothing matches."""
+        candidates = self.env['mrp.production'].sudo().search([
+            ('company_id', '=', company.id),
+            ('state', 'not in', ('done', 'cancel')),
+            ('mes_route_id', '!=', False),
+        ], order='id desc')
+        ordered = self.env['mrp.production'].sudo()
+        current = workcenter.current_mo_id
+        if (current and current.company_id == company
+                and current.state not in ('done', 'cancel')):
+            ordered |= current
+        ordered += candidates
+        for production in ordered:
+            if production == exclude_mo or production in exclude_mo:
+                continue
+            start_nodes = production.mes_route_id._get_start_nodes()
+            if any(self._node_matches_workcenter(node, workcenter)
+                   for node in start_nodes):
+                return production
+        return self.env['mrp.production']
+
+    def _resolve_node_for_mo(self, mo, workcenter):
+        """Station -> process node of a not-yet-existing unit on ``mo``.
+
+        Same resolution ladder as ``_resolve_node`` but over the MO's route
+        start nodes (a fresh / claimed unit is parked there): start node
+        listing the station, any route node matching the station identifier
+        (the kernel then rejects the sequence precisely), start node without
+        stations, else a business 422."""
+        route = mo.mes_route_id
+        if not route:
+            raise ApiUnprocessable(
+                _('Manufacturing order %s has no MES route.', mo.name))
+        allowed = route._get_start_nodes()
+        preferred = allowed.filtered(
+            lambda n: workcenter in n.workcenter_ids)
+        if preferred:
+            return preferred[:1]
+        matched = route.node_ids.filtered(
+            lambda n: self._node_matches_workcenter(n, workcenter))
+        if matched:
+            return matched[:1]
+        unassigned = allowed.filtered(lambda n: not n.workcenter_ids)
+        if unassigned:
+            return unassigned[:1]
+        raise ApiUnprocessable(_(
+            'Work center %s does not match any process node of '
+            'manufacturing order %s.', workcenter.name, mo.name))
+
+    def _find_unit_on_active_mo(self, sn_name):
+        """SN -> unit on an open manufacturing order first (cross-order aware:
+        the SMT record of a done board must not shadow its live DIP record),
+        newest first; falls back to any unit carrying the SN / nameplate SN."""
+        sn = (sn_name or '').strip()
+        if not sn:
+            return self.env['mes.unit']
+        Unit = self.env['mes.unit'].sudo()
+        unit = Unit.search([
+            ('sn', '=', sn),
+            ('mo_id.state', 'not in', ('done', 'cancel')),
+        ], limit=1) or Unit.search([
+            ('external_sn', '=', sn),
+            ('mo_id.state', 'not in', ('done', 'cancel')),
+        ], limit=1)
+        if not unit:
+            unit = Unit.search([('sn', '=', sn)], limit=1) or Unit.search(
+                [('external_sn', '=', sn)], limit=1)
+        return unit
+
     def _create_unit(self, sn_name, mo):
         """Auto-create the tracked unit for a first-scan SN on ``mo``:
         internal SN, PCBA carrier, parked on the route start nodes."""
@@ -590,7 +690,7 @@ class SnWsdApiService(models.AbstractModel):
                 'Component %s is already assembled on unit %s.',
                 component_sn, duplicate[0].parent_unit_id.sn))
         child = self.env['mes.unit'].sudo().search(
-            [('sn', '=', component_sn)], limit=1)
+            [('sn', '=', component_sn)], limit=1, order='id desc')
         if child and child != unit and child.company_id == unit.company_id:
             return unit.action_bind_component(
                 product_id=child.product_id.id, child_unit_id=child.id)
@@ -665,7 +765,12 @@ class SnWsdApiService(models.AbstractModel):
         One fat device report: resolve the existing mes.unit, pass it
         through the station node (result / defect code / test items /
         equipment code), bind the nameplate and components, pack, and land
-        the structured test record with the verbatim payload."""
+        the structured test record with the verbatim payload.
+
+        An optional manufacturing-order number (M_MO_NUMBER / mo_number /
+        workOrderNo / work_order) makes the scan run on that order through
+        the kernel's cross-order rules (pre-assigned strict / dynamic claim);
+        without it the legacy strict SN lookup applies."""
         payload = payload or {}
         company = self._resolve_company(payload.get('M_DATA_AUTH'))
         self = self.with_company(company)
@@ -682,8 +787,7 @@ class SnWsdApiService(models.AbstractModel):
         employee = self._resolve_employee(payload.get('M_EMP'))
         workcenter = self._resolve_workcenter(payload.get('M_WORK_STATIONSN'))
         result = self._normalize_result(payload.get('M_TEST_RESULT'))
-        unit = self._resolve_unit(payload.get('M_SN'), company)
-        node = self._resolve_node(unit, workcenter)
+        target_mo = self._resolve_payload_mo(payload, company)
         defect = self.env['mes.defect.code']
         if result == RESULT_FAIL:
             # 未知缺陷码放行（2026-10-27 用户口径）：设备字典没维护的码
@@ -691,15 +795,41 @@ class SnWsdApiService(models.AbstractModel):
             # 原文串留在测试记录 raw_json 供人工事后补
             defect = self._match_defect_codes(
                 payload.get('M_STR2') or 'TEST1', tolerant=True)[:1]
-        pass_result = unit.action_pass(
-            node=node,
-            workcenter=workcenter,
-            result=result,
-            defect_code=defect,
-            test_items=self._parse_test_items(payload.get('M_TEST_DETAIL')),
-            equipment_code=(payload.get('M_DEVICE_SN') or '').strip() or False,
-            note=False,
-        )
+        if target_mo:
+            # explicit order: found-or-claimed unit, kernel rules decide
+            sn = (payload.get('M_SN') or '').strip()
+            if not sn:
+                raise ApiBadRequest(_('SN is required.'))
+            unit = self.env['mes.unit'].sudo()._find_unit_by_barcode(
+                sn, mo=target_mo)
+            if unit:
+                node = self._resolve_node(unit, workcenter)
+            else:
+                node = self._resolve_node_for_mo(target_mo, workcenter)
+            pass_result = self.env['mes.unit'].sudo().action_scan_pass(
+                sn=sn,
+                node_id=node.id,
+                workcenter_id=workcenter.id,
+                result=result,
+                defect_code_id=defect.id if defect else False,
+                test_items=self._parse_test_items(payload.get('M_TEST_DETAIL')),
+                equipment_code=(payload.get('M_DEVICE_SN') or '').strip() or False,
+                note=False,
+                mo_id=target_mo.id,
+            )
+            unit = self.env['mes.unit'].sudo().browse(pass_result['unit_id'])
+        else:
+            unit = self._resolve_unit(payload.get('M_SN'), company)
+            node = self._resolve_node(unit, workcenter)
+            pass_result = unit.action_pass(
+                node=node,
+                workcenter=workcenter,
+                result=result,
+                defect_code=defect,
+                test_items=self._parse_test_items(payload.get('M_TEST_DETAIL')),
+                equipment_code=(payload.get('M_DEVICE_SN') or '').strip() or False,
+                note=False,
+            )
         test_record = self._test_record_of(pass_result, unit, node)
         self._attach_raw_payload(test_record, payload)
         self._bind_nameplate(
@@ -753,7 +883,7 @@ class SnWsdApiService(models.AbstractModel):
             replay = self._event_replay(UNBIND_ENDPOINT, external_event_id)
             if replay:
                 return replay
-        unit = self._find_unit(sn_name)
+        unit = self._find_unit_on_active_mo(sn_name)
         if not unit:
             raise ApiNotFound(_(
                 'SN %s is unknown; SNs register themselves when they '
@@ -863,7 +993,13 @@ class SnWsdApiService(models.AbstractModel):
         """AOI device upload: one call = AOI test record + station pass
         through the same kernel as scan-pass. machineName carries the
         work-center code and the company comes from the work center (the
-        device contract has no M_DATA_AUTH)."""
+        device contract has no M_DATA_AUTH).
+
+        DIP-AOI aware: an optional workOrderNo runs the report on that
+        order through the kernel's cross-order rules. Without it the legacy
+        resolution stays, except that a done (SMT) unit scanned at a station
+        matching another open order's start node is dynamically claimed
+        onto that order (one code through both orders)."""
         payload = payload or {}
         for field_name in AOI_REQUIRED_FIELDS:
             if not str(payload.get(field_name) or '').strip():
@@ -885,8 +1021,8 @@ class SnWsdApiService(models.AbstractModel):
         self = self.with_company(company)
         self._resolve_employee(payload.get('operator'))
         result = self._normalize_result(payload.get('stationResult'))
-        unit = self._resolve_or_create_unit(
-            payload.get('productSn'), workcenter, company)
+        sn = (payload.get('productSn') or '').strip()
+        target_mo = self._resolve_payload_mo(payload, company)
         defect = self.env['mes.defect.code']
         if result == RESULT_FAIL:
             # 不良代码不校验（2026-11-02 用户口径）：字典缺口不再拒收，
@@ -896,22 +1032,52 @@ class SnWsdApiService(models.AbstractModel):
         # idempotency gate BEFORE the station pass: a resent upload must
         # not pass the station a second time
         external_event_id = (payload.get('logCode') or '').strip() or (
-            f"aoi:{payload.get('machineName')}:{unit.sn}:"
+            f"aoi:{payload.get('machineName')}:{sn}:"
             f"{payload.get('testTime')}")
         replay = self._event_replay(
             AOI_ENDPOINT, external_event_id, source_system='AOI')
         if replay:
             return replay
-        node = self._resolve_node(unit, workcenter)
-        pass_result = unit.action_pass(
-            node=node,
-            workcenter=workcenter,
-            result=result,
-            defect_code=defect,
-            test_items=self._aoi_test_items(details),
-            channel_no=(payload.get('fileName') or '').strip() or False,
-            note=(payload.get('stationInfo') or '').strip() or False,
-        )
+        if target_mo:
+            unit = self.env['mes.unit'].sudo()._find_unit_by_barcode(
+                sn, mo=target_mo)
+            if unit:
+                node = self._resolve_node(unit, workcenter)
+            else:
+                node = self._resolve_node_for_mo(target_mo, workcenter)
+            pass_result = self.env['mes.unit'].sudo().action_scan_pass(
+                sn=sn,
+                node_id=node.id,
+                workcenter_id=workcenter.id,
+                result=result,
+                defect_code_id=defect.id if defect else False,
+                test_items=self._aoi_test_items(details),
+                channel_no=(payload.get('fileName') or '').strip() or False,
+                note=(payload.get('stationInfo') or '').strip() or False,
+                mo_id=target_mo.id,
+            )
+            unit = self.env['mes.unit'].sudo().browse(pass_result['unit_id'])
+        else:
+            unit = self._resolve_or_create_unit(sn, workcenter, company)
+            if unit.state == 'done':
+                # 前段 done 的单板：当前工位挂着另一张活跃工单起始节点时
+                # 动态认领（SMT -> DIP 一码到底），否则维持原有报错口径
+                claim_mo = self._find_claim_target_mo(
+                    workcenter, company, unit.mo_id)
+                if claim_mo:
+                    start_node = self._resolve_node_for_mo(claim_mo, workcenter)
+                    unit = self.env['mes.unit'].sudo()._claim_unit_for_mo(
+                        unit, claim_mo, start_node)
+            node = self._resolve_node(unit, workcenter)
+            pass_result = unit.action_pass(
+                node=node,
+                workcenter=workcenter,
+                result=result,
+                defect_code=defect,
+                test_items=self._aoi_test_items(details),
+                channel_no=(payload.get('fileName') or '').strip() or False,
+                note=(payload.get('stationInfo') or '').strip() or False,
+            )
         test_record = self._test_record_of(pass_result, unit, node)
         self._attach_raw_payload(test_record, payload, test_time=test_time)
         response = {

@@ -92,6 +92,46 @@ class MrpProduction(models.Model):
              'until the warehouse validates a component picking (two/three-step '
              'manufacturing). Pure quantity ratio, no unit conversion.',
     )
+    mes_sn_mode = fields.Selection(
+        selection=[
+            ('dynamic', 'Dynamic Claim / Auto Bind'),
+            ('pre_assigned', 'Pre-Assigned SNs'),
+        ],
+        string='MES SN Mode',
+        default='dynamic',
+        required=True,
+        index=True,
+        copy=False,
+        help='How this order accepts serial numbers at its first station.\n'
+             '"Pre-Assigned SNs" (set automatically when MES units are generated or '
+             'SNs reserved for the order, e.g. laser printing) strictly rejects any '
+             'scan whose SN is not already one of the order\'s units.\n'
+             '"Dynamic Claim / Auto Bind" lets an unknown SN register itself on the '
+             'order and lets a done unit from a previous (SMT) order be claimed '
+             'under the same SN (one code through both orders).',
+    )
+    mes_source_mo_ids = fields.Many2many(
+        'mrp.production',
+        'mrp_production_mes_source_rel',
+        'mo_id',
+        'source_mo_id',
+        string='Source Manufacturing Orders',
+        check_company=True,
+        help='Optional restriction of the upstream (SMT) orders whose done units '
+             'may be claimed by this order at its first station. Several DIP '
+             'orders may share the same SMT source (1 SMT -> N DIP); the final '
+             'ownership is decided by which order claims the board first. Leave '
+             'empty to accept any done source order.',
+    )
+    mes_check_issued_lot = fields.Boolean(
+        string='Check Issued Lot on Claim',
+        default=False,
+        help='When claiming a done unit from a source order, verify that its ERP '
+             'lot is among the lots issued to this order (multi-lot issuance '
+             'supported) and that the number of units already claimed from that '
+             'lot stays within the issued quantity (prevents cross-lot mixing '
+             'and single-lot over-claiming).',
+    )
 
     @api.depends('product_id', 'company_id')
     def _compute_mes_applicable_route_ids(self):
@@ -192,6 +232,26 @@ class MrpProduction(models.Model):
                 component_sets = math.floor(issued / demand * (mo.product_qty or 0.0) + 1e-6)
                 sets = component_sets if sets is None else min(sets, component_sets)
             mo.mes_issued_sets_qty = sets if sets is not None else 0.0
+
+    def _get_mes_issued_lot_qty_map(self, product):
+        """Per-ERP-lot quantity of ``product`` issued to this order: ``{lot_id: qty}``.
+
+        Multi-lot issuance is the norm for a DIP order consuming several SMT
+        batches. For every raw-material move matching ``product`` the done move
+        lines of its upstream supply moves (the two/three-step Pick Components
+        picking) are summed per lot; a move without upstream supply falls back
+        to its own move lines (one-step manufacturing). Mirrors the supply
+        resolution of ``_compute_mes_issued_sets_qty``.
+        """
+        self.ensure_one()
+        lot_qty = {}
+        for move in self.move_raw_ids.filtered(lambda m: m.product_id == product):
+            supply_moves = move.move_orig_ids.filtered(lambda m: m.state == 'done')
+            lines = supply_moves.mapped('move_line_ids') if supply_moves else move.move_line_ids
+            for line in lines:
+                if line.lot_id:
+                    lot_qty[line.lot_id.id] = lot_qty.get(line.lot_id.id, 0.0) + (line.quantity or 0.0)
+        return lot_qty
 
     def _compute_mes_counts(self):
         unit_model = self.env['mes.unit']
@@ -364,6 +424,10 @@ class MrpProduction(models.Model):
         start_nodes = self.mes_route_id._get_start_nodes()
         if not start_nodes:
             raise UserError(_('MES Route %s has no start node configured.', self.mes_route_id.display_name))
+        # pre-generating units hands out concrete SNs of this order: from now on
+        # only those SNs may pass it (a dynamic order must NOT flip merely because
+        # a first dynamic scan created a unit, hence the explicit flag)
+        self.mes_sn_mode = 'pre_assigned'
 
         if sn_start is not None or sn_end is not None:
             if sn_start is None or sn_end is None:
@@ -450,6 +514,9 @@ class MrpProduction(models.Model):
                 'SN number ranges are only supported for single-unit types '
                 '(PCBA / Finished Goods), not Lot / Flow Cards.'
             ))
+        # explicit SN range = pre-assigned SNs (same flip as the wizard path,
+        # repeated here so direct callers of the range API stay consistent)
+        self.mes_sn_mode = 'pre_assigned'
         if sn_start < 1:
             raise UserError(_('Start number must be at least 1.'))
         if sn_end < sn_start:

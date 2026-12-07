@@ -85,6 +85,18 @@
                                     invisible="not mes_route_id or state in ('done', 'cancel')"/>
                         </group>
                     </group>
+                    <group string="Cross-Order SN Claiming (SMT -> DIP)" name="mes_cross_mo_claim">
+                        <group>
+                            <field name="mes_sn_mode" readonly="state in ('done', 'cancel')"/>
+                            <field name="mes_check_issued_lot" readonly="state in ('done', 'cancel')"/>
+                        </group>
+                        <group>
+                            <field name="mes_source_mo_ids"
+                                   widget="many2many_tags"
+                                   domain="[('id', '!=', id)]"
+                                   readonly="state in ('done', 'cancel')"/>
+                        </group>
+                    </group>
                 </page>
             </xpath>
         </field>
