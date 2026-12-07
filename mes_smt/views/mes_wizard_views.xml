@@ -84,7 +84,11 @@
                         <field name="import_mode" widget="radio"/>
                     </group>
                     <group>
-                        <field name="file" filename="file_name"/>
+                        <div>
+                            <field name="file" filename="file_name"/>
+                            <button name="action_download_template" string="Download Template"
+                                    type="object" class="btn-link oe_inline"/>
+                        </div>
                         <field name="file_name" invisible="1"/>
                     </group>
                 </group>
@@ -95,8 +99,6 @@
                             class="btn-primary" data-hotkey="q"/>
                     <button name="action_import" string="Import" type="object"
                             class="btn-secondary" data-hotkey="w"/>
-                    <button name="action_download_template" string="Download Template" type="object"
-                            class="btn-link"/>
                     <button string="Cancel" class="btn-secondary" special="cancel" data-hotkey="x"/>
                 </footer>
             </form>
