@@ -28,6 +28,15 @@ class TestMrpProductionIssuedSets(TransactionCase):
         cls.env.user.group_ids += cls.env.ref('stock.group_adv_location')
         cls.warehouse = cls.env['stock.warehouse'].search([], limit=1)
         cls.warehouse.manufacture_steps = 'pbm'
+        # This class covers the standard chained two-step flow (picking moves
+        # linked through move_orig_ids). The database-wide "Pre-Production ->
+        # Production" rule may be configured as mts_else_mto (lineside split,
+        # covered by TestMrpProductionSupplySplit), which breaks that linkage:
+        # restore the warehouse default procure method for isolation.
+        cls.env['stock.rule'].search([
+            ('picking_type_id', '=', cls.warehouse.manu_type_id.id),
+            ('location_src_id', '=', cls.warehouse.pbm_loc_id.id),
+        ], limit=1).procure_method = 'make_to_order'
 
         cls.component_a = cls.env['product.product'].create({
             'name': 'Sets Component A (reel)',

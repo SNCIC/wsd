@@ -48,6 +48,22 @@
             <field name="move_raw_ids" position="attributes">
                 <attribute name="widget">x2many_multidelete</attribute>
             </field>
+            <!-- Components tab: three-segment supply split for the mts_else_mto
+                 lineside rule (warehouse picking / lineside own stock / shortage).
+                 The native location_id ("From") column is already optional="hide"
+                 upstream, keeping the lineside location out of the operator's way. -->
+            <xpath expr="//field[@name='move_raw_ids']//field[@name='product_uom_qty'][2]" position="after">
+                <field name="mes_supply_status" widget="badge"
+                       optional="show"
+                       decoration-danger="mes_supply_status == 'shortage'"
+                       decoration-warning="mes_supply_status == 'mixed'"
+                       decoration-success="mes_supply_status == 'lineside'"
+                       decoration-info="mes_supply_status == 'warehouse'"/>
+                <field name="mes_lineside_qty" optional="show"/>
+                <field name="mes_warehouse_supply_qty" optional="show"/>
+                <field name="mes_shortage_qty" optional="show"
+                       decoration-danger="mes_shortage_qty > 0"/>
+            </xpath>
             <xpath expr="//div[@name='bom_div']" position="after">
                 <field name="mes_applicable_route_ids" invisible="1"/>
                 <field name="mes_route_is_override" invisible="1"/>

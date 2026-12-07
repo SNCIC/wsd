@@ -87,10 +87,13 @@ class MrpProduction(models.Model):
         compute='_compute_mes_issued_sets_qty',
         digits='Product Unit',
         help='Product sets the raw materials actually issued to the shop floor can '
-             'build: per component, the done quantity of its supply picking moves '
-             'divided by the per-unit demand; the smallest component wins. Stays 0 '
-             'until the warehouse validates a component picking (two/three-step '
-             'manufacturing). Pure quantity ratio, no unit conversion.',
+             'build: per component, the quantity already positioned for it (done '
+             'supply picking moves plus the share locked from the lineside '
+             "location's own stock under an mts_else_mto split rule) divided by "
+             'the per-unit demand; the smallest component wins. Stays 0 until the '
+             'warehouse validates a component picking or the component is '
+             'reserved from lineside stock (two/three-step manufacturing). '
+             'Pure quantity ratio, no unit conversion.',
     )
     mes_sn_mode = fields.Selection(
         selection=[
@@ -204,17 +207,22 @@ class MrpProduction(models.Model):
     @api.depends(
         'product_qty',
         'move_raw_ids.product_uom_qty',
+        'move_raw_ids.quantity',
+        'move_raw_ids.mes_lineside_qty',
         'move_raw_ids.move_orig_ids.state',
         'move_raw_ids.move_orig_ids.quantity',
     )
     def _compute_mes_issued_sets_qty(self):
         """Sets of finished products the issued components can build (short-board).
 
-        Per component: the done quantity of its supply picking moves
-        (``move_orig_ids``, the two/three-step Pick Components picking) divided by
-        the per-unit demand gives the sets that component supports; the smallest
-        value over all components wins. A component with no supply moves counts
-        as 0 issued, so an MO whose picking has not been validated reads 0.
+        Per component: the quantity positioned for the shop floor divided by
+        the per-unit demand gives the sets that component supports; the
+        smallest value over all components wins. Positioned quantity = done
+        supply picking moves (``move_orig_ids`` in standard two/three-step,
+        resolved through the production group when the split rule
+        ``mts_else_mto`` leaves them unlinked) plus the lineside share locked
+        from the location's own stock (``mes_lineside_qty``). A component with
+        neither counts as 0 issued.
         Pure quantity ratio: demand and supply moves are assumed to share the
         product's unit (the account works in pieces), no UoM conversion.
         """
@@ -224,9 +232,10 @@ class MrpProduction(models.Model):
                 demand = move.product_uom_qty or 0.0
                 if demand <= 0.0:
                     continue
-                issued = sum(
+                issued = move.mes_lineside_qty + sum(
                     orig.quantity or 0.0
-                    for orig in move.move_orig_ids.filtered(lambda m: m.state == 'done')
+                    for orig in move._mes_warehouse_supply_moves().filtered(
+                        lambda m: m.state == 'done')
                 )
                 # epsilon floors float noise (e.g. 499.9999999 -> 500), never a real set
                 component_sets = math.floor(issued / demand * (mo.product_qty or 0.0) + 1e-6)
