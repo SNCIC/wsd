@@ -7052,3 +7052,41 @@ msgstr "没有匹配 %s 的未完工制造订单。"
 #: code:addons/mes_core/static/src/scan_workbench/scan_workbench.js:0
 msgid "Select manufacturing order and station, then scan a board or panel barcode."
 msgstr "请先选择制造订单与工位，再扫描单板或拼板条码。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mrp_production.py:0
+msgid ""
+"Manufacturing Order %(mo)s still has %(count)s MES unit(s) with execution "
+"history or bindings (%(detail)s). Cancel the order instead of deleting it: "
+"cancelled orders keep those units for traceability."
+msgstr ""
+"制造订单 %(mo)s 仍有 %(count)s 个带执行痕迹或绑定关系的 MES 单品（%(detail)s）。"
+"请改用取消而非删除：取消后的订单会保留这些单品以供追溯。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mrp_production.py:0
+msgid "Removed %(count)s unused pre-assigned MES unit(s): %(sample)s."
+msgstr "已删除 %(count)s 个未使用的预分配 MES 单品：%(sample)s。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mrp_production.py:0
+msgid ""
+"Kept %(count)s MES unit(s) with execution history or bindings (%(detail)s) "
+"for traceability."
+msgstr "保留 %(count)s 个有执行痕迹或绑定关系的 MES 单品（%(detail)s）以供追溯。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mrp_production.py:0
+msgid ""
+"Released %(count)s SN pool code(s) assigned to this order back to available."
+msgstr "已将 %(count)s 个分配给本订单的 SN 池号码释放回可用状态。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mrp_production.py:0
+msgid "SN mode reset to \"Dynamic Claim / Auto Bind\"."
+msgstr "SN 模式已重置为“动态认领 / 自动绑定”。"

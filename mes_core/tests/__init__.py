@@ -20,3 +20,4 @@ from . import test_mes_wage_adjustment
 from . import test_mrp_production_issued_sets
 from . import test_mes_cross_mo_claim
 from . import test_mrp_production_supply_split
+from . import test_mrp_production_cancel_cleanup

@@ -240,6 +240,32 @@ class MesUnit(models.Model):
                 vals['initial_qty'] = vals.get('qty', 1.0)
         return super().create(vals_list)
 
+    def _mes_has_execution_trace(self):
+        """True when this unit carries records that must survive order cancellation.
+
+        Any of these means the code left the planning stage: station passes,
+        tests, repairs, 3-code bindings, nameplate / packing bindings, ERP
+        sync, cross-order claims (as claimed or as source), lot splits, or a
+        manual freeze. Units without any trace are pure pre-assigned plan
+        data and may be recycled when their order is cancelled.
+        """
+        self.ensure_one()
+        return bool(
+            self.pass_log_ids
+            or self.test_record_ids
+            or self.repair_order_ids
+            or self.binding_log_ids
+            or self.synced_to_erp
+            or self.sync_batch_id
+            or self.external_sn
+            or self.package_id
+            or self.source_unit_id
+            or self.downstream_unit_ids
+            or self.split_from_id
+            or self.split_child_ids
+            or self.is_frozen
+        )
+
     @api.model
     def _find_sn_range_conflicts(self, sn_prefix, sn_start, sn_end):
         """Return the existing SNs whose number collides with ``sn_start``..``sn_end``.

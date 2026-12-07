@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import math
+from collections import Counter
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
@@ -304,6 +305,140 @@ class MrpProduction(models.Model):
                         mo.name,
                     ))
         return super().write(vals)
+
+    def action_cancel(self):
+        """Cancel the order, then release its unused pre-assigned SN resources."""
+        res = super().action_cancel()
+        self._mes_cleanup_cancelled_units()
+        return res
+
+    def action_cleanup_mes_units(self):
+        """Manually run the cancellation cleanup of MES units on cancelled orders.
+
+        Same pipeline as the automatic ``action_cancel`` hook, exposed as a
+        public entry point for orders cancelled before that hook existed (or
+        for re-running after a partial cleanup).
+        """
+        self._mes_cleanup_cancelled_units()
+        return True
+
+    def _mes_cleanup_cancelled_units(self):
+        """Delete this order's MES units that carry no execution trace.
+
+        Pre-assigned SNs that never passed a station are pure plan data:
+        left behind after cancellation they block re-generating the same SN
+        range on a future order (per-order uniqueness conflicts) and surface
+        as ghost in-flight records in global barcode lookups. Units that
+        executed, were bound or synced stay for traceability. SN pool codes
+        assigned to the order but never bound are released back to available.
+        """
+        for mo in self:
+            if mo.state != 'cancel':
+                continue
+            units = self.env['mes.unit'].search([('mo_id', '=', mo.id)])
+            deletable = kept = self.env['mes.unit']
+            if units:
+                deletable, kept = mo._mes_split_deletable_units(units)
+            notes = []
+            if deletable:
+                removed_count = len(deletable)
+                sn_list = sorted(deletable.mapped('sn'))
+                sample = (
+                    f'{sn_list[0]} … {sn_list[-1]}'
+                    if len(sn_list) > 2 else ', '.join(sn_list)
+                )
+                deletable.unlink()
+                notes.append(_(
+                    'Removed %(count)s unused pre-assigned MES unit(s): %(sample)s.',
+                    count=removed_count,
+                    sample=sample,
+                ))
+            if kept:
+                notes.append(_(
+                    'Kept %(count)s MES unit(s) with execution history or bindings '
+                    '(%(detail)s) for traceability.',
+                    count=len(kept),
+                    detail=self._mes_unit_state_summary(kept),
+                ))
+            if 'mes.sn.pool.line' in self.env:
+                assigned = self.env['mes.sn.pool.line'].search([
+                    ('mo_id', '=', mo.id),
+                    ('state', '=', 'assigned'),
+                ])
+                if assigned:
+                    assigned.write({
+                        'state': 'available',
+                        'assigned_by': False,
+                        'assigned_at': False,
+                        'mo_id': False,
+                    })
+                    notes.append(_(
+                        'Released %(count)s SN pool code(s) assigned to this order back to available.',
+                        count=len(assigned),
+                    ))
+            if mo.mes_sn_mode == 'pre_assigned' and not self.env['mes.unit'].search_count(
+                    [('mo_id', '=', mo.id)]):
+                mo.mes_sn_mode = 'dynamic'
+                notes.append(_('SN mode reset to "Dynamic Claim / Auto Bind".'))
+            if notes:
+                mo.message_post(body='<br/>'.join(notes), subtype_xmlid='mail.mt_note')
+
+    def _mes_split_deletable_units(self, units):
+        """Split ``units`` into (deletable, kept) for cancellation cleanup.
+
+        A unit is deletable when it never left the 'new' state and carries no
+        execution trace (``mes.unit._mes_has_execution_trace``). Panel
+        hierarchies stay consistent in both directions: a panel goes only when
+        all of its boards go (``parent_id`` is ON DELETE RESTRICT, and a kept
+        panel must not lose its boards), and a board goes only when its panel
+        goes (a board removed from under a kept panel would corrupt its
+        archive). The loop shrinks the candidate set until fixed point.
+        """
+        self.ensure_one()
+        candidates = units.filtered(
+            lambda u: u.state == 'new' and not u._mes_has_execution_trace()
+        )
+        while candidates:
+            candidate_ids = set(candidates.ids)
+            blocked = candidates.filtered(
+                lambda u: (u.parent_id and u.parent_id.id not in candidate_ids)
+                or any(child.id not in candidate_ids for child in u.child_ids)
+            )
+            if not blocked:
+                break
+            candidates -= blocked
+        return candidates, units - candidates
+
+    @staticmethod
+    def _mes_unit_state_summary(units):
+        counts = Counter(units.mapped('state'))
+        return ', '.join(f'{state}={count}' for state, count in sorted(counts.items()))
+
+    def unlink(self):
+        """Let orders that only pre-generated units be deleted cleanly.
+
+        ``mes.unit.mo_id`` is ON DELETE RESTRICT: without this hook, deleting a
+        draft order that generated SNs dies on a raw foreign-key error. Unused
+        units are removed first; anything with an execution trace keeps the
+        restrict semantics but raises a readable error pointing at cancel.
+        """
+        for mo in self:
+            units = self.env['mes.unit'].search([('mo_id', '=', mo.id)])
+            if not units:
+                continue
+            deletable, kept = mo._mes_split_deletable_units(units)
+            deletable.unlink()
+            if kept:
+                raise UserError(_(
+                    'Manufacturing Order %(mo)s still has %(count)s MES unit(s) with '
+                    'execution history or bindings (%(detail)s). Cancel the order '
+                    'instead of deleting it: cancelled orders keep those units '
+                    'for traceability.',
+                    mo=mo.name,
+                    count=len(kept),
+                    detail=self._mes_unit_state_summary(kept),
+                ))
+        return super().unlink()
 
     def _remap_mo_records_to_cloned_nodes(self, new_route, node_map):
         """Migrate this MO's existing MES units, logs, reports, repairs, and tests to the cloned route nodes."""
