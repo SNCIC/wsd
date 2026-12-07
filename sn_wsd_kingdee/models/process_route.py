@@ -1000,27 +1000,32 @@ class MesRoute(models.Model):
 
     @api.model
     def _kingdee_next_route_code(self, company=None):
-        """Next number of the series the routes of ``company`` use.
+        """Next number of the series the routes of ``company`` end with.
 
-        The series is the leading digit of the numbers the company's routes carry,
-        the one holding most of them: a database that mirrors two accounts must not
-        number a route of one account in the series of the other one. The width of
-        the numbers is the one they already have (six digits), so a route never
-        lands on a code the account would read as a different series.
+        The two companies number their routes differently: 南锦 runs ``RT2xxxxx``
+        (the series its account has always used) while 中南 moved to ``RT0xxxxx``
+        for the routes built here. The series of a company is therefore the one its
+        **latest** route carries, not the one holding most of the history, and the
+        next number is the highest of that series plus one. A company with no route
+        yet starts at ``RT000001``.
         """
         company = company or self.env.company
-        codes = [code for code in self.sudo().with_context(active_test=False).search([
+        routes = self.sudo().with_context(active_test=False)
+        last = routes.search([
             ("code", "=like", "RT%"), ("company_id", "=", company.id),
-        ]).mapped("code") if re.match(r"^RT\d+$", (code or "").strip())]
-        series = {}
-        for code in codes:
-            digits = code.strip()[2:]
-            count, highest = series.get(digits[0], (0, 0))
-            series[digits[0]] = (count + 1, max(highest, int(digits)))
-        if not series:
+        ], order="id desc", limit=1)
+        match = re.match(r"^RT(\d+)$", (last.code or "").strip())
+        if not match:
             return "RT%06d" % 1
-        leading = max(series, key=lambda key: series[key][0])
-        return "RT%06d" % (series[leading][1] + 1)
+        leading = match.group(1)[0]
+        highest = 0
+        for code in routes.search([
+            ("code", "=like", "RT%s%%" % leading), ("company_id", "=", company.id),
+        ]).mapped("code"):
+            digits = re.match(r"^RT(\d+)$", (code or "").strip())
+            if digits and digits.group(1)[0] == leading:
+                highest = max(highest, int(digits.group(1)))
+        return "RT%06d" % (highest + 1)
 
     @api.model
     def _kingdee_import_routes(self, filter_string="", limit=0, dry_run=False,
