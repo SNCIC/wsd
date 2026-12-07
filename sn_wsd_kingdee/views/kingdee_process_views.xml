@@ -184,6 +184,7 @@
             <xpath expr="//search" position="inside">
                 <field name="kingdee_material_code"/>
                 <field name="kingdee_material_name"/>
+                <field name="kingdee_material_spec"/>
             </xpath>
         </field>
     </record>
