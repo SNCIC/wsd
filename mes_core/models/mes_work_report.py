@@ -40,18 +40,26 @@ class MesWorkReport(models.Model):
         help='Route of the reported manufacturing order: the process node '
              'dropdown only offers the nodes of this route.',
     )
+    material_code = fields.Char(
+        string='Material Code',
+        related='mo_id.product_id.default_code',
+        readonly=True,
+    )
+    material_name = fields.Char(
+        string='Material Name',
+        related='mo_id.product_id.name',
+        readonly=True,
+    )
+    material_specification = fields.Char(
+        string='Material Specification',
+        related='mo_id.product_id.material_specification',
+        readonly=True,
+    )
     node_id = fields.Many2one(
         'mes.route.node',
         string='Process Node',
         required=True,
         index=True,
-    )
-    node_workcenter_ids = fields.Many2many(
-        'mrp.workcenter',
-        compute='_compute_node_workcenter_ids',
-        string='Allowed Work Centers',
-        help='Work centers allowed for the selected process node; falls back to '
-             'every work center when the node does not restrict them.',
     )
     workcenter_id = fields.Many2one(
         'mrp.workcenter',
@@ -330,32 +338,21 @@ class MesWorkReport(models.Model):
             for member in members
         ]
 
-    @api.depends('node_id', 'node_id.workcenter_ids')
-    def _compute_node_workcenter_ids(self):
-        """Work center candidates for the form dropdown: the node's allowed
-        stations when it restricts them, otherwise every work center (nodes
-        without stations stay reportable on any station)."""
-        Workcenter = self.env['mrp.workcenter']
-        for rep in self:
-            if rep.node_id and rep.node_id.workcenter_ids:
-                rep.node_workcenter_ids = rep.node_id.workcenter_ids
-            else:
-                rep.node_workcenter_ids = Workcenter.search([])
+    @api.onchange('node_id')
+    def _onchange_node_id(self):
+        """Default the work center to the node's first preferred station;
+        any work center stays selectable (the list is a preference, not a
+        restriction)."""
+        if self.node_id and self.node_id.workcenter_ids:
+            self.workcenter_id = self.node_id.workcenter_ids[:1]
 
     @api.onchange('mo_id')
     def _onchange_mo_id(self):
-        """Switching the order drops process node / work center values that do
-        not belong to the new order's route, so a report can never carry a
-        leftover node from another product's route."""
+        """Switching the order drops process node values that do not belong
+        to the new order's route, so a report can never carry a leftover
+        node from another product's route."""
         if self.node_id and self.route_id and self.node_id.route_id != self.route_id:
             self.node_id = False
-        if (
-            self.workcenter_id
-            and self.node_id
-            and self.node_id.workcenter_ids
-            and self.workcenter_id not in self.node_id.workcenter_ids
-        ):
-            self.workcenter_id = False
 
     @api.constrains('mo_id', 'node_id')
     def _check_node_belongs_to_mo_route(self):

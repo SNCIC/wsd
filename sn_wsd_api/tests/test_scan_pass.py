@@ -93,6 +93,14 @@ class MesApiFixture:
         })
         cls.service = cls.env['sn.wsd.api.service']
 
+    @classmethod
+    def _issue_units(cls, sns):
+        """Draw the suite's SNs up front through the issuance path
+        (next-sn contract): scan-pass resolves existing SNs strictly since
+        e9f424c, so a device must hold an issued SN before scanning."""
+        for sn in sns:
+            cls.service._resolve_or_create_unit(sn, cls.wc_in, cls.company)
+
     def _payload(self, **kw):
         payload = {
             'M_DATA_AUTH': 'HQ',
@@ -125,6 +133,14 @@ class TestScanPass(MesApiFixture, TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         cls._setup_fixture()
+        cls._issue_units([
+            '126110000001', '126110000002', '126110000003', '126110000004',
+            '126110000005', '126110000006', '126110000007', '126110000008',
+            '126110000009', '126110000010', '126110000011', '126110000012',
+            '126110000013', '126110000071', '126110001002', '126110001003',
+            '126110001004', '126110001005', '126110001006', '126110000601',
+            '226110000101',
+        ])
 
     def test_01_validation_gates(self):
         with self.assertRaises(ValidationError):
@@ -140,13 +156,14 @@ class TestScanPass(MesApiFixture, TransactionCase):
         with self.assertRaises(ValidationError):
             self.service.scan_pass(self._payload(M_SN=''))
 
-    def test_02_first_pass_creates_unit_and_pass_log(self):
+    def test_02_issued_sn_first_pass_writes_pass_log(self):
         result = self.service.scan_pass(self._payload())
         self.assertTrue(result['ok'])
         self.assertEqual(result['sn'], '126110000001')
         self.assertEqual(result['panel_qty'], 1)
         self.assertFalse(result['finished'])
-        # the first scan auto-created the tracked unit on the live MO
+        # the SN was issued up front (next-sn contract); the first scan
+        # moves the pre-issued unit through the start node
         unit = self._unit('126110000001')
         self.assertEqual(unit.mo_id, self.mo)
         self.assertEqual(unit.product_id, self.product)
@@ -435,6 +452,7 @@ class TestAoiResults(MesApiFixture, TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         cls._setup_fixture()
+        cls._issue_units(['226110000101'])
 
     def _aoi(self, **kw):
         payload = {
@@ -787,6 +805,7 @@ class TestComponentUnbindApi(MesApiFixture, TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         cls._setup_fixture()
+        cls._issue_units(['126110000001', '126110000002', '126110000003'])
 
     def _unbind_payload(self, **kw):
         payload = {
@@ -982,6 +1001,9 @@ class TestScanPassHttp(MesApiFixture, HttpCase):
     def setUpClass(cls):
         super().setUpClass()
         cls._setup_fixture()
+        # 126110002010 stays unissued on purpose: test_21 grades an unknown
+        # SN as 422
+        cls._issue_units(['126110002001', '126110002002', '126110002003'])
 
     def _post(self, path, body):
         return self.url_open(

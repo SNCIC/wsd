@@ -459,7 +459,7 @@ class MesEsop(models.Model):
     @api.model
     def _get_station_current_node(self, workcenter, mo):
         """Best-effort current process node for a station: first route node
-        allowed on this workcenter (fallback: node using a template the station supports)."""
+        listing this workcenter as a default (fallback: node using a template the station supports)."""
         route = mo.mes_route_id
         if not route:
             return self.env['mes.route.node']

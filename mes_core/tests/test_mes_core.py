@@ -1262,3 +1262,17 @@ class TestMesCore(TransactionCase):
         self.assertEqual(sync_batch.state, 'synced')
         self.assertEqual(mo.state, 'done')
         self.assertEqual(mo.qty_producing, 96.0)
+
+    def test_16_node_workcenters_default_not_restriction(self):
+        """The node's workcenter list only defaults UI choices: passing on a
+        work center outside the list must succeed and log that station."""
+        mo = self._create_mo(qty=1.0)
+        unit = mo.action_generate_mes_units(unit_type='pcba', qty=1)
+        # node_smt defaults to wc_smt only; scanning on the DIP station passes
+        unit.action_pass(self.node_smt, self.wc_dip, result='pass')
+        log = self.env['mes.pass.log'].search([
+            ('unit_id', '=', unit.id),
+            ('node_id', '=', self.node_smt.id),
+        ], limit=1)
+        self.assertEqual(log.workcenter_id, self.wc_dip)
+        self.assertEqual(unit.allowed_next_node_ids, self.node_aoi)

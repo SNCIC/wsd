@@ -240,18 +240,17 @@ class SnWsdApiService(models.AbstractModel):
         return identifiers
 
     def _node_matches_workcenter(self, node, workcenter):
-        """True when ``node`` may run on ``workcenter``: explicitly
-        authorized, or unassigned and matching the station identifier."""
+        """True when ``node`` is associated with ``workcenter``: listed as a
+        default/preferred station, or matching the station identifier. The
+        list only ranks candidates; it never excludes a station."""
         if workcenter in node.workcenter_ids:
             return True
-        if node.workcenter_ids:
-            return False
         return bool({node.code, node.name} & self._workcenter_identifiers(workcenter))
 
     def _find_live_mo(self, workcenter, company):
         """The live manufacturing order running through this work center:
         the station's current MO first, then any open MO of the company
-        whose route runs a node executable on this station."""
+        whose route runs a node associated with this station."""
         mo = workcenter.current_mo_id
         if mo and mo.company_id == company and mo.state not in ('done', 'cancel'):
             return mo
@@ -291,11 +290,11 @@ class SnWsdApiService(models.AbstractModel):
     def _resolve_node(self, unit, workcenter):
         """Station -> the process node the scan reports on.
 
-        1. the unit's allowed next nodes explicitly authorized on the
-           station (the normal configured case);
+        1. the unit's allowed next nodes listing the station as a default
+           (the normal configured case);
         2. any route node matching the station identifier (a wrong-station
-           scan then gets the kernel's precise sequence/authorization
-           rejection instead of a vague 422);
+           scan then gets the kernel's precise sequence rejection instead
+           of a vague 422);
         3. the unit's next node when the route leaves stations unassigned;
         4. otherwise a business 422."""
         mo = unit.mo_id
@@ -304,10 +303,10 @@ class SnWsdApiService(models.AbstractModel):
             raise ApiUnprocessable(
                 _('Manufacturing order %s has no MES route.', mo.name))
         allowed = unit.allowed_next_node_ids
-        authorized = allowed.filtered(
+        preferred = allowed.filtered(
             lambda n: workcenter in n.workcenter_ids)
-        if authorized:
-            return authorized[:1]
+        if preferred:
+            return preferred[:1]
         matched = route.node_ids.filtered(
             lambda n: self._node_matches_workcenter(n, workcenter))
         if matched:

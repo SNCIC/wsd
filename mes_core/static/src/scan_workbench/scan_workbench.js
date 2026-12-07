@@ -196,20 +196,37 @@ export class MesScanWorkbench extends Component {
     }
 
     get filteredNodes() {
+        // every node stays selectable (workcenter_ids is a preference, not a
+        // restriction); nodes preferring the current station come first
         const wcId = this.state.selectedWorkcenterId;
         if (!wcId) {
             return this.state.nodes;
         }
-        const matched = this.state.nodes.filter(
-            (n) => Array.isArray(n.workcenter_ids) && n.workcenter_ids.includes(wcId),
-        );
-        return matched.length ? matched : this.state.nodes;
+        const preferred = (n) => Array.isArray(n.workcenter_ids) && n.workcenter_ids.includes(wcId);
+        return [
+            ...this.state.nodes.filter(preferred),
+            ...this.state.nodes.filter((n) => !preferred(n)),
+        ];
     }
 
     syncNodeForWorkcenter() {
-        const available = this.filteredNodes;
-        if (!available.some((n) => n.id === this.state.selectedNodeId)) {
-            this.state.selectedNodeId = available.length ? available[0].id : 0;
+        // switching station defaults the node to that station's first
+        // preferred node; the operator may still pick any other
+        const wcId = this.state.selectedWorkcenterId;
+        const preferred = this.state.nodes.filter(
+            (n) => Array.isArray(n.workcenter_ids) && n.workcenter_ids.includes(wcId),
+        );
+        let changed = false;
+        if (preferred.length) {
+            if (!preferred.some((n) => n.id === this.state.selectedNodeId)) {
+                this.state.selectedNodeId = preferred[0].id;
+                changed = true;
+            }
+        } else if (!this.state.nodes.some((n) => n.id === this.state.selectedNodeId)) {
+            this.state.selectedNodeId = this.state.nodes.length ? this.state.nodes[0].id : 0;
+            changed = true;
+        }
+        if (changed) {
             this.state.qtyGoodInput = "";
             this.state.qtyNgInput = "";
             this.state.qtyScrapInput = "";

@@ -380,7 +380,7 @@
                         </div>
                         <details class="mb-3">
                             <summary class="form-label small mb-1" style="cursor: pointer;">
-                                允许执行的工作中心（已选 <t t-out="this.state.nodeForm.workcenter_ids.length"/> 个，默认继承模板，按需覆盖）
+                                默认工作中心（已选 <t t-out="this.state.nodeForm.workcenter_ids.length"/> 个，默认继承模板，按需覆盖；只影响各工作台默认选中，不拦过站）
                             </summary>
                             <div class="o_dag_wc_list mt-1">
                                 <t t-foreach="this.state.workcenters" t-as="wc" t-key="wc.id">

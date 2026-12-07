@@ -244,12 +244,6 @@ msgid "Allowed Next Nodes"
 msgstr "允许的下一工艺节点"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_route_node__workcenter_ids
-#: model:ir.model.fields,field_description:mes_core.field_mes_work_report__node_workcenter_ids
-msgid "Allowed Work Centers"
-msgstr "允许的工作中心"
-
-#. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mes_esop.py:0
 msgid ""
@@ -902,8 +896,16 @@ msgstr "默认追踪模式"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_operation_template__workcenter_ids
+#: model:ir.model.fields,field_description:mes_core.field_mes_route_node__workcenter_ids
 msgid "Default Work Centers"
 msgstr "默认工作中心"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_route_node__workcenter_ids
+msgid ""
+"Preferred work centers used to default UI selections (station node, report "
+"work center). Never restricts station passes."
+msgstr "偏好工作中心，仅用于各工作台的默认选中（工位当前工序、报工单工作中心），从不限制过站。"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_product_product__mes_default_route_id
@@ -2191,6 +2193,16 @@ msgid "Manufacturing order currently running on this line or station."
 msgstr "当前产线或工位正在执行的制造订单。"
 
 #. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_work_report__material_code
+msgid "Material Code"
+msgstr "物料代码"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_work_report__material_name
+msgid "Material Name"
+msgstr "物料名称"
+
+#. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_downtime_log__reason_code__material_shortage
 msgid "Material Shortage"
 msgstr "缺料"
@@ -2202,6 +2214,7 @@ msgstr "缺料"
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__material_specification
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit__material_specification
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit_component__material_specification
+#: model:ir.model.fields,field_description:mes_core.field_mes_work_report__material_specification
 #: model:ir.model.fields,field_description:mes_core.field_mrp_production__material_specification
 #: model:ir.model.fields,field_description:mes_core.field_product_product__material_specification
 #: model:ir.model.fields,field_description:mes_core.field_product_template__material_specification
@@ -4670,12 +4683,6 @@ msgstr "报工单"
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mes_unit.py:0
-msgid "Work center %(wc)s is not authorized for process node %(node)s."
-msgstr "工作中心 %(wc)s 未被授权执行工序节点 %(node)s。"
-
-#. module: mes_core
-#. odoo-python
-#: code:addons/mes_core/models/mes_unit.py:0
 msgid "Work center not found."
 msgstr "未找到工作中心。"
 
@@ -4832,8 +4839,8 @@ msgstr "保存连线"
 #. module: mes_core
 #. odoo-javascript
 #: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
-msgid "允许执行的工作中心（已选"
-msgstr "允许执行的工作中心（已选"
+msgid "默认工作中心（已选"
+msgstr "默认工作中心（已选"
 
 #. module: mes_core
 #. odoo-javascript
@@ -5907,13 +5914,6 @@ msgid ""
 "Route of the reported manufacturing order: the process node dropdown only "
 "offers the nodes of this route."
 msgstr "所报制造订单的工艺路线：工序下拉只提供该路线的工序。"
-
-#. module: mes_core
-#: model:ir.model.fields,help:mes_core.field_mes_work_report__node_workcenter_ids
-msgid ""
-"Work centers allowed for the selected process node; falls back to every "
-"work center when the node does not restrict them."
-msgstr "所选工序允许的工作中心；工序未限制时回退为全部工作中心。"
 
 #. module: mes_core
 #. odoo-python
