@@ -1,6 +1,6 @@
 {
     'name': 'SN WSD Toll Manufacturing',
-    'version': '19.0.1.0.7',
+    'version': '19.0.1.0.8',
     'summary': 'Toll manufacturing: customer-supplied material ownership, loss settlement and customer portal',
     'category': 'Manufacturing',
     'depends': [

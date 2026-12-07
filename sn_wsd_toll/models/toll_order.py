@@ -345,14 +345,95 @@ class SnTollOrder(models.Model):
                     'The allowed loss percentage must be between 0 and 100.'))
 
     def _get_warehouse(self):
+        """Warehouse the toll transfers operate in.
+
+        The manufacturing order of the order runs in the warehouse the
+        transfers must use: a company holding several warehouses cannot fall
+        back on whichever warehouse the search returns first.
+        """
         self.ensure_one()
-        warehouse = self.env['stock.warehouse'].search(
-            [('company_id', '=', self.company_id.id)], limit=1)
+        warehouse = self.production_ids[:1].picking_type_id.warehouse_id
+        if not warehouse:
+            warehouse = self.env['stock.warehouse'].search(
+                [('company_id', '=', self.company_id.id)], limit=1)
         if not warehouse:
             raise UserError(_(
                 "No warehouse is configured for the company of toll "
                 "manufacturing order '%s'.", self.display_name))
         return warehouse
+
+    def _get_bom_material_quantity(self, bom_line):
+        """Quantity of a bill of materials component the customer supplies
+        for the whole order, in the unit of the component product.
+
+        The bill of materials quantity and the component quantity are
+        converted to the unit of the finished product and to the unit of the
+        component before the ratio is applied: a bill of materials stating
+        kilograms of solder per unit is not comparable with a receipt counted
+        in units.
+        """
+        self.ensure_one()
+        if not self.bom_id or not bom_line:
+            return 0.0
+        bom_uom = self.bom_id.product_uom_id or self.product_id.uom_id
+        order_qty = bom_uom._compute_quantity(
+            self.product_qty, self.product_id.uom_id, round=False)
+        bom_qty = bom_uom._compute_quantity(
+            self.bom_id.product_qty or 1.0, self.product_id.uom_id,
+            round=False) or 1.0
+        unit_qty = bom_line.product_uom_id._compute_quantity(
+            bom_line.product_qty, bom_line.product_id.uom_id, round=False)
+        return unit_qty * order_qty / bom_qty
+
+    def _prepare_material_line_commands(self):
+        """Values filling the supplied material from the bill of materials.
+
+        The listed lines keep their quantity unless it is still zero, so the
+        button can be pressed again after the order quantity or the bill of
+        materials changed without duplicating the material.
+        """
+        self.ensure_one()
+        commands = []
+        for line in self.material_line_ids.filtered(
+                lambda line: float_is_zero(
+                    line.product_uom_qty,
+                    precision_rounding=line.product_id.uom_id.rounding)):
+            bom_line = line._get_bom_line()
+            if bom_line:
+                commands.append(Command.update(line.id, {
+                    'bom_line_id': bom_line.id,
+                    'product_uom_qty': line._get_bom_quantity(),
+                }))
+        listed = self.material_line_ids.product_id
+        for bom_line in self.bom_id.bom_line_ids.filtered(
+                lambda bom_line: bom_line.product_id not in listed):
+            commands.append(Command.create({
+                'product_id': bom_line.product_id.id,
+                'bom_line_id': bom_line.id,
+                'product_uom_qty': self._get_bom_material_quantity(bom_line),
+            }))
+        return commands
+
+    def action_fill_material_from_bom(self):
+        """List the components of the bill of materials as supplied material.
+
+        Creating an order by hand has no material prefill, unlike the sale
+        order entry point: the button fills the missing lines with the
+        quantity the whole order consumes, which is what the customer is
+        expected to deliver.
+        """
+        self.ensure_one()
+        if not self.bom_id:
+            raise UserError(_(
+                "Select the bill of materials of toll manufacturing order '%s' "
+                "before filling its supplied material.", self.display_name))
+        commands = self._prepare_material_line_commands()
+        if not commands:
+            raise UserError(_(
+                "The supplied material of toll manufacturing order '%s' "
+                "already covers the bill of materials.", self.display_name))
+        self.write({'material_line_ids': commands})
+        return True
 
     def _get_customer_location(self):
         self.ensure_one()
@@ -380,6 +461,21 @@ class SnTollOrder(models.Model):
                 raise UserError(_(
                     "Toll manufacturing order '%s' must list the material "
                     "supplied by the customer.", order.display_name))
+            # A zero quantity is not a received quantity: the receipt would
+            # have nothing to transfer, so the order cannot leave the draft
+            # state with it.
+            missing = order.material_line_ids.filtered(
+                lambda line: float_is_zero(
+                    line.product_uom_qty,
+                    precision_rounding=line.product_id.uom_id.rounding))
+            if missing:
+                raise UserError(_(
+                    "Enter the quantity supplied by the customer for the "
+                    "material %(material)s of toll manufacturing order "
+                    "'%(order)s'.",
+                    material=", ".join(
+                        missing.mapped('product_id.display_name')),
+                    order=order.display_name))
             if not order.bom_id:
                 raise UserError(_(
                     "Toll manufacturing order '%s' has no bill of materials: "
@@ -402,6 +498,25 @@ class SnTollOrder(models.Model):
                 "Add the material supplied by the customer on toll "
                 "manufacturing order '%s' before receiving it.",
                 self.display_name))
+        # A receipt still open already carries the outstanding quantity:
+        # showing it keeps a second click from creating a duplicate document.
+        open_receipt = self.material_picking_ids.filtered(
+            lambda picking: picking.state not in ('done', 'cancel'))[:1]
+        if open_receipt:
+            return self.action_view_picking(open_receipt)
+        # A zero quantity is not a received quantity: the customer announced
+        # nothing yet, which the receipt cannot transfer.
+        missing = self.material_line_ids.filtered(
+            lambda line: float_is_zero(
+                line.product_uom_qty,
+                precision_rounding=line.product_id.uom_id.rounding))
+        if missing:
+            raise UserError(_(
+                "Enter the quantity supplied by the customer for the material "
+                "%(material)s of toll manufacturing order '%(order)s' before "
+                "receiving it.",
+                material=", ".join(missing.mapped('product_id.display_name')),
+                order=self.display_name))
         warehouse = self._get_warehouse()
         picking_type = self._get_consignment_picking_type(warehouse)
         picking = self.env['stock.picking'].create({
@@ -409,7 +524,13 @@ class SnTollOrder(models.Model):
             'partner_id': self.partner_id.id,
             'owner_id': self.partner_id.id,
             'location_id': self._get_supplier_location().id,
-            'location_dest_id': warehouse.lot_stock_id.id,
+            # The destination of the operation type keeps the reception chain
+            # of a multi-step warehouse: the receipt lands on the input
+            # location, and the quality control and the storage transfers
+            # follow through the push rules.
+            'location_dest_id': (
+                picking_type.default_location_dest_id
+                or warehouse.lot_stock_id).id,
             'origin': self.name,
             'company_id': self.company_id.id,
             'sn_toll_order_id': self.id,
@@ -733,6 +854,7 @@ class SnTollMaterialLine(models.Model):
         'order_id.production_ids.state',
         'order_id.production_ids.qty_produced',
         'order_id.material_picking_ids.state',
+        'order_id.material_picking_ids.move_ids.product_uom_qty',
         'order_id.material_picking_ids.move_line_ids',
     )
     def _compute_quantities(self):
@@ -744,6 +866,15 @@ class SnTollMaterialLine(models.Model):
                 for move_line in picking.move_line_ids:
                     if move_line.product_id == line.product_id:
                         received += move_line.quantity
+            # The quantity already carried by an open receipt is outstanding,
+            # not missing: counting only the validated receipts would create a
+            # second document for the same material on every click.
+            pending = 0.0
+            for picking in order.material_picking_ids.filtered(
+                    lambda picking: picking.state not in ('done', 'cancel')):
+                for move in picking.move_ids:
+                    if move.product_id == line.product_id:
+                        pending += move.product_uom_qty
             consumed = 0.0
             for move in order.production_ids.move_raw_ids.filtered(
                     lambda move: move.product_id == line.product_id):
@@ -754,17 +885,13 @@ class SnTollMaterialLine(models.Model):
                         move_line.quantity for move_line in move.move_line_ids)
             produced = sum(order.production_ids.mapped('qty_produced'))
             # The bill of materials line is optional on the supplied material
-            # line: fall back to the line of the order bill of materials that
-            # carries the same product, otherwise the theoretical consumption
-            # would be zero and every consumed unit would look like a loss.
-            bom_line = line.bom_line_id
-            if not bom_line and order.bom_id:
-                bom_line = order.bom_id.bom_line_ids.filtered(
-                    lambda candidate: candidate.product_id == line.product_id,
-                )[:1]
-            unit_qty = bom_line.product_qty if bom_line else 0.0
-            bom_qty = order.bom_id.product_qty or 1.0
-            theoretical = unit_qty * (produced or order.product_qty) / bom_qty
+            # line: the fallback matches the component of the order bill of
+            # materials carrying the same product, otherwise the theoretical
+            # consumption would be zero and every consumed unit would look
+            # like a loss.
+            theoretical = line._get_bom_quantity()
+            if produced and order.product_qty:
+                theoretical *= produced / order.product_qty
             tolerance = theoretical * order.loss_allowance / 100.0
             loss = max(consumed - theoretical - tolerance, 0.0)
             on_hand = 0.0
@@ -780,5 +907,49 @@ class SnTollMaterialLine(models.Model):
             line.qty_consumed = consumed
             line.qty_theoretical = theoretical
             line.qty_loss = loss
-            line.qty_to_receive = max(line.product_uom_qty - received, 0.0)
+            line.qty_to_receive = max(
+                line.product_uom_qty - received - pending, 0.0)
             line.qty_on_hand = on_hand
+
+    def _get_bom_line(self):
+        """Line of the order bill of materials the material comes from.
+
+        The line is optional and may have been removed from the bill of
+        materials since: the fallback matches the component product, which is
+        the only usable key left.
+        """
+        self.ensure_one()
+        if self.bom_line_id:
+            return self.bom_line_id
+        return self.order_id.bom_id.bom_line_ids.filtered(
+            lambda bom_line: bom_line.product_id == self.product_id)[:1]
+
+    def _get_bom_quantity(self):
+        """Quantity the whole order consumes of the material, in its unit."""
+        self.ensure_one()
+        if not self.order_id:
+            return 0.0
+        bom_line = self._get_bom_line()
+        if not bom_line:
+            return 0.0
+        return self.order_id._get_bom_material_quantity(bom_line)
+
+    @api.onchange('product_id', 'bom_line_id')
+    def _onchange_bom_line_id(self):
+        # The bill of materials already knows how much the order consumes:
+        # prefill it so a line picked in the list is not saved with a zero
+        # quantity, which would leave the receipt with nothing to transfer.
+        if self.product_id and self.product_uom_id and float_is_zero(
+                self.product_uom_qty,
+                precision_rounding=self.product_uom_id.rounding):
+            self.product_uom_qty = self._get_bom_quantity()
+            if not self.bom_line_id:
+                self.bom_line_id = self._get_bom_line()
+
+    @api.constrains('product_uom_qty')
+    def _check_product_uom_qty(self):
+        for line in self:
+            if line.product_uom_qty < 0.0:
+                raise ValidationError(_(
+                    "The supplied quantity of material '%s' cannot be "
+                    "negative.", line.product_id.display_name))

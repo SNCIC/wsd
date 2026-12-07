@@ -13,16 +13,28 @@ class StockMove(models.Model):
     )
 
     @api.depends(
+        'product_id',
         'picking_id.sn_toll_order_id',
         'picking_id.owner_id',
         'raw_material_production_id.sn_toll_partner_id',
+        'raw_material_production_id.sn_toll_order_id.material_line_ids'
+        '.product_id',
         'production_id.sn_toll_partner_id',
     )
     def _compute_sn_toll_partner_id(self):
         for move in self:
             partner = self.env['res.partner']
             if move.raw_material_production_id:
-                partner = move.raw_material_production_id.sn_toll_partner_id
+                production = move.raw_material_production_id
+                order = production.sn_toll_order_id
+                # Only the material supplied by the customer belongs to him: a
+                # component we buy ourselves (the solder wire of the bill of
+                # materials, for instance) stays company stock and must stay
+                # reservable, otherwise the manufacturing order cannot be
+                # supplied.
+                if not order or move.product_id in (
+                        order.material_line_ids.product_id):
+                    partner = production.sn_toll_partner_id
             if not partner and move.production_id:
                 partner = move.production_id.sn_toll_partner_id
             picking = move.picking_id
@@ -58,6 +70,11 @@ class StockMove(models.Model):
             owner = move.sn_toll_partner_id
             if owner and not move.restrict_partner_id:
                 move.restrict_partner_id = owner
+            elif not owner and move.raw_material_production_id.sn_toll_order_id:
+                # A component the customer does not supply no longer carries
+                # his ownership: dropping a restriction left on the move keeps
+                # the company stock reservable for the manufacturing order.
+                move.restrict_partner_id = False
         return super()._action_assign(force_qty=force_qty)
 
     def _action_done(self, cancel_backorder=False):
