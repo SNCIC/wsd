@@ -18,6 +18,7 @@
         'stock',
     ],
     'data': [
+        'security/planning_security.xml',
         'security/ir.model.access.csv',
         'data/mrp_plan_sequences.xml',
         'views/replenishment_demand_views.xml',

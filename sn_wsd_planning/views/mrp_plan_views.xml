@@ -275,6 +275,7 @@
     <menuitem id="menu_sn_planning_root"
               name="Planning"
               web_icon="sn_wsd_planning,static/description/icon.png"
+              groups="sn_wsd_planning.group_sn_planning_user,stock.group_stock_manager"
               sequence="46"/>
     <menuitem id="menu_sn_planning_plan"
               name="Plan Orders"

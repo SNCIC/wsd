@@ -8,3 +8,8 @@ access_sn_mrp_plan_manager,sn.mrp.plan manager,model_sn_mrp_plan,stock.group_sto
 access_sn_mrp_plan_line_user,sn.mrp.plan.line user,model_sn_mrp_plan_line,stock.group_stock_user,1,0,0,0
 access_sn_mrp_plan_line_manager,sn.mrp.plan.line manager,model_sn_mrp_plan_line,stock.group_stock_manager,1,1,1,1
 access_sn_mrp_compute_wizard_manager,sn.mrp.compute.wizard manager,model_sn_mrp_compute_wizard,stock.group_stock_manager,1,1,1,1
+access_sn_replenishment_demand_planner,sn.replenishment.demand planner,model_sn_replenishment_demand,sn_wsd_planning.group_sn_planning_user,1,1,1,0
+access_sn_mrp_run_planner,sn.mrp.run planner,model_sn_mrp_run,sn_wsd_planning.group_sn_planning_user,1,1,1,0
+access_sn_mrp_plan_planner,sn.mrp.plan planner,model_sn_mrp_plan,sn_wsd_planning.group_sn_planning_user,1,1,1,0
+access_sn_mrp_plan_line_planner,sn.mrp.plan.line planner,model_sn_mrp_plan_line,sn_wsd_planning.group_sn_planning_user,1,1,1,0
+access_sn_mrp_compute_wizard_planner,sn.mrp.compute.wizard planner,model_sn_mrp_compute_wizard,sn_wsd_planning.group_sn_planning_user,1,1,1,1

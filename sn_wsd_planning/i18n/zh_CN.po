@@ -10336,3 +10336,8 @@ msgstr "供应商"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_form
 msgid "Remaining Quantity"
 msgstr "未投放数量"
+
+#. module: sn_wsd_planning
+#: model:res.groups,name:sn_wsd_planning.group_sn_planning_user
+msgid "Planner"
+msgstr "计划员"
