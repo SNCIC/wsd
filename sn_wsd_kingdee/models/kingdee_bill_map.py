@@ -110,17 +110,19 @@ BILL_KIND_DEFAULTS = {
         "bill_type_number": "SCDD03_SYS", "auto_audit": True,
     },
     "mes_issue": {
-        "model_name": "stock.picking", "picking_type_field": "picking_type_issue_id",
+        "model_name": "stock.picking", "picking_type_field": "pbm_type_id",
         "form_id": "PRD_PickMtrl", "bill_type_number": "SCLLD01_SYS",
         "auto_audit": True,
     },
     "mes_over_pick": {
-        "model_name": "stock.picking", "picking_type_field": "picking_type_over_pick_id",
+        # Retired MES requisition: recognized on the sequence code of the
+        # operation type, there is no warehouse field to name any more.
+        "model_name": "stock.picking", "picking_type_field": "",
         "form_id": "PRD_PickMtrl", "bill_type_number": "SCLLD01_SYS",
         "auto_audit": True,
     },
     "mes_return": {
-        "model_name": "stock.picking", "picking_type_field": "picking_type_return_id",
+        "model_name": "stock.picking", "picking_type_field": "",
         "form_id": "PRD_ReturnMtrl", "bill_type_number": "SCTLD01_SYS",
         "auto_audit": True,
     },
@@ -176,7 +178,9 @@ class SnWsdKingdeeBillMap(models.Model):
         help="Field of stock.warehouse holding the operation type of this kind, e.g. "
              "store_type_id for the storage transfer of a three step reception. The "
              "type is compared at runtime: several types share the incoming, "
-             "outgoing and internal codes, so a code cannot tell them apart.",
+             "outgoing and internal codes, so a code cannot tell them apart. Left "
+             "empty for the retired MES requisitions, recognized on the sequence "
+             "code of their operation type.",
     )
     other_operation_code = fields.Char(
         string="Other Operation Type",

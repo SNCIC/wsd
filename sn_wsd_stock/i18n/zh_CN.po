@@ -2445,3 +2445,97 @@ msgstr "与线边仓同级的待用库位，存放被标记为待用的物料。
 #: model:ir.model.fields,help:sn_wsd_stock.field_stock_location__sn_line_side_store_id
 msgid "Store this hold area belongs to."
 msgstr "该待用库位所属的线边仓。"
+
+#. module: sn_wsd_stock
+#: model:ir.actions.act_window,name:sn_wsd_stock.action_sn_wsd_mes_issue_detail
+#: model:ir.ui.menu,name:sn_wsd_stock.menu_sn_wsd_pbm_detail
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_mes_issue_detail_list
+msgid "Material Issue Details"
+msgstr "领料明细"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_picking__sn_prn_mes_issue
+#: model:ir.model.fields.selection,name:sn_wsd_stock.selection__stock_move__sn_operation_kind__mes_issue
+msgid "Material Issue"
+msgstr "领料"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,help:sn_wsd_stock.field_stock_picking__sn_prn_mes_issue
+msgid "The transfer issues material to a workshop: it is printed on the material issue sheet."
+msgstr "本单据向车间发料：打印生产领料单。"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields.selection,name:sn_wsd_stock.selection__stock_move__sn_operation_kind__mes_return
+msgid "Material Return"
+msgstr "物料退料"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields.selection,name:sn_wsd_stock.selection__stock_move__sn_operation_kind__mes_over_pick
+msgid "Material Over-pick"
+msgstr "物料超拣"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: model:ir.actions.server,name:sn_wsd_stock.action_print_mes_issue_prn
+msgid "Print Material Issues (ESC/P)"
+msgstr "批量打印生产领料单（ESC/P）"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: model:ir.actions.server,name:sn_wsd_stock.action_print_mes_issue_detail_prn
+msgid "Print Material Issues (Detail, ESC/P)"
+msgstr "批量打印生产领料单（详细，ESC/P）"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/report/mes_issue_prn.py:0
+msgid "Production Material Issue"
+msgstr "生产领料单"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/report/mes_issue_prn.py:0
+msgid "Issued Qty"
+msgstr "实发数量"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/report/mes_issue_prn.py:0
+msgid "Demand Qty"
+msgstr "应发数量"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/report/mes_issue_prn.py:0
+msgid "Old Code"
+msgstr "旧物料编码"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/report/mes_issue_prn.py:0
+msgid "Source Warehouse:"
+msgstr "发料仓库："
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/report/mes_issue_prn.py:0
+msgid "Received by:"
+msgstr "领料："
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/report/mes_issue_prn.py:0
+msgid "Product Code:"
+msgstr "产品编码："
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/report/mes_issue_prn.py:0
+msgid "Product Name:"
+msgstr "产品名称："
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/report/mes_issue_prn.py:0
+msgid "Product Specification:"
+msgstr "产品规格型号："

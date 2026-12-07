@@ -5,14 +5,27 @@ from odoo import api, fields, models
 # report/other_operation_prn.py.
 SN_OTHER_OPERATION_ROWS = 6
 
+# Item rows of the material issue sheet and of its detailed form: a band of the
+# same 135 mm continuous form carries six materials, eight on the detailed one,
+# the same counts as the layouts of report/mes_issue_prn.py.
+SN_MES_MATERIAL_ROWS = 6
+SN_MES_MATERIAL_DETAIL_ROWS = 8
+
 
 class StockPicking(models.Model):
-    """Data of the dot-matrix other receipt and other delivery sheets.
+    """Data of the dot-matrix warehouse sheets.
 
-    The two sheets are printed from the transfers of the other warehouse
-    operation types; the picking already carries the department, the employee
-    and the operation type the sheets print, so only the rows of the item table
-    and the print actions live here.
+    The other receipt and other delivery sheets are printed from the transfers
+    of the other warehouse operation types; the picking already carries the
+    department, the employee and the operation type the sheets print, so only
+    the rows of the item table and the print actions live here.
+
+    The material issue sheet is printed from the material issue document of a
+    manufacturing order, which is the pick components picking of the current
+    flow (see ``StockPicking._sn_is_material_issue``): the short sheet lists
+    the materials and the quantity issued, the detailed one adds the order the
+    material is issued for, the quantity asked for and the code of the
+    material it replaces.
     """
 
     _name = 'stock.picking'
@@ -31,6 +44,13 @@ class StockPicking(models.Model):
         store=True,
         help='The transfer is an other delivery: it is printed on the other '
              'delivery sheet.',
+    )
+    sn_prn_mes_issue = fields.Boolean(
+        string='Material Issue',
+        compute='_compute_sn_prn_mes_issue',
+        store=True,
+        help='The transfer issues material to a workshop: it is printed on '
+             'the material issue sheet.',
     )
 
     @api.depends('sn_other_operation')
@@ -89,3 +109,123 @@ class StockPicking(models.Model):
     def action_print_other_delivery_prn(self):
         """Download the ESC/P stream of the other delivery for the bridge."""
         return self._sn_prn_action('/sn_wsd_stock/other_delivery/prn')
+
+    @api.depends('picking_type_id',
+                 'picking_type_id.warehouse_id.pbm_type_id',
+                 'picking_type_id.sequence_code')
+    def _compute_sn_prn_mes_issue(self):
+        for picking in self:
+            picking.sn_prn_mes_issue = picking._sn_is_material_issue()
+
+    @api.depends('picking_type_id',
+                 'picking_type_id.warehouse_id.pbm_type_id',
+                 'picking_type_id.sequence_code')
+    def _compute_sn_prn_mes_issue(self):
+        for picking in self:
+            picking.sn_prn_mes_issue = picking._sn_is_material_issue()
+
+    def _sn_get_mes_material_moves(self):
+        """Moves reported on the sheet, in the order of the paper form."""
+        self.ensure_one()
+        return self.move_ids.filtered(
+            lambda move: move.state != 'cancel' and move.product_id
+        ).sorted(lambda move: (move.sequence, move.id))
+
+    def _sn_get_mes_material_order(self):
+        """Manufacturing order the material is issued for.
+
+        The issue document of the pick components picking carries the order in
+        its origin; the material issue of the retired requisitions linked it on
+        the picking. Both are read by the compatibility bridge.
+        """
+        self.ensure_one()
+        return self.x_mes_order_id
+
+    def _sn_get_mes_material_department(self):
+        """Workshop the material is issued to.
+
+        The destination of the issue is the workshop store, a sub-location of
+        the pre-production area named after the workshop: its last path
+        segment is the workshop the paper form asks for.
+        """
+        self.ensure_one()
+        location_name = self.location_dest_id.complete_name or ''
+        return location_name.rsplit('/', 1)[-1].strip()
+
+    def _sn_get_mes_material_product(self):
+        """Finished product the material is issued for."""
+        self.ensure_one()
+        return self._sn_get_mes_material_order().product_id
+
+    def _sn_get_mes_issue_prn_lines(self):
+        """Rows of the material issue sheet, one per issued material."""
+        self.ensure_one()
+        rows = []
+        for index, move in enumerate(self._sn_get_mes_material_moves(),
+                                     start=1):
+            rows.append({
+                'sequence': index,
+                'product_code': move.product_id.default_code or '',
+                'product_name': move.product_id.name or '',
+                'material_specification':
+                    move.product_id.material_specification or '',
+                'uom': move.product_uom.name or '',
+                'quantity': self._sn_prn_number(move.quantity),
+            })
+        return rows
+
+    def _sn_get_mes_issue_prn_pages(self):
+        """Split the rows of the issue sheet into the bands of the form."""
+        self.ensure_one()
+        rows = self._sn_get_mes_issue_prn_lines()
+        start = range(0, max(len(rows), 1), SN_MES_MATERIAL_ROWS)
+        return [rows[index:index + SN_MES_MATERIAL_ROWS] for index in start]
+
+    def _sn_get_mes_issue_prn_detail_lines(self):
+        """Rows of the detailed issue sheet, with demand and issued quantity.
+
+        The detailed sheet is printed when the workshop needs the quantity
+        asked for next to the quantity delivered, the product the material is
+        issued for and the code of the material replaced when there is one.
+        """
+        self.ensure_one()
+        rows = []
+        for index, move in enumerate(self._sn_get_mes_material_moves(),
+                                     start=1):
+            rows.append({
+                'sequence': index,
+                'product_code': move.product_id.default_code or '',
+                'product_name': move.product_id.name or '',
+                'material_specification':
+                    move.product_id.material_specification or '',
+                'uom': move.product_uom.name or '',
+                'demand_quantity': self._sn_prn_number(move.product_uom_qty),
+                'quantity': self._sn_prn_number(move.quantity),
+                # The paper form has a column for the code of the material the
+                # workshop used before the substitution; the stock does not
+                # keep it, so the column stays empty but keeps its place.
+                'old_code': '',
+            })
+        return rows
+
+    def _sn_get_mes_issue_prn_detail_pages(self):
+        """Split the detailed rows into the bands of the form."""
+        self.ensure_one()
+        rows = self._sn_get_mes_issue_prn_detail_lines()
+        start = range(0, max(len(rows), 1), SN_MES_MATERIAL_DETAIL_ROWS)
+        return [rows[index:index + SN_MES_MATERIAL_DETAIL_ROWS]
+                for index in start]
+
+    def _sn_get_mes_material_prn_total(self):
+        """Total quantity of the picking, printed in the total row."""
+        self.ensure_one()
+        total = sum(self._sn_get_mes_material_moves().mapped('quantity'))
+        return self._sn_prn_number(total, 4)
+
+    def action_print_mes_issue_prn(self):
+        """Download the ESC/P stream of the material issue sheet."""
+        return self._sn_prn_action('/sn_wsd_stock/mes_issue/prn')
+
+    def action_print_mes_issue_detail_prn(self):
+        """Download the ESC/P stream of the detailed material issue sheet."""
+        return self._sn_prn_action('/sn_wsd_stock/mes_issue_detail/prn')

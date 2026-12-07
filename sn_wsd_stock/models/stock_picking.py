@@ -1,5 +1,7 @@
 from odoo import api, fields, models
 
+from .stock_move import LEGACY_MES_KINDS
+
 
 class StockPicking(models.Model):
     """Keep the delivery address editable, and say so when it changes late.
@@ -10,6 +12,14 @@ class StockPicking(models.Model):
     corrected. A change made on a done or cancelled transfer is posted on the
     chatter: the document no longer matches what was signed, delivered or
     invoiced, and the note keeps that visible.
+
+    The material issue of a manufacturing order is the native pick components
+    picking: the components leave the stock for the workshop store before the
+    order consumes them, and that transfer is the issue document the shop
+    floor signs and lights. The material issue features (the detail report,
+    the dot-matrix sheet, the pick-to-light) are attached to it through
+    ``_sn_is_material_issue``, which also recognizes the material issue of the
+    retired MES requisitions, kept in the history of the databases.
     """
 
     _inherit = 'stock.picking'
@@ -174,3 +184,22 @@ class StockPicking(models.Model):
             return result
         self.move_line_ids._sn_check_quality_hold()
         return True
+
+    def _sn_is_material_issue(self):
+        """Whether the transfer issues material to a manufacturing order.
+
+        The issue document of the current flow is the pick components picking
+        of the warehouse: the manufacturing order pulls its components from
+        the stock into the workshop store, and this transfer is the paper the
+        keeper signs. The material issue, the return and the over-pick of the
+        retired MES requisitions were transfers of their own operation types;
+        those types are no longer linked to the warehouse, so they are
+        recognized on their sequence code (see ``LEGACY_MES_KINDS``).
+        """
+        self.ensure_one()
+        picking_type = self.picking_type_id
+        warehouse = picking_type.warehouse_id
+        if warehouse and picking_type == warehouse.pbm_type_id:
+            return True
+        return LEGACY_MES_KINDS.get(
+            picking_type.sequence_code) == 'mes_issue'

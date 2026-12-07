@@ -1,6 +1,7 @@
 from collections import defaultdict
 
 from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 # Kinds of operation a stock move belongs to, in the order the detail reports
 # list them. The kind is read on the operation type of the transfer: the
@@ -31,8 +32,28 @@ SN_OPERATION_KINDS = [
     ('manufacture', 'Manufacturing'),
     ('pbm', 'Picking Before Manufacturing'),
     ('sam', 'Stock After Manufacturing'),
+    ('mes_issue', 'Material Issue'),
+    ('mes_return', 'Material Return'),
+    ('mes_over_pick', 'Material Over-pick'),
     ('mes_fg_receipt', 'Finished Goods Receipt'),
 ]
+
+# Operation kinds of the retired MES requisitions. The production databases
+# still carry the operation types they were booked with (the material issue,
+# the return and the over-pick), but the transfers are no longer linked to the
+# warehouse: the feature was replaced by the native pick components picking,
+# and the link is what reads the kind. Their sequence code is the only marker
+# left, and no other operation type uses it.
+LEGACY_MES_KINDS = {
+    'sn.wsd.mes.picking.issue': 'mes_issue',
+    'sn.wsd.mes.picking.return': 'mes_return',
+    'sn.wsd.mes.picking.over': 'mes_over_pick',
+}
+
+# Documents of one print job: the print bridge hands the buffer of a job to the
+# spooler as a whole, the same limit as the print controllers of sn_wsd_prn.
+SN_PRINT_MAX_DOCUMENTS = 50
+
 
 class StockMove(models.Model):
     """Columns of the operation detail reports.
@@ -320,6 +341,7 @@ class StockMove(models.Model):
         'picking_type_id.warehouse_id.pbm_type_id',
         'picking_type_id.warehouse_id.sam_type_id',
         'picking_type_id.warehouse_id.picking_type_receipt_id',
+        'picking_type_id.sequence_code',
         'is_inventory',
         'location_id.usage',
         'location_dest_id.usage',
@@ -355,6 +377,12 @@ class StockMove(models.Model):
         operation type is not checked here, so the archived types still report
         their history; the reception step of the three reception reports keeps
         its own activity rule to preserve their behaviour.
+
+        The material issue, the return and the over-pick of the retired MES
+        requisitions keep their kind as well: their operation types are no
+        longer linked to the warehouse, so they are read on the sequence code
+        of the type (see ``LEGACY_MES_KINDS``). The issue of the current flow
+        is the native pick components picking, whose kind stays ``pbm``.
         """
         self.ensure_one()
         if self.is_inventory:
@@ -368,6 +396,9 @@ class StockMove(models.Model):
             return 'inventory_gain'
         picking_type = self.picking_type_id
         warehouse = picking_type.warehouse_id
+        legacy_kind = LEGACY_MES_KINDS.get(picking_type.sequence_code)
+        if legacy_kind:
+            return legacy_kind
         if not warehouse:
             return False
         operation_types = (
@@ -438,14 +469,88 @@ class StockMove(models.Model):
             }
         return self.action_open_reference()
 
+    def _sn_get_mes_issue_prn_pickings(self):
+        """Documents printed from a selection of material issue lines.
+
+        The detail reports list the lines of the documents, so a selection
+        carries several lines of the same transfer: the sheet is printed once
+        per document, and the print count of each document advances by one. A
+        cancelled document is left out, as on its form, where the print
+        buttons are hidden.
+        """
+        pickings = self.mapped('picking_id').filtered(
+            lambda picking: picking.sn_prn_mes_issue
+            and picking.state != 'cancel')
+        if not pickings:
+            raise UserError(_(
+                'Select the lines of at least one material issue document.'))
+        if len(pickings) > SN_PRINT_MAX_DOCUMENTS:
+            raise UserError(_(
+                'One print job takes at most %(limit)s documents: the '
+                'selection holds %(count)s. Split the selection.',
+                limit=SN_PRINT_MAX_DOCUMENTS, count=len(pickings)))
+        return pickings
+
+    def sn_action_print_mes_issue_prn(self):
+        """Download the material issue sheets of the selected documents."""
+        pickings = self._sn_get_mes_issue_prn_pickings()
+        return pickings.action_print_mes_issue_prn()
+
+    def sn_action_print_mes_issue_detail_prn(self):
+        """Download the detailed material issue sheets of the documents."""
+        pickings = self._sn_get_mes_issue_prn_pickings()
+        return pickings.action_print_mes_issue_detail_prn()
+
     @api.depends('production_id', 'raw_material_production_id',
-                 'created_production_id')
+                 'created_production_id', 'picking_id.origin')
     def _compute_sn_production_id(self):
+        """Manufacturing order the move belongs to.
+
+        The native manufacturing links the move it consumes for or produces.
+        The pick components picking does not: its moves are the pull of the
+        workshop store, they name the order they feed as the origin of their
+        transfer. They are resolved here so the issue reports group by order;
+        the lookup is batched per origin, and an origin naming no order (a
+        purchase order of a receipt, a delivery of a sale) costs one query.
+        """
+        unresolved = self.browse()
         for move in self:
-            move.sn_production_id = (
+            production = (
                 move.production_id
                 or move.raw_material_production_id
                 or move.created_production_id)
+            move.sn_production_id = production
+            if not production and move.picking_id.origin:
+                unresolved |= move
+        if not unresolved:
+            return
+        names = set()
+        for move in unresolved:
+            names.update(move._sn_origin_order_names())
+        if not names:
+            return
+        orders = self.env['mrp.production'].sudo().search(
+            [('name', 'in', list(names))])
+        by_name = {order.name: order for order in orders}
+        for move in unresolved:
+            for name in move._sn_origin_order_names():
+                order = by_name.get(name)
+                if order:
+                    move.sn_production_id = order
+                    break
+
+    def _sn_origin_order_names(self):
+        """Order names carried by the origin of the transfer.
+
+        A transfer covering several orders names them one after the other
+        (``MO/1,MO/2``); a backorder carries the names it was split from.
+        """
+        self.ensure_one()
+        origin = self.picking_id.origin or ''
+        return [
+            name.strip() for name in origin.replace(';', ',').split(',')
+            if name.strip()
+        ]
 
     @api.depends(
         'move_line_ids.lot_id',

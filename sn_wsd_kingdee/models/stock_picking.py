@@ -34,9 +34,10 @@ KIND_BY_WAREHOUSE_FIELD = (
     ("other_in_type_id", "other_in"),
     ("other_out_type_id", "other_out"),
     ("sn_unstored_return_type_id", "vendor_return"),
-    ("picking_type_issue_id", "mes_issue"),
-    ("picking_type_over_pick_id", "mes_over_pick"),
-    ("picking_type_return_id", "mes_return"),
+    # The material issue of a manufacturing order is the native pick components
+    # picking of the current flow: the components leave the stock for the
+    # workshop store before the order consumes them.
+    ("pbm_type_id", "mes_issue"),
     ("picking_type_receipt_id", "mes_fg_receipt"),
     ("store_type_id", "receipt"),
     ("int_type_id", "internal_transfer"),
@@ -47,6 +48,15 @@ KIND_BY_WAREHOUSE_FIELD = (
     ("in_type_id", "receipt_step"),
     ("qc_type_id", "receipt_step"),
 )
+
+# Operation kinds of the retired MES requisitions: their operation types are no
+# longer linked to the warehouse, so the sequence code of the type is the only
+# marker left (see sn_wsd_stock.models.stock_move.LEGACY_MES_KINDS).
+LEGACY_MES_KINDS = {
+    "sn.wsd.mes.picking.issue": "mes_issue",
+    "sn.wsd.mes.picking.return": "mes_return",
+    "sn.wsd.mes.picking.over": "mes_over_pick",
+}
 
 
 class StockPicking(models.Model):
@@ -63,22 +73,16 @@ class StockPicking(models.Model):
         self.ensure_one()
         picking_type = self.picking_type_id
         warehouse = picking_type.warehouse_id
-        if not warehouse:
+        kind = LEGACY_MES_KINDS.get(picking_type.sequence_code)
+        if not kind and warehouse:
+            for field_name, candidate in KIND_BY_WAREHOUSE_FIELD:
+                operation_type = getattr(warehouse, field_name, False)
+                if operation_type and operation_type == picking_type:
+                    kind = candidate
+                    break
+        if not kind or kind == "receipt_step":
             return False
-        kind = False
-        for field_name, candidate in KIND_BY_WAREHOUSE_FIELD:
-            operation_type = getattr(warehouse, field_name, False)
-            if operation_type and operation_type == picking_type:
-                kind = candidate
-                break
-        if not kind:
-            return False
-        if kind == "receipt_step":
-            return False
-        # A material issue covers the over-pick of the same operation type when the
-        # transfer says so, and a delivery of a return is the sales return.
-        if kind == "mes_issue" and getattr(self, "x_is_over_pick", False):
-            return "mes_over_pick"
+        # A delivery of a return is the sales return.
         if kind == "delivery" and self.return_id:
             return "sale_return"
         return kind

@@ -146,6 +146,23 @@
         </field>
     </record>
 
+    <!-- Manufacturing order behind a transfer. The pick components picking
+         (the material issue document) carries the order in its origin, the
+         completion receipt in its moves: the compatibility bridge resolves
+         both, so the order is read here instead of the free text reference,
+         and a click opens it. -->
+    <record id="view_picking_form_manufacturing_order" model="ir.ui.view">
+        <field name="name">stock.picking.form.manufacturing.order</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='origin']" position="after">
+                <field name="x_mes_order_id" readonly="1"
+                       invisible="not x_mes_order_id"/>
+            </xpath>
+        </field>
+    </record>
+
     <!-- Delivery address (partner_id: delivery address on a delivery,
          receive-from on a receipt, contact on an internal transfer) stays
          editable in every state: an address forgotten before validation can

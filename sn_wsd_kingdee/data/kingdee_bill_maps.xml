@@ -134,7 +134,7 @@
             <field name="name">Material Issue</field>
             <field name="model_name">stock.picking</field>
             <field name="kind">mes_issue</field>
-            <field name="picking_type_field">picking_type_issue_id</field>
+            <field name="picking_type_field">pbm_type_id</field>
             <field name="form_id">PRD_PickMtrl</field>
             <field name="bill_type_number">SCLLD01_SYS</field>
             <field name="note_field">FDescription</field>
@@ -145,7 +145,6 @@
             <field name="name">Material Over-pick</field>
             <field name="model_name">stock.picking</field>
             <field name="kind">mes_over_pick</field>
-            <field name="picking_type_field">picking_type_over_pick_id</field>
             <field name="form_id">PRD_PickMtrl</field>
             <field name="bill_type_number">SCLLD01_SYS</field>
             <field name="note_field">FDescription</field>
@@ -156,7 +155,6 @@
             <field name="name">Material Return</field>
             <field name="model_name">stock.picking</field>
             <field name="kind">mes_return</field>
-            <field name="picking_type_field">picking_type_return_id</field>
             <field name="form_id">PRD_ReturnMtrl</field>
             <field name="bill_type_number">SCTLD01_SYS</field>
             <field name="note_field">FDescription</field>
