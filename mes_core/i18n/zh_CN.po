@@ -6598,3 +6598,30 @@ msgstr "未生效"
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_node_rate_view_search
 msgid "Current"
 msgstr "当前"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_route__date_start
+msgid "Effective Date"
+msgstr "生效日期"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_route__date_start
+msgid "First day this route version is in force. An ERP keeps the same window on the route it holds (Kingdee: FEFFECTDATE)."
+msgstr "该工艺路线版本生效的第一天。ERP 在它持有的路线上保留同一个有效期区间（金蝶：FEFFECTDATE）。"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_route__date_end
+msgid "Expiration Date"
+msgstr "失效日期"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_route__date_end
+msgid "Last day this route version is in force. Empty keeps it open ended, which an ERP writes as its own open date (Kingdee: 9999-12-31)."
+msgstr "该工艺路线版本生效的最后一天。留空表示长期有效，ERP 会写成它自己的长期日期（金蝶：9999-12-31）。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_route.py:0
+#, python-format
+msgid "The expiration date of %s cannot be before its effective date."
+msgstr "%s 的失效日期不能早于生效日期。"

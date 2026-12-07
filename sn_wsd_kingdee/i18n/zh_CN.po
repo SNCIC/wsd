@@ -5256,6 +5256,13 @@ msgid "Submit a process route as soon as it is saved, instead of leaving it as a
 msgstr "工艺路线保存后立即提交，而不是留作暂存由用户提交。\n默认关闭：账套若给工艺路线绑定了审批流程（流程模板 工艺路线审核），提交就会发起一个流程实例；通过 WebAPI 发起的实例解析不到发起人，会挂起，单据随后既不能审核也不能反审核（“不支持通过WebAPI接口进行传统审批”）。审批属于账套：这里只保存，提交与审核在金蝶完成。"
 
 #. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
+#, python-format
+msgid "The expiration date of %(route)s (%(end)s) is before its effective date (%(start)s)."
+msgstr "%(route)s 的失效日期（%(end)s）早于生效日期（%(start)s）。"
+
+#. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking_type__kingdee_workshop_numbers
 msgid "Kingdee Workshops"
 msgstr "金蝶车间编码"

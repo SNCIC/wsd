@@ -47,6 +47,17 @@ class MesRoute(models.Model):
         default='sn_pass',
         required=True,
     )
+    date_start = fields.Date(
+        string='Effective Date',
+        default=fields.Date.context_today,
+        help='First day this route version is in force. An ERP keeps the same window '
+             'on the route it holds (Kingdee: FEFFECTDATE).',
+    )
+    date_end = fields.Date(
+        string='Expiration Date',
+        help='Last day this route version is in force. Empty keeps it open ended, '
+             'which an ERP writes as its own open date (Kingdee: 9999-12-31).',
+    )
     product_ids = fields.Many2many(
         'product.product',
         'mes_route_product_rel',
@@ -125,6 +136,14 @@ class MesRoute(models.Model):
                 route.is_structure_locked = True
             else:
                 route.is_structure_locked = route.id in referenced_ids
+
+    @api.constrains('date_start', 'date_end')
+    def _check_dates(self):
+        for route in self:
+            if route.date_start and route.date_end and route.date_end < route.date_start:
+                raise ValidationError(_(
+                    'The expiration date of %s cannot be before its effective date.',
+                    route.display_name))
 
     def _get_next_version(self):
         """Compute next unique version string for this route code within the same company."""

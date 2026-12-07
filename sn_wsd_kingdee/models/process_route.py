@@ -45,6 +45,9 @@ ROUTE_FORM_ID = "ENG_Route"
 
 # Header fields. ``FMATERIALID`` is the drawing number (物料编码), the key of the
 # binding; ``FID`` lets a save update the bill instead of creating a second one.
+# The effective window (``FEFFECTDATE``/``FExpireDate``) is read onto the route so
+# the dates a user maintains here and the ones the account keys the version on are
+# the same value, never a second copy.
 KINGDEE_ROUTE_HEADER_FIELDS = (
     "FNumber",
     "FName",
@@ -52,6 +55,8 @@ KINGDEE_ROUTE_HEADER_FIELDS = (
     "FProcessType",
     "FDocumentStatus",
     "FForbidStatus",
+    "FEFFECTDATE",
+    "FExpireDate",
     "FID",
 )
 
@@ -261,9 +266,10 @@ class MesRoute(models.Model):
         the material it is built for: the material of the payload is the one the
         account already holds for the number, else the one product bound here.
 
-        A bill the account already holds keeps its effective window: the account
-        dates the version it keeps and a push of new operations must not move
-        that date. Only a route created here is dated from the rate versions.
+        The effective window is the one maintained on the route
+        (``date_start``/``date_end``). An empty date keeps the window the account
+        already holds, then the one of the rate versions, so a route pushed before
+        these fields existed is never re-dated by a push.
         """
         self.ensure_one()
         number = (number or self._kingdee_number()).strip()
@@ -288,7 +294,7 @@ class MesRoute(models.Model):
             line["code"]: line["workcenter"]
             for line in entries if line.get("workcenter")}
         prices = {line["code"]: line["price"] for line in entries}
-        period_start, period_end = self._kingdee_price_period(header)
+        period_start, period_end = self._kingdee_effective_period(header)
         values = {
             "FCreateOrgId": {"FNumber": client.get_default_org("create")},
             "FUseOrgId": {"FNumber": client.get_default_org("use")},
@@ -491,6 +497,41 @@ class MesRoute(models.Model):
                     node, (prices or {}).get(code) or 0.0),
             })
         return lines
+
+    @api.model
+    def _kingdee_route_date(self, value):
+        """Date of a Kingdee timestamp, ``False`` when it is the open end.
+
+        The account writes ``9999-12-31`` on a route with no expiry. That is not a
+        date a user maintains: it reads as an empty expiration here and is written
+        back as the open date on the next push.
+        """
+        text = str(value or "").strip()[:10]
+        if not text:
+            return False
+        try:
+            parsed = date.fromisoformat(text)
+        except ValueError:
+            return False
+        return False if parsed.year >= 9999 else parsed
+
+    def _kingdee_effective_period(self, header=None):
+        """Effective window written on the account route version.
+
+        The dates maintained on the route win. An empty one falls back to the
+        window the account already holds, then to the rate versions of the nodes:
+        a route pushed before these fields existed keeps the window it was given,
+        and a new route is dated the way it always was.
+        """
+        fallback_start, fallback_end = self._kingdee_price_period(header)
+        start = self.date_start or fallback_start
+        end = self.date_end or fallback_end
+        if start and end and end < start:
+            raise UserError(_(
+                "The expiration date of %(route)s (%(end)s) is before its effective "
+                "date (%(start)s).") % {
+                    "route": self.display_name, "end": end, "start": start})
+        return start, end
 
     def _kingdee_price_period(self, header=None):
         """Effective window written on the account route version.
@@ -767,6 +808,12 @@ class MesRoute(models.Model):
                 number=number,
                 master_id=header.get("FID"),
                 name=(header.get("FName") or "").strip() or None)
+            # The effective window follows the account too: it is the value the
+            # account keys the version on, not a copy maintained on both sides.
+            record.with_context(sn_kingdee_syncing=True).write({
+                "date_start": record._kingdee_route_date(header.get("FEFFECTDATE")),
+                "date_end": record._kingdee_route_date(header.get("FExpireDate")),
+            })
 
         return self._kingdee_run(_("Refresh from Kingdee"), worker)
 
@@ -780,7 +827,8 @@ class MesRoute(models.Model):
     def _kingdee_route_watched(self, vals):
         """Fields whose change makes the route pending again."""
         watched = {"name", "code", "version", "product_ids",
-                   "default_track_mode", "node_ids", "edge_ids"}
+                   "default_track_mode", "date_start", "date_end",
+                   "node_ids", "edge_ids"}
         return bool(watched & set(vals))
 
     def write(self, vals):
@@ -1246,6 +1294,10 @@ class MesRoute(models.Model):
             "kingdee_sync_state": self._kingdee_sync_state(header),
             "kingdee_last_sync_at": fields.Datetime.now(),
             "kingdee_sync_message": _("Imported from Kingdee."),
+            # The effective window of the account version, so the dates a user
+            # sees here are the ones the account keys the route on.
+            "date_start": self._kingdee_route_date(header.get("FEFFECTDATE")),
+            "date_end": self._kingdee_route_date(header.get("FExpireDate")),
         }
         if not route:
             route = self._kingdee_route_create(
