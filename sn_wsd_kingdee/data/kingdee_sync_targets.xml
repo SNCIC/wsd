@@ -278,5 +278,17 @@
             <field name="model_id" ref="mrp.model_mrp_workcenter"/>
             <field name="form_id">ENG_WorkCenter</field>
         </record>
+        <!-- The work center each operation runs in, read from the routes of the
+             account: the account names its work centers per workshop and the MES
+             per reporting point, so the operation is what ties the two sides. -->
+        <record id="sync_target_operation_workcenter_in"
+                model="sn.wsd.kingdee.sync.target">
+            <field name="name">Operation Work Centers</field>
+            <field name="module">mrp</field>
+            <field name="direction">in</field>
+            <field name="sequence">61</field>
+            <field name="model_id" ref="mes_core.model_mes_operation_template"/>
+            <field name="form_id">ENG_Route</field>
+        </record>
     </data>
 </odoo>

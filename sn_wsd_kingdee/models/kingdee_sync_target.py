@@ -62,6 +62,12 @@ SYNC_METHODS = {
     # refuses a line without one); the account is read once and the numbers are
     # matched by name.
     ("in", "ENG_WorkCenter", "mrp.workcenter"): "_kingdee_import_workcenters",
+    # The work center of each operation, read from the routes of the account: it
+    # builds its work centers per workshop ("注塑", "金工车间") and the MES names
+    # them per reporting point ("注塑报工-工作中心"), so the two names never match
+    # and the link is the operation the account plans there.
+    ("in", "ENG_Route", "mes.operation.template"):
+        "_kingdee_import_operation_workcenters",
 }
 
 SYNC_DIRECTION_SELECTION = [

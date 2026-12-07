@@ -15,6 +15,13 @@ empty.
 
 from odoo import _, api, fields, models
 
+from .kingdee_sync_mixin import KINGDEE_FORBIDDEN_STATUS
+
+# Suffixes the MES adds to a reporting point the account names after the workshop
+# ("注塑报工-工作中心" here, "注塑" there). Dropped before the two names are
+# compared; the list is ordered longest first.
+WORKCENTER_SUFFIXES = ("-工作中心", "_工作中心", "工作中心")
+
 
 class MrpWorkcenter(models.Model):
     _inherit = "mrp.workcenter"
@@ -77,20 +84,43 @@ class MrpWorkcenter(models.Model):
                                             filter_string, dry_run, summary):
         workcenters = self.with_company(company).search(
             [("company_id", "=", company.id)])
+        # The account names a work center after the workshop ("注塑车间") while the
+        # MES names a reporting point ("注塑报工-工作中心"): the names are compared
+        # without the suffix and the spaces, and only a name the account spells
+        # once is bound. A disabled work center never wins.
+        candidates = {}
         for row in client.iter_bill_query(
-                "ENG_WorkCenter", "FNumber,FName",
+                "ENG_WorkCenter", "FNumber,FName,FForbidStatus",
                 filter_string=filter_string):
             number = (row.get("FNumber") or "").strip()
             name = (row.get("FName") or "").strip()
             if not number:
                 continue
             summary["workcenters"] += 1
-            workcenter = workcenters.filtered(
-                lambda item: (item.name or "").strip() == name)[:1]
-            if not workcenter or workcenter.kingdee_workcenter_number:
+            if (row.get("FForbidStatus") or "").strip() == KINGDEE_FORBIDDEN_STATUS:
+                summary["skipped"] += 1
+                continue
+            candidates.setdefault(self._kingdee_workcenter_key(name), []).append(
+                number)
+        for workcenter in workcenters:
+            if (workcenter.kingdee_workcenter_number or "").strip():
+                summary["skipped"] += 1
+                continue
+            numbers = candidates.get(self._kingdee_workcenter_key(workcenter.name)) or []
+            if len(numbers) != 1:
                 summary["skipped"] += 1
                 continue
             summary["matched"] += 1
             if not dry_run:
-                workcenter.write({"kingdee_workcenter_number": number})
+                workcenter.write({"kingdee_workcenter_number": numbers[0]})
             summary["updated"] += 1
+
+    @api.model
+    def _kingdee_workcenter_key(self, name):
+        """Comparable form of a work center name (see the import above)."""
+        key = (name or "").strip().replace(" ", "").replace("\u3000", "")
+        for suffix in WORKCENTER_SUFFIXES:
+            if key.endswith(suffix):
+                key = key[: -len(suffix)]
+                break
+        return key.casefold()

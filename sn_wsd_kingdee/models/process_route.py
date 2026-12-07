@@ -346,7 +346,7 @@ class MesRoute(models.Model):
 
         Reusing the line's own work center keeps the account's planning intact; a
         line the account does not have yet falls back to the work center of the
-        node (see ``_kingdee_node_workcenter_number``).
+        node (see ``_kingdee_node_workcenter``).
         """
         return {
             line["code"]: line["workcenter"]
@@ -354,13 +354,62 @@ class MesRoute(models.Model):
             if line.get("workcenter")}
 
     @api.model
-    def _kingdee_node_workcenter_number(self, node):
-        """Kingdee work center of a node: the first allowed work center linked."""
-        for workcenter in node.workcenter_ids:
+    def _kingdee_node_workcenter(self, node, workcenters=None):
+        """Kingdee work center of a node, and why it has none.
+
+        Returns ``(number, reason)``. The number is looked for, in order, on:
+
+        * the line the account already holds for the operation of the node
+          (``workcenters``, keyed by operation code): the account's own planning
+          stays untouched;
+        * a work center linked on the node and belonging to the company of the
+          route;
+        * the operation template of the node.
+
+        A work center of **another company** is reported as such instead of being
+        read as "no work center": ``mrp.workcenter`` carries a multi-company rule,
+        so a node linked to the work center of the other company looks empty to
+        this one and a push would otherwise fail with a message that names nothing.
+        """
+        code = (node.code or "").strip()
+        number = (workcenters or {}).get(code)
+        if number:
+            return number, ""
+        company = node.route_id.company_id
+        # Read through a sudoed node: the multi-company rule of ``mrp.workcenter``
+        # would otherwise hide the work center of the other company, and the node
+        # would look as if it had none at all.
+        linked = node.sudo().workcenter_ids
+        own = foreign = self.env["mrp.workcenter"]
+        for workcenter in linked:
+            if company and workcenter.company_id and workcenter.company_id != company:
+                foreign |= workcenter
+            else:
+                own |= workcenter
+        for workcenter in own:
             number = (workcenter.kingdee_workcenter_number or "").strip()
             if number:
-                return number
-        return ""
+                return number, ""
+        template = node.sudo().template_id
+        if template:
+            number = (template.kingdee_workcenter_number or "").strip()
+            if number:
+                return number, ""
+        if foreign:
+            return "", _(
+                "it is linked to %(workcenters)s, which belong(s) to another company "
+                "and are not visible to %(company)s",
+                workcenters=", ".join(foreign.mapped("display_name")),
+                company=company.name or _("this company"))
+        if own:
+            return "", _(
+                "its work center(s) %s carry no Kingdee work center number",
+                ", ".join(own.mapped("display_name")))
+        if template:
+            return "", _(
+                "it has no work center and its operation %s has no Kingdee work "
+                "center number", template.display_name)
+        return "", _("it has no work center")
 
     def _kingdee_line_price(self, node, account_price=0.0):
         """Piece price written on the account line of ``node``.
@@ -374,6 +423,29 @@ class MesRoute(models.Model):
             return float(account_price)
         return price
 
+    def _kingdee_missing_workcenters(self, workcenters=None):
+        """Lines of the route whose work center the account cannot be told."""
+        missing = []
+        for node in self.node_ids.sorted(key=lambda item: (item.sequence, item.id)):
+            number, reason = self._kingdee_node_workcenter(node, workcenters)
+            if not number:
+                missing.append("%s (%s): %s" % (
+                    node.display_name, (node.code or "").strip(), reason))
+        return missing
+
+    def _kingdee_check_workcenters(self, workcenters=None):
+        """Refuse a route whose lines cannot name a work center, before any call."""
+        missing = self._kingdee_missing_workcenters(workcenters)
+        if not missing:
+            return
+        raise UserError(_(
+            "The account needs a work center on every line of a normal production "
+            "route and %(route)s cannot name one for:\n%(lines)s\n\n"
+            "Link a work center of the route's company carrying a Kingdee work "
+            "center number on the node, or fill the Kingdee work center of the "
+            "operation.") % {
+                "route": self.display_name, "lines": "\n".join(missing)})
+
     def _kingdee_save_lines(self, client, unit, material, workcenters=None, prices=None):
         """The operation lines of the route, in flow order, with their price.
 
@@ -382,6 +454,7 @@ class MesRoute(models.Model):
         node (``mes.route.node.piece_unit_price``). A node without a price keeps
         the one the account holds (see ``_kingdee_line_price``).
         """
+        self._kingdee_check_workcenters(workcenters)
         org = client.get_default_org("create")
         nodes = self.node_ids.sorted(key=lambda node: (node.sequence, node.id))
         lines = []
@@ -392,14 +465,7 @@ class MesRoute(models.Model):
                 raise UserError(_(
                     "An operation of %s has no Kingdee code (node code).",
                     self.display_name))
-            workcenter = ((workcenters or {}).get(code)
-                          or self._kingdee_node_workcenter_number(node))
-            if not workcenter:
-                raise UserError(_(
-                    "The node %(node)s of %(route)s has no Kingdee work center and "
-                    "the account has no line for it: the account needs one on every "
-                    "line of a normal production route.") % {
-                        "node": node.display_name, "route": self.display_name})
+            workcenter = self._kingdee_node_workcenter(node, workcenters)[0]
             lines.append({
                 "FProcessId": {"FNumber": code},
                 "FWorkCenterId": {"FNumber": workcenter},
@@ -597,7 +663,13 @@ class MesRoute(models.Model):
                 number=number)
             return None
         audited = (header.get("FDocumentStatus") or "").strip() == "C"
-        # The operations first: a line Kingdee cannot resolve is saved without its
+        # The work centers first: a line without one is refused by the account, and
+        # checking it here keeps a push that cannot succeed from un-auditing the
+        # route the plant runs.
+        self._kingdee_check_workcenters({
+            entry["code"]: entry["workcenter"]
+            for entry in entries if entry.get("workcenter")})
+        # The operations next: a line Kingdee cannot resolve is saved without its
         # operation, and un-auditing a route for a payload that must not be sent
         # would be the very damage this push has to avoid.
         self._kingdee_ensure_operations(client)
@@ -779,7 +851,10 @@ class MesRoute(models.Model):
         next_number = {}
         for route in routes:
             # The account of the route's company, never another one: a Save with the
-            # credentials of the wrong data centre creates a route there.
+            # credentials of the wrong data centre creates a route there. The route
+            # itself is read in that company too, so the work centers of the other
+            # company are not mistaken for the ones it may use.
+            route = route.with_company(route.company_id)
             client = self.env[CLIENT_MODEL].with_company(route.company_id)
             try:
                 with self.env.cr.savepoint():
@@ -906,27 +981,46 @@ class MesRoute(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        """Number a new route the way the account does.
+        """Number a new route the way the account of its company does.
 
-        The account runs one series, ``RT`` plus six digits (RT000001, RT000002...),
-        and the legacy codes (RT2xxxxx, RT9xxxxx) are history. A route created without
-        a code, or a copy left as ``RT204030-COPY``, takes the next number of the
-        running series; a code the MES builds itself (an MO override) is kept.
+        A company keeps the series its account runs: the routes of 南锦 are
+        ``RT2xxxxx`` while the ones of 中南 are ``RT0xxxxx``. A route created
+        without a code, or a copy left as ``RT204030-COPY``, takes the next number
+        of the series the routes of **its company** use; a code the MES builds
+        itself (an MO override) is kept.
         """
         for vals in vals_list:
             code = (vals.get("code") or "").strip()
             if code and "-COPY" not in code.upper():
                 continue
-            vals["code"] = self._kingdee_next_route_code()
+            company = (self.env["res.company"].browse(vals["company_id"])
+                       if vals.get("company_id") else self.env.company)
+            vals["code"] = self._kingdee_next_route_code(company)
         return super().create(vals_list)
 
     @api.model
-    def _kingdee_next_route_code(self):
-        """Next number of the running series, read from the routes themselves."""
-        last = self.sudo().with_context(active_test=False).search(
-            [("code", "=like", "RT0%")], order="code desc", limit=1)
-        match = re.match(r"^RT0(\d{5})$", (last.code or "").strip())
-        return "RT%06d" % ((int(match.group(1)) if match else 0) + 1)
+    def _kingdee_next_route_code(self, company=None):
+        """Next number of the series the routes of ``company`` use.
+
+        The series is the leading digit of the numbers the company's routes carry,
+        the one holding most of them: a database that mirrors two accounts must not
+        number a route of one account in the series of the other one. The width of
+        the numbers is the one they already have (six digits), so a route never
+        lands on a code the account would read as a different series.
+        """
+        company = company or self.env.company
+        codes = [code for code in self.sudo().with_context(active_test=False).search([
+            ("code", "=like", "RT%"), ("company_id", "=", company.id),
+        ]).mapped("code") if re.match(r"^RT\d+$", (code or "").strip())]
+        series = {}
+        for code in codes:
+            digits = code.strip()[2:]
+            count, highest = series.get(digits[0], (0, 0))
+            series[digits[0]] = (count + 1, max(highest, int(digits)))
+        if not series:
+            return "RT%06d" % 1
+        leading = max(series, key=lambda key: series[key][0])
+        return "RT%06d" % (series[leading][1] + 1)
 
     @api.model
     def _kingdee_import_routes(self, filter_string="", limit=0, dry_run=False,

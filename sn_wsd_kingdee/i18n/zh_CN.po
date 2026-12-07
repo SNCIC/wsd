@@ -5174,3 +5174,74 @@ msgstr "%(code)s（%(name)s）属于%(template_company)s，而工艺路线属于
 msgid "%(code)s: the node has no operation template."
 msgstr "%(code)s：该工序节点没有对应的作业模板。"
 
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
+msgid "it has no work center"
+msgstr "该节点没有挂工作中心"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
+#, python-format
+msgid "it has no work center and its operation %s has no Kingdee work center number"
+msgstr "该节点没有挂工作中心，其工序 %s 也没有填写金蝶工作中心编号"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
+#, python-format
+msgid "it is linked to %(workcenters)s, which belong(s) to another company and are not visible to %(company)s"
+msgstr "该节点挂的是 %(workcenters)s，它属于另一家公司，%(company)s 看不到"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
+#, python-format
+msgid "its work center(s) %s carry no Kingdee work center number"
+msgstr "该节点的工作中心 %s 没有填写金蝶工作中心编号"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
+msgid "this company"
+msgstr "本公司"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
+#, python-format
+msgid "The account needs a work center on every line of a normal production route and %(route)s cannot name one for:\n%(lines)s\n\nLink a work center of the route's company carrying a Kingdee work center number on the node, or fill the Kingdee work center of the operation."
+msgstr "金蝶要求普通生产路线的每一行都有工作中心，但 %(route)s 以下行无法提供：\n%(lines)s\n\n请在工序节点上挂一个本公司的工作中心并填写金蝶工作中心编号，或填写工序上的金蝶工作中心。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/mes_operation_template.py:0
+msgid "Kingdee Work Center"
+msgstr "金蝶工作中心"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/mes_operation_template.py:0
+msgid "Number (FNumber) of the work center this operation runs in, e.g. WC000009. The account needs a work center on every line of a normal production route: a route line the account does not hold yet takes the one of its node, then the one of this operation."
+msgstr "该工序所在的工作中心编号（FNumber），例如 WC000009。金蝶要求普通生产路线的每一行都有工作中心：金蝶账套里还没有的行，先取工序节点上的工作中心，再取本工序的工作中心。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/mes_operation_template.py:0
+#, python-format
+msgid "Kept as they are, they differ from the account: %s"
+msgstr "以下工序保持原值（与账套不一致）：%s"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/mes_operation_template.py:0
+#, python-format
+msgid "Operation work centers: %(read)s account line(s) read, %(updated)s operation(s) filled, %(skipped)s skipped, %(failed)s failed."
+msgstr "工序工作中心：读取金蝶行 %(read)s 条，回填工序 %(updated)s 个，跳过 %(skipped)s 个，失败 %(failed)s 个。"
+
+#. module: sn_wsd_kingdee
+#: model:sn.wsd.kingdee.sync.target,name:sn_wsd_kingdee.sync_target_operation_workcenter_in
+msgid "Operation Work Centers"
+msgstr "工序工作中心"
+

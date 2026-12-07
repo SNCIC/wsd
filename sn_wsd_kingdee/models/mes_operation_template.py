@@ -23,6 +23,8 @@ from odoo.exceptions import UserError
 from .kingdee_sync_mixin import CLIENT_MODEL, KINGDEE_PENDING_STATES
 
 OPERATION_FORM_ID = "ENG_Process"
+ROUTE_FORM_ID = "ENG_Route"
+WORKCENTER_FORM_ID = "ENG_WorkCenter"
 
 # Fields read from the account (fields_master.csv, ENG_Process: 45 fields).
 KINGDEE_OPERATION_FIELDS = ("FNumber", "FName", "FDocumentStatus", "FForbidStatus")
@@ -42,6 +44,22 @@ class MesOperationTemplate(models.Model):
     # An operation is read from the account and pushed back: its name is maintained
     # in the MES once the catalogue is loaded.
     _kingdee_inbound_only = False
+
+    kingdee_workcenter_number = fields.Char(
+        string="Kingdee Work Center",
+        copy=False,
+        help="Number (FNumber) of the work center this operation runs in, e.g. "
+             "WC000009. The account needs a work center on every line of a normal "
+             "production route: a route line the account does not hold yet takes the "
+             "one of its node, then the one of this operation.",
+    )
+
+    @api.model
+    def _kingdee_target_domain(self, form_id=None):
+        """The console row of the work centers counts the operations carrying one."""
+        if form_id == ROUTE_FORM_ID:
+            return [("kingdee_workcenter_number", "!=", False)]
+        return []
 
     @api.model
     def _kingdee_adopt_domain(self, data, number):
@@ -158,3 +176,90 @@ class MesOperationTemplate(models.Model):
                 summary["created"] += 1
         return self._kingdee_import_notification(
             summary, dry_run=dry_run, entity=_("Operations"))
+
+    # ------------------------------------------------------------------
+    # Console entry point: the work center of each operation
+    # ------------------------------------------------------------------
+    @api.model
+    def _kingdee_import_operation_workcenters(self, filter_string="", limit=0,
+                                              dry_run=False, **kwargs):
+        """Read the work center the account plans each operation in.
+
+        The account refuses a route line without a work center, and it builds its
+        work centers per workshop (``注塑``, ``金工车间``) while the MES names them
+        per reporting point (``注塑报工-工作中心``): the two names never match, so
+        the work center of an operation cannot be imported by name.
+
+        What ties the two sides is the routes of the account: every line names the
+        operation and the work center it runs in. The work center an operation
+        uses most often is written on its operation template, and a route line the
+        account does not hold yet is pushed with it.
+
+        A disabled work center (``FForbidStatus`` B) never wins the vote: the
+        account keeps them for the routes that already run on them.
+        """
+        client = self.env[CLIENT_MODEL]
+        summary = {"created": 0, "updated": 0, "skipped": 0, "failed": 0,
+                   "errors": [], "conflicts": [], "read": 0}
+        disabled = {
+            (row.get("FNumber") or "").strip()
+            for row in client.iter_bill_query(
+                WORKCENTER_FORM_ID, "FNumber,FForbidStatus")
+            if self._kingdee_is_forbidden(row)}
+        votes = {}
+        for row in client.iter_bill_query(
+                ROUTE_FORM_ID, "FProcessId.FNumber,FWorkCenterId.FNumber",
+                filter_string=filter_string):
+            operation = (row.get("FProcessId.FNumber") or "").strip()
+            workcenter = (row.get("FWorkCenterId.FNumber") or "").strip()
+            if not operation or not workcenter or workcenter in disabled:
+                continue
+            summary["read"] += 1
+            counter = votes.setdefault(operation, {})
+            counter[workcenter] = counter.get(workcenter, 0) + 1
+        handled = 0
+        for operation, counter in sorted(votes.items()):
+            if limit and handled >= limit:
+                break
+            number = max(counter, key=lambda key: (counter[key], key))
+            template = self.search([
+                "|", ("kingdee_number", "=", operation), ("code", "=", operation),
+            ], limit=1)
+            if not template:
+                summary["skipped"] += 1
+                continue
+            current = (template.kingdee_workcenter_number or "").strip()
+            if current == number:
+                summary["skipped"] += 1
+                continue
+            if current:
+                summary["conflicts"].append(
+                    "%s: %s -> %s" % (operation, current, number))
+                summary["skipped"] += 1
+                continue
+            handled += 1
+            if dry_run:
+                summary["updated"] += 1
+                continue
+            try:
+                with self.env.cr.savepoint():
+                    template.write({"kingdee_workcenter_number": number})
+            except Exception as error:  # noqa: BLE001 - one operation must not stop the rest
+                summary["failed"] += 1
+                summary["errors"].append("%s: %s" % (operation, error))
+                continue
+            summary["updated"] += 1
+        message = _(
+            "Operation work centers: %(read)s account line(s) read, %(updated)s "
+            "operation(s) filled, %(skipped)s skipped, %(failed)s failed."
+        ) % summary
+        if summary["conflicts"]:
+            message += "\n" + _(
+                "Kept as they are, they differ from the account: %s",
+                ", ".join(summary["conflicts"][:10]))
+        if summary["errors"]:
+            message += "\n" + "\n".join(summary["errors"][:10])
+        if summary["conflicts"] or summary["errors"]:
+            return self._kingdee_notify(
+                _("Kingdee"), message, kind="warning", sticky=True)
+        return self._kingdee_notify(_("Kingdee"), message)

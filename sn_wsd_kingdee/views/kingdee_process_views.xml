@@ -18,6 +18,7 @@
                             <field name="kingdee_sync_state" widget="badge"/>
                             <field name="kingdee_forbidden"/>
                             <field name="kingdee_number"/>
+                            <field name="kingdee_workcenter_number"/>
                             <field name="kingdee_master_id"/>
                             <field name="kingdee_last_sync_at"/>
                         </group>
@@ -62,6 +63,7 @@
         <field name="arch" type="xml">
             <xpath expr="//list/field[@name='name']" position="after">
                 <field name="kingdee_number" optional="show"/>
+                <field name="kingdee_workcenter_number" optional="show"/>
                 <field name="kingdee_sync_state" optional="show"/>
             </xpath>
         </field>
