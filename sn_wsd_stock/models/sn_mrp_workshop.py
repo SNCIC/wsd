@@ -33,7 +33,7 @@ class SnMrpWorkshop(models.Model):
         Location = self.env['stock.location'].sudo()
         for workshop in self:
             line_side = workshop.component_location_id
-            if not line_side:
+            if not line_side or not line_side.active:
                 continue
             company = workshop.company_id or line_side.company_id
             pending = workshop.pending_location_id
