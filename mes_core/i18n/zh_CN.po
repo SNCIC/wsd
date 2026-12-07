@@ -1907,7 +1907,7 @@ msgstr ""
 #. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__stock_move__mes_supply_status__lineside
 msgid "Lineside Only"
-msgstr "纯线边仓"
+msgstr "全线边仓"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_stock_move__mes_lineside_qty
@@ -1976,12 +1976,12 @@ msgstr ""
 "- 待确认：草稿/已取消的组件行，或无拆分场景（一步制造）；\n"
 "- 缺料需补单：存在未覆盖需求，需要补开领料单；\n"
 "- 混合出料：部分线边自有库存 + 部分主仓领料；\n"
-"- 纯主仓 / 纯线边仓：单一来源。"
+"- 全主仓 / 全线边仓：单一来源。"
 
 #. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__stock_move__mes_supply_status__warehouse
 msgid "Warehouse Only"
-msgstr "纯主仓"
+msgstr "全主仓"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_stock_move__mes_warehouse_supply_qty
