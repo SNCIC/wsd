@@ -5246,6 +5246,16 @@ msgid "Operation Work Centers"
 msgstr "工序工作中心"
 
 #. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__route_submit_after_save
+msgid "Submit Routes after Save"
+msgstr "保存后提交工艺路线"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__route_submit_after_save
+msgid "Submit a process route as soon as it is saved, instead of leaving it as a draft for the user to submit.\nOff by default: an account that binds an approval workflow to the route (流程模板 工艺路线审核) starts a workflow instance on Submit. An instance started through the WebAPI cannot resolve its initiator, it hangs, and the bill then refuses both the audit and the un-audit ('不支持通过WebAPI接口进行传统审批'). The approval belongs to the account: save the route here, then submit and audit it in Kingdee."
+msgstr "工艺路线保存后立即提交，而不是留作暂存由用户提交。\n默认关闭：账套若给工艺路线绑定了审批流程（流程模板 工艺路线审核），提交就会发起一个流程实例；通过 WebAPI 发起的实例解析不到发起人，会挂起，单据随后既不能审核也不能反审核（“不支持通过WebAPI接口进行传统审批”）。审批属于账套：这里只保存，提交与审核在金蝶完成。"
+
+#. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking_type__kingdee_workshop_numbers
 msgid "Kingdee Workshops"
 msgstr "金蝶车间编码"

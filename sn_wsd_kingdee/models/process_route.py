@@ -687,16 +687,22 @@ class MesRoute(models.Model):
 
     @api.model
     def _kingdee_route_submit(self, client, route, number):
-        """Submit a route the save left editable; the audit stays in the account.
+        """Submit a route the save left editable, when the account allows it.
 
-        The account approves a route only once it is submitted: a saved bill left
-        as a draft is one nobody sees. ``D`` (re-audited) is submitted again like
-        ``A``: the account treats both as editable, neither as approved.
+        The account approves a route only once it is submitted, but submitting is
+        also what starts the approval workflow of the account when it binds one
+        (流程模板 工艺路线审核). An instance started through the WebAPI cannot resolve
+        its initiator, it hangs with "参与人变量维度解析不到参与人:发起人", and the bill
+        then refuses the audit **and** the un-audit of the API
+        ("不支持通过WebAPI接口进行传统审批"). The switch of the account keeps the push
+        on the Save: the user submits and audits the route in Kingdee, which is
+        where an initiator exists, and the pull reads the audit back here.
         """
         after = route._kingdee_route_header(client, number)
         status = (after.get("FDocumentStatus") or "").strip()
         state = route._kingdee_sync_state(after)
-        if status in ("A", "D"):
+        account = self.env["sn.wsd.kingdee.account"]._for_company(route.company_id)
+        if status in ("A", "D") and account and account.route_submit_after_save:
             client.bill_action(
                 "Submit", ROUTE_FORM_ID, numbers=[number], res_record=route)
             state = "submitted"
@@ -715,6 +721,11 @@ class MesRoute(models.Model):
         open) would leave a route the plant has been running un-audited. An audit
         that fails still leaves the bill submitted, which the account shows and a
         user can approve.
+
+        A route bound to a workflow instance is never restored through the API:
+        the account refuses the traditional approval there, and the un-audit that
+        precedes the save fails before this is reached (see
+        ``_kingdee_route_submit``).
         """
         try:
             client.bill_action(

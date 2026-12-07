@@ -194,6 +194,18 @@ class SnWsdKingdeeAccount(models.Model):
         help="Push a document as soon as it is done, instead of waiting for the "
              "scheduled action. Each document type has its own switch.",
     )
+    route_submit_after_save = fields.Boolean(
+        string="Submit Routes after Save",
+        default=False,
+        help="Submit a process route as soon as it is saved, instead of leaving it "
+             "as a draft for the user to submit.\n"
+             "Off by default: an account that binds an approval workflow to the "
+             "route (流程模板 工艺路线审核) starts a workflow instance on Submit. An "
+             "instance started through the WebAPI cannot resolve its initiator, it "
+             "hangs, and the bill then refuses both the audit and the un-audit "
+             "('不支持通过WebAPI接口进行传统审批'). The approval belongs to the "
+             "account: save the route here, then submit and audit it in Kingdee.",
+    )
 
     _code_uniq = models.Constraint("UNIQUE(code)", "The account code must be unique.")
 
