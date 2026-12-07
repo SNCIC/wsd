@@ -1891,14 +1891,113 @@ msgstr "领料套数"
 #: model:ir.model.fields,help:mes_core.field_mrp_production__mes_issued_sets_qty
 msgid ""
 "Product sets the raw materials actually issued to the shop floor can "
-"build: per component, the done quantity of its supply picking moves "
-"divided by the per-unit demand; the smallest component wins. Stays 0 "
-"until the warehouse validates a component picking (two/three-step "
-"manufacturing). Pure quantity ratio, no unit conversion."
+"build: per component, the quantity already positioned for it (done "
+"supply picking moves plus the share locked from the lineside "
+"location's own stock under an mts_else_mto split rule) divided by "
+"the per-unit demand; the smallest component wins. Stays 0 until the "
+"warehouse validates a component picking or the component is reserved "
+"from lineside stock (two/three-step manufacturing). Pure quantity "
+"ratio, no unit conversion."
 msgstr ""
-"按已实际发到车间的原料折算的成品套数：对每个组件，其发料单已验证数量除以单台用量，"
-"取所有组件的最小值（短板）。仓库未验证发料单前保持为 0（两步/三步制造）。纯数量比"
-"值，不做单位换算。"
+"按已实际发到车间的原料折算的成品套数：对每个组件，其已就位数量（领料单已验证数量 "
+"+ mts_else_mto 拆分规则下从线边库自有库存锁定的份额）除以单台用量，取所有组件的最"
+"小值（短板）。仓库未验证领料单、且组件未从线边库存预留前保持为 0（两步/三步制造）。"
+"纯数量比值，不做单位换算。"
+
+#. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__stock_move__mes_supply_status__lineside
+msgid "Lineside Only"
+msgstr "纯线边仓"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_stock_move__mes_lineside_qty
+msgid "Lineside Supply Qty"
+msgstr "线边仓出料数量"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_stock_move__mes_lineside_qty
+msgid ""
+"Portion of the component demand satisfied from the lineside location's own "
+"stock (reserved on this move), i.e. what the mts_else_mto rule covered "
+"without generating a warehouse picking. Never counts stock the warehouse "
+"picking just delivered into the lineside location, and never masks a gap "
+"left by a cancelled picking backorder."
+msgstr ""
+"组件需求中由线边库位自有库存满足的部分（预留锁定在本组件行上），即 mts_else_mto 规"
+"则无需生成主仓领料单即覆盖的数量。不会把主仓领料单刚调入线边库的库存重复计入，也不"
+"会掩盖领料欠单被取消留下的缺口。"
+
+#. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__stock_move__mes_supply_status__mixed
+msgid "Mixed Supply"
+msgstr "混合出料"
+
+#. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__stock_move__mes_supply_status__pending
+msgid "Pending"
+msgstr "待确认"
+
+#. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__stock_move__mes_supply_status__shortage
+msgid "Shortage (Replenish)"
+msgstr "缺料需补单"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_stock_move__mes_shortage_qty
+msgid "Shortage Qty"
+msgstr "缺口数量"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_stock_move__mes_shortage_qty
+msgid ""
+"Uncovered portion of the component demand: demand minus warehouse supply "
+"minus lineside supply. Positive when the picking backorder was cancelled "
+"(or no rule covers the demand)."
+msgstr ""
+"组件需求中未被覆盖的部分：需求量 - 主仓领料 - 线边仓出料。领料欠单被取消（或无规则"
+"覆盖需求）时为正。"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_stock_move__mes_supply_status
+msgid "Supply Status"
+msgstr "备料状态"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_stock_move__mes_supply_status
+msgid ""
+"How the component demand is being supplied:\n"
+"- Pending: draft/cancelled move, or no split context (one-step);\n"
+"- Shortage (Replenish): uncovered demand, a replacement picking is "
+"needed;\n"
+"- Mixed Supply: part lineside stock, part warehouse picking;\n"
+"- Warehouse Only / Lineside Only: single-source supply."
+msgstr ""
+"组件需求的备料方式：\n"
+"- 待确认：草稿/已取消的组件行，或无拆分场景（一步制造）；\n"
+"- 缺料需补单：存在未覆盖需求，需要补开领料单；\n"
+"- 混合出料：部分线边自有库存 + 部分主仓领料；\n"
+"- 纯主仓 / 纯线边仓：单一来源。"
+
+#. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__stock_move__mes_supply_status__warehouse
+msgid "Warehouse Only"
+msgstr "纯主仓"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_stock_move__mes_warehouse_supply_qty
+msgid "Warehouse Supply Qty"
+msgstr "主仓领料数量"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_stock_move__mes_warehouse_supply_qty
+msgid ""
+"Quantity planned or already sent by the upstream warehouse picking moves "
+"(Pick Components) feeding this component move: sum of the uncancelled "
+"supply moves' demand, whether still waiting or already validated. Pure "
+"quantity ratio, no unit conversion."
+msgstr ""
+"供给本组件行的上游主仓领料移动（Pick Components 领料单）已计划或已发出的数量：所有"
+"未取消领料移动的需求量之和（含待发料与已发料完成）。纯数量口径，不做单位换算。"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mrp_production__mes_output_qty
