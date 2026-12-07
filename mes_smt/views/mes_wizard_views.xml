@@ -95,6 +95,8 @@
                             class="btn-primary" data-hotkey="q"/>
                     <button name="action_import" string="Import" type="object"
                             class="btn-secondary" data-hotkey="w"/>
+                    <button name="action_download_template" string="Download Template" type="object"
+                            class="btn-link"/>
                     <button string="Cancel" class="btn-secondary" special="cancel" data-hotkey="x"/>
                 </footer>
             </form>

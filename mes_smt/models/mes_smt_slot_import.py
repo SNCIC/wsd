@@ -20,6 +20,50 @@ from odoo.tools import html_escape
 
 HEADER_SCAN_LIMIT = 15
 
+# Canonical Chinese headers used for the downloadable template (all of them
+# are recognized by the parser's synonym table).
+TEMPLATE_HEADERS = ('站位', '飞达类型', '料号', '替代料', '位号', '用量')
+
+_TEMPLATE_GUIDE_ROWS = (
+    ('站位', '必填', '站位/槽位号，同一程序内不可重复；带前导零（如 01）时请将该列设为文本格式'),
+    ('飞达类型', '选填', '如 8mm / 12mm / Tray；工位严格模式下会与飞达台账类型比对'),
+    ('料号', '必填', '物料编码（或条码），必须已存在于物料主数据'),
+    ('替代料', '选填', '多个替代料号用逗号或斜杠分隔，均须已存在于物料主数据'),
+    ('位号', '选填', '电路板位号，如 C1-C4'),
+    ('用量', '选填', '单板用量，留空默认 1'),
+)
+
+
+def build_slot_template_bytes():
+    """Build the .xlsx slot-table template (header + example + guide sheet)."""
+    from openpyxl import Workbook
+    from openpyxl.styles import Font
+
+    workbook = Workbook()
+    sheet = workbook.active
+    sheet.title = '站位表'
+    sheet.append(list(TEMPLATE_HEADERS))
+    for cell in sheet[1]:
+        cell.font = Font(bold=True)
+    sheet.append(['01', '8mm', 'R-100NF', 'R-100NF-B', 'C1-C4', 4])
+    sheet.append(['02', '12mm', 'R-10K', '', 'R5', 1])
+    for index, width in enumerate((8, 10, 16, 22, 14, 8), start=1):
+        sheet.column_dimensions[sheet.cell(row=1, column=index).column_letter].width = width
+
+    guide = workbook.create_sheet('填表说明')
+    guide.append(['列名', '必填', '说明'])
+    for cell in guide[1]:
+        cell.font = Font(bold=True)
+    for row in _TEMPLATE_GUIDE_ROWS:
+        guide.append(list(row))
+    guide.column_dimensions['A'].width = 10
+    guide.column_dimensions['B'].width = 8
+    guide.column_dimensions['C'].width = 70
+
+    buffer = io.BytesIO()
+    workbook.save(buffer)
+    return buffer.getvalue()
+
 # Strict column synonyms, per target field, in priority order (first field that
 # claims a column wins, each column is used at most once).
 _COLUMN_SYNONYMS = {
@@ -375,6 +419,14 @@ class MesSmtSlotImportWizard(models.TransientModel):
         }
 
     # ------------------------------------------------------------------ actions
+
+    def action_download_template(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_url',
+            'url': '/mes_smt/slot_import/template.xlsx',
+            'target': 'self',
+        }
 
     def action_parse(self):
         self.ensure_one()

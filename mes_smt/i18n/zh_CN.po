@@ -3143,3 +3143,8 @@ msgstr "导入"
 msgid "Import Slots"
 msgstr "导入站位"
 
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_smt_slot_import_wizard_view_form
+msgid "Download Template"
+msgstr "下载模板"
+

@@ -7,6 +7,8 @@ from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
+from odoo.addons.mes_smt.models.mes_smt_slot_import import build_slot_template_bytes
+
 
 def _xlsx_bytes(rows):
     from openpyxl import Workbook
@@ -165,6 +167,19 @@ class TestMesSmtSlotImport(TransactionCase):
         ]), 'slots.xlsx')
         with self.assertRaises(UserError):
             wizard.action_import()
+
+    def test_template_roundtrip(self):
+        """The downloadable template must parse and import cleanly as-is."""
+        wizard = self._wizard(build_slot_template_bytes(), 'template.xlsx')
+        wizard.action_parse()
+        self.assertNotIn('Import blocked', wizard.report_html)
+        wizard.action_import()
+        slots = {s.slot_no: s for s in self.program.slot_ids}
+        self.assertEqual(set(slots), {'01', '02'})
+        self.assertEqual(slots['01'].product_id, self.cap)
+        self.assertEqual(slots['01'].substitute_product_ids, self.cap_alt)
+        self.assertEqual(slots['01'].qty_per_board, 4.0)
+        self.assertEqual(slots['02'].qty_per_board, 1.0)
 
     def test_open_wizard_from_program(self):
         action = self.program.action_open_slot_import()
