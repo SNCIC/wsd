@@ -39,8 +39,11 @@ header line:
     workshop_code | product_code | lot_name | quantity | status | uom
 
 ``lot_name`` is mandatory for a tracked material, ``status`` is ``available``
-when empty and ``on_hold`` for the material the MES must not claim (booked in
-the hold area of the workshop), ``uom`` only feeds the warnings.  The batch is
+when empty and ``on_hold`` for the material the shop floor must not claim
+(booked in the hold area of the store), ``uom`` only feeds the warnings.
+``workshop_code`` is either a workshop code or the complete name of the
+line-side location, so a location that no workshop owns can be booked too. The
+hold area is the sibling location named ``<location> (Pending)``.  The batch is
 created when the material already has no such batch, with the same fields the
 opening stock import fills.
 """
@@ -98,6 +101,36 @@ def scope():
     workshops = env['sn.mrp.workshop'].search(domain)
     locations = workshops.component_location_id | workshops.pending_location_id
     return workshops, locations
+
+
+def target_location(code):
+    """Line-side location named in the sheet, when the column is not a code."""
+    if not code:
+        return env['stock.location']
+    return env['stock.location'].search([
+        ('complete_name', '=', code),
+        ('usage', '=', 'internal'),
+    ], limit=1)
+
+
+def pending_location_for(location):
+    """Hold area of a line-side location that no workshop owns."""
+    name = '%s (Pending)' % location.name
+    company = location.company_id or env.company
+    pending = env['stock.location'].search([
+        ('name', '=', name),
+        ('location_id', '=', location.location_id.id),
+        ('company_id', '=', company.id),
+        ('usage', '=', 'internal'),
+    ], limit=1)
+    if not pending:
+        pending = env['stock.location'].create({
+            'name': name,
+            'location_id': location.location_id.id,
+            'usage': 'internal',
+            'company_id': company.id,
+        })
+    return pending
 
 
 def location_stats(location_ids):
@@ -335,12 +368,12 @@ def import_mode(workshops, locations):
     """Book the accurate list back in, one physical inventory per line.
 
     A row carrying the ``on_hold`` status is booked in the hold area of the
-    workshop, not in the store: the MES then buys the quantity from the
-    warehouse instead of claiming it from the line.
+    store, not in the store itself: the shop floor then buys the quantity from
+    the warehouse instead of claiming it from the line.
     """
     apply_mode = env_value('LINE_SIDE_APPLY') == '1'
     file_path = env_value('LINE_SIDE_FILE', '/tmp/line_side_stock.xlsx')
-    workshop_by_code = {workshop.code: workshop for workshop in workshops}
+    workshop_by_code = {workshop.code.upper(): workshop for workshop in workshops}
     report = {
         'mode': 'import',
         'apply': apply_mode,
@@ -376,7 +409,7 @@ def import_mode(workshops, locations):
     lot_quantities = defaultdict(float)
     for record in read_workbook(file_path):
         report['rows'] += 1
-        code = cell_text(record.get('workshop_code')).upper()
+        code = cell_text(record.get('workshop_code'))
         product_code = cell_text(record.get('product_code'))
         lot_name = cell_text(record.get('lot_name'))
         status = import_status(cell_text(record.get('status')).lower())
@@ -396,16 +429,18 @@ def import_mode(workshops, locations):
             report['errors'].append(
                 '%s/%s: quantity %s is not positive' % (code, product_code, quantity))
             continue
-        workshop = workshop_by_code.get(code)
-        if not workshop:
+        workshop = workshop_by_code.get(code.upper())
+        location = workshop.component_location_id if workshop else target_location(code)
+        if not location:
             report['unknown_workshops'].append(code or '(empty)')
             continue
+        company = workshop.company_id if workshop else (location.company_id or env.company)
         if product_code not in product_by_code:
             candidates = env['product.product'].with_context(
                 active_test=False).search([('default_code', '=', product_code)])
             in_company = candidates.filtered(
                 lambda product: not product.company_id
-                or product.company_id == workshop.company_id)
+                or product.company_id == company)
             usable = in_company.filtered(
                 lambda product: product.active and product.is_storable)
             product_by_code[product_code] = (
@@ -429,7 +464,7 @@ def import_mode(workshops, locations):
         if uom and uom != product.uom_id.name:
             report['uom_mismatch'].append(
                 '%s: sheet %s, material %s' % (product_code, uom, product.uom_id.name))
-        key = (workshop.id, status, product.id, lot_name)
+        key = (location.id, status, product.id, lot_name)
         if key in lines:
             report['duplicate_lines'].append(
                 '%s/%s/%s' % (code, product_code, lot_name))
@@ -446,17 +481,23 @@ def import_mode(workshops, locations):
     if not apply_mode:
         return report
 
-    workshops._ensure_pending_location()
     location_by_key = {}
-    for workshop in workshops:
-        for status in ('available', 'on_hold'):
-            location = workshop.pending_location_id if status == 'on_hold' \
-                else workshop.component_location_id
-            if location:
-                location_by_key[(workshop.id, status)] = location.id
+    for (location_id, status) in {(key[0], key[1]) for key in lines}:
+        location = env['stock.location'].browse(location_id)
+        if status == 'on_hold':
+            workshop = env['sn.mrp.workshop'].search([
+                ('component_location_id', '=', location_id)], limit=1)
+            if workshop:
+                workshop._ensure_pending_location()
+                target = workshop.pending_location_id
+            else:
+                target = pending_location_for(location)
+        else:
+            target = location
+        location_by_key[(location_id, status)] = target.id
 
     lot_by_key = {}
-    for (workshop_id, status, product_id, lot_name) in lines:
+    for (location_id, status, product_id, lot_name) in lines:
         product = env['product.product'].browse(product_id)
         lot = env['stock.lot']
         if lot_name:
@@ -478,7 +519,7 @@ def import_mode(workshops, locations):
                     'initial_quantity': lot_quantities[(product_id, lot_name)],
                 })
                 report['lots_to_create'] += 1
-        lot_by_key[(workshop_id, status, product_id, lot_name)] = lot
+        lot_by_key[(location_id, status, product_id, lot_name)] = lot
 
     quant_context = {
         'inventory_mode': True,
@@ -488,9 +529,9 @@ def import_mode(workshops, locations):
     }
     Quant = env['stock.quant'].with_context(quant_context)
     quants = env['stock.quant']
-    for (workshop_id, status, product_id, lot_name), quantity in lines.items():
-        location_id = location_by_key[(workshop_id, status)]
-        lot = lot_by_key[(workshop_id, status, product_id, lot_name)]
+    for (base_id, status, product_id, lot_name), quantity in lines.items():
+        location_id = location_by_key[(base_id, status)]
+        lot = lot_by_key[(base_id, status, product_id, lot_name)]
         domain = [
             ('product_id', '=', product_id),
             ('location_id', '=', location_id),
@@ -522,7 +563,7 @@ def import_mode(workshops, locations):
 def run():
     mode = env_value('LINE_SIDE_MODE', 'report')
     workshops, locations = scope()
-    if not workshops:
+    if not workshops and mode != 'import':
         raise RuntimeError('No workshop with a line-side location matches the scope.')
     if mode == 'clear':
         report = clear_mode(workshops, locations)

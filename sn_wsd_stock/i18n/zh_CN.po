@@ -2331,3 +2331,86 @@ msgstr "%(move)s 仅剩 %(remaining)s 台可登记。"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_qc_step_detail_list
 msgid "Quality Control Details"
 msgstr "质检明细"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields.selection,name:sn_wsd_stock.selection__sn_wsd_line_side_stock__status__available
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_line_side_stock_search
+msgid "Available"
+msgstr "可用"
+
+#. module: sn_wsd_stock
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_line_side_stock_search
+msgid "Free Only"
+msgstr "仅空闲"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_line_side_stock__free_qty
+msgid "Free Quantity"
+msgstr "空闲数量"
+
+#. module: sn_wsd_stock
+#: model:ir.actions.act_window,name:sn_wsd_stock.action_sn_wsd_line_side_stock
+#: model:ir.ui.menu,name:sn_wsd_stock.menu_sn_wsd_line_side_stock
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_line_side_stock_list
+msgid "Line-side Stock"
+msgstr "线边库存"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_line_side_stock__lot_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_line_side_stock_search
+msgid "Lot/Serial Number"
+msgstr "批次/序列号"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,help:sn_wsd_stock.field_sn_wsd_line_side_stock__on_hold
+msgid "Tick to keep this material out of the shop floor: a material on hold is not claimable from the line side, so the requisition buys it from the warehouse instead."
+msgstr "勾选后该物料不参与车间领用：待用物料不能从线边划归，领料时改为从仓库补料。"
+
+#. module: sn_wsd_stock
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_line_side_stock_list
+msgid "No line-side stock yet"
+msgstr "暂无线边库存"
+
+#. module: sn_wsd_stock
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_line_side_stock_search
+msgid "Nothing Free"
+msgstr "无空闲"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_line_side_stock__on_hold
+#: model:ir.model.fields.selection,name:sn_wsd_stock.selection__sn_wsd_line_side_stock__status__on_hold
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_line_side_stock_search
+msgid "On Hold"
+msgstr "待用"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_line_side_stock__quantity
+msgid "On Hand"
+msgstr "在手数量"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_mrp_workshop__pending_location_id
+msgid "Pending Location"
+msgstr "待用库位"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,help:sn_wsd_stock.field_sn_mrp_workshop__pending_location_id
+msgid "Internal location where the line-side components marked as on hold are kept. The shop floor never consumes them: a material on hold is not available for a claim, so the requisition buys the quantity from the warehouse instead."
+msgstr "线边被标记为待用的物料存放的内部库位。车间不会领用：待用物料不能划归，领料时改为从仓库补料。"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_line_side_stock__reserved_quantity
+msgid "Reserved"
+msgstr "已占用"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_line_side_stock__status
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_line_side_stock_search
+msgid "Stock Status"
+msgstr "库存状态"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_line_side_stock__workshop_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_line_side_stock_search
+msgid "Workshop"
+msgstr "车间"

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Line-side stock board: what each workshop still has free in its own
+         line-side location, what is already reserved, and which material is on
+         hold. The board itself is a SQL view; the only writable cell is the
+         hold box, which moves the quant between the store and its hold area. -->
+    <record id="view_sn_wsd_line_side_stock_list" model="ir.ui.view">
+        <field name="name">sn.wsd.line.side.stock.list</field>
+        <field name="model">sn.wsd.line.side.stock</field>
+        <field name="arch" type="xml">
+            <list string="Line-side Stock"
+                  create="false" edit="true" delete="false"
+                  default_order="workshop_id, product_id, lot_id"
+                  decoration-muted="free_qty &lt;= 0">
+                <field name="workshop_id"/>
+                <field name="location_id" optional="show"/>
+                <field name="product_code"/>
+                <field name="product_id" string="Material Name"
+                       context="{'display_default_code': False}"/>
+                <field name="lot_id" optional="show"/>
+                <field name="status" optional="show"/>
+                <field name="on_hold"/>
+                <field name="quantity" sum="Total On Hand"/>
+                <field name="reserved_quantity" sum="Total Reserved"/>
+                <field name="free_qty" sum="Total Free"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_sn_wsd_line_side_stock_search" model="ir.ui.view">
+        <field name="name">sn.wsd.line.side.stock.search</field>
+        <field name="model">sn.wsd.line.side.stock</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="workshop_id"/>
+                <field name="product_code"/>
+                <field name="product_name"/>
+                <field name="product_id"/>
+                <field name="lot_id"/>
+                <field name="location_id"/>
+                <filter name="s_free" string="Free Only"
+                        domain="[('free_qty', '&gt;', 0)]"/>
+                <filter name="s_no_free" string="Nothing Free"
+                        domain="[('free_qty', '&lt;=', 0)]"/>
+                <filter name="s_available" string="Available"
+                        domain="[('status', '=', 'available')]"/>
+                <filter name="s_on_hold" string="On Hold"
+                        domain="[('status', '=', 'on_hold')]"/>
+                <group>
+                    <filter name="group_workshop" string="Workshop"
+                            context="{'group_by': 'workshop_id'}"/>
+                    <filter name="group_product" string="Product"
+                            context="{'group_by': 'product_id'}"/>
+                    <filter name="group_lot" string="Lot/Serial Number"
+                            context="{'group_by': 'lot_id'}"/>
+                    <filter name="group_status" string="Stock Status"
+                            context="{'group_by': 'status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_sn_wsd_line_side_stock" model="ir.actions.act_window">
+        <field name="name">Line-side Stock</field>
+        <field name="res_model">sn.wsd.line.side.stock</field>
+        <field name="view_mode">list</field>
+        <field name="search_view_id" ref="view_sn_wsd_line_side_stock_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No line-side stock yet</p>
+            <p>Components delivered to a workshop line-side location show up here.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_sn_wsd_line_side_stock"
+              name="Line-side Stock"
+              action="action_sn_wsd_line_side_stock"
+              parent="mrp.menu_mrp_reporting"
+              groups="mrp.group_mrp_user"
+              sequence="60"/>
+</odoo>
