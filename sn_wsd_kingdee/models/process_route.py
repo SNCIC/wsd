@@ -218,7 +218,9 @@ class MesRoute(models.Model):
         The identity of a route (its material, its process type and its unit)
         belongs to the account: a save updates the operations and the prices,
         never the identity. Reading it first is what lets a generic route of the
-        account (no material) be saved back unchanged.
+        account (no material) be saved back unchanged. The effective window is
+        read too: the account dates the version it keeps, and a push must not
+        re-date it.
         """
         if number is None:
             number = self._kingdee_number()
@@ -228,7 +230,7 @@ class MesRoute(models.Model):
         rows = list(client.iter_bill_query(
             ROUTE_FORM_ID,
             "FNumber,FMATERIALID.FNumber,FProcessType,FUnitID.FNumber,"
-            "FDocumentStatus,FID",
+            "FDocumentStatus,FEFFECTDATE,FExpireDate,FID",
             filter_string="FNumber = '%s'" % number.replace("'", "''"),
             page_size=1))
         return rows[0] if rows else {}
@@ -252,6 +254,10 @@ class MesRoute(models.Model):
         The account keeps one route per material and the MES route is bound to
         the material it is built for: the material of the payload is the one the
         account already holds for the number, else the one product bound here.
+
+        A bill the account already holds keeps its effective window: the account
+        dates the version it keeps and a push of new operations must not move
+        that date. Only a route created here is dated from the rate versions.
         """
         self.ensure_one()
         number = (number or self._kingdee_number()).strip()
@@ -271,8 +277,12 @@ class MesRoute(models.Model):
             material = (products[0].default_code or "").strip()
         unit = ((header.get("FUnitID.FNumber") or "").strip()
                 or client.get_setting("unit_number"))
-        workcenters = self._kingdee_route_workcenters(client, number)
-        period_start, period_end = self._kingdee_price_period()
+        entries = self._kingdee_route_entries(client, number)
+        workcenters = {
+            line["code"]: line["workcenter"]
+            for line in entries if line.get("workcenter")}
+        prices = {line["code"]: line["price"] for line in entries}
+        period_start, period_end = self._kingdee_price_period(header)
         values = {
             "FCreateOrgId": {"FNumber": client.get_default_org("create")},
             "FUseOrgId": {"FNumber": client.get_default_org("use")},
@@ -290,7 +300,7 @@ class MesRoute(models.Model):
                 "FSeqName": "Main",
                 "FSeqType": "M",
                 "FSubEntity": self._kingdee_save_lines(
-                    client, unit, material, workcenters),
+                    client, unit, material, workcenters, prices),
             }],
         }
         if material:
@@ -303,6 +313,34 @@ class MesRoute(models.Model):
         return values
 
     @api.model
+    def _kingdee_route_entries(self, client, number):
+        """Operation lines of the account route, main sequence, in flow order.
+
+        One query answers everything a push needs to know about the lines the
+        account already holds: the operation code and its description, the piece
+        price and the work center. The work center is kept as the account holds
+        it, the price is what the account pays today (0 when it holds none).
+        """
+        if not number:
+            return []
+        rows = list(client.iter_bill_query(
+            ROUTE_FORM_ID,
+            "FNumber,FSeqType,FProcessId.FNumber,FProcessId.FName,FOperNumber,"
+            "FOperDescription,F_GYGX_Price,FWorkCenterId.FNumber",
+            filter_string="FNumber = '%s'" % number.replace("'", "''"),
+            page_size=200))
+        lines = self._kingdee_route_lines(rows)
+        workcenters = {}
+        for row in rows:
+            operation = (row.get("FProcessId.FNumber") or "").strip()
+            workcenter = (row.get("FWorkCenterId.FNumber") or "").strip()
+            if operation and workcenter and operation not in workcenters:
+                workcenters[operation] = workcenter
+        for line in lines:
+            line["workcenter"] = workcenters.get(line["code"], "")
+        return lines
+
+    @api.model
     def _kingdee_route_workcenters(self, client, number):
         """Work center of each account line, keyed by the operation code.
 
@@ -310,19 +348,10 @@ class MesRoute(models.Model):
         line the account does not have yet falls back to the work center of the
         node (see ``_kingdee_node_workcenter_number``).
         """
-        if not number:
-            return {}
-        rows = list(client.iter_bill_query(
-            ROUTE_FORM_ID, "FNumber,FProcessId.FNumber,FWorkCenterId.FNumber",
-            filter_string="FNumber = '%s'" % number.replace("'", "''"),
-            page_size=200))
-        workcenters = {}
-        for row in rows:
-            operation = (row.get("FProcessId.FNumber") or "").strip()
-            workcenter = (row.get("FWorkCenterId.FNumber") or "").strip()
-            if operation and workcenter:
-                workcenters[operation] = workcenter
-        return workcenters
+        return {
+            line["code"]: line["workcenter"]
+            for line in self._kingdee_route_entries(client, number)
+            if line.get("workcenter")}
 
     @api.model
     def _kingdee_node_workcenter_number(self, node):
@@ -333,12 +362,25 @@ class MesRoute(models.Model):
                 return number
         return ""
 
-    def _kingdee_save_lines(self, client, unit, material, workcenters=None):
+    def _kingdee_line_price(self, node, account_price=0.0):
+        """Piece price written on the account line of ``node``.
+
+        Zero on the node means "no price maintained here", not "the price is
+        zero": the rate the account already pays stays, otherwise a version
+        created without a price would erase the piece rate of the payroll.
+        """
+        price = float(node.piece_unit_price or 0.0)
+        if price <= 0.0 and account_price:
+            return float(account_price)
+        return price
+
+    def _kingdee_save_lines(self, client, unit, material, workcenters=None, prices=None):
         """The operation lines of the route, in flow order, with their price.
 
         The price of a line is the piece unit price of its node: the value the
         account holds on the operation line is the one the MES core pays on the
-        node (``mes.route.node.piece_unit_price``).
+        node (``mes.route.node.piece_unit_price``). A node without a price keeps
+        the one the account holds (see ``_kingdee_line_price``).
         """
         org = client.get_default_org("create")
         nodes = self.node_ids.sorted(key=lambda node: (node.sequence, node.id))
@@ -373,18 +415,28 @@ class MesRoute(models.Model):
                 "FScanFeatureCode": "N",
                 "FSelMoType": "A",
                 "FWorkTimeColect": "C",
-                "F_GYGX_Price": float(node.piece_unit_price or 0.0),
+                "F_GYGX_Price": self._kingdee_line_price(
+                    node, (prices or {}).get(code) or 0.0),
             })
         return lines
 
-    def _kingdee_price_period(self):
+    def _kingdee_price_period(self, header=None):
         """Effective window written on the account route version.
 
         The account dates the route version, the MES dates the rate version of
         every node (``mes.node.rate``). The route gets the shared window of the
         versions in force today; when the nodes disagree, or none is priced, the
         route stays open from today, never truncated by a guess.
+
+        A bill the account already holds keeps its own window: pushing new
+        operations must not re-date a route the account has been running since
+        long, and its dates are what the account keys the version on.
         """
+        existing_start = str((header or {}).get("FEFFECTDATE") or "").strip()[:10]
+        existing_end = str((header or {}).get("FExpireDate") or "").strip()[:10]
+        if existing_start and existing_end:
+            return self._kingdee_iso_date(existing_start), self._kingdee_iso_date(
+                existing_end)
         open_end = date(9999, 12, 31)
         today = fields.Date.context_today(self)
         Rate = self.env["mes.node.rate"].sudo()
@@ -398,6 +450,14 @@ class MesRoute(models.Model):
         if len(windows) == 1:
             return windows.pop()
         return today, open_end
+
+    @api.model
+    def _kingdee_iso_date(self, value):
+        """The date part of a Kingdee timestamp (``2023-05-09T00:00:00``)."""
+        try:
+            return date.fromisoformat(str(value)[:10])
+        except (TypeError, ValueError):
+            return fields.Date.context_today(self)
 
     def _kingdee_create_missing_operations(self, client):
         """Create in the account the operations its routes do not know yet.
@@ -429,29 +489,135 @@ class MesRoute(models.Model):
                         "name": template.display_name, "error": error})
         return
 
-    def _kingdee_save_record(self):
-        """Un-audit an audited route before saving it again.
+    def _kingdee_route_matches(self, entries):
+        """Whether the account already holds the operations and prices of this route.
 
-        The account refuses to save a route it has audited: the un-audit is the
-        step a user would otherwise have to know about.
+        A version created here is usually a copy of the one the account runs: the
+        operations, their order and their prices are the same. Sending it would
+        un-audit an audited route for no change at all, so a version that matches
+        the account is not sent.
+        """
+        nodes = self.node_ids.sorted(key=lambda node: (node.sequence, node.id))
+        if len(nodes) != len(entries):
+            return False
+        for node, entry in zip(nodes, entries):
+            if (node.code or "").strip() != entry["code"]:
+                return False
+            description = (node.name or node.template_id.name or node.code or "")[:50]
+            if description.strip() != entry["description"]:
+                return False
+            if round(self._kingdee_line_price(node, entry["price"])
+                     - float(entry["price"] or 0.0), 5) != 0.0:
+                return False
+        return True
+
+    def _kingdee_save_record(self):
+        """Save this version to the account, un-auditing it only when needed.
+
+        Three rules keep the push harmless for the route the account runs:
+
+        * a version whose operations, order and prices already match the account
+          is not sent at all: a new version is usually a copy of the live one, and
+          un-auditing an audited route for nothing would be a change to the
+          account made by a button that has nothing to say;
+        * only an audited bill (``C``) is un-audited before the save; ``D``
+          (re-audited) and ``A`` are editable and the account refuses to un-audit
+          them ("the data is not submitted or audited");
+        * when the save is then refused (the bill is open in another Kingdee
+          session), the bill is submitted and audited again, so a refused push
+          never leaves an audited route un-audited.
         """
         client = self.env[CLIENT_MODEL]
         number = self._kingdee_number()
         header = self._kingdee_route_header(client)
-        status = (header.get("FDocumentStatus") or "").strip()
-        if status in ("C", "D"):
+        entries = self._kingdee_route_entries(client, number) if header else []
+        if header and self._kingdee_route_matches(entries):
+            self._kingdee_mark_done(
+                self._kingdee_sync_state(header),
+                _("Kingdee already holds these operations and prices: nothing was "
+                  "sent."),
+                number=number)
+            return None
+        audited = (header.get("FDocumentStatus") or "").strip() == "C"
+        if audited:
             client.bill_action(
                 "UnAudit", ROUTE_FORM_ID, numbers=[number], res_record=self)
-        result = super()._kingdee_save_record()
-        # The account approves a route only once it is submitted: a saved bill stays a
-        # draft nobody can approve. The audit itself stays in the account.
-        after = self._kingdee_route_header(client, number)
-        if (after.get("FDocumentStatus") or "").strip() == "A":
-            client.bill_action("Submit", ROUTE_FORM_ID, numbers=[number],
-                               res_record=self)
-            self._kingdee_mark_done(
-                "submitted", _("Saved and submitted to Kingdee."))
+        try:
+            result = super()._kingdee_save_record()
+            self._kingdee_route_submit(client, self, number)
+        except Exception:
+            if audited:
+                self._kingdee_route_restore(client, number)
+            raise
         return result
+
+    @api.model
+    def _kingdee_route_submit(self, client, route, number):
+        """Submit a route the save left editable; the audit stays in the account.
+
+        The account approves a route only once it is submitted: a saved bill left
+        as a draft is one nobody sees. ``D`` (re-audited) is submitted again like
+        ``A``: the account treats both as editable, neither as approved.
+        """
+        after = route._kingdee_route_header(client, number)
+        status = (after.get("FDocumentStatus") or "").strip()
+        state = route._kingdee_sync_state(after)
+        if status in ("A", "D"):
+            client.bill_action(
+                "Submit", ROUTE_FORM_ID, numbers=[number], res_record=route)
+            state = "submitted"
+        route._kingdee_mark_done(
+            state,
+            _("Saved and submitted to Kingdee.") if state == "submitted"
+            else _("Saved to Kingdee."),
+            number=number)
+        return state
+
+    def _kingdee_route_restore(self, client, number):
+        """Put an audited route back to audited after a refused save.
+
+        The un-audit runs before the save and the account keeps no transaction of
+        ours: without this, a save refused by the account (a user holds the bill
+        open) would leave a route the plant has been running un-audited. An audit
+        that fails still leaves the bill submitted, which the account shows and a
+        user can approve.
+        """
+        try:
+            client.bill_action(
+                "Submit", ROUTE_FORM_ID, numbers=[number], res_record=self)
+            client.bill_action(
+                "Audit", ROUTE_FORM_ID, numbers=[number], res_record=self)
+        except Exception as error:  # noqa: BLE001 - the save error is what the user needs
+            _logger.warning(
+                "Unable to restore the audit state of Kingdee route %s: %s",
+                number, error)
+
+    def action_kingdee_pull(self):
+        """Refresh a version from the account, its audit state included.
+
+        The generic refresh marks the record ``saved``, which is enough for a
+        master data but not for a version: a route is activated here only once
+        the account has audited it, so the state follows the document status of
+        the bill (``C`` audited, ``B`` submitted, anything else saved). That is
+        what lets a version pushed and approved in Kingdee be activated here.
+        """
+        def worker(record):
+            client = record.env[CLIENT_MODEL]
+            number = record._kingdee_number()
+            if not number:
+                raise UserError(_(
+                    "The route has no number to identify it in Kingdee."))
+            header = record._kingdee_route_header(client, number)
+            if not header:
+                raise UserError(_("Kingdee does not hold the route %s.", number))
+            record._kingdee_mark_done(
+                record._kingdee_sync_state(header),
+                _("Refreshed from Kingdee."),
+                number=number,
+                master_id=header.get("FID"),
+                name=(header.get("FName") or "").strip() or None)
+
+        return self._kingdee_run(_("Refresh from Kingdee"), worker)
 
     def _kingdee_mark_done(self, state, message, number=None, master_id=None,
                            name=None):
@@ -572,10 +738,11 @@ class MesRoute(models.Model):
                             "the route is submitted in the account: withdraw it in "
                             "Kingdee before pushing")))
                         continue
-                    if status in ("C", "D"):
+                    if status == "C":
                         # An audited route cannot be changed through the API: the
                         # account links it to a workflow instance and refuses the
-                        # un-audit, so it is reported instead of tried.
+                        # un-audit, so it is reported instead of tried. ``D``
+                        # (re-audited) is *not* audited and stays pushable.
                         skipped += 1
                         errors.append("%s: %s" % (route.code, _(
                             "the route is audited in the account: un-audit it in "
@@ -623,17 +790,7 @@ class MesRoute(models.Model):
                     client.save(ROUTE_FORM_ID, payload, res_record=route)
                     # The account approves a route only once it is submitted, so the
                     # push leaves it submitted rather than as a draft nobody sees.
-                    after = route._kingdee_route_header(client, number)
-                    if (after.get("FDocumentStatus") or "").strip() == "A":
-                        client.bill_action("Submit", ROUTE_FORM_ID,
-                                           numbers=[number], res_record=route)
-                    route.with_context(sn_kingdee_syncing=True).write({
-                        "kingdee_sync_state": "submitted",
-                        "kingdee_dirty": False,
-                        "kingdee_last_sync_at": fields.Datetime.now(),
-                        "kingdee_sync_message": _(
-                            "Saved and submitted to Kingdee."),
-                    })
+                    route._kingdee_route_submit(client, route, number)
                     if not header:
                         # A new route only counts when the account kept the
                         # material: a route the account filed without one is rolled

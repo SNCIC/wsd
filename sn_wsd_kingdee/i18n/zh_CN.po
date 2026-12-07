@@ -5127,3 +5127,25 @@ msgstr "路线 %s 需在金蝶审核后才能在此启用。"
 #. module: sn_wsd_kingdee
 msgid "the route is submitted in the account: withdraw it in Kingdee before pushing"
 msgstr "该路线在金蝶已提交：请先在金蝶撤回，再回写"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_client.py:0
+#, python-format
+msgid ""
+"Kingdee %(api)s was refused because the record is being used in another Kingdee "
+"session: close it there and retry in a moment. (%(message)s)"
+msgstr "金蝶 %(api)s 被拒绝：该记录正在另一个金蝶会话中使用，请在那边的单据关闭后稍候重试。（%(message)s）"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
+msgid "Kingdee already holds these operations and prices: nothing was sent."
+msgstr "金蝶已持有相同的工序与单价：本次没有发送任何内容。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
+#, python-format
+msgid "Kingdee does not hold the route %s."
+msgstr "金蝶中不存在工艺路线 %s。"

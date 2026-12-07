@@ -37,6 +37,23 @@ class KingdeeAuthenticationError(UserError):
     automatic push does not schedule a retry for this failure.
     """
 
+
+class KingdeeConflictError(UserError):
+    """The bill is locked by another session of the account.
+
+    Kingdee guards an object it edits with a network lock held by one user for
+    one operation: while a user has the bill open in the client, a WebAPI call
+    on the same bill is refused though nothing is wrong with the payload. The
+    lock clears on its own when the user closes the bill, so this failure is
+    worth a retry and deserves a message saying so instead of the raw refusal.
+    """
+
+
+# Fragments of the network control refusal, in the two Chinese variants the
+# account answers with (simplified and traditional): the bill is locked by the
+# "modify" business operation of another session.
+CONFLICT_MARKERS = ("冲突，请稍候再使用", "衝突，請稍候再使用")
+
 # Every default of this integration lives here: Settings → Kingdee only has to
 # store what differs from these values, and callers read them through
 # ``get_material_setting()`` / ``get_unit_number()`` instead of keeping their own
@@ -419,6 +436,11 @@ class SnWsdKingdeeClient(models.AbstractModel):
         return str((status or {}).get("MsgCode") or "").strip() == cls.AUTH_MSG_CODE
 
     @classmethod
+    def is_conflict(cls, message):
+        """Tell whether an error text is the network lock refusal of a bill."""
+        return any(marker in (message or "") for marker in CONFLICT_MARKERS)
+
+    @classmethod
     def _error_message(cls, status):
         """Error text of a failed call, enriched with the ``MsgCode`` hint."""
         message = cls._status_error(status)
@@ -438,9 +460,17 @@ class SnWsdKingdeeClient(models.AbstractModel):
                 _("Kingdee %(api)s failed: %(message)s")
                 % {"api": api_name, "message": cls._error_message(status)}
             )
+        message = cls._error_message(status)
+        if cls.is_conflict(message):
+            raise KingdeeConflictError(
+                _("Kingdee %(api)s was refused because the record is being used in "
+                  "another Kingdee session: close it there and retry in a moment. "
+                  "(%(message)s)")
+                % {"api": api_name, "message": message}
+            )
         raise UserError(
             _("Kingdee %(api)s failed: %(message)s")
-            % {"api": api_name, "message": cls._error_message(status)}
+            % {"api": api_name, "message": message}
         )
 
     @staticmethod
