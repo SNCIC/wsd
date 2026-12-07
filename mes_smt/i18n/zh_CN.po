@@ -105,6 +105,8 @@ msgid "Applicable Products"
 msgstr "适用产品"
 
 #. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
 #: model:ir.model.fields,field_description:mes_smt.field_mes_smt_slot__substitute_product_ids
 msgid "Approved Substitutes"
 msgstr "核准替代料"
@@ -367,6 +369,8 @@ msgid "DIP Batch Load"
 msgstr "DIP 批次上料"
 
 #. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
 #: model:ir.model.fields,field_description:mes_smt.field_mes_smt_slot__designators
 msgid "Designators"
 msgstr "位号"
@@ -458,6 +462,8 @@ msgid "Feeder Slots"
 msgstr "飞达站位"
 
 #. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
 #: model:ir.model.fields,field_description:mes_smt.field_mes_feeder__feeder_type
 #: model:ir.model.fields,field_description:mes_smt.field_mes_smt_slot__feeder_type
 #: model_terms:ir.ui.view,arch_db:mes_smt.mes_feeder_view_search
@@ -1399,6 +1405,8 @@ msgid "Paste State"
 msgstr "锡膏状态"
 
 #. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
 #: model:ir.model.fields,field_description:mes_smt.field_mes_smt_slot__product_id
 msgid "Primary Component"
 msgstr "主料组件"
@@ -1440,6 +1448,8 @@ msgid "Program Slot Coverage"
 msgstr "程序站位上料进度"
 
 #. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
 #: model:ir.model.fields,field_description:mes_smt.field_mes_smt_slot__qty_per_board
 msgid "Qty per Board"
 msgstr "单板用量"
@@ -1543,6 +1553,7 @@ msgstr "SMT 飞达站位程序"
 #. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_smt_slot__program_id
 #: model:ir.model.fields,field_description:mes_smt.field_mes_station_feed__program_id
+#: model:ir.model.fields,field_description:mes_smt.field_mes_smt_slot_import_wizard__program_id
 msgid "SMT Program"
 msgstr "SMT 程序"
 
@@ -1695,6 +1706,8 @@ msgid "Slot %s traceability window closed."
 msgstr "站位 %s 追溯窗口已关闭。"
 
 #. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
 #: model:ir.model.fields,field_description:mes_smt.field_mes_smt_slot__slot_no
 #: model:ir.model.fields,field_description:mes_smt.field_mes_station_feed__slot_no
 msgid "Slot No."
@@ -2168,6 +2181,7 @@ msgstr "已绑定 %s 个单元：%s"
 #. module: mes_smt
 #: model_terms:ir.ui.view,arch_db:mes_smt.mes_carrier_bind_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:mes_smt.mes_paste_open_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_smt_slot_import_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:mes_smt.mes_tooling_mount_wizard_view_form
 msgid "Cancel"
 msgstr "取消"
@@ -2885,4 +2899,247 @@ msgstr "查看受影响单品"
 #: code:addons/mes_smt/models/mes_station_feed.py:0
 msgid "Affected Units for Lot %s"
 msgstr "批次 %s 的受影响单品"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
+msgid "Unsupported file encoding. Please re-save the CSV as UTF-8 or GB18030."
+msgstr "不支持的文件编码。请将 CSV 重新另存为 UTF-8 或 GB18030。"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
+msgid "Unsupported file type \"%(ext)s\". Please upload an .xlsx or .csv slot table."
+msgstr "不支持的文件类型“%(ext)s”。请上传 .xlsx 或 .csv 站位表文件。"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
+msgid "No header row found. The first %(limit)s rows must contain a header with at least a slot column and a product column (e.g. Slot No. / Part Number)."
+msgstr "未找到表头行。前 %(limit)s 行内必须出现包含站位列和料号列的表头（如：站位号 / 料号）。"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
+msgid "missing slot no."
+msgstr "缺少站位号"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
+msgid "missing product code"
+msgstr "缺少料号"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
+msgid "duplicate slot no. (first seen on row %s)"
+msgstr "站位号重复（首次出现在第 %s 行）"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
+msgid "invalid quantity \"%s\""
+msgstr "数量无效：“%s”"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
+msgid "product not found: %s"
+msgstr "未找到物料：%s"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
+msgid "substitute product not found: %s"
+msgstr "未找到替代料：%s"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
+msgid "Please select an .xlsx or .csv slot table file first."
+msgstr "请先选择 .xlsx 或 .csv 站位表文件。"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
+msgid "File summary"
+msgstr "文件摘要"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
+msgid "Sheet"
+msgstr "工作表"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
+msgid "header on row %s"
+msgstr "表头在第 %s 行"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
+msgid "%s valid row(s), %s problem(s)"
+msgstr "有效 %s 行，问题 %s 个"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
+msgid "Column mapping"
+msgstr "列映射"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
+msgid "Problems"
+msgstr "问题"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
+msgid "Row"
+msgstr "行"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
+msgid "Slot"
+msgstr "站位"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
+msgid "Problem"
+msgstr "问题"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
+msgid "Import blocked."
+msgstr "导入已阻止。"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
+msgid "Fix the file or the product master data, then parse again."
+msgstr "请修正文件或物料主数据后重新解析。"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
+msgid "Ready:"
+msgstr "就绪："
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
+msgid "%s slot(s) will be imported"
+msgstr "将导入 %s 个站位"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
+msgid "Import blocked: %s problem(s) found in the file (%s). Run Parse & Preview for the full report."
+msgstr "导入已阻止：文件存在 %s 个问题（%s）。请执行“解析预览”查看完整报告。"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
+msgid "row %s: %s"
+msgstr "第 %s 行：%s"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
+msgid "Feeder slots can only be imported while the SMT program is in Draft state (program %s is currently \"%s\"). Reset it to Draft first."
+msgstr "只有草稿状态的 SMT 程序才能导入站位（程序 %s 当前为“%s”）。请先重置为草稿。"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
+msgid "Feeder slots imported from %(file)s (%(mode)s): %(created)s created, %(updated)s updated."
+msgstr "已从 %(file)s 导入飞达站位（%(mode)s）：新增 %(created)s 条，更新 %(updated)s 条。"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
+msgid "Import finished."
+msgstr "导入完成。"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_program.py:0
+msgid "Please select exactly one SMT program to import feeder slots."
+msgstr "请只选择一个 SMT 程序来导入飞达站位。"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
+#: code:addons/mes_smt/models/mes_smt_program.py:0
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_smt_slot_import_wizard_view_form
+msgid "Import Feeder Slots"
+msgstr "导入飞达站位"
+
+#. module: mes_smt
+#: model:ir.model,name:mes_smt.model_mes_smt_slot_import_wizard
+msgid "MES SMT Feeder Slot Import Wizard"
+msgstr "MES SMT 飞达站位导入向导"
+
+#. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mes_smt_slot_import_wizard__import_mode
+msgid "Import Mode"
+msgstr "导入模式"
+
+#. module: mes_smt
+#: model:ir.model.fields,help:mes_smt.field_mes_smt_slot_import_wizard__import_mode
+msgid "Replace clears the program slots first. Merge updates slots whose number already exists and creates the others."
+msgstr "整表替换：先清空程序现有站位再导入；按站位号合并：同号站位更新、缺号站位新增。"
+
+#. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mes_smt_slot_import_wizard__file
+msgid "Slot Table File"
+msgstr "站位表文件"
+
+#. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mes_smt_slot_import_wizard__file_name
+msgid "File Name"
+msgstr "文件名"
+
+#. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mes_smt_slot_import_wizard__report_html
+msgid "Validation Preview"
+msgstr "校验预览"
+
+#. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mes_smt_slot_import_wizard__result_html
+msgid "Import Result"
+msgstr "导入结果"
+
+#. module: mes_smt
+#: model:ir.model.fields.selection,name:mes_smt.selection__mes_smt_slot_import_wizard__import_mode__replace
+msgid "Replace all existing slots"
+msgstr "整表替换（清空现有站位后导入）"
+
+#. module: mes_smt
+#: model:ir.model.fields.selection,name:mes_smt.selection__mes_smt_slot_import_wizard__import_mode__merge
+msgid "Merge by slot no."
+msgstr "按站位号合并（同号更新，缺号新增）"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_smt_slot_import_wizard_view_form
+msgid "Parse & Preview"
+msgstr "解析预览"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_smt_slot_import_wizard_view_form
+msgid "Import"
+msgstr "导入"
+
+#. module: mes_smt
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_smt_program_view_list
+#: model_terms:ir.ui.view,arch_db:mes_smt.mes_smt_program_view_form
+msgid "Import Slots"
+msgstr "导入站位"
 

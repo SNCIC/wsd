@@ -77,6 +77,19 @@ class MesSmtProgram(models.Model):
     )
     note = fields.Text(string='Notes')
 
+    def action_open_slot_import(self):
+        """Open the feeder-slot table import wizard on this program."""
+        if len(self) != 1:
+            raise UserError(_('Please select exactly one SMT program to import feeder slots.'))
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Import Feeder Slots'),
+            'res_model': 'mes.smt.slot.import.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {'default_program_id': self.id},
+        }
+
     def action_validate_against_bom(self):
         """Verify that every BOM reel component for this mount_side is covered by a slot."""
         self.ensure_one()
