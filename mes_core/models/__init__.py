@@ -7,6 +7,7 @@ from . import product_product
 from . import mrp_workcenter
 from . import mrp_production
 from . import stock_move
+from . import stock_rule
 from . import mes_route
 from . import mes_node_rate
 from . import mes_unit

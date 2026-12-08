@@ -81,6 +81,7 @@ class TestMrpProductionIssuedSets(TransactionCase):
             'product_qty': qty,
         })
         mo.action_confirm()
+        mo.action_pick_components()
         return mo
 
     def _picking_of(self, mo):

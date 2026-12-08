@@ -104,6 +104,14 @@ class MrpProduction(models.Model):
              'attached to this order (two/three-step manufacturing). Drives '
              'the visibility of the Sync Pick Components button.',
     )
+    mes_pick_components_deferred = fields.Boolean(
+        string='Pick Components Deferred',
+        copy=True,
+        help='Set at confirmation: the component supply (Pick Components) '
+             'transfer is not created automatically. It is created on demand '
+             'with the Pick Components button, which runs the native '
+             'component procurement for the currently uncovered demand.',
+    )
     mes_sn_mode = fields.Selection(
         selection=[
             ('dynamic', 'Dynamic Claim / Auto Bind'),
@@ -313,6 +321,19 @@ class MrpProduction(models.Model):
                         mo.name,
                     ))
         return super().write(vals)
+
+    def action_confirm(self):
+        """Confirm the order without creating the Pick Components transfer.
+
+        Native confirmation runs the component procurement synchronously
+        (the ``Pre-Production -> Production`` rule is ``mts_else_mto`` on
+        two/three-step manufacturing), which creates the warehouse supply
+        transfer right away. Instead, flag the order as deferred:
+        ``stock.rule.run`` drops its component procurements (mes_core
+        override) and the Pick Components button re-runs them on demand.
+        """
+        self.filtered(lambda mo: mo.state == 'draft').mes_pick_components_deferred = True
+        return super().action_confirm()
 
     def action_cancel(self):
         """Cancel the order, then release its unused pre-assigned SN resources."""
@@ -789,6 +810,75 @@ class MrpProduction(models.Model):
             lambda p: p.state not in ('done', 'cancel')
         )
         return dest_pickings
+
+    # ------------------------------------------------------------------
+    # Pick Components on demand (deferred component supply)
+    # ------------------------------------------------------------------
+
+    def action_pick_components(self):
+        """Create the Pick Components transfer of this order on demand.
+
+        Counterpart of the deferred confirmation: runs the native component
+        procurement (``stock.move._run_procurement`` from mrp) on every
+        active component move. That procurement (re)assigns the moves,
+        reserving what the lineside location still owns, then triggers the
+        warehouse supply rule for the uncovered gap, which creates (or
+        grows) the Pick Components transfer. Quantities already reserved
+        at confirmation time are passed as the old demand so the transfer
+        only covers the true shortage, preserving the native
+        ``mts_else_mto`` split semantics.
+
+        When an unfinished transfer already exists, no new demand is
+        triggered: the existing one is opened instead.
+        """
+        self.ensure_one()
+        if self.state not in ('confirmed', 'progress'):
+            raise UserError(_(
+                'Pick Components is only possible on a confirmed or in '
+                'progress manufacturing order.'))
+        pending = self._mes_pending_supply_pickings()
+        if pending:
+            return self._mes_open_supply_pickings(pending)
+        self.mes_pick_components_deferred = False
+        moves = self.move_raw_ids.filtered(lambda m: m.state not in ('done', 'cancel'))
+        # Reserved quantities count as already covered from lineside stock:
+        # pass them as the old demand so only the uncovered gap is replenished.
+        reserved_qties = {move.id: move.quantity for move in moves}
+        moves._run_procurement(reserved_qties)
+        self.invalidate_recordset()
+        created = self._mes_pending_supply_pickings()
+        if not created:
+            return {
+                'type': 'ir.actions.client',
+                'tag': 'display_notification',
+                'params': {
+                    'title': _('Pick Components'),
+                    'message': _(
+                        'Component demand is fully covered by lineside '
+                        'stock, no transfer to create.'),
+                    'type': 'info',
+                },
+            }
+        return self._mes_open_supply_pickings(created)
+
+    def _mes_open_supply_pickings(self, pickings):
+        """Action opening the given Pick Components transfers."""
+        action = {
+            'type': 'ir.actions.act_window',
+            'res_model': 'stock.picking',
+            'name': _('Pick Components'),
+        }
+        if len(pickings) > 1:
+            action.update({
+                'view_mode': 'list,form',
+                'domain': [('id', 'in', pickings.ids)],
+            })
+        else:
+            action.update({
+                'view_mode': 'form',
+                'res_id': pickings.id,
+            })
+        return action
 
     # ------------------------------------------------------------------
     # Sync Pick Components (reconcile pickings with current components)

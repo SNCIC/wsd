@@ -12,6 +12,11 @@
                         type="object"
                         class="btn-secondary"
                         invisible="not mes_route_id or state in ('draft', 'cancel')"/>
+                <button name="action_pick_components"
+                        string="Pick Components"
+                        type="object"
+                        class="btn-secondary"
+                        invisible="state not in ('confirmed', 'progress') or mes_has_pending_supply_pickings"/>
                 <button name="action_sync_pick_components"
                         string="Sync Pick Components"
                         type="object"

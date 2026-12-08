@@ -83,6 +83,7 @@ class TestMrpProductionPickSync(TransactionCase):
         })
         if confirm:
             mo.action_confirm()
+            mo.action_pick_components()
         return mo, components
 
     def _component_picking(self, mo):
@@ -219,6 +220,9 @@ class TestMrpProductionPickSync(TransactionCase):
         self.env['stock.move'].search([
             ('production_group_id', '=', old_group.id),
         ]).production_group_id = mo1.production_group_id.id
+        # picking_ids is a non-stored compute only invalidated on state
+        # changes; the manual group surgery above needs a fresh read.
+        mo1.invalidate_recordset()
         self.assertEqual(len(mo1.picking_ids), 2, 'group pickings shared')
 
         mo1.write({'move_raw_ids': [fields.Command.delete(mo1.move_raw_ids.id)]})
