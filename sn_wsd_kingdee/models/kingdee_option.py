@@ -24,17 +24,26 @@ class SnWsdKingdeeSettleType(models.Model):
 
     _kingdee_form_id = SETTLE_TYPE_FORM_ID
     _kingdee_number_field = False
-    _kingdee_query_fields = ("FNumber", "FName")
+    _kingdee_query_fields = ("FNumber", "FName", "FDocumentStatus")
     _kingdee_inbound_only = True
 
     name = fields.Char(string="Name", required=True)
+    active = fields.Boolean(
+        default=True,
+        help="Whether the account holds the method as audited. A settlement method "
+             "in another state (created, to re-audit) cannot be referenced by a "
+             "supplier: the account clears it on save, so it is kept out of the list.",
+    )
 
     @api.model
     def _kingdee_import_extra_values(self, data, form_id=None):
         # The name is the account's: a rename there must rename the option here,
         # while the skeleton leaves an Odoo name alone on update.
         name = ((data or {}).get("FName") or "").strip()
-        return {"name": name} if name else {}
+        values = {"active": (data or {}).get("FDocumentStatus") == "C"}
+        if name:
+            values["name"] = name
+        return values
 
     @api.model
     def _kingdee_import_settle_types(self, filter_string="", limit=0, dry_run=False):
@@ -57,15 +66,23 @@ class SnWsdKingdeePayCondition(models.Model):
 
     _kingdee_form_id = PAY_CONDITION_FORM_ID
     _kingdee_number_field = False
-    _kingdee_query_fields = ("FNumber", "FName")
+    _kingdee_query_fields = ("FNumber", "FName", "FDocumentStatus")
     _kingdee_inbound_only = True
 
     name = fields.Char(string="Name", required=True)
+    active = fields.Boolean(
+        default=True,
+        help="Whether the account holds the condition as audited. An unaudited "
+             "condition is not offered and no payment term is created from it.",
+    )
 
     @api.model
     def _kingdee_import_extra_values(self, data, form_id=None):
         name = ((data or {}).get("FName") or "").strip()
-        return {"name": name} if name else {}
+        values = {"active": (data or {}).get("FDocumentStatus") == "C"}
+        if name:
+            values["name"] = name
+        return values
 
     @api.model
     def _kingdee_import_pay_conditions(self, filter_string="", limit=0, dry_run=False):

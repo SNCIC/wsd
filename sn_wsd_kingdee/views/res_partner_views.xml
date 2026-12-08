@@ -129,6 +129,7 @@
                 <xpath expr="//group[@name='purchase']/field[@name='property_supplier_payment_term_id']"
                        position="before">
                     <field name="kingdee_settle_type_id"
+                           domain="[('active', '=', True)]"
                            options="{'no_create': True, 'no_open': True}"/>
                 </xpath>
             </field>

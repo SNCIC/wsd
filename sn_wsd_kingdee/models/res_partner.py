@@ -854,6 +854,11 @@ class ResPartner(models.Model):
         if base:
             payload["FBaseInfo"] = base
         settle_type = getattr(self, "kingdee_settle_type_id", False)
+        if settle_type and not settle_type.active:
+            raise UserError(_(
+                "The settlement method %(method)s is not audited in Kingdee: the "
+                "account clears a reference to it. Pick another one on the contact.",
+                method=settle_type.name))
         if settle_type and (settle_type.kingdee_number or "").strip():
             payload["FBusinessInfo"] = {
                 "FSettleTypeId": {"FNumber": settle_type.kingdee_number.strip()},
