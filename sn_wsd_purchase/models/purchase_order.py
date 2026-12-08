@@ -2,7 +2,7 @@ from collections import defaultdict
 from decimal import Decimal
 from datetime import datetime
 
-from odoo import _, api, fields, models
+from odoo import Command, _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import formatLang
 from odoo.tools.float_utils import float_compare, float_round
@@ -917,20 +917,9 @@ class PurchaseOrderLine(models.Model):
                 product=self.product_id.display_name,
             ))
             return
-        price = self.price_unit
-        if seller.product_uom_id != self.product_uom_id:
-            price = self.product_uom_id._compute_price(price, seller.product_uom_id)
-        if seller.currency_id != self.currency_id:
-            price = self.currency_id._convert(
-                price,
-                seller.currency_id,
-                self.company_id,
-                self.order_id.date_order or fields.Date.context_today(self),
-            )
-        price = float_round(price, precision_digits=max(
-            seller.currency_id.decimal_places,
-            self.env['decimal.precision'].precision_get('Product Price'),
-        ))
+        price = self._price_in_seller_uom_and_currency(seller)
+        if self._request_price_adjustment(seller, price):
+            return
         discount = self.discount
         if (
             seller.currency_id.compare_amounts(price, seller.price) == 0
@@ -958,6 +947,96 @@ class PurchaseOrderLine(models.Model):
             old_discount=old_discount,
             new_discount=discount,
         ))
+
+    def _price_in_seller_uom_and_currency(self, seller):
+        """Unit price of the line, expressed the way the vendor price is kept."""
+        self.ensure_one()
+        price = self.price_unit
+        if seller.product_uom_id != self.product_uom_id:
+            price = self.product_uom_id._compute_price(price, seller.product_uom_id)
+        if seller.currency_id != self.currency_id:
+            price = self.currency_id._convert(
+                price,
+                seller.currency_id,
+                self.company_id,
+                self.order_id.date_order or fields.Date.context_today(self),
+            )
+        return float_round(price, precision_digits=max(
+            seller.currency_id.decimal_places,
+            self.env['decimal.precision'].precision_get('Product Price'),
+        ))
+
+    def _request_price_adjustment(self, seller, price):
+        """Route a price change of a price list entry through an adjustment.
+
+        An entry of a purchase price list is not a free vendor price: the account
+        only moves a price through a 调价单, and the entry is what the price list
+        synchronization sends. Writing the price here would change Odoo without
+        changing the account, so a draft adjustment is prepared instead and the
+        price list keeps its price until someone applies it.
+
+        Returns whether the entry was taken over (the caller then writes nothing).
+        A plain vendor price - an entry without a price list - keeps the old
+        behaviour.
+        """
+        self.ensure_one()
+        price_list = getattr(seller, 'sn_price_list_id', False)
+        if not price_list or 'sn.purchase.price.adjust' not in self.env:
+            return False
+        if seller.currency_id.compare_amounts(price, seller.price) == 0:
+            # Nothing to change, and the row belongs to the list: it must not be
+            # written either way.
+            return True
+        adjust = self.env['sn.purchase.price.adjust'].sudo()
+        existing = adjust.search([
+            ('state', '=', 'draft'),
+            ('line_ids.price_list_id', '=', price_list.id),
+            ('line_ids.product_tmpl_id', '=', seller.product_tmpl_id.id),
+            ('line_ids.from_qty', '=', seller.min_qty),
+            ('line_ids.after_price', '=', price),
+        ], limit=1)
+        if not existing:
+            rate = seller.sn_tax_rate or 0.0
+            adjust.create({
+                'description': _('Price change requested by %s', self.order_id.name),
+                'reason': 'TJYY03_SYS',
+                'company_id': seller.company_id.id or self.company_id.id,
+                'note': _(
+                    "%(order)s: %(product)s quoted at %(price)s %(currency)s by "
+                    "%(vendor)s.",
+                    order=self.order_id.display_name,
+                    product=self.product_id.display_name,
+                    price=price,
+                    currency=seller.currency_id.name,
+                    vendor=seller.partner_id.display_name,
+                ),
+                'line_ids': [Command.create({
+                    'price_list_id': price_list.id,
+                    'product_tmpl_id': seller.product_tmpl_id.id,
+                    'product_uom_id': seller.product_uom_id.id,
+                    'adjust_type': 'A',
+                    'from_qty': seller.min_qty,
+                    'before_price': seller.price,
+                    'after_price': price,
+                    'before_tax_price': seller.sn_tax_price,
+                    'after_tax_price': price * (1 + rate / 100.0),
+                    'before_tax_rate': rate,
+                    'after_tax_rate': rate,
+                    'date_start': fields.Date.context_today(self),
+                })],
+            })
+        self.product_id.product_tmpl_id.sudo().message_post(body=_(
+            "%(order)s: the price of %(product)s changed to %(price)s %(currency)s. "
+            "The price list %(list)s belongs to the Kingdee price lists, so a price "
+            "adjustment was prepared instead of overwriting the vendor price: apply it "
+            "to change the price on both sides.",
+            order=self.order_id.display_name,
+            product=self.product_id.display_name,
+            price=price,
+            currency=seller.currency_id.name,
+            list=price_list.display_name,
+        ))
+        return True
 
     def _sync_price_to_vendor_pricelist(self):
         """Remember the prices changed on the lines as the default vendor prices."""

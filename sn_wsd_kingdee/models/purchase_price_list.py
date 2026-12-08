@@ -31,10 +31,10 @@ Directions:
 import logging
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import UserError
 
-from .kingdee_client import CLIENT_MODEL, PRICE_LIST_FORM_ID
-from .kingdee_sync_mixin import KINGDEE_PENDING_STATES
+from .kingdee_client import PRICE_LIST_FORM_ID
+from .kingdee_sync_mixin import CLIENT_MODEL, KINGDEE_PENDING_STATES
 
 _logger = logging.getLogger(__name__)
 
@@ -115,7 +115,7 @@ class SnPurchasePriceList(models.Model):
 
     _name = "sn.purchase.price.list"
     _description = "Purchase Price List"
-    _inherit = ["sn.wsd.kingdee.sync.mixin"]
+    _inherit = ["sn.wsd.kingdee.sync.mixin", "mail.thread", "mail.activity.mixin"]
     _order = "partner_id, id"
     _check_company_auto = True
 
@@ -132,17 +132,17 @@ class SnPurchasePriceList(models.Model):
     }
 
     name = fields.Char(
-        string="Name", required=True,
+        string="Name", required=True, tracking=True,
         help="Name of the price list in the account (FName).",
     )
     partner_id = fields.Many2one(
         "res.partner", string="Vendor", required=True, index=True,
-        check_company=True,
+        check_company=True, tracking=True,
         domain="[('supplier_rank', '>', 0)]",
         help="Supplier this price file belongs to (FSupplierID).",
     )
     currency_id = fields.Many2one(
-        "res.currency", string="Currency", required=True,
+        "res.currency", string="Currency", required=True, tracking=True,
         default=lambda self: self.env.company.currency_id,
         help="Currency of every price of the list (FCurrencyID).",
     )
@@ -174,12 +174,7 @@ class SnPurchasePriceList(models.Model):
         help="Vendor prices of the list. They are the rows the purchase flow reads, "
              "so a price list entry and a vendor price are the same record.",
     )
-    line_count = fields.Integer(string="Entries", compute="_compute_line_count")
-
-    _kingdee_number_unique = models.Constraint(
-        "UNIQUE(kingdee_number)",
-        "The Kingdee number of a price list must be unique.",
-    )
+    line_count = fields.Integer(string="Entry Count", compute="_compute_line_count")
 
     @api.depends("line_ids")
     def _compute_line_count(self):
@@ -300,6 +295,16 @@ class SnPurchasePriceList(models.Model):
         """
         return {"Forbid": "UnEffective", "Enable": "Effective"}.get(api_name, api_name)
 
+    def _kingdee_delete_action(self, form_id):
+        """Disable a price list in the account instead of deleting it.
+
+        The account owns its price file: the 1435 lists are its history, and a list
+        deleted here would take the supplier's prices with it. Deleting a list in Odoo
+        therefore disables it in the account (``UnEffective``), the way a contact read
+        from the account is only disabled.
+        """
+        return "UnEffective"
+
     # ------------------------------------------------------------------
     # Inbound: import
     # ------------------------------------------------------------------
@@ -313,9 +318,13 @@ class SnPurchasePriceList(models.Model):
 
     @staticmethod
     def _kingdee_date(value):
-        """Date of a read value (``2023-05-22T00:00:00``)."""
+        """Date of a read value (``2023-05-22T00:00:00``).
+
+        A real date, not the text: the entry a row describes is matched on this value
+        against ``date_start`` of an existing price, and a string would never equal it.
+        """
         text = (value or "").strip()
-        return text[:10] if len(text) >= 10 else False
+        return fields.Date.to_date(text[:10]) if len(text) >= 10 else False
 
     @staticmethod
     def _kingdee_bool(value):
@@ -344,8 +353,7 @@ class SnPurchasePriceList(models.Model):
             "sn_up_price": self._kingdee_float(data.get("FUpPrice")),
             "sn_down_price": self._kingdee_float(data.get("FDownPrice")),
             "date_start": self._kingdee_date(data.get("FEntryEffectiveDate")),
-            "date_end": self._kingdee_date(data.get("FEntryExpiryDate")),
-            "sn_disabled": (data.get("FDisableStatus") or "").strip()
+            "date_end": self._kingdee_date(data.get("FEntryExpiryDate")),            "sn_disabled": (data.get("FDisableStatus") or "").strip()
             == ENTRY_DISABLED_STATUS,
             "sn_note": (data.get("FNote") or "").strip(),
             "sn_price_coefficient": self._kingdee_float(
@@ -516,22 +524,6 @@ class SnPurchasePriceList(models.Model):
     # ------------------------------------------------------------------
     # Business helpers
     # ------------------------------------------------------------------
-    def _sn_entries_for(self, product, date, quantity=0.0):
-        """Entries of the list pricing ``product`` on ``date`` for ``quantity``.
-
-        Used by the price adjustment to find the version a change applies to. The
-        rule is the one the purchase flow applies: a version is in force when the
-        date falls inside its range and the quantity reaches its minimum.
-        """
-        self.ensure_one()
-        return self.line_ids.filtered(
-            lambda line: (not line.product_tmpl_id or line.product_tmpl_id == product)
-            and (not line.date_start or line.date_start <= date)
-            and (not line.date_end or line.date_end >= date)
-            and (not quantity or line.min_qty <= quantity)
-            and not line.sn_disabled,
-        ).sorted(key=lambda line: (line.min_qty, line.id))
-
     def action_view_entries(self):
         """Open the entries of the list as ordinary vendor prices."""
         self.ensure_one()

@@ -26,6 +26,9 @@ from . import res_bank
 from . import stock_picking
 from . import stock_picking_type
 from . import purchase_order
+from . import purchase_price_list
+from . import purchase_price_adjust
+from . import product_supplierinfo
 from . import sale_order
 from . import mrp_production
 from . import mrp_bom

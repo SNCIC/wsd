@@ -15,3 +15,9 @@ access_sn_wsd_kingdee_settle_type_user,sn.wsd.kingdee.settle.type.user,model_sn_
 access_sn_wsd_kingdee_settle_type_system,sn.wsd.kingdee.settle.type.system,model_sn_wsd_kingdee_settle_type,base.group_system,1,1,1,1
 access_sn_wsd_kingdee_pay_condition_user,sn.wsd.kingdee.pay.condition.user,model_sn_wsd_kingdee_pay_condition,base.group_user,1,0,0,0
 access_sn_wsd_kingdee_pay_condition_system,sn.wsd.kingdee.pay.condition.system,model_sn_wsd_kingdee_pay_condition,base.group_system,1,1,1,1
+access_sn_purchase_price_list_manager,sn.purchase.price.list.manager,model_sn_purchase_price_list,purchase.group_purchase_manager,1,1,1,1
+access_sn_purchase_price_list_user,sn.purchase.price.list.user,model_sn_purchase_price_list,purchase.group_purchase_user,1,0,0,0
+access_sn_purchase_price_adjust_manager,sn.purchase.price.adjust.manager,model_sn_purchase_price_adjust,purchase.group_purchase_manager,1,1,1,1
+access_sn_purchase_price_adjust_user,sn.purchase.price.adjust.user,model_sn_purchase_price_adjust,purchase.group_purchase_user,1,0,0,0
+access_sn_purchase_price_adjust_line_manager,sn.purchase.price.adjust.line.manager,model_sn_purchase_price_adjust_line,purchase.group_purchase_manager,1,1,1,1
+access_sn_purchase_price_adjust_line_user,sn.purchase.price.adjust.line.user,model_sn_purchase_price_adjust_line,purchase.group_purchase_user,1,0,0,0

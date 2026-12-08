@@ -1726,3 +1726,16 @@ msgstr "到货晚于需求日"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.view_sn_purchase_order_detail_search
 msgid "Receipt Overdue"
 msgstr "收货逾期"
+
+#. module: sn_wsd_purchase
+#: code:addons/sn_wsd_purchase/models/purchase_order.py:0
+msgid "%(order)s: %(product)s quoted at %(price)s %(currency)s by %(vendor)s."
+msgstr "%(order)s：%(vendor)s 对 %(product)s 的报价为 %(price)s %(currency)s。"
+#. module: sn_wsd_purchase
+#: code:addons/sn_wsd_purchase/models/purchase_order.py:0
+msgid "%(order)s: the price of %(product)s changed to %(price)s %(currency)s. The price list %(list)s belongs to the Kingdee price lists, so a price adjustment was prepared instead of overwriting the vendor price: apply it to change the price on both sides."
+msgstr "%(order)s：%(product)s 的价格已改为 %(price)s %(currency)s。价目表 %(list)s 属于与金蝶同步的采购价目表，因此已生成调价单而不是直接改写供应商价格：生效后两边的价格才会同时变更。"
+#. module: sn_wsd_purchase
+#: code:addons/sn_wsd_purchase/models/purchase_order.py:0
+msgid "Price change requested by %s"
+msgstr "%s 提出的价格变动"

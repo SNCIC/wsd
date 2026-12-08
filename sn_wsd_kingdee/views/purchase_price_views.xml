@@ -1,0 +1,356 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        The two purchase price documents of the account, in the Purchase
+        application rather than under the Kingdee menu: they are used by the buyers,
+        and the Kingdee tab of each form is where the synchronization lives.
+
+        A price list holds its entries in `product.supplierinfo` (see
+        models/product_supplierinfo.py), so the entry list below is a vendor price
+        list with the extra fields of the account.
+    -->
+    <data>
+        <!-- ================================================================ -->
+        <!-- Purchase price list (采购价目表)                                  -->
+        <!-- ================================================================ -->
+        <record id="view_sn_purchase_price_list_list" model="ir.ui.view">
+            <field name="name">sn.purchase.price.list.list</field>
+            <field name="model">sn.purchase.price.list</field>
+            <field name="arch" type="xml">
+                <list string="Purchase Price Lists">
+                    <field name="name"/>
+                    <field name="partner_id"/>
+                    <field name="currency_id" groups="base.group_multi_currency"/>
+                    <field name="price_type"/>
+                    <field name="line_count"/>
+                    <field name="company_id" groups="base.group_multi_company"
+                           optional="show"/>
+                    <field name="kingdee_number" optional="show"/>
+                    <field name="kingdee_sync_state" widget="badge"
+                           decoration-success="kingdee_sync_state == 'audited'"
+                           decoration-warning="kingdee_sync_state in ('saved', 'submitted')"
+                           decoration-danger="kingdee_sync_state == 'error'"
+                           optional="show"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_sn_purchase_price_list_form" model="ir.ui.view">
+            <field name="name">sn.purchase.price.list.form</field>
+            <field name="model">sn.purchase.price.list</field>
+            <field name="arch" type="xml">
+                <form string="Purchase Price List">
+                    <header>
+                        <button name="action_kingdee_save" type="object"
+                                string="Push to Kingdee" class="btn-primary"
+                                invisible="kingdee_sync_state == 'audited'"/>
+                        <button name="action_kingdee_audit" type="object"
+                                string="Audit in Kingdee"
+                                invisible="kingdee_sync_state in ('not_synced', 'error')"/>
+                        <button name="action_kingdee_pull" type="object"
+                                string="Refresh from Kingdee"
+                                invisible="kingdee_sync_state == 'not_synced'"/>
+                        <button name="action_kingdee_forbid" type="object"
+                                string="Disable in Kingdee"
+                                invisible="kingdee_sync_state == 'not_synced' or kingdee_forbidden"/>
+                        <button name="action_kingdee_enable" type="object"
+                                string="Enable in Kingdee"
+                                invisible="not kingdee_forbidden"/>
+                        <button name="action_view_entries" type="object"
+                                string="All Entries"/>
+                        <field name="kingdee_sync_state" widget="statusbar"
+                               statusbar_visible="not_synced,saved,audited"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="name" placeholder="e.g. Prices of the supplier"/>
+                            </h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="partner_id"/>
+                                <field name="currency_id"/>
+                                <field name="price_type"/>
+                                <field name="price_object"/>
+                            </group>
+                            <group>
+                                <field name="company_id"
+                                       groups="base.group_multi_company"/>
+                                <field name="is_included_tax"/>
+                                <field name="is_price_exclude_tax"/>
+                                <field name="kingdee_number" readonly="1"
+                                       invisible="not kingdee_number"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Entries" name="entries">
+                                <field name="line_ids"
+                                       context="{'default_sn_price_list_id': id}">
+                                    <list editable="bottom">
+                                        <field name="partner_id" column_invisible="1"/>
+                                        <field name="currency_id" column_invisible="1"/>
+                                        <field name="product_tmpl_id"/>
+                                        <field name="product_uom_id"
+                                               groups="uom.group_uom"/>
+                                        <field name="min_qty"/>
+                                        <field name="sn_to_qty" optional="hide"/>
+                                        <field name="price"/>
+                                        <field name="sn_tax_price"/>
+                                        <field name="sn_tax_rate"/>
+                                        <field name="date_start"/>
+                                        <field name="date_end"/>
+                                        <field name="sn_up_price" optional="hide"/>
+                                        <field name="sn_down_price" optional="hide"/>
+                                        <field name="sn_disabled" optional="show"/>
+                                        <field name="sn_note" optional="hide"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Note" name="note">
+                                <field name="note" placeholder="Note of the price list"/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_sn_purchase_price_list_search" model="ir.ui.view">
+            <field name="name">sn.purchase.price.list.search</field>
+            <field name="model">sn.purchase.price.list</field>
+            <field name="arch" type="xml">
+                <search string="Purchase Price Lists">
+                    <field name="name"/>
+                    <field name="partner_id"/>
+                    <field name="kingdee_number"/>
+                    <filter name="filter_not_synced" string="Not in Kingdee"
+                            domain="[('kingdee_sync_state', 'in', ('not_synced', 'error'))]"/>
+                    <separator/>
+                    <filter name="filter_company" string="My Company"
+                            domain="[('company_id', '=', current_company_id)]"
+                            groups="base.group_multi_company"/>
+                    <group>
+                        <filter name="group_partner" string="Vendor"
+                                context="{'group_by': 'partner_id'}"/>
+                        <filter name="group_currency" string="Currency"
+                                context="{'group_by': 'currency_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_sn_purchase_price_list" model="ir.actions.act_window">
+            <field name="name">Purchase Price Lists</field>
+            <field name="res_model">sn.purchase.price.list</field>
+            <field name="view_mode">list,form</field>
+            <field name="search_view_id" ref="view_sn_purchase_price_list_search"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Record the prices a supplier quotes for its materials
+                </p>
+                <p>
+                    A price list is the price file of one supplier. Its entries are
+                    vendor prices, so a purchase order takes its unit price from them
+                    without any further setup.
+                </p>
+            </field>
+        </record>
+
+        <!-- The entries seen on their own: the vendor prices of every list. -->
+        <record id="view_sn_purchase_price_list_entry_list" model="ir.ui.view">
+            <field name="name">sn.purchase.price.list.entry.list</field>
+            <field name="model">product.supplierinfo</field>
+            <field name="arch" type="xml">
+                <list string="Price List Entries" create="0">
+                    <field name="sn_price_list_id"/>
+                    <field name="partner_id"/>
+                    <field name="product_tmpl_id"/>
+                    <field name="product_uom_id" groups="uom.group_uom"/>
+                    <field name="min_qty"/>
+                    <field name="price"/>
+                    <field name="sn_tax_price"/>
+                    <field name="sn_tax_rate"/>
+                    <field name="date_start"/>
+                    <field name="date_end"/>
+                    <field name="currency_id" groups="base.group_multi_currency"
+                           optional="hide"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="action_sn_purchase_price_list_entry" model="ir.actions.act_window">
+            <field name="name">Entries</field>
+            <field name="res_model">product.supplierinfo</field>
+            <field name="view_mode">list</field>
+        </record>
+
+        <!-- ================================================================ -->
+        <!-- Purchase price adjustment (采购调价表)                            -->
+        <!-- ================================================================ -->
+        <record id="view_sn_purchase_price_adjust_list" model="ir.ui.view">
+            <field name="name">sn.purchase.price.adjust.list</field>
+            <field name="model">sn.purchase.price.adjust</field>
+            <field name="arch" type="xml">
+                <list string="Purchase Price Adjustments">
+                    <field name="name"/>
+                    <field name="description"/>
+                    <field name="date"/>
+                    <field name="line_count"/>
+                    <field name="state" widget="badge"
+                           decoration-info="state == 'draft'"
+                           decoration-success="state == 'effective'"/>
+                    <field name="company_id" groups="base.group_multi_company"
+                           optional="show"/>
+                    <field name="kingdee_sync_state" widget="badge"
+                           decoration-success="kingdee_sync_state == 'audited'"
+                           decoration-danger="kingdee_sync_state == 'error'"
+                           optional="show"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_sn_purchase_price_adjust_form" model="ir.ui.view">
+            <field name="name">sn.purchase.price.adjust.form</field>
+            <field name="model">sn.purchase.price.adjust</field>
+            <field name="arch" type="xml">
+                <form string="Purchase Price Adjustment">
+                    <header>
+                        <button name="action_apply" type="object"
+                                string="Apply Prices" class="btn-primary"
+                                invisible="state == 'effective'"/>
+                        <button name="action_kingdee_push" type="object"
+                                string="Push to Kingdee"
+                                invisible="state != 'effective' or kingdee_sync_state == 'audited'"/>
+                        <button name="action_kingdee_pull" type="object"
+                                string="Refresh from Kingdee"
+                                invisible="kingdee_sync_state == 'not_synced'"/>
+                        <button name="action_reset_draft" type="object"
+                                string="Reset to Draft"
+                                invisible="state == 'effective'"/>
+                        <field name="state" widget="statusbar"
+                               statusbar_visible="draft,effective"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="name" readonly="1"/>
+                            </h1>
+                            <h2>
+                                <field name="description"
+                                       placeholder="e.g. Steel price increase of March"/>
+                            </h2>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="date"/>
+                                <field name="reason"/>
+                                <field name="company_id"
+                                       groups="base.group_multi_company"/>
+                            </group>
+                            <group>
+                                <field name="kingdee_number" readonly="1"
+                                       invisible="not kingdee_number"/>
+                                <field name="is_effective"/>
+                                <field name="effective_at" invisible="not effective_at"/>
+                                <field name="kingdee_sync_message" invisible="not kingdee_sync_message"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Prices" name="prices">
+                                <field name="line_ids" readonly="state == 'effective'">
+                                    <list editable="bottom">
+                                        <field name="price_list_id"/>
+                                        <field name="product_tmpl_id"/>
+                                        <field name="product_uom_id"
+                                               groups="uom.group_uom"/>
+                                        <field name="adjust_type"/>
+                                        <field name="from_qty" optional="hide"/>
+                                        <field name="before_price"/>
+                                        <field name="after_price"/>
+                                        <field name="adjust_range"/>
+                                        <field name="before_tax_price" optional="hide"/>
+                                        <field name="after_tax_price"/>
+                                        <field name="before_tax_rate" optional="hide"/>
+                                        <field name="after_tax_rate"/>
+                                        <field name="date_start"/>
+                                        <field name="date_end"/>
+                                        <field name="currency_id"
+                                               column_invisible="1"/>
+                                        <field name="note" optional="hide"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Note" name="note">
+                                <field name="note"
+                                       placeholder="Why the prices change"/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_sn_purchase_price_adjust_search" model="ir.ui.view">
+            <field name="name">sn.purchase.price.adjust.search</field>
+            <field name="model">sn.purchase.price.adjust</field>
+            <field name="arch" type="xml">
+                <search string="Purchase Price Adjustments">
+                    <field name="name"/>
+                    <field name="description"/>
+                    <field name="line_ids" string="Product"
+                           filter_domain="[('line_ids.product_tmpl_id', 'ilike', self)]"/>
+                    <filter name="filter_draft" string="Draft"
+                            domain="[('state', '=', 'draft')]"/>
+                    <filter name="filter_effective" string="Effective"
+                            domain="[('state', '=', 'effective')]"/>
+                    <separator/>
+                    <filter name="filter_not_synced" string="Not in Kingdee"
+                            domain="[('kingdee_sync_state', 'in', ('not_synced', 'error'))]"/>
+                    <group>
+                        <filter name="group_reason" string="Reason"
+                                context="{'group_by': 'reason'}"/>
+                        <filter name="group_state" string="Status"
+                                context="{'group_by': 'state'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_sn_purchase_price_adjust" model="ir.actions.act_window">
+            <field name="name">Purchase Price Adjustments</field>
+            <field name="res_model">sn.purchase.price.adjust</field>
+            <field name="view_mode">list,form</field>
+            <field name="search_view_id" ref="view_sn_purchase_price_adjust_search"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Change the prices of a supplier
+                </p>
+                <p>
+                    A price only moves through an adjustment: name the price list and
+                    the new price, then apply it. The new price opens a version of the
+                    price and the previous one stops the same day.
+                </p>
+            </field>
+        </record>
+
+        <!-- ================================================================ -->
+        <!-- Menus: the buyer works in the Purchase application                -->
+        <!-- ================================================================ -->
+        <menuitem id="menu_sn_purchase_price_list"
+                  name="Purchase Price Lists"
+                  parent="purchase.menu_purchase_products"
+                  action="action_sn_purchase_price_list"
+                  sequence="25"
+                  groups="purchase.group_purchase_user"/>
+
+        <menuitem id="menu_sn_purchase_price_adjust"
+                  name="Purchase Price Adjustments"
+                  parent="purchase.menu_procurement_management"
+                  action="action_sn_purchase_price_adjust"
+                  sequence="12"
+                  groups="purchase.group_purchase_user"/>
+    </data>
+</odoo>

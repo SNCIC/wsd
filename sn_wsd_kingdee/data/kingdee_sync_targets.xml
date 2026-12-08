@@ -314,5 +314,39 @@
             <field name="model_id" ref="mes_core.model_mes_operation_template"/>
             <field name="form_id">ENG_Route</field>
         </record>
+
+        <!-- The purchase prices. A price list is the price file of one supplier, so
+             the account owns 1435 of them and the import is the way to get the
+             vendor prices into Odoo the first time; afterwards the lists are
+             maintained here and pushed back. An adjustment is the document that
+             moves a price: it is created here and sent to the account, never read
+             back (the 721 documents of the account are history, and replaying them
+             would apply prices that have already been superseded). -->
+        <record id="sync_target_price_list_in" model="sn.wsd.kingdee.sync.target">
+            <field name="name">Purchase Price Lists</field>
+            <field name="module">purchase</field>
+            <field name="direction">in</field>
+            <field name="sequence">10</field>
+            <field name="model_id" ref="sn_wsd_kingdee.model_sn_purchase_price_list"/>
+            <field name="form_id">PUR_PriceCategory</field>
+        </record>
+
+        <record id="sync_target_price_list_out" model="sn.wsd.kingdee.sync.target">
+            <field name="name">Purchase Price Lists</field>
+            <field name="module">purchase</field>
+            <field name="direction">out</field>
+            <field name="sequence">10</field>
+            <field name="model_id" ref="sn_wsd_kingdee.model_sn_purchase_price_list"/>
+            <field name="form_id">PUR_PriceCategory</field>
+        </record>
+
+        <record id="sync_target_price_adjust_out" model="sn.wsd.kingdee.sync.target">
+            <field name="name">Purchase Price Adjustments</field>
+            <field name="module">purchase</field>
+            <field name="direction">out</field>
+            <field name="sequence">20</field>
+            <field name="model_id" ref="sn_wsd_kingdee.model_sn_purchase_price_adjust"/>
+            <field name="form_id">PUR_PAT</field>
+        </record>
     </data>
 </odoo>

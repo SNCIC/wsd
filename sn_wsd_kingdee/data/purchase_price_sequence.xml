@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Numbers of the two purchase price documents created here.
+
+        The account numbers its own price lists with the ``CGJM`` series and its
+        adjustments with ``CGTJ``; a document created in Odoo therefore takes its own
+        prefix, so the two series never collide and a number says at a glance where
+        the document comes from.
+
+        noupdate: the numbering is configuration. An upgrade must not reset the
+        counter of a series already in use.
+    -->
+    <data noupdate="1">
+        <record id="seq_sn_purchase_price_list" model="ir.sequence">
+            <field name="name">Purchase Price List</field>
+            <field name="code">sn.purchase.price.list</field>
+            <field name="prefix">ODJM</field>
+            <field name="padding">6</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_sn_purchase_price_adjust" model="ir.sequence">
+            <field name="name">Purchase Price Adjustment</field>
+            <field name="code">sn.purchase.price.adjust</field>
+            <field name="prefix">ODTJ</field>
+            <field name="padding">6</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

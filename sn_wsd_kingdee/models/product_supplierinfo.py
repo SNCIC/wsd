@@ -103,3 +103,41 @@ class ProductSupplierinfo(models.Model):
         """Whether this row is part of a price list (and therefore synchronized)."""
         self.ensure_one()
         return bool(self.sn_price_list_id)
+
+    # ------------------------------------------------------------------
+    # Defaults taken from the price list
+    # ------------------------------------------------------------------
+    def _sn_price_list_defaults(self, values):
+        """Complete an entry with what its price list already knows.
+
+        An entry is created from the price list form, where the vendor, the currency
+        and the company are the ones of the list: asking for them again on every line
+        would be both tedious and a source of mismatches. A value given explicitly
+        always wins.
+        """
+        price_list_id = values.get("sn_price_list_id")
+        if not price_list_id:
+            return values
+        price_list = self.env["sn.purchase.price.list"].browse(price_list_id)
+        if not price_list:
+            return values
+        values.setdefault("partner_id", price_list.partner_id.id)
+        values.setdefault("currency_id", price_list.currency_id.id)
+        values.setdefault("company_id", price_list.company_id.id)
+        if not values.get("date_start"):
+            # A price the account cannot date is a price it cannot use: the account
+            # requires the start of the validity, and a version without one would be
+            # valid from the beginning of time here and rejected there.
+            values["date_start"] = fields.Date.context_today(self)
+        return values
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for values in vals_list:
+            self._sn_price_list_defaults(values)
+        return super().create(vals_list)
+
+    def write(self, values):
+        if values.get("sn_price_list_id"):
+            self._sn_price_list_defaults(values)
+        return super().write(values)

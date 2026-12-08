@@ -71,6 +71,14 @@ SYNC_METHODS = {
     # and the link is the operation the account plans there.
     ("in", "ENG_Route", "mes.operation.template"):
         "_kingdee_import_operation_workcenters",
+    # The purchase prices: a price list is the price file of a supplier, an
+    # adjustment is the document that moves a price inside it.
+    ("in", "PUR_PriceCategory", "sn.purchase.price.list"):
+        "_kingdee_import_price_lists",
+    ("out", "PUR_PriceCategory", "sn.purchase.price.list"):
+        "_kingdee_push_price_lists",
+    ("out", "PUR_PAT", "sn.purchase.price.adjust"):
+        "_kingdee_push_price_adjusts",
 }
 
 SYNC_DIRECTION_SELECTION = [

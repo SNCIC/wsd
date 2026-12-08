@@ -5455,3 +5455,730 @@ msgid "Settlement Methods"
 msgstr "结算方式"
 
 
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/purchase_price_adjust.py:0
+msgid "%(document)s cannot be pushed, these materials have no Kingdee number: %(materials)s."
+msgstr "%(document)s 无法推送，以下物料没有金蝶编码：%(materials)s。"
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/purchase_price_adjust.py:0
+msgid "%(document)s cannot be pushed, these price lists are not in Kingdee yet: %(lists)s."
+msgstr "%(document)s 无法推送，以下价目表尚未同步到金蝶：%(lists)s。"
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
+msgid "%(list)s cannot be pushed, these entries lack a product, a unit or a start date: %(lines)s."
+msgstr "%(list)s 无法推送，以下明细缺少物料、单位或生效日期：%(lines)s。"
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
+msgid "%(vendor)s has no Kingdee number: synchronize the supplier before pushing its price list."
+msgstr "%(vendor)s 没有金蝶编码：请先同步供应商，再推送其价目表。"
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
+msgid "%s has no Kingdee number: synchronize the currencies first."
+msgstr "%s 没有金蝶编码：请先同步币别。"
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
+msgid "%s has no Kingdee number: synchronize the materials first."
+msgstr "%s 没有金蝶编码：请先同步物料。"
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
+msgid "%s has no entry to push."
+msgstr "%s 没有可推送的明细。"
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/purchase_price_adjust.py:0
+msgid "%s has no price to adjust."
+msgstr "%s 没有可调价的明细。"
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/purchase_price_adjust.py:0
+msgid "%s is already effective."
+msgstr "%s 已经生效。"
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/purchase_price_adjust.py:0
+msgid "%s is effective: its prices are in the price lists and cannot be withdrawn by resetting the status."
+msgstr "%s 已生效：价格已写入价目表，不能通过重置状态撤回。"
+#. module: sn_wsd_kingdee
+#: model_terms:ir.actions.act_window,help:sn_wsd_kingdee.action_sn_purchase_price_list
+msgid ""
+"A price list is the price file of one supplier. Its entries are\n"
+"                    vendor prices, so a purchase order takes its unit price from them\n"
+"                    without any further setup."
+msgstr "价目表是一个供应商的价格档案。其明细就是供应商价格，采购订单会直接从中取单价，无需其他设置。"
+#. module: sn_wsd_kingdee
+#: model_terms:ir.actions.act_window,help:sn_wsd_kingdee.action_sn_purchase_price_adjust
+msgid ""
+"A price only moves through an adjustment: name the price list and\n"
+"                    the new price, then apply it. The new price opens a version of the\n"
+"                    price and the previous one stops the same day."
+msgstr "价格只能通过调价单变动：选择价目表与新价格后生效。新价格会开启一个价格版本，原版本在同一天失效。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__message_needaction
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__message_needaction
+msgid "Action Needed"
+msgstr "待处理"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__activity_ids
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__activity_ids
+msgid "Activities"
+msgstr "活动"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__activity_exception_decoration
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "活动异常标示"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__activity_state
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__activity_state
+msgid "Activity State"
+msgstr "活动状态"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__activity_type_icon
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "活动类型图标"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_adjust_line__adjust_type__a
+msgid "Add"
+msgstr "添加"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__adjust_type
+msgid "Add a new price (the price becomes valid from the date of the line and the previous one ends that day), modify the price in force (the version is rewritten, dates included, as the account does), or delete it."
+msgstr "新增价格（新价格从明细日期起生效，原价格当日失效）、修改现行价格（按金蝶的做法连日期一起改写该版本）或删除价格。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__adjust_id
+msgid "Adjustment"
+msgstr "调整"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__reason
+msgid "Adjustment Reason"
+msgstr "调价原因"
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_form
+msgid "All Entries"
+msgstr "全部明细"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__effective_at
+msgid "Applied At"
+msgstr "生效时间"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__price_object
+msgid "Applies To"
+msgstr "价目表对象"
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_adjust_form
+msgid "Apply Prices"
+msgstr "生效"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__message_attachment_count
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__message_attachment_count
+msgid "Attachment Count"
+msgstr "附件数量"
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_form
+msgid "Audit in Kingdee"
+msgstr "在金蝶审核"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_list__price_object__a
+msgid "By Material"
+msgstr "按物料"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_list__price_object__c
+msgid "By Material Group"
+msgstr "按物料分组"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__adjust_type
+msgid "Change"
+msgstr "找零"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__adjust_range
+msgid "Change (%)"
+msgstr "调价幅度(%)"
+#. module: sn_wsd_kingdee
+#: model_terms:ir.actions.act_window,help:sn_wsd_kingdee.action_sn_purchase_price_adjust
+msgid "Change the prices of a supplier"
+msgstr "调整供应商的价格"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__currency_id
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__currency_id
+msgid "Currency of every price of the list (FCurrencyID)."
+msgstr "价目表所有价格的币别（FCurrencyID）。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust__date
+msgid "Date of the document (FDate)."
+msgstr "单据日期（FDate）。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_adjust_line__adjust_type__d
+msgid "Delete"
+msgstr "删除"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust__note
+msgid "Description of the document (FDescription)."
+msgstr "单据描述（FDescription）。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust__name
+msgid "Document number of the adjustment (FBillNo). It is the identity of the document in the account."
+msgstr "调价单的单据编号（FBillNo），是单据在金蝶中的标识。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_adjust__state__draft
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_adjust_search
+msgid "Draft"
+msgstr "草稿"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_adjust__state__effective
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_adjust_search
+msgid "Effective"
+msgstr "已生效"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__is_effective
+msgid "Effective in Kingdee"
+msgstr "金蝶已生效"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__date_end
+msgid "End of the validity of the new price (FExpiryDate). Empty means the price never expires."
+msgstr "新价格的失效日期（FExpiryDate）。留空表示长期有效。"
+#. module: sn_wsd_kingdee
+#: model:ir.actions.act_window,name:sn_wsd_kingdee.action_sn_purchase_price_list_entry
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__line_ids
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_form
+msgid "Entries"
+msgstr "分录"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__line_count
+msgid "Entry Count"
+msgstr "参赛人数"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_supplierinfo__sn_note
+msgid "Entry Note"
+msgstr "明细备注"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__message_follower_ids
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__message_follower_ids
+msgid "Followers"
+msgstr "关注者"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__message_partner_ids
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "关注者（合作伙伴）"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust__activity_type_icon
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Font Awesome图标，例如：fa-tasks"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__from_qty
+msgid "From Quantity"
+msgstr "从数量"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__has_message
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__has_message
+msgid "Has Message"
+msgstr "有消息"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_supplierinfo__sn_up_price
+msgid "Highest price accepted for this material (FUpPrice). 0 means none."
+msgstr "该物料允许的最高价格（FUpPrice），0 表示不限制。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__activity_exception_icon
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__activity_exception_icon
+msgid "Icon"
+msgstr "图标"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust__activity_exception_icon
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "指示异常活动的图标。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust__message_needaction
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "如果勾选此项，则需要查看新消息。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust__message_has_error
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust__message_has_sms_error
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__message_has_error
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "如果勾选此项， 某些消息将出现发送错误。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__message_is_follower
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__message_is_follower
+msgid "Is Follower"
+msgstr "是关注者"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__price_type
+msgid "Kind of price the list holds (FPriceType)."
+msgstr "价目表的价格类型（FPriceType）。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__from_qty
+msgid "Lower bound of the quantity range the price applies to (FFROMQTY)."
+msgstr "该价格适用数量段的下限（FFROMQTY）。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_supplierinfo__sn_down_price
+msgid "Lowest price accepted for this material (FDownPrice). 0 means none."
+msgstr "该物料允许的最低价格（FDownPrice），0 表示不限制。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__message_has_error
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__message_has_error
+msgid "Message Delivery error"
+msgstr "消息发送错误"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__message_ids
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__message_ids
+msgid "Messages"
+msgstr "消息"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_adjust_line__adjust_type__b
+msgid "Modify"
+msgstr "修改"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_supplierinfo__sn_price_coefficient
+msgid "Multiplier the account applies to the price (FPriceCoefficient)."
+msgstr "金蝶对价格应用的系数（FPriceCoefficient）。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__my_activity_date_deadline
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "我的活动截止时间"
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_search
+msgid "My Company"
+msgstr "我的公司"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__description
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__name
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_pay_condition__name
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_settle_type__name
+msgid "Name"
+msgstr "名称"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust__description
+msgid "Name of the adjustment in the account (FName): what the change is about."
+msgstr "调价单在金蝶中的名称（FName），说明本次调价的内容。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__name
+msgid "Name of the price list in the account (FName)."
+msgstr "价目表在金蝶中的名称（FName）。"
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/purchase_price_adjust.py:0
+msgid "New"
+msgstr "新建"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_adjust__reason__tjyy02_sys
+msgid "New Product Price Inquiry"
+msgstr "新品询价"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__activity_date_deadline
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "下一活动截止日期"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__activity_summary
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__activity_summary
+msgid "Next Activity Summary"
+msgstr "下一活动摘要"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__activity_type_id
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__activity_type_id
+msgid "Next Activity Type"
+msgstr "下一活动类型"
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_adjust_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_search
+msgid "Not in Kingdee"
+msgstr "未同步金蝶"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__note
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__note
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__note
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_adjust_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_form
+msgid "Note"
+msgstr "备注"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_supplierinfo__sn_note
+msgid "Note of the entry (FNote)."
+msgstr "明细备注（FNote）。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__note
+msgid "Note of the line (FNote)."
+msgstr "明细行备注（FNote）。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__note
+msgid "Note of the list (FDescription)."
+msgstr "价目表备注（FDescription）。"
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_form
+msgid "Note of the price list"
+msgstr "价目表备注"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__name
+msgid "Number"
+msgstr "数量"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__message_needaction_counter
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__message_needaction_counter
+msgid "Number of Actions"
+msgstr "操作数量"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__message_has_error_counter
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__message_has_error_counter
+msgid "Number of errors"
+msgstr "错误数量"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust__message_needaction_counter
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "需要采取行动的消息数量"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust__message_has_error_counter
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "发送错误的消息的数量"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_list__price_type__6
+msgid "Operation Cooperation"
+msgstr "工序协作"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__adjust_range
+msgid "Percentage of the change, computed from the two prices."
+msgstr "调价幅度，由调前与调后价格计算。"
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/purchase_price_adjust.py:0
+msgid "Preview push to Kingdee: %s adjustment(s) to send."
+msgstr "预览推送金蝶：待发送 %s 张调价单。"
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
+msgid "Preview push to Kingdee: %s price list(s) to send."
+msgstr "预览推送金蝶：待发送 %s 张价目表。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__after_price
+msgid "Price After"
+msgstr "调后单价"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__before_price
+msgid "Price Before"
+msgstr "调前单价"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_supplierinfo__sn_up_price
+msgid "Price Ceiling"
+msgstr "价格上限"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_supplierinfo__sn_price_coefficient
+msgid "Price Coefficient"
+msgstr "价格系数"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__line_count
+msgid "Price Count"
+msgstr "价格行数"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_supplierinfo__sn_down_price
+msgid "Price Floor"
+msgstr "价格下限"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_supplierinfo__sn_price_list_id
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__price_list_id
+msgid "Price List"
+msgstr "价目表"
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_entry_list
+msgid "Price List Entries"
+msgstr "价目表明细"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__price_type
+msgid "Price Type"
+msgstr "价格类型"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__price_list_id
+msgid "Price list the price belongs to (FPriceListId)."
+msgstr "价格所属的价目表（FPriceListId）。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__line_ids
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_adjust_form
+msgid "Prices"
+msgstr "价格"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__is_included_tax
+msgid "Prices Include Tax"
+msgstr "价格含税"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__product_uom_id
+msgid "Pricing unit of the price (FUnitID)."
+msgstr "价格的计价单位（FUnitID）。"
+#. module: sn_wsd_kingdee
+#: model:ir.model,name:sn_wsd_kingdee.model_sn_purchase_price_adjust
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_adjust_form
+msgid "Purchase Price Adjustment"
+msgstr "采购调价表"
+#. module: sn_wsd_kingdee
+#: model:ir.model,name:sn_wsd_kingdee.model_sn_purchase_price_adjust_line
+msgid "Purchase Price Adjustment Line"
+msgstr "采购调价表明细"
+#. module: sn_wsd_kingdee
+#: model:ir.actions.act_window,name:sn_wsd_kingdee.action_sn_purchase_price_adjust
+#: model:ir.ui.menu,name:sn_wsd_kingdee.menu_sn_purchase_price_adjust
+#: model:sn.wsd.kingdee.sync.target,name:sn_wsd_kingdee.sync_target_price_adjust_out
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_adjust_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_adjust_search
+msgid "Purchase Price Adjustments"
+msgstr "采购调价表"
+#. module: sn_wsd_kingdee
+#: model:ir.model,name:sn_wsd_kingdee.model_sn_purchase_price_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_form
+msgid "Purchase Price List"
+msgstr "采购价目表"
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
+#: model:ir.actions.act_window,name:sn_wsd_kingdee.action_sn_purchase_price_list
+#: model:ir.ui.menu,name:sn_wsd_kingdee.menu_sn_purchase_price_list
+#: model:sn.wsd.kingdee.sync.target,name:sn_wsd_kingdee.sync_target_price_list_in
+#: model:sn.wsd.kingdee.sync.target,name:sn_wsd_kingdee.sync_target_price_list_out
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_search
+msgid "Purchase Price Lists"
+msgstr "采购价目表"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_supplierinfo__sn_price_list_id
+msgid "Purchase price list this vendor price belongs to. Empty for a vendor price maintained by hand on the product: only the rows of a price list are synchronized with Kingdee."
+msgstr "该供应商价格所属的采购价目表。在产品上手工维护的供应商价格此字段为空：只有价目表的明细会与金蝶同步。"
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/purchase_price_adjust.py:0
+msgid "Push to Kingdee: every adjustment is already in sync."
+msgstr "推送金蝶：所有调价单均已同步。"
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
+msgid "Push to Kingdee: every price list is already in sync."
+msgstr "推送金蝶：所有价目表均已同步。"
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/purchase_price_adjust.py:0
+msgid "Pushed to Kingdee and made effective."
+msgstr "已推送金蝶并生效。"
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_adjust_search
+msgid "Reason"
+msgstr "原因"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust__reason
+msgid "Reason of the change (FPaReason), from the list the account publishes."
+msgstr "调价原因（FPaReason），取自金蝶发布的选项。"
+#. module: sn_wsd_kingdee
+#: model_terms:ir.actions.act_window,help:sn_wsd_kingdee.action_sn_purchase_price_list
+msgid "Record the prices a supplier quotes for its materials"
+msgstr "记录供应商对其物料的报价"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_adjust__reason__tjyy01_sys
+msgid "Regular Price Inquiry"
+msgstr "定期询价"
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_adjust_form
+msgid "Reset to Draft"
+msgstr "重置为草稿"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__activity_user_id
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__activity_user_id
+msgid "Responsible User"
+msgstr "责任用户"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__message_has_sms_error
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "短信发送错误"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__date_start
+msgid "Start of the validity of the new price (FEffectiveDate)."
+msgstr "新价格的生效日期（FEffectiveDate）。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust__activity_state
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"基于活动的状态\n"
+"逾期：超出到期日期\n"
+"今天：活动日期是今天\n"
+"计划：未来活动。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_list__price_type__3
+msgid "Subcontracting"
+msgstr "外包"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_list__price_type__5
+msgid "Subcontracting Operation"
+msgstr "工序委外"
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
+msgid "Supplier %s is not in Odoo: synchronize the suppliers before their price lists."
+msgstr "供应商 %s 不在 Odoo 中：请先同步供应商，再同步其价目表。"
+#. module: sn_wsd_kingdee
+#: model:ir.model,name:sn_wsd_kingdee.model_product_supplierinfo
+msgid "Supplier Pricelist"
+msgstr "供应商价格表"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__partner_id
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__partner_id
+msgid "Supplier this price file belongs to (FSupplierID)."
+msgstr "该价格档案所属的供应商（FSupplierID）。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__after_tax_price
+msgid "Tax Included After"
+msgstr "调后含税单价"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__before_tax_price
+msgid "Tax Included Before"
+msgstr "调前含税单价"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_supplierinfo__sn_tax_price
+msgid "Tax Included Price"
+msgstr "含税单价"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__is_price_exclude_tax
+msgid "Tax Outside Price"
+msgstr "价外税"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_supplierinfo__sn_tax_rate
+msgid "Tax Rate (%)"
+msgstr "税率(%)"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__after_tax_rate
+msgid "Tax Rate After (%)"
+msgstr "调后税率(%)"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__before_tax_rate
+msgid "Tax Rate Before (%)"
+msgstr "调前税率(%)"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__after_tax_price
+msgid "Tax included price after the change (FAfterTaxPrice)."
+msgstr "调价后的含税单价（FAfterTaxPrice）。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__before_tax_price
+msgid "Tax included price before the change (FBeforeTaxPrice)."
+msgstr "调价前的含税单价（FBeforeTaxPrice）。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__after_tax_rate
+msgid "Tax rate after the change (FAfterTaxRate)."
+msgstr "调价后的税率（FAfterTaxRate）。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__before_tax_rate
+msgid "Tax rate before the change (FBeforeTaxRate)."
+msgstr "调价前的税率（FBeforeTaxRate）。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_supplierinfo__sn_tax_rate
+msgid "Tax rate of the price, in percent (FTaxRate)."
+msgstr "价格的税率，百分比（FTaxRate）。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_adjust__reason__tjyy03_sys
+msgid "Temporary Price Inquiry"
+msgstr "临时询价"
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/product_supplierinfo.py:0
+msgid "The entry of %(product)s belongs to the price list of %(list_vendor)s and cannot name %(vendor)s."
+msgstr "%(product)s 的明细属于 %(list_vendor)s 的价目表，不能指定 %(vendor)s。"
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/purchase_price_adjust.py:0
+msgid "The prices were applied. The Kingdee integration is not configured, so nothing was pushed."
+msgstr "价格已生效。金蝶集成未配置，未执行推送。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_supplierinfo__sn_to_qty
+msgid "To Quantity"
+msgstr "至数量"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust__activity_exception_decoration
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "记录中异常活动的类型。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__product_uom_id
+msgid "Unit"
+msgstr "单元"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__after_price
+msgid "Unit price the price list holds after the change (FAfterPrice)."
+msgstr "调价后价目表持有的单价（FAfterPrice）。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__before_price
+msgid "Unit price the price list holds before the change (FBeforePrice)."
+msgstr "调价前价目表持有的单价（FBeforePrice）。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_supplierinfo__sn_tax_price
+msgid "Unit price with its tax, as the account keeps it (FTaxPrice). The price Odoo reads stays the tax excluded one."
+msgstr "金蝶保存的含税单价（FTaxPrice）。Odoo 取价仍使用不含税单价。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_supplierinfo__sn_to_qty
+msgid "Upper bound of the quantity range of this price (FToQty). 0 means the price applies from the minimum quantity upwards, which is what Odoo itself reads."
+msgstr "该价格数量段的上限（FToQty）。0 表示从最小数量起适用，与 Odoo 自身的取价规则一致。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_list__price_type__4
+msgid "VMI"
+msgstr "VMI"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__date_start
+msgid "Valid From"
+msgstr "生效日期"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__date_end
+msgid "Valid To"
+msgstr "失效日期"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__partner_id
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__partner_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_search
+msgid "Vendor"
+msgstr "供应商"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__line_ids
+msgid "Vendor prices of the list. They are the rows the purchase flow reads, so a price list entry and a vendor price are the same record."
+msgstr "价目表的供应商价格。采购取价读取的就是这些行，因此价目表明细与供应商价格是同一条记录。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__website_message_ids
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__website_message_ids
+msgid "Website Messages"
+msgstr "网站消息"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust__website_message_ids
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__website_message_ids
+msgid "Website communication history"
+msgstr "网站沟通记录"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust__effective_at
+msgid "When the new prices were written into the price lists here."
+msgstr "新价格写入本库价目表的时间。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_supplierinfo__sn_disabled
+msgid "Whether the account holds this entry as disabled (FDisableStatus). A disabled entry still prices nothing: its end date is what stops it."
+msgstr "金蝶是否将该明细设为禁用（FDisableStatus）。禁用明细不再参与取价，真正使其失效的是失效日期。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust__is_effective
+msgid "Whether the account made the adjustment effective (FEffectiveStatus)."
+msgstr "金蝶是否已使该调价单生效（FEffectiveStatus）。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__is_included_tax
+msgid "Whether the account reads the prices of the list as tax included (FIsIncludedTax). Informative: an Odoo vendor price is always tax excluded and the entry keeps the taxed figure beside it."
+msgstr "金蝶是否按含税读取该价目表的价格（FIsIncludedTax）。仅作记录：Odoo 的供应商价格始终为不含税，含税金额另存在明细上。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__price_object
+msgid "Whether the entries name materials or material groups (FPriceObject)."
+msgstr "明细指向物料还是物料分组（FPriceObject）。"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__is_price_exclude_tax
+msgid "Whether the tax is added outside the price (FIsPriceExcludeTax)."
+msgstr "税额是否在价格之外另计（FIsPriceExcludeTax）。"
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_adjust_form
+msgid "Why the prices change"
+msgstr "调价说明"
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_form
+msgid "e.g. Prices of the supplier"
+msgstr "例如：某供应商的报价"
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_adjust_form
+msgid "e.g. Steel price increase of March"
+msgstr "例如：3 月钢材涨价"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/purchase_price_adjust.py:0
+msgid "%(documents)s is effective: its prices are in the price lists. Correct them with another adjustment instead of deleting the document."
+msgstr "%(documents)s 已生效：价格已写入价目表。请用另一张调价单更正，不要删除该单据。"
