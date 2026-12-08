@@ -91,6 +91,8 @@ kingdee_last_sync_at / kingdee_sync_message / kingdee_log_ids` 状态字段、
 | 10 | 密钥易外泄（明文入库、日志、终端） | 不进日志；终端输出只报长度；泄露后轮换 |
 | 11 | **平台版元数据 ≠ 账套元数据**：`metadata/{formId}.json` 是开放平台**登记版**。实测 `BD_Customer` 平台版只标 3 项必录，账套版**另外**标了 `FSELLER`/`FSALDEPTID`/`FTTel` | **查主索引 `fields_master.csv`（账套优先），不要只读平台版树** —— `tools/probe_form.py` 默认已改读主索引。再按第 6 步用真实 `Save` 确认「必录 ≠ 可写」，并把账套的额外要求写进 `_kingdee_check_ready()` |
 | 12 | **业务规则不在元数据里**：本账套的客户**必须先提交（Submit）再审核（Audit）**，销售部门还必须是**销售类**部门（如 `ZN0801` 销售一部，`ZN01` 总经办会被当成未填） | 第 4 步顺便读几条已有单据的真实取值；第 7 步按完整生命周期（Save→Submit→Audit→Un-audit→Delete）走一遍 |
+| 13 | **本库「录价含税」**：`res.company.account_price_include = tax_included`（两家公司都是），`purchase/sale order line.price_unit` 已经是含税价；金蝶 `FPrice` 是**不含税单价**。按不含税发给 `FPrice` 再 `×(1+税率)` 算 `FTaxPrice`，税就被算了两遍 —— 实测 P00270：落成单价 2.10、含税单价 2.373、税额 13.65（应为 12.08），`AllAmountExceptDisCount` 118.65、`BillAllAmount_LC` 106.57 与 105 自相矛盾 | 单价一律由金额反推：`FPrice = price_subtotal / 数量`、`FTaxPrice = price_total / 数量`（`kingdee_bill_mixin._kd_line_unit_prices()`）；回读用 `_kingdee_bill_amounts()` 比对金额 |
+| 14 | **创建人/修改人/审核人取自 WebAPI 登录用户**。Save 只认 `"FCreatorId": {"FUserId": "<内码>"}`（传账号名会静默回落成登录用户）；修改人、审核人接口**没有**覆盖参数，由 Audit 的会话用户写入；本账套多数用户 `FUserAccount` 为空，无法「按人登录」 | 创建人用 `res.users.kingdee_user_id`（内码，用户表单 Kingdee 页签，`Kingdee: Map Users` 自动预填）；经办人用员工类字段承载（采购员 `FPurchaserId`、仓管员 `FStockerId`、销售员 `FSalerId`）；审核人要真实人需金蝶 BOS 操作插件改 `context.UserId`，或给本人开金蝶登录账号后按人建会话 |
 
 ## 5. 重构时的 payload 回归（工具化做法）
 
@@ -174,6 +176,17 @@ PY
 
 **数量字段不可猜**：`FRealQty`（实收/实发）、`FQty`、`FRMREALQTY`（实退）、`FActualQty`（实发）分属
 不同对象，传错字段金蝶照样返回成功但**不记账**。统一在 `kingdee_bill_mixin.QTY_FIELDS` 里维护。
+
+**单价必须由金额反推**：本库两家公司都是「录价含税」，订单行的 `price_unit` 就是含税价，而金蝶
+`FPrice` 是不含税单价、`FTaxPrice` 是含税单价。两个值都取订单行已算好的金额 ——
+`kingdee_bill_mixin._kd_line_unit_prices()`（`price_subtotal / 数量` 与 `price_total / 数量`）——
+**不要**再乘税率，否则税算两遍（见坑 13 的 P00270 实测）。回读时
+`_kingdee_bill_amounts()` / `_kingdee_readback_amounts()` 会比对金蝶持有的金额，差异超过 0.01
+写入 `kingdee_sync_message` 并在单据上留言，避免「推送成功但金额已错」再次静默通过。
+
+**单据上的人**：创建人由 `res.users.kingdee_user_id`（金蝶 `FUserID` 内码）随 Save 报文发送
+（`FCreatorId`），未映射则不发；经办人用员工类字段（采购员 `FPurchaserId`、仓管员 `FStockerId`、
+销售员 `FSalerId`）。修改人与审核人由调用会话决定，接口无法指定（见坑 14）。
 
 **三种情形会给出明确报错而不是静默失败**：单据类型未配置、生产类单据引用的 `PRD_MO` 尚未推送
 （`FMoBillNo` 必须是金蝶单号）、其他出入库没有业务类型映射（`F_QNBG_Combo` / `FBizType` 均必录）。

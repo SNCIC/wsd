@@ -15,7 +15,11 @@ entities of the object are used as the account expects them:
     pricing and stock unit), the tax rate and the amount.
 
 The tax rate is computed from the taxes of the Odoo line, so an account that books
-the purchase tax from the line rate gets the same figure as the order.
+the purchase tax from the line rate gets the same figure as the order. The prices,
+however, are read from the amounts of the line and not from its unit price: this
+database records its purchase prices **tax included**, so ``price_unit`` already
+carries the tax and sending it as the tax excluded price of the account books the
+tax twice (the P00270 case, see docs/kingdee-接入SOP.md).
 """
 
 from odoo import _, models
@@ -38,6 +42,28 @@ class PurchaseOrder(models.Model):
         amount = sum(self.order_line.mapped("price_subtotal"))
         return quantity, amount
 
+    def _kingdee_bill_amounts(self):
+        """Amount without tax and amount with tax of the whole order."""
+        self.ensure_one()
+        return (
+            sum(self.order_line.mapped("price_subtotal")),
+            sum(self.order_line.mapped("price_total")),
+        )
+
+    def _kingdee_readback_amounts(self, data):
+        """Amounts the account holds on the lines of the order.
+
+        ``Amount`` is the amount without tax and ``AllAmount`` the amount with tax,
+        the two figures the push writes on every line.
+        """
+        entries = data.get("POOrderEntry") or data.get("FPOOrderEntry") or []
+        if not entries:
+            return None, None
+        return (
+            sum(entry.get("Amount") or 0.0 for entry in entries),
+            sum(entry.get("AllAmount") or 0.0 for entry in entries),
+        )
+
     def _kingdee_tax_rate(self, line):
         """Tax rate in percent of an order line (0 when it carries no tax)."""
         rate = 0.0
@@ -52,6 +78,10 @@ class PurchaseOrder(models.Model):
         self._kd_put(header, "FPurchaseOrgId", self._kd_ref(self._kd_org("create")))
         self._kd_put(header, "FBillTypeID", self._kd_ref(map_row.bill_type_number))
         self._kd_put(header, "FBusinessType", (map_row.business_type or "").strip())
+        # The buyer of the order, as the account staffs it: an employee (BD_Empinfo),
+        # not a user, so an operator who has no Kingdee login still lands on the bill.
+        self._kd_put(header, "FPurchaserId", self._kd_ref(
+            self._kd_employee_number(getattr(self.user_id, "employee_id", False))))
         self._kd_put(header, "FSupplierId", self._kd_ref(
             self._kd_partner_number(self.partner_id, "supplier")))
         header["FPOOrderFinance"] = {
@@ -73,11 +103,12 @@ class PurchaseOrder(models.Model):
             self._kd_put(entry, "FBaseUnitId", self._kd_ref(
                 self._kd_uom_number(line.product_id.uom_id)))
             self._kd_put(entry, "FEntrySettleOrgId", self._kd_ref(self._kd_org("create")))
-            entry["FPrice"] = line.price_unit
+            price, tax_price = self._kd_line_unit_prices(line, line.product_qty)
+            entry["FPrice"] = price
             rate = self._kingdee_tax_rate(line)
             if rate:
                 entry["FEntryTaxRate"] = rate
-                entry["FTaxPrice"] = round(line.price_unit * (1 + rate / 100.0), 6)
+                entry["FTaxPrice"] = tax_price
             entry["FEntryAmount"] = line.price_subtotal
             entry["FAllAmount"] = line.price_total
             self._kd_put(entry, "FDeliveryDate", self._kd_date(

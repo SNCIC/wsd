@@ -13,6 +13,7 @@ from . import product_category
 from . import account_payment_term
 from . import res_partner
 from . import res_currency
+from . import res_users
 from . import hr_department
 from . import uom_uom
 from . import stock_location

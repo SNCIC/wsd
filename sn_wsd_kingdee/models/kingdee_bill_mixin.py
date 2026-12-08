@@ -306,9 +306,64 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         """Text carrying the Odoo document in the Kingdee note field."""
         return "Odoo %s %s" % (self._name, self.name or self.id)
 
+    def _kd_line_unit_prices(self, line, quantity):
+        """Unit prices of an order line, the way the account reads them.
+
+        ``FPrice`` is a price **without** tax and ``FTaxPrice`` the same price with
+        its tax. Both are taken from the amounts Odoo already computed for the line
+        instead of being derived from the tax rate: this database records its prices
+        tax included (``res.company.account_price_include``), so ``line.price_unit``
+        already is a taxed price and multiplying it by the rate again books the tax
+        twice. A document pushed that way holds a price, a tax amount and a total
+        that contradict each other (see the P00270 correction in the SOP).
+        """
+        if not quantity:
+            return 0.0, 0.0
+        return (
+            round(line.price_subtotal / quantity, 6),
+            round(line.price_total / quantity, 6),
+        )
+
     def _kingdee_bill_qty_amount(self):
         """Quantity and amount a read-back is compared with."""
         return 0.0, 0.0
+
+    def _kingdee_bill_amounts(self):
+        """``(amount, total)`` of the document, for the read-back comparison.
+
+        Left to ``(None, None)`` by the kinds of document that carry no amount: a
+        transfer compares its quantity only.
+        """
+        return None, None
+
+    def _kingdee_readback_amounts(self, data):
+        """Same two amounts, as read back from a document of the account."""
+        return None, None
+
+    def _kingdee_amount_difference(self, data):
+        """Message describing amounts the account does not hold as they were sent.
+
+        The read-back of a document used to rewrite the values of the Odoo document
+        without comparing anything, so a wrong unit price travelled unnoticed. An
+        amount the account recomputed from a price of its own (a taxed price sent as
+        a tax excluded one, for instance) is reported here instead.
+        """
+        expected = self._kingdee_bill_amounts()
+        read = self._kingdee_readback_amounts(data)
+        if None in expected or None in read:
+            return ""
+        if abs(read[0] - expected[0]) <= 0.01 and abs(read[1] - expected[1]) <= 0.01:
+            return ""
+        return _(
+            "The amounts read back from Kingdee differ from the document: sent "
+            "%(expected)s + tax = %(expected_total)s, Kingdee holds %(read)s + tax = "
+            "%(read_total)s."
+        ) % {
+            "expected": round(expected[0], 2),
+            "expected_total": round(expected[1], 2),
+            "read": round(read[0], 2),
+            "read_total": round(read[1], 2),
+        }
 
     # ------------------------------------------------------------------
     # Payload
@@ -331,6 +386,22 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         """``Save`` model of the document, for the shared save action."""
         return self._kingdee_bill_payload(client)
 
+    def _kd_creator_ref(self):
+        """``FCreatorId`` of the document: the Kingdee user of its Odoo creator.
+
+        A document saved through the WebAPI is created by the user the session logs
+        in with, which names the integration account on every bill. The account
+        accepts the creator by **internal id** (``FUserId``): given an account name
+        it falls back to the session user without saying so. A creator that is not
+        mapped therefore leaves the field out rather than naming the wrong person.
+
+        The mapper is ``res.users.kingdee_user_id``; the modifier and the approver of
+        a document are not settable that way, they follow the session (see the SOP).
+        """
+        self.ensure_one()
+        user_id = (getattr(self.create_uid, "kingdee_user_id", "") or "").strip()
+        return {"FUserId": user_id} if user_id else False
+
     def _kingdee_bill_payload(self, client=None):
         """``Save`` model of the document: header fields flat, entities nested."""
         self.ensure_one()
@@ -344,6 +415,7 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             self._kd_put(payload, note_field, self._kd_note_text())
         for key, value in (map_row.fixed_values or {}).items():
             payload.setdefault(key, value)
+        self._kd_put(payload, "FCreatorId", self._kd_creator_ref())
         return payload
 
     def _kingdee_bill_required_settings(self):
@@ -514,6 +586,13 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         }
         if status == "C":
             values["kingdee_sync_state"] = "audited"
+        difference = self._kingdee_amount_difference(data)
+        if difference:
+            values["kingdee_sync_message"] = _(
+                "Read back from Kingdee: %(number)s, status %(status)s. "
+                "%(difference)s",
+            ) % {"number": read_number, "status": status, "difference": difference}
+            self._kingdee_post_message(values["kingdee_sync_message"], error=True)
         qty, amount = self._kingdee_bill_qty_amount()
         if qty or amount:
             values["kingdee_pushed_qty"] = qty

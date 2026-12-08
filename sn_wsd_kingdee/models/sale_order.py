@@ -85,11 +85,12 @@ class SaleOrder(models.Model):
                          self._kd_datetime(self._kingdee_delivery_date(line)))
             entry["FReserveType"] = "1"
             entry["FOUTLMTUNIT"] = "SAL"
-            entry["FPrice"] = line.price_unit
+            price, tax_price = self._kd_line_unit_prices(line, line.product_uom_qty)
+            entry["FPrice"] = price
             rate = self._kingdee_tax_rate(line)
             if rate:
                 entry["FEntryTaxRate"] = rate
-                entry["FTaxPrice"] = round(line.price_unit * (1 + rate / 100.0), 6)
+                entry["FTaxPrice"] = tax_price
             entry["FEntryAmount"] = line.price_subtotal
             entry["FEntryNote"] = self._kd_note_text()
             entries.append(entry)

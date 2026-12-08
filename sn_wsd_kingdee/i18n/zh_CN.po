@@ -74,6 +74,18 @@ msgstr ""
 
 #. module: sn_wsd_kingdee
 #. odoo-python
+#: code:addons/sn_wsd_kingdee/models/res_users.py:0
+#, python-format
+msgid ""
+"%(filled)s user(s) mapped with a Kingdee user id. %(ambiguous)s left undecided "
+"because the account holds the name several times, %(unknown)s without a match in the "
+"account."
+msgstr ""
+"%(filled)s 个用户已匹配金蝶用户内码。%(ambiguous)s 个因金蝶存在同名用户而未处理，"
+"%(unknown)s 个在金蝶没有匹配。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
 #: code:addons/sn_wsd_kingdee/models/kingdee_sync_target.py:0
 #, python-format
 msgid ""
@@ -1453,6 +1465,16 @@ msgid "Inspection Stock Status"
 msgstr "待检库存状态"
 
 #. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_res_users__kingdee_user_id
+msgid ""
+"Internal id (FUserID) of the user in Kingdee, the value the push sends as the creator "
+"(FCreatorId) of a document. The account does not accept an account name there: it "
+"would fall back to the integration user."
+msgstr ""
+"该用户在金蝶的用户内码（FUserID），推送时作为单据的创建人（FCreatorId）发送。"
+"金蝶此处不接受账号名，会退回成接口登录用户。"
+
+#. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/kingdee_push_daily.py:0
 #: code:addons/sn_wsd_kingdee/models/kingdee_sync_target.py:0
 #: code:addons/sn_wsd_kingdee/wizard/kingdee_inventory_compare.py:0
@@ -2099,6 +2121,16 @@ msgid "Kingdee Unit Name"
 msgstr "金蝶单位名称"
 
 #. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_users__kingdee_user_account
+msgid "Kingdee User Account"
+msgstr "金蝶用户账号"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_users__kingdee_user_id
+msgid "Kingdee User ID"
+msgstr "金蝶用户内码"
+
+#. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
 #, python-format
@@ -2413,6 +2445,13 @@ msgstr "账套语系"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_inventory_compare_line__location_id
 msgid "Location"
 msgstr "库位"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_res_users__kingdee_user_account
+msgid ""
+"Login account (FUserAccount) of the user in Kingdee, kept for reference: most of the "
+"users of this account have none."
+msgstr "该用户在金蝶的登录账号（FUserAccount），仅供参考：本账套多数用户没有登录账号。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_inventory_compare_line__lot_id
@@ -3340,6 +3379,13 @@ msgid "Read back from Kingdee: %(number)s, status %(status)s."
 msgstr "已从金蝶回读：%(number)s，状态 %(status)s。"
 
 #. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+#, python-format
+msgid "Read back from Kingdee: %(number)s, status %(status)s. %(difference)s"
+msgstr "已从金蝶回读：%(number)s，状态 %(status)s。%(difference)s"
+
+#. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_map__verify_readback
 msgid ""
 "Read the document back after the audit and compare its number, status and amount with "
@@ -3965,6 +4011,17 @@ msgstr "金蝶供应商编码必须唯一。"
 #: code:addons/sn_wsd_kingdee/models/kingdee_account.py:0
 msgid "The account code must be unique."
 msgstr "账套编码必须唯一。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+#, python-format
+msgid ""
+"The amounts read back from Kingdee differ from the document: sent %(expected)s + tax = "
+"%(expected_total)s, Kingdee holds %(read)s + tax = %(read_total)s."
+msgstr ""
+"从金蝶回读的金额与单据不一致：发送 %(expected)s + 税 = %(expected_total)s，"
+"金蝶持有 %(read)s + 税 = %(read_total)s。"
 
 #. module: sn_wsd_kingdee
 #. odoo-python

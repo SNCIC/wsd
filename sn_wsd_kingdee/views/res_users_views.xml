@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The Kingdee identity of a user: the internal id the document push sends as
+         its creator. Kept on the user form because it is account data an
+         administrator confirms user by user, not a login. -->
+    <record id="view_users_form_kingdee" model="ir.ui.view">
+        <field name="name">res.users.form.kingdee</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='preferences']" position="after">
+                <page string="Kingdee" name="kingdee" groups="base.group_system">
+                    <group>
+                        <group>
+                            <field name="kingdee_user_id"/>
+                            <field name="kingdee_user_account"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

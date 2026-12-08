@@ -122,5 +122,18 @@
             <field name="code">action = records.action_kingdee_push()</field>
             <field name="group_ids" eval="[Command.link(ref('base.group_system'))]"/>
         </record>
+
+        <!-- Users: the Kingdee identity a document carries as its creator. The run
+             only fills the users that are not mapped yet and leaves an ambiguous
+             name to a human (see models/res_users.py). -->
+        <record id="action_server_kingdee_map_users" model="ir.actions.server">
+            <field name="name">Kingdee: Map Users</field>
+            <field name="model_id" ref="base.model_res_users"/>
+            <field name="binding_model_id" ref="base.model_res_users"/>
+            <field name="binding_view_types">list,form</field>
+            <field name="state">code</field>
+            <field name="code">action = records._kingdee_map_users()</field>
+            <field name="group_ids" eval="[Command.link(ref('base.group_system'))]"/>
+        </record>
     </data>
 </odoo>

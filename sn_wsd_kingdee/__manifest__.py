@@ -1,6 +1,6 @@
 {
     "name": "SN WSD Kingdee Cloud Galaxy Integration",
-    "version": "19.0.9.75",
+    "version": "19.0.9.76",
     "category": "Tools",
     "summary": "Synchronize Odoo with Kingdee Cloud Galaxy (K/3 Cloud) through the WebAPI Python SDK",
     "author": "SNCIC",
@@ -33,6 +33,7 @@
         "data/kingdee_sync_targets.xml",
         "data/kingdee_bill_maps.xml",
         "views/res_config_settings_views.xml",
+        "views/res_users_views.xml",
         "views/kingdee_sync_log_views.xml",
         "views/product_views.xml",
         "views/mrp_bom_views.xml",
