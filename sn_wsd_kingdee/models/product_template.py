@@ -961,13 +961,16 @@ class ProductTemplate(models.Model):
             values["kingdee_number_segment"] = parts[3][0]
         if values:
             self.with_context(sn_kingdee_syncing=True).write(values)
-        image = payload.get("FImage1")
+        image = payload.get("FImage1") or payload.get("FImageFileServer")
         if image:
-            # Remember the picture that was sent: it only travels again when it
-            # changes, instead of riding on every save of the material.
-            self.with_context(sn_kingdee_syncing=True).write({
-                "kingdee_image_hash": self._kingdee_image_hash(image),
-            })
+            # Remember the picture that was sent (a database image or the id of the
+            # file just uploaded): it only travels again when it changes, instead of
+            # riding on every save of the material.
+            current = self._kingdee_material_image()
+            if current:
+                self.with_context(sn_kingdee_syncing=True).write({
+                    "kingdee_image_hash": self._kingdee_image_hash(current),
+                })
         return True
 
     @api.onchange("kingdee_erp_cls_id")
