@@ -875,7 +875,19 @@ class ResPartner(models.Model):
             return record
         number_field = self._kingdee_field("number", form_id)
         candidates = self.with_context(active_test=False).search(
-            self._kingdee_company_domain() + [("name", "=", name)], limit=2)
+            self._kingdee_company_domain() + [("name", "=", name)])
+        if len(candidates) > 1:
+            # Prefer the record of the company being imported over a shared one,
+            # and an active record over an archived one: the same name may be a
+            # shared contact of the group and a record of the company.
+            owned = candidates.filtered(
+                lambda item: item.company_id == self.env.company)
+            if len(owned) == 1:
+                candidates = owned
+            else:
+                active = candidates.filtered("active")
+                if len(active) == 1:
+                    candidates = active
         if len(candidates) == 1 and not candidates[number_field]:
             return candidates
         if candidates:
