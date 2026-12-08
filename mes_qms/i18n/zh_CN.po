@@ -365,24 +365,18 @@ msgid "Batch Report Yield Below Threshold"
 msgstr "批量报工良率低于阈值"
 
 #. module: mes_qms
-#: model:ir.model.fields.selection,name:mes_qms.selection__product_category__qms_fg_qc_trigger_mode__before_inbound
-#: model:ir.model.fields.selection,name:mes_qms.selection__product_template__qms_fg_qc_trigger_mode__before_inbound
 #: model:ir.model.fields.selection,name:mes_qms.selection__res_company__qms_fg_qc_trigger_mode__before_inbound
 #: model:ir.model.fields.selection,name:mes_qms.selection__res_partner__qms_fg_qc_trigger_mode__before_inbound
 msgid "Before Inbound (FQC Only)"
 msgstr "入库前（仅 FQC）"
 
 #. module: mes_qms
-#: model:ir.model.fields.selection,name:mes_qms.selection__product_category__qms_fg_qc_trigger_mode__before_shipment
-#: model:ir.model.fields.selection,name:mes_qms.selection__product_template__qms_fg_qc_trigger_mode__before_shipment
 #: model:ir.model.fields.selection,name:mes_qms.selection__res_company__qms_fg_qc_trigger_mode__before_shipment
 #: model:ir.model.fields.selection,name:mes_qms.selection__res_partner__qms_fg_qc_trigger_mode__before_shipment
 msgid "Before Shipment (OQC Only)"
 msgstr "出货前（仅 OQC）"
 
 #. module: mes_qms
-#: model:ir.model.fields.selection,name:mes_qms.selection__product_category__qms_fg_qc_trigger_mode__both
-#: model:ir.model.fields.selection,name:mes_qms.selection__product_template__qms_fg_qc_trigger_mode__both
 #: model:ir.model.fields.selection,name:mes_qms.selection__res_company__qms_fg_qc_trigger_mode__both
 #: model:ir.model.fields.selection,name:mes_qms.selection__res_partner__qms_fg_qc_trigger_mode__both
 msgid "Both (FQC Before Inbound + OQC Before Shipment)"
@@ -429,6 +423,12 @@ msgid ""
 "Cannot create an FQC inspection for a draft or cancelled Manufacturing "
 "Order."
 msgstr "草稿或已取消的制造订单无法创建 FQC 检验单。"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_extensions.py:0
+msgid "Cannot expand packages on a %s delivery."
+msgstr "无法在状态为 %s 的出货单上展开包装箱。"
 
 #. module: mes_qms
 #: model:ir.model.fields,field_description:mes_qms.field_qms_check_item_library__category
@@ -670,6 +670,14 @@ msgid "Delivery %(pick)s is blocked by OQC gate (status: %(state)s)."
 msgstr "出货单 %(pick)s 被 OQC 门禁拦截（状态：%(state)s）。"
 
 #. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_extensions.py:0
+msgid ""
+"Delivery %(pick)s requires OQC approval before shipment (mode: %(mode)s, "
+"status: %(state)s)."
+msgstr "出货单 %(pick)s 出货前需通过 OQC 审批（模式：%(mode)s，状态：%(state)s）。"
+
+#. module: mes_qms
 #: model:ir.model.fields,field_description:mes_qms.field_mes_repair_line__designator
 msgid "Designator"
 msgstr "位号"
@@ -737,6 +745,11 @@ msgstr "执行处置"
 #: model:ir.model.fields.selection,name:mes_qms.selection__mes_package__qc_state__not_required
 msgid "Exempt"
 msgstr "免检"
+
+#. module: mes_qms
+#: model_terms:ir.ui.view,arch_db:mes_qms.stock_picking_view_form_qms
+msgid "Expand Packages"
+msgstr "展开包装箱"
 
 #. module: mes_qms
 #: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection__stage__fai
@@ -807,13 +820,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:mes_qms.report_qms_inspection_document
 msgid "FAIL"
 msgstr "不良（FAIL）"
-
-#. module: mes_qms
-#: model:ir.model.fields,field_description:mes_qms.field_product_category__qms_fg_qc_trigger_mode
-#: model:ir.model.fields,field_description:mes_qms.field_product_product__qms_fg_qc_trigger_mode
-#: model:ir.model.fields,field_description:mes_qms.field_product_template__qms_fg_qc_trigger_mode
-msgid "FG Quality Gate Mode"
-msgstr "成品质量门禁模式"
 
 #. module: mes_qms
 #: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection__stage__fqc
@@ -913,9 +919,9 @@ msgstr "最高优先级匹配：指定客户（FQC/OQC）或供应商（IQC）�
 #: model:ir.model.fields,help:mes_qms.field_res_partner__qms_fg_qc_trigger_mode
 #: model:ir.model.fields,help:mes_qms.field_res_users__qms_fg_qc_trigger_mode
 msgid ""
-"Highest priority override for shipments to this customer. Leave empty to "
+"Overrides company default for shipments to this customer. Leave empty to "
 "inherit."
-msgstr "发往此客户出货的最高优先级覆盖配置。留空则继承默认设置。"
+msgstr "覆盖发往此客户出货的公司默认设置。留空则继承默认设置。"
 
 #. module: mes_qms
 #: model:ir.model.fields,field_description:mes_qms.field_mes_package__id
@@ -1532,8 +1538,6 @@ msgid "Non-Conformance Reports (MRB)"
 msgstr "不合格品报告（MRB）"
 
 #. module: mes_qms
-#: model:ir.model.fields.selection,name:mes_qms.selection__product_category__qms_fg_qc_trigger_mode__none
-#: model:ir.model.fields.selection,name:mes_qms.selection__product_template__qms_fg_qc_trigger_mode__none
 #: model:ir.model.fields.selection,name:mes_qms.selection__res_company__qms_fg_qc_trigger_mode__none
 #: model:ir.model.fields.selection,name:mes_qms.selection__res_partner__qms_fg_qc_trigger_mode__none
 msgid "None (Exempt)"
@@ -1671,21 +1675,6 @@ msgid "Outgoing Quality Inspection Report (OQC)"
 msgstr "出货检验报告（OQC）"
 
 #. module: mes_qms
-#: model:ir.model.fields,help:mes_qms.field_product_product__qms_fg_qc_trigger_mode
-#: model:ir.model.fields,help:mes_qms.field_product_template__qms_fg_qc_trigger_mode
-msgid ""
-"Overrides category and company default for this product. Leave empty to "
-"inherit."
-msgstr "覆盖此产品的分类及公司默认设置。留空则继承。"
-
-#. module: mes_qms
-#: model:ir.model.fields,help:mes_qms.field_product_category__qms_fg_qc_trigger_mode
-msgid ""
-"Overrides company default for products in this category. Leave empty to "
-"inherit."
-msgstr "覆盖此分类下产品的公司默认设置。留空则继承。"
-
-#. module: mes_qms
 #: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection__result__pass
 #: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection_line__pass_fail_val__pass
 #: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection_line__result__pass
@@ -1710,6 +1699,24 @@ msgstr "包装箱 %s 品质检验不合格，无法上架入库。"
 #: code:addons/mes_qms/models/qms_extensions.py:0
 msgid "Package %s has no bound units yet."
 msgstr "包装箱 %s 尚未绑定任何产品单元。"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_extensions.py:0
+msgid "Package / Pallet %s does not exist."
+msgstr "包装箱 / 栈板 %s 不存在。"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_extensions.py:0
+msgid "Package code is required."
+msgstr "包装箱编码不能为空。"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_extensions.py:0
+msgid "Package expansion is only supported on outgoing deliveries."
+msgstr "仅出货单支持展开包装箱。"
 
 #. module: mes_qms
 #: model:ir.model.fields,field_description:mes_qms.field_mes_route_node__trigger_fqc
@@ -1784,8 +1791,15 @@ msgstr "方案名称"
 #. odoo-python
 #: code:addons/mes_qms/models/qms_extensions.py:0
 msgid ""
-"Please attach at least one MES Package before creating an OQC inspection."
-msgstr "创建 OQC 检验前，请至少关联一个 MES 包装箱。"
+"Please add delivery move lines or attach MES Packages before creating an "
+"OQC inspection."
+msgstr "创建 OQC 检验前，请先添加出货明细行或关联 MES 包装箱。"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_extensions.py:0
+msgid "Please attach at least one MES Package before expanding."
+msgstr "展开包装箱前，请至少关联一个 MES 包装箱。"
 
 #. module: mes_qms
 #. odoo-python
@@ -2194,6 +2208,15 @@ msgstr "出货受阻：包装箱 %s 质量检验不合格。"
 #: model:ir.model.fields.selection,name:mes_qms.selection__qms_andon_alert__trigger_rule__low_fpy
 msgid "Sliding Window FPY Below Threshold"
 msgstr "滑动窗口直通率低于阈值"
+
+#. module: mes_qms
+#. odoo-python
+#: code:addons/mes_qms/models/qms_extensions.py:0
+msgid ""
+"SN %(sn)s in package %(pkg)s has no matching ERP Lot/Serial. Please sync "
+"the package to ERP inventory first."
+msgstr ""
+"包装箱 %(pkg)s 中的序列号 %(sn)s 在 ERP 中没有对应的批次/序列号。请先将该包装箱同步至 ERP 库存。"
 
 #. module: mes_qms
 #: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__inspection_id

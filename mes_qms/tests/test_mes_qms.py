@@ -13,6 +13,7 @@ class TestMesQms(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env['qms.spec'].search([]).write({'active': False})
         cls.company = cls.env.company
         cls.aql_plan = cls.env.ref('mes_qms.qms_aql_plan_default_level_ii')
 
@@ -438,6 +439,35 @@ class TestMesQms(TransactionCase):
         self.assertEqual(out_picking.qms_oqc_state, 'passed')
         self.assertTrue(box.oqc_passed)
         self.assertTrue(box.action_check_shipment_allowed(partner=self.customer_export))
+
+        # 3. Unpackaged batch lot delivery (e.g., PCBA without MES packages) to export customer
+        out_picking_batch = self.env['stock.picking'].create({
+            'picking_type_id': warehouse.out_type_id.id,
+            'location_id': warehouse.lot_stock_id.id,
+            'location_dest_id': self.env.ref('stock.stock_location_customers').id,
+            'partner_id': self.customer_export.id,
+            'move_ids': [
+                fields.Command.create({
+                    'product_id': self.fg_product.id,
+                    'product_uom_qty': 50.0,
+                    'product_uom': self.fg_product.uom_id.id,
+                    'location_id': warehouse.lot_stock_id.id,
+                    'location_dest_id': self.env.ref('stock.stock_location_customers').id,
+                }),
+            ],
+        })
+        # Shipment blocked even without MES packages
+        with self.assertRaises(UserError):
+            out_picking_batch.button_validate()
+
+        oqc_batch = out_picking_batch.action_create_oqc_inspection()
+        self.assertEqual(len(oqc_batch), 1)
+        self.assertEqual(oqc_batch.total_qty, 50.0)
+        self.assertFalse(oqc_batch.package_ids)
+        self.assertEqual(out_picking_batch.qms_oqc_state, 'pending')
+        oqc_batch.action_submit_result()
+        self.assertEqual(oqc_batch.result, 'pass')
+        self.assertEqual(out_picking_batch.qms_oqc_state, 'passed')
 
     def test_06_iqc_gate_and_mrb_ncr_dispositions(self):
         """Test IQC quarantine gate, auto NCR creation, MRB dual-sign concession, and rework link."""
