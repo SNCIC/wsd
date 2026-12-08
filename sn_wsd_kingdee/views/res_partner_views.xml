@@ -46,6 +46,18 @@
                                     <field name="kingdee_supplier_currency_name"
                                            nolabel="1" readonly="1" class="text-muted"/>
                                 </div>
+                                <div class="mt8" colspan="2">
+                                    <button name="action_kingdee_save"
+                                            type="object"
+                                            string="Save Supplier to Kingdee"
+                                            class="btn-secondary"
+                                            context="{'kingdee_form_id': 'BD_Supplier'}"/>
+                                    <button name="action_kingdee_pull"
+                                            type="object"
+                                            string="Refresh Supplier"
+                                            class="btn-link"
+                                            context="{'kingdee_form_id': 'BD_Supplier'}"/>
+                                </div>
                             </group>
                             <group string="Synchronization">
                                 <field name="kingdee_sync_state"/>

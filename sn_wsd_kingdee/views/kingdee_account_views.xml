@@ -92,6 +92,8 @@
                                     <field name="default_unit_number"/>
                                     <field name="default_category_number"/>
                                     <field name="default_customer_prefix"/>
+                                    <field name="default_supplier_group_id"
+                                           options="{'no_create': True}"/>
                                 </group>
                                 <group string="Defaults">
                                     <field name="default_currency_number"/>

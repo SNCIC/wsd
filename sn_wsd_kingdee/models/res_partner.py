@@ -111,6 +111,22 @@ KINGDEE_SUPPLIER_VALUE_MAP = {
     "FPayCurrencyId.FName": "kingdee_supplier_currency_name",
 }
 
+# The invoicing and delivery block a customer carries, Kingdee key -> Odoo field.
+# The import reads these keys and writes the fields, so the payload sends them
+# back: what the user edits on the contact reaches the account. They are flat on
+# the header of the form (T_BD_CUSTOMER_F / T_BD_CUSTOMER), never an entry.
+KINGDEE_CUSTOMER_TEXT_FIELDS = (
+    ("FTEL", "phone"),
+    ("FADDRESS", "street"),
+    ("FINVOICETITLE", "sn_invoice_title"),
+    ("FINVOICEBANKNAME", "sn_invoice_bank_name"),
+    ("FINVOICETEL", "sn_invoice_phone"),
+    ("FINVOICEADDRESS", "sn_invoice_address"),
+    ("F_QNBG_Text", "sn_delivery_code"),
+    ("F_QNBG_Remark", "sn_delivery_address"),
+)
+
+
 # BillQuery answers the FieldKeys it was sent ("FTRADINGCURRID.FNumber"), a View
 # answers the **property names of the form** ("TRADINGCURRID" with a nested
 # "Number", "INVOICETITLE" without the F prefix, "TEL", "ADDRESS"). The read-back
@@ -300,69 +316,177 @@ class ResPartner(models.Model):
     # ------------------------------------------------------------------
     @api.model_create_multi
     def create(self, vals_list):
-        """Give a new customer its Kingdee number.
+        """Number and push a new customer and/or supplier.
 
-        The account numbers a customer ``<prefix>.<serial>`` with a two-digit
-        serial, the prefix being the group the customer belongs to: 09 counts a
-        customer on its own (09.59), 01.10 counts the customers of one provincial
-        company (01.10.05). The prefix defaults to the one configured in Settings
-        (Kingdee), so a customer created from the form is numbered without typing
-        anything. A partner that already carries a reference or a supplier group
-        is left untouched, so vendors, addresses and hand-numbered records are
-        never numbered as customers.
+        Odoo tells the two roles apart through the ranks: the "Customers" menu
+        creates a contact with ``customer_rank=1`` and the "Vendors" menu with
+        ``supplier_rank=1`` (account/views/partner_view.xml:315,330). A partner a
+        supplier group is filed under is a supplier too, whatever its rank.
+
+        A customer takes the next number of its prefix (09.78, 05.11.92); a
+        supplier takes the next number of its group (01.742, 10.002.685), rendered
+        by ``sn_wsd_partner`` after the group counter has been moved to the
+        highest serial the account already uses. A plain contact - an employee
+        address, a delivery contact under a customer - plays no role: it is
+        neither numbered nor pushed.
         """
+        for vals in vals_list:
+            self._kingdee_prepare_supplier_vals(vals)
         partners = super().create(vals_list)
         if self.env.context.get("default_company_id") is False:
+            return partners
+        if self.env.context.get("sn_kingdee_syncing"):
             return partners
         for partner, vals in zip(partners, vals_list):
             if vals.get("company_id") is False:
                 # Explicitly shared partner (e.g. res.company.create's company partner):
-                # never bind it to the caller's company or number it as a customer.
+                # never bind it to the caller's company or number it.
                 continue
-            if not partner._kingdee_is_customer():
-                continue
-            if not partner.company_id:
-                # A customer belongs to a company: its Kingdee account is the one of
-                # that company, and a shared partner could not be pushed anywhere.
-                partner.company_id = self.env.company.id
-            number = partner._kingdee_allocate_number()
-            if number:
-                partner.kingdee_number = number
-        if partners._kingdee_auto_push_enabled():
+            roles = partner._kingdee_roles()
+            if CUSTOMER_FORM_ID in roles and not (partner.kingdee_number or "").strip():
+                if not partner.company_id:
+                    # A customer belongs to a company: its Kingdee account is the
+                    # one of that company, and a shared partner could not be
+                    # pushed anywhere.
+                    partner.company_id = self.env.company.id
+                number = partner._kingdee_allocate_number()
+                if number:
+                    partner.kingdee_number = number
+            if SUPPLIER_FORM_ID in roles and not (
+                    partner.kingdee_supplier_number or "").strip():
+                if not partner.company_id:
+                    partner.company_id = self.env.company.id
+                # The reference is the supplier number; ``sn_wsd_partner`` has
+                # rendered it in ``super().create()`` when a group is filed.
+                partner._kingdee_ensure_supplier_code()
+        for form_id in (CUSTOMER_FORM_ID, SUPPLIER_FORM_ID):
             partners.filtered(
-                lambda partner: partner._kingdee_is_customer())._kingdee_defer_save()
+                lambda partner: partner._kingdee_roles(form_id)
+            )._kingdee_defer_save(form_id=form_id)
         return partners
 
-    def _kingdee_allocate_number(self):
-        """Next customer number of this partner's prefix."""
+    @api.model
+    def _kingdee_prepare_supplier_vals(self, vals):
+        """File a supplier created without a group under the fallback group.
+
+        A contact created from the Vendors menu carries ``supplier_rank=1`` and no
+        group, and the supplier code rule has nothing to render without one. The
+        account names the fallback (Settings > Kingdee > Accounts, "Other" by
+        default), so the supplier is numbered without the user knowing the rule.
+        """
+        if vals.get("ref") or vals.get("supplier_categ_id"):
+            return
+        if not ((vals.get("supplier_rank") or 0) > 0
+                or vals.get("kingdee_supplier_number")):
+            return
+        group = self.env["sn.wsd.kingdee.client"].default_supplier_group()
+        if group:
+            vals["supplier_categ_id"] = group.id
+
+    def _kingdee_ensure_supplier_code(self):
+        """Give this supplier its reference when it became one after creation.
+
+        The rule of ``sn_wsd_partner`` runs on create only, so a contact turned
+        into a supplier afterwards (a rank written by a purchase order, a group
+        picked on the form) would carry no number and could not be pushed.
+        """
+        self.ensure_one()
+        if (self.kingdee_supplier_number or "").strip():
+            return
+        reference = (self.ref or "").strip()
+        if reference and reference != (self.kingdee_number or "").strip():
+            # The supplier rule already rendered the reference on create; a
+            # reference equal to the customer number belongs to the other role.
+            self.with_context(sn_kingdee_syncing=True).write({
+                "kingdee_supplier_number": reference,
+            })
+            return
+        if not getattr(self, "supplier_categ_id", False):
+            group = self.env["sn.wsd.kingdee.client"].default_supplier_group()
+            if group:
+                self.supplier_categ_id = group
+        rule = self.env["sn.code.rule"]._find_rule(self)
+        if not rule:
+            return
+        self._kingdee_raise_supplier_counter(rule, self)
+        reference = rule.render(self)
+        if reference:
+            self.with_context(sn_kingdee_syncing=True).write({
+                "ref": reference,
+                "kingdee_supplier_number": reference,
+            })
+
+    def _kingdee_customer_prefix(self):
+        """Prefix the next customer number is taken under."""
         self.ensure_one()
         prefix = (self.kingdee_customer_prefix or "").strip().strip(".")
         if not prefix:
             prefix = (self.env["sn.wsd.kingdee.client"].get_setting("customer_prefix")
                       or "").strip().strip(".")
+        return prefix
+
+    def _kingdee_allocate_number(self):
+        """Next customer number of this partner's prefix.
+
+        The account is the reference: the highest serial it already uses under
+        the prefix is read first, then the serials Odoo holds, and the next one is
+        taken. The width follows the account (09 -> two digits, 01.01 -> four),
+        so a number never breaks the series the account has been using. A prefix
+        whose serials are all taken is refused instead of growing a digit.
+        """
+        self.ensure_one()
+        prefix = self._kingdee_customer_prefix()
         if not prefix:
             return False
         # One writer at a time per prefix: two customers created in parallel would
         # otherwise read the same highest serial and be numbered twice.
         self.env.cr.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (prefix,))
+        client = self.env["sn.wsd.kingdee.client"]
+        if self.company_id:
+            client = client.with_company(self.company_id)
+        numbers = []
+        if client.is_enabled():
+            try:
+                numbers = client.bill_numbers(CUSTOMER_FORM_ID)
+            except Exception as error:  # noqa: BLE001 - numbering must not block
+                _logger.warning(
+                    "Kingdee unreachable while numbering %s: %s",
+                    self.display_name, error)
+        highest, padding = client.number_series(
+            CUSTOMER_FORM_ID, prefix, numbers=numbers)
+
         pattern = self._kingdee_like(prefix) + ".%"
         partners = self.with_context(active_test=False).search([
             "|", ("kingdee_number", "=like", pattern), ("ref", "=like", pattern)])
         head = prefix + "."
-        highest = 0
-        for code in partners.mapped("kingdee_number") + partners.mapped("ref"):
+        local_codes = set()
+        local = 0
+        for code in (partners.mapped("kingdee_number")
+                     + partners.mapped("ref")):
             code = (code or "").strip()
             if not code.startswith(head):
                 continue
             tail = code[len(head):]
-            if len(tail) == 2 and tail.isdigit():
-                highest = max(highest, int(tail))
-        if highest >= 99:
-            raise UserError(_(
-                "The customer prefix %(prefix)s is full: its 99 serials are taken. "
-                "Number this customer under another prefix.",
-                prefix=prefix))
-        return "%s%02d" % (head, highest + 1)
+            if "." in tail or not tail.isdigit() or tail.strip("9") == "":
+                continue
+            local_codes.add(code)
+            local = max(local, int(tail))
+            padding = max(padding, len(tail))
+        padding = padding or 2
+        highest = max(highest, local)
+        limit = 10 ** padding - 1
+        taken = set(numbers) | local_codes
+        serial = highest + 1
+        while True:
+            if serial > limit:
+                raise UserError(_(
+                    "The customer prefix %(prefix)s is full: its %(count)s serials "
+                    "are taken. Number this customer under another prefix.",
+                    prefix=prefix, count=limit))
+            number = "%s%s" % (head, str(serial).zfill(padding))
+            if number not in taken:
+                return number
+            serial += 1
 
     @api.model
     def _kingdee_like(self, value):
@@ -371,56 +495,156 @@ class ResPartner(models.Model):
         value = value.replace("%", "\\%")
         return value.replace("_", "\\_")
 
-    # ------------------------------------------------------------------
-    # Automatic push
-    # ------------------------------------------------------------------
-    def _kingdee_is_customer(self):
-        """Whether the partner is one this integration numbers and pushes.
+    @api.model
+    def _assign_supplier_codes(self, vals_list):
+        """Move the group counter to the account series before the code renders.
 
-        A partner already carrying a number or a reference is taken as is; an
-        address (a contact under another partner) and a vendor filed under a
-        supplier group are not customers. Anything else is numbered, with the
-        prefix configured in Settings when the partner carries none.
+        ``sn_wsd_partner`` renders ``<group code>.<serial>`` from its counter.
+        The account may already hold serials Odoo never saw (a supplier created in
+        Kingdee after the last import), so the counter is raised to the highest
+        serial of the account first: the number given here continues the series
+        instead of colliding with it.
+        """
+        for vals in vals_list:
+            if vals.get("ref") or not vals.get("supplier_categ_id"):
+                continue
+            candidate = self.new(vals)
+            rule = self.env["sn.code.rule"]._find_rule(candidate)
+            if rule:
+                self._kingdee_raise_supplier_counter(rule, candidate)
+        return super()._assign_supplier_codes(vals_list)
+
+    @api.model
+    def _kingdee_raise_supplier_counter(self, rule, candidate):
+        """Raise the counter of the candidate's group to the account series."""
+        seed = self.env["sn.supplier.code.seed"]
+        segment = seed._supplier_seq_segment(rule)
+        if not segment:
+            return
+        group = candidate.supplier_categ_id
+        code = (group.code or "").strip() if group else ""
+        if not code:
+            return
+        client = self.env["sn.wsd.kingdee.client"]
+        if candidate.company_id:
+            client = client.with_company(candidate.company_id)
+        numbers = []
+        if client.is_enabled():
+            try:
+                numbers = client.bill_numbers(SUPPLIER_FORM_ID)
+            except Exception as error:  # noqa: BLE001 - numbering must not block
+                _logger.warning(
+                    "Kingdee unreachable while numbering supplier %s: %s",
+                    candidate.name, error)
+        account_max, _padding = client.number_series(
+            SUPPLIER_FORM_ID, code, numbers=numbers)
+        floor = max(account_max, seed.group_max_tail(rule, candidate))
+        key = segment._sequence_key(candidate)
+        # Written in SQL on purpose: the counter engine reads the value with a raw
+        # ``UPDATE ... RETURNING`` and does not flush the ORM cache first, so an
+        # ORM write here would stay in the cache and the engine would still read
+        # the old row (giving a number another record already holds).
+        self.env.cr.execute("""
+            INSERT INTO sn_code_counter (segment_id, key, value)
+            VALUES (%s, %s, %s)
+            ON CONFLICT (segment_id, key)
+            DO UPDATE SET value = GREATEST(sn_code_counter.value, EXCLUDED.value)
+        """, (segment.id, key, floor))
+        self.env["sn.code.counter"].invalidate_model(["value"])
+        padding = max(segment.padding or 1, 1)
+        limit = 10 ** padding - 1
+        if floor >= limit:
+            raise UserError(_(
+                "The supplier group %(group)s is full: its %(count)s serials are "
+                "taken. File this supplier under a sub-group.",
+                group=group.display_name, count=limit))
+
+    # ------------------------------------------------------------------
+    # Roles and automatic push
+    # ------------------------------------------------------------------
+    def _kingdee_roles(self, form_id=None):
+        """Kingdee objects this partner plays a role in.
+
+        ``customer_rank`` / ``supplier_rank`` are the intent Odoo records (the two
+        menus set them on create). A supplier group, or a link already
+        established, settles the role as well. A plain contact plays none.
         """
         self.ensure_one()
-        if (self.kingdee_number or "").strip():
-            return True
-        if (self.ref or "").strip():
-            # Already numbered, by hand or by the supplier rule.
-            return False
-        if self.parent_id or getattr(self, "supplier_categ_id", False):
-            return False
-        if (self.kingdee_customer_prefix or "").strip():
-            return True
-        return (self.customer_rank or 0) > 0
+        roles = set()
+        if (self.kingdee_number or "").strip() or (self.customer_rank or 0) > 0:
+            roles.add(CUSTOMER_FORM_ID)
+        if ((self.kingdee_supplier_number or "").strip()
+                or (self.supplier_rank or 0) > 0
+                or getattr(self, "supplier_categ_id", False)):
+            roles.add(SUPPLIER_FORM_ID)
+        if form_id:
+            return self._kingdee_form(form_id) in roles
+        return roles
 
-    def _kingdee_watched_fields(self):
-        """Fields of a customer the account reads (see ``_kingdee_payload``)."""
-        return ("name", "ref", "kingdee_currency_number",
-                "kingdee_salesman_number", "kingdee_sales_dept_number")
+    def _kingdee_is_customer(self):
+        """Whether the partner plays the customer role (see ``_kingdee_roles``)."""
+        return CUSTOMER_FORM_ID in self._kingdee_roles()
+
+    def _kingdee_watched_fields(self, form_id=None):
+        """Fields whose change has to be sent to the object ``form_id``.
+
+        They are the fields the payload reads: a write touching none of them
+        changes nothing the account knows.
+        """
+        if self._kingdee_form(form_id) == SUPPLIER_FORM_ID:
+            return ("name", "ref", "street", "vat",
+                    "supplier_categ_id", "kingdee_supplier_currency_number",
+                    "bank_ids")
+        return (
+            "name", "ref", "street", "phone", "vat",
+            "kingdee_currency_number", "kingdee_salesman_number",
+            "kingdee_sales_dept_number",
+            "sn_invoice_title", "sn_invoice_phone", "sn_invoice_address",
+            "sn_invoice_bank_name", "sn_delivery_code", "sn_delivery_address",
+            "bank_ids",
+        )
 
     def write(self, vals):
-        """Number a new customer, and send it again when a field changes."""
+        """Number a new role, and send the record again when a field changes."""
         result = super().write(vals)
-        if "customer_rank" in vals:
-            self._kingdee_number_new_customers()
-        if any(field in vals for field in self._kingdee_watched_fields()):
-            self.filtered(
-                lambda partner: partner._kingdee_is_customer()
-            )._kingdee_auto_push_after_write(vals)
+        if self.env.context.get("sn_kingdee_syncing"):
+            return result
+        if any(field in vals for field in (
+                "customer_rank", "supplier_rank", "supplier_categ_id")):
+            self._kingdee_number_new_roles()
+        for form_id in (CUSTOMER_FORM_ID, SUPPLIER_FORM_ID):
+            records = self.filtered(lambda partner: partner._kingdee_roles(form_id))
+            if not records:
+                continue
+            if any(field in vals for field in records._kingdee_watched_fields(form_id)):
+                records._kingdee_auto_push_after_write(vals, form_id=form_id)
         return result
 
-    def _kingdee_number_new_customers(self):
-        """Number the partners that have just become customers."""
-        for partner in self:
-            if not partner._kingdee_is_customer():
+    def _kingdee_number_new_roles(self):
+        """Number the partners that have just acquired a role, then send them."""
+        if self.env.context.get("sn_kingdee_numbering"):
+            # Filing the fallback group is a write of its own: it must not run the
+            # numbering a second time (it would consume a serial and overwrite it).
+            return
+        records = self.with_context(sn_kingdee_numbering=True)
+        for partner in records:
+            roles = partner._kingdee_roles()
+            if not roles:
                 continue
-            number = partner._kingdee_allocate_number()
-            if not number:
-                continue
-            partner.kingdee_number = number
-            if partner._kingdee_auto_push_enabled():
-                partner._kingdee_defer_save()
+            if not partner.company_id:
+                partner.company_id = self.env.company.id
+            if CUSTOMER_FORM_ID in roles and not (
+                    partner.kingdee_number or "").strip():
+                number = partner._kingdee_allocate_number()
+                if number:
+                    partner.kingdee_number = number
+            if SUPPLIER_FORM_ID in roles and not (
+                    partner.kingdee_supplier_number or "").strip():
+                partner._kingdee_ensure_supplier_code()
+        for form_id in (CUSTOMER_FORM_ID, SUPPLIER_FORM_ID):
+            records.filtered(
+                lambda partner: partner._kingdee_roles(form_id)
+            )._kingdee_defer_save(form_id=form_id)
 
     # ------------------------------------------------------------------
     # Kingdee hooks
@@ -493,35 +717,106 @@ class ResPartner(models.Model):
         sales_dept = self._kingdee_sales_dept(client)
         if sales_dept:
             payload["FSALDEPTID"] = {"FNumber": sales_dept}
+        # The invoicing and delivery block of the form is flat on the header
+        # (T_BD_CUSTOMER_F / T_BD_CUSTOMER), so the same keys the import reads are
+        # the keys the Save updates. The import mirrors them into Odoo, which makes
+        # sending them back safe: an empty value here is an empty value there.
+        for key, field_name in KINGDEE_CUSTOMER_TEXT_FIELDS:
+            if field_name in self._fields:
+                payload[key] = (self[field_name] or "").strip()
+        vat = (self.vat or "").strip() if "vat" in self._fields else ""
+        if vat:
+            # A tax number base_vat refused never reached the record, so only a
+            # value Odoo really holds is sent; an empty one leaves the account's.
+            payload["FTAXREGISTERCODE"] = vat
+        bank_account = self._kingdee_invoice_bank_account()
+        if bank_account:
+            payload["FINVOICEBANKACCOUNT"] = bank_account
         master_id = (self.kingdee_master_id or "").strip()
         if master_id.isdigit():
             # An update is matched by the internal id of the account.
             payload["FCUSTID"] = int(master_id)
         return payload
 
+    def _kingdee_invoice_bank_account(self):
+        """Account number of the invoicing bank of the contact.
+
+        The import stores it as a ``res.partner.bank`` of the contact, one per
+        linked customer (the account keeps a single invoicing account), so the
+        first one is what the invoicing block shows.
+        """
+        if "bank_ids" not in self._fields:
+            return ""
+        bank = self.bank_ids.filtered(lambda item: (item.acc_number or "").strip())[:1]
+        return (bank.acc_number or "").strip() if bank else ""
+
     def _kingdee_supplier_payload(self, client):
         """Return the vendor Save payload.
 
         The account metadata marks ``FName``, ``FCreateOrgId``, ``FUseOrgId`` and the
         settlement currency of the finance block (``FFinanceInfo.FPayCurrencyId``) as
-        mandatory. The location block is left out: its fields are mandatory inside the
-        block only, and an address this account accepts is not one an Odoo contact
-        necessarily carries (same rule as the phone of a customer).
+        mandatory. The group (``FGroup``) is what the number is taken under, the
+        address and the tax number live in ``FBaseInfo`` / ``FFinanceInfo``, and the
+        banks are entries (``FBankInfo``). The location block is left out: its fields
+        are mandatory inside the entry only, and the account keeps its suppliers
+        without one.
         """
         self.ensure_one()
         number = self._kingdee_number()
-        currency = ((self.kingdee_currency_number or "").strip()
+        currency = ((self.kingdee_supplier_currency_number or "").strip()
                     or client.get_setting("customer_currency_number")
                     or "PRE001")
-        return {
+        vat = (self.vat or "").strip() if "vat" in self._fields else ""
+        payload = {
             "FCreateOrgId": {"FNumber": client.get_default_org("create")},
             "FUseOrgId": {"FNumber": client.get_default_org("use")},
             "FNumber": number,
             "FName": (self.name or "").strip() or number,
             "FFinanceInfo": {"FPayCurrencyId": {"FNumber": currency}},
-            **({"FSupplierId": int(self.kingdee_supplier_master_id)}
-               if (self.kingdee_supplier_master_id or "").strip().isdigit() else {}),
         }
+        group = getattr(self, "supplier_categ_id", False)
+        if group and (group.code or "").strip():
+            payload["FGroup"] = {"FNumber": group.code.strip()}
+        base = {}
+        address = (self.street or "").strip() if "street" in self._fields else ""
+        if address:
+            base["FAddress"] = address
+        if vat:
+            base["FSOCIALCRECODE"] = vat
+            payload["FFinanceInfo"]["FTaxRegisterCode"] = vat
+        if base:
+            payload["FBaseInfo"] = base
+        master_id = (self.kingdee_supplier_master_id or "").strip()
+        if master_id.isdigit():
+            payload["FSupplierId"] = int(master_id)
+        else:
+            # The bank entries are sent when the supplier is created: a Save
+            # without entry ids would append the same accounts again on update.
+            banks = self._kingdee_supplier_banks()
+            if banks:
+                payload["FBankInfo"] = banks
+        return payload
+
+    def _kingdee_supplier_banks(self):
+        """The bank entries of the vendor, in the shape the account expects."""
+        if "bank_ids" not in self._fields:
+            return []
+        rows = []
+        for bank in self.bank_ids:
+            account = (bank.acc_number or "").strip()
+            if not account:
+                continue
+            row = {
+                "FBankCode": account,
+                "FBankHolder": (self.name or "").strip(),
+            }
+            bank_name = (bank.bank_id.name or "").strip() if bank.bank_id else ""
+            if bank_name:
+                row["FOpenBankName"] = bank_name
+            rows.append(row)
+        if rows:
+            rows[0]["FIsDefault"] = True
+        return rows
 
     def _kingdee_unlink_targets(self):
         """A partner may hold a customer record and a vendor record in the account."""
@@ -532,6 +827,69 @@ class ResPartner(models.Model):
         if (self.kingdee_supplier_number or "").strip():
             targets.append((SUPPLIER_FORM_ID, self.kingdee_supplier_number, self.company_id))
         return targets
+
+    def _kingdee_delete_action(self, form_id):
+        """Delete a customer Odoo created; forbid one the account already had.
+
+        A record pushed by this module carries the internal id the account
+        answered (``kingdee_master_id``), so removing it here removes what Odoo
+        created. A record read from the account carries none: deleting it would
+        erase a trail the account owns, so it is only disabled there and stays
+        visible to the account's own audits.
+        """
+        form = self._kingdee_form(form_id)
+        master_id = (self.kingdee_master_id if form == CUSTOMER_FORM_ID
+                     else self.kingdee_supplier_master_id)
+        return "Delete" if (master_id or "").strip() else "Forbid"
+
+    @api.model
+    def _kingdee_base_values(self, data, form_id=None):
+        """Bind a contact created from the account to the company it comes from.
+
+        A contact without company is reachable from every company, and the push of
+        a company-less contact goes through the account of whichever company the
+        caller runs in. The import therefore stamps the company of the account on
+        the record it creates; an existing (possibly shared) record keeps its own.
+        """
+        values = super()._kingdee_base_values(data, form_id=form_id)
+        if not self and "company_id" in self._fields:
+            values["company_id"] = self.env.company.id
+        return values
+
+    @api.model
+    def _kingdee_find_record(self, number, form_id=None, data=None):
+        """Adopt an existing contact by its exact name when its number is new.
+
+        The same company is a customer and a vendor of another one, and the
+        account numbers the two roles independently: ``浙江国巨`` is customer
+        03.11.03 here and vendor 01.013 there. Matching only the number would
+        create a second contact with the same name, so a single exact name match
+        in the company of the run is adopted into the role being imported. Two
+        matches are refused instead of guessed.
+        """
+        record = super()._kingdee_find_record(number, form_id=form_id, data=data)
+        if record:
+            return record
+        name = ((data or {}).get("FName") or "").strip()
+        if not name:
+            return record
+        number_field = self._kingdee_field("number", form_id)
+        candidates = self.with_context(active_test=False).search(
+            self._kingdee_company_domain() + [("name", "=", name)], limit=2)
+        if len(candidates) == 1 and not candidates[number_field]:
+            return candidates
+        if candidates:
+            raise UserError(_(
+                "The contact '%(name)s' already carries the Kingdee number "
+                "%(linked)s: importing %(number)s would have to overwrite it. "
+                "Link the account number on the right contact first (ids: %(ids)s)."
+            ) % {
+                "name": name,
+                "number": number,
+                "linked": candidates[number_field] or "-",
+                "ids": ", ".join(str(item.id) for item in candidates),
+            })
+        return record
 
     @api.model
     def _kingdee_target_domain(self, form_id=None):
@@ -812,3 +1170,80 @@ class ResPartner(models.Model):
             return self._kingdee_notify(_("Kingdee"), _(
                 "Push to Kingdee: every vendor is already in sync."))
         return partners.with_context(kingdee_form_id=SUPPLIER_FORM_ID).action_kingdee_save()
+
+
+class SnSupplierCodeSeed(models.AbstractModel):
+    """Read the supplier serials the account holds, not only the references.
+
+    ``sn_wsd_partner`` seeds a group counter from the references on file. Imported
+    suppliers keep their number there too, but a supplier pushed from Odoo may
+    carry it only on ``kingdee_supplier_number`` (a dual role contact keeps its
+    customer code on ``ref``), so both are read to find the largest serial.
+    """
+
+    _inherit = "sn.supplier.code.seed"
+
+    @api.model
+    def group_max_tail(self, rule, partner):
+        max_tail = super().group_max_tail(rule, partner)
+        group = partner.supplier_categ_id
+        code = (group.code or "").strip() if group else ""
+        if not code:
+            return max_tail
+        separator = rule.separator or ""
+        prefix = "%s%s" % (code, separator)
+        pattern = self._like_literal(prefix) + "%"
+        numbers = self.env["res.partner"].sudo().search([
+            ("kingdee_supplier_number", "=like", pattern),
+        ]).mapped("kingdee_supplier_number")
+        for number in numbers:
+            number = (number or "").strip()
+            if not number.startswith(prefix):
+                continue
+            tail = number[len(prefix):]
+            if separator:
+                tail = tail.split(separator)[0]
+            if tail.isdigit():
+                max_tail = max(max_tail, int(tail))
+        return max_tail
+
+
+class ResPartnerBank(models.Model):
+    """A bank account of a contact is part of what the account reads.
+
+    The invoicing block of a customer carries one bank account
+    (``FINVOICEBANKACCOUNT``) and the bank entries of a vendor carry theirs, so a
+    new or changed ``res.partner.bank`` has to send its contact again. The write is
+    deferred like every other push: the account must never roll back a bank a user
+    just added.
+    """
+
+    _inherit = "res.partner.bank"
+
+    def _kingdee_sync_partner_bank(self, partners):
+        if self.env.context.get("sn_kingdee_syncing"):
+            return
+        partners = partners.exists()
+        for form_id in (CUSTOMER_FORM_ID, SUPPLIER_FORM_ID):
+            records = partners.filtered(
+                lambda partner: partner._kingdee_roles(form_id)
+                and partner._kingdee_auto_push_enabled(form_id))
+            if records:
+                records._kingdee_defer_save(force=True, form_id=form_id)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        banks = super().create(vals_list)
+        self._kingdee_sync_partner_bank(banks.partner_id)
+        return banks
+
+    def write(self, vals):
+        result = super().write(vals)
+        self._kingdee_sync_partner_bank(self.partner_id)
+        return result
+
+    def unlink(self):
+        partners = self.partner_id
+        result = super().unlink()
+        self._kingdee_sync_partner_bank(partners)
+        return result

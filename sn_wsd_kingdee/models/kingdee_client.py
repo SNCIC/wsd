@@ -232,6 +232,22 @@ class SnWsdKingdeeClient(models.AbstractModel):
         """Return the Kingdee unit number applied to a material's unit fields."""
         return self.get_setting("unit_number")
 
+    def default_supplier_group(self):
+        """Supplier group a supplier created without one is filed under.
+
+        The account decides it (``sn.wsd.kingdee.account``), then the system
+        parameter, then the ``99`` group the account keeps for its catch-all
+        suppliers. Without a group the supplier code rule cannot render a number.
+        """
+        account = self._get_account()
+        if account and account.default_supplier_group_id:
+            return account.default_supplier_group_id
+        code = (self._get_param("default_supplier_group") or "").strip() or "99"
+        groups = self.env["sn.wsd.supplier.group"].sudo()
+        if "code" not in groups._fields:
+            return groups.browse()
+        return groups.search([("code", "=", code)], limit=1)
+
     def get_setting(self, key, default=None):
         """Return a default of the integration (unit_number, erp_cls_id, ...).
 
@@ -822,6 +838,70 @@ class SnWsdKingdeeClient(models.AbstractModel):
             if len(rows) < size:
                 return
             offset += size
+
+    # ------------------------------------------------------------------
+    # Numbering
+    #
+    # A master record is identified by its number, and the account numbers its
+    # customers and suppliers with a series it owns: the prefix names the group
+    # (09, 01.10, 10.002) and the trailing segment is a serial with the width
+    # the account already uses under that prefix. A number allocated here has
+    # to continue that series, so the account is read before a number is given
+    # - an Odoo-only count collides with a record created directly in Kingdee
+    # (09.75 was given to a customer while the account already held it).
+    # ------------------------------------------------------------------
+    def bill_numbers(self, form_id):
+        """Every number (``FNumber``) the account holds for one object."""
+        numbers = []
+        for row in self.iter_bill_query(form_id, "FNumber", order_string="FNumber"):
+            number = str(row.get("FNumber") or "").strip()
+            if number:
+                numbers.append(number)
+        return numbers
+
+    @staticmethod
+    def number_parts(number, separator="."):
+        """Split a number into the series prefix and its trailing segment.
+
+        ``09.77`` -> ``("09", "77")``, ``01.01.0005`` -> ``("01.01", "0005")``.
+        """
+        text = (number or "").strip()
+        if not text or separator not in text:
+            return "", text
+        head, _, tail = text.rpartition(separator)
+        return head, tail
+
+    def number_series(self, form_id, prefix, separator=".", numbers=None):
+        """Highest serial and its width under ``prefix`` in the account.
+
+        A trailing segment of all nines is the reserved catch-all code of the
+        account (``01.01.9999`` 其他零星客户), not a serial of the series, so
+        it never moves the next number. A segment carrying a separator belongs
+        to a deeper series (``10.002.592`` is not a serial of ``10``).
+        """
+        head = (prefix or "").strip().strip(separator)
+        if not head:
+            return 0, 0
+        prefix_text = head + separator
+        highest, padding = 0, 0
+        for number in numbers if numbers is not None else self.bill_numbers(form_id):
+            if not number.startswith(prefix_text):
+                continue
+            tail = number[len(prefix_text):]
+            if separator in tail or not tail.isdigit():
+                continue
+            if tail.strip("9") == "":
+                continue
+            highest = max(highest, int(tail))
+            padding = max(padding, len(tail))
+        return highest, padding
+
+    def number_taken(self, form_id, number, numbers=None):
+        """Whether the account already holds ``number`` for that object."""
+        text = (number or "").strip()
+        if not text:
+            return False
+        return text in set(numbers if numbers is not None else self.bill_numbers(form_id))
 
     def query_material_groups(self, form_id=MATERIAL_FORM_ID):
         """Every node of the material group tree of the account.

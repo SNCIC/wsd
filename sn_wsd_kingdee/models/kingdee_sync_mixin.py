@@ -885,7 +885,7 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             return False
         return bool(self._kingdee_auto_push_target(form_id))
 
-    def _kingdee_defer_save(self, force=False):
+    def _kingdee_defer_save(self, force=False, form_id=None):
         """Save the records to Kingdee once the current transaction commits.
 
         Same rule as a document push: the account must never be able to roll back a
@@ -897,25 +897,38 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         new values. Without it, the run re-checks the state it finds: a form save
         that creates a record and then writes it again queues two pushes, and the
         second one finds the record in sync and does nothing.
+
+        ``form_id`` names the object to push for a model that carries two of them
+        (a partner is a customer and a vendor): the payload, the state and the
+        number field all follow it.
         """
+        if not self._kingdee_auto_push_enabled(form_id):
+            # The integration is not configured, or the object is kept on manual
+            # runs: a business write must never fail on the account's account.
+            return False
         records = self
+        state_field = self._kingdee_field("state", form_id)
         if not force:
             records = self.filtered(
-                lambda record: record.kingdee_sync_state in KINGDEE_PENDING_STATES)
+                lambda record: record[state_field] in KINGDEE_PENDING_STATES)
         if not records:
             return False
         model_name = self._name
         ids = records.ids
         registry = self.env.registry
+        context = dict(self.env.context)
+        if form_id:
+            context["kingdee_form_id"] = form_id
+        context.pop("sn_kingdee_syncing", None)
 
         def _run():
             try:
                 with registry.cursor() as cr:
-                    env = api.Environment(cr, SUPERUSER_ID, {})
+                    env = api.Environment(cr, SUPERUSER_ID, context)
                     pending = env[model_name].browse(ids)
                     if not force:
                         pending = pending.filtered(
-                            lambda record: record.kingdee_sync_state in KINGDEE_PENDING_STATES)
+                            lambda record: record[state_field] in KINGDEE_PENDING_STATES)
                     if pending:
                         pending.action_kingdee_save()
             except Exception:  # noqa: BLE001 - never break the caller
@@ -925,21 +938,22 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         self.env.cr.postcommit.add(_run)
         return True
 
-    def _kingdee_auto_push_after_write(self, vals):
+    def _kingdee_auto_push_after_write(self, vals, form_id=None):
         """Send the record again when a field the account reads has changed."""
         if self.env.context.get("sn_kingdee_syncing"):
             return False
-        watched = self._kingdee_watched_fields()
+        watched = self._kingdee_watched_fields(form_id)
         if not watched or not any(field in vals for field in watched):
             return False
-        if not self._kingdee_auto_push_enabled():
+        if not self._kingdee_auto_push_enabled(form_id):
             return False
         # A record still waiting for its first push stays non-forced: the run then
         # re-checks the state, which is what keeps a create followed by a write in
         # the same save from sending the record twice.
-        force = all(record.kingdee_sync_state not in KINGDEE_PENDING_STATES
+        state_field = self._kingdee_field("state", form_id)
+        force = all(record[state_field] not in KINGDEE_PENDING_STATES
                     for record in self)
-        return self._kingdee_defer_save(force=force)
+        return self._kingdee_defer_save(force=force, form_id=form_id)
 
     def _kingdee_apply_payload(self, payload):
         """Store what was actually sent, so the Kingdee tab shows it.
@@ -1113,6 +1127,15 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             return []
         return [(self._kingdee_active_form(), self.kingdee_number, self.company_id)]
 
+    def _kingdee_delete_action(self, form_id):
+        """Kingdee operation used when this record is deleted.
+
+        ``Delete`` removes the bill, ``Forbid`` disables it and keeps its trail. A
+        model whose account held the record before Odoo pushed it overrides this
+        to keep the history the account owns.
+        """
+        return "Delete"
+
     def unlink(self):
         """Delete the record in the account, then here.
 
@@ -1124,11 +1147,23 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         targets = []
         if not self.env.context.get("sn_kingdee_skip_delete"):
             for record in self:
-                targets.extend(record._kingdee_unlink_targets())
+                for form_id, number, company in record._kingdee_unlink_targets():
+                    targets.append((
+                        form_id, number, company,
+                        record._kingdee_delete_action(form_id)))
         result = super().unlink()
-        for form_id, number, company in targets:
+        checked = {}
+        for form_id, number, company, action in targets:
             client = self.env[CLIENT_MODEL].with_company(company or self.env.company)
-            client.bill_action("Delete", form_id, numbers=[number])
+            if not client.is_enabled():
+                # The company has no account to talk to: nothing to remove there.
+                continue
+            if form_id not in checked:
+                checked[form_id] = client.bill_numbers(form_id)
+            if not client.number_taken(form_id, number, numbers=checked[form_id]):
+                # Never pushed, or already deleted: nothing to remove there.
+                continue
+            client.bill_action(action, form_id, numbers=[number])
         return result
 
     # ------------------------------------------------------------------
@@ -1217,7 +1252,7 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             number = record._kingdee_number()
             if not number:
                 raise UserError(_("The record has no Kingdee number to identify it in Kingdee."))
-            client.bill_action(api_name, record._kingdee_form_id, numbers=[number], res_record=record)
+            client.bill_action(api_name, record._kingdee_active_form(), numbers=[number], res_record=record)
             record._kingdee_mark_done(state, message, number=number)
 
         return self._kingdee_run(_("Kingdee %s") % api_name, worker)
@@ -1241,7 +1276,7 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             number = record._kingdee_number()
             if not number:
                 raise UserError(_("The record has no Kingdee number to identify it in Kingdee."))
-            payload = client.view(record._kingdee_form_id, number=number, res_record=record)
+            payload = client.view(record._kingdee_active_form(), number=number, res_record=record)
             result = client.get_result(payload)
             inner = result.get("Result") if isinstance(result.get("Result"), dict) else {}
             data = client.get_response_data(payload)

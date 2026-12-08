@@ -244,6 +244,10 @@ class SnWsdKingdeeSyncTarget(models.Model):
         a retry grows with the number of failures (see ``AUTO_RETRY_DELAYS``), so a
         record the account keeps refusing waits for a human instead of being sent
         again every ten minutes.
+
+        A model may carry two objects (a partner is a customer and a vendor): the
+        role of the row picks the records and the object they are sent to, so the
+        vendor row of the console retries the vendors and not the customers.
         """
         client = self.env[CLIENT_MODEL]
         if not client.is_enabled():
@@ -259,20 +263,25 @@ class SnWsdKingdeeSyncTarget(models.Model):
             model = self.env[model_name]
             if "kingdee_sync_state" not in model._fields:
                 continue
-            if target.form_id != model._kingdee_form_id:
-                # A model pushes one object by default (a partner is pushed as a
-                # customer); a second object needs its own push method and is not
-                # retried from here.
+            state_field = model._kingdee_field("state", target.form_id)
+            records = model.with_context(
+                kingdee_form_id=target.form_id).search(
+                model._kingdee_target_domain(target.form_id) + [
+                    (state_field, "in", KINGDEE_PENDING_STATES),
+                    ("kingdee_auto_push_attempts", ">", 0),
+                    ("kingdee_auto_push_retry_at", "<=", now),
+                ], limit=target.sync_limit or 50,
+                order="kingdee_auto_push_retry_at, id")
+            if not records:
                 continue
-            records = model.search([
-                ("kingdee_sync_state", "in", KINGDEE_PENDING_STATES),
-                ("kingdee_auto_push_attempts", ">", 0),
-                ("kingdee_auto_push_retry_at", "<=", now),
-            ], limit=target.sync_limit or 50, order="kingdee_auto_push_retry_at, id")
+            if hasattr(model, "_kingdee_roles"):
+                records = records.filtered(
+                    lambda record: record._kingdee_roles(target.form_id))
             if not records:
                 continue
             try:
-                records.action_kingdee_save()
+                records.with_context(
+                    kingdee_form_id=target.form_id).action_kingdee_save()
             except Exception:  # noqa: BLE001 - one object must not stop the others
                 _logger.exception(
                     "Scheduled Kingdee master data push failed for %s", model_name)

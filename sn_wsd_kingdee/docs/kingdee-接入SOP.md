@@ -121,8 +121,8 @@ PY
 | Odoo 模型 | formId | 必录 | 推送字段 | 默认值来源 |
 | :--- | :--- | :---: | :--- | :--- |
 | `product.template` | `BD_MATERIAL` | 35（账套版；平台版 36，多标 `FMaterialGroup`） | 最小集：组织 ×2、`FNumber`/`FName`、7 个计量单位、属性/类别/分组 + 20 项账套固定值 | `kingdee_client.DEFAULTS` + 设置页 + 物料级覆盖；**分组与存货类别默认由产品分类推导**：`FMaterialGroup` 取 `categ_id` 对应分组编号，`FCategoryID` 取 `categ_id` 的存货类别（下级继承上级），物料上的同名字段优先 |
-| `res.partner` | `BD_Customer` | **5**（账套版；平台版仅 3）。子实体 `FTTel` 虽标必录但**已实测不强制** | **出站**：组织 ×2、`FNumber`/`FName`、`FTRADINGCURRID`（结算币别）、`FSELLER`（销售员）、`FSALDEPTID`（销售部门）。**入站**另读开票与发货块：`FINVOICETITLE`/`FINVOICEBANKNAME`/`FINVOICEBANKACCOUNT`/`FINVOICETEL`/`FINVOICEADDRESS`/`FTEL`/`FADDRESS`/`FTAXREGISTERCODE`/`F_QNBG_Text`/`F_QNBG_Remark`/`FRECCONDITIONID` | `DEFAULTS.customer_*` + 设置页 + 伙伴级覆盖；销售员/销售部门须先配置，`_kingdee_check_ready()` 会提前报错。入站落点见 §6.2 |
-| `res.partner` | `BD_Supplier` | **8**（账套版），其中 4 个在子实体 `FLocationInfo` | **仅入站**：编码/名称、禁用状态、`FPayCurrencyId`（结算币别），入站写 `supplier_rank` | 出站 payload 尚未在账套上实推验证，故控制台那一行标为未实现 |
+| `res.partner` | `BD_Customer` | **5**（账套版；平台版仅 3）。子实体 `FTTel` 虽标必录但**已实测不强制** | **双向**：组织 ×2、`FNumber`/`FName`、`FTRADINGCURRID`（结算币别）、`FSELLER`（销售员）、`FSALDEPTID`（销售部门）；出站另写 `FTEL`/`FADDRESS`/`FTAXREGISTERCODE` 与开票发货块 `FINVOICETITLE`/`FINVOICEBANKNAME`/`FINVOICEBANKACCOUNT`/`FINVOICETEL`/`FINVOICEADDRESS`/`F_QNBG_Text`/`F_QNBG_Remark`；入站另读 `FRECCONDITIONID` | `DEFAULTS.customer_*` + 设置页 + 伙伴级覆盖；销售员/销售部门须先配置，`_kingdee_check_ready()` 会提前报错。入站落点见 §6.2 |
+| `res.partner` | `BD_Supplier` | **8**（账套版），其中 4 个在子实体 `FLocationInfo`（整块不传即不触发） | **双向**：编码/名称、禁用状态、`FGroup`（供应商分组）、`FFinanceInfo.FPayCurrencyId`（结算币别）；出站另写 `FFinanceInfo.FTaxRegisterCode`、`FBaseInfo.FAddress`/`FSOCIALCRECODE`、`FBankInfo`（创建时）、入站写 `supplier_rank` | 分组来自 `sn.wsd.supplier.group`；没选分组时落到账套的默认分组（99 其他） |
 | `res.currency` | `BD_Currency` | **4**（`FName`/`FNumber`/`FCODE`/`FRoundType`） | **仅入站**：`FCODE`（ISO 码）、`FName`、`FSYSMBOL`（符号，Odoo 19 必填） | 按 ISO 码认领已有币别；`FRoundType` 是舍入模式，不映射 |
 | `hr.department` | `BD_Department` | **3** | **仅入站**：编码、名称 | 部门在 Odoo 无编码字段，仅按 `kingdee_number` 匹配 |
 | `uom.uom` | `BD_UNIT` | **3**（`FName`/`FUnitGroupId`/`FRoundType`） | **仅入站**：编码、名称、换算（`relative_uom_id` + `relative_factor`） | 按名称认领；换算链**一次读取两次遍历**，只添加不拆散（见 `models/uom_uom.py`） |
@@ -248,8 +248,11 @@ P00283 报文带了 `FPurchaserId: {FNumber: CG0005}`，单据上仍为空，账
    `BillQuery` 返回发送的 FieldKeys（`FTRADINGCURRID.FNumber`、`FINVOICETITLE`、`FTEL`）。
    回读（`Refresh from Kingdee`）用 `KINGDEE_VIEW_KEYS` 做翻译，否则回读只会写同步状态。
    `View` **不带币别 ISO 码**，所以回读不覆盖结算币别（保留导入值）。
-4. **出站 payload 不扩**：新增字段都是账套侧字段（`F_QNBG_*`）或开票块，可写性未实测；`Save`
-   只更新传入的字段，不传即不变，故 payload 维持最小集，回推不会改掉金蝶的值。
+4. **出站 payload 扩到开票/发货块（19.0.9.80）**：客户的开票发货字段平铺在表头
+   （`T_BD_CUSTOMER_F` / `T_BD_CUSTOMER`），与导入读取的键是同一套，所以 Save 直接更新；
+   地址/电话/税号/发票抬头/开户行/银行账号/发货代号/发货地址都随 payload 回写。供应商的
+   分组在 `FGroup`、地址与统一社会信用代码在 `FBaseInfo`、税号在 `FFinanceInfo`、银行在
+   `FBankInfo` 分录（创建时写一次，更新时不重发，避免重复追加分录）。
 
 ## 6.3 工艺路线（ENG_Route）推送生命周期
 

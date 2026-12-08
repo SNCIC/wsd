@@ -163,6 +163,12 @@ class SnWsdKingdeeAccount(models.Model):
         string="Default Customer Prefix",
         help="Prefix given to the number of a new customer of this account, e.g. 09.",
     )
+    default_supplier_group_id = fields.Many2one(
+        "sn.wsd.supplier.group", string="Default Supplier Group",
+        ondelete="restrict",
+        help="Group a supplier created without one is filed under, so the supplier "
+             "code rule can number it. Defaults to 99 (Other).",
+    )
     default_employee_number = fields.Char(
         string="Default Employee",
         help="BD_NEWSTAFF number used for the acceptance and picker fields when the "
