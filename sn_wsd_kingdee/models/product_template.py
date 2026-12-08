@@ -447,6 +447,10 @@ class ProductTemplate(models.Model):
             if file_id:
                 values["FImgStorageType"] = "B"
                 values["FImageFileServer"] = file_id
+                # Clear the database copy: the account shows the storage its type
+                # names, and a leftover FImage1 makes the material form fall back
+                # to 图片(数据库).
+                values["FImage1"] = ""
             else:
                 values["FImgStorageType"] = "A"
                 values["FImage1"] = image
