@@ -38,6 +38,9 @@ SYNC_METHODS = {
     ("out", "BD_Supplier", "res.partner"): "_kingdee_push_suppliers",
     ("in", "BD_Currency", "res.currency"): "_kingdee_import_currencies",
     ("in", "BD_RecCondition", "account.payment.term"): "_kingdee_import_terms",
+    ("in", "BD_SETTLETYPE", "sn.wsd.kingdee.settle.type"): "_kingdee_import_settle_types",
+    ("in", "BD_PaymentCondition", "sn.wsd.kingdee.pay.condition"):
+        "_kingdee_import_pay_conditions",
     ("in", "BD_Department", "hr.department"): "_kingdee_import_departments",
     ("in", "BD_UNIT", "uom.uom"): "_kingdee_import_units",
     ("in", "BD_STOCK", "stock.location"): "_kingdee_import_stocks",

@@ -114,6 +114,28 @@
             <field name="form_id">BD_RecCondition</field>
         </record>
 
+        <!-- The settlement methods and the payment conditions a supplier points
+             at. The account owns both lists (23 methods, 14 conditions); the
+             contacts pick from them, so they are mirrored before a supplier is
+             pushed. Inbound only. -->
+        <record id="sync_target_settle_type_in" model="sn.wsd.kingdee.sync.target">
+            <field name="name">Settlement Methods</field>
+            <field name="module">base</field>
+            <field name="direction">in</field>
+            <field name="sequence">46</field>
+            <field name="model_id" ref="model_sn_wsd_kingdee_settle_type"/>
+            <field name="form_id">BD_SETTLETYPE</field>
+        </record>
+
+        <record id="sync_target_pay_condition_in" model="sn.wsd.kingdee.sync.target">
+            <field name="name">Payment Conditions</field>
+            <field name="module">base</field>
+            <field name="direction">in</field>
+            <field name="sequence">47</field>
+            <field name="model_id" ref="model_sn_wsd_kingdee_pay_condition"/>
+            <field name="form_id">BD_PaymentCondition</field>
+        </record>
+
         <record id="sync_target_department_in" model="sn.wsd.kingdee.sync.target">
             <field name="name">Departments</field>
             <field name="module">base</field>

@@ -46,6 +46,12 @@
                                     <field name="kingdee_supplier_currency_name"
                                            nolabel="1" readonly="1" class="text-muted"/>
                                 </div>
+                                <field name="kingdee_settle_type_id"
+                                       options="{'no_create': True, 'no_open': True}"/>
+                                <field name="kingdee_pay_condition_id"
+                                       options="{'no_create': True, 'no_open': True}"/>
+                                <field name="kingdee_contact_number" readonly="1"
+                                       optional="hide"/>
                                 <div class="mt8" colspan="2">
                                     <button name="action_kingdee_save"
                                             type="object"

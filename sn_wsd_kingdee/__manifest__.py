@@ -43,6 +43,7 @@
         "views/kingdee_basedata_views.xml",
         "views/kingdee_process_views.xml",
         "views/kingdee_sync_target_views.xml",
+        "views/kingdee_option_views.xml",
         "views/kingdee_account_views.xml",
         "views/kingdee_bill_map_views.xml",
         "views/kingdee_bill_document_views.xml",

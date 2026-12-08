@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_kingdee_settle_type_list" model="ir.ui.view">
+            <field name="name">sn.wsd.kingdee.settle.type.list</field>
+            <field name="model">sn.wsd.kingdee.settle.type</field>
+            <field name="arch" type="xml">
+                <list create="false" edit="false" delete="false">
+                    <field name="kingdee_number" string="Code"/>
+                    <field name="name"/>
+                    <field name="kingdee_sync_state" optional="show"/>
+                    <field name="kingdee_last_sync_at" optional="hide"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_kingdee_settle_type_form" model="ir.ui.view">
+            <field name="name">sn.wsd.kingdee.settle.type.form</field>
+            <field name="model">sn.wsd.kingdee.settle.type</field>
+            <field name="arch" type="xml">
+                <form create="false" edit="false" delete="false">
+                    <sheet>
+                        <group>
+                            <field name="kingdee_number"/>
+                            <field name="name"/>
+                            <field name="kingdee_sync_state"/>
+                            <field name="kingdee_last_sync_at"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_kingdee_pay_condition_list" model="ir.ui.view">
+            <field name="name">sn.wsd.kingdee.pay.condition.list</field>
+            <field name="model">sn.wsd.kingdee.pay.condition</field>
+            <field name="arch" type="xml">
+                <list create="false" edit="false" delete="false">
+                    <field name="kingdee_number" string="Code"/>
+                    <field name="name"/>
+                    <field name="kingdee_sync_state" optional="show"/>
+                    <field name="kingdee_last_sync_at" optional="hide"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_kingdee_pay_condition_form" model="ir.ui.view">
+            <field name="name">sn.wsd.kingdee.pay.condition.form</field>
+            <field name="model">sn.wsd.kingdee.pay.condition</field>
+            <field name="arch" type="xml">
+                <form create="false" edit="false" delete="false">
+                    <sheet>
+                        <group>
+                            <field name="kingdee_number"/>
+                            <field name="name"/>
+                            <field name="kingdee_sync_state"/>
+                            <field name="kingdee_last_sync_at"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+    </data>
+</odoo>

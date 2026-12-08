@@ -20,7 +20,7 @@ import logging
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
-from .kingdee_client import CUSTOMER_FORM_ID, SUPPLIER_FORM_ID
+from .kingdee_client import COMMON_CONTACT_FORM_ID, CUSTOMER_FORM_ID, SUPPLIER_FORM_ID
 from .kingdee_sync_mixin import CLIENT_MODEL, KINGDEE_PENDING_STATES, KINGDEE_SYNC_STATES
 
 _logger = logging.getLogger(__name__)
@@ -76,6 +76,10 @@ KINGDEE_SUPPLIER_FIELDS = (
     "FForbidStatus",
     "FPayCurrencyId.FNumber",
     "FPayCurrencyId.FName",
+    "FSettleTypeId.FNumber",
+    "FSettleTypeId.FName",
+    "FPayCondition.FNumber",
+    "FPayCondition.FName",
 )
 
 # Inbound field mapping (Kingdee field -> Odoo field). It holds the values the
@@ -304,6 +308,26 @@ class ResPartner(models.Model):
     kingdee_supplier_currency_name = fields.Char(
         string="Kingdee Supplier Currency Name", copy=False, readonly=True,
         help="Name the account gives to the vendor currency above.",
+    )
+    kingdee_settle_type_id = fields.Many2one(
+        "sn.wsd.kingdee.settle.type", string="Kingdee Settlement Method",
+        copy=False, ondelete="restrict",
+        help="Settlement method of the vendor (FBusinessInfo.FSettleTypeId). The "
+             "list is the account's own (23 methods: 电汇, 银行承兑汇票…), mirrored "
+             "by the synchronization console.",
+    )
+    kingdee_pay_condition_id = fields.Many2one(
+        "sn.wsd.kingdee.pay.condition", string="Kingdee Payment Condition",
+        copy=False, ondelete="restrict",
+        help="Payment condition of the vendor (FFinanceInfo.FPayCondition). The list "
+             "is the account's own (票到1个月…预付), mirrored by the synchronization "
+             "console.",
+    )
+    kingdee_contact_number = fields.Char(
+        string="Kingdee Contact", copy=False, readonly=True,
+        help="Number of the contact (BD_CommonContact) this module created for the "
+             "vendor's organization entry: the entry of the account requires a "
+             "contact, so the company is filed as its own contact.",
     )
 
     _kingdee_supplier_number_unique = models.Constraint(
@@ -601,8 +625,9 @@ class ResPartner(models.Model):
         changes nothing the account knows.
         """
         if self._kingdee_form(form_id) == SUPPLIER_FORM_ID:
-            return ("name", "ref", "street", "vat",
+            return ("name", "ref", "street", "street2", "phone", "vat",
                     "supplier_categ_id", "kingdee_supplier_currency_number",
+                    "kingdee_settle_type_id", "kingdee_pay_condition_id",
                     "bank_ids")
         return (
             "name", "ref", "street", "phone", "vat",
@@ -760,6 +785,10 @@ class ResPartner(models.Model):
         for key, field_name in KINGDEE_CUSTOMER_TEXT_FIELDS:
             if field_name in self._fields:
                 payload[key] = (self[field_name] or "").strip()
+        # The communication address is the detailed address: street and the
+        # second line carry one address on the form, and a value typed in the
+        # second line alone must not leave the account empty.
+        payload["FADDRESS"] = self._kingdee_detail_address()
         vat = (self.vat or "").strip() if "vat" in self._fields else ""
         if vat:
             # A tax number base_vat refused never reached the record, so only a
@@ -814,25 +843,113 @@ class ResPartner(models.Model):
         group = getattr(self, "supplier_categ_id", False)
         if group and (group.code or "").strip():
             payload["FGroup"] = {"FNumber": group.code.strip()}
+        detail = self._kingdee_detail_address()
         base = {}
-        address = (self.street or "").strip() if "street" in self._fields else ""
-        if address:
-            base["FAddress"] = address
+        if detail:
+            base["FAddress"] = detail
         if vat:
             base["FSOCIALCRECODE"] = vat
             payload["FFinanceInfo"]["FTaxRegisterCode"] = vat
         if base:
             payload["FBaseInfo"] = base
+        settle_type = getattr(self, "kingdee_settle_type_id", False)
+        if settle_type and (settle_type.kingdee_number or "").strip():
+            payload["FBusinessInfo"] = {
+                "FSettleTypeId": {"FNumber": settle_type.kingdee_number.strip()},
+            }
+        pay_condition = getattr(self, "kingdee_pay_condition_id", False)
+        if pay_condition and (pay_condition.kingdee_number or "").strip():
+            payload["FFinanceInfo"]["FPayCondition"] = {
+                "FNumber": pay_condition.kingdee_number.strip(),
+            }
         master_id = (self.kingdee_supplier_master_id or "").strip()
         if master_id.isdigit():
             payload["FSupplierId"] = int(master_id)
+            location = self._kingdee_supplier_location(client, detail)
+            if location:
+                payload["FLocationInfo"] = [location]
         else:
             # The bank entries are sent when the supplier is created: a Save
             # without entry ids would append the same accounts again on update.
             banks = self._kingdee_supplier_banks()
             if banks:
                 payload["FBankInfo"] = banks
+            location = self._kingdee_supplier_location(client, detail)
+            if location:
+                payload["FLocationInfo"] = [location]
         return payload
+
+    def _kingdee_detail_address(self):
+        """Detailed address of the contact: the two lines of the form joined."""
+        parts = []
+        for field_name in ("street", "street2"):
+            if field_name in self._fields:
+                value = (self[field_name] or "").strip()
+                if value:
+                    parts.append(value)
+        return " ".join(parts)
+
+    def _kingdee_supplier_location(self, client, detail):
+        """The organization entry of the vendor, filled from the contact.
+
+        The entry of the account marks the name, the address, the mobile and the
+        contact as mandatory, so the company itself is filed as its contact (its
+        ``BD_CommonContact`` number is created once and stored on the partner).
+        The name and the address follow the contact - the name is the company's,
+        the address is its detailed address.
+
+        An entry the account already holds is left alone: this account keeps its
+        own organization entries (a real contact person, a warehouse address), and
+        adding a second one on every save would duplicate them.
+        """
+        if not detail:
+            return {}
+        number = (self.kingdee_supplier_number or "").strip()
+        if (self.kingdee_supplier_master_id or "").strip().isdigit():
+            answer = client.view(SUPPLIER_FORM_ID, number=number, res_record=self)
+            data = client.get_response_data(answer)
+            if data.get("SupplierLocation"):
+                return {}
+        contact = (self.kingdee_contact_number or "").strip()
+        if not contact:
+            contact = self._kingdee_create_common_contact(client, detail)
+        if not contact:
+            return {}
+        return {
+            "FLocName": (self.name or "").strip() or contact,
+            "FLocAddress": detail,
+            "FLocMobile": (self.phone or "").strip() or "-",
+            "FLocNewContact": {"FNumber": contact},
+            "FLocIsUsed": True,
+            "FIsDefaultSupply": True,
+        }
+
+    def _kingdee_create_common_contact(self, client, detail):
+        """Create the contact the organization entry points at, once.
+
+        ``BD_CommonContact`` numbers are assigned by the account (CXR000232); the
+        number is stored on the partner so the next save reuses it instead of
+        filing another contact.
+        """
+        payload = {
+            "FName": (self.name or "").strip() or detail,
+            "FCompanyType": "BD_Supplier",
+            "FMobile": (self.phone or "").strip() or "-",
+            "FBizLocation": (self.name or "").strip(),
+            "FBizAddress": detail,
+            "FIsDefaultConsignee": True,
+        }
+        answer = client.save(COMMON_CONTACT_FORM_ID, payload, res_record=self)
+        result = client.get_result(answer)
+        contact = str(result.get("Number") or "").strip() if result else ""
+        if not contact:
+            raise UserError(_(
+                "Kingdee did not return the number of the contact created for %s.",
+                self.display_name))
+        self.with_context(sn_kingdee_syncing=True).write({
+            "kingdee_contact_number": contact,
+        })
+        return contact
 
     def _kingdee_supplier_banks(self):
         """The bank entries of the vendor, in the shape the account expects."""
@@ -977,11 +1094,28 @@ class ResPartner(models.Model):
         if self._kingdee_form(form_id) == SUPPLIER_FORM_ID:
             if "supplier_rank" in self._fields:
                 values["supplier_rank"] = max(self.supplier_rank or 0, 1)
+            settle_type = self._kingdee_option(
+                "sn.wsd.kingdee.settle.type", (data or {}).get("FSettleTypeId.FNumber"))
+            if settle_type:
+                values["kingdee_settle_type_id"] = settle_type.id
+            pay_condition = self._kingdee_option(
+                "sn.wsd.kingdee.pay.condition", (data or {}).get("FPayCondition.FNumber"))
+            if pay_condition:
+                values["kingdee_pay_condition_id"] = pay_condition.id
             return values
         if "customer_rank" in self._fields:
             values["customer_rank"] = max(self.customer_rank or 0, 1)
         values.update(self._kingdee_customer_values(data))
         return values
+
+    @api.model
+    def _kingdee_option(self, model_name, number):
+        """Record of a mirrored reference list standing for a Kingdee number."""
+        number = (number or "").strip()
+        if not number:
+            return self.env[model_name].browse()
+        return self.env[model_name].sudo().search(
+            [("kingdee_number", "=", number)], limit=1)
 
     def _kingdee_customer_values(self, data):
         """Odoo values of a customer row that are not a straight field mapping.

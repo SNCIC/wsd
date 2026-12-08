@@ -4,6 +4,7 @@ from . import kingdee_sync_log
 from . import kingdee_client
 from . import kingdee_sync_mixin
 from . import kingdee_account
+from . import kingdee_option
 from . import kingdee_bill_map
 from . import kingdee_bill_mixin
 from . import kingdee_sync_target

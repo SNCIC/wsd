@@ -100,6 +100,9 @@ EMPLOYEE_FORM_ID = "BD_Empinfo"
 JOB_FORM_ID = "HR_ORG_HRPOST"
 BANK_FORM_ID = "BD_BANK"
 REC_CONDITION_FORM_ID = "BD_RecCondition"
+SETTLE_TYPE_FORM_ID = "BD_SETTLETYPE"
+PAY_CONDITION_FORM_ID = "BD_PaymentCondition"
+COMMON_CONTACT_FORM_ID = "BD_CommonContact"
 
 # Kingdee business object used for materials (basic data). It doubles as the
 # cheapest object to prove the credentials with: ``GetDataCenters`` is served

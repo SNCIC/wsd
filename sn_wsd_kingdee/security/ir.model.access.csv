@@ -11,3 +11,7 @@ access_sn_wsd_kingdee_bill_map_user,sn.wsd.kingdee.bill.map.user,model_sn_wsd_ki
 access_sn_wsd_kingdee_push_daily_user,sn.wsd.kingdee.push.daily.user,model_sn_wsd_kingdee_push_daily,base.group_user,1,0,0,0
 access_sn_wsd_kingdee_push_daily_line_user,sn.wsd.kingdee.push.daily.line.user,model_sn_wsd_kingdee_push_daily_line,base.group_user,1,0,0,0
 access_sn_wsd_kingdee_sync_log_user,sn.wsd.kingdee.sync.log.user,model_sn_wsd_kingdee_sync_log,base.group_user,1,0,0,0
+access_sn_wsd_kingdee_settle_type_user,sn.wsd.kingdee.settle.type.user,model_sn_wsd_kingdee_settle_type,base.group_user,1,0,0,0
+access_sn_wsd_kingdee_settle_type_system,sn.wsd.kingdee.settle.type.system,model_sn_wsd_kingdee_settle_type,base.group_system,1,1,1,1
+access_sn_wsd_kingdee_pay_condition_user,sn.wsd.kingdee.pay.condition.user,model_sn_wsd_kingdee_pay_condition,base.group_user,1,0,0,0
+access_sn_wsd_kingdee_pay_condition_system,sn.wsd.kingdee.pay.condition.system,model_sn_wsd_kingdee_pay_condition,base.group_system,1,1,1,1
