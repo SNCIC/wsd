@@ -54,6 +54,7 @@ PRICE_LIST_HEADER_FIELDS = (
     "FPriceObject",
     "FIsIncludedTax",
     "FIsPriceExcludeTax",
+    "FDefPriceListId",
     "FDescription",
     "FDocumentStatus",
     "FForbidStatus",
@@ -163,6 +164,13 @@ class SnPurchasePriceList(models.Model):
     is_price_exclude_tax = fields.Boolean(
         string="Tax Outside Price", default=True,
         help="Whether the tax is added outside the price (FIsPriceExcludeTax).",
+    )
+    is_default_price_list = fields.Boolean(
+        string="Default Price List",
+        help="Whether the account uses this list when a purchase order prices a "
+             "material of this supplier without naming a list (FDefPriceListId). A "
+             "supplier may hold several lists; marking one moves the default of the "
+             "account to it.",
     )
     note = fields.Text(string="Note", help="Note of the list (FDescription).")
     company_id = fields.Many2one(
@@ -277,6 +285,7 @@ class SnPurchasePriceList(models.Model):
             "FPriceObject": self.price_object,
             "FIsIncludedTax": self.is_included_tax,
             "FIsPriceExcludeTax": self.is_price_exclude_tax,
+            "FDefPriceListId": self.is_default_price_list,
         }
         org = client.get_default_org("create")
         if org:
@@ -402,6 +411,8 @@ class SnPurchasePriceList(models.Model):
             "is_included_tax": self._kingdee_bool(header.get("FIsIncludedTax")),
             "is_price_exclude_tax": self._kingdee_bool(
                 header.get("FIsPriceExcludeTax")),
+            "is_default_price_list": self._kingdee_bool(
+                header.get("FDefPriceListId")),
             "note": (header.get("FDescription") or "").strip(),
             "kingdee_name": (header.get("FName") or "").strip(),
             "kingdee_forbidden": (header.get("FForbidStatus") or "").strip()

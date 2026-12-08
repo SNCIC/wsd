@@ -79,6 +79,7 @@
                                        groups="base.group_multi_company"/>
                                 <field name="is_included_tax"/>
                                 <field name="is_price_exclude_tax"/>
+                                <field name="is_default_price_list"/>
                                 <field name="kingdee_number" readonly="1"
                                        invisible="not kingdee_number"/>
                             </group>

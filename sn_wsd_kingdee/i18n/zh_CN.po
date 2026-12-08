@@ -6187,3 +6187,12 @@ msgstr "%(documents)s 已生效：价格已写入价目表。请用另一张调�
 #: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
 msgid "%(list)s cannot be pushed, these entries lack a product, a unit with its Kingdee number or a start date: %(lines)s."
 msgstr "%(list)s 无法推送，以下明细缺少物料、带金蝶编码的单位或生效日期：%(lines)s。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__is_default_price_list
+msgid "Default Price List"
+msgstr "默认价目表"
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__is_default_price_list
+msgid "Whether the account uses this list when a purchase order prices a material of this supplier without naming a list (FDefPriceListId). A supplier may hold several lists; marking one moves the default of the account to it."
+msgstr "金蝶在采购订单未指定价目表时是否用这张表取价（FDefPriceListId）。同一供应商可以有多张价目表，勾选其中一张会把账套的默认价目表改为它。"
