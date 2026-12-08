@@ -403,9 +403,13 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
 
         The mapper is ``res.users.kingdee_user_id``; the modifier and the approver of
         a document are not settable that way, they follow the session (see the SOP).
+
+        The mapping is read as superuser: it is account data restricted to the
+        administrators, and the operator who confirms an order does not have to hold
+        that group for the document to name its creator.
         """
         self.ensure_one()
-        user_id = (getattr(self.create_uid, "kingdee_user_id", "") or "").strip()
+        user_id = (getattr(self.create_uid.sudo(), "kingdee_user_id", "") or "").strip()
         return {"FUserId": user_id} if user_id else False
 
     def _kingdee_bill_payload(self, client=None):
