@@ -316,13 +316,6 @@ class ResPartner(models.Model):
              "list is the account's own (23 methods: 电汇, 银行承兑汇票…), mirrored "
              "by the synchronization console.",
     )
-    kingdee_pay_condition_id = fields.Many2one(
-        "sn.wsd.kingdee.pay.condition", string="Kingdee Payment Condition",
-        copy=False, ondelete="restrict",
-        help="Payment condition of the vendor (FFinanceInfo.FPayCondition). The list "
-             "is the account's own (票到1个月…预付), mirrored by the synchronization "
-             "console.",
-    )
     kingdee_contact_number = fields.Char(
         string="Kingdee Contact", copy=False, readonly=True,
         help="Number of the contact (BD_CommonContact) this module created for the "
@@ -627,7 +620,7 @@ class ResPartner(models.Model):
         if self._kingdee_form(form_id) == SUPPLIER_FORM_ID:
             return ("name", "ref", "street", "street2", "phone", "vat",
                     "supplier_categ_id", "kingdee_supplier_currency_number",
-                    "kingdee_settle_type_id", "kingdee_pay_condition_id",
+                    "kingdee_settle_type_id", "property_supplier_payment_term_id",
                     "bank_ids")
         return (
             "name", "ref", "street", "phone", "vat",
@@ -857,11 +850,10 @@ class ResPartner(models.Model):
             payload["FBusinessInfo"] = {
                 "FSettleTypeId": {"FNumber": settle_type.kingdee_number.strip()},
             }
-        pay_condition = getattr(self, "kingdee_pay_condition_id", False)
-        if pay_condition and (pay_condition.kingdee_number or "").strip():
-            payload["FFinanceInfo"]["FPayCondition"] = {
-                "FNumber": pay_condition.kingdee_number.strip(),
-            }
+        pay_number = self._kingdee_pay_condition_number(
+            getattr(self, "property_supplier_payment_term_id", False))
+        if pay_number:
+            payload["FFinanceInfo"]["FPayCondition"] = {"FNumber": pay_number}
         master_id = (self.kingdee_supplier_master_id or "").strip()
         if master_id.isdigit():
             payload["FSupplierId"] = int(master_id)
@@ -918,7 +910,7 @@ class ResPartner(models.Model):
         return {
             "FLocName": (self.name or "").strip() or contact,
             "FLocAddress": detail,
-            "FLocMobile": (self.phone or "").strip() or "-",
+            "FLocMobile": self._kingdee_contact_phone() or "-",
             "FLocNewContact": {"FNumber": contact},
             "FLocIsUsed": True,
             "FIsDefaultSupply": True,
@@ -929,12 +921,13 @@ class ResPartner(models.Model):
 
         ``BD_CommonContact`` numbers are assigned by the account (CXR000232); the
         number is stored on the partner so the next save reuses it instead of
-        filing another contact.
+        filing another contact. Its mobile is the phone of the contact.
         """
+        phone = self._kingdee_contact_phone() or "-"
         payload = {
             "FName": (self.name or "").strip() or detail,
             "FCompanyType": "BD_Supplier",
-            "FMobile": (self.phone or "").strip() or "-",
+            "FMobile": phone,
             "FBizLocation": (self.name or "").strip(),
             "FBizAddress": detail,
             "FIsDefaultConsignee": True,
@@ -1098,10 +1091,9 @@ class ResPartner(models.Model):
                 "sn.wsd.kingdee.settle.type", (data or {}).get("FSettleTypeId.FNumber"))
             if settle_type:
                 values["kingdee_settle_type_id"] = settle_type.id
-            pay_condition = self._kingdee_option(
-                "sn.wsd.kingdee.pay.condition", (data or {}).get("FPayCondition.FNumber"))
-            if pay_condition:
-                values["kingdee_pay_condition_id"] = pay_condition.id
+            term = self._kingdee_vendor_term(data)
+            if term:
+                values["property_supplier_payment_term_id"] = term.id
             return values
         if "customer_rank" in self._fields:
             values["customer_rank"] = max(self.customer_rank or 0, 1)
@@ -1116,6 +1108,66 @@ class ResPartner(models.Model):
             return self.env[model_name].browse()
         return self.env[model_name].sudo().search(
             [("kingdee_number", "=", number)], limit=1)
+
+    @api.model
+    def _kingdee_vendor_term(self, data):
+        """Odoo payment term of the vendor condition a Kingdee row carries.
+
+        The vendor payment terms of the contact is the only place the condition is
+        chosen; the account list is not duplicated here. A term is claimed by the
+        number stored on it, then by its exact name, and the number is written on
+        it so the next run and the push find it. A condition without a term (the
+        amount-based one) leaves the vendor payment terms empty.
+        """
+        number = ((data or {}).get("FPayCondition.FNumber") or "").strip()
+        name = ((data or {}).get("FPayCondition.FName") or "").strip()
+        Term = self.env["account.payment.term"].sudo()
+        term = Term.browse()
+        if number:
+            term = Term.search([("kingdee_pay_condition_number", "=", number)], limit=1)
+        if not term and name:
+            term = Term.search([
+                ("name", "=", name), ("kingdee_pay_condition_number", "=", False)],
+                limit=1)
+            if not term:
+                term = Term.search([("name", "=", name)], limit=1)
+        if term and number and not term.kingdee_pay_condition_number:
+            term.write({"kingdee_pay_condition_number": number})
+        return term
+
+    def _kingdee_pay_condition_number(self, term):
+        """Kingdee number of the payment condition an Odoo term stands for."""
+        if not term:
+            return ""
+        number = (term.kingdee_pay_condition_number or "").strip()
+        if number:
+            return number
+        name = (term.name or "").strip()
+        if not name:
+            return ""
+        condition = self.env["sn.wsd.kingdee.pay.condition"].sudo().search(
+            [("name", "=", name)], limit=1)
+        if not condition:
+            return ""
+        term.sudo().write({"kingdee_pay_condition_number": condition.kingdee_number})
+        return condition.kingdee_number
+
+    def _kingdee_contact_phone(self):
+        """Phone of the contact the account reads: the partner, then its people.
+
+        The organization entry asks for a mobile; the phone of the contact is the
+        value it stands for. A company whose own phone is empty falls back to the
+        phone of its first person, which is the contact a buyer filled in.
+        """
+        phone = (self.phone or "").strip()
+        if not phone and "mobile" in self._fields:
+            phone = (self.mobile or "").strip()
+        if phone:
+            return phone
+        person = self.child_ids.filtered(lambda item: not item.is_company)[:1]
+        if person:
+            return (person.phone or person.mobile or "").strip()
+        return ""
 
     def _kingdee_customer_values(self, data):
         """Odoo values of a customer row that are not a straight field mapping.

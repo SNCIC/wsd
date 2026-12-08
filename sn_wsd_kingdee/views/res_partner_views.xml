@@ -46,12 +46,7 @@
                                     <field name="kingdee_supplier_currency_name"
                                            nolabel="1" readonly="1" class="text-muted"/>
                                 </div>
-                                <field name="kingdee_settle_type_id"
-                                       options="{'no_create': True, 'no_open': True}"/>
-                                <field name="kingdee_pay_condition_id"
-                                       options="{'no_create': True, 'no_open': True}"/>
-                                <field name="kingdee_contact_number" readonly="1"
-                                       optional="hide"/>
+                                <field name="kingdee_contact_number" readonly="1"/>
                                 <div class="mt8" colspan="2">
                                     <button name="action_kingdee_save"
                                             type="object"
@@ -118,6 +113,23 @@
                             </list>
                         </field>
                     </page>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- The settlement method of a vendor sits with the commercial data, right
+             above the vendor payment terms: the payment condition itself is the
+             Odoo payment term, the account's condition list is not repeated on
+             the contact. -->
+        <record id="view_partner_form_kingdee_settle" model="ir.ui.view">
+            <field name="name">res.partner.form.inherit.sn.wsd.kingdee.settle</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="account.view_partner_property_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//group[@name='purchase']/field[@name='property_supplier_payment_term_id']"
+                       position="before">
+                    <field name="kingdee_settle_type_id"
+                           options="{'no_create': True, 'no_open': True}"/>
                 </xpath>
             </field>
         </record>

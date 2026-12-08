@@ -5417,4 +5417,41 @@ msgstr "该物料的生产车间对应的作业类型。物料清单会沿用它
 msgid "Production"
 msgstr "生产"
 
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/res_partner.py:0
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_partner__kingdee_contact_number
+msgid "Kingdee Contact"
+msgstr "金蝶联系人"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/account_payment_term.py:0
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_payment_term__kingdee_pay_condition_number
+msgid "Kingdee Pay Condition"
+msgstr "金蝶付款条件编号"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model,name:sn_wsd_kingdee.model_sn_wsd_kingdee_pay_condition
+msgid "Kingdee Payment Condition"
+msgstr "金蝶付款条件"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/res_partner.py:0
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_partner__kingdee_settle_type_id
+#: model:ir.model,name:sn_wsd_kingdee.model_sn_wsd_kingdee_settle_type
+msgid "Kingdee Settlement Method"
+msgstr "金蝶结算方式"
+
+#. module: sn_wsd_kingdee
+#: model:sn.wsd.kingdee.sync.target,name:sn_wsd_kingdee.sync_target_pay_condition_in
+msgid "Payment Conditions"
+msgstr "付款条件"
+
+#. module: sn_wsd_kingdee
+#: model:sn.wsd.kingdee.sync.target,name:sn_wsd_kingdee.sync_target_settle_type_in
+msgid "Settlement Methods"
+msgstr "结算方式"
+
 

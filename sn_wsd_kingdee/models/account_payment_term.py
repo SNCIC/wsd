@@ -90,15 +90,30 @@ class AccountPaymentTerm(models.Model):
         string="Kingdee Number",
         copy=False,
         index=True,
-        help="Number (FNumber) of the Kingdee receivable (BD_RecCondition) or "
-             "payment (BD_PaymentCondition) condition this term stands for. Filled "
-             "in by the Kingdee import, which claims a term by its number first and "
-             "by its name second.",
+        help="Number (FNumber) of the Kingdee receivable condition (BD_RecCondition) "
+             "this term stands for as customer payment terms. Filled in by the Kingdee "
+             "import, which claims a term by its number first and by its name second.",
     )
 
     _kingdee_number_unique = models.Constraint(
         "UNIQUE(kingdee_number)",
         "The Kingdee condition number must be unique.",
+    )
+
+    kingdee_pay_condition_number = fields.Char(
+        string="Kingdee Pay Condition",
+        copy=False,
+        index=True,
+        help="Number (FNumber) of the Kingdee payment condition (BD_PaymentCondition) "
+             "this term stands for as vendor payment terms. Kept apart from "
+             "kingdee_number: the account numbers its receivable and its payment "
+             "conditions independently (001 is 票后1个月 on one and 预付 on the other), "
+             "so one field could not hold both.",
+    )
+
+    _kingdee_pay_condition_unique = models.Constraint(
+        "UNIQUE(kingdee_pay_condition_number)",
+        "The Kingdee pay condition number must be unique.",
     )
 
     # ------------------------------------------------------------------
