@@ -22,9 +22,10 @@ SIDE_SELECTION = [
 def fraction_from_qty(qty):
     """Return ``(numerator, denominator)`` for a component quantity.
 
-    Only used when the quantity comes from a source that has no fraction
-    (catalog, copies, scripts). The value stored by the ERP is rounded, so the
-    closest fraction is a best effort, not the original numerator/denominator.
+    Fallback only: used when a quantity comes from a source that has no
+    fraction and no denominator can be kept (a report row without its line). The
+    value stored by the ERP is rounded, so the closest fraction is a best
+    effort, not the original numerator/denominator.
     """
     fraction = Fraction(float(qty or 0.0)).limit_denominator(
         MAX_FRACTION_DENOMINATOR)
@@ -163,6 +164,24 @@ class MrpBomLine(models.Model):
                 _('The denominator of the component quantity must not be zero.'))
         return numerator / denominator
 
+    @api.model
+    def _qty_fraction(self, qty, denominator=1):
+        """Return the usage fraction of a quantity, keeping the denominator.
+
+        The ERP states the component usage as numerator / denominator and the
+        side the user edits must stay the side that changes: a quantity written
+        without a fraction only moves the numerator, the denominator the line
+        already has is kept. A denominator the account cannot hold (absent, zero
+        or above the bound) falls back to the closest fraction.
+        """
+        denominator = int(denominator or 0)
+        if 0 < denominator <= MAX_FRACTION_DENOMINATOR:
+            numerator = float(qty or 0.0) * denominator
+            if denominator != 1:
+                numerator = round(numerator, 6)
+            return numerator, denominator
+        return fraction_from_qty(qty)
+
     @api.onchange('qty_numerator', 'qty_denominator')
     def _onchange_qty_fraction(self):
         for line in self:
@@ -185,8 +204,8 @@ class MrpBomLine(models.Model):
                     vals.get('qty_denominator', 1))
             elif 'product_qty' in vals:
                 # Catalog, import, scripts and copies only provide the
-                # quantity; keep the fraction readable and consistent.
-                vals['qty_numerator'], vals['qty_denominator'] = fraction_from_qty(
+                # quantity; the numerator carries it and the denominator stays.
+                vals['qty_numerator'], vals['qty_denominator'] = self._qty_fraction(
                     vals['product_qty'])
         return super().create(vals_list)
 
@@ -196,10 +215,25 @@ class MrpBomLine(models.Model):
             return super().write(vals)
         if 'qty_numerator' not in vals and 'qty_denominator' not in vals:
             # Only the quantity changed: write() is called by the catalog, the
-            # ECO rebase and external scripts, so the fraction must follow.
-            numerator, denominator = fraction_from_qty(vals['product_qty'])
-            return super().write(dict(
-                vals, qty_numerator=numerator, qty_denominator=denominator))
+            # ECO rebase and external scripts, so the numerator follows the
+            # quantity while the denominator stays what the line already had.
+            if len(self) == 1:
+                numerator, denominator = self._qty_fraction(
+                    vals['product_qty'], self.qty_denominator)
+                return super().write(dict(
+                    vals, qty_numerator=numerator,
+                    qty_denominator=denominator))
+            result = True
+            for line in self:
+                numerator, denominator = self._qty_fraction(
+                    vals['product_qty'], line.qty_denominator)
+                line_vals = dict(
+                    vals,
+                    qty_numerator=numerator,
+                    qty_denominator=denominator,
+                )
+                result = super(MrpBomLine, line).write(line_vals) and result
+            return result
         if len(self) == 1:
             numerator = vals.get('qty_numerator', self.qty_numerator)
             denominator = vals.get('qty_denominator', self.qty_denominator)

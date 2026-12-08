@@ -24,6 +24,13 @@ number.
 **The lines travel with the header.** The account receives the whole tree
 (``FTreeEntity``) in one Save: a bill of materials is not sent line by line.
 
+**The usage is the numerator / denominator pair.** A component carries the
+fraction the bill stores (``qty_numerator`` / ``qty_denominator``), not the
+quantity over one: both systems then hold the same fraction, and the side a user
+edits (the numerator or the denominator) is the side that changes in the other
+system. A bill read from the account is stored the same way, so a numerator of
+0.25 over a denominator of 1 stays 0.25/1 instead of being rewritten as 1/4.
+
 **An archived bill is disabled, not saved again.** The number of a bill is its
 version, so the version of a product that stopped being produced stays in the
 account for years; the account must stop proposing it. Archiving a bill here
@@ -47,6 +54,11 @@ from .kingdee_sync_mixin import CLIENT_MODEL, KINGDEE_FORBIDDEN_STATUS
 _logger = logging.getLogger(__name__)
 
 BOM_FORM_ID = "ENG_BOM"
+
+# The usage denominator the ERP stores is an integer up to this bound (measured
+# on the live account; the BOM module enforces the same bound). Mirrored here
+# because this integration does not depend on ``sn_wsd_bom``.
+MAX_BOM_DENOMINATOR = 20000
 
 # ``<parent material code>_V<major>.<minor>``, the account's own convention.
 BOM_NUMBER_PATTERN = re.compile(r"^.+_V\d+\.\d+$")
@@ -307,6 +319,55 @@ class MrpBom(models.Model):
         unit = (line.product_uom_id.kingdee_number or "").strip()
         return unit or client.get_setting("unit_number")
 
+    @api.model
+    def _kingdee_line_fraction(self, line):
+        """Usage fraction of a component, the way the ERP stores it.
+
+        ``sn_wsd_bom`` owns the two fields and this integration does not depend
+        on it: a line that only carries a quantity is sent the way it always was,
+        the quantity over one.
+        """
+        if "qty_numerator" in line._fields and line.qty_numerator:
+            return line.qty_numerator, line.qty_denominator or 1
+        return line.product_qty or 1.0, 1.0
+
+    @api.model
+    def _kingdee_usage_fraction(self, component):
+        """Fraction the ERP can store, or the quantity over one as a fallback.
+
+        The account states the usage as numerator / denominator and the ERP
+        keeps that pair; a denominator the ERP cannot store (zero, not an
+        integer, above the bound) becomes the quantity over one instead of
+        blocking the whole bill.
+        """
+        numerator = float(component.get("numerator") or 1.0)
+        denominator = float(component.get("denominator") or 1.0)
+        if denominator.is_integer() and 0 < denominator <= MAX_BOM_DENOMINATOR:
+            return numerator, int(denominator)
+        return float(component.get("quantity") or 0.0), 1
+
+    @api.model
+    def _kingdee_line_key(self, line):
+        """What the account says about one component, for the unchanged test.
+
+        The usage is compared as its fraction, not as its quantity: 1/4 and
+        0.25/1 are the same usage but not the same row of the bill, and the side
+        the user edited in one system must reach the other one.
+        """
+        numerator, denominator = self._kingdee_line_fraction(line)
+        return ((line.product_id.default_code or "").strip(),
+                round(numerator, 6), denominator,
+                round(line.loss_rate or 0.0, 4),
+                line.product_uom_id.id)
+
+    def _kingdee_line_fraction_values(self, numerator, denominator):
+        """Line values carrying the usage pair, when ``sn_wsd_bom`` is installed."""
+        line_model = self.env["mrp.bom.line"]
+        if ("qty_numerator" in line_model._fields
+                and "qty_denominator" in line_model._fields):
+            return {"qty_numerator": numerator, "qty_denominator": denominator}
+        return {"product_qty": numerator / denominator}
+
     def _kingdee_payload(self, client):
         """Return the bill of materials Save payload, header and tree in one call."""
         self.ensure_one()
@@ -335,12 +396,18 @@ class MrpBom(models.Model):
         return values
 
     def _kingdee_component(self, line, client):
-        """One row of the component tree (``FTreeEntity``)."""
+        """One row of the component tree (``FTreeEntity``).
+
+        The usage is sent as the numerator / denominator pair of the bill: the
+        denominator a user changed here must change there, and the numerator the
+        same way, instead of being folded into one decimal over one.
+        """
+        numerator, denominator = self._kingdee_line_fraction(line)
         component = {
             "FMATERIALIDCHILD": {
                 "FNumber": (line.product_id.default_code or "").strip()},
-            "FNUMERATOR": line.product_qty or 1.0,
-            "FDENOMINATOR": 1.0,
+            "FNUMERATOR": numerator,
+            "FDENOMINATOR": denominator,
             "FSCRAPRATE": line.loss_rate or 0.0,
             "FCHILDUNITID": {"FNumber": self._kingdee_component_unit(line, client)},
             "FDOSAGETYPE": BOM_DEFAULTS["bom_dosage_type"],
@@ -444,6 +511,10 @@ class MrpBom(models.Model):
             lines_of_bom = components.setdefault(number, [])
             lines_of_bom.append({
                 "code": child,
+                # The pair travels as it is: the account states the usage as
+                # numerator / denominator and Odoo keeps the same fraction.
+                "numerator": numerator,
+                "denominator": denominator,
                 "quantity": numerator / denominator,
                 "loss_rate": float(row.get("FSCRAPRATE") or 0.0),
                 "unit": str(row.get("FCHILDUNITID.FNumber") or "").strip(),
@@ -512,17 +583,21 @@ class MrpBom(models.Model):
                 raise UserError(_("unknown component %(code)s") % {
                     "code": component["code"]})
             child_unit = self._kingdee_uom(component.get("unit")) or child.uom_id
+            numerator, denominator = self._kingdee_usage_fraction(component)
             target.append(((component["code"] or "").strip(),
-                           round(component["quantity"], 6),
+                           round(numerator, 6),
+                           denominator,
                            round(component["loss_rate"], 4),
                            child_unit.id))
-            lines.append(Command.create({
+            line_values = {
                 "product_id": child.id,
-                "product_qty": component["quantity"],
                 "loss_rate": component["loss_rate"],
                 "product_uom_id": child_unit.id,
                 "sequence": component.get("sequence", 10),
-            }))
+            }
+            line_values.update(
+                self._kingdee_line_fraction_values(numerator, denominator))
+            lines.append(Command.create(line_values))
         if not lines:
             raise UserError(_("the bill has no component in the account"))
 
@@ -548,10 +623,7 @@ class MrpBom(models.Model):
             # says: rewriting 6 000 identical bills would only churn the database.
             # A component may appear twice (two operations of the same item), so the
             # comparison keeps every row instead of collapsing them by code.
-            current = sorted(((line.product_id.default_code or "").strip(),
-                              round(line.product_qty or 0, 6),
-                              round(line.loss_rate or 0.0, 4),
-                              line.product_uom_id.id)
+            current = sorted(self._kingdee_line_key(line)
                              for line in bom.bom_line_ids)
             header_same = (
                 bom.product_tmpl_id.id == product.id
