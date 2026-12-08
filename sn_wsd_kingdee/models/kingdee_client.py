@@ -7,6 +7,8 @@ import sys
 import threading
 import time
 
+import requests
+
 from odoo import _, models
 from odoo.exceptions import UserError
 
@@ -747,6 +749,90 @@ class SnWsdKingdeeClient(models.AbstractModel):
             "View", lambda: self._get_sdk().View(form_id, payload), form_id=form_id,
             direction="in", res_record=res_record, request_payload=payload,
         )
+
+    # ------------------------------------------------------------------
+    # File service (the picture of a material)
+    # ------------------------------------------------------------------
+    def file_service_token(self):
+        """Token the file service of the account validates, or empty.
+
+        The WebAPI authenticates a call with the App ID and its signature, but the
+        file service does not read those headers: it validates ``Context.UserToken``,
+        which only a login with the **user password** returns. The password is
+        therefore needed for the file service alone; an account without one keeps
+        working for every other call.
+        """
+        account = self._get_account()
+        password = (account.login_password or "").strip() if account else ""
+        if not password:
+            return ""
+        url = (account.server_url or "").rstrip("/") + (
+            "/Kingdee.BOS.WebApi.ServicesStub.AuthService.ValidateUser.common.kdsvc")
+        body = {"parameters": [account.acct_id, account.user_name, password,
+                               account.lcid or 2052]}
+        timeout = self._get_int_param("request_timeout") or 30
+        try:
+            response = requests.post(url, json=body, timeout=timeout)
+            data = response.json()
+        except (requests.RequestException, ValueError) as err:
+            raise UserError(_(
+                "Kingdee login for the file service failed: %(error)s",
+            ) % {"error": err}) from err
+        if int(data.get("LoginResultType") or 0) != 1:
+            raise UserError(_(
+                "Kingdee refused the login of %(user)s for the file service: %(message)s",
+            ) % {"user": account.user_name, "message": data.get("Message") or ""})
+        return ((data.get("Context") or {}).get("UserToken") or "").strip()
+
+    def upload_file(self, filename, data, form_id=None, res_record=None):
+        """Upload a file to the file service; return the id the account keeps.
+
+        The picture column of the account (图片(文件服务器)) stores that id, so the
+        picture is uploaded first and the material then points at it.
+        """
+        token = self.file_service_token()
+        if not token:
+            return ""
+        account = self._get_account()
+        base = (account.server_url or "").rstrip("/")
+        url = base + "/FileUpLoadServices/FileService.svc/upload2attachment/"
+        params = {"fileName": filename, "fileId": "", "last": "true",
+                  "dbid": account.acct_id, "token": token}
+        request_payload = {"fileName": filename, "size": len(data)}
+        started = time.monotonic()
+
+        def elapsed():
+            return int((time.monotonic() - started) * 1000)
+
+        try:
+            response = requests.post(url, params=params, data=data, timeout=120)
+            payload = response.json().get("Upload2AttachmentResult") or {}
+        except (requests.RequestException, ValueError) as err:
+            self._store_log(
+                "UploadFile", form_id=form_id, direction="out", success=False,
+                error=str(err), request_payload=request_payload, duration_ms=elapsed(),
+                res_record=res_record, force_new_cursor=True,
+            )
+            raise UserError(_(
+                "Kingdee file upload failed: %(error)s",
+            ) % {"error": err}) from err
+        if not payload.get("Success"):
+            message = payload.get("Message") or ""
+            self._store_log(
+                "UploadFile", form_id=form_id, direction="out", success=False,
+                error=message, request_payload=request_payload, duration_ms=elapsed(),
+                res_record=res_record,
+            )
+            raise UserError(_(
+                "Kingdee refused the file %(name)s: %(message)s",
+            ) % {"name": filename, "message": message})
+        file_id = (payload.get("FileId") or "").strip()
+        self._store_log(
+            "UploadFile", form_id=form_id, direction="out", success=True,
+            payload={"FileId": file_id, "FileName": filename, "FileSize": len(data)},
+            request_payload=request_payload, duration_ms=elapsed(), res_record=res_record,
+        )
+        return file_id
 
     def execute_bill_query(self, form_id, field_keys, filter_string="", order_string="",
                            top_row_count=0, start_row=0, limit=MAX_BILL_QUERY_PAGE_SIZE,

@@ -84,6 +84,15 @@ class SnWsdKingdeeAccount(models.Model):
         string="App Secret", required=True,
         help="Stored unencrypted: keep this model restricted to administrators.",
     )
+    login_password = fields.Char(
+        string="Login Password",
+        help="Password of the login user, used by the file service of the account "
+             "alone: a material picture is uploaded there and the material points at "
+             "the returned file. The WebAPI itself authenticates with the App ID and "
+             "its secret, so an account without a password still synchronizes "
+             "everything except pictures. Stored unencrypted: keep this model "
+             "restricted to administrators.",
+    )
     lcid = fields.Integer(string="Locale ID", default=2052)
     org_num = fields.Integer(
         string="Organization Number", default=0,

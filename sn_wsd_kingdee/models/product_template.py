@@ -430,16 +430,26 @@ class ProductTemplate(models.Model):
             if "mnemonic_code" in self._fields else ""
         if mnemonic:
             values["FMnemonicCode"] = mnemonic
-        # 图片: the account keeps a material picture on its file server or in its
-        # database, and the WebAPI only writes the database one. The picture is
-        # therefore sent as the base64 the account stores (FImage1) with the storage
-        # type that tells it to use it (A = 图片(数据库)). It travels only when it
-        # changed: a picture is tens of kilobytes and would otherwise ride on every
-        # save of the material.
+        # 图片: the account shows a material picture from its file server or from its
+        # database. The WebAPI only writes the database one, so the picture is
+        # uploaded to the file service first (the account validates the user token of
+        # a login, see ``file_service_token()``) and the material points at the
+        # returned file id (图片(文件服务器)); an account without a login password
+        # keeps the picture in its database (FImage1, storage type A). It travels
+        # only when it changed: a picture is tens of kilobytes and would otherwise
+        # ride on every save of the material.
         image = self._kingdee_material_image()
         if image and self._kingdee_image_hash(image) != (self.kingdee_image_hash or ""):
-            values["FImgStorageType"] = "A"
-            values["FImage1"] = image
+            raw = base64.b64decode(image + "=" * (-len(image) % 4))
+            file_id = client.upload_file(
+                "%s.jpg" % ((self.default_code or "").strip() or self.id),
+                raw, form_id=MATERIAL_FORM_ID, res_record=self)
+            if file_id:
+                values["FImgStorageType"] = "B"
+                values["FImageFileServer"] = file_id
+            else:
+                values["FImgStorageType"] = "A"
+                values["FImage1"] = image
         master_id = (self.kingdee_master_id or "").strip()
         if master_id.isdigit():
             # An update is matched by the internal id of the account; sending only

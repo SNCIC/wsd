@@ -53,6 +53,7 @@
                                     <field name="user_name"/>
                                     <field name="app_id"/>
                                     <field name="app_secret" password="True"/>
+                                    <field name="login_password" password="True"/>
                                 </group>
                                 <group>
                                     <field name="lcid"/>

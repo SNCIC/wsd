@@ -2133,6 +2133,16 @@ msgid "Fingerprint of the material picture last sent to Kingdee. The account sto
 msgstr "最近一次发送到金蝶的物料图片指纹。账套把图片存在数据库中（FImage1，存储类型 A）；图片发生变化时才会再次发送。"
 
 #. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__login_password
+msgid "Login Password"
+msgstr "登录密码"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__login_password
+msgid "Password of the login user, used by the file service of the account alone: a material picture is uploaded there and the material points at the returned file. The WebAPI itself authenticates with the App ID and its secret, so an account without a password still synchronizes everything except pictures. Stored unencrypted: keep this model restricted to administrators."
+msgstr "登录用户的密码，仅供账套的文件服务使用：物料图片先上传到文件服务，物料再指向返回的文件。WebAPI 本身用 App ID 与密钥认证，因此没有密码的账套除图片外仍可正常同步。明文保存：本模型应仅对管理员开放。"
+
+#. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_users__kingdee_user_account
 msgid "Kingdee User Account"
 msgstr "金蝶用户账号"
