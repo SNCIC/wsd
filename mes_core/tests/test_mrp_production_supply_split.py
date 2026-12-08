@@ -99,6 +99,7 @@ class TestMrpProductionSupplySplit(TransactionCase):
         """Lineside empty: full demand goes through the warehouse picking."""
         mo, component = self._make_mo(lineside_qty=0.0)
         mo.action_confirm()
+        mo.action_pick_components()
         move = mo.move_raw_ids
         picking = self._component_picking(mo)
         self.assertTrue(picking, 'empty lineside should create a picking')
@@ -114,6 +115,8 @@ class TestMrpProductionSupplySplit(TransactionCase):
         """Lineside covers everything: no picking at all, sets count directly."""
         mo, component = self._make_mo(lineside_qty=15.0)
         mo.action_confirm()
+        result = mo.action_pick_components()
+        self.assertEqual(result['tag'], 'display_notification')
         move = mo.move_raw_ids
         self.assertFalse(self._component_picking(mo), 'covered demand should not create a picking')
         self.assertFalse(mo.picking_ids)
@@ -124,6 +127,7 @@ class TestMrpProductionSupplySplit(TransactionCase):
         """Lineside partially covers: picking for the gap, both sources shown."""
         mo, component = self._make_mo(lineside_qty=4.0)
         mo.action_confirm()
+        mo.action_pick_components()
         move = mo.move_raw_ids
         picking = self._component_picking(mo)
         self.assertEqual(picking.move_ids.product_uom_qty, 6.0)
@@ -138,6 +142,7 @@ class TestMrpProductionSupplySplit(TransactionCase):
         """Partial picking with the backorder cancelled leaves a visible gap."""
         mo, component = self._make_mo(lineside_qty=0.0)
         mo.action_confirm()
+        mo.action_pick_components()
         move = mo.move_raw_ids
         picking = self._component_picking(mo)
         self._validate(picking, {component.id: 6.0})
@@ -161,6 +166,8 @@ class TestMrpProductionSupplySplit(TransactionCase):
         self.warehouse.manufacture_steps = 'mrp_one_step'
         mo, component = self._make_mo(lineside_qty=8.0)
         mo.action_confirm()
+        result = mo.action_pick_components()
+        self.assertEqual(result['tag'], 'display_notification')
         move = mo.move_raw_ids
         self.assertFalse(move.move_orig_ids)
         self._assert_split(move, 0.0, 0.0, 0.0, 'pending')
