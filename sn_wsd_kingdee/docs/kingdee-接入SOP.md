@@ -185,8 +185,11 @@ PY
 写入 `kingdee_sync_message` 并在单据上留言，避免「推送成功但金额已错」再次静默通过。
 
 **单据上的人**：创建人由 `res.users.kingdee_user_id`（金蝶 `FUserID` 内码）随 Save 报文发送
-（`FCreatorId`），未映射则不发；经办人用员工类字段（采购员 `FPurchaserId`、仓管员 `FStockerId`、
-销售员 `FSalerId`）。修改人与审核人由调用会话决定，接口无法指定（见坑 14）。
+（`FCreatorId`），未映射则不发 —— 实测 P00270/P00283 已落成创建人「倪泽慧」。经办人另用员工类字段
+承载（采购员 `FPurchaserId`、仓管员 `FStockerId`、销售员 `FSalerId`）。**本账套的采购员字段不回写**：
+P00283 报文带了 `FPurchaserId: {FNumber: CG0005}`，单据上仍为空，账套现有采购订单的采购员也全空，
+所以手工建的采购单只靠创建人区分经办人；`FPurchaserId` 先保留，等金蝶确认该字段是否启用。
+修改人与审核人由调用会话决定，接口无法指定（见坑 14）。
 
 **三种情形会给出明确报错而不是静默失败**：单据类型未配置、生产类单据引用的 `PRD_MO` 尚未推送
 （`FMoBillNo` 必须是金蝶单号）、其他出入库没有业务类型映射（`F_QNBG_Combo` / `FBizType` 均必录）。

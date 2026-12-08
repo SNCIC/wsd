@@ -79,7 +79,10 @@ class PurchaseOrder(models.Model):
         self._kd_put(header, "FBillTypeID", self._kd_ref(map_row.bill_type_number))
         self._kd_put(header, "FBusinessType", (map_row.business_type or "").strip())
         # The buyer of the order, as the account staffs it: an employee (BD_Empinfo),
-        # not a user, so an operator who has no Kingdee login still lands on the bill.
+        # not a user, so an operator who has no Kingdee login can still be named. This
+        # account does not write the field back yet (measured on P00283: the payload
+        # carried CG0005 and the bill stayed empty), so the creator is the operator a
+        # reader sees.
         self._kd_put(header, "FPurchaserId", self._kd_ref(
             self._kd_employee_number(getattr(self.user_id, "employee_id", False))))
         self._kd_put(header, "FSupplierId", self._kd_ref(
