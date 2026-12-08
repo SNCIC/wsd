@@ -6182,3 +6182,8 @@ msgstr "例如：3 月钢材涨价"
 #: code:addons/sn_wsd_kingdee/models/purchase_price_adjust.py:0
 msgid "%(documents)s is effective: its prices are in the price lists. Correct them with another adjustment instead of deleting the document."
 msgstr "%(documents)s 已生效：价格已写入价目表。请用另一张调价单更正，不要删除该单据。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
+msgid "%(list)s cannot be pushed, these entries lack a product, a unit with its Kingdee number or a start date: %(lines)s."
+msgstr "%(list)s 无法推送，以下明细缺少物料、带金蝶编码的单位或生效日期：%(lines)s。"

@@ -224,11 +224,12 @@ class SnPurchasePriceList(models.Model):
             raise UserError(_("%s has no entry to push.", self.display_name))
         missing = self.line_ids.filtered(
             lambda line: not line.product_tmpl_id or not line.product_uom_id
-            or not line.date_start)
+            or not line.date_start
+            or not (line.product_uom_id.kingdee_number or "").strip())
         if missing:
             raise UserError(_(
-                "%(list)s cannot be pushed, these entries lack a product, a unit or a "
-                "start date: %(lines)s.",
+                "%(list)s cannot be pushed, these entries lack a product, a unit with "
+                "its Kingdee number or a start date: %(lines)s.",
                 list=self.display_name,
                 lines=", ".join(missing.mapped("product_tmpl_id.display_name")) or "-",
             ))
