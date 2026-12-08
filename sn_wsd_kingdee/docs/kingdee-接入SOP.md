@@ -254,9 +254,11 @@ P00283 报文带了 `FPurchaserId: {FNumber: CG0005}`，单据上仍为空，账
    分组在 `FGroup`、地址与统一社会信用代码在 `FBaseInfo`、税号在 `FFinanceInfo`、银行在
    `FBankInfo` 分录（创建时写一次，更新时不重发，避免重复追加分录）。
 5. **保存后审核、删除前反审核（19.0.9.80）**：未审核的主数据在金蝶单据里选不到，所以联系
-   人 Save 后自动 `Submit → Audit`（账套上的 `auto_audit_contacts` 可关）；已审核的记录再
-   Save 仍保持 `C`。金蝶只允许删除暂存/创建/重新审核的记录，所以删除已审核记录前先
-   `UnAudit`。从金蝶导入（没有 `kingdee_master_id`）的记录删除时只 `Forbid`，不删除。
+   人 Save 后自动 `Submit → Audit`（账套上的 `auto_audit_contacts` 可关）。是否提交/审核
+   **以金蝶返回的 `FDocumentStatus` 为准**：本地状态可能滞后（金蝶已审核、Odoo 还显示未同步），
+   而金蝶拒绝提交一张已审核的单据。已审核再 Save 只更新，不重复提交。金蝶只允许删除暂存/
+   创建/重新审核的记录，所以删除已审核记录前先 `UnAudit`。从金蝶导入（没有 `kingdee_master_id`）
+   的记录删除时只 `Forbid`，不删除。
 6. **供应商的结算方式、付款条件与组织信息（19.0.9.84）**：结算方式是
    `FBusinessInfo.FSettleTypeId`，从 `BD_SETTLETYPE`（23 条）镜像的
    `sn.wsd.kingdee.settle.type` 选；付款条件是 `FFinanceInfo.FPayCondition`，但**不在联系人

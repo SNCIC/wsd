@@ -908,7 +908,19 @@ class ResPartner(models.Model):
         if (self.kingdee_supplier_master_id or "").strip().isdigit():
             answer = client.view(SUPPLIER_FORM_ID, number=number, res_record=self)
             data = client.get_response_data(answer)
-            if data.get("SupplierLocation"):
+            locations = data.get("SupplierLocation") or []
+            if locations:
+                contact = locations[0].get("NEWCONTACTID") or {}
+                contact_number = ""
+                if isinstance(contact, dict):
+                    contact_number = str(contact.get("Number") or "").strip()
+                if contact_number and not (self.kingdee_contact_number or "").strip():
+                    # The entry already exists (a first save that failed after
+                    # the account call, or an entry typed in Kingdee): keep the
+                    # contact number for the cleanup of a later delete.
+                    self.with_context(sn_kingdee_syncing=True).write({
+                        "kingdee_contact_number": contact_number,
+                    })
                 return {}
         contact = (self.kingdee_contact_number or "").strip()
         if not contact:
