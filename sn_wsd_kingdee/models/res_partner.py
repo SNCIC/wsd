@@ -738,9 +738,10 @@ class ResPartner(models.Model):
             # A tax number base_vat refused never reached the record, so only a
             # value Odoo really holds is sent; an empty one leaves the account's.
             payload["FTAXREGISTERCODE"] = vat
-        bank_account = self._kingdee_invoice_bank_account()
-        if bank_account:
-            payload["FINVOICEBANKACCOUNT"] = bank_account
+        # The invoicing account is always sent, empty included: removing the bank
+        # account of a contact must empty the block, and the import mirrors the
+        # account into ``bank_ids`` so an empty Odoo value is an empty one there.
+        payload["FINVOICEBANKACCOUNT"] = self._kingdee_invoice_bank_account()
         master_id = (self.kingdee_master_id or "").strip()
         if master_id.isdigit():
             # An update is matched by the internal id of the account.
