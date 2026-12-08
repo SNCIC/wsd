@@ -55,10 +55,10 @@ _logger = logging.getLogger(__name__)
 
 BOM_FORM_ID = "ENG_BOM"
 
-# The usage denominator the ERP stores is an integer up to this bound (measured
-# on the live account; the BOM module enforces the same bound). Mirrored here
-# because this integration does not depend on ``sn_wsd_bom``.
-MAX_BOM_DENOMINATOR = 20000
+# The usage denominator the ERP stores is an integer (measured up to 200000 on
+# the live accounts, 2026-12-08); the bound is a sanity guard, not the account's
+# limit. Mirrored here because this integration does not depend on ``sn_wsd_bom``.
+MAX_BOM_DENOMINATOR = 1000000
 
 # ``<parent material code>_V<major>.<minor>``, the account's own convention.
 BOM_NUMBER_PATTERN = re.compile(r"^.+_V\d+\.\d+$")

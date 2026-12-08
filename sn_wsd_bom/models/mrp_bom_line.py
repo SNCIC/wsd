@@ -4,10 +4,11 @@ from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
 # The ERP expresses the component usage as numerator / denominator. In the live
-# Kingdee account every denominator is an integer (up to 20000) while the
-# numerator may be a decimal (0.00089, 0.05, 0.12, ...), so the numerator is a
-# float and the denominator an integer.
-MAX_FRACTION_DENOMINATOR = 20000
+# Kingdee accounts every denominator is an integer (measured up to 200000 on
+# 2026-12-08) while the numerator may be a decimal (0.00089, 0.05, 0.12, ...), so
+# the numerator is a float and the denominator an integer. The bound is a sanity
+# guard for a derived fraction, not a limit of the account.
+MAX_FRACTION_DENOMINATOR = 1000000
 
 # Board side of a component line: which side of the board the material goes
 # on. A single-side product uses "single" only, a double-side product its Top
