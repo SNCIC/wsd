@@ -728,24 +728,32 @@ class ResPartner(models.Model):
 
         A draft master record cannot be picked on a sales or purchase document, so
         a contact saved by this module is submitted and audited (account switch
-        ``auto_audit_contacts``, on by default). A record the account already holds
-        as audited keeps that state: saving it again does not audit it twice.
+        ``auto_audit_contacts``, on by default). What to do next is read from the
+        **account**, not from the local state: a record audited there and never
+        read back carries no audit locally, and a Submit of an audited record is
+        refused by Kingdee.
         """
         self.ensure_one()
         form = self._kingdee_active_form()
-        state_field = self._kingdee_field("state", form)
-        previous = self[state_field]
         result = super()._kingdee_save_record()
         client = self.env[CLIENT_MODEL]
         number = self._kingdee_number()
         if not number or not client.auto_audit_contacts():
             return result
-        if previous == "audited":
+        status = client.document_status(form, number)
+        if status == "C":
             self._kingdee_mark_done("audited", _("Saved to Kingdee."), number=number)
             return result
-        if previous != "submitted":
+        if status == "B":
+            client.bill_action("Audit", form, numbers=[number], res_record=self)
+        elif status:
+            # A created, a draft or a record to re-audit: it still has to be
+            # submitted before it can be audited.
             client.bill_action("Submit", form, numbers=[number], res_record=self)
-        client.bill_action("Audit", form, numbers=[number], res_record=self)
+            client.bill_action("Audit", form, numbers=[number], res_record=self)
+        else:
+            # The account did not answer a status: the save is what counts.
+            return result
         self._kingdee_mark_done(
             "audited", _("Saved and audited in Kingdee."), number=number)
         return result
