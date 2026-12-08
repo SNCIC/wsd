@@ -459,20 +459,29 @@ class ResPartner(models.Model):
         partners = self.with_context(active_test=False).search([
             "|", ("kingdee_number", "=like", pattern), ("ref", "=like", pattern)])
         head = prefix + "."
+        padding = padding or 2
         local_codes = set()
         local = 0
-        for code in (partners.mapped("kingdee_number")
-                     + partners.mapped("ref")):
-            code = (code or "").strip()
-            if not code.startswith(head):
-                continue
-            tail = code[len(head):]
-            if "." in tail or not tail.isdigit() or tail.strip("9") == "":
-                continue
-            local_codes.add(code)
-            local = max(local, int(tail))
-            padding = max(padding, len(tail))
-        padding = padding or 2
+        for partner in partners:
+            # The reference of a supplier is a supplier code, which may start with
+            # the same two digits as a customer prefix (09 is a customer group and
+            # the 09 supplier group 委外加工): only the reference of a partner
+            # without the supplier role belongs to the customer series.
+            codes = [(partner.kingdee_number or "").strip()]
+            if not partner._kingdee_roles(SUPPLIER_FORM_ID):
+                codes.append((partner.ref or "").strip())
+            for code in codes:
+                if not code.startswith(head):
+                    continue
+                tail = code[len(head):]
+                if "." in tail or not tail.isdigit() or tail.strip("9") == "":
+                    continue
+                if len(tail) != padding:
+                    # A longer tail is another series of the account (a supplier
+                    # code 09.716 is not the customer 09.71).
+                    continue
+                local_codes.add(code)
+                local = max(local, int(tail))
         highest = max(highest, local)
         limit = 10 ** padding - 1
         taken = set(numbers) | local_codes
