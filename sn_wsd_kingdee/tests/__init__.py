@@ -1,3 +1,4 @@
 # -*- coding: utf-8 -*-
 
 from . import test_kingdee_mes_core
+from . import test_purchase_prices

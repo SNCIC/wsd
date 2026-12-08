@@ -1,0 +1,309 @@
+# -*- coding: utf-8 -*-
+"""Purchase price lists and adjustments: payload, push order, application.
+
+The account itself is not called here: the WebAPI client is replaced by a stub
+that records the calls, which is what proves the two things this module is
+responsible for - the **shape** of the payload and the **order** of the lifecycle
+steps (Save, Submit, Audit, and the ``Effectitve`` operation the account publishes
+for 采购调价表). Whether the account accepts that payload is answered by
+``tools/try_save_price_list.py``, not by a unit test.
+"""
+
+from unittest.mock import patch
+
+from odoo import fields
+from odoo.tests import TransactionCase, tagged
+
+LIST_FORM_ID = "PUR_PriceCategory"
+ADJUST_FORM_ID = "PUR_PAT"
+
+
+@tagged("post_install", "-at_install")
+class TestPurchasePrices(TransactionCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.company = cls.env.company
+        cls.currency = cls.company.currency_id
+        cls.currency.kingdee_number = "PRE001"
+        cls.uom = cls.env["uom.uom"].search([], limit=1)
+        cls.uom.kingdee_number = "001"
+        cls.supplier = cls.env["res.partner"].create({
+            "name": "ZZ Test Supplier",
+            "supplier_rank": 1,
+            "kingdee_supplier_number": "ZZ-TEST-001",
+        })
+        cls.product = cls.env["product.template"].create({
+            "name": "ZZ Test Material",
+            "kingdee_number": "ZZ-TEST-MAT",
+            "uom_id": cls.uom.id,
+            "standard_price": 10.0,
+        })
+        cls.price_list = cls.env["sn.purchase.price.list"].create({
+            "name": "ZZ Test Price List",
+            "partner_id": cls.supplier.id,
+            "currency_id": cls.currency.id,
+            "line_ids": [(0, 0, {
+                "product_tmpl_id": cls.product.id,
+                "product_uom_id": cls.uom.id,
+                "price": 10.0,
+                "sn_tax_price": 11.3,
+                "sn_tax_rate": 13.0,
+                "date_start": "2026-01-01",
+                "date_end": "2100-01-01",
+            })],
+        })
+
+    # ------------------------------------------------------------------
+    # Helpers
+    # ------------------------------------------------------------------
+    def _stub_client(self, calls, save_error=None):
+        """Replace the WebAPI client by a recorder."""
+        client_model = type(self.env["sn.wsd.kingdee.client"])
+
+        def fake_save(form_id, model, res_record=None, **options):
+            calls.append(("save", form_id, model))
+            if save_error:
+                raise save_error
+            return {"Result": {"ResponseStatus": {"IsSuccess": True},
+                               "Id": 42, "Number": model.get("FNumber")
+                               or model.get("FBillNo")}}
+
+        def fake_bill_action(api_name, form_id, numbers=None, ids=None, res_record=None):
+            calls.append((api_name, form_id, numbers))
+
+        return (
+            patch.object(client_model, "save", side_effect=fake_save),
+            patch.object(client_model, "bill_action", side_effect=fake_bill_action),
+            patch.object(client_model, "get_default_org", return_value="100"),
+            patch.object(client_model, "is_enabled", return_value=True),
+        )
+
+    def _adjustment(self, adjust_type="A", after_price=12.0, date_start="2026-06-01"):
+        return self.env["sn.purchase.price.adjust"].create({
+            "description": "ZZ Test Adjustment",
+            "reason": "TJYY03_SYS",
+            "line_ids": [(0, 0, {
+                "price_list_id": self.price_list.id,
+                "product_tmpl_id": self.product.id,
+                "product_uom_id": self.uom.id,
+                "adjust_type": adjust_type,
+                "after_price": after_price,
+                "after_tax_price": after_price * 1.13,
+                "after_tax_rate": 13.0,
+                "date_start": date_start,
+            })],
+        })
+
+    # ------------------------------------------------------------------
+    # Payload
+    # ------------------------------------------------------------------
+    def test_price_list_payload(self):
+        """The header is flat, the entries nested under the metadata entity key."""
+        payload = self.price_list._kingdee_payload(self.env["sn.wsd.kingdee.client"])
+        self.assertEqual(payload["FNumber"], self.price_list.kingdee_number)
+        self.assertEqual(payload["FSupplierID"], {"FNumber": "ZZ-TEST-001"})
+        self.assertEqual(payload["FCurrencyID"], {"FNumber": "PRE001"})
+        self.assertEqual(payload["FPriceType"], "2")
+        self.assertEqual(payload["FPriceObject"], "A")
+        self.assertIn("FDefPriceListId", payload)
+        entries = payload["FPriceListEntry"]
+        self.assertEqual(len(entries), 1)
+        entry = entries[0]
+        self.assertEqual(entry["FMaterialId"], {"FNumber": "ZZ-TEST-MAT"})
+        self.assertEqual(entry["FUnitID"], {"FNumber": "001"})
+        self.assertAlmostEqual(entry["FPrice"], 10.0)
+        self.assertAlmostEqual(entry["FTaxPrice"], 11.3)
+        self.assertAlmostEqual(entry["FTaxRate"], 13.0)
+        self.assertEqual(entry["FEntryEffectiveDate"], "2026-01-01")
+        self.assertEqual(entry["FEntryExpiryDate"], "2100-01-01")
+        self.assertEqual(entry["FDisableStatus"], "B")
+
+    def test_price_list_payload_sends_a_long_term_expiry(self):
+        """An entry without an end date is sent as the long term date, not empty."""
+        self.price_list.line_ids.write({"date_end": False})
+        payload = self.price_list._kingdee_payload(self.env["sn.wsd.kingdee.client"])
+        self.assertEqual(
+            payload["FPriceListEntry"][0]["FEntryExpiryDate"], "2100-01-01")
+
+    def test_adjustment_payload(self):
+        adjust = self._adjustment()
+        payload = adjust._kingdee_payload(self.env["sn.wsd.kingdee.client"])
+        self.assertEqual(payload["FBillNo"], adjust.name)
+        self.assertEqual(payload["FPaReason"], {"FNumber": "TJYY03_SYS"})
+        entry = payload["FPUR_PATENTRY"][0]
+        self.assertEqual(entry["FPriceListId"],
+                         {"FNumber": self.price_list.kingdee_number})
+        self.assertEqual(entry["FAdjustType"], "A")
+        self.assertAlmostEqual(entry["FAfterPrice"], 12.0)
+        self.assertEqual(entry["FEffectiveDate"], "2026-06-01")
+
+    def test_price_list_refuses_an_entry_without_a_kingdee_unit(self):
+        """A unit the account does not know is reported before the call."""
+        self.uom.kingdee_number = False
+        with self.assertRaises(Exception):
+            self.price_list._kingdee_check_ready()
+
+    # ------------------------------------------------------------------
+    # Lifecycle
+    # ------------------------------------------------------------------
+    def test_price_list_push_saves_then_audits(self):
+        """A list is saved, then submitted and audited: a draft prices nothing."""
+        calls = []
+        patches = self._stub_client(calls)
+        with patches[0], patches[1], patches[2], patches[3]:
+            self.price_list.action_kingdee_save()
+        self.assertEqual([call[0] for call in calls],
+                         ["save", "Submit", "Audit"])
+        self.assertEqual(calls[0][1], LIST_FORM_ID)
+        self.assertEqual(self.price_list.kingdee_sync_state, "audited")
+
+    def test_adjustment_push_drives_the_four_steps(self):
+        """Save, Submit, Audit, then the operation the account calls Effectitve."""
+        adjust = self._adjustment()
+        calls = []
+        patches = self._stub_client(calls)
+        with patches[0], patches[1], patches[2], patches[3]:
+            adjust.action_kingdee_push()
+        self.assertEqual([call[0] for call in calls],
+                         ["save", "Submit", "Audit", "Effectitve"])
+        self.assertEqual(calls[0][1], ADJUST_FORM_ID)
+        self.assertEqual(calls[3][2], [adjust.name])
+        self.assertEqual(adjust.kingdee_sync_state, "audited")
+        self.assertTrue(adjust.is_effective)
+
+    def test_failed_push_is_flagged_and_does_not_raise(self):
+        """A refusal of the account leaves the document usable and marked."""
+        adjust = self._adjustment()
+        calls = []
+        patches = self._stub_client(calls, save_error=ValueError("account refused"))
+        with patches[0], patches[1], patches[2], patches[3]:
+            adjust.action_kingdee_push()
+        self.assertEqual(adjust.kingdee_sync_state, "error")
+        self.assertIn("account refused", adjust.kingdee_sync_message)
+
+    # ------------------------------------------------------------------
+    # Applying a price
+    # ------------------------------------------------------------------
+    def test_added_price_opens_a_version_and_closes_the_previous(self):
+        adjust = self._adjustment(adjust_type="A", after_price=15.0,
+                                  date_start="2027-01-01")
+        adjust.line_ids._apply()
+        versions = self.price_list.line_ids.sorted("date_start")
+        self.assertEqual(len(versions), 2)
+        self.assertAlmostEqual(versions[0].price, 10.0)
+        self.assertEqual(versions[0].date_end, fields.Date.to_date("2027-01-01"))
+        self.assertAlmostEqual(versions[1].price, 15.0)
+        self.assertEqual(versions[1].date_start, fields.Date.to_date("2027-01-01"))
+
+    def test_modified_price_rewrites_the_version_in_force(self):
+        adjust = self._adjustment(adjust_type="B", after_price=12.0,
+                                  date_start="2026-01-01")
+        adjust.line_ids._apply()
+        self.assertEqual(len(self.price_list.line_ids), 1)
+        self.assertAlmostEqual(self.price_list.line_ids.price, 12.0)
+
+    def test_deleted_price_ends_the_version_without_removing_it(self):
+        adjust = self._adjustment(adjust_type="D", after_price=0.0,
+                                  date_start="2026-06-01")
+        adjust.line_ids._apply()
+        self.assertEqual(len(self.price_list.line_ids), 1)
+        self.assertEqual(self.price_list.line_ids.date_end,
+                         fields.Date.to_date("2026-06-01"))
+
+    def test_applied_price_is_what_a_purchase_order_reads(self):
+        """The price of the date the order asks for, through the standard flow."""
+        variant = self.product.product_variant_id
+        self.assertAlmostEqual(
+            variant._select_seller(partner_id=self.supplier, quantity=1.0,
+                                   date=fields.Date.to_date("2026-07-01")).price,
+            10.0)
+        self._adjustment(adjust_type="A", after_price=15.0,
+                         date_start="2027-01-01").line_ids._apply()
+        self.assertAlmostEqual(
+            variant._select_seller(partner_id=self.supplier, quantity=1.0,
+                                   date=fields.Date.to_date("2027-07-01")).price,
+            15.0)
+
+    def test_an_effective_adjustment_cannot_be_deleted(self):
+        adjust = self._adjustment()
+        adjust.line_ids._apply()
+        adjust.write({"state": "effective"})
+        with self.assertRaises(Exception):
+            adjust.unlink()
+
+    # ------------------------------------------------------------------
+    # Import
+    # ------------------------------------------------------------------
+    def _account_rows(self):
+        header = {
+            "FNumber": "ZZ-TEST-PL",
+            "FName": "ZZ Test Price List",
+            "FSupplierID.FNumber": "ZZ-TEST-001",
+            "FCurrencyID.FNumber": "PRE001",
+            "FPriceType": "2",
+            "FPriceObject": "A",
+            "FIsIncludedTax": "true",
+            "FIsPriceExcludeTax": "true",
+            "FDefPriceListId": "false",
+            "FDescription": "",
+            "FDocumentStatus": "C",
+            "FForbidStatus": "A",
+        }
+        rows = []
+        for start, end, price, tax in (
+                ("2023-05-22T00:00:00", "2023-12-06T00:00:00", "148.5", "167.805"),
+                ("2023-12-06T00:00:00", "2100-01-01T00:00:00", "129.2", "145.996")):
+            row = dict(header)
+            row.update({
+                "FMaterialId.FNumber": "ZZ-TEST-MAT",
+                "FMaterialId.FName": "ZZ Test Material",
+                "FUnitID.FNumber": "001",
+                "FPrice": price,
+                "FTaxPrice": tax,
+                "FTaxRate": "13.0",
+                "FUpPrice": "0.0",
+                "FDownPrice": "0.0",
+                "FFROMQTY": "0.0",
+                "FToQty": "0.0",
+                "FEntryEffectiveDate": start,
+                "FEntryExpiryDate": end,
+                "FDisableStatus": "B",
+                "FNote": "",
+                "FPriceCoefficient": "1.0",
+            })
+            rows.append(row)
+        return rows
+
+    def test_import_creates_the_list_and_its_dated_versions(self):
+        model = self.env["sn.purchase.price.list"]
+        self.assertEqual(model._kingdee_import_price_list("ZZ-TEST-PL",
+                                                          self._account_rows()),
+                         "created")
+        imported = model.search([("kingdee_number", "=", "ZZ-TEST-PL")], limit=1)
+        self.assertEqual(imported.partner_id, self.supplier)
+        self.assertEqual(imported.kingdee_sync_state, "audited")
+        self.assertEqual(len(imported.line_ids), 2)
+        self.assertEqual(
+            imported.line_ids.mapped("date_start"),
+            [fields.Date.to_date("2023-05-22"),
+             fields.Date.to_date("2023-12-06")])
+
+    def test_import_is_idempotent(self):
+        """A second run updates the entries instead of duplicating them."""
+        model = self.env["sn.purchase.price.list"]
+        model._kingdee_import_price_list("ZZ-TEST-PL", self._account_rows())
+        self.assertEqual(model._kingdee_import_price_list("ZZ-TEST-PL",
+                                                          self._account_rows()),
+                         "updated")
+        imported = model.search([("kingdee_number", "=", "ZZ-TEST-PL")], limit=1)
+        self.assertEqual(len(imported.line_ids), 2)
+
+    def test_import_refuses_a_supplier_the_catalogue_does_not_hold(self):
+        rows = self._account_rows()
+        for row in rows:
+            row["FSupplierID.FNumber"] = "ZZ-NOT-IN-ODOO"
+        with self.assertRaises(Exception):
+            self.env["sn.purchase.price.list"]._kingdee_import_price_list(
+                "ZZ-TEST-PL", rows)
