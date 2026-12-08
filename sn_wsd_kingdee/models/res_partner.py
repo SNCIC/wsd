@@ -903,9 +903,11 @@ class ResPartner(models.Model):
         The name and the address follow the contact - the name is the company's,
         the address is its detailed address.
 
-        An entry the account already holds is left alone: this account keeps its
-        own organization entries (a real contact person, a warehouse address), and
-        adding a second one on every save would duplicate them.
+        An entry the account already holds keeps its identity: the one this module
+        filed (its contact number is stored on the partner, no old contact and the
+        company name) is updated in place, so a phone or an address edited here
+        reaches it; an entry read from the account (a real contact person, a
+        warehouse address) is never touched.
         """
         if not detail:
             return {}
@@ -915,17 +917,39 @@ class ResPartner(models.Model):
             data = client.get_response_data(answer)
             locations = data.get("SupplierLocation") or []
             if locations:
-                contact = locations[0].get("NEWCONTACTID") or {}
+                entry = locations[0]
+                contact = entry.get("NEWCONTACTID") or {}
                 contact_number = ""
                 if isinstance(contact, dict):
                     contact_number = str(contact.get("Number") or "").strip()
-                if contact_number and not (self.kingdee_contact_number or "").strip():
+                own = (self.kingdee_contact_number or "").strip()
+                if contact_number and not own:
                     # The entry already exists (a first save that failed after
                     # the account call, or an entry typed in Kingdee): keep the
                     # contact number for the cleanup of a later delete.
                     self.with_context(sn_kingdee_syncing=True).write({
                         "kingdee_contact_number": contact_number,
                     })
+                managed = (
+                    own
+                    and contact_number == own
+                    and not entry.get("ContactId")
+                    and (entry.get("Name") or "").strip() == (self.name or "").strip()
+                )
+                if managed:
+                    # The entry was filed by this module: keep its mobile and
+                    # address in step with the contact. An entry read from the
+                    # account carries a real contact person (ContactId set) and is
+                    # never touched.
+                    return {
+                        "FLocationId": entry.get("Id"),
+                        "FLocName": (self.name or "").strip() or contact_number,
+                        "FLocAddress": detail,
+                        "FLocMobile": self._kingdee_contact_phone() or "-",
+                        "FLocNewContact": {"FNumber": contact_number},
+                        "FLocIsUsed": True,
+                        "FIsDefaultSupply": True,
+                    }
                 return {}
         contact = (self.kingdee_contact_number or "").strip()
         if not contact:
