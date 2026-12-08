@@ -310,7 +310,7 @@ class PurchaseOrder(models.Model):
             )
 
     def action_sn_create_missing_receipt(self):
-        """Create the receipt of the quantity still expected from the vendor.
+        """Open or create the receipt of the quantity still expected.
 
         The standard Receive button disappears as soon as every receipt of the
         order is done or cancelled: that happens when the goods are received in
@@ -318,16 +318,24 @@ class PurchaseOrder(models.Model):
         receipt is validated without backorder. The receipt is rebuilt here with
         the same logic used when the order is confirmed, so the new moves stay
         linked to the order lines and feed the received quantity.
+
+        An order that still has an open receipt is simply sent to it: the manual
+        run must never raise a second receipt on top of one that is already
+        being processed.
         """
         self.ensure_one()
         if self.state != 'purchase':
             raise UserError(_("A missing receipt can only be created on a confirmed purchase order."))
-        if not self.sn_missing_receipt:
-            raise UserError(_("There is no quantity left to receive on this purchase order."))
-        self._create_picking()
         pickings = self.picking_ids.filtered(
             lambda picking: picking.state not in ('done', 'cancel')
         )
+        if not pickings:
+            if not self.sn_missing_receipt:
+                raise UserError(_("There is no quantity left to receive on this purchase order."))
+            self._create_picking()
+            pickings = self.picking_ids.filtered(
+                lambda picking: picking.state not in ('done', 'cancel')
+            )
         if not pickings:
             raise UserError(_(
                 "No receipt was created: the order lines must hold a storable product "

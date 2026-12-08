@@ -129,11 +129,12 @@
         <field name="arch" type="xml">
             <!-- The standard Receive button is hidden once every receipt is done
                  or cancelled. This one rebuilds the receipt of the quantity still
-                 expected from the vendor, typically after returning goods. -->
+                 expected from the vendor (the short receipt), typically after the
+                 receipts were cancelled or the goods returned. -->
             <xpath expr="//header/field[@name='state']" position="before">
                 <field name="sn_missing_receipt" invisible="1"/>
                 <button name="action_sn_create_missing_receipt"
-                        string="Receive Remaining"
+                        string="Create Outstanding Receipt"
                         type="object"
                         class="oe_highlight"
                         groups="stock.group_stock_user"

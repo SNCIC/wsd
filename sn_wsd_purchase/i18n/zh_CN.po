@@ -628,8 +628,8 @@ msgstr "当订单已确认、仍有数量待向供应商收取，且订单下的
 
 #. module: sn_wsd_purchase
 #: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.purchase_order_form_missing_receipt
-msgid "Receive Remaining"
-msgstr "补收货"
+msgid "Create Outstanding Receipt"
+msgstr "创建欠单"
 
 #. module: sn_wsd_purchase
 #: code:addons/sn_wsd_purchase/models/purchase_order.py:0
