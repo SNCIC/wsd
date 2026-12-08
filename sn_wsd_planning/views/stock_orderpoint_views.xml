@@ -8,6 +8,12 @@
             <field name="product_id" position="after">
                 <field name="material_specification" optional="show"/>
             </field>
+            <!-- The trigger decides whether the quantity to order can be typed:
+                 an automatic rule computes it from the minimum and the maximum.
+                 Show the column so the planner can see and switch it. -->
+            <field name="trigger" position="attributes">
+                <attribute name="optional">show</attribute>
+            </field>
             <field name="active" position="before">
                 <header>
                     <button name="%(action_sn_replenishment_demand_refresh)d"
@@ -64,5 +70,17 @@
                         domain="[('sn_source_count', '=', 0)]"/>
             </filter>
         </field>
+    </record>
+
+    <!-- The planning menus open the replenishment window action directly,
+         while the standard inventory entry goes through the
+         action_replenishment server action which carries the manual trigger
+         defaults. Restore them on the window action: a rule created from the
+         report is a one-off manual rule, so its quantity to order can be
+         typed, and the search panel lands on the manual rules. Automatic
+         rules keep their quantity computed from the minimum and the
+         maximum. -->
+    <record id="stock.action_orderpoint_replenish" model="ir.actions.act_window">
+        <field name="context">{'default_trigger': 'manual', 'searchpanel_default_trigger': 'manual'}</field>
     </record>
 </odoo>
