@@ -48,6 +48,29 @@
             <field name="move_raw_ids" position="attributes">
                 <attribute name="widget">x2many_multidelete</attribute>
             </field>
+            <!-- Components tab: the native "Consumed" column binds stock.move.quantity,
+                 which is the RESERVED quantity while the MO is running and only becomes
+                 consumption at completion (Odoo 17+ merged semantics). Relabel it so
+                 confirmed orders no longer read as already consumed. -->
+            <xpath expr="//field[@name='move_raw_ids']//field[@name='quantity']" position="attributes">
+                <attribute name="string">Reserved / Consumed</attribute>
+            </xpath>
+            <!-- Components tab: three-segment supply split for the mts_else_mto
+                 lineside rule (warehouse picking / lineside own stock / shortage).
+                 The native location_id ("From") column is already optional="hide"
+                 upstream, keeping the lineside location out of the operator's way. -->
+            <xpath expr="//field[@name='move_raw_ids']//field[@name='product_uom_qty'][2]" position="after">
+                <field name="mes_supply_status" widget="badge"
+                       optional="show"
+                       decoration-danger="mes_supply_status == 'shortage'"
+                       decoration-warning="mes_supply_status == 'mixed'"
+                       decoration-success="mes_supply_status == 'lineside'"
+                       decoration-info="mes_supply_status == 'warehouse'"/>
+                <field name="mes_lineside_qty" optional="show"/>
+                <field name="mes_warehouse_supply_qty" optional="show"/>
+                <field name="mes_shortage_qty" optional="show"
+                       decoration-danger="mes_shortage_qty > 0"/>
+            </xpath>
             <xpath expr="//div[@name='bom_div']" position="after">
                 <field name="mes_applicable_route_ids" invisible="1"/>
                 <field name="mes_route_is_override" invisible="1"/>
@@ -83,6 +106,18 @@
                                     type="object"
                                     class="btn-secondary ms-2"
                                     invisible="not mes_route_id or state in ('done', 'cancel')"/>
+                        </group>
+                    </group>
+                    <group string="Cross-Order SN Claiming (SMT -> DIP)" name="mes_cross_mo_claim">
+                        <group>
+                            <field name="mes_sn_mode" readonly="state in ('done', 'cancel')"/>
+                            <field name="mes_check_issued_lot" readonly="state in ('done', 'cancel')"/>
+                        </group>
+                        <group>
+                            <field name="mes_source_mo_ids"
+                                   widget="many2many_tags"
+                                   domain="[('id', '!=', id)]"
+                                   readonly="state in ('done', 'cancel')"/>
                         </group>
                     </group>
                 </page>

@@ -5,6 +5,9 @@
         <field name="model">mes.smt.program</field>
         <field name="arch" type="xml">
             <list string="SMT Feeder Programs">
+                <header>
+                    <button name="action_open_slot_import" string="Import Slots" type="object"/>
+                </header>
                 <field name="code"/>
                 <field name="name"/>
                 <field name="version"/>
@@ -26,6 +29,8 @@
         <field name="arch" type="xml">
             <form string="SMT Feeder Program">
                 <header>
+                    <button name="action_open_slot_import" string="Import Slots" type="object"
+                            class="btn-secondary" invisible="state != 'draft'"/>
                     <button name="action_validate_against_bom" string="Validate vs BOM" type="object"
                             class="btn-secondary"/>
                     <button name="action_activate" string="Activate" type="object"

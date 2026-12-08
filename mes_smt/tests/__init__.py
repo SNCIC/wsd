@@ -2,3 +2,4 @@
 
 from . import test_mes_smt
 from . import test_mes_smt_poka_trace_paste
+from . import test_mes_smt_slot_import

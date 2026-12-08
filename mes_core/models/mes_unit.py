@@ -18,7 +18,13 @@ class MesUnit(models.Model):
     # cannot do in a reasonable request time.
     BULK_CREATE_THRESHOLD = 2000
 
-    _sn_uniq = models.UniqueIndex('(sn)')
+    # One physical SN may travel through several manufacturing orders (SMT ->
+    # DIP one-code-through): uniqueness is scoped per order, the global sn
+    # unique index is dropped in init().
+    _sn_mo_uniq = models.UniqueIndex(
+        '(sn, mo_id)',
+        'The same serial number can only exist once per manufacturing order.',
+    )
     # NOTE: partial unique index on external_sn is created in init() (raw SQL with WHERE
     # clause) instead of models.UniqueIndex for Odoo 19 compatibility.
     _qty_positive = models.Constraint(
@@ -76,6 +82,20 @@ class MesUnit(models.Model):
         index=True,
         ondelete='restrict',
         check_company=True,
+    )
+    source_unit_id = fields.Many2one(
+        'mes.unit',
+        string='Source Unit (Claimed From)',
+        index='btree_not_null',
+        ondelete='restrict',
+        check_company=True,
+        help='Upstream (SMT) unit this unit was dynamically claimed from at this '
+             'order\'s first station; the SN continues through both orders.',
+    )
+    downstream_unit_ids = fields.One2many(
+        'mes.unit',
+        'source_unit_id',
+        string='Downstream Claimed Units',
     )
     product_id = fields.Many2one(
         'product.product',
@@ -162,6 +182,15 @@ class MesUnit(models.Model):
         string='ERP Sync Batch',
         index='btree_not_null',
     )
+    erp_lot_id = fields.Many2one(
+        'stock.lot',
+        related='sync_batch_id.lot_id',
+        string='ERP Lot / Batch',
+        store=True,
+        readonly=True,
+        help='ERP lot this unit was posted under when its order synced to ERP '
+             '(the SMT batch a DIP order consumes when claiming this unit).',
+    )
     pass_log_ids = fields.One2many('mes.pass.log', 'unit_id', string='Pass Logs')
     component_ids = fields.One2many('mes.unit.component', 'parent_unit_id', string='Assembled Components')
     test_record_ids = fields.One2many('mes.test.record', 'unit_id', string='Test Records')
@@ -182,12 +211,18 @@ class MesUnit(models.Model):
     _rec_name = 'sn'
 
     def init(self):
-        """Create the partial unique index on external_sn.
+        """Index migration for cross-order SN claiming + external_sn partial index.
 
-        Kept as raw SQL (CREATE UNIQUE INDEX ... WHERE ...) for Odoo 19 compatibility.
-        The index name follows the ORM convention ``{table}_{attribute}`` so databases
+        ``DROP INDEX IF EXISTS mes_unit_sn_uniq`` removes the retired global SN
+        unique index (the ORM does not drop class-attribute indexes that were
+        removed from the model): one physical SN may now exist on several
+        manufacturing orders, uniqueness being enforced per (sn, mo_id) by
+        ``_sn_mo_uniq``. The partial unique index on external_sn is kept as raw
+        SQL (CREATE UNIQUE INDEX ... WHERE ...) for Odoo 19 compatibility; its
+        name follows the ORM convention ``{table}_{attribute}`` so databases
         migrated from Odoo 20 keep their existing index untouched.
         """
+        self.env.cr.execute("DROP INDEX IF EXISTS mes_unit_sn_uniq")
         self.env.cr.execute(
             "CREATE UNIQUE INDEX IF NOT EXISTS mes_unit_external_sn_uniq "
             "ON mes_unit (external_sn) WHERE external_sn IS NOT NULL"
@@ -204,6 +239,32 @@ class MesUnit(models.Model):
             if 'initial_qty' not in vals or vals['initial_qty'] is False:
                 vals['initial_qty'] = vals.get('qty', 1.0)
         return super().create(vals_list)
+
+    def _mes_has_execution_trace(self):
+        """True when this unit carries records that must survive order cancellation.
+
+        Any of these means the code left the planning stage: station passes,
+        tests, repairs, 3-code bindings, nameplate / packing bindings, ERP
+        sync, cross-order claims (as claimed or as source), lot splits, or a
+        manual freeze. Units without any trace are pure pre-assigned plan
+        data and may be recycled when their order is cancelled.
+        """
+        self.ensure_one()
+        return bool(
+            self.pass_log_ids
+            or self.test_record_ids
+            or self.repair_order_ids
+            or self.binding_log_ids
+            or self.synced_to_erp
+            or self.sync_batch_id
+            or self.external_sn
+            or self.package_id
+            or self.source_unit_id
+            or self.downstream_unit_ids
+            or self.split_from_id
+            or self.split_child_ids
+            or self.is_frozen
+        )
 
     @api.model
     def _find_sn_range_conflicts(self, sn_prefix, sn_start, sn_end):
@@ -417,13 +478,37 @@ class MesUnit(models.Model):
         return good, ng, scrap
 
     @api.model
-    @api.model
-    def _find_unit_by_barcode(self, code):
-        """Locate a single mes.unit by either Internal SN (sn) or External Nameplate SN (external_sn)."""
+    def _find_unit_by_barcode(self, code, mo=False):
+        """Locate a single mes.unit by Internal SN (sn) or External Nameplate SN (external_sn).
+
+        With ``mo`` the lookup is scoped to that manufacturing order's units
+        (the same physical SN exists once per order in cross-order claiming).
+
+        Without ``mo`` the lookup stays global for legacy callers: the newest
+        in-flight record wins (the DIP unit once claimed, not its done SMT
+        ancestor); when every record is terminal (done / scrapped / merged)
+        the newest record is returned, so 'already completed' style errors
+        still point at a real unit.
+        """
         clean = (code or '').strip()
         if not clean:
             return self.env['mes.unit']
-        unit = self.search([('sn', '=', clean)], limit=1)
+        if mo:
+            return self.search([
+                ('mo_id', '=', mo.id),
+                '|', ('sn', '=', clean), ('external_sn', '=', clean),
+            ], limit=1)
+        unit = self.search([
+            ('sn', '=', clean),
+            ('state', 'not in', ('done', 'scrapped', 'merged')),
+        ], limit=1)
+        if not unit:
+            unit = self.search([
+                ('external_sn', '=', clean),
+                ('state', 'not in', ('done', 'scrapped', 'merged')),
+            ], limit=1)
+        if not unit:
+            unit = self.search([('sn', '=', clean)], limit=1)
         if not unit:
             unit = self.search([('external_sn', '=', clean)], limit=1)
         return unit
@@ -575,6 +660,231 @@ class MesUnit(models.Model):
         return True
 
     @api.model
+    def _claim_unit_for_mo(self, source_unit, target_mo, node):
+        """Claim a done upstream (SMT) unit onto ``target_mo`` (DIP first station).
+
+        Creates the target order's own unit carrying the same SN (one code
+        through both orders), linked back to the source unit, plus the as-built
+        component row keeping the genealogy queryable from the new unit.
+        Runs the six cross-order claim guards in order; the first failure
+        raises UserError and leaves nothing behind.
+        """
+        source_unit.ensure_one()
+        # 0. structural preconditions of the target order
+        if target_mo.state in ('done', 'cancel'):
+            raise UserError(_(
+                'Manufacturing order %s is closed and cannot claim serial numbers.',
+                target_mo.name,
+            ))
+        if not target_mo.mes_route_id:
+            raise UserError(_('Manufacturing order %s has no MES route.', target_mo.name))
+        # 1. upstream state: only finished, unfrozen boards may cross orders
+        if source_unit.state != 'done':
+            raise UserError(_(
+                'Serial number %(sn)s has not completed manufacturing order '
+                '%(mo)s yet (state: %(state)s) and cannot be claimed by %(target)s.',
+                sn=source_unit.sn,
+                mo=source_unit.mo_id.name,
+                state=source_unit.state,
+                target=target_mo.name,
+            ))
+        if source_unit.is_frozen:
+            raise UserError(_(
+                'Serial number %(sn)s is frozen and cannot be claimed by %(target)s. '
+                'Unfreeze it first. (Freeze reason: %(reason)s)',
+                sn=source_unit.sn,
+                target=target_mo.name,
+                reason=source_unit.freeze_reason or _('N/A'),
+            ))
+        # 2. one claim per board ( scrapped downstream claims do not count )
+        claimed = source_unit.downstream_unit_ids.filtered(lambda u: u.state != 'scrapped')
+        if claimed:
+            raise UserError(_(
+                'Serial number %(sn)s has already been claimed by manufacturing '
+                'order %(mo)s and cannot be claimed again by %(target)s.',
+                sn=source_unit.sn,
+                mo=claimed[0].mo_id.name,
+                target=target_mo.name,
+            ))
+        # 3. optional source-order binding (mes_source_mo_ids)
+        if target_mo.mes_source_mo_ids and source_unit.mo_id not in target_mo.mes_source_mo_ids:
+            raise UserError(_(
+                'Serial number %(sn)s comes from manufacturing order %(source)s, '
+                'which is not among the source orders allowed for %(target)s.',
+                sn=source_unit.sn,
+                source=source_unit.mo_id.name,
+                target=target_mo.name,
+            ))
+        # 4. BOM: the claimed board must be a component of the target order
+        if source_unit.product_id not in target_mo.move_raw_ids.mapped('product_id'):
+            raise UserError(_(
+                'Product %(product)s of serial number %(sn)s is not a component of '
+                'manufacturing order %(target)s (BOM mismatch).',
+                product=source_unit.product_id.display_name,
+                sn=source_unit.sn,
+                target=target_mo.name,
+            ))
+        # 5. optional issued-lot check (multi-lot issuance with per-lot cap)
+        if target_mo.mes_check_issued_lot:
+            lot = source_unit.erp_lot_id
+            if not lot:
+                raise UserError(_(
+                    'Serial number %(sn)s has no ERP lot yet (its manufacturing '
+                    'order is not synced to ERP); lot-checked claiming is '
+                    'impossible. Disable "Check Issued Lot on Claim" or sync the '
+                    'source order first.',
+                    sn=source_unit.sn,
+                ))
+            lot_qty_map = target_mo._get_mes_issued_lot_qty_map(source_unit.product_id)
+            issued_qty = lot_qty_map.get(lot.id, 0.0)
+            if issued_qty <= 0.0:
+                raise UserError(_(
+                    'ERP lot %(lot)s of serial number %(sn)s is not among the lots '
+                    'issued to manufacturing order %(target)s.',
+                    lot=lot.name,
+                    sn=source_unit.sn,
+                    target=target_mo.name,
+                ))
+            claimed_same_lot = self.search_count([
+                ('mo_id', '=', target_mo.id),
+                ('source_unit_id', '!=', False),
+                ('source_unit_id.erp_lot_id', '=', lot.id),
+            ])
+            if claimed_same_lot + 1e-9 >= issued_qty:
+                raise UserError(_(
+                    'ERP lot %(lot)s of manufacturing order %(target)s is '
+                    'exhausted: %(issued)s issued, %(claimed)s already claimed. '
+                    'Serial number %(sn)s cannot be claimed from this lot.',
+                    lot=lot.name,
+                    target=target_mo.name,
+                    issued=issued_qty,
+                    claimed=claimed_same_lot,
+                    sn=source_unit.sn,
+                ))
+        # 6. plan cap of the target order. Counted live (search_count), not
+        # through the cached mes_unit_count compute: several claims inside
+        # one transaction must each see the previous ones.
+        unit_count = self.search_count([
+            ('mo_id', '=', target_mo.id),
+            ('unit_type', '!=', 'panel'),
+        ])
+        if unit_count >= target_mo.product_qty:
+            raise UserError(_(
+                'Manufacturing order %(target)s reached its planned quantity '
+                '(%(count)s/%(planned)s) and cannot claim serial number %(sn)s.',
+                target=target_mo.name,
+                count=unit_count,
+                planned=target_mo.product_qty,
+                sn=source_unit.sn,
+            ))
+        start_nodes = target_mo.mes_route_id._get_start_nodes()
+        new_unit = self.create({
+            'sn': source_unit.sn,
+            'unit_type': 'pcba',
+            'qty': 1.0,
+            'initial_qty': 1.0,
+            'mo_id': target_mo.id,
+            'product_id': target_mo.product_id.id,
+            'route_id': target_mo.mes_route_id.id,
+            'source_unit_id': source_unit.id,
+            'allowed_next_node_ids': [fields.Command.set(start_nodes.ids)],
+            'company_id': target_mo.company_id.id,
+        })
+        self.env['mes.unit.component'].create({
+            'parent_unit_id': new_unit.id,
+            'child_unit_id': source_unit.id,
+            'product_id': source_unit.product_id.id,
+            'lot_id': source_unit.erp_lot_id.id,
+        })
+        return new_unit
+
+    @api.model
+    def _resolve_or_claim_unit_for_mo(self, sn, mo, node):
+        """Resolve the unit a scan on the explicitly selected ``mo`` refers to.
+
+        The unit is either already registered on the order (found by SN or
+        nameplate SN within the order), dynamically claimed from a done unit of
+        a previous (SMT) order, or -- for a source-unbound dynamic order within
+        its plan cap -- freshly registered on the order. Pre-assigned orders
+        reject every SN they do not own.
+        """
+        if mo.mes_sn_mode == 'pre_assigned':
+            raise UserError(_(
+                'Serial number %(sn)s does not belong to manufacturing order '
+                '%(mo)s: the order runs with pre-assigned SNs and only accepts '
+                'its own units.',
+                sn=sn,
+                mo=mo.name,
+            ))
+        if not mo.mes_route_id:
+            raise UserError(_('Manufacturing order %s has no MES route.', mo.name))
+        start_nodes = mo.mes_route_id._get_start_nodes()
+        if node not in start_nodes:
+            raise UserError(_(
+                'Serial number %(sn)s is not registered on manufacturing order '
+                '%(mo)s and node %(node)s is not one of its start nodes '
+                '(%(starts)s): claim or register it at a start node first.',
+                sn=sn,
+                mo=mo.name,
+                node=node.name,
+                starts=', '.join(start_nodes.mapped('name')) or _('None'),
+            ))
+        source_unit = self.search([
+            ('sn', '=', sn),
+            ('mo_id', '!=', mo.id),
+            ('state', '=', 'done'),
+        ], limit=1)
+        if source_unit:
+            return self._claim_unit_for_mo(source_unit, mo, node)
+        if mo.mes_source_mo_ids:
+            raise UserError(_(
+                'Source SMT serial number %(sn)s not found: manufacturing order '
+                '%(mo)s expects done units from %(sources)s.',
+                sn=sn,
+                mo=mo.name,
+                sources=', '.join(mo.mes_source_mo_ids.mapped('name')),
+            ))
+        live_foreign = self.search([
+            ('sn', '=', sn),
+            ('mo_id', '!=', mo.id),
+            ('state', 'not in', ('done', 'scrapped', 'merged')),
+        ], limit=1)
+        if live_foreign:
+            raise UserError(_(
+                'Serial number %(sn)s is still in progress on manufacturing '
+                'order %(mo)s and cannot be registered on %(target)s.',
+                sn=sn,
+                mo=live_foreign.mo_id.name,
+                target=mo.name,
+            ))
+        # live count: the cached mes_unit_count compute stays stale within a
+        # transaction that just registered other SNs
+        unit_count = self.search_count([
+            ('mo_id', '=', mo.id),
+            ('unit_type', '!=', 'panel'),
+        ])
+        if unit_count >= mo.product_qty:
+            raise UserError(_(
+                'Manufacturing order %(mo)s reached its planned quantity '
+                '(%(count)s/%(planned)s): cannot register new serial number %(sn)s.',
+                mo=mo.name,
+                count=unit_count,
+                planned=mo.product_qty,
+                sn=sn,
+            ))
+        return self.create({
+            'sn': sn,
+            'unit_type': 'pcba',
+            'qty': 1.0,
+            'initial_qty': 1.0,
+            'mo_id': mo.id,
+            'product_id': mo.product_id.id,
+            'route_id': mo.mes_route_id.id,
+            'allowed_next_node_ids': [fields.Command.set(start_nodes.ids)],
+            'company_id': mo.company_id.id,
+        })
+
+    @api.model
     def action_scan_pass(
         self,
         sn,
@@ -590,24 +900,59 @@ class MesUnit(models.Model):
         qty_good=None,
         qty_ng=None,
         qty_scrap=None,
+        mo_id=False,
     ):
-        """Main shopfloor RPC entry point for scanning a unit SN, External Nameplate SN, or Lot at a station."""
+        """Main shopfloor RPC entry point for scanning a unit SN, External Nameplate SN, or Lot at a station.
+
+        ``mo_id`` explicitly names the manufacturing order the scan runs on
+        (PDA / PC workbench first-priority selector, device API MO number).
+        With it the unit is resolved strictly within that order -- found, or
+        dynamically claimed / registered at a start node; the station's
+        current-MO binding is not consulted. Without it the legacy global
+        SN lookup applies.
+        """
         if not sn:
             raise UserError(_('Serial number is required.'))
-        unit = self._find_unit_by_barcode(sn)
-        if not unit:
-            raise UserError(_('Serial number %s does not exist.', sn))
         node = self.env['mes.route.node'].browse(node_id)
         if not node.exists():
             raise UserError(_('Process node not found.'))
         workcenter = self.env['mrp.workcenter'].browse(workcenter_id)
         if not workcenter.exists():
             raise UserError(_('Work center not found.'))
+        defect_code = self.env['mes.defect.code'].browse(defect_code_id) if defect_code_id else False
+        mo = self.env['mrp.production']
+        if mo_id:
+            mo = self.env['mrp.production'].browse(mo_id)
+            if not mo.exists():
+                raise UserError(_('Manufacturing order not found.'))
+            unit = self._find_unit_by_barcode(sn, mo=mo)
+            if not unit:
+                unit = self._resolve_or_claim_unit_for_mo(sn, mo, node)
+            pass_result = unit.with_context(mes_explicit_mo=True).action_pass(
+                node=node,
+                workcenter=workcenter,
+                result=result,
+                defect_code=defect_code,
+                aging_action=aging_action,
+                test_items=test_items,
+                equipment_code=equipment_code,
+                channel_no=channel_no,
+                note=note,
+                qty_good=qty_good,
+                qty_ng=qty_ng,
+                qty_scrap=qty_scrap,
+            )
+            if unit.source_unit_id:
+                pass_result['claimed_from_mo'] = unit.source_unit_id.mo_id.name
+            return pass_result
+        unit = self._find_unit_by_barcode(sn)
+        if not unit:
+            raise UserError(_('Serial number %s does not exist.', sn))
         return unit.action_pass(
             node=node,
             workcenter=workcenter,
             result=result,
-            defect_code=self.env['mes.defect.code'].browse(defect_code_id) if defect_code_id else False,
+            defect_code=defect_code,
             aging_action=aging_action,
             test_items=test_items,
             equipment_code=equipment_code,
@@ -617,6 +962,39 @@ class MesUnit(models.Model):
             qty_ng=qty_ng,
             qty_scrap=qty_scrap,
         )
+
+    def action_unclaim_from_mo(self):
+        """Manager-only rollback of a mis-scanned cross-order claim.
+
+        Deletes this claimed unit (with its first-station pass log) and thereby
+        releases the source unit for a correct claim. Only allowed while the
+        unit has not passed beyond the route's first station and has not been
+        synced to ERP.
+        """
+        self.ensure_one()
+        if not self.env.user.has_group('mes_core.mes_core_group_manager'):
+            raise UserError(_('Only MES Managers / Engineers are allowed to revoke a claim.'))
+        if not self.source_unit_id:
+            raise UserError(_('Serial number %s is not a claimed unit.', self.sn))
+        if self.synced_to_erp:
+            raise UserError(_(
+                'Serial number %s is already synced to ERP; its claim can no longer be revoked.',
+                self.sn,
+            ))
+        start_nodes = self.route_id._get_start_nodes() if self.route_id else self.env['mes.route.node']
+        beyond = self.pass_log_ids.filtered(lambda log: log.node_id not in start_nodes)
+        if beyond:
+            raise UserError(_(
+                'Serial number %(sn)s already passed beyond the first station(s) '
+                'of its route (%(nodes)s); revoking the claim is only allowed '
+                'while it passed the first station at most.',
+                sn=self.sn,
+                nodes=', '.join(beyond.mapped('node_id.name')),
+            ))
+        self.component_ids.filtered(
+            lambda comp: comp.child_unit_id == self.source_unit_id).unlink()
+        self.unlink()
+        return True
 
     def _create_ng_repair_order(self, node, defect_code, qty_ng=1.0, repair_mode='single_sn'):
         self.ensure_one()
@@ -679,8 +1057,11 @@ class MesUnit(models.Model):
             now=now,
         )
 
-        # 1. MO binding validation on workcenter
-        if workcenter.current_mo_id and workcenter.current_mo_id != self.mo_id:
+        # 1. MO binding validation on workcenter. An explicitly selected order
+        # (scan carried mo_id: PDA selector / device MO number) overrides the
+        # station binding -- DIP stations routinely carry a stale SMT order.
+        if (workcenter.current_mo_id and workcenter.current_mo_id != self.mo_id
+                and not self.env.context.get('mes_explicit_mo')):
             raise UserError(_(
                 'MO mismatch: station %(wc)s is running %(wc_mo)s, but SN %(sn)s belongs to %(unit_mo)s.',
                 wc=workcenter.name,

@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import math
+from collections import Counter
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
@@ -87,10 +88,53 @@ class MrpProduction(models.Model):
         compute='_compute_mes_issued_sets_qty',
         digits='Product Unit',
         help='Product sets the raw materials actually issued to the shop floor can '
-             'build: per component, the done quantity of its supply picking moves '
-             'divided by the per-unit demand; the smallest component wins. Stays 0 '
-             'until the warehouse validates a component picking (two/three-step '
-             'manufacturing). Pure quantity ratio, no unit conversion.',
+             'build: per component, the quantity already positioned for it (done '
+             'supply picking moves plus the share locked from the lineside '
+             "location's own stock under an mts_else_mto split rule) divided by "
+             'the per-unit demand; the smallest component wins. Stays 0 until the '
+             'warehouse validates a component picking or the component is '
+             'reserved from lineside stock (two/three-step manufacturing). '
+             'Pure quantity ratio, no unit conversion.',
+    )
+    mes_sn_mode = fields.Selection(
+        selection=[
+            ('dynamic', 'Dynamic Claim / Auto Bind'),
+            ('pre_assigned', 'Pre-Assigned SNs'),
+        ],
+        string='MES SN Mode',
+        default='dynamic',
+        required=True,
+        index=True,
+        copy=False,
+        help='How this order accepts serial numbers at its first station.\n'
+             '"Pre-Assigned SNs" (set automatically when MES units are generated or '
+             'SNs reserved for the order, e.g. laser printing) strictly rejects any '
+             'scan whose SN is not already one of the order\'s units.\n'
+             '"Dynamic Claim / Auto Bind" lets an unknown SN register itself on the '
+             'order and lets a done unit from a previous (SMT) order be claimed '
+             'under the same SN (one code through both orders).',
+    )
+    mes_source_mo_ids = fields.Many2many(
+        'mrp.production',
+        'mrp_production_mes_source_rel',
+        'mo_id',
+        'source_mo_id',
+        string='Source Manufacturing Orders',
+        check_company=True,
+        help='Optional restriction of the upstream (SMT) orders whose done units '
+             'may be claimed by this order at its first station. Several DIP '
+             'orders may share the same SMT source (1 SMT -> N DIP); the final '
+             'ownership is decided by which order claims the board first. Leave '
+             'empty to accept any done source order.',
+    )
+    mes_check_issued_lot = fields.Boolean(
+        string='Check Issued Lot on Claim',
+        default=False,
+        help='When claiming a done unit from a source order, verify that its ERP '
+             'lot is among the lots issued to this order (multi-lot issuance '
+             'supported) and that the number of units already claimed from that '
+             'lot stays within the issued quantity (prevents cross-lot mixing '
+             'and single-lot over-claiming).',
     )
 
     @api.depends('product_id', 'company_id')
@@ -164,17 +208,22 @@ class MrpProduction(models.Model):
     @api.depends(
         'product_qty',
         'move_raw_ids.product_uom_qty',
+        'move_raw_ids.quantity',
+        'move_raw_ids.mes_lineside_qty',
         'move_raw_ids.move_orig_ids.state',
         'move_raw_ids.move_orig_ids.quantity',
     )
     def _compute_mes_issued_sets_qty(self):
         """Sets of finished products the issued components can build (short-board).
 
-        Per component: the done quantity of its supply picking moves
-        (``move_orig_ids``, the two/three-step Pick Components picking) divided by
-        the per-unit demand gives the sets that component supports; the smallest
-        value over all components wins. A component with no supply moves counts
-        as 0 issued, so an MO whose picking has not been validated reads 0.
+        Per component: the quantity positioned for the shop floor divided by
+        the per-unit demand gives the sets that component supports; the
+        smallest value over all components wins. Positioned quantity = done
+        supply picking moves (``move_orig_ids`` in standard two/three-step,
+        resolved through the production group when the split rule
+        ``mts_else_mto`` leaves them unlinked) plus the lineside share locked
+        from the location's own stock (``mes_lineside_qty``). A component with
+        neither counts as 0 issued.
         Pure quantity ratio: demand and supply moves are assumed to share the
         product's unit (the account works in pieces), no UoM conversion.
         """
@@ -184,14 +233,35 @@ class MrpProduction(models.Model):
                 demand = move.product_uom_qty or 0.0
                 if demand <= 0.0:
                     continue
-                issued = sum(
+                issued = move.mes_lineside_qty + sum(
                     orig.quantity or 0.0
-                    for orig in move.move_orig_ids.filtered(lambda m: m.state == 'done')
+                    for orig in move._mes_warehouse_supply_moves().filtered(
+                        lambda m: m.state == 'done')
                 )
                 # epsilon floors float noise (e.g. 499.9999999 -> 500), never a real set
                 component_sets = math.floor(issued / demand * (mo.product_qty or 0.0) + 1e-6)
                 sets = component_sets if sets is None else min(sets, component_sets)
             mo.mes_issued_sets_qty = sets if sets is not None else 0.0
+
+    def _get_mes_issued_lot_qty_map(self, product):
+        """Per-ERP-lot quantity of ``product`` issued to this order: ``{lot_id: qty}``.
+
+        Multi-lot issuance is the norm for a DIP order consuming several SMT
+        batches. For every raw-material move matching ``product`` the done move
+        lines of its upstream supply moves (the two/three-step Pick Components
+        picking) are summed per lot; a move without upstream supply falls back
+        to its own move lines (one-step manufacturing). Mirrors the supply
+        resolution of ``_compute_mes_issued_sets_qty``.
+        """
+        self.ensure_one()
+        lot_qty = {}
+        for move in self.move_raw_ids.filtered(lambda m: m.product_id == product):
+            supply_moves = move.move_orig_ids.filtered(lambda m: m.state == 'done')
+            lines = supply_moves.mapped('move_line_ids') if supply_moves else move.move_line_ids
+            for line in lines:
+                if line.lot_id:
+                    lot_qty[line.lot_id.id] = lot_qty.get(line.lot_id.id, 0.0) + (line.quantity or 0.0)
+        return lot_qty
 
     def _compute_mes_counts(self):
         unit_model = self.env['mes.unit']
@@ -235,6 +305,140 @@ class MrpProduction(models.Model):
                         mo.name,
                     ))
         return super().write(vals)
+
+    def action_cancel(self):
+        """Cancel the order, then release its unused pre-assigned SN resources."""
+        res = super().action_cancel()
+        self._mes_cleanup_cancelled_units()
+        return res
+
+    def action_cleanup_mes_units(self):
+        """Manually run the cancellation cleanup of MES units on cancelled orders.
+
+        Same pipeline as the automatic ``action_cancel`` hook, exposed as a
+        public entry point for orders cancelled before that hook existed (or
+        for re-running after a partial cleanup).
+        """
+        self._mes_cleanup_cancelled_units()
+        return True
+
+    def _mes_cleanup_cancelled_units(self):
+        """Delete this order's MES units that carry no execution trace.
+
+        Pre-assigned SNs that never passed a station are pure plan data:
+        left behind after cancellation they block re-generating the same SN
+        range on a future order (per-order uniqueness conflicts) and surface
+        as ghost in-flight records in global barcode lookups. Units that
+        executed, were bound or synced stay for traceability. SN pool codes
+        assigned to the order but never bound are released back to available.
+        """
+        for mo in self:
+            if mo.state != 'cancel':
+                continue
+            units = self.env['mes.unit'].search([('mo_id', '=', mo.id)])
+            deletable = kept = self.env['mes.unit']
+            if units:
+                deletable, kept = mo._mes_split_deletable_units(units)
+            notes = []
+            if deletable:
+                removed_count = len(deletable)
+                sn_list = sorted(deletable.mapped('sn'))
+                sample = (
+                    f'{sn_list[0]} … {sn_list[-1]}'
+                    if len(sn_list) > 2 else ', '.join(sn_list)
+                )
+                deletable.unlink()
+                notes.append(_(
+                    'Removed %(count)s unused pre-assigned MES unit(s): %(sample)s.',
+                    count=removed_count,
+                    sample=sample,
+                ))
+            if kept:
+                notes.append(_(
+                    'Kept %(count)s MES unit(s) with execution history or bindings '
+                    '(%(detail)s) for traceability.',
+                    count=len(kept),
+                    detail=self._mes_unit_state_summary(kept),
+                ))
+            if 'mes.sn.pool.line' in self.env:
+                assigned = self.env['mes.sn.pool.line'].search([
+                    ('mo_id', '=', mo.id),
+                    ('state', '=', 'assigned'),
+                ])
+                if assigned:
+                    assigned.write({
+                        'state': 'available',
+                        'assigned_by': False,
+                        'assigned_at': False,
+                        'mo_id': False,
+                    })
+                    notes.append(_(
+                        'Released %(count)s SN pool code(s) assigned to this order back to available.',
+                        count=len(assigned),
+                    ))
+            if mo.mes_sn_mode == 'pre_assigned' and not self.env['mes.unit'].search_count(
+                    [('mo_id', '=', mo.id)]):
+                mo.mes_sn_mode = 'dynamic'
+                notes.append(_('SN mode reset to "Dynamic Claim / Auto Bind".'))
+            if notes:
+                mo.message_post(body='<br/>'.join(notes), subtype_xmlid='mail.mt_note')
+
+    def _mes_split_deletable_units(self, units):
+        """Split ``units`` into (deletable, kept) for cancellation cleanup.
+
+        A unit is deletable when it never left the 'new' state and carries no
+        execution trace (``mes.unit._mes_has_execution_trace``). Panel
+        hierarchies stay consistent in both directions: a panel goes only when
+        all of its boards go (``parent_id`` is ON DELETE RESTRICT, and a kept
+        panel must not lose its boards), and a board goes only when its panel
+        goes (a board removed from under a kept panel would corrupt its
+        archive). The loop shrinks the candidate set until fixed point.
+        """
+        self.ensure_one()
+        candidates = units.filtered(
+            lambda u: u.state == 'new' and not u._mes_has_execution_trace()
+        )
+        while candidates:
+            candidate_ids = set(candidates.ids)
+            blocked = candidates.filtered(
+                lambda u: (u.parent_id and u.parent_id.id not in candidate_ids)
+                or any(child.id not in candidate_ids for child in u.child_ids)
+            )
+            if not blocked:
+                break
+            candidates -= blocked
+        return candidates, units - candidates
+
+    @staticmethod
+    def _mes_unit_state_summary(units):
+        counts = Counter(units.mapped('state'))
+        return ', '.join(f'{state}={count}' for state, count in sorted(counts.items()))
+
+    def unlink(self):
+        """Let orders that only pre-generated units be deleted cleanly.
+
+        ``mes.unit.mo_id`` is ON DELETE RESTRICT: without this hook, deleting a
+        draft order that generated SNs dies on a raw foreign-key error. Unused
+        units are removed first; anything with an execution trace keeps the
+        restrict semantics but raises a readable error pointing at cancel.
+        """
+        for mo in self:
+            units = self.env['mes.unit'].search([('mo_id', '=', mo.id)])
+            if not units:
+                continue
+            deletable, kept = mo._mes_split_deletable_units(units)
+            deletable.unlink()
+            if kept:
+                raise UserError(_(
+                    'Manufacturing Order %(mo)s still has %(count)s MES unit(s) with '
+                    'execution history or bindings (%(detail)s). Cancel the order '
+                    'instead of deleting it: cancelled orders keep those units '
+                    'for traceability.',
+                    mo=mo.name,
+                    count=len(kept),
+                    detail=self._mes_unit_state_summary(kept),
+                ))
+        return super().unlink()
 
     def _remap_mo_records_to_cloned_nodes(self, new_route, node_map):
         """Migrate this MO's existing MES units, logs, reports, repairs, and tests to the cloned route nodes."""
@@ -364,6 +568,10 @@ class MrpProduction(models.Model):
         start_nodes = self.mes_route_id._get_start_nodes()
         if not start_nodes:
             raise UserError(_('MES Route %s has no start node configured.', self.mes_route_id.display_name))
+        # pre-generating units hands out concrete SNs of this order: from now on
+        # only those SNs may pass it (a dynamic order must NOT flip merely because
+        # a first dynamic scan created a unit, hence the explicit flag)
+        self.mes_sn_mode = 'pre_assigned'
 
         if sn_start is not None or sn_end is not None:
             if sn_start is None or sn_end is None:
@@ -450,6 +658,9 @@ class MrpProduction(models.Model):
                 'SN number ranges are only supported for single-unit types '
                 '(PCBA / Finished Goods), not Lot / Flow Cards.'
             ))
+        # explicit SN range = pre-assigned SNs (same flip as the wizard path,
+        # repeated here so direct callers of the range API stay consistent)
+        self.mes_sn_mode = 'pre_assigned'
         if sn_start < 1:
             raise UserError(_('Start number must be at least 1.'))
         if sn_end < sn_start:

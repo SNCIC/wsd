@@ -8,6 +8,7 @@ from . import mes_msd_log
 from . import stock_lot
 from . import mes_feeder
 from . import mes_smt_program
+from . import mes_smt_slot_import
 from . import mes_station_feed
 from . import mes_tooling
 from . import mes_wizard

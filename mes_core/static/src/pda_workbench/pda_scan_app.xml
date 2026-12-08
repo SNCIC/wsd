@@ -4,13 +4,45 @@
         <div class="row g-3">
             <div class="col-12 col-lg-7">
                 <div class="o_mes_pda_card p-3 mb-3">
+                    <div class="row g-2 mb-2">
+                        <div class="col-12 col-sm-7">
+                            <label class="form-label fw-semibold small mb-1">Manufacturing Order (select or scan)</label>
+                            <div class="input-group">
+                                <select class="form-select"
+                                        t-att-value="this.state.selectedMoId"
+                                        t-on-change="this.onSelectMo">
+                                    <option value="0" t-att-selected="this.state.selectedMoId === 0">-- No MO filter (legacy) --</option>
+                                    <t t-foreach="this.state.mos" t-as="mo" t-key="mo.id">
+                                        <option t-att-value="mo.id" t-att-selected="mo.id === this.state.selectedMoId">
+                                            <t t-out="'[' + mo.name + '] ' + (mo.product_id ? mo.product_id[1] : '') + ' (' + mo.mes_unit_count + '/' + mo.product_qty + ')'"/>
+                                        </option>
+                                    </t>
+                                </select>
+                                <input type="text"
+                                       class="form-control o_mes_pda_mo_scan"
+                                       placeholder="Scan MO no..."
+                                       t-ref="moScanInputRef"
+                                       t-model="this.state.moScanInput"
+                                       t-att-disabled="this.state.busy"
+                                       t-on-keydown="this.onMoScanKeydown"/>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-5" t-if="this.selectedMo">
+                            <label class="form-label fw-semibold small mb-1">MO Progress</label>
+                            <div class="d-flex gap-1 flex-wrap">
+                                <span class="badge text-bg-info">Online <t t-out="this.selectedMo.mes_unit_count"/></span>
+                                <span class="badge text-bg-secondary">Plan <t t-out="this.selectedMo.product_qty"/></span>
+                                <span class="badge text-bg-success">Done <t t-out="this.selectedMo.mes_done_unit_count"/></span>
+                            </div>
+                        </div>
+                    </div>
                     <div class="row g-2 mb-3">
                         <div class="col-12 col-sm-6">
                             <label class="form-label fw-semibold small mb-1">Work Center / Station</label>
                             <select class="form-select"
                                     t-att-value="this.state.selectedWorkcenterId"
                                     t-on-change="this.onSelectWorkcenter">
-                                <t t-foreach="this.state.workcenters" t-as="wc" t-key="wc.id">
+                                <t t-foreach="this.orderedWorkcenters" t-as="wc" t-key="wc.id">
                                     <option t-att-value="wc.id" t-att-selected="wc.id === this.state.selectedWorkcenterId">
                                         <t t-out="wc.station_code ? '[' + wc.station_code + '] ' + wc.name : wc.name"/>
                                     </option>
@@ -22,7 +54,7 @@
                             <select class="form-select"
                                     t-att-value="this.state.selectedNodeId"
                                     t-on-change="this.onSelectNode">
-                                <t t-foreach="this.state.nodes" t-as="node" t-key="node.id">
+                                <t t-foreach="this.selectableNodes" t-as="node" t-key="node.id">
                                     <option t-att-value="node.id" t-att-selected="node.id === this.state.selectedNodeId">
                                         <t t-out="'[' + node.code + '] ' + node.name"/>
                                     </option>

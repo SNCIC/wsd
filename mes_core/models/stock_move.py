@@ -1,0 +1,151 @@
+# Part of Odoo. See LICENSE file for full copyright and licensing details.
+
+from odoo import api, fields, models
+
+
+class StockMove(models.Model):
+    """Three-segment supply split for component moves (mrp.production).
+
+    Targeted at three-step manufacturing (``pbm_sam``) where the
+    ``Pre-Production -> Production`` rule is configured as ``mts_else_mto``
+    ("Take From Stock, if unavailable, Trigger Another Rule"): the component
+    move keeps consuming from the lineside location (WH/Pre-Production, its
+    ``location_id`` is never touched) and the demand is split between
+
+    * quantities reserved from the lineside location's own stock, and
+    * quantities replenished by upstream warehouse picking moves
+      (Pick Components, WH/Stock -> WH/Pre-Production).
+
+    Purely computed display fields: no native stock flow is modified.
+    """
+    _inherit = 'stock.move'
+
+    mes_warehouse_supply_qty = fields.Float(
+        string='Warehouse Supply Qty',
+        compute='_compute_mes_supply_split',
+        digits='Product Unit',
+        help="Quantity planned or already sent by the upstream warehouse picking "
+             "moves (Pick Components) feeding this component move: sum of the "
+             "uncancelled supply moves' demand, whether still waiting or already "
+             "validated. Pure quantity ratio, no unit conversion.",
+    )
+    mes_lineside_qty = fields.Float(
+        string='Lineside Supply Qty',
+        compute='_compute_mes_supply_split',
+        digits='Product Unit',
+        help="Portion of the component demand satisfied from the lineside "
+             "location's own stock (reserved on this move), i.e. what the "
+             "mts_else_mto rule covered without generating a warehouse picking. "
+             "Never counts stock the warehouse picking just delivered into the "
+             "lineside location, and never masks a gap left by a cancelled "
+             "picking backorder.",
+    )
+    mes_shortage_qty = fields.Float(
+        string='Shortage Qty',
+        compute='_compute_mes_supply_split',
+        digits='Product Unit',
+        help="Uncovered portion of the component demand: demand minus warehouse "
+             "supply minus lineside supply. Positive when the picking backorder "
+             "was cancelled (or no rule covers the demand).",
+    )
+    mes_supply_status = fields.Selection(
+        selection=[
+            ('pending', 'Pending'),
+            ('shortage', 'Shortage (Replenish)'),
+            ('mixed', 'Mixed Supply'),
+            ('warehouse', 'Warehouse Only'),
+            ('lineside', 'Lineside Only'),
+        ],
+        string='Supply Status',
+        compute='_compute_mes_supply_split',
+        help="How the component demand is being supplied:\n"
+             "- Pending: draft/cancelled move, or no split context (one-step);\n"
+             "- Shortage (Replenish): uncovered demand, a replacement picking "
+             "is needed;\n"
+             "- Mixed Supply: part lineside stock, part warehouse picking;\n"
+             "- Warehouse Only / Lineside Only: single-source supply.",
+    )
+
+    def _mes_warehouse_supply_moves(self):
+        """Uncancelled upstream warehouse picking moves feeding this raw move.
+
+        Standard two/three-step manufacturing links the Pick Components moves
+        through ``move_orig_ids``. With ``mts_else_mto`` on the
+        ``Pre-Production -> Production`` rule, ``_adjust_procure_method``
+        rewrites the raw move's procure method to ``make_to_stock`` so
+        ``_prepare_procurement_values`` does not link the generated picking
+        moves back (their ``move_dest_ids`` stays empty): resolve them through
+        the manufacturing order's production group instead, matching the
+        product and a destination equal to the raw move's source location.
+
+        Quantities are assumed to share the product's unit (same BOM/MO
+        context), no UoM conversion is applied.
+        """
+        self.ensure_one()
+        moves = self.move_orig_ids.filtered(lambda m: m.state != 'cancel')
+        if moves or not self.raw_material_production_id:
+            return moves
+        if not self.rule_id or self.rule_id.procure_method != 'mts_else_mto':
+            return moves
+        return self.env['stock.move'].search([
+            ('production_group_id', '=', self.raw_material_production_id.production_group_id.id),
+            ('product_id', '=', self.product_id.id),
+            ('location_dest_id', '=', self.location_id.id),
+            ('raw_material_production_id', '=', False),
+            ('state', '!=', 'cancel'),
+        ])
+
+    @api.depends(
+        'state',
+        'product_uom_qty',
+        'quantity',
+        'rule_id.procure_method',
+        'move_orig_ids.state',
+        'move_orig_ids.product_uom_qty',
+        'move_orig_ids.quantity',
+    )
+    def _compute_mes_supply_split(self):
+        for move in self:
+            if not move.raw_material_production_id or move.state in ('draft', 'cancel'):
+                move.mes_warehouse_supply_qty = 0.0
+                move.mes_lineside_qty = 0.0
+                move.mes_shortage_qty = 0.0
+                move.mes_supply_status = 'pending'
+                continue
+            supply_moves = move._mes_warehouse_supply_moves()
+            warehouse_qty = sum(supply_moves.mapped('product_uom_qty'))
+            done_supply_qty = sum(
+                orig.quantity or 0.0
+                for orig in supply_moves.filtered(lambda m: m.state == 'done')
+            )
+            demand = move.product_uom_qty or 0.0
+            is_mtso = move.rule_id.procure_method == 'mts_else_mto'
+            if is_mtso:
+                # Own-stock share of the reservation: total reservation minus
+                # what the warehouse supply already delivered, capped by the
+                # share of the demand no supply move covers.
+                lineside_qty = max(
+                    min(move.quantity - done_supply_qty, demand - warehouse_qty), 0.0)
+            else:
+                # One/two-step standard flows have no lineside split: supply is
+                # either fully chained through move_orig_ids (pbm) or consumed
+                # straight from stock at MO completion (one-step).
+                lineside_qty = 0.0
+            if is_mtso or supply_moves:
+                shortage_qty = max(demand - warehouse_qty - lineside_qty, 0.0)
+            else:
+                # No supply chain context (one-step): nothing to be short of.
+                shortage_qty = 0.0
+            move.mes_warehouse_supply_qty = warehouse_qty
+            move.mes_lineside_qty = lineside_qty
+            move.mes_shortage_qty = shortage_qty
+            if shortage_qty > 0.0:
+                move.mes_supply_status = 'shortage'
+            elif warehouse_qty > 0.0 and lineside_qty > 0.0:
+                move.mes_supply_status = 'mixed'
+            elif warehouse_qty > 0.0:
+                move.mes_supply_status = 'warehouse'
+            elif lineside_qty > 0.0:
+                move.mes_supply_status = 'lineside'
+            else:
+                move.mes_supply_status = 'pending'

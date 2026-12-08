@@ -22,3 +22,4 @@ access_mes_carrier_binding_manager,mes.carrier.binding manager,model_mes_carrier
 access_mes_tooling_mount_wizard,mes.tooling.mount.wizard,model_mes_tooling_mount_wizard,mes_core.mes_core_group_user,1,1,1,1
 access_mes_carrier_bind_wizard,mes.carrier.bind.wizard,model_mes_carrier_bind_wizard,mes_core.mes_core_group_user,1,1,1,1
 access_mes_paste_open_wizard,mes.paste.open.wizard,model_mes_paste_open_wizard,mes_core.mes_core_group_user,1,1,1,1
+access_mes_smt_slot_import_wizard,mes.smt.slot.import.wizard,model_mes_smt_slot_import_wizard,mes_core.mes_core_group_manager,1,1,1,1

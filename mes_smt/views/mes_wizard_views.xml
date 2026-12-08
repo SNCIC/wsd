@@ -72,6 +72,39 @@
         <field name="target">new</field>
     </record>
 
+    <!-- Feeder slot table import wizard -->
+    <record id="mes_smt_slot_import_wizard_view_form" model="ir.ui.view">
+        <field name="name">mes.smt.slot.import.wizard.form</field>
+        <field name="model">mes.smt.slot.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Import Feeder Slots">
+                <group>
+                    <group>
+                        <field name="program_id" options="{'no_create': True}"/>
+                        <field name="import_mode" widget="radio"/>
+                    </group>
+                    <group>
+                        <div>
+                            <field name="file" filename="file_name"/>
+                            <button name="action_download_template" string="Download Template"
+                                    type="object" class="btn-link oe_inline"/>
+                        </div>
+                        <field name="file_name" invisible="1"/>
+                    </group>
+                </group>
+                <field name="report_html" nolabel="1" readonly="1" invisible="not report_html"/>
+                <field name="result_html" nolabel="1" readonly="1" invisible="not result_html"/>
+                <footer>
+                    <button name="action_parse" string="Parse &amp; Preview" type="object"
+                            class="btn-primary" data-hotkey="q"/>
+                    <button name="action_import" string="Import" type="object"
+                            class="btn-secondary" data-hotkey="w"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
     <!-- Solder paste open-for-use wizard -->
     <record id="mes_paste_open_wizard_view_form" model="ir.ui.view">
         <field name="name">mes.paste.open.wizard.form</field>
