@@ -95,6 +95,32 @@ class StockMove(models.Model):
             ('state', '!=', 'cancel'),
         ])
 
+    def _mes_supply_demand_moves(self):
+        """Uncancelled downstream component moves this warehouse picking move feeds.
+
+        Mirror of ``_mes_warehouse_supply_moves`` resolved in the opposite
+        direction (picking move -> component demand), used by "Sync Pick
+        Components" to reconcile a picking against its order's current
+        components. Standard two/three-step manufacturing links the
+        component move through ``move_dest_ids``; with ``mts_else_mto`` on
+        the ``Pre-Production -> Production`` rule the picking moves are left
+        unlinked: resolve them through the production group instead,
+        matching the raw-material moves whose source location is this
+        move's destination. The group-level match also covers pickings
+        shared by several merged orders of the same production group.
+        """
+        self.ensure_one()
+        if self.move_dest_ids or not self.production_group_id:
+            return self.move_dest_ids.filtered(
+                lambda m: m.state not in ('done', 'cancel'))
+        return self.env['stock.move'].search([
+            ('production_group_id', '=', self.production_group_id.id),
+            ('product_id', '=', self.product_id.id),
+            ('location_id', '=', self.location_dest_id.id),
+            ('raw_material_production_id', '!=', False),
+            ('state', 'not in', ('done', 'cancel')),
+        ])
+
     @api.depends(
         'state',
         'product_uom_qty',

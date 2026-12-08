@@ -6,11 +6,18 @@
         <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
         <field name="arch" type="xml">
             <xpath expr="//header" position="inside">
+                <field name="mes_has_pending_supply_pickings" invisible="1"/>
                 <button name="action_open_work_report"
                         string="Work Report"
                         type="object"
                         class="btn-secondary"
                         invisible="not mes_route_id or state in ('draft', 'cancel')"/>
+                <button name="action_sync_pick_components"
+                        string="Sync Pick Components"
+                        type="object"
+                        class="btn-secondary ms-2"
+                        confirm="Reconcile the unfinished Pick Components pickings with the current components of this order? Obsolete lines are cancelled, oversized lines are shrunk."
+                        invisible="state not in ('confirmed', 'progress') or not mes_has_pending_supply_pickings"/>
             </xpath>
             <!-- "Scheduled Date" (安排的日期) → planned start; date_finished is the
                  computed planned finish (start + BOM produce_delay), actual after done. -->

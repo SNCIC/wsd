@@ -5,6 +5,7 @@ from collections import Counter
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools import float_compare
 
 
 class MrpProduction(models.Model):
@@ -95,6 +96,13 @@ class MrpProduction(models.Model):
              'warehouse validates a component picking or the component is '
              'reserved from lineside stock (two/three-step manufacturing). '
              'Pure quantity ratio, no unit conversion.',
+    )
+    mes_has_pending_supply_pickings = fields.Boolean(
+        string='Has Pending Supply Pickings',
+        compute='_compute_mes_has_pending_supply_pickings',
+        help='True when at least one unfinished Pick Components transfer is '
+             'attached to this order (two/three-step manufacturing). Drives '
+             'the visibility of the Sync Pick Components button.',
     )
     mes_sn_mode = fields.Selection(
         selection=[
@@ -781,3 +789,169 @@ class MrpProduction(models.Model):
             lambda p: p.state not in ('done', 'cancel')
         )
         return dest_pickings
+
+    # ------------------------------------------------------------------
+    # Sync Pick Components (reconcile pickings with current components)
+    # ------------------------------------------------------------------
+
+    def _compute_mes_has_pending_supply_pickings(self):
+        for mo in self:
+            mo.mes_has_pending_supply_pickings = bool(mo._mes_pending_supply_pickings())
+
+    def _mes_pending_supply_pickings(self):
+        """Unfinished Pick Components pickings attached to this order.
+
+        ``picking_ids`` also contains Store Finished Product pickings
+        (three-step) and follows the production group, so filter on the
+        warehouse's pbm operation type. Only unfinished pickings matter:
+        done ones are history, cancelled ones already dropped their demand.
+        """
+        self.ensure_one()
+        return self.picking_ids.filtered(lambda p: (
+            p.state not in ('done', 'cancel')
+            and p.picking_type_id == self.warehouse_id.pbm_type_id
+        ))
+
+    def action_sync_pick_components(self):
+        """Reconcile unfinished Pick Components pickings with current components.
+
+        Editing a component quantity on a confirmed order already
+        propagates natively (``mrp``'s ``stock.move.write`` reruns
+        procurement on the demand delta, trimming or growing the picking
+        moves, ``mts_else_mto`` included). DELETING a component bypasses
+        that path entirely (the unlink runs no procurement), so the picking
+        lines of a removed component stay alive and the warehouse keeps
+        preparing goods nobody needs. This manual action realigns every
+        unfinished line of the order's Pick Components pickings with the
+        still-valid component demand:
+
+        * no valid downstream demand  -> unreserve + cancel the line
+          (whole pickings flip to cancelled once all their lines are);
+        * demand below the line demand -> unreserve + shrink + re-assign
+          (safety net for drifted states the native propagation never
+          sees, e.g. quantities edited under ``no_procurement``);
+        * demand at or above the line demand -> left untouched.
+
+        A line already picked (barcode flag) or holding a reserved
+        quantity is never cancelled nor shrunk below that quantity: the
+        warehouse must zero it out or return the goods first.
+        """
+        self.ensure_one()
+        if self.state not in ('confirmed', 'progress'):
+            raise UserError(_(
+                'Sync Pick Components is only possible on a confirmed or '
+                'in progress manufacturing order.'))
+        cancelled_lines = []  # [(picking, move)]
+        reduced_lines = []   # [(picking, move, old_qty, new_qty)]
+        for picking in self._mes_pending_supply_pickings():
+            for pick_move in picking.move_ids.filtered(lambda m: m.state not in ('done', 'cancel')):
+                demand_moves = pick_move._mes_supply_demand_moves()
+                new_qty = sum(
+                    move.product_uom._compute_quantity(move.product_uom_qty, pick_move.product_uom)
+                    for move in demand_moves
+                )
+                rounding = pick_move.product_uom.rounding
+                if float_compare(new_qty, pick_move.product_uom_qty, precision_rounding=rounding) >= 0:
+                    continue
+                self._mes_check_pick_move_picked(picking, pick_move, new_qty)
+                pick_move._do_unreserve()
+                if float_compare(new_qty, 0.0, precision_rounding=rounding) <= 0:
+                    pick_move._action_cancel()
+                    cancelled_lines.append((picking, pick_move))
+                else:
+                    reduced_lines.append((picking, pick_move, pick_move.product_uom_qty, new_qty))
+                    pick_move.product_uom_qty = new_qty
+                    pick_move._action_assign()
+        if cancelled_lines or reduced_lines:
+            self._mes_log_pick_sync(cancelled_lines, reduced_lines)
+        return self._mes_pick_sync_notification(cancelled_lines, reduced_lines)
+
+    def _mes_check_pick_move_picked(self, picking, pick_move, target_qty):
+        """Block cancelling or shrinking a line the warehouse already committed.
+
+        ``picked`` is the barcode flag; on an unvalidated picking line
+        ``quantity`` is its reserved quantity (move lines sum). Either one
+        means real goods are committed against the line: cancelling it or
+        shrinking it below the committed quantity would break stock versus
+        reality. The warehouse must first zero the line or post a return.
+        """
+        rounding = pick_move.product_uom.rounding
+        committed_qty = pick_move.quantity or 0.0
+        if not pick_move.picked and float_compare(
+                committed_qty, 0.0, precision_rounding=rounding) <= 0:
+            return
+        cancels = float_compare(target_qty, 0.0, precision_rounding=rounding) <= 0
+        below_committed = float_compare(
+            target_qty, committed_qty, precision_rounding=rounding) < 0
+        if cancels or below_committed:
+            raise UserError(_(
+                'Component %(product)s on picking %(picking)s is already '
+                'picked (%(quantity)s %(uom)s committed). Ask the warehouse '
+                'to clear or return it before synchronizing.',
+                product=pick_move.product_id.display_name,
+                picking=picking.name,
+                quantity=committed_qty,
+                uom=pick_move.product_uom.name,
+            ))
+
+    def _mes_log_pick_sync(self, cancelled_lines, reduced_lines):
+        """Post chatter notes on this order and every changed picking."""
+        user_name = self.env.user.name
+        details_by_picking = {}
+        for picking, move in cancelled_lines:
+            details_by_picking.setdefault(picking, []).append(_(
+                'cancelled %(product)s (no longer required)',
+                product=move.product_id.display_name))
+        for picking, move, old_qty, new_qty in reduced_lines:
+            details_by_picking.setdefault(picking, []).append(_(
+                'reduced %(product)s: %(old)s %(uom)s -> %(new)s %(uom)s',
+                product=move.product_id.display_name,
+                old=old_qty,
+                new=new_qty,
+                uom=move.product_uom.name))
+        mo_items = []
+        for picking, details in details_by_picking.items():
+            body = _(
+                'Sync Pick Components by %(user)s on manufacturing order '
+                '%(mo)s: %(details)s.',
+                user=user_name, mo=self.name, details='; '.join(details))
+            picking.message_post(body=body, subtype_xmlid='mail.mt_note')
+            mo_items.append(f'<b>{picking.name}</b>: {"; ".join(details)}')
+        self.message_post(body=_(
+            'Sync Pick Components by %(user)s:<br/>%(items)s',
+            user=user_name, items='<br/>'.join(mo_items)),
+            subtype_xmlid='mail.mt_note')
+
+    def _mes_pick_sync_notification(self, cancelled_lines, reduced_lines):
+        title = _('Sync Pick Components')
+        if not cancelled_lines and not reduced_lines:
+            return {
+                'type': 'ir.actions.client',
+                'tag': 'display_notification',
+                'params': {
+                    'title': title,
+                    'message': _(
+                        "The order's pickings already match its components, "
+                        'nothing to synchronize.'),
+                    'type': 'warning',
+                },
+            }
+        changed_pickings = {picking.id for picking, _move in cancelled_lines}
+        changed_pickings |= {picking.id for picking, _m, _o, _n in reduced_lines}
+        parts = []
+        if cancelled_lines:
+            parts.append(_('%(count)s line(s) cancelled', count=len(cancelled_lines)))
+        if reduced_lines:
+            parts.append(_('%(count)s line(s) reduced', count=len(reduced_lines)))
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'title': title,
+                'message': _(
+                    'Synchronized %(picking_count)s picking(s): %(details)s.',
+                    picking_count=len(changed_pickings),
+                    details='; '.join(parts)),
+                'type': 'success',
+            },
+        }

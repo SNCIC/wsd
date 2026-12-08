@@ -7090,3 +7090,88 @@ msgstr "已将 %(count)s 个分配给本订单的 SN 池号码释放回可用状
 #: code:addons/mes_core/models/mrp_production.py:0
 msgid "SN mode reset to \"Dynamic Claim / Auto Bind\"."
 msgstr "SN 模式已重置为“动态认领 / 自动绑定”。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mrp_production.py:0
+#: model_terms:ir.ui.view,arch_db:mes_core.mrp_production_form_view
+msgid "Sync Pick Components"
+msgstr "同步领料单"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mrp_production.py:0
+msgid "Sync Pick Components is only possible on a confirmed or in progress manufacturing order."
+msgstr "只有已确认或进行中的生产单才能同步领料单。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mrp_production.py:0
+msgid "Component %(product)s on picking %(picking)s is already picked (%(quantity)s %(uom)s committed). Ask the warehouse to clear or return it before synchronizing."
+msgstr "领料单 %(picking)s 中的物料 %(product)s 已拣货（已占用 %(quantity)s %(uom)s），请先联系仓库清零或退料后再同步。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mrp_production.py:0
+msgid "cancelled %(product)s (no longer required)"
+msgstr "取消 %(product)s（组件已不需要）"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mrp_production.py:0
+msgid "reduced %(product)s: %(old)s %(uom)s -> %(new)s %(uom)s"
+msgstr "调减 %(product)s：%(old)s %(uom)s -> %(new)s %(uom)s"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mrp_production.py:0
+msgid "Sync Pick Components by %(user)s on manufacturing order %(mo)s: %(details)s."
+msgstr "生产单 %(mo)s 执行“同步领料单”（操作人 %(user)s）：%(details)s。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mrp_production.py:0
+msgid "Sync Pick Components by %(user)s:<br/>%(items)s"
+msgstr "同步领料单（操作人 %(user)s）：<br/>%(items)s"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mrp_production.py:0
+msgid "The order's pickings already match its components, nothing to synchronize."
+msgstr "当前领料单与组件需求一致，无需同步。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mrp_production.py:0
+msgid "%(count)s line(s) cancelled"
+msgstr "取消 %(count)s 行"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mrp_production.py:0
+msgid "%(count)s line(s) reduced"
+msgstr "调减 %(count)s 行"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mrp_production.py:0
+msgid "Synchronized %(picking_count)s picking(s): %(details)s."
+msgstr "已同步 %(picking_count)s 张领料单：%(details)s。"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mrp_production_form_view
+msgid "Reconcile the unfinished Pick Components pickings with the current components of this order? Obsolete lines are cancelled, oversized lines are shrunk."
+msgstr "以本生产单当前组件为准，对账未完成的领料单？过时行将被取消，超量行将被调减。"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mrp_production__mes_has_pending_supply_pickings
+msgid "Has Pending Supply Pickings"
+msgstr "存在未完成领料单"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mrp_production__mes_has_pending_supply_pickings
+msgid ""
+"True when at least one unfinished Pick Components transfer is attached to "
+"this order (two/three-step manufacturing). Drives the visibility of the "
+"Sync Pick Components button."
+msgstr "当本生产单仍挂有未完成的领料调拨（两/三步制造）时为真，用于控制“同步领料单”按钮的显示。"
