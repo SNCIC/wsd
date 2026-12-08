@@ -253,6 +253,10 @@ P00283 报文带了 `FPurchaserId: {FNumber: CG0005}`，单据上仍为空，账
    地址/电话/税号/发票抬头/开户行/银行账号/发货代号/发货地址都随 payload 回写。供应商的
    分组在 `FGroup`、地址与统一社会信用代码在 `FBaseInfo`、税号在 `FFinanceInfo`、银行在
    `FBankInfo` 分录（创建时写一次，更新时不重发，避免重复追加分录）。
+5. **保存后审核、删除前反审核（19.0.9.80）**：未审核的主数据在金蝶单据里选不到，所以联系
+   人 Save 后自动 `Submit → Audit`（账套上的 `auto_audit_contacts` 可关）；已审核的记录再
+   Save 仍保持 `C`。金蝶只允许删除暂存/创建/重新审核的记录，所以删除已审核记录前先
+   `UnAudit`。从金蝶导入（没有 `kingdee_master_id`）的记录删除时只 `Forbid`，不删除。
 
 ## 6.3 工艺路线（ENG_Route）推送生命周期
 
