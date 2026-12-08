@@ -63,11 +63,15 @@ class ProductSupplierinfo(models.Model):
     )
     sn_up_price = fields.Float(
         string="Price Ceiling", digits="Product Price",
-        help="Highest price accepted for this material (FUpPrice). 0 means none.",
+        help="Highest price accepted for this material (FUpPrice). The account "
+             "requires it: left at 0, the entry is sent with the tax included price, "
+             "which is the band the account itself keeps.",
     )
     sn_down_price = fields.Float(
         string="Price Floor", digits="Product Price",
-        help="Lowest price accepted for this material (FDownPrice). 0 means none.",
+        help="Lowest price accepted for this material (FDownPrice). The account "
+             "requires it: left at 0, the entry is sent with 81 % of the tax included "
+             "price, which is the band the account itself keeps.",
     )
     sn_disabled = fields.Boolean(
         string="Disabled in Kingdee",

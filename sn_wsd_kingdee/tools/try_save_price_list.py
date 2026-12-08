@@ -198,8 +198,11 @@ def list_payload(number, supplier, material, unit):
             "FPrice": TRIAL_PRICE,
             "FTaxPrice": TRIAL_TAX_PRICE,
             "FTaxRate": TRIAL_TAX_RATE,
-            "FUpPrice": 0.0,
-            "FDownPrice": 0.0,
+            # Both bounds are mandatory in the account and a zero counts as "not
+            # filled": the band below is the one the account itself keeps (ceiling
+            # at the tax price, floor at 81 % of it).
+            "FUpPrice": TRIAL_TAX_PRICE,
+            "FDownPrice": round(TRIAL_TAX_PRICE * 0.81, 6),
             "FFROMQTY": 0.0,
             "FToQty": 0.0,
             "FEntryEffectiveDate": TRIAL_DATE_START,

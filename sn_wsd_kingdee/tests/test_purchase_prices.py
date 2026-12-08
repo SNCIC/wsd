@@ -120,6 +120,19 @@ class TestPurchasePrices(TransactionCase):
         self.assertEqual(entry["FEntryExpiryDate"], "2100-01-01")
         self.assertEqual(entry["FDisableStatus"], "B")
 
+    def test_price_list_payload_fills_the_band_the_account_requires(self):
+        """Both bounds are mandatory there, and a zero counts as "not filled"."""
+        payload = self.price_list._kingdee_payload(self.env["sn.wsd.kingdee.client"])
+        entry = payload["FPriceListEntry"][0]
+        self.assertAlmostEqual(entry["FUpPrice"], 11.3)
+        self.assertAlmostEqual(entry["FDownPrice"], round(11.3 * 0.81, 6))
+        # A band the user fills in wins over the default.
+        self.price_list.line_ids.write({"sn_up_price": 12.0, "sn_down_price": 9.0})
+        entry = self.price_list._kingdee_payload(
+            self.env["sn.wsd.kingdee.client"])["FPriceListEntry"][0]
+        self.assertAlmostEqual(entry["FUpPrice"], 12.0)
+        self.assertAlmostEqual(entry["FDownPrice"], 9.0)
+
     def test_price_list_payload_sends_a_long_term_expiry(self):
         """An entry without an end date is sent as the long term date, not empty."""
         self.price_list.line_ids.write({"date_end": False})

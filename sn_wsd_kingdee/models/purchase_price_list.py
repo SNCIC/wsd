@@ -243,6 +243,21 @@ class SnPurchasePriceList(models.Model):
             ))
         return True
 
+    def _kingdee_price_band(self, line):
+        """Ceiling and floor the account requires on every entry.
+
+        Both are mandatory there and a zero counts as "not filled" ("字段价格下限是
+        必填项"), so an entry that leaves them empty is sent with the band the account
+        itself uses: the ceiling at the tax included price and the floor at 81 % of
+        it. Measured on 25 entries of this account on 2026-12-08: 20 follow exactly
+        that rule, the others widen the ceiling by 5 % or lift the floor to 95 %.
+        Both values stay editable on the entry, so a tighter band is one field away.
+        """
+        base = line.sn_tax_price or line.price
+        up_price = line.sn_up_price or base
+        down_price = line.sn_down_price or round(base * 0.81, 6)
+        return up_price, down_price
+
     def _kingdee_entry_payload(self, line):
         """One ``FPriceListEntry`` of the payload."""
         product_number = (line.product_tmpl_id.kingdee_number or "").strip()
@@ -251,14 +266,15 @@ class SnPurchasePriceList(models.Model):
                 "%s has no Kingdee number: synchronize the materials first.",
                 line.product_tmpl_id.display_name,
             ))
+        up_price, down_price = self._kingdee_price_band(line)
         entry = {
             "FMaterialId": {"FNumber": product_number},
             "FUnitID": {"FNumber": (line.product_uom_id.kingdee_number or "").strip()},
             "FPrice": line.price,
             "FTaxPrice": line.sn_tax_price,
             "FTaxRate": line.sn_tax_rate,
-            "FUpPrice": line.sn_up_price,
-            "FDownPrice": line.sn_down_price,
+            "FUpPrice": up_price,
+            "FDownPrice": down_price,
             "FFROMQTY": line.min_qty,
             "FToQty": line.sn_to_qty,
             "FEntryEffectiveDate": fields.Date.to_string(line.date_start),
