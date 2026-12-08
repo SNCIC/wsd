@@ -251,11 +251,12 @@ class MrpBom(models.Model):
             self._kingdee_defer_visibility()
         return result
 
-    def _kingdee_watched_fields(self):
+    def _kingdee_watched_fields(self, form_id=None):
         """Fields of a bill the account reads (see ``_kingdee_payload``).
 
         ``active`` is deliberately absent: archiving a bill does not change what the
         account reads, it disables the bill there (see ``_kingdee_visibility_target``).
+        A bill is one object, so ``form_id`` is not needed.
         """
         return ("code", "product_tmpl_id", "product_qty", "product_uom_id",
                 "bom_line_ids", "version")

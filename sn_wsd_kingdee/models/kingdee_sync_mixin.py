@@ -853,12 +853,15 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
     # ------------------------------------------------------------------
     # Automatic push
     # ------------------------------------------------------------------
-    def _kingdee_watched_fields(self):
+    def _kingdee_watched_fields(self, form_id=None):
         """Fields whose change has to be sent to Kingdee again.
 
         A model that pushes automatically names the fields its payload reads. A
         write touching none of them changes nothing the account knows, so it is
         not worth a WebAPI call; a write touching one of them is.
+
+        ``form_id`` is the object being written, for a model bound to several of
+        them; a model bound to one object ignores it.
         """
         return ()
 

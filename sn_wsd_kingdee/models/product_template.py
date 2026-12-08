@@ -853,12 +853,13 @@ class ProductTemplate(models.Model):
     # ------------------------------------------------------------------
     # Automatic push
     # ------------------------------------------------------------------
-    def _kingdee_watched_fields(self):
+    def _kingdee_watched_fields(self, form_id=None):
         """Fields of a material the account reads (see ``_kingdee_payload``).
 
         ``categ_id`` is watched because the category is where the group and the
         inventory category of a material come from: moving a product to another
-        category moves it to another group in the account.
+        category moves it to another group in the account. A material is one
+        object, so ``form_id`` is not needed.
         """
         return ("name", "uom_id", "categ_id", "kingdee_material_group",
                 "kingdee_unit_number", "kingdee_erp_cls_id",
