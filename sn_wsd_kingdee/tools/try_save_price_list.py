@@ -129,7 +129,7 @@ def report(label, raw):
     return success, payload
 
 
-def action(api, api_name, form_id, number):
+def action(api, api_name, form_id, number, benign=()):
     """Run a workflow action (Submit/Audit/UnAudit) or a business operation."""
     body = {
         "CreateOrgId": 0, "Numbers": [number], "Ids": "", "SelectedPostId": 0,
@@ -142,7 +142,16 @@ def action(api, api_name, form_id, number):
         if api_name == "Audit":
             body["IsVerifyProcInst"] = ""
         raw = getattr(api, api_name)(form_id, body)
-    return report(api_name, raw)
+    success, payload = report(api_name, raw)
+    if not success and benign:
+        # The account words "already there" as a failure: an adjustment is
+        # effective as soon as it is audited, so asking for it again answers
+        # "调价表为已生效调价表，生效失败".
+        text = json.dumps(payload, ensure_ascii=False)
+        if any(token in text for token in benign):
+            print("   (benign: the document already is in that state)")
+            return True, payload
+    return success, payload
 
 
 def save(api, form_id, model):
@@ -168,8 +177,14 @@ def view(api, form_id, number):
     success, payload = report("View", api.View(form_id, {
         "CreateOrgId": 0, "Number": number, "Id": "", "IsSortBySeq": "false",
     }))
+    if not success:
+        return False, {}
     result = payload.get("Result") if isinstance(payload, dict) else None
-    return success, result if isinstance(result, dict) else {}
+    if not isinstance(result, dict):
+        return False, {}
+    # The account nests the document one level deeper on some forms.
+    inner = result.get("Result")
+    return True, inner if isinstance(inner, dict) else result
 
 
 def delete(api, form_id, number):
@@ -241,6 +256,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--keep", action="store_true",
                         help="do not delete the documents at the end")
+    parser.add_argument("--audit", action="store_true",
+                        help="also submit and audit the price list (the account then "
+                             "refuses to delete it through the WebAPI: an audited "
+                             "document is attached to a workflow instance)")
     parser.add_argument("--with-adjust", action="store_true",
                         help="also push an adjustment and make it effective")
     parser.add_argument("--supplier", default=SUPPLIER, help="supplier number")
@@ -269,13 +288,18 @@ def main():
         print(">>> 结论：价目表 Save 被拒 —— 看上面的 MsgCode / Error / FieldName")
         return 1
 
-    print("[2/6] Submit + Audit 价目表...")
-    for api_name in ("Submit", "Audit"):
-        ok, _ = action(api, api_name, LIST_FORM_ID, list_number)
-        if not ok:
-            print(">>> 结论：价目表 %s 被拒" % api_name)
-            break
-    print()
+    if args.audit:
+        print("[2/6] Submit + Audit 价目表...")
+        for api_name in ("Submit", "Audit"):
+            ok, _ = action(api, api_name, LIST_FORM_ID, list_number)
+            if not ok:
+                print(">>> 结论：价目表 %s 被拒" % api_name)
+                break
+        print()
+    else:
+        print("[2/6] 跳过审核（加 --audit 才跑；未审核的价目表不参与取价，"
+              "但审核后 WebAPI 就删不掉了）")
+        print()
 
     print("[3/6] View 回读价目表...")
     ok, data = view(api, LIST_FORM_ID, list_number)
@@ -302,12 +326,13 @@ def main():
         if adjust_saved:
             print("[5/6] Submit -> Audit -> Effectitve（这一步验证生效操作名）...")
             for api_name in ("Submit", "Audit", "Effectitve"):
-                ok, _ = action(api, api_name, ADJUST_FORM_ID, adjust_number)
+                ok, _ = action(api, api_name, ADJUST_FORM_ID, adjust_number,
+                               benign=("已生效", "已经生效", "已审核", "已经审核"))
                 if not ok:
                     print(">>> 调价单 %s 被拒" % api_name)
                     break
             else:
-                print(">>> 结论：Effectitve 可用，调价单走完了 Save->Submit->Audit->生效")
+                print(">>> 结论：调价单走完了 Save->Submit->Audit->生效")
                 ok, data = view(api, LIST_FORM_ID, list_number)
                 if ok:
                     prices = [entry.get("Price")
@@ -324,11 +349,18 @@ def main():
         print("   跳过删除（--keep）。请手工清理金蝶里的 %s 与 %s" % (
             list_number, adjust_number))
         return 0
+    left = []
     if adjust_saved:
-        action(api, "UnAudit", ADJUST_FORM_ID, adjust_number)
-        delete(api, ADJUST_FORM_ID, adjust_number)
-    delete(api, LIST_FORM_ID, list_number)
-    print("   完成：两张 ZZ-TEST 单据已删除")
+        if not delete(api, ADJUST_FORM_ID, adjust_number):
+            left.append(adjust_number)
+    if not delete(api, LIST_FORM_ID, list_number):
+        left.append(list_number)
+    if left:
+        print("   >>> 未能删除：%s" % ", ".join(left))
+        print("   已审核的单据关联了工作流实例，WebAPI 既不能反审核也不能删除："
+              "请到金蝶客户端手工删除（它们的有效期是 2099 年且不是默认表，取不到价）。")
+        return 1
+    print("   完成：ZZ-TEST 单据已删除")
     return 0
 
 
