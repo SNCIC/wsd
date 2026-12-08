@@ -59,6 +59,15 @@ class HrEmployee(models.Model):
     kingdee_sync_state = fields.Selection(groups="hr.group_hr_user")
     kingdee_last_sync_at = fields.Datetime(groups="hr.group_hr_user")
     kingdee_sync_message = fields.Text(groups="hr.group_hr_user")
+    # The rest of the synchronization fields of the shared mixin are restricted the
+    # same way: left out of the group, they enter the prefetch of every employee read
+    # and the fetch of a user without the HR rights fails on the fields
+    # ``hr.employee.public`` does not declare (a purchase order push named its buyer
+    # and was refused with "kingdee_forbidden, kingdee_auto_push_attempts ...
+    # unavailable on the employee public model").
+    kingdee_forbidden = fields.Boolean(groups="hr.group_hr_user")
+    kingdee_auto_push_attempts = fields.Integer(groups="hr.group_hr_user")
+    kingdee_auto_push_retry_at = fields.Datetime(groups="hr.group_hr_user")
 
     def _kingdee_adopt_domain(self, data, number):
         """Adopt the employee Odoo already has, by name."""

@@ -266,8 +266,14 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         The migration asks for the handler of the document, not a fixed value: the
         employee of the document wins, then the default of the account, and an empty
         value is only refused when the field is mandatory.
+
+        The number is read as superuser: the field belongs to the HR group, and the
+        operator who validates a transfer or confirms an order has no business having
+        the HR rights. Reading it in the environment of that operator went through
+        ``hr.employee.public``, which refused the fields of the synchronization.
         """
-        number = (getattr(employee, "kingdee_number", False) or "").strip() if employee else ""
+        number = (getattr(employee.sudo(), "kingdee_number", False) or "").strip() \
+            if employee else ""
         if number:
             return number
         account = self._kd_account()

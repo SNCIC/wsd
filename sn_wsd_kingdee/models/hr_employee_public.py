@@ -29,3 +29,11 @@ class HrEmployeePublic(models.Model):
         related="employee_id.kingdee_last_sync_at", readonly=True, groups="hr.group_hr_user")
     kingdee_sync_message = fields.Text(
         related="employee_id.kingdee_sync_message", readonly=True, groups="hr.group_hr_user")
+    kingdee_forbidden = fields.Boolean(
+        related="employee_id.kingdee_forbidden", readonly=True, groups="hr.group_hr_user")
+    kingdee_auto_push_attempts = fields.Integer(
+        related="employee_id.kingdee_auto_push_attempts", readonly=True,
+        groups="hr.group_hr_user")
+    kingdee_auto_push_retry_at = fields.Datetime(
+        related="employee_id.kingdee_auto_push_retry_at", readonly=True,
+        groups="hr.group_hr_user")
