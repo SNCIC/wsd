@@ -9,7 +9,8 @@ picking moves). The ``action_sync_pick_components`` button reconciles it:
 * a line whose component disappeared     -> unreserve + cancel;
 * a line above the remaining demand      -> unreserve + shrink;
 * a whole picking whose lines all went   -> picking state flips to cancelled;
-* a line already picked/reserved         -> blocks the sync with an error;
+* a line already picked (barcode)        -> blocks the sync with an error;
+* a line holding a mere reservation      -> unreserved, then cancelled/shrunk;
 * a group-shared picking line still      -> kept when a sibling order of the
   demanded by a sibling order               same production group needs it.
 """
@@ -153,19 +154,30 @@ class TestMrpProductionPickSync(TransactionCase):
         self.assertIn('1 line(s) reduced', result['params']['message'])
         self.assertTrue(self._has_chatter(picking, 'reduced'))
 
-    def test_reserved_line_blocks_sync(self):
-        """Reserved (quantity > 0) line cannot be cancelled: explicit error."""
+    def test_reserved_line_is_unreserved_then_cancelled(self):
+        """Reserved (quantity > 0) line does not block: unreserved and cancelled.
+
+        A reservation is a system-side lock, not physical goods: deleting
+        the component releases the lock (goods back to available) and
+        cancels the line, instead of raising like a barcode-picked line.
+        """
         mo, components = self._make_mo(stock_qty=1000.0)
         picking = self._component_picking(mo)
-        self.assertGreater(picking.move_ids.quantity, 0.0)
+        self.assertGreater(picking.move_ids.quantity, 0.0, 'line reserved')
+        quant = self.env['stock.quant'].search([
+            ('product_id', '=', components.id),
+            ('location_id', '=', self.warehouse.lot_stock_id.id),
+        ])
+        self.assertGreater(quant.reserved_quantity, 0.0, 'quant locked')
 
         mo.write({'move_raw_ids': [fields.Command.delete(mo.move_raw_ids.id)]})
-        with self.assertRaises(UserError) as ctx:
-            mo.action_sync_pick_components()
-        self.assertIn(picking.name, str(ctx.exception))
-        self.assertIn(components.display_name, str(ctx.exception))
-        self.assertEqual(picking.move_ids.state, 'assigned',
-                         'rollback leaves the reserved line untouched')
+        result = mo.action_sync_pick_components()
+
+        self.assertEqual(picking.move_ids.state, 'cancel')
+        self.assertEqual(picking.state, 'cancel')
+        self.assertEqual(quant.reserved_quantity, 0.0,
+                         'reservation released back to available stock')
+        self.assertIn('1 line(s) cancelled', result['params']['message'])
 
     def test_picked_flag_blocks_sync(self):
         """Barcode-picked flag blocks the sync even without reservation."""
