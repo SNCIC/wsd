@@ -483,14 +483,21 @@ class SnWsdKingdeeClient(models.AbstractModel):
 
     @classmethod
     def get_response_data(cls, payload):
-        """Return the first ``NeedReturnData`` mapping of a ``View`` answer."""
+        """Return the record of a ``View`` answer.
+
+        This account answers a ``View`` with the fields of the record directly under
+        ``Result.Result``; other objects wrap them in a ``NeedReturnData`` list. Both
+        shapes are accepted: reading only the wrapper made every read-back return
+        nothing, which the audit of a document reported as "saved, but the read-back
+        returned nothing" and left ``kingdee_verified_at`` empty.
+        """
         inner = cls.get_result(payload).get("Result")
         if not isinstance(inner, dict):
             inner = cls.get_result(payload)
         data = inner.get("NeedReturnData")
         if isinstance(data, list) and data and isinstance(data[0], dict):
             return data[0]
-        return {}
+        return inner if inner.get("Id") or inner.get("FBillNo") or inner.get("BillNo") else {}
 
     # ------------------------------------------------------------------
     # Logging

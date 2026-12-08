@@ -577,8 +577,13 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
                 "Saved, but the read-back returned nothing: check the document in "
                 "Kingdee.")})
             return
-        status = (data.get("FDocumentStatus") or "").strip()
-        read_number = str(data.get("FBillNo") or data.get("FNumber") or "").strip()
+        # The serialized names keep the F prefix of a stock document and drop it on a
+        # purchase or a sales document (FDocumentStatus / DocumentStatus), so both are
+        # read: the answer is the record itself, not a projection of it.
+        status = str(data.get("FDocumentStatus") or data.get("DocumentStatus") or "").strip()
+        read_number = str(
+            data.get("FBillNo") or data.get("BillNo") or data.get("FNumber") or ""
+        ).strip()
         values = {
             "kingdee_verified_at": fields.Datetime.now(),
             "kingdee_sync_message": _("Read back from Kingdee: %(number)s, status "
