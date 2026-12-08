@@ -69,13 +69,27 @@ export class MesPdaSmtFeedApp extends Component {
                 this.state.selectedMoId = this.state.mos[0].id;
             }
         }
-        if (!this.state.selectedProgramId && this.state.programs.length) {
-            this.state.selectedProgramId = this.state.programs[0].id;
-        }
+        this.syncSelectedProgram();
     }
 
     get selectedWorkcenter() {
         return this.state.workcenters.find((w) => w.id === this.state.selectedWorkcenterId) || null;
+    }
+
+    get filteredPrograms() {
+        const wc = this.selectedWorkcenter;
+        const wcId = wc?.id || 0;
+        const parentId = wc?.parent_id || 0;
+        return (this.state.programs || []).filter(
+            (p) => !p.workcenter_id || p.workcenter_id === wcId || p.workcenter_id === parentId
+        );
+    }
+
+    syncSelectedProgram() {
+        const filtered = this.filteredPrograms;
+        if (!filtered.some((p) => p.id === this.state.selectedProgramId)) {
+            this.state.selectedProgramId = filtered.length ? filtered[0].id : 0;
+        }
     }
 
     get isFeederRequired() {
@@ -113,6 +127,7 @@ export class MesPdaSmtFeedApp extends Component {
             this.state.selectedMoId = wc.current_mo_id;
         }
         await this.refreshData();
+        this.syncSelectedProgram();
         this.focusPrimaryInput();
     }
 

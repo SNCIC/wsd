@@ -33,13 +33,21 @@ class MrpWorkcenter(models.Model):
             return res
         now = kwargs.get('now') or fields.Datetime.now()
 
-        # 1. Validate active station feeds (solder paste open-time & MSD floor-life)
+        # 1. Validate active station feeds (solder paste open-time & MSD floor-life).
+        #    On a production line the material lock covers every station of the
+        #    line: an expired MSD reel still mounted on one placement machine
+        #    blocks SPI / AOI scans on the same line as well.
         if mo:
-            active_feeds = self.env['mes.station.feed'].search([
-                ('workcenter_id', '=', self.id),
+            line = self.env['mes.station.feed']._get_line_scope_workcenters(self)
+            feed_domain = [
                 ('mo_id', '=', mo.id),
                 ('is_active', '=', True),
-            ])
+            ]
+            if line:
+                feed_domain.append(('workcenter_id', 'child_of', line.id))
+            else:
+                feed_domain.append(('workcenter_id', '=', self.id))
+            active_feeds = self.env['mes.station.feed'].search(feed_domain)
             for feed in active_feeds:
                 if feed.feed_mode == 'paste':
                     feed.lot_id._check_paste_valid_for_pass(now=now)

@@ -102,6 +102,35 @@ class MesStationFeed(models.Model):
     )
     note = fields.Char(string='Note')
 
+    # ------------------------------------------------------------------
+    # Production-line scope resolution (SMT parallel placement lines)
+    # ------------------------------------------------------------------
+
+    @api.model
+    def _get_line_scope_workcenters(self, workcenter):
+        """Resolve the production line (``wc_type = 'line'``) covering ``workcenter``.
+
+        On an SMT line only the head (SPI) and tail (AOI) stations scan boards
+        while the placement machines run in parallel without scans, so
+        traceability and interlock checks must be resolved at line scope:
+
+        - ``workcenter`` is itself a line -> the line is the workcenter;
+        - the direct parent of ``workcenter`` is a line -> the line is the parent;
+        - otherwise the workcenter is standalone (no line attribution) and the
+          caller must keep the exact single-station matching.
+
+        :param workcenter: ``mrp.workcenter`` record (may be empty)
+        :return: ``mrp.workcenter`` recordset holding the line, or an empty
+            recordset when the workcenter has no line attribution
+        """
+        if not workcenter:
+            return self.env['mrp.workcenter']
+        if workcenter.wc_type == 'line':
+            return workcenter
+        if workcenter.parent_id and workcenter.parent_id.wc_type == 'line':
+            return workcenter.parent_id
+        return self.env['mrp.workcenter']
+
     @api.model
     def action_load_reel(self, mo, workcenter, program, slot_no, lot, feeder_code=False, now=None):
         """SMT reel loading with strict feeder-table poka-yoke and MSD floor-life check."""
@@ -116,11 +145,35 @@ class MesStationFeed(models.Model):
                 mo=mo.name,
                 mo_prod=mo.product_id.display_name,
             ))
-        if workcenter.current_mo_id and workcenter.current_mo_id != mo:
+        # Program / machine ownership poka-yoke: a program bound to a line is
+        # valid on the line itself or any of its stations, a program bound to
+        # one machine cannot be picked by the parallel machine (M1 vs M2)
+        if program.workcenter_id:
+            if program.workcenter_id.wc_type == 'line':
+                if workcenter != program.workcenter_id and workcenter.parent_id != program.workcenter_id:
+                    raise UserError(_(
+                        'SMT program %(prog)s is bound to line %(line)s and cannot be used on %(wc)s.',
+                        prog=program.code,
+                        line=program.workcenter_id.name,
+                        wc=workcenter.name,
+                    ))
+            elif workcenter != program.workcenter_id:
+                raise UserError(_(
+                    'SMT program %(prog)s is bound to %(prog_wc)s and cannot be used on %(wc)s.',
+                    prog=program.code,
+                    prog_wc=program.workcenter_id.name,
+                    wc=workcenter.name,
+                ))
+        # MO binding: station binding first, then fall back to the parent line
+        # binding (parallel machines usually carry no own MO assignment)
+        current_mo = workcenter.current_mo_id
+        if not current_mo:
+            current_mo = self._get_line_scope_workcenters(workcenter).current_mo_id
+        if current_mo and current_mo != mo:
             raise UserError(_(
                 'MO mismatch: station %(wc)s is running %(wc_mo)s, cannot load reel for %(mo)s.',
                 wc=workcenter.name,
-                wc_mo=workcenter.current_mo_id.name,
+                wc_mo=current_mo.name,
                 mo=mo.name,
             ))
         slot = program.slot_ids.filtered(lambda s: s.slot_no == slot_no)[:1]
@@ -332,9 +385,27 @@ class MesStationFeed(models.Model):
 
     @api.model
     def get_feeds_for_unit(self, unit):
-        """Return all station feeds whose [loaded_at, unloaded_at] window covers this unit's pass logs."""
+        """Return all station feeds whose active window covers this unit's pass logs.
+
+        Stations attributed to a production line (SPI / AOI head & tail scans
+        with parallel placement machines in between) are traced at line
+        granularity: the unit's pass logs on one line collapse into the window
+        ``[min(pass_time), max(pass_time)]`` and every feed active on any
+        station of that line (``child_of`` the line) during the window is
+        matched. Pass logs on standalone stations keep the exact single-station
+        point-in-time match.
+        """
         feeds = self.env['mes.station.feed']
+        line_groups = {}
+        standalone_logs = self.env['mes.pass.log']
         for log in unit.pass_log_ids:
+            line = self._get_line_scope_workcenters(log.workcenter_id)
+            if line:
+                line_groups.setdefault((log.mo_id.id, line.id), self.env['mes.pass.log'])
+                line_groups[(log.mo_id.id, line.id)] |= log
+            else:
+                standalone_logs |= log
+        for log in standalone_logs:
             matched = self.search([
                 ('mo_id', '=', log.mo_id.id),
                 ('workcenter_id', '=', log.workcenter_id.id),
@@ -342,6 +413,18 @@ class MesStationFeed(models.Model):
                 '|',
                 ('unloaded_at', '=', False),
                 ('unloaded_at', '>=', log.pass_time),
+            ])
+            feeds |= matched
+        for (mo_id, line_id), logs in line_groups.items():
+            t_start = min(logs.mapped('pass_time'))
+            t_end = max(logs.mapped('pass_time'))
+            matched = self.search([
+                ('mo_id', '=', mo_id),
+                ('workcenter_id', 'child_of', line_id),
+                ('loaded_at', '<=', t_end),
+                '|',
+                ('unloaded_at', '=', False),
+                ('unloaded_at', '>=', t_start),
             ])
             feeds |= matched
         return feeds
@@ -362,9 +445,38 @@ class MesStationFeed(models.Model):
 
     @api.model
     def _get_units_for_feeds(self, feeds, pass_time_domain=None):
+        """Reverse recall of all units that ran while the given feeds were mounted.
+
+        Symmetric to :meth:`get_feeds_for_unit`: for a feed mounted on a station
+        attributed to a line, all pass logs of the MO on that line
+        (``child_of``) are aggregated per unit into ``[t_start, t_end]`` and every
+        unit whose window intersects ``[loaded_at, unloaded_at or +inf]`` is
+        recalled. Feeds on standalone stations keep the exact single-station
+        point-in-time match.
+        """
         units = self.env['mes.unit']
         pass_log_model = self.env['mes.pass.log']
         for feed in feeds:
+            line = self._get_line_scope_workcenters(feed.workcenter_id)
+            if line:
+                domain = [
+                    ('mo_id', '=', feed.mo_id.id),
+                    ('workcenter_id', 'child_of', line.id),
+                ]
+                if pass_time_domain:
+                    domain += list(pass_time_domain)
+                groups = pass_log_model._read_group(
+                    domain,
+                    groupby=['unit_id'],
+                    aggregates=['pass_time:min', 'pass_time:max'],
+                )
+                for unit, t_start, t_end in groups:
+                    intersects = t_end >= feed.loaded_at and (
+                        not feed.unloaded_at or t_start <= feed.unloaded_at
+                    )
+                    if intersects:
+                        units |= unit
+                continue
             domain = [
                 ('mo_id', '=', feed.mo_id.id),
                 ('workcenter_id', '=', feed.workcenter_id.id),
@@ -427,6 +539,12 @@ class MesStationFeed(models.Model):
             feed_domain.append(('program_id', '=', int(program_id)))
         active_feeds = self.search(feed_domain, order='loaded_at desc, id desc', limit=100)
 
+        # Station -> effective current MO: station binding first, falling back
+        # to the parent line binding so the PDA pre-selects the running order
+        current_mo_by_wc = {}
+        for wc in wcs:
+            current_mo_by_wc[wc.id] = wc.current_mo_id or self._get_line_scope_workcenters(wc).current_mo_id
+
         return {
             'mos': [
                 {
@@ -443,7 +561,9 @@ class MesStationFeed(models.Model):
                     'id': wc.id,
                     'name': wc.name,
                     'station_code': wc.station_code or '',
-                    'current_mo_id': wc.current_mo_id.id or 0,
+                    'parent_id': wc.parent_id.id or 0,
+                    'wc_type': wc.wc_type or '',
+                    'current_mo_id': current_mo_by_wc[wc.id].id or 0,
                     'smt_feeder_check_mode': wc.smt_feeder_check_mode or 'none',
                 }
                 for wc in wcs
@@ -456,6 +576,7 @@ class MesStationFeed(models.Model):
                     'product_id': p.product_id.id,
                     'product_name': p.product_id.display_name,
                     'mount_side': p.mount_side,
+                    'workcenter_id': p.workcenter_id.id or 0,
                     'slots': [
                         {
                             'id': s.id,
