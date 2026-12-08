@@ -784,6 +784,21 @@ msgid "Returned Qty"
 msgstr "实退数量"
 
 #. module: sn_wsd_purchase
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_order__sn_reviewer_id
+msgid "Reviewer"
+msgstr "审核人"
+
+#. module: sn_wsd_purchase
+#: model:ir.model.fields,help:sn_wsd_purchase.field_purchase_order__sn_reviewer_id
+msgid ""
+"The user who confirmed the order. In this company the confirmation is the review "
+"of the purchase (the approval is a second step), so this is the reviewer a "
+"document carries to the account."
+msgstr ""
+"确认该订单的用户。本公司的「确认」即采购审核（「批准」是第二步），"
+"该用户就是单据带到金蝶的审核人。"
+
+#. module: sn_wsd_purchase
 #. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_purchase.field_stock_picking__sn_prn_vendor_return
 msgid "Vendor Return"

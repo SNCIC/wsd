@@ -1016,6 +1016,16 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         """
         return None
 
+    def _kingdee_visibility_api(self, api_name):
+        """Kingdee operation number serving a disable or an enable request.
+
+        ``"Forbid"``/``"Enable"`` on most objects. A price list is the exception:
+        the account publishes the two operations of ``PUR_PriceCategory`` under the
+        numbers ``UnEffective`` (禁用) and ``Effective`` (取消禁用), whose wording
+        says the opposite of what they do, so the translation lives in the model.
+        """
+        return api_name
+
     def _kingdee_read_forbidden(self, number):
         """Whether the account holds ``number`` as disabled, ``None`` when unknown.
 
@@ -1065,7 +1075,8 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             self._kingdee_mark_visibility(forbidden, by_archive=by_archive)
             return False
         self.env[CLIENT_MODEL].bill_action(
-            api_name, self._kingdee_active_form(), numbers=[number], res_record=self)
+            self._kingdee_visibility_api(api_name), self._kingdee_active_form(),
+            numbers=[number], res_record=self)
         self._kingdee_mark_visibility(forbidden, by_archive=by_archive)
         return True
 

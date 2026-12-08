@@ -106,6 +106,22 @@ SETTLE_TYPE_FORM_ID = "BD_SETTLETYPE"
 PAY_CONDITION_FORM_ID = "BD_PaymentCondition"
 COMMON_CONTACT_FORM_ID = "BD_CommonContact"
 
+# Purchase prices. A price list (采购价目表) is the vendor price master file of the
+# account: one document per supplier and per set of materials, with dated price
+# versions. An adjustment (采购调价表) is the document that changes those prices and
+# only touches the price list once it is audited **and** made effective.
+PRICE_LIST_FORM_ID = "PUR_PriceCategory"
+PRICE_ADJUST_FORM_ID = "PUR_PAT"
+
+# ``FPaReason`` of an adjustment: assistant data of this account (group ``CGTJYY``),
+# read on 2026-12-08. A plain Selection on the Odoo side, because the account keeps
+# these three values as a closed list rather than as a record to create.
+PRICE_ADJUST_REASONS = [
+    ("TJYY01_SYS", "Regular Price Inquiry"),
+    ("TJYY02_SYS", "New Product Price Inquiry"),
+    ("TJYY03_SYS", "Temporary Price Inquiry"),
+]
+
 # Kingdee business object used for materials (basic data). It doubles as the
 # cheapest object to prove the credentials with: ``GetDataCenters`` is served
 # without authentication (it answers even with a wrong app secret), so it cannot
@@ -707,8 +723,14 @@ class SnWsdKingdeeClient(models.AbstractModel):
         workflow steps, and the account serves them through ``ExcuteOperation``: the
         same body, a different service (``Forbid``/``Enable`` are not methods of the
         SDK entry point, unlike ``Submit``/``Audit``/``UnAudit``/``Delete``).
+
+        ``Effectitve`` is the same kind of operation and is served the same way. The
+        spelling is the one the account itself publishes in its metadata (采购调价表
+        operation 生效): it is a typo of the account, and "fixing" it here would make
+        the call fail.
         """
-        if api_name not in ("Submit", "Audit", "UnAudit", "Delete", "Forbid", "Enable"):
+        if api_name not in ("Submit", "Audit", "UnAudit", "Delete", "Forbid", "Enable",
+                            "Effectitve"):
             raise ValueError("Unsupported bill action: %s" % api_name)
         payload = {
             "CreateOrgId": 0,
@@ -718,7 +740,7 @@ class SnWsdKingdeeClient(models.AbstractModel):
             "NetworkCtrl": "",
             "IgnoreInterationFlag": "",
         }
-        if api_name in ("Forbid", "Enable"):
+        if api_name in ("Forbid", "Enable", "Effectitve"):
             payload["PkEntryIds"] = []
             return self._call(
                 api_name,

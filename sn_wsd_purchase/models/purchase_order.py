@@ -286,6 +286,17 @@ class PurchaseOrder(models.Model):
                 continue
             order.order_line._sync_price_to_vendor_pricelist()
 
+    sn_reviewer_id = fields.Many2one(
+        'res.users',
+        string='Reviewer',
+        copy=False,
+        readonly=True,
+        index=True,
+        help="The user who confirmed the order. In this company the confirmation is "
+             "the review of the purchase (the approval is a second step), so this is "
+             "the reviewer a document carries to the account.",
+    )
+
     sn_missing_receipt = fields.Boolean(
         string='Missing Receipt',
         compute='_compute_sn_missing_receipt',
@@ -293,6 +304,14 @@ class PurchaseOrder(models.Model):
              "vendor and every receipt of the order is already done or cancelled. "
              "Only then is the missing receipt not reachable from the standard flow.",
     )
+
+    def button_confirm(self):
+        """Remember who reviewed the order: the user who confirms it."""
+        result = super().button_confirm()
+        reviewed = self.filtered(lambda order: order.state in ('purchase', 'to approve'))
+        if reviewed:
+            reviewed.write({'sn_reviewer_id': self.env.user.id})
+        return result
 
     @api.depends('state', 'order_line.product_qty', 'order_line.qty_received', 'picking_ids.state')
     def _compute_sn_missing_receipt(self):

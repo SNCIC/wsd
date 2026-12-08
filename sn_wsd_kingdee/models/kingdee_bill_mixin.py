@@ -677,7 +677,15 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             try:
                 with registry.cursor() as cr:
                     env = api.Environment(cr, SUPERUSER_ID, {})
-                    env[model_name].browse(ids)._kingdee_push_records()
+                    # The state is read again here: one business event can schedule
+                    # the push twice (the confirmation of a one step company calls
+                    # the approval), and the second callback must find the document
+                    # already sent instead of sending it a second time.
+                    pending = env[model_name].browse(ids).filtered(
+                        lambda record: record.kingdee_sync_state in KINGDEE_PENDING_STATES)
+                    if not pending:
+                        return
+                    pending._kingdee_push_records()
             except Exception:  # noqa: BLE001 - never break the caller
                 _logger.exception("Deferred Kingdee push failed for %s %s",
                                   model_name, ids)

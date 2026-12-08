@@ -1,0 +1,547 @@
+# -*- coding: utf-8 -*-
+"""Purchase price lists (采购价目表, ``PUR_PriceCategory``).
+
+The account keeps its purchase prices in a **price list per supplier**: a header
+naming the supplier, the currency and the kind of price, and one entry per
+material with its unit, its dated validity and its price. Measured on this account
+on 2026-12-08: 1435 price lists, several of them for the same supplier (``01.027``
+holds ``CGJM000510`` and ``CGJM000511``, each with its own materials), and each
+entry repeated once per price version (``05.012`` holds ``J.04.001.0003`` at
+148.67 from 2023-05-22 and at 129.20 from 2023-12-06).
+
+Odoo has no such document: its vendor prices are the flat rows of
+``product.supplierinfo``. The two shapes meet exactly - a Kingdee entry is a
+supplier, a material, a unit, a quantity range and a date range, which is what a
+``product.supplierinfo`` row holds - so this module adds the **header** and keeps
+the entries where the purchase flow reads them (see
+``models/product_supplierinfo.py``). A purchase order line then prices itself
+through ``_select_seller()`` with no extra code.
+
+Directions:
+
+* **Kingdee to Odoo** reads the price lists and their entries, adopting a supplier,
+  a material and a unit already synchronized. An entry whose material is unknown
+  is reported and skipped rather than created: the catalogue belongs to the
+  materials synchronization.
+* **Odoo to Kingdee** saves the header and its entries (``Save``, then ``Submit``
+  and ``Audit`` on request). The number is the identity, so a retry updates the
+  list instead of creating a second one.
+"""
+
+import logging
+
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError, ValidationError
+
+from .kingdee_client import CLIENT_MODEL, PRICE_LIST_FORM_ID
+from .kingdee_sync_mixin import KINGDEE_PENDING_STATES
+
+_logger = logging.getLogger(__name__)
+
+# Highest number of price lists one console click sends: a price list is one WebAPI
+# call (with its entries nested), so the batch is smaller than the material one.
+PUSH_BATCH_LIMIT = 50
+
+# Header fields of a price list, as read by BillQuery. The entries are read in the
+# same query: the account answers one row per **entry**, the header repeating on
+# each of them (the same shape the receivable conditions have).
+PRICE_LIST_HEADER_FIELDS = (
+    "FNumber",
+    "FName",
+    "FSupplierID.FNumber",
+    "FCurrencyID.FNumber",
+    "FPriceType",
+    "FPriceObject",
+    "FIsIncludedTax",
+    "FIsPriceExcludeTax",
+    "FDescription",
+    "FDocumentStatus",
+    "FForbidStatus",
+)
+
+# Entry fields of a price list. ``FEntryID`` is **not** queryable (the account
+# answers "输出的字段FEntryID…没有找到映射"), so an entry is identified by its
+# business key: material, unit, quantity range and start date.
+PRICE_LIST_ENTRY_FIELDS = (
+    "FMaterialId.FNumber",
+    "FMaterialId.FName",
+    "FUnitID.FNumber",
+    "FPrice",
+    "FTaxPrice",
+    "FTaxRate",
+    "FUpPrice",
+    "FDownPrice",
+    "FFROMQTY",
+    "FToQty",
+    "FEntryEffectiveDate",
+    "FEntryExpiryDate",
+    "FDisableStatus",
+    "FNote",
+    "FPriceCoefficient",
+)
+
+PRICE_LIST_QUERY_FIELDS = PRICE_LIST_HEADER_FIELDS + PRICE_LIST_ENTRY_FIELDS
+
+# Kind of price a price list holds (FPriceType).
+PRICE_TYPE_SELECTION = [
+    ("2", "Purchase"),
+    ("3", "Subcontracting"),
+    ("4", "VMI"),
+    ("5", "Subcontracting Operation"),
+    ("6", "Operation Cooperation"),
+]
+
+# What the entries of a price list point at (FPriceObject).
+PRICE_OBJECT_SELECTION = [
+    ("A", "By Material"),
+    ("C", "By Material Group"),
+]
+
+# Expiry date the account writes on an entry that never expires.
+LONG_TERM_DATE = "2100-01-01"
+
+# FDisableStatus of an entry: A disabled, B enabled.
+ENTRY_DISABLED_STATUS = "A"
+ENTRY_ENABLED_STATUS = "B"
+
+# Number the list takes when it is created here. The account numbers its own lists
+# with the ``CGJM`` series; a list created in Odoo keeps its own prefix so the two
+# series never collide.
+PRICE_LIST_SEQUENCE_CODE = "sn.purchase.price.list"
+
+
+class SnPurchasePriceList(models.Model):
+    """The price file of one supplier, with its dated price versions."""
+
+    _name = "sn.purchase.price.list"
+    _description = "Purchase Price List"
+    _inherit = ["sn.wsd.kingdee.sync.mixin"]
+    _order = "partner_id, id"
+    _check_company_auto = True
+
+    _kingdee_form_id = PRICE_LIST_FORM_ID
+    _kingdee_query_fields = PRICE_LIST_QUERY_FIELDS
+    # The Kingdee number is the identity and is stored on kingdee_number itself:
+    # nothing else on the record mirrors it.
+    _kingdee_number_field = None
+    _kingdee_value_map = {
+        "FName": "name",
+        "FDescription": "note",
+        "FPriceType": "price_type",
+        "FPriceObject": "price_object",
+    }
+
+    name = fields.Char(
+        string="Name", required=True,
+        help="Name of the price list in the account (FName).",
+    )
+    partner_id = fields.Many2one(
+        "res.partner", string="Vendor", required=True, index=True,
+        check_company=True,
+        domain="[('supplier_rank', '>', 0)]",
+        help="Supplier this price file belongs to (FSupplierID).",
+    )
+    currency_id = fields.Many2one(
+        "res.currency", string="Currency", required=True,
+        default=lambda self: self.env.company.currency_id,
+        help="Currency of every price of the list (FCurrencyID).",
+    )
+    price_type = fields.Selection(
+        PRICE_TYPE_SELECTION, string="Price Type", required=True, default="2",
+        help="Kind of price the list holds (FPriceType).",
+    )
+    price_object = fields.Selection(
+        PRICE_OBJECT_SELECTION, string="Applies To", required=True, default="A",
+        help="Whether the entries name materials or material groups (FPriceObject).",
+    )
+    is_included_tax = fields.Boolean(
+        string="Prices Include Tax", default=True,
+        help="Whether the account reads the prices of the list as tax included "
+             "(FIsIncludedTax). Informative: an Odoo vendor price is always tax "
+             "excluded and the entry keeps the taxed figure beside it.",
+    )
+    is_price_exclude_tax = fields.Boolean(
+        string="Tax Outside Price", default=True,
+        help="Whether the tax is added outside the price (FIsPriceExcludeTax).",
+    )
+    note = fields.Text(string="Note", help="Note of the list (FDescription).")
+    company_id = fields.Many2one(
+        "res.company", string="Company", required=True, index=True,
+        default=lambda self: self.env.company,
+    )
+    line_ids = fields.One2many(
+        "product.supplierinfo", "sn_price_list_id", string="Entries", copy=True,
+        help="Vendor prices of the list. They are the rows the purchase flow reads, "
+             "so a price list entry and a vendor price are the same record.",
+    )
+    line_count = fields.Integer(string="Entries", compute="_compute_line_count")
+
+    _kingdee_number_unique = models.Constraint(
+        "UNIQUE(kingdee_number)",
+        "The Kingdee number of a price list must be unique.",
+    )
+
+    @api.depends("line_ids")
+    def _compute_line_count(self):
+        for price_list in self:
+            price_list.line_count = len(price_list.line_ids)
+
+    # ------------------------------------------------------------------
+    # Identity
+    # ------------------------------------------------------------------
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Give a new list its Kingdee number, so it can be pushed and retried.
+
+        The number is the identity of the list in the account: allocating it at
+        creation means the push of a record created here is idempotent from the
+        first attempt, and a failed push is retried against the same list.
+        """
+        for vals in vals_list:
+            if not (vals.get("kingdee_number") or "").strip():
+                vals["kingdee_number"] = self.env["ir.sequence"].next_by_code(
+                    PRICE_LIST_SEQUENCE_CODE) or False
+        return super().create(vals_list)
+
+    def _kingdee_number(self):
+        self.ensure_one()
+        return (self.kingdee_number or "").strip()
+
+    # ------------------------------------------------------------------
+    # Values of the record
+    # ------------------------------------------------------------------
+    def _kingdee_check_ready(self):
+        """Refuse a list the account cannot accept, before calling it."""
+        self.ensure_one()
+        supplier_number = (self.partner_id.kingdee_supplier_number or "").strip()
+        if not supplier_number:
+            raise UserError(_(
+                "%(vendor)s has no Kingdee number: synchronize the supplier before "
+                "pushing its price list.",
+                vendor=self.partner_id.display_name,
+            ))
+        if not (self.currency_id.kingdee_number or "").strip():
+            raise UserError(_(
+                "%s has no Kingdee number: synchronize the currencies first.",
+                self.currency_id.display_name,
+            ))
+        if not self.line_ids:
+            raise UserError(_("%s has no entry to push.", self.display_name))
+        missing = self.line_ids.filtered(
+            lambda line: not line.product_tmpl_id or not line.product_uom_id
+            or not line.date_start)
+        if missing:
+            raise UserError(_(
+                "%(list)s cannot be pushed, these entries lack a product, a unit or a "
+                "start date: %(lines)s.",
+                list=self.display_name,
+                lines=", ".join(missing.mapped("product_tmpl_id.display_name")) or "-",
+            ))
+        return True
+
+    def _kingdee_entry_payload(self, line):
+        """One ``FPriceListEntry`` of the payload."""
+        product_number = (line.product_tmpl_id.kingdee_number or "").strip()
+        if not product_number:
+            raise UserError(_(
+                "%s has no Kingdee number: synchronize the materials first.",
+                line.product_tmpl_id.display_name,
+            ))
+        entry = {
+            "FMaterialId": {"FNumber": product_number},
+            "FUnitID": {"FNumber": (line.product_uom_id.kingdee_number or "").strip()},
+            "FPrice": line.price,
+            "FTaxPrice": line.sn_tax_price,
+            "FTaxRate": line.sn_tax_rate,
+            "FUpPrice": line.sn_up_price,
+            "FDownPrice": line.sn_down_price,
+            "FFROMQTY": line.min_qty,
+            "FToQty": line.sn_to_qty,
+            "FEntryEffectiveDate": fields.Date.to_string(line.date_start),
+            "FEntryExpiryDate": fields.Date.to_string(line.date_end)
+            or LONG_TERM_DATE,
+            "FDisableStatus": ENTRY_DISABLED_STATUS if line.sn_disabled
+            else ENTRY_ENABLED_STATUS,
+            "FPriceCoefficient": line.sn_price_coefficient or 1.0,
+        }
+        if line.sn_note:
+            entry["FNote"] = line.sn_note
+        return entry
+
+    def _kingdee_payload(self, client):
+        """``Save`` model of the price list: header flat, entries nested."""
+        self.ensure_one()
+        header = {
+            "FNumber": self._kingdee_number(),
+            "FName": self.name,
+            "FSupplierID": {
+                "FNumber": (self.partner_id.kingdee_supplier_number or "").strip()},
+            "FCurrencyID": {"FNumber": (self.currency_id.kingdee_number or "").strip()},
+            "FPriceType": self.price_type,
+            "FPriceObject": self.price_object,
+            "FIsIncludedTax": self.is_included_tax,
+            "FIsPriceExcludeTax": self.is_price_exclude_tax,
+        }
+        org = client.get_default_org("create")
+        if org:
+            header["FCreateOrgId"] = {"FNumber": org}
+        if self.note:
+            header["FDescription"] = self.note
+        header["FPriceListEntry"] = [
+            self._kingdee_entry_payload(line) for line in self.line_ids]
+        return header
+
+    def _kingdee_visibility_api(self, api_name):
+        """Disable and re-enable a price list with the numbers the account publishes.
+
+        ``PUR_PriceCategory`` serves 禁用 as ``UnEffective`` and 取消禁用 as
+        ``Effective``: the two numbers say the opposite of what they do, so the
+        generic ``Forbid``/``Enable`` would be rejected (or worse, do the reverse).
+        """
+        return {"Forbid": "UnEffective", "Enable": "Effective"}.get(api_name, api_name)
+
+    # ------------------------------------------------------------------
+    # Inbound: import
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _kingdee_float(value):
+        """Number of a read value, 0 when the account left it empty."""
+        try:
+            return float(value)
+        except (TypeError, ValueError):
+            return 0.0
+
+    @staticmethod
+    def _kingdee_date(value):
+        """Date of a read value (``2023-05-22T00:00:00``)."""
+        text = (value or "").strip()
+        return text[:10] if len(text) >= 10 else False
+
+    @staticmethod
+    def _kingdee_bool(value):
+        return str(value or "").strip().lower() in ("true", "1")
+
+    def _kingdee_entry_values(self, price_list, data):
+        """Odoo values of one read entry, ready to create or update a vendor price."""
+        product = self._kingdee_linked(
+            "product.template", (data.get("FMaterialId.FNumber") or "").strip())
+        if not product:
+            return None
+        unit = self._kingdee_linked(
+            "uom.uom", (data.get("FUnitID.FNumber") or "").strip())
+        values = {
+            "sn_price_list_id": price_list.id,
+            "partner_id": price_list.partner_id.id,
+            "currency_id": price_list.currency_id.id,
+            "company_id": price_list.company_id.id,
+            "product_tmpl_id": product.id,
+            "product_uom_id": (unit or product.uom_id).id,
+            "min_qty": self._kingdee_float(data.get("FFROMQTY")),
+            "price": self._kingdee_float(data.get("FPrice")),
+            "sn_to_qty": self._kingdee_float(data.get("FToQty")),
+            "sn_tax_price": self._kingdee_float(data.get("FTaxPrice")),
+            "sn_tax_rate": self._kingdee_float(data.get("FTaxRate")),
+            "sn_up_price": self._kingdee_float(data.get("FUpPrice")),
+            "sn_down_price": self._kingdee_float(data.get("FDownPrice")),
+            "date_start": self._kingdee_date(data.get("FEntryEffectiveDate")),
+            "date_end": self._kingdee_date(data.get("FEntryExpiryDate")),
+            "sn_disabled": (data.get("FDisableStatus") or "").strip()
+            == ENTRY_DISABLED_STATUS,
+            "sn_note": (data.get("FNote") or "").strip(),
+            "sn_price_coefficient": self._kingdee_float(
+                data.get("FPriceCoefficient")) or 1.0,
+        }
+        return values
+
+    def _kingdee_import_entry(self, price_list, data, dry_run=False):
+        """Create or update the vendor price of one read entry."""
+        values = self._kingdee_entry_values(price_list, data)
+        if not values:
+            return "skipped"
+        if dry_run:
+            return "updated"
+        existing = price_list.line_ids.filtered(
+            lambda line: line.product_tmpl_id.id == values["product_tmpl_id"]
+            and line.product_uom_id.id == values["product_uom_id"]
+            and float(line.min_qty or 0.0) == float(values["min_qty"] or 0.0)
+            and (line.date_start or False) == (values["date_start"] or False),
+        )[:1]
+        if existing:
+            existing.write(values)
+            return "updated"
+        self.env["product.supplierinfo"].create(values)
+        return "created"
+
+    def _kingdee_import_price_list(self, number, rows, dry_run=False):
+        """Create or update the Odoo price list of one Kingdee list."""
+        header = rows[0]
+        supplier_number = (header.get("FSupplierID.FNumber") or "").strip()
+        supplier = self._kingdee_linked(
+            "res.partner", supplier_number, field="kingdee_supplier_number")
+        if not supplier:
+            raise UserError(_(
+                "Supplier %s is not in Odoo: synchronize the suppliers before their "
+                "price lists.", supplier_number or "?"))
+        currency = self._kingdee_linked(
+            "res.currency", (header.get("FCurrencyID.FNumber") or "").strip())
+        values = {
+            "name": (header.get("FName") or "").strip() or number,
+            "partner_id": supplier.id,
+            "currency_id": (currency or self.env.company.currency_id).id,
+            "price_type": (header.get("FPriceType") or "2").strip() or "2",
+            "price_object": (header.get("FPriceObject") or "A").strip() or "A",
+            "is_included_tax": self._kingdee_bool(header.get("FIsIncludedTax")),
+            "is_price_exclude_tax": self._kingdee_bool(
+                header.get("FIsPriceExcludeTax")),
+            "note": (header.get("FDescription") or "").strip(),
+            "kingdee_name": (header.get("FName") or "").strip(),
+            "kingdee_forbidden": (header.get("FForbidStatus") or "").strip()
+            == "B",
+        }
+        if not self._kingdee_can_store("price_type", values["price_type"]):
+            values.pop("price_type")
+        if not self._kingdee_can_store("price_object", values["price_object"]):
+            values.pop("price_object")
+        price_list = self.search([("kingdee_number", "=", number)], limit=1)
+        if dry_run:
+            return "updated" if price_list else "created"
+        if price_list:
+            price_list.write(values)
+            outcome = "updated"
+        else:
+            values["kingdee_number"] = number
+            values["kingdee_sync_state"] = self._kingdee_sync_state(header)
+            price_list = self.create(values)
+            outcome = "created"
+        for row in rows:
+            if not (row.get("FMaterialId.FNumber") or "").strip():
+                # A price list read without its entries (a header only) answers one
+                # row with no material: nothing to import.
+                continue
+            try:
+                with self.env.cr.savepoint():
+                    self._kingdee_import_entry(price_list, row, dry_run=dry_run)
+            except Exception as err:  # noqa: BLE001 - one entry must not stop the list
+                _logger.warning(
+                    "Kingdee price list %s: entry %s skipped: %s",
+                    number, row.get("FMaterialId.FNumber"), err,
+                )
+        return outcome
+
+    @api.model
+    def _kingdee_import_price_lists(self, filter_string="", limit=0, dry_run=False,
+                                    **_ignored):
+        """Read the price lists of the account and mirror them here.
+
+        ``BillQuery`` answers one row per **entry**, so the rows are grouped by the
+        list number before anything is written: a list of five materials is five
+        rows and one price list.
+        """
+        client = self.env[CLIENT_MODEL]
+        rows = client.iter_bill_query(
+            PRICE_LIST_FORM_ID,
+            ",".join(PRICE_LIST_QUERY_FIELDS),
+            filter_string=(filter_string or "").strip(),
+            order_string="FNumber",
+        )
+        groups = {}
+        for row in rows:
+            data = {
+                key: self._kingdee_text(self._kingdee_row_value(row, key))
+                for key in PRICE_LIST_QUERY_FIELDS
+            }
+            number = (data.get("FNumber") or "").strip()
+            if number:
+                groups.setdefault(number, []).append(data)
+
+        summary = {"read": 0, "created": 0, "updated": 0, "skipped": 0, "failed": 0,
+                   "errors": []}
+        for number, group_rows in groups.items():
+            if limit and summary["read"] >= limit:
+                break
+            summary["read"] += 1
+            try:
+                with self.env.cr.savepoint():
+                    outcome = self._kingdee_import_price_list(
+                        number, group_rows, dry_run=dry_run)
+            except Exception as err:  # noqa: BLE001 - reported, the run must go on
+                summary["failed"] += 1
+                _logger.warning(
+                    "Kingdee import failed for price list %s: %s", number, err)
+                if len(summary["errors"]) < 5:
+                    summary["errors"].append(_("%(number)s: %(message)s") % {
+                        "number": number, "message": err})
+                continue
+            summary[outcome] += 1
+        return self._kingdee_import_notification(
+            summary, dry_run=dry_run, entity=_("Purchase Price Lists"))
+
+    # ------------------------------------------------------------------
+    # Outbound: push
+    # ------------------------------------------------------------------
+    @api.model
+    def _kingdee_push_price_lists(self, filter_string="", limit=0, dry_run=False,
+                                  **_ignored):
+        """Save the price lists that are not in sync yet, oldest first.
+
+        A click only takes what is pending: re-sending every list would be a call per
+        supplier for a catalogue the account already holds.
+        """
+        records = self.search(
+            [("kingdee_sync_state", "in", KINGDEE_PENDING_STATES)],
+            limit=limit or PUSH_BATCH_LIMIT, order="id")
+        if dry_run:
+            return self._kingdee_notify(_("Kingdee"), _(
+                "Preview push to Kingdee: %s price list(s) to send.") % len(records))
+        if not records:
+            return self._kingdee_notify(_("Kingdee"), _(
+                "Push to Kingdee: every price list is already in sync."))
+        return records.action_kingdee_save()
+
+    def action_kingdee_save(self):
+        """Save the list, then submit and audit it.
+
+        A price list the account holds as a draft prices nothing: only an audited
+        list is read when a purchase order looks for its price, and every list of
+        this account is audited. The audit follows the save the way the contacts
+        synchronization does it, and a failure of the audit leaves the list saved
+        with the reason on ``kingdee_sync_message``.
+        """
+        result = super().action_kingdee_save()
+        saved = self.filtered(lambda record: record.kingdee_sync_state == "saved")
+        if saved:
+            saved.action_kingdee_audit()
+        return result
+
+    # ------------------------------------------------------------------
+    # Business helpers
+    # ------------------------------------------------------------------
+    def _sn_entries_for(self, product, date, quantity=0.0):
+        """Entries of the list pricing ``product`` on ``date`` for ``quantity``.
+
+        Used by the price adjustment to find the version a change applies to. The
+        rule is the one the purchase flow applies: a version is in force when the
+        date falls inside its range and the quantity reaches its minimum.
+        """
+        self.ensure_one()
+        return self.line_ids.filtered(
+            lambda line: (not line.product_tmpl_id or line.product_tmpl_id == product)
+            and (not line.date_start or line.date_start <= date)
+            and (not line.date_end or line.date_end >= date)
+            and (not quantity or line.min_qty <= quantity)
+            and not line.sn_disabled,
+        ).sorted(key=lambda line: (line.min_qty, line.id))
+
+    def action_view_entries(self):
+        """Open the entries of the list as ordinary vendor prices."""
+        self.ensure_one()
+        action = self.env["ir.actions.act_window"]._for_xml_id(
+            "sn_wsd_kingdee.action_sn_purchase_price_list_entry")
+        action["domain"] = [("sn_price_list_id", "=", self.id)]
+        action["context"] = {
+            "default_sn_price_list_id": self.id,
+            "default_partner_id": self.partner_id.id,
+            "default_currency_id": self.currency_id.id,
+            "default_company_id": self.company_id.id,
+        }
+        return action

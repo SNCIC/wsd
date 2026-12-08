@@ -119,6 +119,12 @@
             <xpath expr="//page[@name='purchase_delivery_invoice']//group[@name='other_info']" position="inside">
                 <field name="sync_price_to_vendor_pricelist"/>
             </xpath>
+            <!-- The reviewer sits next to the buyer: the two people a purchase
+                 order answers for in this company. -->
+            <xpath expr="//page[@name='purchase_delivery_invoice']//group[@name='other_info']/field[@name='user_id']"
+                   position="after">
+                <field name="sn_reviewer_id" readonly="1" options="{'no_create': True}"/>
+            </xpath>
         </field>
     </record>
 

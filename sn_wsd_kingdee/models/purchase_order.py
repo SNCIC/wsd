@@ -131,7 +131,24 @@ class PurchaseOrder(models.Model):
     # Business events
     # ------------------------------------------------------------------
     def button_confirm(self):
-        """Push the order to Kingdee once it is confirmed."""
+        """Push the order to Kingdee once it is confirmed.
+
+        With a two or three step validation the confirmation only moves the order
+        to "to approve", so this hook stays silent there and the approval below
+        does the push.
+        """
         result = super().button_confirm()
+        self.filtered(lambda order: order.state == "purchase")._kingdee_auto_push()
+        return result
+
+    def button_approve(self, force=False):
+        """Push the order once the approval makes it a purchase order.
+
+        A company with at least two validation steps confirms the order into
+        ``to approve`` and only the approval turns it into a purchase order: the
+        document of P00327 sat outside the account for forty minutes because the
+        push hung on the confirmation alone (see docs/kingdee-接入SOP.md).
+        """
+        result = super().button_approve(force=force)
         self.filtered(lambda order: order.state == "purchase")._kingdee_auto_push()
         return result

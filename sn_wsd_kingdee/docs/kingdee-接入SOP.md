@@ -93,6 +93,7 @@ kingdee_last_sync_at / kingdee_sync_message / kingdee_log_ids` 状态字段、
 | 12 | **业务规则不在元数据里**：本账套的客户**必须先提交（Submit）再审核（Audit）**，销售部门还必须是**销售类**部门（如 `ZN0801` 销售一部，`ZN01` 总经办会被当成未填） | 第 4 步顺便读几条已有单据的真实取值；第 7 步按完整生命周期（Save→Submit→Audit→Un-audit→Delete）走一遍 |
 | 13 | **本库「录价含税」**：`res.company.account_price_include = tax_included`（两家公司都是），`purchase/sale order line.price_unit` 已经是含税价；金蝶 `FPrice` 是**不含税单价**。按不含税发给 `FPrice` 再 `×(1+税率)` 算 `FTaxPrice`，税就被算了两遍 —— 实测 P00270：落成单价 2.10、含税单价 2.373、税额 13.65（应为 12.08），`AllAmountExceptDisCount` 118.65、`BillAllAmount_LC` 106.57 与 105 自相矛盾 | 单价一律由金额反推：`FPrice = price_subtotal / 数量`、`FTaxPrice = price_total / 数量`（`kingdee_bill_mixin._kd_line_unit_prices()`）；回读用 `_kingdee_bill_amounts()` 比对金额 |
 | 14 | **创建人/修改人/审核人取自 WebAPI 登录用户**。Save 只认 `"FCreatorId": {"FUserId": "<内码>"}`（传账号名会静默回落成登录用户）；修改人、审核人接口**没有**覆盖参数，由 Audit 的会话用户写入；本账套多数用户 `FUserAccount` 为空，无法「按人登录」 | 创建人用 `res.users.kingdee_user_id`（内码，用户表单 Kingdee 页签，`Kingdee: Map Users` 自动预填）；经办人用员工类字段承载（采购员 `FPurchaserId`、仓管员 `FStockerId`、销售员 `FSalerId`）；审核人要真实人需金蝶 BOS 操作插件改 `context.UserId`，或给本人开金蝶登录账号后按人建会话 |
+| 15 | **两步审批的采购单不会自动推送**：`res.company.po_double_validation = two_step`（ZONE0 中南仪表）时，`button_confirm` 只把单据置为「等待批准」，自动推送按 `state == 'purchase'` 过滤，一单都不发；真正变成采购订单的是「批准」（`button_approve`）。实测 P00327：07:50 确认（倪泽慧）→ 08:21 批准（林克腾）→ 08:29 手工点同步才发出 | `purchase.order` 的 `button_confirm` **与** `button_approve` 都挂 `_kingdee_auto_push()`；延迟推送在自己的事务里再判一次待推送状态，避免一次业务事件排两次推送 |
 
 ## 5. 重构时的 payload 回归（工具化做法）
 
@@ -189,7 +190,9 @@ PY
 承载（采购员 `FPurchaserId`、仓管员 `FStockerId`、销售员 `FSalerId`）。**本账套的采购员字段不回写**：
 P00283 报文带了 `FPurchaserId: {FNumber: CG0005}`，单据上仍为空，账套现有采购订单的采购员也全空，
 所以手工建的采购单只靠创建人区分经办人；`FPurchaserId` 先保留，等金蝶确认该字段是否启用。
-修改人与审核人由调用会话决定，接口无法指定（见坑 14）。
+修改人与审核人由调用会话决定，接口无法指定（见坑 14）。本公司的「审核」就是 Odoo 的**确认**动作，
+确认人记在 `purchase.order.sn_reviewer_id`（表单「审核人」，紧邻采购员）；金蝶的 `FApproverId` 仍由
+Audit 的会话用户写入，BOS 插件就绪后用它回填。
 
 **三种情形会给出明确报错而不是静默失败**：单据类型未配置、生产类单据引用的 `PRD_MO` 尚未推送
 （`FMoBillNo` 必须是金蝶单号）、其他出入库没有业务类型映射（`F_QNBG_Combo` / `FBizType` 均必录）。
