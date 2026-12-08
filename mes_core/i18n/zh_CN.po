@@ -7175,3 +7175,43 @@ msgid ""
 "this order (two/three-step manufacturing). Drives the visibility of the "
 "Sync Pick Components button."
 msgstr "当本生产单仍挂有未完成的领料调拨（两/三步制造）时为真，用于控制“同步领料单”按钮的显示。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mrp_production.py:0
+#: model_terms:ir.ui.view,arch_db:mes_core.mrp_production_form_view
+msgid "Pick Components"
+msgstr "领料"
+
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mrp_production.py:0
+msgid ""
+"Pick Components is only possible on a confirmed or in progress manufacturing"
+" order."
+msgstr "只有已确认或进行中的生产单才能领料。"
+
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mrp_production.py:0
+msgid ""
+"Component demand is fully covered by lineside stock, no transfer to create."
+msgstr "组件需求已全部由线边库存覆盖，无需创建领料单。"
+
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mrp_production__mes_pick_components_deferred
+msgid "Pick Components Deferred"
+msgstr "领料单延迟创建"
+
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mrp_production__mes_pick_components_deferred
+msgid ""
+"Set at confirmation: the component supply (Pick Components) transfer is not "
+"created automatically. It is created on demand with the Pick Components "
+"button, which runs the native component procurement for the currently "
+"uncovered demand."
+msgstr "确认生产单时置位：组件补货（领料）调拨单不再自动创建，改由“领料”按钮按需创建；按钮会对当前未覆盖的需求执行原生组件补货流程。"
