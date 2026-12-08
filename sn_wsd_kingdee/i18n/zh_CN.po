@@ -2121,6 +2121,18 @@ msgid "Kingdee Unit Name"
 msgstr "金蝶单位名称"
 
 #. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_product__kingdee_image_hash
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_template__kingdee_image_hash
+msgid "Sent Image"
+msgstr "已发送图片"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_product__kingdee_image_hash
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_template__kingdee_image_hash
+msgid "Fingerprint of the material picture last sent to Kingdee. The account stores it in its database (FImage1, storage type A); the picture is only sent again when it changes."
+msgstr "最近一次发送到金蝶的物料图片指纹。账套把图片存在数据库中（FImage1，存储类型 A）；图片发生变化时才会再次发送。"
+
+#. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_users__kingdee_user_account
 msgid "Kingdee User Account"
 msgstr "金蝶用户账号"

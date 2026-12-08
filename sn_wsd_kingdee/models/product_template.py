@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 
+import base64
+import hashlib
 import logging
 
 from odoo import _, api, fields, models
@@ -209,6 +211,12 @@ class ProductTemplate(models.Model):
         help="Kingdee unit number (BD_UNIT, e.g. 001 or GE) applied to this material's "
              "base, store, purchase and sale unit fields. The unit configured in "
              "Settings (Kingdee > Material Defaults) is used when empty.",
+    )
+    kingdee_image_hash = fields.Char(
+        string="Sent Image", copy=False, readonly=True,
+        help="Fingerprint of the material picture last sent to Kingdee. The account "
+             "stores it in its database (FImage1, storage type A); the picture is only "
+             "sent again when it changes.",
     )
     kingdee_erp_cls_id = fields.Selection(
         KINGDEE_ERP_CLS_SELECTION,
@@ -422,6 +430,16 @@ class ProductTemplate(models.Model):
             if "mnemonic_code" in self._fields else ""
         if mnemonic:
             values["FMnemonicCode"] = mnemonic
+        # 图片: the account keeps a material picture on its file server or in its
+        # database, and the WebAPI only writes the database one. The picture is
+        # therefore sent as the base64 the account stores (FImage1) with the storage
+        # type that tells it to use it (A = 图片(数据库)). It travels only when it
+        # changed: a picture is tens of kilobytes and would otherwise ride on every
+        # save of the material.
+        image = self._kingdee_material_image()
+        if image and self._kingdee_image_hash(image) != (self.kingdee_image_hash or ""):
+            values["FImgStorageType"] = "A"
+            values["FImage1"] = image
         master_id = (self.kingdee_master_id or "").strip()
         if master_id.isdigit():
             # An update is matched by the internal id of the account; sending only
@@ -435,6 +453,26 @@ class ProductTemplate(models.Model):
             else:
                 payload[field] = value
         return payload
+
+    @api.model
+    def _kingdee_image_hash(self, image):
+        """Fingerprint of a picture, to tell whether the account already has it."""
+        return hashlib.sha1(image.encode("utf-8")).hexdigest()
+
+    def _kingdee_material_image(self):
+        """Base64 of the material picture, as the account stores it in its database.
+
+        ``image_512`` is the thumbnail the account shows in its lists and forms, and
+        keeps the Save payload small; the Odoo binary fields may hand the raw bytes
+        instead of the base64 string, so both are accepted.
+        """
+        self.ensure_one()
+        value = self.image_512 or self.image_1920
+        if not value:
+            return ""
+        if isinstance(value, bytes):
+            return base64.b64encode(value).decode("ascii")
+        return value
 
     def _kingdee_prepare_save(self):
         """Save a material that already exists in the account by its id.
@@ -864,7 +902,7 @@ class ProductTemplate(models.Model):
         return ("name", "uom_id", "categ_id", "kingdee_material_group",
                 "kingdee_unit_number", "kingdee_erp_cls_id",
                 "kingdee_category_number", "material_specification", "brand_id",
-                "mnemonic_code")
+                "mnemonic_code", "image_1920")
 
     def _kingdee_apply_payload(self, payload):
         """Keep the values the run sent when the record left them empty.
@@ -913,6 +951,13 @@ class ProductTemplate(models.Model):
             values["kingdee_number_segment"] = parts[3][0]
         if values:
             self.with_context(sn_kingdee_syncing=True).write(values)
+        image = payload.get("FImage1")
+        if image:
+            # Remember the picture that was sent: it only travels again when it
+            # changes, instead of riding on every save of the material.
+            self.with_context(sn_kingdee_syncing=True).write({
+                "kingdee_image_hash": self._kingdee_image_hash(image),
+            })
         return True
 
     @api.onchange("kingdee_erp_cls_id")
