@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!--
+            The plant reports production in quantities: a route created here or
+            imported from the account runs in batch quantity reporting unless a
+            user says otherwise. Without this default a new route (the routes the
+            account import creates in particular) silently falls back to SN pass
+            tracking, which the shop floor cannot execute.
+
+            A user-defined default, not a code constant: the switch is a plant
+            decision and can be changed in the UI without a deployment.
+        -->
+        <record id="default_mes_route_default_track_mode" model="ir.default">
+            <field name="field_id" ref="field_mes_route__default_track_mode"/>
+            <field name="json_value">"batch_report"</field>
+        </record>
+    </data>
+</odoo>
