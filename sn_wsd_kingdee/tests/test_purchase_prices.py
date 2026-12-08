@@ -334,6 +334,15 @@ class TestPurchasePrices(TransactionCase):
         imported = model.search([("kingdee_number", "=", "ZZ-TEST-PL")], limit=1)
         self.assertEqual(len(imported.line_ids), 2)
 
+    def test_import_links_an_archived_supplier(self):
+        """A supplier archived here still gets its price lists imported."""
+        self.supplier.active = False
+        self.env["sn.purchase.price.list"]._kingdee_import_price_list(
+            "ZZ-TEST-PL", self._account_rows())
+        imported = self.env["sn.purchase.price.list"].search(
+            [("kingdee_number", "=", "ZZ-TEST-PL")], limit=1)
+        self.assertEqual(imported.partner_id, self.supplier)
+
     def test_import_refuses_a_supplier_the_catalogue_does_not_hold(self):
         rows = self._account_rows()
         for row in rows:

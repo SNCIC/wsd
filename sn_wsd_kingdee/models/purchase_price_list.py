@@ -421,12 +421,28 @@ class SnPurchasePriceList(models.Model):
         self.env["product.supplierinfo"].create(values)
         return "created"
 
+    def _kingdee_supplier(self, number):
+        """Partner of a Kingdee supplier number, archived records included.
+
+        A supplier the account still prices may be archived here (this account has
+        ten of them: the company is also an active customer, so the vendor record was
+        archived and kept its number). The plain lookup skips archived records, which
+        would leave the price lists of those suppliers without a vendor; the price is
+        still imported, and the purchase flow ignores it while the vendor is archived
+        (``_get_filtered_supplier()`` requires an active vendor).
+        """
+        supplier = self._kingdee_linked(
+            "res.partner", number, field="kingdee_supplier_number")
+        if supplier or not number:
+            return supplier
+        return self.env["res.partner"].with_context(active_test=False).search(
+            [("kingdee_supplier_number", "=", number)], limit=1)
+
     def _kingdee_import_price_list(self, number, rows, dry_run=False):
         """Create or update the Odoo price list of one Kingdee list."""
         header = rows[0]
         supplier_number = (header.get("FSupplierID.FNumber") or "").strip()
-        supplier = self._kingdee_linked(
-            "res.partner", supplier_number, field="kingdee_supplier_number")
+        supplier = self._kingdee_supplier(supplier_number)
         if not supplier:
             raise UserError(_(
                 "Supplier %s is not in Odoo: synchronize the suppliers before their "
