@@ -248,6 +248,13 @@ class SnWsdKingdeeClient(models.AbstractModel):
             return groups.browse()
         return groups.search([("code", "=", code)], limit=1)
 
+    def auto_audit_contacts(self):
+        """Whether a saved customer or vendor is submitted and audited."""
+        account = self._get_account()
+        if account:
+            return bool(account.auto_audit_contacts)
+        return True
+
     def get_setting(self, key, default=None):
         """Return a default of the integration (unit_number, erp_cls_id, ...).
 
@@ -902,6 +909,24 @@ class SnWsdKingdeeClient(models.AbstractModel):
         if not text:
             return False
         return text in set(numbers if numbers is not None else self.bill_numbers(form_id))
+
+    def document_status(self, form_id, number):
+        """``FDocumentStatus`` the account holds for ``number`` (empty if none).
+
+        ``A`` created, ``B`` submitted, ``C`` audited, ``D`` to re-audit, ``Z``
+        draft. The account refuses to delete an audited or a submitted record, so
+        a delete has to un-audit it first.
+        """
+        text = (number or "").strip()
+        if not text:
+            return ""
+        filter_string = "FNumber = '%s'" % text.replace("'", "''")
+        payload = self.bill_query(
+            form_id, "FNumber,FDocumentStatus", filter_string=filter_string, limit=1)
+        rows = self.query_rows(payload, "FNumber,FDocumentStatus")
+        if not rows:
+            return ""
+        return str(rows[0].get("FDocumentStatus") or "").strip()
 
     def query_material_groups(self, form_id=MATERIAL_FORM_ID):
         """Every node of the material group tree of the account.

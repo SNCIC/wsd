@@ -21,7 +21,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 from .kingdee_client import CUSTOMER_FORM_ID, SUPPLIER_FORM_ID
-from .kingdee_sync_mixin import KINGDEE_PENDING_STATES, KINGDEE_SYNC_STATES
+from .kingdee_sync_mixin import CLIENT_MODEL, KINGDEE_PENDING_STATES, KINGDEE_SYNC_STATES
 
 _logger = logging.getLogger(__name__)
 
@@ -704,6 +704,33 @@ class ResPartner(models.Model):
     def _kingdee_sales_dept(self, client):
         return ((self.kingdee_sales_dept_number or "").strip()
                 or client.get_setting("customer_sales_dept_number"))
+
+    def _kingdee_save_record(self):
+        """Save the contact, then leave it usable in the account.
+
+        A draft master record cannot be picked on a sales or purchase document, so
+        a contact saved by this module is submitted and audited (account switch
+        ``auto_audit_contacts``, on by default). A record the account already holds
+        as audited keeps that state: saving it again does not audit it twice.
+        """
+        self.ensure_one()
+        form = self._kingdee_active_form()
+        state_field = self._kingdee_field("state", form)
+        previous = self[state_field]
+        result = super()._kingdee_save_record()
+        client = self.env[CLIENT_MODEL]
+        number = self._kingdee_number()
+        if not number or not client.auto_audit_contacts():
+            return result
+        if previous == "audited":
+            self._kingdee_mark_done("audited", _("Saved to Kingdee."), number=number)
+            return result
+        if previous != "submitted":
+            client.bill_action("Submit", form, numbers=[number], res_record=self)
+        client.bill_action("Audit", form, numbers=[number], res_record=self)
+        self._kingdee_mark_done(
+            "audited", _("Saved and audited in Kingdee."), number=number)
+        return result
 
     def _kingdee_payload(self, client):
         """Return the Save payload of the object the run targets."""

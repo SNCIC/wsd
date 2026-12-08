@@ -1163,6 +1163,12 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             if not client.number_taken(form_id, number, numbers=checked[form_id]):
                 # Never pushed, or already deleted: nothing to remove there.
                 continue
+            if action == "Delete":
+                status = client.document_status(form_id, number)
+                if status in ("B", "C"):
+                    # The account only deletes a record that is not audited nor
+                    # submitted: un-audit (and un-submit) it first.
+                    client.bill_action("UnAudit", form_id, numbers=[number])
             client.bill_action(action, form_id, numbers=[number])
         return result
 

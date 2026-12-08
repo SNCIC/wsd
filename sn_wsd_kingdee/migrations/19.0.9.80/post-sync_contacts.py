@@ -32,3 +32,10 @@ def migrate(cr, version):
            SET default_supplier_group_id = %s
          WHERE default_supplier_group_id IS NULL
     """, (row[0],))
+    # A boolean added without a value on the existing rows reads as false: the
+    # contacts must be audited, not left in draft in the account.
+    cr.execute("""
+        UPDATE sn_wsd_kingdee_account
+           SET auto_audit_contacts = true
+         WHERE auto_audit_contacts IS NULL
+    """)

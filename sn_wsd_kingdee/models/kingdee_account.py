@@ -200,6 +200,13 @@ class SnWsdKingdeeAccount(models.Model):
         help="Push a document as soon as it is done, instead of waiting for the "
              "scheduled action. Each document type has its own switch.",
     )
+    auto_audit_contacts = fields.Boolean(
+        string="Audit Contacts after Save",
+        default=True,
+        help="Submit and audit a customer or a vendor right after saving it, so the "
+             "account can use it in its documents (a draft master record cannot be "
+             "picked on an order). A record already audited keeps its state.",
+    )
     route_submit_after_save = fields.Boolean(
         string="Submit Routes after Save",
         default=False,

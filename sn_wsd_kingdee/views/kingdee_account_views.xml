@@ -39,6 +39,7 @@
                         </group>
                         <group string="Defaults">
                             <field name="auto_push_bills"/>
+                            <field name="auto_audit_contacts"/>
                             <field name="route_submit_after_save"/>
                             <field name="send_create_org_id"/>
                         </group>
