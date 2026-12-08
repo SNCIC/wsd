@@ -328,8 +328,23 @@ class SnPurchasePriceList(models.Model):
         deleted here would take the supplier's prices with it. Deleting a list in Odoo
         therefore disables it in the account (``UnEffective``), the way a contact read
         from the account is only disabled.
+
+        Kept for the manual ``Disable in Kingdee`` button; a deletion of the record
+        itself does not reach the account (see ``_kingdee_unlink_targets``).
         """
         return "UnEffective"
+
+    def _kingdee_unlink_targets(self):
+        """Never remove a price list from the account when the record is deleted.
+
+        The account owns its price file. Most lists here are **mirrors** of the
+        account's own (1435 of them, read by the import): deleting a mirror must not
+        disable or delete the list the buyers price with. An empty list means
+        ``unlink()`` calls nothing, so removing a record here only removes the local
+        copy - disabling or deleting a list in the account stays an explicit action
+        taken there, or through the ``Disable in Kingdee`` button.
+        """
+        return []
 
     # ------------------------------------------------------------------
     # Inbound: import

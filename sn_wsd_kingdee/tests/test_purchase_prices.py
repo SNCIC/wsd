@@ -246,6 +246,27 @@ class TestPurchasePrices(TransactionCase):
         with self.assertRaises(Exception):
             adjust.unlink()
 
+    def test_deleting_a_price_list_leaves_the_account_alone(self):
+        """A list read from the account is a mirror: removing it must not touch it."""
+        price_list = self.price_list.copy({"name": "ZZ Test Copy", "kingdee_number": "ZZ-TEST-MIRROR"})
+        calls = []
+        client_model = type(self.env["sn.wsd.kingdee.client"])
+
+        def fake_bill_action(*args, **kwargs):
+            calls.append(args)
+
+        def fake_bill_numbers(*args, **kwargs):
+            calls.append(args)
+            return ["ZZ-TEST-MIRROR"]
+
+        with patch.object(client_model, "bill_action", side_effect=fake_bill_action), \
+                patch.object(client_model, "bill_numbers", side_effect=fake_bill_numbers), \
+                patch.object(client_model, "is_enabled", return_value=True):
+            price_list.unlink()
+        self.assertFalse(calls, "the account must not be called: %s" % calls)
+        self.assertFalse(self.env["sn.purchase.price.list"].search(
+            [("kingdee_number", "=", "ZZ-TEST-MIRROR")]))
+
     # ------------------------------------------------------------------
     # Import
     # ------------------------------------------------------------------
