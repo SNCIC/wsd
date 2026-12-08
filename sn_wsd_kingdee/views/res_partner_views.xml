@@ -81,15 +81,18 @@
                             <button name="action_kingdee_submit"
                                     type="object"
                                     string="Submit"
-                                    class="btn-secondary"/>
+                                    class="btn-secondary"
+                                    groups="base.group_system"/>
                             <button name="action_kingdee_audit"
                                     type="object"
                                     string="Audit"
-                                    class="btn-secondary"/>
+                                    class="btn-secondary"
+                                    groups="base.group_system"/>
                             <button name="action_kingdee_unaudit"
                                     type="object"
                                     string="Un-audit"
-                                    class="btn-secondary"/>
+                                    class="btn-secondary"
+                                    groups="base.group_system"/>
                             <button name="action_kingdee_pull"
                                     type="object"
                                     string="Refresh from Kingdee"
@@ -98,6 +101,7 @@
                                     type="object"
                                     string="Delete in Kingdee"
                                     class="btn-link text-danger"
+                                    groups="base.group_system"
                                     confirm="The customer is deleted in Kingdee. Continue?"/>
                         </div>
                         <field name="kingdee_sync_message" readonly="1" class="mt16"/>
