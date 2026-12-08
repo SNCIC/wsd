@@ -122,7 +122,7 @@ PY
 | :--- | :--- | :---: | :--- | :--- |
 | `product.template` | `BD_MATERIAL` | 35（账套版；平台版 36，多标 `FMaterialGroup`） | 最小集：组织 ×2、`FNumber`/`FName`、7 个计量单位、属性/类别/分组 + 20 项账套固定值 | `kingdee_client.DEFAULTS` + 设置页 + 物料级覆盖；**分组与存货类别默认由产品分类推导**：`FMaterialGroup` 取 `categ_id` 对应分组编号，`FCategoryID` 取 `categ_id` 的存货类别（下级继承上级），物料上的同名字段优先 |
 | `res.partner` | `BD_Customer` | **5**（账套版；平台版仅 3）。子实体 `FTTel` 虽标必录但**已实测不强制** | **双向**：组织 ×2、`FNumber`/`FName`、`FTRADINGCURRID`（结算币别）、`FSELLER`（销售员）、`FSALDEPTID`（销售部门）；出站另写 `FTEL`/`FADDRESS`/`FTAXREGISTERCODE` 与开票发货块 `FINVOICETITLE`/`FINVOICEBANKNAME`/`FINVOICEBANKACCOUNT`/`FINVOICETEL`/`FINVOICEADDRESS`/`F_QNBG_Text`/`F_QNBG_Remark`；入站另读 `FRECCONDITIONID` | `DEFAULTS.customer_*` + 设置页 + 伙伴级覆盖；销售员/销售部门须先配置，`_kingdee_check_ready()` 会提前报错。入站落点见 §6.2 |
-| `res.partner` | `BD_Supplier` | **8**（账套版），其中 4 个在子实体 `FLocationInfo`（整块不传即不触发） | **双向**：编码/名称、禁用状态、`FGroup`（供应商分组）、`FFinanceInfo.FPayCurrencyId`（结算币别）；出站另写 `FBusinessInfo.FSettleTypeId`（结算方式）、`FFinanceInfo.FPayCondition`（付款条件）、`FFinanceInfo.FTaxRegisterCode`、`FBaseInfo.FAddress`/`FSOCIALCRECODE`、`FBankInfo`（创建时）、`FLocationInfo`（地点名称/通讯地址/手机/联系人）；入站写 `supplier_rank` 与两个选项 | 结算方式与付款条件从 `BD_SETTLETYPE` / `BD_PaymentCondition` 镜像的两个选项表选；组织信息见 §6.2 第 6 条 |
+| `res.partner` | `BD_Supplier` | **8**（账套版），其中 4 个在子实体 `FLocationInfo`（整块不传即不触发） | **双向**：编码/名称、禁用状态、`FGroup`（供应商分组）、`FFinanceInfo.FPayCurrencyId`（结算币别）；出站另写 `FBusinessInfo.FSettleTypeId`（结算方式）、`FFinanceInfo.FPayCondition`（付款条件，取 Odoo 供应商付款条款）、`FFinanceInfo.FTaxRegisterCode`、`FBaseInfo.FAddress`/`FSOCIALCRECODE`、`FBankInfo`（创建时）、`FLocationInfo`（地点名称/通讯地址/手机/联系人）；入站写 `supplier_rank`、结算方式与供应商付款条款 | 结算方式从 `BD_SETTLETYPE` 选项表选；付款条件用 Odoo 供应商付款条款（条款上存 `kingdee_pay_condition_number`）；组织信息见 §6.2 第 6 条 |
 | `res.currency` | `BD_Currency` | **4**（`FName`/`FNumber`/`FCODE`/`FRoundType`） | **仅入站**：`FCODE`（ISO 码）、`FName`、`FSYSMBOL`（符号，Odoo 19 必填） | 按 ISO 码认领已有币别；`FRoundType` 是舍入模式，不映射 |
 | `hr.department` | `BD_Department` | **3** | **仅入站**：编码、名称 | 部门在 Odoo 无编码字段，仅按 `kingdee_number` 匹配 |
 | `uom.uom` | `BD_UNIT` | **3**（`FName`/`FUnitGroupId`/`FRoundType`） | **仅入站**：编码、名称、换算（`relative_uom_id` + `relative_factor`） | 按名称认领；换算链**一次读取两次遍历**，只添加不拆散（见 `models/uom_uom.py`） |
@@ -257,15 +257,18 @@ P00283 报文带了 `FPurchaserId: {FNumber: CG0005}`，单据上仍为空，账
    人 Save 后自动 `Submit → Audit`（账套上的 `auto_audit_contacts` 可关）；已审核的记录再
    Save 仍保持 `C`。金蝶只允许删除暂存/创建/重新审核的记录，所以删除已审核记录前先
    `UnAudit`。从金蝶导入（没有 `kingdee_master_id`）的记录删除时只 `Forbid`，不删除。
-6. **供应商的结算方式、付款条件与组织信息（19.0.9.81）**：结算方式是
-   `FBusinessInfo.FSettleTypeId`、付款条件是 `FFinanceInfo.FPayCondition`，两者都引用账套
-   自己的选项表（`BD_SETTLETYPE` 23 条、`BD_PaymentCondition` 16 条），控制台两行入站把它们
-   镜像成 `sn.wsd.kingdee.settle.type` / `sn.wsd.kingdee.pay.condition`，联系人在「金蝶」页
-   选择，不手工填编码。
+6. **供应商的结算方式、付款条件与组织信息（19.0.9.84）**：结算方式是
+   `FBusinessInfo.FSettleTypeId`，从 `BD_SETTLETYPE`（23 条）镜像的
+   `sn.wsd.kingdee.settle.type` 选；付款条件是 `FFinanceInfo.FPayCondition`，但**不在联系人
+   上重复一套条件**：供应商用 Odoo 官方付款条款（`property_supplier_payment_term_id`），条款
+   上存 `kingdee_pay_condition_number`（与收款的 `kingdee_number` 分开，两套编号 001 含义
+   不同）。`BD_PaymentCondition` 入站时按编号/名称认领条款，缺的按名称新建（每月 30 天、
+   100%），「多到期日（按金额）」无法表达，跳过。
    组织信息 `FLocationInfo`：地点名称=公司名称、通讯地址=明细地址（`street` + `street2` 合并）、
-   手机=电话；分录的「联系人」必录，所以首次推送会创建一个 `BD_CommonContact`（公司本身作为
-   联系人，编号如 `CXR000233`），编号存回伙伴的 `kingdee_contact_number` 复用。只在账套没有
-   组织信息时补一条，已有分录（真实联系人/仓库地址）绝不覆盖。
+   手机=联系人电话（公司电话为空时取第一个人联系人的电话）；分录的「联系人」必录，所以首次
+   推送会创建一个 `BD_CommonContact`（公司本身作为联系人，编号如 `CXR000233`），编号存回
+   伙伴的 `kingdee_contact_number` 复用。只在账套没有组织信息时补一条，已有分录（真实联系人/
+   仓库地址）绝不覆盖。
 
 ## 6.3 工艺路线（ENG_Route）推送生命周期
 
