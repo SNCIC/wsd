@@ -816,7 +816,13 @@ class MesRoute(models.Model):
         after = route._kingdee_route_header(client, number)
         status = (after.get("FDocumentStatus") or "").strip()
         state = route._kingdee_sync_state(after)
-        account = self.env["sn.wsd.kingdee.account"]._for_company(route.company_id)
+        # Read as superuser: the account carries the API secret, so it is readable
+        # by the administrators only (``base.group_system``), and a user who pushes
+        # a route must not be refused. Only the account wide submit switch leaves
+        # this lookup, never the credentials; ``_for_company()`` still restricts the
+        # result to the companies of the route.
+        account = self.env["sn.wsd.kingdee.account"].sudo()._for_company(
+            route.company_id)
         if status in ("A", "D") and account and account.route_submit_after_save:
             client.bill_action(
                 "Submit", ROUTE_FORM_ID, numbers=[number], res_record=route)
