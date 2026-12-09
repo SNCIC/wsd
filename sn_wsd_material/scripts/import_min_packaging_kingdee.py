@@ -23,6 +23,8 @@ Environment:
     MIN_PACK_KD_FILE        Kingdee catalogue export (required)
     MIN_PACK_APPLY          "1" writes, anything else is a dry run
     MIN_PACK_KEEP_EXISTING  "1" keeps a packaging already set on the material
+    MIN_PACK_COMPANY_IDS    comma separated company ids the catalogue belongs
+                            to; recommended on a multi-company database
     MIN_PACK_CHUNK          rows per commit, default 50
 """
 
@@ -79,12 +81,22 @@ def ensure_packaging(quantity, created):
 
 
 rows = read_catalogue(FILE)
-templates = env['product.template'].search([('default_code', '!=', False)])
-by_code = {template.default_code.strip(): template for template in templates}
+company_ids = [int(value) for value in (os.environ.get('MIN_PACK_COMPANY_IDS') or '').split(',') if value.strip()]
+domain = [('default_code', '!=', False)]
+if company_ids:
+    # A catalogue of one Kingdee account belongs to the products of its
+    # companies only: another company may carry the same code for a different
+    # material, which must not inherit this packaging.
+    domain.append(('company_id', 'in', company_ids))
+templates = env['product.template'].search(domain)
+by_code = {}
+for template in templates:
+    by_code.setdefault(template.default_code.strip(), []).append(template)
 
 report = {
     'file': FILE,
     'apply': APPLY,
+    'companies': company_ids,
     'rows': len(rows),
     'without_packaging': 0,
     'matched': 0,
@@ -103,24 +115,25 @@ for row in rows:
     if row['quantity'] <= 0:
         report['without_packaging'] += 1
         continue
-    template = by_code.get(row['code'])
-    if not template:
+    candidates = by_code.get(row['code'])
+    if not candidates:
         report['unmatched_count'] += 1
         if len(report['unmatched']) < SAMPLE:
             report['unmatched'].append(row)
         continue
     report['matched'] += 1
-    if KEEP_EXISTING and template.sn_min_packaging_uom_id:
-        report['skipped_existing'] += 1
-        continue
     if not APPLY:
         continue
     try:
         uom = ensure_packaging(row['quantity'], created)
-        template.write({'sn_min_packaging_uom_id': uom.id})
-        report['written'] += 1
-        if report['written'] % CHUNK == 0:
-            env.cr.commit()
+        for template in candidates:
+            if KEEP_EXISTING and template.sn_min_packaging_uom_id:
+                report['skipped_existing'] += 1
+                continue
+            template.write({'sn_min_packaging_uom_id': uom.id})
+            report['written'] += 1
+            if report['written'] % CHUNK == 0:
+                env.cr.commit()
     except Exception as error:  # noqa: BLE001 - reported, the batch goes on
         report['errors'].append(dict(row, error=str(error)))
 
