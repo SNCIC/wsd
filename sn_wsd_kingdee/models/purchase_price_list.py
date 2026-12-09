@@ -437,6 +437,18 @@ class SnPurchasePriceList(models.Model):
             and float(line.min_qty or 0.0) == float(values["min_qty"] or 0.0)
             and (line.date_start or False) == (values["date_start"] or False),
         )[:1]
+        if not existing:
+            # A price entered by hand for the same supplier, material, unit and
+            # quantity is the same price the account holds: it is adopted (linked to
+            # the list and updated) instead of leaving a second row beside it. The
+            # account is the reference, so its figures win.
+            existing = self.env["product.supplierinfo"].search([
+                ("sn_price_list_id", "=", False),
+                ("partner_id", "=", price_list.partner_id.id),
+                ("product_tmpl_id", "=", values["product_tmpl_id"]),
+                ("product_uom_id", "=", values["product_uom_id"]),
+                ("min_qty", "=", values["min_qty"]),
+            ], limit=1)
         if existing:
             existing.write(values)
             return "updated"

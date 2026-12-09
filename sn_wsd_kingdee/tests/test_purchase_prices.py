@@ -396,6 +396,25 @@ class TestPurchasePrices(TransactionCase):
             [fields.Date.to_date("2023-05-22"),
              fields.Date.to_date("2023-12-06")])
 
+    def test_import_adopts_a_price_entered_by_hand(self):
+        """A hand made price of the same key is linked and updated, not doubled."""
+        manual = self.env["product.supplierinfo"].create({
+            "partner_id": self.supplier.id,
+            "product_tmpl_id": self.product.id,
+            "product_uom_id": self.uom.id,
+            "min_qty": 0.0,
+            "price": 99.0,
+        })
+        # A legacy row, entered before the lists were synchronized.
+        manual.write({"sn_price_list_id": False})
+        self.env["sn.purchase.price.list"]._kingdee_import_price_list(
+            "ZZ-TEST-PL", self._account_rows())
+        imported = self.env["sn.purchase.price.list"].search(
+            [("kingdee_number", "=", "ZZ-TEST-PL")], limit=1)
+        self.assertIn(manual, imported.line_ids)
+        self.assertAlmostEqual(manual.price, 148.5)
+        self.assertEqual(len(imported.line_ids), 2)
+
     def test_import_is_idempotent(self):
         """A second run updates the entries instead of duplicating them."""
         model = self.env["sn.purchase.price.list"]
