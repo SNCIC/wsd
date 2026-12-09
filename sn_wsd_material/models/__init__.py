@@ -5,5 +5,7 @@ from . import purchase_order_line
 from . import purchase_request_line
 from . import sale_order_line
 from . import stock_move
+from . import stock_orderpoint
 from . import stock_quant
 from . import stock_scrap
+from . import uom_uom

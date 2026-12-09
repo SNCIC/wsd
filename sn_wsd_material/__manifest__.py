@@ -1,6 +1,6 @@
 {
     'name': 'SN WSD Material',
-    'version': '19.0.1.2.0',
+    'version': '19.0.1.3.0',
     'summary': 'Material specification fields on business document lines',
     'category': 'Inventory/Inventory',
     'depends': [
@@ -13,6 +13,7 @@
     ],
     'data': [
         'security/ir.model.access.csv',
+        'data/uom_packaging_data.xml',
         'views/sale_order_line_views.xml',
         'views/purchase_order_line_views.xml',
         'views/purchase_request_views.xml',
@@ -22,6 +23,8 @@
         'views/search_views.xml',
         'views/product_views.xml',
         'views/brand_views.xml',
+        'views/uom_views.xml',
+        'views/stock_orderpoint_views.xml',
     ],
     'installable': True,
     'application': False,

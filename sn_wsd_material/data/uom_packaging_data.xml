@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Delivery packagings of the electronic components, in the Odoo 19
+         representation: a unit of measure that contains a whole number of the
+         reference unit. The material master selects one as its minimum
+         packaging, and the replenishment rule rounds the quantity to order up
+         to a whole multiple of it. K is the thousand the purchasing team
+         counts component reels in. noupdate: a renamed unit must survive an
+         upgrade. -->
+    <data noupdate="1">
+        <record id="uom_pack_1k" model="uom.uom">
+            <field name="name">1K</field>
+            <field name="sn_is_packaging_uom" eval="True"/>
+            <field name="relative_uom_id" ref="uom.product_uom_unit"/>
+            <field name="relative_factor">1000</field>
+        </record>
+        <record id="uom_pack_1_5k" model="uom.uom">
+            <field name="name">1.5K</field>
+            <field name="sn_is_packaging_uom" eval="True"/>
+            <field name="relative_uom_id" ref="uom.product_uom_unit"/>
+            <field name="relative_factor">1500</field>
+        </record>
+        <record id="uom_pack_2k" model="uom.uom">
+            <field name="name">2K</field>
+            <field name="sn_is_packaging_uom" eval="True"/>
+            <field name="relative_uom_id" ref="uom.product_uom_unit"/>
+            <field name="relative_factor">2000</field>
+        </record>
+        <record id="uom_pack_2_5k" model="uom.uom">
+            <field name="name">2.5K</field>
+            <field name="sn_is_packaging_uom" eval="True"/>
+            <field name="relative_uom_id" ref="uom.product_uom_unit"/>
+            <field name="relative_factor">2500</field>
+        </record>
+        <record id="uom_pack_3k" model="uom.uom">
+            <field name="name">3K</field>
+            <field name="sn_is_packaging_uom" eval="True"/>
+            <field name="relative_uom_id" ref="uom.product_uom_unit"/>
+            <field name="relative_factor">3000</field>
+        </record>
+        <record id="uom_pack_4k" model="uom.uom">
+            <field name="name">4K</field>
+            <field name="sn_is_packaging_uom" eval="True"/>
+            <field name="relative_uom_id" ref="uom.product_uom_unit"/>
+            <field name="relative_factor">4000</field>
+        </record>
+        <record id="uom_pack_5k" model="uom.uom">
+            <field name="name">5K</field>
+            <field name="sn_is_packaging_uom" eval="True"/>
+            <field name="relative_uom_id" ref="uom.product_uom_unit"/>
+            <field name="relative_factor">5000</field>
+        </record>
+        <record id="uom_pack_10k" model="uom.uom">
+            <field name="name">10K</field>
+            <field name="sn_is_packaging_uom" eval="True"/>
+            <field name="relative_uom_id" ref="uom.product_uom_unit"/>
+            <field name="relative_factor">10000</field>
+        </record>
+    </data>
+</odoo>

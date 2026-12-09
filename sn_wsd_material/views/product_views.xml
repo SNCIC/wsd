@@ -10,6 +10,9 @@
         <field name="arch" type="xml">
             <xpath expr="//page[@name='general_information']//group[@name='group_general']/field[@name='type']" position="after">
                 <field name="brand_id"/>
+                <!-- Minimum packaging, in the Odoo 19 representation: a
+                     packaging unit selected from the marked units. -->
+                <field name="sn_min_packaging_uom_id" options="{'no_create': True}"/>
             </xpath>
             <xpath expr="//page[@name='general_information']//group[@name='group_standard_price']/field[@name='categ_id']" position="after">
                 <field name="abc_class"/>
@@ -41,6 +44,7 @@
             </xpath>
             <xpath expr="//field[@name='categ_id']" position="after">
                 <field name="brand_id" optional="show"/>
+                <field name="sn_min_packaging_uom_id" optional="hide"/>
             </xpath>
         </field>
     </record>
@@ -77,4 +81,41 @@
             </xpath>
         </field>
     </record>
+
+    <!-- Minimum packaging maintenance: the material master team walks the
+         list and sets the delivery packaging of the components, which feeds
+         the multiple of the replenishment rule. Existing materials only. -->
+    <record id="view_product_template_list_min_packaging" model="ir.ui.view">
+        <field name="name">product.template.list.min.packaging</field>
+        <field name="model">product.template</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" create="false" delete="false">
+                <field name="default_code" string="Material Code" readonly="1"/>
+                <field name="name" string="Material Name" readonly="1"/>
+                <field name="material_specification" readonly="1"/>
+                <field name="brand_id" readonly="1"/>
+                <field name="uom_id" readonly="1"/>
+                <field name="sn_min_packaging_uom_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_product_template_min_packaging" model="ir.actions.act_window">
+        <field name="name">Minimum Packaging</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_product_template_list_min_packaging"/>
+        <field name="search_view_id" ref="product.product_template_search_view"/>
+        <field name="domain">[('purchase_ok', '=', True)]</field>
+    </record>
+
+    <!-- Material master data, kept next to the brands of the purchase
+         contracts. -->
+    <menuitem id="menu_product_template_min_packaging"
+              name="Minimum Packaging"
+              parent="purchase.menu_purchase_config"
+              action="action_product_template_min_packaging"
+              groups="product.group_product_manager"
+              sequence="31"/>
 </odoo>

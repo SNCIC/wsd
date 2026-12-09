@@ -1,4 +1,5 @@
-from odoo import fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class SnWsdBrand(models.Model):
@@ -55,6 +56,58 @@ class ProductTemplate(models.Model):
         string='ABC Class',
         tracking=True,
     )
+    sn_min_packaging_uom_id = fields.Many2one(
+        comodel_name='uom.uom',
+        string='Min Packaging',
+        domain="[('sn_is_packaging_uom', '=', True)]",
+        tracking=True,
+        help='Delivery packaging of the material. The replenishment rule '
+             'rounds the quantity to order up to a whole multiple of it.',
+    )
+
+    @api.constrains('sn_min_packaging_uom_id', 'uom_id')
+    def _check_sn_min_packaging(self):
+        for template in self:
+            packaging = template.sn_min_packaging_uom_id
+            if not packaging:
+                continue
+            if packaging == template.uom_id:
+                raise ValidationError(_(
+                    'The minimum packaging of %(product)s cannot be its own '
+                    'unit of measure.',
+                    product=template.display_name,
+                ))
+            if not packaging.sn_is_packaging_uom:
+                raise ValidationError(_(
+                    'The minimum packaging of %(product)s must be a '
+                    'packaging unit.',
+                    product=template.display_name,
+                ))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        templates = super().create(vals_list)
+        templates._sn_link_min_packaging()
+        return templates
+
+    def write(self, vals):
+        res = super().write(vals)
+        if 'sn_min_packaging_uom_id' in vals:
+            self._sn_link_min_packaging()
+        return res
+
+    def _sn_link_min_packaging(self):
+        """Make the minimum packaging selectable as a packaging of the product.
+
+        The unit selector of the purchase and sale lines, and the multiple of
+        the replenishment rule, only accept a unit listed in ``uom_ids``. The
+        chosen packaging is therefore linked once here instead of being
+        maintained a second time on the Packagings field.
+        """
+        for template in self.filtered('sn_min_packaging_uom_id'):
+            packaging = template.sn_min_packaging_uom_id
+            if packaging not in template.uom_ids:
+                template.uom_ids = [fields.Command.link(packaging.id)]
 
 
 class ProductProduct(models.Model):
@@ -73,6 +126,12 @@ class ProductProduct(models.Model):
     )
     abc_class = fields.Selection(
         related='product_tmpl_id.abc_class',
+        store=True,
+        readonly=False,
+    )
+    sn_min_packaging_uom_id = fields.Many2one(
+        related='product_tmpl_id.sn_min_packaging_uom_id',
+        string='Min Packaging',
         store=True,
         readonly=False,
     )

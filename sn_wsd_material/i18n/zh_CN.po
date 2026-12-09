@@ -88,3 +88,58 @@ msgstr "物料的品牌，打印在采购合同上。"
 #: model:ir.model.fields,field_description:sn_wsd_material.field_sn_wsd_brand__name
 msgid "Brand Name"
 msgstr "品牌名称"
+
+#. module: sn_wsd_material
+#: model:ir.model.fields,field_description:sn_wsd_material.field_product_product__sn_min_packaging_uom_id
+#: model:ir.model.fields,field_description:sn_wsd_material.field_product_template__sn_min_packaging_uom_id
+#: model:ir.model.fields,field_description:sn_wsd_material.field_stock_warehouse_orderpoint__sn_min_packaging_uom_id
+msgid "Min Packaging"
+msgstr "最小包装"
+
+#. module: sn_wsd_material
+#: model:ir.model.fields,help:sn_wsd_material.field_product_template__sn_min_packaging_uom_id
+msgid "Delivery packaging of the material. The replenishment rule rounds the quantity to order up to a whole multiple of it."
+msgstr "物料的最小包装。补货规则把建议补货数量向上取整到整包倍数。"
+
+#. module: sn_wsd_material
+#: model:ir.model.fields,field_description:sn_wsd_material.field_uom_uom__sn_is_packaging_uom
+msgid "Packaging Unit"
+msgstr "包装单位"
+
+#. module: sn_wsd_material
+#: model:ir.model.fields,help:sn_wsd_material.field_uom_uom__sn_is_packaging_uom
+msgid "Units of this kind are delivery packagings, e.g. a reel of 5K pieces. They can be selected as the minimum packaging of a material."
+msgstr "此类单位是交货包装，例如 5K 只的卷盘。可以被选为物料的最小包装。"
+
+#. module: sn_wsd_material
+#: model:ir.actions.act_window,name:sn_wsd_material.action_product_template_min_packaging
+#: model:ir.ui.menu,name:sn_wsd_material.menu_product_template_min_packaging
+msgid "Minimum Packaging"
+msgstr "最小包装"
+
+#. module: sn_wsd_material
+#: model:ir.ui.menu,name:sn_wsd_material.menu_sn_wsd_brand
+msgid "Brands"
+msgstr "品牌"
+
+#. module: sn_wsd_material
+#. odoo-python
+#: code:addons/sn_wsd_material/models/product.py:0
+msgid "The minimum packaging of %(product)s cannot be its own unit of measure."
+msgstr "%(product)s 的最小包装不能是其自身的基本单位。"
+
+#. module: sn_wsd_material
+#. odoo-python
+#: code:addons/sn_wsd_material/models/product.py:0
+msgid "The minimum packaging of %(product)s must be a packaging unit."
+msgstr "%(product)s 的最小包装必须是包装单位。"
+
+#. module: sn_wsd_material
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_product_template_search_material_specification
+msgid "With Minimum Packaging"
+msgstr "已设最小包装"
+
+#. module: sn_wsd_material
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_product_template_search_material_specification
+msgid "Without Minimum Packaging"
+msgstr "未设最小包装"

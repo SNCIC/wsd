@@ -9,6 +9,14 @@
         <field name="arch" type="xml">
             <xpath expr="//search/field[@name='name']" position="after">
                 <field name="material_specification"/>
+                <field name="sn_min_packaging_uom_id"/>
+            </xpath>
+            <!-- Find the materials whose packaging is still to be set. -->
+            <xpath expr="//search/filter[@name='filter_to_purchase']" position="after">
+                <filter string="With Minimum Packaging" name="filter_with_min_packaging"
+                        domain="[('sn_min_packaging_uom_id', '!=', False)]"/>
+                <filter string="Without Minimum Packaging" name="filter_without_min_packaging"
+                        domain="[('sn_min_packaging_uom_id', '=', False)]"/>
             </xpath>
         </field>
     </record>

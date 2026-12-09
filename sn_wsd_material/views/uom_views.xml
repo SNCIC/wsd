@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The flag that makes a unit selectable as a delivery packaging, so a
+         new packaging size can be created from the standard unit list. -->
+    <record id="view_product_uom_form_sn_packaging" model="ir.ui.view">
+        <field name="name">uom.uom.form.sn.packaging</field>
+        <field name="model">uom.uom</field>
+        <field name="inherit_id" ref="uom.product_uom_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='uom_details']/div[@name='relative_factor']" position="after">
+                <field name="sn_is_packaging_uom"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_product_uom_tree_sn_packaging" model="ir.ui.view">
+        <field name="name">uom.uom.list.sn.packaging</field>
+        <field name="model">uom.uom</field>
+        <field name="inherit_id" ref="uom.product_uom_tree_view"/>
+        <field name="arch" type="xml">
+            <field name="relative_uom_id" position="after">
+                <field name="sn_is_packaging_uom" optional="hide"/>
+            </field>
+        </field>
+    </record>
+</odoo>
