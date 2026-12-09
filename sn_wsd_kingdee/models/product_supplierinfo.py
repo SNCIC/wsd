@@ -34,7 +34,13 @@ class ProductSupplierinfo(models.Model):
     _inherit = "product.supplierinfo"
     # The picker of an adjustment searches the material, the vendor code and the
     # vendor, not only the vendor (the default ``_rec_name``).
-    _rec_names_search = ["product_tmpl_id.name", "product_code", "partner_id.name"]
+    _rec_names_search = [
+        "product_tmpl_id.name",
+        "product_tmpl_id.default_code",
+        "product_code",
+        "sn_material_specification",
+        "partner_id.name",
+    ]
 
     sn_price_list_id = fields.Many2one(
         "sn.purchase.price.list",
