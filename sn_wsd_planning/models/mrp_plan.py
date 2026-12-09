@@ -481,9 +481,16 @@ class SnMrpPlan(models.Model):
         self.ensure_one()
         if not self.bom_id:
             raise UserError(_('Plan order %(plan)s has no bill of materials.', plan=self.name))
+        # The order runs on the workshop of its bill of materials: the type also
+        # gives the source and destination locations and the order number.
+        warehouse = self.orderpoint_id.warehouse_id or self.env['stock.warehouse'].search(
+            [('company_id', '=', self.company_id.id)], limit=1)
+        picking_type = self.bom_id.picking_type_id or (
+            warehouse.manu_type_id if warehouse else self.env['stock.picking.type'])
         production = self.env['mrp.production'].sudo().create({
             'product_id': self.product_id.id,
             'bom_id': self.bom_id.id,
+            'picking_type_id': picking_type.id or False,
             'product_qty': self._release_qty(),
             'product_uom_id': self.product_uom_id.id,
             'company_id': self.company_id.id,

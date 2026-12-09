@@ -210,6 +210,14 @@ class MrpProduction(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
+            if not vals.get('picking_type_id') and vals.get('bom_id'):
+                # An order works on the workshop of its bill of materials. Odoo
+                # would otherwise fill the company default operation type before
+                # the precompute runs, and the bill's type would never apply.
+                bom_picking_type = self.env['mrp.bom'].sudo().browse(
+                    vals['bom_id']).picking_type_id
+                if bom_picking_type:
+                    vals['picking_type_id'] = bom_picking_type.id
             if not vals.get('mes_route_id') and vals.get('product_id'):
                 product = self.env['product.product'].browse(vals['product_id'])
                 company = (
