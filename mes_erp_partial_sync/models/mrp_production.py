@@ -1,0 +1,301 @@
+# Part of Odoo. See LICENSE file for full copyright and licensing details.
+
+"""Direct single-MO manual receipt posting (decoupled from mes.erp.sync.batch)."""
+
+from odoo import Command, _, fields, models
+from odoo.exceptions import UserError
+
+
+class MrpProduction(models.Model):
+    _inherit = 'mrp.production'
+
+    def _mes_get_completed_good_qty(self):
+        """Return cumulative MES completed good qty for this MO.
+
+        Uses non-panel ``mes.unit`` records in ``done`` state when present;
+        otherwise sums confirmed ``qty_good`` on terminal ``batch_report`` nodes.
+        """
+        self.ensure_one()
+        MesUnit = self.env['mes.unit']
+        has_sn_units = bool(MesUnit.search_count([
+            ('mo_id', '=', self.id),
+            ('unit_type', '!=', 'panel'),
+        ]))
+        if has_sn_units:
+            done_units = MesUnit.search([
+                ('mo_id', '=', self.id),
+                ('unit_type', '!=', 'panel'),
+                ('state', '=', 'done'),
+            ])
+            return sum(u.qty or 1.0 for u in done_units)
+
+        if self.mes_route_id:
+            terminal_batch_nodes = self.mes_route_id._get_terminal_nodes().filtered(
+                lambda n: n.track_mode == 'batch_report'
+            )
+            if terminal_batch_nodes:
+                reports = self.env['mes.work.report'].search([
+                    ('mo_id', '=', self.id),
+                    ('node_id', 'in', terminal_batch_nodes.ids),
+                    ('state', '=', 'confirmed'),
+                ])
+                return sum(reports.mapped('qty_good'))
+        return 0.0
+
+    def _mes_get_unreceipted_qty(self):
+        """Return remaining MES completed good qty not yet posted to ERP on this MO."""
+        self.ensure_one()
+        if self.product_id.tracking == 'serial':
+            unsynced_units = self.env['mes.unit'].search([
+                ('mo_id', '=', self.id),
+                ('unit_type', '!=', 'panel'),
+                ('state', '=', 'done'),
+                ('synced_to_erp', '=', False),
+            ])
+            return float(len(unsynced_units))
+        completed = self._mes_get_completed_good_qty()
+        return max(0.0, self.product_uom_id.round(completed - self.qty_produced))
+
+    def action_open_manual_receipt_wizard(self):
+        """Open the Manual Finished Goods Receipt wizard for this MO."""
+        self.ensure_one()
+        if self.state in ('draft', 'done', 'cancel'):
+            raise UserError(_(
+                'Manual receipt is only available on confirmed or in-progress manufacturing orders.'
+            ))
+        return {
+            'name': _('Manual Finished Goods Receipt'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'mes.manual.receipt.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_mo_id': self.id,
+            },
+        }
+
+    def _mes_get_or_create_finished_lot(self, lot_code):
+        """Fetch or create a finished-product stock.lot for this MO."""
+        self.ensure_one()
+        StockLot = self.env['stock.lot']
+        lot = StockLot.search([
+            ('name', '=', lot_code),
+            ('product_id', '=', self.product_id.id),
+            ('company_id', '=', self.company_id.id),
+        ], limit=1)
+        if not lot:
+            lot = StockLot.create({
+                'name': lot_code,
+                'product_id': self.product_id.id,
+                'company_id': self.company_id.id,
+            })
+        return lot
+
+    def _mes_post_manual_receipt(
+        self,
+        qty_done=0.0,
+        lot_name=False,
+        unit_ids=False,
+        package_id=False,
+        auto_validate_store=False,
+    ):
+        """Post one manual finished-goods receipt round directly on this MO.
+
+        Decoupled from ``mes.erp.sync.batch``:
+        * proportionally consumes open raw moves on the same MO (no backorder MO)
+          and runs ``_cal_price``;
+        * posts the finished move for ``qty_done`` (or ``unit_ids`` for serial);
+        * isolates the 3-step push rule (``mes_isolate_store_push=True``) so
+          each manual receipt always creates an independent Store Finished
+          Product picking;
+        * automatically closes the MO when ``qty_produced >= product_qty``.
+
+        :return: recordset of newly created Store Finished Product ``stock.picking``
+        """
+        self.ensure_one()
+        if self.state == 'cancel':
+            raise UserError(_('Manufacturing Order %s is cancelled.', self.name))
+        if self.state == 'done':
+            raise UserError(_('Manufacturing Order %s is already done.', self.name))
+        if self.state == 'draft':
+            self.action_confirm()
+
+        tracking = self.product_id.tracking
+        units = unit_ids if unit_ids else self.env['mes.unit']
+        if units:
+            invalid_mo_units = units.filtered(lambda u: u.mo_id != self)
+            if invalid_mo_units:
+                raise UserError(_(
+                    'Selected MES units do not belong to Manufacturing Order %s.',
+                    self.name,
+                ))
+            already_synced = units.filtered('synced_to_erp')
+            if already_synced:
+                raise UserError(_(
+                    'Units %s have already been received into ERP.',
+                    ', '.join(already_synced.mapped('sn')[:5]),
+                ))
+
+        lots = self.env['stock.lot']
+        if tracking == 'serial':
+            if not units:
+                raise UserError(_(
+                    'Serial-tracked product %s requires selecting at least one MES unit to receive.',
+                    self.product_id.display_name,
+                ))
+            qty_to_post = float(len(units))
+            StockQuant = self.env['stock.quant']
+            for unit in units:
+                # Prefer nameplate SN (external_sn); fall back to internal MES unit SN
+                lot_code = (unit.external_sn or unit.sn or '').strip()
+                if not lot_code:
+                    raise UserError(_('Unit (id=%s) has neither nameplate SN nor internal SN.', unit.id))
+                lot = self._mes_get_or_create_finished_lot(lot_code)
+                on_hand = sum(StockQuant.search([
+                    ('lot_id', '=', lot.id),
+                    ('location_id.usage', '=', 'internal'),
+                ]).mapped('quantity'))
+                if on_hand > 0:
+                    raise UserError(_(
+                        'Serial number %s (unit %s) already has on-hand inventory in ERP.',
+                        lot_code,
+                        unit.sn,
+                    ))
+                lots |= lot
+        else:
+            qty_to_post = float(qty_done or 0.0)
+            if qty_to_post <= 0.0:
+                raise UserError(_('Receipt quantity must be greater than zero.'))
+            if tracking == 'lot':
+                code = (lot_name or '').strip()
+                if not code:
+                    code = self.env['ir.sequence'].next_by_code('mes.finished.lot') or self.name
+                lots = self._mes_get_or_create_finished_lot(code)
+
+        self.invalidate_recordset()
+        finish_moves = self.move_finished_ids.filtered(
+            lambda m: m.product_id == self.product_id and m.state not in ('done', 'cancel')
+        )
+        remaining = sum(finish_moves.mapped('product_uom_qty'))
+        if remaining <= 0.0:
+            raise UserError(_('Manufacturing Order %s has no remaining finished quantity to receive.', self.name))
+        if self.product_uom_id.compare(qty_to_post, remaining) > 0:
+            raise UserError(_(
+                'Receipt quantity (%(qty)s) exceeds remaining MO quantity (%(rem)s).',
+                qty=qty_to_post,
+                rem=remaining,
+            ))
+
+        will_complete_mo = self.product_uom_id.compare(
+            self.qty_produced + qty_to_post, self.product_qty
+        ) >= 0
+        if will_complete_mo:
+            self._check_mes_no_block_nodes_complete()
+
+        before_store_moves = self.move_finished_ids.mapped('move_dest_ids')
+
+        # 1) Proportional raw consumption on the same MO (no backorder MO)
+        open_raw_moves = self.move_raw_ids.filtered(lambda m: m.state not in ('done', 'cancel'))
+        for move in open_raw_moves:
+            round_qty = move.product_uom.round(qty_to_post * move.unit_factor)
+            round_qty = min(round_qty, move.product_uom_qty)
+            if round_qty <= 0.0:
+                continue
+            move.quantity = round_qty
+            move.picked = True
+        done_raw_moves = self.env['stock.move']
+        if open_raw_moves:
+            done_raw_moves = open_raw_moves.with_context(
+                skip_mo_check=True,
+            )._action_done(cancel_backorder=False).exists()
+            self.invalidate_recordset()
+        if done_raw_moves:
+            self.with_company(self.company_id)._cal_price(done_raw_moves)
+
+        # 2) Partial finished goods posting
+        if lots:
+            self.lot_producing_ids = [Command.set(lots.ids)]
+        if tracking == 'serial':
+            move = finish_moves[0]
+            move.move_line_ids.unlink()
+            for lot in lots:
+                self.env['stock.move.line'].create({
+                    'move_id': move.id,
+                    'product_id': move.product_id.id,
+                    'product_uom_id': move.product_uom.id,
+                    'location_id': move.location_id.id,
+                    'location_dest_id': move.location_dest_id.id,
+                    'lot_id': lot.id,
+                    'quantity': 1.0,
+                    'picked': True,
+                    'company_id': self.company_id.id,
+                })
+            move.picked = True
+            target_finish_moves = move
+        else:
+            for move in finish_moves:
+                share_qty = self.product_uom_id.round(
+                    qty_to_post * move.product_uom_qty / (remaining or 1.0),
+                    rounding_method='HALF-UP',
+                )
+                share_qty = min(share_qty, move.product_uom_qty)
+                if share_qty <= 0.0:
+                    continue
+                if lots:
+                    move.lot_ids = [Command.set(lots.ids)]
+                move.quantity = share_qty
+                move.picked = True
+                if lots:
+                    lines_without_lot = move.move_line_ids.filtered(
+                        lambda ml: not ml.lot_id and not ml.lot_name
+                    )
+                    if lines_without_lot:
+                        lines_without_lot.lot_id = lots[0].id
+            target_finish_moves = finish_moves
+
+        posted_finish_moves = target_finish_moves.with_context(
+            skip_mo_check=True,
+            mes_isolate_store_push=True,
+        )._action_done(cancel_backorder=False).exists()
+        self.invalidate_recordset()
+
+        # Traceability link: produced move lines -> consumed raw move lines
+        round_raw_lines = done_raw_moves.mapped('move_line_ids')
+        if posted_finish_moves and round_raw_lines:
+            posted_finish_moves.move_line_ids.write({
+                'consume_line_ids': [Command.set(round_raw_lines.ids)],
+            })
+
+        if self.state != 'done':
+            self.qty_producing = min(self.product_qty, self.qty_produced)
+
+        # 3) Collect the newly pushed independent Store Finished Product picking(s)
+        new_store_moves = (
+            self.move_finished_ids.mapped('move_dest_ids') - before_store_moves
+        ).filtered(
+            lambda m: m.state != 'cancel'
+            and m.picking_id
+            and m.picking_id.state not in ('done', 'cancel')
+        )
+        new_pickings = new_store_moves.mapped('picking_id')
+
+        # 4) Mark units / package as synced
+        if units:
+            units.write({'synced_to_erp': True})
+        if package_id:
+            (package_id | package_id.child_ids).write({'synced_to_erp': True})
+
+        # 5) Auto-complete MO when total produced reaches planned qty
+        if will_complete_mo and self.state != 'done':
+            self.qty_producing = self.qty_produced
+            self.with_context(skip_backorder=True, skip_consumption=True).button_mark_done()
+            self.invalidate_recordset()
+
+        if auto_validate_store and new_pickings:
+            for picking in new_pickings:
+                for move in picking.move_ids.filtered(lambda m: m.state not in ('done', 'cancel')):
+                    move.picked = True
+                picking.button_validate()
+            self.invalidate_recordset()
+
+        return new_pickings
