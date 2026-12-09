@@ -368,6 +368,11 @@ class SnPurchasePriceAdjustLine(models.Model):
         related="price_entry_id.product_uom_id", string="Pricing Unit",
         store=True, readonly=True,
     )
+    sn_material_specification = fields.Char(
+        string="Material Specification",
+        related="price_entry_id.sn_material_specification",
+        store=True, readonly=True,
+    )
     adjust_type = fields.Selection(
         ADJUST_TYPE_SELECTION, string="Adjustment Type", required=True, default="A",
         help="Add a new price (the price becomes valid from the date of the line and "

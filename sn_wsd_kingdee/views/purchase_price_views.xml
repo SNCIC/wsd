@@ -241,13 +241,11 @@
                             <h1>
                                 <field name="name" readonly="1"/>
                             </h1>
-                            <h2>
-                                <field name="description"
-                                       placeholder="e.g. Steel price increase of March"/>
-                            </h2>
                         </div>
                         <group>
                             <group>
+                                <field name="description"
+                                       placeholder="e.g. Steel price increase of March"/>
                                 <field name="date"/>
                                 <field name="reason"/>
                                 <field name="company_id"
@@ -266,11 +264,12 @@
                                 <field name="line_ids" readonly="state == 'effective'">
                                     <list editable="bottom">
                                         <field name="price_entry_id"/>
-                                        <field name="price_list_id" optional="hide"
-                                               readonly="1"/>
-                                        <field name="product_tmpl_id" optional="hide"
-                                               readonly="1"/>
-                                        <field name="product_uom_id" optional="hide"
+                                        <field name="partner_id" readonly="1"/>
+                                        <field name="price_list_id" readonly="1"/>
+                                        <field name="product_tmpl_id" readonly="1"/>
+                                        <field name="sn_material_specification"
+                                               readonly="1" optional="show"/>
+                                        <field name="product_uom_id"
                                                groups="uom.group_uom" readonly="1"/>
                                         <field name="adjust_type"/>
                                         <field name="from_qty" optional="hide"/>

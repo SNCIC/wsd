@@ -1011,16 +1011,12 @@ class PurchaseOrderLine(models.Model):
                     vendor=seller.partner_id.display_name,
                 ),
                 'line_ids': [Command.create({
-                    'price_list_id': price_list.id,
-                    'product_tmpl_id': seller.product_tmpl_id.id,
-                    'product_uom_id': seller.product_uom_id.id,
+                    # The row the buyer priced with: the adjustment line takes the
+                    # list, the material, the unit and the price before from it.
+                    'price_entry_id': seller.id,
                     'adjust_type': 'A',
-                    'from_qty': seller.min_qty,
-                    'before_price': seller.price,
                     'after_price': price,
-                    'before_tax_price': seller.sn_tax_price,
                     'after_tax_price': price * (1 + rate / 100.0),
-                    'before_tax_rate': rate,
                     'after_tax_rate': rate,
                     'date_start': fields.Date.context_today(self),
                 })],

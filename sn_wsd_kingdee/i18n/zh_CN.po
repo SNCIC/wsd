@@ -862,7 +862,7 @@ msgid "Currency"
 msgstr "币别"
 
 #. module: sn_wsd_kingdee
-#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__currency_id model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__currency_id
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__currency_id
 msgid "Currency of every price of the list (FCurrencyID)."
 msgstr "价目表所有价格的币别（FCurrencyID）。"
 
@@ -2311,8 +2311,8 @@ msgstr "批次/序列号"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__from_qty
-msgid "Lower bound of the quantity range the price applies to (FFROMQTY)."
-msgstr "该价格适用数量段的下限（FFROMQTY）。"
+msgid "Lower bound of the quantity range the price applies to (FFROMQTY), taken from the vendor price."
+msgstr ""
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_product_supplierinfo__sn_down_price
@@ -2431,7 +2431,7 @@ msgid "Material Return · PRD_ReturnMtrl"
 msgstr "生产退料 · PRD_ReturnMtrl"
 
 #. module: sn_wsd_kingdee
-#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_supplierinfo__sn_material_specification
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_supplierinfo__sn_material_specification model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__sn_material_specification
 msgid "Material Specification"
 msgstr "规格型号"
 
@@ -3130,8 +3130,8 @@ msgstr "价格类型"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__price_list_id
-msgid "Price list the price belongs to (FPriceListId)."
-msgstr "价格所属的价目表（FPriceListId）。"
+msgid "Price list the price belongs to (FPriceListId), taken from the vendor price."
+msgstr ""
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__line_ids model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_adjust_form
@@ -3147,11 +3147,6 @@ msgstr "价格含税"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__product_uom_id
 msgid "Pricing Unit"
 msgstr "计价单位"
-
-#. module: sn_wsd_kingdee
-#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__product_uom_id
-msgid "Pricing unit of the price (FUnitID)."
-msgstr "价格的计价单位（FUnitID）。"
 
 #. module: sn_wsd_kingdee
 #: model:sn.wsd.kingdee.sync.target,name:sn_wsd_kingdee.sync_target_route_in model:sn.wsd.kingdee.sync.target,name:sn_wsd_kingdee.sync_target_route_out
@@ -3669,6 +3664,11 @@ msgid "Saved and submitted to Kingdee."
 msgstr "已保存并提交到金蝶。"
 
 #. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
+msgid "Saved in Kingdee."
+msgstr ""
+
+#. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0 code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0 code:addons/sn_wsd_kingdee/models/process_route.py:0 code:addons/sn_wsd_kingdee/models/res_partner.py:0
 msgid "Saved to Kingdee."
@@ -3774,7 +3774,7 @@ msgid "Specification"
 msgstr "规格型号"
 
 #. module: sn_wsd_kingdee
-#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_supplierinfo__sn_material_specification
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_supplierinfo__sn_material_specification model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__sn_material_specification
 msgid "Specification of the material (Kingdee FSpecification), kept on the row so the price lists can show and search it without opening the product."
 msgstr "物料的规格型号（金蝶 FSpecification）。存在价格行上，价目表无需打开产品即可显示与搜索。"
 
@@ -3934,7 +3934,7 @@ msgid "Supplier Pricelist"
 msgstr "供应商价格表"
 
 #. module: sn_wsd_kingdee
-#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__partner_id model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__partner_id
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__partner_id
 msgid "Supplier this price file belongs to (FSupplierID)."
 msgstr "该价格档案所属的供应商（FSupplierID）。"
 
@@ -4446,6 +4446,16 @@ msgstr "失效日期"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__partner_id model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__partner_id model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_search
 msgid "Vendor"
 msgstr "供应商"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__price_entry_id
+msgid "Vendor Price"
+msgstr "供应商价格"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__price_entry_id
+msgid "Vendor price the adjustment changes. The price list, the material, the unit, the quantity range and the price before all come from it, so the buyer picks one row instead of a list and a product."
+msgstr "本次调价针对的供应商价格。价目表、物料、单位、数量段与调前价都由它带出，采购员只需选一行，不用先选价目表再选产品。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__line_ids
