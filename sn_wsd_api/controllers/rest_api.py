@@ -8,12 +8,7 @@ from odoo import _, http
 from odoo.exceptions import UserError, ValidationError
 from odoo.http import request
 
-from odoo.addons.sn_wsd_api.models.api_scan_pass import (
-    ApiBadRequest,
-    ApiForbidden,
-    ApiNotFound,
-    ApiUnauthorized,
-)
+from odoo.addons.sn_wsd_api.models.api_scan_pass import ApiDeviceError
 
 _logger = logging.getLogger(__name__)
 
@@ -22,7 +17,7 @@ _logger = logging.getLogger(__name__)
 # Odoo cursors run in REPEATABLE READ, so the loser of such a write race gets
 # a SerializationFailure instead of waiting for the lock. The winner's
 # transaction is short (one station pass, a few hundred milliseconds), hence a
-# few short replays instead of answering 500 on the first collision.
+# few short replays instead of answering 9001 on the first collision.
 CONCURRENCY_RETRY_DELAYS = (0.10, 0.30, 0.60)  # seconds, before replay n+1
 CONCURRENCY_ERRORS = (
     pg_errors.SerializationFailure,
@@ -30,14 +25,23 @@ CONCURRENCY_ERRORS = (
     pg_errors.LockNotAvailable,
 )
 
+# controller-side grades of the device contract (see ERROR_CODES in
+# models/api_scan_pass.py): HTTP answers are always 200, the body code alone
+# carries the outcome
+CODE_INVALID_BODY = 1001
+CODE_KERNEL_REJECTION = 1025
+CODE_CONCURRENCY = 9001
+CODE_SYSTEM_ERROR = 9999
+
 
 class SnWsdDeviceApi(http.Controller):
     """Device-facing endpoints: plain JSON POST, no authentication. The
     company scope comes from the payload (M_DATA_AUTH, or the work center
-    for AOI). Error messages render in Chinese; the status code grades the
-    failure (400 payload / 401-403 auth / 422 business incl. missing
-    reference / 500 system). 404 is never returned by the business layer:
-    it always means the route itself is missing."""
+    for AOI). HTTP answers are always 200: the body's numeric ``code``
+    grades the call (200 success / 1001-1004 payload / 1011-1016 unknown
+    reference / 1021-1026 station-pass rejection incl. the kernel's /
+    1031-1032 credentials / 9001 concurrency / 9999 system) and every
+    error message renders in Chinese."""
 
     def _logged_call(self, endpoint, service_method, payload,
                      success_message='OK'):
@@ -50,8 +54,8 @@ class SnWsdDeviceApi(http.Controller):
         # raw device result, normalized for the request log's selection
         # field: anything other than ok/ng (e.g. a typo like "maybe") used to
         # crash the log insert inside the error path itself, masking the real
-        # business 422 with an HTML 500. The verbatim payload is still stored
-        # in the log's payload column.
+        # business rejection with an HTML 500. The verbatim payload is still
+        # stored in the log's payload column.
         raw_result = (
             payload.get('M_TEST_RESULT') or payload.get('stationResult') or '')
         raw_result = str(raw_result).strip().lower()
@@ -60,7 +64,8 @@ class SnWsdDeviceApi(http.Controller):
             'workcenter_code': (
                 payload.get('M_WORK_STATIONSN') or payload.get('machineName')),
             'employee_code': payload.get('M_EMP') or payload.get('operator'),
-            'sn': payload.get('M_SN') or payload.get('productSn'),
+            'sn': (payload.get('M_SN') or payload.get('productSn')
+                   or payload.get('sn')),
             'test_result': raw_result if raw_result in ('ok', 'ng') else None,
             'payload': payload,
         }
@@ -82,6 +87,16 @@ class SnWsdDeviceApi(http.Controller):
         def fail(code, message):
             log_failure(code, message)
             return {'code': code, 'message': message, 'data': False}
+
+        def kernel_rejection(error):
+            """1025 wrapper: the kernel (mes_core) already answers in
+            translated Chinese; prefix the scanned SN so the device sees
+            which board was refused."""
+            sn = base_vals['sn']
+            if not sn:
+                return str(error)
+            #. odoo-python
+            return _('SN：%s，过站被拒：%s', sn, error)
 
         def reset_attempt():
             # same recovery as odoo.service.model.retrying: a failed statement
@@ -114,58 +129,55 @@ class SnWsdDeviceApi(http.Controller):
                     _logger.warning(
                         'device api %s gave up after %s concurrent-update '
                         'attempts: %s', endpoint, attempt, error)
-                    return fail(500, _(
-                        'The station was updated by another scan at the same '
-                        'time (%(error)s); please scan the SN again.',
-                        error=error))
+                    #. odoo-python
+                    return fail(CODE_CONCURRENCY,
+                                _('系统繁忙：并发冲突，请重试'))
                 _logger.info(
                     'device api %s lost a concurrent-update race (%s), '
                     'replaying %s/%s', endpoint, error, attempt,
                     len(CONCURRENCY_RETRY_DELAYS) + 1)
                 time.sleep(CONCURRENCY_RETRY_DELAYS[attempt - 1])
-            except ApiBadRequest as error:
+            except ApiDeviceError as error:
+                # graded device rejections carry their numeric business code;
+                # a codeless one falls back on the kernel-rejection grade
                 request.env.cr.rollback()
-                return fail(400, str(error))
-            except ApiUnauthorized as error:
-                request.env.cr.rollback()
-                return fail(401, str(error))
-            except ApiForbidden as error:
-                request.env.cr.rollback()
-                return fail(403, str(error))
-            except ApiNotFound as error:
-                # graded with the other business rejections: a 404 would read
-                # as an unrouted request
-                request.env.cr.rollback()
-                return fail(422, str(error))
+                if error.error_code:
+                    return fail(error.error_code, str(error))
+                return fail(CODE_KERNEL_REJECTION, kernel_rejection(error))
             except ValidationError as error:
-                # ApiUnprocessable and ungraded business rejections
+                # ungraded API-layer business rejections
                 request.env.cr.rollback()
-                return fail(422, str(error))
+                return fail(CODE_KERNEL_REJECTION, kernel_rejection(error))
             except UserError as error:
                 # the lean MES kernel grades its business rejections
                 # (sequence errors, guards, locks) as UserError
                 request.env.cr.rollback()
-                return fail(422, str(error))
+                return fail(CODE_KERNEL_REJECTION, kernel_rejection(error))
             except Exception as error:  # noqa: BLE001 - devices need a JSON body
                 request.env.cr.rollback()
                 _logger.exception('device api %s failed', endpoint)
-                return fail(500, str(error))
+                #. odoo-python
+                return fail(CODE_SYSTEM_ERROR, _('系统异常：%s', error))
 
     def _body_or_error(self):
-        """Raw JSON object body, or a uniform 400 response."""
+        """Raw JSON object body, or the uniform 1001 rejection shell
+        (HTTP stays 200: the body code grades the call)."""
         try:
             data = request.get_json_data()
         except (ValueError, TypeError):
             data = None
         if not isinstance(data, dict):
-            return None, request.make_json_response(
-                {'code': 400, 'message': 'invalid json body', 'data': False},
-                status=400)
+            #. odoo-python
+            return None, request.make_json_response({
+                'code': CODE_INVALID_BODY,
+                'message': _('报文：非法 JSON，无法解析'),
+                'data': False,
+            })
         return dict(data), None
 
     def _respond(self, result):
-        status = result.get('code', 200) if isinstance(result, dict) else 200
-        return request.make_json_response(result, status=status)
+        # device contract: HTTP is always 200, the body code carries the grade
+        return request.make_json_response(result)
 
     def _service(self):
         service = request.env['sn.wsd.api.service'].sudo()
@@ -215,9 +227,8 @@ class SnWsdDeviceApi(http.Controller):
             '/api/v1/aoi/results', self._service().submit_aoi_result,
             payload, success_message='success')
         if result.get('code') == 200:
-            # device contract: 201 + empty data object on success
+            # device contract: empty data object on success (HTTP 200)
             result['data'] = {}
-            return request.make_json_response(result, status=201)
         return self._respond(result)
 
     @http.route('/api/v1/laser/print-requests', type='http', auth='public',
