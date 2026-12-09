@@ -109,11 +109,14 @@ class TestMesSmtLineScope(TransactionCase):
             'parent_id': cls.wc_line_b.id,
         })
 
-        # Route with head & tail scans only: SPI -> AOI
+        # Route with head & tail scans only: SPI -> AOI. The tracking mode is
+        # pinned: the plant default of a new route is batch quantity reporting,
+        # while this suite traces individual boards through SN passes.
         cls.route = cls.env['mes.route'].create({
             'name': 'SMT Line A Route',
             'code': 'RT-SMT-A',
             'version': '1.0',
+            'default_track_mode': 'sn_pass',
         })
         cls.node_spi = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
