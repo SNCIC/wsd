@@ -71,6 +71,8 @@
                         <group string="Behaviour">
                             <field name="auto_push"/>
                             <field name="auto_audit"/>
+                            <field name="auto_cancel"/>
+                            <field name="cancel_action" invisible="not auto_cancel"/>
                             <field name="verify_readback"/>
                         </group>
                         <group string="Counters">

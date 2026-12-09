@@ -20,6 +20,7 @@
                             <field name="kingdee_sync_state" widget="badge"
                                    decoration-success="kingdee_sync_state == 'audited'"
                                    decoration-warning="kingdee_sync_state in ['saved', 'submitted']"
+                                   decoration-muted="kingdee_sync_state == 'cancelled'"
                                    decoration-danger="kingdee_sync_state == 'error'"/>
                             <field name="kingdee_number"/>
                             <field name="kingdee_master_id"/>
@@ -56,6 +57,7 @@
                 <field name="kingdee_sync_state" widget="badge" optional="show"
                        decoration-success="kingdee_sync_state == 'audited'"
                        decoration-warning="kingdee_sync_state in ['saved', 'submitted']"
+                       decoration-muted="kingdee_sync_state == 'cancelled'"
                        decoration-danger="kingdee_sync_state == 'error'"/>
                 <field name="kingdee_number" optional="hide"/>
             </xpath>
@@ -92,6 +94,7 @@
                             <field name="kingdee_sync_state" widget="badge"
                                    decoration-success="kingdee_sync_state == 'audited'"
                                    decoration-warning="kingdee_sync_state in ['saved', 'submitted']"
+                                   decoration-muted="kingdee_sync_state == 'cancelled'"
                                    decoration-danger="kingdee_sync_state == 'error'"/>
                             <field name="kingdee_number"/>
                             <field name="kingdee_pushed_at"/>
@@ -111,6 +114,9 @@
                         <button name="action_kingdee_push" type="object"
                                 string="Push to Kingdee" class="btn-primary"
                                 invisible="state not in ['purchase', 'done']"/>
+                        <button name="action_kingdee_cancel" type="object"
+                                string="Cancel in Kingdee" class="btn-secondary"
+                                invisible="not kingdee_number or kingdee_sync_state not in ['saved', 'submitted', 'audited']"/>
                     </div>
                 </page>
             </xpath>
@@ -126,6 +132,7 @@
                 <field name="kingdee_sync_state" widget="badge" optional="show"
                        decoration-success="kingdee_sync_state == 'audited'"
                        decoration-warning="kingdee_sync_state in ['saved', 'submitted']"
+                       decoration-muted="kingdee_sync_state == 'cancelled'"
                        decoration-danger="kingdee_sync_state == 'error'"/>
                 <field name="kingdee_number" optional="hide"/>
             </xpath>
@@ -159,6 +166,7 @@
                             <field name="kingdee_sync_state" widget="badge"
                                    decoration-success="kingdee_sync_state == 'audited'"
                                    decoration-warning="kingdee_sync_state in ['saved', 'submitted']"
+                                   decoration-muted="kingdee_sync_state == 'cancelled'"
                                    decoration-danger="kingdee_sync_state == 'error'"/>
                             <field name="kingdee_number"/>
                             <field name="kingdee_pushed_at"/>
@@ -193,6 +201,7 @@
                 <field name="kingdee_sync_state" widget="badge" optional="show"
                        decoration-success="kingdee_sync_state == 'audited'"
                        decoration-warning="kingdee_sync_state in ['saved', 'submitted']"
+                       decoration-muted="kingdee_sync_state == 'cancelled'"
                        decoration-danger="kingdee_sync_state == 'error'"/>
                 <field name="kingdee_number" optional="hide"/>
             </xpath>
@@ -226,6 +235,7 @@
                             <field name="kingdee_sync_state" widget="badge"
                                    decoration-success="kingdee_sync_state == 'audited'"
                                    decoration-warning="kingdee_sync_state in ['saved', 'submitted']"
+                                   decoration-muted="kingdee_sync_state == 'cancelled'"
                                    decoration-danger="kingdee_sync_state == 'error'"/>
                             <field name="kingdee_number"/>
                             <field name="kingdee_pushed_at"/>
@@ -259,6 +269,7 @@
                 <field name="kingdee_sync_state" widget="badge" optional="show"
                        decoration-success="kingdee_sync_state == 'audited'"
                        decoration-warning="kingdee_sync_state in ['saved', 'submitted']"
+                       decoration-muted="kingdee_sync_state == 'cancelled'"
                        decoration-danger="kingdee_sync_state == 'error'"/>
                 <field name="kingdee_number" optional="hide"/>
             </xpath>

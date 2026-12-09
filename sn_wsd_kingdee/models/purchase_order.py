@@ -23,6 +23,9 @@ tax twice (the P00270 case, see docs/kingdee-接入SOP.md).
 """
 
 from odoo import _, models
+from odoo.exceptions import UserError
+
+from .kingdee_bill_mixin import PUSHED_STATES
 
 
 class PurchaseOrder(models.Model):
@@ -152,3 +155,64 @@ class PurchaseOrder(models.Model):
         result = super().button_approve(force=force)
         self.filtered(lambda order: order.state == "purchase")._kingdee_auto_push()
         return result
+
+    def button_cancel(self):
+        """Settle the copy of the order in Kingdee when it is cancelled.
+
+        A cancelled order must not survive audited in the account: the purchase
+        staff would keep receiving against it and the finance team would book the
+        bill. The call runs inside the transaction of the cancellation, so an
+        account that refuses (a receipt or a bill already exists) rolls the
+        cancellation back instead of leaving the two systems apart.
+        """
+        result = super().button_cancel()
+        self._kingdee_auto_cancel()
+        return result
+
+    def button_draft(self):
+        """Reopen the copy of the order in Kingdee when the order goes back to draft."""
+        result = super().button_draft()
+        self.filtered(
+            lambda order: order.kingdee_sync_state == "cancelled"
+        )._kingdee_auto_reopen()
+        return result
+
+    def _kingdee_is_cancelled(self):
+        """A cancelled order is never pushed (its copy is voided instead)."""
+        return self.state == "cancel"
+
+    def _kingdee_auto_cancel(self):
+        """Settle the account copy of every cancelled order that reached it.
+
+        Runs in the environment of the user and raises: a cancellation the account
+        refuses is a cancellation the operator has to know about. A company without
+        an account, a kind configured not to settle on cancellation and an order
+        the account never received are simply left alone.
+        """
+        if self.env.context.get("sn_kingdee_skip_cancel"):
+            return False
+        orders = self.filtered(
+            lambda order: order.kingdee_sync_state in PUSHED_STATES)
+        for order in orders:
+            try:
+                map_row = order._kingdee_bill_map()
+            except UserError:
+                continue
+            if not map_row.auto_cancel:
+                continue
+            order._kingdee_void_document()
+        return True
+
+    def _kingdee_auto_reopen(self):
+        """Reopen the account copy of the orders that come back to draft."""
+        if self.env.context.get("sn_kingdee_skip_cancel"):
+            return False
+        for order in self:
+            try:
+                map_row = order._kingdee_bill_map()
+            except UserError:
+                continue
+            if not map_row.auto_cancel:
+                continue
+            order._kingdee_reopen_document()
+        return True

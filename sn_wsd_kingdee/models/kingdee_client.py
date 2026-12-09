@@ -717,7 +717,8 @@ class SnWsdKingdeeClient(models.AbstractModel):
         )
 
     def bill_action(self, api_name, form_id, numbers=None, ids=None, res_record=None):
-        """Run a workflow action: Submit, Audit, UnAudit, Delete, Forbid or Enable.
+        """Run a workflow action: Submit, Audit, UnAudit, Delete, Forbid, Enable,
+        Cancel, Uncancel, BillClose or BillUnClose.
 
         ``Forbid`` (禁用) and ``Enable`` (反禁用) are business operations rather than
         workflow steps, and the account serves them through ``ExcuteOperation``: the
@@ -728,9 +729,16 @@ class SnWsdKingdeeClient(models.AbstractModel):
         spelling is the one the account itself publishes in its metadata (采购调价表
         operation 生效): it is a typo of the account, and "fixing" it here would make
         the call fail.
+
+        ``Cancel`` (void), ``Uncancel`` (un-void), ``BillClose`` (close the whole
+        document) and ``BillUnClose`` (un-close it) are business operations of a
+        document, not workflow steps either, and the SDK has no named method for
+        them: they run through ``ExcuteOperation`` like ``Forbid``. The account
+        publishes all four in the operations of ``PUR_PurchaseOrder``.
         """
         if api_name not in ("Submit", "Audit", "UnAudit", "Delete", "Forbid", "Enable",
-                            "Effectitve"):
+                            "Effectitve", "Cancel", "Uncancel", "BillClose",
+                            "BillUnClose"):
             raise ValueError("Unsupported bill action: %s" % api_name)
         payload = {
             "CreateOrgId": 0,
@@ -742,6 +750,12 @@ class SnWsdKingdeeClient(models.AbstractModel):
         }
         if api_name in ("Forbid", "Enable", "Effectitve"):
             payload["PkEntryIds"] = []
+            return self._call(
+                api_name,
+                lambda: self._get_sdk().ExcuteOperation(form_id, api_name, payload),
+                form_id=form_id, res_record=res_record, request_payload=payload,
+            )
+        if api_name in ("Cancel", "Uncancel", "BillClose", "BillUnClose"):
             return self._call(
                 api_name,
                 lambda: self._get_sdk().ExcuteOperation(form_id, api_name, payload),
@@ -1021,23 +1035,57 @@ class SnWsdKingdeeClient(models.AbstractModel):
             return False
         return text in set(numbers if numbers is not None else self.bill_numbers(form_id))
 
-    def document_status(self, form_id, number):
+    def document_status(self, form_id, number, number_field="FNumber"):
         """``FDocumentStatus`` the account holds for ``number`` (empty if none).
 
         ``A`` created, ``B`` submitted, ``C`` audited, ``D`` to re-audit, ``Z``
         draft. The account refuses to delete an audited or a submitted record, so
         a delete has to un-audit it first.
+
+        ``number_field`` is the field the number is stored in: master data answers
+        to ``FNumber``, a document to ``FBillNo``. A document carries no ``FNumber``
+        at all, and the account refuses a query that names one.
         """
         text = (number or "").strip()
         if not text:
             return ""
-        filter_string = "FNumber = '%s'" % text.replace("'", "''")
+        field = (number_field or "FNumber").strip()
+        filter_string = "%s = '%s'" % (field, text.replace("'", "''"))
         payload = self.bill_query(
-            form_id, "FNumber,FDocumentStatus", filter_string=filter_string, limit=1)
-        rows = self.query_rows(payload, "FNumber,FDocumentStatus")
+            form_id, "%s,FDocumentStatus" % field, filter_string=filter_string, limit=1)
+        rows = self.query_rows(payload, "%s,FDocumentStatus" % field)
         if not rows:
             return ""
         return str(rows[0].get("FDocumentStatus") or "").strip()
+
+    def bill_state(self, form_id, number):
+        """Lifecycle of one document, as the account holds it.
+
+        Returns ``{"number", "status", "cancelled", "closed"}``, or an empty dict
+        when the account does not hold the number at all. ``status`` is
+        ``FDocumentStatus`` (``A`` created, ``B`` submitted, ``C`` audited, ``D`` to
+        re-audit, ``Z`` draft); ``cancelled`` is ``FCancelStatus`` (``B`` voided) and
+        ``closed`` is ``FCloseStatus`` (``B`` closed). The two flags are independent
+        of the status: a voided or a closed document keeps the status it had.
+
+        Read by number through ``FBillNo``: a document has no ``FNumber``.
+        """
+        text = (number or "").strip()
+        if not text:
+            return {}
+        keys = "FBillNo,FDocumentStatus,FCancelStatus,FCloseStatus"
+        filter_string = "FBillNo = '%s'" % text.replace("'", "''")
+        payload = self.bill_query(form_id, keys, filter_string=filter_string, limit=1)
+        rows = self.query_rows(payload, keys)
+        if not rows:
+            return {}
+        row = rows[0]
+        return {
+            "number": str(row.get("FBillNo") or text).strip(),
+            "status": str(row.get("FDocumentStatus") or "").strip(),
+            "cancelled": str(row.get("FCancelStatus") or "").strip() == "B",
+            "closed": str(row.get("FCloseStatus") or "").strip() == "B",
+        }
 
     def query_material_groups(self, form_id=MATERIAL_FORM_ID):
         """Every node of the material group tree of the account.

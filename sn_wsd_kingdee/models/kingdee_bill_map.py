@@ -240,6 +240,20 @@ class SnWsdKingdeeBillMap(models.Model):
         help="Run Submit then Audit after Save: an audited document is what moves the "
              "stock and the cost of the account.",
     )
+    auto_cancel = fields.Boolean(
+        string="Settle When Cancelled", default=True,
+        help="Make the account match the cancellation of the Odoo document: void, "
+             "delete or close its copy as Cancel Action says. Off: only the "
+             "'Cancel in Kingdee' button settles a copy.",
+    )
+    cancel_action = fields.Selection(
+        [("cancel", "Void"), ("delete", "Delete"), ("close", "Close")],
+        string="Cancel Action", default="cancel", required=True,
+        help="What the account does with the copy of a cancelled document. Void keeps "
+             "it readable with a void stamp, Delete removes it, Close keeps it audited "
+             "but stops anything being created from it. The account refuses any of "
+             "them while a downstream document exists.",
+    )
     verify_readback = fields.Boolean(
         string="Verify Read-back", default=True,
         help="Read the document back after the audit and compare its number, status "
@@ -310,7 +324,9 @@ class SnWsdKingdeeBillMap(models.Model):
             records = model.search([
                 ("kingdee_sync_state", "in", ("not_synced", "error")),
             ], limit=2000)
-            mine = records.filtered(lambda record: self._belongs(record, row))
+            mine = records.filtered(
+                lambda record: self._belongs(record, row)
+                and not record._kingdee_is_cancelled())
             row.pending_count = len(mine)
             row.failed_count = len(mine.filtered(
                 lambda record: record.kingdee_sync_state == "error"))
@@ -333,7 +349,9 @@ class SnWsdKingdeeBillMap(models.Model):
             "|", ("kingdee_next_retry_at", "=", False),
             ("kingdee_next_retry_at", "<=", now),
         ], limit=limit, order="kingdee_next_retry_at asc, id asc")
-        return records.filtered(lambda record: self._belongs(record, self))
+        return records.filtered(
+            lambda record: self._belongs(record, self)
+            and not record._kingdee_is_cancelled())
 
     def _push_pending(self, limit=100):
         """Push what this row may push now; return the number of successes."""

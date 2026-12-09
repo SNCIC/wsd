@@ -55,11 +55,14 @@ KINGDEE_PENDING_STATES = ("not_synced", "error")
 
 # Synchronization states, shared by every synchronized model: ``kingdee_sync_state``
 # and the state field a model declares per Kingdee object when it carries several.
+# ``cancelled`` is a document whose Odoo side was cancelled and whose account copy was
+# voided, deleted or closed: it is settled, never pushed again.
 KINGDEE_SYNC_STATES = [
     ("not_synced", "Not Synchronized"),
     ("saved", "Saved"),
     ("submitted", "Submitted"),
     ("audited", "Audited"),
+    ("cancelled", "Cancelled"),
     ("error", "Error"),
 ]
 
@@ -282,6 +285,14 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         """
         self.ensure_one()
         return (self.kingdee_number or "").strip()
+
+    def _kingdee_status_number_field(self):
+        """Kingdee field holding the number in a status query.
+
+        Master data answers to ``FNumber``; a document answers to ``FBillNo`` and
+        carries no ``FNumber`` at all (the account refuses the query otherwise).
+        """
+        return "FNumber"
 
     def _kingdee_payload(self, client):
         """Return the ``Save`` payload (field mapping, nested per entity)."""
@@ -1178,7 +1189,8 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
                 # Never pushed, or already deleted: nothing to remove there.
                 continue
             if action == "Delete":
-                status = client.document_status(form_id, number)
+                status = client.document_status(
+                    form_id, number, number_field=record._kingdee_status_number_field())
                 if status in ("B", "C"):
                     # The account only deletes a record that is not audited nor
                     # submitted: un-audit (and un-submit) it first.

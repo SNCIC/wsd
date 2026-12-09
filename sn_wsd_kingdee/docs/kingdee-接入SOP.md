@@ -201,6 +201,30 @@ Audit 的会话用户写入，BOS 插件就绪后用它回填。
 （`cr.postcommit` + 独立游标），业务单据不会因金蝶不可用而回滚；失败的按 10 分钟→30 分钟→2 小时→
 6 小时→1 天 退避，由 `Kingdee: retry failed documents` 定时任务重试（默认停用，开推前启用）。
 
+**取消与作废（2026-12-09）**：Odoo 侧取消（`button_cancel`）**必须同时结掉金蝶的那张单**，否则金蝶仍
+是「已审核」，采购会继续下推收货、财务会照单挂应付（P00331 就是这么漏掉的）。实现分三层：
+
+| 层 | 行为 |
+| :--- | :--- |
+| `purchase.order.button_cancel` | 取消后立即调 `_kingdee_auto_cancel()`；映射行 `auto_cancel` 关闭、公司没有账套、或单据从未推送过时直接跳过 |
+| `_kingdee_void_document()` | 先 `BillQuery` 读 `FBillNo/FDocumentStatus/FCancelStatus/FCloseStatus`，再按 `cancel_action` 执行：`cancel` 作废（拒绝对已审核单据直接作废时自动 `UnAudit → Cancel`）、`delete` 删除（先 `UnAudit`）、`close` 整单关闭 |
+| `kingdee_sync_state` | 结算后写 `cancelled`，并留言说明是作废、删除还是关闭；此后**不再参与推送和定时重试** |
+
+取消里的失败**不吞**：金蝶拒绝（已有下游收料/入库/应付、已关闭、已生成凭证）时抛出 `UserError`，
+Odoo 的取消随事务回滚 —— 宁可取消不了，也不要一边取消一边已审核。确实要先取消 Odoo 的用
+`with_context(sn_kingdee_skip_cancel=True)`（仅限脚本）。
+
+反向动作：取消后「设为草稿」走 `_kingdee_reopen_document()`，按金蝶现状 `Uncancel`（反作废）→
+`BillUnClose`（整单反关闭）→ `UnAudit`，把金蝶单退回可编辑状态并置 `not_synced`，下次确认重新 `Save`；
+金蝶拒绝反作废时同样抛错，Odoo 保持取消，让用户新建单据。
+
+`Cancel`、`Uncancel`、`BillClose`、`BillUnClose` 都不是 SDK 的命名方法，和 `Forbid` 一样走
+`ExcuteOperation(opNumber=...)`（见 `kingdee_client.bill_action()`）。**单据读状态不能用 `FNumber`**：
+单据对象的号字段是 `FBillNo`，用 `FNumber` 查会被账套拒绝（「元数据中标识为FNumber的字段不存在」），
+所以 `document_status(..., number_field=...)` 由 `_kingdee_status_number_field()` 决定。
+
+历史上已经漏同步的单据由采购订单表单 Kingdee 页签的 **Cancel in Kingdee** 按钮补做（批量亦可）。
+
 **日常入口**：`Kingdee → Documents`（每种单据一行：单据类型、待推/失败计数、一键 Push Pending）、
 `Kingdee → Push Report`（每日成功率，由同步日志生成）、`Kingdee → Stock Alignment`（与
 `STK_Inventory` 按物料/仓库/批次/库存状态对齐，兼作期初库存导入）。

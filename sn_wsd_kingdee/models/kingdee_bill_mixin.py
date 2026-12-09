@@ -72,6 +72,15 @@ QTY_FIELDS = {
 }
 
 
+# Sync states of a document the account holds, i.e. the ones a cancellation has
+# something to settle there. A document that was never pushed has no copy to void.
+PUSHED_STATES = ("saved", "submitted", "audited")
+
+# What the account does with the copy of a cancelled document, as the mapping row
+# configures it: void it, delete it, or close the whole document.
+CANCEL_ACTIONS = ("cancel", "delete", "close")
+
+
 class SnWsdKingdeeBillMixin(models.AbstractModel):
     """A document pushed to Kingdee: identity, lifecycle, verification, retry."""
 
@@ -124,6 +133,24 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         """
         self.ensure_one()
         return (self.kingdee_number or self.name or "").strip()
+
+    def _kingdee_status_number_field(self):
+        """A document is identified by ``FBillNo``, never by ``FNumber``.
+
+        The account refuses a query on ``FNumber`` for a document object at all,
+        so a status read, a delete or a cancellation has to name the field the
+        document really carries.
+        """
+        return "FBillNo"
+
+    def _kingdee_is_cancelled(self):
+        """Whether the business document is cancelled.
+
+        A cancelled document is never pushed: its copy is voided, deleted or closed
+        in the account instead (see ``_kingdee_void_document()``). The concrete
+        model answers with its own state field.
+        """
+        return False
 
     def _kingdee_bill_map(self):
         """Active mapping row of this document kind."""
@@ -501,6 +528,10 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
     def _kingdee_push_one(self):
         """Save, submit, audit and verify one document."""
         self.ensure_one()
+        if self._kingdee_is_cancelled():
+            raise UserError(_(
+                "%s is cancelled: a cancelled document is not pushed to Kingdee.",
+            ) % self.display_name)
         map_row = self._kingdee_bill_map()
         self._kingdee_bill_check_ready()
         # The client of the document, not of the caller: the account follows the
@@ -656,6 +687,149 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         )
 
     # ------------------------------------------------------------------
+    # Cancellation
+    # ------------------------------------------------------------------
+    def action_kingdee_cancel(self):
+        """Settle the document in Kingdee, by hand (void, delete or close).
+
+        The repair entry of a document the account still holds: the mirror runs by
+        itself when the Odoo document is cancelled, this button repairs the ones
+        cancelled while the account was unreachable, or before the mirror existed.
+        """
+        if not self:
+            return False
+        return self._kingdee_run(
+            _("Cancel in Kingdee"),
+            lambda record: record._kingdee_void_document())
+
+    def _kingdee_bill_cancel_action(self):
+        """What the account does with this cancelled document (``cancel_action``)."""
+        self.ensure_one()
+        action = (self._kingdee_bill_map().cancel_action or "cancel").strip()
+        return action if action in CANCEL_ACTIONS else "cancel"
+
+    def _kingdee_void_document(self):
+        """Make the account match the cancellation of this document.
+
+        Returns ``True`` when the account was asked to settle the copy and
+        ``False`` when there was nothing to do: no Kingdee number, no account to
+        talk to, or a copy the account already holds as voided. The account's own
+        words are raised when it refuses, so the caller can roll the Odoo
+        cancellation back instead of letting the two systems diverge.
+        """
+        self.ensure_one()
+        number = (self._kingdee_number() or "").strip()
+        if not number:
+            return False
+        client = self.env[CLIENT_MODEL].with_company(self.company_id or self.env.company)
+        if not client.is_enabled():
+            return False
+        map_row = self._kingdee_bill_map()
+        state = client.bill_state(map_row.form_id, number)
+        if not state:
+            self._kingdee_mark_cancelled(
+                number, _("Kingdee does not hold %s: there is nothing to cancel.") % number)
+            return False
+        if state.get("cancelled"):
+            self._kingdee_mark_cancelled(
+                number, _("Kingdee already holds %s as voided.") % number)
+            return False
+        action = self._kingdee_bill_cancel_action()
+        status = state.get("status") or ""
+        if action == "delete":
+            self._kingdee_unsubmit(client, map_row, number, status)
+            client.bill_action("Delete", map_row.form_id, numbers=[number], res_record=self)
+            message = _("Deleted in Kingdee.")
+        elif action == "close":
+            client.bill_action("BillClose", map_row.form_id, numbers=[number], res_record=self)
+            message = _("Closed in Kingdee.")
+        else:
+            self._kingdee_void_bill(client, map_row, number, status)
+            message = _("Voided in Kingdee.")
+        self._kingdee_mark_cancelled(number, message)
+        return True
+
+    def _kingdee_unsubmit(self, client, map_row, number, status):
+        """Un-audit a submitted or an audited document (what Delete requires)."""
+        if status in ("B", "C"):
+            client.bill_action("UnAudit", map_row.form_id, numbers=[number], res_record=self)
+
+    def _kingdee_void_bill(self, client, map_row, number, status):
+        """Void a document, un-auditing it first when the account asks.
+
+        The account publishes the void as an operation of its own; whether it
+        accepts an audited document directly or insists on a created one is account
+        data, so a refusal falls back to un-audit then void rather than guessing.
+        """
+        try:
+            client.bill_action("Cancel", map_row.form_id, numbers=[number], res_record=self)
+        except UserError:
+            if status not in ("B", "C"):
+                raise
+            client.bill_action("UnAudit", map_row.form_id, numbers=[number], res_record=self)
+            client.bill_action("Cancel", map_row.form_id, numbers=[number], res_record=self)
+
+    def _kingdee_mark_cancelled(self, number, message):
+        """Record that the copy of the document is settled on the account side."""
+        self.write({
+            "kingdee_number": number or self.kingdee_number,
+            "kingdee_sync_state": "cancelled",
+            "kingdee_last_sync_at": fields.Datetime.now(),
+            "kingdee_sync_message": message,
+            "kingdee_push_attempts": 0,
+            "kingdee_next_retry_at": False,
+        })
+        self._kingdee_post_message(message)
+
+    def _kingdee_reopen_document(self):
+        """Undo the cancellation in the account when the document comes back.
+
+        A document set back to draft is sent again when it is confirmed, so its
+        copy has to be editable again: un-void and un-close it, then un-audit it.
+        An account that refuses keeps the Odoo document cancelled: the error is
+        raised instead of pointing at a copy the account still holds as settled.
+        """
+        self.ensure_one()
+        if self.kingdee_sync_state != "cancelled":
+            return False
+        number = (self._kingdee_number() or "").strip()
+        if not number:
+            return False
+        client = self.env[CLIENT_MODEL].with_company(self.company_id or self.env.company)
+        if not client.is_enabled():
+            return False
+        map_row = self._kingdee_bill_map()
+        state = client.bill_state(map_row.form_id, number)
+        if not state:
+            # Deleted (or never pushed): the next confirmation creates it again.
+            self.write({
+                "kingdee_sync_state": "not_synced",
+                "kingdee_sync_message": _(
+                    "Kingdee does not hold the document any more: it is sent again "
+                    "when the document is confirmed."),
+            })
+            return False
+        try:
+            if state.get("cancelled"):
+                client.bill_action(
+                    "Uncancel", map_row.form_id, numbers=[number], res_record=self)
+            if state.get("closed"):
+                client.bill_action(
+                    "BillUnClose", map_row.form_id, numbers=[number], res_record=self)
+            self._kingdee_unsubmit(client, map_row, number, state.get("status") or "")
+        except UserError as error:
+            raise UserError(_(
+                "Kingdee cannot reopen %(number)s: %(error)s",
+            ) % {"number": number, "error": error}) from error
+        self.write({
+            "kingdee_sync_state": "not_synced",
+            "kingdee_last_sync_at": fields.Datetime.now(),
+            "kingdee_sync_message": _(
+                "Reopened in Kingdee: the document is sent again on confirmation."),
+        })
+        return True
+
+    # ------------------------------------------------------------------
     # Automatic push
     # ------------------------------------------------------------------
     def _kingdee_defer_push(self):
@@ -666,7 +840,9 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         account: the push therefore runs in its own transaction, opened once this one
         commits.
         """
-        records = self.filtered(lambda record: record.kingdee_sync_state in KINGDEE_PENDING_STATES)
+        records = self.filtered(
+            lambda record: record.kingdee_sync_state in KINGDEE_PENDING_STATES
+            and not record._kingdee_is_cancelled())
         if not records:
             return False
         model_name = self._name
@@ -682,7 +858,8 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
                     # the approval), and the second callback must find the document
                     # already sent instead of sending it a second time.
                     pending = env[model_name].browse(ids).filtered(
-                        lambda record: record.kingdee_sync_state in KINGDEE_PENDING_STATES)
+                        lambda record: record.kingdee_sync_state in KINGDEE_PENDING_STATES
+                        and not record._kingdee_is_cancelled())
                     if not pending:
                         return
                     pending._kingdee_push_records()

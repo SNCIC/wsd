@@ -4889,3 +4889,91 @@ msgstr "母件物料 %(code)s 在 Odoo 中不存在"
 #: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
 msgid "warehouse keeper"
 msgstr "仓管员"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_map__cancel_action model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_bill_map_form
+msgid "Cancel Action"
+msgstr "取消处理方式"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_purchase_order_form_kingdee
+msgid "Cancel in Kingdee"
+msgstr "金蝶取消处理"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__purchase_order__kingdee_sync_state__cancelled model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_mixin__kingdee_sync_state__cancelled model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_sync_mixin__kingdee_sync_state__cancelled
+msgid "Cancelled"
+msgstr "已取消"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_map__cancel_action__close
+msgid "Close"
+msgstr "整单关闭"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "Closed in Kingdee."
+msgstr "已在金蝶整单关闭。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "Kingdee already holds %s as voided."
+msgstr "金蝶中 %s 已经是作废状态。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "Kingdee cannot reopen %(number)s: %(error)s"
+msgstr "金蝶无法恢复 %(number)s 的可编辑状态：%(error)s"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "Kingdee does not hold %s: there is nothing to cancel."
+msgstr "金蝶没有这张单据（%s），无需处理。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "Kingdee does not hold the document any more: it is sent again when the document is confirmed."
+msgstr "金蝶已没有这张单据：单据确认时会重新推送。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "Reopened in Kingdee: the document is sent again on confirmation."
+msgstr "已在金蝶恢复为可编辑状态：单据确认时会重新推送。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_map__auto_cancel model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_bill_map_form
+msgid "Settle When Cancelled"
+msgstr "取消时同步结单"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_map__auto_cancel
+msgid "Make the account match the cancellation of the Odoo document: void, delete or close its copy as Cancel Action says. Off: only the 'Cancel in Kingdee' button settles a copy."
+msgstr "Odoo 取消单据时同步处理金蝶副本（按「取消处理方式」执行）。关闭后只能用「金蝶取消处理」按钮手工结单。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_map__cancel_action
+msgid "What the account does with the copy of a cancelled document. Void keeps it readable with a void stamp, Delete removes it, Close keeps it audited but stops anything being created from it. The account refuses any of them while a downstream document exists."
+msgstr "Odoo 取消单据后金蝶副本的处理方式：作废（保留单据并打作废标记）、删除（移除单据）、整单关闭（保持已审核但禁止再下推）。存在下游单据时三种都会被拒绝。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "%s is cancelled: a cancelled document is not pushed to Kingdee."
+msgstr "%s 已取消：取消的单据不会推送金蝶。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_map__cancel_action__cancel
+msgid "Void"
+msgstr "作废"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "Voided in Kingdee."
+msgstr "已在金蝶作废。"
