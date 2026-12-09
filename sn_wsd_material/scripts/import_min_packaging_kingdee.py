@@ -40,11 +40,21 @@ if not FILE:
     raise SystemExit('MIN_PACK_KD_FILE is not set: give the path of the export.')
 
 
-def packaging_name(quantity):
+def packaging_suffix():
+    """Name suffix of the pack sizes that are not a whole K.
+
+    Kept in a system parameter rather than in this file so the label stays a
+    data value (the operators count reels in 只, a pack is written 500/包).
+    """
+    return env['ir.config_parameter'].sudo().get_param(
+        'sn_wsd_material.packaging_suffix', '/Pack')
+
+
+def packaging_name(quantity, suffix):
     """Name a packaging by the largest round quantity it holds."""
     if quantity >= 1000 and quantity % 500 == 0:
         return '%gK' % (quantity / 1000.0)
-    return 'Pack %g' % quantity
+    return '%g%s' % (quantity, suffix)
 
 
 def read_catalogue(path):
@@ -61,22 +71,30 @@ def read_catalogue(path):
     return rows
 
 
-def ensure_packaging(quantity, created):
-    """The packaging unit of that size, created the first time it is used."""
-    reference = env.ref('uom.product_uom_unit')
+def ensure_packaging(quantity, reference, created):
+    """The packaging unit of that size, created the first time it is used.
+
+    The unit is shared by every material of that size, so it is looked up by
+    its quantity alone and points at the unit of the material it serves (只,
+    not the generic Units of the database). A packaging created by the module
+    data therefore follows the first material that uses it instead of
+    duplicating a second packaging of the same size.
+    """
     uom = env['uom.uom'].search([
         ('sn_is_packaging_uom', '=', True),
-        ('relative_uom_id', '=', reference.id),
         ('relative_factor', '=', quantity),
     ], limit=1)
-    if not uom:
-        uom = env['uom.uom'].create({
-            'name': packaging_name(quantity),
-            'sn_is_packaging_uom': True,
-            'relative_uom_id': reference.id,
-            'relative_factor': quantity,
-        })
-        created.append({'id': uom.id, 'name': uom.name, 'quantity': quantity})
+    if uom:
+        if reference and uom.relative_uom_id != reference:
+            uom.write({'relative_uom_id': reference.id})
+        return uom
+    uom = env['uom.uom'].create({
+        'name': packaging_name(quantity, packaging_suffix()),
+        'sn_is_packaging_uom': True,
+        'relative_uom_id': reference.id,
+        'relative_factor': quantity,
+    })
+    created.append({'id': uom.id, 'name': uom.name, 'quantity': quantity})
     return uom
 
 
@@ -125,7 +143,7 @@ for row in rows:
     if not APPLY:
         continue
     try:
-        uom = ensure_packaging(row['quantity'], created)
+        uom = ensure_packaging(row['quantity'], candidates[0].uom_id, created)
         for template in candidates:
             if KEEP_EXISTING and template.sn_min_packaging_uom_id:
                 report['skipped_existing'] += 1
