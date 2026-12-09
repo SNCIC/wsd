@@ -83,19 +83,20 @@
     </record>
 
     <!-- Minimum packaging maintenance: the material master team walks the
-         list and opens a material to set its delivery packaging, which feeds
-         the multiple of the replenishment rule. Existing materials only. -->
+         list and sets the delivery packaging of the components inline, which
+         feeds the multiple of the replenishment rule. The open-form button of
+         each row opens the full material form. Existing materials only. -->
     <record id="view_product_template_list_min_packaging" model="ir.ui.view">
         <field name="name">product.template.list.min.packaging</field>
         <field name="model">product.template</field>
         <field name="priority">99</field>
         <field name="arch" type="xml">
-            <list create="false" delete="false">
-                <field name="default_code" string="Material Code"/>
-                <field name="name" string="Material Name"/>
-                <field name="material_specification"/>
-                <field name="brand_id"/>
-                <field name="uom_id"/>
+            <list editable="bottom" create="false" delete="false" open_form_view="True">
+                <field name="default_code" string="Material Code" readonly="1"/>
+                <field name="name" string="Material Name" readonly="1"/>
+                <field name="material_specification" readonly="1"/>
+                <field name="brand_id" readonly="1"/>
+                <field name="uom_id" readonly="1"/>
                 <field name="sn_min_packaging_uom_id"/>
             </list>
         </field>
