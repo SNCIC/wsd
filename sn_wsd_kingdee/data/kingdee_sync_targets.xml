@@ -354,4 +354,10 @@
             <field name="form_id">PUR_PAT</field>
         </record>
     </data>
+
+    <!-- The switch of the outbound price list is a behaviour, not a configuration a
+         later upgrade may leave behind: the prices are maintained in the standard
+         Vendor Pricelists screen, so the push has to follow the buyer's edit. The
+         row itself is noupdate, hence the function rather than a second record. -->
+    <function model="sn.wsd.kingdee.sync.target" name="_sn_enable_price_list_push"/>
 </odoo>

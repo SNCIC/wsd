@@ -163,6 +163,22 @@ class SnWsdKingdeeSyncTarget(models.Model):
     last_sync_at = fields.Datetime(string="Last Call", compute="_compute_last_sync_at")
 
     @api.depends("direction", "form_id", "model_id")
+    @api.model
+    def _sn_enable_price_list_push(self):
+        """Turn the automatic push of the outbound price lists on.
+
+        Called from the module data on every upgrade: the row is created noupdate, so
+        a second record with the same id would not be written. Buyers maintain the
+        prices in the standard Vendor Pricelists screen, and the switch is what makes
+        their edit reach the account.
+        """
+        targets = self.sudo().search([
+            ("direction", "=", "out"),
+            ("form_id", "=", "PUR_PriceCategory"),
+        ])
+        targets.write({"auto_push": True})
+        return True
+
     def _compute_implemented(self):
         for target in self:
             target.implemented = (
