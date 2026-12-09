@@ -267,10 +267,15 @@ class SnPurchasePriceList(models.Model):
                 line.product_tmpl_id.display_name,
             ))
         up_price, down_price = self._kingdee_price_band(line)
+        # A row entered by hand may carry the price only: the account still wants
+        # both figures, so the tax excluded one is derived at the rate of the row.
+        rate = line.sn_tax_rate or 0.0
+        price_exclude_tax = line.sn_price_exclude_tax or (
+            round(line.price / (1.0 + rate / 100.0), 6) if rate else line.price)
         entry = {
             "FMaterialId": {"FNumber": product_number},
             "FUnitID": {"FNumber": (line.product_uom_id.kingdee_number or "").strip()},
-            "FPrice": line.sn_price_exclude_tax,
+            "FPrice": price_exclude_tax,
             "FTaxPrice": line.price,
             "FTaxRate": line.sn_tax_rate,
             "FUpPrice": up_price,
