@@ -335,29 +335,38 @@ class SnPurchasePriceAdjustLine(models.Model):
         ondelete="cascade", index=True,
     )
     sequence = fields.Integer(default=10)
+    price_entry_id = fields.Many2one(
+        "product.supplierinfo", string="Vendor Price", required=True,
+        check_company=True, ondelete="restrict", index=True,
+        domain="[('sn_price_list_id', '!=', False)]",
+        help="Vendor price the adjustment changes. The price list, the material, "
+             "the unit, the quantity range and the price before all come from it, "
+             "so the buyer picks one row instead of a list and a product.",
+    )
     price_list_id = fields.Many2one(
-        "sn.purchase.price.list", string="Price List", required=True,
-        check_company=True, ondelete="restrict",
-        help="Price list the price belongs to (FPriceListId).",
+        "sn.purchase.price.list", string="Price List", store=True, readonly=True,
+        related="price_entry_id.sn_price_list_id",
+        help="Price list the price belongs to (FPriceListId), taken from the vendor "
+             "price.",
     )
     partner_id = fields.Many2one(
-        related="price_list_id.partner_id", string="Vendor", store=True,
+        related="price_entry_id.partner_id", string="Vendor", store=True,
         index=True, readonly=True,
     )
     currency_id = fields.Many2one(
-        related="price_list_id.currency_id", string="Currency", readonly=True,
+        related="price_entry_id.currency_id", string="Currency", readonly=True,
     )
     company_id = fields.Many2one(
         related="adjust_id.company_id", string="Company", store=True, index=True,
         readonly=True,
     )
     product_tmpl_id = fields.Many2one(
-        "product.template", string="Product", required=True, check_company=True,
-        ondelete="restrict",
+        related="price_entry_id.product_tmpl_id", string="Product", store=True,
+        readonly=True,
     )
     product_uom_id = fields.Many2one(
-        "uom.uom", string="Pricing Unit", required=True,
-        help="Pricing unit of the price (FUnitID).",
+        related="price_entry_id.product_uom_id", string="Pricing Unit",
+        store=True, readonly=True,
     )
     adjust_type = fields.Selection(
         ADJUST_TYPE_SELECTION, string="Adjustment Type", required=True, default="A",
@@ -366,8 +375,10 @@ class SnPurchasePriceAdjustLine(models.Model):
              "is rewritten, dates included, as the account does), or delete it.",
     )
     from_qty = fields.Float(
-        string="From Quantity", digits="Product Unit",
-        help="Lower bound of the quantity range the price applies to (FFROMQTY).",
+        string="From Quantity", digits="Product Unit", readonly=True,
+        related="price_entry_id.min_qty",
+        help="Lower bound of the quantity range the price applies to (FFROMQTY), "
+             "taken from the vendor price.",
     )
     before_price = fields.Float(
         string="Price Before", digits="Product Price", readonly=True,
@@ -417,52 +428,40 @@ class SnPurchasePriceAdjustLine(models.Model):
             line.adjust_range = (
                 (line.after_price - line.before_price) / line.before_price * 100.0)
 
-    # ------------------------------------------------------------------
-    # Values read from the price list
-    # ------------------------------------------------------------------
-    def _find_version(self):
-        """Entry of the price list the line changes, if any.
+    @api.onchange("price_entry_id")
+    def _onchange_price_entry(self):
+        """Carry the chosen vendor price into the adjustment.
 
-        The version in force on the start date of the line, in the unit and quantity
-        range it names: the same rule ``_select_seller()`` applies, so the line
-        changes the price a purchase order would have used.
+        One pick fills the list, the material, the unit, the quantity range, the
+        price before and the validity; the buyer only types the new price.
+        """
+        for line in self:
+            entry = line.price_entry_id
+            if not entry:
+                continue
+            line.before_price = entry.price
+            line.before_tax_price = entry.sn_tax_price
+            line.before_tax_rate = entry.sn_tax_rate
+            line.after_price = entry.price
+            line.after_tax_price = entry.sn_tax_price
+            line.after_tax_rate = entry.sn_tax_rate
+            # The change takes effect today by default: an added price opens a
+            # version from today and closes the one it supersedes the same day, so
+            # the history of the list stays readable. A version that already ended
+            # is not reopened.
+            today = fields.Date.context_today(line)
+            line.date_start = today
+            line.date_end = entry.date_end if (entry.date_end or today) >= today else False
+
+    def _find_version(self):
+        """The vendor price the line changes: the one the buyer picked.
+
+        Picking the row makes the change unambiguous when the list holds several
+        versions of the same material (the old lookup took the version in force on
+        the start date, which is only a guess).
         """
         self.ensure_one()
-        if not self.price_list_id or not self.product_tmpl_id:
-            return self.env["product.supplierinfo"]
-        entries = self.price_list_id.line_ids.filtered(
-            lambda line: line.product_tmpl_id == self.product_tmpl_id
-            and (not line.product_uom_id or line.product_uom_id == self.product_uom_id)
-            and float(line.min_qty or 0.0) == float(self.from_qty or 0.0)
-            and (not line.date_start or line.date_start <= self.date_start)
-            and (not line.date_end or line.date_end >= self.date_start),
-        )
-        return entries.sorted(key=lambda line: (line.date_start or fields.Date.today(),
-                                                line.id))[-1:]
-
-    @api.onchange("price_list_id", "product_tmpl_id", "product_uom_id", "from_qty",
-                  "date_start")
-    def _onchange_current_price(self):
-        """Show the price the change starts from."""
-        for line in self:
-            version = line._find_version()[:1]
-            if not version:
-                continue
-            line.before_price = version.price
-            line.before_tax_price = version.sn_tax_price
-            line.before_tax_rate = version.sn_tax_rate
-            if not line.after_price:
-                line.after_price = version.price
-            if not line.after_tax_price:
-                line.after_tax_price = version.sn_tax_price
-            if not line.after_tax_rate:
-                line.after_tax_rate = version.sn_tax_rate
-
-    @api.onchange("product_tmpl_id")
-    def _onchange_product_tmpl_id(self):
-        for line in self:
-            if line.product_tmpl_id and not line.product_uom_id:
-                line.product_uom_id = line.product_tmpl_id.uom_id
+        return self.price_entry_id
 
     # ------------------------------------------------------------------
     # Apply

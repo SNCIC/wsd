@@ -32,6 +32,9 @@ class ProductSupplierinfo(models.Model):
     """A vendor price row, optionally owned by a purchase price list."""
 
     _inherit = "product.supplierinfo"
+    # The picker of an adjustment searches the material, the vendor code and the
+    # vendor, not only the vendor (the default ``_rec_name``).
+    _rec_names_search = ["product_tmpl_id.name", "product_code", "partner_id.name"]
 
     sn_price_list_id = fields.Many2one(
         "sn.purchase.price.list",
@@ -109,6 +112,26 @@ class ProductSupplierinfo(models.Model):
                     list_vendor=price_list.partner_id.display_name,
                     vendor=line.partner_id.display_name,
                 ))
+
+    @api.depends("product_tmpl_id", "partner_id", "product_uom_id", "price",
+                 "currency_id", "date_start", "date_end", "min_qty")
+    def _compute_display_name(self):
+        """Label of a vendor price: material, unit, price and validity.
+
+        The default label is the vendor alone (``_rec_name``), which says nothing
+        when a buyer picks the price to adjust: one vendor holds dozens of them.
+        """
+        for line in self:
+            parts = [line.product_tmpl_id.display_name or line.product_name or "-"]
+            if line.product_uom_id:
+                parts.append(line.product_uom_id.name)
+            if line.currency_id:
+                parts.append("%s %s" % (line.price, line.currency_id.name))
+            else:
+                parts.append(str(line.price))
+            if line.date_start or line.date_end:
+                parts.append("%s -> %s" % (line.date_start or "-", line.date_end or "-"))
+            line.display_name = " · ".join(parts)
 
     def _sn_is_price_list_entry(self):
         """Whether this row is part of a price list (and therefore synchronized)."""

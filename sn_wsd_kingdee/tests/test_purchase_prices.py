@@ -86,9 +86,7 @@ class TestPurchasePrices(TransactionCase):
             "description": "ZZ Test Adjustment",
             "reason": "TJYY03_SYS",
             "line_ids": [(0, 0, {
-                "price_list_id": self.price_list.id,
-                "product_tmpl_id": self.product.id,
-                "product_uom_id": self.uom.id,
+                "price_entry_id": self.price_list.line_ids[:1].id,
                 "adjust_type": adjust_type,
                 "after_price": after_price,
                 "after_tax_price": after_price * 1.13,
@@ -243,6 +241,20 @@ class TestPurchasePrices(TransactionCase):
     # ------------------------------------------------------------------
     # Applying a price
     # ------------------------------------------------------------------
+    def test_picking_a_vendor_price_fills_the_line(self):
+        """One pick carries the list, the material, the unit and the price before."""
+        line = self.env["sn.purchase.price.adjust.line"].new({
+            "price_entry_id": self.price_list.line_ids.id})
+        line._onchange_price_entry()
+        self.assertEqual(line.price_list_id, self.price_list)
+        self.assertEqual(line.product_tmpl_id, self.product)
+        self.assertEqual(line.product_uom_id, self.uom)
+        self.assertAlmostEqual(line.before_price, 10.0)
+        self.assertAlmostEqual(line.before_tax_price, 11.3)
+        self.assertAlmostEqual(line.after_price, 10.0)
+        self.assertEqual(line.date_start, fields.Date.context_today(line))
+        self.assertEqual(line.date_end, fields.Date.to_date("2100-01-01"))
+
     def test_added_price_opens_a_version_and_closes_the_previous(self):
         adjust = self._adjustment(adjust_type="A", after_price=15.0,
                                   date_start="2027-01-01")

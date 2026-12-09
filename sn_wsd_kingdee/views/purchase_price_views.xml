@@ -265,10 +265,13 @@
                             <page string="Prices" name="prices">
                                 <field name="line_ids" readonly="state == 'effective'">
                                     <list editable="bottom">
-                                        <field name="price_list_id"/>
-                                        <field name="product_tmpl_id"/>
-                                        <field name="product_uom_id"
-                                               groups="uom.group_uom"/>
+                                        <field name="price_entry_id"/>
+                                        <field name="price_list_id" optional="hide"
+                                               readonly="1"/>
+                                        <field name="product_tmpl_id" optional="hide"
+                                               readonly="1"/>
+                                        <field name="product_uom_id" optional="hide"
+                                               groups="uom.group_uom" readonly="1"/>
                                         <field name="adjust_type"/>
                                         <field name="from_qty" optional="hide"/>
                                         <field name="before_price"/>
