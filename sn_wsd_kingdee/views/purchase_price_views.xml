@@ -263,7 +263,8 @@
                             <page string="Prices" name="prices">
                                 <field name="line_ids" readonly="state == 'effective'">
                                     <list editable="bottom">
-                                        <field name="price_entry_id"/>
+                                        <field name="price_entry_id"
+                                               context="{'visible_product_tmpl_id': False}"/>
                                         <field name="partner_id" readonly="1"/>
                                         <field name="price_list_id" readonly="1"/>
                                         <field name="product_tmpl_id" readonly="1"/>
@@ -350,9 +351,18 @@
             <field name="model">product.supplierinfo</field>
             <field name="inherit_id" ref="product.product_supplierinfo_tree_view"/>
             <field name="arch" type="xml">
+                <!-- The standard view hides the product column whenever the key is
+                     absent (``context.get(key, True)``), which is the case in the
+                     selector of a many2one: the dialog then lists prices without
+                     saying which material they price. Hiding it only when the caller
+                     says the product is already fixed keeps the product form clean and
+                     the selector readable. -->
+                <xpath expr="//field[@name='product_tmpl_id']" position="attributes">
+                    <attribute name="column_invisible">context.get('visible_product_tmpl_id') is True</attribute>
+                </xpath>
                 <xpath expr="//field[@name='product_tmpl_id']" position="after">
                     <field name="sn_material_specification" optional="show"
-                           column_invisible="context.get('visible_product_tmpl_id', True)"/>
+                           column_invisible="context.get('visible_product_tmpl_id') is True"/>
                 </xpath>
             </field>
         </record>
