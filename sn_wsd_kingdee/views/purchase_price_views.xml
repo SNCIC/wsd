@@ -92,6 +92,8 @@
                                         <field name="partner_id" column_invisible="1"/>
                                         <field name="currency_id" column_invisible="1"/>
                                         <field name="product_tmpl_id"/>
+                                        <field name="sn_material_specification"
+                                               optional="show" readonly="1"/>
                                         <field name="product_uom_id"
                                                groups="uom.group_uom"/>
                                         <field name="min_qty"/>
@@ -168,6 +170,7 @@
                     <field name="sn_price_list_id"/>
                     <field name="partner_id"/>
                     <field name="product_tmpl_id"/>
+                    <field name="sn_material_specification" optional="show"/>
                     <field name="product_uom_id" groups="uom.group_uom"/>
                     <field name="min_qty"/>
                     <field name="price"/>
@@ -334,6 +337,33 @@
                     the new price, then apply it. The new price opens a version of the
                     price and the previous one stops the same day.
                 </p>
+            </field>
+        </record>
+
+        <!-- The specification on the vendor prices themselves, so the standard
+             Vendor Pricelists screen (Purchase > Configuration) shows it beside the
+             product and can search it, not only the entries of a price list. -->
+        <record id="view_product_supplierinfo_tree_specification" model="ir.ui.view">
+            <field name="name">product.supplierinfo.list.specification</field>
+            <field name="model">product.supplierinfo</field>
+            <field name="inherit_id" ref="product.product_supplierinfo_tree_view"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='product_tmpl_id']" position="after">
+                    <field name="sn_material_specification" optional="show"
+                           column_invisible="context.get('visible_product_tmpl_id', True)"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_product_supplierinfo_search_specification" model="ir.ui.view">
+            <field name="name">product.supplierinfo.search.specification</field>
+            <field name="model">product.supplierinfo</field>
+            <field name="inherit_id" ref="product.product_supplierinfo_search_view"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='product_code']" position="after">
+                    <field name="sn_material_specification"
+                           filter_domain="[('sn_material_specification', 'ilike', self)]"/>
+                </xpath>
             </field>
         </record>
 

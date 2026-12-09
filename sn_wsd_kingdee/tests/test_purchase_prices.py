@@ -120,6 +120,16 @@ class TestPurchasePrices(TransactionCase):
         self.assertEqual(entry["FEntryExpiryDate"], "2100-01-01")
         self.assertEqual(entry["FDisableStatus"], "B")
 
+    def test_entry_carries_the_material_specification(self):
+        """The row keeps the specification so the lists can show and search it."""
+        self.product.material_specification = "63% 熔制 强力牌"
+        entry = self.price_list.line_ids
+        entry.invalidate_recordset(["sn_material_specification"])
+        self.assertEqual(entry.sn_material_specification, "63% 熔制 强力牌")
+        self.assertEqual(
+            self.env["product.supplierinfo"].search_count(
+                [("sn_material_specification", "ilike", "熔制")]), 1)
+
     def test_price_list_payload_fills_the_band_the_account_requires(self):
         """Both bounds are mandatory there, and a zero counts as "not filled"."""
         payload = self.price_list._kingdee_payload(self.env["sn.wsd.kingdee.client"])

@@ -229,11 +229,6 @@ msgid "%s is already effective."
 msgstr "%s 已经生效。"
 
 #. module: sn_wsd_kingdee
-#: code:addons/sn_wsd_kingdee/models/process_route.py:0
-msgid "%s is built for several materials: the account keeps one route per material."
-msgstr ""
-
-#. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/purchase_price_adjust.py:0
 msgid "%s is effective: its prices are in the price lists and cannot be withdrawn by resetting the status."
 msgstr "%s 已生效：价格已写入价目表，不能通过重置状态撤回。"
@@ -258,11 +253,6 @@ msgstr "%s 由金蝶导入，其状态流转不在本系统操作。"
 #: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
 msgid "%s is not a transfer this integration pushes to Kingdee: its operation type is neither a storage step, a vendor return, another operation, a direct transfer nor a production transfer."
 msgstr "%s 不是本集成推送到金蝶的作业单：其作业类型既不是入库上架、采购退料、其他出入库、直接调拨，也不是生产类单据。"
-
-#. module: sn_wsd_kingdee
-#: code:addons/sn_wsd_kingdee/models/process_route.py:0
-msgid "%s is not built for one material in Kingdee and binds %s product(s): the account needs exactly one to create the route."
-msgstr ""
 
 #. module: sn_wsd_kingdee
 #. odoo-python
@@ -2441,6 +2431,11 @@ msgid "Material Return · PRD_ReturnMtrl"
 msgstr "生产退料 · PRD_ReturnMtrl"
 
 #. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_supplierinfo__sn_material_specification
+msgid "Material Specification"
+msgstr "规格型号"
+
+#. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_config_settings__kingdee_erp_cls_id
 msgid "Material Type"
 msgstr "物料属性"
@@ -3779,6 +3774,11 @@ msgid "Specification"
 msgstr "规格型号"
 
 #. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_supplierinfo__sn_material_specification
+msgid "Specification of the material (Kingdee FSpecification), kept on the row so the price lists can show and search it without opening the product."
+msgstr "物料的规格型号（金蝶 FSpecification）。存在价格行上，价目表无需打开产品即可显示与搜索。"
+
+#. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__date_start
 msgid "Start of the validity of the new price (FEffectiveDate)."
 msgstr "新价格的生效日期（FEffectiveDate）。"
@@ -4598,11 +4598,6 @@ msgstr "必录参数为空"
 #: code:addons/sn_wsd_kingdee/models/process_route.py:0
 msgid "a route bound to several materials cannot be created in Kingdee: bind at most one"
 msgstr "绑定了多个物料的路线不能在金蝶新建：最多绑定一个"
-
-#. module: sn_wsd_kingdee
-#: code:addons/sn_wsd_kingdee/models/process_route.py:0
-msgid "a route that serves no or several materials must exist in Kingdee before it is pushed"
-msgstr ""
 
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/process_route.py:0

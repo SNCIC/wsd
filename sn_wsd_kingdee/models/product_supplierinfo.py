@@ -43,6 +43,13 @@ class ProductSupplierinfo(models.Model):
              "price maintained by hand on the product: only the rows of a price list "
              "are synchronized with Kingdee.",
     )
+    sn_material_specification = fields.Char(
+        string="Material Specification",
+        related="product_tmpl_id.material_specification",
+        store=True, readonly=True,
+        help="Specification of the material (Kingdee FSpecification), kept on the row "
+             "so the price lists can show and search it without opening the product.",
+    )
     sn_to_qty = fields.Float(
         string="To Quantity",
         digits="Product Unit",
