@@ -721,6 +721,16 @@ class MesWorkReportLine(models.Model):
         index=True,
     )
     employee_id = fields.Many2one('hr.employee', string='Employee', required=True)
+    wage_type = fields.Selection(
+        [
+            ('piece', 'Piece Rate'),
+            ('hourly', 'Hourly'),
+        ],
+        string='Wage Type',
+        default='piece',
+        required=True,
+        help='Wage category of the operator line: piece rate or hourly.',
+    )
     weight = fields.Float(
         string='Weight (%)',
         default=0.0,
