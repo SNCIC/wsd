@@ -1,0 +1,131 @@
+"""Load the minimum packaging of the materials from the Kingdee catalogue.
+
+Kingdee keeps the packaging as a quantity on the material
+(``SubHeadEntity4.FIncreaseQty``, called 最小包装量 in the UI). Odoo 19 keeps
+it as a packaging unit, so the quantity is mapped to the packaging unit of
+that size; the units missing from the module data are created on the fly and
+flagged as packaging units, which keeps the material master selectable.
+
+The material code of Kingdee is the internal reference of the Odoo product,
+so the match is exact and does not need the brand or the specification.
+
+Export the catalogue with the Kingdee MCP first (query_bill_to_file, ndjson):
+    FNumber, FName, FSpecification, FIncreaseQty, FBaseUnitId.FNumber
+
+Run it with the Odoo shell, which prints a JSON report and commits its own
+batches when it writes:
+
+    MIN_PACK_KD_FILE=/path/to/bd_material.ndjson MIN_PACK_APPLY=1 \
+        odoo-bin shell -c /etc/odoo19.conf -d odoo19 --no-http \
+        < myaddons/sn_wsd_material/scripts/import_min_packaging_kingdee.py
+
+Environment:
+    MIN_PACK_KD_FILE        Kingdee catalogue export (required)
+    MIN_PACK_APPLY          "1" writes, anything else is a dry run
+    MIN_PACK_KEEP_EXISTING  "1" keeps a packaging already set on the material
+    MIN_PACK_CHUNK          rows per commit, default 50
+"""
+
+import json
+import os
+
+FILE = os.environ.get('MIN_PACK_KD_FILE')
+APPLY = os.environ.get('MIN_PACK_APPLY') == '1'
+KEEP_EXISTING = os.environ.get('MIN_PACK_KEEP_EXISTING') == '1'
+CHUNK = int(os.environ.get('MIN_PACK_CHUNK') or 50)
+
+if not FILE:
+    raise SystemExit('MIN_PACK_KD_FILE is not set: give the path of the export.')
+
+
+def packaging_name(quantity):
+    """Name a packaging by the largest round quantity it holds."""
+    if quantity >= 1000 and quantity % 500 == 0:
+        return '%gK' % (quantity / 1000.0)
+    return 'Pack %g' % quantity
+
+
+def read_catalogue(path):
+    rows = []
+    with open(path, encoding='utf-8') as handle:
+        for line in handle:
+            if not line.strip():
+                continue
+            record = json.loads(line)
+            code = (record.get('FNumber') or '').strip()
+            quantity = record.get('FIncreaseQty') or 0.0
+            if code:
+                rows.append({'code': code, 'quantity': float(quantity)})
+    return rows
+
+
+def ensure_packaging(quantity, created):
+    """The packaging unit of that size, created the first time it is used."""
+    reference = env.ref('uom.product_uom_unit')
+    uom = env['uom.uom'].search([
+        ('sn_is_packaging_uom', '=', True),
+        ('relative_uom_id', '=', reference.id),
+        ('relative_factor', '=', quantity),
+    ], limit=1)
+    if not uom:
+        uom = env['uom.uom'].create({
+            'name': packaging_name(quantity),
+            'sn_is_packaging_uom': True,
+            'relative_uom_id': reference.id,
+            'relative_factor': quantity,
+        })
+        created.append({'id': uom.id, 'name': uom.name, 'quantity': quantity})
+    return uom
+
+
+rows = read_catalogue(FILE)
+templates = env['product.template'].search([('default_code', '!=', False)])
+by_code = {template.default_code.strip(): template for template in templates}
+
+report = {
+    'file': FILE,
+    'apply': APPLY,
+    'rows': len(rows),
+    'without_packaging': 0,
+    'matched': 0,
+    'written': 0,
+    'cleared': 0,
+    'skipped_existing': 0,
+    'unmatched_count': 0,
+    'unmatched': [],
+    'created_packagings': [],
+    'errors': [],
+}
+SAMPLE = 50
+created = []
+
+for row in rows:
+    if row['quantity'] <= 0:
+        report['without_packaging'] += 1
+        continue
+    template = by_code.get(row['code'])
+    if not template:
+        report['unmatched_count'] += 1
+        if len(report['unmatched']) < SAMPLE:
+            report['unmatched'].append(row)
+        continue
+    report['matched'] += 1
+    if KEEP_EXISTING and template.sn_min_packaging_uom_id:
+        report['skipped_existing'] += 1
+        continue
+    if not APPLY:
+        continue
+    try:
+        uom = ensure_packaging(row['quantity'], created)
+        template.write({'sn_min_packaging_uom_id': uom.id})
+        report['written'] += 1
+        if report['written'] % CHUNK == 0:
+            env.cr.commit()
+    except Exception as error:  # noqa: BLE001 - reported, the batch goes on
+        report['errors'].append(dict(row, error=str(error)))
+
+if APPLY and report['written']:
+    env.cr.commit()
+
+report['created_packagings'] = created
+print(json.dumps(report, ensure_ascii=False, indent=2, default=str))
