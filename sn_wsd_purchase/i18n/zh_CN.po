@@ -550,6 +550,7 @@ msgstr "产品"
 
 #. module: sn_wsd_purchase
 #: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_request_line__receipt_status
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_order_line__receipt_status
 msgid "Receipt Status"
 msgstr "收货状态"
 

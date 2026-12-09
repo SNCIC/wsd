@@ -214,6 +214,13 @@
                 <field name="qty_received" string="Received Quantity"/>
                 <field name="qc_qty"/>
                 <field name="stocked_qty"/>
+                <!-- Printed on every line: the status of the order is read
+                     line by line in this report, not merged into the first
+                     line of the order. -->
+                <field name="receipt_status" widget="badge" optional="show"
+                       decoration-success="receipt_status == 'full'"
+                       decoration-warning="receipt_status == 'partial'"
+                       decoration-danger="receipt_status == 'pending'"/>
                 <field name="date_planned"/>
                 <field name="company_id" groups="base.group_multi_company"/>
             </list>

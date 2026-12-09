@@ -501,6 +501,13 @@ class PurchaseOrderLine(models.Model):
         digits='Product Unit',
         help='Quantity that has completed the storage step of the reception.',
     )
+    # Receipt status of the order the line belongs to. The receipt step is
+    # tracked on the receipts of the order, so a partial receipt validated
+    # without a backorder already reports the receipt as fully received.
+    receipt_status = fields.Selection(
+        related='order_id.receipt_status',
+        string='Receipt Status',
+    )
     price_unit_tax_included = fields.Float(
         string='Unit Price Tax Included',
         min_display_digits='Product Price',
