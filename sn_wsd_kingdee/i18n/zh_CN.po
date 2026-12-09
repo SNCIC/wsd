@@ -4977,3 +4977,9 @@ msgstr "作废"
 #: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
 msgid "Voided in Kingdee."
 msgstr "已在金蝶作废。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "Closed in Kingdee: the account refuses to void or delete a document bound to an approval workflow (%(error)s)."
+msgstr "已在金蝶整单关闭：该单据已关联审批工作流，金蝶拒绝通过接口作废或删除（%(error)s）。"

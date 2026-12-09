@@ -212,8 +212,14 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         status is written to. A model bound to several Kingdee objects declares its
         own set per object in ``_kingdee_form_fields``; anything else gets the
         ``kingdee_*`` fields every synchronized record already carries.
+
+        The object is read from the attribute and not through ``_kingdee_form()``:
+        a document resolves its object from the mapping row of the *record*, so it
+        overrides that hook as an instance method, and asking a class for it raises.
+        A document then falls back to the ``kingdee_*`` fields, which are exactly
+        the ones it carries.
         """
-        form = cls._kingdee_form(form_id)
+        form = form_id or cls._kingdee_form_id
         return (cls._kingdee_form_fields.get(form) or {}).get(
             key, cls.KINGDEE_DEFAULT_FIELDS[key])
 

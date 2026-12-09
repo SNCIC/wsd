@@ -214,6 +214,13 @@ Audit 的会话用户写入，BOS 插件就绪后用它回填。
 Odoo 的取消随事务回滚 —— 宁可取消不了，也不要一边取消一边已审核。确实要先取消 Odoo 的用
 `with_context(sn_kingdee_skip_cancel=True)`（仅限脚本）。
 
+**工作流单据只能关闭，不能反审核/删除**（P00331 实测，2026-12-09）：本账套的已审核单据关联了审批
+工作流，`UnAudit` 报「已关联工作流实例，不支持通过WebAPI接口进行传统审批」，`Delete` 报「只能删除
+暂存或创建或重新审核状态的数据」——与 `docs/基础资料同步清单.md` 第 11/12 条对价目表的结论一致。
+因此 `cancel` / `delete` 被金蝶以工作流理由拒绝时，`_kingdee_void_document()` **降级为 `BillClose`
+整单关闭**（业务操作，工作流不拦），并把降级原因写进 `kingdee_sync_message`，不再阻断 Odoo 的取消；
+真正删除仍要财务在金蝶客户端做：反审核（必要时先撤销工作流）→ 删除。
+
 反向动作：取消后「设为草稿」走 `_kingdee_reopen_document()`，按金蝶现状 `Uncancel`（反作废）→
 `BillUnClose`（整单反关闭）→ `UnAudit`，把金蝶单退回可编辑状态并置 `not_synced`，下次确认重新 `Save`；
 金蝶拒绝反作废时同样抛错，Odoo 保持取消，让用户新建单据。

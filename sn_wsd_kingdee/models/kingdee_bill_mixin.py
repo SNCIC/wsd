@@ -80,6 +80,15 @@ PUSHED_STATES = ("saved", "submitted", "audited")
 # configures it: void it, delete it, or close the whole document.
 CANCEL_ACTIONS = ("cancel", "delete", "close")
 
+# Refusal of the account that means "this document cannot be reversed through the
+# API": an audited document bound to an approval workflow is refused an un-audit
+# ("attached to a workflow instance") and a delete ("only a draft, a created or a
+# re-audited document can be deleted"), measured on P00331 and on the price lists.
+# Closing is a business operation, which a workflow does not block, so a
+# cancellation falls back to it instead of failing. The token is the account's own
+# wording, which the SDK does not give a machine readable code for.
+WORKFLOW_ERRORS = ("工作流", "workflow instance")
+
 
 class SnWsdKingdeeBillMixin(models.AbstractModel):
     """A document pushed to Kingdee: identity, lifecycle, verification, retry."""
@@ -171,6 +180,19 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         """Kingdee object of this document (the mapping row decides)."""
         if form_id:
             return form_id
+        return self._kingdee_bill_map().form_id
+
+    def _kingdee_active_form(self):
+        """Object a call of this document targets: the mapping row of its kind.
+
+        A document binds no object on the model (several kinds share the same Odoo
+        model), so the object is read from the record instead of a class attribute.
+        Every caller (status, unlink, visibility) then works on a record that was
+        pushed, which always has a mapping row.
+        """
+        form = super()._kingdee_active_form()
+        if form or not self:
+            return form
         return self._kingdee_bill_map().form_id
 
     # ------------------------------------------------------------------
@@ -736,18 +758,36 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             return False
         action = self._kingdee_bill_cancel_action()
         status = state.get("status") or ""
-        if action == "delete":
-            self._kingdee_unsubmit(client, map_row, number, status)
-            client.bill_action("Delete", map_row.form_id, numbers=[number], res_record=self)
-            message = _("Deleted in Kingdee.")
-        elif action == "close":
+        try:
+            if action == "delete":
+                self._kingdee_unsubmit(client, map_row, number, status)
+                client.bill_action("Delete", map_row.form_id, numbers=[number], res_record=self)
+                message = _("Deleted in Kingdee.")
+            elif action == "close":
+                client.bill_action("BillClose", map_row.form_id, numbers=[number], res_record=self)
+                message = _("Closed in Kingdee.")
+            else:
+                self._kingdee_void_bill(client, map_row, number, status)
+                message = _("Voided in Kingdee.")
+        except UserError as error:
+            if status not in ("B", "C") or not self._kingdee_is_workflow_refusal(error):
+                raise
+            # The account holds the document audited inside an approval workflow:
+            # it will neither reverse it nor delete it through the API. Closing it
+            # is the strongest state the API can reach, and it is reversible.
             client.bill_action("BillClose", map_row.form_id, numbers=[number], res_record=self)
-            message = _("Closed in Kingdee.")
-        else:
-            self._kingdee_void_bill(client, map_row, number, status)
-            message = _("Voided in Kingdee.")
+            message = _(
+                "Closed in Kingdee: the account refuses to void or delete a document "
+                "bound to an approval workflow (%(error)s).",
+            ) % {"error": error}
         self._kingdee_mark_cancelled(number, message)
         return True
+
+    @staticmethod
+    def _kingdee_is_workflow_refusal(error):
+        """Whether the account refused a reversal because of an approval workflow."""
+        text = str(error)
+        return any(token in text for token in WORKFLOW_ERRORS)
 
     def _kingdee_unsubmit(self, client, map_row, number, status):
         """Un-audit a submitted or an audited document (what Delete requires)."""
@@ -771,11 +811,12 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
 
     def _kingdee_mark_cancelled(self, number, message):
         """Record that the copy of the document is settled on the account side."""
+        form = self._kingdee_active_form()
         self.write({
-            "kingdee_number": number or self.kingdee_number,
-            "kingdee_sync_state": "cancelled",
-            "kingdee_last_sync_at": fields.Datetime.now(),
-            "kingdee_sync_message": message,
+            self._kingdee_field("number", form): number or self.kingdee_number,
+            self._kingdee_field("state", form): "cancelled",
+            self._kingdee_field("last_sync", form): fields.Datetime.now(),
+            self._kingdee_field("message", form): message,
             "kingdee_push_attempts": 0,
             "kingdee_next_retry_at": False,
         })
@@ -800,11 +841,12 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             return False
         map_row = self._kingdee_bill_map()
         state = client.bill_state(map_row.form_id, number)
+        form = self._kingdee_active_form()
         if not state:
             # Deleted (or never pushed): the next confirmation creates it again.
             self.write({
-                "kingdee_sync_state": "not_synced",
-                "kingdee_sync_message": _(
+                self._kingdee_field("state", form): "not_synced",
+                self._kingdee_field("message", form): _(
                     "Kingdee does not hold the document any more: it is sent again "
                     "when the document is confirmed."),
             })
@@ -822,9 +864,9 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
                 "Kingdee cannot reopen %(number)s: %(error)s",
             ) % {"number": number, "error": error}) from error
         self.write({
-            "kingdee_sync_state": "not_synced",
-            "kingdee_last_sync_at": fields.Datetime.now(),
-            "kingdee_sync_message": _(
+            self._kingdee_field("state", form): "not_synced",
+            self._kingdee_field("last_sync", form): fields.Datetime.now(),
+            self._kingdee_field("message", form): _(
                 "Reopened in Kingdee: the document is sent again on confirmation."),
         })
         return True
