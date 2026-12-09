@@ -177,10 +177,13 @@ class SnPurchasePriceAdjust(models.Model):
                 "FNumber": (line.product_tmpl_id.kingdee_number or "").strip()},
             "FUnitID": {"FNumber": (line.product_uom_id.kingdee_number or "").strip()},
             "FAdjustType": line.adjust_type,
-            "FBeforePrice": line.before_price,
-            "FAfterPrice": line.after_price,
-            "FBeforeTaxPrice": line.before_tax_price,
-            "FAfterTaxPrice": line.after_tax_price,
+            # The line shows the tax included price (the taxes of this database are
+            # included in the price); the account keeps the tax excluded one beside
+            # it, in its own fields.
+            "FBeforePrice": line.before_tax_price,
+            "FAfterPrice": line.after_tax_price,
+            "FBeforeTaxPrice": line.before_price,
+            "FAfterTaxPrice": line.after_price,
             "FBeforeTaxRate": line.before_tax_rate,
             "FAfterTaxRate": line.after_tax_rate,
             "FEffectiveDate": fields.Date.to_string(line.date_start),
@@ -394,11 +397,11 @@ class SnPurchasePriceAdjustLine(models.Model):
         help="Unit price the price list holds after the change (FAfterPrice).",
     )
     before_tax_price = fields.Float(
-        string="Tax Included Before", digits="Product Price", readonly=True,
+        string="Price Without Tax Before", digits="Product Price", readonly=True,
         help="Tax included price before the change (FBeforeTaxPrice).",
     )
     after_tax_price = fields.Float(
-        string="Tax Included After", digits="Product Price",
+        string="Price Without Tax After", digits="Product Price",
         help="Tax included price after the change (FAfterTaxPrice).",
     )
     before_tax_rate = fields.Float(
@@ -440,28 +443,30 @@ class SnPurchasePriceAdjustLine(models.Model):
 
     @api.onchange("after_price")
     def _onchange_after_price(self):
-        """Fill the tax included price from the price, not the other way round.
+        """Fill the tax excluded price from the price the buyer types.
 
-        The price is what the buyer types; the tax included figure follows it at the
-        rate of the line, the way the account stores both (``FTaxPrice`` is
-        ``FPrice`` plus ``FTaxRate``).
+        The price of the line is the tax included one, the way this database prices
+        its purchases (Settings > Taxes > Price = tax included); the tax excluded
+        figure follows it at the rate of the line, which is the pair the account
+        stores (``FTaxPrice`` and ``FPrice``).
         """
         for line in self:
-            line.after_tax_price = round(line.after_price * line._tax_factor(), 6)
+            factor = line._tax_factor() or 1.0
+            line.after_tax_price = round(line.after_price / factor, 6)
 
     @api.onchange("after_tax_price")
     def _onchange_after_tax_price(self):
-        """Fill the price back from a tax included figure the buyer typed."""
+        """Fill the price back from a tax excluded figure the buyer typed."""
         for line in self:
-            factor = line._tax_factor()
-            if factor:
-                line.after_price = round(line.after_tax_price / factor, 6)
+            line.after_price = round(
+                line.after_tax_price * (line._tax_factor() or 1.0), 6)
 
     @api.onchange("after_tax_rate")
     def _onchange_after_tax_rate(self):
-        """A new rate moves the tax included price, the price staying the base."""
+        """A new rate moves the tax excluded price, the price staying the base."""
         for line in self:
-            line.after_tax_price = round(line.after_price * line._tax_factor(), 6)
+            factor = line._tax_factor() or 1.0
+            line.after_tax_price = round(line.after_price / factor, 6)
 
     @api.onchange("price_entry_id")
     def _onchange_price_entry(self):
@@ -475,12 +480,13 @@ class SnPurchasePriceAdjustLine(models.Model):
             if not entry:
                 continue
             line.before_price = entry.price
-            line.before_tax_price = entry.sn_tax_price
+            line.before_tax_price = entry.sn_price_exclude_tax or round(
+                entry.price / (line._tax_factor() or 1.0), 6)
             line.before_tax_rate = entry.sn_tax_rate
             line.after_price = entry.price
             line.after_tax_rate = entry.sn_tax_rate
-            line.after_tax_price = entry.sn_tax_price or round(
-                entry.price * line._tax_factor(), 6)
+            line.after_tax_price = entry.sn_price_exclude_tax or round(
+                entry.price / (line._tax_factor() or 1.0), 6)
             # The change takes effect today by default: an added price opens a
             # version from today and closes the one it supersedes the same day, so
             # the history of the list stays readable. A version that already ended
@@ -506,8 +512,11 @@ class SnPurchasePriceAdjustLine(models.Model):
         """Values a new or updated price version carries."""
         self.ensure_one()
         values = {
+            # The price of a row is the tax included one (see the taxes of this
+            # database); the tax excluded figure sits beside it.
             "price": self.after_price,
-            "sn_tax_price": self.after_tax_price,
+            "sn_tax_price": self.after_price,
+            "sn_price_exclude_tax": self.after_tax_price,
             "sn_tax_rate": self.after_tax_rate,
             "date_start": self.date_start,
             "date_end": self.date_end or False,

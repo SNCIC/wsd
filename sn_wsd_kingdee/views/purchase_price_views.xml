@@ -99,7 +99,7 @@
                                         <field name="min_qty"/>
                                         <field name="sn_to_qty" optional="hide"/>
                                         <field name="price"/>
-                                        <field name="sn_tax_price"/>
+                                        <field name="sn_price_exclude_tax"/>
                                         <field name="sn_tax_rate"/>
                                         <field name="date_start"/>
                                         <field name="date_end"/>
@@ -174,7 +174,7 @@
                     <field name="product_uom_id" groups="uom.group_uom"/>
                     <field name="min_qty"/>
                     <field name="price"/>
-                    <field name="sn_tax_price"/>
+                    <field name="sn_price_exclude_tax"/>
                     <field name="sn_tax_rate"/>
                     <field name="date_start"/>
                     <field name="date_end"/>

@@ -48,7 +48,8 @@ class TestPurchasePrices(TransactionCase):
                 "product_tmpl_id": cls.product.id,
                 "product_uom_id": cls.uom.id,
                 "price": 10.0,
-                "sn_tax_price": 11.3,
+                "sn_tax_price": 10.0,
+                "sn_price_exclude_tax": 8.849558,
                 "sn_tax_rate": 13.0,
                 "date_start": "2026-01-01",
                 "date_end": "2100-01-01",
@@ -89,7 +90,7 @@ class TestPurchasePrices(TransactionCase):
                 "price_entry_id": self.price_list.line_ids[:1].id,
                 "adjust_type": adjust_type,
                 "after_price": after_price,
-                "after_tax_price": after_price * 1.13,
+                "after_tax_price": round(after_price / 1.13, 6),
                 "after_tax_rate": 13.0,
                 "date_start": date_start,
             })],
@@ -112,8 +113,8 @@ class TestPurchasePrices(TransactionCase):
         entry = entries[0]
         self.assertEqual(entry["FMaterialId"], {"FNumber": "ZZ-TEST-MAT"})
         self.assertEqual(entry["FUnitID"], {"FNumber": "001"})
-        self.assertAlmostEqual(entry["FPrice"], 10.0)
-        self.assertAlmostEqual(entry["FTaxPrice"], 11.3)
+        self.assertAlmostEqual(entry["FPrice"], 8.849558)
+        self.assertAlmostEqual(entry["FTaxPrice"], 10.0)
         self.assertAlmostEqual(entry["FTaxRate"], 13.0)
         self.assertEqual(entry["FEntryEffectiveDate"], "2026-01-01")
         self.assertEqual(entry["FEntryExpiryDate"], "2100-01-01")
@@ -166,8 +167,8 @@ class TestPurchasePrices(TransactionCase):
         """Both bounds are mandatory there, and a zero counts as "not filled"."""
         payload = self.price_list._kingdee_payload(self.env["sn.wsd.kingdee.client"])
         entry = payload["FPriceListEntry"][0]
-        self.assertAlmostEqual(entry["FUpPrice"], 11.3)
-        self.assertAlmostEqual(entry["FDownPrice"], round(11.3 * 0.81, 6))
+        self.assertAlmostEqual(entry["FUpPrice"], 10.0)
+        self.assertAlmostEqual(entry["FDownPrice"], round(10.0 * 0.81, 6))
         # A band the user fills in wins over the default.
         self.price_list.line_ids.write({"sn_up_price": 12.0, "sn_down_price": 9.0})
         entry = self.price_list._kingdee_payload(
@@ -191,7 +192,8 @@ class TestPurchasePrices(TransactionCase):
         self.assertEqual(entry["FPriceListId"],
                          {"FNumber": self.price_list.kingdee_number})
         self.assertEqual(entry["FAdjustType"], "A")
-        self.assertAlmostEqual(entry["FAfterPrice"], 12.0)
+        self.assertAlmostEqual(entry["FAfterPrice"], round(12.0 / 1.13, 6))
+        self.assertAlmostEqual(entry["FAfterTaxPrice"], 12.0)
         self.assertEqual(entry["FEffectiveDate"], "2026-06-01")
 
     def test_price_list_refuses_an_entry_without_a_kingdee_unit(self):
@@ -250,7 +252,7 @@ class TestPurchasePrices(TransactionCase):
         self.assertEqual(line.product_tmpl_id, self.product)
         self.assertEqual(line.product_uom_id, self.uom)
         self.assertAlmostEqual(line.before_price, 10.0)
-        self.assertAlmostEqual(line.before_tax_price, 11.3)
+        self.assertAlmostEqual(line.before_tax_price, 8.849558)
         self.assertAlmostEqual(line.after_price, 10.0)
         self.assertEqual(line.date_start, fields.Date.context_today(line))
         self.assertEqual(line.date_end, fields.Date.to_date("2100-01-01"))
@@ -260,12 +262,12 @@ class TestPurchasePrices(TransactionCase):
         line = self.env["sn.purchase.price.adjust.line"].new({
             "price_entry_id": self.price_list.line_ids.id})
         line._onchange_price_entry()
-        line.after_price = 100.0
+        line.after_price = 113.0
         line._onchange_after_price()
-        self.assertAlmostEqual(line.after_tax_price, 113.0)
-        line.after_tax_price = 226.0
+        self.assertAlmostEqual(line.after_tax_price, 100.0)
+        line.after_tax_price = 200.0
         line._onchange_after_tax_price()
-        self.assertAlmostEqual(line.after_price, 200.0)
+        self.assertAlmostEqual(line.after_price, 226.0)
         line.after_tax_rate = 0.0
         line.after_price = 50.0
         line._onchange_after_tax_rate()
@@ -412,7 +414,7 @@ class TestPurchasePrices(TransactionCase):
         imported = self.env["sn.purchase.price.list"].search(
             [("kingdee_number", "=", "ZZ-TEST-PL")], limit=1)
         self.assertIn(manual, imported.line_ids)
-        self.assertAlmostEqual(manual.price, 148.5)
+        self.assertAlmostEqual(manual.price, 167.805)
         self.assertEqual(len(imported.line_ids), 2)
 
     def test_import_is_idempotent(self):

@@ -69,8 +69,16 @@ class ProductSupplierinfo(models.Model):
     sn_tax_price = fields.Float(
         string="Tax Included Price",
         digits="Product Price",
-        help="Unit price with its tax, as the account keeps it (FTaxPrice). The "
-             "price Odoo reads stays the tax excluded one.",
+        help="Unit price with its tax, as the account keeps it (FTaxPrice). It is the "
+             "same figure as the price, because the taxes of this database are "
+             "included in the price.",
+    )
+    sn_price_exclude_tax = fields.Float(
+        string="Price Without Tax",
+        digits="Product Price",
+        help="Unit price without its tax, as the account keeps it (FPrice). Kept "
+             "beside the price, which holds the tax included figure the purchase "
+             "flow reads.",
     )
     sn_tax_rate = fields.Float(
         string="Tax Rate (%)",

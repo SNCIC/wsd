@@ -253,7 +253,7 @@ class SnPurchasePriceList(models.Model):
         that rule, the others widen the ceiling by 5 % or lift the floor to 95 %.
         Both values stay editable on the entry, so a tighter band is one field away.
         """
-        base = line.sn_tax_price or line.price
+        base = line.price or line.sn_tax_price
         up_price = line.sn_up_price or base
         down_price = line.sn_down_price or round(base * 0.81, 6)
         return up_price, down_price
@@ -270,8 +270,8 @@ class SnPurchasePriceList(models.Model):
         entry = {
             "FMaterialId": {"FNumber": product_number},
             "FUnitID": {"FNumber": (line.product_uom_id.kingdee_number or "").strip()},
-            "FPrice": line.price,
-            "FTaxPrice": line.sn_tax_price,
+            "FPrice": line.sn_price_exclude_tax,
+            "FTaxPrice": line.price,
             "FTaxRate": line.sn_tax_rate,
             "FUpPrice": up_price,
             "FDownPrice": down_price,
@@ -409,9 +409,15 @@ class SnPurchasePriceList(models.Model):
             "product_tmpl_id": product.id,
             "product_uom_id": (unit or product.uom_id).id,
             "min_qty": self._kingdee_float(data.get("FFROMQTY")),
-            "price": self._kingdee_float(data.get("FPrice")),
-            "sn_to_qty": self._kingdee_float(data.get("FToQty")),
+            # The taxes of this database are included in the price (Settings >
+            # Taxes > Price = tax included), so the price of the row is the tax
+            # included figure and the tax excluded one sits beside it. Writing the
+            # tax excluded price here made every request for quotation pay 13 % too
+            # much.
+            "price": self._kingdee_float(data.get("FTaxPrice")),
             "sn_tax_price": self._kingdee_float(data.get("FTaxPrice")),
+            "sn_price_exclude_tax": self._kingdee_float(data.get("FPrice")),
+            "sn_to_qty": self._kingdee_float(data.get("FToQty")),
             "sn_tax_rate": self._kingdee_float(data.get("FTaxRate")),
             "sn_up_price": self._kingdee_float(data.get("FUpPrice")),
             "sn_down_price": self._kingdee_float(data.get("FDownPrice")),

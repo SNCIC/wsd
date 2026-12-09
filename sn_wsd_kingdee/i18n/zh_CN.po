@@ -3129,6 +3129,21 @@ msgid "Price Type"
 msgstr "价格类型"
 
 #. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_supplierinfo__sn_price_exclude_tax
+msgid "Price Without Tax"
+msgstr "不含税单价"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__after_tax_price
+msgid "Price Without Tax After"
+msgstr "调后不含税单价"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__before_tax_price
+msgid "Price Without Tax Before"
+msgstr "调前不含税单价"
+
+#. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__price_list_id
 msgid "Price list the price belongs to (FPriceListId), taken from the vendor price."
 msgstr ""
@@ -3975,16 +3990,6 @@ msgid "Target"
 msgstr "目标"
 
 #. module: sn_wsd_kingdee
-#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__after_tax_price
-msgid "Tax Included After"
-msgstr "调后含税单价"
-
-#. module: sn_wsd_kingdee
-#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__before_tax_price
-msgid "Tax Included Before"
-msgstr "调前含税单价"
-
-#. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_supplierinfo__sn_tax_price
 msgid "Tax Included Price"
 msgstr "含税单价"
@@ -4387,8 +4392,13 @@ msgstr "调价前价目表持有的单价（FBeforePrice）。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_product_supplierinfo__sn_tax_price
-msgid "Unit price with its tax, as the account keeps it (FTaxPrice). The price Odoo reads stays the tax excluded one."
-msgstr "金蝶保存的含税单价（FTaxPrice）。Odoo 取价仍使用不含税单价。"
+msgid "Unit price with its tax, as the account keeps it (FTaxPrice). It is the same figure as the price, because the taxes of this database are included in the price."
+msgstr ""
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_supplierinfo__sn_price_exclude_tax
+msgid "Unit price without its tax, as the account keeps it (FPrice). Kept beside the price, which holds the tax included figure the purchase flow reads."
+msgstr "不含税单价（金蝶 FPrice）。与单价并列保存：单价存的是采购流程读取的含税价。"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
