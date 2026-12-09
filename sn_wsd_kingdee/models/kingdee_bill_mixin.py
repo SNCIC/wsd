@@ -852,13 +852,17 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             })
             return False
         try:
+            # The un-audit comes first on purpose: it is the step the account
+            # refuses on a document bound to an approval workflow, and it must fail
+            # before an un-void or an un-close has changed the account, otherwise a
+            # refused reopen would leave the copy half reopened.
+            self._kingdee_unsubmit(client, map_row, number, state.get("status") or "")
             if state.get("cancelled"):
                 client.bill_action(
                     "Uncancel", map_row.form_id, numbers=[number], res_record=self)
             if state.get("closed"):
                 client.bill_action(
                     "BillUnClose", map_row.form_id, numbers=[number], res_record=self)
-            self._kingdee_unsubmit(client, map_row, number, state.get("status") or "")
         except UserError as error:
             raise UserError(_(
                 "Kingdee cannot reopen %(number)s: %(error)s",
