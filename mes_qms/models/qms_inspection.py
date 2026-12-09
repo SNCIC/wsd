@@ -109,13 +109,6 @@ class QmsInspection(models.Model):
         string='Work Report',
         index='btree_not_null',
     )
-    package_ids = fields.Many2many(
-        'mes.package',
-        'qms_inspection_package_rel',
-        'inspection_id',
-        'package_id',
-        string='Inspected Packages',
-    )
     total_qty = fields.Float(string='Lot / Batch Qty', default=1.0, required=True)
     sample_letter = fields.Char(string='AQL Code Letter')
     sample_qty = fields.Integer(string='Sample Qty', default=1, required=True)
@@ -328,41 +321,9 @@ class QmsInspection(models.Model):
                         'fai_inspection_id': self.id,
                     })
 
-        elif self.stage == 'fqc':
-            for pkg in self.package_ids:
-                mode = pkg._get_effective_fg_qc_mode(partner=self.partner_id)
-                if self.result == 'pass':
-                    if mode == 'both':
-                        pkg.write({
-                            'fqc_passed': True,
-                            'qc_state': 'pending_oqc',
-                        })
-                    else:
-                        pkg.write({
-                            'fqc_passed': True,
-                            'qc_state': 'passed',
-                        })
-                else:
-                    pkg.write({
-                        'fqc_passed': False,
-                        'qc_state': 'failed',
-                    })
-
         elif self.stage == 'oqc':
-            if self.result == 'pass':
-                self.package_ids.write({
-                    'oqc_passed': True,
-                    'qc_state': 'passed',
-                })
-                if self.picking_id:
-                    self.picking_id.qms_oqc_state = 'passed'
-            else:
-                self.package_ids.write({
-                    'oqc_passed': False,
-                    'qc_state': 'failed',
-                })
-                if self.picking_id:
-                    self.picking_id.qms_oqc_state = 'failed'
+            if self.picking_id:
+                self.picking_id.qms_oqc_state = 'passed' if self.result == 'pass' else 'failed'
 
     def _create_ncr_on_fail(self):
         """Auto-create MRB NCR record when an inspection fails."""
@@ -379,7 +340,6 @@ class QmsInspection(models.Model):
             'picking_id': self.picking_id.id if self.picking_id else False,
             'mo_id': self.mo_id.id if self.mo_id else False,
             'workcenter_id': self.workcenter_id.id if self.workcenter_id else False,
-            'package_ids': [fields.Command.set(self.package_ids.ids)],
             'defect_qty': defect_qty,
             'company_id': self.company_id.id,
         })
@@ -498,7 +458,7 @@ class QmsInspectionLine(models.Model):
         if self.auto_validator != 'verify_3codes':
             return None
         insp = self.inspection_id
-        units = insp.package_ids.mapped('unit_ids') | insp.unit_ids
+        units = insp.unit_ids
         if not units:
             return ('fail', 1, _('No units found to verify 3-code binding.'))
         bad_units = units.filtered(lambda u: not u.sn or not u.external_sn or not u.package_id)
