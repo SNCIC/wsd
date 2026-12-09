@@ -149,6 +149,21 @@ msgid "%(number)s: %(message)s"
 msgstr "%(number)s：%(message)s"
 
 #. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
+msgid "%(route)s is bound to %(count)s materials: a route created in Kingdee is built for one material, or for none of them when it is generic."
+msgstr "%(route)s 绑定了 %(count)s 个物料：在金蝶新建的工艺路线只能按一个物料建立，通用路线则不绑物料。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
+msgid "%(route)s is bound to %(product)s, which has no material code: the account cannot identify the material."
+msgstr "%(route)s 绑定的 %(product)s 没有物料编码，金蝶无法确认物料。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
+msgid "%(route)s is not built for one material in Kingdee: bind one product, or create the route as a generic one in the account."
+msgstr "%(route)s 在金蝶不是按单一物料建立的：请绑定一个产品，或在金蝶把它建成通用路线。"
+
+#. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
 msgid "%(vendor)s has no Kingdee number: synchronize the supplier before pushing its price list."
 msgstr "%(vendor)s 没有金蝶编码：请先同步供应商，再推送其价目表。"
@@ -4569,10 +4584,20 @@ msgid "Workshops"
 msgstr "车间"
 
 #. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
+msgid "a material route needs exactly one product"
+msgstr "物料路线需要且只需要一个产品"
+
+#. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/kingdee_client.py:0
 msgid "a required parameter is empty"
 msgstr "必录参数为空"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
+msgid "a route bound to several materials cannot be created in Kingdee: bind at most one"
+msgstr "绑定了多个物料的路线不能在金蝶新建：最多绑定一个"
 
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/process_route.py:0
@@ -4804,6 +4829,11 @@ msgstr ""
 #: code:addons/sn_wsd_kingdee/models/process_route.py:0
 msgid "the material is not manufactured: the account builds no route for a purchased item"
 msgstr "该物料不是自制/委外物料：金蝶不为外购件建工艺路线"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
+msgid "the product %s has no material code"
+msgstr "产品 %s 没有物料编码"
 
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/process_route.py:0

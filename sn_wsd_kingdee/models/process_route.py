@@ -254,17 +254,37 @@ class MesRoute(models.Model):
         if not self.node_ids:
             raise UserError(_(
                 "The route has no operation: the account refuses an empty route."))
-        if len(self.product_ids) > 1:
-            raise UserError(_(
-                "%s is built for several materials: the account keeps one route "
-                "per material.", self.display_name))
+
+    def _kingdee_process_type(self, header=None):
+        """Process type of the account route: ``M`` material, ``G`` group, ``C`` generic.
+
+        The account types a route by what it is built for: a material
+        (``FMATERIALID``), a material group (``FMaterialGroupId``) or a generic
+        operation set (通用工序集, no material at all). The type of a bill the
+        account already holds is kept: a generic route is never turned into a
+        material route by a push. A route created from here is a material route
+        when it is bound to exactly one product and a generic one otherwise.
+        """
+        self.ensure_one()
+        existing = ((header or {}).get("FProcessType") or "").strip()
+        if existing:
+            return existing
+        return "M" if len(self.product_ids) == 1 else "C"
 
     def _kingdee_payload(self, client, number=None, header=None):
-        """Save payload of the route (the account route of its material).
+        """Save payload of the route.
 
-        The account keeps one route per material and the MES route is bound to
-        the material it is built for: the material of the payload is the one the
-        account already holds for the number, else the one product bound here.
+        The account keeps one route per material, and also generic routes that
+        bind no material (``FProcessType`` ``C`` 通用工序集 and ``G`` material
+        group). The identity of a route (its type and its material) belongs to
+        the account and is never rewritten here:
+
+        * a bill the account already holds keeps its type and its material,
+          which is what lets a generic route be saved back unchanged;
+        * a bill it does not hold yet is built for the one product bound here
+          (``M``), or as a generic operation set when no product is bound
+          (``C``). Several products cannot be turned into one account route and
+          are refused.
 
         The effective window is the one maintained on the route
         (``date_start``/``date_end``). An empty date keeps the window the account
@@ -278,15 +298,28 @@ class MesRoute(models.Model):
                 "%s has no Kingdee route number: the import did not link it.",
                 self.display_name))
         header = self._kingdee_route_header(client, number) if header is None else (header or {})
+        process_type = self._kingdee_process_type(header)
         material = (header.get("FMATERIALID.FNumber") or "").strip()
-        if not material:
-            products = self.product_ids
+        products = self.product_ids
+        if not header and not material and len(products) > 1:
+            raise UserError(_(
+                "%(route)s is bound to %(count)s materials: a route created in "
+                "Kingdee is built for one material, or for none of them when it is "
+                "generic.") % {
+                    "route": self.display_name, "count": len(products)})
+        if process_type == "M" and not material:
             if len(products) != 1:
                 raise UserError(_(
-                    "%s is not built for one material in Kingdee and binds %s "
-                    "product(s): the account needs exactly one to create the route.",
-                    self.display_name, len(products)))
+                    "%(route)s is not built for one material in Kingdee: bind one "
+                    "product, or create the route as a generic one in the "
+                    "account.") % {"route": self.display_name})
             material = (products[0].default_code or "").strip()
+            if not material:
+                raise UserError(_(
+                    "%(route)s is bound to %(product)s, which has no material "
+                    "code: the account cannot identify the material.") % {
+                        "route": self.display_name,
+                        "product": products[0].display_name})
         unit = ((header.get("FUnitID.FNumber") or "").strip()
                 or client.get_setting("unit_number"))
         entries = self._kingdee_route_entries(client, number)
@@ -300,7 +333,7 @@ class MesRoute(models.Model):
             "FUseOrgId": {"FNumber": client.get_default_org("use")},
             "FNumber": number,
             "FName": (self.name or number).strip(),
-            "FProcessType": (header.get("FProcessType") or "M").strip(),
+            "FProcessType": process_type,
             "FUnitID": {"FNumber": unit},
             "FProduceType": "C",
             "FAutoInStore": "C",
@@ -682,6 +715,41 @@ class MesRoute(models.Model):
                 return False
         return True
 
+    def _kingdee_save_number(self, client):
+        """Number the route in the account, allocating one when it carries none.
+
+        A route created here carries an ``RT`` number of its company's series, but
+        a code typed by hand (``SMT01``) is not a number of the account. A push
+        over such a route takes the account route of its material when there is
+        one, otherwise the next ``RT`` number, exactly the way the console push
+        allocates one; the code then mirrors the number, as the import does.
+        """
+        self.ensure_one()
+        number = self._kingdee_number()
+        if not number or re.match(r"^RT\d+$", number):
+            return number
+        if self._kingdee_route_header(client, number):
+            return number
+        products = self.product_ids
+        material = ((products[0].default_code or "").strip()
+                    if len(products) == 1 else "")
+        allocated = (self._kingdee_account_route_number(client, material)
+                     if material else "")
+        if not allocated:
+            highest = self._kingdee_max_route_number(client)
+            while True:
+                highest += 1
+                allocated = "RT%06d" % highest
+                taken = self.with_context(active_test=False).search_count([
+                    ("code", "=", allocated),
+                    ("company_id", "=", self.company_id.id),
+                    ("id", "!=", self.id),
+                ])
+                if not taken:
+                    break
+        self.with_context(sn_kingdee_syncing=True).write({"code": allocated})
+        return allocated
+
     def _kingdee_save_record(self):
         """Save this version to the account, un-auditing it only when needed.
 
@@ -699,8 +767,8 @@ class MesRoute(models.Model):
           never leaves an audited route un-audited.
         """
         client = self.env[CLIENT_MODEL]
-        number = self._kingdee_number()
-        header = self._kingdee_route_header(client)
+        number = self._kingdee_save_number(client)
+        header = self._kingdee_route_header(client, number) if number else {}
         entries = self._kingdee_route_entries(client, number) if header else []
         if header and self._kingdee_route_matches(entries):
             self._kingdee_mark_done(
@@ -925,7 +993,10 @@ class MesRoute(models.Model):
                 with self.env.cr.savepoint():
                     from_code = bool(re.match(
                         r"^RT\d+$", (route.code or "").strip()))
-                    number = route.code.strip() if from_code else ""
+                    # The code *is* the account number: a route imported from the
+                    # account carries it, whether or not it is an RT number, and a
+                    # push updates that bill instead of creating a second one.
+                    number = (route.code or "").strip()
                     if not number:
                         number = (route.kingdee_number or "").strip()
                     header = route._kingdee_route_header(client, number) if number else {}
@@ -950,17 +1021,29 @@ class MesRoute(models.Model):
                             "the route is audited in the account: un-audit it in "
                             "Kingdee before pushing")))
                         continue
+                    process_type = route._kingdee_process_type(header)
                     material = (header.get("FMATERIALID.FNumber") or "").strip()
-                    if not material:
-                        products = route.product_ids
+                    products = route.product_ids
+                    if not header and not material and len(products) > 1:
+                        skipped += 1
+                        errors.append("%s: %s" % (route.code, _(
+                            "a route bound to several materials cannot be created "
+                            "in Kingdee: bind at most one")))
+                        continue
+                    if process_type == "M" and not material:
                         if len(products) != 1:
                             skipped += 1
                             errors.append("%s: %s" % (route.code, _(
-                                "a route that serves no or several materials must "
-                                "exist in Kingdee before it is pushed")))
+                                "a material route needs exactly one product")))
                             continue
                         material = (products[0].default_code or "").strip()
-                    if not header:
+                        if not material:
+                            skipped += 1
+                            errors.append("%s: %s" % (route.code, _(
+                                "the product %s has no material code")
+                                % products[0].display_name))
+                            continue
+                    if not header and material:
                         # The account has no route for it: create one, but only when
                         # the account builds the material (a purchased item carries
                         # no route).
@@ -977,15 +1060,25 @@ class MesRoute(models.Model):
                                 "the material is not manufactured: the account "
                                 "builds no route for a purchased item")))
                             continue
-                        if not from_code:
+                    if not header and not from_code and number:
+                        # A number the MES built itself: the account does not hold
+                        # it, so the route is created under the next RT number.
+                        number = ""
+                    if not header and not number:
+                        # A route the MES numbered itself: a material route takes
+                        # the account route of its material when there is one, and
+                        # both take the next RT number otherwise. A generic route
+                        # has no material to look the account up with, so it always
+                        # takes a new number.
+                        if material:
                             number = route._kingdee_account_route_number(
                                 client, material)
-                            if not number:
-                                if route.company_id.id not in next_number:
-                                    next_number[route.company_id.id] = (
-                                        route._kingdee_max_route_number(client))
-                                next_number[route.company_id.id] += 1
-                                number = "RT%06d" % next_number[route.company_id.id]
+                        if not number:
+                            if route.company_id.id not in next_number:
+                                next_number[route.company_id.id] = (
+                                    route._kingdee_max_route_number(client))
+                            next_number[route.company_id.id] += 1
+                            number = "RT%06d" % next_number[route.company_id.id]
                     payload = route._kingdee_payload(
                         client, number=number, header=header)
                     route._kingdee_ensure_operations(client)
@@ -994,16 +1087,18 @@ class MesRoute(models.Model):
                     # push leaves it submitted rather than as a draft nobody sees.
                     route._kingdee_route_submit(client, route, number)
                     if not header:
-                        # A new route only counts when the account kept the
-                        # material: a route the account filed without one is rolled
-                        # back here instead of being left as an orphan.
-                        saved = route._kingdee_route_header(client, number)
-                        if not (saved.get("FMATERIALID.FNumber") or "").strip():
-                            client.bill_action("Delete", ROUTE_FORM_ID,
-                                               numbers=[number], res_record=route)
-                            raise UserError(_(
-                                "the account saved %s without its material and the "
-                                "route was removed again") % number)
+                        # A new material route only counts when the account kept
+                        # its material: a bill the account filed without one is
+                        # rolled back here instead of being left as an orphan. A
+                        # generic route is expected to carry no material.
+                        if material:
+                            saved = route._kingdee_route_header(client, number)
+                            if not (saved.get("FMATERIALID.FNumber") or "").strip():
+                                client.bill_action("Delete", ROUTE_FORM_ID,
+                                                   numbers=[number], res_record=route)
+                                raise UserError(_(
+                                    "the account saved %s without its material and "
+                                    "the route was removed again") % number)
                         created += 1
                     if not from_code and number and route.code != number:
                         # The account allocated the number: the code of the route
