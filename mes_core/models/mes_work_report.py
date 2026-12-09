@@ -132,6 +132,36 @@ class MesWorkReport(models.Model):
         compute='_compute_pending_ng_pool',
         help='Remaining un-reworked NG quantity on this MO and process node.',
     )
+    mo_product_qty = fields.Float(
+        string='Total Qty',
+        related='mo_id.product_qty',
+        readonly=True,
+        digits='Product Unit',
+        help='Planned quantity of the reported manufacturing order.',
+    )
+    mo_qty_stocked = fields.Float(
+        string='Stocked-in Qty',
+        related='mo_id.qty_produced',
+        readonly=True,
+        digits='Product Unit',
+        help='Quantity of the reported order already posted to stock (ERP '
+             'completion basis: picked qty of the order finished moves).',
+    )
+    remaining_report_qty = fields.Float(
+        string='Remaining Reportable Qty',
+        compute='_compute_remaining_report_qty',
+        digits='Product Unit',
+        help='Order qty minus the good + scrap qty already confirmed on the '
+             'terminal batch report nodes of the order: the scope the ERP sync '
+             'posts to stock (capped at the order qty).',
+    )
+    qty_budget_applies = fields.Boolean(
+        string='Qty Budget Applies',
+        compute='_compute_qty_budget_applies',
+        help='True when this report sits on a terminal batch report node of '
+             'the order route: such reports post to ERP and consume the order '
+             'quantity budget.',
+    )
     downtime_minutes = fields.Float(
         string='Downtime (min)',
         compute='_compute_oee',
@@ -254,6 +284,49 @@ class MesWorkReport(models.Model):
             else:
                 rep.pending_ng_pool = 0.0
 
+    @api.depends('mo_id', 'mo_id.mes_route_id', 'node_id', 'node_id.track_mode')
+    def _compute_qty_budget_applies(self):
+        for rep in self:
+            route = rep.mo_id.mes_route_id
+            rep.qty_budget_applies = bool(
+                route
+                and rep.node_id.track_mode == 'batch_report'
+                and rep.node_id in route._get_terminal_nodes()
+            )
+
+    @api.depends('mo_id', 'mo_id.product_qty', 'mo_id.mes_route_id', 'node_id', 'state')
+    def _compute_remaining_report_qty(self):
+        for rep in self:
+            if rep.qty_budget_applies:
+                reported = self._get_terminal_reported_qty(rep.mo_id)
+                rep.remaining_report_qty = max(0.0, rep.mo_id.product_qty - reported)
+            else:
+                rep.remaining_report_qty = 0.0
+
+    @api.model
+    def _get_terminal_reported_qty(self, mo):
+        """Good + scrap qty already confirmed on the MO terminal batch report nodes.
+
+        Mirrors the ERP sync collection scope (mes.erp.sync.batch
+        action_collect_units / _cron_auto_sync_to_erp): only reports on
+        terminal nodes tracked as batch_report post to ERP, so only they
+        consume the order quantity budget. Upstream batch nodes report the
+        same physical pass again and must stay out of the total.
+        """
+        route = mo.mes_route_id
+        if not route:
+            return 0.0
+        terminal_batch_nodes = route._get_terminal_nodes().filtered(
+            lambda n: n.track_mode == 'batch_report')
+        if not terminal_batch_nodes:
+            return 0.0
+        confirmed = self.search([
+            ('mo_id', '=', mo.id),
+            ('node_id', 'in', terminal_batch_nodes.ids),
+            ('state', '=', 'confirmed'),
+        ])
+        return sum(confirmed.mapped('qty_good')) + sum(confirmed.mapped('qty_scrap'))
+
     @api.model
     def _get_pending_ng_qty(self, mo, node, exclude_report_id=False):
         """Compute remaining pending NG pool for an MO and node."""
@@ -354,6 +427,30 @@ class MesWorkReport(models.Model):
         if self.node_id and self.route_id and self.node_id.route_id != self.route_id:
             self.node_id = False
 
+    @api.onchange('qty_good', 'qty_ng', 'qty_scrap')
+    def _oncheck_qty_budget(self):
+        """Instant feedback while typing quantities: a report on a terminal
+        batch report node cannot push the confirmed good + scrap total past
+        the order quantity, otherwise the ERP sync would silently cap the
+        posted qty at the order quantity (min(product_qty, ...))."""
+        for rep in self:
+            if rep.state != 'draft' or rep.is_aggregated_from_pass or not rep.qty_budget_applies:
+                continue
+            plan = rep.mo_id.product_qty
+            reported = self._get_terminal_reported_qty(rep.mo_id)
+            total = rep.qty_good + rep.qty_scrap
+            if reported + total - plan > 1e-6:
+                raise UserError(_(
+                    'Good + scrap qty (%(total)s) exceeds the remaining reportable qty '
+                    'of order %(mo)s: total %(plan)s, already confirmed %(reported)s, '
+                    'remaining %(remaining)s.',
+                    total=total,
+                    mo=rep.mo_id.display_name,
+                    plan=plan,
+                    reported=reported,
+                    remaining=max(0.0, plan - reported),
+                ))
+
     @api.constrains('mo_id', 'node_id')
     def _check_node_belongs_to_mo_route(self):
         """One product, one route: the reported node must sit on the route of
@@ -372,6 +469,25 @@ class MesWorkReport(models.Model):
                     node=rep.node_id.display_name,
                     route=route.display_name,
                     mo=rep.mo_id.display_name,
+                ))
+
+    @api.constrains('qty_good', 'qty_scrap', 'state')
+    def _check_qty_budget(self):
+        """Same order quantity budget as action_confirm, enforced on every
+        write path (API calls, imports, direct edits of confirmed reports):
+        the confirmed good + scrap total of the terminal batch report nodes
+        may not exceed the order quantity."""
+        for rep in self:
+            if rep.state != 'confirmed' or rep.is_aggregated_from_pass or not rep.qty_budget_applies:
+                continue
+            reported = self._get_terminal_reported_qty(rep.mo_id)
+            if reported - rep.mo_id.product_qty > 1e-6:
+                raise ValidationError(_(
+                    'Confirmed good + scrap qty (%(reported)s) on the terminal batch '
+                    'report nodes of order %(mo)s exceeds the order quantity %(plan)s.',
+                    reported=reported,
+                    mo=rep.mo_id.display_name,
+                    plan=rep.mo_id.product_qty,
                 ))
 
     @api.onchange('line_ids')
@@ -447,6 +563,23 @@ class MesWorkReport(models.Model):
             total_qty = rep.qty_good + rep.qty_ng + rep.qty_scrap
             if total_qty <= 0:
                 raise UserError(_('Please enter at least one quantity before confirming report %s.', rep.name))
+            # Qty budget: terminal batch reports post to ERP capped at the order
+            # qty; block the over-report here instead of letting the sync silently
+            # truncate it (min(product_qty, ...)).
+            if rep.qty_budget_applies and not rep.is_aggregated_from_pass:
+                plan = rep.mo_id.product_qty
+                reported = self._get_terminal_reported_qty(rep.mo_id)
+                if reported + rep.qty_good + rep.qty_scrap - plan > 1e-6:
+                    raise UserError(_(
+                        'Over-report prevented on order %(mo)s: good + scrap of this report '
+                        '(%(total)s) plus already confirmed %(reported)s exceeds the order '
+                        'quantity %(plan)s (remaining reportable qty: %(remaining)s).',
+                        mo=rep.mo_id.display_name,
+                        total=rep.qty_good + rep.qty_scrap,
+                        reported=reported,
+                        plan=plan,
+                        remaining=max(0.0, plan - reported),
+                    ))
             if not rep.is_aggregated_from_pass:
                 rep.workcenter_id._mes_check_execution_guards(
                     mo=rep.mo_id,

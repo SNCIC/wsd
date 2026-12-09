@@ -15,6 +15,7 @@ from . import test_pallet_and_lot_receipt
 from . import test_mes_work_report_route_filter
 from . import test_mes_work_report_wage_fix
 from . import test_mes_weight_split
+from . import test_mes_work_report_qty_budget
 from . import test_mes_wage_report
 from . import test_mes_wage_adjustment
 from . import test_mrp_production_issued_sets

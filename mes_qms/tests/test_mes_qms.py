@@ -104,7 +104,7 @@ class TestMesQms(TransactionCase):
 
         cls.mo = cls.env['mrp.production'].create({
             'product_id': cls.fg_product.id,
-            'product_qty': 10.0,
+            'product_qty': 1000.0,
             'mes_route_id': cls.route.id,
         })
 

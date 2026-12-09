@@ -7,6 +7,8 @@
             <list string="Shopfloor Work Reports">
                 <field name="name"/>
                 <field name="mo_id"/>
+                <field name="mo_product_qty" optional="show"/>
+                <field name="mo_qty_stocked" optional="show"/>
                 <field name="material_code" optional="show"/>
                 <field name="material_name" optional="show"/>
                 <field name="material_specification" optional="show"/>
@@ -70,6 +72,10 @@
                             <field name="end_time"/>
                             <field name="machine_hours"/>
                             <field name="labor_hours"/>
+                            <field name="mo_product_qty" readonly="1"/>
+                            <field name="mo_qty_stocked" readonly="1"/>
+                            <field name="remaining_report_qty" readonly="1" invisible="not qty_budget_applies"/>
+                            <field name="qty_budget_applies" invisible="1"/>
                             <field name="qty_good"/>
                             <field name="qty_ng"/>
                             <field name="qty_scrap"/>
