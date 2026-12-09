@@ -80,7 +80,7 @@ class SnPurchasePriceAdjust(models.Model):
     _kingdee_number_field = None
 
     name = fields.Char(
-        string="Number", required=True, copy=False, readonly=True, index=True,
+        string="Adjustment Number", required=True, copy=False, readonly=True, index=True,
         default=lambda self: _("New"),
         help="Document number of the adjustment (FBillNo). It is the identity of the "
              "document in the account.",
@@ -356,11 +356,11 @@ class SnPurchasePriceAdjustLine(models.Model):
         ondelete="restrict",
     )
     product_uom_id = fields.Many2one(
-        "uom.uom", string="Unit", required=True,
+        "uom.uom", string="Pricing Unit", required=True,
         help="Pricing unit of the price (FUnitID).",
     )
     adjust_type = fields.Selection(
-        ADJUST_TYPE_SELECTION, string="Change", required=True, default="A",
+        ADJUST_TYPE_SELECTION, string="Adjustment Type", required=True, default="A",
         help="Add a new price (the price becomes valid from the date of the line and "
              "the previous one ends that day), modify the price in force (the version "
              "is rewritten, dates included, as the account does), or delete it.",

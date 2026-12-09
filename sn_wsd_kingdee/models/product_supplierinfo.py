@@ -74,7 +74,7 @@ class ProductSupplierinfo(models.Model):
              "price, which is the band the account itself keeps.",
     )
     sn_disabled = fields.Boolean(
-        string="Disabled in Kingdee",
+        string="Entry Disabled",
         help="Whether the account holds this entry as disabled (FDisableStatus). A "
              "disabled entry still prices nothing: its end date is what stops it.",
     )

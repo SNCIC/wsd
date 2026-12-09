@@ -340,18 +340,22 @@
         <!-- ================================================================ -->
         <!-- Menus: the buyer works in the Purchase application                -->
         <!-- ================================================================ -->
+        <!-- Both live under Purchase > Configuration, above the vendor pricelist
+             of the standard flow (purchase.menu_product_pricelist_action2_purchase,
+             sequence 1), because they are the same kind of data: the vendor prices
+             the purchase orders read. -->
         <menuitem id="menu_sn_purchase_price_list"
                   name="Purchase Price Lists"
-                  parent="purchase.menu_purchase_products"
+                  parent="purchase.menu_purchase_config"
                   action="action_sn_purchase_price_list"
-                  sequence="25"
+                  sequence="0"
                   groups="purchase.group_purchase_user"/>
 
         <menuitem id="menu_sn_purchase_price_adjust"
                   name="Purchase Price Adjustments"
-                  parent="purchase.menu_procurement_management"
+                  parent="purchase.menu_purchase_config"
                   action="action_sn_purchase_price_adjust"
-                  sequence="12"
+                  sequence="0"
                   groups="purchase.group_purchase_user"/>
     </data>
 </odoo>
