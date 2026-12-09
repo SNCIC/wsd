@@ -37,6 +37,7 @@ msgstr "规格型号"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_product_product_form_material_code
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_product_product_list_material_code
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_product_template_list_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_product_template_list_min_packaging
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_product_template_only_form_material_code
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_quant_inventory_list_material_specification
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_quant_tree_simple_material_specification
@@ -60,6 +61,7 @@ msgstr "物料编码"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_scrap_form_material_code
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_move_line_operation_tree_material_specification
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_move_line_detailed_operation_tree_material_specification
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_product_template_list_min_packaging
 msgid "Material Name"
 msgstr "物料名称"
 

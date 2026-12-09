@@ -83,19 +83,19 @@
     </record>
 
     <!-- Minimum packaging maintenance: the material master team walks the
-         list and sets the delivery packaging of the components, which feeds
+         list and opens a material to set its delivery packaging, which feeds
          the multiple of the replenishment rule. Existing materials only. -->
     <record id="view_product_template_list_min_packaging" model="ir.ui.view">
         <field name="name">product.template.list.min.packaging</field>
         <field name="model">product.template</field>
         <field name="priority">99</field>
         <field name="arch" type="xml">
-            <list editable="bottom" create="false" delete="false">
-                <field name="default_code" string="Material Code" readonly="1"/>
-                <field name="name" string="Material Name" readonly="1"/>
-                <field name="material_specification" readonly="1"/>
-                <field name="brand_id" readonly="1"/>
-                <field name="uom_id" readonly="1"/>
+            <list create="false" delete="false">
+                <field name="default_code" string="Material Code"/>
+                <field name="name" string="Material Name"/>
+                <field name="material_specification"/>
+                <field name="brand_id"/>
+                <field name="uom_id"/>
                 <field name="sn_min_packaging_uom_id"/>
             </list>
         </field>
@@ -104,7 +104,7 @@
     <record id="action_product_template_min_packaging" model="ir.actions.act_window">
         <field name="name">Minimum Packaging</field>
         <field name="res_model">product.template</field>
-        <field name="view_mode">list</field>
+        <field name="view_mode">list,form</field>
         <field name="view_id" ref="view_product_template_list_min_packaging"/>
         <field name="search_view_id" ref="product.product_template_search_view"/>
         <field name="domain">[('purchase_ok', '=', True)]</field>
