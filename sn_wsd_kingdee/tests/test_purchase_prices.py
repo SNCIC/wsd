@@ -255,6 +255,22 @@ class TestPurchasePrices(TransactionCase):
         self.assertEqual(line.date_start, fields.Date.context_today(line))
         self.assertEqual(line.date_end, fields.Date.to_date("2100-01-01"))
 
+    def test_the_two_prices_follow_each_other(self):
+        """Typing one price fills the other at the rate of the line."""
+        line = self.env["sn.purchase.price.adjust.line"].new({
+            "price_entry_id": self.price_list.line_ids.id})
+        line._onchange_price_entry()
+        line.after_price = 100.0
+        line._onchange_after_price()
+        self.assertAlmostEqual(line.after_tax_price, 113.0)
+        line.after_tax_price = 226.0
+        line._onchange_after_tax_price()
+        self.assertAlmostEqual(line.after_price, 200.0)
+        line.after_tax_rate = 0.0
+        line.after_price = 50.0
+        line._onchange_after_tax_rate()
+        self.assertAlmostEqual(line.after_tax_price, 50.0)
+
     def test_added_price_opens_a_version_and_closes_the_previous(self):
         adjust = self._adjustment(adjust_type="A", after_price=15.0,
                                   date_start="2027-01-01")

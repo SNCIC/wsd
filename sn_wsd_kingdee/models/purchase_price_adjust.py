@@ -433,6 +433,36 @@ class SnPurchasePriceAdjustLine(models.Model):
             line.adjust_range = (
                 (line.after_price - line.before_price) / line.before_price * 100.0)
 
+    def _tax_factor(self):
+        """Multiplier between the tax excluded and the tax included price."""
+        self.ensure_one()
+        return 1.0 + (self.after_tax_rate or 0.0) / 100.0
+
+    @api.onchange("after_price")
+    def _onchange_after_price(self):
+        """Fill the tax included price from the price, not the other way round.
+
+        The price is what the buyer types; the tax included figure follows it at the
+        rate of the line, the way the account stores both (``FTaxPrice`` is
+        ``FPrice`` plus ``FTaxRate``).
+        """
+        for line in self:
+            line.after_tax_price = round(line.after_price * line._tax_factor(), 6)
+
+    @api.onchange("after_tax_price")
+    def _onchange_after_tax_price(self):
+        """Fill the price back from a tax included figure the buyer typed."""
+        for line in self:
+            factor = line._tax_factor()
+            if factor:
+                line.after_price = round(line.after_tax_price / factor, 6)
+
+    @api.onchange("after_tax_rate")
+    def _onchange_after_tax_rate(self):
+        """A new rate moves the tax included price, the price staying the base."""
+        for line in self:
+            line.after_tax_price = round(line.after_price * line._tax_factor(), 6)
+
     @api.onchange("price_entry_id")
     def _onchange_price_entry(self):
         """Carry the chosen vendor price into the adjustment.
@@ -448,8 +478,9 @@ class SnPurchasePriceAdjustLine(models.Model):
             line.before_tax_price = entry.sn_tax_price
             line.before_tax_rate = entry.sn_tax_rate
             line.after_price = entry.price
-            line.after_tax_price = entry.sn_tax_price
             line.after_tax_rate = entry.sn_tax_rate
+            line.after_tax_price = entry.sn_tax_price or round(
+                entry.price * line._tax_factor(), 6)
             # The change takes effect today by default: an added price opens a
             # version from today and closes the one it supersedes the same day, so
             # the history of the list stays readable. A version that already ended
