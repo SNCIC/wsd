@@ -7215,6 +7215,8 @@ msgid ""
 "button, which runs the native component procurement for the currently "
 "uncovered demand."
 msgstr "确认生产单时置位：组件补货（领料）调拨单不再自动创建，改由“领料”按钮按需创建；按钮会对当前未覆盖的需求执行原生组件补货流程。"
+
+
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__mo_product_qty
 msgid "Total Qty"
@@ -7231,11 +7233,6 @@ msgid "Remaining Reportable Qty"
 msgstr "剩余可报数量"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_work_report__qty_budget_applies
-msgid "Qty Budget Applies"
-msgstr "适用数量预算"
-
-#. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_work_report__mo_product_qty
 msgid "Planned quantity of the reported manufacturing order."
 msgstr "所报制造订单的计划数量。"
@@ -7250,25 +7247,17 @@ msgstr "该订单已过账入库的数量（ERP 完工口径：订单完工移�
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_work_report__remaining_report_qty
 msgid ""
-"Order qty minus the good + scrap qty already confirmed on the "
-"terminal batch report nodes of the order: the scope the ERP sync "
-"posts to stock (capped at the order qty)."
-msgstr "订单数量减去终道批量报工节点上已确认的良品+报废数量：即 ERP 同步入库的统计口径（以订单数量为上限）。"
-
-#. module: mes_core
-#: model:ir.model.fields,help:mes_core.field_mes_work_report__qty_budget_applies
-msgid ""
-"True when this report sits on a terminal batch report node of "
-"the order route: such reports post to ERP and consume the order "
-"quantity budget."
-msgstr "当报工单位于订单工艺路线的终道批量报工节点时为真：此类报工会回传 ERP 并占用订单数量预算。"
+"Order qty minus the good + scrap qty already confirmed by all "
+"work reports of the order."
+msgstr "订单数量减去该订单全部已确认报工的良品+报废数量。"
 
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mes_work_report.py:0
 msgid ""
-"Good + scrap qty (%(total)s) exceeds the remaining reportable qty of order %(mo)s: "
-"total %(plan)s, already confirmed %(reported)s, remaining %(remaining)s."
+"Good + scrap qty (%(total)s) exceeds the remaining reportable qty "
+"of order %(mo)s: total %(plan)s, already confirmed %(reported)s, "
+"remaining %(remaining)s."
 msgstr ""
 "良品+报废数量（%(total)s）超过订单 %(mo)s 的剩余可报数量：总数量 %(plan)s，已确认 %(reported)s，剩余 "
 "%(remaining)s。"
@@ -7288,6 +7277,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/mes_core/models/mes_work_report.py:0
 msgid ""
-"Confirmed good + scrap qty (%(reported)s) on the terminal batch "
-"report nodes of order %(mo)s exceeds the order quantity %(plan)s."
-msgstr "订单 %(mo)s 终道批量报工节点上已确认的良品+报废数量（%(reported)s）超过订单数量 %(plan)s。"
+"Confirmed good + scrap qty (%(reported)s) of order %(mo)s "
+"exceeds the order quantity %(plan)s."
+msgstr "订单 %(mo)s 已确认的良品+报废数量（%(reported)s）超过订单数量 %(plan)s。"

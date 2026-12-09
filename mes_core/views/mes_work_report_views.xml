@@ -74,8 +74,7 @@
                             <field name="labor_hours"/>
                             <field name="mo_product_qty" readonly="1"/>
                             <field name="mo_qty_stocked" readonly="1"/>
-                            <field name="remaining_report_qty" readonly="1" invisible="not qty_budget_applies"/>
-                            <field name="qty_budget_applies" invisible="1"/>
+                            <field name="remaining_report_qty" readonly="1"/>
                             <field name="qty_good"/>
                             <field name="qty_ng"/>
                             <field name="qty_scrap"/>
