@@ -331,11 +331,16 @@
             <field name="form_id">PUR_PriceCategory</field>
         </record>
 
+        <!-- auto_push: the buyers maintain the vendor prices in the standard Vendor
+             Pricelists screen, so a row added, changed or removed there has to reach
+             the account without a second manual step. The push runs after the commit
+             and only when the integration is configured. -->
         <record id="sync_target_price_list_out" model="sn.wsd.kingdee.sync.target">
             <field name="name">Purchase Price Lists</field>
             <field name="module">purchase</field>
             <field name="direction">out</field>
             <field name="sequence">10</field>
+            <field name="auto_push" eval="True"/>
             <field name="model_id" ref="sn_wsd_kingdee.model_sn_purchase_price_list"/>
             <field name="form_id">PUR_PriceCategory</field>
         </record>

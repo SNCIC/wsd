@@ -308,9 +308,31 @@ class SnPurchasePriceList(models.Model):
             header["FCreateOrgId"] = {"FNumber": org}
         if self.note:
             header["FDescription"] = self.note
+        if (self.kingdee_master_id or "").strip().isdigit():
+            # The number alone is not enough to update a bill the account holds:
+            # without the internal id the save is taken as a new list and refused
+            # ("编码唯一"). The id comes back from the first save.
+            header["FID"] = int(self.kingdee_master_id)
         header["FPriceListEntry"] = [
             self._kingdee_entry_payload(line) for line in self.line_ids]
         return header
+
+    def _kingdee_watched_fields(self, form_id=None):
+        """Header fields the account reads; a change to one sends the list again.
+
+        The entries are watched on their own side (``product.supplierinfo``), which
+        saves the list once the transaction commits.
+        """
+        return (
+            "name", "partner_id", "currency_id", "price_type", "price_object",
+            "is_included_tax", "is_price_exclude_tax", "is_default_price_list",
+            "note",
+        )
+
+    def write(self, values):
+        result = super().write(values)
+        self._kingdee_auto_push_after_write(values)
+        return result
 
     def _kingdee_visibility_api(self, api_name):
         """Disable and re-enable a price list with the numbers the account publishes.
@@ -440,6 +462,10 @@ class SnPurchasePriceList(models.Model):
 
     def _kingdee_import_price_list(self, number, rows, dry_run=False):
         """Create or update the Odoo price list of one Kingdee list."""
+        # The rows written here come from the account: sending them back would be a
+        # push per entry, and the account is already right.
+        self = self.with_context(
+            sn_kingdee_no_auto_push=True, sn_kingdee_syncing=True)
         header = rows[0]
         supplier_number = (header.get("FSupplierID.FNumber") or "").strip()
         supplier = self._kingdee_supplier(supplier_number)
@@ -566,18 +592,34 @@ class SnPurchasePriceList(models.Model):
         return records.action_kingdee_save()
 
     def action_kingdee_save(self):
-        """Save the list, then submit and audit it.
+        """Save the list, then submit and audit it when the account needs it.
 
         A price list the account holds as a draft prices nothing: only an audited
         list is read when a purchase order looks for its price, and every list of
         this account is audited. The audit follows the save the way the contacts
-        synchronization does it, and a failure of the audit leaves the list saved
-        with the reason on ``kingdee_sync_message``.
+        synchronization does it.
+
+        A list that is **already audited** is only saved again: the account keeps the
+        document audited, and submitting it once more is refused ("已提交"). The
+        status is therefore read from the account instead of assumed, which is what
+        makes the re-save of an entry from the standard Vendor Pricelists screen
+        work.
         """
         result = super().action_kingdee_save()
         saved = self.filtered(lambda record: record.kingdee_sync_state == "saved")
-        if saved:
-            saved.action_kingdee_audit()
+        if not saved:
+            return result
+        client = self.env[CLIENT_MODEL]
+        to_audit = self.browse()
+        for record in saved:
+            status = client.document_status(
+                self._kingdee_form_id, record._kingdee_number())
+            if status == "C":
+                record._kingdee_mark_done("audited", _("Saved in Kingdee."))
+            else:
+                to_audit |= record
+        if to_audit:
+            to_audit.action_kingdee_audit()
         return result
 
     # ------------------------------------------------------------------

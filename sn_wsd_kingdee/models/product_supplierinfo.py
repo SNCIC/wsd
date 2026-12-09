@@ -142,13 +142,77 @@ class ProductSupplierinfo(models.Model):
             values["date_start"] = fields.Date.context_today(self)
         return values
 
+    def _sn_supplier_price_list(self, partner, company):
+        """Price list a new vendor price of this supplier belongs to.
+
+        A price a buyer adds in the standard Vendor Pricelists screen has no list of
+        its own, and the account only knows prices inside a list (PUR_PriceCategory).
+        The list of the supplier is reused, or created on the first price so the row
+        has somewhere to be synchronized from.
+        """
+        price_list = self.env["sn.purchase.price.list"].search([
+            ("partner_id", "=", partner.id),
+            ("company_id", "=", company.id),
+        ], order="is_default_price_list desc, id", limit=1)
+        if price_list:
+            return price_list
+        return self.env["sn.purchase.price.list"].create({
+            "name": partner.display_name,
+            "partner_id": partner.id,
+            "currency_id": company.currency_id.id,
+            "company_id": company.id,
+            "is_default_price_list": True,
+        })
+
+    def _sn_attach_price_list(self, values):
+        """File a new vendor price under its supplier's price list."""
+        if values.get("sn_price_list_id") or not values.get("partner_id"):
+            return values
+        partner = self.env["res.partner"].browse(values["partner_id"])
+        company = self.env["res.company"].browse(
+            values.get("company_id") or self.env.company.id)
+        price_list = self._sn_supplier_price_list(partner, company)
+        if price_list:
+            values["sn_price_list_id"] = price_list.id
+        return values
+
+    def _sn_defer_price_list_push(self):
+        """Send the price list again once the transaction commits.
+
+        The account holds prices per list, so a row added, changed or removed in the
+        standard screen is synchronized by saving its list again. The console switch
+        of the object decides whether that happens at all (see
+        ``_kingdee_auto_push_enabled``), and the push runs after the commit so the
+        account can never roll the business write back.
+        """
+        if self.env.context.get("sn_kingdee_no_auto_push"):
+            return False
+        price_lists = self.mapped("sn_price_list_id")
+        if not price_lists:
+            return False
+        return price_lists._kingdee_defer_save(force=True)
+
     @api.model_create_multi
     def create(self, vals_list):
         for values in vals_list:
             self._sn_price_list_defaults(values)
-        return super().create(vals_list)
+            self._sn_attach_price_list(values)
+        records = super().create(vals_list)
+        records._sn_defer_price_list_push()
+        return records
 
     def write(self, values):
         if values.get("sn_price_list_id"):
             self._sn_price_list_defaults(values)
-        return super().write(values)
+        result = super().write(values)
+        self._sn_defer_price_list_push()
+        return result
+
+    def unlink(self):
+        price_lists = self.mapped("sn_price_list_id")
+        result = super().unlink()
+        # After the removal, so the payload the account receives no longer holds the
+        # rows that were deleted.
+        if price_lists and not self.env.context.get("sn_kingdee_no_auto_push"):
+            price_lists._kingdee_defer_save(force=True)
+        return result

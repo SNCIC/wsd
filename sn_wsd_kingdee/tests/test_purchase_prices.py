@@ -78,6 +78,7 @@ class TestPurchasePrices(TransactionCase):
             patch.object(client_model, "bill_action", side_effect=fake_bill_action),
             patch.object(client_model, "get_default_org", return_value="100"),
             patch.object(client_model, "is_enabled", return_value=True),
+            patch.object(client_model, "document_status", return_value="A"),
         )
 
     def _adjustment(self, adjust_type="A", after_price=12.0, date_start="2026-06-01"):
@@ -119,6 +120,39 @@ class TestPurchasePrices(TransactionCase):
         self.assertEqual(entry["FEntryEffectiveDate"], "2026-01-01")
         self.assertEqual(entry["FEntryExpiryDate"], "2100-01-01")
         self.assertEqual(entry["FDisableStatus"], "B")
+
+    def test_a_vendor_price_added_in_the_standard_screen_joins_a_price_list(self):
+        """A row created without a list is filed under the supplier's list."""
+        partner = self.env["res.partner"].create({
+            "name": "ZZ Walk-in Vendor", "supplier_rank": 1,
+            "kingdee_supplier_number": "ZZ-TEST-WALK"})
+        entry = self.env["product.supplierinfo"].create({
+            "partner_id": partner.id,
+            "product_tmpl_id": self.product.id,
+            "price": 3.5,
+        })
+        self.assertTrue(entry.sn_price_list_id)
+        self.assertEqual(entry.sn_price_list_id.partner_id, partner)
+        self.assertTrue(entry.sn_price_list_id.kingdee_number)
+        self.assertTrue(entry.sn_price_list_id.is_default_price_list)
+        second = self.env["product.supplierinfo"].create({
+            "partner_id": partner.id,
+            "product_tmpl_id": self.product.id,
+            "min_qty": 10.0,
+            "price": 3.0,
+        })
+        self.assertEqual(second.sn_price_list_id, entry.sn_price_list_id)
+        self.assertEqual(sorted(second.sn_price_list_id.line_ids.ids),
+                         sorted([entry.id, second.id]))
+
+    def test_payload_carries_the_internal_id_for_an_update(self):
+        """Without the id the account takes a re-save as a new list ("编码唯一")."""
+        self.price_list.kingdee_master_id = "861888"
+        payload = self.price_list._kingdee_payload(self.env["sn.wsd.kingdee.client"])
+        self.assertEqual(payload["FID"], 861888)
+        self.price_list.kingdee_master_id = False
+        payload = self.price_list._kingdee_payload(self.env["sn.wsd.kingdee.client"])
+        self.assertNotIn("FID", payload)
 
     def test_entry_carries_the_material_specification(self):
         """The row keeps the specification so the lists can show and search it."""
@@ -175,7 +209,7 @@ class TestPurchasePrices(TransactionCase):
         """A list is saved, then submitted and audited: a draft prices nothing."""
         calls = []
         patches = self._stub_client(calls)
-        with patches[0], patches[1], patches[2], patches[3]:
+        with patches[0], patches[1], patches[2], patches[3], patches[4]:
             self.price_list.action_kingdee_save()
         self.assertEqual([call[0] for call in calls],
                          ["save", "Submit", "Audit"])
@@ -187,7 +221,7 @@ class TestPurchasePrices(TransactionCase):
         adjust = self._adjustment()
         calls = []
         patches = self._stub_client(calls)
-        with patches[0], patches[1], patches[2], patches[3]:
+        with patches[0], patches[1], patches[2], patches[3], patches[4]:
             adjust.action_kingdee_push()
         self.assertEqual([call[0] for call in calls],
                          ["save", "Submit", "Audit", "Effectitve"])
@@ -201,7 +235,7 @@ class TestPurchasePrices(TransactionCase):
         adjust = self._adjustment()
         calls = []
         patches = self._stub_client(calls, save_error=ValueError("account refused"))
-        with patches[0], patches[1], patches[2], patches[3]:
+        with patches[0], patches[1], patches[2], patches[3], patches[4]:
             adjust.action_kingdee_push()
         self.assertEqual(adjust.kingdee_sync_state, "error")
         self.assertIn("account refused", adjust.kingdee_sync_message)
