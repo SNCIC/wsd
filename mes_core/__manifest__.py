@@ -34,6 +34,8 @@
         'views/mes_menus.xml',
         'wizard/mes_node_rate_change_wizard_views.xml',
         'views/mes_node_rate_views.xml',
+        'report/mrp_production_task_order_templates.xml',
+        'report/mrp_production_task_order_reports.xml',
     ],
     'assets': {
         'web.assets_backend': [

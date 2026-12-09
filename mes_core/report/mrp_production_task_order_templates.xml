@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_mrp_production_task_order">
+        <t t-call="web.html_container">
+            <style>
+                .task-order-sheet {
+                    font-family: 'SimSun', '宋体', 'Noto Serif SC', serif;
+                    color: #000;
+                    width: 182mm;
+                    margin: 0 auto 10mm auto;
+                    page-break-after: always;
+                }
+                .task-order-sheet:last-child {
+                    page-break-after: auto;
+                    margin-bottom: 0;
+                }
+                .task-order-sheet .sheet-title {
+                    color: #c00000;
+                    font-size: 18px;
+                    font-weight: bold;
+                    letter-spacing: 6px;
+                    text-align: center;
+                    margin-bottom: 4px;
+                }
+                .task-order-sheet .sheet-header,
+                .task-order-sheet .sheet-footer {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: baseline;
+                    font-size: 11px;
+                    margin: 2px 0;
+                }
+                .task-order-sheet .header-item .label {
+                    color: #c00000;
+                }
+                .task-order-sheet .header-item .value {
+                    color: #000;
+                }
+                .task-order-sheet .sheet-table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    table-layout: fixed;
+                    font-size: 11px;
+                }
+                .task-order-sheet .sheet-table th,
+                .task-order-sheet .sheet-table td {
+                    border: 1px solid #000;
+                    padding: 2px 4px;
+                    text-align: left;
+                    word-wrap: break-word;
+                    vertical-align: middle;
+                }
+                .task-order-sheet .sheet-table th {
+                    color: #c00000;
+                    font-weight: bold;
+                    text-align: center;
+                }
+                .task-order-sheet .sheet-table .col-uom,
+                .task-order-sheet .sheet-table .col-qty,
+                .task-order-sheet .sheet-table .col-date {
+                    width: 11%;
+                }
+                .task-order-sheet .sheet-table .cell-number {
+                    text-align: right;
+                }
+                .task-order-sheet .sheet-table .cell-remark-label {
+                    color: #c00000;
+                    font-weight: bold;
+                    text-align: center;
+                    vertical-align: top;
+                }
+                .task-order-sheet .sheet-table .cell-remark {
+                    height: 14mm;
+                    vertical-align: top;
+                }
+                .task-order-sheet .print-btn {
+                    position: fixed;
+                    top: 12px;
+                    right: 16px;
+                    padding: 6px 18px;
+                    font-size: 14px;
+                    color: #fff;
+                    background: #714b67;
+                    border: none;
+                    border-radius: 4px;
+                    cursor: pointer;
+                }
+                .task-order-sheet .print-btn:hover {
+                    background: #5c3b53;
+                }
+                @media print {
+                    .task-order-sheet .print-btn {
+                        display: none;
+                    }
+                    @page {
+                        size: 190mm 110mm;
+                        margin: 4mm;
+                    }
+                    .task-order-sheet {
+                        padding: 0;
+                    }
+                }
+            </style>
+            <button class="print-btn" onclick="window.print()">打印</button>
+            <t t-foreach="docs" t-as="o">
+                <div class="task-order-sheet">
+                    <div class="sheet-title">生产任务单</div>
+                    <div class="sheet-header">
+                        <div class="header-item">
+                            <span class="label">生产车间:</span>
+                            <span class="value" t-out="o.picking_type_id.name or ''"/>
+                        </div>
+                        <div class="header-item">
+                            <span class="label">制单日期:</span>
+                            <span class="value" t-out="o.create_date.strftime('%Y/%m/%d') if o.create_date else ''"/>
+                        </div>
+                        <div class="header-item">
+                            <span class="label">编号:</span>
+                            <span class="value" t-out="o.name or ''"/>
+                        </div>
+                    </div>
+                    <table class="sheet-table">
+                        <thead>
+                            <tr>
+                                <th class="col-code">物料代码</th>
+                                <th class="col-name">产品名称</th>
+                                <th class="col-spec">规格型号</th>
+                                <th class="col-uom">单位</th>
+                                <th class="col-qty">生产数量</th>
+                                <th class="col-date">开工日期</th>
+                                <th class="col-date">完工日期</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td t-out="o.product_id.default_code or ''"/>
+                                <td t-out="o.product_id.name or ''"/>
+                                <td t-out="o.product_id.material_specification or ''"/>
+                                <td t-out="o.product_uom_id.name or ''"/>
+                                <td class="cell-number" t-out="int(o.product_qty) if o.product_qty % 1 == 0 else o.product_qty"/>
+                                <td t-out="o.date_start.strftime('%Y-%m-%d') if o.date_start else ''"/>
+                                <td t-out="o.mes_planned_date_finished.strftime('%Y-%m-%d') if o.mes_planned_date_finished else (o.date_finished.strftime('%Y-%m-%d') if o.date_finished else '')"/>
+                            </tr>
+                            <tr>
+                                <td class="cell-remark-label">备注</td>
+                                <td class="cell-remark" colspan="6"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="sheet-footer">
+                        <div class="header-item">
+                            <span class="label">下达人:</span>
+                            <span class="value" t-out="o.user_id.name or ''"/>
+                        </div>
+                        <div class="header-item">
+                            <span class="label">单据打印日期:</span>
+                            <span class="value" t-out="context_timestamp(datetime.datetime.now()).strftime('%Y-%m-%d %H:%M')"/>
+                        </div>
+                        <div class="header-item">
+                            <span class="label">制单人:</span>
+                            <span class="value" t-out="o.create_uid.name or ''"/>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>
