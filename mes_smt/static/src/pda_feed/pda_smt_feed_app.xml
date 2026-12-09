@@ -47,7 +47,7 @@
                             <select class="form-select"
                                     t-att-value="this.state.selectedProgramId"
                                     t-on-change="this.onSelectProgram">
-                                <t t-foreach="this.state.programs" t-as="p" t-key="p.id">
+                                <t t-foreach="this.filteredPrograms" t-as="p" t-key="p.id">
                                     <option t-att-value="p.id" t-att-selected="p.id === this.state.selectedProgramId">
                                         <t t-out="'[' + p.code + '] ' + p.name"/>
                                     </option>
