@@ -214,16 +214,28 @@
                 <field name="qty_received" string="Received Quantity"/>
                 <field name="qc_qty"/>
                 <field name="stocked_qty"/>
-                <!-- Printed on every line: the status of the order is read
-                     line by line in this report, not merged into the first
-                     line of the order. -->
+                <field name="date_planned"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Receipt status of the order on the purchase details report: printed on
+         every line, not merged like the header columns of the order. The column
+         is added by inheritance because a database may keep a customized copy
+         of the base report whose XML record is protected (noupdate), so a field
+         added to the base arch would never be loaded there. -->
+    <record id="view_sn_purchase_order_detail_list_receipt_status" model="ir.ui.view">
+        <field name="name">purchase.order.line.purchase.detail.list.receipt.status</field>
+        <field name="model">purchase.order.line</field>
+        <field name="inherit_id" ref="view_sn_purchase_order_detail_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='stocked_qty']" position="after">
                 <field name="receipt_status" widget="badge" optional="show"
                        decoration-success="receipt_status == 'full'"
                        decoration-warning="receipt_status == 'partial'"
                        decoration-danger="receipt_status == 'pending'"/>
-                <field name="date_planned"/>
-                <field name="company_id" groups="base.group_multi_company"/>
-            </list>
+            </xpath>
         </field>
     </record>
 
