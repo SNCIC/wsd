@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_wage_summary"
+              name="Wage Summary"
+              parent="mes_core.mes_core_menu_operations"
+              action="mes_wage_report_action_summary"
+              sequence="60"
+              groups="mes_core.mes_core_group_manager"/>
+
+    <menuitem id="menu_wage_adjustment"
+              name="Wage Adjustments"
+              parent="mes_core.mes_core_menu_operations"
+              action="mes_wage_adjustment_action"
+              sequence="63"
+              groups="mes_core.mes_core_group_manager"/>
+</odoo>

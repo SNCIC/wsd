@@ -3,7 +3,7 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
-from ..models.mes_team import WEIGHT_TOLERANCE, WEIGHT_TOTAL
+from odoo.addons.mes_team.models.mes_team import WEIGHT_TOLERANCE, WEIGHT_TOTAL
 
 # wage-relevant fields the wizard may touch; quantities that already reached
 # ERP (qty_good / qty_ng / qty_scrap / machine_hours...) are out of scope
