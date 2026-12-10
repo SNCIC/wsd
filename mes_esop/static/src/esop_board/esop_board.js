@@ -6,7 +6,7 @@ import { useService } from "@web/core/utils/hooks";
 import { standardActionServiceProps } from "@web/webclient/actions/action_service";
 
 export class MesEsopBoard extends Component {
-    static template = "mes_core.EsopBoard";
+    static template = "mes_esop.EsopBoard";
     static props = { ...standardActionServiceProps };
 
     setup() {
@@ -299,9 +299,9 @@ export class MesEsopBoard extends Component {
                 view_mode: "form",
             });
         } else {
-            this.action.doAction("mes_core.mes_esop_action");
+            this.action.doAction("mes_esop.mes_esop_action");
         }
     }
 }
 
-registry.category("actions").add("mes_core_esop_board", MesEsopBoard);
+registry.category("actions").add("mes_esop_board", MesEsopBoard);

@@ -7,7 +7,7 @@ from odoo.fields import Command
 from odoo.tests import TransactionCase, tagged
 
 
-@tagged('post_install', '-at_install', 'mes_core')
+@tagged('post_install', '-at_install', 'mes_esop')
 class TestMesEsop(TransactionCase):
 
     @classmethod
@@ -143,7 +143,7 @@ TINY_PNG_B64 = (
 )
 
 
-@tagged('post_install', '-at_install', 'mes_core')
+@tagged('post_install', '-at_install', 'mes_esop')
 class TestMesEsopStructuredSteps(TransactionCase):
     """Structured industrial step-card ESOP: creation, deep-copy versioning,
     tamper protection, workbench payloads and station board data."""
@@ -370,5 +370,5 @@ class TestMesEsopStructuredSteps(TransactionCase):
         self.assertEqual(payload['operation_name'], 'SMT Placement')
         action = esop.action_preview_board()
         self.assertEqual(action['type'], 'ir.actions.client')
-        self.assertEqual(action['tag'], 'mes_core_esop_board')
+        self.assertEqual(action['tag'], 'mes_esop_board')
         self.assertEqual(action['params']['esop_id'], esop.id)

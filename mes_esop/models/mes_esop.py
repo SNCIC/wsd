@@ -310,7 +310,7 @@ class MesEsop(models.Model):
         self.ensure_one()
         return {
             'type': 'ir.actions.client',
-            'tag': 'mes_core_esop_board',
+            'tag': 'mes_esop_board',
             'name': _('ESOP Board Preview'),
             'target': 'fullscreen',
             'params': {'esop_id': self.id},

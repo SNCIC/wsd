@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_mes_esop_user,mes.esop user,model_mes_esop,mes_core.mes_core_group_user,1,0,0,0
+access_mes_esop_manager,mes.esop manager,model_mes_esop,mes_core.mes_core_group_manager,1,1,1,1
+access_mes_esop_step_user,mes.esop.step user,model_mes_esop_step,mes_core.mes_core_group_user,1,0,0,0
+access_mes_esop_step_manager,mes.esop.step manager,model_mes_esop_step,mes_core.mes_core_group_manager,1,1,1,1

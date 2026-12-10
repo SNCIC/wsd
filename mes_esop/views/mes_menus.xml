@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_esop_board_action" model="ir.actions.client">
+        <field name="name">Station ESOP Display</field>
+        <field name="tag">mes_esop_board</field>
+        <field name="target">fullscreen</field>
+    </record>
+
+    <menuitem id="mes_esop_menu_board"
+              name="Station ESOP Display"
+              parent="mes_core.mes_core_menu_workbench"
+              action="mes_esop_board_action"
+              sequence="30"/>
+
+    <menuitem id="mes_esop_menu"
+              name="Product ESOPs"
+              parent="mes_core.mes_core_menu_config_process"
+              action="mes_esop_action"
+              sequence="30"/>
+</odoo>
