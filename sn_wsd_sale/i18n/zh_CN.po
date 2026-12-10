@@ -119,8 +119,15 @@ msgstr "状态"
 
 #. module: sn_wsd_sale
 #: model:ir.model.fields,field_description:sn_wsd_sale.field_sale_order__sn_summary
+#: model:ir.model.fields,field_description:sn_wsd_sale.field_sale_order_line__order_summary
+#: model:ir.model.fields,field_description:sn_wsd_sale.field_stock_move__sn_sale_order_summary
 msgid "Summary"
 msgstr "摘要"
+
+#. module: sn_wsd_sale
+#: model_terms:ir.ui.view,arch_db:sn_wsd_sale.view_sn_sale_detail_list
+msgid "Tax Included Amount"
+msgstr "含税金额"
 
 #. module: sn_wsd_sale
 #: model:ir.model.fields,field_description:sn_wsd_sale.field_sale_order__sn_supply_order_number

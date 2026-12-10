@@ -30,8 +30,14 @@
                 <field name="product_uom_id" groups="uom.group_uom" widget="many2one_uom"/>
                 <field name="price_unit"/>
                 <field name="discount" groups="sale.group_discount_per_so_line"/>
-                <field name="price_subtotal" sum="Total" widget="monetary"/>
+                <!-- The prices of this database are entered tax included, so
+                     the order line amounts are read tax included as well: the
+                     amount of a line must match its unit price times its
+                     quantity, not the untaxed subtotal of the line. -->
+                <field name="price_total" string="Tax Included Amount"
+                       sum="Total" widget="monetary"/>
                 <field name="note"/>
+                <field name="order_summary" optional="show"/>
                 <field name="currency_id" column_invisible="1"/>
                 <field name="company_id" groups="base.group_multi_company"/>
             </list>
@@ -87,10 +93,11 @@
         <field name="search_view_id" ref="view_sn_sale_detail_search"/>
         <field name="domain">[('display_type', '=', False)]</field>
         <!-- The order header information is printed once per order: the merged
-             cells list compares the lines on the order of the list below. -->
+             cells list compares the lines on the order of the list below. The
+             summary belongs to the order, so it is printed once as well. -->
         <field name="context">{'create': False,
             'sn_merged_cells_key': 'order_id',
-            'sn_merged_cells_fields': ['order_id', 'order_date', 'order_partner_id', 'salesman_id', 'state']}</field>
+            'sn_merged_cells_fields': ['order_id', 'order_date', 'order_partner_id', 'salesman_id', 'state', 'order_summary']}</field>
     </record>
 
     <!-- Listed next to the order menus of the Sales app, right after Orders. -->

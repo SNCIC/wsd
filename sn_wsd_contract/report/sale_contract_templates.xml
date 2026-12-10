@@ -175,7 +175,11 @@
                             <th t-if="contract_template.show_tax_rate"
                                 style="width: 8%;">Tax Rate</th>
                             <th style="width: 12%;">Unit Price (incl. tax)</th>
-                            <th style="width: 12%;">Amount (incl. tax)</th>
+                            <!-- The break is marked as not translatable: the
+                                 label stays two terms, "Amount" and
+                                 "(incl. tax)", instead of one term carrying
+                                 the markup around it. -->
+                            <th style="width: 12%;">Amount<br t-translation="off"/>(incl. tax)</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -184,14 +188,14 @@
                             <td><t t-out="line.product_name or line.name or ''"/></td>
                             <td><t t-out="line.material_specification or ''"/></td>
                             <td class="center"><t t-out="line.product_uom_id.name or ''"/></td>
-                            <td class="amount"><t t-out="o._format_contract_quantity(line.product_uom_qty)"/></td>
-                            <td t-if="contract_template.show_tax_excluded_price" class="amount">
+                            <td class="center"><t t-out="o._format_contract_quantity(line.product_uom_qty)"/></td>
+                            <td t-if="contract_template.show_tax_excluded_price" class="center">
                                 <t t-out="o._format_contract_unit_price(o._contract_unit_price_tax_excluded(line))"/>
                             </td>
                             <td t-if="contract_template.show_tax_rate" class="center">
                                 <t t-out="o._contract_tax_rates(line)"/>
                             </td>
-                            <td class="amount">
+                            <td class="center">
                                 <t t-out="o._format_contract_unit_price(o._contract_unit_price_tax_included(line))"/>
                             </td>
                             <td class="amount"><t t-out="o._format_contract_amount(line.price_total)"/></td>

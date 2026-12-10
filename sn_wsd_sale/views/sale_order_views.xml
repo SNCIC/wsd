@@ -206,4 +206,23 @@
             </xpath>
         </field>
     </record>
+
+    <!-- The order date of a confirmed order is editable: the sales team
+         registers the date the customer dated the order, which is not
+         necessarily the day the quotation was confirmed. The date cannot be
+         changed on a cancelled order only. -->
+    <record id="view_sale_order_form_date_order_editable" model="ir.ui.view">
+        <field name="name">sale.order.form.date.order.editable</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="priority">96</field>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='order_details']/field[@name='date_order'][@groups]" position="attributes">
+                <attribute name="readonly">state == 'cancel'</attribute>
+            </xpath>
+            <xpath expr="//group[@name='order_details']/field[@name='date_order'][not(@groups)]" position="attributes">
+                <attribute name="readonly">state == 'cancel'</attribute>
+            </xpath>
+        </field>
+    </record>
 </odoo>

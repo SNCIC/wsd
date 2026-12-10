@@ -47,4 +47,30 @@
             </xpath>
         </field>
     </record>
+
+    <!-- Editable Word copy of the contract: the sales team retypes a value in
+         Word and prints the file. The button hands the order to the download
+         route of the module, and the server action bound to the list exports
+         the selection, one contract per order. -->
+    <record id="view_sale_order_form_contract_docx" model="ir.ui.view">
+        <field name="name">sale.order.form.contract.docx</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="priority">94</field>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_contract_preview']" position="after">
+                <button name="action_contract_docx" type="object"
+                        string="Export Contract (Word)" invisible="state == 'cancel'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_sale_contract_docx" model="ir.actions.server">
+        <field name="name">Export Contract (Word)</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_contract_docx()</field>
+    </record>
 </odoo>

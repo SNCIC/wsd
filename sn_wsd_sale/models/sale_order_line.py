@@ -32,6 +32,13 @@ class SaleOrderLine(models.Model):
         string='Order Date',
         readonly=True,
     )
+    order_summary = fields.Char(
+        related='order_id.sn_summary',
+        string='Summary',
+        readonly=True,
+        help='Summary of the sales order, printed on every line of the order '
+             'detail report and of the delivery detail report.',
+    )
     note = fields.Char(
         string='Note',
         help='Remark written on the line, printed in the remark column of the '

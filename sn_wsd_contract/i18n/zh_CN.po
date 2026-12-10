@@ -167,9 +167,11 @@ msgid "Tax Amount in Chinese"
 msgstr "税额（大写）"
 
 #. module: sn_wsd_contract
+#. odoo-python
 #: model:ir.actions.report,name:sn_wsd_contract.action_report_sale_contract
 #: model:sn.contract.template,title:sn_wsd_contract.contract_template_sale_default
 #: model_terms:ir.ui.view,arch_db:sn_wsd_contract.report_sale_contract_document
+#: code:addons/sn_wsd_contract/report/sale_contract_docx.py:0
 msgid "Sales Contract"
 msgstr "销售合同"
 
@@ -346,97 +348,135 @@ msgid "A fax or a scan confirmed by the two parties is legally valid. A hand-wri
 msgstr "经供需双方确认后的传真、扫描件均合法有效，手工填写处不得二次涂改，否则视为无效。"
 
 #. module: sn_wsd_contract
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_contract.report_sale_contract_document
+#: code:addons/sn_wsd_contract/report/sale_contract_docx.py:0
 msgid "Signing Date:"
 msgstr "签订日期："
 
 #. module: sn_wsd_contract
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_contract.report_sale_contract_document
+#: code:addons/sn_wsd_contract/report/sale_contract_docx.py:0
 msgid "Signing Place:"
 msgstr "签订地点："
 
 #. module: sn_wsd_contract
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_contract.report_sale_contract_document
+#: code:addons/sn_wsd_contract/report/sale_contract_docx.py:0
 msgid "Contract No.:"
 msgstr "合同号："
 
 #. module: sn_wsd_contract
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_contract.report_sale_contract_document
+#: code:addons/sn_wsd_contract/report/sale_contract_docx.py:0
 msgid "Supplier:"
 msgstr "供方："
 
 #. module: sn_wsd_contract
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_contract.report_sale_contract_document
+#: code:addons/sn_wsd_contract/report/sale_contract_docx.py:0
 msgid "Customer:"
 msgstr "需方："
 
 #. module: sn_wsd_contract
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_contract.report_sale_contract_document
+#: code:addons/sn_wsd_contract/report/sale_contract_docx.py:0
 msgid "Address:"
 msgstr "地址："
 
 #. module: sn_wsd_contract
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_contract.report_sale_contract_document
+#: code:addons/sn_wsd_contract/report/sale_contract_docx.py:0
 msgid "Phone:"
 msgstr "电话："
 
 #. module: sn_wsd_contract
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_contract.report_sale_contract_document
+#: code:addons/sn_wsd_contract/report/sale_contract_docx.py:0
 msgid "Email:"
 msgstr "邮箱："
 
 #. module: sn_wsd_contract
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_contract.report_sale_contract_document
+#: code:addons/sn_wsd_contract/report/sale_contract_docx.py:0
 msgid "Bank:"
 msgstr "开户行："
 
 #. module: sn_wsd_contract
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_contract.report_sale_contract_document
+#: code:addons/sn_wsd_contract/report/sale_contract_docx.py:0
 msgid "Account:"
 msgstr "账号："
 
 #. module: sn_wsd_contract
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_contract.report_sale_contract_document
+#: code:addons/sn_wsd_contract/report/sale_contract_docx.py:0
 msgid "1. Sales Product Details"
 msgstr "一、甲方向乙方销售产品的明细表"
 
 #. module: sn_wsd_contract
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_contract.report_sale_contract_document
+#: code:addons/sn_wsd_contract/report/sale_contract_docx.py:0
 msgid "No."
 msgstr "序号"
 
 #. module: sn_wsd_contract
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_contract.report_sale_contract_document
+#: code:addons/sn_wsd_contract/report/sale_contract_docx.py:0
 msgid "Product Name"
 msgstr "产品名称"
 
 #. module: sn_wsd_contract
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_contract.report_sale_contract_document
+#: code:addons/sn_wsd_contract/report/sale_contract_docx.py:0
 msgid "Specification"
 msgstr "产品规格"
 
 #. module: sn_wsd_contract
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_contract.report_sale_contract_document
+#: code:addons/sn_wsd_contract/report/sale_contract_docx.py:0
 msgid "Unit"
 msgstr "单位"
 
 #. module: sn_wsd_contract
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_contract.report_sale_contract_document
+#: code:addons/sn_wsd_contract/report/sale_contract_docx.py:0
 msgid "Quantity"
 msgstr "数量"
 
 #. module: sn_wsd_contract
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_contract.report_sale_contract_document
+#: code:addons/sn_wsd_contract/report/sale_contract_docx.py:0
 msgid "Unit Price (excl. tax)"
 msgstr "单价（不含税）"
 
 #. module: sn_wsd_contract
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_contract.report_sale_contract_document
+#: code:addons/sn_wsd_contract/report/sale_contract_docx.py:0
 msgid "Tax Rate"
 msgstr "税率"
 
 #. module: sn_wsd_contract
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_contract.report_sale_contract_document
+#: code:addons/sn_wsd_contract/report/sale_contract_docx.py:0
 msgid "Unit Price (incl. tax)"
 msgstr "单价（含税）"
 
@@ -446,31 +486,69 @@ msgid "Amount (incl. tax)"
 msgstr "金额（含税）"
 
 #. module: sn_wsd_contract
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_contract.report_sale_contract_document
+#: code:addons/sn_wsd_contract/report/sale_contract_docx.py:0
 msgid "Untaxed Amount"
 msgstr "不含税"
 
 #. module: sn_wsd_contract
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_contract.report_sale_contract_document
+#: code:addons/sn_wsd_contract/report/sale_contract_docx.py:0
 msgid "Tax Amount"
 msgstr "税额"
 
 #. module: sn_wsd_contract
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_contract.report_sale_contract_document
+#: code:addons/sn_wsd_contract/report/sale_contract_docx.py:0
 msgid "Total Amount (incl. tax)"
 msgstr "含税金额"
 
 #. module: sn_wsd_contract
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_contract.report_sale_contract_document
+#: code:addons/sn_wsd_contract/report/sale_contract_docx.py:0
 msgid "Authorized Representative:"
 msgstr "委托代理人："
 
 #. module: sn_wsd_contract
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_contract.report_sale_contract_document
+#: code:addons/sn_wsd_contract/report/sale_contract_docx.py:0
 msgid "Date:"
 msgstr "日期："
 
 #. module: sn_wsd_contract
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_contract.report_sale_contract_document
+#: code:addons/sn_wsd_contract/report/sale_contract_docx.py:0
 msgid "(Seal)"
 msgstr "（章）"
+
+#. module: sn_wsd_contract
+#. odoo-python
+#: model_terms:ir.ui.view,arch_db:sn_wsd_contract.report_sale_contract_document
+#: code:addons/sn_wsd_contract/report/sale_contract_docx.py:0
+msgid "Amount"
+msgstr "金额"
+
+#. module: sn_wsd_contract
+#. odoo-python
+#: model_terms:ir.ui.view,arch_db:sn_wsd_contract.report_sale_contract_document
+#: code:addons/sn_wsd_contract/report/sale_contract_docx.py:0
+msgid "(incl. tax)"
+msgstr "（含税）"
+
+#. module: sn_wsd_contract
+#. odoo-python
+#: code:addons/sn_wsd_contract/report/sale_contract_docx.py:0
+msgid "Page %s of %s"
+msgstr "第 %s 页 / 共 %s 页"
+
+#. module: sn_wsd_contract
+#: model:ir.actions.server,name:sn_wsd_contract.action_sale_contract_docx
+#: model_terms:ir.ui.view,arch_db:sn_wsd_contract.view_sale_order_form_contract_docx
+msgid "Export Contract (Word)"
+msgstr "导出合同（Word）"

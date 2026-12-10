@@ -95,11 +95,15 @@ class SaleOrder(models.Model):
         return format_amount(self.env, value, currency, trailing_zeroes=False)
 
     def _format_contract_unit_price(self, value):
-        """Format a unit price using the Product Price precision."""
+        """Format a unit price with the decimals of the currency.
+
+        The two unit price columns of the contract are read together: the same
+        taxed price must not show its untaxed counterpart with another number
+        of decimals on each line, so both are rounded to the currency precision
+        rather than to the Product Price precision of the database.
+        """
         currency = self.currency_id or self.company_id.currency_id
-        formatted = formatLang(self.env, value, dp='Product Price')
-        formatted = self._strip_trailing_zeroes(
-            formatted, get_lang(self.env).decimal_point)
+        formatted = formatLang(self.env, value, digits=currency.decimal_places)
         symbol = currency.symbol or ''
         if currency.position == 'before':
             return f'{symbol}{NON_BREAKING_SPACE}{formatted}'
@@ -158,9 +162,11 @@ class SaleOrder(models.Model):
         return line.price_total / line.product_uom_qty
 
     def _contract_tax_rates(self, line):
-        """Tax rates of a line, as printed in the tax rate column."""
+        """Tax rates of a line, printed as percentages: ``13%``, ``6.5%``."""
+        decimal_point = get_lang(self.env).decimal_point
         return ', '.join(
-            formatLang(self.env, tax.amount, digits=2)
+            '%s%%' % self._strip_trailing_zeroes(
+                formatLang(self.env, tax.amount, digits=2), decimal_point)
             for tax in line.tax_ids)
 
     def _contract_first_bank(self, partner):
@@ -221,3 +227,17 @@ class SaleOrder(models.Model):
         })
         self.contract_attachment_ids = [(4, attachment.id)]
         return True
+
+    def action_contract_docx(self):
+        """Download the editable Word copy of the contract.
+
+        Called by the button of the order and by the server action bound to the
+        order list, so the whole selection is exported in one file, one contract
+        per order.
+        """
+        return {
+            'type': 'ir.actions.act_url',
+            'url': '/sn_wsd_contract/contract/docx?order_ids=%s' % ','.join(
+                str(order_id) for order_id in self.ids),
+            'target': 'self',
+        }

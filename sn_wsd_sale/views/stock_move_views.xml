@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Delivery details (Inventory > Details > Delivery Details): the line
+         carries the summary of the sales order the delivery comes from, read
+         on the sale order of the move. The operation detail list of the stock
+         module serves every operation type, so the delivery report keeps a
+         list of its own that only adds this column, and the action of the
+         report opens it through its list views. -->
+    <record id="view_sn_wsd_delivery_detail_list_sale_summary" model="ir.ui.view">
+        <field name="name">stock.move.delivery.detail.list.sale.summary</field>
+        <field name="model">stock.move</field>
+        <field name="mode">primary</field>
+        <field name="priority">100</field>
+        <field name="inherit_id" ref="sn_wsd_stock.view_sn_wsd_transfer_detail_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='material_specification']" position="after">
+                <field name="sn_sale_order_summary" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_sn_wsd_delivery_detail_list_sale_summary"
+            model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_sn_wsd_delivery_detail_list_sale_summary"/>
+        <field name="act_window_id" ref="sn_wsd_stock.action_sn_wsd_delivery_detail"/>
+    </record>
+</odoo>
