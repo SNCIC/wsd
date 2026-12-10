@@ -126,18 +126,25 @@ class TestMesManualReceipt(TransactionCase):
         })
         report1.action_confirm()
 
-        # First manual receipt: qty is computed and receives the full available 60
+        # First manual receipt: reduce qty to 50
         wiz1 = self.env['mes.manual.receipt.wizard'].with_context(default_mo_id=mo.id).create({})
         self.assertEqual(wiz1.available_receipt_qty, 60.0)
-        self.assertEqual(wiz1.qty_to_receipt, 60.0)
+        wiz1.qty_to_receipt = 50.0
         action1 = wiz1.action_confirm_receipt()
         self.assertEqual(action1['res_model'], 'stock.picking')
         picking1 = self.env['stock.picking'].browse(action1['res_id'])
-        self.assertEqual(sum(picking1.move_ids.mapped('product_uom_qty')), 60.0)
+        self.assertEqual(sum(picking1.move_ids.mapped('product_uom_qty')), 50.0)
         self.assertNotEqual(mo.state, 'done')
-        self.assertEqual(mo.qty_produced, 60.0)
+        self.assertEqual(mo.qty_produced, 50.0)
 
-        # MES reports remaining 40 (total 100, unreceipted 40)
+        # Exceeding available qty (10 left) must fail
+        wiz_over = self.env['mes.manual.receipt.wizard'].with_context(default_mo_id=mo.id).create({})
+        self.assertEqual(wiz_over.available_receipt_qty, 10.0)
+        wiz_over.qty_to_receipt = 20.0
+        with self.assertRaises(UserError):
+            wiz_over.action_confirm_receipt()
+
+        # MES reports remaining 40 (total 100, unreceipted 50)
         report2 = self.env['mes.work.report'].create({
             'mo_id': mo.id,
             'node_id': self.node_batch.id,
@@ -148,14 +155,13 @@ class TestMesManualReceipt(TransactionCase):
 
         # Second manual receipt while picking1 is still unvalidated -> MUST create independent picking2
         wiz2 = self.env['mes.manual.receipt.wizard'].with_context(default_mo_id=mo.id).create({})
-        self.assertEqual(wiz2.available_receipt_qty, 40.0)
-        self.assertEqual(wiz2.qty_to_receipt, 40.0)
+        self.assertEqual(wiz2.available_receipt_qty, 50.0)
         wiz2.lot_name = 'CUSTOM-LOT-02'
         action2 = wiz2.action_confirm_receipt()
         picking2 = self.env['stock.picking'].browse(action2['res_id'])
         self.assertNotEqual(picking1.id, picking2.id)
-        self.assertEqual(sum(picking1.move_ids.mapped('product_uom_qty')), 60.0)
-        self.assertEqual(sum(picking2.move_ids.mapped('product_uom_qty')), 40.0)
+        self.assertEqual(sum(picking1.move_ids.mapped('product_uom_qty')), 50.0)
+        self.assertEqual(sum(picking2.move_ids.mapped('product_uom_qty')), 50.0)
         self.assertEqual(picking2.move_line_ids.mapped('lot_id.name'), ['CUSTOM-LOT-02'])
 
         # MO auto-completed, no backorder
@@ -245,6 +251,7 @@ class TestMesManualReceipt(TransactionCase):
             'qty_good': 60.0,
         }).action_confirm()
         wiz1 = self.env['mes.manual.receipt.wizard'].with_context(default_mo_id=mo.id).create({})
+        wiz1.qty_to_receipt = 50.0
         wiz1.action_confirm_receipt()
 
         # The receipt only posts finished goods: the component row is untouched
@@ -265,6 +272,7 @@ class TestMesManualReceipt(TransactionCase):
             'qty_good': 40.0,
         }).action_confirm()
         wiz2 = self.env['mes.manual.receipt.wizard'].with_context(default_mo_id=mo.id).create({})
+        wiz2.qty_to_receipt = 50.0
         wiz2.action_confirm_receipt()
 
         self.assertEqual(mo.state, 'done')

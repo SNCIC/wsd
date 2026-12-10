@@ -51,10 +51,7 @@ class MesManualReceiptWizard(models.TransientModel):
     )
     qty_to_receipt = fields.Float(
         string='Receipt Qty',
-        compute='_compute_qty_to_receipt',
-        readonly=True,
-        help='Serial-tracked products receive all selected MES units; other '
-             'trackings always receive the full MES unreceipted quantity.',
+        default=0.0,
     )
     lot_name = fields.Char(
         string='Lot / Batch Name',
@@ -82,16 +79,6 @@ class MesManualReceiptWizard(models.TransientModel):
                 wiz.mes_completed_qty = 0.0
                 wiz.available_receipt_qty = 0.0
 
-    @api.depends('mo_id', 'unit_ids')
-    def _compute_qty_to_receipt(self):
-        for wiz in self:
-            if not wiz.mo_id:
-                wiz.qty_to_receipt = 0.0
-            elif wiz.tracking == 'serial':
-                wiz.qty_to_receipt = float(len(wiz.unit_ids))
-            else:
-                wiz.qty_to_receipt = wiz.mo_id._mes_get_unreceipted_qty()
-
     @api.model
     def default_get(self, fields_list):
         res = super().default_get(fields_list)
@@ -107,6 +94,9 @@ class MesManualReceiptWizard(models.TransientModel):
                         ('synced_to_erp', '=', False),
                     ])
                     res['unit_ids'] = [Command.set(unsynced_units.ids)]
+                    res['qty_to_receipt'] = float(len(unsynced_units))
+                else:
+                    res['qty_to_receipt'] = mo._mes_get_unreceipted_qty()
         return res
 
     @api.onchange('package_ids')
@@ -120,6 +110,12 @@ class MesManualReceiptWizard(models.TransientModel):
                 lambda u: u.mo_id == self.mo_id and not u.synced_to_erp
             )
         self.unit_ids = [Command.set(units.ids)]
+        self.qty_to_receipt = float(len(units))
+
+    @api.onchange('unit_ids')
+    def _onchange_unit_ids(self):
+        if self.tracking == 'serial':
+            self.qty_to_receipt = float(len(self.unit_ids))
 
     def action_confirm_receipt(self):
         """Post the manual receipt on the MO and open the newly generated store picking."""
