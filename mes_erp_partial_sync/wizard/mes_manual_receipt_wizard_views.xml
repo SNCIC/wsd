@@ -20,7 +20,7 @@
                     </group>
                 </group>
                 <group>
-                    <field name="qty_to_receipt" readonly="tracking == 'serial'"/>
+                    <field name="qty_to_receipt" readonly="1"/>
                     <field name="lot_name" invisible="tracking != 'lot'" placeholder="Leave empty to auto-generate"/>
                     <field name="package_ids" widget="many2many_tags" invisible="tracking != 'serial'"/>
                 </group>
