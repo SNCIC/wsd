@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Project of the transfer, moved from the Additional Info tab to the
+         header, below the issue type of an other delivery. -->
+    <record id="view_picking_form_project_header" model="ir.ui.view">
+        <field name="name">stock.picking.form.project.header</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='sn_issue_type_id']" position="after">
+                <xpath expr="//field[@name='project_id']" position="move"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

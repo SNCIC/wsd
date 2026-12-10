@@ -239,6 +239,14 @@ class StockMove(models.Model):
              'goods are actually placed there when the operation is '
              'validated, on the lines split per batch.',
     )
+    sn_issue_putaway_location_id = fields.Many2one(
+        'stock.location',
+        string='Putaway Location',
+        compute='_compute_sn_issue_putaway_location_id',
+        help='Storage location the putaway rules of the product designate in '
+             'the stock area of the warehouse the material is issued from: '
+             'the rack the balance report shows for the material.',
+    )
 
     @api.depends('picking_id', 'reference', 'date')
     def _compute_sn_inventory_session(self):
@@ -285,6 +293,40 @@ class StockMove(models.Model):
             targets = rules._sn_get_putaway_targets(moves.product_id, arrival)
             for move in moves:
                 move.sn_putaway_location_id = targets.get(move.product_id.id)
+
+    @api.depends('product_id', 'picking_type_id.warehouse_id',
+                 'location_id.warehouse_id', 'location_dest_id.warehouse_id')
+    def _compute_sn_issue_putaway_location_id(self):
+        """Rack the putaway rules of the product designate for an issue.
+
+        A material issue leaves the stock: the arrival location of the move is
+        the production one, where no putaway rule applies, so the rack is read
+        from the stock area of the warehouse the material leaves from, the
+        same one the balance report uses for the storage location.
+        """
+        rules = self.env['stock.putaway.rule']
+        self.sn_issue_putaway_location_id = False
+        warehouses = (self.picking_type_id.warehouse_id
+                      | self.location_id.warehouse_id
+                      | self.location_dest_id.warehouse_id)
+        for warehouse in warehouses:
+            moves = self.filtered(
+                lambda move, warehouse=warehouse:
+                    move._sn_issue_warehouse() == warehouse)
+            if not moves:
+                continue
+            targets = rules._sn_get_putaway_targets(
+                moves.product_id, warehouse.lot_stock_id)
+            for move in moves:
+                move.sn_issue_putaway_location_id = targets.get(
+                    move.product_id.id)
+
+    def _sn_issue_warehouse(self):
+        """Warehouse of the operation the move belongs to, if any."""
+        self.ensure_one()
+        return (self.picking_type_id.warehouse_id
+                or self.location_id.warehouse_id
+                or self.location_dest_id.warehouse_id)
 
     @api.depends('picking_type_id', 'picking_type_id.warehouse_id.reception_steps')
     def _compute_sn_reception_step(self):

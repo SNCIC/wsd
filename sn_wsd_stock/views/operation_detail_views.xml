@@ -350,6 +350,7 @@
                 <field name="sn_lot_names" optional="show"/>
                 <field name="sn_supplier_batch_no" optional="hide"/>
                 <field name="location_id" optional="hide"/>
+                <field name="sn_issue_putaway_location_id" optional="show"/>
                 <field name="location_dest_id" string="Destination Location"
                        optional="hide"/>
                 <field name="state" optional="hide" widget="badge"/>

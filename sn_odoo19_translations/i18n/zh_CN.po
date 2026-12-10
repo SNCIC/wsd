@@ -5660,6 +5660,11 @@ msgstr "是否已安装销售"
 msgid "Is a Service"
 msgstr "是服务"
 
+#. module: sn_wsd_project_stock
+#: model_terms:ir.ui.view,arch_db:sn_wsd_project_stock.edit_project_sn_issue_defaults
+msgid "Issue Defaults"
+msgstr "领料默认"
+
 #. module: sn_wsd_stock
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_picking__sn_issue_location_id
 msgid "Issue Location"
@@ -5676,6 +5681,7 @@ msgstr "领料类型"
 #. module: sn_wsd_stock
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_picking__sn_issue_department_id
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_move__sn_issue_department_id
+#: model:ir.model.fields,field_description:sn_wsd_project_stock.field_project_project__sn_issue_department_id
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_other_delivery_list
 msgid "Issuing Department"
 msgstr "领料部门"
@@ -5683,6 +5689,7 @@ msgstr "领料部门"
 #. module: sn_wsd_stock
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_picking__sn_issue_employee_id
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_move__sn_issue_employee_id
+#: model:ir.model.fields,field_description:sn_wsd_project_stock.field_project_project__sn_issue_employee_id
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_other_delivery_list
 msgid "Issuing Employee"
 msgstr "领料人"
@@ -14196,6 +14203,7 @@ msgstr "🎉 您获得了 %(badge)s 徽章！"
 
 #. module: sn_wsd_stock
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_move__sn_putaway_location_id
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_move__sn_issue_putaway_location_id
 msgid "Putaway Location"
 msgstr "上架库位"
 
@@ -14203,6 +14211,11 @@ msgstr "上架库位"
 #: model:ir.model.fields,help:sn_wsd_stock.field_stock_move__sn_putaway_location_id
 msgid "Storage location the putaway rules of the product send it to when it arrives in the destination location of the move. The goods are actually placed there when the operation is validated, on the lines split per batch."
 msgstr "物料到达该作业的目标库位时，其产品上架规则指定的存放库位。作业验证时货物按标签拆行实际放入该库位。"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,help:sn_wsd_stock.field_stock_move__sn_issue_putaway_location_id
+msgid "Storage location the putaway rules of the product designate in the stock area of the warehouse the material is issued from: the rack the balance report shows for the material."
+msgstr "物料从该仓库发出时，其上架规则在仓库库存区指定的存放库位：即收发汇总表为该物料显示的上架货位。"
 
 #. module: sn_wsd_stock_report
 #: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_report__putaway_location_id

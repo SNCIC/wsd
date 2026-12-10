@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Issue defaults of a project, in the Settings page of the project
+         form: the department and the employee of the other deliveries of the
+         project are configured once here. -->
+    <record id="edit_project_sn_issue_defaults" model="ir.ui.view">
+        <field name="name">project.project.form.sn.issue.defaults</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='extra_settings']" position="inside">
+                <div class="o_horizontal_separator text-uppercase fw-bolder small mb-3" colspan="2">Issue Defaults</div>
+                <field name="sn_issue_department_id" options="{'no_create': True}"/>
+                <field name="sn_issue_employee_id" options="{'no_create': True}"
+                       domain="[('department_id', '=', sn_issue_department_id)] if sn_issue_department_id else []"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

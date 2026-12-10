@@ -1,0 +1,30 @@
+# Odoo zh_CN translation worklist -- sn_wsd_project_stock
+# Fill in or confirm every msgstr, then merge with i18n_apply.py.
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-10 00:00+0000\n"
+"PO-Revision-Date: 2026-12-10 00:00+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: sn_wsd_project_stock
+#: model_terms:ir.ui.view,arch_db:sn_wsd_project_stock.edit_project_sn_issue_defaults
+msgid "Issue Defaults"
+msgstr "领料默认"
+
+#. module: sn_wsd_project_stock
+#: model:ir.model.fields,field_description:sn_wsd_project_stock.field_project_project__sn_issue_department_id
+msgid "Issuing Department"
+msgstr "领料部门"
+
+#. module: sn_wsd_project_stock
+#: model:ir.model.fields,field_description:sn_wsd_project_stock.field_project_project__sn_issue_employee_id
+msgid "Issuing Employee"
+msgstr "领料人"
