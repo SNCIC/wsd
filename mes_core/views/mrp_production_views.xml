@@ -161,12 +161,14 @@
                  before completion, actual finish (stamped by button_mark_done) after. -->
             <field name="date_start" position="attributes">
                 <attribute name="string">Planned Start</attribute>
+                <attribute name="widget">date</attribute>
             </field>
             <field name="date_start" position="after">
                 <field name="mes_planned_date_finished" optional="show"/>
             </field>
             <field name="date_finished" position="attributes">
                 <attribute name="optional">show</attribute>
+                <attribute name="widget">date</attribute>
             </field>
         </field>
     </record>
