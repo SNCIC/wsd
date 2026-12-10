@@ -236,22 +236,30 @@ class MesWorkReport(models.Model):
             else:
                 rep.pending_ng_pool = 0.0
 
-    @api.depends('mo_id', 'mo_id.product_qty', 'state')
+    @api.depends('mo_id', 'mo_id.product_qty', 'node_id', 'state')
     def _compute_remaining_report_qty(self):
         for rep in self:
             if rep.mo_id:
-                reported = self._get_mo_reported_qty(rep.mo_id)
+                reported = self._get_mo_reported_qty(rep.mo_id, rep.node_id)
                 rep.remaining_report_qty = max(0.0, rep.mo_id.product_qty - reported)
             else:
                 rep.remaining_report_qty = 0.0
 
     @api.model
-    def _get_mo_reported_qty(self, mo):
-        """Good + scrap qty already confirmed by all work reports of the MO."""
-        confirmed = self.search([
+    def _get_mo_reported_qty(self, mo, node=False):
+        """Good + scrap qty already confirmed by the work reports of the MO.
+
+        When a process node is given, only the reports of that node are
+        counted: each operation of the route gets its own quantity budget
+        equal to the order quantity, so a report on a later operation is
+        not blocked by reports already confirmed on earlier operations."""
+        domain = [
             ('mo_id', '=', mo.id),
             ('state', '=', 'confirmed'),
-        ])
+        ]
+        if node:
+            domain.append(('node_id', '=', node.id))
+        confirmed = self.search(domain)
         return sum(confirmed.mapped('qty_good')) + sum(confirmed.mapped('qty_scrap'))
 
     @api.model
@@ -313,7 +321,7 @@ class MesWorkReport(models.Model):
                 continue
             plan = rep.mo_id.product_qty
             total = rep.qty_good + rep.qty_scrap
-            reported = self._get_mo_reported_qty(rep.mo_id)
+            reported = self._get_mo_reported_qty(rep.mo_id, rep.node_id)
             if reported + total - plan > 1e-6:
                 raise UserError(_(
                     'Good + scrap qty (%(total)s) exceeds the remaining reportable qty '
@@ -355,7 +363,7 @@ class MesWorkReport(models.Model):
         for rep in self:
             if rep.state != 'confirmed' or rep.is_aggregated_from_pass or not rep.mo_id:
                 continue
-            reported = self._get_mo_reported_qty(rep.mo_id)
+            reported = self._get_mo_reported_qty(rep.mo_id, rep.node_id)
             if reported - rep.mo_id.product_qty > 1e-6:
                 raise ValidationError(_(
                     'Confirmed good + scrap qty (%(reported)s) of order %(mo)s '
@@ -377,7 +385,7 @@ class MesWorkReport(models.Model):
             # this report may not exceed the order qty.
             if not rep.is_aggregated_from_pass and rep.mo_id:
                 plan = rep.mo_id.product_qty
-                reported = self._get_mo_reported_qty(rep.mo_id)
+                reported = self._get_mo_reported_qty(rep.mo_id, rep.node_id)
                 if reported + rep.qty_good + rep.qty_scrap - plan > 1e-6:
                     raise UserError(_(
                         'Over-report prevented on order %(mo)s: good + scrap of this report '
