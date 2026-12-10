@@ -93,11 +93,12 @@ class TestMesErpSyncCron(TransactionCase):
             self.assertEqual(unit.state, 'done')
         return units
 
-    def test_01_cron_record_loaded_and_active(self):
-        """The cron data record is loaded, active, and scheduled every 30 minutes."""
+    def test_01_cron_record_loaded_but_disabled(self):
+        """The cron data record is loaded and keeps its schedule, but the auto
+        sync stays off: the ERP posting is a manual finished-goods receipt now."""
         cron = self.env.ref('mes_core.ir_cron_mes_erp_auto_sync')
         self.assertTrue(cron.name)
-        self.assertTrue(cron.active)
+        self.assertFalse(cron.active)
         self.assertEqual(cron.interval_number, 30)
         self.assertEqual(cron.interval_type, 'minutes')
         self.assertEqual(cron.state, 'code')

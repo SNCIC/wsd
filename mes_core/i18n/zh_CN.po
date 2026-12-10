@@ -7264,3 +7264,59 @@ msgstr "计件"
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_work_report_line__wage_type__hourly
 msgid "Hourly"
 msgstr "计时"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_work_report__mo_product_qty
+msgid "Total Qty"
+msgstr "总数量"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_work_report__mo_product_qty
+msgid "Planned quantity of the reported manufacturing order."
+msgstr "所报制造订单的计划数量。"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_work_report__mo_qty_stocked
+msgid "Stocked-in Qty"
+msgstr "已入库数量"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_work_report__mo_qty_stocked
+msgid ""
+"Quantity of the reported order already posted to stock (ERP "
+"completion basis: picked qty of the order finished moves)."
+msgstr "该订单已过账入库的数量（ERP 完工口径：订单完工移动的已拣货数量）。"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_work_report__remaining_report_qty
+msgid "Remaining Reportable Qty"
+msgstr "剩余可报数量"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_work_report__remaining_report_qty
+msgid ""
+"Order qty minus the good + scrap qty already confirmed by all "
+"work reports of the order."
+msgstr "订单数量减去本订单所有报工单已确认的良品+报废数量。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_work_report.py:0
+msgid ""
+"Good + scrap qty (%(total)s) exceeds the remaining reportable qty "
+"of order %(mo)s: total %(plan)s, already confirmed %(reported)s, "
+"remaining %(remaining)s."
+msgstr ""
+"良品+报废数量（%(total)s）超过订单 %(mo)s 的剩余可报数量：总数量 %(plan)s，已确认 %(reported)s，剩余 "
+"%(remaining)s。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_work_report.py:0
+msgid ""
+"Over-report prevented on order %(mo)s: good + scrap of this report "
+"(%(total)s) plus already confirmed %(reported)s exceeds the order "
+"quantity %(plan)s (remaining reportable qty: %(remaining)s)."
+msgstr ""
+"已阻止订单 %(mo)s 超报：本单良品+报废（%(total)s）加上已确认数量 %(reported)s 超过订单数量 "
+"%(plan)s（剩余可报数量：%(remaining)s）。"

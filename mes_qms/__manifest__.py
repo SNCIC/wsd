@@ -2,7 +2,7 @@
 
 {
     'name': 'MES Quality Management (QMS)',
-    'version': '19.0.1.2.0',
+    'version': '19.0.1.3.0',
     'category': 'Supply Chain/Manufacturing',
     'summary': 'Electronics QMS: GB/T 2828.1 AQL Sampling, Dynamic SIP, IQC/FAI/IPQC/FQC/OQC, Andon Lock & MRB NCR',
     'depends': ['mes_core', 'stock', 'mrp', 'purchase', 'sale_management'],

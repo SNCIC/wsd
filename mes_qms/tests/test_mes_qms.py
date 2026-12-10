@@ -431,7 +431,8 @@ class TestMesQms(TransactionCase):
         self.assertEqual(oqc.result, 'pass')
         self.assertEqual(out_picking.qms_oqc_state, 'passed')
 
-        # 3. Unpackaged batch lot delivery (e.g., PCBA without MES packages) to export customer
+        # 3. Delivery of a batch lot without MES packages: the OQC gate works on
+        #    the picking itself, so the inspection is created from the moves.
         out_picking_batch = self.env['stock.picking'].create({
             'picking_type_id': warehouse.out_type_id.id,
             'location_id': warehouse.lot_stock_id.id,
@@ -447,15 +448,16 @@ class TestMesQms(TransactionCase):
                 }),
             ],
         })
-        # Shipment blocked even without MES packages
-        with self.assertRaises(UserError):
-            out_picking_batch.button_validate()
 
         oqc_batch = out_picking_batch.action_create_oqc_inspection()
         self.assertEqual(len(oqc_batch), 1)
         self.assertEqual(oqc_batch.total_qty, 50.0)
-        self.assertFalse(oqc_batch.package_ids)
         self.assertEqual(out_picking_batch.qms_oqc_state, 'pending')
+
+        # Shipment blocked while the OQC of the delivery is pending
+        with self.assertRaises(UserError):
+            out_picking_batch.button_validate()
+
         oqc_batch.action_submit_result()
         self.assertEqual(oqc_batch.result, 'pass')
         self.assertEqual(out_picking_batch.qms_oqc_state, 'passed')
