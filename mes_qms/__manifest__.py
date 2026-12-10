@@ -5,7 +5,7 @@
     'version': '19.0.1.4.0',
     'category': 'Supply Chain/Manufacturing',
     'summary': 'Electronics QMS: GB/T 2828.1 AQL Sampling, Dynamic SIP, IQC/FAI/IPQC/FQC/OQC, Andon Lock & MRB NCR',
-    'depends': ['mes_core', 'stock', 'mrp', 'purchase', 'sale_management'],
+    'depends': ['mes_core', 'mes_eam', 'stock', 'mrp', 'purchase', 'sale_management'],
     'data': [
         'security/qms_security.xml',
         'security/ir.model.access.csv',

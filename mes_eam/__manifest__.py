@@ -17,6 +17,7 @@
         'views/eam_pm_plan_views.xml',
         'views/eam_calibration_views.xml',
         'views/eam_device_data_views.xml',
+        'views/mes_downtime_log_views.xml',
         'views/eam_menus.xml',
     ],
     'application': False,

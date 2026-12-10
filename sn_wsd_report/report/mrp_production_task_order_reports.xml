@@ -4,10 +4,10 @@
         <field name="name">生产任务单</field>
         <field name="model">mrp.production</field>
         <field name="report_type">qweb-html</field>
-        <field name="report_name">mes_core.report_mrp_production_task_order</field>
-        <field name="report_file">mes_core.report_mrp_production_task_order</field>
+        <field name="report_name">sn_wsd_report.report_mrp_production_task_order</field>
+        <field name="report_file">sn_wsd_report.report_mrp_production_task_order</field>
         <field name="print_report_name">'生产任务单 - %s' % (object.name)</field>
-        <field name="binding_model_id" ref="model_mrp_production"/>
+        <field name="binding_model_id" ref="mrp.model_mrp_production"/>
         <field name="binding_type">report</field>
         <field name="binding_view_types">list,form</field>
     </record>

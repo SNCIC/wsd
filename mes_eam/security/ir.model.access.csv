@@ -35,3 +35,5 @@ access_sn_wsd_device_wave_zone_maint,sn.wsd.device.wave.zone maint,model_sn_wsd_
 access_sn_wsd_device_aging_record_user,sn.wsd.device.aging.record user,model_sn_wsd_device_aging_record,mes_core.mes_core_group_user,1,0,0,0
 access_sn_wsd_device_aging_record_manager,sn.wsd.device.aging.record manager,model_sn_wsd_device_aging_record,mes_core.mes_core_group_manager,1,1,1,1
 access_sn_wsd_device_aging_record_maint,sn.wsd.device.aging.record maint,model_sn_wsd_device_aging_record,maintenance.group_equipment_manager,1,1,1,1
+access_mes_downtime_log_user,mes.downtime.log user,model_mes_downtime_log,mes_core.mes_core_group_user,1,1,1,0
+access_mes_downtime_log_manager,mes.downtime.log manager,model_mes_downtime_log,mes_core.mes_core_group_manager,1,1,1,1

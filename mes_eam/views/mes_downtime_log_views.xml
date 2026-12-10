@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_work_report_view_form_downtime" model="ir.ui.view">
+        <field name="name">mes.work.report.form.downtime</field>
+        <field name="model">mes.work.report</field>
+        <field name="inherit_id" ref="mes_core.mes_work_report_view_form"/>
+        <field name="arch" type="xml">
+            <field name="oee_quality" position="before">
+                <field name="oee_availability"/>
+            </field>
+            <page name="scrapped_sns" position="before">
+                <page string="Downtime Logs" name="downtimes">
+                    <field name="downtime_ids">
+                        <list editable="bottom">
+                            <field name="workcenter_id"/>
+                            <field name="reason_code"/>
+                            <field name="start_time"/>
+                            <field name="end_time"/>
+                            <field name="duration_min"/>
+                            <field name="note"/>
+                        </list>
+                    </field>
+                </page>
+            </page>
+        </field>
+    </record>
+
+    <record id="mes_work_report_view_list_downtime" model="ir.ui.view">
+        <field name="name">mes.work.report.list.downtime</field>
+        <field name="model">mes.work.report</field>
+        <field name="inherit_id" ref="mes_core.mes_work_report_view_list"/>
+        <field name="arch" type="xml">
+            <field name="oee_quality" position="before">
+                <field name="oee_availability" optional="show"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="mes_downtime_log_view_list" model="ir.ui.view">
+        <field name="name">mes.downtime.log.list</field>
+        <field name="model">mes.downtime.log</field>
+        <field name="arch" type="xml">
+            <list string="Downtime Logs" editable="bottom">
+                <field name="workcenter_id"/>
+                <field name="mo_id"/>
+                <field name="reason_code"/>
+                <field name="start_time"/>
+                <field name="end_time"/>
+                <field name="duration_min"/>
+                <field name="note"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mes_downtime_log_action" model="ir.actions.act_window">
+        <field name="name">Downtime Logs (OEE)</field>
+        <field name="res_model">mes.downtime.log</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

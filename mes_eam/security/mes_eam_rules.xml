@@ -48,5 +48,11 @@
             <field name="model_id" ref="model_sn_wsd_device_wave_record"/>
             <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
         </record>
+
+        <record id="rule_mes_downtime_log_company" model="ir.rule">
+            <field name="name">mes.downtime.log multi-company</field>
+            <field name="model_id" ref="model_mes_downtime_log"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
     </data>
 </odoo>
