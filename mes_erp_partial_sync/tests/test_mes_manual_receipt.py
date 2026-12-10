@@ -1,6 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-"""Tests for direct single-MO manual finished goods receipt (without mes.erp.sync.batch)."""
+"""Tests for direct single-MO manual finished goods receipt."""
 
 from odoo import Command
 from odoo.exceptions import UserError
@@ -114,9 +114,8 @@ class TestMesManualReceipt(TransactionCase):
         return mo
 
     def test_01_lot_partial_manual_receipt_independent_pickings_and_auto_close(self):
-        """Lot product: split qty < MES reported, independent store pickings, auto-close MO, zero sync batches."""
+        """Lot product: split qty < MES reported, independent store pickings, auto-close MO."""
         mo = self._create_mo(self.product_lot, self.bom_lot, self.route_batch, 100.0)
-        batch_count_before = self.env['mes.erp.sync.batch'].search_count([('mo_id', '=', mo.id)])
 
         # MES reports 60 good
         report1 = self.env['mes.work.report'].create({
@@ -165,12 +164,8 @@ class TestMesManualReceipt(TransactionCase):
         self.assertEqual(sum(picking2.move_ids.mapped('product_uom_qty')), 50.0)
         self.assertEqual(picking2.move_line_ids.mapped('lot_id.name'), ['CUSTOM-LOT-02'])
 
-        # MO auto-completed, no backorder, no mes.erp.sync.batch created
+        # MO auto-completed, no backorder
         self.assertEqual(mo.state, 'done')
-        self.assertEqual(
-            self.env['mes.erp.sync.batch'].search_count([('mo_id', '=', mo.id)]),
-            batch_count_before,
-        )
 
     def test_02_serial_without_nameplate_or_pallet(self):
         """Serial product without external_sn and without pallet falls back to unit.sn."""
@@ -196,10 +191,13 @@ class TestMesManualReceipt(TransactionCase):
         )
         self.assertTrue(all(units[:2].mapped('synced_to_erp')))
         self.assertFalse(any(units[2:].mapped('synced_to_erp')))
+        # Serial units get their ERP lot recorded for cross-order lot-checked claiming
+        self.assertEqual(units[:2].mapped('erp_lot_id.name'), ['MR-INT-001', 'MR-INT-002'])
+        self.assertFalse(any(units[2:].mapped('erp_lot_id')))
         self.assertNotEqual(mo.state, 'done')
 
     def test_03_box_and_pallet_binding_quick_receipt(self):
-        """Box-to-pallet binding acts purely as quick input and posts directly without sync batch."""
+        """Box-to-pallet binding acts purely as quick input and posts directly on the MO."""
         mo = self._create_mo(self.product_serial, self.bom_serial, self.route_sn, 2.0)
         u1 = self.env['mes.unit'].create({
             'sn': 'MR-PKG-U1',
@@ -231,8 +229,53 @@ class TestMesManualReceipt(TransactionCase):
         })
         (u1 | u2).write({'package_id': box.id})
 
-        res = self.env['mes.package'].action_scan_pallet_receive('PLT-MR-001')
-        self.assertFalse(res['sync_batch_id'])
+        res = pallet.action_pallet_receive_to_erp()
         self.assertEqual(set(res['lot_names']), {'NP-PKG-001', 'MR-PKG-U2'})
         self.assertEqual(mo.state, 'done')
-        self.assertEqual(self.env['mes.erp.sync.batch'].search_count([('mo_id', '=', mo.id)]), 0)
+        # Received units got their ERP lot recorded (nameplate SN first, internal SN fallback)
+        self.assertEqual(u1.erp_lot_id.name, 'NP-PKG-001')
+        self.assertEqual(u2.erp_lot_id.name, 'MR-PKG-U2')
+
+    def test_04_repeated_receipts_keep_one_row_per_component(self):
+        """Manual receipts must not split the component moves (no duplicated rows)."""
+        self.product_lot.standard_price = 12.0
+        mo = self._create_mo(self.product_lot, self.bom_lot, self.route_batch, 100.0)
+        component_move = mo.move_raw_ids
+        self.assertEqual(len(component_move), 1)
+        self.assertEqual(component_move.product_uom_qty, 100.0)
+
+        self.env['mes.work.report'].create({
+            'mo_id': mo.id,
+            'node_id': self.node_batch.id,
+            'workcenter_id': self.wc_batch.id,
+            'qty_good': 60.0,
+        }).action_confirm()
+        wiz1 = self.env['mes.manual.receipt.wizard'].with_context(default_mo_id=mo.id).create({})
+        wiz1.qty_to_receipt = 50.0
+        wiz1.action_confirm_receipt()
+
+        # The receipt only posts finished goods: the component row is untouched
+        # (still open, same move, whole demand) instead of being split.
+        self.assertEqual(mo.move_raw_ids, component_move)
+        self.assertNotEqual(mo.move_raw_ids.state, 'done')
+        self.assertEqual(mo.move_raw_ids.product_uom_qty, 100.0)
+        finished_move = mo.move_finished_ids.filtered(
+            lambda m: m.product_id == mo.product_id and m.state == 'done'
+        )
+        self.assertEqual(finished_move.price_unit, 12.0)
+
+        # Second receipt completes the order and consumes the component once.
+        self.env['mes.work.report'].create({
+            'mo_id': mo.id,
+            'node_id': self.node_batch.id,
+            'workcenter_id': self.wc_batch.id,
+            'qty_good': 40.0,
+        }).action_confirm()
+        wiz2 = self.env['mes.manual.receipt.wizard'].with_context(default_mo_id=mo.id).create({})
+        wiz2.qty_to_receipt = 50.0
+        wiz2.action_confirm_receipt()
+
+        self.assertEqual(mo.state, 'done')
+        self.assertEqual(mo.move_raw_ids, component_move)
+        self.assertEqual(mo.move_raw_ids.state, 'done')
+        self.assertEqual(mo.move_raw_ids.quantity, 100.0)
