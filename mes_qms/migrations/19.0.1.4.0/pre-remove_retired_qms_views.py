@@ -5,18 +5,22 @@ from odoo import SUPERUSER_ID, api
 _logger = logging.getLogger(__name__)
 
 # The FG quality gate no longer has a product, a category, a company or a
-# customer level, and the package quality state is gone with it: FQC is
-# triggered by the route node and OQC by the delivery itself. Odoo never
-# removes a data record the files no longer mention, so every leftover view
-# keeps asking for a field the model does not have, which invalidates the
-# product, company and contact forms of an existing database. The records are
-# matched by model and name so the cleanup also reaches the copies whose
-# external identifier is already gone.
+# customer level, the package quality state is gone and FQC is triggered by the
+# route node instead of a button on the manufacturing order. Odoo never removes
+# a data record the files no longer mention, so every leftover view keeps asking
+# for a field or a button the model does not have: the product, company and
+# contact forms load invalid, and the manufacturing order form fails the
+# validation of every other addon that inherits it. The records are matched by
+# model and name so the cleanup also reaches the copies whose external
+# identifier is already gone.
 RETIRED_VIEWS = (
     ('product.template', 'product.template.form.inherit.mes.qms'),
     ('product.category', 'product.category.form.inherit.mes.qms'),
     ('res.company', 'res.company.form.inherit.mes.qms'),
     ('res.partner', 'res.partner.form.inherit.mes.qms'),
+    ('mes.package', 'mes.package.form.inherit.mes.qms'),
+    ('mes.package', 'mes.package.list.inherit.mes.qms'),
+    ('mrp.production', 'mrp.production.form.inherit.mes.qms'),
 )
 
 
