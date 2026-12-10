@@ -142,8 +142,10 @@
         <field name="model">mrp.production</field>
         <field name="inherit_id" ref="mrp.mrp_production_tree_view"/>
         <field name="arch" type="xml">
-            <field name="product_id" position="after">
+            <field name="product_id" position="before">
                 <field name="mes_order_type" optional="show" decoration-info="mes_order_type == 'rework'"/>
+            </field>
+            <field name="product_id" position="after">
                 <field name="material_specification" optional="show"/>
             </field>
             <field name="product_qty" position="attributes">
