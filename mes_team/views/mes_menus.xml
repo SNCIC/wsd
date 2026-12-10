@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="mes_core_menu_team"
+              name="Production Teams"
+              parent="mes_core.mes_core_menu_config_process"
+              action="mes_team_action"
+              sequence="50"/>
+</odoo>

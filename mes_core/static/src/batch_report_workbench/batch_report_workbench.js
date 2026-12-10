@@ -3,6 +3,7 @@ import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { Mutex } from "@web/core/utils/concurrency";
 import { useService } from "@web/core/utils/hooks";
+import { session } from "@web/session";
 import { standardActionServiceProps } from "@web/webclient/actions/action_service";
 
 export class MesBatchReportWorkbench extends Component {
@@ -13,6 +14,9 @@ export class MesBatchReportWorkbench extends Component {
         this.orm = useService("orm");
         this.notification = useService("notification");
         this.submitMutex = new Mutex();
+        // Team features live in the optional mes_team addon; degrade gracefully
+        // when it is not installed (hide picker, skip mes.team / team fields).
+        this.hasTeamModule = (session.installed_modules || []).includes("mes_team");
 
         this.state = useState({
             mos: [],
@@ -39,6 +43,14 @@ export class MesBatchReportWorkbench extends Component {
     }
 
     async loadData() {
+        const workcenterFields = ["id", "name", "station_code"];
+        if (this.hasTeamModule) {
+            workcenterFields.push("current_team_id");
+        }
+        const reportFields = ["id", "name", "mo_id", "node_id", "report_type", "qty_good", "qty_ng", "qty_scrap", "state"];
+        if (this.hasTeamModule) {
+            reportFields.splice(4, 0, "team_id");
+        }
         const [mos, nodes, workcenters, teams, recentReports] = await Promise.all([
             this.orm.searchRead(
                 "mrp.production",
@@ -55,19 +67,21 @@ export class MesBatchReportWorkbench extends Component {
             this.orm.searchRead(
                 "mrp.workcenter",
                 [],
-                ["id", "name", "station_code", "current_team_id"],
+                workcenterFields,
                 { order: "sequence, id" },
             ),
-            this.orm.searchRead(
-                "mes.team",
-                [["active", "=", true]],
-                ["id", "code", "name", "shift", "default_allocation_mode", "active_member_count"],
-                { order: "code, id" },
-            ),
+            this.hasTeamModule
+                ? this.orm.searchRead(
+                      "mes.team",
+                      [["active", "=", true]],
+                      ["id", "code", "name", "shift", "default_allocation_mode", "active_member_count"],
+                      { order: "code, id" },
+                  )
+                : [],
             this.orm.searchRead(
                 "mes.work.report",
                 [],
-                ["id", "name", "mo_id", "node_id", "team_id", "report_type", "qty_good", "qty_ng", "qty_scrap", "state"],
+                reportFields,
                 { order: "id desc", limit: 15 },
             ),
         ]);
@@ -181,18 +195,21 @@ export class MesBatchReportWorkbench extends Component {
     async createAndConfirmReport() {
         this.state.busy = true;
         try {
-            await this.orm.call("mes.work.report", "action_create_and_confirm", [{
+            const vals = {
                 mo_id: this.state.selectedMoId,
                 node_id: this.state.selectedNodeId,
                 workcenter_id: this.state.selectedWorkcenterId,
-                team_id: this.state.selectedTeamId || false,
                 allocation_mode: this.state.allocationMode,
                 report_type: this.state.reportType,
                 shift: this.state.shift,
                 qty_good: Number(this.state.qtyGood) || 0,
                 qty_ng: Number(this.state.qtyNg) || 0,
                 qty_scrap: Number(this.state.qtyScrap) || 0,
-            }]);
+            };
+            if (this.hasTeamModule) {
+                vals.team_id = this.state.selectedTeamId || false;
+            }
+            await this.orm.call("mes.work.report", "action_create_and_confirm", [vals]);
             this.notification.add(_t("Batch work report confirmed."), { type: "success" });
             this.state.qtyGood = 0;
             this.state.qtyNg = 0;

@@ -1,20 +1,22 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-"""Smart percentage weights (100% totals) for teams and work reports.
+"""MES production teams: weights, on-duty tagging and report allocation.
 
-Piece qty = good qty on every operator line; the weight is a percentage and
-the piece amount is derived: good qty x (weight / 100) x unit price. The team
+Smart percentage weights (100% totals) for teams and work reports. Piece
+qty = good qty on every operator line; the weight is a percentage and the
+piece amount is derived: good qty x (weight / 100) x unit price. The team
 is only a template: editing one member/operator locks it (weight_fixed) and
 the remaining percentage is shared evenly between the unlocked ones.
 """
 
+from datetime import datetime
 from uuid import uuid4
 
 from odoo import fields
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import Form, TransactionCase, tagged
 
-from odoo.addons.mes_core.models.mes_team import (
+from odoo.addons.mes_team.models.mes_team import (
     equal_split_weights,
 )
 
@@ -27,7 +29,6 @@ def _line_index(proxy, employee_id):
         if emp_id == employee_id:
             return idx
     raise AssertionError('line not found')
-
 
 
 @tagged('post_install', '-at_install')
@@ -364,5 +365,308 @@ class TestMesWorkReportWeightSplit(TransactionCase):
         rework = self._draft_report(qty_good=2.0, report_type='rework')
         rework.action_confirm()
         for line in rework.line_ids:
+            self.assertAlmostEqual(line.piece_unit_price, 0.0, places=4)
+            self.assertAlmostEqual(line.piece_amount, 0.0, places=4)
+
+
+@tagged('post_install', '-at_install')
+class TestMesTeamOnDutyAndAllocation(TransactionCase):
+    """On-duty team tagging on work centers, pass logs and work reports
+    (migrated from mes_core when the team domain moved to mes_team)."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.uniq = 'TM' + uuid4().hex[:6].upper()
+        cls.product = cls.env['product.product'].create({
+            'name': 'Team Allocation Product',
+            'type': 'consu',
+            'is_storable': True,
+        })
+        cls.wc_smt = cls.env['mrp.workcenter'].create({
+            'name': 'Team SMT Station',
+            'wc_type': 'station',
+            'station_code': f'{cls.uniq}-ST-SMT',
+        })
+        cls.wc_dip = cls.env['mrp.workcenter'].create({
+            'name': 'Team DIP Station',
+            'wc_type': 'station',
+            'station_code': f'{cls.uniq}-ST-DIP',
+        })
+        cls.route = cls.env['mes.route'].create({
+            'name': 'Team Allocation Route',
+            'code': f'RT-{cls.uniq}',
+            'version': '1.0',
+            'default_track_mode': 'sn_pass',
+        })
+        cls.node_smt = cls.env['mes.route.node'].create({
+            'route_id': cls.route.id,
+            'sequence': 10,
+            'code': 'SMT',
+            'name': 'SMT Placement',
+            'node_type': 'start',
+            'workcenter_ids': [fields.Command.set([cls.wc_smt.id])],
+        })
+        cls.node_dip = cls.env['mes.route.node'].create({
+            'route_id': cls.route.id,
+            'sequence': 20,
+            'code': 'DIP',
+            'name': 'DIP Split & Wave',
+            'node_type': 'normal',
+            'workcenter_ids': [fields.Command.set([cls.wc_dip.id])],
+        })
+        cls.env['mes.route.edge'].create({
+            'route_id': cls.route.id,
+            'from_node_id': cls.node_smt.id,
+            'to_node_id': cls.node_dip.id,
+            'condition_type': 'pass',
+        })
+        cls.route.action_activate()
+
+    def _create_mo(self, qty=2.0):
+        mo = self.env['mrp.production'].create({
+            'product_id': self.product.id,
+            'product_qty': qty,
+            'mes_route_id': self.route.id,
+        })
+        mo.action_confirm()
+        return mo
+
+    def test_01_production_team_on_duty_pass_and_allocation(self):
+        emp_leader = self.env['hr.employee'].create({'name': 'Team Leader A'})
+        emp_op1 = self.env['hr.employee'].create({'name': 'Operator B'})
+        emp_op2 = self.env['hr.employee'].create({'name': 'Operator C'})
+
+        team = self.env['mes.team'].create({
+            'code': f'{self.uniq}-TEAM-SMT-A',
+            'name': 'SMT Line 1 Day Crew A',
+            'leader_id': emp_leader.id,
+            'shift': 'day',
+            'default_allocation_mode': 'weight',
+            'workcenter_ids': [fields.Command.set([self.wc_smt.id, self.wc_dip.id])],
+            'member_ids': [
+                # percentage weights: the team template must total 100%
+                fields.Command.create({'employee_id': emp_leader.id, 'role': 'leader', 'weight': 40.0}),
+                fields.Command.create({'employee_id': emp_op1.id, 'role': 'operator', 'weight': 35.0}),
+                fields.Command.create({'employee_id': emp_op2.id, 'role': 'operator', 'weight': 25.0}),
+            ],
+        })
+        self.assertEqual(team.active_member_count, 3)
+        self.assertAlmostEqual(team.total_weight, 100.0, places=2)
+
+        # Set team on duty -> workcenter records current_team_id
+        team.action_set_on_duty()
+        self.assertEqual(self.wc_smt.current_team_id, team)
+
+        # Pass log automatically captures on-duty team
+        mo = self._create_mo(qty=50.0)
+        unit = mo.action_generate_mes_units(unit_type='pcba', qty=1)[0]
+        res = unit.action_pass(self.node_smt, self.wc_smt, result='pass')
+        log = self.env['mes.pass.log'].browse(res['pass_log_id'])
+        self.assertEqual(log.team_id, team)
+
+        # Team work report copies the team weights (40% / 35% / 25%); every
+        # line carries the full good qty (piece qty = good qty) and the
+        # percentage allocates the piece amount
+        self.node_dip.with_context(mes_skip_route_lock=True).write({'piece_unit_price': 0.5})
+        t0 = datetime(2026, 11, 28, 8, 0, 0)
+        t1 = datetime(2026, 11, 28, 12, 0, 0)
+        rep = self.env['mes.work.report'].create({
+            'mo_id': mo.id,
+            'node_id': self.node_dip.id,
+            'workcenter_id': self.wc_dip.id,
+            'team_id': team.id,
+            'allocation_mode': 'weight',
+            'start_time': t0,
+            'end_time': t1,
+            'qty_good': 30.0,
+        })
+        rep.action_confirm()
+        self.assertEqual(len(rep.line_ids), 3)
+        self.assertAlmostEqual(rep.total_weight, 100.0, places=2)
+        # piece qty = good qty on every operator line (no split anymore)
+        for line in rep.line_ids:
+            self.assertAlmostEqual(line.piece_qty, 30.0, places=4)
+        self.assertAlmostEqual(sum(rep.line_ids.mapped('piece_qty')), 90.0, places=4)
+        self.assertAlmostEqual(rep.labor_hours, 12.0, places=2)
+        leader_line = rep.line_ids.filtered(lambda l: l.employee_id == emp_leader)
+        self.assertAlmostEqual(leader_line.weight, 40.0, places=2)
+        # amount = good qty x (weight / 100) x unit price = 30 x 0.40 x 0.5
+        self.assertAlmostEqual(leader_line.piece_amount, 6.0, places=2)
+        self.assertAlmostEqual(
+            sum(rep.line_ids.mapped('piece_amount')), round(30.0 * 0.5, 2), places=2)
+
+    def test_02_team_onchange_bring_members(self):
+        """Selecting the production team on the form populates the operator
+        lines straight away (no Load Team button needed)."""
+        emp_leader = self.env['hr.employee'].create({'name': 'Onchange Leader'})
+        emp_op1 = self.env['hr.employee'].create({'name': 'Onchange Op B'})
+        team = self.env['mes.team'].create({
+            'code': f'{self.uniq}-TEAM-ONCHG',
+            'name': 'Onchange Crew',
+            'shift': 'night',
+            'default_allocation_mode': 'weight',
+            'member_ids': [
+                fields.Command.create({'employee_id': emp_leader.id, 'weight': 60.0}),
+                fields.Command.create({'employee_id': emp_op1.id, 'weight': 40.0}),
+            ],
+        })
+        mo = self._create_mo(qty=10.0)
+        rep = self.env['mes.work.report'].new({
+            'mo_id': mo.id,
+            'node_id': self.node_dip.id,
+            'workcenter_id': self.wc_dip.id,
+            'report_type': 'normal',
+        })
+        rep.team_id = team
+        rep._onchange_team_id()
+        # shift/allocation follow the team
+        self.assertEqual(rep.shift, 'night')
+        self.assertEqual(rep.allocation_mode, 'weight')
+        # members are brought out with their weights (nothing saved yet)
+        self.assertEqual(len(rep.line_ids), 2)
+        self.assertEqual(
+            set(rep.line_ids.mapped('employee_id').ids),
+            {emp_leader.id, emp_op1.id},
+        )
+        self.assertEqual(
+            sorted(rep.line_ids.mapped('weight')),
+            [40.0, 60.0],
+        )
+
+        # a team without on-duty members explains itself instead of silently
+        # bringing nobody out
+        empty_team = self.env['mes.team'].create({
+            'code': f'{self.uniq}-TEAM-EMPTY',
+            'name': 'Empty Crew',
+            'member_ids': [
+                fields.Command.create({'employee_id': emp_op1.id, 'active': False}),
+            ],
+        })
+        rep.team_id = empty_team
+        with self.assertRaisesRegex(UserError, 'no active on-duty members'):
+            rep._onchange_team_id()
+
+
+@tagged('post_install', '-at_install')
+class TestMesWorkReportPieceAmount(TransactionCase):
+    """Work report line piece_unit_price bring-out and piece_amount computation
+    through the team member loading path (migrated from mes_core when the team
+    domain moved to mes_team)."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env = cls.env(context={'mail_create_nolog': True, 'tracking_disable': True})
+        cls.product = cls.env['product.product'].create({
+            'name': 'Piece Rate Product',
+            'type': 'consu',
+            'is_storable': True,
+        })
+        cls.workcenter = cls.env['mrp.workcenter'].create({
+            'name': 'Piece Station 1',
+            'wc_type': 'station',
+            'station_code': 'ST-PP-01',
+            'andon_fpy_window': 0,
+            'andon_consecutive_ng_limit': 0,
+        })
+        cls.route = cls.env['mes.route'].create({
+            'name': 'Piece Rate Route B',
+            'code': 'RT-PIECE-02',
+            'version': '1.0',
+            'default_track_mode': 'sn_pass',
+        })
+        cls.node_pack = cls.env['mes.route.node'].create({
+            'route_id': cls.route.id,
+            'sequence': 10,
+            'code': 'PACK',
+            'name': 'Packing',
+            'node_type': 'normal',
+            'track_mode': 'batch_report',
+            'report_mode': 'manual_batch',
+            'piece_unit_price': 0.5,
+            'workcenter_ids': [fields.Command.set([cls.workcenter.id])],
+        })
+        cls.route.action_activate()
+        cls.mo = cls.env['mrp.production'].create({
+            'product_id': cls.product.id,
+            'product_qty': 100.0,
+            'mes_route_id': cls.route.id,
+        })
+        cls.mo.action_confirm()
+        cls.team = cls.env['mes.team'].create({
+            'code': 'TEAM-PP',
+            'name': 'Piece Rate Team',
+            'shift': 'day',
+            'member_ids': [
+                fields.Command.create({'employee_id': emp.id})
+                for emp in cls.env['hr.employee'].create([
+                    {'name': 'Operator Piece One'},
+                    {'name': 'Operator Piece Two'},
+                ])
+            ],
+        })
+
+    def _create_report(self, report_type='normal', qty_good=10.0):
+        report = self.env['mes.work.report'].create({
+            'mo_id': self.mo.id,
+            'node_id': self.node_pack.id,
+            'workcenter_id': self.workcenter.id,
+            'team_id': self.team.id,
+            'report_type': report_type,
+            'start_time': fields.Datetime.now(),
+            'end_time': fields.Datetime.now(),
+            'qty_good': qty_good,
+            'qty_ng': 0.0,
+            'qty_scrap': 0.0,
+        })
+        report.action_load_team_members()
+        return report
+
+    def test_01_auto_lines_bring_node_unit_price(self):
+        report = self._create_report(qty_good=10.0)
+        self.assertEqual(len(report.line_ids), 2)
+        for line in report.line_ids:
+            self.assertAlmostEqual(line.piece_unit_price, 0.5, places=4)
+
+    def test_02_piece_amount_formula(self):
+        report = self._create_report(qty_good=10.0)
+        report.action_confirm()
+        # qty_good 10 shared 50% / 50% by the two team members
+        self.assertAlmostEqual(sum(report.line_ids.mapped('weight')), 100.0, places=2)
+        for line in report.line_ids:
+            # piece qty = good qty on every line (no per-operator split)
+            self.assertAlmostEqual(line.piece_qty, 10.0, places=4)
+            self.assertAlmostEqual(line.weight, 50.0, places=2)
+            # normal report: factor 1.0 (legacy field, unused in the formula)
+            self.assertAlmostEqual(line.piece_rate_factor, 1.0, places=4)
+            # amount = good qty x (weight / 100) x unit price = 10 x 0.5 x 0.5
+            self.assertAlmostEqual(line.piece_amount, 10.0 * 0.5 * 0.5, places=4)
+
+        # Direct line formula check: qty_good x (weight / 100) x price
+        line = self.env['mes.work.report.line'].create({
+            'report_id': report.id,
+            'employee_id': self.team.member_ids[:1].employee_id.id,
+            'weight': 100.0,
+            'piece_qty': 8.0,
+            'piece_unit_price': 1.25,
+            'piece_rate_factor': 0.5,
+        })
+        # piece_qty is computed from the report good qty (8.0 is discarded)
+        self.assertAlmostEqual(line.piece_qty, 10.0, places=4)
+        self.assertAlmostEqual(line.piece_amount, 10.0 * 1.0 * 1.25, places=4)
+
+    def test_03_rework_factor_zero_amount(self):
+        # A normal report with 2 NG builds the pending NG pool (2) first
+        normal = self._create_report(report_type='normal', qty_good=4.0)
+        normal.write({'qty_ng': 2.0})
+        normal.action_confirm()
+        # Rework report recovering the 2 NG: unit price 0.0 (and legacy factor
+        # 0.0) -> piece amounts are zero
+        rework = self._create_report(report_type='rework', qty_good=2.0)
+        rework.action_confirm()
+        self.assertTrue(rework.line_ids)
+        for line in rework.line_ids:
+            self.assertAlmostEqual(line.piece_rate_factor, 0.0, places=4)
             self.assertAlmostEqual(line.piece_unit_price, 0.0, places=4)
             self.assertAlmostEqual(line.piece_amount, 0.0, places=4)

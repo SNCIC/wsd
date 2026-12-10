@@ -10,7 +10,6 @@
                 <field name="parent_id"/>
                 <field name="station_code"/>
                 <field name="current_mo_id"/>
-                <field name="current_team_id"/>
                 <field name="operation_template_ids" widget="many2many_tags" invisible="wc_type != 'station'"/>
             </field>
         </field>
@@ -26,7 +25,6 @@
                 <field name="station_code" optional="show"/>
                 <field name="parent_id" optional="hide"/>
                 <field name="current_mo_id" optional="show"/>
-                <field name="current_team_id" optional="show"/>
                 <field name="operation_template_ids" widget="many2many_tags" optional="hide"/>
             </field>
         </field>

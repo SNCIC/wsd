@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_mes_team_user,mes.team user,model_mes_team,mes_core.mes_core_group_user,1,0,0,0
+access_mes_team_manager,mes.team manager,model_mes_team,mes_core.mes_core_group_manager,1,1,1,1
+access_mes_team_member_user,mes.team.member user,model_mes_team_member,mes_core.mes_core_group_user,1,0,0,0
+access_mes_team_member_manager,mes.team.member manager,model_mes_team_member,mes_core.mes_core_group_manager,1,1,1,1
