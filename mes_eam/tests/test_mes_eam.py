@@ -63,6 +63,7 @@ class TestMesEam(TransactionCase):
             'sequence': 10,
             'code': 'SMT',
             'name': 'SMT Placement',
+            'track_mode': 'sn_pass',
             'node_type': 'start',
             'workcenter_ids': [fields.Command.set([cls.wc_smt.id])],
         })
@@ -71,6 +72,7 @@ class TestMesEam(TransactionCase):
             'sequence': 20,
             'code': 'CAL',
             'name': 'Meter Calibration',
+            'track_mode': 'sn_pass',
             'node_type': 'inspect',
             'workcenter_ids': [fields.Command.set([cls.wc_cal.id])],
         })
@@ -79,6 +81,7 @@ class TestMesEam(TransactionCase):
             'sequence': 30,
             'code': 'MAN',
             'name': 'Manual Finish',
+            'track_mode': 'sn_pass',
             'node_type': 'normal',
             'workcenter_ids': [fields.Command.set([cls.wc_unbound.id])],
         })
@@ -435,3 +438,31 @@ class TestMesEam(TransactionCase):
         report.action_confirm()
         self.assertEqual(report.state, 'confirmed')
         self.assertEqual(smt_eq.total_counter, 80.0)
+
+    def test_06_work_report_downtime_oee(self):
+        """Work report downtime logs feed downtime_minutes and OEE availability."""
+        t0 = fields.Datetime.now() - timedelta(hours=2)
+
+        rep = self.env['mes.work.report'].create({
+            'mo_id': self.mo.id,
+            'node_id': self.node_smt.id,
+            'workcenter_id': self.wc_smt.id,
+            'report_type': 'normal',
+            'start_time': t0,
+            'end_time': t0 + timedelta(hours=2),
+            'qty_good': 8.0,
+            'qty_ng': 2.0,
+            'downtime_ids': [
+                fields.Command.create({
+                    'workcenter_id': self.wc_smt.id,
+                    'mo_id': self.mo.id,
+                    'reason_code': 'changeover',
+                    'start_time': t0,
+                    'end_time': t0 + timedelta(minutes=24),
+                }),
+            ],
+        })
+        self.assertAlmostEqual(rep.machine_hours, 2.0, places=4)
+        self.assertAlmostEqual(rep.downtime_minutes, 24.0, places=2)
+        # Availability = (120 min - 24 min) / 120 min
+        self.assertAlmostEqual(rep.oee_availability, 80.0, places=2)

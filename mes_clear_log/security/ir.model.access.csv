@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_mes_clear_log_manager,mes.clear.log manager,model_mes_clear_log,mes_core.mes_core_group_manager,1,0,0,0
+access_mes_clear_pass_wizard_manager,mes.clear.pass.wizard manager,model_mes_clear_pass_wizard,mes_core.mes_core_group_manager,1,1,1,1

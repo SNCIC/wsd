@@ -1,6 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-"""Direct single-MO manual receipt posting (decoupled from mes.erp.sync.batch)."""
+"""Direct single-MO manual receipt posting."""
 
 from odoo import Command, _, fields, models
 from odoo.exceptions import UserError
@@ -74,6 +74,26 @@ class MrpProduction(models.Model):
             },
         }
 
+    def _are_finished_serials_already_produced(self, lots, excluded_sml=None):
+        """Ignore serials this order already produced on its own done output.
+
+        A manual receipt posts the finished move right away; when the order is
+        completed afterwards, ``button_mark_done`` would otherwise find those
+        done output move lines and report the serial as already produced.
+        """
+        if not lots:
+            return False
+        own_done_lots = self.move_finished_ids.filtered(
+            lambda m: m.state == 'done'
+        ).move_line_ids.filtered(
+            lambda ml: ml.lot_id and ml.lot_id in lots
+        ).lot_id
+        remaining_lots = lots - own_done_lots
+        if not remaining_lots:
+            return False
+        return super()._are_finished_serials_already_produced(
+            remaining_lots, excluded_sml=excluded_sml)
+
     def _mes_get_or_create_finished_lot(self, lot_code):
         """Fetch or create a finished-product stock.lot for this MO."""
         self.ensure_one()
@@ -101,10 +121,14 @@ class MrpProduction(models.Model):
     ):
         """Post one manual finished-goods receipt round directly on this MO.
 
-        Decoupled from ``mes.erp.sync.batch``:
-        * proportionally consumes open raw moves on the same MO (no backorder MO)
-          and runs ``_cal_price``;
-        * posts the finished move for ``qty_done`` (or ``unit_ids`` for serial);
+        * posts the finished move for ``qty_done`` (or ``unit_ids`` for serial)
+          and prices it through ``_cal_price``;
+        * leaves the component moves untouched: they keep one row per component
+          and stay reserved until the MO is completed, where they are consumed
+          in one shot (see below). Consuming a proportional share per receipt
+          requires splitting each raw move, which leaves an extra ``done`` row
+          for the same component on every receipt (the Components tab then
+          looks duplicated) and skews the per-move supply / issued-set stats;
         * isolates the 3-step push rule (``mes_isolate_store_push=True``) so
           each manual receipt always creates an independent Store Finished
           Product picking;
@@ -137,6 +161,7 @@ class MrpProduction(models.Model):
                 ))
 
         lots = self.env['stock.lot']
+        unit_lot_map = {}
         if tracking == 'serial':
             if not units:
                 raise UserError(_(
@@ -162,6 +187,7 @@ class MrpProduction(models.Model):
                         unit.sn,
                     ))
                 lots |= lot
+                unit_lot_map[unit.id] = lot
         else:
             qty_to_post = float(qty_done or 0.0)
             if qty_to_post <= 0.0:
@@ -194,23 +220,10 @@ class MrpProduction(models.Model):
 
         before_store_moves = self.move_finished_ids.mapped('move_dest_ids')
 
-        # 1) Proportional raw consumption on the same MO (no backorder MO)
-        open_raw_moves = self.move_raw_ids.filtered(lambda m: m.state not in ('done', 'cancel'))
-        for move in open_raw_moves:
-            round_qty = move.product_uom.round(qty_to_post * move.unit_factor)
-            round_qty = min(round_qty, move.product_uom_qty)
-            if round_qty <= 0.0:
-                continue
-            move.quantity = round_qty
-            move.picked = True
-        done_raw_moves = self.env['stock.move']
-        if open_raw_moves:
-            done_raw_moves = open_raw_moves.with_context(
-                skip_mo_check=True,
-            )._action_done(cancel_backorder=False).exists()
-            self.invalidate_recordset()
-        if done_raw_moves:
-            self.with_company(self.company_id)._cal_price(done_raw_moves)
+        # 1) Components are consumed once, when the MO is completed (step 5).
+        #    Splitting the raw moves to post a proportional share per receipt
+        #    adds a new done row per component on each round (duplicated
+        #    Components tab) and breaks the per-move supply / issued-set stats.
 
         # 2) Partial finished goods posting
         if lots:
@@ -253,18 +266,16 @@ class MrpProduction(models.Model):
                         lines_without_lot.lot_id = lots[0].id
             target_finish_moves = finish_moves
 
-        posted_finish_moves = target_finish_moves.with_context(
+        # Price the receipt before it is posted: the finished move's value is
+        # frozen when it is marked done, and no component move is consumed at
+        # this point (standard-cost products get their standard price here).
+        self.with_company(self.company_id)._cal_price(self.env['stock.move'])
+
+        target_finish_moves.with_context(
             skip_mo_check=True,
             mes_isolate_store_push=True,
-        )._action_done(cancel_backorder=False).exists()
+        )._action_done(cancel_backorder=False)
         self.invalidate_recordset()
-
-        # Traceability link: produced move lines -> consumed raw move lines
-        round_raw_lines = done_raw_moves.mapped('move_line_ids')
-        if posted_finish_moves and round_raw_lines:
-            posted_finish_moves.move_line_ids.write({
-                'consume_line_ids': [Command.set(round_raw_lines.ids)],
-            })
 
         if self.state != 'done':
             self.qty_producing = min(self.product_qty, self.qty_produced)
@@ -279,15 +290,32 @@ class MrpProduction(models.Model):
         )
         new_pickings = new_store_moves.mapped('picking_id')
 
-        # 4) Mark units / package as synced
+        # 4) Mark units / package as synced; serial units also record the ERP lot
+        # they were received under (used by cross-order lot-checked claiming)
         if units:
             units.write({'synced_to_erp': True})
+            if unit_lot_map:
+                lot_units_map = {}
+                for unit in units:
+                    lot = unit_lot_map.get(unit.id)
+                    if lot:
+                        lot_units_map.setdefault(lot, self.env['mes.unit'])
+                        lot_units_map[lot] |= unit
+                for lot, lot_units in lot_units_map.items():
+                    lot_units.write({'erp_lot_id': lot.id})
         if package_id:
             (package_id | package_id.child_ids).write({'synced_to_erp': True})
 
-        # 5) Auto-complete MO when total produced reaches planned qty
+        # 5) Auto-complete MO when total produced reaches planned qty: consume
+        #    the whole component demand on the existing rows, then close.
         if will_complete_mo and self.state != 'done':
             self.qty_producing = self.qty_produced
+            open_raw_moves = self.move_raw_ids.filtered(
+                lambda m: m.state not in ('done', 'cancel')
+            )
+            for move in open_raw_moves:
+                move.quantity = move.product_uom_qty
+                move.picked = True
             self.with_context(skip_backorder=True, skip_consumption=True).button_mark_done()
             self.invalidate_recordset()
 

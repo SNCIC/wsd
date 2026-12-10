@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_work_report_view_form_wage" model="ir.ui.view">
+        <field name="name">mes.work.report.form.wage</field>
+        <field name="model">mes.work.report</field>
+        <field name="inherit_id" ref="mes_core.mes_work_report_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_confirm']" position="after">
+                <button name="action_open_wage_fix_wizard" string="Fix Wages" type="object" class="btn-warning"
+                        invisible="state not in ('confirmed', 'cancelled')" groups="mes_core.mes_core_group_manager"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

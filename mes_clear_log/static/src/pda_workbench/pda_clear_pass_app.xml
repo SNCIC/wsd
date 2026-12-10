@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="mes_clear_log.PdaClearPassApp">
+        <div class="row g-3">
+            <div class="col-12 col-lg-7">
+                <div class="o_mes_pda_card p-3 mb-3">
+                    <div class="alert alert-danger small mb-3" role="alert">
+                        Manager tool: clearing permanently deletes this SN's pass logs, test records
+                        and repair orders, resets it to state New, and unlocks its MO route nodes.
+                    </div>
+
+                    <div class="input-group mb-3">
+                        <input type="text"
+                               class="form-control o_mes_pda_scan_input"
+                               placeholder="Scan SN and press Enter to preview..."
+                               t-att-inputmode="this.props.scannerMode ? 'none' : 'text'"
+                               t-ref="scanInputRef"
+                               t-model="this.state.snInput"
+                               t-att-disabled="this.state.busy"
+                               t-on-keydown="this.onScanKeydown"/>
+                        <button type="button"
+                                class="btn btn-primary px-4 o_mes_pda_btn_lg"
+                                t-att-disabled="this.state.busy"
+                                t-on-click="this.submitPreview">
+                            Preview
+                        </button>
+                    </div>
+
+                    <div t-if="this.state.preview &amp;&amp; this.state.preview.found" class="mb-3">
+                        <div class="d-flex gap-1 flex-wrap mb-2">
+                            <span class="badge text-bg-secondary">
+                                <t t-out="this.state.preview.sn"/>
+                            </span>
+                            <span class="badge text-bg-info">
+                                State: <t t-out="this.state.preview.state"/>
+                            </span>
+                            <span class="badge text-bg-secondary">
+                                MO: <t t-out="this.state.preview.mo_name"/>
+                            </span>
+                        </div>
+                        <div class="d-flex gap-1 flex-wrap">
+                            <span class="badge text-bg-warning">
+                                Pass logs: <t t-out="this.state.preview.counts.pass_log"/>
+                            </span>
+                            <span class="badge text-bg-warning">
+                                Test records: <t t-out="this.state.preview.counts.test_record"/>
+                            </span>
+                            <span class="badge text-bg-warning">
+                                Repair orders: <t t-out="this.state.preview.counts.repair"/>
+                            </span>
+                        </div>
+                    </div>
+
+                    <button type="button"
+                            class="btn btn-danger w-100 o_mes_pda_btn_lg mb-3"
+                            t-att-disabled="!this.canConfirm"
+                            t-on-click="this.confirmClear"
+                            confirm="This will permanently delete the previewed execution records. Continue?">
+                        Confirm Clear
+                    </button>
+
+                    <div t-attf-class="o_mes_pda_banner o_mes_pda_banner_{{ this.state.bannerStatus }}">
+                        <div class="fs-5 fw-bold" t-out="this.state.bannerTitle"/>
+                        <div class="small mt-1" t-out="this.state.bannerDetail"/>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-5">
+                <div class="o_mes_pda_card p-3">
+                    <h6 class="fw-bold mb-2">Recently Cleared</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-striped mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>SN</th>
+                                    <th>Detail</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-if="!this.state.recentLogs.length">
+                                    <td colspan="3" class="text-muted text-center py-3">Nothing cleared yet</td>
+                                </tr>
+                                <t t-foreach="this.state.recentLogs" t-as="log" t-key="log.id">
+                                    <tr>
+                                        <td class="small" t-out="log.time"/>
+                                        <td class="fw-semibold small" t-out="log.sn"/>
+                                        <td class="small" t-out="log.detail"/>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

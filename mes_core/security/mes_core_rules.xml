@@ -37,39 +37,15 @@
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
         </record>
 
-        <record id="rule_mes_downtime_log_company" model="ir.rule">
-            <field name="name">mes.downtime.log multi-company</field>
-            <field name="model_id" ref="model_mes_downtime_log"/>
-            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
-        </record>
-
         <record id="rule_mes_repair_order_company" model="ir.rule">
             <field name="name">mes.repair.order multi-company</field>
             <field name="model_id" ref="model_mes_repair_order"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
         </record>
 
-        <record id="rule_mes_erp_sync_batch_company" model="ir.rule">
-            <field name="name">mes.erp.sync.batch multi-company</field>
-            <field name="model_id" ref="model_mes_erp_sync_batch"/>
-            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
-        </record>
-
-        <record id="rule_mes_team_company" model="ir.rule">
-            <field name="name">mes.team multi-company</field>
-            <field name="model_id" ref="model_mes_team"/>
-            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
-        </record>
-
         <record id="rule_mes_operation_template_company" model="ir.rule">
             <field name="name">mes.operation.template multi-company</field>
             <field name="model_id" ref="model_mes_operation_template"/>
-            <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
-        </record>
-
-        <record id="rule_mes_esop_company" model="ir.rule">
-            <field name="name">mes.esop multi-company</field>
-            <field name="model_id" ref="model_mes_esop"/>
             <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
         </record>
 

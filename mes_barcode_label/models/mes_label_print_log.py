@@ -278,6 +278,7 @@ class MesLabelPrintLog(models.Model):
         ])
 
         zpl_output = False
+        cpcl_json_commands = False
         if self.template_id.engine in RAW_ENGINES:
             single_output = self.template_id.render_zpl(
                 values=render_values,
@@ -287,6 +288,13 @@ class MesLabelPrintLog(models.Model):
                 barcode_val=self.barcode_val,
             )
             zpl_output = single_output * copies_int if copies_int > 1 else single_output
+            # Vendor PrintServer CPCL-JSON payload for the PDA channel: the
+            # renderer repeats the body for multi-copy jobs itself, so build
+            # it from the single-copy output (copies ride on INIT when the
+            # body uses the {{ copies }} placeholder).
+            if self.template_id.engine == 'cpcl' and single_output:
+                cpcl_json_commands = self.template_id._translate_cpcl_body_to_json(
+                    single_output)
 
         if qty is not False and qty is not None:
             try:
@@ -320,6 +328,7 @@ class MesLabelPrintLog(models.Model):
             'copies': copies_int,
             'zpl_output': zpl_output,
             'raw_command': zpl_output,
+            'cpcl_json_commands': cpcl_json_commands,
             'report_action': report_action,
             'approved_by': self.approved_by.id,
             'reprint_reason': self.reprint_reason,

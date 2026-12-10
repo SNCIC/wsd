@@ -20,18 +20,4 @@
         <field name="prefix">RPR-%(year)s%(month)s%(day)s-</field>
         <field name="padding">4</field>
     </record>
-
-    <record id="seq_mes_erp_sync_batch" model="ir.sequence">
-        <field name="name">MES ERP Sync Batch</field>
-        <field name="code">mes.erp.sync.batch</field>
-        <field name="prefix">SYNC-%(year)s%(month)s%(day)s-</field>
-        <field name="padding">4</field>
-    </record>
-
-    <record id="seq_mes_wage_adjustment" model="ir.sequence">
-        <field name="name">MES Wage Adjustment</field>
-        <field name="code">mes.wage.adjustment</field>
-        <field name="prefix">ADJ-%(year)s%(month)s%(day)s-</field>
-        <field name="padding">4</field>
-    </record>
 </odoo>

@@ -11,6 +11,7 @@
         'data/mes_finished_lot_sequence.xml',
         'wizard/mes_manual_receipt_wizard_views.xml',
         'views/mrp_production_views.xml',
+        'views/mes_package_views.xml',
     ],
     'installable': True,
     'application': False,

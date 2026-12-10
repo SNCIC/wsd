@@ -8,6 +8,7 @@ from . import (
     eam_spare_part,
     maintenance_equipment,
     maintenance_request,
+    mes_downtime_log,
     mes_unit,
     mrp_workcenter,
     reflow_data,

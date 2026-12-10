@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_package_view_form_manual_receipt" model="ir.ui.view">
+        <field name="name">mes.package.form.manual.receipt</field>
+        <field name="model">mes.package</field>
+        <field name="inherit_id" ref="mes_core.mes_package_view_form"/>
+        <field name="arch" type="xml">
+            <button name="action_confirm_store_picking" position="before">
+                <button name="action_pallet_receive_to_erp"
+                        string="Receive Pallet to ERP"
+                        type="object"
+                        class="btn-primary"
+                        invisible="package_type != 'pallet' or synced_to_erp"/>
+            </button>
+        </field>
+    </record>
+</odoo>

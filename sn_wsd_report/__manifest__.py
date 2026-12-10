@@ -6,6 +6,8 @@
     'data': [
         'security/ir.model.access.csv',
         'views/menu_views.xml',
+        'report/mrp_production_task_order_templates.xml',
+        'report/mrp_production_task_order_reports.xml',
     ],
     'assets': {
         # 3D 看板专用 bundle：three.js 单文件包，只在打开仓库 3D 运输看板时加载

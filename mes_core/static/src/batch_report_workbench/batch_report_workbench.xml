@@ -48,7 +48,7 @@
                                 </t>
                             </select>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-3" t-if="this.hasTeamModule">
                             <label class="form-label fw-semibold">Production Team (班组)</label>
                             <select class="form-select"
                                     t-att-value="this.state.selectedTeamId"
@@ -109,7 +109,7 @@
                         <th>Ref</th>
                         <th>MO</th>
                         <th>Node</th>
-                        <th>Team</th>
+                        <th t-if="this.hasTeamModule">Team</th>
                         <th>Type</th>
                         <th>Good</th>
                         <th>NG</th>
@@ -123,7 +123,7 @@
                             <td class="fw-semibold" t-out="rep.name"/>
                             <td t-out="rep.mo_id ? rep.mo_id[1] : ''"/>
                             <td t-out="rep.node_id ? rep.node_id[1] : ''"/>
-                            <td t-out="rep.team_id ? rep.team_id[1] : ''"/>
+                            <td t-if="this.hasTeamModule" t-out="rep.team_id ? rep.team_id[1] : ''"/>
                             <td t-out="rep.report_type"/>
                             <td t-out="rep.qty_good"/>
                             <td t-out="rep.qty_ng"/>

@@ -14,7 +14,6 @@
                 <field name="material_specification" optional="show"/>
                 <field name="node_id"/>
                 <field name="workcenter_id"/>
-                <field name="team_id" optional="show"/>
                 <field name="report_type" widget="badge"
                        decoration-info="report_type == 'normal'"
                        decoration-warning="report_type == 'rework'"/>
@@ -22,7 +21,6 @@
                 <field name="qty_good"/>
                 <field name="qty_ng"/>
                 <field name="qty_scrap"/>
-                <field name="oee_availability" optional="show"/>
                 <field name="oee_quality" optional="show"/>
                 <field name="is_aggregated_from_pass" optional="show"/>
                 <field name="synced_to_erp" optional="show"/>
@@ -40,10 +38,7 @@
         <field name="arch" type="xml">
             <form string="Shopfloor Work Report">
                 <header>
-                    <button name="action_load_team_members" string="Load Team &amp; Allocate" type="object" class="btn-secondary" invisible="state != 'draft' or not team_id"/>
                     <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
-                    <button name="action_open_wage_fix_wizard" string="Fix Wages" type="object" class="btn-warning"
-                            invisible="state not in ('confirmed', 'cancelled')" groups="mes_core.mes_core_group_manager"/>
                     <button name="action_cancel" string="Cancel" type="object" invisible="state == 'cancelled'"/>
                     <button name="action_reset_draft" string="Reset to Draft" type="object" invisible="state != 'cancelled'"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,confirmed"/>
@@ -60,8 +55,6 @@
                             <field name="route_id" readonly="1"/>
                             <field name="node_id" domain="[('route_id', '=', route_id)]"/>
                             <field name="workcenter_id"/>
-                            <field name="team_id"/>
-                            <field name="allocation_mode"/>
                             <field name="report_type"/>
                             <field name="origin_report_id" invisible="report_type != 'rework'"/>
                             <field name="pending_ng_pool" invisible="report_type != 'rework'"/>
@@ -78,19 +71,15 @@
                             <field name="qty_good"/>
                             <field name="qty_ng"/>
                             <field name="qty_scrap"/>
-                            <field name="oee_availability"/>
                             <field name="oee_quality"/>
                             <field name="is_aggregated_from_pass" readonly="1"/>
                             <field name="synced_to_erp" readonly="1"/>
-                            <field name="sync_batch_id" readonly="1"/>
                         </group>
                     </group>
                     <notebook>
                         <page string="Operators" name="operators">
                             <group>
                                 <field name="total_weight" readonly="1"/>
-                                <button name="action_equal_split_weights" string="Equal Split" type="object"
-                                        class="btn-secondary" invisible="state != 'draft' or not line_ids"/>
                             </group>
                             <field name="line_ids" readonly="state != 'draft'">
                                 <list editable="bottom">
@@ -104,18 +93,6 @@
                                 </list>
                             </field>
                         </page>
-                        <page string="Downtime Logs" name="downtimes">
-                            <field name="downtime_ids">
-                                <list editable="bottom">
-                                    <field name="workcenter_id"/>
-                                    <field name="reason_code"/>
-                                    <field name="start_time"/>
-                                    <field name="end_time"/>
-                                    <field name="duration_min"/>
-                                    <field name="note"/>
-                                </list>
-                            </field>
-                        </page>
                         <page string="Scrapped SNs" name="scrapped_sns">
                             <field name="scrapped_unit_ids" widget="many2many_tags"/>
                         </page>
@@ -126,31 +103,9 @@
         </field>
     </record>
 
-    <record id="mes_downtime_log_view_list" model="ir.ui.view">
-        <field name="name">mes.downtime.log.list</field>
-        <field name="model">mes.downtime.log</field>
-        <field name="arch" type="xml">
-            <list string="Downtime Logs" editable="bottom">
-                <field name="workcenter_id"/>
-                <field name="mo_id"/>
-                <field name="reason_code"/>
-                <field name="start_time"/>
-                <field name="end_time"/>
-                <field name="duration_min"/>
-                <field name="note"/>
-            </list>
-        </field>
-    </record>
-
     <record id="mes_work_report_action" model="ir.actions.act_window">
         <field name="name">Work Reports</field>
         <field name="res_model">mes.work.report</field>
         <field name="view_mode">list,form</field>
-    </record>
-
-    <record id="mes_downtime_log_action" model="ir.actions.act_window">
-        <field name="name">Downtime Logs (OEE)</field>
-        <field name="res_model">mes.downtime.log</field>
-        <field name="view_mode">list</field>
     </record>
 </odoo>

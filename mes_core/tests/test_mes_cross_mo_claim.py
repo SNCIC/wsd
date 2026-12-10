@@ -386,13 +386,8 @@ class TestMesCrossMoClaim(TransactionCase):
         return move
 
     def _sync_unit_lot(self, unit, lot):
-        """Post a unit to ERP under ``lot`` (segmented sync batch)."""
-        batch = self.env['mes.erp.sync.batch'].create({
-            'mo_id': unit.mo_id.id,
-            'sync_mode': 'complete_mo',
-            'lot_id': lot.id,
-        })
-        unit.write({'sync_batch_id': batch.id, 'synced_to_erp': True})
+        """Mark a unit as ERP-received under ``lot`` (as a manual receipt would)."""
+        unit.write({'erp_lot_id': lot.id, 'synced_to_erp': True})
         self.assertEqual(unit.erp_lot_id, lot)
 
     def _lot(self, name):
@@ -500,10 +495,6 @@ class TestMesCrossMoClaim(TransactionCase):
                 self._create_smt_unit(mo_smt, 'XMO-GUARD2')).sn,
             self.node_dip, self.wc_dip, dip)
         claimed2 = self.unit.browse(res2['unit_id'])
-        batch = self.env['mes.erp.sync.batch'].create({
-            'mo_id': dip.id,
-            'sync_mode': 'complete_mo',
-        })
-        claimed2.write({'sync_batch_id': batch.id, 'synced_to_erp': True})
+        claimed2.write({'synced_to_erp': True})
         with self.assertRaises(UserError):
             claimed2.action_unclaim_from_mo()

@@ -7,7 +7,7 @@
                    'instead of the standard cost. The BoM lines, the BoM overview screen '
                    'and its PDF export show the unit price and the purchase date next to '
                    'every component.',
-    'depends': ['purchase', 'mrp', 'mes_core', 'sn_wsd_purchase'],
+    'depends': ['purchase', 'mrp', 'sn_wsd_purchase'],
     'data': [
         'data/ir_cron.xml',
         'views/product_views.xml',

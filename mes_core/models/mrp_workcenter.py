@@ -46,12 +46,6 @@ class MrpWorkcenter(models.Model):
         check_company=True,
         help='Manufacturing order currently running on this line or station.',
     )
-    current_team_id = fields.Many2one(
-        'mes.team',
-        string='Current On-Duty Team',
-        check_company=True,
-        help='Production team currently operating this line or station (tagged on pass logs and reports).',
-    )
     operation_template_ids = fields.Many2many(
         'mes.operation.template',
         'mes_op_template_workcenter_rel',

@@ -10,7 +10,7 @@ class MesPackage(models.Model):
     _inherit = 'mes.package'
 
     def action_pallet_receive_to_erp(self, auto_validate_store=False):
-        """Receive all units bound to this box/pallet directly on their MO without mes.erp.sync.batch."""
+        """Receive all units bound to this box/pallet directly on their MO via manual receipt."""
         self.ensure_one()
         if self.synced_to_erp:
             raise UserError(_('Package %s has already been received into ERP.', self.code))
@@ -44,7 +44,6 @@ class MesPackage(models.Model):
             'package_code': self.code,
             'mo_id': mo.id,
             'mo_name': mo.name,
-            'sync_batch_id': False,
             'lot_names': lot_names,
             'unit_count': len(units),
             'pending_store_picking_ids': pending_store.ids,

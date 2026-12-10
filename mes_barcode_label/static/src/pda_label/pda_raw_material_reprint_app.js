@@ -4,7 +4,7 @@ import { registry } from "@web/core/registry";
 import { KeepLast, Mutex } from "@web/core/utils/concurrency";
 import { useService } from "@web/core/utils/hooks";
 import { playPdaBeep } from "@mes_core/pda_workbench/pda_audio";
-import { sendRawToBluetoothPrinter } from "./pda_bluetooth_bridge";
+import { dispatchBluetoothLabel } from "./pda_bluetooth_bridge";
 
 export class MesPdaRawMaterialReprintApp extends Component {
     static template = "mes_barcode_label.PdaRawMaterialReprintApp";
@@ -223,7 +223,7 @@ export class MesPdaRawMaterialReprintApp extends Component {
                         move_line_id: item.move_line_id || false,
                     },
                 );
-                const btRes = await sendRawToBluetoothPrinter(res.raw_command, res.engine);
+                const btRes = await dispatchBluetoothLabel(res);
                 this.state.bannerStatus = "pass";
                 this.state.bannerTitle = _t(
                     "Reprinted: %s (Qty %s, %s copies)",
@@ -231,17 +231,22 @@ export class MesPdaRawMaterialReprintApp extends Component {
                     res.print_qty_display || qty,
                     res.copies || 1,
                 );
-                if (btRes.bridged) {
+                if (btRes.dispatched) {
                     this.state.bannerDetail = _t(
-                        "Sent to Bluetooth printer (%s). Log #%s. Original issue and stock unchanged.",
-                        btRes.bridgeName,
+                        "Sent to PrintServer APP for Bluetooth printing. Log #%s. Original issue and stock unchanged.",
                         res.log_id,
                     );
                 } else if (btRes.error) {
                     this.state.bannerDetail = _t(
-                        "Label logged (#%s) but Bluetooth bridge returned an error: %s",
+                        "Label logged (#%s) but the Bluetooth channel returned an error: %s",
                         res.log_id,
                         btRes.error,
+                    );
+                } else if (btRes.bridged) {
+                    this.state.bannerDetail = _t(
+                        "Sent to Bluetooth printer (%s). Log #%s. Original issue and stock unchanged.",
+                        btRes.bridgeName,
+                        res.log_id,
                     );
                 } else {
                     this.state.bannerDetail = _t(

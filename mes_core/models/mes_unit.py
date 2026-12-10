@@ -177,19 +177,14 @@ class MesUnit(models.Model):
         help='Reason recorded when the unit was frozen (quality hold, traceability audit, etc.).',
     )
     synced_to_erp = fields.Boolean(string='Synced to ERP', default=False, index=True)
-    sync_batch_id = fields.Many2one(
-        'mes.erp.sync.batch',
-        string='ERP Sync Batch',
-        index='btree_not_null',
-    )
     erp_lot_id = fields.Many2one(
         'stock.lot',
-        related='sync_batch_id.lot_id',
         string='ERP Lot / Batch',
-        store=True,
+        copy=False,
+        index='btree_not_null',
         readonly=True,
-        help='ERP lot this unit was posted under when its order synced to ERP '
-             '(the SMT batch a DIP order consumes when claiming this unit).',
+        help='ERP lot this unit was received under when its order was manually '
+             'posted to ERP (the SMT batch a DIP order consumes when claiming this unit).',
     )
     pass_log_ids = fields.One2many('mes.pass.log', 'unit_id', string='Pass Logs')
     component_ids = fields.One2many('mes.unit.component', 'parent_unit_id', string='Assembled Components')
@@ -256,7 +251,6 @@ class MesUnit(models.Model):
             or self.repair_order_ids
             or self.binding_log_ids
             or self.synced_to_erp
-            or self.sync_batch_id
             or self.external_sn
             or self.package_id
             or self.source_unit_id
@@ -1010,6 +1004,16 @@ class MesUnit(models.Model):
             'company_id': self.company_id.id,
         })
 
+    @api.model
+    def _pass_log_team_vals(self, workcenter):
+        """Extra values stamped on the pass log created by ``action_pass``.
+
+        Team-agnostic fallback: mes_core alone has no production teams, the
+        hook is overridden by the production team module (on-duty team of
+        the work center).
+        """
+        return {}
+
     def action_pass(
         self,
         node,
@@ -1218,7 +1222,7 @@ class MesUnit(models.Model):
             'mo_id': self.mo_id.id,
             'node_id': node.id,
             'workcenter_id': workcenter.id,
-            'team_id': workcenter.current_team_id.id if workcenter.current_team_id else False,
+            **self._pass_log_team_vals(workcenter),
             'result': effective_result,
             'qty_good': pass_good,
             'qty_ng': pass_ng,
@@ -1523,11 +1527,6 @@ class MesPassLog(models.Model):
         string='Work Center',
         required=True,
         index=True,
-    )
-    team_id = fields.Many2one(
-        'mes.team',
-        string='Production Team',
-        index='btree_not_null',
     )
     result = fields.Selection(
         [

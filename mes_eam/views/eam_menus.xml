@@ -35,6 +35,12 @@
               action="eam_calibration_record_action"
               sequence="50"/>
 
+    <menuitem id="mes_eam_menu_downtime"
+              name="Downtime Logs (OEE)"
+              parent="mes_core.mes_core_menu_operations"
+              action="mes_downtime_log_action"
+              sequence="20"/>
+
     <menuitem id="mes_eam_menu_reflow_data"
               name="Reflow Data"
               parent="mes_core.mes_core_menu_device_iot"
