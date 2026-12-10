@@ -132,6 +132,28 @@ class MesWorkReport(models.Model):
         compute='_compute_pending_ng_pool',
         help='Remaining un-reworked NG quantity on this MO and process node.',
     )
+    mo_product_qty = fields.Float(
+        string='Total Qty',
+        related='mo_id.product_qty',
+        readonly=True,
+        digits='Product Unit',
+        help='Planned quantity of the reported manufacturing order.',
+    )
+    mo_qty_stocked = fields.Float(
+        string='Stocked-in Qty',
+        related='mo_id.qty_produced',
+        readonly=True,
+        digits='Product Unit',
+        help='Quantity of the reported order already posted to stock (ERP '
+             'completion basis: picked qty of the order finished moves).',
+    )
+    remaining_report_qty = fields.Float(
+        string='Remaining Reportable Qty',
+        compute='_compute_remaining_report_qty',
+        digits='Product Unit',
+        help='Order qty minus the good + scrap qty already confirmed by all '
+             'work reports of the order.',
+    )
     downtime_minutes = fields.Float(
         string='Downtime (min)',
         compute='_compute_oee',
@@ -254,6 +276,24 @@ class MesWorkReport(models.Model):
             else:
                 rep.pending_ng_pool = 0.0
 
+    @api.depends('mo_id', 'mo_id.product_qty', 'state')
+    def _compute_remaining_report_qty(self):
+        for rep in self:
+            if rep.mo_id:
+                reported = self._get_mo_reported_qty(rep.mo_id)
+                rep.remaining_report_qty = max(0.0, rep.mo_id.product_qty - reported)
+            else:
+                rep.remaining_report_qty = 0.0
+
+    @api.model
+    def _get_mo_reported_qty(self, mo):
+        """Good + scrap qty already confirmed by all work reports of the MO."""
+        confirmed = self.search([
+            ('mo_id', '=', mo.id),
+            ('state', '=', 'confirmed'),
+        ])
+        return sum(confirmed.mapped('qty_good')) + sum(confirmed.mapped('qty_scrap'))
+
     @api.model
     def _get_pending_ng_qty(self, mo, node, exclude_report_id=False):
         """Compute remaining pending NG pool for an MO and node."""
@@ -354,6 +394,29 @@ class MesWorkReport(models.Model):
         if self.node_id and self.route_id and self.node_id.route_id != self.route_id:
             self.node_id = False
 
+    @api.onchange('qty_good', 'qty_ng', 'qty_scrap')
+    def _oncheck_qty_budget(self):
+        """Instant feedback while typing quantities: the confirmed good +
+        scrap total of the order plus this report may not exceed the order
+        quantity."""
+        for rep in self:
+            if rep.state != 'draft' or rep.is_aggregated_from_pass or not rep.mo_id:
+                continue
+            plan = rep.mo_id.product_qty
+            total = rep.qty_good + rep.qty_scrap
+            reported = self._get_mo_reported_qty(rep.mo_id)
+            if reported + total - plan > 1e-6:
+                raise UserError(_(
+                    'Good + scrap qty (%(total)s) exceeds the remaining reportable qty '
+                    'of order %(mo)s: total %(plan)s, already confirmed %(reported)s, '
+                    'remaining %(remaining)s.',
+                    total=total,
+                    mo=rep.mo_id.display_name,
+                    plan=plan,
+                    reported=reported,
+                    remaining=max(0.0, plan - reported),
+                ))
+
     @api.constrains('mo_id', 'node_id')
     def _check_node_belongs_to_mo_route(self):
         """One product, one route: the reported node must sit on the route of
@@ -372,6 +435,25 @@ class MesWorkReport(models.Model):
                     node=rep.node_id.display_name,
                     route=route.display_name,
                     mo=rep.mo_id.display_name,
+                ))
+
+    @api.constrains('qty_good', 'qty_scrap', 'state')
+    def _check_qty_budget(self):
+        """Same order quantity budget as action_confirm, enforced on every
+        write path (API calls, imports, direct edits of confirmed reports):
+        the confirmed good + scrap total of the order's work reports may not
+        exceed the order quantity."""
+        for rep in self:
+            if rep.state != 'confirmed' or rep.is_aggregated_from_pass or not rep.mo_id:
+                continue
+            reported = self._get_mo_reported_qty(rep.mo_id)
+            if reported - rep.mo_id.product_qty > 1e-6:
+                raise ValidationError(_(
+                    'Confirmed good + scrap qty (%(reported)s) of order %(mo)s '
+                    'exceeds the order quantity %(plan)s.',
+                    reported=reported,
+                    mo=rep.mo_id.display_name,
+                    plan=rep.mo_id.product_qty,
                 ))
 
     @api.onchange('line_ids')
@@ -447,6 +529,22 @@ class MesWorkReport(models.Model):
             total_qty = rep.qty_good + rep.qty_ng + rep.qty_scrap
             if total_qty <= 0:
                 raise UserError(_('Please enter at least one quantity before confirming report %s.', rep.name))
+            # Qty budget: cumulative confirmed good + scrap of the order plus
+            # this report may not exceed the order qty.
+            if not rep.is_aggregated_from_pass and rep.mo_id:
+                plan = rep.mo_id.product_qty
+                reported = self._get_mo_reported_qty(rep.mo_id)
+                if reported + rep.qty_good + rep.qty_scrap - plan > 1e-6:
+                    raise UserError(_(
+                        'Over-report prevented on order %(mo)s: good + scrap of this report '
+                        '(%(total)s) plus already confirmed %(reported)s exceeds the order '
+                        'quantity %(plan)s (remaining reportable qty: %(remaining)s).',
+                        mo=rep.mo_id.display_name,
+                        total=rep.qty_good + rep.qty_scrap,
+                        reported=reported,
+                        plan=plan,
+                        remaining=max(0.0, plan - reported),
+                    ))
             if not rep.is_aggregated_from_pass:
                 rep.workcenter_id._mes_check_execution_guards(
                     mo=rep.mo_id,
@@ -623,6 +721,16 @@ class MesWorkReportLine(models.Model):
         index=True,
     )
     employee_id = fields.Many2one('hr.employee', string='Employee', required=True)
+    wage_type = fields.Selection(
+        [
+            ('piece', 'Piece Rate'),
+            ('hourly', 'Hourly'),
+        ],
+        string='Wage Type',
+        default='piece',
+        required=True,
+        help='Wage category of the operator line: piece rate or hourly.',
+    )
     weight = fields.Float(
         string='Weight (%)',
         default=0.0,

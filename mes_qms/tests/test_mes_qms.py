@@ -44,7 +44,6 @@ class TestMesQms(TransactionCase):
         cls.customer_export = cls.env['res.partner'].create({
             'name': 'EuroGrid Export Customer',
             'is_company': True,
-            'qms_fg_qc_trigger_mode': 'before_shipment',
         })
 
         cls.wc_smt = cls.env['mrp.workcenter'].create({
@@ -105,7 +104,7 @@ class TestMesQms(TransactionCase):
 
         cls.mo = cls.env['mrp.production'].create({
             'product_id': cls.fg_product.id,
-            'product_qty': 10.0,
+            'product_qty': 1000.0,
             'mes_route_id': cls.route.id,
         })
 
@@ -372,12 +371,9 @@ class TestMesQms(TransactionCase):
         ], limit=1)
         self.assertTrue(batch_alert)
 
-    def test_05_fqc_oqc_configurable_modes_and_shipment_gate(self):
-        """Test configurable fg_qc_trigger_mode (before_inbound / before_shipment / both / none) and delivery gate."""
+    def test_05_fqc_3code_and_oqc_shipment_gate(self):
+        """Test FQC 3-code verification on units and OQC outgoing picking gate without packages."""
         units = self.mo.action_generate_mes_units(unit_type='fg', prefix='FG-QC', qty=2)
-
-        # 1. Company default = before_inbound (FQC only)
-        self.company.qms_fg_qc_trigger_mode = 'before_inbound'
         box = self.env['mes.package'].create({
             'product_id': self.fg_product.id,
             'mo_id': self.mo.id,
@@ -386,19 +382,12 @@ class TestMesQms(TransactionCase):
         box.action_bind_unit(units[0], external_sn='NP-QMS-0001')
         box.action_bind_unit(units[1], external_sn='NP-QMS-0002')
         self.assertEqual(box.state, 'sealed')
-        self.assertEqual(box.qc_state, 'pending_fqc')
 
-        # Inbound & shipment blocked before FQC
-        with self.assertRaises(UserError):
-            box.action_check_inbound_allowed()
-        with self.assertRaises(UserError):
-            box.action_check_shipment_allowed(partner=self.customer_std)
-
-        # Run FQC with verify_3codes auto-validator -> PASS
+        # Run FQC with verify_3codes auto-validator on unit_ids -> PASS
         fqc = self.env['qms.inspection'].create({
             'stage': 'fqc',
             'product_id': self.fg_product.id,
-            'package_ids': [fields.Command.set([box.id])],
+            'unit_ids': [fields.Command.set(units.ids)],
             'total_qty': 2,
             'line_ids': [
                 fields.Command.create({
@@ -412,33 +401,35 @@ class TestMesQms(TransactionCase):
         })
         fqc.action_submit_result()
         self.assertEqual(fqc.result, 'pass')
-        self.assertEqual(box.qc_state, 'passed')
 
-        # Domestic customer (before_inbound): shipment allowed immediately without OQC
-        self.assertTrue(box.action_check_inbound_allowed())
-        self.assertTrue(box.action_check_shipment_allowed(partner=self.customer_std))
-
-        # 2. Export customer has partner-level override = before_shipment (OQC required)
+        # Outgoing picking OQC gate (based on picking moves, not packages)
         warehouse = self.env['stock.warehouse'].search([('company_id', '=', self.company.id)], limit=1)
         out_picking = self.env['stock.picking'].create({
             'picking_type_id': warehouse.out_type_id.id,
             'location_id': warehouse.lot_stock_id.id,
             'location_dest_id': self.env.ref('stock.stock_location_customers').id,
             'partner_id': self.customer_export.id,
-            'mes_package_ids': [fields.Command.set([box.id])],
+            'move_ids': [
+                fields.Command.create({
+                    'product_id': self.fg_product.id,
+                    'product_uom_qty': 2.0,
+                    'product_uom': self.fg_product.uom_id.id,
+                    'location_id': warehouse.lot_stock_id.id,
+                    'location_dest_id': self.env.ref('stock.stock_location_customers').id,
+                }),
+            ],
         })
-        # Shipment blocked because export customer requires OQC
+        oqc = out_picking.action_create_oqc_inspection()
+        self.assertEqual(out_picking.qms_oqc_state, 'pending')
+
+        # Shipment blocked while OQC is pending
         with self.assertRaises(UserError):
             out_picking.button_validate()
 
-        # Create & pass OQC -> shipment unblocks
-        oqc = out_picking.action_create_oqc_inspection()
-        self.assertEqual(out_picking.qms_oqc_state, 'pending')
+        # Pass OQC -> shipment unblocks
         oqc.action_submit_result()
         self.assertEqual(oqc.result, 'pass')
         self.assertEqual(out_picking.qms_oqc_state, 'passed')
-        self.assertTrue(box.oqc_passed)
-        self.assertTrue(box.action_check_shipment_allowed(partner=self.customer_export))
 
         # 3. Unpackaged batch lot delivery (e.g., PCBA without MES packages) to export customer
         out_picking_batch = self.env['stock.picking'].create({

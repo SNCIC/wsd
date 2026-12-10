@@ -1,7 +1,8 @@
 """Device-API tests on the lean MES kernel bridge (Phase 2).
 
-Wire contracts are frozen: every endpoint keeps its URL, JSON field names,
-response shell and error grading. Business side effects land on
+Wire contracts are frozen: every endpoint keeps its URL, JSON field names
+and response shell; HTTP answers are always 200 and the outcome is graded
+on the numeric business code of the body. Business side effects land on
 mes_core / mes_qms / mes_barcode_label models.
 """
 
@@ -416,7 +417,7 @@ class TestScanPass(MesApiFixture, TransactionCase):
         self.wc_in.current_mo_id = self.mo.id
         self.assertEqual(
             self.service._find_live_mo(self.wc_in, self.company), self.mo)
-        # a station with no order running through it -> business 422
+        # a station with no order running through it -> business 1023
         ghost_wc = self.env['mrp.workcenter'].create({
             'name': 'GHOST', 'station_code': 'GHOSTWC', 'wc_type': 'station',
         })
@@ -554,8 +555,7 @@ class TestAoiResults(MesApiFixture, TransactionCase):
     def test_05_missing_required_fields(self):
         with self.assertRaises(ValidationError) as ctx:
             self.service.submit_aoi_result(self._aoi(stationInfo=''))
-        self.assertEqual(str(ctx.exception),
-                         'Missing required field: stationInfo')
+        self.assertEqual(str(ctx.exception), '字段：stationInfo，不能为空')
         bad_detail = self._defect(confirmed='确认不良')
         bad_detail['defectCode'] = ''
         with self.assertRaises(ValidationError) as ctx:
@@ -563,8 +563,7 @@ class TestAoiResults(MesApiFixture, TransactionCase):
                 stationResult='NG', productSn='126100000019',
                 defectDetails=[bad_detail]))
         self.assertEqual(
-            str(ctx.exception),
-            'Missing required field: defectDetails[0].defectCode')
+            str(ctx.exception), '字段：defectDetails[0].defectCode，不能为空')
 
     def test_06_result_must_be_ok_or_ng(self):
         with self.assertRaises(ValidationError):
@@ -575,7 +574,8 @@ class TestAoiResults(MesApiFixture, TransactionCase):
         with self.assertRaises(ValidationError) as ctx:
             self.service.submit_aoi_result(self._aoi(
                 testTime='2026-13-99', productSn='126100000021'))
-        self.assertIn('Invalid testTime', str(ctx.exception))
+        self.assertEqual(
+            str(ctx.exception), '字段：testTime，时间格式非法，应为 ISO 8601')
 
     def test_08_unknown_machine_rejected(self):
         with self.assertRaises(ValidationError):
@@ -832,16 +832,14 @@ class TestComponentUnbindApi(MesApiFixture, TransactionCase):
     def test_02_missing_field_gates(self):
         with self.assertRaises(ValidationError) as ctx:
             self.service.unbind_components(self._unbind_payload(sn=''))
-        self.assertEqual(str(ctx.exception), 'Missing required field: sn')
+        self.assertEqual(str(ctx.exception), '字段：sn，不能为空')
         with self.assertRaises(ValidationError) as ctx:
             self.service.unbind_components(
                 self._unbind_payload(componentSns=[]))
-        self.assertEqual(
-            str(ctx.exception), 'Missing required field: componentSns')
+        self.assertEqual(str(ctx.exception), '字段：componentSns，不能为空')
         with self.assertRaises(ValidationError) as ctx:
             self.service.unbind_components(self._unbind_payload(workStation=''))
-        self.assertEqual(
-            str(ctx.exception), 'Missing required field: workStation')
+        self.assertEqual(str(ctx.exception), '字段：workStation，不能为空')
         with self.assertRaises(ValidationError):
             self.service.unbind_components(
                 self._unbind_payload(workStation='NOPE'))
@@ -873,7 +871,7 @@ class TestComponentUnbindApi(MesApiFixture, TransactionCase):
     def test_06_closed_mo_rejects(self):
         self.service.scan_pass(self._payload(
             M_SN='126110000003', M_MAIN_ID='CMP-API-4'))
-        # 仅活单可解：制令单已取消 -> 422
+        # 仅活单可解：制令单已取消 -> 1025 兜底
         self.mo.state = 'cancel'
         with self.assertRaises(ValidationError):
             self.service.unbind_components(self._unbind_payload(
@@ -1002,8 +1000,10 @@ class TestScanPassHttp(MesApiFixture, HttpCase):
         super().setUpClass()
         cls._setup_fixture()
         # 126110002010 stays unissued on purpose: test_21 grades an unknown
-        # SN as 422
-        cls._issue_units(['126110002001', '126110002002', '126110002003'])
+        # SN as 1014; 126110002004 stays at the start node so test_21b gets
+        # the kernel's anti-skip rejection (1025)
+        cls._issue_units(['126110002001', '126110002002', '126110002003',
+                          '126110002004'])
 
     def _post(self, path, body):
         return self.url_open(
@@ -1013,16 +1013,17 @@ class TestScanPassHttp(MesApiFixture, HttpCase):
         # legacy path removed
         res = self._post('/api/v1/scan-pass', '{}')
         self.assertEqual(res.status_code, 404)
-        # non-JSON body -> uniform 400 shell
+        # non-JSON body -> 1001 shell, HTTP stays 200
         res = self._post('/api/v1/workorders/scan-pass', 'not-json')
-        self.assertEqual(res.status_code, 400)
-        self.assertEqual(res.json()['code'], 400)
-        # missing organization -> business 400, reached without credentials
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json()['code'], 1001)
+        # missing organization -> business 1002, reached without credentials
         # (error messages render in Chinese over HTTP)
         res = self._post('/api/v1/workorders/scan-pass', json.dumps({}))
         body = res.json()
-        self.assertEqual(body['code'], 400)
-        self.assertIn('组织机构为空', body['message'])
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(body['code'], 1002)
+        self.assertEqual(body['message'], '字段：M_DATA_AUTH，不能为空')
         # happy path: no token header, plain JSON body
         res = self._post('/api/v1/workorders/scan-pass', json.dumps(
             self._payload(M_SN='126110002001')))
@@ -1039,14 +1040,25 @@ class TestScanPassHttp(MesApiFixture, HttpCase):
         self.assertEqual(log.result_code, '200')
         self.assertEqual(log.payload.get('M_SN'), '126110002001')
 
-    def test_21_kernel_business_error_is_422(self):
-        # skip-ahead scan (unknown SN at the second station) is graded 422
-        # with the kernel's Chinese message, never 500/404
+    def test_21_unknown_sn_is_1014(self):
+        # unissued SN -> graded 1014 (SN 不存在), HTTP stays 200
         res = self._post('/api/v1/workorders/scan-pass', json.dumps(
             self._payload(M_SN='126110002010', M_WORK_STATIONSN='APIWCOUT')))
         body = res.json()
-        self.assertEqual(res.status_code, 422)
-        self.assertEqual(body['code'], 422)
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(body['code'], 1014)
+        self.assertEqual(body['message'], 'SN：126110002010，不存在')
+
+    def test_21b_skip_ahead_kernel_rejection_is_1025(self):
+        # skip-ahead scan of an issued SN: the kernel's anti-skip rejection
+        # is graded 1025 with the SN prefix, HTTP stays 200
+        res = self._post('/api/v1/workorders/scan-pass', json.dumps(
+            self._payload(M_SN='126110002004', M_WORK_STATIONSN='APIWCOUT')))
+        body = res.json()
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(body['code'], 1025)
+        self.assertIn('126110002004', body['message'])
+        self.assertIn('过站被拒', body['message'])
 
     def test_22_next_sn_wire(self):
         res = self._post('/api/v1/next-sn', json.dumps(
@@ -1073,13 +1085,17 @@ class TestScanPassHttp(MesApiFixture, HttpCase):
         self.assertEqual(body['code'], 200)
         self.assertTrue(body['data']['ok'])
         self.assertEqual(body['data']['unbound'], 1)
-        # unknown component -> business 422, nothing partially unbound
+        # unknown component -> ungraded business rejection falls back on
+        # 1025 (SN-prefixed), nothing partially unbound
         res = self._post('/api/v1/components/unbind', json.dumps({
             'sn': '126110002002',
             'componentSns': ['CMP-WIRE-404'],
             'workStation': 'APIWCIN',
         }))
-        self.assertEqual(res.status_code, 422)
+        body = res.json()
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(body['code'], 1025)
+        self.assertIn('过站被拒', body['message'])
 
     def test_24_scan_pass_idempotent_resend_wire(self):
         payload = self._payload(M_SN='126110002003',
@@ -1095,8 +1111,8 @@ class TestScanPassHttp(MesApiFixture, HttpCase):
 
 @tagged('post_install', '-at_install')
 class TestAoiResultsHttp(MesApiFixture, HttpCase):
-    """AOI controller wire format: 201 + success message, contract error
-    shell."""
+    """AOI controller wire format: HTTP 200 + success message, contract
+    error shell graded on the body code."""
 
     @classmethod
     def setUpClass(cls):
@@ -1127,15 +1143,15 @@ class TestAoiResultsHttp(MesApiFixture, HttpCase):
     def test_20_wire(self):
         res = self._post(json.dumps(self._aoi(productSn='126100000026')))
         body = res.json()
-        self.assertEqual(res.status_code, 201)
+        self.assertEqual(res.status_code, 200)
         self.assertEqual(body['code'], 200)
         self.assertEqual(body['message'], 'success')
         self.assertEqual(body['data'], {})
-        # missing field -> contract error shell
+        # missing field -> 1002 shell, HTTP stays 200
         res = self._post(json.dumps(self._aoi(stationInfo='')))
-        self.assertEqual(res.status_code, 400)
-        self.assertEqual(res.json()['message'],
-                         'Missing required field: stationInfo')
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json()['code'], 1002)
+        self.assertEqual(res.json()['message'], '字段：stationInfo，不能为空')
         # NG without a confirmed defect is accepted: device channels do not
         # validate defect codes (2026-11-02 rule)
         res = self._post(json.dumps(self._aoi(
@@ -1145,7 +1161,7 @@ class TestAoiResultsHttp(MesApiFixture, HttpCase):
                 'defectCode': 'LCAO1-3', 'defectName': '反件',
                 'confirmedResult': '误报', 'imagePath': '/x.jpg',
             }])))
-        self.assertEqual(res.status_code, 201)
+        self.assertEqual(res.status_code, 200)
         self.assertEqual(res.json()['message'], 'success')
 
 
@@ -1177,22 +1193,28 @@ class TestLaserPrintHttp(MesApiFixture, HttpCase):
         self.assertEqual(len(body['data']['productSnList']), 5)
         self.assertEqual(body['data']['quantity'], 5)
         self.assertEqual(body['data']['panelQty'], 2)
-        # graded errors with Chinese messages
+        # graded errors with Chinese messages, HTTP stays 200
         res = self._post(json.dumps({
             'M_DATA_AUTH': 'HQ', 'workOrderNo': 'NOPE-MO',
             'quantity': 5, 'operator': 'APIOP'}))
-        self.assertEqual(res.status_code, 422)
-        self.assertIn('制造订单', res.json()['message'])
+        body = res.json()
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(body['code'], 1015)
+        self.assertIn('工单', body['message'])
         res = self._post(json.dumps({
             'M_DATA_AUTH': 'HQ', 'workOrderNo': self.mo.name,
             'quantity': 0, 'operator': 'APIOP'}))
-        self.assertEqual(res.status_code, 422)
-        self.assertIn('数量', res.json()['message'])
+        body = res.json()
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(body['code'], 1025)
+        self.assertIn('数量', body['message'])
         res = self._post(json.dumps({
             'workOrderNo': self.mo.name,
             'quantity': 5, 'operator': 'APIOP'}))
-        self.assertEqual(res.status_code, 400)
-        self.assertIn('组织机构为空', res.json()['message'])
+        body = res.json()
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(body['code'], 1002)
+        self.assertIn('M_DATA_AUTH', body['message'])
 
 
 @tagged('post_install', '-at_install')
@@ -1228,17 +1250,19 @@ class TestAuthCheckHttp(MesApiFixture, HttpCase):
         body = res.json()
         self.assertEqual(res.status_code, 200)
         self.assertEqual(body['data']['employeeName'], 'API Auth Op')
-        # graded 401 with Chinese message
+        # graded 1031 with Chinese message, HTTP stays 200
         res = self._post(json.dumps(
             {'M_DATA_AUTH': 'HQ', 'userName': 'apiauth',
              'password': 'wrong'}))
-        self.assertEqual(res.status_code, 401)
-        self.assertIn('账号或密码', res.json()['message'])
+        body = res.json()
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(body['code'], 1031)
+        self.assertIn('密码错误', body['message'])
         # failure records persist despite the business rollback, and the
         # stored password is the redacted copy
         log = self.env['sn.wsd.api.request.log'].sudo().search(
             [('endpoint', '=', '/api/v1/auth/check')], limit=1)
-        self.assertEqual(log.result_code, '401')
+        self.assertEqual(log.result_code, '1031')
         self.assertEqual(log.payload.get('password'), '***')
 
 
@@ -1277,8 +1301,10 @@ class TestDictSearchHttp(MesApiFixture, HttpCase):
                          json.dumps({'M_DATA_AUTH': 'HQ', 'err_name': 'APID'}))
         body = res.json()
         self.assertIn(['APID', 'API Defect'], body['data'])
-        # missing work_order -> graded Chinese 400
+        # missing work_order -> graded Chinese 1002, HTTP stays 200
         res = self._post('/api/v1/manufacturing-orders/by-work-order',
                          json.dumps({'M_DATA_AUTH': 'HQ'}))
-        self.assertEqual(res.status_code, 400)
-        self.assertIn('work_order', res.json()['message'])
+        body = res.json()
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(body['code'], 1002)
+        self.assertIn('work_order', body['message'])

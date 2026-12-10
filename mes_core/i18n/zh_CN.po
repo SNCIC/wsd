@@ -7242,3 +7242,25 @@ msgid ""
 "button, which runs the native component procurement for the currently "
 "uncovered demand."
 msgstr "确认生产单时置位：组件补货（领料）调拨单不再自动创建，改由“领料”按钮按需创建；按钮会对当前未覆盖的需求执行原生组件补货流程。"
+
+
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_work_report_line__wage_type
+msgid "Wage Type"
+msgstr "工资类别"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_work_report_line__wage_type
+msgid "Wage category of the operator line: piece rate or hourly."
+msgstr "该作业员行的工资类别：计件或计时。"
+
+#. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__mes_work_report_line__wage_type__piece
+msgid "Piece Rate"
+msgstr "计件"
+
+#. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__mes_work_report_line__wage_type__hourly
+msgid "Hourly"
+msgstr "计时"

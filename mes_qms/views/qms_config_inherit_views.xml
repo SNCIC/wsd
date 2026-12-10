@@ -20,53 +20,6 @@
         </field>
     </record>
 
-    <record id="mes_package_view_list_qms" model="ir.ui.view">
-        <field name="name">mes.package.list.inherit.mes.qms</field>
-        <field name="model">mes.package</field>
-        <field name="inherit_id" ref="mes_core.mes_package_view_list"/>
-        <field name="arch" type="xml">
-            <field name="state" position="after">
-                <field name="qc_state" widget="badge"
-                       decoration-warning="qc_state in ('pending_fqc', 'pending_oqc')"
-                       decoration-success="qc_state in ('passed', 'not_required')"
-                       decoration-danger="qc_state == 'failed'"/>
-            </field>
-        </field>
-    </record>
-
-    <record id="mes_package_view_form_qms" model="ir.ui.view">
-        <field name="name">mes.package.form.inherit.mes.qms</field>
-        <field name="model">mes.package</field>
-        <field name="inherit_id" ref="mes_core.mes_package_view_form"/>
-        <field name="arch" type="xml">
-            <xpath expr="//header" position="inside">
-                <button name="action_create_fqc_inspection"
-                        string="Create FQC"
-                        type="object"
-                        class="btn-secondary"
-                        invisible="packed_qty &lt;= 0 or fqc_passed"/>
-            </xpath>
-            <field name="capacity" position="after">
-                <field name="qc_state" widget="badge"/>
-                <field name="fqc_passed"/>
-                <field name="oqc_passed"/>
-                <field name="concession_tag"/>
-            </field>
-            <page name="units" position="after">
-                <page string="QMS Inspections" name="qms_inspections">
-                    <field name="inspection_ids" readonly="1">
-                        <list>
-                            <field name="code"/>
-                            <field name="stage"/>
-                            <field name="result" widget="badge"/>
-                            <field name="state" widget="badge"/>
-                        </list>
-                    </field>
-                </page>
-            </page>
-        </field>
-    </record>
-
     <record id="mes_repair_order_view_form_qms" model="ir.ui.view">
         <field name="name">mes.repair.order.form.inherit.mes.qms</field>
         <field name="model">mes.repair.order</field>
@@ -101,54 +54,12 @@
                         invisible="picking_type_code != 'incoming' or state in ('done', 'cancel')"/>
                 <button name="action_create_oqc_inspection" string="Create OQC" type="object"
                         invisible="picking_type_code != 'outgoing' or state in ('done', 'cancel')"/>
-                <button name="action_expand_packages_to_move_lines" string="Expand Packages" type="object"
-                        invisible="picking_type_code != 'outgoing' or not mes_package_ids or state in ('done', 'cancel')"/>
-                <button name="action_create_fqc_inspection" string="Create FQC" type="object"
-                        invisible="picking_type_code == 'outgoing' or state in ('done', 'cancel') or not mes_package_ids"/>
             </xpath>
             <field name="origin" position="after">
                 <field name="qms_iqc_required" invisible="picking_type_code != 'incoming'"/>
                 <field name="qms_iqc_state" invisible="picking_type_code != 'incoming'"/>
                 <field name="qms_oqc_state" invisible="picking_type_code != 'outgoing'"/>
-                <field name="mes_package_ids" widget="many2many_tags" invisible="picking_type_code == 'incoming'"/>
             </field>
-        </field>
-    </record>
-
-    <record id="res_partner_view_form_qms" model="ir.ui.view">
-        <field name="name">res.partner.form.inherit.mes.qms</field>
-        <field name="model">res.partner</field>
-        <field name="inherit_id" ref="base.view_partner_form"/>
-        <field name="arch" type="xml">
-            <field name="category_id" position="after">
-                <field name="qms_fg_qc_trigger_mode"/>
-            </field>
-        </field>
-    </record>
-
-    <record id="res_company_view_form_qms" model="ir.ui.view">
-        <field name="name">res.company.form.inherit.mes.qms</field>
-        <field name="model">res.company</field>
-        <field name="inherit_id" ref="base.view_company_form"/>
-        <field name="arch" type="xml">
-            <field name="currency_id" position="after">
-                <field name="qms_fg_qc_trigger_mode"/>
-            </field>
-        </field>
-    </record>
-
-    <record id="mrp_production_view_form_qms" model="ir.ui.view">
-        <field name="name">mrp.production.form.inherit.mes.qms</field>
-        <field name="model">mrp.production</field>
-        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
-        <field name="arch" type="xml">
-            <xpath expr="//header" position="inside">
-                <button name="action_create_fqc_inspection"
-                        string="Create FQC"
-                        type="object"
-                        class="btn-secondary"
-                        invisible="state in ('draft', 'cancel')"/>
-            </xpath>
         </field>
     </record>
 

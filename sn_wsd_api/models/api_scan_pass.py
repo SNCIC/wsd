@@ -1,8 +1,9 @@
 """Device-API orchestration bridged on the lean MES kernel (Phase 2).
 
 The nine shop-floor device endpoints keep their frozen wire contracts
-(URLs, JSON field names, response shells, error-code grading) while every
-business side effect now lands on the new MES core models:
+(URLs, JSON field names, response shells, numeric business codes in the
+body -- HTTP answers are always 200) while every business side effect now
+lands on the new MES core models:
 
 * work order / production order -> ``mrp.production`` (mes_route_id)
 * station                       -> ``mrp.workcenter`` (station_code / code / name)
@@ -51,25 +52,73 @@ def split_defect_codes(raw):
     return parts or [(raw or '').strip()]
 
 
-class ApiBadRequest(ValidationError):
-    """Device payload structural problem -> HTTP 400."""
+# Device-contract numeric business codes: HTTP answers are always 200, the
+# outcome is graded on body.code alone (200 = success, devices keep calling
+# while code == 200). 1001-1004 payload problems, 1011-1016 unknown
+# references, 1021-1026 station-pass business rejections, 1031-1032
+# credential problems, 9001 concurrency, 9999 uncategorized system error.
+ERROR_CODES = {
+    200: 'success',
+    1001: 'invalid JSON body',
+    1002: 'required field missing',
+    1003: 'invalid ISO 8601 datetime',
+    1004: 'invalid test-result value (OK / NG only)',
+    1011: 'organization unknown',
+    1012: 'work station unknown',
+    1013: 'employee unknown',
+    1014: 'SN unknown',
+    1015: 'manufacturing order unknown',
+    1016: 'defect code unknown',
+    1021: 'manufacturing order without MES route',
+    1022: 'station matches no process node of the order',
+    1023: 'no online manufacturing order at the station',
+    1024: 'SN belongs to another organization',
+    1025: 'kernel station-pass rejection (or ungraded business rejection)',
+    1026: 'NG test result not allowed',
+    1031: 'invalid credentials',
+    1032: 'account lacks permission',
+    9001: 'concurrency conflict, retry needed',
+    9999: 'uncategorized system error',
+}
 
 
-class ApiUnauthorized(ValidationError):
-    """Authentication failed -> HTTP 401."""
+class ApiDeviceError(ValidationError):
+    """Base of the graded device-API rejections.
+
+    Carries the numeric business code of the device contract (HTTP is always
+    200): every raise site picks its exact code from ERROR_CODES; a raise
+    without one falls back on the controller's kernel-rejection grade
+    (1025, message prefixed with the scanned SN)."""
+
+    error_code = None
+
+    def __init__(self, message, error_code=None):
+        super().__init__(message)
+        if error_code is not None:
+            self.error_code = error_code
 
 
-class ApiForbidden(ValidationError):
-    """Authenticated but out of scope -> HTTP 403."""
+class ApiBadRequest(ApiDeviceError):
+    """Device payload structural problem (codes 1001-1003)."""
 
 
-class ApiNotFound(ValidationError):
-    """Referenced record does not exist -> graded 422 with the other
-    business rejections so it can never be mistaken for an unrouted 404."""
+class ApiUnauthorized(ApiDeviceError):
+    """Authentication failed (code 1031)."""
 
 
-class ApiUnprocessable(ValidationError):
-    """Business-rule rejection -> HTTP 422."""
+class ApiForbidden(ApiDeviceError):
+    """Authenticated but out of scope (code 1032)."""
+
+
+class ApiNotFound(ApiDeviceError):
+    """Referenced record does not exist (codes 1011-1016); graded with the
+    other business rejections so it can never be mistaken for an unrouted
+    request."""
+
+
+class ApiUnprocessable(ApiDeviceError):
+    """Business-rule rejection, graded by the code given at the raise site
+    (1021-1026, or the 1025 fallback when ungraded)."""
 
 
 # AOI device contract (/api/v1/aoi/results): required top-level fields and
@@ -111,14 +160,16 @@ class SnWsdApiService(models.AbstractModel):
         company_registry (the outward organization identifier)."""
         code = (data_auth or '').strip()
         if not code:
-            raise ApiBadRequest(_('Organization is empty.'))
+            #. odoo-python
+            raise ApiBadRequest(_('字段：M_DATA_AUTH，不能为空'), 1002)
         company = self.env['res.company'].sudo().search(
             [('company_registry', '=', code)], limit=1)
         if not company:
-            raise ApiNotFound(_('Organization %s does not exist.', code))
+            #. odoo-python
+            raise ApiNotFound(_('组织：%s，不存在', code), 1011)
         return company
 
-    def _resolve_workcenter(self, code):
+    def _resolve_workcenter(self, code, field_name='M_WORK_STATIONSN'):
         """Station code -> mrp.workcenter.
 
         The lean kernel identifies stations by ``station_code``; the plain
@@ -126,28 +177,32 @@ class SnWsdApiService(models.AbstractModel):
         fallbacks so legacy device configurations keep resolving."""
         code = (code or '').strip()
         if not code:
-            raise ApiBadRequest(_('Work station code is empty.'))
+            #. odoo-python
+            raise ApiBadRequest(_('字段：%s，不能为空', field_name), 1002)
         Workcenter = self.env['mrp.workcenter'].sudo()
-        for field_name in self._workcenter_code_fields():
+        for column in self._workcenter_code_fields():
             workcenter = Workcenter.search(
-                [(field_name, '=', code)], limit=1)
+                [(column, '=', code)], limit=1)
             if workcenter:
                 return workcenter
-        raise ApiNotFound(_('Work center %s does not exist.', code))
+        #. odoo-python
+        raise ApiNotFound(_('工位：%s，不存在', code), 1012)
 
     def _workcenter_code_fields(self):
         model_fields = self.env['mrp.workcenter'].sudo()._fields
         return [name for name in WORKCENTER_CODE_FIELDS if name in model_fields]
 
-    def _resolve_employee(self, code):
+    def _resolve_employee(self, code, field_name='M_EMP'):
         code = (code or '').strip()
         if not code:
-            raise ApiBadRequest(_('Employee code is required.'))
+            #. odoo-python
+            raise ApiBadRequest(_('字段：%s，不能为空', field_name), 1002)
         employee = self.env['hr.employee'].sudo().search([
             '|', ('barcode', '=', code), ('user_id.login', '=', code),
         ], limit=1)
         if not employee:
-            raise ApiNotFound(_('Employee %s does not exist in MES.', code))
+            #. odoo-python
+            raise ApiNotFound(_('员工：%s，不存在', code), 1013)
         return employee
 
     @api.model
@@ -158,16 +213,20 @@ class SnWsdApiService(models.AbstractModel):
         try:
             return parse_device_datetime(value)
         except (TypeError, ValueError):
+            #. odoo-python
             raise ApiBadRequest(
-                _('Invalid %s: expected ISO 8601 datetime.', field_name))
+                _('字段：%s，时间格式非法，应为 ISO 8601', field_name), 1003)
 
-    def _normalize_result(self, raw):
-        raw = (raw or '').strip().lower()
-        if raw == 'ok':
+    def _normalize_result(self, raw, field_name='M_TEST_RESULT'):
+        raw = (raw or '').strip()
+        lowered = raw.lower()
+        if lowered == 'ok':
             return RESULT_PASS
-        if raw == 'ng':
+        if lowered == 'ng':
             return RESULT_FAIL
-        raise ApiUnprocessable(_('The test result must be OK or NG.'))
+        #. odoo-python
+        raise ApiUnprocessable(
+            _('字段：%s，取值非法：%s，只允许 OK 或 NG', field_name, raw), 1004)
 
     # ------------------------------------------------------------------
     # defect dictionary (mes.defect.code)
@@ -197,8 +256,9 @@ class SnWsdApiService(models.AbstractModel):
         maintained dictionary row (the terminal's manual NG flow)."""
         defect = self._find_defect_code(raw)
         if not defect:
+            #. odoo-python
             raise ApiNotFound(
-                _('Defect code %s does not exist.', (raw or '').strip()))
+                _('缺陷代码：%s，不存在', (raw or '').strip()), 1016)
         return defect
 
     def _match_defect_codes(self, raw, tolerant=False):
@@ -265,16 +325,16 @@ class SnWsdApiService(models.AbstractModel):
                 return production
         station = (workcenter.station_code or workcenter.code
                    or workcenter.name)
-        raise ApiUnprocessable(_(
-            'No online manufacturing order runs through work center %s.',
-            station))
+        #. odoo-python
+        raise ApiUnprocessable(
+            _('工位：%s，当前没有在线工单经过', station), 1023)
 
     def _resolve_payload_mo(self, payload, company):
         """Optional manufacturing-order number of a device report -> mrp.production.
 
         Accepted spellings (first non-empty wins): ``M_MO_NUMBER`` (M-contract),
         ``mo_number``, ``workOrderNo`` (camelCase contract), ``work_order``
-        (dictionary-endpoint keyword). An unknown number is a graded 422, never
+        (dictionary-endpoint keyword). An unknown number is a graded 1015, never
         a silent fallback: the device explicitly named the order. Reports
         without any MO field return the empty order (legacy behavior)."""
         raw = (
@@ -292,8 +352,8 @@ class SnWsdApiService(models.AbstractModel):
             ('company_id', '=', company.id),
         ], limit=1)
         if not production:
-            raise ApiNotFound(_(
-                'Manufacturing order %s does not exist.', mo_number))
+            #. odoo-python
+            raise ApiNotFound(_('工单：%s，不存在', mo_number), 1015)
         return production
 
     def _find_claim_target_mo(self, workcenter, company, exclude_mo):
@@ -328,11 +388,12 @@ class SnWsdApiService(models.AbstractModel):
         start nodes (a fresh / claimed unit is parked there): start node
         listing the station, any route node matching the station identifier
         (the kernel then rejects the sequence precisely), start node without
-        stations, else a business 422."""
+        stations, else a graded 1021 / 1022."""
         route = mo.mes_route_id
         if not route:
+            #. odoo-python
             raise ApiUnprocessable(
-                _('Manufacturing order %s has no MES route.', mo.name))
+                _('工单：%s，未配置 MES 工艺路线', mo.name), 1021)
         allowed = route._get_start_nodes()
         preferred = allowed.filtered(
             lambda n: workcenter in n.workcenter_ids)
@@ -345,9 +406,10 @@ class SnWsdApiService(models.AbstractModel):
         unassigned = allowed.filtered(lambda n: not n.workcenter_ids)
         if unassigned:
             return unassigned[:1]
+        #. odoo-python
         raise ApiUnprocessable(_(
-            'Work center %s does not match any process node of '
-            'manufacturing order %s.', workcenter.name, mo.name))
+            '工位：%s，不匹配工单：%s 的工序节点',
+            workcenter.name, mo.name), 1022)
 
     def _find_unit_on_active_mo(self, sn_name):
         """SN -> unit on an open manufacturing order first (cross-order aware:
@@ -374,8 +436,9 @@ class SnWsdApiService(models.AbstractModel):
         internal SN, PCBA carrier, parked on the route start nodes."""
         route = mo.mes_route_id
         if not route:
+            #. odoo-python
             raise ApiUnprocessable(
-                _('Manufacturing order %s has no MES route.', mo.name))
+                _('工单：%s，未配置 MES 工艺路线', mo.name), 1021)
         start_nodes = route._get_start_nodes()
         return self.env['mes.unit'].sudo().create({
             'sn': sn_name,
@@ -393,15 +456,16 @@ class SnWsdApiService(models.AbstractModel):
         1. the unit's allowed next nodes listing the station as a default
            (the normal configured case);
         2. any route node matching the station identifier (a wrong-station
-           scan then gets the kernel's precise sequence rejection instead
-           of a vague 422);
+           scan then gets the kernel's precise sequence rejection (1025)
+           instead of a vague 1022);
         3. the unit's next node when the route leaves stations unassigned;
-        4. otherwise a business 422."""
+        4. otherwise a graded 1022."""
         mo = unit.mo_id
         route = mo.mes_route_id
         if not route:
+            #. odoo-python
             raise ApiUnprocessable(
-                _('Manufacturing order %s has no MES route.', mo.name))
+                _('工单：%s，未配置 MES 工艺路线', mo.name), 1021)
         allowed = unit.allowed_next_node_ids
         preferred = allowed.filtered(
             lambda n: workcenter in n.workcenter_ids)
@@ -414,30 +478,34 @@ class SnWsdApiService(models.AbstractModel):
         unassigned = allowed.filtered(lambda n: not n.workcenter_ids)
         if unassigned:
             return unassigned[:1]
+        #. odoo-python
         raise ApiUnprocessable(_(
-            'Work center %s does not match any process node of '
-            'manufacturing order %s.', workcenter.name, mo.name))
+            '工位：%s，不匹配工单：%s 的工序节点',
+            workcenter.name, mo.name), 1022)
 
     def _resolve_unit(self, sn_name, company):
         """SN -> existing mes.unit (strict lookup matching mes_andon_board:
         never auto-create a unit or infer a manufacturing order)."""
         sn = (sn_name or '').strip()
         if not sn:
-            raise ApiBadRequest(_('SN is required.'))
+            #. odoo-python
+            raise ApiBadRequest(_('字段：M_SN，不能为空'), 1002)
         unit = self._find_unit(sn)
         if not unit:
-            raise ApiUnprocessable(_('Serial number %s does not exist.', sn))
+            #. odoo-python
+            raise ApiUnprocessable(_('SN：%s，不存在', sn), 1014)
         if unit.company_id != company:
+            #. odoo-python
             raise ApiUnprocessable(_(
-                'SN %s does not belong to organization %s.',
-                sn, company.name))
+                'SN：%s，不属于组织：%s', sn, company.name), 1024)
         return unit
 
     def _resolve_or_create_unit(self, sn_name, workcenter, company):
         """SN -> unit; a first-scan SN registers itself on the live MO of
         the reporting station (device contract: no work order field)."""
         if not (sn_name or '').strip():
-            raise ApiBadRequest(_('SN is required.'))
+            #. odoo-python
+            raise ApiBadRequest(_('字段：productSn，不能为空'), 1002)
         unit = self._find_unit(sn_name)
         if not unit:
             mo = self._find_live_mo(workcenter, company)
@@ -445,9 +513,9 @@ class SnWsdApiService(models.AbstractModel):
         elif unit.company_id != company:
             # the kernel SN space is company-unique: a foreign-company SN
             # cannot be silently forked like the old identity registry did
+            #. odoo-python
             raise ApiUnprocessable(_(
-                'SN %s does not belong to organization %s.',
-                sn_name, company.name))
+                'SN：%s，不属于组织：%s', sn_name, company.name), 1024)
         return unit
 
     # ------------------------------------------------------------------
@@ -637,11 +705,13 @@ class SnWsdApiService(models.AbstractModel):
         if unit.external_sn:
             unit.action_rebind_external_sn(
                 nameplate_sn, old_disposition='void',
+                #. odoo-python
                 reason=_('Device API nameplate swap'),
                 node=node, workcenter=workcenter)
             return True
         unit.action_bind_external_sn(
             nameplate_sn, node=node, workcenter=workcenter,
+            #. odoo-python
             reason=_('Device API nameplate binding'))
         return True
 
@@ -652,6 +722,7 @@ class SnWsdApiService(models.AbstractModel):
             ('default_code', '=', EXTERNAL_COMPONENT_CODE)], limit=1)
         if not product:
             product = self.env['product.product'].sudo().create({
+                #. odoo-python
                 'name': _('API External Component'),
                 'default_code': EXTERNAL_COMPONENT_CODE,
                 'type': 'consu',
@@ -686,8 +757,9 @@ class SnWsdApiService(models.AbstractModel):
         duplicate = self._find_component_rows(
             unit, [component_sn], exclude_parent=True)
         if duplicate:
+            #. odoo-python
             raise ValidationError(_(
-                'Component %s is already assembled on unit %s.',
+                '组件：%s，已装配于SN：%s',
                 component_sn, duplicate[0].parent_unit_id.sn))
         child = self.env['mes.unit'].sudo().search(
             [('sn', '=', component_sn)], limit=1, order='id desc')
@@ -739,10 +811,12 @@ class SnWsdApiService(models.AbstractModel):
         if not box and not pallet:
             return False
         if result == RESULT_FAIL:
-            raise ValidationError(_('The test result is NG.'))
+            #. odoo-python
+            raise ApiUnprocessable(
+                _('SN：%s，测试结果 NG，不允许过站', unit.sn), 1026)
         if unit.package_id:
-            raise ValidationError(
-                _('SN %s already has a pack record.', unit.sn))
+            #. odoo-python
+            raise ValidationError(_('SN：%s，已有装箱记录', unit.sn))
         package = False
         if box:
             package = self._get_or_create_package(box, 'box', unit)
@@ -799,7 +873,8 @@ class SnWsdApiService(models.AbstractModel):
             # explicit order: found-or-claimed unit, kernel rules decide
             sn = (payload.get('M_SN') or '').strip()
             if not sn:
-                raise ApiBadRequest(_('SN is required.'))
+                #. odoo-python
+                raise ApiBadRequest(_('字段：M_SN，不能为空'), 1002)
             unit = self.env['mes.unit'].sudo()._find_unit_by_barcode(
                 sn, mo=target_mo)
             if unit:
@@ -871,12 +946,15 @@ class SnWsdApiService(models.AbstractModel):
             for item in (payload.get('componentSns') or [])
             if str(item or '').strip()]
         if not sn_name:
-            raise ApiBadRequest('Missing required field: sn')
+            #. odoo-python
+            raise ApiBadRequest(_('字段：sn，不能为空'), 1002)
         if not component_sns:
-            raise ApiBadRequest('Missing required field: componentSns')
+            #. odoo-python
+            raise ApiBadRequest(_('字段：componentSns，不能为空'), 1002)
         if not work_station:
-            raise ApiBadRequest('Missing required field: workStation')
-        workcenter = self._resolve_workcenter(work_station)
+            #. odoo-python
+            raise ApiBadRequest(_('字段：workStation，不能为空'), 1002)
+        workcenter = self._resolve_workcenter(work_station, 'workStation')
         company = workcenter.company_id or self.env.company
         self = self.with_company(company)
         if external_event_id:
@@ -885,16 +963,15 @@ class SnWsdApiService(models.AbstractModel):
                 return replay
         unit = self._find_unit_on_active_mo(sn_name)
         if not unit:
-            raise ApiNotFound(_(
-                'SN %s is unknown; SNs register themselves when they '
-                'enter a start operation.', sn_name))
+            #. odoo-python
+            raise ApiNotFound(_('SN：%s，不存在', sn_name), 1014)
         if employee_code:
-            self._resolve_employee(employee_code)
+            self._resolve_employee(employee_code, 'employee')
         # 仅活单可解：完工/取消的制造订单上不再拆件
         if unit.mo_id and unit.mo_id.state in ('done', 'cancel'):
+            #. odoo-python
             raise ApiUnprocessable(_(
-                'Manufacturing order %s is closed; components cannot be '
-                'unbound.', unit.mo_id.name))
+                '工单：%s，已关闭，不能解绑组件', unit.mo_id.name))
         unique_sns = list(dict.fromkeys(component_sns))
         rows = self._find_component_rows(unit, unique_sns)
         bound = (set(rows.mapped('component_sn'))
@@ -902,10 +979,10 @@ class SnWsdApiService(models.AbstractModel):
                  | set(rows.mapped('lot_id.name')))
         missing = [sn for sn in unique_sns if sn not in bound]
         if missing:
-            # 批量原子：任一组件无生效绑定 -> 整笔 422，不部分解绑
+            # 批量原子：任一组件无生效绑定 -> 整笔拒绝，不部分解绑
+            #. odoo-python
             raise ApiUnprocessable(_(
-                'Component(s) not bound on SN %s: %s.',
-                unit.sn, ', '.join(missing)))
+                '组件：%s，未绑定于当前 SN', ', '.join(missing)))
         rows.unlink()
         response = {
             'ok': True,
@@ -1003,24 +1080,30 @@ class SnWsdApiService(models.AbstractModel):
         payload = payload or {}
         for field_name in AOI_REQUIRED_FIELDS:
             if not str(payload.get(field_name) or '').strip():
-                raise ApiBadRequest(f'Missing required field: {field_name}')
+                #. odoo-python
+                raise ApiBadRequest(
+                    _('字段：%s，不能为空', field_name), 1002)
         details = [detail for detail in (payload.get('defectDetails') or [])
                    if isinstance(detail, dict)]
         for index, detail in enumerate(details):
             for field_name in ('defectCode', 'defectName', 'confirmedResult'):
                 if not str(detail.get(field_name) or '').strip():
-                    raise ApiBadRequest(
-                        f'Missing required field: defectDetails[{index}].{field_name}')
+                    #. odoo-python
+                    raise ApiBadRequest(_(
+                        '字段：defectDetails[%s].%s，不能为空',
+                        index, field_name), 1002)
         test_time = self._parse_iso_datetime(payload.get('testTime'), 'testTime')
         self._parse_iso_datetime(payload.get('createTime'), 'createTime')
         if (payload.get('retestTime') or '').strip():
             self._parse_iso_datetime(payload.get('retestTime'), 'retestTime')
 
-        workcenter = self._resolve_workcenter(payload.get('machineName'))
+        workcenter = self._resolve_workcenter(
+            payload.get('machineName'), 'machineName')
         company = workcenter.company_id or self.env.company
         self = self.with_company(company)
-        self._resolve_employee(payload.get('operator'))
-        result = self._normalize_result(payload.get('stationResult'))
+        self._resolve_employee(payload.get('operator'), 'operator')
+        result = self._normalize_result(
+            payload.get('stationResult'), 'stationResult')
         sn = (payload.get('productSn') or '').strip()
         target_mo = self._resolve_payload_mo(payload, company)
         defect = self.env['mes.defect.code']
@@ -1109,14 +1192,16 @@ class SnWsdApiService(models.AbstractModel):
         self = self.with_company(company)
         work_order_no = (payload.get('workOrderNo') or '').strip()
         if not work_order_no:
-            raise ApiBadRequest(_('Missing required field: workOrderNo'))
+            #. odoo-python
+            raise ApiBadRequest(_('字段：workOrderNo，不能为空'), 1002)
         production = self.env['mrp.production'].sudo().search([
             ('name', '=', work_order_no),
             ('company_id', '=', company.id),
         ], limit=1)
         if not production:
-            raise ApiNotFound(_(
-                'Manufacturing order %s does not exist.', work_order_no))
+            #. odoo-python
+            raise ApiNotFound(
+                _('工单：%s，不存在', work_order_no), 1015)
         raw_quantity = payload.get('quantity')
         if isinstance(raw_quantity, float) and not raw_quantity.is_integer():
             raw_quantity = None
@@ -1125,9 +1210,10 @@ class SnWsdApiService(models.AbstractModel):
         except (TypeError, ValueError):
             quantity = 0
         if quantity < 1 or quantity > self.LASER_MAX_QUANTITY:
+            #. odoo-python
             raise ApiUnprocessable(_(
-                'Quantity must be a positive integer no greater than %s.',
-                self.LASER_MAX_QUANTITY))
+                '数量：%s，取值非法，必须为不大于 %s 的正整数',
+                raw_quantity, self.LASER_MAX_QUANTITY))
         raw_panel_qty = payload.get('panelQty') or 0
         if isinstance(raw_panel_qty, float) and not raw_panel_qty.is_integer():
             raw_panel_qty = -1
@@ -1136,9 +1222,10 @@ class SnWsdApiService(models.AbstractModel):
         except (TypeError, ValueError):
             panel_qty = -1
         if panel_qty < 0:
+            #. odoo-python
             raise ApiUnprocessable(
-                _('Panel quantity must be a positive integer.'))
-        self._resolve_employee(payload.get('operator'))
+                _('拼版数量：%s，取值非法，必须为非负整数', raw_panel_qty))
+        self._resolve_employee(payload.get('operator'), 'operator')
 
         units = production.action_generate_mes_units(
             unit_type='pcba', qty=quantity)
@@ -1216,29 +1303,33 @@ class SnWsdApiService(models.AbstractModel):
             # pure health probe
             return {}
         if not user_name:
-            raise ApiBadRequest(_('Missing required field: userName'))
+            #. odoo-python
+            raise ApiBadRequest(_('字段：userName，不能为空'), 1002)
         if not password:
-            raise ApiBadRequest(_('Missing required field: password'))
+            #. odoo-python
+            raise ApiBadRequest(_('字段：password，不能为空'), 1002)
         try:
             self.env['res.users'].sudo().authenticate(
                 {'type': 'password', 'login': user_name,
                  'password': password},
                 {'interactive': False})
         except AccessDenied:
-            raise ApiUnauthorized(_('Invalid account or password.'))
+            #. odoo-python
+            raise ApiUnauthorized(
+                _('账号：%s，密码错误或账号不存在', user_name), 1031)
         user = self.env['res.users'].sudo().search(
             [('login', '=', user_name)], limit=1)
         if not user or company.id not in user.company_ids.ids:
-            raise ApiForbidden(_(
-                'Account %s does not belong to this organization.',
-                user_name))
+            #. odoo-python
+            raise ApiForbidden(
+                _('账号：%s，无该操作权限', user_name), 1032)
         employee = self.env['hr.employee'].sudo().search([
             ('user_id', '=', user.id),
             ('company_id', '=', company.id),
         ], limit=1)
         if not employee:
-            raise ApiNotFound(
-                _('Employee %s does not exist in MES.', user_name))
+            #. odoo-python
+            raise ApiNotFound(_('员工：%s，不存在', user_name), 1013)
         return {
             'userName': user_name,
             'employeeName': employee.name,
@@ -1257,7 +1348,8 @@ class SnWsdApiService(models.AbstractModel):
         self = self.with_company(company)
         keyword = (payload.get('work_order') or '').strip()
         if not keyword:
-            raise ApiBadRequest(_('Missing required field: work_order'))
+            #. odoo-python
+            raise ApiBadRequest(_('字段：work_order，不能为空'), 1002)
         productions = self.env['mrp.production'].sudo().search([
             ('name', 'ilike', keyword),
             ('company_id', '=', company.id),

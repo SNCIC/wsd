@@ -62,13 +62,6 @@ class QmsNcr(models.Model):
         string='Work Center',
         check_company=True,
     )
-    package_ids = fields.Many2many(
-        'mes.package',
-        'qms_ncr_package_rel',
-        'ncr_id',
-        'package_id',
-        string='Affected Packages',
-    )
     defect_qty = fields.Float(string='Defect Qty', default=1.0, required=True)
     disposition = fields.Selection(
         [
@@ -165,13 +158,6 @@ class QmsNcr(models.Model):
             elif ncr.disposition == 'concession':
                 if ncr.picking_id and ncr.stage == 'iqc':
                     ncr.picking_id.qms_iqc_state = 'passed'
-                if ncr.package_ids:
-                    ncr.package_ids.write({
-                        'qc_state': 'passed',
-                        'fqc_passed': True,
-                        'oqc_passed': True,
-                        'concession_tag': ncr.concession_tag,
-                    })
                 if ncr.picking_id and ncr.stage == 'oqc':
                     ncr.picking_id.qms_oqc_state = 'passed'
 

@@ -64,7 +64,6 @@
                         </group>
                     </group>
                     <group>
-                        <field name="package_ids" widget="many2many_tags"/>
                         <field name="root_cause"/>
                         <field name="capa_note"/>
                     </group>

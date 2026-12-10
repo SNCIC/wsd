@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_manual_receipt_wizard_view_form" model="ir.ui.view">
+        <field name="name">mes.manual.receipt.wizard.form</field>
+        <field name="model">mes.manual.receipt.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Manual Finished Goods Receipt">
+                <group>
+                    <group>
+                        <field name="mo_id"/>
+                        <field name="product_id"/>
+                        <field name="tracking" invisible="1"/>
+                        <field name="product_uom_id" invisible="1"/>
+                    </group>
+                    <group>
+                        <field name="mo_product_qty"/>
+                        <field name="mo_qty_produced"/>
+                        <field name="mes_completed_qty"/>
+                        <field name="available_receipt_qty"/>
+                    </group>
+                </group>
+                <group>
+                    <field name="qty_to_receipt" readonly="tracking == 'serial'"/>
+                    <field name="lot_name" invisible="tracking != 'lot'" placeholder="Leave empty to auto-generate"/>
+                    <field name="package_ids" widget="many2many_tags" invisible="tracking != 'serial'"/>
+                </group>
+                <group invisible="tracking != 'serial'">
+                    <field name="unit_ids" nolabel="1" colspan="2">
+                        <list>
+                            <field name="sn"/>
+                            <field name="external_sn"/>
+                            <field name="package_id"/>
+                            <field name="state" widget="badge"/>
+                        </list>
+                    </field>
+                </group>
+                <footer>
+                    <button name="action_confirm_receipt"
+                            string="Create Receipt"
+                            type="object"
+                            class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -566,7 +566,7 @@ class TestMesCore(TransactionCase):
         self.assertEqual(self.wc_smt.current_team_id, team)
 
         # Pass log automatically captures on-duty team
-        mo = self._create_mo(qty=10.0)
+        mo = self._create_mo(qty=50.0)
         unit = mo.action_generate_mes_units(unit_type='pcba', qty=1)[0]
         res = unit.action_pass(self.node_smt, self.wc_smt, result='pass')
         log = self.env['mes.pass.log'].browse(res['pass_log_id'])
@@ -948,7 +948,7 @@ class TestMesCore(TransactionCase):
         batch_route.action_activate()
         self.assertEqual(batch_route._get_terminal_nodes(), node_b2)
 
-        mo = self._create_mo(qty=10.0, route=batch_route)
+        mo = self._create_mo(qty=20.0, route=batch_route)
         # Upstream report should NOT be double-counted as finished output
         rep_b1 = self.env['mes.work.report'].create({
             'mo_id': mo.id,
@@ -1010,7 +1010,7 @@ class TestMesCore(TransactionCase):
 
     def test_14_aggregated_report_no_double_guard_and_synced_report_immutable(self):
         """Aggregated pass-log reports skip duplicate guards/counters; ERP-synced reports cannot be cancelled or reset."""
-        mo = self._create_mo(qty=2.0)
+        mo = self._create_mo(qty=5.0)
         units = mo.action_generate_mes_units(unit_type='pcba', qty=2)
         t_start = datetime(2026, 12, 1, 9, 0, 0)
         with freeze_time(t_start + timedelta(minutes=5)):

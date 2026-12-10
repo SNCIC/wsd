@@ -190,7 +190,7 @@ class TestScanPassCrossMo(TransactionCase):
         self.assertTrue(fresh)
         self.assertFalse(fresh.source_unit_id)
 
-    def test_03_mo_number_unknown_422(self):
+    def test_03_mo_number_unknown_1015(self):
         self._create_done_smt_unit('XAPI0000003')
         with self.assertRaises(ApiNotFound):
             self.service.scan_pass(self._payload(
@@ -254,7 +254,7 @@ class TestScanPassCrossMo(TransactionCase):
 
     def test_08_aoi_legacy_done_board_without_claim_target(self):
         """Done board scanned at a station with no other open order start:
-        the kernel's 'already completed' rejection stands (graded 422)."""
+        the kernel's "already completed" rejection stands (graded 1025)."""
         self._create_done_smt_unit('XAPI0000008')
         self.wc_dip.current_mo_id = self.mo_smt.id
         self.mo_dip.state = 'done'
@@ -289,7 +289,7 @@ class TestScanPassCrossMo(TransactionCase):
         self._create_done_smt_unit('XAPI0000010')
         self.mo_smt.state = 'done'
         # no unit of this SN on an open order -> the fallback resolves the
-        # closed SMT record -> business 422 (closed MO guard)
+        # closed SMT record -> ungraded business rejection (1025 fallback)
         with self.assertRaises(ValidationError):
             self.service.unbind_components({
                 'sn': 'XAPI0000010',

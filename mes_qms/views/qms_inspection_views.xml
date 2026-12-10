@@ -110,9 +110,8 @@
                                 </list>
                             </field>
                         </page>
-                        <page string="Packages &amp; Units" name="targets">
+                        <page string="Units" name="targets">
                             <group>
-                                <field name="package_ids" widget="many2many_tags"/>
                                 <field name="unit_ids" widget="many2many_tags"/>
                             </group>
                         </page>

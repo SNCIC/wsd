@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mrp_production_form_view_manual_receipt" model="ir.ui.view">
+        <field name="name">mrp.production.form.inherit.mes.manual.receipt</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mes_core.mrp_production_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_open_manual_receipt_wizard"
+                        string="Manual Receipt"
+                        type="object"
+                        class="btn-primary ms-2"
+                        invisible="not mes_route_id or state in ('draft', 'done', 'cancel')"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
