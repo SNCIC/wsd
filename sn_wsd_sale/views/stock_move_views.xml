@@ -13,7 +13,7 @@
         <field name="priority">100</field>
         <field name="inherit_id" ref="sn_wsd_stock.view_sn_wsd_transfer_detail_list"/>
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='material_specification']" position="after">
+            <xpath expr="//field[@name='sn_picking_partner_id']" position="after">
                 <field name="sn_sale_order_summary" optional="show"/>
             </xpath>
         </field>

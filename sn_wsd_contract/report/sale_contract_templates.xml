@@ -198,7 +198,7 @@
                             <td class="center">
                                 <t t-out="o._format_contract_unit_price(o._contract_unit_price_tax_included(line))"/>
                             </td>
-                            <td class="amount"><t t-out="o._format_contract_amount(line.price_total)"/></td>
+                            <td class="center"><t t-out="o._format_contract_amount(line.price_total)"/></td>
                         </tr>
                     </tbody>
                     <tfoot>
@@ -207,21 +207,21 @@
                             <td t-att-colspan="column_count - 3">
                                 <span t-out="o.amount_untaxed_chinese"/>
                             </td>
-                            <td class="amount"><span t-out="o._format_contract_yuan(o.amount_untaxed)"/></td>
+                            <td class="center"><span t-out="o._format_contract_yuan(o.amount_untaxed)"/></td>
                         </tr>
                         <tr>
                             <td colspan="2" class="total-label">Tax Amount</td>
                             <td t-att-colspan="column_count - 3">
                                 <span t-out="o.amount_tax_chinese"/>
                             </td>
-                            <td class="amount"><span t-out="o._format_contract_yuan(o.amount_tax)"/></td>
+                            <td class="center"><span t-out="o._format_contract_yuan(o.amount_tax)"/></td>
                         </tr>
                         <tr>
                             <td colspan="2" class="total-label">Total Amount (incl. tax)</td>
                             <td t-att-colspan="column_count - 3">
                                 <span t-out="o.amount_total_chinese"/>
                             </td>
-                            <td class="amount"><span t-out="o._format_contract_total(o.amount_total)"/></td>
+                            <td class="center"><span t-out="o._format_contract_total(o.amount_total)"/></td>
                         </tr>
                     </tfoot>
                 </table>

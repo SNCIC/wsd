@@ -15,6 +15,7 @@
                 <field name="order_id"/>
                 <field name="order_date"/>
                 <field name="order_partner_id"/>
+                <field name="order_summary" optional="show"/>
                 <field name="salesman_id" widget="many2one_avatar_user"/>
                 <field name="state" widget="badge"
                        decoration-success="state == 'sale'"
@@ -37,7 +38,6 @@
                 <field name="price_total" string="Tax Included Amount"
                        sum="Total" widget="monetary"/>
                 <field name="note"/>
-                <field name="order_summary" optional="show"/>
                 <field name="currency_id" column_invisible="1"/>
                 <field name="company_id" groups="base.group_multi_company"/>
             </list>

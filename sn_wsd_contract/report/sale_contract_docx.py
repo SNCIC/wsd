@@ -74,7 +74,7 @@ PRODUCT_COLUMNS_OPTIONAL = (
 )
 PRODUCT_COLUMNS_END = (
     ('price_included', ('Unit Price (incl. tax)',), 'center', 22.0),
-    ('amount', ('Amount', '(incl. tax)'), 'right', 26.0),
+    ('amount', ('Amount', '(incl. tax)'), 'center', 26.0),
 )
 
 # Run properties that follow the letter spacing in the schema: it has to be
@@ -265,7 +265,7 @@ def _add_product_table(document, values, translate):
         # up to the amount one, like the footer of the QWeb template.
         _set_cell(cells[0].merge(cells[1]), label, bold_label=True)
         _set_cell(cells[2].merge(cells[last - 1]), text)
-        _set_cell(cells[last], amount, align='right')
+        _set_cell(cells[last], amount, align='center')
 
 
 def _add_clauses(document, values):
