@@ -102,13 +102,6 @@ class MesPackage(models.Model):
         copy=False,
         index=True,
     )
-    sync_batch_id = fields.Many2one(
-        'mes.erp.sync.batch',
-        string='ERP Sync Batch',
-        readonly=True,
-        copy=False,
-        index='btree_not_null',
-    )
 
     _rec_name = 'code'
 
@@ -284,100 +277,6 @@ class MesPackage(models.Model):
         self.write({'stock_package_id': stock_pkg.id})
         return stock_pkg
 
-    def action_pallet_receive_to_erp(self, auto_validate_store=False):
-        """Receive a pallet (or box) into ERP by expanding all units and posting their nameplate SNs as stock.lot (qty=1)."""
-        self.ensure_one()
-        if self.synced_to_erp:
-            raise UserError(_('Package %s has already been received to ERP.', self.code))
-        units = self._get_all_units()
-        if not units:
-            raise UserError(_('Package %s contains no units to receive.', self.code))
-
-        non_done = units.filtered(lambda u: u.state != 'done')
-        if non_done:
-            raise UserError(_(
-                'Cannot receive package %(pkg)s: units %(sns)s are not in Done state.',
-                pkg=self.code,
-                sns=', '.join(non_done.mapped('sn')[:10]),
-            ))
-
-        missing_nameplate = units.filtered(lambda u: not (u.external_sn or '').strip())
-        if missing_nameplate:
-            raise UserError(_(
-                'Cannot receive package %(pkg)s: units %(sns)s are missing a bound nameplate SN (external_sn).',
-                pkg=self.code,
-                sns=', '.join(missing_nameplate.mapped('sn')[:10]),
-            ))
-
-        mos = units.mapped('mo_id')
-        if len(mos) != 1:
-            raise UserError(_(
-                'Package %(pkg)s must belong to a single Manufacturing Order (found: %(mos)s).',
-                pkg=self.code,
-                mos=', '.join(mos.mapped('name')) or _('None'),
-            ))
-        mo = mos[0]
-        if self.mo_id and self.mo_id != mo:
-            raise UserError(_(
-                'Package %(pkg)s is assigned to %(pkg_mo)s, but its units belong to %(unit_mo)s.',
-                pkg=self.code,
-                pkg_mo=self.mo_id.name,
-                unit_mo=mo.name,
-            ))
-
-        # Check Odoo live internal inventory for duplicate nameplate SNs (allows rework secondary receipt when qty == 0)
-        StockLot = self.env['stock.lot']
-        StockQuant = self.env['stock.quant']
-        for unit in units:
-            existing_lot = StockLot.search([
-                ('name', '=', unit.external_sn),
-                ('product_id', '=', unit.product_id.id),
-                ('company_id', '=', mo.company_id.id),
-            ], limit=1)
-            if existing_lot:
-                quants = StockQuant.search([
-                    ('lot_id', '=', existing_lot.id),
-                    ('location_id.usage', '=', 'internal'),
-                ])
-                if sum(quants.mapped('quantity')) > 0:
-                    raise UserError(_(
-                        'Nameplate SN %(ext)s (unit %(sn)s) already has on-hand inventory in ERP. '
-                        'It must be issued/consumed for rework before it can be received again.',
-                        ext=unit.external_sn,
-                        sn=unit.sn,
-                    ))
-
-        sync_batch = self.env['mes.erp.sync.batch'].create({
-            'mo_id': mo.id,
-            'package_id': self.id,
-            'sync_mode': 'complete_mo',
-            'auto_validate_store': bool(auto_validate_store),
-            'qty_done': sum(u.qty or 1.0 for u in units),
-            'company_id': mo.company_id.id,
-        })
-        units.write({'sync_batch_id': sync_batch.id})
-        sync_batch.action_sync_to_erp()
-
-        all_pkgs = self | self.child_ids
-        all_pkgs.write({
-            'synced_to_erp': True,
-            'sync_batch_id': sync_batch.id,
-        })
-        self._get_or_create_stock_package()
-
-        pending_store = mo._get_mes_pending_store_pickings()
-        return {
-            'package_id': self.id,
-            'package_code': self.code,
-            'mo_id': mo.id,
-            'mo_name': mo.name,
-            'sync_batch_id': sync_batch.id,
-            'lot_names': units.mapped('external_sn'),
-            'unit_count': len(units),
-            'pending_store_picking_ids': pending_store.ids,
-            'store_validated': not bool(pending_store),
-        }
-
     def action_confirm_store_picking(self):
         """Confirm pending 3-step Store Finished Product picking(s) associated with this pallet's MO."""
         self.ensure_one()
@@ -397,14 +296,3 @@ class MesPackage(models.Model):
             'validated_picking_ids': pickings.ids,
             'validated_picking_names': pickings.mapped('name'),
         }
-
-    @api.model
-    def action_scan_pallet_receive(self, pallet_code, auto_validate_store=False):
-        """PDA RPC entry point: scan a pallet code to receive all bound nameplate SNs into ERP."""
-        code = (pallet_code or '').strip()
-        if not code:
-            raise UserError(_('Pallet code is required.'))
-        pkg = self.search([('code', '=', code)], limit=1)
-        if not pkg:
-            raise UserError(_('Package / Pallet %s does not exist.', code))
-        return pkg.action_pallet_receive_to_erp(auto_validate_store=auto_validate_store)

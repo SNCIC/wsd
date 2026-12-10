@@ -79,11 +79,6 @@ class MrpProduction(models.Model):
              'date_start by the BOM manufacturing lead time (quantity-blind) and becomes the '
              'actual finish once the MO is done, so it cannot serve as the planned finish.',
     )
-    mes_sync_batch_ids = fields.One2many(
-        'mes.erp.sync.batch',
-        'mo_id',
-        string='ERP Sync Batches',
-    )
     mes_issued_sets_qty = fields.Float(
         string='Issued Material Sets',
         compute='_compute_mes_issued_sets_qty',
@@ -240,28 +235,40 @@ class MrpProduction(models.Model):
     def _compute_mes_issued_sets_qty(self):
         """Sets of finished products the issued components can build (short-board).
 
-        Per component: the quantity positioned for the shop floor divided by
-        the per-unit demand gives the sets that component supports; the
-        smallest value over all components wins. Positioned quantity = done
-        supply picking moves (``move_orig_ids`` in standard two/three-step,
-        resolved through the production group when the split rule
-        ``mts_else_mto`` leaves them unlinked) plus the lineside share locked
-        from the location's own stock (``mes_lineside_qty``). A component with
-        neither counts as 0 issued.
+        Per component (demand and supply aggregated over all its moves, so a
+        component carried by several moves is counted once): the quantity
+        positioned for the shop floor divided by the per-unit demand gives the
+        sets that component supports; the smallest value over all components
+        wins. Positioned quantity = done supply picking moves (``move_orig_ids``
+        in standard two/three-step, resolved through the production group when
+        the split rule ``mts_else_mto`` leaves them unlinked) plus the lineside
+        share locked from the location's own stock (``mes_lineside_qty``). A
+        component with neither counts as 0 issued.
         Pure quantity ratio: demand and supply moves are assumed to share the
         product's unit (the account works in pieces), no UoM conversion.
         """
         for mo in self:
-            sets = None
+            demand_by_product = {}
+            lineside_by_product = {}
+            supply_by_product = {}
             for move in mo.move_raw_ids:
                 demand = move.product_uom_qty or 0.0
                 if demand <= 0.0:
                     continue
-                issued = move.mes_lineside_qty + sum(
-                    orig.quantity or 0.0
-                    for orig in move._mes_warehouse_supply_moves().filtered(
+                product_id = move.product_id.id
+                demand_by_product[product_id] = demand_by_product.get(product_id, 0.0) + demand
+                lineside_by_product[product_id] = (
+                    lineside_by_product.get(product_id, 0.0) + move.mes_lineside_qty
+                )
+                supply_by_product[product_id] = (
+                    supply_by_product.get(product_id, self.env['stock.move'])
+                    | move._mes_warehouse_supply_moves().filtered(
                         lambda m: m.state == 'done')
                 )
+            sets = None
+            for product_id, demand in demand_by_product.items():
+                issued = lineside_by_product[product_id] + sum(
+                    supply_by_product[product_id].mapped('quantity'))
                 # epsilon floors float noise (e.g. 499.9999999 -> 500), never a real set
                 component_sets = math.floor(issued / demand * (mo.product_qty or 0.0) + 1e-6)
                 sets = component_sets if sets is None else min(sets, component_sets)

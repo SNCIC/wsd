@@ -350,18 +350,8 @@ class TestMesCore(TransactionCase):
             'end_time': t1,
             'qty_good': 8.0,
             'qty_ng': 2.0,
-            'downtime_ids': [
-                fields.Command.create({
-                    'workcenter_id': self.wc_dip.id,
-                    'mo_id': mo.id,
-                    'reason_code': 'changeover',
-                    'start_time': t0,
-                    'end_time': t0 + timedelta(minutes=24),
-                }),
-            ],
         })
         rep_normal.action_confirm()
-        self.assertAlmostEqual(rep_normal.oee_availability, 80.0, places=2)
         self.assertAlmostEqual(rep_normal.oee_quality, 80.0, places=2)
 
         # Rework report exceeding pending NG pool (2) must raise UserError
@@ -465,7 +455,7 @@ class TestMesCore(TransactionCase):
         with self.assertRaises(UserError):
             box2.action_bind_unit(u2, external_sn='NAMEPLATE-2026-0001')
 
-    def test_07_erp_sync_batch_completes_mo(self):
+    def test_07_full_route_pass_leaves_mo_confirmed(self):
         mo = self._create_mo(qty=2.0)
         units = mo.action_generate_mes_units(unit_type='pcba', qty=2)
 
@@ -478,22 +468,8 @@ class TestMesCore(TransactionCase):
             self.assertEqual(unit.state, 'done')
             self.assertFalse(unit.synced_to_erp)
 
-        # ERP MO is still confirmed (not touched during high-frequency scans)
+        # ERP MO is still confirmed (ERP posting is a separate manual receipt now)
         self.assertEqual(mo.state, 'confirmed')
-
-        # Batch sync aggregates and posts completion back to Odoo MRP
-        batch = self.env['mes.erp.sync.batch'].create({
-            'mo_id': mo.id,
-            'sync_mode': 'complete_mo',
-        })
-        batch.action_collect_units()
-        self.assertEqual(batch.qty_done, 2.0)
-        self.assertEqual(len(batch.unit_ids), 2)
-
-        batch.action_sync_to_erp()
-        self.assertEqual(batch.state, 'synced')
-        self.assertEqual(mo.state, 'done')
-        self.assertTrue(all(units.mapped('synced_to_erp')))
 
     def test_08_dag_visual_designer_rpcs(self):
         route = self.env['mes.route'].create({
@@ -538,121 +514,6 @@ class TestMesCore(TransactionCase):
         self.assertEqual(len(after_del['edges']), 0)
         after_node_del = route.delete_dag_node(res2['node_id'])
         self.assertEqual(len(after_node_del['nodes']), 1)
-
-    def test_09_production_team_on_duty_pass_and_allocation(self):
-        emp_leader = self.env['hr.employee'].create({'name': 'Team Leader A'})
-        emp_op1 = self.env['hr.employee'].create({'name': 'Operator B'})
-        emp_op2 = self.env['hr.employee'].create({'name': 'Operator C'})
-
-        team = self.env['mes.team'].create({
-            'code': f'{self.wc_uniq}-TEAM-SMT-A',
-            'name': 'SMT Line 1 Day Crew A',
-            'leader_id': emp_leader.id,
-            'shift': 'day',
-            'default_allocation_mode': 'weight',
-            'workcenter_ids': [fields.Command.set([self.wc_smt.id, self.wc_dip.id])],
-            'member_ids': [
-                # percentage weights: the team template must total 100%
-                fields.Command.create({'employee_id': emp_leader.id, 'role': 'leader', 'weight': 40.0}),
-                fields.Command.create({'employee_id': emp_op1.id, 'role': 'operator', 'weight': 35.0}),
-                fields.Command.create({'employee_id': emp_op2.id, 'role': 'operator', 'weight': 25.0}),
-            ],
-        })
-        self.assertEqual(team.active_member_count, 3)
-        self.assertAlmostEqual(team.total_weight, 100.0, places=2)
-
-        # Set team on duty -> workcenter records current_team_id
-        team.action_set_on_duty()
-        self.assertEqual(self.wc_smt.current_team_id, team)
-
-        # Pass log automatically captures on-duty team
-        mo = self._create_mo(qty=50.0)
-        unit = mo.action_generate_mes_units(unit_type='pcba', qty=1)[0]
-        res = unit.action_pass(self.node_smt, self.wc_smt, result='pass')
-        log = self.env['mes.pass.log'].browse(res['pass_log_id'])
-        self.assertEqual(log.team_id, team)
-
-        # Team work report copies the team weights (40% / 35% / 25%); every
-        # line carries the full good qty (piece qty = good qty) and the
-        # percentage allocates the piece amount
-        self.node_dip.with_context(mes_skip_route_lock=True).write({'piece_unit_price': 0.5})
-        t0 = datetime(2026, 11, 28, 8, 0, 0)
-        t1 = datetime(2026, 11, 28, 12, 0, 0)
-        rep = self.env['mes.work.report'].create({
-            'mo_id': mo.id,
-            'node_id': self.node_dip.id,
-            'workcenter_id': self.wc_dip.id,
-            'team_id': team.id,
-            'allocation_mode': 'weight',
-            'start_time': t0,
-            'end_time': t1,
-            'qty_good': 30.0,
-        })
-        rep.action_confirm()
-        self.assertEqual(len(rep.line_ids), 3)
-        self.assertAlmostEqual(rep.total_weight, 100.0, places=2)
-        # piece qty = good qty on every operator line (no split anymore)
-        for line in rep.line_ids:
-            self.assertAlmostEqual(line.piece_qty, 30.0, places=4)
-        self.assertAlmostEqual(sum(rep.line_ids.mapped('piece_qty')), 90.0, places=4)
-        self.assertAlmostEqual(rep.labor_hours, 12.0, places=2)
-        leader_line = rep.line_ids.filtered(lambda l: l.employee_id == emp_leader)
-        self.assertAlmostEqual(leader_line.weight, 40.0, places=2)
-        # amount = good qty x (weight / 100) x unit price = 30 x 0.40 x 0.5
-        self.assertAlmostEqual(leader_line.piece_amount, 6.0, places=2)
-        self.assertAlmostEqual(
-            sum(rep.line_ids.mapped('piece_amount')), round(30.0 * 0.5, 2), places=2)
-
-    def test_09b_team_onchange_bring_members(self):
-        """Selecting the production team on the form populates the operator
-        lines straight away (no Load Team button needed)."""
-        emp_leader = self.env['hr.employee'].create({'name': 'Onchange Leader'})
-        emp_op1 = self.env['hr.employee'].create({'name': 'Onchange Op B'})
-        team = self.env['mes.team'].create({
-            'code': f'{self.wc_uniq}-TEAM-ONCHG',
-            'name': 'Onchange Crew',
-            'shift': 'night',
-            'default_allocation_mode': 'weight',
-            'member_ids': [
-                fields.Command.create({'employee_id': emp_leader.id, 'weight': 60.0}),
-                fields.Command.create({'employee_id': emp_op1.id, 'weight': 40.0}),
-            ],
-        })
-        mo = self._create_mo(qty=10.0)
-        rep = self.env['mes.work.report'].new({
-            'mo_id': mo.id,
-            'node_id': self.node_dip.id,
-            'workcenter_id': self.wc_dip.id,
-            'report_type': 'normal',
-        })
-        rep.team_id = team
-        rep._onchange_team_id()
-        # shift/allocation follow the team
-        self.assertEqual(rep.shift, 'night')
-        self.assertEqual(rep.allocation_mode, 'weight')
-        # members are brought out with their weights (nothing saved yet)
-        self.assertEqual(len(rep.line_ids), 2)
-        self.assertEqual(
-            set(rep.line_ids.mapped('employee_id').ids),
-            {emp_leader.id, emp_op1.id},
-        )
-        self.assertEqual(
-            sorted(rep.line_ids.mapped('weight')),
-            [40.0, 60.0],
-        )
-
-        # a team without on-duty members explains itself instead of silently
-        # bringing nobody out
-        empty_team = self.env['mes.team'].create({
-            'code': f'{self.wc_uniq}-TEAM-EMPTY',
-            'name': 'Empty Crew',
-            'member_ids': [
-                fields.Command.create({'employee_id': emp_op1.id, 'active': False}),
-            ],
-        })
-        rep.team_id = empty_team
-        with self.assertRaisesRegex(UserError, 'no active on-duty members'):
-            rep._onchange_team_id()
 
     def test_10_operation_template_library(self):
         tpl = self.env['mes.operation.template'].create({
@@ -901,7 +762,7 @@ class TestMesCore(TransactionCase):
         self.assertEqual(created3.qty_ng, 1.0)
         self.assertTrue(all(l.reported and l.work_report_id == created3 for l in logs))
 
-    def test_13_batch_report_only_mo_erp_sync_and_idempotency(self):
+    def test_13_batch_route_terminal_node_resolution(self):
         empty_route = self.env['mes.route'].create({
             'name': 'Empty Route',
             'code': 'RT-EMPTY-01',
@@ -946,67 +807,8 @@ class TestMesCore(TransactionCase):
             {'route_id': batch_route.id, 'from_node_id': node_b2.id, 'to_node_id': node_b_repair.id, 'condition_type': 'fail'},
         ])
         batch_route.action_activate()
+        # Terminal output node is the packing node, not the rework branch
         self.assertEqual(batch_route._get_terminal_nodes(), node_b2)
-
-        mo = self._create_mo(qty=20.0, route=batch_route)
-        # Upstream report should NOT be double-counted as finished output
-        rep_b1 = self.env['mes.work.report'].create({
-            'mo_id': mo.id,
-            'node_id': node_b1.id,
-            'workcenter_id': self.wc_smt.id,
-            'report_type': 'normal',
-            'qty_good': 10.0,
-        })
-        rep_b1.action_confirm()
-
-        # Terminal node normal + rework reports (8+1=9 good, 1 scrap)
-        rep_b2_norm = self.env['mes.work.report'].create({
-            'mo_id': mo.id,
-            'node_id': node_b2.id,
-            'workcenter_id': self.wc_dip.id,
-            'report_type': 'normal',
-            'qty_good': 8.0,
-            'qty_ng': 2.0,
-        })
-        rep_b2_norm.action_confirm()
-        rep_b2_rework = self.env['mes.work.report'].create({
-            'mo_id': mo.id,
-            'node_id': node_b2.id,
-            'workcenter_id': self.wc_dip.id,
-            'report_type': 'rework',
-            'origin_report_id': rep_b2_norm.id,
-            'qty_good': 1.0,
-            'qty_scrap': 1.0,
-        })
-        rep_b2_rework.action_confirm()
-
-        batch1 = self.env['mes.erp.sync.batch'].create({
-            'mo_id': mo.id,
-            'sync_mode': 'complete_mo',
-        })
-        batch1.action_collect_units()
-        self.assertEqual(batch1.work_report_ids, rep_b2_norm | rep_b2_rework)
-        self.assertEqual(batch1.qty_done, 9.0)
-        self.assertEqual(batch1.qty_scrapped, 1.0)
-
-        batch1.action_sync_to_erp()
-        self.assertEqual(batch1.state, 'synced')
-        self.assertEqual(mo.state, 'done')
-        self.assertTrue(rep_b2_norm.synced_to_erp)
-        self.assertTrue(rep_b2_rework.synced_to_erp)
-        self.assertFalse(rep_b1.synced_to_erp)
-
-        # Second sync batch must not re-collect already-synced terminal reports
-        batch2 = self.env['mes.erp.sync.batch'].create({
-            'mo_id': mo.id,
-            'sync_mode': 'complete_mo',
-        })
-        batch2.action_collect_units()
-        self.assertFalse(batch2.work_report_ids)
-        self.assertEqual(batch2.qty_done, 0.0)
-        self.assertEqual(batch2.qty_scrapped, 0.0)
-        with self.assertRaises(UserError):
-            batch2.action_sync_to_erp()
 
     def test_14_aggregated_report_no_double_guard_and_synced_report_immutable(self):
         """Aggregated pass-log reports skip duplicate guards/counters; ERP-synced reports cannot be cancelled or reset."""
@@ -1073,19 +875,15 @@ class TestMesCore(TransactionCase):
             'qty_good': 5.0,
         })
         rep_sync.action_confirm()
-        sync_batch = self.env['mes.erp.sync.batch'].create({
-            'mo_id': mo_batch.id,
-            'sync_mode': 'complete_mo',
-        })
-        sync_batch.action_sync_to_erp()
-        self.assertTrue(rep_sync.synced_to_erp)
+        # ERP-posted reports are frozen (as any ERP receipt flow would mark them)
+        rep_sync.write({'synced_to_erp': True})
         with self.assertRaises(UserError):
             rep_sync.action_cancel()
         with self.assertRaises(UserError):
             rep_sync.action_reset_draft()
 
-    def test_15_lot_pass_split_merge_partial_ng_and_erp_sync(self):
-        """Full lot_pass lifecycle: waterline gate, partial good/NG/scrap auto-split, repair, manual split/merge, ERP sync."""
+    def test_15_lot_pass_split_merge_partial_ng(self):
+        """Full lot_pass lifecycle: waterline gate, partial good/NG/scrap auto-split, repair, manual split/merge."""
         lot_route = self.env['mes.route'].create({
             'name': 'Molding-Paint-Pack Lot Route',
             'code': 'RT-LOT-01',
@@ -1248,20 +1046,6 @@ class TestMesCore(TransactionCase):
         # Final pass at PACK -> done
         lot1.action_pass(n_pack, self.wc_fct, result='pass')
         self.assertEqual(lot1.state, 'done')
-
-        # ERP Sync collects lot1 (96 done) and both scrap lots (2 + 2 = 4 scrapped), ignoring merged lots
-        sync_batch = self.env['mes.erp.sync.batch'].create({
-            'mo_id': mo.id,
-            'sync_mode': 'complete_mo',
-        })
-        sync_batch.action_collect_units()
-        self.assertEqual(sync_batch.unit_ids, lot1 | scrap_lot | repair_scrap_lot)
-        self.assertEqual(sync_batch.qty_done, 96.0)
-        self.assertEqual(sync_batch.qty_scrapped, 4.0)
-        sync_batch.action_sync_to_erp()
-        self.assertEqual(sync_batch.state, 'synced')
-        self.assertEqual(mo.state, 'done')
-        self.assertEqual(mo.qty_producing, 96.0)
 
     def test_16_node_workcenters_default_not_restriction(self):
         """The node's workcenter list only defaults UI choices: passing on a

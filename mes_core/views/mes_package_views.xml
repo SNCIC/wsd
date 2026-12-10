@@ -28,11 +28,6 @@
                 <header>
                     <button name="action_seal" string="Seal Package" type="object" class="btn-primary" invisible="state != 'open'"/>
                     <button name="action_reopen" string="Reopen" type="object" invisible="state != 'sealed'"/>
-                    <button name="action_pallet_receive_to_erp"
-                            string="Receive Pallet to ERP"
-                            type="object"
-                            class="btn-primary"
-                            invisible="package_type != 'pallet' or synced_to_erp"/>
                     <button name="action_confirm_store_picking"
                             string="Confirm 3-Step Store"
                             type="object"
@@ -55,7 +50,6 @@
                             <field name="packed_qty"/>
                             <field name="capacity"/>
                             <field name="synced_to_erp"/>
-                            <field name="sync_batch_id" invisible="not sync_batch_id"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                     </group>

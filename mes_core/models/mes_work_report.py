@@ -3,8 +3,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
-from .mes_team import WEIGHT_TOLERANCE, WEIGHT_TOTAL, equal_split_weights
-
 
 class MesWorkReport(models.Model):
     _name = 'mes.work.report'
@@ -68,13 +66,6 @@ class MesWorkReport(models.Model):
         index=True,
         check_company=True,
     )
-    team_id = fields.Many2one(
-        'mes.team',
-        string='Production Team',
-        index='btree_not_null',
-        check_company=True,
-        help='If reported by a crew/team, select the team to auto-allocate hours and piece quantities.',
-    )
     allocation_mode = fields.Selection(
         [
             ('equal', 'Equal Split by Headcount'),
@@ -84,6 +75,8 @@ class MesWorkReport(models.Model):
         string='Allocation Mode',
         default='weight',
         required=True,
+        help='How the crew / operator lines share the reported hours and piece '
+             'quantities (defaulted from the production team).',
     )
     report_type = fields.Selection(
         [
@@ -154,19 +147,9 @@ class MesWorkReport(models.Model):
         help='Order qty minus the good + scrap qty already confirmed by all '
              'work reports of the order.',
     )
-    downtime_minutes = fields.Float(
-        string='Downtime (min)',
-        compute='_compute_oee',
-        store=True,
-    )
-    oee_availability = fields.Float(
-        string='Availability (%)',
-        compute='_compute_oee',
-        store=True,
-    )
     oee_quality = fields.Float(
         string='Quality Rate (%)',
-        compute='_compute_oee',
+        compute='_compute_oee_quality',
         store=True,
     )
     state = fields.Selection(
@@ -189,7 +172,6 @@ class MesWorkReport(models.Model):
         help='Sum of the operator weights. The weights are percentages, so '
              'confirming a report with operator lines requires a total of 100.00%.',
     )
-    downtime_ids = fields.One2many('mes.downtime.log', 'report_id', string='Downtime Logs')
     scrapped_unit_ids = fields.Many2many(
         'mes.unit',
         'mes_work_report_scrap_unit_rel',
@@ -204,21 +186,6 @@ class MesWorkReport(models.Model):
         default=False,
         readonly=True,
         copy=False,
-    )
-    sync_batch_id = fields.Many2one(
-        'mes.erp.sync.batch',
-        string='ERP Sync Batch',
-        readonly=True,
-        index='btree_not_null',
-        copy=False,
-    )
-    lot_id = fields.Many2one(
-        'stock.lot',
-        string='Finished Lot / Batch',
-        readonly=True,
-        copy=False,
-        index='btree_not_null',
-        check_company=True,
     )
     company_id = fields.Many2one(
         'res.company',
@@ -252,16 +219,9 @@ class MesWorkReport(models.Model):
         for rep in self:
             rep.total_weight = sum(rep.line_ids.mapped('weight'))
 
-    @api.depends('machine_hours', 'downtime_ids.duration_min', 'qty_good', 'qty_ng', 'qty_scrap')
-    def _compute_oee(self):
+    @api.depends('qty_good', 'qty_ng', 'qty_scrap')
+    def _compute_oee_quality(self):
         for rep in self:
-            down_min = sum(rep.downtime_ids.mapped('duration_min'))
-            rep.downtime_minutes = down_min
-            total_min = rep.machine_hours * 60.0
-            if total_min > 0:
-                rep.oee_availability = max(0.0, min(100.0, ((total_min - down_min) / total_min) * 100.0))
-            else:
-                rep.oee_availability = 100.0 if down_min == 0 else 0.0
             total_qty = rep.qty_good + rep.qty_ng + rep.qty_scrap
             rep.oee_quality = (rep.qty_good / total_qty * 100.0) if total_qty > 0 else 0.0
 
@@ -312,34 +272,6 @@ class MesWorkReport(models.Model):
         )
         return max(0.0, normal_ng - rework_resolved)
 
-    @api.onchange('team_id')
-    def _onchange_team_id(self):
-        if self.team_id:
-            self.shift = self.team_id.shift
-            self.allocation_mode = self.team_id.default_allocation_mode
-            self._onchange_load_team_lines()
-
-    def _onchange_load_team_lines(self):
-        """选班组即带出在岗成员，无需再点"载入班组并分摊"按钮。
-
-        Form-level counterpart of action_load_team_members(): members land as
-        one2many commands on the in-memory record, so nothing is written to
-        the database until the report is saved. Confirmation still runs the
-        allocation when quantities arrive later.
-        """
-        active_members = self.team_id.member_ids.filtered('active')
-        if not active_members:
-            raise UserError(_(
-                'Team %s has no active on-duty members.', self.team_id.name))
-        self.line_ids = [fields.Command.clear()] + [
-            fields.Command.create(vals)
-            for vals in self._team_member_line_vals(active_members)
-        ]
-        # mirror the button's immediate allocation so the form shows the
-        # split as soon as the team is picked (qty is usually still 0 here;
-        # confirm() re-allocates once the operator enters quantities)
-        self._allocate_team_lines()
-
     def _piece_rate_date(self):
         """Business date that resolves the piece rate version of the report."""
         self.ensure_one()
@@ -354,29 +286,6 @@ class MesWorkReport(models.Model):
             return self.env['mes.node.rate']
         return self.env['mes.node.rate'].sudo()._rate_for(
             self.node_id, self._piece_rate_date())
-
-    def _team_member_line_vals(self, members):
-        """One operator line dict per active team member: the team is the
-        template, so weight / weight_fixed are copied as-is and the piece
-        unit price defaults from the rate version in force on the report date
-        (rework reports start at 0.0: no piece-rate on a rework)."""
-        rework = self.report_type == 'rework'
-        factor = 0.0 if rework else 1.0
-        rate = self.env['mes.node.rate'].browse() if rework else self._piece_rate()
-        unit_price = 0.0 if rework else (
-            rate.price if rate else (self.node_id.piece_unit_price or 0.0))
-        return [
-            {
-                'employee_id': member.employee_id.id,
-                'weight': member.weight,
-                'weight_fixed': member.weight_fixed,
-                'work_hours': self.machine_hours or 0.0,
-                'piece_rate_factor': factor,
-                'piece_unit_price': unit_price,
-                'node_rate_id': rate.id if rate else False,
-            }
-            for member in members
-        ]
 
     @api.onchange('node_id')
     def _onchange_node_id(self):
@@ -456,71 +365,6 @@ class MesWorkReport(models.Model):
                     plan=rep.mo_id.product_qty,
                 ))
 
-    @api.onchange('line_ids')
-    def _onchange_line_ids(self):
-        """Same smart split as the team form: the operator lines whose weight
-        was typed are locked (weight_fixed is set by the line onchange), the
-        remaining percentage is shared evenly between the other lines so the
-        report keeps totaling 100%."""
-        self._apply_weight_autosplit()
-
-    def _apply_weight_autosplit(self):
-        """Share the weight left over by the fixed lines evenly between the
-        unfixed lines (2-decimal split, the last line absorbs the rounding
-        residual). Works on in-memory records (form onchange) and on saved
-        records (action buttons)."""
-        for rep in self:
-            lines = rep.line_ids
-            if not lines:
-                continue
-            fixed = lines.filtered('weight_fixed')
-            unfixed = lines - fixed
-            if not unfixed:
-                continue
-            remaining = round(WEIGHT_TOTAL - sum(fixed.mapped('weight')), 2)
-            for line, share in zip(unfixed, equal_split_weights(remaining, len(unfixed))):
-                if line.weight != share:
-                    line.weight = share
-
-    def action_equal_split_weights(self):
-        """'Equal Split' button: drop every lock and give each operator line
-        the same percentage of the 100%."""
-        for rep in self:
-            for line, share in zip(rep.line_ids, equal_split_weights(WEIGHT_TOTAL, len(rep.line_ids))):
-                line.write({'weight': share, 'weight_fixed': False})
-
-    def _allocate_team_lines(self):
-        """Propagate the report machine hours to operator lines that have no
-        typed hours yet.
-
-        Piece quantities are no longer split across operators: piece_qty is
-        the report good quantity on every line (see _compute_piece_qty) and
-        the weight percentage allocates the piece amount directly."""
-        for rep in self:
-            if rep.allocation_mode == 'hours':
-                continue
-            default_hours = rep.machine_hours if rep.machine_hours > 0 else 0.0
-            if default_hours <= 0:
-                continue
-            for line in rep.line_ids:
-                if line.work_hours <= 0:
-                    line.work_hours = round(default_hours, 4)
-
-    def action_load_team_members(self):
-        """Populate line_ids from team_id active members and run allocation."""
-        for rep in self:
-            if not rep.team_id:
-                raise UserError(_('Please select a Production Team first.'))
-            active_members = rep.team_id.member_ids.filtered('active')
-            if not active_members:
-                raise UserError(_('Team %s has no active on-duty members.', rep.team_id.name))
-            rep.line_ids.unlink()
-            self.env['mes.work.report.line'].create([
-                dict(vals, report_id=rep.id)
-                for vals in self._team_member_line_vals(active_members)
-            ])
-            rep._allocate_team_lines()
-
     def action_confirm(self):
         now = fields.Datetime.now()
         for rep in self:
@@ -566,24 +410,6 @@ class MesWorkReport(models.Model):
                         total=rework_total,
                         pool=pending_ng,
                     ))
-            # Auto-populate & allocate team members if a team is selected
-            if rep.team_id and not rep.line_ids:
-                rep.action_load_team_members()
-            elif rep.line_ids:
-                rep._allocate_team_lines()
-            # Weights are percentages of the report good quantity: the operator
-            # lines must cover exactly 100% before wages can be computed
-            if rep.line_ids:
-                total_weight = sum(rep.line_ids.mapped('weight'))
-                if abs(total_weight - WEIGHT_TOTAL) > WEIGHT_TOLERANCE:
-                    raise UserError(_(
-                        'The operator weights of report %s must add up to 100%% '
-                        '(current total: %s). Lock the operators whose share is '
-                        'decided and let the others split the remainder, or use '
-                        'the Equal Split button.',
-                        rep.name,
-                        f'{total_weight:.2f}',
-                    ))
             # Mark any physically scrapped SN units during a batch operation as scrapped
             if rep.scrapped_unit_ids:
                 rep.scrapped_unit_ids.write({
@@ -627,25 +453,6 @@ class MesWorkReport(models.Model):
             raise UserError(_('Cannot reset work reports to draft after they have been synced to ERP.'))
         self.write({'state': 'draft'})
 
-    def action_open_wage_fix_wizard(self):
-        """Controlled correction of piece-rate data on confirmed/cancelled
-        reports (wages live in MES only, so this stays available after the
-        ERP sync; the wizard leaves a before/after trail in the chatter)."""
-        self.ensure_one()
-        if self.state == 'draft':
-            raise UserError(_(
-                'Report %s is still a draft: edit the operator lines directly.',
-                self.display_name,
-            ))
-        return {
-            'type': 'ir.actions.act_window',
-            'name': _('Wage Correction'),
-            'res_model': 'mes.work.report.wage.fix.wizard',
-            'view_mode': 'form',
-            'target': 'new',
-            'context': {'default_report_id': self.id},
-        }
-
     @api.model
     def _aggregate_pass_log_qty(self, logs):
         """Sum good/ng/scrap quantities from pass logs with fallback for legacy records."""
@@ -656,6 +463,21 @@ class MesWorkReport(models.Model):
             qty_good = float(len(logs.filtered(lambda l: l.result == 'pass')))
             qty_ng = float(len(logs.filtered(lambda l: l.result == 'fail')))
         return qty_good, qty_ng, qty_scrap
+
+    @api.model
+    def _resolve_pass_log_team(self, logs, workcenter_id, team_id=False):
+        """Resolve ``(team_id, allocation mode)`` for reports aggregated from
+        pass logs. Team-agnostic fallback: mes_core alone has no production
+        teams, the hook is overridden by the production team module."""
+        return False, 'weight'
+
+    @api.model
+    def _load_pass_log_team_lines(self, rep):
+        """Populate the operator lines of an aggregated report from its team.
+
+        Empty fallback: overridden by the production team module.
+        """
+        return None
 
     @api.model
     def action_generate_from_pass_logs(self, mo_id, node_id, workcenter_id, start_time, end_time, shift='day', team_id=False):
@@ -671,11 +493,7 @@ class MesWorkReport(models.Model):
         ])
         if not logs:
             return self.env['mes.work.report']
-        if not team_id:
-            wc = self.env['mrp.workcenter'].browse(workcenter_id)
-            team_id = (logs.mapped('team_id')[:1].id if logs.mapped('team_id') else False) or wc.current_team_id.id
-        team = self.env['mes.team'].browse(team_id) if team_id else self.env['mes.team']
-        alloc_mode = team.default_allocation_mode if team else 'weight'
+        team_id, alloc_mode = self._resolve_pass_log_team(logs, workcenter_id, team_id)
 
         normal_logs = logs.filtered(lambda l: not l.is_rework)
         rework_logs = logs.filtered(lambda l: l.is_rework)
@@ -685,11 +503,10 @@ class MesWorkReport(models.Model):
             if not bucket_logs:
                 continue
             qty_good, qty_ng, qty_scrap = self._aggregate_pass_log_qty(bucket_logs)
-            rep = self.create({
+            vals = {
                 'mo_id': mo_id,
                 'node_id': node_id,
                 'workcenter_id': workcenter_id,
-                'team_id': team_id or False,
                 'allocation_mode': alloc_mode,
                 'report_type': report_type,
                 'shift': shift,
@@ -699,9 +516,12 @@ class MesWorkReport(models.Model):
                 'qty_ng': qty_ng,
                 'qty_scrap': qty_scrap,
                 'is_aggregated_from_pass': True,
-            })
-            if rep.team_id and rep.team_id.member_ids.filtered('active'):
-                rep.action_load_team_members()
+            }
+            if team_id:
+                # the team field only exists when the team module is installed
+                vals['team_id'] = team_id
+            rep = self.create(vals)
+            self._load_pass_log_team_lines(rep)
             # Least-privilege sudo: operators lack write access on mes.pass.log directly.
             bucket_logs.sudo().write({'reported': True, 'work_report_id': rep.id})
             created |= rep
@@ -815,70 +635,3 @@ class MesWorkReportLine(models.Model):
             line.piece_unit_price = rate.price if rate else (
                 line.report_id.node_id.piece_unit_price or 0.0)
 
-
-class MesDowntimeLog(models.Model):
-    _name = 'mes.downtime.log'
-    _description = 'MES Equipment Downtime Log (OEE)'
-    _order = 'start_time desc, id desc'
-    _check_company_auto = True
-
-    workcenter_id = fields.Many2one(
-        'mrp.workcenter',
-        string='Work Center',
-        required=True,
-        index=True,
-        check_company=True,
-    )
-    mo_id = fields.Many2one(
-        'mrp.production',
-        string='Manufacturing Order',
-        index='btree_not_null',
-        check_company=True,
-    )
-    report_id = fields.Many2one(
-        'mes.work.report',
-        string='Work Report',
-        ondelete='set null',
-        index='btree_not_null',
-    )
-    reason_code = fields.Selection(
-        [
-            ('changeover', 'Line Changeover / Setup'),
-            ('material_shortage', 'Material Shortage'),
-            ('equipment_fault', 'Equipment Breakdown'),
-            ('quality_hold', 'Quality Hold / Andon Stop'),
-            ('other', 'Other'),
-        ],
-        string='Downtime Reason',
-        required=True,
-        index=True,
-    )
-    start_time = fields.Datetime(string='Start Time', default=fields.Datetime.now, required=True)
-    end_time = fields.Datetime(string='End Time')
-    duration_min = fields.Float(
-        string='Duration (min)',
-        compute='_compute_duration_min',
-        store=True,
-        readonly=False,
-    )
-    note = fields.Char(string='Remarks')
-    company_id = fields.Many2one(
-        'res.company',
-        string='Company',
-        required=True,
-        default=lambda self: self.env.company,
-    )
-
-    @api.depends('start_time', 'end_time')
-    def _compute_duration_min(self):
-        for log in self:
-            if log.start_time and log.end_time and log.end_time > log.start_time:
-                log.duration_min = (log.end_time - log.start_time).total_seconds() / 60.0
-            else:
-                log.duration_min = 0.0
-
-    @api.constrains('start_time', 'end_time')
-    def _check_times(self):
-        for log in self:
-            if log.end_time and log.start_time and log.end_time < log.start_time:
-                raise ValidationError(_('Downtime end time cannot be earlier than start time.'))

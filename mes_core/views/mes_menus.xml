@@ -12,12 +12,6 @@
         <field name="target">fullscreen</field>
     </record>
 
-    <record id="mes_esop_board_action" model="ir.actions.client">
-        <field name="name">Station ESOP Display</field>
-        <field name="tag">mes_core_esop_board</field>
-        <field name="target">fullscreen</field>
-    </record>
-
     <menuitem id="mes_core_menu_root"
               name="MES"
               web_icon="mes_core,static/description/icon.png"
@@ -41,12 +35,6 @@
               parent="mes_core_menu_workbench"
               action="mes_scan_workbench_action"
               sequence="20"/>
-
-    <menuitem id="mes_core_menu_esop_board"
-              name="Station ESOP Display"
-              parent="mes_core_menu_workbench"
-              action="mes_esop_board_action"
-              sequence="30"/>
 
     <menuitem id="mes_core_menu_production"
               name="Production Management"
@@ -93,31 +81,11 @@
               action="mes_work_report_action"
               sequence="10"/>
 
-    <menuitem id="mes_core_menu_downtime"
-              name="Downtime Logs (OEE)"
-              parent="mes_core_menu_operations"
-              action="mes_downtime_log_action"
-              sequence="20"/>
-
     <menuitem id="mes_core_menu_repair_order"
               name="Repair Orders"
               parent="mes_core_menu_operations"
               action="mes_repair_order_action"
               sequence="30"/>
-
-    <menuitem id="mes_core_menu_wage_summary"
-              name="Wage Summary"
-              parent="mes_core_menu_operations"
-              action="mes_wage_report_action_summary"
-              sequence="60"
-              groups="mes_core.mes_core_group_manager"/>
-
-    <menuitem id="mes_core_menu_wage_adjustment"
-              name="Wage Adjustments"
-              parent="mes_core_menu_operations"
-              action="mes_wage_adjustment_action"
-              sequence="63"
-              groups="mes_core.mes_core_group_manager"/>
 
     <menuitem id="mes_core_menu_smt_barcode"
               name="SMT Material &amp; Tooling"
@@ -139,12 +107,6 @@
               parent="mes_core_menu_equipment_iot"
               sequence="30"
               groups="mes_core.mes_core_group_manager"/>
-
-    <menuitem id="mes_core_menu_erp_sync"
-              name="ERP Sync Batches"
-              parent="mes_core_menu_iot_logs"
-              action="mes_erp_sync_batch_action"
-              sequence="50"/>
 
     <menuitem id="mes_core_menu_config"
               name="Configuration"
@@ -169,23 +131,11 @@
               action="mes_operation_template_action"
               sequence="20"/>
 
-    <menuitem id="mes_core_menu_esop"
-              name="Product ESOPs"
-              parent="mes_core_menu_config_process"
-              action="mes_esop_action"
-              sequence="30"/>
-
     <menuitem id="mes_core_menu_defect_code"
               name="Defect Codes"
               parent="mes_core_menu_config_process"
               action="mes_defect_code_action"
               sequence="40"/>
-
-    <menuitem id="mes_core_menu_team"
-              name="Production Teams"
-              parent="mes_core_menu_config_process"
-              action="mes_team_action"
-              sequence="50"/>
 
     <menuitem id="mes_core_menu_config_rules"
               name="Rules &amp; Templates"

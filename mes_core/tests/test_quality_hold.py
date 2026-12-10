@@ -26,12 +26,14 @@ class TestMesQualityHold(TransactionCase):
             'name': 'SMT',
             'code': 'SMT',
             'sequence': 10,
+            'track_mode': 'sn_pass',
         })
         cls.node_fct = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
             'name': 'FCT',
             'code': 'FCT',
             'sequence': 20,
+            'track_mode': 'sn_pass',
         })
         cls.env['mes.route.edge'].create({
             'route_id': cls.route.id,
