@@ -13,3 +13,9 @@ msgstr ""
 #: model:ir.ui.menu,name:mes_esop.mes_esop_menu_board
 msgid "Station ESOP Display"
 msgstr "工位 ESOP 电子看板"
+
+#. module: mes_esop
+#: model:ir.actions.act_window,name:mes_esop.mes_esop_action
+#: model:ir.ui.menu,name:mes_esop.mes_esop_menu
+msgid "Product ESOPs"
+msgstr "产品 ESOP"

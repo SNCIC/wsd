@@ -12,3 +12,15 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_view_form_wage
 msgid "Fix Wages"
 msgstr "修正工资"
+
+#. module: mes_wage
+#: model:ir.actions.act_window,name:mes_wage.mes_wage_adjustment_action
+#: model:ir.ui.menu,name:mes_wage.menu_wage_adjustment
+msgid "Wage Adjustments"
+msgstr "工资调整"
+
+#. module: mes_wage
+#: model:ir.actions.act_window,name:mes_wage.mes_wage_report_action_summary
+#: model:ir.ui.menu,name:mes_wage.menu_wage_summary
+msgid "Wage Summary"
+msgstr "工资汇总"
