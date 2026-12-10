@@ -17,6 +17,7 @@
                 <field name="product_name"/>
                 <field name="material_specification"/>
                 <field name="uom_id" optional="show"/>
+                <field name="min_packaging_qty" optional="show"/>
                 <field name="location_id" optional="show"/>
                 <field name="putaway_location_id" optional="show"/>
                 <field name="qty_initial" sum="期初合计"/>

@@ -99,3 +99,9 @@ msgstr "上架库位"
 #: model:ir.model.fields,help:sn_wsd_stock_report.field_sn_wsd_stock_balance_report__putaway_location_id
 msgid "Storage location the putaway rules of the product designate in the warehouse of the row: the rack the goods are stored in, while the location column keeps the store the movements are reported on."
 msgstr "该行物料的上架规则在本仓库指定的存放库位：货物实际存放的货架；库位列仍表示流水归集的仓。"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_report__min_packaging_qty
+msgid "Min Packaging Qty"
+msgstr "最小包装数"
+

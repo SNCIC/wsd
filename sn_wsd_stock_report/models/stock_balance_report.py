@@ -43,6 +43,10 @@ class SnWsdStockBalanceReport(models.Model):
     product_name = fields.Char(string='物料名称', readonly=True)
     material_specification = fields.Char(string='规格型号', readonly=True)
     uom_id = fields.Many2one('uom.uom', string='单位', readonly=True)
+    min_packaging_qty = fields.Float(
+        string='Min Packaging Qty', readonly=True, digits=(16, 0),
+        help='Base units contained in one minimum packaging of the material.',
+    )
     qty_initial = fields.Float(
         string='期初数量', readonly=True, digits='Product Unit',
     )
@@ -124,6 +128,8 @@ class SnWsdStockBalanceReport(models.Model):
                        COALESCE(template.name->>'zh_CN', template.name->>'en_US') AS product_name,
                        template.material_specification,
                        template.uom_id,
+                       -- 最小包装数：一个最小包装含多少个基本单位（未设包装为空）
+                       packaging.factor / NULLIF(base_uom.factor, 0) AS min_packaging_qty,
                        summary.qty_initial,
                        summary.qty_in,
                        summary.qty_out,
@@ -131,6 +137,9 @@ class SnWsdStockBalanceReport(models.Model):
                 FROM summary
                 JOIN product_product product ON product.id = summary.product_id
                 JOIN product_template template ON template.id = product.product_tmpl_id
+                -- 最小包装单位与物料基本单位，用换算因子之比还原「一个包装的数量」
+                LEFT JOIN uom_uom packaging ON packaging.id = template.sn_min_packaging_uom_id
+                JOIN uom_uom base_uom ON base_uom.id = template.uom_id
                 -- 区间内有收发、或期末仍有结存的物料才出报表行
                 WHERE summary.qty_in <> 0
                    OR summary.qty_out <> 0

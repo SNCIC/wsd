@@ -6996,6 +6996,11 @@ msgstr "消息"
 msgid "Methods"
 msgstr "方法"
 
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_report__min_packaging_qty
+msgid "Min Packaging Qty"
+msgstr "最小包装数"
+
 #. module: muk_web_dialog
 #: model:ir.model.fields.selection,name:muk_web_dialog.selection__res_users__dialog_size__minimize
 msgid "Minimize"

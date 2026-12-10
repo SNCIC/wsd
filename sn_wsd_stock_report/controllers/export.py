@@ -18,6 +18,7 @@ LABEL_FIELDS = (
     ('product_name', 34),
     ('material_specification', 26),
     ('uom_id', 12),
+    ('min_packaging_qty', 12),
     ('location_id', 26),
     ('putaway_location_id', 30),
     ('warehouse_id', 18),
