@@ -1740,3 +1740,20 @@ msgstr "%(order)s：%(product)s 的价格已改为 %(price)s %(currency)s。价�
 #: code:addons/sn_wsd_purchase/models/purchase_order.py:0
 msgid "Price change requested by %s"
 msgstr "%s 提出的价格变动"
+
+#. module: sn_wsd_purchase
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_res_company__sn_replenishment_purchase_request
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_res_config_settings__sn_replenishment_purchase_request
+msgid "Replenishment Creates Purchase Requests"
+msgstr "补货生成请购单"
+
+#. module: sn_wsd_purchase
+#: model:ir.model.fields,help:sn_wsd_purchase.field_res_company__sn_replenishment_purchase_request
+#: model:ir.model.fields,help:sn_wsd_purchase.field_res_config_settings__sn_replenishment_purchase_request
+msgid "Buy procurements of replenishment rules create a purchase request instead of a request for quotation."
+msgstr "补货规则触发的采购生成请购单，而不是询价单。"
+
+#. module: sn_wsd_purchase
+#: code:addons/sn_wsd_purchase/models/stock_orderpoint.py:0
+msgid "The following replenishment request has been generated"
+msgstr "已生成以下补货请购单"

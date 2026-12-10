@@ -116,7 +116,11 @@ class SnMrpComputeWizard(models.TransientModel):
         return seller.partner_id.id if seller else False
 
     def _purchase_release(self, product):
-        if 'purchase_request' in product._fields and product.purchase_request:
+        company = product.company_id or self.company_id or self.env.company
+        if 'purchase_request' in product._fields and (
+            product.with_company(company).purchase_request
+            or company.sn_replenishment_purchase_request
+        ):
             return 'purchase_requisition'
         return 'purchase_order'
 

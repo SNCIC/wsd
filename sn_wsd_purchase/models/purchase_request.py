@@ -886,6 +886,7 @@ class PurchaseRequestLineMakePurchaseOrder(models.TransientModel):
         # contract and customer of the request, not with the request number.
         line = item.line_id
         vals.update({
+            'orderpoint_id': line.orderpoint_id.id,
             'sn_sale_order_ids': [Command.set(line.sn_sale_order_ids.ids)],
             'sn_mo_ids': [Command.set(line.sn_mo_ids.ids)],
             'sn_source_contracts': line.sn_source_contracts,

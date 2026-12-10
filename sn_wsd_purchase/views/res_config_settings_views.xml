@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_purchase_request" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.purchase.request</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="purchase.res_config_settings_view_form_purchase"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='purchase_setting_container']" position="inside">
+                <setting id="sn_replenishment_purchase_request"
+                         help="Buy procurements of replenishment rules create a purchase request instead of a request for quotation.">
+                    <field name="sn_replenishment_purchase_request"/>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>
