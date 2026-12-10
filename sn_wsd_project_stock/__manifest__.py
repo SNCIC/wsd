@@ -1,6 +1,6 @@
 {
     'name': 'SN WSD Project Stock',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'summary': 'Carry the issue department and employee of a project to its transfers',
     'category': 'Inventory/Inventory',
     'depends': ['project_stock', 'sn_wsd_stock', 'hr'],

@@ -10,6 +10,11 @@
         <field name="arch" type="xml">
             <xpath expr="//group[@name='extra_settings']" position="inside">
                 <div class="o_horizontal_separator text-uppercase fw-bolder small mb-3" colspan="2">Issue Defaults</div>
+                <!-- The company filter of the field is left to the multi
+                     company record rule of the departments: a project visible
+                     to every company has no company to filter on, and the
+                     field check_company domain would then only accept
+                     company-less departments. -->
                 <field name="sn_issue_department_id" options="{'no_create': True}"/>
                 <field name="sn_issue_employee_id" options="{'no_create': True}"
                        domain="[('department_id', '=', sn_issue_department_id)] if sn_issue_department_id else []"/>

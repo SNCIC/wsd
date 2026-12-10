@@ -15,23 +15,33 @@ class ProjectProject(models.Model):
     sn_issue_department_id = fields.Many2one(
         'hr.department',
         string='Issuing Department',
-        check_company=True,
         help='Department the goods of an other delivery are issued for by '
              'default.',
     )
     sn_issue_employee_id = fields.Many2one(
         'hr.employee',
         string='Issuing Employee',
-        check_company=True,
         help='Employee taking the goods of an other delivery out of the stock '
              'by default, filtered on the issuing department.',
     )
 
-    @api.constrains('sn_issue_department_id', 'sn_issue_employee_id')
+    @api.constrains('company_id', 'sn_issue_department_id',
+                    'sn_issue_employee_id')
     def _check_sn_issue_defaults(self):
         for project in self:
             employee = project.sn_issue_employee_id
             department = project.sn_issue_department_id
+            # A project visible to every company has no company to compare
+            # with: its defaults are then only read from the departments the
+            # user is allowed to see.
+            if (department and project.company_id and department.company_id
+                    and department.company_id != project.company_id):
+                raise ValidationError(_(
+                    'The issuing department %(department)s does not belong to '
+                    'the company of the project %(project)s.',
+                    department=department.display_name,
+                    project=project.display_name,
+                ))
             if (employee and department
                     and employee.department_id != department):
                 raise ValidationError(_(
