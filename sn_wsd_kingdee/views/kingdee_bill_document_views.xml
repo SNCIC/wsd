@@ -171,6 +171,7 @@
                             <field name="kingdee_number"/>
                             <field name="kingdee_pushed_at"/>
                             <field name="kingdee_verified_at"/>
+                            <field name="kingdee_skip_push"/>
                         </group>
                         <group string="Diagnostics">
                             <field name="kingdee_push_attempts"/>
@@ -186,6 +187,9 @@
                         <button name="action_kingdee_push" type="object"
                                 string="Push to Kingdee" class="btn-primary"
                                 invisible="state not in ['sale', 'done']"/>
+                        <button name="action_kingdee_cancel" type="object"
+                                string="Cancel in Kingdee" class="btn-secondary"
+                                invisible="not kingdee_number or kingdee_sync_state not in ['saved', 'submitted', 'audited']"/>
                     </div>
                 </page>
             </xpath>

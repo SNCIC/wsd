@@ -23,9 +23,6 @@ tax twice (the P00270 case, see docs/kingdee-接入SOP.md).
 """
 
 from odoo import _, models
-from odoo.exceptions import UserError
-
-from .kingdee_bill_mixin import PUSHED_STATES
 
 
 class PurchaseOrder(models.Model):
@@ -180,39 +177,3 @@ class PurchaseOrder(models.Model):
     def _kingdee_is_cancelled(self):
         """A cancelled order is never pushed (its copy is voided instead)."""
         return self.state == "cancel"
-
-    def _kingdee_auto_cancel(self):
-        """Settle the account copy of every cancelled order that reached it.
-
-        Runs in the environment of the user and raises: a cancellation the account
-        refuses is a cancellation the operator has to know about. A company without
-        an account, a kind configured not to settle on cancellation and an order
-        the account never received are simply left alone.
-        """
-        if self.env.context.get("sn_kingdee_skip_cancel"):
-            return False
-        orders = self.filtered(
-            lambda order: order.kingdee_sync_state in PUSHED_STATES)
-        for order in orders:
-            try:
-                map_row = order._kingdee_bill_map()
-            except UserError:
-                continue
-            if not map_row.auto_cancel:
-                continue
-            order._kingdee_void_document()
-        return True
-
-    def _kingdee_auto_reopen(self):
-        """Reopen the account copy of the orders that come back to draft."""
-        if self.env.context.get("sn_kingdee_skip_cancel"):
-            return False
-        for order in self:
-            try:
-                map_row = order._kingdee_bill_map()
-            except UserError:
-                continue
-            if not map_row.auto_cancel:
-                continue
-            order._kingdee_reopen_document()
-        return True

@@ -89,7 +89,7 @@
             <field name="binding_model_id" ref="sale.model_sale_order"/>
             <field name="binding_view_types">list,form</field>
             <field name="state">code</field>
-            <field name="code">action = records.action_kingdee_push()</field>
+            <field name="code">action = records.filtered(lambda r: r.state == 'sale').action_kingdee_push()</field>
             <field name="group_ids" eval="[Command.link(ref('base.group_system'))]"/>
         </record>
 

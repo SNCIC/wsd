@@ -313,7 +313,9 @@ class SnWsdKingdeeBillMap(models.Model):
 
         Counted on the pending states only, which is the set an operator acts on and
         a bounded search: counting the pushed documents of a kind would walk the
-        whole transfer table on every render of the console.
+        whole transfer table on every render of the console. A document excluded
+        from the push is not pending: it was entered in the account by hand and
+        counting it would leave a count no button can ever clear.
         """
         for row in self:
             row.pending_count = 0
@@ -326,7 +328,8 @@ class SnWsdKingdeeBillMap(models.Model):
             ], limit=2000)
             mine = records.filtered(
                 lambda record: self._belongs(record, row)
-                and not record._kingdee_is_cancelled())
+                and not record._kingdee_is_cancelled()
+                and not getattr(record, "kingdee_skip_push", False))
             row.pending_count = len(mine)
             row.failed_count = len(mine.filtered(
                 lambda record: record.kingdee_sync_state == "error"))
@@ -340,7 +343,11 @@ class SnWsdKingdeeBillMap(models.Model):
             return False
 
     def _pending_documents(self, limit=100):
-        """Pending documents of this row that are due, oldest first."""
+        """Pending documents of this row that are due, oldest first.
+
+        A document excluded from the push (``kingdee_skip_push``) is not due: the
+        account already holds it and a push would create a second copy.
+        """
         self.ensure_one()
         model = self.env[self.model_name]
         now = fields.Datetime.now()
@@ -351,7 +358,8 @@ class SnWsdKingdeeBillMap(models.Model):
         ], limit=limit, order="kingdee_next_retry_at asc, id asc")
         return records.filtered(
             lambda record: self._belongs(record, self)
-            and not record._kingdee_is_cancelled())
+            and not record._kingdee_is_cancelled()
+            and not getattr(record, "kingdee_skip_push", False))
 
     def _push_pending(self, limit=100):
         """Push what this row may push now; return the number of successes."""

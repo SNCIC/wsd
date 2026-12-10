@@ -122,6 +122,13 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         string="Pushed Amount", readonly=True, copy=False, digits=(16, 4),
         help="Amount read back from Kingdee, compared with the Odoo one.",
     )
+    kingdee_skip_push = fields.Boolean(
+        string="Exclude from Kingdee Push", copy=False,
+        help="Leave the document out of the automatic and the bulk push, e.g. a "
+             "document that was entered in Kingdee by hand before the "
+             "synchronization of its kind was switched on. Uncheck it to send "
+             "this document deliberately.",
+    )
 
     # ------------------------------------------------------------------
     # Identity of the document
@@ -511,10 +518,26 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
     # Push
     # ------------------------------------------------------------------
     def action_kingdee_push(self):
-        """Push the selected documents to Kingdee (button of a list or a form)."""
+        """Push the selected documents to Kingdee (button of a list or a form).
+
+        A document flagged ``kingdee_skip_push`` is left out on purpose: it was
+        entered in Kingdee by hand before the kind was switched on, and pushing it
+        would create a second copy of the same business. When the selection only
+        holds such documents, the user is told why nothing was sent instead of
+        being shown a summary of zero.
+        """
         if not self:
             return False
-        summary = self._kingdee_push_records()
+        excluded = self.filtered(lambda record: record.kingdee_skip_push)
+        summary = (self - excluded)._kingdee_push_records()
+        if excluded and not summary["success"] and not summary["failed"]:
+            return self._kingdee_notify(
+                _("Kingdee"),
+                _("%(count)s document(s) are excluded from the push: uncheck "
+                  "'Exclude from Kingdee Push' on the document to send it.") % {
+                      "count": len(excluded)},
+                kind="warning",
+            )
         return self._kingdee_push_notification(summary)
 
     def _kingdee_push_records(self):
@@ -888,7 +911,8 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         """
         records = self.filtered(
             lambda record: record.kingdee_sync_state in KINGDEE_PENDING_STATES
-            and not record._kingdee_is_cancelled())
+            and not record._kingdee_is_cancelled()
+            and not record.kingdee_skip_push)
         if not records:
             return False
         model_name = self._name
@@ -905,7 +929,8 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
                     # already sent instead of sending it a second time.
                     pending = env[model_name].browse(ids).filtered(
                         lambda record: record.kingdee_sync_state in KINGDEE_PENDING_STATES
-                        and not record._kingdee_is_cancelled())
+                        and not record._kingdee_is_cancelled()
+                        and not record.kingdee_skip_push)
                     if not pending:
                         return
                     pending._kingdee_push_records()
@@ -928,6 +953,8 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         try:
             records = self.browse()
             for record in self:
+                if record.kingdee_skip_push:
+                    continue
                 try:
                     map_row = record._kingdee_bill_map()
                 except UserError:
@@ -942,6 +969,42 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         except Exception:  # noqa: BLE001 - never break the business transaction
             _logger.exception("Kingdee auto push refused for %s %s", self._name, self.ids)
             return False
+
+    def _kingdee_auto_cancel(self):
+        """Settle the account copy of every cancelled document that reached it.
+
+        Runs in the environment of the user and raises: a cancellation the account
+        refuses is a cancellation the operator has to know about. A company without
+        an account, a kind configured not to settle on cancellation and a document
+        the account never received are simply left alone.
+        """
+        if self.env.context.get("sn_kingdee_skip_cancel"):
+            return False
+        records = self.filtered(
+            lambda record: record.kingdee_sync_state in PUSHED_STATES)
+        for record in records:
+            try:
+                map_row = record._kingdee_bill_map()
+            except UserError:
+                continue
+            if not map_row.auto_cancel:
+                continue
+            record._kingdee_void_document()
+        return True
+
+    def _kingdee_auto_reopen(self):
+        """Reopen the account copy of the documents that come back to draft."""
+        if self.env.context.get("sn_kingdee_skip_cancel"):
+            return False
+        for record in self:
+            try:
+                map_row = record._kingdee_bill_map()
+            except UserError:
+                continue
+            if not map_row.auto_cancel:
+                continue
+            record._kingdee_reopen_document()
+        return True
 
     def action_kingdee_check(self):
         """Report what a push would do, calling nothing (button of the form)."""

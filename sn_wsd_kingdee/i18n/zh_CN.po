@@ -33,6 +33,12 @@ msgstr "%(company)s：读取物料 %(read)s 条，本库已关联 %(matched)s �
 #. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "%(count)s document(s) are excluded from the push: uncheck 'Exclude from Kingdee Push' on the document to send it."
+msgstr "%(count)s 张单据已被排除在推送之外：取消单据上的“不推送金蝶”勾选即可推送该单据。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
 msgid "%(count)s document(s) pushed to Kingdee."
 msgstr "已推送 %(count)s 张单据到金蝶。"
 
@@ -1306,6 +1312,11 @@ msgid "Every difference is booked as an inventory adjustment in Odoo, using the 
 msgstr "每处差异都将在 Odoo 中生成盘点调整，以金蝶数量为准。是否继续？"
 
 #. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_production__kingdee_skip_push model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_order__kingdee_skip_push model:ir.model.fields,field_description:sn_wsd_kingdee.field_sale_order__kingdee_skip_push model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_skip_push model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_skip_push
+msgid "Exclude from Kingdee Push"
+msgstr "不推送金蝶"
+
+#. module: sn_wsd_kingdee
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_erp_cls_id__11
 msgid "Expense"
 msgstr "费用"
@@ -2253,6 +2264,11 @@ msgstr "行数"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom_line__x_line_no
 msgid "Line No."
 msgstr "序号"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_mrp_production__kingdee_skip_push model:ir.model.fields,help:sn_wsd_kingdee.field_purchase_order__kingdee_skip_push model:ir.model.fields,help:sn_wsd_kingdee.field_sale_order__kingdee_skip_push model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_skip_push model:ir.model.fields,help:sn_wsd_kingdee.field_stock_picking__kingdee_skip_push
+msgid "Leave the document out of the automatic and the bulk push, e.g. a document that was entered in Kingdee by hand before the synchronization of its kind was switched on. Uncheck it to send this document deliberately."
+msgstr "将该单据排除在自动推送与批量推送之外，例如某类单据启用同步前已手工录入金蝶的单据。取消勾选即可单独推送该单据。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_inventory_compare__line_ids model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_push_daily__line_ids

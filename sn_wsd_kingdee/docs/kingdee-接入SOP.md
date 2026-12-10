@@ -349,4 +349,20 @@ Odoo 的取消随事务回滚 —— 宁可取消不了，也不要一边取消�
 
 **副作用要知道**：`mrp.bom.picking_type_id` 是标准字段，Odoo 建制造订单时取 BOM 的这个值（`mrp_production.py:347`），由此决定 MO 的**源/目标库位**（`:372-376`，即该作业类型的预生产/后生产库位），`_bom_find(picking_type=…)`（`mrp_bom.py:379`）也会按它筛选 BOM。改映射后重跑一次物料同步即可回填，历史 MO 不受影响。
 
+## 6.5 销售订单（SAL_SaleOrder）推送
+
+| 项 | 取值 / 来源 |
+| :--- | :--- |
+| 单据类型 | `XSDD01_SYS`（映射行 `sn.wsd.kingdee.bill.map` 的 kind=`sale_order`） |
+| 组织 | 表头 `FSaleOrgId`、分录 `FSettleOrgIds` 取账套 `Create Organization`（本账套 100） |
+| 客户 | `FCustId` = 客户 `kingdee_number`；必填检查要求非空，不再回退 ref / 名称 |
+| 销售员 | `FSalerId` = 客户 `kingdee_salesman_number`（**BD_Saler**，如 `XS1005_GW000002_1`）；用户级覆盖、账套默认依次兜底。**不能用员工 `kingdee_number`（BD_Empinfo，如 `XS1005`）**，两套目录对同一个人编号不同，金蝶会把员工号当成不存在的销售员 |
+| 金额 | 分录 `FAmount` = 不含税金额、`FAllAmount` = 价税合计；`FEntryAmount` 不是该对象字段。单价仍由金额反推（`_kd_line_unit_prices`） |
+| 要货日期 | 行 `sn_delivery_date` → 订单 `commitment_date` → `date_order` |
+| 回读 | `View` 返回 `SaleOrderEntry.Amount/AllAmount`，与 Odoo 金额比对，差异写入同步消息并留言 |
+
+**取消与重开**：`action_cancel` 同时结掉金蝶副本（按映射行 `cancel_action` 作废/删除/关闭，工作流拦截时降级整单关闭），`action_draft` 反作废/反关闭/反审核后重开；已取消单不参与任何推送。
+
+**历史单不补推**：启用同步前已存在的单据勾选“不推送金蝶”（`kingdee_skip_push`），自动推送、控制台 `Push Pending` 与定时重试都会跳过，控制台的待推计数也不再包含它们；确需推送某一张时，在单据“金蝶”页签取消勾选即可。ZONE0 于 2026-12-10 启用，启用前已有的销售订单全部按此处理（金蝶已由销售员手工录入同内容的单，重复推送会产生双份）。
+
 
