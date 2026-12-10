@@ -4,7 +4,7 @@ import { registry } from "@web/core/registry";
 import { KeepLast, Mutex } from "@web/core/utils/concurrency";
 import { useService } from "@web/core/utils/hooks";
 import { playPdaBeep } from "@mes_core/pda_workbench/pda_audio";
-import { sendRawToBluetoothPrinter } from "./pda_bluetooth_bridge";
+import { dispatchBluetoothLabel } from "./pda_bluetooth_bridge";
 
 export class MesPdaFgReceiptLabelApp extends Component {
     static template = "mes_barcode_label.PdaFgReceiptLabelApp";
@@ -117,7 +117,7 @@ export class MesPdaFgReceiptLabelApp extends Component {
                         copies,
                     },
                 );
-                const btRes = await sendRawToBluetoothPrinter(res.raw_command, res.engine);
+                const btRes = await dispatchBluetoothLabel(res);
                 const hasSearch = Boolean((this.state.search || "").trim());
                 if (!this.state.includePrinted && !hasSearch) {
                     this.state.lines = this.state.lines.filter(
@@ -132,22 +132,28 @@ export class MesPdaFgReceiptLabelApp extends Component {
                     res.barcode_val || line.doc_name,
                     copies,
                 );
-                if (btRes.bridged) {
+                if (btRes.dispatched) {
+                    this.state.bannerDetail = _t(
+                        "Sent to PrintServer APP for Bluetooth printing. Log #%s, printed %s time(s).",
+                        res.log_id,
+                        res.print_count,
+                    );
+                } else if (btRes.error) {
+                    this.state.bannerDetail = _t(
+                        "Label logged (#%s) but the Bluetooth channel returned an error: %s",
+                        res.log_id,
+                        btRes.error,
+                    );
+                } else if (btRes.bridged) {
                     this.state.bannerDetail = _t(
                         "Sent to Bluetooth printer (%s). Log #%s, printed %s time(s).",
                         btRes.bridgeName,
                         res.log_id,
                         res.print_count,
                     );
-                } else if (btRes.error) {
-                    this.state.bannerDetail = _t(
-                        "Label logged (#%s) but Bluetooth bridge returned an error: %s",
-                        res.log_id,
-                        btRes.error,
-                    );
                 } else {
                     this.state.bannerDetail = _t(
-                        "Label command (%s) generated and logged (#%s). No local Bluetooth bridge detected in browser.",
+                        "Label command (%s) generated and logged (#%s). No local Bluetooth channel detected in browser.",
                         (res.engine || "cpcl").toUpperCase(),
                         res.log_id,
                     );

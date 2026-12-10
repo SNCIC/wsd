@@ -17,6 +17,8 @@ MAX_PDA_COPIES = 999
 # Engine preference for PDA Bluetooth printing: portable CPCL first, then
 # TSPL, then desktop ZPL. QWeb/PDF templates are useless over Bluetooth.
 PDA_ENGINE_PREFERENCE = ('cpcl', 'tspl', 'zpl')
+# Dots per millimeter per printer DPI class (203 dpi -> 8 dots/mm CPCL norm).
+CPCL_DOTS_PER_MM = {'203': 8, '300': 12, '600': 24}
 
 
 def _format_label_qty(qty):
@@ -28,6 +30,17 @@ def _format_label_qty(qty):
     if qty_float.is_integer():
         return str(int(qty_float))
     return str(qty_float)
+
+
+def _cpcl_text_size(dpi, height_mm):
+    """Native TEXT "bold" multiplier for a text row of ``height_mm`` mm.
+
+    CPCL built-in font 7 renders a 24-dot high bitmap; the JSON ``bold``
+    field acts as its size multiplier (vendor printer_sdk.js contract, same
+    as sn_wsd_label's sn.label.renderer).
+    """
+    dots = int(round((height_mm or 0) * CPCL_DOTS_PER_MM.get(str(dpi), 8)))
+    return max(1, min(10, dots // 24))
 
 LABEL_SCENE_SELECTION = BARCODE_SCENE_SELECTION + [
     ('traveler', 'Production Traveler Card'),
@@ -372,6 +385,243 @@ class MesLabelTemplate(models.Model):
             barcode_val=barcode_val,
         )
 
+    def render_cpcl_json(self, values=None, unit=False, package=False, lot=False,
+                         barcode_val=False, copies=1):
+        """Render this CPCL template as vendor PrintServer JSON commands.
+
+        The rendered CPCL text body (placeholder substitution, shared with
+        render_raw_command) is translated line by line into the K300/K329
+        PrintServer APP JSON contract (``INIT`` / ``PAGE-WIDTH`` / ``TEXT`` /
+        ``BARCODE`` / ``BITMAP`` / ``PRINT``), matching the vendor
+        printer_sdk.js demo pages and the sn_wsd_label CPCL channel. The
+        payload is what the browser base64-encodes into
+        ``printserver:cpcl?content=``.
+
+        Non-ASCII text (Chinese product names, ...) is rasterized server-side
+        into a BITMAP command: portable CPCL font 0/7 have no CJK glyphs.
+        ASCII text keeps the native firmware font for crisp small print.
+
+        :return: list of JSON-serializable command dicts, one label per body
+            repetition (multi-copy jobs already repeat the body).
+        """
+        self.ensure_one()
+        if self.engine != 'cpcl':
+            raise UserError(_(
+                'CPCL JSON rendering requires a CPCL template (got %s).',
+                self.engine,
+            ))
+        rendered = self.render_raw_command(
+            values=values,
+            unit=unit,
+            package=package,
+            lot=lot,
+            barcode_val=barcode_val,
+            copies=copies,
+        )
+        return self._translate_cpcl_body_to_json(rendered)
+
+    def _translate_cpcl_body_to_json(self, rendered_body):
+        """Translate a rendered CPCL text body into PrintServer JSON commands."""
+        dpi = self.dpi or '203'
+        dots_per_mm = CPCL_DOTS_PER_MM.get(str(dpi), 8)
+        label_height = max(1, int(round((self.label_height_mm or 30.0) * dots_per_mm)))
+        page_width = max(1, int(round((self.label_width_mm or 60.0) * dots_per_mm)))
+        page_width = min(page_width, 576)  # K300-class print head limit
+
+        # One label per repetition: render_raw_command joins multi-copy bodies
+        # with '\n' and each body ends with its own PRINT command. When the
+        # body carries no PRINT line, treat the whole body as one label.
+        label_blocks = []
+        current_block = []
+        for raw_line in (rendered_body or '').splitlines():
+            line = raw_line.strip()
+            if not line:
+                continue
+            current_block.append(line)
+            if line.upper() == 'PRINT':
+                label_blocks.append(current_block)
+                current_block = []
+        if current_block:
+            label_blocks.append(current_block + ['PRINT'])
+
+        commands = []
+        for block in label_blocks:
+            # CPCL header: "! offset h-pitch v-pitch height copies" (the
+            # rendered {{ copies }} placeholder lands on the last token).
+            copies = 1
+            for line in block:
+                tokens = line.split()
+                if tokens and tokens[0] == '!':
+                    last = tokens[-1]
+                    if last.isdigit():
+                        try:
+                            copies = max(1, min(int(last), MAX_PDA_COPIES))
+                        except ValueError:
+                            copies = 1
+                    break
+            commands.append({'tag': 'INIT', 'height': label_height,
+                             'offset': 0, 'copies': copies})
+            commands.append({'tag': 'PAGE-WIDTH', 'width': page_width})
+            commands.extend(self._translate_cpcl_block(block, page_width))
+            commands.append({'tag': 'PRINT'})
+        return commands
+
+    def _translate_cpcl_block(self, block, page_width):
+        """Translate one CPCL label block (token lines) into JSON commands."""
+        commands = []
+        for line in block:
+            tokens = line.split()
+            if not tokens:
+                continue
+            keyword = tokens[0].upper()
+            args = tokens[1:]
+            if keyword in ('PRINT', '!'):
+                continue  # PRINT is emitted per block; '!' parsed by the caller
+            if keyword == 'TEXT':
+                commands.extend(self._cpcl_json_text(args, page_width))
+            elif keyword == 'BARCODE':
+                commands.extend(self._cpcl_json_barcode(args))
+        return commands
+
+    @staticmethod
+    def _cpcl_split_text_args(args):
+        """Split TEXT args into (font, size, x, y, text).
+
+        CPCL TEXT syntax: ``TEXT font size x y {options} text``; options
+        like rotation keywords are skipped until the two coordinate ints are
+        found, everything after them is the printable text.
+        """
+        if len(args) < 4:
+            return None
+        try:
+            font = int(args[0])
+            size = int(args[1])
+        except (TypeError, ValueError):
+            return None
+        x, y = None, None
+        rest = []
+        for arg in args[2:]:
+            if x is None:
+                x = int(arg)
+            elif y is None:
+                y = int(arg)
+            else:
+                rest.append(arg)
+            # keep scanning until both coordinates are found
+        if x is None or y is None:
+            return None
+        return font, size, x, y, ' '.join(rest)
+
+    def _cpcl_json_text(self, args, page_width):
+        """Translate one CPCL TEXT line to JSON TEXT / BITMAP commands."""
+        parsed = self._cpcl_split_text_args(args)
+        if not parsed:
+            return []
+        font, size, x, y, text = parsed
+        if not text:
+            return []
+        if text.isascii():
+            bold = max(1, min(10, size if 1 <= size <= 10 else 1))
+            return [{'tag': 'TEXT', 'font': font, 'bold': bold, 'x': x, 'y': y,
+                     'value': text}]
+        # Chinese / mixed text: rasterize server-side into a BITMAP command.
+        image = self._cpcl_render_text_bitmap(text, page_width - x)
+        if image is None:
+            return []
+        return [{'tag': 'BITMAP', 'x': x, 'y': y, 'width': image.width,
+                 'threshold': 127,
+                 'value': self._cpcl_image_base64_png(image)}]
+
+    def _cpcl_json_barcode(self, args):
+        """Translate one CPCL BARCODE line to a JSON BARCODE command.
+
+        CPCL syntax: ``BARCODE type width ratio height x y text``.
+        """
+        if len(args) < 7:
+            return []
+        try:
+            width = int(args[1])
+            ratio = int(args[2]) if args[2].isdigit() else 1
+            height = int(args[3])
+            x = int(args[4])
+            y = int(args[5])
+        except (TypeError, ValueError):
+            return []
+        return [{'tag': 'BARCODE', 'type': args[0], 'width': max(1, width),
+                 'ratio': max(0, ratio), 'height': height, 'x': x, 'y': y,
+                 'value': ' '.join(args[6:])}]
+
+    @staticmethod
+    def _cpcl_font_path():
+        """CJK font for server-side text raster: NotoSansSC shipped by
+        sn_wsd_label when installed, else the OS font directory."""
+        from pathlib import Path
+
+        from odoo.modules.module import get_module_path
+        for module in ('sn_wsd_label', 'mes_barcode_label'):
+            module_path = get_module_path(module)
+            if module_path:
+                font_path = Path(module_path) / 'static' / 'fonts' / 'NotoSansSC-VF.ttf'
+                if font_path.exists():
+                    return str(font_path)
+        fallback = Path('C:/Windows/Fonts/msyh.ttc')
+        return str(fallback) if fallback.exists() else None
+
+    @classmethod
+    def _cpcl_render_text_bitmap(cls, text, max_width, font_size=28, max_lines=2):
+        """Rasterize non-ASCII label text into a 1-bit PIL image (CJK glyphs)."""
+        try:
+            from PIL import Image, ImageDraw, ImageFont
+        except ImportError:
+            return None
+        font_path = cls._cpcl_font_path()
+        if not font_path:
+            return None
+        lines = None
+        while font_size >= 16 and not lines:
+            font = ImageFont.truetype(font_path, font_size)
+            lines = cls._cpcl_split_lines(text, font, max_width, max_lines)
+            if not lines:
+                font_size -= 2
+        if not lines:
+            return None
+        boxes = [font.getbbox(line) for line in lines]
+        line_height = max(1, max(box[3] - box[1] for box in boxes))
+        spacing = 3 if len(lines) > 1 else 0
+        height = line_height * len(lines) + spacing * (len(lines) - 1)
+        width = max(1, max(box[2] - box[0] for box in boxes))
+        image = Image.new('1', (width + 4, height + 4), 1)
+        draw = ImageDraw.Draw(image)
+        for index, line in enumerate(lines):
+            box = boxes[index]
+            draw.text((2 - box[0], 2 + index * (line_height + spacing) - box[1]),
+                      line, font=font, fill=0)
+        return image
+
+    @staticmethod
+    def _cpcl_split_lines(text, font, max_width, max_lines):
+        """Greedy char-level wrap of ``text`` within ``max_width`` dots."""
+        lines = []
+        current = ''
+        for char in text:
+            candidate = current + char
+            if current and font.getlength(candidate) > max_width:
+                lines.append(current)
+                current = char
+            else:
+                current = candidate
+        if current:
+            lines.append(current)
+        return lines if len(lines) <= max_lines else None
+
+    @staticmethod
+    def _cpcl_image_base64_png(image):
+        import base64
+        import io
+        buffer = io.BytesIO()
+        image.save(buffer, format='PNG')
+        return 'data:image/png;base64,' + base64.b64encode(buffer.getvalue()).decode('ascii')
+
     def _get_qweb_report(self):
         self.ensure_one()
         if self.qweb_report_id:
@@ -472,6 +722,7 @@ class MesLabelTemplate(models.Model):
                 values=render_values, qty=qty, copies=copies_int)
 
         zpl_output = False
+        cpcl_json_commands = False
         if self.engine in RAW_ENGINES:
             # Multi-copy PDA jobs repeat the whole command body: CPCL bodies
             # end with a single-label PRINT command and TSPL with PRINT n.
@@ -483,6 +734,8 @@ class MesLabelTemplate(models.Model):
                 barcode_val=clean_barcode,
                 copies=copies_int,
             )
+            if self.engine == 'cpcl':
+                cpcl_json_commands = self._translate_cpcl_body_to_json(zpl_output)
 
         resolved_product = (
             product
@@ -534,6 +787,7 @@ class MesLabelTemplate(models.Model):
             'print_qty': float(print_qty or 0.0),
             'zpl_output': zpl_output,
             'raw_command': zpl_output,
+            'cpcl_json_commands': cpcl_json_commands,
             'report_action': report_action,
         }
 
