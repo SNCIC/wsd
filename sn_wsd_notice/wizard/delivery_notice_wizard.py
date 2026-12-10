@@ -24,6 +24,7 @@ class SnDeliveryNoticeWizard(models.TransientModel):
         comodel_name='res.users',
         string='Warehouse Keeper',
         required=True,
+        default=lambda self: self.env.company.sn_notice_keeper_id,
         help='User the warehouse validation of the notice is assigned to.',
     )
     date_delivery = fields.Date(

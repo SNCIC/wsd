@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Default keeper of the notices: the sales staff sends the notices from
+         the order details, so the setting sits with the sales settings. -->
+    <record id="res_config_settings_view_form_notice" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.sale.notice</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="sale.res_config_settings_view_form"/>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='quotation_order_setting_container']"
+                   position="after">
+                <block title="Delivery and Transfer Notices"
+                       name="sn_notice_setting_container">
+                    <setting string="Default Warehouse Keeper"
+                             help="Warehouse keeper assigned by default to the delivery and transfer notices created from the order details.">
+                        <field name="sn_notice_keeper_id"
+                               options="{'no_create': True}"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

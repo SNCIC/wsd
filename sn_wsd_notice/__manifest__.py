@@ -5,7 +5,7 @@
                'the warehouse keeper, validated across their transfers and '
                'printed on one consolidated dot-matrix sheet',
     'category': 'Inventory/Inventory',
-    'depends': ['sn_wsd_sale', 'sn_wsd_stock', 'sn_wsd_prn'],
+    'depends': ['sn_wsd_sale', 'sn_wsd_stock', 'sn_wsd_partner', 'sn_wsd_prn'],
     'data': [
         'security/company_rules.xml',
         'security/ir.model.access.csv',
@@ -14,6 +14,7 @@
         'views/transfer_notice_views.xml',
         'views/wizard_views.xml',
         'views/sale_order_line_views.xml',
+        'views/res_config_settings_views.xml',
     ],
     'installable': True,
     'application': False,

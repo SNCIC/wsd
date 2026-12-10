@@ -3,8 +3,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 00:00+0000\n"
-"PO-Revision-Date: 2026-12-01 00:00+0000\n"
+"POT-Creation-Date: 2026-12-10 00:00+0000\n"
+"PO-Revision-Date: 2026-12-10 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: zh_CN\n"
@@ -107,6 +107,18 @@ msgid "Cancelled"
 msgstr "已取消"
 
 #. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice__sn_delivery_code
+msgid ""
+"Code the customer uses to identify its delivery site, read from the customer"
+" profile. Printed on the consolidated sheet."
+msgstr "客户用于标识发货地的代号，取自客户资料，打印在合并单据上。"
+
+#. module: sn_wsd_notice
+#: model:ir.model,name:sn_wsd_notice.model_res_company
+msgid "Companies"
+msgstr ""
+
+#. module: sn_wsd_notice
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__company_id
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__company_id
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__company_id
@@ -114,6 +126,11 @@ msgstr "已取消"
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__company_id
 msgid "Company"
 msgstr "公司"
+
+#. module: sn_wsd_notice
+#: model:ir.model,name:sn_wsd_notice.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
 
 #. module: sn_wsd_notice
 #. odoo-python
@@ -188,6 +205,13 @@ msgid ""
 msgstr "通知单明细所属的客户。一张通知单只包含一个客户的明细，因此打印的单据只有一个签字栏。"
 
 #. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_res_company__sn_notice_keeper_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_res_config_settings__sn_notice_keeper_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.res_config_settings_view_form_notice
+msgid "Default Warehouse Keeper"
+msgstr "默认仓管员"
+
+#. module: sn_wsd_notice
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__quantity
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard_line__quantity
 msgid "Deliver Now"
@@ -204,6 +228,16 @@ msgstr "已发货"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_list
 msgid "Deliveries"
 msgstr "交货单"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__sn_delivery_address
+msgid "Delivery Address"
+msgstr "发货地址"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__sn_delivery_code
+msgid "Delivery Code"
+msgstr "发货代号"
 
 #. module: sn_wsd_notice
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__date_delivery
@@ -265,6 +299,11 @@ msgid "Delivery Orders"
 msgstr "交货单"
 
 #. module: sn_wsd_notice
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.res_config_settings_view_form_notice
+msgid "Delivery and Transfer Notices"
+msgstr "发货与调拨通知单"
+
+#. module: sn_wsd_notice
 #: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice__picking_ids
 msgid ""
 "Delivery orders of the notice lines: the notice validates the lines of all "
@@ -272,6 +311,8 @@ msgid ""
 msgstr "通知单明细对应的交货单：通知单一次性验证这些交货单的全部明细。"
 
 #. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_res_company__display_name
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sale_order_line__display_name
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__display_name
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__display_name
@@ -336,6 +377,8 @@ msgid "Has Message"
 msgstr ""
 
 #. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_res_company__id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_res_config_settings__id
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sale_order_line__id
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__id
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__id
@@ -876,6 +919,13 @@ msgid "Sheet Approved By"
 msgstr "审核人"
 
 #. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice__sn_delivery_address
+msgid ""
+"Site the goods are sent to, read from the customer profile. Printed on the "
+"consolidated sheet."
+msgstr "货物发往的地点，取自客户资料，打印在合并单据上。"
+
+#. module: sn_wsd_notice
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard__warning
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard__warning
 msgid "Skipped Lines"
@@ -1125,6 +1175,16 @@ msgid "Type of the exception activity on record."
 msgstr ""
 
 #. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice_line__material_specification
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice_wizard_line__material_specification
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice_line__material_specification
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice_wizard_line__material_specification
+msgid ""
+"Unified material specification / 规格型号 (Kingdee FSpecification), shown beside"
+" the material code wherever a product is used."
+msgstr ""
+
+#. module: sn_wsd_notice
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__product_uom_id
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard_line__product_uom_id
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__product_uom_id
@@ -1215,6 +1275,27 @@ msgid "Warehouse Notice"
 msgstr "仓库通知单"
 
 #. module: sn_wsd_notice
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.res_config_settings_view_form_notice
+msgid ""
+"Warehouse keeper assigned by default to the delivery and transfer notices "
+"created from the order details."
+msgstr "由订单明细创建的发货通知单和调拨通知单默认指派的仓管员。"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_res_company__sn_notice_keeper_id
+msgid ""
+"Warehouse keeper assigned by default to the delivery and transfer notices "
+"created from the order details. Left empty, the sales staff chooses the "
+"keeper on each notice."
+msgstr "由订单明细创建的发货通知单和调拨通知单默认指派的仓管员。留空时，由销售人员逐张选择。"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_res_config_settings__sn_notice_keeper_id
+msgid ""
+"Warehouse keeper assigned by default to the delivery and transfer notices."
+msgstr "发货通知单和调拨通知单默认指派的仓管员。"
+
+#. module: sn_wsd_notice
 #: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice__warehouse_id
 #: model:ir.model.fields,help:sn_wsd_notice.field_sn_notice_mixin__warehouse_id
 #: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice__warehouse_id
@@ -1240,6 +1321,18 @@ msgstr ""
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard_line__wizard_id
 msgid "Wizard"
 msgstr "向导"
+
+#. module: sn_wsd_notice
+#. otdoo-python
+#: code:addons/sn_wsd_notice/report/delivery_notice_prn.py:0
+msgid "Delivery Code:"
+msgstr "发货代号："
+
+#. module: sn_wsd_notice
+#. otdoo-python
+#: code:addons/sn_wsd_notice/report/delivery_notice_prn.py:0
+msgid "Delivery Address:"
+msgstr "发货地址："
 
 #. module: sn_wsd_notice
 #. otdoo-python

@@ -71,7 +71,8 @@ class SnNoticeMixin(models.AbstractModel):
         string='Warehouse Keeper',
         required=True,
         tracking=True,
-        default=lambda self: self.env.user,
+        default=lambda self: (self.env.company.sn_notice_keeper_id
+                              or self.env.user),
         help='User the warehouse validation of the notice is assigned to.',
     )
     note = fields.Text(string='Remark')

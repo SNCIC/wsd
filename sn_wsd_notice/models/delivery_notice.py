@@ -41,6 +41,22 @@ class SnDeliveryNotice(models.Model):
         string='Delivery Date',
         default=fields.Date.context_today,
     )
+    sn_delivery_code = fields.Char(
+        string='Delivery Code',
+        compute='_compute_delivery_data',
+        store=True,
+        readonly=False,
+        help='Code the customer uses to identify its delivery site, read from '
+             'the customer profile. Printed on the consolidated sheet.',
+    )
+    sn_delivery_address = fields.Char(
+        string='Delivery Address',
+        compute='_compute_delivery_data',
+        store=True,
+        readonly=False,
+        help='Site the goods are sent to, read from the customer profile. '
+             'Printed on the consolidated sheet.',
+    )
     line_ids = fields.One2many(
         comodel_name='sn.delivery.notice.line',
         inverse_name='notice_id',
@@ -64,6 +80,14 @@ class SnDeliveryNotice(models.Model):
     def _compute_picking_count(self):
         for notice in self:
             notice.picking_count = len(notice.picking_ids)
+
+    @api.depends('partner_id')
+    def _compute_delivery_data(self):
+        """Delivery code and address of the customer profile of the notice."""
+        for notice in self:
+            partner = notice.partner_id
+            notice.sn_delivery_code = partner.sn_delivery_code or ''
+            notice.sn_delivery_address = partner.sn_delivery_address or ''
 
     @api.depends('line_ids.sale_line_id')
     def _compute_sale_order_id(self):

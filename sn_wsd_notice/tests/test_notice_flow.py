@@ -14,8 +14,19 @@ class TestNoticeFlow(TransactionCase):
         cls.warehouse = cls.env['stock.warehouse'].search(
             [('company_id', '=', cls.company.id)], limit=1)
         cls.stock_location = cls.warehouse.lot_stock_id
+        cls.keeper = cls.env['res.users'].create({
+            'name': 'Notice Keeper',
+            'login': 'notice_keeper',
+            'group_ids': [Command.set([
+                cls.env.ref('base.group_user').id,
+                cls.env.ref('stock.group_stock_user').id,
+            ])],
+        })
+        cls.company.sn_notice_keeper_id = cls.keeper
         cls.partner = cls.env['res.partner'].create({
             'name': 'Notice Customer',
+            'sn_delivery_code': 'KS-01',
+            'sn_delivery_address': 'Foshan, Guangdong, Building 3',
         })
         cls.product_a = cls.env['product.product'].create({
             'name': 'Notice Material A',
@@ -56,15 +67,16 @@ class TestNoticeFlow(TransactionCase):
         wizard_model = self.env['sn.delivery.notice.wizard'].with_context(
             **action['context'])
         defaults = wizard_model.default_get(['line_ids'])
-        wizard = wizard_model.create({
-            'keeper_user_id': self.env.user.id,
-            **defaults,
-        })
+        wizard = wizard_model.create(defaults)
+        self.assertEqual(wizard.keeper_user_id, self.keeper)
         self.assertEqual(len(wizard.line_ids), 2)
         notice = self.env['sn.delivery.notice'].browse(
             wizard.action_create()['res_id'])
         self.assertEqual(notice.state, 'draft')
         self.assertEqual(notice.partner_id, self.partner)
+        self.assertEqual(notice.sn_delivery_code, 'KS-01')
+        self.assertEqual(notice.sn_delivery_address,
+                         'Foshan, Guangdong, Building 3')
         self.assertEqual(len(notice.picking_ids), 2)
 
         notice.action_confirm()
@@ -118,10 +130,10 @@ class TestNoticeFlow(TransactionCase):
         self.assertEqual(defaults.get('source_location_id'),
                          self.stock_location.id)
         wizard = wizard_model.create({
-            'keeper_user_id': self.env.user.id,
             'destination_location_id': workshop.id,
             **defaults,
         })
+        self.assertEqual(wizard.keeper_user_id, self.keeper)
         self.assertEqual(len(wizard.line_ids), 1)
         notice = self.env['sn.transfer.notice'].browse(
             wizard.action_create()['res_id'])

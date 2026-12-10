@@ -65,6 +65,10 @@
                         <group>
                             <field name="partner_id"
                                    readonly="state != 'draft'"/>
+                            <field name="sn_delivery_code"
+                                   readonly="state != 'draft'"/>
+                            <field name="sn_delivery_address"
+                                   readonly="state != 'draft'"/>
                             <field name="sale_order_id"/>
                             <field name="date_delivery"
                                    readonly="state != 'draft'"/>

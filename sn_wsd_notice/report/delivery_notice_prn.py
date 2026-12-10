@@ -9,7 +9,7 @@ height of the form; a longer notice continues on the next band.
 """
 from odoo.addons.sn_wsd_prn.escp import (
     BAND_MM_135, CELL_PADDING_MM, HORIZONTAL_DPI, INK, PRINTABLE_MM_135, Sheet,
-    mm, rule, stream)
+    fit_text, mm, rule, stream)
 from odoo.addons.sn_wsd_sale.models.stock_picking_prn import (
     SN_SALES_DELIVERY_TERMS)
 
@@ -20,10 +20,14 @@ ITEM_ROWS = SN_NOTICE_PRN_ROWS
 
 TITLE_MM = 2
 META_MM = 14
-NOTE_MM = 20.5
-TABLE_TOP_MM = 26
+# Delivery code, summary and delivery address, above the item table: the
+# customer reads where the goods go before the materials.
+CODE_MM = 19
+ADDRESS_MM = 23.5
+REMARK_MM = 95
+TABLE_TOP_MM = 29
 HEAD_HEIGHT_MM = 6
-ITEM_HEIGHT_MM = 8.5
+ITEM_HEIGHT_MM = 8.0
 TOTAL_HEIGHT_MM = 6
 TERMS_MM = 91
 TERMS_STEP_MM = 3.4
@@ -72,8 +76,24 @@ def _draw_band(notice, rows, is_last, page, page_count, translate):
                          _date_text(notice.date_delivery)))
     sheet.text(META_NUMBER_MM, META_MM,
                '%s%s' % (translate('Delivery Note No.:'), notice.name or ''))
-    sheet.text(5, NOTE_MM, '%s%s' % (
-        translate('Summary:'), notice._sn_get_remark()))
+
+    # Delivery code and site of the customer profile, then the summary: the
+    # customer reads where the goods go before the materials below.
+    code_text = '%s%s' % (translate('Delivery Code:'),
+                          notice.sn_delivery_code or '')
+    sheet.text(5, CODE_MM,
+               fit_text(sheet.draw, code_text, sheet.small_font, mm(83)),
+               text_font=sheet.small_font, anchor='la')
+    remark_text = '%s%s' % (translate('Summary:'), notice._sn_get_remark())
+    sheet.text(REMARK_MM, CODE_MM,
+               fit_text(sheet.draw, remark_text, sheet.small_font, mm(100)),
+               text_font=sheet.small_font, anchor='la')
+    address_text = '%s%s' % (translate('Delivery Address:'),
+                             notice.sn_delivery_address or '')
+    sheet.text(5, ADDRESS_MM,
+               fit_text(sheet.draw, address_text, sheet.small_font,
+                        sheet.right - sheet.left),
+               text_font=sheet.small_font, anchor='la')
 
     values = [(
         row['sequence'],
