@@ -1,12 +1,11 @@
 {
     'name': 'SN WSD Purchase Contract Report',
-    'version': '19.0.4.23.0',
+    'version': '19.0.4.23.1',
     'summary': 'Purchase contract fields, purchase detail tracking, vendor price sync, '
                'supplier-only vendor field and vendor billing from receipts',
     'depends': ['purchase', 'sale', 'purchase_request', 'account', 'stock', 'mes_core', 'sn_wsd_material', 'sn_wsd_code_rule', 'sn_wsd_list', 'sn_wsd_prn'],
     'data': [
         'security/ir.model.access.csv',
-        'security/purchase_request_groups.xml',
         'data/purchase_contract_data.xml',
         'data/purchase_request_code_rule.xml',
         'views/purchase_order_views.xml',
@@ -31,6 +30,7 @@
     },
     'installable': True,
     'application': False,
+    'post_init_hook': 'post_init_hook',
     'author': 'SNCIC',
     'license': 'LGPL-3',
 }
