@@ -1,0 +1,15 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: mes_esop
+#: model:ir.actions.client,name:mes_esop.mes_esop_board_action
+#: model:ir.ui.menu,name:mes_esop.mes_esop_menu_board
+msgid "Station ESOP Display"
+msgstr "工位 ESOP 电子看板"
