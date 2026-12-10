@@ -111,6 +111,19 @@ class MesLabelTemplate(models.Model):
     )
     label_width_mm = fields.Float(string='Width (mm)', default=50.0)
     label_height_mm = fields.Float(string='Height (mm)', default=30.0)
+    print_rotation = fields.Selection(
+        [
+            ('0', 'None (as designed)'),
+            ('90', '90 degrees clockwise'),
+            ('180', '180 degrees'),
+            ('270', '270 degrees clockwise'),
+        ],
+        string='Print Rotation',
+        default='0',
+        help='Rotate the whole label when translating CPCL to PrintServer JSON. '
+             'Design the label in its natural orientation (e.g. landscape 80x60), '
+             'then print it rotated onto portrait-fed media (60mm head x 80mm length).',
+    )
     zpl_body = fields.Text(
         string='ZPL Template Body',
         default=(
@@ -424,9 +437,16 @@ class MesLabelTemplate(models.Model):
         """Translate a rendered CPCL text body into PrintServer JSON commands."""
         dpi = self.dpi or '203'
         dots_per_mm = CPCL_DOTS_PER_MM.get(str(dpi), 8)
+        rotation = int(self.print_rotation or 0) % 360
         label_height = max(1, int(round((self.label_height_mm or 30.0) * dots_per_mm)))
         page_width = max(1, int(round((self.label_width_mm or 60.0) * dots_per_mm)))
-        page_width = min(page_width, 576)  # K300-class print head limit
+        page_width = min(page_width, 640)  # print head limit: 72mm (576) K300 / 80mm (640) media
+        # The design canvas is page_width x label_height; a 90/270 rotation
+        # prints it on media whose head direction carries the design height.
+        if rotation in (90, 270):
+            feed_width, feed_height = label_height, page_width
+        else:
+            feed_width, feed_height = page_width, label_height
 
         # One label per repetition: render_raw_command joins multi-copy bodies
         # with '\n' and each body ends with its own PRINT command. When the
@@ -459,14 +479,52 @@ class MesLabelTemplate(models.Model):
                         except ValueError:
                             copies = 1
                     break
-            commands.append({'tag': 'INIT', 'height': label_height,
+            commands.append({'tag': 'INIT', 'height': feed_height,
                              'offset': 0, 'copies': copies})
-            commands.append({'tag': 'PAGE-WIDTH', 'width': page_width})
-            commands.extend(self._translate_cpcl_block(block, page_width))
+            commands.append({'tag': 'PAGE-WIDTH', 'width': feed_width})
+            commands.extend(self._translate_cpcl_block(block, page_width, rotation, label_height))
             commands.append({'tag': 'PRINT'})
         return commands
 
-    def _translate_cpcl_block(self, block, page_width):
+    @staticmethod
+    def _cpcl_rotate_point(x, y, rotation, design_w, design_h):
+        """Map a design-space point onto the rotated canvas (clockwise)."""
+        if rotation == 90:
+            return design_h - y, x
+        if rotation == 180:
+            return design_w - x, design_h - y
+        if rotation == 270:
+            return y, design_w - x
+        return x, y
+
+    @classmethod
+    def _cpcl_rotate_top_left(cls, x, y, elem_w, elem_h, rotation, design_w, design_h):
+        """Map the top-left corner of an element of size elem_w x elem_h."""
+        if rotation == 90:
+            return design_h - y - elem_h, x
+        if rotation == 180:
+            return design_w - x - elem_w, design_h - y - elem_h
+        if rotation == 270:
+            return y, design_w - x - elem_w
+        return x, y
+
+    @staticmethod
+    def _cpcl_rotate_bitmap(image, rotation):
+        """Rotate a rasterized label bitmap clockwise by ``rotation`` degrees."""
+        from PIL import Image
+
+        transposes = {90: Image.Transpose.ROTATE_270,
+                      180: Image.Transpose.ROTATE_180,
+                      270: Image.Transpose.ROTATE_90}
+        return image.transpose(transposes[rotation])
+
+    @staticmethod
+    def _cpcl_qr_est_size(value, unit):
+        """Rough QR side in dots (byte-mode module count x module unit)."""
+        modules = 21 + 4 * max(0, (int(len(value or '') ** 0.5) - 1) // 2)
+        return modules * max(1, unit)
+
+    def _translate_cpcl_block(self, block, page_width, rotation=0, design_h=0):
         """Translate one CPCL label block (token lines) into JSON commands."""
         commands = []
         for line in block:
@@ -478,9 +536,15 @@ class MesLabelTemplate(models.Model):
             if keyword in ('PRINT', '!'):
                 continue  # PRINT is emitted per block; '!' parsed by the caller
             if keyword == 'TEXT':
-                commands.extend(self._cpcl_json_text(args, page_width))
+                commands.extend(self._cpcl_json_text(args, page_width, rotation, design_h))
             elif keyword == 'BARCODE':
                 commands.extend(self._cpcl_json_barcode(args))
+            elif keyword == 'QRCODE':
+                commands.extend(self._cpcl_json_qrcode(args, rotation, page_width, design_h))
+            elif keyword == 'BOX':
+                commands.extend(self._cpcl_json_box(args, rotation, page_width, design_h))
+            elif keyword == 'LINE':
+                commands.extend(self._cpcl_json_line(args, rotation, page_width, design_h))
         return commands
 
     @staticmethod
@@ -512,7 +576,7 @@ class MesLabelTemplate(models.Model):
             return None
         return font, size, x, y, ' '.join(rest)
 
-    def _cpcl_json_text(self, args, page_width):
+    def _cpcl_json_text(self, args, page_width, rotation=0, design_h=0):
         """Translate one CPCL TEXT line to JSON TEXT / BITMAP commands."""
         parsed = self._cpcl_split_text_args(args)
         if not parsed:
@@ -520,14 +584,20 @@ class MesLabelTemplate(models.Model):
         font, size, x, y, text = parsed
         if not text:
             return []
-        if text.isascii():
+        if text.isascii() and not rotation:
             bold = max(1, min(10, size if 1 <= size <= 10 else 1))
             return [{'tag': 'TEXT', 'font': font, 'bold': bold, 'x': x, 'y': y,
                      'value': text}]
-        # Chinese / mixed text: rasterize server-side into a BITMAP command.
+        # Chinese / mixed text (or a rotated print): rasterize server-side
+        # into a BITMAP command; rotation also transposes the bitmap.
         image = self._cpcl_render_text_bitmap(text, page_width - x)
         if image is None:
             return []
+        elem_w, elem_h = image.size
+        if rotation:
+            x, y = self._cpcl_rotate_top_left(
+                x, y, elem_w, elem_h, rotation, page_width, design_h)
+            image = self._cpcl_rotate_bitmap(image, rotation)
         return [{'tag': 'BITMAP', 'x': x, 'y': y, 'width': image.width,
                  'threshold': 127,
                  'value': self._cpcl_image_base64_png(image)}]
@@ -550,6 +620,88 @@ class MesLabelTemplate(models.Model):
         return [{'tag': 'BARCODE', 'type': args[0], 'width': max(1, width),
                  'ratio': max(0, ratio), 'height': height, 'x': x, 'y': y,
                  'value': ' '.join(args[6:])}]
+
+    def _cpcl_json_qrcode(self, args, rotation=0, design_w=0, design_h=0):
+        """Translate one CPCL QRCODE line to a JSON QRCODE command.
+
+        CPCL Urovo syntax: ``QRCODE level mode x y [vert hor] [cell height]
+        text``: two optional numeric geometry pairs may follow the
+        coordinates; the first non-numeric token starts the encoded text.
+        Vendor JSON wants level, mode, x, y, n (spec, 2), u (module unit).
+        """
+        if not args:
+            return []
+        level = args[0] if len(args) > 0 else 'M'
+        mode = args[1] if len(args) > 1 else 'A'
+        if len(args) < 3:
+            return []
+        try:
+            x = int(args[2])
+            y = int(args[3])
+        except (TypeError, ValueError):
+            return []
+        # Skip up to two numeric geometry pairs, remember the last numeric
+        # value in the 1..32 range as the module unit (cell height).
+        unit = 4
+        text_index = len(args)
+        skipped = 0
+        for index, arg in enumerate(args[4:], start=4):
+            if not arg.isdigit() or skipped >= 4:
+                text_index = index
+                break
+            candidate = int(arg)
+            if 1 <= candidate <= 32:
+                unit = candidate
+            skipped += 1
+        else:
+            text_index = len(args)
+        value = ' '.join(args[text_index:]) if text_index < len(args) else ''
+        if not value:
+            return []
+        if rotation:
+            est = self._cpcl_qr_est_size(value, unit)
+            x, y = self._cpcl_rotate_top_left(
+                x, y, est, est, rotation, design_w, design_h)
+        return [{'tag': 'QRCODE', 'level': level, 'mode': mode, 'x': x, 'y': y,
+                 'n': 2, 'u': unit, 'value': value}]
+
+    def _cpcl_json_box(self, args, rotation=0, design_w=0, design_h=0):
+        """Translate one CPCL BOX line to a JSON BOX command.
+
+        CPCL syntax: ``BOX x0 y0 x1 y1 thickness``.
+        """
+        if len(args) < 4:
+            return []
+        try:
+            x0, y0, x1, y1 = (int(a) for a in args[:4])
+        except (TypeError, ValueError):
+            return []
+        if rotation:
+            x0, y0 = self._cpcl_rotate_point(x0, y0, rotation, design_w, design_h)
+            x1, y1 = self._cpcl_rotate_point(x1, y1, rotation, design_w, design_h)
+            x0, x1 = min(x0, x1), max(x0, x1)
+            y0, y1 = min(y0, y1), max(y0, y1)
+        thickness = int(args[4]) if len(args) > 4 and args[4].isdigit() else 2
+        return [{'tag': 'BOX', 'x': x0, 'y': y0, 'xEnd': max(x1, x0 + 1),
+                 'yEnd': max(y1, y0 + 1), 'width': max(1, thickness)}]
+
+    def _cpcl_json_line(self, args, rotation=0, design_w=0, design_h=0):
+        """Translate one CPCL LINE line to a JSON LINE command.
+
+        CPCL syntax: ``LINE x0 y0 x1 y1 thickness``.
+        """
+        if len(args) < 4:
+            return []
+        try:
+            x0, y0, x1, y1 = (int(a) for a in args[:4])
+        except (TypeError, ValueError):
+            return []
+        if rotation:
+            x0, y0 = self._cpcl_rotate_point(x0, y0, rotation, design_w, design_h)
+            x1, y1 = self._cpcl_rotate_point(x1, y1, rotation, design_w, design_h)
+        thickness = int(args[4]) if len(args) > 4 and args[4].isdigit() else 2
+        return [{'tag': 'LINE', 'x': x0, 'y': y0, 'xEnd': x1, 'yEnd': y1,
+                 'width': max(1, thickness)}]
 
     @staticmethod
     def _cpcl_font_path():

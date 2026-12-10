@@ -7,14 +7,26 @@
         <field name="engine">cpcl</field>
         <field name="is_default">True</field>
         <field name="enforce_unique_print">False</field>
-        <field name="label_width_mm">60.0</field>
-        <field name="label_height_mm">40.0</field>
-        <field name="zpl_body">! 0 200 200 320 {{ copies }}
-TEXT 4 0 20 16 {{ product_name }}
-TEXT 7 0 20 56 CODE: {{ product_code }}  QTY: {{ qty }} {{ uom_name }}
-TEXT 7 0 20 88 DOC: {{ doc_name }}  LOT: {{ lot_name }}
-BARCODE 128 1 1 64 20 124 {{ barcode }}
-TEXT 7 0 20 198 {{ barcode }}  {{ print_date }}
+        <field name="label_width_mm">80.0</field>
+        <field name="label_height_mm">60.0</field>
+        <field name="print_rotation">90</field>
+        <field name="zpl_body">! 0 200 200 480 {{ copies }}
+BOX 4 4 636 476 2
+LINE 4 96 636 96 2
+LINE 4 176 636 176 2
+LINE 4 256 636 256 2
+LINE 340 4 340 96 2
+LINE 506 256 506 400 2
+LINE 4 330 506 330 2
+LINE 4 400 636 400 2
+TEXT 7 3 16 34 物料编码:{{ product_code }}
+TEXT 7 3 356 34 批次:{{ lot_name }}
+TEXT 7 3 16 114 物料名称:{{ product_name }}
+TEXT 7 3 16 194 规格型号:{{ material_specification }}
+TEXT 7 3 16 276 供应商:{{ partner_name }}
+TEXT 7 3 16 348 数量:{{ qty }}{{ uom_name }}
+TEXT 7 2 16 424 SN:{{ barcode }}
+QRCODE M A 528 268 3 3 {{ barcode }}
 PRINT</field>
     </record>
 
