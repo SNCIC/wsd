@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_clear_pass_wizard_view_form" model="ir.ui.view">
+        <field name="name">mes.clear.pass.wizard.form</field>
+        <field name="model">mes.clear.pass.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Clear Station Pass Records">
+                <field name="state" invisible="1"/>
+                <div class="alert alert-warning" role="alert">
+                    This permanently deletes the selected units' pass logs, test records
+                    and repair orders, resets them to state New at no node, and unlocks
+                    their MO-override route nodes. One audit entry is written per unit.
+                </div>
+                <group invisible="state != 'choose'">
+                    <group>
+                        <field name="sn_text" placeholder="Paste or scan SNs here, one per line (commas also accepted)..."/>
+                    </group>
+                    <group>
+                        <field name="unit_ids" widget="many2many_tags"
+                               context="{'active_test': False}"/>
+                    </group>
+                </group>
+                <group invisible="state != 'confirm'">
+                    <field name="preview_html" nolabel="1" readonly="1" colspan="2"/>
+                </group>
+                <footer>
+                    <button name="action_preview" type="object" string="Validate"
+                            class="btn-primary" invisible="state != 'choose'"/>
+                    <button name="action_confirm" type="object" string="Confirm Clear"
+                            class="btn-danger" invisible="state != 'confirm'"
+                            confirm="This will permanently delete the listed execution records. Continue?"/>
+                    <button name="action_back" type="object" string="Back"
+                            class="btn-secondary" invisible="state != 'confirm'"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Entry A: binding action on mes.unit list/form -->
+    <record id="action_mes_unit_clear_pass_records" model="ir.actions.act_window">
+        <field name="name">Clear Pass Records</field>
+        <field name="res_model">mes.clear.pass.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="mes_core.model_mes_unit"/>
+        <field name="binding_view_types">list,form</field>
+    </record>
+
+    <!-- Entry B: standalone action for the menu -->
+    <record id="action_mes_clear_pass_wizard" model="ir.actions.act_window">
+        <field name="name">Clear Pass Records</field>
+        <field name="res_model">mes.clear.pass.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="mes_clear_pass_menu"
+              name="Clear Pass Records"
+              parent="mes_core.mes_core_menu_execution"
+              action="action_mes_clear_pass_wizard"
+              sequence="50"
+              groups="mes_core.mes_core_group_manager"/>
+</odoo>
