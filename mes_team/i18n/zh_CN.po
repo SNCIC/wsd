@@ -1,0 +1,161 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* mes_team
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: mes_team
+msgid "Active Members"
+msgstr "生效成员"
+
+#. module: mes_team
+msgid "Assigned Work Centers"
+msgstr "指定工作中心"
+
+#. module: mes_team
+msgid "Company"
+msgstr "公司"
+
+#. module: mes_team
+msgid "Current On-Duty Team"
+msgstr "当前值班班组"
+
+#. module: mes_team
+msgid "Day Shift"
+msgstr "白班"
+
+#. module: mes_team
+msgid "Default Allocation Mode"
+msgstr "默认分配模式"
+
+#. module: mes_team
+msgid "Default Shift"
+msgstr "默认班次"
+
+#. module: mes_team
+msgid "Employee"
+msgstr "员工"
+
+#. module: mes_team
+msgid "Equal Split"
+msgstr "均分"
+
+#. module: mes_team
+msgid "Equal Split by Headcount"
+msgstr "按人头均分"
+
+#. module: mes_team
+msgid "Fixed Weight"
+msgstr "固定权重"
+
+#. module: mes_team
+msgid "If reported by a crew/team, select the team to auto-allocate hours and piece quantities."
+msgstr "如按班组/团队报工，请选择班组以自动分配工时与计件数量。"
+
+#. module: mes_team
+msgid "Line QC"
+msgstr "产线质检"
+
+#. module: mes_team
+msgid "Load Team & Allocate"
+msgstr "载入班组并分配"
+
+#. module: mes_team
+msgid "Lock this member weight: editing a weight locks it, clearing it unlocks it so the member shares the remaining percentage again."
+msgstr "锁定该成员权重：编辑权重即锁定，清空即解锁，该成员将重新参与剩余百分比的分摊。"
+
+#. module: mes_team
+msgid "Mid Shift"
+msgstr "中班"
+
+#. module: mes_team
+msgid "Night Shift"
+msgstr "夜班"
+
+#. module: mes_team
+msgid "On Duty"
+msgstr "值班中"
+
+#. module: mes_team
+msgid "Operator"
+msgstr "操作员"
+
+#. module: mes_team
+msgid "Production Team"
+msgstr "生产班组"
+
+#. module: mes_team
+msgid "Production Teams"
+msgstr "生产班组"
+
+#. module: mes_team
+msgid "Production team currently operating this line or station (tagged on pass logs and reports)."
+msgstr "当前在该产线或工位作业的生产班组（记录在过站日志与报工单上）。"
+
+#. module: mes_team
+msgid "Proportional by Member Weight"
+msgstr "按成员权重比例"
+
+#. module: mes_team
+msgid "Proportional by Worked Hours"
+msgstr "按工作时长比例"
+
+#. module: mes_team
+msgid "Role"
+msgstr "角色"
+
+#. module: mes_team
+msgid "Set On Duty"
+msgstr "设为值班"
+
+#. module: mes_team
+msgid "Set On Duty on Assigned Lines"
+msgstr "在指定产线设为值班"
+
+#. module: mes_team
+msgid "Share of the team piece-rate in percent (0 < weight <= 100). Members with a fixed weight keep their exact value; the others automatically share the remaining percentage evenly."
+msgstr "团队计件分成百分比 (0 < 权重 <= 100)。固定权重的成员保持其确切值，其余成员自动均分剩余百分比。"
+
+#. module: mes_team
+msgid "Sum of the weights of the active members. The team is the template for work report lines, so a valid team always totals 100.00%."
+msgstr "生效成员权重之和。班组是报工行的模板，因此有效班组的权重合计始终为 100.00%。"
+
+#. module: mes_team
+msgid "Team"
+msgstr "班组"
+
+#. module: mes_team
+msgid "Team Code"
+msgstr "班组编码"
+
+#. module: mes_team
+msgid "Team Leader"
+msgstr "班组长"
+
+#. module: mes_team
+msgid "Team Members"
+msgstr "班组成员"
+
+#. module: mes_team
+msgid "Team Name"
+msgstr "班组名称"
+
+#. module: mes_team
+msgid "Technician"
+msgstr "技术员"
+
+#. module: mes_team
+msgid "Total Weight (%)"
+msgstr "权重合计 (%)"
+
+#. module: mes_team
+msgid "Weight (%)"
+msgstr "权重 (%)"

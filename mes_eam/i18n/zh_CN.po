@@ -1751,3 +1751,59 @@ msgstr "维保申请 ID"
 #: code:addons/mes_eam/models/maintenance_equipment.py:0
 msgid "equipment_id"
 msgstr "设备 ID"
+
+#. module: mes_eam
+msgid "Availability (%)"
+msgstr "可用率 (%)"
+
+#. module: mes_eam
+msgid "Downtime (min)"
+msgstr "停机时长 (分钟)"
+
+#. module: mes_eam
+msgid "Downtime Logs"
+msgstr "停机记录"
+
+#. module: mes_eam
+msgid "Downtime Reason"
+msgstr "停机原因"
+
+#. module: mes_eam
+msgid "Duration (min)"
+msgstr "时长 (分钟)"
+
+#. module: mes_eam
+msgid "End Time"
+msgstr "结束时间"
+
+#. module: mes_eam
+msgid "Equipment Breakdown"
+msgstr "设备故障"
+
+#. module: mes_eam
+msgid "Line Changeover / Setup"
+msgstr "换线 / 设置"
+
+#. module: mes_eam
+msgid "Manufacturing Order"
+msgstr "制造订单"
+
+#. module: mes_eam
+msgid "Material Shortage"
+msgstr "物料短缺"
+
+#. module: mes_eam
+msgid "Other"
+msgstr "其他"
+
+#. module: mes_eam
+msgid "Quality Hold / Andon Stop"
+msgstr "质量暂停 / 安灯停线"
+
+#. module: mes_eam
+msgid "Start Time"
+msgstr "开始时间"
+
+#. module: mes_eam
+msgid "Work Report"
+msgstr "报工单"

@@ -13,3 +13,251 @@ msgstr ""
 #: model:ir.ui.menu,name:mes_esop.mes_esop_menu_board
 msgid "Station ESOP Display"
 msgstr "工位 ESOP 电子看板"
+
+#. module: mes_esop
+msgid "Activate"
+msgstr "激活"
+
+#. module: mes_esop
+msgid "Active"
+msgstr "生效"
+
+#. module: mes_esop
+msgid "Active ESOP Count"
+msgstr "生效 ESOP 数量"
+
+#. module: mes_esop
+msgid "Additional Attachments"
+msgstr "附加附件"
+
+#. module: mes_esop
+msgid "Company"
+msgstr "公司"
+
+#. module: mes_esop
+msgid "Critical Step"
+msgstr "关键步骤"
+
+#. module: mes_esop
+msgid "Critical quality control steps are highlighted on the board."
+msgstr "关键质量控制步骤在看板上高亮显示。"
+
+#. module: mes_esop
+msgid "Describe what changed in this revision..."
+msgstr "描述本次修订的变更内容..."
+
+#. module: mes_esop
+msgid "Detailed operating points shown next to the illustration on the station display..."
+msgstr "在工位显示屏上图示旁展示的详细操作要点..."
+
+#. module: mes_esop
+msgid "Displayed as a prominent red banner on shopfloor terminals for mistake-proofing."
+msgstr "在车间终端上以醒目的红色横幅显示，用于防错。"
+
+#. module: mes_esop
+msgid "Document / PDF"
+msgstr "文档 / PDF"
+
+#. module: mes_esop
+msgid "Document / PDF / Image"
+msgstr "文档 / PDF / 图片"
+
+#. module: mes_esop
+msgid "Document Type"
+msgstr "文档类型"
+
+#. module: mes_esop
+msgid "Draft"
+msgstr "草稿"
+
+#. module: mes_esop
+msgid "ESOP"
+msgstr "ESOP"
+
+#. module: mes_esop
+msgid "ESOP Code"
+msgstr "ESOP 编码"
+
+#. module: mes_esop
+msgid "ESOP Status"
+msgstr "ESOP 状态"
+
+#. module: mes_esop
+msgid "ESOP Step"
+msgstr "ESOP 步骤"
+
+#. module: mes_esop
+msgid "ESOP Steps"
+msgstr "ESOP 步骤"
+
+#. module: mes_esop
+msgid "ESOP Title"
+msgstr "ESOP 标题"
+
+#. module: mes_esop
+msgid "ESOPs"
+msgstr "ESOP"
+
+#. module: mes_esop
+msgid "Effective Date"
+msgstr "生效日期"
+
+#. module: mes_esop
+msgid "Execution order inside the ESOP. Drag the handle in the steps list to reorder."
+msgstr "ESOP 内的执行顺序。在步骤列表中拖动手柄可重新排序。"
+
+#. module: mes_esop
+msgid "External Controlled URL"
+msgstr "外部受控 URL"
+
+#. module: mes_esop
+msgid "External Document URL"
+msgstr "外部文档 URL"
+
+#. module: mes_esop
+msgid "File Name"
+msgstr "文件名"
+
+#. module: mes_esop
+msgid "High-resolution step illustration shown on shopfloor terminals."
+msgstr "在车间终端上显示的高清步骤图示。"
+
+#. module: mes_esop
+msgid "Illustration"
+msgstr "图示"
+
+#. module: mes_esop
+msgid "Is PDF Document"
+msgstr "是 PDF 文档"
+
+#. module: mes_esop
+msgid "Key Process Parameters"
+msgstr "关键工艺参数"
+
+#. module: mes_esop
+msgid "Main SOP File"
+msgstr "主 SOP 文件"
+
+#. module: mes_esop
+msgid "Material Specification"
+msgstr "物料规格"
+
+#. module: mes_esop
+msgid "New Version"
+msgstr "新版本"
+
+#. module: mes_esop
+msgid "Obsolete"
+msgstr "已作废"
+
+#. module: mes_esop
+msgid "Operation Instruction"
+msgstr "作业指导"
+
+#. module: mes_esop
+msgid "Operation Template"
+msgstr "工序模板"
+
+#. module: mes_esop
+msgid "Optional specific variant. When set, takes priority over template-level ESOP; leave empty to apply to all variants."
+msgstr "可选的具体变体。设置后优先于模板级 ESOP；留空则应用于所有变体。"
+
+#. module: mes_esop
+msgid "Original SOP File (Optional)"
+msgstr "原始 SOP 文件（可选）"
+
+#. module: mes_esop
+msgid "Preview Board"
+msgstr "预览看板"
+
+#. module: mes_esop
+msgid "Product"
+msgstr "产品"
+
+#. module: mes_esop
+msgid "Product ESOP"
+msgstr "产品 ESOP"
+
+#. module: mes_esop
+msgid "Product ESOPs"
+msgstr "产品 ESOP"
+
+#. module: mes_esop
+msgid "Product Template"
+msgstr "产品模板"
+
+#. module: mes_esop
+msgid "Product Variant"
+msgstr "产品变体"
+
+#. module: mes_esop
+msgid "Quality Caution (Poka-yoke)"
+msgstr "质量警示（防错）"
+
+#. module: mes_esop
+msgid "Red banner shown on the station display, e.g. polarity reversal will burn the meter IC!"
+msgstr "在工位显示屏上显示的红色横幅，例如：极性接反会烧毁仪表 IC！"
+
+#. module: mes_esop
+msgid "Rich Text Instructions"
+msgstr "富文本作业指导"
+
+#. module: mes_esop
+msgid "SOP Content"
+msgstr "SOP 内容"
+
+#. module: mes_esop
+msgid "Search Product ESOPs"
+msgstr "搜索产品 ESOP"
+
+#. module: mes_esop
+msgid "Sequence"
+msgstr "序号"
+
+#. module: mes_esop
+msgid "Source ESOP"
+msgstr "源 ESOP"
+
+#. module: mes_esop
+msgid "Standard Time (Seconds)"
+msgstr "标准工时（秒）"
+
+#. module: mes_esop
+msgid "Status"
+msgstr "状态"
+
+#. module: mes_esop
+msgid "Step Title"
+msgstr "步骤标题"
+
+#. module: mes_esop
+msgid "Step title..."
+msgstr "步骤标题..."
+
+#. module: mes_esop
+msgid "Steps"
+msgstr "步骤"
+
+#. module: mes_esop
+msgid "Structured Steps"
+msgstr "结构化步骤"
+
+#. module: mes_esop
+msgid "Version"
+msgstr "版本"
+
+#. module: mes_esop
+msgid "Version Change Notes"
+msgstr "版本变更说明"
+
+#. module: mes_esop
+msgid "Work Instructions & Key Parameters"
+msgstr "作业指导与关键参数"
+
+#. module: mes_esop
+msgid "Work Instructions & Parameters"
+msgstr "作业指导与参数"
+
+#. module: mes_esop
+msgid "e.g. Load PCB panel onto SMT conveyor"
+msgstr "例如：将 PCB 板放入 SMT 传送带"

@@ -12,3 +12,331 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_view_form_wage
 msgid "Fix Wages"
 msgstr "修正工资"
+
+#. module: mes_wage
+msgid "Adjustment Date"
+msgstr "调整日期"
+
+#. module: mes_wage
+msgid "Adjustment Lines"
+msgstr "调整明细行"
+
+#. module: mes_wage
+msgid "After applying, redistribute the worked hours across the lines with the report allocation mode (overrides the hours typed in this wizard)."
+msgstr "应用后，按报工分配模式在各行之间重新分配工时（覆盖在此向导中输入的工时）。"
+
+#. module: mes_wage
+msgid "Amount"
+msgstr "金额"
+
+#. module: mes_wage
+msgid "Amount wrongly allocated to the overpaid employee."
+msgstr "误分配给多发工资员工的金额。"
+
+#. module: mes_wage
+msgid "Apply Correction"
+msgstr "应用调整"
+
+#. module: mes_wage
+msgid "Cancel"
+msgstr "取消"
+
+#. module: mes_wage
+msgid "Cancelled"
+msgstr "已取消"
+
+#. module: mes_wage
+msgid "Company"
+msgstr "公司"
+
+#. module: mes_wage
+msgid "Confirm"
+msgstr "确认"
+
+#. module: mes_wage
+msgid "Confirmed"
+msgstr "已确认"
+
+#. module: mes_wage
+msgid "Date"
+msgstr "日期"
+
+#. module: mes_wage
+msgid "Day Shift"
+msgstr "白班"
+
+#. module: mes_wage
+msgid "Draft"
+msgstr "草稿"
+
+#. module: mes_wage
+msgid "Employee"
+msgstr "员工"
+
+#. module: mes_wage
+msgid "Employee Badge"
+msgstr "员工工号"
+
+#. module: mes_wage
+msgid "Excess Amount"
+msgstr "超发金额"
+
+#. module: mes_wage
+msgid "Fill every line with the current piece unit price of the report's process node (for cases where the node price was maintained wrong after reporting)."
+msgstr "以报工工序节点当前的计件单价填充所有行（适用于报工后节点价格维护错误的情况）。"
+
+#. module: mes_wage
+msgid "Generate Lines"
+msgstr "生成明细行"
+
+#. module: mes_wage
+msgid "Last Month"
+msgstr "上月"
+
+#. module: mes_wage
+msgid "MO Reference"
+msgstr "工单参考"
+
+#. module: mes_wage
+msgid "Manufacturing Order"
+msgstr "制造订单"
+
+#. module: mes_wage
+msgid "Mid Shift"
+msgstr "中班"
+
+#. module: mes_wage
+msgid "Month"
+msgstr "月份"
+
+#. module: mes_wage
+msgid "Must fall within the current month: wages from closed months can no longer be adjusted."
+msgstr "必须在本月内：已结账月份的工资不能再调整。"
+
+#. module: mes_wage
+msgid "New Amount"
+msgstr "新金额"
+
+#. module: mes_wage
+msgid "New Unit Price"
+msgstr "新单价"
+
+#. module: mes_wage
+msgid "New Weight (%)"
+msgstr "新权重 (%)"
+
+#. module: mes_wage
+msgid "New Work Hours"
+msgstr "新工时"
+
+#. module: mes_wage
+msgid "Night Shift"
+msgstr "夜班"
+
+#. module: mes_wage
+msgid "Normal"
+msgstr "正常"
+
+#. module: mes_wage
+msgid "Not Synced to ERP"
+msgstr "未同步到 ERP"
+
+#. module: mes_wage
+msgid "Note"
+msgstr "备注"
+
+#. module: mes_wage
+msgid "Old Amount"
+msgstr "原金额"
+
+#. module: mes_wage
+msgid "Old Unit Price"
+msgstr "原单价"
+
+#. module: mes_wage
+msgid "Old Weight"
+msgstr "原权重"
+
+#. module: mes_wage
+msgid "Old Work Hours"
+msgstr "原工时"
+
+#. module: mes_wage
+msgid "Operator Lines"
+msgstr "操作员明细行"
+
+#. module: mes_wage
+msgid "Overpaid Employee"
+msgstr "超发员工"
+
+#. module: mes_wage
+msgid "People sharing the clawed-back amount equally."
+msgstr "均分追回金额的人员。"
+
+#. module: mes_wage
+msgid "Person whose excess wage is clawed back."
+msgstr "被追回超发工资的人员。"
+
+#. module: mes_wage
+msgid "Piece Amount"
+msgstr "计件金额"
+
+#. module: mes_wage
+msgid "Piece Qty"
+msgstr "计件数量"
+
+#. module: mes_wage
+msgid "Piece Rate Factor"
+msgstr "计件系数"
+
+#. module: mes_wage
+msgid "Process Node"
+msgstr "工序节点"
+
+#. module: mes_wage
+msgid "Product"
+msgstr "产品"
+
+#. module: mes_wage
+msgid "Production Team"
+msgstr "生产班组"
+
+#. module: mes_wage
+msgid "Quick Fill: Claw Back & Redistribute"
+msgstr "快捷填充：追回并重新分配"
+
+#. module: mes_wage
+msgid "Re-run Allocation"
+msgstr "重新分配"
+
+#. module: mes_wage
+msgid "Reason"
+msgstr "原因"
+
+#. module: mes_wage
+msgid "Redistribute To"
+msgstr "再分配给"
+
+#. module: mes_wage
+msgid "Reference"
+msgstr "参考"
+
+#. module: mes_wage
+msgid "Refresh Unit Price from Node"
+msgstr "从节点刷新单价"
+
+#. module: mes_wage
+msgid "Report Line"
+msgstr "报工明细行"
+
+#. module: mes_wage
+msgid "Report Reference"
+msgstr "报工参考"
+
+#. module: mes_wage
+msgid "Report State"
+msgstr "报工状态"
+
+#. module: mes_wage
+msgid "Reported Amount"
+msgstr "报工金额"
+
+#. module: mes_wage
+msgid "Reported Hours"
+msgstr "报工工时"
+
+#. module: mes_wage
+msgid "Reported Price"
+msgstr "报工单价"
+
+#. module: mes_wage
+msgid "Reported Weight (%)"
+msgstr "报工权重 (%)"
+
+#. module: mes_wage
+msgid "Reset to Draft"
+msgstr "重置为草稿"
+
+#. module: mes_wage
+msgid "Rework"
+msgstr "返工"
+
+#. module: mes_wage
+msgid "Signed amount: negative for the clawed-back person, positive for the people receiving the redistribution."
+msgstr "带符号金额：被追回人员为负，接收再分配的人员为正。"
+
+#. module: mes_wage
+msgid "Status"
+msgstr "状态"
+
+#. module: mes_wage
+msgid "Sum of the line amounts; must be zero before confirmation."
+msgstr "明细行金额合计；确认前必须为零。"
+
+#. module: mes_wage
+msgid "Synced to ERP"
+msgstr "已同步到 ERP"
+
+#. module: mes_wage
+msgid "Team"
+msgstr "班组"
+
+#. module: mes_wage
+msgid "This Month"
+msgstr "本月"
+
+#. module: mes_wage
+msgid "This Year"
+msgstr "本年"
+
+#. module: mes_wage
+msgid "Total"
+msgstr "合计"
+
+#. module: mes_wage
+msgid "Unit Price"
+msgstr "单价"
+
+#. module: mes_wage
+msgid "Wage Adjustment"
+msgstr "工资调整"
+
+#. module: mes_wage
+msgid "Wage Adjustments"
+msgstr "工资调整"
+
+#. module: mes_wage
+msgid "Wage Correction"
+msgstr "工资更正"
+
+#. module: mes_wage
+msgid "Wage Detail"
+msgstr "工资明细"
+
+#. module: mes_wage
+msgid "Wage Pivot"
+msgstr "工资透视"
+
+#. module: mes_wage
+msgid "Weight (%)"
+msgstr "权重 (%)"
+
+#. module: mes_wage
+msgid "Wizard"
+msgstr "向导"
+
+#. module: mes_wage
+msgid "Work Center"
+msgstr "工作中心"
+
+#. module: mes_wage
+msgid "Work Hours"
+msgstr "工时"
+
+#. module: mes_wage
+msgid "Work Report"
+msgstr "报工单"
+
+#. module: mes_wage
+msgid "Year"
+msgstr "年份"
