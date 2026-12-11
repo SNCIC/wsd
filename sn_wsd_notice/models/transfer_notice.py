@@ -214,6 +214,47 @@ class SnTransferNoticeLine(models.Model):
         store=True,
         index=True,
     )
+    # Header information of the notice, carried on its lines so the detail
+    # report can print it once per notice (see the merged cells list of
+    # sn_wsd_list).
+    notice_date = fields.Date(
+        string='Transfer Date',
+        related='notice_id.date_transfer',
+        store=True,
+    )
+    notice_state = fields.Selection(
+        string='Status',
+        related='notice_id.state',
+        store=True,
+        index=True,
+    )
+    source_location_id = fields.Many2one(
+        comodel_name='stock.location',
+        string='From Location',
+        related='notice_id.source_location_id',
+        store=True,
+        index=True,
+    )
+    destination_location_id = fields.Many2one(
+        comodel_name='stock.location',
+        string='To Location',
+        related='notice_id.destination_location_id',
+        store=True,
+        index=True,
+    )
+    keeper_user_id = fields.Many2one(
+        comodel_name='res.users',
+        string='Warehouse Keeper',
+        related='notice_id.keeper_user_id',
+        store=True,
+    )
+    sale_order_id = fields.Many2one(
+        comodel_name='sale.order',
+        string='Sale Order',
+        related='sale_line_id.order_id',
+        store=True,
+        index=True,
+    )
     sale_line_id = fields.Many2one(
         comodel_name='sale.order.line',
         string='Order Line',
@@ -296,6 +337,21 @@ class SnTransferNoticeLine(models.Model):
         for line in self:
             move = line.sudo().move_id
             line.done_quantity = move.quantity if move else 0.0
+
+    def action_open_notice(self):
+        """Open the notice of the line.
+
+        The transfer notice detail report lists the lines of the notices and
+        prints the notice header once per notice: clicking a line opens the
+        notice it belongs to, which the line is maintained on.
+        """
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'res_model': 'sn.transfer.notice',
+            'res_id': self.notice_id.id,
+            'view_mode': 'form',
+        }
 
     @api.constrains('notice_id', 'sale_line_id')
     def _check_same_customer(self):

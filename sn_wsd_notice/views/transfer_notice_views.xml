@@ -181,7 +181,7 @@
               parent="sale.sale_order_menu"
               action="action_sn_transfer_notice"
               groups="sales_team.group_sale_salesman"
-              sequence="27"/>
+              sequence="28"/>
     <menuitem id="menu_sn_transfer_notice_stock"
               name="Transfer Notices"
               parent="stock.menu_stock_warehouse_mgmt"

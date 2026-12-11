@@ -273,6 +273,14 @@ msgid "Delivery Notice"
 msgstr "发货通知单"
 
 #. module: sn_wsd_notice
+#: model:ir.actions.act_window,name:sn_wsd_notice.action_sn_delivery_notice_detail
+#: model:ir.ui.menu,name:sn_wsd_notice.menu_sn_delivery_notice_detail_sale
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_detail_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_detail_search
+msgid "Delivery Notice Details"
+msgstr "发货通知单明细"
+
+#. module: sn_wsd_notice
 #: model:ir.model,name:sn_wsd_notice.model_sn_delivery_notice_wizard_line
 msgid "Delivery Notice Wizard Line"
 msgstr "发货通知单向导明细"
@@ -1133,6 +1141,14 @@ msgstr "调拨单号"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_form
 msgid "Transfer Notice"
 msgstr "调拨通知单"
+
+#. module: sn_wsd_notice
+#: model:ir.actions.act_window,name:sn_wsd_notice.action_sn_transfer_notice_detail
+#: model:ir.ui.menu,name:sn_wsd_notice.menu_sn_transfer_notice_detail_sale
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_detail_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_detail_search
+msgid "Transfer Notice Details"
+msgstr "调拨通知单明细"
 
 #. module: sn_wsd_notice
 #: model:ir.model,name:sn_wsd_notice.model_sn_transfer_notice_wizard_line
