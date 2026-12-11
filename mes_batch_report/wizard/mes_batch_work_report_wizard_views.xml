@@ -45,7 +45,7 @@
                                     <field name="employee_summary"/>
                                     <field name="allocation_mode" optional="hide"/>
                                     <field name="shift" optional="hide"/>
-                                    <field name="workcenter_id" optional="hide"/>
+                                    <field name="workcenter_id" optional="show"/>
                                     <field name="is_terminal" optional="hide"/>
                                 </list>
                             </field>
