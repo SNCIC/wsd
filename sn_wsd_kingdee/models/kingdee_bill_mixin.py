@@ -477,8 +477,10 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         payload = dict(self._kingdee_bill_parts(kind, map_row, account) or {})
         self._kd_put(payload, "FBillNo", self._kingdee_number())
         note_field = (map_row.note_field or "").strip()
-        if note_field:
-            self._kd_put(payload, note_field, self._kd_note_text())
+        if note_field and not payload.get(note_field):
+            # The adapter may write a business note (the summary of a sales
+            # order); only a document without one falls back to the Odoo trace.
+            payload[note_field] = self._kd_note_text()
         for key, value in (map_row.fixed_values or {}).items():
             payload.setdefault(key, value)
         self._kd_put(payload, "FCreatorId", self._kd_creator_ref())
