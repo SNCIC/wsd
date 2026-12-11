@@ -105,7 +105,8 @@ class StockPickingFinishedSn(models.Model):
         self.ensure_one()
         productions = (
             self.move_ids.mapped('production_id')
-            | self.move_ids.mapped('created_production_id'))
+            | self.move_ids.mapped('created_production_id')
+            | self.move_ids.mapped('move_orig_ids.production_id'))
         if not productions and self.origin:
             productions = self.env['mrp.production'].search(
                 [('name', '=', self.origin)], limit=1)
@@ -125,19 +126,15 @@ class StockPickingFinishedSn(models.Model):
             return True
         return bool(
             self.move_ids.mapped('production_id')
-            | self.move_ids.mapped('created_production_id'))
+            | self.move_ids.mapped('created_production_id')
+            | self.move_ids.mapped('move_orig_ids.production_id'))
 
     def action_print_finished_material_labels(self):
         self.ensure_one()
-        order = self.x_mes_order_id
-        if not order:
-            raise UserError(_(
-                'Material labels are only available on completion receipts '
-                'linked to a manufacturing order.'))
         lots = self._ensure_finished_material_lots()
         if not lots:
             raise UserError(_(
-                'Nothing to print: no tracked product on this receipt.'))
+                'Nothing to print: no tracked product with a batch on this receipt.'))
         action = self.env.ref(
             'sn_wsd_stock.action_report_incoming_material_label_zpl'
         ).report_action(lots, config=False)
@@ -154,13 +151,19 @@ class StockPickingFinishedSn(models.Model):
         one2many 为空）。
         """
         self.ensure_one()
-        order = self.x_mes_order_id
-        if not order:
-            return self.env['stock.lot']
+        fallback_order = self.x_mes_order_id
         lots = self.env['stock.lot']
         for move in self.move_ids.filtered(
                 lambda m: m.state not in ('done', 'cancel')
                 and m.product_id.tracking == 'lot'):
+            order = (
+                move.production_id
+                or move.created_production_id
+                or move.move_orig_ids.production_id[:1]
+                or fallback_order
+            )
+            if not order:
+                continue
             existing = move.move_line_ids.filtered(
                 lambda l: l.quantity).mapped('lot_id')
             lots |= existing
