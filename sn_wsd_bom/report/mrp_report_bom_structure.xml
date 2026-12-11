@@ -16,8 +16,13 @@
 
         <!-- Name the standard quantity column so the fraction columns can be
              inserted right before it, whatever the other modules add on its
-             left. -->
-        <xpath expr="//th[normalize-space(text())='Quantity']" position="attributes">
+             left. The header is located by its structure and not by its
+             label: a view arch is stored and read per language, so the
+             header text is already translated when the report is rendered
+             for a non-English user. The quantity header is the only
+             right-aligned, unconditional and unnamed header followed by the
+             unit of measure header. -->
+        <xpath expr="//thead/tr/th[hasclass('text-end')][not(@t-if)][not(@name)][following-sibling::th[@groups]]" position="attributes">
             <attribute name="name">th_mrp_bom_qty</attribute>
         </xpath>
 
