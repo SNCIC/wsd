@@ -67,6 +67,12 @@
             <xpath expr="//field[@name='move_raw_ids']//field[@name='quantity']" position="attributes">
                 <attribute name="string">Reserved / Consumed</attribute>
             </xpath>
+            <!-- Components tab: available quantity after reservations
+                 (qty_available - reserved), product level, from the native
+                 product free_qty. -->
+            <xpath expr="//field[@name='move_raw_ids']//field[@name='forecast_availability']" position="after">
+                <field name="mes_free_qty" optional="show"/>
+            </xpath>
             <!-- Components tab: three-segment supply split for the mts_else_mto
                  lineside rule (warehouse picking / lineside own stock / shortage).
                  The native location_id ("From") column is already optional="hide"
