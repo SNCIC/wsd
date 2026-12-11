@@ -16,8 +16,9 @@
             <list string="Delivery Notice Details" create="false" delete="false"
                   js_class="sn_wsd_merged_cells_list"
                   action="action_open_notice" type="object"
-                  default_order="notice_id desc, picking_name, sequence, id">
+                  default_order="notice_name desc, picking_name, sequence, id">
                 <field name="notice_id" string="Notice No."/>
+                <field name="notice_name" column_invisible="1"/>
                 <field name="notice_date"/>
                 <field name="partner_id"/>
                 <field name="sale_order_id" optional="show"/>
@@ -118,8 +119,9 @@
             <list string="Transfer Notice Details" create="false" delete="false"
                   js_class="sn_wsd_merged_cells_list"
                   action="action_open_notice" type="object"
-                  default_order="notice_id desc, picking_name, sequence, id">
+                  default_order="notice_name desc, picking_name, sequence, id">
                 <field name="notice_id" string="Notice No."/>
+                <field name="notice_name" column_invisible="1"/>
                 <field name="notice_date"/>
                 <field name="source_location_id"/>
                 <field name="destination_location_id"/>

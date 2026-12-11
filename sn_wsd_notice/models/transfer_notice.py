@@ -217,6 +217,13 @@ class SnTransferNoticeLine(models.Model):
     # Header information of the notice, carried on its lines so the detail
     # report can print it once per notice (see the merged cells list of
     # sn_wsd_list).
+    notice_name = fields.Char(
+        string='Notice No.',
+        related='notice_id.name',
+        store=True,
+        index=True,
+        help='Number of the notice, the one the detail report sorts on.',
+    )
     notice_date = fields.Date(
         string='Transfer Date',
         related='notice_id.date_transfer',

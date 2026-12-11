@@ -629,6 +629,8 @@ msgid "Notice"
 msgstr "通知单"
 
 #. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__notice_name
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__notice_name
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_detail_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_detail_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_list
