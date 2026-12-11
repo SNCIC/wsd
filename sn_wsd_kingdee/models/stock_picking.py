@@ -447,6 +447,7 @@ class StockPicking(models.Model):
                 lambda record: record.sale_id
                 and record._kingdee_picking_kind() == "delivery"
                 and not record._kingdee_is_cancelled()
+                and not record.kingdee_skip_push
                 and record.kingdee_notice_state not in ("audited", "cancelled")
                 and record._kd_account()
                 and record._kd_account().auto_push_delivery_notice)
@@ -462,6 +463,7 @@ class StockPicking(models.Model):
         """Push the delivery notice after the current transaction commits."""
         records = self.filtered(
             lambda record: record.sale_id
+            and not record.kingdee_skip_push
             and record.kingdee_notice_state not in ("audited", "cancelled"))
         if not records:
             return False
@@ -475,6 +477,7 @@ class StockPicking(models.Model):
                     env = api.Environment(cr, SUPERUSER_ID, {})
                     pending = env[model_name].browse(ids).filtered(
                         lambda record: record.sale_id
+                        and not record.kingdee_skip_push
                         and record.kingdee_notice_state
                         not in ("audited", "cancelled"))
                     if pending:

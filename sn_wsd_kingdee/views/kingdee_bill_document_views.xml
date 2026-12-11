@@ -37,6 +37,7 @@
                     </group>
                     <field name="kingdee_sync_message" readonly="1"/>
                     <group string="Delivery Notice" invisible="not sale_id">
+                        <field name="kingdee_skip_push"/>
                         <field name="kingdee_notice_number"/>
                         <field name="kingdee_notice_state" widget="badge"
                                decoration-success="kingdee_notice_state == 'audited'"
