@@ -2522,3 +2522,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:mes_qms.report_qms_inspection_request_document
 msgid "✓ Waived"
 msgstr "✓ 已免检"
+
+#. module: mes_qms
+msgid "Units"
+msgstr "件"

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_work_report_view_form_auto_receipt" model="ir.ui.view">
+        <field name="name">mes.work.report.form.inherit.mes.batch.report</field>
+        <field name="model">mes.work.report</field>
+        <field name="inherit_id" ref="mes_core.mes_work_report_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_confirm']" position="attributes">
+                <attribute name="context">{'mes_auto_receipt': True}</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="mes_work_report_view_list_auto_receipt" model="ir.ui.view">
+        <field name="name">mes.work.report.list.inherit.mes.batch.report</field>
+        <field name="model">mes.work.report</field>
+        <field name="inherit_id" ref="mes_core.mes_work_report_view_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <header>
+                    <button name="action_confirm"
+                            type="object"
+                            string="Confirm &amp; Receipt"
+                            class="btn-primary"
+                            context="{'mes_auto_receipt': True}"/>
+                </header>
+            </xpath>
+        </field>
+    </record>
+</odoo>

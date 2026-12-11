@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_batch_work_report_wizard_view_form" model="ir.ui.view">
+        <field name="name">mes.batch.work.report.wizard.form</field>
+        <field name="model">mes.batch.work.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="批量报工">
+                <header>
+                    <button name="action_submit" string="提交" type="object" class="btn-primary"/>
+                    <button name="action_cancel" string="取消" type="object"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-info" role="alert">
+                        已按路线带出全部批量报工工序；只有末道工序计入完工并生成入库单。
+                    </div>
+                    <group>
+                        <group>
+                            <field name="mo_ids" widget="many2many_tags"/>
+                            <field name="route_id"/>
+                        </group>
+                        <group>
+                            <field name="team_id"/>
+                            <field name="allocation_mode"/>
+                            <field name="shift"/>
+                            <field name="report_type"/>
+                            <field name="start_time"/>
+                            <field name="end_time"/>
+                            <field name="company_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="订单工序" name="orders">
+                            <field name="line_ids">
+                                <list editable="bottom" create="0" decoration-muted="not is_terminal">
+                                    <field name="mo_id" readonly="1" force_save="1"/>
+                                    <field name="node_id" readonly="1" force_save="1"/>
+                                    <field name="product_id" optional="hide"/>
+                                    <field name="plan_qty" optional="hide"/>
+                                    <field name="reported_qty"/>
+                                    <field name="remaining_qty"/>
+                                    <field name="qty_good"/>
+                                    <field name="qty_ng"/>
+                                    <field name="qty_scrap"/>
+                                    <field name="team_id"/>
+                                    <field name="employee_summary"/>
+                                    <field name="allocation_mode" optional="hide"/>
+                                    <field name="shift" optional="hide"/>
+                                    <field name="workcenter_id" optional="hide"/>
+                                    <field name="is_terminal" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="员工分配" name="employees">
+                            <div class="mb-2">
+                                <button name="action_reset_employees" type="object"
+                                        string="按班组重置" class="btn-secondary"/>
+                                <button name="action_equal_split_employees" type="object"
+                                        string="平均分配" class="btn-secondary"/>
+                                <span class="text-muted ms-2">每行权重合计必须 = 100.00%</span>
+                            </div>
+                            <field name="employee_line_ids">
+                                <list editable="bottom">
+                                    <field name="line_id" string="订单 / 工序"
+                                           domain="[('wizard_id', '=', parent.id)]"/>
+                                    <field name="employee_id"/>
+                                    <field name="weight"/>
+                                    <field name="weight_fixed" widget="boolean_toggle"/>
+                                    <field name="work_hours" optional="show"/>
+                                    <field name="wage_type"/>
+                                    <field name="piece_unit_price" optional="show"/>
+                                    <field name="piece_amount" readonly="1" sum="Total"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="mes_batch_work_report_wizard_server_action" model="ir.actions.server">
+        <field name="name">批量报工</field>
+        <field name="model_id" ref="model_mes_batch_work_report_wizard"/>
+        <field name="state">code</field>
+        <field name="code">action = env['mes.batch.work.report.wizard']._mes_open_wizard_action()</field>
+    </record>
+</odoo>

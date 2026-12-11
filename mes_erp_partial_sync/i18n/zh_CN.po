@@ -223,3 +223,7 @@ msgstr "包装/托盘 %s 内的单件必须属于同一张制造单。"
 #: code:addons/mes_erp_partial_sync/models/mes_package.py:0
 msgid "Package %(pkg)s is assigned to %(pkg_mo)s, but its units belong to %(unit_mo)s."
 msgstr "包装/托盘 %(pkg)s 归属制造单 %(pkg_mo)s，但其内部单件归属 %(unit_mo)s。"
+
+#. module: mes_erp_partial_sync
+msgid "Receive Pallet to ERP"
+msgstr "收货托盘到 ERP"

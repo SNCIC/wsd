@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_mes_batch_work_report_wizard_user,mes.batch.work.report.wizard user,model_mes_batch_work_report_wizard,mes_core.mes_core_group_user,1,1,1,1
+access_mes_batch_work_report_line_user,mes.batch.work.report.line user,model_mes_batch_work_report_line,mes_core.mes_core_group_user,1,1,1,1
+access_mes_batch_work_report_employee_user,mes.batch.work.report.employee user,model_mes_batch_work_report_employee,mes_core.mes_core_group_user,1,1,1,1

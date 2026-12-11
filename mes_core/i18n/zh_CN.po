@@ -6708,9 +6708,6 @@ msgstr "当前"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__date_start
-msgid "Effective Date"
-msgstr "生效日期"
-
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_route__date_start
 msgid "First day this route version is in force. An ERP keeps the same window on the route it holds (Kingdee: FEFFECTDATE)."
@@ -7320,3 +7317,39 @@ msgid ""
 msgstr ""
 "已阻止订单 %(mo)s 超报：本单良品+报废（%(total)s）加上已确认数量 %(reported)s 超过订单数量 "
 "%(plan)s（剩余可报数量：%(remaining)s）。"
+
+#. module: mes_core
+msgid "Apply"
+msgstr "应用"
+
+#. module: mes_core
+msgid "ERP lot this unit was received under when its order was manually posted to ERP (the SMT batch a DIP order consumes when claiming this unit)."
+msgstr "该单品的制造订单手动过账到 ERP 时收货所在的 ERP 批次（DIP 工单领用该单品时消耗的 SMT 批次）。"
+
+#. module: mes_core
+msgid "Expired"
+msgstr "已过期"
+
+#. module: mes_core
+msgid "How the component demand is being supplied:\n- Pending: draft/cancelled move, or no split context (one-step);\n- Shortage (Replenish): uncovered demand, a replacement picking is needed;\n- Mixed Supply: part lineside stock, part warehouse picking;\n- Warehouse Only / Lineside Only: single-source supply."
+msgstr "组件需求的供应方式：\n- 待处理：草稿/已取消的移动，或无拆分上下文（单步）；\n- 缺料（补料）：未覆盖的需求，需要重新补货拣货；\n- 混合供应：部分线边库存、部分仓库拣货；\n- 仅仓库 / 仅线边：单一来源供应。"
+
+#. module: mes_core
+msgid "How the crew / operator lines share the reported hours and piece quantities (defaulted from the production team)."
+msgstr "报工工时与计件数量在班组/操作员行之间的分配方式（默认取自生产班组）。"
+
+#. module: mes_core
+msgid "How this order accepts serial numbers at its first station.\n\"Pre-Assigned SNs\" (set automatically when MES units are generated or SNs reserved for the order, e.g. laser printing) strictly rejects any scan whose SN is not already one of the order's units.\n\"Dynamic Claim / Auto Bind\" lets an unknown SN register itself on the order and lets a done unit from a previous (SMT) order be claimed under the same SN (one code through both orders)."
+msgstr "该工单在首站如何接收序列号。\n\"预分配 SN\"（生成 MES 单品或为工单预留 SN 时自动设置，如激光打印）会严格拒绝任何不属于该工单单品的 SN 扫描。\n\"动态认领 / 自动绑定\"允许未知 SN 自行注册到工单，并允许以同一 SN 认领前一（SMT）工单的完工单品（一码贯通两张工单）。"
+
+#. module: mes_core
+msgid "Operator"
+msgstr "操作员"
+
+#. module: mes_core
+msgid "Piece-rate unit price defaulted from the rate version of the process node in force on the report date."
+msgstr "默认取报工日期当天生效的工序节点费率版本中的计件单价。"
+
+#. module: mes_core
+msgid "Why does the price change?"
+msgstr "为什么价格会变化？"

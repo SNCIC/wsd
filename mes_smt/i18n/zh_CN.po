@@ -3148,3 +3148,7 @@ msgstr "导入站位"
 msgid "Download Template"
 msgstr "下载模板"
 
+
+#. module: mes_smt
+msgid "Controls feeder barcode validation during SMT reel loading:\n- No Check: feeder barcode is optional and stored for traceability only.\n- Basic: feeder barcode is required and cannot be active on two slots simultaneously.\n- Strict: feeder must exist in MES Feeder Master, be available, within maintenance due date, and match the slot feeder type."
+msgstr "控制 SMT 上料时的飞达条码校验：\n- 不校验：飞达条码为可选项，仅存储用于追溯。\n- 基本校验：飞达条码必填，且不能同时在两个槽位上启用。\n- 严格校验：飞达必须存在于 MES 飞达主数据中、可用、在保养到期日内，且与槽位飞达类型匹配。"

@@ -1892,3 +1892,43 @@ msgstr "数量："
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_fg_receipt_label_app.xml:0
 msgid "Barcode:"
 msgstr "条码："
+
+#. module: mes_barcode_label
+msgid "180 degrees"
+msgstr "180 度"
+
+#. module: mes_barcode_label
+msgid "270 degrees clockwise"
+msgstr "顺时针 270 度"
+
+#. module: mes_barcode_label
+msgid "90 degrees clockwise"
+msgstr "顺时针 90 度"
+
+#. module: mes_barcode_label
+msgid "Label quantity explicitly requested on the PDA workshop print screens (finished goods receipt / raw material reprint)."
+msgstr "在 PDA 车间打印界面（成品入库 / 原材料补打）明确请求的标签数量。"
+
+#. module: mes_barcode_label
+msgid "None (as designed)"
+msgstr "无（按设计）"
+
+#. module: mes_barcode_label
+msgid "Number of times a PDA label has been printed for this stock move line."
+msgstr "该库存移动行已通过 PDA 打印标签的次数。"
+
+#. module: mes_barcode_label
+msgid "Operation types (BoM / MO picking types) used to scope PDA label printing for this user. Leave empty to allow viewing all workshops."
+msgstr "用于限定该用户 PDA 标签打印范围的操作类型（BoM / MO 拣货类型）。留空表示允许查看所有车间。"
+
+#. module: mes_barcode_label
+msgid "Print Rotation"
+msgstr "打印旋转"
+
+#. module: mes_barcode_label
+msgid "Rotate the whole label when translating CPCL to PrintServer JSON. Design the label in its natural orientation (e.g. landscape 80x60), then print it rotated onto portrait-fed media (60mm head x 80mm length)."
+msgstr "将 CPCL 转换为 PrintServer JSON 时旋转整个标签。按自然方向（如横向 80x60）设计标签，再旋转后打印到纵向进纸的介质上（60mm 打印头 x 80mm 长度）。"
+
+#. module: mes_barcode_label
+msgid "Use {{ variable }} placeholders such as {{ barcode }}, {{ sn }}, {{ external_sn }}, {{ product_code }}, {{ product_name }}, {{ mo_name }}, {{ material_specification }}, {{ package_code }}, {{ lot_name }}, {{ qty }}, {{ partner_name }}, {{ print_date }}."
+msgstr "使用 {{ variable }} 占位符，例如 {{ barcode }}、{{ sn }}、{{ external_sn }}、{{ product_code }}、{{ product_name }}、{{ mo_name }}、{{ material_specification }}、{{ package_code }}、{{ lot_name }}、{{ qty }}、{{ partner_name }}、{{ print_date }}。"
