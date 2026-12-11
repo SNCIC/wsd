@@ -461,10 +461,48 @@ class MesBatchWorkReportLine(models.TransientModel):
         if self.team_id:
             self.allocation_mode = self.team_id.default_allocation_mode
             self.shift = self.team_id.shift
-        self.wizard_id._mes_rebuild_employees(lines=self)
+        # Line-level onchange: the diff sent back to the web client only
+        # covers the line's own fields (the wizard's employee_line_ids is
+        # the parent's field and its changes would be dropped from the
+        # result). Rebuild this line's employee rows on ``self`` so the
+        # commands travel in the line's own ``employee_line_ids`` field.
+        self._mes_rebuild_line_employees()
         # Force the summary to be computed so the onchange result carries it.
         _summary = self.employee_summary
-        return {'value': {'employee_summary': _summary}}
+
+    def _mes_rebuild_line_employees(self):
+        """Rebuild this line's employee rows from its team (virtual-safe).
+
+        The rows are matched through the parent ``wizard_id`` only to find
+        the wizard-level context (report type, start date); the commands
+        are applied on the line's own ``employee_line_ids`` one2many so
+        they are returned by the line's onchange RPC.
+        """
+        members = self.team_id.member_ids.filtered('active') if self.team_id \
+            else self.env['mes.team.member']
+        self.employee_line_ids = [Command.delete(row.id) for row in self.employee_line_ids]
+        if not members:
+            return
+        wizard = self.wizard_id._origin if self.wizard_id else self.wizard_id
+        today = fields.Date.context_today(self, wizard.start_time if wizard else False)
+        rework = wizard.report_type == 'rework' if wizard else False
+        rate = (
+            self.env['mes.node.rate'].sudo()._rate_for(self.node_id, today)
+            if self.node_id else self.env['mes.node.rate']
+        )
+        price = 0.0 if rework else (
+            rate.price if rate else (self.node_id.piece_unit_price or 0.0)
+        )
+        self.employee_line_ids = [Command.create({
+            'employee_id': member.employee_id.id,
+            'weight': member.weight,
+            'weight_fixed': member.weight_fixed,
+            'work_hours': 0.0,
+            'wage_type': 'piece',
+            'piece_unit_price': price,
+            'piece_rate_factor': 0.0 if rework else 1.0,
+            'node_rate_id': rate.id if rate else False,
+        }) for member in members]
 
 
 class MesBatchWorkReportEmployee(models.TransientModel):
