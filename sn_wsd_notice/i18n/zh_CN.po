@@ -103,6 +103,8 @@ msgstr "取消"
 #: model:ir.model.fields.selection,name:sn_wsd_notice.selection__sn_delivery_notice__state__cancel
 #: model:ir.model.fields.selection,name:sn_wsd_notice.selection__sn_notice_mixin__state__cancel
 #: model:ir.model.fields.selection,name:sn_wsd_notice.selection__sn_transfer_notice__state__cancel
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_detail_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_detail_search
 msgid "Cancelled"
 msgstr "已取消"
 
@@ -192,6 +194,8 @@ msgstr ""
 
 #. module: sn_wsd_notice
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__partner_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__partner_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_detail_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_search
 msgid "Customer"
@@ -199,6 +203,7 @@ msgstr "客户"
 
 #. module: sn_wsd_notice
 #: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice__partner_id
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice_line__partner_id
 msgid ""
 "Customer of the order lines of the notice. One notice carries the lines of "
 "one customer only, so the sheet it prints has one signature."
@@ -214,11 +219,13 @@ msgstr "默认仓管员"
 #. module: sn_wsd_notice
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__quantity
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard_line__quantity
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_detail_list
 msgid "Deliver Now"
 msgstr "本次发货"
 
 #. module: sn_wsd_notice
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__done_quantity
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_detail_list
 msgid "Delivered"
 msgstr "已发货"
 
@@ -241,7 +248,9 @@ msgstr "发货代号"
 
 #. module: sn_wsd_notice
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__date_delivery
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__notice_date
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard__date_delivery
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_detail_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_list
 msgid "Delivery Date"
 msgstr "发货日期"
@@ -262,6 +271,8 @@ msgstr "交货移动"
 #. module: sn_wsd_notice
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__picking_name
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard_line__picking_name
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_detail_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_detail_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_wizard_form
 msgid "Delivery No."
@@ -371,7 +382,9 @@ msgstr ""
 
 #. module: sn_wsd_notice
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__source_location_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__source_location_id
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard__source_location_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_detail_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_search
 msgid "From Location"
@@ -496,15 +509,23 @@ msgstr "%(product)s：本次发货数量(%(quantity)s)超过订购数量(%(deman
 
 #. module: sn_wsd_notice
 #: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice__destination_location_id
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice_line__destination_location_id
 #: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice_wizard__destination_location_id
 msgid "Location the material is transferred to."
 msgstr "物料调拨到的库位。"
 
 #. module: sn_wsd_notice
 #: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice__source_location_id
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice_line__source_location_id
 #: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice_wizard__source_location_id
 msgid "Location the material leaves."
 msgstr "物料调出的库位。"
+
+#. module: sn_wsd_notice
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_detail_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_detail_search
+msgid "Material"
+msgstr "物料"
 
 #. module: sn_wsd_notice
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__message_has_error
@@ -535,7 +556,9 @@ msgid "My Activity Deadline"
 msgstr ""
 
 #. module: sn_wsd_notice
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_detail_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_detail_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_search
 msgid "My Notices"
 msgstr "我的通知单"
@@ -600,7 +623,11 @@ msgid "Notice"
 msgstr "通知单"
 
 #. module: sn_wsd_notice
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_detail_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_detail_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_detail_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_detail_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_list
 msgid "Notice No."
 msgstr "通知单号"
@@ -720,6 +747,7 @@ msgstr "通知单明细所属的销售订单（明细全部属于同一订单时
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__product_uom_qty
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard_line__product_uom_qty
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard_line__product_uom_qty
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_detail_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_wizard_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_wizard_form
@@ -849,7 +877,11 @@ msgstr ""
 
 #. module: sn_wsd_notice
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__sale_order_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__sale_order_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__sale_order_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_detail_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_detail_search
 msgid "Sale Order"
 msgstr "销售订单"
 
@@ -949,9 +981,13 @@ msgstr "规格型号"
 
 #. module: sn_wsd_notice
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__state
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__notice_state
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__state
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__state
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__notice_state
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_detail_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_detail_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_search
 msgid "Status"
 msgstr "状态"
@@ -1089,27 +1125,41 @@ msgstr "待发货"
 
 #. module: sn_wsd_notice
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__destination_location_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__destination_location_id
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard__destination_location_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_detail_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_search
 msgid "To Location"
 msgstr "调入库位"
 
 #. module: sn_wsd_notice
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_detail_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_detail_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_search
 msgid "To Send"
 msgstr "待下发"
 
 #. module: sn_wsd_notice
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_detail_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_detail_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_search
 msgid "To Validate"
 msgstr "待验证"
 
 #. module: sn_wsd_notice
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_detail_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_detail_list
+msgid "Total"
+msgstr "合计"
+
+#. module: sn_wsd_notice
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__date_transfer
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__notice_date
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard__date_transfer
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_detail_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_list
 msgid "Transfer Date"
 msgstr "调拨日期"
@@ -1133,6 +1183,8 @@ msgstr "调拨移动"
 
 #. module: sn_wsd_notice
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__picking_name
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_detail_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_detail_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_form
 msgid "Transfer No."
 msgstr "调拨单号"
@@ -1167,6 +1219,7 @@ msgstr "调拨通知单"
 
 #. module: sn_wsd_notice
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__done_quantity
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_detail_list
 msgid "Transferred"
 msgstr "已调拨"
 
@@ -1210,9 +1263,11 @@ msgstr "单位"
 
 #. module: sn_wsd_notice
 #: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice__keeper_user_id
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice_line__keeper_user_id
 #: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice_wizard__keeper_user_id
 #: model:ir.model.fields,help:sn_wsd_notice.field_sn_notice_mixin__keeper_user_id
 #: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice__keeper_user_id
+#: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice_line__keeper_user_id
 #: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice_wizard__keeper_user_id
 msgid "User the warehouse validation of the notice is assigned to."
 msgstr "通知单的仓库验证指派给该用户。"
@@ -1233,7 +1288,9 @@ msgstr "验证通知单%(name)s"
 #: model:ir.model.fields.selection,name:sn_wsd_notice.selection__sn_delivery_notice__state__validated
 #: model:ir.model.fields.selection,name:sn_wsd_notice.selection__sn_notice_mixin__state__validated
 #: model:ir.model.fields.selection,name:sn_wsd_notice.selection__sn_transfer_notice__state__validated
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_detail_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_detail_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_search
 msgid "Validated"
 msgstr "已验证"
@@ -1272,14 +1329,18 @@ msgstr "仓库"
 #. module: sn_wsd_notice
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__keeper_user_id
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__sn_prn_keeper_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__keeper_user_id
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard__keeper_user_id
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__keeper_user_id
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_notice_mixin__sn_prn_keeper_id
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__keeper_user_id
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__sn_prn_keeper_id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__keeper_user_id
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard__keeper_user_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_detail_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_detail_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_search
 msgid "Warehouse Keeper"
