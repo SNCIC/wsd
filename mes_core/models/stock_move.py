@@ -92,18 +92,80 @@ class StockMove(models.Model):
         context), no UoM conversion is applied.
         """
         self.ensure_one()
-        moves = self.move_orig_ids.filtered(lambda m: m.state != 'cancel')
-        if moves or not self.raw_material_production_id:
-            return moves
-        if not self.rule_id or self.rule_id.procure_method != 'mts_else_mto':
-            return moves
-        return self.env['stock.move'].search([
-            ('production_group_id', '=', self.raw_material_production_id.production_group_id.id),
-            ('product_id', '=', self.product_id.id),
-            ('location_dest_id', '=', self.location_id.id),
+        return self._mes_warehouse_supply_map()[self.id]
+
+    def _mes_warehouse_supply_map(self):
+        """Batch counterpart of ``_mes_warehouse_supply_moves``.
+
+        Resolves the uncancelled upstream warehouse supply moves for every
+        move in ``self`` and returns ``{move_id: supply moves recordset}``
+        (moves without upstream supply map to an empty recordset). Same
+        matching rules as the single-record version, but the ``mts_else_mto``
+        group resolution costs one ``search_read`` for the whole batch keyed
+        by ``(production group, product, destination location)`` instead of
+        one search per move — this is what keeps list views computing
+        ``mes_issued_sets_qty`` / ``mes_supply_status`` over dozens of orders
+        and thousands of component lines fast.
+        """
+        result = {move.id: self.env['stock.move'] for move in self}
+        if not self:
+            return result
+        data = self.read([
+            'raw_material_production_id',
+            'product_id',
+            'location_id',
+            'rule_id',
+            'move_orig_ids',
+        ], load=False)
+        rule_ids = {d['rule_id'] for d in data if d['rule_id']}
+        procure_method = {}
+        if rule_ids:
+            for d in self.env['stock.rule'].browse(rule_ids).read(['procure_method']):
+                procure_method[d['id']] = d['procure_method']
+        orig_ids = set()
+        for d in data:
+            orig_ids.update(d['move_orig_ids'] or ())
+        orig_state = {}
+        if orig_ids:
+            for d in self.env['stock.move'].browse(orig_ids).read(['state']):
+                orig_state[d['id']] = d['state']
+        group_needs = []
+        for d in data:
+            uncancelled = [i for i in (d['move_orig_ids'] or ())
+                           if orig_state.get(i) != 'cancel']
+            if uncancelled or not d['raw_material_production_id']:
+                result[d['id']] = self.env['stock.move'].browse(uncancelled)
+            elif procure_method.get(d['rule_id']) == 'mts_else_mto':
+                group_needs.append(d)
+        if not group_needs:
+            return result
+        mo_ids = {d['raw_material_production_id'] for d in group_needs}
+        mo_group = {}
+        for d in self.env['mrp.production'].browse(mo_ids).read(
+                ['production_group_id'], load=False):
+            mo_group[d['id']] = d['production_group_id']
+        group_keys = {mo_group[d['raw_material_production_id']]
+                      for d in group_needs}
+        group_keys.discard(None)
+        if not group_keys:
+            return result
+        supply_index = {}
+        for sd in self.env['stock.move'].search_read([
+            ('production_group_id', 'in', list(group_keys)),
             ('raw_material_production_id', '=', False),
             ('state', '!=', 'cancel'),
-        ])
+        ], ['production_group_id', 'product_id', 'location_dest_id'], load=False):
+            supply_index.setdefault(
+                (sd['production_group_id'], sd['product_id'], sd['location_dest_id']),
+                []).append(sd['id'])
+        for d in group_needs:
+            group = mo_group[d['raw_material_production_id']]
+            if not group:
+                continue
+            key = (group, d['product_id'], d['location_id'])
+            result[d['id']] = self.env['stock.move'].browse(
+                supply_index.get(key, []))
+        return result
 
     def _mes_supply_demand_moves(self):
         """Uncancelled downstream component moves this warehouse picking move feeds.
@@ -141,6 +203,13 @@ class StockMove(models.Model):
         'move_orig_ids.quantity',
     )
     def _compute_mes_supply_split(self):
+        supply_map = self._mes_warehouse_supply_map()
+        # rule procure_method for the whole batch (in-memory, no per-move ORM access)
+        rule_ids = {move.rule_id.id for move in self if move.rule_id}
+        procure_method = {}
+        if rule_ids:
+            for d in self.env['stock.rule'].browse(rule_ids).read(['procure_method']):
+                procure_method[d['id']] = d['procure_method']
         for move in self:
             if not move.raw_material_production_id or move.state in ('draft', 'cancel'):
                 move.mes_warehouse_supply_qty = 0.0
@@ -148,14 +217,14 @@ class StockMove(models.Model):
                 move.mes_shortage_qty = 0.0
                 move.mes_supply_status = 'pending'
                 continue
-            supply_moves = move._mes_warehouse_supply_moves()
+            supply_moves = supply_map[move.id]
             warehouse_qty = sum(supply_moves.mapped('product_uom_qty'))
             done_supply_qty = sum(
                 orig.quantity or 0.0
                 for orig in supply_moves.filtered(lambda m: m.state == 'done')
             )
             demand = move.product_uom_qty or 0.0
-            is_mtso = move.rule_id.procure_method == 'mts_else_mto'
+            is_mtso = procure_method.get(move.rule_id.id) == 'mts_else_mto'
             if is_mtso:
                 # Own-stock share of the reservation: total reservation minus
                 # what the warehouse supply already delivered, capped by the
