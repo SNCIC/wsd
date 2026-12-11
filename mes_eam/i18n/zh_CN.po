@@ -1807,3 +1807,9 @@ msgstr "开始时间"
 #. module: mes_eam
 msgid "Work Report"
 msgstr "报工单"
+
+#. module: mes_eam
+#: model:ir.actions.act_window,name:mes_eam.mes_downtime_log_action
+#: model:ir.ui.menu,name:mes_eam.mes_eam_menu_downtime
+msgid "Downtime Logs (OEE)"
+msgstr "停机记录（OEE）"
