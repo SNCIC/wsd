@@ -979,6 +979,10 @@ class StockPicking(models.Model):
             self._kingdee_ensure_delivery_notice()
         return super()._kingdee_push_one()
 
+    def _kingdee_is_cancelled(self):
+        """A cancelled transfer is never pushed (its copy is voided instead)."""
+        return self.state == "cancel"
+
     def button_validate(self):
         """Push the transfer to Kingdee once it is done."""
         result = super().button_validate()
