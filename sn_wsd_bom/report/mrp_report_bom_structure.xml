@@ -47,12 +47,26 @@
 
         <xpath expr="//td[@name='td_mrp_bom_f']" position="after">
             <td t-if="data['has_specifications']"/>
-            <td class="text-end"/>
-            <td class="text-end"/>
         </xpath>
 
         <xpath expr="//td[@name='td_mrp_bom_byproducts_f']" position="after">
             <td t-if="data['has_specifications']"/>
+        </xpath>
+
+        <!-- The unit cost rows are not component lines either: their fraction
+             cells are inserted right before their quantity cell, like the
+             product row and the component lines, so that the cells added
+             after the product cell by the other modules stay grouped in the
+             same order as the header. The quantity cell of a unit cost row is
+             the only cell without any attribute. -->
+        <xpath expr="//tr[td[@name='td_mrp_bom_f']]/td[not(@*)]" position="before">
+            <td class="text-end"/>
+            <td class="text-end"/>
+            <td class="text-end"/>
+        </xpath>
+
+        <xpath expr="//tr[td[@name='td_mrp_bom_byproducts_f']]/td[not(@*)]" position="before">
+            <td class="text-end"/>
             <td class="text-end"/>
             <td class="text-end"/>
         </xpath>
