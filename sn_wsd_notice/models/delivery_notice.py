@@ -300,6 +300,27 @@ class SnDeliveryNoticeLine(models.Model):
         help='Quantity actually booked on the line once the notice is '
              'validated.',
     )
+    currency_id = fields.Many2one(
+        comodel_name='res.currency',
+        string='Currency',
+        compute='_compute_currency_id',
+        store=True,
+        help='Currency of the order line, the one the amounts are read in.',
+    )
+    price_unit = fields.Monetary(
+        string='Tax Included Price',
+        currency_field='currency_id',
+        compute='_compute_price_data',
+        store=True,
+        help='Unit price of the order line, tax included.',
+    )
+    price_total = fields.Monetary(
+        string='Tax Included Amount',
+        currency_field='currency_id',
+        compute='_compute_price_data',
+        store=True,
+        help='Tax included amount of the quantity the notice delivers.',
+    )
     note = fields.Char(string='Remark')
 
     _move_uniq = models.Constraint(
@@ -312,6 +333,45 @@ class SnDeliveryNoticeLine(models.Model):
         for line in self:
             move = line.sudo().move_id
             line.done_quantity = move.quantity if move else 0.0
+
+    def _sn_get_sale_line(self):
+        """Order line the price and the currency of the line are read on."""
+        self.ensure_one()
+        return self.sale_line_id or self.move_id.sale_line_id
+
+    @api.depends('sale_line_id.order_id.currency_id',
+                 'move_id.sale_line_id.order_id.currency_id',
+                 'notice_id.company_id.currency_id')
+    def _compute_currency_id(self):
+        """Currency of the order line, or the company one without order."""
+        for line in self:
+            sale_line = line._sn_get_sale_line()
+            line.currency_id = (sale_line.order_id.currency_id
+                                or line.notice_id.company_id.currency_id
+                                or line.env.company.currency_id)
+
+    @api.depends('sale_line_id.price_total',
+                 'sale_line_id.product_uom_qty',
+                 'move_id.sale_line_id.price_total',
+                 'move_id.sale_line_id.product_uom_qty',
+                 'quantity')
+    def _compute_price_data(self):
+        """Tax included unit price and amount of the delivered quantity.
+
+        The amount is read on the tax included total of the order line rather
+        than on its unit price: the prices of this database are entered tax
+        included for some taxes only, so the unit price alone does not carry
+        the tax.
+        """
+        for line in self:
+            sale_line = line._sn_get_sale_line()
+            ordered = sale_line.product_uom_qty if sale_line else 0.0
+            if not ordered:
+                line.price_unit = 0.0
+                line.price_total = 0.0
+                continue
+            line.price_unit = sale_line.price_total / ordered
+            line.price_total = line.price_unit * line.quantity
 
     def action_open_notice(self):
         """Open the notice of the line.

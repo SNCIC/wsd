@@ -36,6 +36,9 @@
                 <field name="product_uom_qty" string="Ordered"/>
                 <field name="quantity" string="Deliver Now" sum="Total"/>
                 <field name="done_quantity" string="Delivered" sum="Total"/>
+                <field name="price_unit" optional="show"/>
+                <field name="price_total" sum="Total" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
                 <field name="note"/>
                 <field name="sale_line_id" optional="hide"/>
                 <field name="company_id" groups="base.group_multi_company"

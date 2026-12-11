@@ -1146,6 +1146,21 @@ msgid ""
 msgstr "计划移动的产品数量。减少该数量不会生成欠单。在已预留的移动上修改该数量会影响产品预留，请谨慎操作。"
 
 #. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__currency_id
+msgid "Currency"
+msgstr "币种"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__price_total
+msgid "Tax Included Amount"
+msgstr "含税金额"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__price_unit
+msgid "Tax Included Price"
+msgstr "含税单价"
+
+#. module: sn_wsd_notice
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_sale_detail_list_notice_buttons
 msgid "To Deliver"
 msgstr "待发货"
@@ -1178,6 +1193,7 @@ msgstr "待验证"
 
 #. module: sn_wsd_notice
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_detail_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_detail_list
 msgid "Total"
 msgstr "合计"
