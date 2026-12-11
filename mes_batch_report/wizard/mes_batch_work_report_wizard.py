@@ -1,0 +1,511 @@
+# Part of Odoo. See LICENSE file for full copyright and licensing details.
+
+from odoo import Command, _, api, fields, models
+from odoo.exceptions import UserError
+
+from odoo.addons.mes_team.models.mes_team import (
+    WEIGHT_TOLERANCE,
+    WEIGHT_TOTAL,
+    equal_split_weights,
+)
+
+ALLOCATION_MODES = [
+    ('equal', 'Equal Split by Headcount'),
+    ('weight', 'Proportional by Member Weight'),
+    ('hours', 'Proportional by Worked Hours'),
+]
+
+SHIFTS = [
+    ('day', 'Day Shift'),
+    ('night', 'Night Shift'),
+    ('mid', 'Mid Shift'),
+]
+
+
+class MesBatchWorkReportWizard(models.TransientModel):
+    _name = 'mes.batch.work.report.wizard'
+    _description = 'MES Batch Work Report Wizard'
+
+    mo_ids = fields.Many2many(
+        'mrp.production',
+        string='Manufacturing Orders',
+        required=True,
+        domain="[('state', 'in', ['confirmed', 'progress', 'to_close']), ('mes_route_id', '!=', False)]",
+    )
+    company_id = fields.Many2one(
+        'res.company',
+        default=lambda self: self.env.company,
+        required=True,
+    )
+    route_id = fields.Many2one('mes.route', string='MES Route', readonly=True)
+    team_id = fields.Many2one(
+        'mes.team',
+        string='Default Team (applies to all lines)',
+        domain="[('company_id', 'in', [company_id, False])]",
+        help='Batch default: picking a team fills the team, allocation mode and '
+             'shift of every order line, and rebuilds the employee allocation. '
+             'Each line can still be changed afterwards.',
+    )
+    allocation_mode = fields.Selection(
+        ALLOCATION_MODES,
+        string='Allocation Mode',
+        default='weight',
+        required=True,
+    )
+    shift = fields.Selection(
+        SHIFTS,
+        string='Shift',
+        default='day',
+        required=True,
+    )
+    report_type = fields.Selection(
+        [
+            ('normal', 'Normal Production'),
+            ('rework', 'Rework / Secondary Report'),
+        ],
+        string='Report Type',
+        default='normal',
+        required=True,
+    )
+    start_time = fields.Datetime(string='Start Time', default=fields.Datetime.now, required=True)
+    end_time = fields.Datetime(string='End Time', default=fields.Datetime.now)
+    line_ids = fields.One2many(
+        'mes.batch.work.report.line',
+        'wizard_id',
+        string='Orders',
+    )
+    employee_line_ids = fields.One2many(
+        'mes.batch.work.report.employee',
+        'wizard_id',
+        string='Employees',
+    )
+
+    # ------------------------------------------------------------------
+    # Helpers
+    # ------------------------------------------------------------------
+    @api.model
+    def _mes_open_wizard_action(self):
+        """Menu entry: create an empty wizard and open it as a full page."""
+        wizard = self.create({})
+        return {
+            'name': _('批量报工'),
+            'type': 'ir.actions.act_window',
+            'res_model': self._name,
+            'res_id': wizard.id,
+            'view_mode': 'form',
+            'target': 'current',
+        }
+
+    def _mes_batch_nodes(self, route):
+        """All batch-quantity operations of the route, in process order."""
+        nodes = route.node_ids.filtered(lambda node: node.track_mode == 'batch_report')
+        return nodes.sorted(lambda node: (node.sequence, node.id))
+
+    def _mes_validate_mos(self, mos):
+        if not mos:
+            raise UserError(_('Please select at least one manufacturing order.'))
+        invalid = mos.filtered(
+            lambda mo: mo.state not in ('confirmed', 'progress', 'to_close') or not mo.mes_route_id
+        )
+        if invalid:
+            raise UserError(_(
+                'Batch work report is only available on confirmed or in-progress '
+                'orders with an MES route: %s',
+                ', '.join(invalid.mapped('name')[:5]),
+            ))
+        if len(mos.company_id) > 1:
+            raise UserError(_('Selected manufacturing orders must belong to the same company.'))
+        routes = mos.mapped('mes_route_id')
+        if len(routes) > 1:
+            raise UserError(_('Selected manufacturing orders must use the same MES route.'))
+        return routes
+
+    def _mes_line_vals(self, mo, node):
+        reported = self.env['mes.work.report']._get_mo_reported_qty(mo, node)
+        remaining = max(0.0, mo.product_qty - reported)
+        return {
+            'mo_id': mo.id,
+            'node_id': node.id,
+            'workcenter_id': node.workcenter_ids[:1].id,
+            'qty_good': remaining,
+            'team_id': self.team_id.id if self.team_id else False,
+            'allocation_mode': self.allocation_mode,
+            'shift': self.shift,
+        }
+
+    def _mes_origin_mos(self):
+        """Database records behind the order selection.
+
+        The x2many values of a ``new()`` wizard are in-memory copies whose
+        ``state`` falls back to the field default (draft); validating or
+        building lines from them wrongly rejects confirmed orders.
+        """
+        return self.mo_ids._origin
+
+    def _mes_apply_team_to_lines(self):
+        for line in self.line_ids:
+            line.team_id = self.team_id
+            line.allocation_mode = self.allocation_mode
+            line.shift = self.shift
+
+    def _mes_rebuild_employees(self, lines=None):
+        """Rebuild the employee allocation of ``lines`` from their team.
+
+        A line without team (or whose team has no on-duty member) simply gets
+        no employee row: the report is then created without operator lines.
+        """
+        lines = self.line_ids if lines is None else lines
+        if not lines:
+            return
+        existing = self.employee_line_ids.filtered(lambda row: row.line_id in lines)
+        if existing:
+            existing.unlink()
+        vals_list = []
+        today = fields.Date.context_today(self, self.start_time)
+        rework = self.report_type == 'rework'
+        for line in lines:
+            members = line.team_id.member_ids.filtered('active')
+            if not members:
+                continue
+            rate = (
+                self.env['mes.node.rate'].sudo()._rate_for(line.node_id, today)
+                if line.node_id else self.env['mes.node.rate']
+            )
+            price = 0.0 if rework else (
+                rate.price if rate else (line.node_id.piece_unit_price or 0.0)
+            )
+            for member in members:
+                vals_list.append({
+                    'wizard_id': self.id,
+                    'line_id': line.id,
+                    'employee_id': member.employee_id.id,
+                    'weight': member.weight,
+                    'weight_fixed': member.weight_fixed,
+                    'work_hours': 0.0,
+                    'wage_type': 'piece',
+                    'piece_unit_price': price,
+                    'piece_rate_factor': 0.0 if rework else 1.0,
+                    'node_rate_id': rate.id if rate else False,
+                })
+        if vals_list:
+            self.env['mes.batch.work.report.employee'].create(vals_list)
+
+    def _mes_check_employee_weights(self, lines):
+        for line in lines:
+            rows = self.employee_line_ids.filtered(lambda row: row.line_id == line)
+            if not rows:
+                continue
+            total = sum(rows.mapped('weight'))
+            if abs(total - WEIGHT_TOTAL) > WEIGHT_TOLERANCE:
+                raise UserError(_(
+                    'The operator weights of %(mo)s / %(node)s must add up to '
+                    '100%% (current total: %(total)s).',
+                    mo=line.mo_id.display_name,
+                    node=line.node_id.display_name,
+                    total=f'{total:.2f}',
+                ))
+
+    # ------------------------------------------------------------------
+    # Onchanges
+    # ------------------------------------------------------------------
+    @api.onchange('mo_ids')
+    def _onchange_mo_ids(self):
+        self.line_ids = [Command.clear()]
+        self.employee_line_ids = [Command.clear()]
+        self.route_id = False
+        if not self.mo_ids:
+            return
+        mos = self._mes_origin_mos()
+        route = self._mes_validate_mos(mos)
+        nodes = self._mes_batch_nodes(route)
+        if not nodes:
+            raise UserError(_(
+                'Route %s has no batch report operation to report.', route.display_name
+            ))
+        self.route_id = route
+        if not self.team_id:
+            first_wc = nodes[:1].workcenter_ids[:1]
+            if first_wc:
+                self.team_id = first_wc.current_team_id
+        if self.team_id:
+            self.shift = self.team_id.shift
+            self.allocation_mode = self.team_id.default_allocation_mode
+        self.line_ids = [
+            Command.create(self._mes_line_vals(mo, node))
+            for mo in mos
+            for node in nodes
+        ]
+        self._mes_rebuild_employees()
+
+    @api.onchange('team_id')
+    def _onchange_team_id(self):
+        if self.team_id:
+            self.shift = self.team_id.shift
+            self.allocation_mode = self.team_id.default_allocation_mode
+        self._mes_apply_team_to_lines()
+        self._mes_rebuild_employees()
+
+    # ------------------------------------------------------------------
+    # Employee allocation buttons
+    # ------------------------------------------------------------------
+    def action_reset_employees(self):
+        self.ensure_one()
+        self._mes_rebuild_employees()
+        return True
+
+    def action_equal_split_employees(self):
+        self.ensure_one()
+        for line in self.line_ids:
+            rows = self.employee_line_ids.filtered(lambda row: row.line_id == line)
+            if not rows:
+                continue
+            for row, share in zip(rows, equal_split_weights(WEIGHT_TOTAL, len(rows))):
+                row.weight = share
+                row.weight_fixed = False
+        return True
+
+    def action_cancel(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'res_model': 'mrp.production',
+            'view_mode': 'list,form',
+            'target': 'current',
+        }
+
+    # ------------------------------------------------------------------
+    # Submit
+    # ------------------------------------------------------------------
+    def action_submit(self):
+        self.ensure_one()
+        route = self._mes_validate_mos(self._mes_origin_mos())
+        if not self.route_id:
+            self.route_id = route
+        lines = self.line_ids.filtered(
+            lambda line: line.qty_good + line.qty_ng + line.qty_scrap > 0
+        )
+        if not lines:
+            raise UserError(_('Please enter at least one quantity before submitting.'))
+        missing = lines.filtered(lambda line: not line.node_id or not line.workcenter_id)
+        if missing:
+            raise UserError(_(
+                'Please set a process node and a work center on every reported line: %s',
+                ', '.join(
+                    f'{line.mo_id.display_name} / {line.node_id.display_name or "-"}'
+                    for line in missing[:5]
+                ),
+            ))
+        self._mes_check_employee_weights(lines)
+        reports = self.env['mes.work.report']
+        with self.env.cr.savepoint():
+            for line in lines:
+                report = self.env['mes.work.report'].create({
+                    'mo_id': line.mo_id.id,
+                    'node_id': line.node_id.id,
+                    'workcenter_id': line.workcenter_id.id,
+                    'team_id': line.team_id.id if line.team_id else False,
+                    'allocation_mode': line.allocation_mode,
+                    'shift': line.shift,
+                    'report_type': self.report_type,
+                    'start_time': self.start_time,
+                    'end_time': self.end_time,
+                    'qty_good': line.qty_good,
+                    'qty_ng': line.qty_ng,
+                    'qty_scrap': line.qty_scrap,
+                })
+                rows = self.employee_line_ids.filtered(lambda row: row.line_id == line)
+                if rows:
+                    rate = report._piece_rate()
+                    rework = report.report_type == 'rework'
+                    self.env['mes.work.report.line'].create([{
+                        'report_id': report.id,
+                        'employee_id': row.employee_id.id,
+                        'wage_type': row.wage_type,
+                        'weight': row.weight,
+                        'weight_fixed': row.weight_fixed,
+                        'work_hours': row.work_hours,
+                        'piece_rate_factor': 0.0 if rework else row.piece_rate_factor,
+                        'piece_unit_price': 0.0 if rework else row.piece_unit_price,
+                        'node_rate_id': rate.id if rate else False,
+                    } for row in rows])
+                reports |= report
+            action = reports.with_context(mes_auto_receipt=True).action_confirm()
+        if action:
+            return action
+        return {
+            'name': _('Work Reports'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'mes.work.report',
+            'domain': [('id', 'in', reports.ids)],
+            'view_mode': 'list,form',
+            'target': 'current',
+        }
+
+
+class MesBatchWorkReportLine(models.TransientModel):
+    _name = 'mes.batch.work.report.line'
+    _description = 'MES Batch Work Report Order Line'
+    _order = 'id'
+
+    wizard_id = fields.Many2one(
+        'mes.batch.work.report.wizard',
+        required=True,
+        ondelete='cascade',
+        index=True,
+    )
+    mo_id = fields.Many2one('mrp.production', string='Manufacturing Order', required=True)
+    node_id = fields.Many2one(
+        'mes.route.node',
+        string='Process Node',
+        required=True,
+        domain="[('route_id', '=', wizard_id.route_id)]",
+    )
+    workcenter_id = fields.Many2one('mrp.workcenter', string='Work Center', required=True)
+    product_id = fields.Many2one(related='mo_id.product_id', string='Product', readonly=True)
+    plan_qty = fields.Float(string='Planned Qty', related='mo_id.product_qty', readonly=True)
+    reported_qty = fields.Float(string='Reported Qty', compute='_compute_reported_qty')
+    remaining_qty = fields.Float(string='Remaining Qty', compute='_compute_reported_qty')
+    qty_good = fields.Float(string='Good Qty', default=0.0)
+    qty_ng = fields.Float(string='NG Qty', default=0.0)
+    qty_scrap = fields.Float(string='Scrap Qty', default=0.0)
+    team_id = fields.Many2one('mes.team', string='Team')
+    allocation_mode = fields.Selection(ALLOCATION_MODES, string='Allocation Mode', default='weight')
+    shift = fields.Selection(SHIFTS, string='Shift', default='day')
+    is_terminal = fields.Boolean(string='Counts as Finished Goods', compute='_compute_is_terminal')
+    employee_line_ids = fields.One2many(
+        'mes.batch.work.report.employee',
+        'line_id',
+        string='Employee Allocation',
+    )
+    employee_summary = fields.Char(string='Employees', compute='_compute_employee_summary')
+
+    @api.depends('mo_id', 'node_id')
+    def _compute_reported_qty(self):
+        for line in self:
+            if not line.mo_id:
+                line.reported_qty = 0.0
+                line.remaining_qty = 0.0
+                continue
+            if not line.node_id:
+                line.reported_qty = 0.0
+                line.remaining_qty = line.mo_id.product_qty
+                continue
+            reported = self.env['mes.work.report']._get_mo_reported_qty(
+                line.mo_id, line.node_id
+            )
+            line.reported_qty = reported
+            line.remaining_qty = max(0.0, line.mo_id.product_qty - reported)
+
+    @api.depends('node_id', 'wizard_id.route_id')
+    def _compute_is_terminal(self):
+        for line in self:
+            route = line.wizard_id.route_id or line.node_id.route_id
+            if not line.node_id or not route:
+                line.is_terminal = False
+                continue
+            terminal_nodes = route._get_terminal_nodes().filtered(
+                lambda node: node.track_mode == 'batch_report'
+            )
+            line.is_terminal = line.node_id in terminal_nodes
+
+    @api.depends('employee_line_ids.employee_id', 'employee_line_ids.weight')
+    def _compute_employee_summary(self):
+        for line in self:
+            line.employee_summary = ', '.join(
+                f'{row.employee_id.name} {row.weight:g}%'
+                for row in line.employee_line_ids
+                if row.employee_id
+            )
+
+    @api.depends('mo_id', 'node_id')
+    def _compute_display_name(self):
+        for line in self:
+            line.display_name = ' / '.join(
+                part for part in (
+                    line.mo_id.display_name,
+                    line.node_id.display_name,
+                ) if part
+            )
+
+    @api.onchange('team_id')
+    def _onchange_team_id(self):
+        if self.team_id:
+            self.allocation_mode = self.team_id.default_allocation_mode
+            self.shift = self.team_id.shift
+        self.wizard_id._mes_rebuild_employees(lines=self)
+        # Force the summary to be computed so the onchange result carries it.
+        _summary = self.employee_summary
+        return {'value': {'employee_summary': _summary}}
+
+
+class MesBatchWorkReportEmployee(models.TransientModel):
+    _name = 'mes.batch.work.report.employee'
+    _description = 'MES Batch Work Report Employee'
+    _order = 'line_id, id'
+
+    wizard_id = fields.Many2one(
+        'mes.batch.work.report.wizard',
+        required=True,
+        ondelete='cascade',
+        index=True,
+    )
+    line_id = fields.Many2one(
+        'mes.batch.work.report.line',
+        required=True,
+        ondelete='cascade',
+        index=True,
+    )
+    mo_id = fields.Many2one(related='line_id.mo_id', string='Manufacturing Order', readonly=True)
+    node_id = fields.Many2one(related='line_id.node_id', string='Process Node', readonly=True)
+    employee_id = fields.Many2one('hr.employee', string='Employee', required=True)
+    weight = fields.Float(string='Weight (%)', digits=(16, 2), default=0.0)
+    weight_fixed = fields.Boolean(string='Fixed Weight', default=False)
+    work_hours = fields.Float(string='Work Hours', default=0.0)
+    wage_type = fields.Selection(
+        [
+            ('piece', 'Piece Rate'),
+            ('hourly', 'Hourly'),
+        ],
+        string='Wage Type',
+        default='piece',
+        required=True,
+    )
+    piece_unit_price = fields.Float(
+        string='Unit Price',
+        digits='Product Price',
+        default=0.0,
+    )
+    piece_rate_factor = fields.Float(string='Piece Rate Factor', default=1.0)
+    node_rate_id = fields.Many2one(
+        'mes.node.rate',
+        string='Piece Rate Version',
+        readonly=True,
+        ondelete='set null',
+    )
+    piece_amount = fields.Float(
+        string='Piece Amount',
+        digits='Product Price',
+        compute='_compute_piece_amount',
+    )
+
+    @api.depends('line_id.qty_good', 'weight', 'piece_unit_price')
+    def _compute_piece_amount(self):
+        for row in self:
+            row.piece_amount = round(
+                row.line_id.qty_good * (row.weight / 100.0) * row.piece_unit_price,
+                2,
+            )
+
+    @api.onchange('weight')
+    def _onchange_weight(self):
+        """Lock the edited weight and share the remainder evenly, like a team."""
+        if not self.weight:
+            return
+        self.weight_fixed = True
+        siblings = self.line_id.employee_line_ids
+        fixed = siblings.filtered('weight_fixed')
+        unfixed = siblings - fixed
+        if not unfixed:
+            return
+        remaining = round(WEIGHT_TOTAL - sum(fixed.mapped('weight')), 2)
+        for row, share in zip(unfixed, equal_split_weights(remaining, len(unfixed))):
+            row.weight = share

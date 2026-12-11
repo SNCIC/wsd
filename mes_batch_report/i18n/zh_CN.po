@@ -1,0 +1,483 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* mes_batch_report
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 01:38+0000\n"
+"PO-Revision-Date: 2026-12-11 01:38+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: mes_batch_report
+#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
+msgid "<span class=\"text-muted ms-2\">每行权重合计必须 = 100.00%</span>"
+msgstr "<span class=\"text-muted ms-2\">每行权重合计必须 = 100.00%</span>"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__allocation_mode
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_wizard__allocation_mode
+msgid "Allocation Mode"
+msgstr "分摊方式"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,help:mes_batch_report.field_mes_batch_work_report_wizard__team_id
+msgid ""
+"Batch default: picking a team fills the team, allocation mode and shift of "
+"every order line, and rebuilds the employee allocation. Each line can still "
+"be changed afterwards."
+msgstr "批量默认值：选择班组后会填充每一行的班组、分摊方式和班次，并重建员工分配；之后仍可逐行修改。"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/models/mrp_production.py:0
+#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
+msgid ""
+"Batch work report is only available on confirmed or in-progress orders with "
+"an MES route: %s"
+msgstr "批量报工仅适用于已确认或进行中、且已配置 MES 工艺路线的制造订单：%s"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_wizard__company_id
+msgid "Company"
+msgstr "公司"
+
+#. module: mes_batch_report
+#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_work_report_view_list_auto_receipt
+msgid "Confirm & Receipt"
+msgstr "确认并入库"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__is_terminal
+msgid "Counts as Finished Goods"
+msgstr "计入完工"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_employee__create_uid
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__create_uid
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_wizard__create_uid
+msgid "Created by"
+msgstr "创建人"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_employee__create_date
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__create_date
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_wizard__create_date
+msgid "Created on"
+msgstr "创建时间"
+
+#. module: mes_batch_report
+#: model:ir.model.fields.selection,name:mes_batch_report.selection__mes_batch_work_report_line__shift__day
+#: model:ir.model.fields.selection,name:mes_batch_report.selection__mes_batch_work_report_wizard__shift__day
+msgid "Day Shift"
+msgstr "白班"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_wizard__team_id
+msgid "Default Team (applies to all lines)"
+msgstr "默认班组（应用到所有行）"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_employee__display_name
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__display_name
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_wizard__display_name
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_work_report__display_name
+#: model:ir.model.fields,field_description:mes_batch_report.field_mrp_production__display_name
+#: model:ir.model.fields,field_description:mes_batch_report.field_stock_picking__display_name
+msgid "Display Name"
+msgstr "显示名称"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_employee__employee_id
+msgid "Employee"
+msgstr "员工"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__employee_line_ids
+msgid "Employee Allocation"
+msgstr "员工分配"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__employee_summary
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_wizard__employee_line_ids
+msgid "Employees"
+msgstr "员工"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_wizard__end_time
+msgid "End Time"
+msgstr "结束时间"
+
+#. module: mes_batch_report
+#: model:ir.model.fields.selection,name:mes_batch_report.selection__mes_batch_work_report_line__allocation_mode__equal
+#: model:ir.model.fields.selection,name:mes_batch_report.selection__mes_batch_work_report_wizard__allocation_mode__equal
+msgid "Equal Split by Headcount"
+msgstr "按人数均分"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/models/mes_work_report.py:0
+msgid "Finished Goods Receipt"
+msgstr "成品入库单"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/models/mes_work_report.py:0
+msgid "Finished Goods Receipts"
+msgstr "成品入库单"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_employee__weight_fixed
+msgid "Fixed Weight"
+msgstr "固定权重"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__qty_good
+msgid "Good Qty"
+msgstr "良品数量"
+
+#. module: mes_batch_report
+#: model:ir.model.fields.selection,name:mes_batch_report.selection__mes_batch_work_report_employee__wage_type__hourly
+msgid "Hourly"
+msgstr "计时"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_employee__id
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__id
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_wizard__id
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_work_report__id
+#: model:ir.model.fields,field_description:mes_batch_report.field_mrp_production__id
+#: model:ir.model.fields,field_description:mes_batch_report.field_stock_picking__id
+msgid "ID"
+msgstr "ID"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_employee__write_uid
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__write_uid
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_wizard__write_uid
+msgid "Last Updated by"
+msgstr "最后更新者"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_employee__write_date
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__write_date
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_wizard__write_date
+msgid "Last Updated on"
+msgstr "最后更新时间"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_employee__line_id
+msgid "Line"
+msgstr "行"
+
+#. module: mes_batch_report
+#: model:ir.model,name:mes_batch_report.model_mes_batch_work_report_employee
+msgid "MES Batch Work Report Employee"
+msgstr "MES 批量报工员工"
+
+#. module: mes_batch_report
+#: model:ir.model,name:mes_batch_report.model_mes_batch_work_report_line
+msgid "MES Batch Work Report Order Line"
+msgstr "MES 批量报工订单行"
+
+#. module: mes_batch_report
+#: model:ir.model,name:mes_batch_report.model_mes_batch_work_report_wizard
+msgid "MES Batch Work Report Wizard"
+msgstr "MES 批量报工向导"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_wizard__route_id
+msgid "MES Route"
+msgstr "MES 工艺路线"
+
+#. module: mes_batch_report
+#: model:ir.model,name:mes_batch_report.model_mes_work_report
+msgid "MES Shopfloor Work Report (Normal / Rework)"
+msgstr "MES 车间报工单（正常 / 返工）"
+
+#. module: mes_batch_report
+#: model:ir.model,name:mes_batch_report.model_mrp_production
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_employee__mo_id
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__mo_id
+msgid "Manufacturing Order"
+msgstr "制造订单"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_wizard__mo_ids
+msgid "Manufacturing Orders"
+msgstr "制造订单"
+
+#. module: mes_batch_report
+#: model:ir.model.fields.selection,name:mes_batch_report.selection__mes_batch_work_report_line__shift__mid
+#: model:ir.model.fields.selection,name:mes_batch_report.selection__mes_batch_work_report_wizard__shift__mid
+msgid "Mid Shift"
+msgstr "中班"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__qty_ng
+msgid "NG Qty"
+msgstr "不良数量"
+
+#. module: mes_batch_report
+#: model:ir.model.fields.selection,name:mes_batch_report.selection__mes_batch_work_report_line__shift__night
+#: model:ir.model.fields.selection,name:mes_batch_report.selection__mes_batch_work_report_wizard__shift__night
+msgid "Night Shift"
+msgstr "夜班"
+
+#. module: mes_batch_report
+#: model:ir.model.fields.selection,name:mes_batch_report.selection__mes_batch_work_report_wizard__report_type__normal
+msgid "Normal Production"
+msgstr "正常生产"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_wizard__line_ids
+msgid "Orders"
+msgstr "订单明细"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_employee__piece_amount
+msgid "Piece Amount"
+msgstr "计件金额"
+
+#. module: mes_batch_report
+#: model:ir.model.fields.selection,name:mes_batch_report.selection__mes_batch_work_report_employee__wage_type__piece
+msgid "Piece Rate"
+msgstr "计件"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_employee__piece_rate_factor
+msgid "Piece Rate Factor"
+msgstr "计件系数"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_employee__node_rate_id
+msgid "Piece Rate Version"
+msgstr "计件费率版本"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__plan_qty
+msgid "Planned Qty"
+msgstr "计划数量"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
+msgid "Please enter at least one quantity before submitting."
+msgstr "提交前请至少填写一行数量。"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/models/mrp_production.py:0
+#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
+msgid "Please select at least one manufacturing order."
+msgstr "请至少选择一个制造订单。"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
+msgid "Please set a process node and a work center on every reported line: %s"
+msgstr "请为每条报工行设置工序节点和工作中心：%s"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_employee__node_id
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__node_id
+msgid "Process Node"
+msgstr "工序节点"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__product_id
+msgid "Product"
+msgstr "产品"
+
+#. module: mes_batch_report
+#: model:ir.model.fields.selection,name:mes_batch_report.selection__mes_batch_work_report_line__allocation_mode__weight
+#: model:ir.model.fields.selection,name:mes_batch_report.selection__mes_batch_work_report_wizard__allocation_mode__weight
+msgid "Proportional by Member Weight"
+msgstr "按成员权重比例分摊"
+
+#. module: mes_batch_report
+#: model:ir.model.fields.selection,name:mes_batch_report.selection__mes_batch_work_report_line__allocation_mode__hours
+#: model:ir.model.fields.selection,name:mes_batch_report.selection__mes_batch_work_report_wizard__allocation_mode__hours
+msgid "Proportional by Worked Hours"
+msgstr "按实际出勤工时分摊"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__remaining_qty
+msgid "Remaining Qty"
+msgstr "剩余可报数量"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_wizard__report_type
+msgid "Report Type"
+msgstr "报工类型"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__reported_qty
+msgid "Reported Qty"
+msgstr "已报数量"
+
+#. module: mes_batch_report
+#: model:ir.model.fields.selection,name:mes_batch_report.selection__mes_batch_work_report_wizard__report_type__rework
+msgid "Rework / Secondary Report"
+msgstr "返工 / 二次报工"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
+msgid "Route %s has no batch report operation to report."
+msgstr "路线 %s 没有可批量报工的工序。"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__qty_scrap
+msgid "Scrap Qty"
+msgstr "报废数量"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/models/mrp_production.py:0
+#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
+msgid "Selected manufacturing orders must belong to the same company."
+msgstr "所选制造订单必须属于同一公司。"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/models/mrp_production.py:0
+#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
+msgid "Selected manufacturing orders must use the same MES route."
+msgstr "所选制造订单必须使用同一 MES 工艺路线。"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__shift
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_wizard__shift
+msgid "Shift"
+msgstr "班次"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_wizard__start_time
+msgid "Start Time"
+msgstr "开始时间"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__team_id
+msgid "Team"
+msgstr "班组"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
+msgid ""
+"The operator weights of %(mo)s / %(node)s must add up to 100%% (current "
+"total: %(total)s)."
+msgstr "%(mo)s / %(node)s 的员工权重合计必须为 100%%（当前：%(total)s）。"
+
+#. module: mes_batch_report
+#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
+msgid "Total"
+msgstr "合计"
+
+#. module: mes_batch_report
+#: model:ir.model,name:mes_batch_report.model_stock_picking
+msgid "Transfer"
+msgstr "调拨单"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_employee__piece_unit_price
+msgid "Unit Price"
+msgstr "单价"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_employee__wage_type
+msgid "Wage Type"
+msgstr "工资类型"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_employee__weight
+msgid "Weight (%)"
+msgstr "权重 (%)"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_employee__wizard_id
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__wizard_id
+msgid "Wizard"
+msgstr "向导"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__workcenter_id
+msgid "Work Center"
+msgstr "工作中心"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_employee__work_hours
+msgid "Work Hours"
+msgstr "工时"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
+msgid "Work Reports"
+msgstr "报工单"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/models/mes_work_report.py:0
+#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
+msgid "id"
+msgstr "id"
+
+#. module: mes_batch_report
+#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
+msgid "取消"
+msgstr "取消"
+
+#. module: mes_batch_report
+#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
+msgid "员工分配"
+msgstr "员工分配"
+
+#. module: mes_batch_report
+#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
+msgid "已按路线带出全部批量报工工序；只有末道工序计入完工并生成入库单。"
+msgstr "已按路线带出全部批量报工工序；只有末道工序计入完工并生成入库单。"
+
+#. module: mes_batch_report
+#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
+msgid "平均分配"
+msgstr "平均分配"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/models/mrp_production.py:0
+#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
+#: model:ir.actions.server,name:mes_batch_report.mes_batch_work_report_wizard_server_action
+#: model:ir.ui.menu,name:mes_batch_report.mes_batch_report_menu
+#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:mes_batch_report.mrp_production_view_list_batch_work_report
+msgid "批量报工"
+msgstr "批量报工"
+
+#. module: mes_batch_report
+#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
+msgid "按班组重置"
+msgstr "按班组重置"
+
+#. module: mes_batch_report
+#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
+msgid "提交"
+msgstr "提交"
+
+#. module: mes_batch_report
+#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
+msgid "订单 / 工序"
+msgstr "订单 / 工序"
+
+#. module: mes_batch_report
+#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
+msgid "订单工序"
+msgstr "订单工序"
