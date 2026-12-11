@@ -62,6 +62,11 @@ class TestNoticeFlow(TransactionCase):
         order_b = self._create_order([(self.product_b, 5.0)])
         sale_lines = order_a.order_line | order_b.order_line
         self.assertEqual(len(sale_lines), 2)
+        # Nothing reached the warehouse yet: the two lines wait on the filter.
+        self.assertEqual(order_a.order_line.sn_notice_qty, 0.0)
+        self.assertEqual(order_b.order_line.sn_notice_qty, 0.0)
+        self.assertTrue(order_a.order_line.sn_notice_pending)
+        self.assertTrue(order_b.order_line.sn_notice_pending)
 
         action = sale_lines.action_sn_create_delivery_notice()
         wizard_model = self.env['sn.delivery.notice.wizard'].with_context(
@@ -82,6 +87,12 @@ class TestNoticeFlow(TransactionCase):
         notice.action_confirm()
         self.assertEqual(notice.state, 'confirmed')
         self.assertEqual(len(notice.activity_ids), 1)
+        # The notice is sent: the quantities are read on the order lines and
+        # the lines leave the pending filter.
+        self.assertEqual(order_a.order_line.sn_notice_qty, 10.0)
+        self.assertEqual(order_b.order_line.sn_notice_qty, 5.0)
+        self.assertFalse(order_a.order_line.sn_notice_pending)
+        self.assertFalse(order_b.order_line.sn_notice_pending)
 
         # The keeper ships four of the ten materials of the first delivery.
         first_line = notice.line_ids.filtered(
@@ -103,6 +114,13 @@ class TestNoticeFlow(TransactionCase):
             lambda move: move.product_id == self.product_a)
         self.assertEqual(backorder_move.product_uom_qty, 6.0)
         self.assertEqual(order_a.order_line.qty_delivered, 4.0)
+
+        # Four of the ten were sent: the line is back on the pending filter
+        # with the six left on the backorder, the second line is fully sent.
+        self.assertEqual(order_a.order_line.sn_notice_qty, 4.0)
+        self.assertTrue(order_a.order_line.sn_notice_pending)
+        self.assertEqual(order_b.order_line.sn_notice_qty, 5.0)
+        self.assertFalse(order_b.order_line.sn_notice_pending)
 
         rows = notice._sn_get_prn_rows()
         self.assertEqual(len(rows), 2)

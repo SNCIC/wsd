@@ -617,6 +617,12 @@ msgid ""
 msgstr "通知单%(name)s所属仓库未配置内部调拨作业类型。"
 
 #. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sale_order_line__sn_notice_pending
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_sale_detail_search_notice_filter
+msgid "Not Sent to Warehouse"
+msgstr "未下发仓库"
+
+#. module: sn_wsd_notice
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__notice_id
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__notice_id
 msgid "Notice"
@@ -637,6 +643,13 @@ msgstr "通知单号"
 #: code:addons/sn_wsd_notice/models/notice_mixin.py:0
 msgid "Notice cancelled."
 msgstr "通知单已取消。"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_sale_order_line__sn_notice_qty
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_sale_detail_list_notice_buttons
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sale_order_form_line_noticed_qty
+msgid "Notified Qty"
+msgstr "通知数量"
 
 #. module: sn_wsd_notice
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__message_needaction_counter
@@ -814,6 +827,13 @@ msgstr "数量"
 #: model:ir.model.fields,help:sn_wsd_notice.field_sn_transfer_notice_line__done_quantity
 msgid "Quantity actually booked on the line once the notice is validated."
 msgstr "通知单验证后该明细实际过账的数量。"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sale_order_line__sn_notice_qty
+msgid ""
+"Quantity of the line carried by the delivery notices already sent to the "
+"warehouse (confirmed or validated notices)."
+msgstr "该明细已下发仓库（已确认或已验证的送货通知单）的数量。"
 
 #. module: sn_wsd_notice
 #: model:ir.model.fields,help:sn_wsd_notice.field_sn_delivery_notice_line__product_uom_qty
@@ -1030,6 +1050,13 @@ msgid ""
 "The following lines of the notice %(name)s have no quantity to transfer: "
 "%(lines)s"
 msgstr "通知单%(name)s的以下明细没有调拨数量：%(lines)s"
+
+#. module: sn_wsd_notice
+#: model:ir.model.fields,help:sn_wsd_notice.field_sale_order_line__sn_notice_pending
+msgid ""
+"The line still has a delivery to send to the warehouse: one of its delivery "
+"moves is not carried by a notice already sent."
+msgstr "该明细仍有待发货数量：其交货移动尚未包含在已下发仓库的送货通知单中。"
 
 #. module: sn_wsd_notice
 #. odoo-python

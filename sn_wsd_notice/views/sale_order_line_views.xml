@@ -44,6 +44,41 @@
                 <field name="qty_to_deliver" string="To Deliver"
                        optional="show"/>
             </xpath>
+            <xpath expr="//list/field[@name='qty_to_deliver']" position="after">
+                <field name="sn_notice_qty" string="Notified Qty"
+                       optional="show" sum="Total"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Quick filter of the order details: the lines not sent to the warehouse
+         yet, that is the lines carrying a delivery not covered by a delivery
+         notice already sent to the keeper. It is what the sales staff filters
+         before selecting the lines of the next notice. -->
+    <record id="view_sn_sale_detail_search_notice_filter" model="ir.ui.view">
+        <field name="name">sale.order.line.sale.detail.search.notice.filter</field>
+        <field name="model">sale.order.line</field>
+        <field name="inherit_id" ref="sn_wsd_sale.view_sn_sale_detail_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search/filter[@name='to_invoice']" position="after">
+                <filter name="sn_notice_pending" string="Not Sent to Warehouse"
+                        domain="[('sn_notice_pending', '=', True)]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Notified quantity on the order form: the sales staff reads how much of
+         a line already left for the warehouse without leaving the order. -->
+    <record id="view_sale_order_form_line_noticed_qty" model="ir.ui.view">
+        <field name="name">sale.order.form.line.noticed.qty</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="priority">94</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='order_line']//list/field[@name='qty_delivered']" position="after">
+                <field name="sn_notice_qty" string="Notified Qty"
+                       optional="hide"/>
+            </xpath>
         </field>
     </record>
 </odoo>
