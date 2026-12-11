@@ -862,8 +862,67 @@ class StockWarehouseOrderpoint(models.Model):
                     **{**product_context, 'location': store.id},
                 ).read(['virtual_available'])[0]['virtual_available']
             qty_to_order = max(self.product_min_qty, self.product_max_qty) - qty_forecast_with_visibility
-            qty_to_order = self._get_multiple_rounded_qty(qty_to_order)
+            qty_to_order = max(self._get_multiple_rounded_qty(qty_to_order), 0.0)
         return qty_to_order
+
+    def _quantity_in_progress(self):
+        """Planned supply, so a new calculation does not order it again."""
+        res = super()._quantity_in_progress()
+        if not self:
+            return res
+        stores_by_location = self._orderpoint_workshop_stores()
+        plans = self.env['sn.mrp.plan'].search([
+            ('company_id', 'in', self.company_id.ids),
+            ('state', 'in', ('draft', 'confirmed', 'partial')),
+        ])
+        productions = self.env['mrp.production'].search([
+            ('company_id', 'in', self.company_id.ids),
+            ('state', 'in', ('draft', 'confirmed', 'progress', 'to_close')),
+            ('origin', '=like', 'MRP%'),
+        ])
+        for orderpoint in self:
+            qty = orderpoint._sn_plan_supply_qty(
+                stores_by_location, plans, productions)
+            if not qty:
+                continue
+            qty = orderpoint.product_id.uom_id._compute_quantity(
+                qty, orderpoint.product_uom, round=False)
+            res[orderpoint.id] += qty
+        return res
+
+    def _sn_plan_supply_qty(self, stores_by_location, plans, productions):
+        """Supply already planned by plan orders and by the orders they released.
+
+        An open plan order and the manufacturing orders it released hold the
+        quantity of their material: the quantity to order of the rule drops so
+        the next calculation does not plan it again. A manufacturing order
+        whose finished move already lands in the planned scope is read from the
+        forecast and is left out here.
+        """
+        self.ensure_one()
+        qty = 0.0
+        for plan in plans:
+            if plan.product_id != self.product_id:
+                continue
+            if plan.location_id and plan.location_id != self.location_id:
+                continue
+            qty += plan.remaining_qty
+        stores = stores_by_location.get(
+            self.location_id.id, self.env['stock.location'])
+        for production in productions:
+            if production.product_id != self.product_id:
+                continue
+            if production.state == 'draft' and production.orderpoint_id == self:
+                # Already counted by the manufacturing replenishment.
+                continue
+            destination = production.move_finished_ids[:1].location_dest_id
+            if destination and self._sn_location_in_scope(
+                    destination, self.location_id, stores):
+                continue
+            qty += production.product_uom_id._compute_quantity(
+                production.product_qty - production.qty_produced,
+                self.product_id.uom_id, round=False)
+        return qty
 
     def _prepare_procurement_values(self, date=False):
         """Forward the sale references of the shortage to the generated documents.

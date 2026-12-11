@@ -157,8 +157,11 @@ class SnReplenishmentDemand(models.Model):
         Orderpoint = self.env['stock.warehouse.orderpoint'].sudo()
         # The replenishment report only creates the rules of the products that
         # must be reordered; build them first so the split covers the same
-        # shortages as the aggregated page.
-        Orderpoint._get_orderpoint_action()
+        # shortages as the aggregated page. The quantity to order is computed
+        # again: the plan orders and the manufacturing orders they released
+        # are supply that no stock move reports.
+        Orderpoint.with_context(
+            force_orderpoint_recompute=True)._get_orderpoint_action()
         Demands.search([]).unlink()
         today = fields.Date.context_today(self)
         orderpoints = Orderpoint.search([
