@@ -16,3 +16,4 @@ from . import test_mrp_production_supply_split
 from . import test_mrp_production_pick_sync
 from . import test_mrp_production_pick_defer
 from . import test_mrp_production_cancel_cleanup
+from . import test_forecasted_perf

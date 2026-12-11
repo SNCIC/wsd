@@ -14,7 +14,9 @@ procurement on demand:
 * quantity edits before the button    -> no transfer (still deferred);
 * quantity edits after the button     -> native propagation resumes;
 * button with a pending transfer      -> opens it, no duplicate demand;
-* transfer cancelled                   -> button re-creates it.
+* transfer cancelled                   -> button re-creates it;
+* confirm after a partial split       -> deferred too (draft unflagged
+  siblings of the production group must not break the deferral).
 """
 
 from odoo import fields
@@ -168,3 +170,24 @@ class TestMrpProductionPickDefer(TransactionCase):
         mo = self._make_mo(confirm=False)
         with self.assertRaises(UserError):
             mo.action_pick_components()
+
+    def test_confirmation_after_partial_split_stays_deferred(self):
+        """Confirming one split child defers despite draft siblings.
+
+        A partial split keeps the original order and the other children in
+        draft state inside the same production group. Those unflagged draft
+        siblings must not break the group-level deferral: confirming one
+        child must not auto-create the supply transfer.
+        """
+        mo = self._make_mo(confirm=False)
+        productions = mo._split_productions({mo: [4.0, 6.0]})
+        backorder = (productions - mo)[0]
+        self.assertEqual(mo.state, 'draft')
+        self.assertEqual(backorder.state, 'draft')
+        self.assertEqual(len(mo.production_group_id.production_ids), 2)
+        # Confirm one child of the group: no transfer may appear.
+        backorder.action_confirm()
+        self.assertTrue(backorder.mes_pick_components_deferred)
+        self.assertFalse(backorder.picking_ids,
+                         'confirming a split child must not create the supply transfer')
+        self.assertFalse(self._component_picking(backorder))

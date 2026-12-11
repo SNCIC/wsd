@@ -246,11 +246,37 @@ class MrpProduction(models.Model):
         component with neither counts as 0 issued.
         Pure quantity ratio: demand and supply moves are assumed to share the
         product's unit (the account works in pieces), no UoM conversion.
+
+        Batch implementation: the upstream supply moves of *all* raw moves of
+        *all* orders in ``self`` are resolved with one
+        ``stock.move._mes_warehouse_supply_map()`` call (one group-level
+        search instead of one search per component line), then aggregated in
+        memory per (order, product). This keeps MO list views fast even with
+        thousands of component lines in the page.
         """
+        all_moves = self.move_raw_ids
+        supply_map = all_moves._mes_warehouse_supply_map()
+        mo_of_move = {move.id: move.raw_material_production_id.id for move in all_moves}
+        # done supply moves, deduplicated per (mo, supply) exactly like the
+        # per-MO recordset union of the previous implementation did
+        pairs = {(mo_of_move[move.id], supply.id)
+                 for move in all_moves for supply in supply_map[move.id]}
+        done_qty_by_supply = {}
+        if pairs:
+            for d in self.env['stock.move'].browse(
+                    {sid for _, sid in pairs}).read(
+                    ['state', 'quantity', 'product_id'], load=False):
+                done_qty_by_supply[d['id']] = d
+        done_by_mo_product = {}
+        for mo_id, sid in pairs:
+            d = done_qty_by_supply.get(sid)
+            if not d or d['state'] != 'done':
+                continue
+            key = (mo_id, d['product_id'])
+            done_by_mo_product[key] = done_by_mo_product.get(key, 0.0) + (d['quantity'] or 0.0)
         for mo in self:
             demand_by_product = {}
             lineside_by_product = {}
-            supply_by_product = {}
             for move in mo.move_raw_ids:
                 demand = move.product_uom_qty or 0.0
                 if demand <= 0.0:
@@ -260,15 +286,10 @@ class MrpProduction(models.Model):
                 lineside_by_product[product_id] = (
                     lineside_by_product.get(product_id, 0.0) + move.mes_lineside_qty
                 )
-                supply_by_product[product_id] = (
-                    supply_by_product.get(product_id, self.env['stock.move'])
-                    | move._mes_warehouse_supply_moves().filtered(
-                        lambda m: m.state == 'done')
-                )
             sets = None
             for product_id, demand in demand_by_product.items():
-                issued = lineside_by_product[product_id] + sum(
-                    supply_by_product[product_id].mapped('quantity'))
+                issued = lineside_by_product[product_id] + done_by_mo_product.get(
+                    (mo.id, product_id), 0.0)
                 # epsilon floors float noise (e.g. 499.9999999 -> 500), never a real set
                 component_sets = math.floor(issued / demand * (mo.product_qty or 0.0) + 1e-6)
                 sets = component_sets if sets is None else min(sets, component_sets)
