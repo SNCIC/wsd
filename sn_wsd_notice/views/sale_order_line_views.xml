@@ -44,7 +44,7 @@
                 <field name="qty_to_deliver" string="To Deliver"
                        optional="show"/>
             </xpath>
-            <xpath expr="//list/field[@name='qty_to_deliver']" position="after">
+            <xpath expr="//list/field[@name='product_uom_qty']" position="after">
                 <field name="sn_notice_qty" string="Notified Qty"
                        optional="show" sum="Total"/>
             </xpath>
@@ -75,7 +75,7 @@
         <field name="inherit_id" ref="sale.view_order_form"/>
         <field name="priority">94</field>
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='order_line']//list/field[@name='qty_delivered']" position="after">
+            <xpath expr="//field[@name='order_line']//list/field[@name='product_uom_qty']" position="after">
                 <field name="sn_notice_qty" string="Notified Qty"
                        optional="hide"/>
             </xpath>
