@@ -2679,6 +2679,16 @@ msgid "Push Delivery Notice"
 msgstr "推送发货通知单"
 
 #. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__auto_push_delivery_notice
+msgid "Push Delivery Notices"
+msgstr "自动推送发货通知单"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__auto_push_delivery_notice
+msgid "Save, submit and audit the delivery notice of a validated sales delivery. It runs independently of the outbound mapping: this account keeps creating the outbound from the notice in Kingdee while the batches of the two systems are not aligned."
+msgstr "销售出库单校验后自动保存、提交并审核其发货通知单。该动作不依赖销售出库单映射行：两个系统的批号尚未对齐期间，本账套仍由仓库在金蝶从通知单下推出库单。"
+
+#. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
 msgid "Submitted to Kingdee."

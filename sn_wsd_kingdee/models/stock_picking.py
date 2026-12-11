@@ -23,10 +23,14 @@ return, ``FActualQty`` material issue) and is centralised in
 ``kingdee_bill_mixin.QTY_FIELDS``.
 """
 
-from odoo import _, fields, models
+import logging
+
+from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import UserError
 
 from .kingdee_sync_mixin import CLIENT_MODEL, KINGDEE_SYNC_STATES
+
+_logger = logging.getLogger(__name__)
 
 # The delivery notice the account builds every outbound from. It is pushed by the
 # delivery itself, before the outbound, so the outbound carries the source the
@@ -428,6 +432,79 @@ class StockPicking(models.Model):
             _("Kingdee"),
             _("Delivery notice %s saved and audited in Kingdee.") % number,
         )
+
+    def _kingdee_auto_push_notice(self):
+        """Defer the notice of a validated sales delivery.
+
+        Independent of the outbound mapping: this account keeps creating the
+        outbound from the notice in Kingdee while the batches of the two systems
+        are not aligned, so the notice is the document this integration creates.
+        The switch lives on the account and the push runs after the commit, in its
+        own transaction, so a Kingdee outage never rolls back a delivery.
+        """
+        try:
+            records = self.filtered(
+                lambda record: record.sale_id
+                and record._kingdee_picking_kind() == "delivery"
+                and not record._kingdee_is_cancelled()
+                and record.kingdee_notice_state not in ("audited", "cancelled")
+                and record._kd_account()
+                and record._kd_account().auto_push_delivery_notice)
+            if not records:
+                return False
+            return records._kingdee_defer_notice_push()
+        except Exception:  # noqa: BLE001 - never break the delivery
+            _logger.exception("Kingdee delivery notice refused for %s %s",
+                              self._name, self.ids)
+            return False
+
+    def _kingdee_defer_notice_push(self):
+        """Push the delivery notice after the current transaction commits."""
+        records = self.filtered(
+            lambda record: record.sale_id
+            and record.kingdee_notice_state not in ("audited", "cancelled"))
+        if not records:
+            return False
+        model_name = self._name
+        ids = records.ids
+        registry = self.env.registry
+
+        def _run():
+            try:
+                with registry.cursor() as cr:
+                    env = api.Environment(cr, SUPERUSER_ID, {})
+                    pending = env[model_name].browse(ids).filtered(
+                        lambda record: record.sale_id
+                        and record.kingdee_notice_state
+                        not in ("audited", "cancelled"))
+                    if pending:
+                        pending._kingdee_push_notices()
+            except Exception:  # noqa: BLE001 - never break the caller
+                _logger.exception("Deferred Kingdee notice push failed for %s %s",
+                                  model_name, ids)
+
+        self.env.cr.postcommit.add(_run)
+        return True
+
+    def _kingdee_push_notices(self):
+        """Push every notice of the recordset, isolating each one."""
+        for record in self.filtered(lambda record: record.sale_id):
+            try:
+                with self.env.cr.savepoint():
+                    record._kingdee_ensure_delivery_notice()
+            except Exception as err:  # noqa: BLE001 - one notice must not stop the
+                _logger.warning("Kingdee delivery notice failed for %s: %s",
+                                record.display_name, err)
+                try:
+                    with self.env.cr.savepoint():
+                        record.write({
+                            "kingdee_notice_state": "error",
+                            "kingdee_notice_pushed_at": fields.Datetime.now(),
+                            "kingdee_notice_message": str(err),
+                        })
+                except Exception:  # noqa: BLE001
+                    _logger.exception("Unable to flag the Kingdee notice error on %s",
+                                      record.display_name)
 
     def _kingdee_entry(self, row, qty_key="FQty", material_key="FMaterialId",
                        uom_key="FUnitID", lot_key="FLot"):
@@ -988,4 +1065,5 @@ class StockPicking(models.Model):
         result = super().button_validate()
         if self.state == "done":
             self._kingdee_auto_push()
+            self._kingdee_auto_push_notice()
         return result

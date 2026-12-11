@@ -209,6 +209,14 @@ class SnWsdKingdeeAccount(models.Model):
         help="Push a document as soon as it is done, instead of waiting for the "
              "scheduled action. Each document type has its own switch.",
     )
+    auto_push_delivery_notice = fields.Boolean(
+        string="Push Delivery Notices",
+        default=False,
+        help="Save, submit and audit the delivery notice of a validated sales "
+             "delivery. It runs independently of the outbound mapping: this "
+             "account keeps creating the outbound from the notice in Kingdee while "
+             "the batches of the two systems are not aligned.",
+    )
     auto_audit_contacts = fields.Boolean(
         string="Audit Contacts after Save",
         default=True,
