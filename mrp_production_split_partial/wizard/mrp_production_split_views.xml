@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_mrp_production_split_form_partial" model="ir.ui.view">
+            <field name="name">mrp.production.split.form.partial</field>
+            <field name="model">mrp.production.split</field>
+            <field name="inherit_id" ref="mrp.view_mrp_production_split_form"/>
+            <field name="arch" type="xml">
+                <field name="num_splits" position="after">
+                    <field name="allow_partial"/>
+                </field>
+                <xpath expr="//div[@class='alert alert-danger']" position="replace">
+                    <div class="alert alert-danger" role="alert" invisible="valid_details and max_batch_size &gt; 0">
+                        The total of the split details must be greater than zero and
+                        smaller than or equal to the quantity to produce.
+                    </div>
+                    <div class="text-muted" invisible="not allow_partial or valid_details">
+                        Partial split: the remaining quantity will be kept on a new
+                        backorder manufacturing order.
+                    </div>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

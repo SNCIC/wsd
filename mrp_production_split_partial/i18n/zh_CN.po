@@ -1,0 +1,29 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* mrp_production_split_partial
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Language-Team: \n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: mrp_production_split_partial
+#: model:ir.model.fields,field_description:mrp_production_split_partial.field_mrp_production_split__allow_partial
+msgid "Allow Partial Split"
+msgstr "允许部分拆分"
+
+#. module: mrp_production_split_partial
+#: model_terms:ir.ui.view,arch_db:mrp_production_split_partial.view_mrp_production_split_form_partial
+msgid "Partial split: the remaining quantity will be kept on a new backorder manufacturing order."
+msgstr "部分拆分：剩余数量将自动保留为一张后续制造订单。"
+
+#. module: mrp_production_split_partial
+#: model_terms:ir.ui.view,arch_db:mrp_production_split_partial.view_mrp_production_split_form_partial
+msgid "The total of the split details must be greater than zero and smaller than or equal to the quantity to produce."
+msgstr "拆分明细总和必须大于零且小于等于待生产数量。"
