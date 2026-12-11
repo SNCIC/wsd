@@ -153,16 +153,18 @@ class MesBatchWorkReportWizard(models.TransientModel):
 
         A line without team (or whose team has no on-duty member) simply gets
         no employee row: the report is then created without operator lines.
+
+        During onchange the wizard (and its lines) are virtual records: the
+        rows are then rebuilt in memory via one2many commands instead of
+        hitting the database with ``wizard_id``/``line_id`` set to NewIds
+        (which used to raise NOT NULL on ``wizard_id``).
         """
         lines = self.line_ids if lines is None else lines
         if not lines:
             return
-        existing = self.employee_line_ids.filtered(lambda row: row.line_id in lines)
-        if existing:
-            existing.unlink()
-        vals_list = []
         today = fields.Date.context_today(self, self.start_time)
         rework = self.report_type == 'rework'
+        vals_list = []
         for line in lines:
             members = line.team_id.member_ids.filtered('active')
             if not members:
@@ -187,8 +189,19 @@ class MesBatchWorkReportWizard(models.TransientModel):
                     'piece_rate_factor': 0.0 if rework else 1.0,
                     'node_rate_id': rate.id if rate else False,
                 })
+        Employee = self.env['mes.batch.work.report.employee']
+        if not isinstance(self.id, int):
+            # Virtual record (onchange): rebuild in memory only. Keep rows of
+            # untouched lines, replace those of ``lines``.
+            keep = [(4, row.id) for row in self.employee_line_ids
+                    if isinstance(row.id, int) and row.line_id not in lines]
+            self.employee_line_ids = keep + [Command.create(vals) for vals in vals_list]
+            return
+        existing = self.employee_line_ids.filtered(lambda row: row.line_id in lines)
+        if existing:
+            existing.unlink()
         if vals_list:
-            self.env['mes.batch.work.report.employee'].create(vals_list)
+            Employee.create(vals_list)
 
     def _mes_check_employee_weights(self, lines):
         for line in lines:
