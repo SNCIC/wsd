@@ -192,10 +192,27 @@ class MesBatchWorkReportWizard(models.TransientModel):
         Employee = self.env['mes.batch.work.report.employee']
         if not isinstance(self.id, int):
             # Virtual record (onchange): rebuild in memory only. Keep rows of
-            # untouched lines, replace those of ``lines``.
-            keep = [(4, row.id) for row in self.employee_line_ids
-                    if isinstance(row.id, int) and row.line_id not in lines]
-            self.employee_line_ids = keep + [Command.create(vals) for vals in vals_list]
+            # untouched lines, replace those of ``lines``. Both ``lines`` and
+            # the existing rows are NewId copies of the real ones, so match
+            # through ``line_id``/``_origin`` ids — recordset identity never
+            # matches here.
+            line_origin_ids = {
+                line._origin.id for line in lines if line._origin.id
+            }
+            keep = []
+            commands = []
+            for row in self.employee_line_ids:
+                row_line_id = row.line_id.id
+                if not isinstance(row_line_id, int):
+                    row_line_id = row.line_id._origin.id if row.line_id else False
+                if row_line_id not in line_origin_ids:
+                    keep.append((4, row.id))
+                else:
+                    # One2many assignment applies commands, it never
+                    # replaces: rows of the rebuilt lines must be deleted
+                    # explicitly or they linger next to the new ones.
+                    commands.append(Command.delete(row.id))
+            self.employee_line_ids = commands + keep + [Command.create(vals) for vals in vals_list]
             return
         existing = self.employee_line_ids.filtered(lambda row: row.line_id in lines)
         if existing:
