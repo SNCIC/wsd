@@ -10341,3 +10341,106 @@ msgstr "未投放数量"
 #: model:res.groups,name:sn_wsd_planning.group_sn_planning_user
 msgid "Planner"
 msgstr "计划员"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__parent_id
+msgid "Parent Plan Order"
+msgstr "上级计划订单"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_plan__parent_id
+msgid "Plan order of the manufactured parent that needs this material."
+msgstr "需要该物料的上级自制件的计划订单。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__parent_line_id
+msgid "Parent Component Line"
+msgstr "上级组件行"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__level
+msgid "BOM Level"
+msgstr "BOM 层级"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_plan__level
+msgid ""
+"1 for the demand of a sales order or a production order, one more for "
+"every manufactured level above the material."
+msgstr "销售订单或生产订单的需求为 1，物料每上一层自制件加 1。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__child_plan_ids
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_form
+msgid "Child Plan Orders"
+msgstr "子级计划订单"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__child_plan_count
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_form
+msgid "Child Plans"
+msgstr "子级计划"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__location_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_form
+msgid "Planned Location"
+msgstr "计划库位"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_plan__location_id
+msgid ""
+"Location the material is planned for: the stock of the replenishment "
+"rule."
+msgstr "物料的计划库位：补货规则所在的库存库位。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan_line__available_qty
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_form
+msgid "Available Quantity"
+msgstr "可用数量"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_plan_line__available_qty
+msgid ""
+"Stock and planned supply of the component that covers part of the "
+"standard quantity when the plan order is computed."
+msgstr "运算时覆盖部分标准用量的子件库存与已计划供应。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan_line__must_qty
+msgid ""
+"Quantity still missing after the stock and the planned supply of the "
+"component: it is the quantity planned for the components."
+msgstr "扣除子件库存与已计划供应后仍缺的数量，即子级计划订单的数量。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan_line__child_plan_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_form
+msgid "Child Plan Order"
+msgstr "子级计划订单"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_plan_line__child_plan_id
+msgid ""
+"Plan order of this component, created when the parent order was "
+"exploded."
+msgstr "展开上级计划订单时为该子件创建的计划订单。"
+
+#. module: sn_wsd_planning
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_search
+msgid "Demand Documents"
+msgstr "需求单据"
+
+#. module: sn_wsd_planning
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_search
+msgid "BOM Components"
+msgstr "BOM 子件"
+
+#. module: sn_wsd_planning
+#. odoo-python
+#: code:addons/sn_wsd_planning/wizard/mrp_compute_wizard.py:0
+msgid ""
+"The selected demands have no quantity left to order: they are already "
+"planned, released or supplied."
+msgstr "所选需求没有剩余可下单数量：它们已制定计划、已投放或已由供应覆盖。"

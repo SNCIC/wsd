@@ -23,6 +23,8 @@
                        decoration-warning="release_type in ('production', 'subcontract')"/>
                 <field name="product_id"/>
                 <field name="material_specification"/>
+                <field name="level" optional="show"/>
+                <field name="parent_id" optional="hide"/>
                 <field name="product_uom_id" groups="uom.group_uom"/>
                 <field name="demand_qty"/>
                 <field name="order_qty"/>
@@ -54,12 +56,16 @@
                 <field name="sale_order_id"/>
                 <field name="customer_id"/>
                 <field name="production_id"/>
+                <field name="parent_id"/>
                 <separator/>
                 <filter name="filter_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
                 <filter name="filter_confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>
                 <filter name="filter_partial" string="Partially Released"
                         domain="[('state', '=', 'partial')]"/>
                 <filter name="filter_released" string="Released to Supply" domain="[('state', '=', 'released')]"/>
+                <separator/>
+                <filter name="filter_root" string="Demand Documents" domain="[('parent_id', '=', False)]"/>
+                <filter name="filter_component" string="BOM Components" domain="[('parent_id', '!=', False)]"/>
                 <separator/>
                 <filter name="filter_purchase" string="Purchase"
                         domain="[('release_type', 'in', ['purchase_requisition', 'purchase_order'])]"/>
@@ -115,6 +121,11 @@
                                 icon="fa-exchange" invisible="not intercompany_order_count">
                             <field name="intercompany_order_count" widget="statinfo" string="Intercompany Orders"/>
                         </button>
+                        <button class="oe_stat_button" type="object"
+                                name="action_view_child_plans"
+                                icon="fa-sitemap" invisible="not child_plan_count">
+                            <field name="child_plan_count" widget="statinfo" string="Child Plans"/>
+                        </button>
                     </div>
                     <div class="oe_title">
                         <h1><field name="name" readonly="1"/></h1>
@@ -129,12 +140,15 @@
                             <field name="material_specification" readonly="1"/>
                             <field name="product_uom_id" readonly="1" groups="uom.group_uom"/>
                             <field name="bom_id" readonly="1" invisible="not bom_id"/>
+                            <field name="level" readonly="1"/>
+                            <field name="parent_id" readonly="1" invisible="not parent_id"/>
                             <field name="demand_type" readonly="1"/>
                             <field name="sale_order_id" readonly="1"/>
                             <field name="sale_line_id" readonly="1" invisible="not sale_line_id"/>
                             <field name="customer_id" readonly="1" invisible="not customer_id"/>
                             <field name="production_id" readonly="1" invisible="not production_id"/>
                             <field name="orderpoint_id" readonly="1" invisible="not orderpoint_id"/>
+                            <field name="location_id" readonly="1" invisible="not location_id"/>
                         </group>
                         <group>
                             <field name="demand_qty" readonly="1"/>
@@ -165,11 +179,34 @@
                                     <field name="product_uom_id" groups="uom.group_uom"/>
                                     <field name="std_qty"/>
                                     <field name="plan_qty"/>
+                                    <field name="available_qty"/>
                                     <field name="must_qty"/>
+                                    <field name="supply_type"/>
+                                    <field name="child_plan_id"/>
                                     <field name="scrap_rate"/>
                                     <field name="dosage_type"/>
                                     <field name="location_id"/>
                                     <field name="offset_days"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Child Plan Orders" name="children" invisible="not child_plan_count">
+                            <field name="child_plan_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="product_id"/>
+                                    <field name="level"/>
+                                    <field name="demand_qty"/>
+                                    <field name="confirm_qty"/>
+                                    <field name="remaining_qty"/>
+                                    <field name="supply_type"/>
+                                    <field name="release_type"/>
+                                    <field name="state" widget="badge"
+                                           decoration-info="state == 'draft'"
+                                           decoration-success="state in ('confirmed', 'released')"
+                                           decoration-warning="state == 'partial'"
+                                           decoration-muted="state == 'closed'"/>
+                                    <field name="demand_date"/>
                                 </list>
                             </field>
                         </page>

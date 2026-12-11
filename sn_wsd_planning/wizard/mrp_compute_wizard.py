@@ -13,6 +13,10 @@ class SnMrpComputeWizard(models.TransientModel):
     _name = 'sn.mrp.compute.wizard'
     _description = 'Replenishment Calculation'
 
+    # A bill of materials never needs more levels: the guard only stops a
+    # circular structure from looping forever.
+    _MAX_BOM_LEVEL = 10
+
     company_id = fields.Many2one(
         comodel_name='res.company',
         string='Company',
@@ -47,14 +51,20 @@ class SnMrpComputeWizard(models.TransientModel):
             if vals:
                 plan_vals.append(vals)
         if not plan_vals:
-            raise UserError(_('The selected demands have no quantity left to order.'))
+            raise UserError(_(
+                'The selected demands have no quantity left to order: they are '
+                'already planned, released or supplied.'))
         plans = self.env['sn.mrp.plan'].create(plan_vals)
+        self._explode_children(run, plans)
         action = self.env['ir.actions.actions']._for_xml_id(
             'sn_wsd_planning.action_sn_mrp_plan')
         action['domain'] = [('run_id', '=', run.id)]
         action['context'] = dict(self.env.context, create=False)
         return action
 
+    # ------------------------------------------------------------------
+    # Plan orders of the demand documents
+    # ------------------------------------------------------------------
     def _plan_vals(self, run, product_id, sale_id, production_id, group):
         product = self.env['product.product'].browse(product_id)
         orderpoint = group[0].orderpoint_id
@@ -64,6 +74,30 @@ class SnMrpComputeWizard(models.TransientModel):
         demand = sum(group.mapped('demand_qty'))
         dates = [date for date in group.mapped('required_date') if date]
         demand_date = min(dates) if dates else fields.Date.context_today(self)
+        sale = self.env['sale.order'].browse(sale_id) if sale_id else self.env['sale.order']
+        production = self.env['mrp.production'].browse(
+            production_id) if production_id else self.env['mrp.production']
+        demand_type = 'production' if production_id else (
+            'sale' if sale_id else 'safety_stock')
+        return self._plan_vals_for(
+            run,
+            product,
+            qty=confirm,
+            demand=demand,
+            demand_date=demand_date,
+            sale=sale,
+            production=production,
+            sale_line=group[0].sale_line_id,
+            orderpoint=orderpoint,
+            demand_type=demand_type,
+            location=self._planning_location(product, orderpoint),
+        )
+
+    def _plan_vals_for(self, run, product, qty, demand, demand_date, sale=False,
+                       production=False, sale_line=False, orderpoint=False,
+                       demand_type='plan', parent=False, parent_line=False,
+                       level=1, location=False):
+        """Values of one plan order, shared by the demands and their components."""
         supply_type, release_type, bom = self._supply(product, orderpoint)
         plan_start = demand_date
         if bom and bom.produce_delay:
@@ -71,16 +105,20 @@ class SnMrpComputeWizard(models.TransientModel):
         supplier = product.seller_ids[:1].partner_id if supply_type == 'purchase' else False
         return {
             'run_id': run.id,
-            'product_id': product_id,
+            'product_id': product.id,
+            'parent_id': parent.id if parent else False,
+            'parent_line_id': parent_line.id if parent_line else False,
+            'level': level,
+            'location_id': location.id if location else False,
             'bom_id': bom.id if bom else False,
-            'demand_type': 'production' if production_id else ('sale' if sale_id else 'safety_stock'),
-            'sale_order_id': sale_id or False,
-            'sale_line_id': group[0].sale_line_id.id if group[0].sale_line_id else False,
-            'production_id': production_id or False,
+            'demand_type': demand_type,
+            'sale_order_id': sale.id if sale else False,
+            'sale_line_id': sale_line.id if sale_line else False,
+            'production_id': production.id if production else False,
             'orderpoint_id': orderpoint.id if orderpoint else False,
             'demand_qty': demand,
-            'order_qty': confirm,
-            'confirm_qty': confirm,
+            'order_qty': qty,
+            'confirm_qty': qty,
             'demand_date': demand_date,
             'plan_start_date': plan_start,
             'plan_finish_date': demand_date,
@@ -90,11 +128,236 @@ class SnMrpComputeWizard(models.TransientModel):
             'workshop_id': bom.x_workshop_id.id if bom and 'x_workshop_id' in bom._fields else False,
             'subcontractor_id': self._subcontractor(product, bom, supply_type),
             'line_ids': [
-                Command.create(self._line_vals(line, bom, confirm))
+                Command.create(self._line_vals(line, bom, qty))
                 for line in (bom.bom_line_ids if bom else [])
             ],
         }
 
+    # ------------------------------------------------------------------
+    # Explosion of the bills of materials
+    # ------------------------------------------------------------------
+    def _explode_children(self, run, plans):
+        """Plan the components of the manufactured plan orders, level by level.
+
+        The stock and the planned supply of a component cover part of the
+        requirement of the parent; the rest becomes a plan order of the
+        component, and a manufactured component is exploded the same way. The
+        quantity already allocated in this run is kept so two parents sharing
+        the same component do not consume the same stock twice.
+        """
+        allocated = defaultdict(float)
+        level = 1
+        current = plans.filtered(self._is_explodable)
+        while current and level < self._MAX_BOM_LEVEL:
+            requirements = self._component_requirements(current)
+            created = self.env['sn.mrp.plan']
+            for requirement in requirements.values():
+                product = self.env['product.product'].browse(requirement['product_id'])
+                available = self._available_qty(product, requirement['locations'])
+                available += self._open_supply(product, requirement['locations'], run)
+                free = max(available - allocated[product.id], 0.0)
+                net = max(requirement['qty'] - free, 0.0)
+                requirement['available'] = min(requirement['qty'], free)
+                if net <= 0:
+                    self._apply_requirement(requirement, self.env['sn.mrp.plan'])
+                    continue
+                allocated[product.id] += net
+                child = self.env['sn.mrp.plan'].create(self._child_plan_vals(
+                    run, requirement, net, level + 1))
+                created |= child
+                self._apply_requirement(requirement, child)
+            current = created.filtered(self._is_explodable)
+            level += 1
+
+    def _is_explodable(self, plan):
+        return bool(plan.bom_id) and plan.supply_type in ('manufacture', 'subcontract')
+
+    def _component_requirements(self, plans):
+        """Group the component needs of the plans by material and demand document."""
+        Orderpoint = self.env['stock.warehouse.orderpoint']
+        stores_by_location = Orderpoint._orderpoint_workshop_stores()
+        requirements = {}
+        for plan in plans:
+            bom = plan.bom_id
+            if not plan.confirm_qty:
+                continue
+            factor = plan.confirm_qty / (bom.product_qty or 1.0)
+            demand_date = plan.plan_start_date or plan.demand_date \
+                or fields.Date.context_today(self)
+            demand_date = demand_date - relativedelta(days=bom.days_to_prepare_mo or 0)
+            stores = stores_by_location.get(
+                plan.location_id.id, self.env['stock.location'])
+            # The order takes its components from the source of its operation
+            # type: the store of the workshop holds them, so its stock covers
+            # the need when it is not part of the planned scope already.
+            source = bom.picking_type_id.default_location_src_id
+            for line in bom.bom_line_ids:
+                qty = line.product_qty * factor
+                if qty <= 0:
+                    continue
+                plan_line = plan.line_ids.filtered(
+                    lambda item, bom_line=line: item.bom_line_id == bom_line)[:1]
+                if not plan_line:
+                    continue
+                key = (line.product_id.id, plan.sale_order_id.id)
+                requirement = requirements.get(key)
+                if not requirement:
+                    requirement = requirements[key] = {
+                        'product_id': line.product_id.id,
+                        'sale_order_id': plan.sale_order_id.id,
+                        'sale_ids': self.env['sale.order'],
+                        'sale_line_ids': self.env['sale.order.line'],
+                        'production_ids': self.env['mrp.production'],
+                        'qty': 0.0,
+                        'demand_date': False,
+                        'location': plan.location_id,
+                        'locations': self.env['stock.location'],
+                        'contributions': [],
+                        'available': 0.0,
+                    }
+                requirement['qty'] += qty
+                if plan.sale_order_id:
+                    requirement['sale_ids'] |= plan.sale_order_id
+                if plan.sale_line_id:
+                    requirement['sale_line_ids'] |= plan.sale_line_id
+                if plan.production_id:
+                    requirement['production_ids'] |= plan.production_id
+                if demand_date and (not requirement['demand_date']
+                                    or demand_date < requirement['demand_date']):
+                    requirement['demand_date'] = demand_date
+                if plan.location_id:
+                    requirement['locations'] |= plan.location_id
+                if source and not Orderpoint._sn_location_in_scope(
+                        source, plan.location_id, stores):
+                    requirement['locations'] |= source
+                requirement['contributions'].append((plan, plan_line, qty))
+        return requirements
+
+    def _child_plan_vals(self, run, requirement, qty, level):
+        product = self.env['product.product'].browse(requirement['product_id'])
+        sale = requirement['sale_ids'][:1]
+        production = requirement['production_ids'][:1] if len(
+            requirement['production_ids']) == 1 else self.env['mrp.production']
+        sale_line = requirement['sale_line_ids'][:1] if len(
+            requirement['sale_line_ids']) == 1 else self.env['sale.order.line']
+        orderpoint = self._component_orderpoint(product, requirement['location'])
+        parent, parent_line, _qty = requirement['contributions'][0]
+        return self._plan_vals_for(
+            run,
+            product,
+            qty=qty,
+            demand=requirement['qty'],
+            demand_date=requirement['demand_date'] or fields.Date.context_today(self),
+            sale=sale,
+            production=production,
+            sale_line=sale_line,
+            orderpoint=orderpoint,
+            demand_type='plan',
+            parent=parent,
+            parent_line=parent_line,
+            level=level,
+            location=requirement['location'] or parent.location_id,
+        )
+
+    def _apply_requirement(self, requirement, child):
+        """Write the component lines of the parent with the net quantity."""
+        requirement['child'] = child
+        supply_type = child.supply_type if child else False
+        net = child.confirm_qty if child else 0.0
+        total = requirement['qty'] or 1.0
+        for _parent, line, qty in requirement['contributions']:
+            share = qty / total
+            line.write({
+                'available_qty': requirement['available'] * share,
+                'must_qty': net * share,
+                'supply_type': supply_type or self._supply(line.product_id, False)[0],
+                'child_plan_id': child.id if child else False,
+            })
+
+    # ------------------------------------------------------------------
+    # Stock and planned supply of a component
+    # ------------------------------------------------------------------
+    def _planning_location(self, product, orderpoint):
+        """Location the material is planned for, the stock rule one by default."""
+        if orderpoint:
+            return orderpoint.location_id
+        warehouse = self.env['stock.warehouse'].search(
+            [('company_id', '=', self.company_id.id)], limit=1)
+        return warehouse.lot_stock_id
+
+    def _component_orderpoint(self, product, location):
+        if not location:
+            return self.env['stock.warehouse.orderpoint']
+        return self.env['stock.warehouse.orderpoint'].search([
+            ('product_id', '=', product.id),
+            ('location_id', '=', location.id),
+            ('company_id', '=', self.company_id.id),
+        ], limit=1)
+
+    def _available_qty(self, product, locations):
+        """Stock and pending moves of the locations the material can be taken from."""
+        Orderpoint = self.env['stock.warehouse.orderpoint']
+        stores_by_location = Orderpoint._orderpoint_workshop_stores()
+        seen = self.env['stock.location']
+        total = 0.0
+        for location in locations:
+            if not location or location in seen:
+                continue
+            seen |= location
+            total += product.with_context(location=location.id).virtual_available
+            for store in stores_by_location.get(
+                    location.id, self.env['stock.location']):
+                if store in seen:
+                    continue
+                seen |= store
+                total += product.with_context(location=store.id).virtual_available
+        return total
+
+    def _open_supply(self, product, locations, run):
+        """Planned supply of a component: open plan orders and released orders.
+
+        A plan order of another run and the manufacturing orders it released
+        are supply of the material. A manufacturing order whose finished move
+        already lands in the planned locations is counted by the forecast and
+        is left out here.
+        """
+        total = 0.0
+        plans = self.env['sn.mrp.plan'].search([
+            ('product_id', '=', product.id),
+            ('run_id', '!=', run.id),
+            ('company_id', '=', self.company_id.id),
+            ('state', 'in', ('draft', 'confirmed', 'partial')),
+        ])
+        for plan in plans:
+            if plan.location_id and locations and plan.location_id not in locations:
+                continue
+            total += plan.remaining_qty
+        productions = self.env['mrp.production'].search([
+            ('product_id', '=', product.id),
+            ('company_id', '=', self.company_id.id),
+            ('state', 'in', ('draft', 'confirmed', 'progress', 'to_close')),
+            ('origin', '=like', 'MRP%'),
+        ])
+        for production in productions:
+            destination = production.move_finished_ids[:1].location_dest_id
+            if destination and self._location_in_scope(destination, locations):
+                continue
+            total += production.product_qty - production.qty_produced
+        return total
+
+    def _location_in_scope(self, location, locations):
+        """True when the location belongs to the planned scope of any location."""
+        Orderpoint = self.env['stock.warehouse.orderpoint']
+        stores_by_location = Orderpoint._orderpoint_workshop_stores()
+        for scope in locations:
+            stores = stores_by_location.get(scope.id, self.env['stock.location'])
+            if Orderpoint._sn_location_in_scope(location, scope, stores):
+                return True
+        return False
+
+    # ------------------------------------------------------------------
+    # Supply type of a material
+    # ------------------------------------------------------------------
     def _supply(self, product, orderpoint):
         actions = set(orderpoint.rule_ids.mapped('action')) if orderpoint else set()
         boms = product.bom_ids.filtered(lambda bom: bom.active)

@@ -109,6 +109,38 @@ class SnMrpPlan(models.Model):
         store=True,
         index=True,
     )
+    parent_id = fields.Many2one(
+        comodel_name='sn.mrp.plan',
+        string='Parent Plan Order',
+        ondelete='cascade',
+        index=True,
+        help='Plan order of the manufactured parent that needs this material.',
+    )
+    parent_line_id = fields.Many2one(
+        comodel_name='sn.mrp.plan.line',
+        string='Parent Component Line',
+        ondelete='set null',
+    )
+    level = fields.Integer(
+        string='BOM Level',
+        default=1,
+        readonly=True,
+        help='1 for the demand of a sales order or a production order, one more '
+             'for every manufactured level above the material.',
+    )
+    child_plan_ids = fields.One2many(
+        comodel_name='sn.mrp.plan',
+        inverse_name='parent_id',
+        string='Child Plan Orders',
+        readonly=True,
+    )
+    location_id = fields.Many2one(
+        comodel_name='stock.location',
+        string='Planned Location',
+        index=True,
+        help='Location the material is planned for: the stock of the '
+             'replenishment rule.',
+    )
     company_id = fields.Many2one(
         related='run_id.company_id',
         store=True,
@@ -326,15 +358,20 @@ class SnMrpPlan(models.Model):
     intercompany_order_count = fields.Integer(compute='_compute_document_counts')
     purchase_order_count = fields.Integer(compute='_compute_document_counts')
     production_count = fields.Integer(compute='_compute_document_counts')
+    child_plan_count = fields.Integer(
+        string='Child Plans',
+        compute='_compute_document_counts',
+    )
 
     @api.depends('purchase_request_ids', 'purchase_order_ids', 'production_ids',
-                 'intercompany_order_ids')
+                 'intercompany_order_ids', 'child_plan_ids')
     def _compute_document_counts(self):
         for plan in self:
             plan.purchase_request_count = len(plan.purchase_request_ids)
             plan.purchase_order_count = len(plan.purchase_order_ids)
             plan.production_count = len(plan.production_ids)
             plan.intercompany_order_count = len(plan.intercompany_order_ids)
+            plan.child_plan_count = len(plan.child_plan_ids)
 
     def action_view_purchase_requests(self):
         self.ensure_one()
@@ -359,6 +396,15 @@ class SnMrpPlan(models.Model):
         self.ensure_one()
         action = self.env['ir.actions.actions']._for_xml_id('sale.action_orders')
         action['domain'] = [('id', 'in', self.intercompany_order_ids.ids)]
+        return action
+
+    def action_view_child_plans(self):
+        """Open the plan orders of the components this plan was exploded into."""
+        self.ensure_one()
+        action = self.env['ir.actions.actions']._for_xml_id(
+            'sn_wsd_planning.action_sn_mrp_plan')
+        action['domain'] = [('parent_id', '=', self.id)]
+        action['context'] = dict(self.env.context, create=False)
         return action
 
     @api.depends('confirm_qty', 'released_qty')
@@ -487,6 +533,10 @@ class SnMrpPlan(models.Model):
             [('company_id', '=', self.company_id.id)], limit=1)
         picking_type = self.bom_id.picking_type_id or (
             warehouse.manu_type_id if warehouse else self.env['stock.picking.type'])
+        # The rule and the sales order of the plan are handed to the order: the
+        # rule keeps the quantity of the order in the replenishment forecast so
+        # a new calculation does not order it again, and the sales reference
+        # keeps the components of the order on the sales document they serve.
         production = self.env['mrp.production'].sudo().create({
             'product_id': self.product_id.id,
             'bom_id': self.bom_id.id,
@@ -495,11 +545,20 @@ class SnMrpPlan(models.Model):
             'product_uom_id': self.product_uom_id.id,
             'company_id': self.company_id.id,
             'origin': self.name,
+            'orderpoint_id': self.orderpoint_id.id or False,
+            'reference_ids': [Command.set(self._sale_references().ids)],
             'date_start': self.plan_start_date and fields.Datetime.to_datetime(self.plan_start_date),
             'date_deadline': self.plan_finish_date and fields.Datetime.to_datetime(self.plan_finish_date),
         })
         self.sudo().production_ids = [Command.link(production.id)]
 
+    def _sale_references(self):
+        """Stock references of the sales order, shared with the released orders."""
+        self.ensure_one()
+        sale = self.sale_order_id
+        if not sale or 'stock_reference_ids' not in sale._fields:
+            return self.env['stock.reference']
+        return sale.sudo().stock_reference_ids
 
     def _release_subcontract(self):
         """Create the subcontracting manufacturing order (Odoo standard)."""
@@ -534,6 +593,8 @@ class SnMrpPlan(models.Model):
             'location_dest_id': location.id,
             'product_qty': self._release_qty(),
             'origin': self.name,
+            'orderpoint_id': self.orderpoint_id.id or False,
+            'reference_ids': [Command.set(self._sale_references().ids)],
         }
         if warehouse and 'subcontracting_type_id' in warehouse._fields \
                 and warehouse.subcontracting_type_id:
@@ -690,6 +751,21 @@ class SnMrpPlanLine(models.Model):
     must_qty = fields.Float(
         string='Quantity to Issue',
         digits='Product Unit',
+        help='Quantity still missing after the stock and the planned supply of '
+             'the component: it is the quantity planned for the components.',
+    )
+    available_qty = fields.Float(
+        string='Available Quantity',
+        digits='Product Unit',
+        help='Stock and planned supply of the component that covers part of the '
+             'standard quantity when the plan order is computed.',
+    )
+    child_plan_id = fields.Many2one(
+        comodel_name='sn.mrp.plan',
+        string='Child Plan Order',
+        ondelete='set null',
+        help='Plan order of this component, created when the parent order was '
+             'exploded.',
     )
     scrap_rate = fields.Float(
         string='Scrap Rate',

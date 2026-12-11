@@ -161,6 +161,22 @@ class StockWarehouseOrderpoint(models.Model):
         ])
         stores = workshops.component_location_id.filtered(
             lambda location: not location.replenish_location)
+        # A manufacturing operation type takes the components from the store of
+        # its workshop: the location is planned with the stock of its warehouse
+        # even when the workshop registry does not list it.
+        operations = self.env['stock.picking.type'].search([
+            ('code', '=', 'mrp_operation'),
+            ('default_location_src_id', '!=', False),
+        ])
+        stores |= operations.default_location_src_id.filtered(
+            lambda location: not location.replenish_location)
+        # Only the deepest stores are kept: the forecast of a parent location
+        # already holds the stock of its sub-locations, summing both would
+        # count the same quantity twice.
+        stores = stores.filtered(lambda location: not location.parent_path or not any(
+            other != location
+            and (other.parent_path or '').startswith(location.parent_path)
+            for other in stores))
         result = defaultdict(lambda: self.env['stock.location'])
         for store in stores:
             stock_location = store.warehouse_id.lot_stock_id
@@ -209,6 +225,25 @@ class StockWarehouseOrderpoint(models.Model):
         return self._sn_production_plan_date(production) or (
             production.date_start.date() if production.date_start else False)
 
+    def _sn_production_sale(self, production):
+        """Sales order that released the manufacturing order, when known.
+
+        A manufacturing order released by a plan order keeps the sales order in
+        its references; an order created before that link existed is resolved
+        through the plan order carrying its origin.
+        """
+        if not production:
+            return self.env['sale.order']
+        if 'reference_ids' in production._fields:
+            sales = self._sn_sale_orders_of(production.reference_ids)
+            if sales:
+                return sales[:1]
+        plan = self.env['sn.mrp.plan'].sudo().search([
+            ('name', '=', production.origin),
+            ('sale_order_id', '!=', False),
+        ], limit=1)
+        return plan.sale_order_id
+
     def _sn_move_sources(self, move):
         """Documents behind a pending move: sales orders and productions."""
         sales = None
@@ -222,6 +257,8 @@ class StockWarehouseOrderpoint(models.Model):
         if production:
             productions |= production
             production_sales = self._sn_sale_orders_of(production.reference_ids)
+            if not production_sales:
+                production_sales = self._sn_production_sale(production)
             if production_sales:
                 sales = (sales or self.env['sale.order']) | production_sales
         return sales, productions
@@ -573,6 +610,51 @@ class StockWarehouseOrderpoint(models.Model):
                     line.product_qty - line.purchased_qty,
                     self.product_id.uom_id, rounding_method='HALF-UP')
                 total += max(qty, 0.0)
+        total += self._sn_planned_qty(row)
+        return total
+
+    def _sn_planned_qty(self, row):
+        """Quantity already covered by plan orders and by the orders they released.
+
+        The shortage of a demand stays open until the supply is done, while the
+        suggested quantity drops: the plan orders of the document and the
+        manufacturing orders they released must not be offered again.
+        """
+        total = 0.0
+        document = row.get('sale_order_id')
+        production = row.get('production_id')
+        if not document and not production:
+            return total
+        plans = self.env['sn.mrp.plan'].search([
+            ('product_id', '=', self.product_id.id),
+            '|', ('location_id', '=', self.location_id.id), ('location_id', '=', False),
+        ])
+        for plan in plans:
+            if plan.state not in ('draft', 'confirmed', 'partial'):
+                continue
+            if document and plan.sale_order_id.id == document:
+                total += plan.remaining_qty
+            elif production and plan.production_id.id == production:
+                total += plan.remaining_qty
+        plans_by_name = {plan.name: plan for plan in plans}
+        productions = self.env['mrp.production'].search([
+            ('product_id', '=', self.product_id.id),
+            ('state', 'in', ('draft', 'confirmed', 'progress', 'to_close')),
+            ('origin', '=like', 'MRP%'),
+        ])
+        for production_order in productions:
+            released = plans_by_name.get(production_order.origin)
+            if document:
+                covered = document in production_order.reference_ids.sale_ids.ids or (
+                    released and released.sale_order_id.id == document)
+            else:
+                covered = bool(released and released.production_id.id == production)
+            if not covered:
+                continue
+            qty = production_order.product_uom_id._compute_quantity(
+                production_order.product_qty - production_order.qty_produced,
+                self.product_id.uom_id, rounding_method='HALF-UP')
+            total += max(qty, 0.0)
         return total
 
     def action_sn_open_demand_split(self):
