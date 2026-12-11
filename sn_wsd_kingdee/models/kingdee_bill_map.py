@@ -83,7 +83,7 @@ BILL_KIND_DEFAULTS = {
     "delivery": {
         "model_name": "stock.picking", "picking_type_field": "out_type_id",
         "form_id": "SAL_OUTSTOCK", "bill_type_number": "XSCKD01_SYS",
-        "auto_audit": True,
+        "notice_bill_type_number": "FHTZD01_SYS", "auto_audit": True,
     },
     "sale_return": {
         "model_name": "stock.picking", "picking_type_field": "out_type_id",
@@ -193,6 +193,13 @@ class SnWsdKingdeeBillMap(models.Model):
         string="Bill Type", required=True,
         help="Number of the BOS_BillType of this account, e.g. RKD01_SYS for a "
              "standard purchase receipt or CGDD01_SYS for a standard purchase order.",
+    )
+    notice_bill_type_number = fields.Char(
+        string="Delivery Notice Bill Type", default="FHTZD01_SYS",
+        help="Bill type of the delivery notice a sales delivery is created from, "
+             "e.g. FHTZD01_SYS for the standard one. The notice is pushed before "
+             "the outbound, which names it as its source. Only the delivery uses "
+             "this value.",
     )
     note_field = fields.Char(
         string="Note Field",

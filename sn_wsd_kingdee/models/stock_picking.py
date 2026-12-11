@@ -23,8 +23,17 @@ return, ``FActualQty`` material issue) and is centralised in
 ``kingdee_bill_mixin.QTY_FIELDS``.
 """
 
-from odoo import _, models
+from odoo import _, fields, models
 from odoo.exceptions import UserError
+
+from .kingdee_sync_mixin import CLIENT_MODEL, KINGDEE_SYNC_STATES
+
+# The delivery notice the account builds every outbound from. It is pushed by the
+# delivery itself, before the outbound, so the outbound carries the source the
+# account expects. Its bill type is account data, defaulted on the delivery
+# mapping row (``notice_bill_type_number``).
+DELIVERY_NOTICE_FORM_ID = "SAL_DELIVERYNOTICE"
+DELIVERY_NOTICE_BILL_TYPE = "FHTZD01_SYS"
 
 # Warehouse field of the operation type of each kind, and the order they are tested
 # in. The explicit kinds come first: an other receipt is also an incoming transfer
@@ -64,6 +73,30 @@ class StockPicking(models.Model):
 
     _name = "stock.picking"
     _inherit = ["stock.picking", "sn.wsd.kingdee.bill.mixin"]
+
+    # ------------------------------------------------------------------
+    # Delivery notice (SAL_DELIVERYNOTICE)
+    #
+    # The account builds every sales outbound from a delivery notice, so a sales
+    # delivery is pushed as two documents: the notice first, then the outbound that
+    # names it as its source. The notice keeps its own number and state, because a
+    # picking is a single record holding two Kingdee documents.
+    # ------------------------------------------------------------------
+    kingdee_notice_number = fields.Char(
+        string="Notice Number", readonly=True, copy=False,
+        help="Number of the delivery notice this delivery created in Kingdee "
+             "before its outbound.",
+    )
+    kingdee_notice_state = fields.Selection(
+        KINGDEE_SYNC_STATES, string="Notice Status", default="not_synced",
+        readonly=True, copy=False,
+    )
+    kingdee_notice_pushed_at = fields.Datetime(
+        string="Notice Pushed At", readonly=True, copy=False,
+    )
+    kingdee_notice_message = fields.Text(
+        string="Notice Message", readonly=True, copy=False,
+    )
 
     # ------------------------------------------------------------------
     # Kind of the document
@@ -158,9 +191,243 @@ class StockPicking(models.Model):
                     "uom": line.product_uom_id or product.uom_id,
                     "price": price,
                     "note": (getattr(move, "reference", "") or move.origin or ""),
+                    "location": line.location_id,
                 }
             row["quantity"] += quantity
         return [row for row in rows.values() if row["product"]]
+
+    # ------------------------------------------------------------------
+    # Delivery notice (the source of a sales outbound)
+    # ------------------------------------------------------------------
+    def _kingdee_delivery_partner(self):
+        """Customer of the delivery: the one of its sale order, then its own."""
+        self.ensure_one()
+        sale = self.sale_id
+        return (sale.partner_id if sale else False) or self.partner_id
+
+    def _kingdee_delivery_salesman_number(self, partner=None):
+        """BD_Saler number of the salesman of the delivery.
+
+        A sale order resolves it (customer ``FSELLER``, then the account default);
+        a delivery without a sale order falls back to its own customer.
+        """
+        self.ensure_one()
+        if self.sale_id:
+            return self.sale_id._kingdee_salesman_number()
+        partner = partner or self._kingdee_delivery_partner()
+        number = (getattr(partner, "kingdee_salesman_number", False) or "").strip()
+        if number:
+            return number
+        account = self._kd_account()
+        return (account.default_salesman_number or "").strip() if account else ""
+
+    def _kingdee_delivery_department_number(self, partner=None):
+        """BD_Department number the account expects on a delivery."""
+        self.ensure_one()
+        partner = partner or self._kingdee_delivery_partner()
+        number = (getattr(partner, "kingdee_sales_dept_number", False) or "").strip()
+        if number:
+            return number
+        account = self._kd_account()
+        return (account.default_sales_dept_number or "").strip() if account else ""
+
+    def _kingdee_notice_bill_type(self):
+        """Bill type of the delivery notice (``FHTZD01_SYS`` on this account)."""
+        self.ensure_one()
+        try:
+            map_row = self._kingdee_bill_map()
+        except UserError:
+            return DELIVERY_NOTICE_BILL_TYPE
+        return (map_row.notice_bill_type_number or "").strip() \
+            or DELIVERY_NOTICE_BILL_TYPE
+
+    def _kingdee_notice_lines(self):
+        """One notice line per sale line, aggregated on the move lines.
+
+        The account's notice carries the ordered line (its sales unit, its price
+        and its tax), not the batch: the batch is decided on the outbound, which
+        stays one line per batch. The prices come from the amounts of the sale
+        line, never from ``price_unit`` (the database records sale prices tax
+        included, see docs/kingdee-接入SOP.md).
+        """
+        self.ensure_one()
+        rows = {}
+        for line in self.move_line_ids:
+            quantity = line.quantity or 0.0
+            if not quantity:
+                continue
+            move = line.move_id
+            sale_line = move.sale_line_id
+            uom = line.product_uom_id or line.product_id.uom_id
+            notice_uom = (sale_line.product_uom_id if sale_line else False) or uom
+            if notice_uom != uom:
+                quantity = uom._compute_quantity(quantity, notice_uom)
+            key = (line.product_id.id, sale_line.id if sale_line else 0)
+            row = rows.get(key)
+            if not row:
+                price = tax_price = rate = None
+                if sale_line and sale_line.product_uom_qty:
+                    price, tax_price = self._kd_line_unit_prices(
+                        sale_line, sale_line.product_uom_qty)
+                    rate = sum(
+                        tax.amount for tax in sale_line.tax_ids
+                        if tax.amount_type == "percent")
+                row = rows[key] = {
+                    "product": line.product_id,
+                    "quantity": 0.0,
+                    "uom": notice_uom,
+                    "stock_number": self._kd_stock_number(line.location_id),
+                    "price": price,
+                    "tax_price": tax_price,
+                    "rate": rate,
+                    "note": (getattr(move, "reference", "") or move.origin
+                             or self._kd_note_text()),
+                }
+            row["quantity"] += quantity
+        result = []
+        for row in rows.values():
+            if row["price"] is None:
+                row["amount"] = row["all_amount"] = None
+            else:
+                row["amount"] = round(row["price"] * row["quantity"], 6)
+                row["all_amount"] = round(row["tax_price"] * row["quantity"], 6)
+            result.append(row)
+        return result
+
+    def _kingdee_notice_payload(self, client=None):
+        """``Save`` model of the delivery notice of this picking."""
+        self.ensure_one()
+        sale = self.sale_id
+        partner = self._kingdee_delivery_partner()
+        account = self._kd_account()
+        header = {"FBillNo": (self.kingdee_notice_number or self.name or "").strip()}
+        self._kd_put(header, "FDate", self._kd_date(self.date_done or self.scheduled_date))
+        self._kd_put(header, "FSaleOrgId", self._kd_ref(self._kd_org("create")))
+        self._kd_put(header, "FDeliveryOrgID", self._kd_ref(self._kd_org("create")))
+        self._kd_put(header, "FCustomerID", self._kd_ref(
+            partner and partner.kingdee_number))
+        self._kd_put(header, "FBillTypeID", self._kd_ref(self._kingdee_notice_bill_type()))
+        self._kd_put(header, "FSaleDeptID", self._kd_ref(
+            self._kingdee_delivery_department_number(partner)))
+        self._kd_put(header, "FSalesManID", self._kd_ref(
+            self._kingdee_delivery_salesman_number(partner)))
+        self._kd_put(header, "FNote", self._kd_note_text())
+        header["SubHeadEntity"] = {
+            "FSettleOrgID": self._kd_ref(self._kd_org("create")),
+            "FSettleCurrID": self._kd_ref(
+                self._kd_currency_number(sale.currency_id if sale else None)),
+        }
+        order_number = (sale.kingdee_number or sale.name) if sale else ""
+        entries = []
+        for row in self._kingdee_notice_lines():
+            entry = {}
+            self._kd_put(entry, "FMaterialID", self._kd_ref(
+                self._kd_product_number(row["product"])))
+            entry["FQty"] = row["quantity"]
+            uom_number = self._kd_uom_number(row["uom"])
+            self._kd_put(entry, "FUnitID", self._kd_ref(uom_number))
+            self._kd_put(entry, "FBaseUnitID", self._kd_ref(
+                self._kd_uom_number(row["product"].uom_id)))
+            self._kd_put(entry, "FStockID", self._kd_ref(row["stock_number"]))
+            self._kd_put(entry, "FStockStatusId",
+                         self._kd_ref(self._kd_stock_status()))
+            self._kd_put(entry, "FDeliveryDate",
+                         self._kd_datetime(self.scheduled_date or self.date_done))
+            entry["FOutLmtUnit"] = "SAL"
+            self._kd_put(entry, "FOrderNo", order_number)
+            self._kd_put(entry, "FSrcBillNo", order_number)
+            if order_number:
+                entry["FSrcType"] = "SAL_SaleOrder"
+            self._kd_put(entry, "FNoteEntry", row["note"])
+            self._kd_put(entry, "FOwnerTypeID", self._kd_owner_type(account))
+            self._kd_put(entry, "FOwnerID", self._kd_ref(self._kd_org("create")))
+            if row["price"] is not None:
+                entry["FPrice"] = row["price"]
+                entry["FTaxPrice"] = row["tax_price"]
+                entry["FEntryTaxRate"] = row["rate"]
+                self._kd_put(entry, "FPriceUnitId", self._kd_ref(uom_number))
+                entry["FPriceUnitQty"] = row["quantity"]
+                entry["FAmount"] = row["amount"]
+                entry["FAllAmount"] = row["all_amount"]
+            entries.append(entry)
+        self._kd_put(header, "FEntity", entries)
+        return header
+
+    def _kingdee_ensure_delivery_notice(self, client=None):
+        """Save, submit and audit the delivery notice; return its number.
+
+        Idempotent: the notice keeps the number of the picking, so a retry saves
+        the same document again. A delivery already audited is left alone.
+        """
+        self.ensure_one()
+        notice = (self.kingdee_notice_number or "").strip()
+        if notice and self.kingdee_notice_state == "audited":
+            return notice
+        partner = self._kingdee_delivery_partner()
+        if not partner or not partner.kingdee_number:
+            raise UserError(_(
+                "%s cannot be pushed: its customer carries no Kingdee number.",
+            ) % self.display_name)
+        if not self._kingdee_delivery_salesman_number(partner):
+            raise UserError(_(
+                "%s cannot be pushed: its customer carries no Kingdee salesman.",
+            ) % self.display_name)
+        number = notice or (self.name or "").strip()
+        if not number:
+            raise UserError(_("%s has no number to identify its delivery notice.")
+                            % self.display_name)
+        client = client or self.env[CLIENT_MODEL].with_company(
+            self.company_id or self.env.company)
+        model = self._kingdee_notice_payload(client)
+        answer = client.save(DELIVERY_NOTICE_FORM_ID, model, res_record=self)
+        result = client.get_result(answer)
+        status = (result.get("ResponseStatus") or {}) if isinstance(
+            result.get("ResponseStatus"), dict) else {}
+        if not status.get("IsSuccess"):
+            raise UserError(_(
+                "Kingdee refused the delivery notice of %(document)s: %(message)s",
+            ) % {
+                "document": self.display_name,
+                "message": status.get("Message") or status.get("Errors")
+                or _("no status"),
+            })
+        number = (result.get("Number") or number).strip()
+        self.write({
+            "kingdee_notice_number": number,
+            "kingdee_notice_state": "saved",
+            "kingdee_notice_pushed_at": fields.Datetime.now(),
+            "kingdee_notice_message": _("Saved to Kingdee."),
+        })
+        state = "saved"
+        for api_name, target in (("Submit", "submitted"), ("Audit", "audited")):
+            try:
+                client.bill_action(
+                    api_name, DELIVERY_NOTICE_FORM_ID, numbers=[number],
+                    res_record=self)
+            except UserError as err:
+                if not self._kingdee_is_benign_action_error(err):
+                    self.write({"kingdee_notice_message": str(err)})
+                    raise
+            state = target
+            self.write({
+                "kingdee_notice_state": state,
+                "kingdee_notice_message": _("Submitted to Kingdee.")
+                if state == "submitted" else _("Pushed to Kingdee and audited."),
+            })
+        return number
+
+    def action_kingdee_push_notice(self):
+        """Create the delivery notice of the picking, before its outbound."""
+        self.ensure_one()
+        try:
+            number = self._kingdee_ensure_delivery_notice()
+        except UserError as err:
+            return self._kingdee_notify(_("Kingdee"), str(err), kind="danger",
+                                        sticky=True)
+        return self._kingdee_notify(
+            _("Kingdee"),
+            _("Delivery notice %s saved and audited in Kingdee.") % number,
+        )
 
     def _kingdee_entry(self, row, qty_key="FQty", material_key="FMaterialId",
                        uom_key="FUnitID", lot_key="FLot"):
@@ -576,17 +843,20 @@ class StockPicking(models.Model):
 
         The entity keys of this object differ from the sales order ones
         (``SubHeadEntity`` and ``FEntity``), which is why each object keeps its own
-        builder instead of a shared one with a renaming table.
+        builder instead of a shared one with a renaming table. The account builds
+        every outbound from a delivery notice, so each line names the notice and
+        the sales order it comes from.
         """
         header = self._kd_header_common(map_row, account, org_field="FSaleOrgId")
         self._kd_put(header, "FStockOrgId", self._kd_ref(self._kd_org("create")))
         sale = self.sale_id
-        partner = sale.partner_id if sale else self.partner_id
+        partner = self._kingdee_delivery_partner()
         self._kd_put(header, "FCustomerID", self._kd_ref(
             self._kd_partner_number(partner, "customer")))
-        self._kd_put(header, "FSaleDeptID", self._kd_ref(self._kd_sales_department_number()))
-        self._kd_put(header, "FSalesManID", self._kd_ref(self._kd_employee_number(
-            getattr(getattr(sale, "user_id", False), "employee_id", False), "salesman")))
+        self._kd_put(header, "FSaleDeptID", self._kd_ref(
+            self._kingdee_delivery_department_number(partner)))
+        self._kd_put(header, "FSalesManID", self._kd_ref(
+            self._kingdee_delivery_salesman_number(partner)))
         header["SubHeadEntity"] = {
             "FSettleOrgID": self._kd_ref(self._kd_org("create")),
             "FSettleCurrID": self._kd_ref(self._kd_currency_number(
@@ -594,14 +864,20 @@ class StockPicking(models.Model):
         }
         owner = self._kd_owner(account)
         owner_type = self._kd_owner_type(account)
+        order_number = (sale.kingdee_number or sale.name) if sale else ""
+        notice_number = (self.kingdee_notice_number or "").strip()
         entries = []
         for row in self._kingdee_move_lines():
             entry = self._kingdee_entry(row, qty_key="FRealQty",
                                         material_key="FMaterialID", uom_key="FUnitID")
-            self._kd_put(entry, "FStockId",
-                         self._kd_ref(self._kd_stock_number(self.location_id)))
-            self._kd_put(entry, "FStockStatusId",
+            self._kd_put(entry, "FStockID",
+                         self._kd_ref(self._kd_stock_number(row["location"])))
+            self._kd_put(entry, "FStockStatusID",
                          self._kd_ref(self._kd_stock_status(row["lot"])))
+            self._kd_put(entry, "FSoorDerno", order_number)
+            if notice_number:
+                entry["FSrcBillNo"] = notice_number
+                entry["FSrcType"] = "SAL_DELIVERYNOTICE"
             entry["FOwnerTypeID"] = owner_type
             entry["FOwnerID"] = owner
             self._kd_put(entry, "FEntrynote", row["note"] or self._kd_note_text())
@@ -675,11 +951,12 @@ class StockPicking(models.Model):
             checks.append((_("supplier"), self.partner_id and self._kd_partner_number(
                 self.partner_id, "supplier")))
         if kind == "delivery":
+            partner = self._kingdee_delivery_partner()
             checks.extend([
-                (_("sales department"), self._kd_sales_department_number()),
-                (_("salesman"), self._kd_employee_number(
-                    getattr(getattr(self.sale_id, "user_id", False), "employee_id", False),
-                    "salesman")),
+                (_("customer"), partner and partner.kingdee_number),
+                (_("sales department"),
+                 self._kingdee_delivery_department_number(partner)),
+                (_("salesman"), self._kingdee_delivery_salesman_number(partner)),
             ])
         if kind == "sale_return":
             checks.append((_("return type"),
@@ -689,6 +966,18 @@ class StockPicking(models.Model):
             checks.append((_("manufacturing order in Kingdee"),
                            production and production.kingdee_number))
         return checks
+
+    def _kingdee_push_one(self):
+        """Push the delivery notice first, then the outbound that names it.
+
+        The readiness check runs before the notice: a delivery the outbound cannot
+        accept (no mapping, no customer number, no salesman) must not leave a
+        notice alone in the account. A notice already audited is reused.
+        """
+        if self._kingdee_picking_kind() == "delivery":
+            self._kingdee_bill_check_ready()
+            self._kingdee_ensure_delivery_notice()
+        return super()._kingdee_push_one()
 
     def button_validate(self):
         """Push the transfer to Kingdee once it is done."""

@@ -365,4 +365,18 @@ Odoo 的取消随事务回滚 —— 宁可取消不了，也不要一边取消�
 
 **历史单不补推**：启用同步前已存在的单据勾选“不推送金蝶”（`kingdee_skip_push`），自动推送、控制台 `Push Pending` 与定时重试都会跳过，控制台的待推计数也不再包含它们；确需推送某一张时，在单据“金蝶”页签取消勾选即可。ZONE0 于 2026-12-10 启用，启用前已有的销售订单全部按此处理（金蝶已由销售员手工录入同内容的单，重复推送会产生双份）。
 
+### 6.5.1 发货通知单 + 销售出库单（一对）
+
+本账套的销售出库单都由**发货通知单**下推（实测 XSCKD26120083：源单类型 `SAL_DELIVERYNOTICE`、源单编号 `FHTZD26120075`，订单号 `XSDD26120102`），所以一次出库同步两张：
+
+| 单据 | formId | 何时生成 | 关键字段 |
+| :--- | :--- | :--- | :--- |
+| 发货通知单 | `SAL_DELIVERYNOTICE` | 出库单校验时先生成 | 单号 = Odoo 出库单号；表头 `FSaleOrgId`/`FDeliveryOrgID`/`FCustomerID`/`FSaleDeptID`/`FSalesManID`/`FBillTypeID`（映射行 `notice_bill_type_number`，默认 `FHTZD01_SYS`）；分录 `FMaterialID`/`FUnitID`/`FBaseUnitID`/`FQty`/`FStockID`/`FStockStatusId`/`FDeliveryDate`/`FOutLmtUnit=SAL`、`FOrderNo`+`FSrcBillNo`=销售订单号、`FSrcType=SAL_SaleOrder`、价格/金额 |
+| 销售出库单 | `SAL_OUTSTOCK` | 通知单之后生成 | 分录 `FRealQty` 实发、`FLot` 批号、`FStockStatusID` 库存状态、`FOwnerTypeID/FOwnerID` 货主；`FSoorDerno`=订单号，`FSrcBillNo`=通知单号、`FSrcType=SAL_DELIVERYNOTICE` |
+
+- 销售员取客户 `kingdee_salesman_number`（**BD_Saler**），销售部门取客户 `kingdee_sales_dept_number`（回退账套 `default_sales_dept_number`）：两者都是账套必录，缺一不可。
+- 仓库按**出库行库位链**解析 `kingdee_number`（库位及其上级带编码即可）；未维护编码时省略，由金蝶按物料默认仓库，正式使用前应把 Odoo 发货库位与 `BD_STOCK` 对齐（如 `板表成品仓一仓` → `05.02`）。
+- 通知单推送失败时出库单不推送，错误写通知单 `kingdee_notice_message`；通知单已审核则重试时复用，不重复建单。
+- 未校验前要先生成通知单，可在出库单“金蝶”页签点 **Push Delivery Notice**；校验时自动执行同一流程。
+
 

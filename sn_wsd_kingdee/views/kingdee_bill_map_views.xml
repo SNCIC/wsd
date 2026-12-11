@@ -55,6 +55,8 @@
                         <group string="Kingdee">
                             <field name="form_id"/>
                             <field name="bill_type_number"/>
+                            <field name="notice_bill_type_number"
+                                   invisible="kind != 'delivery'"/>
                             <field name="note_field"/>
                             <field name="business_type"/>
                             <field name="transfer_biz_type"

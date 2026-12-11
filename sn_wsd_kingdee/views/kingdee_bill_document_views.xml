@@ -36,12 +36,25 @@
                         </group>
                     </group>
                     <field name="kingdee_sync_message" readonly="1"/>
+                    <group string="Delivery Notice" invisible="not sale_id">
+                        <field name="kingdee_notice_number"/>
+                        <field name="kingdee_notice_state" widget="badge"
+                               decoration-success="kingdee_notice_state == 'audited'"
+                               decoration-warning="kingdee_notice_state in ['saved', 'submitted']"
+                               decoration-muted="kingdee_notice_state == 'cancelled'"
+                               decoration-danger="kingdee_notice_state == 'error'"/>
+                        <field name="kingdee_notice_pushed_at"/>
+                        <field name="kingdee_notice_message" readonly="1"/>
+                    </group>
                     <div class="mt-2">
                         <button name="action_kingdee_check" type="object"
                                 string="Check Readiness" class="btn-secondary"/>
                         <button name="action_kingdee_push" type="object"
                                 string="Push to Kingdee" class="btn-primary"
                                 invisible="state != 'done'"/>
+                        <button name="action_kingdee_push_notice" type="object"
+                                string="Push Delivery Notice" class="btn-secondary"
+                                invisible="not sale_id or state not in ['assigned', 'confirmed']"/>
                     </div>
                 </page>
             </xpath>

@@ -2639,7 +2639,83 @@ msgid "No push report yet"
 msgstr "尚无推送日报"
 
 #. module: sn_wsd_kingdee
-#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__account_payment_term__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_department__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_employee__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_job__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_operation_template__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_production__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__purchase_order__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_bank__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_currency__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_partner__kingdee_supplier_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_partner__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sale_order__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_adjust__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_list__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_mixin__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_pay_condition__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_settle_type__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_sync_mixin__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_location__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_lot__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_picking__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__uom_uom__kingdee_sync_state__not_synced
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_map__notice_bill_type_number
+msgid "Delivery Notice Bill Type"
+msgstr "发货通知单类型"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_map__notice_bill_type_number
+msgid "Bill type of the delivery notice a sales delivery is created from, e.g. FHTZD01_SYS for the standard one. The notice is pushed before the outbound, which names it as its source. Only the delivery uses this value."
+msgstr "销售出库单所依据的发货通知单的单据类型，标准为 FHTZD01_SYS。通知单先推送，出库单以它为源单；仅出库单使用该值。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_notice_number
+msgid "Notice Number"
+msgstr "通知单号"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_stock_picking__kingdee_notice_number
+msgid "Number of the delivery notice this delivery created in Kingdee before its outbound."
+msgstr "该出库单在金蝶先生成的发货通知单号。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_notice_state
+msgid "Notice Status"
+msgstr "通知单状态"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_notice_pushed_at
+msgid "Notice Pushed At"
+msgstr "通知单推送时间"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_notice_message
+msgid "Notice Message"
+msgstr "通知单消息"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_picking_form_kingdee
+msgid "Push Delivery Notice"
+msgstr "推送发货通知单"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "Submitted to Kingdee."
+msgstr "已提交金蝶。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "Delivery notice %s saved and audited in Kingdee."
+msgstr "发货通知单 %s 已保存并审核到金蝶。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "%s cannot be pushed: its customer carries no Kingdee number."
+msgstr "%s 无法推送：其客户没有金蝶编码。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "%s cannot be pushed: its customer carries no Kingdee salesman."
+msgstr "%s 无法推送：其客户没有金蝶销售员。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "%s has no number to identify its delivery notice."
+msgstr "%s 没有可用于标识发货通知单的编号。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "Kingdee refused the delivery notice of %(document)s: %(message)s"
+msgstr "金蝶拒绝了 %(document)s 的发货通知单：%(message)s"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__account_payment_term__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_department__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_employee__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_job__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_operation_template__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_production__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__purchase_order__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_bank__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_currency__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_partner__kingdee_supplier_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_partner__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sale_order__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_adjust__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_list__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_mixin__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_pay_condition__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_settle_type__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_sync_mixin__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_location__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_lot__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_picking__kingdee_notice_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_picking__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__uom_uom__kingdee_sync_state__not_synced
 msgid "Not Synchronized"
 msgstr "未同步"
 
