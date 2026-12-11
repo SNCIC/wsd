@@ -93,6 +93,16 @@
             <field name="group_ids" eval="[Command.link(ref('base.group_system'))]"/>
         </record>
 
+        <record id="action_server_kingdee_delivery_notice_push" model="ir.actions.server">
+            <field name="name">Kingdee: Push Delivery Notices</field>
+            <field name="model_id" ref="sn_wsd_notice.model_sn_delivery_notice"/>
+            <field name="binding_model_id" ref="sn_wsd_notice.model_sn_delivery_notice"/>
+            <field name="binding_view_types">list,form</field>
+            <field name="state">code</field>
+            <field name="code">action = records.filtered(lambda r: r.state in ['draft', 'confirmed']).action_kingdee_push()</field>
+            <field name="group_ids" eval="[Command.link(ref('base.group_system'))]"/>
+        </record>
+
         <record id="action_server_kingdee_material_compare" model="ir.actions.server">
             <field name="name">Kingdee: Compare Materials</field>
             <field name="model_id" ref="product.model_product_template"/>

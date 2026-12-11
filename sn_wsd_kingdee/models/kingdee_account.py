@@ -212,10 +212,10 @@ class SnWsdKingdeeAccount(models.Model):
     auto_push_delivery_notice = fields.Boolean(
         string="Push Delivery Notices",
         default=False,
-        help="Save, submit and audit the delivery notice of a validated sales "
-             "delivery. It runs independently of the outbound mapping: this "
-             "account keeps creating the outbound from the notice in Kingdee while "
-             "the batches of the two systems are not aligned.",
+        help="Save, submit and audit a sales delivery notice when the sales staff "
+             "sends it to the warehouse. The outbound the keeper then validates "
+             "names the notice as its source; the notice is a document of its own "
+             "in both systems.",
     )
     auto_audit_contacts = fields.Boolean(
         string="Audit Contacts after Save",

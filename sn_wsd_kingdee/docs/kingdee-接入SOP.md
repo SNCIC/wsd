@@ -367,18 +367,18 @@ Odoo 的取消随事务回滚 —— 宁可取消不了，也不要一边取消�
 
 ### 6.5.1 发货通知单 + 销售出库单（一对）
 
-本账套的销售出库单都由**发货通知单**下推（实测 XSCKD26120083：源单类型 `SAL_DELIVERYNOTICE`、源单编号 `FHTZD26120075`，订单号 `XSDD26120102`），所以一次出库同步两张：
+通知单在两个系统里都是**独立单据**：Odoo 的 `sn.delivery.notice`（销售发货通知单，编号 `DN/00001`）对应金蝶 `SAL_DELIVERYNOTICE`；仓库校验通知单后，其出库单 `stock.picking` 对应 `SAL_OUTSTOCK`，源单指向通知单。实测本账套的出库单都由通知单下推（XSCKD26120083：源单类型 `SAL_DELIVERYNOTICE`、源单编号 `FHTZD26120075`、订单号 `XSDD26120102`）。
 
-| 单据 | formId | 何时生成 | 关键字段 |
-| :--- | :--- | :--- | :--- |
-| 发货通知单 | `SAL_DELIVERYNOTICE` | 出库单校验时先生成 | 单号 = Odoo 出库单号；表头 `FSaleOrgId`/`FDeliveryOrgID`/`FCustomerID`/`FSaleDeptID`/`FSalesManID`/`FBillTypeID`（映射行 `notice_bill_type_number`，默认 `FHTZD01_SYS`）；分录 `FMaterialID`/`FUnitID`/`FBaseUnitID`/`FQty`/`FStockID`/`FStockStatusId`/`FDeliveryDate`/`FOutLmtUnit=SAL`、`FOrderNo`+`FSrcBillNo`=销售订单号、`FSrcType=SAL_SaleOrder`、价格/金额 |
-| 销售出库单 | `SAL_OUTSTOCK` | 通知单之后生成 | 分录 `FRealQty` 实发、`FLot` 批号、`FStockStatusID` 库存状态、`FOwnerTypeID/FOwnerID` 货主；`FSoorDerno`=订单号，`FSrcBillNo`=通知单号、`FSrcType=SAL_DELIVERYNOTICE` |
+| 单据 | Odoo 锚点 | formId | 触发 | 关键字段 |
+| :--- | :--- | :--- | :--- | :--- |
+| 发货通知单 | `sn.delivery.notice` | `SAL_DELIVERYNOTICE` | 销售“发送给仓库”（`action_confirm`），受账套 `Push Delivery Notices` 控制 | 单号 = Odoo 通知单号 `DN/xxxxx`；表头 `FSaleOrgId`/`FDeliveryOrgID`/`FCustomerID`/`FSaleDeptID`/`FSalesManID`/`FBillTypeID`（`FHTZD01_SYS`）；行取通知单行的“Deliver Now”数量、销售单位、基本单位、仓库、要货日期、`FOutLmtUnit=SAL`、`FOrderNo`+`FSrcBillNo`=销售订单号、`FSrcType=SAL_SaleOrder`、价格/金额 |
+| 销售出库单 | `stock.picking`（出库） | `SAL_OUTSTOCK` | 仓库校验通知单、出库单 done 时 | 行 `FRealQty` 实发、`FLot` 批号、`FStockStatusID` 库存状态、`FOwnerTypeID/FOwnerID` 货主；`FSoorDerno`=订单号，`FSrcBillNo`=该出库行所属通知单的金蝶号、`FSrcType=SAL_DELIVERYNOTICE` |
 
-- 销售员取客户 `kingdee_salesman_number`（**BD_Saler**），销售部门取客户 `kingdee_sales_dept_number`（回退账套 `default_sales_dept_number`）：两者都是账套必录，缺一不可。
-- 仓库按**出库行库位链**解析 `kingdee_number`（库位及其上级带编码即可）；未维护编码时省略，由金蝶按物料默认仓库，正式使用前应把 Odoo 发货库位与 `BD_STOCK` 对齐（如 `板表成品仓一仓` → `05.02`）。
-- 通知单推送失败时出库单不推送，错误写通知单 `kingdee_notice_message`；通知单已审核则重试时复用，不重复建单。
-- 未校验前要先生成通知单，可在出库单“金蝶”页签点 **Push Delivery Notice**；校验时自动执行同一流程。
+- 通知单的销售员取客户 `kingdee_salesman_number`（**BD_Saler**），销售部门取客户 `kingdee_sales_dept_number`（回退账套 `default_sales_dept_number`）：两者都是账套必录。
+- 出库单的源单号来自**出库行所属的通知单**（`sn.delivery.notice.line.move_id` → `notice.kingdee_number`），不再由出库单自己生成通知单。
+- 仓库按**出库行库位链**解析 `kingdee_number`；未维护编码时省略，由金蝶按物料默认仓库，正式使用前应把 Odoo 发货库位与 `BD_STOCK` 对齐（如 `板表成品仓一仓` → `05.02`）。
+- 通知单被取消时同步结掉金蝶副本（作废/删除/关闭）；通知单已审核则重试时复用，不重复建单。
 
-**启用方式（2026-12-11）**：账套上打开 `Push Delivery Notices`（自动推送发货通知单）即可。销售出库单的映射行保持归档，出库单仍由仓库在金蝶从通知单下推——两个系统的批号与库存尚未对齐（Odoo 批号 `20261130`，金蝶该物料库存挂在批号“1”），按 Odoo 批号推出库单会因该批次无库存被拒。待批号/库存对齐后，再激活 `Sales Delivery` 映射行并补库位 `kingdee_number`（如 `板表成品仓一仓` → `05.02`），出库单才会连同通知单一起自动推送。
+**启用方式（2026-12-11）**：账套打开 `Push Delivery Notices`，并在 `Kingdee → Documents` 激活 `Sales Delivery Notice` 映射行。销售出库单的 `Sales Delivery` 映射行保持归档——两个系统的批号与库存尚未对齐（Odoo 批号 `20261130`，金蝶该物料库存挂在批号“1”），按 Odoo 批号推出库单会因该批次无库存被拒。待批号/库存对齐后，再激活该行并补库位 `kingdee_number`，出库单才会自动推送。
 
 
