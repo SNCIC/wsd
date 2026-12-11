@@ -22,7 +22,8 @@ same way, so a route of the account becomes:
 **A route without a material is skipped.** The account also keeps routes for a
 material group or a generic operation set (``FProcessType`` G/C, no
 ``FMATERIALID``): they bind no material here, so there is nothing to import them
-onto.
+onto. Their **name** is still read back onto a route of this database carrying
+the same number, so one number never shows two names.
 
 **Structure changes are versions, not edits.** The MES core locks a route once it
 is active or referenced by manufacturing orders: an import whose sequence changed
@@ -1217,6 +1218,7 @@ class MesRoute(models.Model):
         summary = {
             "created": 0, "updated": 0, "skipped": 0, "failed": 0, "errors": [],
             "read": 0, "bindings": 0, "prices": 0, "operations": 0,
+            "renamed": 0,
         }
         headers = list(client.iter_bill_query(
             ROUTE_FORM_ID, ",".join(KINGDEE_ROUTE_HEADER_FIELDS),
@@ -1239,6 +1241,8 @@ class MesRoute(models.Model):
             reason = self._kingdee_route_skip_reason(header, include_disabled)
             if reason:
                 self._kingdee_route_skip(summary, number, reason)
+                self._kingdee_route_adopt_generic_name(
+                    header, summary, dry_run)
                 continue
             lines = self._kingdee_route_lines(entries.get(number, []))
             if not lines:
@@ -1298,6 +1302,41 @@ class MesRoute(models.Model):
     def _kingdee_route_skip(self, summary, number, reason):
         summary["skipped"] += 1
         summary["errors"].append("%s: %s" % (number, reason))
+
+    @api.model
+    def _kingdee_route_adopt_generic_name(self, header, summary, dry_run=False):
+        """Give a route the account does not mirror the name the account holds.
+
+        A route without a material is not imported: it binds no product here, so
+        its lines and its state stay with the MES. Its **name** is another
+        matter. A route of this database may carry the number of the account - a
+        generic route the MES created and pushed, or a local one numbered after
+        the account - and the account is the reference for what that number is
+        called. Reading the name back is what keeps one number from showing two
+        names, which is the first thing a user compares.
+
+        Only the name is written: the structure, the state and the products of
+        the route stay as the MES maintains them. A disabled route is left alone,
+        the way a disabled bill is.
+        """
+        if self._kingdee_is_forbidden(header):
+            return
+        if (header.get("FMATERIALID.FNumber") or "").strip():
+            return
+        number = (header.get("FNumber") or "").strip()
+        name = (header.get("FName") or "").strip()
+        if not number or not name:
+            return
+        route = self._kingdee_find_record(number)
+        if not route or (route.name or "").strip() == name:
+            return
+        summary["renamed"] += 1
+        if dry_run:
+            return
+        route.with_context(sn_kingdee_syncing=True).write({
+            "name": name,
+            "kingdee_name": name,
+        })
 
     @api.model
     def _kingdee_route_product(self, drawing):
@@ -1647,19 +1686,21 @@ class MesRoute(models.Model):
             "prices": summary["prices"],
             "operations": summary["operations"],
             "read": summary["read"],
+            "renamed": summary["renamed"],
         }
         if dry_run:
             message = _(
                 "Preview process routes: %(read)s read, %(created)s to create, "
                 "%(updated)s to update, %(skipped)s skipped, %(failed)s failed; "
                 "%(bindings)s material bindings and %(prices)s prices would be "
-                "written.") % counts
+                "written, %(renamed)s name(s) aligned on the account.") % counts
         else:
             message = _(
                 "Import process routes from Kingdee: %(read)s read, %(created)s "
                 "created, %(updated)s updated, %(skipped)s skipped, %(failed)s "
                 "failed; %(bindings)s material bindings and %(prices)s prices "
-                "written, %(operations)s operations created.") % counts
+                "written, %(operations)s operations created, %(renamed)s name(s) "
+                "aligned on the account.") % counts
         details = summary["errors"]
         if not details:
             return self._kingdee_notify(_("Kingdee"), message)
