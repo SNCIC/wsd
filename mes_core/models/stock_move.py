@@ -20,6 +20,16 @@ class StockMove(models.Model):
     """
     _inherit = 'stock.move'
 
+    mes_free_qty = fields.Float(
+        string='Free To Use Qty',
+        related='product_id.free_qty',
+        depends=['product_id'],
+        digits='Product Unit',
+        help="On-hand quantity minus what is already reserved for other "
+             "documents, i.e. the quantity still available to use. Product "
+             "level (all stock locations), in the product's unit of measure.",
+    )
+
     mes_warehouse_supply_qty = fields.Float(
         string='Warehouse Supply Qty',
         compute='_compute_mes_supply_split',

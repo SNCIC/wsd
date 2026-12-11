@@ -1910,6 +1910,19 @@ msgid "Lineside Only"
 msgstr "全线边仓"
 
 #. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_stock_move__mes_free_qty
+msgid "Free To Use Qty"
+msgstr "可用数量（扣除预留）"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_stock_move__mes_free_qty
+msgid ""
+"On-hand quantity minus what is already reserved for other documents, i.e. "
+"the quantity still available to use. Product level (all stock locations), "
+"in the product's unit of measure."
+msgstr "在手数量减去已为其他单据预留的数量，即可使用的剩余数量。产品维度（所有库存库位），按产品计量单位显示。"
+
+#. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_stock_move__mes_lineside_qty
 msgid "Lineside Supply Qty"
 msgstr "线边仓出料数量"

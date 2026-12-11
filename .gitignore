@@ -64,3 +64,4 @@ wsd-doc/
 
 # Compiled translation catalogs (generated, not source)
 **/i18n/messages.mo
+.codebuddy/settings.local.json
