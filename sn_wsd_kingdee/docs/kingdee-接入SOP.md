@@ -359,7 +359,7 @@ Odoo 的取消随事务回滚 —— 宁可取消不了，也不要一边取消�
 | 销售员 | `FSalerId` = 客户 `kingdee_salesman_number`（**BD_Saler**，如 `XS1005_GW000002_1`）；用户级覆盖、账套默认依次兜底。**不能用员工 `kingdee_number`（BD_Empinfo，如 `XS1005`）**，两套目录对同一个人编号不同，金蝶会把员工号当成不存在的销售员 |
 | 金额 | 分录 `FAmount` = 不含税金额、`FAllAmount` = 价税合计；`FEntryAmount` 不是该对象字段。单价仍由金额反推（`_kd_line_unit_prices`） |
 | 要货日期 | 行 `sn_delivery_date` → 订单 `commitment_date` → `date_order` |
-| 备注 | 表头 `FNote` = 订单“摘要” `sn_summary`（如“宁-9809”）；摘要为空时写 `Odoo sale.order <单号>` 追溯文本 |
+| 备注 | 表头 `FNote` = 订单“摘要” `sn_summary`（如“宁-9809”）；摘要为空时**不写备注**（不再写 `Odoo sale.order <单号>` 追溯文本，金蝶单号本身就是 Odoo 单号）；行备注同样不写追溯文本 |
 | 回读 | `View` 返回 `SaleOrderEntry.Amount/AllAmount`，与 Odoo 金额比对，差异写入同步消息并留言 |
 
 **取消与重开**：`action_cancel` 同时结掉金蝶副本（按映射行 `cancel_action` 作废/删除/关闭，工作流拦截时降级整单关闭），`action_draft` 反作废/反关闭/反审核后重开；已取消单不参与任何推送。

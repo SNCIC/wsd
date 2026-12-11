@@ -368,6 +368,15 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         """Text carrying the Odoo document in the Kingdee note field."""
         return "Odoo %s %s" % (self._name, self.name or self.id)
 
+    def _kingdee_note_trace(self):
+        """Whether a document without a business note keeps the Odoo trace.
+
+        A document whose note is a business field of its own (the summary of a
+        sales order) returns False: an empty note stays empty instead of naming
+        the Odoo record, which the Kingdee number already identifies.
+        """
+        return True
+
     def _kd_line_unit_prices(self, line, quantity):
         """Unit prices of an order line, the way the account reads them.
 
@@ -477,7 +486,7 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         payload = dict(self._kingdee_bill_parts(kind, map_row, account) or {})
         self._kd_put(payload, "FBillNo", self._kingdee_number())
         note_field = (map_row.note_field or "").strip()
-        if note_field and not payload.get(note_field):
+        if note_field and not payload.get(note_field) and self._kingdee_note_trace():
             # The adapter may write a business note (the summary of a sales
             # order); only a document without one falls back to the Odoo trace.
             payload[note_field] = self._kd_note_text()
