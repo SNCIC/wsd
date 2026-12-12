@@ -15,5 +15,12 @@
             <field name="padding">8</field>
             <field name="company_id" eval="False"/>
         </record>
+        <record id="seq_sn_stock_build_order" model="ir.sequence">
+            <field name="name">Stock Build Order</field>
+            <field name="code">sn.stock.build.order</field>
+            <field name="prefix">SB</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
     </data>
 </odoo>

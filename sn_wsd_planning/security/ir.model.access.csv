@@ -13,3 +13,9 @@ access_sn_mrp_run_planner,sn.mrp.run planner,model_sn_mrp_run,sn_wsd_planning.gr
 access_sn_mrp_plan_planner,sn.mrp.plan planner,model_sn_mrp_plan,sn_wsd_planning.group_sn_planning_user,1,1,1,0
 access_sn_mrp_plan_line_planner,sn.mrp.plan.line planner,model_sn_mrp_plan_line,sn_wsd_planning.group_sn_planning_user,1,1,1,0
 access_sn_mrp_compute_wizard_planner,sn.mrp.compute.wizard planner,model_sn_mrp_compute_wizard,sn_wsd_planning.group_sn_planning_user,1,1,1,1
+access_sn_stock_build_order_user,sn.stock.build.order user,model_sn_stock_build_order,stock.group_stock_user,1,0,0,0
+access_sn_stock_build_order_manager,sn.stock.build.order manager,model_sn_stock_build_order,stock.group_stock_manager,1,1,1,1
+access_sn_stock_build_order_planner,sn.stock.build.order planner,model_sn_stock_build_order,sn_wsd_planning.group_sn_planning_user,1,1,1,1
+access_sn_stock_build_line_user,sn.stock.build.line user,model_sn_stock_build_line,stock.group_stock_user,1,0,0,0
+access_sn_stock_build_line_manager,sn.stock.build.line manager,model_sn_stock_build_line,stock.group_stock_manager,1,1,1,1
+access_sn_stock_build_line_planner,sn.stock.build.line planner,model_sn_stock_build_line,sn_wsd_planning.group_sn_planning_user,1,1,1,1

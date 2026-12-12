@@ -7,8 +7,15 @@
             <form string="Replenishment Calculation">
                 <group>
                     <field name="company_id" groups="base.group_multi_company"/>
+                    <field name="scope" widget="radio"/>
                     <field name="sale_order_ids" widget="many2many_tags"
-                           placeholder="Every shortage of the company"/>
+                           invisible="scope != 'sale'"
+                           required="scope == 'sale'"
+                           placeholder="Select the sales orders"/>
+                    <field name="stock_build_ids" widget="many2many_tags"
+                           invisible="scope != 'stock_build'"
+                           required="scope == 'stock_build'"
+                           placeholder="Select the stock build orders"/>
                 </group>
                 <footer>
                     <button name="action_compute" type="object" string="Run Calculation"

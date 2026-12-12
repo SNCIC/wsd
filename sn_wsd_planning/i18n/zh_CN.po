@@ -1,6 +1,3 @@
-# Translation of Odoo Server.
-# This file contains the translation of the following modules:
-# 	* sn_wsd_planning
 #
 msgid ""
 msgstr ""
@@ -367,7 +364,7 @@ msgid "Add Team Members"
 msgstr "添加团队成员"
 
 #. module: sn_wsd_planning
-#. odoo-javascript
+#. odoo-python
 #: code:addons/sn_wsd_planning/static/src/views/fields/x2many_multi_add/x2many_multi_add_field.js:0
 msgid "Add: %s"
 msgstr "添加：%s"
@@ -432,8 +429,8 @@ msgstr "老化下架"
 #. odoo-python
 #: code:addons/sn_wsd_planning/models/mes_order.py:0
 msgid ""
-"All components of MES order %(order)s are already covered by issued "
-"reels; nothing to pick."
+"All components of MES order %(order)s are already covered by issued reels; "
+"nothing to pick."
 msgstr "制令单 %(order)s 的全部组件已被已发放的料卷覆盖，无可领料。"
 
 #. module: sn_wsd_planning
@@ -771,8 +768,9 @@ msgstr "板面类型"
 #. module: sn_wsd_planning
 #: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_wsd_operation__x_process_section__board_test
 #: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_wsd_route_section_stat__x_process_section__board_test
+#: model:sn.wsd.process.section,name:sn_wsd_planning.process_section_board_test
 msgid "Board Test"
-msgstr "单板测试"
+msgstr "单板调试"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_mrp_bom_line_substitute__bom_id
@@ -811,10 +809,6 @@ msgstr "布尔值"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_wsd_mes_order_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_wsd_process_route_drawing_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_wsd_mes_order_online_search
-msgid "Bottom (B)"
-msgstr "底面 (B)"
-
-#. module: sn_wsd_planning
 #: model:ir.model.fields.selection,name:sn_wsd_planning.selection__mrp_bom_line__x_board_side__bottom
 msgid "Bottom (B)"
 msgstr "B面"
@@ -886,6 +880,7 @@ msgstr "可退回余料"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_process_doc_quick_entry_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_process_doc_copy_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_compute_wizard_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_stock_build_order_form
 msgid "Cancel"
 msgstr "取消"
 
@@ -904,6 +899,8 @@ msgstr "撤销"
 #: model:ir.model.fields.selection,name:sn_wsd_planning.selection__stock_package__x_wsd_pack_state__cancelled
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_wsd_process_route_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_mrp_excess_return_search
+#: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_stock_build_order__state__cancel
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_stock_build_order_search
 msgid "Cancelled"
 msgstr "已取消"
 
@@ -980,20 +977,29 @@ msgstr "完结（不入库）"
 
 #. module: sn_wsd_planning
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_wsd_mes_order_form
-msgid "Close this T-side MES order without stock receipt? Its own components (feeder-table flows, key materials, then BOM fallback) are backflushed from the line side; the boards continue on the paired side order. Normally this happens automatically when every board finishes the route."
-msgstr "完结本 T 面单（不产生库存收货）？其自身物料（先按料站表/关键物料消耗流水，再按 BOM 兜底）将从线边倒冲扣减；板子继续在对应面制令单上加工。正常情况下全部板过完工艺会自动完结，本按钮用于提前终止等特殊情况。"
+msgid ""
+"Close this T-side MES order without stock receipt? Its own components "
+"(feeder-table flows, key materials, then BOM fallback) are backflushed from "
+"the line side; the boards continue on the paired side order. Normally this "
+"happens automatically when every board finishes the route."
+msgstr ""
+"完结本 T 面单（不产生库存收货）？其自身物料（先按料站表/关键物料消耗流水，再按 BOM "
+"兜底）将从线边倒冲扣减；板子继续在对应面制令单上加工。正常情况下全部板过完工艺会自动完结，本按钮用于提前终止等特殊情况。"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields.selection,name:sn_wsd_planning.selection__stock_package__x_wsd_pack_state__closed
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_search
 #: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_mrp_plan__state__closed
+#: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_mrp_run__state__closed
 msgid "Closed"
 msgstr "已关闭"
 
 #. module: sn_wsd_planning
 #. odoo-python
 #: code:addons/sn_wsd_planning/models/mes_order.py:0
-msgid "Closed without receipt%(auto)s: %(boards)s board(s) finished the T-side route; %(moves)s component move(s) backflushed from the line side."
+msgid ""
+"Closed without receipt%(auto)s: %(boards)s board(s) finished the T-side "
+"route; %(moves)s component move(s) backflushed from the line side."
 msgstr "已完结（不入库）%(auto)s：%(boards)s 块板完成 T 面工艺；已从线边倒冲扣料 %(moves)s 笔。"
 
 #. module: sn_wsd_planning
@@ -1083,6 +1089,8 @@ msgstr "通信测试"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_run__company_id
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__company_id
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_compute_wizard__company_id
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_line__company_id
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_order__company_id
 msgid "Company"
 msgstr "公司"
 
@@ -1155,9 +1163,9 @@ msgstr "组件 %(product)s 不在制令单 %(order)s 的 BOM 内，补料仅限 
 #. odoo-python
 #: code:addons/sn_wsd_planning/models/mes_order.py:0
 msgid ""
-"Component %(product)s of MES order %(order)s is lot/serial tracked but "
-"has no consumption flows: load the material and pass the stations first, "
-"or review the BOM."
+"Component %(product)s of MES order %(order)s is lot/serial tracked but has "
+"no consumption flows: load the material and pass the stations first, or "
+"review the BOM."
 msgstr "制令单 %(order)s 的组件 %(product)s 启用批次/序列追踪但没有消耗流水：请先上料过站，或检查 BOM。"
 
 #. module: sn_wsd_planning
@@ -1191,6 +1199,7 @@ msgstr "基于最近批次计算"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_wsd_batch_pass_wizard_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_stock_build_order_form
 msgid "Confirm"
 msgstr "确认"
 
@@ -1200,6 +1209,8 @@ msgstr "确认"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_wsd_process_route_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_search
 #: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_mrp_plan__state__confirmed
+#: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_stock_build_order__state__confirmed
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_stock_build_order_search
 msgid "Confirmed"
 msgstr "已确认"
 
@@ -1349,6 +1360,13 @@ msgstr "已创建 %(created)s 张清单、追加 %(appended)s 个编号、跳过
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_wsd_serial_identity__create_uid
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_wsd_serial_operation_history__create_uid
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_wsd_serial_wip__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_line__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_order__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_compute_wizard__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan_line__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_run__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_replenishment_demand__create_uid
 msgid "Created by"
 msgstr "创建者"
 
@@ -1405,6 +1423,13 @@ msgstr "今日创建"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_wsd_serial_identity__create_date
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_wsd_serial_operation_history__create_date
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_wsd_serial_wip__create_date
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_line__create_date
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_order__create_date
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_compute_wizard__create_date
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__create_date
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan_line__create_date
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_run__create_date
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_replenishment_demand__create_date
 msgid "Created on"
 msgstr "创建时间"
 
@@ -1560,10 +1585,6 @@ msgstr "数据定义"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_wsd_mes_order_log__date
-msgid "Date"
-msgstr "时间"
-
-#. module: sn_wsd_planning
 #: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_wsd_operation_data_definition__value_type__date
 msgid "Date"
 msgstr "日期"
@@ -1593,6 +1614,10 @@ msgstr "默认"
 #. module: sn_wsd_planning
 #: model:ir.model.fields,help:sn_wsd_planning.field_mrp_feeder_line__uom_id
 #: model:ir.model.fields,help:sn_wsd_planning.field_mrp_substitute_usage__uom_id
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_stock_build_line__product_uom_id
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_plan__product_uom_id
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_plan_line__product_uom_id
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_replenishment_demand__product_uom_id
 msgid "Default unit of measure used for all stock operations."
 msgstr "所有库存作业使用的默认计量单位。"
 
@@ -1620,8 +1645,9 @@ msgstr "设备编码"
 #: model:ir.model.fields.selection,name:sn_wsd_planning.selection__mrp_workorder__x_meter_operation_type__dip
 #: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_wsd_operation__x_process_section__dip
 #: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_wsd_route_section_stat__x_process_section__dip
+#: model:sn.wsd.process.section,name:sn_wsd_planning.process_section_dip
 msgid "DIP"
-msgstr "DIP插件"
+msgstr "DIP"
 
 #. module: sn_wsd_planning
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_wsd_mes_online_confirm_form
@@ -1694,6 +1720,14 @@ msgstr "显示模块序列号"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_wsd_serial_wip__display_name
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_stock_package__display_name
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_stock_picking__display_name
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_line__display_name
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_order__display_name
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_compute_wizard__display_name
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__display_name
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan_line__display_name
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_run__display_name
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_replenishment_demand__display_name
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_stock_warehouse_orderpoint__display_name
 msgid "Display Name"
 msgstr "显示名称"
 
@@ -1709,6 +1743,8 @@ msgstr "单据"
 #: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_wsd_manufacturing_batch__state__done
 #: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_wsd_mes_order__state__done
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_mrp_excess_return_search
+#: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_stock_build_order__state__done
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_stock_build_order_search
 msgid "Done"
 msgstr "已完成"
 
@@ -1726,7 +1762,7 @@ msgid "Double Side"
 msgstr "双面"
 
 #. module: sn_wsd_planning
-#. odoo-javascript
+#. odoo-python
 #: code:addons/sn_wsd_planning/static/src/views/fields/image_viewer/image_viewer_field.js:0
 msgid "Download"
 msgstr "下载"
@@ -1743,6 +1779,8 @@ msgstr "下载"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_mrp_excess_return_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_search
 #: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_mrp_plan__state__draft
+#: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_stock_build_order__state__draft
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_stock_build_order_search
 msgid "Draft"
 msgstr "草稿"
 
@@ -1848,8 +1886,8 @@ msgstr "EIP 物料"
 #. module: sn_wsd_planning
 #: model:ir.model.fields,help:sn_wsd_planning.field_product_category__x_is_reel_material
 msgid ""
-"Electronic reel materials: products under this category (children included)"
-" are issued and returned as whole reels (the current lot balance at the "
+"Electronic reel materials: products under this category (children included) "
+"are issued and returned as whole reels (the current lot balance at the "
 "source location) instead of the exact demand quantity."
 msgstr "电子料盘物料：该类别（含子类别）下的物料在领料与退料时按整盘（源库位该批次当前余量）出入，而非按实际需求量。"
 
@@ -1871,7 +1909,9 @@ msgstr "员工工号是必填项。"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields,help:sn_wsd_planning.field_sn_wsd_serial_operation_history__operator_code
-msgid "Employee who scanned the pass (API: M_EMP; terminal: current user employee). Old rows written before the column have no source to backfill."
+msgid ""
+"Employee who scanned the pass (API: M_EMP; terminal: current user employee)."
+" Old rows written before the column have no source to backfill."
 msgstr "扫描过站的员工（API：M_EMP；车间终端：当前登录用户的员工）。该列建立之前的旧行没有来源可回填。"
 
 #. module: sn_wsd_planning
@@ -2115,7 +2155,7 @@ msgid ""
 msgstr "投入 SN %(sn)s 将超出制令单 %(order)s 的排产数量：已投入 %(fed)s 台，排产 %(planned)s 台。"
 
 #. module: sn_wsd_planning
-#. odoo-javascript
+#. odoo-python
 #: code:addons/sn_wsd_planning/static/src/views/fields/image_viewer/image_viewer_field.js:0
 msgid "Field serving the full size image opened in the viewer."
 msgstr "查看器中打开的原图字段。"
@@ -2164,6 +2204,7 @@ msgstr "成品"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_wsd_internal_serial__serial_type__finished
+#: model:ir.model.fields.selection,name:sn_wsd_planning.selection__stock_picking__sn_prn_receipt_kind__finished
 msgid "Finished Product"
 msgstr "成品"
 
@@ -2468,6 +2509,14 @@ msgstr "ICT"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_stock_picking__id
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_stock_scrap__id
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_stock_warehouse__id
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_line__id
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_order__id
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_compute_wizard__id
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__id
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan_line__id
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_run__id
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_replenishment_demand__id
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_stock_warehouse_orderpoint__id
 msgid "ID"
 msgstr "ID"
 
@@ -2522,14 +2571,14 @@ msgid "If checked, some messages have a delivery error."
 msgstr "若勾选，则某些消息存在发送错误。"
 
 #. module: sn_wsd_planning
-#. odoo-javascript
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_product_template_list_material_info
 #: code:addons/sn_wsd_planning/static/src/views/fields/image_viewer/image_viewer_field.js:0
 msgid "Image"
 msgstr "图片"
 
 #. module: sn_wsd_planning
-#. odoo-javascript
+#. odoo-python
 #: code:addons/sn_wsd_planning/static/src/views/fields/image_viewer/image_viewer_field.js:0
 msgid "Image Viewer"
 msgstr "图片查看器"
@@ -2769,6 +2818,13 @@ msgstr "最近补货时间"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_wsd_serial_identity__write_uid
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_wsd_serial_operation_history__write_uid
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_wsd_serial_wip__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_line__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_order__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_compute_wizard__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan_line__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_run__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_replenishment_demand__write_uid
 msgid "Last Updated by"
 msgstr "最后更新者"
 
@@ -2810,6 +2866,13 @@ msgstr "最后更新者"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_wsd_serial_identity__write_date
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_wsd_serial_operation_history__write_date
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_wsd_serial_wip__write_date
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_line__write_date
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_order__write_date
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_compute_wizard__write_date
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__write_date
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan_line__write_date
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_run__write_date
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_replenishment_demand__write_date
 msgid "Last Updated on"
 msgstr "最后更新时间"
 
@@ -2851,9 +2914,10 @@ msgstr "线体属性"
 #. odoo-python
 #: code:addons/sn_wsd_planning/models/mes_order.py:0
 msgid ""
-"Line-side lots of %(product)s cannot cover the BOM fallback need "
-"%(need)s of MES order %(order)s (%(remaining)s unallocated)."
-msgstr "%(product)s 的线边批次无法覆盖制令单 %(order)s 的 BOM 兜底需求 %(need)s（未分配 %(remaining)s）。"
+"Line-side lots of %(product)s cannot cover the BOM fallback need %(need)s of"
+" MES order %(order)s (%(remaining)s unallocated)."
+msgstr ""
+"%(product)s 的线边批次无法覆盖制令单 %(order)s 的 BOM 兜底需求 %(need)s（未分配 %(remaining)s）。"
 
 #. module: sn_wsd_planning
 #. odoo-python
@@ -2862,7 +2926,9 @@ msgid ""
 "Line-side stock of %(product)s%(lot)s is insufficient to complete MES order "
 "%(order)s: need %(need)s, available %(available)s. Issue the material first "
 "(领料) or validate the upstream receipt (半成品入库)."
-msgstr "线边库存不足：制令单 %(order)s 完工需要 %(product)s%(lot)s %(need)s，可用 %(available)s。请先领料，或先验证上游半成品入库收货。"
+msgstr ""
+"线边库存不足：制令单 %(order)s 完工需要 %(product)s%(lot)s %(need)s，可用 "
+"%(available)s。请先领料，或先验证上游半成品入库收货。"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields,help:sn_wsd_planning.field_sn_wsd_mes_done_wizard__workshop_id
@@ -3182,6 +3248,7 @@ msgstr ""
 "扫描：%(actual)s"
 
 #. module: sn_wsd_planning
+#. odoo-python
 #: code:addons/sn_wsd_planning/models/mes_order.py:0
 msgid "Material Over-pick"
 msgstr "超领补料单"
@@ -3237,6 +3304,7 @@ msgstr "退料作业"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_wsd_mes_pick_wizard_line__material_specification
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_replenishment_demand__material_specification
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__material_specification
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_line__material_specification
 msgid "Material Specification"
 msgstr "物料规格"
 
@@ -3335,13 +3403,17 @@ msgstr "绑定机器 SN 最近一次过站所在的制令单。"
 #. module: sn_wsd_planning
 #. odoo-python
 #: code:addons/sn_wsd_planning/models/mes_order.py:0
-msgid "MES order %(name)s has no material requisition yet; issue material before going online."
+msgid ""
+"MES order %(name)s has no material requisition yet; issue material before "
+"going online."
 msgstr "制令单 %(name)s 还没有领料单，请先领料再上线。"
 
 #. module: sn_wsd_planning
 #. odoo-python
 #: code:addons/sn_wsd_planning/models/mes_order.py:0
-msgid "MES order %(name)s has no material requisition yet; issue material before reporting."
+msgid ""
+"MES order %(name)s has no material requisition yet; issue material before "
+"reporting."
 msgstr "制令单 %(name)s 尚无领料单；请先领料再报工。"
 
 #. module: sn_wsd_planning
@@ -3423,7 +3495,9 @@ msgstr "制令单 %(name)s 采用过站管理，不能使用工序报工。"
 #. module: sn_wsd_planning
 #. odoo-python
 #: code:addons/sn_wsd_planning/models/mes_order.py:0
-msgid "MES order %(name)s is not a dual-sided non-final (T-side) order; use Complete Receipt instead."
+msgid ""
+"MES order %(name)s is not a dual-sided non-final (T-side) order; use "
+"Complete Receipt instead."
 msgstr "制令单 %(name)s 不是双面板的 T 面（非终面）单，不能完结（不入库）；请走完工入库。"
 
 #. module: sn_wsd_planning
@@ -3443,8 +3517,7 @@ msgstr "制令单 %(name)s 已下线：无法投入新 SN。已投入的板会�
 #. module: sn_wsd_planning
 #. odoo-python
 #: code:addons/sn_wsd_planning/models/mes_order.py:0
-msgid ""
-"MES order %(name)s must be in progress to complete products."
+msgid "MES order %(name)s must be in progress to complete products."
 msgstr "制令单 %(name)s 必须在生产中才能完工入库。"
 
 #. module: sn_wsd_planning
@@ -3607,7 +3680,9 @@ msgstr "仪表箱"
 #. module: sn_wsd_planning
 #. odoo-python
 #: code:addons/sn_wsd_planning/models/stock_package.py:0
-msgid "Meter carton %(carton)s is bound to pallet %(pallet)s. Scan it again to move it to the current pallet."
+msgid ""
+"Meter carton %(carton)s is bound to pallet %(pallet)s. Scan it again to move"
+" it to the current pallet."
 msgstr "箱 %(carton)s 绑在托盘 %(pallet)s，再扫一次移到当前托盘。"
 
 #. module: sn_wsd_planning
@@ -3625,7 +3700,8 @@ msgstr "电表箱 %s 已发货。"
 #. module: sn_wsd_planning
 #. odoo-python
 #: code:addons/sn_wsd_planning/models/stock_package.py:0
-msgid "Meter carton %s is bound to the current pallet. Scan it again to unbind."
+msgid ""
+"Meter carton %s is bound to the current pallet. Scan it again to unbind."
 msgstr "箱 %s 已绑本托盘，再扫一次确认解绑。"
 
 #. module: sn_wsd_planning
@@ -4015,7 +4091,8 @@ msgstr "无绑定"
 #. module: sn_wsd_planning
 #. odoo-python
 #: code:addons/sn_wsd_planning/models/mes_order.py:0
-msgid "No component of MES order %(order)s is left on the line side to return."
+msgid ""
+"No component of MES order %(order)s is left on the line side to return."
 msgstr "制令单 %(order)s 的线边已没有可退的组件。"
 
 #. module: sn_wsd_planning
@@ -4104,6 +4181,8 @@ msgstr "未上线"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_wsd_batch_pass_log__note
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_wsd_batch_pass_wizard__note
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_run__note
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_order__note
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_stock_build_order_form
 msgid "Note"
 msgstr "备注"
 
@@ -4158,9 +4237,9 @@ msgstr "行动数量"
 #. module: sn_wsd_planning
 #: model:ir.model.fields,help:sn_wsd_planning.field_sn_wsd_mes_order__x_over_pick_count
 msgid ""
-"Number of done supplement (over-pick) pickings. Supplements are "
-"line-based: each picking carries only the components and quantities that "
-"were explicitly requested."
+"Number of done supplement (over-pick) pickings. Supplements are line-based: "
+"each picking carries only the components and quantities that were explicitly"
+" requested."
 msgstr "已验证补料单的数量。补料按明细行挑料：每张补料单只包含显式选择的组件和数量。"
 
 #. module: sn_wsd_planning
@@ -4228,15 +4307,15 @@ msgstr "同一制造订单的同一工序同一类型只允许一份文件清单
 #. module: sn_wsd_planning
 #: model:ir.model.fields,help:sn_wsd_planning.field_production_process_doc_quick_entry_line__codes_text
 msgid ""
-"One or more document numbers separated by commas or line breaks. They "
-"become one row each on the list."
+"One or more document numbers separated by commas or line breaks. They become"
+" one row each on the list."
 msgstr "一个或多个文件编号，逗号或换行分隔；每个编号在清单里各占一行。"
 
 #. module: sn_wsd_planning
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_process_doc_quick_entry_form
 msgid ""
-"One line per operation and type: pasted numbers become one row each on the"
-" list. Existing lists are only appended to, never replaced."
+"One line per operation and type: pasted numbers become one row each on the "
+"list. Existing lists are only appended to, never replaced."
 msgstr "一行对应一个工序+类型：粘贴的编号在清单里各占一行。既有清单只追加、不替换。"
 
 #. module: sn_wsd_planning
@@ -4374,7 +4453,9 @@ msgstr "SN %(sn)s 不可进入工序 %(op)s：其前置工序（%(preds)s）尚�
 #. module: sn_wsd_planning
 #. odoo-python
 #: code:addons/sn_wsd_planning/models/mes_order.py:0
-msgid "Operation %(op)s: this report would exceed the accumulated quantity of its predecessors (%(cap)s)."
+msgid ""
+"Operation %(op)s: this report would exceed the accumulated quantity of its "
+"predecessors (%(cap)s)."
 msgstr "工序 %(op)s：本次报工将超过其前置工序的累计数量（%(cap)s）。"
 
 #. module: sn_wsd_planning
@@ -4449,7 +4530,6 @@ msgstr "工序报废：%(op)s（%(reason)s）"
 msgid "Operation that can be executed at this work center."
 msgstr "该工作中心可执行的工序。"
 
-
 #. module: sn_wsd_planning
 #: model:ir.actions.act_window,name:sn_wsd_planning.action_sn_wsd_process_route_operation
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_wsd_process_route_form
@@ -4458,7 +4538,6 @@ msgid "Operations"
 msgstr "工序"
 
 #. module: sn_wsd_planning
-#. odoo-python
 #: model:ir.model.fields,help:sn_wsd_planning.field_mrp_workcenter__x_operation_ids
 msgid "Operations that can be executed at this work center."
 msgstr "可在此工作中心执行的工序。"
@@ -4478,8 +4557,10 @@ msgstr "已有执行记录的工序不可删除：%s"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_wsd_carton_pallet_binding_log__operator_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_wsd_batch_pass_log_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_wsd_batch_pass_log_form
 msgid "Operator"
-msgstr "操作员"
+msgstr "操作人"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_mrp_workorder__x_meter_operator_code
@@ -4618,7 +4699,8 @@ msgstr "超领：制令单 %(order)s 仅剩 %(remaining)s 件可领。"
 #. module: sn_wsd_planning
 #. odoo-python
 #: code:addons/sn_wsd_planning/models/mes_order.py:0
-msgid "Over-return: %(qty)s units exceed the %(net)s net picked units of %(order)s."
+msgid ""
+"Over-return: %(qty)s units exceed the %(net)s net picked units of %(order)s."
 msgstr "超退：%(qty)s 台超过制令单 %(order)s 的净领数量 %(net)s 台。"
 
 #. module: sn_wsd_planning
@@ -4924,13 +5006,16 @@ msgstr "领料"
 #. module: sn_wsd_planning
 #: model:ir.model.fields,help:sn_wsd_planning.field_sn_wsd_process_route_drawing__product_id
 msgid ""
-"Pick the product by its drawing number; the drawing key is filled from the"
-" product internal reference."
+"Pick the product by its drawing number; the drawing key is filled from the "
+"product internal reference."
 msgstr "按图号选择产品；图号键自动取自产品内部参考号。"
 
 #. module: sn_wsd_planning
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_process_doc_copy_form
-msgid "Pick a source order to load its lists, remove the ones you do not need, then choose the target order. Existing lists on the target are only appended to, never replaced."
+msgid ""
+"Pick a source order to load its lists, remove the ones you do not need, then"
+" choose the target order. Existing lists on the target are only appended to,"
+" never replaced."
 msgstr "选源订单载入其清单，删掉不需要的，再选目标订单。目标单既有清单只追加、不替换。"
 
 #. module: sn_wsd_planning
@@ -5016,6 +5101,8 @@ msgstr "计划开始日期"
 #. module: sn_wsd_planning
 #: model:res.groups,name:sn_wsd_planning.group_mes_planner
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__planner_id
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_order__user_id
+#: model:res.groups,name:sn_wsd_planning.group_sn_planning_user
 msgid "Planner"
 msgstr "计划员"
 
@@ -5165,6 +5252,7 @@ msgstr "工艺路线"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_wsd_operation__x_process_section
+#: model:ir.model,name:sn_wsd_planning.model_sn_wsd_process_section
 msgid "Process Section"
 msgstr "工段"
 
@@ -5199,6 +5287,8 @@ msgstr "产出数量"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_replenishment_demand_search
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__product_id
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_search
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_line__product_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_stock_build_order_search
 msgid "Product"
 msgstr "产品"
 
@@ -5256,6 +5346,9 @@ msgstr "产品规格"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_wsd_meter_serial__product_tmpl_id
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_line__product_tmpl_id
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__product_tmpl_id
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_replenishment_demand__product_tmpl_id
 msgid "Product Template"
 msgstr "产品模板"
 
@@ -5315,8 +5408,14 @@ msgstr ""
 #. module: sn_wsd_planning
 #. odoo-python
 #: code:addons/sn_wsd_planning/wizard/mes_online_confirm_wizard.py:0
-msgid "Production line %(line)s currently runs online MES order(s) %(others)s. Confirm to replace: %(others)s is taken offline automatically (boards already in flow keep moving) and %(name)s goes online (SNs may then be fed in and the management mode is locked)."
-msgstr "产线 %(line)s 当前有在线制令单 %(others)s。确认顶替：%(others)s 将被自动下线（已投入的在制板继续流转），%(name)s 上线（此后 SN 可投入、管理模式锁定）。"
+msgid ""
+"Production line %(line)s currently runs online MES order(s) %(others)s. "
+"Confirm to replace: %(others)s is taken offline automatically (boards "
+"already in flow keep moving) and %(name)s goes online (SNs may then be fed "
+"in and the management mode is locked)."
+msgstr ""
+"产线 %(line)s 当前有在线制令单 %(others)s。确认顶替：%(others)s 将被自动下线（已投入的在制板继续流转），%(name)s"
+" 上线（此后 SN 可投入、管理模式锁定）。"
 
 #. module: sn_wsd_planning
 #. odoo-python
@@ -5448,6 +5547,7 @@ msgstr "发布"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_mrp_production_form_mes_orders
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__purchase_order_ids
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_stock_build_order_form
 msgid "Purchase Orders"
 msgstr "采购订单"
 
@@ -5505,6 +5605,8 @@ msgstr "质量追溯"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_wsd_mes_schedule_wizard__qty
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_wsd_mes_pick_wizard_line__qty
 #: code:addons/sn_wsd_planning/report/mes_issue_prn.py:0
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_line__product_qty
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_order__product_qty
 msgid "Quantity"
 msgstr "数量"
 
@@ -5648,8 +5750,11 @@ msgstr "剩余数量"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_wsd_mes_done_wizard__remaining_qty
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_wsd_manufacturing_batch__remaining_qty
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_wsd_mes_pick_wizard__remaining_qty
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__remaining_qty
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_form
 msgid "Remaining Quantity"
-msgstr "剩余数量"
+msgstr "未投放数量"
 
 #. module: sn_wsd_planning
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_team_member_remove_wizard_form
@@ -5785,13 +5890,14 @@ msgid "Requires Feeder Verification"
 msgstr "需要飞达核验"
 
 #. module: sn_wsd_planning
-#. odoo-javascript
+#. odoo-python
 #: code:addons/sn_wsd_planning/static/src/views/fields/image_viewer/image_viewer_field.js:0
 msgid "Reset"
 msgstr "还原"
 
 #. module: sn_wsd_planning
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_wsd_process_route_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_stock_build_order_form
 msgid "Reset to Draft"
 msgstr "重置为草稿"
 
@@ -5894,13 +6000,13 @@ msgid ""
 msgstr "本批次可返修不良。纯统计：不消耗计划额度；返修板重新按OK报工。"
 
 #. module: sn_wsd_planning
-#. odoo-javascript
+#. odoo-python
 #: code:addons/sn_wsd_planning/static/src/views/fields/image_viewer/image_viewer_field.js:0
 msgid "Rotate left"
 msgstr "向左旋转"
 
 #. module: sn_wsd_planning
-#. odoo-javascript
+#. odoo-python
 #: code:addons/sn_wsd_planning/static/src/views/fields/image_viewer/image_viewer_field.js:0
 msgid "Rotate right"
 msgstr "向右旋转"
@@ -6196,6 +6302,9 @@ msgstr "半成品"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_workshop__sequence
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_wsd_operation_data_definition__sequence
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_wsd_process_route_operation__sequence
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_line__sequence
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_wsd_process_section__sequence
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan_line__sequence
 msgid "Sequence"
 msgstr "序号"
 
@@ -6218,10 +6327,6 @@ msgstr "SN 注册表"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_wsd_serial_operation_history__serial_identity_id
-msgid "Serial Identity"
-msgstr "产品SN"
-
-#. module: sn_wsd_planning
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_wsd_serial_wip__serial_identity_id
 msgid "Serial Identity"
 msgstr "序列号身份"
@@ -6454,16 +6559,15 @@ msgstr "SN %(sn)s 已经由结束工序 %(op)s 离开制令单 %(order)s，不�
 #. odoo-python
 #: code:addons/sn_wsd_planning/models/mes_order.py:0
 #: code:addons/sn_wsd_planning/models/mrp_production_mes.py:0
-msgid ""
-"SN %s is not in the standard format: 12 digits starting with 1 or 2."
+msgid "SN %s is not in the standard format: 12 digits starting with 1 or 2."
 msgstr "SN %s 不是标准格式：应为 1 或 2 开头的 12 位数字。"
 
 #. module: sn_wsd_planning
 #. odoo-python
 #: code:addons/sn_wsd_planning/models/mes_order.py:0
 msgid ""
-"SN %(sn)s has no in-progress pass row on MES order %(order)s; its "
-"station entry record is missing."
+"SN %(sn)s has no in-progress pass row on MES order %(order)s; its station "
+"entry record is missing."
 msgstr "SN %(sn)s 在制令单 %(order)s 上没有进行中的过站行，缺少进站记录。"
 
 #. module: sn_wsd_planning
@@ -6514,8 +6618,8 @@ msgstr "SN %(sn)s 不存在；SN 会在进入开始工序时自动建档。"
 #. odoo-python
 #: code:addons/sn_wsd_planning/models/mes_order.py:0
 msgid ""
-"SN %(sn)s reached the pass limit (%(limit)s) of operation %(op)s; send it "
-"to repair."
+"SN %(sn)s reached the pass limit (%(limit)s) of operation %(op)s; send it to"
+" repair."
 msgstr "SN %(sn)s 已达工序 %(op)s 的过站次数上限（%(limit)s 次），请送维修。"
 
 #. module: sn_wsd_planning
@@ -6718,7 +6822,6 @@ msgstr "过站清除日志"
 msgid "Station Tracking"
 msgstr "过站管理"
 
-
 #. module: sn_wsd_planning
 #: model:ir.actions.act_window,name:sn_wsd_planning.action_sn_wsd_station_wip
 #: model:ir.ui.menu,name:sn_wsd_planning.menu_sn_wsd_station_wip
@@ -6762,6 +6865,8 @@ msgstr "该工段统计从本工序开始。"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_run__state
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__state
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_search
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_order__state
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_stock_build_order_search
 msgid "Status"
 msgstr "状态"
 
@@ -7136,7 +7241,9 @@ msgstr "%(order)s 的制造订单没有仓库，无法生成领料单。"
 #. module: sn_wsd_planning
 #. odoo-python
 #: code:addons/sn_wsd_planning/models/mes_order.py:0
-msgid "The manufacturing order of %(order)s has no warehouse; cannot generate the return."
+msgid ""
+"The manufacturing order of %(order)s has no warehouse; cannot generate the "
+"return."
 msgstr "制令单 %(order)s 的制造订单没有仓库，无法生成退料单。"
 
 #. module: sn_wsd_planning
@@ -7369,8 +7476,8 @@ msgstr "团队成员的总绩效比例必须为 100%。"
 #. odoo-python
 #: code:addons/sn_wsd_planning/models/mes_order.py:0
 msgid ""
-"The warehouse stock location of MES order %(order)s is missing or equals "
-"the line-side location."
+"The warehouse stock location of MES order %(order)s is missing or equals the"
+" line-side location."
 msgstr "制令单 %(order)s 的仓库库位缺失或与线边库位相同。"
 
 #. module: sn_wsd_planning
@@ -7490,10 +7597,6 @@ msgstr "今天"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_wsd_mes_order_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_wsd_process_route_drawing_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_wsd_mes_order_online_search
-msgid "Top (T)"
-msgstr "顶面 (T)"
-
-#. module: sn_wsd_planning
 #: model:ir.model.fields.selection,name:sn_wsd_planning.selection__mrp_bom_line__x_board_side__top
 msgid "Top (T)"
 msgstr "T面"
@@ -7675,6 +7778,7 @@ msgstr "解绑"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_replenishment_demand__product_uom_id
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__product_uom_id
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan_line__product_uom_id
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_line__product_uom_id
 msgid "Unit"
 msgstr "单位"
 
@@ -7836,7 +7940,7 @@ msgid "Versions"
 msgstr "版本"
 
 #. module: sn_wsd_planning
-#. odoo-javascript
+#. odoo-python
 #: code:addons/sn_wsd_planning/static/src/views/fields/image_viewer/image_viewer_field.js:0
 msgid "Viewer image"
 msgstr "查看器图片"
@@ -7851,6 +7955,8 @@ msgstr "电压规格"
 #: code:addons/sn_wsd_planning/wizard/mes_pick_wizard.py:0
 #: model:res.groups,name:sn_wsd_planning.group_mes_warehouse
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_replenishment_demand__warehouse_id
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_order__warehouse_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_stock_build_order_search
 msgid "Warehouse"
 msgstr "仓库"
 
@@ -7971,7 +8077,6 @@ msgid "Work Centers"
 msgstr "MES 工作中心"
 
 #. module: sn_wsd_planning
-#. odoo-python
 #: model:ir.model.fields,help:sn_wsd_planning.field_sn_wsd_operation__x_workcenter_ids
 msgid "Work centers that can execute this operation."
 msgstr "可执行此工序的工作中心。"
@@ -8011,7 +8116,6 @@ msgstr "工单报表"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_team__workshop_id
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_team_member__workshop_id
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_wsd_process_route__x_workshop_id
-#: model:ir.model.fields,field_description:sn_wsd_planning.field_mrp_bom__x_workshop_id
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_mrp_workcenter_search_inherit_sn_wsd
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_production_line_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_team_search
@@ -8037,15 +8141,17 @@ msgstr "车间 %(workshop)s 未配置组件（线边）库位；生成请购单�
 #. module: sn_wsd_planning
 #. odoo-python
 #: code:addons/sn_wsd_planning/models/mes_order.py:0
-msgid "Workshop %(workshop)s has no component (line-side) location configured; set it before generating the return."
+msgid ""
+"Workshop %(workshop)s has no component (line-side) location configured; set "
+"it before generating the return."
 msgstr "车间 %(workshop)s 未配置线边库位，请先配置再生成退料单。"
 
 #. module: sn_wsd_planning
 #. odoo-python
 #: code:addons/sn_wsd_planning/models/mes_order.py:0
 msgid ""
-"Workshop %(workshop)s has no component (line-side) location configured; "
-"set it before generating the supplement."
+"Workshop %(workshop)s has no component (line-side) location configured; set "
+"it before generating the supplement."
 msgstr "车间 %(workshop)s 未配置线边库位，请先配置再生成补料单。"
 
 #. module: sn_wsd_planning
@@ -8282,13 +8388,13 @@ msgid ""
 msgstr "在移除当前团队负责人之前，您必须选择一个新的团队负责人。"
 
 #. module: sn_wsd_planning
-#. odoo-javascript
+#. odoo-python
 #: code:addons/sn_wsd_planning/static/src/views/fields/image_viewer/image_viewer_field.js:0
 msgid "Zoom in"
 msgstr "放大"
 
 #. module: sn_wsd_planning
-#. odoo-javascript
+#. odoo-python
 #: code:addons/sn_wsd_planning/static/src/views/fields/image_viewer/image_viewer_field.js:0
 msgid "Zoom out"
 msgstr "缩小"
@@ -8779,8 +8885,8 @@ msgstr "批量过站日志只增不改不删。"
 #. odoo-python
 #: code:addons/sn_wsd_planning/wizard/batch_pass_wizard.py:0
 msgid ""
-"%(count)s SNs passed %(op)s on %(order)s; the boards are parked at the "
-"next station."
+"%(count)s SNs passed %(op)s on %(order)s; the boards are parked at the next "
+"station."
 msgstr "%(count)s 台 SN 已过 %(op)s（%(order)s），板已停靠下一站。"
 
 #. module: sn_wsd_planning
@@ -8880,12 +8986,6 @@ msgid "Pass Through"
 msgstr "放行"
 
 #. module: sn_wsd_planning
-#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_wsd_batch_pass_log_list
-#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_wsd_batch_pass_log_form
-msgid "Operator"
-msgstr "操作人"
-
-#. module: sn_wsd_planning
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_product_product__brand_id
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_product_template__brand_id
 msgid "Brand"
@@ -8926,34 +9026,16 @@ msgstr "制造商"
 #. module: sn_wsd_planning
 #: model:ir.model.fields,help:sn_wsd_planning.field_res_partner__manufacturer
 #: model:ir.model.fields,help:sn_wsd_planning.field_res_users__manufacturer
-msgid "Maker of the material the partner supplies, when the goods come from a distributor rather than from the maker itself. Printed as \"Manufacturer (Supplier)\" on the incoming inspection record."
+msgid ""
+"Maker of the material the partner supplies, when the goods come from a "
+"distributor rather than from the maker itself. Printed as \"Manufacturer "
+"(Supplier)\" on the incoming inspection record."
 msgstr "该供应商所供物料的制造商：当货物来自经销商而非制造商本身时填写。打印在来料检验记录的“制造商名称（供应商名称）”栏。"
-
-#. module: sn_wsd_planning
-#: model:ir.model,name:sn_wsd_planning.model_sn_wsd_process_section
-msgid "Process Section"
-msgstr "工段"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields,help:sn_wsd_planning.field_sn_wsd_process_section__code
 msgid "Stable key legacy data maps onto."
 msgstr "稳定代码 key（存量数据按此映射）。"
-
-
-#. module: sn_wsd_planning
-#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_wsd_process_section__sequence
-msgid "Sequence"
-msgstr "序号"
-
-#. module: sn_wsd_planning
-#: model:sn.wsd.process.section,name:sn_wsd_planning.process_section_dip
-msgid "DIP"
-msgstr "DIP"
-
-#. module: sn_wsd_planning
-#: model:sn.wsd.process.section,name:sn_wsd_planning.process_section_board_test
-msgid "Board Test"
-msgstr "单板调试"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_mrp_bom_line__product_code
@@ -8985,7 +9067,9 @@ msgstr "组件损耗率不能为负数。"
 #. module: sn_wsd_planning
 #: model:ir.model.fields,help:sn_wsd_planning.field_mrp_bom_line__qty_denominator
 #: model:ir.model.fields,help:sn_wsd_planning.field_mrp_bom_line__qty_numerator
-msgid "The component quantity is the numerator divided by the denominator, as in the ERP bill of materials."
+msgid ""
+"The component quantity is the numerator divided by the denominator, as in "
+"the ERP bill of materials."
 msgstr "组件用量为分子除以分母，与 ERP 物料清单一致。"
 
 #. module: sn_wsd_planning
@@ -8995,7 +9079,8 @@ msgstr "销售订单"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields,help:sn_wsd_planning.field_mrp_production__sn_sale_order_names
-msgid "Sales orders behind the replenishment need of this manufacturing order."
+msgid ""
+"Sales orders behind the replenishment need of this manufacturing order."
 msgstr "本制造订单补货需求背后的销售订单。"
 
 #. module: sn_wsd_planning
@@ -9005,7 +9090,9 @@ msgstr "销售合同编号"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields,help:sn_wsd_planning.field_mrp_production__sn_sale_contract_number
-msgid "Contract number of the source sales orders. Empty contract numbers fall back to the order number."
+msgid ""
+"Contract number of the source sales orders. Empty contract numbers fall back"
+" to the order number."
 msgstr "来源销售订单的合同编号；合同编号为空时显示订单号。"
 
 #. module: sn_wsd_planning
@@ -9025,7 +9112,9 @@ msgstr "资产号"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields,help:sn_wsd_planning.field_mrp_production__sn_sale_asset_number
-msgid "Asset number the customer assigned to the equipment of the source sales orders."
+msgid ""
+"Asset number the customer assigned to the equipment of the source sales "
+"orders."
 msgstr "客户为来源销售订单设备分配的资产号。"
 
 #. module: sn_wsd_planning
@@ -9033,6 +9122,9 @@ msgstr "客户为来源销售订单设备分配的资产号。"
 #: code:addons/sn_wsd_planning/report/production_order_prn.py:0
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_replenishment_demand__production_id
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__production_id
+#: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_mrp_plan__demand_type__production
+#: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_mrp_plan__release_type__production
+#: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_replenishment_demand__source_type__production
 msgid "Production Order"
 msgstr "生产任务单"
 
@@ -9075,8 +9167,9 @@ msgstr "产品规格型号："
 #. module: sn_wsd_planning
 #. odoo-python
 #: code:addons/sn_wsd_planning/report/mes_issue_prn.py:0
+#: code:addons/sn_wsd_planning/report/receipt_prn.py:0
 msgid "Warehouse Keeper:"
-msgstr "仓管："
+msgstr "仓管员："
 
 #. module: sn_wsd_planning
 #. odoo-python
@@ -9171,6 +9264,7 @@ msgstr "完工日期"
 #. module: sn_wsd_planning
 #. odoo-python
 #: code:addons/sn_wsd_planning/report/mes_issue_prn.py:0
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_stock_build_order_list
 msgid "Total"
 msgstr "合计"
 
@@ -9181,53 +9275,44 @@ msgid "Date:"
 msgstr "日期："
 
 #. module: sn_wsd_planning
-#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_stock_picking_form_mes_material_prn
 msgid "Print Material Issue"
 msgstr "打印生产领料单"
 
 #. module: sn_wsd_planning
-#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_stock_picking_form_mes_material_prn
 msgid "Print Material Issue (Detail)"
 msgstr "打印生产领料单（详细）"
 
 #. module: sn_wsd_planning
-#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_stock_picking_form_mes_material_prn
 msgid "Print Material Return"
 msgstr "打印生产退料单"
 
 #. module: sn_wsd_planning
-#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_mrp_production_form_prn
 msgid "Print Production Order"
 msgstr "打印生产任务单"
 
 #. module: sn_wsd_planning
-#. odoo-python
 #: model:ir.actions.server,name:sn_wsd_planning.action_print_mes_issue_prn
 msgid "Print Material Issues (ESC/P)"
 msgstr "批量打印生产领料单（ESC/P）"
 
 #. module: sn_wsd_planning
-#. odoo-python
 #: model:ir.actions.server,name:sn_wsd_planning.action_print_mes_issue_detail_prn
 msgid "Print Material Issues (Detail, ESC/P)"
 msgstr "批量打印生产领料单（详细，ESC/P）"
 
 #. module: sn_wsd_planning
-#. odoo-python
 #: model:ir.actions.server,name:sn_wsd_planning.action_print_mes_return_prn
 msgid "Print Material Returns (ESC/P)"
 msgstr "批量打印生产退料单（ESC/P）"
 
 #. module: sn_wsd_planning
-#. odoo-python
 #: model:ir.actions.server,name:sn_wsd_planning.action_print_production_order_prn
 msgid "Print Production Orders (ESC/P)"
 msgstr "批量打印生产任务单（ESC/P）"
-
 
 #. module: sn_wsd_planning
 #. odoo-python
@@ -9294,45 +9379,34 @@ msgid "Semi-Finished Product Receipt Sheet"
 msgstr "半成品入库单"
 
 #. module: sn_wsd_planning
-#. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_stock_picking__sn_prn_receipt
 msgid "Completion Receipt Sheet"
 msgstr "完工入库单"
 
 #. module: sn_wsd_planning
-#. odoo-python
 #: model:ir.model.fields,help:sn_wsd_planning.field_stock_picking__sn_prn_receipt
 msgid ""
-"The transfer receives the output of a MES order: it is printed on the "
-"semi-finished or the finished product receipt sheet."
+"The transfer receives the output of a MES order: it is printed on the semi-"
+"finished or the finished product receipt sheet."
 msgstr "该调拨接收MES制令单的产出，打印在半成品入库单或产品入库单上。"
 
 #. module: sn_wsd_planning
-#. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_stock_picking__sn_prn_receipt_kind
 msgid "Receipt Sheet"
 msgstr "入库单类型"
 
 #. module: sn_wsd_planning
-#. odoo-python
 #: model:ir.model.fields,help:sn_wsd_planning.field_stock_picking__sn_prn_receipt_kind
 msgid ""
-"Sheet printed for the completion receipt. The finished product sheet carries "
-"the print count of the document, the semi-finished one does not. The kind is "
-"set on the transfer because both receipts go through the same operation type "
-"and carry the same number prefix, so the operation type cannot tell them "
-"apart."
+"Sheet printed for the completion receipt. The finished product sheet carries"
+" the print count of the document, the semi-finished one does not. The kind "
+"is set on the transfer because both receipts go through the same operation "
+"type and carry the same number prefix, so the operation type cannot tell "
+"them apart."
 msgstr ""
 "完工入库打印的单据。产品入库单带单据打印次数，半成品入库单不带。因两种入库共用同一作业类型和同一单号前缀，作业类型无法区分，故在调拨上选择类型。"
 
 #. module: sn_wsd_planning
-#. odoo-python
-#: model:ir.model.fields.selection,name:sn_wsd_planning.selection__stock_picking__sn_prn_receipt_kind__finished
-msgid "Finished Product"
-msgstr "成品"
-
-#. module: sn_wsd_planning
-#. odoo-python
 #: model:ir.model.fields.selection,name:sn_wsd_planning.selection__stock_picking__sn_prn_receipt_kind__semi_finished
 msgid "Semi-Finished Product"
 msgstr "半成品"
@@ -9358,90 +9432,72 @@ msgstr "检验："
 #. module: sn_wsd_planning
 #. odoo-python
 #: code:addons/sn_wsd_planning/report/receipt_prn.py:0
-msgid "Warehouse Keeper:"
-msgstr "仓管员："
-
-#. module: sn_wsd_planning
-#. odoo-python
-#: code:addons/sn_wsd_planning/report/receipt_prn.py:0
 msgid "Page %(page)d of %(total)d"
 msgstr "第%(page)d页，共%(total)d页"
 
 #. module: sn_wsd_planning
-#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_stock_picking_form_mes_material_prn
 msgid "Print Completion Receipt"
 msgstr "打印入库单"
 
 #. module: sn_wsd_planning
-#. odoo-python
 #: model:ir.actions.server,name:sn_wsd_planning.action_print_receipt_prn
 msgid "Print Completion Receipts (ESC/P)"
 msgstr "批量打印入库单（ESC/P）"
 
 #. module: sn_wsd_planning
-#. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_mrp_production__sn_prn_reviewer_id
 msgid "Sheet Approved By"
 msgstr "审核人"
 
 #. module: sn_wsd_planning
-#. odoo-python
 #: model:ir.model.fields,help:sn_wsd_planning.field_mrp_production__sn_prn_reviewer_id
 msgid "Name printed on the approval line of the dot-matrix sheet."
 msgstr "打印在点阵单据审核栏的人名。"
 
 #. module: sn_wsd_planning
-#. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_mrp_production__sn_prn_note
 msgid "Print Remark"
 msgstr "打印备注"
 
 #. module: sn_wsd_planning
-#. odoo-python
 #: model:ir.model.fields,help:sn_wsd_planning.field_mrp_production__sn_prn_note
 msgid "Remark printed on the dot-matrix sheet of this document."
 msgstr "打印在本单据点阵表单上的备注。"
 
 #. module: sn_wsd_planning
-#. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_mrp_production__sn_prn_print_count
 msgid "Print Count"
 msgstr "打印次数"
 
 #. module: sn_wsd_planning
-#. odoo-python
 #: model:ir.model.fields,help:sn_wsd_planning.field_mrp_production__sn_prn_print_count
-msgid "Number of times the dot-matrix sheet of this document has been printed."
+msgid ""
+"Number of times the dot-matrix sheet of this document has been printed."
 msgstr "本单据点阵表单已打印的次数。"
 
 #. module: sn_wsd_planning
-#. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_mrp_production__sn_prn_keeper_id
 msgid "Warehouse Keeper"
 msgstr "仓管员"
 
 #. module: sn_wsd_planning
-#. odoo-python
 #: model:ir.model.fields,help:sn_wsd_planning.field_mrp_production__sn_prn_keeper_id
 msgid "Name printed on the keeper line of the dot-matrix sheet."
 msgstr "打印在点阵单据仓管员栏的人名。"
 
 #. module: sn_wsd_planning
-#. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_mrp_production__sn_prn_inspector_id
 msgid "Inspected By"
 msgstr "检验人"
 
 #. module: sn_wsd_planning
-#. odoo-python
 #: model:ir.model.fields,help:sn_wsd_planning.field_mrp_production__sn_prn_inspector_id
 msgid ""
 "Name printed on the inspection line of the dot-matrix sheet. Kept on the "
 "document rather than read from the quality control, because a sheet is also "
 "printed for the transfers that no inspection covers."
-msgstr ""
-"打印在点阵单据检验栏的人名。保存在单据上而不是取自质检记录，因为无检验覆盖的调拨也要打印单据。"
+msgstr "打印在点阵单据检验栏的人名。保存在单据上而不是取自质检记录，因为无检验覆盖的调拨也要打印单据。"
 
 #. module: sn_wsd_planning
 #. odoo-python
@@ -9454,16 +9510,15 @@ msgstr "制造订单 %s 的 SN 号段必须成对填写：起始 SN 和结束 SN
 #. module: sn_wsd_planning
 #. odoo-python
 #: code:addons/sn_wsd_planning/models/mrp_production_mes.py:0
-msgid ""
-"SN segment of manufacturing order %s starts after it ends: %s > %s."
+msgid "SN segment of manufacturing order %s starts after it ends: %s > %s."
 msgstr "制造订单 %s 的 SN 号段起始大于结束：%s > %s。"
 
 #. module: sn_wsd_planning
 #. odoo-python
 #: code:addons/sn_wsd_planning/models/mrp_production_mes.py:0
 msgid ""
-"SN segment %s - %s of manufacturing order %s overlaps the segment %s - %s "
-"of manufacturing order %s."
+"SN segment %s - %s of manufacturing order %s overlaps the segment %s - %s of"
+" manufacturing order %s."
 msgstr "制造订单 %3$s 的 SN 号段 %1$s - %2$s 与制造订单 %6$s 的号段 %4$s - %5$s 重叠。"
 
 #. module: sn_wsd_planning
@@ -9487,14 +9542,12 @@ msgid ""
 "First SN of the pre-printed range allocated to this MO (standard format: 12 "
 "digits, head digit 1 or 2). Leave both bounds empty for MOs that carry no "
 "segment."
-msgstr "分配给本制造订单的预打印号段的首个 SN（标准格式：1 或 2 开头的 12 位数字）。"
-"不需要号段的订单两端留空即可。"
+msgstr "分配给本制造订单的预打印号段的首个 SN（标准格式：1 或 2 开头的 12 位数字）。不需要号段的订单两端留空即可。"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields,help:sn_wsd_planning.field_mrp_production__x_sn_segment_end
 msgid ""
-"Last SN of the range (inclusive). Must be filled together with the start "
-"SN."
+"Last SN of the range (inclusive). Must be filled together with the start SN."
 msgstr "号段的最后一个 SN（含）。必须与起始 SN 成对填写。"
 
 #. module: sn_wsd_planning
@@ -9640,6 +9693,8 @@ msgstr "制令单 %(orders)s 不能删除：只有未上线、无库存单据、
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_wsd_line_side_stock__location_id
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_replenishment_demand__location_id
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan_line__location_id
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_line__location_id
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_order__location_id
 msgid "Location"
 msgstr "库位"
 
@@ -9661,8 +9716,7 @@ msgstr "返工"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields,help:sn_wsd_planning.field_mrp_production__x_order_type
-msgid ""
-"Kind of manufacturing order: regular production or rework."
+msgid "Kind of manufacturing order: regular production or rework."
 msgstr "制造订单类型：常规生产或返工。"
 
 #. module: sn_wsd_planning
@@ -9694,6 +9748,9 @@ msgstr "未完成需求"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_stock_warehouse_orderpoint__sn_required_date
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_stock_move__sn_demand_required_date
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_replenishment_demand__required_date
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_line__required_date
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_order__date
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_stock_build_order_search
 msgid "Required Date"
 msgstr "需求日期"
 
@@ -9781,6 +9838,7 @@ msgstr "需求生产单"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_demand_stock_move_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_demand_stock_move_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_replenishment_demand_list
+#: model:ir.actions.act_window,name:sn_wsd_planning.action_sn_demand_stock_move
 msgid "Demand Details"
 msgstr "需求明细"
 
@@ -9792,6 +9850,7 @@ msgstr "无需求来源"
 #. module: sn_wsd_planning
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_replenishment_demand__orderpoint_id
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__orderpoint_id
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_line__orderpoint_id
 msgid "Replenishment Rule"
 msgstr "补货规则"
 
@@ -9943,11 +10002,13 @@ msgstr "请至少选择一条需求。"
 #. module: sn_wsd_planning
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_run__name
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__run_id
+#: model:ir.model,name:sn_wsd_planning.model_sn_mrp_run
 msgid "Replenishment Run"
 msgstr "补货运算"
 
 #. module: sn_wsd_planning
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_search
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__run_id
 msgid "Run"
 msgstr "运算"
 
@@ -9956,6 +10017,7 @@ msgstr "运算"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_run_list
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_run__name
 msgid "Run Number"
 msgstr "运算编号"
 
@@ -9973,6 +10035,7 @@ msgstr "运算人"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__name
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan_line__plan_id
 #: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_mrp_plan__demand_type__plan
+#: model:ir.model,name:sn_wsd_planning.model_sn_mrp_plan
 msgid "Plan Order"
 msgstr "计划订单"
 
@@ -9985,6 +10048,9 @@ msgstr "计划订单"
 #: model:ir.actions.act_window,name:sn_wsd_planning.action_sn_mrp_plan
 #: model:ir.ui.menu,name:sn_wsd_planning.menu_sn_mrp_plan
 #: model:ir.ui.menu,name:sn_wsd_planning.menu_sn_planning_plan
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_line__plan_ids
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_order__plan_ids
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_stock_build_order_form
 msgid "Plan Orders"
 msgstr "计划订单"
 
@@ -10106,11 +10172,13 @@ msgstr "请购单"
 #. module: sn_wsd_planning
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__production_ids
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_stock_build_order_form
 msgid "Production Orders"
 msgstr "生产订单"
 
 #. module: sn_wsd_planning
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_stock_build_order_form
 msgid "Requisitions"
 msgstr "请购"
 
@@ -10158,18 +10226,21 @@ msgstr "采购订单"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_mrp_plan__supply_type__manufacture
+#: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_mrp_plan_line__supply_type__manufacture
 msgid "Manufacture"
 msgstr "自制"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_mrp_plan__supply_type__subcontract
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_search
+#: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_mrp_plan_line__supply_type__subcontract
 msgid "Subcontract"
 msgstr "委外"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_mrp_plan__supply_type__purchase
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_search
+#: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_mrp_plan_line__supply_type__purchase
 msgid "Purchase"
 msgstr "采购"
 
@@ -10183,12 +10254,17 @@ msgstr "计划"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_compute_wizard_form
 #: model:ir.ui.menu,name:sn_wsd_planning.menu_sn_mrp_compute
 #: model:ir.ui.menu,name:sn_wsd_planning.menu_sn_planning_compute
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_stock_build_order_form
 msgid "Run Calculation"
 msgstr "执行运算"
 
 #. module: sn_wsd_planning
+#. odoo-python
 #: model:ir.actions.act_window,name:sn_wsd_planning.action_sn_mrp_compute
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_compute_wizard_form
+#: code:addons/sn_wsd_planning/models/stock_build.py:0
+#: code:addons/sn_wsd_planning/models/replenishment_demand.py:0
+#: model:ir.model,name:sn_wsd_planning.model_sn_mrp_compute_wizard
 msgid "Replenishment Calculation"
 msgstr "补货运算"
 
@@ -10262,7 +10338,9 @@ msgstr "计划订单 %(plan)s 需要委外 BOM。"
 #. module: sn_wsd_planning
 #. odoo-python
 #: code:addons/sn_wsd_planning/models/mrp_plan.py:0
-msgid "Plan order %(plan)s has no subcontractor: set one on the bill of materials or on the plan order."
+msgid ""
+"Plan order %(plan)s has no subcontractor: set one on the bill of materials "
+"or on the plan order."
 msgstr "计划订单 %(plan)s 没有委外供应商，请在 BOM 或计划订单上指定。"
 
 #. module: sn_wsd_planning
@@ -10274,19 +10352,24 @@ msgstr "未配置委外库位。"
 #. module: sn_wsd_planning
 #. odoo-python
 #: code:addons/sn_wsd_planning/models/mrp_plan.py:0
-msgid "Plan order %(plan)s has no production line: set the workshop or the line of the plan order."
+msgid ""
+"Plan order %(plan)s has no production line: set the workshop or the line of "
+"the plan order."
 msgstr "计划订单 %(plan)s 没有产线，请设置车间或产线。"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__intercompany_order_ids
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_stock_build_order_form
 msgid "Intercompany Orders"
 msgstr "组织间订单"
 
 #. module: sn_wsd_planning
 #. odoo-python
 #: code:addons/sn_wsd_planning/models/mrp_plan.py:0
-msgid "No running inter-company agreement sells from %(company)s to another company."
+msgid ""
+"No running inter-company agreement sells from %(company)s to another "
+"company."
 msgstr "没有从 %(company)s 销售给其他公司的生效组织间协议。"
 
 #. module: sn_wsd_planning
@@ -10297,6 +10380,8 @@ msgstr "公司 %(company)s 没有合作伙伴记录。"
 
 #. module: sn_wsd_planning
 #: model:ir.ui.menu,name:sn_wsd_planning.menu_sn_planning_demand
+#: model:ir.actions.server,name:sn_wsd_planning.action_sn_replenishment_demand_open
+#: model:ir.model,name:sn_wsd_planning.model_sn_replenishment_demand
 msgid "Replenishment Demand"
 msgstr "补货需求"
 
@@ -10322,6 +10407,7 @@ msgstr "本次投放数量"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__released_qty
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_form
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_line__released_qty
 msgid "Released Quantity"
 msgstr "已投放数量"
 
@@ -10329,18 +10415,6 @@ msgstr "已投放数量"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__supplier_id
 msgid "Supplier"
 msgstr "供应商"
-
-#. module: sn_wsd_planning
-#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__remaining_qty
-#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_list
-#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_form
-msgid "Remaining Quantity"
-msgstr "未投放数量"
-
-#. module: sn_wsd_planning
-#: model:res.groups,name:sn_wsd_planning.group_sn_planning_user
-msgid "Planner"
-msgstr "计划员"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__parent_id
@@ -10365,8 +10439,8 @@ msgstr "BOM 层级"
 #. module: sn_wsd_planning
 #: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_plan__level
 msgid ""
-"1 for the demand of a sales order or a production order, one more for "
-"every manufactured level above the material."
+"1 for the demand of a sales order or a production order, one more for every "
+"manufactured level above the material."
 msgstr "销售订单或生产订单的需求为 1，物料每上一层自制件加 1。"
 
 #. module: sn_wsd_planning
@@ -10390,8 +10464,7 @@ msgstr "计划库位"
 #. module: sn_wsd_planning
 #: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_plan__location_id
 msgid ""
-"Location the material is planned for: the stock of the replenishment "
-"rule."
+"Location the material is planned for: the stock of the replenishment rule."
 msgstr "物料的计划库位：补货规则所在的库存库位。"
 
 #. module: sn_wsd_planning
@@ -10403,12 +10476,13 @@ msgstr "可用数量"
 #. module: sn_wsd_planning
 #: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_plan_line__available_qty
 msgid ""
-"Stock and planned supply of the component that covers part of the "
-"standard quantity when the plan order is computed."
+"Stock and planned supply of the component that covers part of the standard "
+"quantity when the plan order is computed."
 msgstr "运算时覆盖部分标准用量的子件库存与已计划供应。"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan_line__must_qty
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_plan_line__must_qty
 msgid ""
 "Quantity still missing after the stock and the planned supply of the "
 "component: it is the quantity planned for the components."
@@ -10423,8 +10497,7 @@ msgstr "子级计划订单"
 #. module: sn_wsd_planning
 #: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_plan_line__child_plan_id
 msgid ""
-"Plan order of this component, created when the parent order was "
-"exploded."
+"Plan order of this component, created when the parent order was exploded."
 msgstr "展开上级计划订单时为该子件创建的计划订单。"
 
 #. module: sn_wsd_planning
@@ -10444,3 +10517,456 @@ msgid ""
 "The selected demands have no quantity left to order: they are already "
 "planned, released or supplied."
 msgstr "所选需求没有剩余可下单数量：它们已制定计划、已投放或已由供应覆盖。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_compute_wizard__scope
+msgid ""
+"A stock build order is a demand document without a stock move: it is "
+"calculated on its own, or with every shortage of the company, and never "
+"through the sales orders."
+msgstr "备货订单是不产生库存移动的需求单据：可单独运算，也可随全公司缺口一起运算，不通过销售订单。"
+
+#. module: sn_wsd_planning
+#. odoo-python
+#: code:addons/sn_wsd_planning/models/stock_build.py:0
+msgid "Close the plan orders of this stock build order first: %(plans)s."
+msgstr "请先关闭该备货订单的计划单：%(plans)s。"
+
+#. module: sn_wsd_planning
+#. odoo-python
+#: code:addons/sn_wsd_planning/models/stock_build.py:0
+msgid "Confirm the stock build order first."
+msgstr "请先确认备货订单。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_plan__remaining_qty
+msgid "Confirmed quantity not released yet."
+msgstr "已确认数量中尚未投放的部分。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_replenishment_demand__contract_number
+msgid ""
+"Contract number of the sale order, the order number when the order carries "
+"no contract."
+msgstr "销售订单的合同号；订单没有合同时取订单号。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_stock_warehouse_orderpoint__sn_demand_contracts
+msgid ""
+"Contract numbers of the sales orders behind the demand, the order number "
+"when the order carries no contract."
+msgstr "需求背后销售订单的合同号；订单没有合同时取订单号。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_stock_move__sn_sale_contract_numbers
+msgid ""
+"Contract numbers of the sales orders, the order number when the order "
+"carries no contract."
+msgstr "销售订单的合同号；订单没有合同时取订单号。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_stock_warehouse_orderpoint__sn_risk_level
+msgid ""
+"Critical when the stock runs out before the replenishment lead time: the "
+"shortage can no longer be covered by a new order."
+msgstr "库存在补货提前期内耗尽时为严重：缺口已无法再靠新订单补上。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_stock_warehouse_orderpoint__sn_demand_customers
+msgid "Customers of the sales orders behind the demand."
+msgstr "需求背后销售订单的客户。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_stock_move__sn_customer_names
+msgid "Customers of the sales orders this move works for."
+msgstr "该移动单对应销售订单的客户。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_replenishment_demand__required_date
+#: model:ir.model.fields,help:sn_wsd_planning.field_stock_move__sn_demand_required_date
+msgid ""
+"Date the demand needs the material, read on the sale order line or on the "
+"production plan."
+msgstr "需求需要该物料的日期，取自销售订单行或生产计划。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_stock_build_order__date
+msgid "Date the stock is built for: the demand date of the plan orders."
+msgstr "备货的目标日期：计划单的需求日期。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_stock_build_line__required_date
+msgid "Date this product is built for, the date of the order when empty."
+msgstr "该产品的备货日期，留空时取单据日期。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_stock_warehouse_orderpoint__sn_planned_date
+msgid ""
+"Earliest daily plan day of the manufacturing orders consuming the component."
+" Empty when the production is not scheduled yet."
+msgstr "消耗该子件的生产订单最早的日计划日期；尚未排程时为空。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_replenishment_demand__plan_date
+msgid "Earliest daily plan day of the production order."
+msgstr "生产订单最早的日计划日期。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_stock_warehouse_orderpoint__sn_required_date
+msgid ""
+"Earliest date the demand needs the material: the delivery date of the sales "
+"order line, or the scheduled production day of the manufacturing order "
+"consuming the component."
+msgstr "需求需要该物料的最早日期：销售订单行的交货日期，或消耗该子件的生产订单的计划生产日。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_mrp_compute_wizard__scope__all
+msgid "Every Shortage of the Company"
+msgstr "全公司所有缺口"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_stock_warehouse_orderpoint__sn_stoppage_date
+msgid ""
+"First date the simulated stock level of the planning scope goes below zero: "
+"production stops on that day."
+msgstr "计划范围内模拟库存首次低于零的日期：当天停线。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__intercompany_order_count
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_order__intercompany_order_count
+msgid "Intercompany Order Count"
+msgstr "组织间订单数量"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_stock_warehouse_orderpoint__sn_stoppage_qty
+msgid "Largest quantity missing when the stock level goes negative."
+msgstr "库存转负时的最大缺料量。"
+
+#. module: sn_wsd_planning
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_stock_build_order_list
+msgid "Left"
+msgstr "剩余"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_stock_move__sn_demand_mo_name
+msgid "Manufacturing order consuming this move."
+msgstr "消耗该移动单的生产订单。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_stock_warehouse_orderpoint__sn_demand_mos
+msgid "Manufacturing orders consuming the component."
+msgstr "消耗该子件的生产订单。"
+
+#. module: sn_wsd_planning
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_stock_build_order_form
+msgid "Mark as Done"
+msgstr "标记完成"
+
+#. module: sn_wsd_planning
+#: model:ir.model,name:sn_wsd_planning.model_stock_warehouse_orderpoint
+msgid "Minimum Inventory Rule"
+msgstr "最小库存规则"
+
+#. module: sn_wsd_planning
+#. odoo-python
+#: code:addons/sn_wsd_planning/wizard/mrp_compute_wizard.py:0
+msgid "No shortage was found for the selected scope."
+msgstr "所选范围没有找到缺料需求。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_order__name
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_stock_build_order_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_stock_build_order_search
+msgid "Number"
+msgstr "单号"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_stock_warehouse_orderpoint__sn_source_count
+msgid ""
+"Number of sale and manufacturing documents behind the demand. More than one "
+"means the quantity is shared by several documents."
+msgstr "需求背后的销售与生产单据数量。大于 1 表示数量由多张单据分摊。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_replenishment_demand__suggested_qty
+msgid ""
+"Part of the quantity to order allocated to this demand: the quantity to "
+"order is shared over the demands, earliest required date first."
+msgstr "分摊到该需求的下单数量：下单数量按需求日期先后分摊到各需求。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_order__plan_count
+msgid "Plan Count"
+msgstr "计划单数量"
+
+#. module: sn_wsd_planning
+#: model:ir.model,name:sn_wsd_planning.model_sn_mrp_plan_line
+msgid "Plan Order Component"
+msgstr "计划单组件"
+
+#. module: sn_wsd_planning
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_replenishment_demand_list
+msgid "Plan This Row"
+msgstr "为本行做计划"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__production_count
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_order__production_count
+msgid "Production Count"
+msgstr "生产订单数量"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_order__line_ids
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_stock_build_order_form
+msgid "Products"
+msgstr "产品"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__purchase_order_count
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_order__purchase_order_count
+msgid "Purchase Order Count"
+msgstr "采购订单数量"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__purchase_request_count
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_order__purchase_request_count
+msgid "Purchase Request Count"
+msgstr "请购单数量"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_line__open_qty
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_order__open_qty
+msgid "Quantity Left"
+msgstr "剩余数量"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_replenishment_demand__ordered_qty
+msgid ""
+"Quantity already ordered for this demand by a request or a purchase order "
+"generated from this row."
+msgstr "已通过该行生成的请购单或采购单下单的数量。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_plan__released_qty
+msgid "Quantity already released by this plan order."
+msgstr "该计划单已投放的数量。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_stock_build_line__planned_qty
+msgid "Quantity of the open plan orders of this line."
+msgstr "该行未完成计划单的数量。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_stock_warehouse_orderpoint__sn_demand_qty
+msgid "Quantity of the pending demand leaving the planning scope."
+msgstr "离开计划范围的待处理需求数量。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_stock_build_line__released_qty
+msgid "Quantity of the plan orders already released to supply."
+msgstr "已投放为供应单据的计划单数量。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_stock_build_order__open_qty
+msgid "Quantity of the products not released to a supply document yet."
+msgstr "尚未投放为供应单据的产品数量。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_plan__confirm_qty
+msgid ""
+"Quantity released to the supply document. It defaults to the suggested "
+"quantity and can be adjusted by the planner."
+msgstr "投放到供应单据的数量，默认取建议数量，计划员可调整。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_plan__release_now_qty
+msgid ""
+"Quantity to release in the next release. Zero releases the remaining "
+"confirmed quantity."
+msgstr "本次投放的数量；填 0 表示投放剩余全部确认数量。"
+
+#. module: sn_wsd_planning
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_replenishment_demand_list
+msgid "Replenish"
+msgstr "补货"
+
+#. module: sn_wsd_planning
+#. odoo-python
+#: code:addons/sn_wsd_planning/models/stock_orderpoint.py:0
+msgid "Replenishment Report"
+msgstr "补货报告"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_stock_build_line__orderpoint_id
+msgid ""
+"Rule carrying the planning location of the product. It never orders: the "
+"quantity of the stock build order is the demand."
+msgstr "承载产品计划库位的补货规则。该规则不会下单：备货订单的数量才是需求。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_stock_warehouse_orderpoint__sn_demand_sale_orders
+msgid "Sales orders of the pending demand that consumes the planned stock."
+msgstr "消耗计划库存的待处理需求所属销售订单。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_stock_move__sn_sale_order_names
+msgid "Sales orders this move works for."
+msgstr "该移动单服务的销售订单。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_compute_wizard__sale_order_ids
+msgid "Sales orders to calculate, when the scope is a selection of them."
+msgstr "要运算的销售订单，运算范围为选定销售订单时使用。"
+
+#. module: sn_wsd_planning
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_compute_wizard_form
+msgid "Select the sales orders"
+msgstr "选择销售订单"
+
+#. module: sn_wsd_planning
+#. odoo-python
+#: code:addons/sn_wsd_planning/wizard/mrp_compute_wizard.py:0
+msgid "Select the sales orders to calculate."
+msgstr "请选择要运算的销售订单。"
+
+#. module: sn_wsd_planning
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_compute_wizard_form
+msgid "Select the stock build orders"
+msgstr "选择备货订单"
+
+#. module: sn_wsd_planning
+#. odoo-python
+#: code:addons/sn_wsd_planning/wizard/mrp_compute_wizard.py:0
+msgid "Select the stock build orders to calculate."
+msgstr "请选择要运算的备货订单。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_mrp_compute_wizard__scope__sale
+msgid "Selected Sales Orders"
+msgstr "选定销售订单"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_mrp_compute_wizard__scope__stock_build
+msgid "Selected Stock Build Orders"
+msgstr "选定备货订单"
+
+#. module: sn_wsd_planning
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_search
+msgid "Stock Build"
+msgstr "备货"
+
+#. module: sn_wsd_planning
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_replenishment_demand_search
+msgid "Stock Build Demand"
+msgstr "备货需求"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__stock_build_line_id
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_replenishment_demand__stock_build_line_id
+msgid "Stock Build Line"
+msgstr "备货单行"
+
+#. module: sn_wsd_planning
+#. odoo-python
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_replenishment_demand_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_replenishment_demand_search
+#: code:addons/sn_wsd_planning/models/stock_build.py:0
+#: model:ir.model,name:sn_wsd_planning.model_sn_stock_build_order
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__stock_build_id
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_replenishment_demand__stock_build_id
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_line__order_id
+#: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_mrp_plan__demand_type__stock_build
+#: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_replenishment_demand__source_type__stock_build
+msgid "Stock Build Order"
+msgstr "备货订单"
+
+#. module: sn_wsd_planning
+#: model:ir.model,name:sn_wsd_planning.model_sn_stock_build_line
+msgid "Stock Build Order Line"
+msgstr "备货订单行"
+
+#. module: sn_wsd_planning
+#: model:ir.actions.act_window,name:sn_wsd_planning.action_sn_stock_build
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_compute_wizard__stock_build_ids
+#: model:ir.ui.menu,name:sn_wsd_planning.menu_sn_stock_build
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_stock_build_order_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_stock_build_order_search
+msgid "Stock Build Orders"
+msgstr "备货订单"
+
+#. module: sn_wsd_planning
+#. odoo-python
+#: code:addons/sn_wsd_planning/models/stock_build.py:0
+msgid "Stock build order %(order)s has no product."
+msgstr "备货订单 %(order)s 没有产品。"
+
+#. module: sn_wsd_planning
+#. odoo-python
+#: code:addons/sn_wsd_planning/models/stock_build.py:0
+msgid "Stock build order %(order)s still has %(qty)s left to release."
+msgstr "备货订单 %(order)s 还有 %(qty)s 未投放。"
+
+#. module: sn_wsd_planning
+#. odoo-python
+#: code:addons/sn_wsd_planning/models/stock_build.py:0
+msgid "Stock build order %(order)s: %(product)s is not a storable product."
+msgstr "备货订单 %(order)s：%(product)s 不是可库存产品。"
+
+#. module: sn_wsd_planning
+#. odoo-python
+#: code:addons/sn_wsd_planning/models/stock_build.py:0
+msgid ""
+"Stock build order %(order)s: the quantity of %(product)s must be positive."
+msgstr "备货订单 %(order)s：%(product)s 的数量必须大于 0。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_plan__stock_build_id
+msgid ""
+"Stock build order of the product: a demand document without a stock move."
+msgstr "该产品的备货订单：不产生库存移动的需求单据。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_stock_build_line__location_id
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_stock_build_order__location_id
+msgid ""
+"Stock the product is built into, the location of its replenishment rule."
+msgstr "产品备货入库的库位，即其补货规则的库位。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.constraint,message:sn_wsd_planning.constraint_sn_stock_build_line_check_product_qty
+msgid "The quantity of a stock build order line must be positive."
+msgstr "备货订单行的数量必须大于 0。"
+
+#. module: sn_wsd_planning
+#. odoo-python
+#: code:addons/sn_wsd_planning/models/replenishment_demand.py:0
+msgid "The selected rows carry no stock build order."
+msgstr "所选行没有关联备货订单。"
+
+#. module: sn_wsd_planning
+#. odoo-python
+#: code:addons/sn_wsd_planning/models/mrp_plan.py:0
+msgid "The subcontracting module is not installed."
+msgstr "未安装委外模块。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_plan__material_specification
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_replenishment_demand__material_specification
+#: model:ir.model.fields,help:sn_wsd_planning.field_stock_warehouse_orderpoint__material_specification
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_stock_build_line__material_specification
+msgid ""
+"Unified material specification / 规格型号 (Kingdee FSpecification), shown beside"
+" the material code wherever a product is used."
+msgstr "统一物料规格（金蝶 FSpecification），在物料编码旁统一显示。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_line__planned_qty
+msgid "Open Plan Quantity"
+msgstr "未投放计划数量"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_compute_wizard__scope
+msgid "Calculation Scope"
+msgstr "运算范围"
