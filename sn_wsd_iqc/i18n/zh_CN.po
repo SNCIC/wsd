@@ -32,10 +32,14 @@ msgstr "按 GB/T 2828.1 对齐矩阵"
 #. module: sn_wsd_iqc
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sample__lot_id
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_measure_wizard__lot_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Batch"
 msgstr "批号"
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Batch Qty"
 msgstr "批量"
 
@@ -59,6 +63,8 @@ msgid "Concession"
 msgstr "让步接收"
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Conclusion"
 msgstr "结论"
 
@@ -69,6 +75,8 @@ msgid "Decimal Places"
 msgstr "小数位"
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Defect Description"
 msgstr "不良描述"
 
@@ -127,6 +135,8 @@ msgid "Incoming Inspection"
 msgstr "来料检验"
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Incoming Inspection Request"
 msgstr "来料检验申请单"
 
@@ -137,10 +147,14 @@ msgstr "来料范围与抽样"
 #. module: sn_wsd_iqc
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection__sn_iqc_inspection_basis
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_spec__sn_iqc_inspection_basis
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Inspection Basis"
 msgstr "检验依据"
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Inspection Batch No."
 msgstr "检验批号"
 
@@ -162,10 +176,14 @@ msgid "Inspection Method / Standard"
 msgstr "检验方法/标准"
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Inspection Mode"
 msgstr "检验方式"
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Inspection Qty"
 msgstr "检验数量"
 
@@ -174,6 +192,8 @@ msgid "Inspection Record"
 msgstr "来料检验记录"
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Inspection Record of Purchased (Outsourced) Parts"
 msgstr "外购（外协）件检验记录"
 
@@ -187,14 +207,20 @@ msgid "Inspection Spec (IQC)"
 msgstr "来料检验规范"
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Inspector"
 msgstr "检验员"
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Item No."
 msgstr "序号"
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Items Inspected"
 msgstr "检验项目"
 
@@ -219,14 +245,20 @@ msgid "Manufacturer"
 msgstr "制造商"
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Manufacturer Name"
 msgstr "制造商名称"
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Material Code"
 msgstr "物料编码"
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Material Name"
 msgstr "物料名称"
 
@@ -260,10 +292,14 @@ msgid "One Value per Sample"
 msgstr "每样本一个值"
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Part Model"
 msgstr "规格型号"
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Part Name"
 msgstr "零件名称"
 
@@ -282,19 +318,26 @@ msgid "Preview Inspection Record"
 msgstr "预览检验记录"
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.view_stock_picking_form_sn_iqc
 msgid "Print Inspection Request"
 msgstr "打印来料检验申请单"
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Production Batch No."
 msgstr "生产批号"
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "QC Inspector:"
 msgstr "质检签字："
 
 #. module: sn_wsd_iqc
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection__sn_iqc_pass_qty
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Qualified Qty"
 msgstr "合格数"
 
@@ -322,6 +365,8 @@ msgid "Reject Qty"
 msgstr "拒收数 Re"
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Requirement"
 msgstr "要求"
 
@@ -331,6 +376,8 @@ msgstr "审核：%s"
 
 #. module: sn_wsd_iqc
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection__sn_iqc_reviewer_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Reviewer"
 msgstr "审核人"
 
@@ -417,6 +464,8 @@ msgid "Source Document / PO"
 msgstr "来源单据/采购订单"
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Specification"
 msgstr "规格型号"
 
@@ -425,6 +474,8 @@ msgid "Supplier"
 msgstr "供应商"
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Supplier Name"
 msgstr "供应商名称"
 
@@ -438,27 +489,39 @@ msgid "Switching Mode"
 msgstr "转移规则"
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Test Data"
 msgstr "检验数据"
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "To Inspect"
 msgstr "待检"
 
 #. module: sn_wsd_iqc
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_measure_wizard__uom
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Unit"
 msgstr "单位"
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Warehouse"
 msgstr "仓库"
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Warehouse Keeper:"
 msgstr "仓管签字："
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Weight"
 msgstr "重量"
 
@@ -518,18 +581,26 @@ msgid "Obsolete"
 msgstr "作废"
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Prepared by:"
 msgstr "制单："
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Reviewed by:"
 msgstr "审核："
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Supplier:"
 msgstr "供应商："
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Document No.:"
 msgstr "单据编号："
 
@@ -654,6 +725,8 @@ msgstr "AQL"
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sample__inspection_id
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sample_value__inspection_id
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_measure_wizard__inspection_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Inspection"
 msgstr "检验单"
 
@@ -666,6 +739,8 @@ msgstr "序号"
 
 #. module: sn_wsd_iqc
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sample__qty
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Qty"
 msgstr "数量"
 
@@ -833,4 +908,52 @@ msgstr "不合格"
 #. module: sn_wsd_iqc
 #: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
 msgid "WAIVED"
+msgstr "免检"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Qualified Rate"
+msgstr "合格率"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Full Inspection"
+msgstr "全检"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Sampling Inspection"
+msgstr "抽检"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Scheduled Date:"
+msgstr "计划日期："
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Completion Date:"
+msgstr "完成日期："
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "IQC Status:"
+msgstr "IQC 状态："
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "PO"
+msgstr "采购订单"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Waived"
 msgstr "免检"
