@@ -41,19 +41,31 @@
                             string="Validate" class="btn-primary"
                             groups="stock.group_stock_user"
                             invisible="state != 'confirmed'"/>
-                    <!-- The two sheets of the shipment: the billing sheet the
-                         customer signs, printed from the notice, and the
-                         delivery sheet of the deliveries behind it. -->
+                    <!-- The three sheets of the shipment: the billing sheet
+                         the customer signs, the delivery sheet of the
+                         deliveries behind it and the consolidated note. Each
+                         one is shown in a new tab before it is printed. -->
                     <button name="action_print_sales_sheet" type="object"
                             string="Print Sales Sheet" class="btn-secondary"
+                            groups="sales_team.group_sale_salesman"
+                            invisible="state not in ('confirmed', 'validated')"/>
+                    <button name="action_preview_sales_sheet" type="object"
+                            string="Preview Sales Sheet" class="btn-link"
                             groups="sales_team.group_sale_salesman"
                             invisible="state not in ('confirmed', 'validated')"/>
                     <button name="action_print_sales_delivery" type="object"
                             string="Print Sales Delivery" class="btn-secondary"
                             groups="stock.group_stock_user"
                             invisible="state not in ('confirmed', 'validated')"/>
+                    <button name="action_preview_sales_delivery" type="object"
+                            string="Preview Sales Delivery" class="btn-link"
+                            groups="stock.group_stock_user"
+                            invisible="state not in ('confirmed', 'validated')"/>
                     <button name="action_print" type="object"
                             string="Print Consolidated Note" class="btn-secondary"
+                            invisible="state not in ('confirmed', 'validated')"/>
+                    <button name="action_preview" type="object"
+                            string="Preview Consolidated Note" class="btn-link"
                             invisible="state not in ('confirmed', 'validated')"/>
                     <button name="action_cancel" type="object" string="Cancel"
                             invisible="state not in ('draft', 'confirmed')"/>

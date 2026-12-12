@@ -130,3 +130,8 @@ class StockPicking(models.Model):
     def action_print_sales_delivery_prn(self):
         """Download the ESC/P stream of the delivery for the print bridge."""
         return self._sn_prn_action('/sn_wsd_sale/sales_delivery/prn')
+
+    def action_preview_sales_delivery_prn(self):
+        """Show the delivery sheet in a new tab, before it is printed."""
+        return self._sn_prn_action('/sn_wsd_sale/sales_delivery/preview',
+                                   'picking_ids', target='new')

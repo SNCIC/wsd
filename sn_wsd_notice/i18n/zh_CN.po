@@ -1655,3 +1655,25 @@ msgstr "物料名称"
 #: code:addons/sn_wsd_notice/report/transfer_notice_prn.py:0
 msgid "Page"
 msgstr "页码"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/controllers/delivery_notice_prn.py:0
+#: code:addons/sn_wsd_notice/controllers/sales_sheet_prn.py:0
+msgid "Print"
+msgstr "打印"
+
+#. module: sn_wsd_notice
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_form
+msgid "Preview Sales Sheet"
+msgstr "预览销售开单"
+
+#. module: sn_wsd_notice
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_form
+msgid "Preview Sales Delivery"
+msgstr "预览销售出库单"
+
+#. module: sn_wsd_notice
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_form
+msgid "Preview Consolidated Note"
+msgstr "预览合并通知单"

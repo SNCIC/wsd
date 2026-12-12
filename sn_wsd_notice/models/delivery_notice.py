@@ -244,8 +244,19 @@ class SnDeliveryNotice(models.Model):
         return self._sn_prn_action(
             '/sn_wsd_notice/delivery_notice/sales_sheet/prn')
 
-    def action_print_sales_delivery(self):
-        """Download the ESC/P delivery sheets of the notice for the bridge.
+    def action_preview_sales_sheet(self):
+        """Show the billing sheet in a new tab, before it is printed."""
+        return self._sn_prn_action(
+            '/sn_wsd_notice/delivery_notice/sales_sheet/preview',
+            target='new')
+
+    def action_preview(self):
+        """Show the consolidated sheet in a new tab, before it is printed."""
+        return self._sn_prn_action(
+            '/sn_wsd_notice/delivery_notice/preview', target='new')
+
+    def _sn_get_sales_delivery_url(self, route):
+        """URL of the delivery sheets of the notice, one per delivery order.
 
         The delivery sheet is the sheet of the delivery order, not of the
         notice: a notice covering several deliveries prints one sheet per
@@ -257,11 +268,26 @@ class SnDeliveryNotice(models.Model):
                 'The notice %(name)s is not linked to a delivery.',
                 name=', '.join(self.mapped('name')),
             ))
+        return '%s?picking_ids=%s' % (
+            route,
+            ','.join(str(picking_id) for picking_id in pickings.ids))
+
+    def action_print_sales_delivery(self):
+        """Download the ESC/P delivery sheets of the notice for the bridge."""
         return {
             'type': 'ir.actions.act_url',
-            'url': '/sn_wsd_sale/sales_delivery/prn?picking_ids=%s' % ','.join(
-                str(picking_id) for picking_id in pickings.ids),
+            'url': self._sn_get_sales_delivery_url(
+                '/sn_wsd_sale/sales_delivery/prn'),
             'target': 'self',
+        }
+
+    def action_preview_sales_delivery(self):
+        """Show the delivery sheets in a new tab, before they are printed."""
+        return {
+            'type': 'ir.actions.act_url',
+            'url': self._sn_get_sales_delivery_url(
+                '/sn_wsd_sale/sales_delivery/preview'),
+            'target': 'new',
         }
 
 

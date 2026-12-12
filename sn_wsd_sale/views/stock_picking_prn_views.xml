@@ -16,6 +16,14 @@
                         class="btn-secondary"
                         invisible="not sn_prn_sales_delivery or state == 'cancel'"
                         groups="stock.group_stock_user"/>
+                <!-- Same drawing code as the print stream, shown in a new tab
+                     before a sheet is sent to the printer. -->
+                <button name="action_preview_sales_delivery_prn"
+                        type="object"
+                        string="Preview Sales Delivery"
+                        class="btn-link"
+                        invisible="not sn_prn_sales_delivery or state == 'cancel'"
+                        groups="stock.group_stock_user"/>
             </xpath>
             <xpath expr="//field[@name='origin']" position="after">
                 <field name="sn_prn_sales_delivery" invisible="1"/>

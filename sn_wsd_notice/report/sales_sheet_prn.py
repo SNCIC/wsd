@@ -200,8 +200,8 @@ def _draw_band(notice, rows, is_last, page, page_count, translate):
     return sheet.band()
 
 
-def render_sales_sheets(notices):
-    """ESC/P bytes of the billing sheets of `notices`."""
+def _bands(notices):
+    """Bands of the billing sheets of `notices`, one per form of the paper."""
     translate = notices.env._
     bands = []
     for notice in notices:
@@ -209,4 +209,14 @@ def render_sales_sheets(notices):
         for page, rows in enumerate(pages, start=1):
             bands.append(_draw_band(notice, rows, page == len(pages), page,
                                     len(pages), translate))
-    return stream(bands, PRINTABLE_MM_135, 'sales billing sheet')
+    return bands
+
+
+def render_sales_sheets(notices):
+    """ESC/P bytes of the billing sheets of `notices`."""
+    return stream(_bands(notices), PRINTABLE_MM_135, 'sales billing sheet')
+
+
+def preview_sales_sheets(notices):
+    """Rasters of the billing sheets, for the preview page."""
+    return _bands(notices)

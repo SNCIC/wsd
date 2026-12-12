@@ -1,3 +1,8 @@
+import base64
+import io
+
+from markupsafe import escape
+
 from odoo import http
 from odoo.http import request
 from werkzeug.exceptions import BadRequest
@@ -10,6 +15,39 @@ PRN_CONTENT_TYPE = 'application/octet-stream'
 # bridge hands the buffer to the spooler as a whole: the batch stays in a size
 # a print queue takes without complaint.
 MAX_RECORDS = 50
+
+# Page the browser shows before the sheet is sent to the printer: the bands are
+# the rasters of the print stream itself, at their size on the paper, so the
+# preview and the printed sheet cannot drift apart.
+PREVIEW_PAGE = """<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8"/>
+<title>%(title)s</title>
+<style>
+  body { margin: 0; padding: 0; background: #eef1f5;
+         font-family: system-ui, sans-serif; color: #222; }
+  .bar { position: sticky; top: 0; z-index: 2; display: flex; gap: 14px;
+         align-items: baseline; padding: 8px 16px; background: #fff;
+         border-bottom: 1px solid #ccd2da; font-size: 14px; }
+  .bar b { font-size: 15px; }
+  .bar a { color: #7c3aed; font-weight: 600; text-decoration: none; }
+  .bar .hint { color: #667; }
+  .sheet { display: block; width: 200mm; height: auto; margin: 12px auto;
+           background: #fff; border: 1px solid #b6bdc8;
+           box-shadow: 0 1px 5px rgba(0, 0, 0, .22); }
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>%(title)s</b>
+  <span class="hint">%(subtitle)s</span>
+  <a href="%(print_url)s">%(print_label)s</a>
+</div>
+%(sheets)s
+</body>
+</html>
+"""
 
 
 class SnPrnController(http.Controller):
@@ -59,6 +97,34 @@ class SnPrnController(http.Controller):
                 ('Content-Length', str(len(data))),
                 ('Cache-Control', 'no-store'),
             ])
+
+    def _sn_preview_response(self, images, title, subtitle='',
+                             print_url=None, print_label='Print'):
+        """Page showing the bands of the sheet, at their size on the paper.
+
+        The bands are the rasters the ESC/P stream is built from, encoded as
+        PNG: the browser shows exactly the dots the printer receives, and the
+        print link hands the same recording to the bridge.
+        """
+        sheets = []
+        for image in images:
+            buffer = io.BytesIO()
+            image.save(buffer, format='PNG')
+            encoded = base64.b64encode(buffer.getvalue()).decode()
+            sheets.append(
+                '<img class="sheet" alt="" src="data:image/png;base64,%s"/>'
+                % encoded)
+        page = PREVIEW_PAGE % {
+            'title': escape(title),
+            'subtitle': escape(subtitle),
+            'print_url': escape(print_url or '#'),
+            'print_label': escape(print_label),
+            'sheets': '\n'.join(sheets),
+        }
+        return request.make_response(
+            page,
+            headers=[('Content-Type', 'text/html; charset=utf-8'),
+                     ('Cache-Control', 'no-store')])
 
 
 def _clean_name(records, index):

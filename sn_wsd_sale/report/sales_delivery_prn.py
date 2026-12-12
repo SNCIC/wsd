@@ -188,8 +188,8 @@ def _draw_band(picking, rows, is_last, page, page_count, translate):
     return sheet.band()
 
 
-def render_sales_deliveries(pickings):
-    """ESC/P bytes of the sales delivery sheets of `pickings`."""
+def _bands(pickings):
+    """Bands of the sheets of `pickings`, one per form of the continuous paper."""
     translate = pickings.env._
     bands = []
     for picking in pickings:
@@ -197,4 +197,14 @@ def render_sales_deliveries(pickings):
         for page, rows in enumerate(pages, start=1):
             bands.append(_draw_band(picking, rows, page == len(pages), page,
                                     len(pages), translate))
-    return stream(bands, PRINTABLE_MM_135, 'sales delivery')
+    return bands
+
+
+def render_sales_deliveries(pickings):
+    """ESC/P bytes of the sales delivery sheets of `pickings`."""
+    return stream(_bands(pickings), PRINTABLE_MM_135, 'sales delivery')
+
+
+def preview_sales_deliveries(pickings):
+    """Rasters of the sales delivery sheets, for the preview page."""
+    return _bands(pickings)

@@ -174,8 +174,8 @@ def _draw_band(notice, rows, is_last, page, page_count, translate):
     return sheet.band()
 
 
-def render_delivery_notices(notices):
-    """ESC/P bytes of the consolidated delivery notes."""
+def _bands(notices):
+    """Bands of the consolidated sheets of `notices`, one per form."""
     translate = notices.env._
     bands = []
     for notice in notices:
@@ -183,4 +183,14 @@ def render_delivery_notices(notices):
         for page, rows in enumerate(pages, start=1):
             bands.append(_draw_band(notice, rows, page == len(pages), page,
                                     len(pages), translate))
-    return stream(bands, PRINTABLE_MM_135, 'sales delivery notice')
+    return bands
+
+
+def render_delivery_notices(notices):
+    """ESC/P bytes of the consolidated delivery notes."""
+    return stream(_bands(notices), PRINTABLE_MM_135, 'sales delivery notice')
+
+
+def preview_delivery_notices(notices):
+    """Rasters of the consolidated delivery notes, for the preview page."""
+    return _bands(notices)

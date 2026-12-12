@@ -502,3 +502,14 @@ msgstr "审核："
 #: code:addons/sn_wsd_sale/report/sales_delivery_prn.py:0
 msgid "Specification Model"
 msgstr "规格型号"
+
+#. module: sn_wsd_sale
+#. odoo-python
+#: code:addons/sn_wsd_sale/controllers/sales_delivery_prn.py:0
+msgid "Print"
+msgstr "打印"
+
+#. module: sn_wsd_sale
+#: model_terms:ir.ui.view,arch_db:sn_wsd_sale.view_stock_picking_form_sales_delivery_prn
+msgid "Preview Sales Delivery"
+msgstr "预览销售出库单"
