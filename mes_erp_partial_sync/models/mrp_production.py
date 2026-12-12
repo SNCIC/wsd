@@ -13,7 +13,11 @@ class MrpProduction(models.Model):
         """Return cumulative MES completed good qty for this MO.
 
         Uses non-panel ``mes.unit`` records in ``done`` state when present;
-        otherwise sums confirmed ``qty_good`` on terminal ``batch_report`` nodes.
+        otherwise computes the throughput of the batch-report chain: the
+        completed qty is the smallest confirmed ``qty_good`` along the
+        reported chain (terminal nodes included), so an early operation
+        reporting fewer units than a later one caps the finished output
+        (good units that cannot have passed every reported operation).
         """
         self.ensure_one()
         MesUnit = self.env['mes.unit']
@@ -30,17 +34,73 @@ class MrpProduction(models.Model):
             return sum(u.qty or 1.0 for u in done_units)
 
         if self.mes_route_id:
-            terminal_batch_nodes = self.mes_route_id._get_terminal_nodes().filtered(
-                lambda n: n.track_mode == 'batch_report'
-            )
-            if terminal_batch_nodes:
-                reports = self.env['mes.work.report'].search([
-                    ('mo_id', '=', self.id),
-                    ('node_id', 'in', terminal_batch_nodes.ids),
-                    ('state', '=', 'confirmed'),
-                ])
-                return sum(reports.mapped('qty_good'))
+            batch_nodes = self.mes_route_id.node_ids.filtered(
+                lambda n: n.track_mode == 'batch_report')
+            if not batch_nodes:
+                return 0.0
+            terminal_batch_nodes = batch_nodes.filtered(
+                lambda n: n in self.mes_route_id._get_terminal_nodes())
+            if not terminal_batch_nodes:
+                return 0.0
+            reports = self.env['mes.work.report'].search([
+                ('mo_id', '=', self.id),
+                ('node_id', 'in', batch_nodes.ids),
+                ('state', '=', 'confirmed'),
+            ])
+            if not reports:
+                return 0.0
+            good_by_node = {}
+            for report in reports:
+                good_by_node[report.node_id.id] = (
+                    good_by_node.get(report.node_id.id, 0.0) + report.qty_good
+                )
+            # Cap the finished qty by every reported node of the chain and
+            # by each terminal node (an unreported terminal blocks output).
+            caps = []
+            for node in terminal_batch_nodes:
+                cap = good_by_node.get(node.id, 0.0)
+                for up in self._mes_upstream_batch_nodes(node, terminal=False):
+                    cap = min(cap, good_by_node.get(up.id, 0.0))
+                caps.append(cap)
+            return max(caps) if caps else 0.0
         return 0.0
+
+    def _mes_upstream_batch_nodes(self, node, terminal=True):
+        """Batch nodes reported upstream of ``node`` on 'pass' edges.
+
+        The walk starts at ``node`` and climbs 'pass' edges upstream; a
+        node without confirmed reports does not cap the chain (its output
+        is simply unknown yet) and stops the walk there. When ``terminal``
+        is false the start node itself is excluded from the result.
+        """
+        # Build the full upstream adjacency: a node may merge several parents.
+        upstream_map = {}
+        for edge in node.route_id.edge_ids:
+            if edge.condition_type == 'pass':
+                upstream_map.setdefault(edge.to_node_id.id, []).append(
+                    edge.from_node_id)
+        reported_nodes = set()
+        for report in self.env['mes.work.report'].search([
+            ('mo_id', '=', self.id),
+            ('node_id', 'in', node.route_id.node_ids.ids),
+            ('state', '=', 'confirmed'),
+        ]):
+            reported_nodes.add(report.node_id.id)
+        upstream = set()
+        seen = {node.id}
+        queue = [node]
+        while queue:
+            current = queue.pop()
+            if current.id in reported_nodes:
+                upstream.add(current.id)
+                for parent in upstream_map.get(current.id, []):
+                    if parent.id not in seen:
+                        seen.add(parent.id)
+                        queue.append(parent)
+        result = node.browse(upstream)
+        if not terminal:
+            result = result - node
+        return result
 
     def _mes_get_unreceipted_qty(self):
         """Return remaining MES completed good qty not yet posted to ERP on this MO."""

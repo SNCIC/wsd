@@ -14,18 +14,14 @@ class StockRule(models.Model):
         ``mrp.production.action_confirm`` (mes_core override) flags every
         confirmed order with ``mes_pick_components_deferred``. mrp attaches
         ``production_group_id`` to the procurement values of every component
-        (and kit phantom) demand coming from a manufacturing order, so while
-        all the confirmed productions of the group still carry the flag, their
-        procurements are dropped here and no warehouse supply transfer is
-        created. The Pick Components button clears the flag and re-runs the
-        same procurement, so the transfer appears exactly on demand.
-
-        Draft productions of the group that carry no flag are ignored (see
-        ``_mes_drop_deferred_component_procurements``): they have no
-        confirmed component demand, and counting them would break the
-        deferral of a confirmed sibling — that happens after a partial
-        split that keeps the original order (and other split children) in
-        draft state while one child is confirmed.
+        (and kit phantom) demand coming from a manufacturing order, and
+        mes_core adds ``mes_supply_production_id`` (the raw move's own
+        order). While the order still carries the flag, its procurements
+        are dropped here and no warehouse supply transfer is created. The
+        Pick Components button clears the flag and re-runs the same
+        procurement, so the transfer appears exactly on demand — per order,
+        not per production group: after a split, MO0001 and MO0001-001
+        each get their own transfer.
         """
         if procurements:
             procurements = self._mes_drop_deferred_component_procurements(procurements)
@@ -35,33 +31,38 @@ class StockRule(models.Model):
     def _mes_drop_deferred_component_procurements(self, procurements):
         """Filter out manufacturing-order component procurements to defer.
 
-        A procurement is deferred when it targets a production group whose
-        live productions all still wait for the manual Pick Components
-        request. A production that is still in draft state *and* carries no
-        deferral flag is ignored: it has no confirmed component demand and
-        was never asked to defer (e.g. the original order and
-        not-yet-confirmed siblings left by a partial split). Note the
-        production currently being confirmed is still in draft state when
-        ``run`` executes (``state`` is written at the end of
-        ``action_confirm``), but it already carries the flag and counts.
-        Anything else (other groups, plain stock or sales procurements,
-        mixed groups) is kept untouched.
+        A procurement is deferred when it carries ``mes_supply_production_id``
+        and that order still waits for the manual Pick Components request
+        (the flag is set). Procurements without the field (other groups,
+        plain stock or sales procurements, kit phantom demands resolved
+        before the raw moves exist) are kept untouched.
         """
-        deferred_by_group = {}
+        deferred_by_mo = {}
         kept = []
         for procurement in procurements:
             values = procurement.values or {}
-            group_id = values.get('production_group_id')
-            if not group_id:
+            mo_id = values.get('mes_supply_production_id')
+            if not mo_id:
                 kept.append(procurement)
                 continue
-            if group_id not in deferred_by_group:
-                group = self.env['mrp.production.group'].sudo().browse(group_id)
-                productions = group.production_ids.filtered(
-                    lambda mo: mo.state != 'cancel'
-                    and not (mo.state == 'draft' and not mo.mes_pick_components_deferred))
-                deferred_by_group[group_id] = bool(productions) and all(
-                    productions.mapped('mes_pick_components_deferred'))
-            if not deferred_by_group[group_id]:
+            if mo_id not in deferred_by_mo:
+                deferred_by_mo[mo_id] = self.env['mrp.production'].sudo().browse(
+                    mo_id).mes_pick_components_deferred
+            if not deferred_by_mo[mo_id]:
                 kept.append(procurement)
         return kept
+
+    def _get_stock_move_values(self, product_id, product_qty, product_uom,
+                               location_id, name, origin, company_id, values):
+        res = super()._get_stock_move_values(
+            product_id, product_qty, product_uom, location_id, name,
+            origin, company_id, values)
+        if values.get('mes_supply_production_id'):
+            res['mes_supply_production_id'] = values.get('mes_supply_production_id')
+        return res
+
+    def _get_custom_move_fields(self):
+        fields_ = super()._get_custom_move_fields()
+        if 'mes_supply_production_id' not in fields_:
+            fields_.append('mes_supply_production_id')
+        return fields_

@@ -22,6 +22,31 @@ SHIFTS = [
 ]
 
 
+def _trim_line_qty(line, cap):
+    """Trim a report line total (good, then ng, then scrap) down to ``cap``.
+
+    Good is trimmed first: it is the auto-filled flow quantity, while ng
+    and scrap are explicit operator input. Returns True when trimmed.
+    """
+    total = line.qty_good + line.qty_ng + line.qty_scrap
+    if total <= cap + 1e-6:
+        return False
+    excess = total - max(cap, 0.0)
+    for fname in ('qty_good', 'qty_ng', 'qty_scrap'):
+        if excess <= 1e-9:
+            break
+        current = line[fname]
+        if current <= 0.0:
+            continue
+        if current > excess:
+            line[fname] = current - excess
+            excess = 0.0
+        else:
+            line[fname] = 0.0
+            excess -= current
+    return True
+
+
 class MesBatchWorkReportWizard(models.TransientModel):
     _name = 'mes.batch.work.report.wizard'
     _description = 'MES Batch Work Report Wizard'
@@ -120,9 +145,68 @@ class MesBatchWorkReportWizard(models.TransientModel):
             raise UserError(_('Selected manufacturing orders must use the same MES route.'))
         return routes
 
+    def _mes_chain_upstream_cap(self, mo, node, extra_lines=()):
+        """Good-output cap a line of ``node`` may carry, or None.
+
+        The cap is the smallest cumulative good output of the reported
+        ancestors of ``node`` for the MO (confirmed reports + the wizard
+        lines). An ancestor without any report for the MO is opaque: it
+        does not cap (multi-MO wizards report one MO per node anyway).
+        """
+        ancestors = self._mes_node_ancestors(node)
+        if not ancestors:
+            return None
+        mos = [mo] if mo else []
+        caps = []
+        for ancestor in ancestors:
+            ancestor_total = 0.0
+            has_data = False
+            for current_mo in mos:
+                reports = self.env['mes.work.report'].search([
+                    ('mo_id', '=', current_mo.id),
+                    ('node_id', '=', ancestor.id),
+                    ('state', '=', 'confirmed'),
+                ])
+                if reports:
+                    has_data = True
+                    ancestor_total += sum(reports.mapped('qty_good'))
+            for line in extra_lines:
+                if line.node_id == ancestor:
+                    has_data = True
+                    ancestor_total += line.qty_good
+            if has_data:
+                caps.append(ancestor_total)
+        return min(caps) if caps else None
+
+    def _mes_node_ancestors(self, node):
+        """All upstream nodes of ``node`` on 'pass' edges (any node type)."""
+        if not node.route_id:
+            return self.env['mes.route.node']
+        upstream_map = {}
+        for edge in node.route_id.edge_ids:
+            if edge.condition_type == 'pass':
+                upstream_map.setdefault(edge.to_node_id.id, []).append(
+                    edge.from_node_id)
+        ancestors = set()
+        queue = [node.id]
+        seen = {node.id}
+        while queue:
+            current = queue.pop()
+            for parent in upstream_map.get(current, []):
+                if parent.id not in seen:
+                    seen.add(parent.id)
+                    ancestors.add(parent.id)
+                    queue.append(parent.id)
+        return node.browse(ancestors)
+
     def _mes_line_vals(self, mo, node):
         reported = self.env['mes.work.report']._get_mo_reported_qty(mo, node)
         remaining = max(0.0, mo.product_qty - reported)
+        # The default of a downstream line is also capped by the upstream
+        # confirmed good output: nothing may flow past a short operation.
+        upstream_cap = self._mes_chain_upstream_cap(mo, node, extra_lines=())
+        if upstream_cap is not None and upstream_cap < remaining:
+            remaining = upstream_cap
         return {
             'mo_id': mo.id,
             'node_id': node.id,
@@ -191,11 +275,14 @@ class MesBatchWorkReportWizard(models.TransientModel):
                 })
         Employee = self.env['mes.batch.work.report.employee']
         if not isinstance(self.id, int):
-            # Virtual record (onchange): rebuild in memory only. Keep rows of
-            # untouched lines, replace those of ``lines``. Both ``lines`` and
-            # the existing rows are NewId copies of the real ones, so match
-            # through ``line_id``/``_origin`` ids — recordset identity never
-            # matches here.
+            # Virtual record (onchange). The client stores the onchange diff
+            # in each field's own slot and replays BOTH on save: a create
+            # command returned by the wizard-level employee_line_ids *and*
+            # by the line-embedded employee_line_ids would create the row
+            # twice. So emit deletes on the wizard-level field (the employees
+            # page) and let the line-embedded field carry the creates: the
+            # embedded spec re-serializes the rows that keep their parents
+            # from the rebuild below.
             line_origin_ids = {
                 line._origin.id for line in lines if line._origin.id
             }
@@ -208,11 +295,13 @@ class MesBatchWorkReportWizard(models.TransientModel):
                 if row_line_id not in line_origin_ids:
                     keep.append((4, row.id))
                 else:
-                    # One2many assignment applies commands, it never
-                    # replaces: rows of the rebuilt lines must be deleted
-                    # explicitly or they linger next to the new ones.
                     commands.append(Command.delete(row.id))
-            self.employee_line_ids = commands + keep + [Command.create(vals) for vals in vals_list]
+            self.employee_line_ids = commands + keep
+            # Create the new rows on each line's own field, so both views of
+            # the same rows stay consistent (and the creates travel in the
+            # embedded field of the orders list).
+            for line in lines:
+                line._mes_rebuild_line_employees()
             return
         existing = self.employee_line_ids.filtered(lambda row: row.line_id in lines)
         if existing:
@@ -234,6 +323,64 @@ class MesBatchWorkReportWizard(models.TransientModel):
                     node=line.node_id.display_name,
                     total=f'{total:.2f}',
                 ))
+
+    def write(self, vals):
+        res = super().write(vals)
+        # Saving edited rows (web client or API) writes the line values
+        # as-is; clamp them against the chain cap right away so a
+        # downstream row can never store more than its upstream produced.
+        # Trimming only: the skip check runs on submit.
+        if 'line_ids' in vals and self.report_type != 'rework':
+            self._mes_chain_trim_lines()
+        return res
+
+    def _mes_chain_trim_lines(self):
+        """Clamp every wizard line against its upstream good output."""
+        if self.report_type == 'rework' or not self.line_ids:
+            return
+        for line in self.line_ids:
+            cap = self._mes_chain_upstream_cap(
+                line.mo_id._origin, line.node_id,
+                extra_lines=tuple(self.line_ids))
+            if cap is not None:
+                _trim_line_qty(line, cap)
+
+    def _mes_apply_chain_caps(self, lines):
+        """Chain propagation on submit: clamp the lines, then reject a
+        report whose upstream produced nothing (skipped operation).
+
+        The skip check inspects the original line quantities *before*
+        trimming (a line trimmed to zero proves the operator asked for
+        quantity upstream never provided) and scans every wizard line,
+        not only the submitted ones.
+        """
+        skipped = []
+        for line in self.line_ids:
+            if line.qty_good + line.qty_ng + line.qty_scrap <= 0:
+                continue
+            cap = self._mes_chain_upstream_cap(
+                line.mo_id._origin, line.node_id,
+                extra_lines=tuple(self.line_ids))
+            if cap is not None and cap <= 0.0:
+                skipped.append(line)
+        if skipped:
+            details = []
+            for line in skipped[:5]:
+                ancestors = self._mes_node_ancestors(line.node_id)
+                upstream_names = ', '.join(
+                    ancestors.mapped('display_name')) or '-'
+                details.append(_(
+                    '%(mo)s / %(node)s: no upstream good output to work on '
+                    '(%(upstream)s). Report the upstream operations first.',
+                    mo=line.mo_id.display_name,
+                    node=line.node_id.display_name,
+                    upstream=upstream_names,
+                ))
+            raise UserError(_(
+                'Operations cannot be skipped in the process chain:\n%s',
+                '\n'.join(details),
+            ))
+        self._mes_chain_trim_lines()
 
     # ------------------------------------------------------------------
     # Onchanges
@@ -325,6 +472,11 @@ class MesBatchWorkReportWizard(models.TransientModel):
                 ),
             ))
         self._mes_check_employee_weights(lines)
+        self._mes_apply_chain_caps(lines)
+        # Recompute after the caps may have zeroed some lines.
+        lines = self.line_ids.filtered(
+            lambda line: line.qty_good + line.qty_ng + line.qty_scrap > 0
+        )
         reports = self.env['mes.work.report']
         with self.env.cr.savepoint():
             for line in lines:
@@ -467,6 +619,32 @@ class MesBatchWorkReportLine(models.TransientModel):
         if self.node_id and not self.workcenter_id:
             self.workcenter_id = self.node_id.workcenter_ids[:1]
 
+    @api.onchange('qty_good', 'qty_ng', 'qty_scrap')
+    def _onchange_chain_cap_qty(self):
+        """Instant chain cap while typing: a line may not carry more than
+        its reported upstream ancestors produced. The web client runs the
+        onchange on the line's own record (sibling lines are only visible
+        as the parent state), so the cap here covers the confirmed
+        upstream output plus the parent's in-memory upstream lines."""
+        if not self.wizard_id or self.wizard_id.report_type == 'rework':
+            return
+        if not self.mo_id or not self.node_id:
+            return
+        wizard = self.wizard_id
+        if not isinstance(self.id, int):
+            # Virtual line (onchange): its own qty already reflects the
+            # user's edit; the parent state carries the sibling lines.
+            mo = self.mo_id._origin
+            siblings = wizard.line_ids._origin.filtered(
+                lambda l: l.id != self._origin.id)
+        else:
+            mo = self.mo_id
+            siblings = wizard.line_ids.filtered(lambda l: l.id != self.id)
+        cap = wizard._mes_chain_upstream_cap(
+            mo, self.node_id, extra_lines=tuple(siblings))
+        if cap is not None:
+            _trim_line_qty(self, cap)
+
     @api.onchange('team_id')
     def _onchange_team_id(self):
         if self.team_id:
@@ -591,3 +769,18 @@ class MesBatchWorkReportEmployee(models.TransientModel):
         remaining = round(WEIGHT_TOTAL - sum(fixed.mapped('weight')), 2)
         for row, share in zip(unfixed, equal_split_weights(remaining, len(unfixed))):
             row.weight = share
+
+    def write(self, vals):
+        # The rows hang off *two* required parents (wizard_id, line_id) and
+        # both sides are rendered in the form. The web client serializes a
+        # row removed from one one2many as an update blanking the other
+        # parent (e.g. ``{wizard_id: False}``), which violates the required
+        # column. Treat any such blanking as an unlink of the row instead.
+        blanked = {'wizard_id', 'line_id'} & {name for name, value in vals.items() if not value}
+        if blanked:
+            self.unlink()
+            vals = {name: value for name, value in vals.items()
+                    if name not in blanked}
+            if not vals:
+                return True
+        return super().write(vals)

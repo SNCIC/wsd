@@ -191,3 +191,41 @@ class TestMrpProductionPickDefer(TransactionCase):
         self.assertFalse(backorder.picking_ids,
                          'confirming a split child must not create the supply transfer')
         self.assertFalse(self._component_picking(backorder))
+
+    def test_split_children_get_separate_pickings(self):
+        """After a split, each order gets its own Pick Components transfer.
+
+        MO0001 (qty 4) and its split child (qty 6) share the production
+        group, but the Pick Components button must create one transfer per
+        order, whatever the state of the sibling's transfer.
+        """
+        mo = self._make_mo(confirm=False)
+        productions = mo._split_productions({mo: [4.0, 6.0]})
+        backorder = (productions - mo)[0]
+        mo.action_confirm()
+        backorder.action_confirm()
+
+        mo.action_pick_components()
+        picking_mo = mo._mes_pending_supply_pickings()
+        self.assertEqual(len(picking_mo), 1, 'one transfer for the order')
+        self.assertEqual(picking_mo.move_ids.product_uom_qty, 4.0)
+        self.assertEqual(picking_mo.move_ids.mes_supply_production_id, mo)
+        # The split child has no pending transfer of its own yet.
+        self.assertFalse(backorder._mes_pending_supply_pickings())
+
+        # Sibling transfer is pending: the child still gets its own.
+        result = backorder.action_pick_components()
+        picking_child = backorder._mes_pending_supply_pickings()
+        self.assertEqual(len(picking_child), 1)
+        self.assertNotIn(picking_child.id, picking_mo.ids,
+                         'the split child must not reuse the sibling picking')
+        self.assertEqual(picking_child.move_ids.product_uom_qty, 6.0)
+        self.assertEqual(picking_child.move_ids.mes_supply_production_id,
+                         backorder)
+        self.assertEqual(result['res_id'], picking_child.id)
+
+        # Both transfers coexist, one per order.
+        mo.invalidate_recordset()
+        self.assertEqual(len(mo.picking_ids), 2, 'one picking per order')
+        self.assertEqual(mo._mes_pending_supply_pickings(), picking_mo,
+                         'the original order still sees only its own')

@@ -115,24 +115,46 @@ class TestWizardTeamRepro(TransactionCase):
         virtual.team_id = team_b
         virtual._onchange_team_id()
 
-        self.assertEqual(virtual.employee_line_ids.mapped('employee_id.name'),
+        # The creates travel in each line's own ``employee_line_ids`` (the
+        # wizard-level field only carries the deletes of the old rows): the
+        # web client stores both views, and saving replays them without
+        # duplicating the new rows.
+        virtual_rows = virtual.line_ids.employee_line_ids
+        self.assertEqual(virtual_rows.mapped('employee_id.name'),
                          ['Repro Emp 3'],
                          'old team rows must be replaced, not kept')
+        self.assertFalse(
+            virtual.employee_line_ids.filtered(lambda row: row.id is not None
+                                                and isinstance(row.id, int)),
+            'old wizard-level rows are only deleted, never kept')
 
-        # Save back the onchange result: only the new team's operator.
+        # Save back the onchange result the way the web client does: the
+        # old rows are deleted, and the new rows are created through the
+        # line-embedded employee_line_ids commands.
+        line_commands = []
+        for line in virtual.line_ids:
+            line_commands.append((1, line._origin.id, {
+                'team_id': team_b.id,
+                'employee_line_ids': [
+                    Command.delete(row.id) if isinstance(row.id, int) else
+                    Command.create({
+                        'wizard_id': wizard.id,
+                        'line_id': line._origin.id,
+                        'employee_id': row.employee_id.id,
+                        'weight': row.weight,
+                        'weight_fixed': row.weight_fixed,
+                        'work_hours': row.work_hours,
+                        'wage_type': row.wage_type,
+                        'piece_unit_price': row.piece_unit_price,
+                    })
+                    for row in line.employee_line_ids
+                ],
+            }))
         wizard.write({
             'team_id': team_b.id,
-            'employee_line_ids': [Command.unlink(row.id) for row in wizard.employee_line_ids] + [
-                Command.create({
-                    'wizard_id': wizard.id,
-                    'line_id': row.line_id._origin.id,
-                    'employee_id': row.employee_id.id,
-                    'weight': row.weight,
-                    'weight_fixed': row.weight_fixed,
-                    'work_hours': row.work_hours,
-                    'wage_type': row.wage_type,
-                    'piece_unit_price': row.piece_unit_price,
-                }) for row in virtual.employee_line_ids],
+            'line_ids': line_commands,
+            'employee_line_ids': [
+                Command.unlink(row.id) for row in wizard.employee_line_ids],
         })
         self.env.flush_all()
         self.assertEqual(wizard.employee_line_ids.mapped('employee_id.name'),

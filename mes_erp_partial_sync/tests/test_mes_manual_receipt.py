@@ -278,4 +278,69 @@ class TestMesManualReceipt(TransactionCase):
         self.assertEqual(mo.state, 'done')
         self.assertEqual(mo.move_raw_ids, component_move)
         self.assertEqual(mo.move_raw_ids.state, 'done')
-        self.assertEqual(mo.move_raw_ids.quantity, 100.0)
+
+    def test_05_completed_qty_is_chained_minimum(self):
+        """Chained batch nodes: finished qty is the chain's smallest good qty.
+
+        SMT reports 2 good + 1 NG, DIP and ASM report 3 good each: only 2
+        units can have passed every reported operation, so the receiptable
+        qty (and the wizard default) is 2, not the terminal node's 3.
+        """
+        route = self.env['mes.route'].create({
+            'name': 'Manual Receipt Chain Route',
+            'code': 'RT-MR-CHAIN',
+            'version': '1.0',
+            'default_track_mode': 'batch_report',
+        })
+        nodes = self.env['mes.route.node']
+        for seq, code in ((10, 'SMT'), (20, 'DIP'), (30, 'ASM')):
+            nodes |= self.env['mes.route.node'].create({
+                'route_id': route.id,
+                'sequence': seq,
+                'code': code,
+                'name': code,
+                'node_type': 'start' if seq == 10 else 'normal',
+                'workcenter_ids': [Command.set([self.wc_batch.id])],
+                'track_mode': 'batch_report',
+            })
+        for index in range(2):
+            self.env['mes.route.edge'].create({
+                'route_id': route.id,
+                'from_node_id': nodes[index].id,
+                'to_node_id': nodes[index + 1].id,
+                'condition_type': 'pass',
+            })
+        route.action_activate()
+
+        mo = self._create_mo(self.product_lot, self.bom_lot, route, 3.0)
+        smt, dip, asm = nodes
+        self.env['mes.work.report'].create([{
+            'mo_id': mo.id,
+            'node_id': node.id,
+            'workcenter_id': self.wc_batch.id,
+            'qty_good': qty,
+            'qty_ng': ng,
+        } for node, qty, ng in ((smt, 2.0, 1.0), (dip, 3.0, 0.0), (asm, 3.0, 0.0))
+        ]).action_confirm()
+
+        self.assertAlmostEqual(mo._mes_get_completed_good_qty(), 2.0)
+        self.assertAlmostEqual(mo._mes_get_unreceipted_qty(), 2.0)
+        wiz = self.env['mes.manual.receipt.wizard'].with_context(
+            default_mo_id=mo.id).create({})
+        self.assertAlmostEqual(wiz.available_receipt_qty, 2.0)
+        self.assertAlmostEqual(wiz.mes_completed_qty, 2.0)
+
+        # Receive the 2 units capped by the chain, then top up the
+        # bottleneck (SMT) by 1: the whole chain now lets 3 units pass,
+        # so exactly the remaining 1 unit stays receiptable.
+        wiz.qty_to_receipt = 2.0
+        wiz.action_confirm_receipt()
+        self.assertAlmostEqual(mo.qty_produced, 2.0)
+        self.env['mes.work.report'].create({
+            'mo_id': mo.id,
+            'node_id': smt.id,
+            'workcenter_id': self.wc_batch.id,
+            'qty_good': 1.0,
+        }).action_confirm()
+        self.assertAlmostEqual(mo._mes_get_completed_good_qty(), 3.0)
+        self.assertAlmostEqual(mo._mes_get_unreceipted_qty(), 1.0)

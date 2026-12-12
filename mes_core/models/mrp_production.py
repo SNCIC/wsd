@@ -929,14 +929,30 @@ class MrpProduction(models.Model):
 
         ``picking_ids`` also contains Store Finished Product pickings
         (three-step) and follows the production group, so filter on the
-        warehouse's pbm operation type. Only unfinished pickings matter:
-        done ones are history, cancelled ones already dropped their demand.
+        warehouse's pbm operation type. Pickings are created per order
+        (supply moves carry ``mes_supply_production_id``, see
+        ``stock_move._prepare_procurement_values``): only the pickings of
+        *this* order are pending for it, sibling orders of the same
+        production group have their own. Pickings of legacy moves without
+        the field (created before the split-per-order change) fall back to
+        the group-wide behaviour. Only unfinished pickings matter: done
+        ones are history, cancelled ones already dropped their demand.
         """
         self.ensure_one()
-        return self.picking_ids.filtered(lambda p: (
+        pickings = self.picking_ids.filtered(lambda p: (
             p.state not in ('done', 'cancel')
             and p.picking_type_id == self.warehouse_id.pbm_type_id
         ))
+        if pickings:
+            grouped = pickings.filtered(
+                lambda p: all(not m.mes_supply_production_id
+                              for m in p.move_ids))
+            own = self.env['stock.picking'].search([
+                ('id', 'in', pickings.ids),
+                ('move_ids.mes_supply_production_id', '=', self.id),
+            ])
+            return grouped | own
+        return pickings
 
     def action_sync_pick_components(self):
         """Reconcile unfinished Pick Components pickings with current components.

@@ -20,6 +20,19 @@ class StockMove(models.Model):
     """
     _inherit = 'stock.move'
 
+    mes_supply_production_id = fields.Many2one(
+        'mrp.production',
+        string='Supply Manufacturing Order',
+        index=True,
+        copy=False,
+        help="Manufacturing order whose component demand this warehouse "
+             "supply move (Pick Components) covers. Copied from the raw "
+             "material move through the procurement values so pickings are "
+             "split per order instead of being merged per production group: "
+             "after a split, MO0001 and MO0001-001 each get their own "
+             "Pick Components transfer.",
+    )
+
     mes_free_qty = fields.Float(
         string='Free To Use Qty',
         related='product_id.free_qty',
@@ -144,8 +157,30 @@ class StockMove(models.Model):
         for d in self.env['mrp.production'].browse(mo_ids).read(
                 ['production_group_id'], load=False):
             mo_group[d['id']] = d['production_group_id']
+        # Per-order supply first: moves tagged with
+        # mes_supply_production_id resolve within their own order only
+        # (pickings are split per order, see _prepare_procurement_values).
+        mo_tagged_supply = {}
+        for sd in self.env['stock.move'].search_read([
+            ('mes_supply_production_id', 'in', list(mo_ids)),
+            ('state', '!=', 'cancel'),
+        ], ['mes_supply_production_id', 'product_id', 'location_dest_id'], load=False):
+            mo_tagged_supply.setdefault(
+                (sd['mes_supply_production_id'], sd['product_id'],
+                 sd['location_dest_id']), []).append(sd['id'])
+        untagged_needs = []
+        for d in group_needs:
+            key = (d['raw_material_production_id'], d['product_id'], d['location_id'])
+            tagged = mo_tagged_supply.get(key)
+            if tagged:
+                result[d['id']] = self.env['stock.move'].browse(tagged)
+            else:
+                untagged_needs.append(d)
+        # Legacy fallback: no per-order supply exists for this move, match
+        # the whole production group (covers moves created before the
+        # per-order split, and merged production groups without tags).
         group_keys = {mo_group[d['raw_material_production_id']]
-                      for d in group_needs}
+                      for d in untagged_needs}
         group_keys.discard(None)
         if not group_keys:
             return result
@@ -153,12 +188,13 @@ class StockMove(models.Model):
         for sd in self.env['stock.move'].search_read([
             ('production_group_id', 'in', list(group_keys)),
             ('raw_material_production_id', '=', False),
+            ('mes_supply_production_id', '=', False),
             ('state', '!=', 'cancel'),
         ], ['production_group_id', 'product_id', 'location_dest_id'], load=False):
             supply_index.setdefault(
                 (sd['production_group_id'], sd['product_id'], sd['location_dest_id']),
                 []).append(sd['id'])
-        for d in group_needs:
+        for d in untagged_needs:
             group = mo_group[d['raw_material_production_id']]
             if not group:
                 continue
@@ -176,15 +212,25 @@ class StockMove(models.Model):
         components. Standard two/three-step manufacturing links the
         component move through ``move_dest_ids``; with ``mts_else_mto`` on
         the ``Pre-Production -> Production`` rule the picking moves are left
-        unlinked: resolve them through the production group instead,
-        matching the raw-material moves whose source location is this
-        move's destination. The group-level match also covers pickings
-        shared by several merged orders of the same production group.
+        unlinked. ``mes_supply_production_id`` (copied from the raw move
+        through the procurement values) makes the link per order: the
+        picking feeds the component moves of its own order, while pickings
+        of sibling orders of the same production group stay separate.
+        Legacy moves without the field fall back to the production group
+        match (covers pickings shared by several merged orders).
         """
         self.ensure_one()
-        if self.move_dest_ids or not self.production_group_id:
+        if self.move_dest_ids:
             return self.move_dest_ids.filtered(
                 lambda m: m.state not in ('done', 'cancel'))
+        if self.mes_supply_production_id:
+            return self.env['stock.move'].search([
+                ('raw_material_production_id', '=', self.mes_supply_production_id.id),
+                ('product_id', '=', self.product_id.id),
+                ('state', 'not in', ('done', 'cancel')),
+            ])
+        if not self.production_group_id:
+            return self.env['stock.move']
         return self.env['stock.move'].search([
             ('production_group_id', '=', self.production_group_id.id),
             ('product_id', '=', self.product_id.id),
@@ -192,6 +238,35 @@ class StockMove(models.Model):
             ('raw_material_production_id', '!=', False),
             ('state', 'not in', ('done', 'cancel')),
         ])
+
+    def _prepare_procurement_values(self):
+        res = super()._prepare_procurement_values()
+        if self.raw_material_production_id:
+            res['mes_supply_production_id'] = self.raw_material_production_id.id
+        return res
+
+    def _key_assign_picking(self):
+        keys = super()._key_assign_picking()
+        return keys + (self.mes_supply_production_id,)
+
+    @api.model
+    def _prepare_merge_moves_distinct_fields(self):
+        res = super()._prepare_merge_moves_distinct_fields()
+        return res + ['mes_supply_production_id']
+
+    def _get_production_assignation_domain(self):
+        """Picking assignation domain fragment, applied on ``stock.picking``.
+
+        The native mrp fragment keeps pickings per production group; with
+        ``mes_supply_production_id`` set on this supply move, restrict to
+        pickings already carrying supply moves of the same order, so
+        sibling orders of the group never share a picking.
+        """
+        domain = super()._get_production_assignation_domain()
+        if self.mes_supply_production_id:
+            domain += [('move_ids.mes_supply_production_id', '=',
+                        self.mes_supply_production_id.id)]
+        return domain
 
     @api.depends(
         'state',
