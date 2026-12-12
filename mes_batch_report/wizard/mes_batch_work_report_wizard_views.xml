@@ -42,6 +42,7 @@
                                     <field name="qty_ng"/>
                                     <field name="qty_scrap"/>
                                     <field name="team_id"/>
+                                    <field name="employee_line_ids" widget="many2many_tags" invisible="1"/>
                                     <field name="employee_summary"/>
                                     <field name="allocation_mode" optional="hide"/>
                                     <field name="shift" optional="hide"/>

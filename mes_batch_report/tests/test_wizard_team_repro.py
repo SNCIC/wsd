@@ -78,6 +78,67 @@ class TestWizardTeamRepro(TransactionCase):
         action = wizard.action_submit()
         self.assertTrue(action)
 
+    def _setup_two_teams(self):
+        mo, team = self._setup_base_data()
+        employees = self.env['hr.employee'].create([
+            {'name': 'Repro Emp 3'}])
+        team_b = self.env['mes.team'].create({
+            'code': 'RT-TEAM-B', 'name': 'Repro Team B', 'shift': 'night',
+            'default_allocation_mode': 'weight',
+            'member_ids': [
+                Command.create({'employee_id': employees[0].id,
+                                'weight': 100.0, 'weight_fixed': True})]})
+        return mo, team, team_b
+
+    def test_switch_team_on_saved_wizard(self):
+        """Regression: switching the team on a saved wizard re-runs the
+        onchange on a virtual record. The old team's employee rows used to
+        linger next to the new team's rows (one2many assignment never
+        replaces rows of rebuilt lines), ending with duplicated operators
+        and a 200% weight total."""
+        mo, team_a, team_b = self._setup_two_teams()
+
+        wizard = self.env['mes.batch.work.report.wizard'].create({})
+        wizard.write({'mo_ids': [Command.set(mo.ids)]})
+        wizard._onchange_mo_ids()
+        wizard.write({'team_id': team_a.id})
+        wizard._onchange_team_id()
+        self.env.flush_all()
+        self.assertEqual(wizard.employee_line_ids.mapped('employee_id.name'),
+                         ['Repro Emp 1', 'Repro Emp 2'])
+
+        # Replay the web client onchange(team_id) on a virtual record.
+        vals = wizard.copy_data()[0]
+        vals['line_ids'] = [(6, 0, wizard.line_ids.ids)]
+        vals['employee_line_ids'] = [(6, 0, wizard.employee_line_ids.ids)]
+        virtual = self.env['mes.batch.work.report.wizard'].new(vals)
+        virtual.team_id = team_b
+        virtual._onchange_team_id()
+
+        self.assertEqual(virtual.employee_line_ids.mapped('employee_id.name'),
+                         ['Repro Emp 3'],
+                         'old team rows must be replaced, not kept')
+
+        # Save back the onchange result: only the new team's operator.
+        wizard.write({
+            'team_id': team_b.id,
+            'employee_line_ids': [Command.unlink(row.id) for row in wizard.employee_line_ids] + [
+                Command.create({
+                    'wizard_id': wizard.id,
+                    'line_id': row.line_id._origin.id,
+                    'employee_id': row.employee_id.id,
+                    'weight': row.weight,
+                    'weight_fixed': row.weight_fixed,
+                    'work_hours': row.work_hours,
+                    'wage_type': row.wage_type,
+                    'piece_unit_price': row.piece_unit_price,
+                }) for row in virtual.employee_line_ids],
+        })
+        self.env.flush_all()
+        self.assertEqual(wizard.employee_line_ids.mapped('employee_id.name'),
+                         ['Repro Emp 3'])
+        self.assertEqual(sum(wizard.employee_line_ids.mapped('weight')), 100.0)
+
     def test_onchange_team_on_virtual_record(self):
         """Regression: the web client runs onchange(team_id) on a virtual
         (new) record carrying the full form state. `_mes_rebuild_employees`
