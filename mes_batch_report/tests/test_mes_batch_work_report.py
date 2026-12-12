@@ -374,6 +374,12 @@ class TestMesBatchWorkReport(TransactionCase):
         self.assertAlmostEqual(mo2.qty_produced, 3.0)
 
     def test_10_zero_qty_row_skipped(self):
+        """Zeroing an upstream row blocks the downstream report (no skipping).
+
+        SMT zeroed with no confirmed history: DIP/ASM lines carry their
+        pre-filled quantity but upstream produced nothing, so the submit
+        is rejected and no report is created.
+        """
         mo1 = self._create_mo(self.product, self.bom, self.route_two, 5.0)
         mo2 = self._create_mo(self.product, self.bom, self.route_two, 3.0)
 
@@ -381,11 +387,11 @@ class TestMesBatchWorkReport(TransactionCase):
         wizard.line_ids.filtered(
             lambda line: line.node_id == self.node_smt
         ).write({'qty_good': 0.0})
-        wizard.action_submit()
 
-        reports = self.env['mes.work.report'].search([('mo_id', 'in', (mo1 | mo2).ids)])
-        self.assertEqual(len(reports), 2)
-        self.assertEqual(set(reports.mapped('node_id').ids), {self.node_asm.id})
+        with self.assertRaises(UserError):
+            wizard.action_submit()
+        self.assertFalse(self.env['mes.work.report'].search([
+            ('mo_id', 'in', (mo1 | mo2).ids)]))
 
     def test_11_pass_nodes_are_not_listed(self):
         route = self.env['mes.route'].create({
