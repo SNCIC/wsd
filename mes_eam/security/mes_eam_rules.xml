@@ -60,5 +60,47 @@
             <field name="model_id" ref="model_eam_manufacturer"/>
             <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
         </record>
+
+        <record id="rule_eam_equipment_document_company" model="ir.rule">
+            <field name="name">eam.equipment.document multi-company</field>
+            <field name="model_id" ref="model_eam_equipment_document"/>
+            <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+        </record>
+
+        <record id="rule_eam_knowledge_company" model="ir.rule">
+            <field name="name">eam.knowledge multi-company</field>
+            <field name="model_id" ref="model_eam_knowledge"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="rule_eam_check_plan_company" model="ir.rule">
+            <field name="name">eam.check.plan multi-company</field>
+            <field name="model_id" ref="model_eam_check_plan"/>
+            <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+        </record>
+
+        <record id="rule_eam_cal_plan_company" model="ir.rule">
+            <field name="name">eam.cal.plan multi-company</field>
+            <field name="model_id" ref="model_eam_cal_plan"/>
+            <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+        </record>
+
+        <record id="rule_eam_cal_task_company" model="ir.rule">
+            <field name="name">eam.cal.task multi-company</field>
+            <field name="model_id" ref="model_eam_cal_task"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="rule_eam_oee_record_company" model="ir.rule">
+            <field name="name">eam.oee.record multi-company</field>
+            <field name="model_id" ref="model_eam_oee_record"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="rule_eam_oee_downtime_company" model="ir.rule">
+            <field name="name">eam.oee.downtime multi-company</field>
+            <field name="model_id" ref="model_eam_oee_downtime"/>
+            <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+        </record>
     </data>
 </odoo>

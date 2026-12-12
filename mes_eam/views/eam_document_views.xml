@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===== Document types ===== -->
+    <record id="eam_doc_type_view_list" model="ir.ui.view">
+        <field name="name">eam.doc.type.list</field>
+        <field name="model">eam.doc.type</field>
+        <field name="arch" type="xml">
+            <list string="Document Types" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="eam_doc_type_view_form" model="ir.ui.view">
+        <field name="name">eam.doc.type.form</field>
+        <field name="model">eam.doc.type</field>
+        <field name="arch" type="xml">
+            <form string="Document Type">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                        </group>
+                        <group>
+                            <field name="sequence"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="Notes"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="eam_doc_type_view_search" model="ir.ui.view">
+        <field name="name">eam.doc.type.search</field>
+        <field name="model">eam.doc.type</field>
+        <field name="arch" type="xml">
+            <search string="Document Types">
+                <field name="name"/>
+                <field name="code"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="eam_doc_type_action" model="ir.actions.act_window">
+        <field name="name">Document Types</field>
+        <field name="res_model">eam.doc.type</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ===== Equipment documents ===== -->
+    <record id="eam_equipment_document_view_list" model="ir.ui.view">
+        <field name="name">eam.equipment.document.list</field>
+        <field name="model">eam.equipment.document</field>
+        <field name="arch" type="xml">
+            <list string="Equipment Documents">
+                <field name="name"/>
+                <field name="equipment_id"/>
+                <field name="doc_type_id"/>
+                <field name="file_name" optional="show"/>
+                <field name="archived_by" optional="hide"/>
+                <field name="archived_at" optional="show"/>
+                <field name="note" optional="hide"/>
+                <button name="action_download" type="object" icon="fa-download" title="Download"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="eam_equipment_document_view_form" model="ir.ui.view">
+        <field name="name">eam.equipment.document.form</field>
+        <field name="model">eam.equipment.document</field>
+        <field name="arch" type="xml">
+            <form string="Equipment Document">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="equipment_id" options="{'no_create': True}"/>
+                            <field name="name"/>
+                            <field name="doc_type_id" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="file" filename="file_name" widget="binary"/>
+                            <field name="file_name"/>
+                            <field name="archived_by"/>
+                            <field name="archived_at"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="Notes"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="eam_equipment_document_view_search" model="ir.ui.view">
+        <field name="name">eam.equipment.document.search</field>
+        <field name="model">eam.equipment.document</field>
+        <field name="arch" type="xml">
+            <search string="Equipment Documents">
+                <field name="name"/>
+                <field name="equipment_id"/>
+                <field name="doc_type_id"/>
+                <group>
+                    <filter string="Document Type" name="group_doc_type" context="{'group_by': 'doc_type_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="eam_equipment_document_action" model="ir.actions.act_window">
+        <field name="name">Equipment Documents</field>
+        <field name="res_model">eam.equipment.document</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ===== Document sync wizard ===== -->
+    <record id="eam_doc_sync_wizard_view_form" model="ir.ui.view">
+        <field name="name">eam.doc.sync.wizard.form</field>
+        <field name="model">eam.doc.sync.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Sync Documents">
+                <group>
+                    <group>
+                        <field name="source_equipment_id" options="{'no_create': True}"/>
+                        <field name="source_document_count"/>
+                    </group>
+                    <group>
+                        <field name="target_equipment_id" options="{'no_create': True}"/>
+                        <field name="sync_mode" widget="radio"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_sync" type="object" string="Sync" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="eam_doc_sync_wizard_action" model="ir.actions.act_window">
+        <field name="name">Sync Documents</field>
+        <field name="res_model">eam.doc.sync.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

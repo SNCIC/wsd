@@ -39,3 +39,31 @@ access_mes_downtime_log_user,mes.downtime.log user,model_mes_downtime_log,mes_co
 access_mes_downtime_log_manager,mes.downtime.log manager,model_mes_downtime_log,mes_core.mes_core_group_manager,1,1,1,1
 access_eam_manufacturer_user,eam.manufacturer user,model_eam_manufacturer,base.group_user,1,0,0,0
 access_eam_manufacturer_manager,eam.manufacturer equipment manager,model_eam_manufacturer,maintenance.group_equipment_manager,1,1,1,1
+access_eam_doc_type_user,eam.doc.type user,model_eam_doc_type,base.group_user,1,0,0,0
+access_eam_doc_type_manager,eam.doc.type equipment manager,model_eam_doc_type,maintenance.group_equipment_manager,1,1,1,1
+access_eam_equipment_document_user,eam.equipment.document user,model_eam_equipment_document,mes_core.mes_core_group_user,1,1,1,1
+access_eam_equipment_document_manager,eam.equipment.document equipment manager,model_eam_equipment_document,maintenance.group_equipment_manager,1,1,1,1
+access_eam_doc_sync_wizard_user,eam.doc.sync.wizard user,model_eam_doc_sync_wizard,mes_core.mes_core_group_user,1,1,1,1
+access_eam_doc_sync_wizard_manager,eam.doc.sync.wizard equipment manager,model_eam_doc_sync_wizard,maintenance.group_equipment_manager,1,1,1,1
+access_eam_location_user,eam.location user,model_eam_location,base.group_user,1,0,0,0
+access_eam_location_manager,eam.location equipment manager,model_eam_location,maintenance.group_equipment_manager,1,1,1,1
+access_eam_knowledge_user,eam.knowledge user,model_eam_knowledge,mes_core.mes_core_group_user,1,1,1,0
+access_eam_knowledge_manager,eam.knowledge equipment manager,model_eam_knowledge,maintenance.group_equipment_manager,1,1,1,1
+access_eam_knowledge_step_user,eam.knowledge.step user,model_eam_knowledge_step,mes_core.mes_core_group_user,1,1,1,1
+access_eam_knowledge_step_manager,eam.knowledge.step equipment manager,model_eam_knowledge_step,maintenance.group_equipment_manager,1,1,1,1
+access_eam_check_plan_user,eam.check.plan user,model_eam_check_plan,mes_core.mes_core_group_user,1,0,0,0
+access_eam_check_plan_manager,eam.check.plan equipment manager,model_eam_check_plan,maintenance.group_equipment_manager,1,1,1,1
+access_eam_cal_plan_user,eam.cal.plan user,model_eam_cal_plan,mes_core.mes_core_group_user,1,0,0,0
+access_eam_cal_plan_manager,eam.cal.plan equipment manager,model_eam_cal_plan,maintenance.group_equipment_manager,1,1,1,1
+access_eam_cal_task_user,eam.cal.task user,model_eam_cal_task,mes_core.mes_core_group_user,1,1,1,0
+access_eam_cal_task_manager,eam.cal.task equipment manager,model_eam_cal_task,maintenance.group_equipment_manager,1,1,1,1
+access_eam_plan_generation_log_user,eam.plan.generation.log user,model_eam_plan_generation_log,mes_core.mes_core_group_user,1,0,0,0
+access_eam_plan_generation_log_manager,eam.plan.generation.log equipment manager,model_eam_plan_generation_log,maintenance.group_equipment_manager,1,0,0,0
+access_eam_plan_config_manager,eam.plan.config equipment manager,model_eam_plan_config,maintenance.group_equipment_manager,1,1,1,1
+access_eam_oee_record_user,eam.oee.record user,model_eam_oee_record,mes_core.mes_core_group_user,1,1,1,0
+access_eam_oee_record_manager,eam.oee.record equipment manager,model_eam_oee_record,maintenance.group_equipment_manager,1,1,1,1
+access_eam_oee_downtime_user,eam.oee.downtime user,model_eam_oee_downtime,mes_core.mes_core_group_user,1,1,1,1
+access_eam_oee_downtime_manager,eam.oee.downtime equipment manager,model_eam_oee_downtime,maintenance.group_equipment_manager,1,1,1,1
+access_eam_oee_batch_wizard_user,eam.oee.batch.wizard user,model_eam_oee_batch_wizard,mes_core.mes_core_group_user,1,1,1,1
+access_eam_oee_batch_line_user,eam.oee.batch.line user,model_eam_oee_batch_line,mes_core.mes_core_group_user,1,1,1,1
+access_eam_oee_import_wizard_user,eam.oee.import.wizard user,model_eam_oee_import_wizard,mes_core.mes_core_group_user,1,1,1,1

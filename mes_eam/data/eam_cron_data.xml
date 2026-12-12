@@ -19,4 +19,24 @@
         <field name="interval_type">days</field>
         <field name="active" eval="True"/>
     </record>
+
+    <record id="ir_cron_eam_generate_check_tasks" model="ir.cron">
+        <field name="name">EAM: Generate Spot Check Tasks</field>
+        <field name="model_id" ref="model_eam_check_plan"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_generate_check_tasks()</field>
+        <field name="interval_number">5</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="ir_cron_eam_generate_cal_tasks" model="ir.cron">
+        <field name="name">EAM: Generate Calibration Tasks</field>
+        <field name="model_id" ref="model_eam_cal_plan"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_generate_cal_tasks()</field>
+        <field name="interval_number">5</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+    </record>
 </odoo>

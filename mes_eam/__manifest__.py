@@ -2,7 +2,7 @@
 
 {
     'name': 'MES Equipment & Metrology (EAM / TPM)',
-    'version': '19.0.1.1.1',
+    'version': '19.0.1.2.0',
     'category': 'Supply Chain/Manufacturing',
     'summary': 'Daily Check Interlock, Calendar & Counter PM, Breakdown OEE Downtime & Spare Parts, Calibration Expiry Lock',
     'depends': ['mes_core', 'maintenance', 'stock', 'mrp'],
@@ -19,7 +19,13 @@
         'views/eam_calibration_views.xml',
         'views/eam_device_data_views.xml',
         'views/mes_downtime_log_views.xml',
+        'views/eam_document_views.xml',
+        'views/eam_location_views.xml',
+        'views/eam_knowledge_views.xml',
+        'views/eam_plan_views.xml',
+        'views/eam_oee_views.xml',
         'views/eam_menus.xml',
+        'report/eam_reports.xml',
     ],
     'application': False,
     'author': 'Odoo MES',

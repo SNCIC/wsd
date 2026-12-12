@@ -11,6 +11,18 @@
               action="maintenance.hr_equipment_action"
               sequence="10"/>
 
+    <menuitem id="mes_eam_menu_documents"
+              name="Equipment Documents"
+              parent="mes_eam_menu_root"
+              action="eam_equipment_document_action"
+              sequence="12"/>
+
+    <menuitem id="mes_eam_menu_check_plan"
+              name="Spot Check Plans"
+              parent="mes_eam_menu_root"
+              action="eam_check_plan_action"
+              sequence="18"/>
+
     <menuitem id="mes_eam_menu_manufacturer"
               name="Manufacturers"
               parent="mes_eam_menu_root"
@@ -41,6 +53,72 @@
               parent="mes_eam_menu_root"
               action="eam_calibration_record_action"
               sequence="50"/>
+
+    <menuitem id="mes_eam_menu_cal_plan"
+              name="Calibration Plans"
+              parent="mes_eam_menu_root"
+              action="eam_cal_plan_action"
+              sequence="52"/>
+
+    <menuitem id="mes_eam_menu_cal_task"
+              name="Calibration Tasks"
+              parent="mes_eam_menu_root"
+              action="eam_cal_task_action"
+              sequence="54"/>
+
+    <menuitem id="mes_eam_menu_knowledge"
+              name="Equipment Knowledge"
+              parent="mes_eam_menu_root"
+              action="eam_knowledge_action"
+              sequence="56"/>
+
+    <menuitem id="mes_eam_menu_oee"
+              name="OEE Records"
+              parent="mes_eam_menu_root"
+              action="eam_oee_record_action"
+              sequence="60"/>
+
+    <menuitem id="mes_eam_menu_oee_batch"
+              name="OEE Batch Entry"
+              parent="mes_eam_menu_oee"
+              action="eam_oee_batch_wizard_action"
+              sequence="10"/>
+
+    <menuitem id="mes_eam_menu_oee_import"
+              name="OEE Import"
+              parent="mes_eam_menu_oee"
+              action="eam_oee_import_wizard_action"
+              sequence="20"/>
+
+    <menuitem id="mes_eam_menu_generation_log"
+              name="Plan Generation Logs"
+              parent="mes_eam_menu_root"
+              action="eam_plan_generation_log_action"
+              sequence="65"/>
+
+    <menuitem id="mes_eam_menu_config"
+              name="Configuration"
+              parent="mes_eam_menu_root"
+              groups="maintenance.group_equipment_manager"
+              sequence="90"/>
+
+    <menuitem id="mes_eam_menu_doc_type"
+              name="Document Types"
+              parent="mes_eam_menu_config"
+              action="eam_doc_type_action"
+              sequence="10"/>
+
+    <menuitem id="mes_eam_menu_location"
+              name="Equipment Locations"
+              parent="mes_eam_menu_config"
+              action="eam_location_action"
+              sequence="20"/>
+
+    <menuitem id="mes_eam_menu_plan_config"
+              name="Plan Settings"
+              parent="mes_eam_menu_config"
+              action="eam_plan_config_action"
+              sequence="30"/>
 
     <menuitem id="mes_eam_menu_downtime"
               name="Downtime Logs (OEE)"

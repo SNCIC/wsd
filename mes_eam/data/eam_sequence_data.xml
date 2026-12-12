@@ -13,4 +13,25 @@
         <field name="prefix">CAL-%(year)s%(month)s%(day)s-</field>
         <field name="padding">4</field>
     </record>
+
+    <record id="seq_eam_cal_task" model="ir.sequence">
+        <field name="name">EAM Calibration Task</field>
+        <field name="code">eam.cal.task</field>
+        <field name="prefix">CALT-%(year)s%(month)s%(day)s-</field>
+        <field name="padding">4</field>
+    </record>
+
+    <record id="seq_eam_knowledge" model="ir.sequence">
+        <field name="name">EAM Equipment Knowledge</field>
+        <field name="code">eam.knowledge</field>
+        <field name="prefix">KB-</field>
+        <field name="padding">5</field>
+    </record>
+
+    <record id="seq_eam_oee_record" model="ir.sequence">
+        <field name="name">EAM OEE Record</field>
+        <field name="code">eam.oee.record</field>
+        <field name="prefix">OEE-%(year)s%(month)s%(day)s-</field>
+        <field name="padding">4</field>
+    </record>
 </odoo>
