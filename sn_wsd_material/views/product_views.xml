@@ -82,6 +82,29 @@
         </field>
     </record>
 
+    <!-- Product catalog card, opened by the sale order line "Catalog" button:
+         the material specification is shown under the price / material code,
+         next to the stock availability added by `stock`. A kanban record can
+         only read the fields declared in its arch, hence the declaration. -->
+    <record id="product_view_kanban_catalog_material_specification" model="ir.ui.view">
+        <field name="name">product.view.kanban.catalog.material.specification</field>
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="product.product_view_kanban_catalog"/>
+        <field name="arch" type="xml">
+            <field name="id" position="after">
+                <field name="material_specification"/>
+            </field>
+            <xpath expr="//div[@name='o_kanban_price']" position="after">
+                <div name="o_kanban_material_specification"
+                     class="text-muted small"
+                     t-if="record.material_specification.raw_value"
+                     t-att-title="record.material_specification.raw_value">
+                    <t t-out="record.material_specification.raw_value"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
     <!-- Minimum packaging maintenance: the material master team walks the
          list and sets the delivery packaging of the components inline, which
          feeds the multiple of the replenishment rule. The open-form button of
