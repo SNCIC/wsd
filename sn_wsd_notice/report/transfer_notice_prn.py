@@ -62,7 +62,11 @@ def _draw_band(notice, rows, is_last, page, page_count, translate):
                LOGO_WIDTH_MM, LOGO_HEIGHT_MM)
     sheet.title('%s  %s' % (company.name or '',
                             translate('Internal Transfer Notice')))
-    sheet.page_label(page, page_count)
+    # Page count of the sheet at the top right, with the label of the paper
+    # form: the other sheets of the module write it the same way.
+    sheet.draw.text((sheet.right, mm(1.5)),
+                    '%s %d / %d' % (translate('Page'), page, page_count),
+                    font=sheet.small_font, fill=INK, anchor='ra')
 
     sheet.text(5, META_MM, '%s%s' % (
         translate('From:'), notice.source_location_id.display_name or ''))

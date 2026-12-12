@@ -269,12 +269,14 @@ msgid "Delivery Move"
 msgstr "交货移动"
 
 #. module: sn_wsd_notice
+#. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__picking_name
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard_line__picking_name
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_detail_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_detail_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_wizard_form
+#: code:addons/sn_wsd_notice/report/delivery_notice_prn.py:0
 msgid "Delivery No."
 msgstr "交货单号"
 
@@ -452,7 +454,9 @@ msgid "Inspected By"
 msgstr "检验人"
 
 #. module: sn_wsd_notice
+#. odoo-python
 #: model:ir.model,name:sn_wsd_notice.model_sn_transfer_notice
+#: code:addons/sn_wsd_notice/report/transfer_notice_prn.py:0
 msgid "Internal Transfer Notice"
 msgstr "内部调拨通知单"
 
@@ -1000,10 +1004,13 @@ msgid "Skipped Lines"
 msgstr "未纳入的明细"
 
 #. module: sn_wsd_notice
+#. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__material_specification
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard_line__material_specification
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__material_specification
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard_line__material_specification
+#: code:addons/sn_wsd_notice/report/delivery_notice_prn.py:0
+#: code:addons/sn_wsd_notice/report/transfer_notice_prn.py:0
 msgid "Specification"
 msgstr "规格型号"
 
@@ -1233,10 +1240,12 @@ msgid "Transfer Move"
 msgstr "调拨移动"
 
 #. module: sn_wsd_notice
+#. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__picking_name
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_detail_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_detail_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_transfer_notice_form
+#: code:addons/sn_wsd_notice/report/transfer_notice_prn.py:0
 msgid "Transfer No."
 msgstr "调拨单号"
 
@@ -1453,43 +1462,43 @@ msgid "Wizard"
 msgstr "向导"
 
 #. module: sn_wsd_notice
-#. otdoo-python
+#. odoo-python
 #: code:addons/sn_wsd_notice/report/delivery_notice_prn.py:0
 msgid "Delivery Code:"
 msgstr "发货代号："
 
 #. module: sn_wsd_notice
-#. otdoo-python
+#. odoo-python
 #: code:addons/sn_wsd_notice/report/delivery_notice_prn.py:0
 msgid "Delivery Address:"
 msgstr "发货地址："
 
 #. module: sn_wsd_notice
-#. otdoo-python
+#. odoo-python
 #: code:addons/sn_wsd_notice/report/transfer_notice_prn.py:0
 msgid "Transfer Note No.:"
 msgstr "通知单号："
 
 #. module: sn_wsd_notice
-#. otdoo-python
+#. odoo-python
 #: code:addons/sn_wsd_notice/report/transfer_notice_prn.py:0
 msgid "Warehouse Keeper:"
 msgstr "仓管员："
 
 #. module: sn_wsd_notice
-#. otdoo-python
+#. odoo-python
 #: code:addons/sn_wsd_notice/report/transfer_notice_prn.py:0
 msgid "Received by:"
 msgstr "领用人："
 
 #. module: sn_wsd_notice
-#. otdoo-python
+#. odoo-python
 #: code:addons/sn_wsd_notice/report/transfer_notice_prn.py:0
 msgid "From:"
 msgstr "调出："
 
 #. module: sn_wsd_notice
-#. otdoo-python
+#. odoo-python
 #: code:addons/sn_wsd_notice/report/transfer_notice_prn.py:0
 msgid "To:"
 msgstr "调入："
@@ -1609,3 +1618,40 @@ msgstr "若收到产品3日内未回传本单即视为默认收货。如运输�
 msgid "We answer such a claim within 3 days. Beyond that delay we carry no "
 "risk of the transport."
 msgstr "我司在3日内给予回复。逾期我司不承担任何运输造成的风险。"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/delivery_notice_prn.py:0
+msgid "Sales Delivery Note"
+msgstr "销售发货单"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/delivery_notice_prn.py:0
+msgid "Delivery Note No.:"
+msgstr "单号："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/delivery_notice_prn.py:0
+#: code:addons/sn_wsd_notice/report/transfer_notice_prn.py:0
+msgid "Total:"
+msgstr "合计："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/transfer_notice_prn.py:0
+msgid "Material Code"
+msgstr "物料编码"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/transfer_notice_prn.py:0
+msgid "Material Name"
+msgstr "物料名称"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/transfer_notice_prn.py:0
+msgid "Page"
+msgstr "页码"
