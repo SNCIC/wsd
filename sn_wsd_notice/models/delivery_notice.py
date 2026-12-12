@@ -2,6 +2,11 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools.float_utils import float_compare
 
+# Item rows of the sales billing sheet. The band of the 135 mm form carries six
+# materials: the two total rows (quantity and amount) and the terms under them
+# take the place of the seventh row of the order sheet.
+SN_SALES_SHEET_ROWS = 6
+
 
 class SnDeliveryNotice(models.Model):
     """Notice the sales staff sends to the warehouse for a shipment.
@@ -139,6 +144,19 @@ class SnDeliveryNotice(models.Model):
                 ))
 
     # ------------------------------------------------------------------
+    # Actions
+    # ------------------------------------------------------------------
+    def action_validate(self):
+        """Validate the deliveries, then print the delivery sheets.
+
+        The keeper validates the notice when the goods leave the warehouse: the
+        sheet handed to the carrier is the delivery sheet, not the consolidated
+        notice the transfers were prepared with.
+        """
+        super().action_validate()
+        return self.action_print_sales_delivery()
+
+    # ------------------------------------------------------------------
     # Data of the consolidated sheet
     # ------------------------------------------------------------------
     def _sn_get_prn_rows(self):
@@ -163,6 +181,80 @@ class SnDeliveryNotice(models.Model):
         """Total quantity of the notice, printed in the total row."""
         self.ensure_one()
         return self._sn_prn_number(sum(self.line_ids.mapped('quantity')))
+
+    # ------------------------------------------------------------------
+    # Data of the sales billing sheet
+    # ------------------------------------------------------------------
+    def _sn_get_sales_sheet_rows(self):
+        """Rows of the sales billing sheet, one per notice line.
+
+        The sheet is the one the customer signs: it carries the material, the
+        specification and the quantity of every line, with the price the line
+        was sold at, read on the order line of the delivery.
+        """
+        self.ensure_one()
+        rows = []
+        lines = self.line_ids.sorted(
+            lambda line: (line.picking_name or '', line.sequence, line.id))
+        for index, line in enumerate(lines, start=1):
+            rows.append({
+                'sequence': index,
+                'product_name': line.product_name or '',
+                'specification': line.material_specification or '',
+                'uom': line.product_uom_id.name or '',
+                'quantity': self._sn_prn_number(line.quantity),
+                'unit_price': self._sn_prn_number(line.price_unit, 2),
+                'amount': self._sn_prn_number(line.price_total, 2),
+                'note': line.note or '',
+            })
+        return rows
+
+    def _sn_get_sales_sheet_pages(self):
+        """Split the item rows into the bands of the continuous form."""
+        self.ensure_one()
+        rows = self._sn_get_sales_sheet_rows()
+        start = range(0, max(len(rows), 1), SN_SALES_SHEET_ROWS)
+        return [rows[index:index + SN_SALES_SHEET_ROWS] for index in start]
+
+    def _sn_get_sales_sheet_amount_total(self):
+        """Tax included amount of the notice, printed in the amount row."""
+        self.ensure_one()
+        return sum(self.line_ids.mapped('price_total'))
+
+    def _sn_get_sales_sheet_currency(self):
+        """Currency of the amounts of the sheet, read on its lines."""
+        self.ensure_one()
+        return (self.line_ids[:1].currency_id
+                or self.company_id.currency_id
+                or self.env.company.currency_id)
+
+    # ------------------------------------------------------------------
+    # Print actions
+    # ------------------------------------------------------------------
+    def action_print_sales_sheet(self):
+        """Download the ESC/P billing sheet of the selection for the bridge."""
+        return self._sn_prn_action(
+            '/sn_wsd_notice/delivery_notice/sales_sheet/prn')
+
+    def action_print_sales_delivery(self):
+        """Download the ESC/P delivery sheets of the notice for the bridge.
+
+        The delivery sheet is the sheet of the delivery order, not of the
+        notice: a notice covering several deliveries prints one sheet per
+        delivery, each with its own number, on the same continuous form.
+        """
+        pickings = self.line_ids.picking_id
+        if not pickings:
+            raise UserError(_(
+                'The notice %(name)s is not linked to a delivery.',
+                name=', '.join(self.mapped('name')),
+            ))
+        return {
+            'type': 'ir.actions.act_url',
+            'url': '/sn_wsd_sale/sales_delivery/prn?picking_ids=%s' % ','.join(
+                str(picking_id) for picking_id in pickings.ids),
+            'target': 'self',
+        }
 
 
 class SnDeliveryNoticeLine(models.Model):

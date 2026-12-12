@@ -6,13 +6,17 @@ Six materials are printed per band and the table keeps a fixed height whatever
 the delivery carries, so a short delivery fills the form with empty rows instead
 of closing its table higher up. A longer delivery continues on the next band.
 
-The customer reads the delivery note, not the stock: the sheet carries the
-product name, the specification, the unit and the quantity, the terms of the
-delivery under the table, and the signature of the customer.
+The sheet follows the paper form the customer receives with the goods: the code,
+the name, the specification, the unit and the quantity of every material, the
+remark of the delivery under the customer line, and the four names the warehouse
+fills in under the table (maker, keeper, picker and approver). The terms of the
+delivery are printed on the sales billing sheet of the notice, not here, and the
+physical issue seal is stamped on the pre-printed form, so the room it takes on
+the bottom right of the band stays blank.
 """
 from odoo.addons.sn_wsd_prn.escp import (
     BAND_MM_135, CELL_PADDING_MM, HORIZONTAL_DPI, INK, PRINTABLE_MM_135, Sheet,
-    date_text, mm, rule, stream)
+    date_text, fit_text, mm, rule, stream)
 
 # Item rows of the sheet, as on the paper form: one band carries six materials.
 ITEM_ROWS = 6
@@ -21,14 +25,12 @@ ITEM_ROWS = 6
 # already leaves 6 mm above the form, and the whole sheet has to end above
 # PRINTABLE_MM_135.
 TITLE_MM = 2
-META_MM = 14
-NOTE_MM = 20.5
+META_MM = 13
+NOTE_MM = 20
 TABLE_TOP_MM = 26
 HEAD_HEIGHT_MM = 6
 ITEM_HEIGHT_MM = 8.5
 TOTAL_HEIGHT_MM = 6
-TERMS_MM = 91
-TERMS_STEP_MM = 3.4
 SIGNATURE_MM = 104
 
 LOGO_LEFT_MM = 5
@@ -38,17 +40,18 @@ LOGO_HEIGHT_MM = 11
 
 META_DATE_MM = 95
 META_NUMBER_MM = 152
-SIGNATURE_COLUMNS_MM = (5, 90, 150)
+SIGNATURE_COLUMNS_MM = (5, 58, 108, 150)
 
 COLUMNS = (
     (0.05, 'No.'),
-    (0.30, 'Product Name'),
-    (0.32, 'Specification'),
-    (0.07, 'Unit'),
+    (0.16, 'Product Code'),
+    (0.24, 'Product Name'),
+    (0.28, 'Specification Model'),
+    (0.06, 'Unit'),
     (0.10, 'Quantity'),
-    (0.16, 'Remark'),
+    (0.11, 'Remark'),
 )
-TOTAL_QUANTITY_COLUMN = 4
+TOTAL_QUANTITY_COLUMN = 5
 
 
 def _draw_band(picking, rows, is_last, page, page_count, translate):
@@ -58,21 +61,36 @@ def _draw_band(picking, rows, is_last, page, page_count, translate):
     company = picking.company_id
     sheet.logo(LOGO_LEFT_MM, LOGO_TOP_MM, company.logo,
                LOGO_WIDTH_MM, LOGO_HEIGHT_MM)
-    sheet.title('%s  %s' % (company.name or '',
-                            translate('Sales Delivery Note')))
+    sheet.title(translate('Sales Delivery'))
+    # Page count of the sheet at the top right, where the paper form writes it.
+    sheet.draw.text((sheet.right, mm(1.5)),
+                    '%s %d / %d' % (translate('Page'), page, page_count),
+                    font=sheet.small_font, fill=INK, anchor='ra')
 
     customer = picking.partner_id.display_name or ''
-    sheet.text(5, META_MM, '%s%s' % (translate('Customer:'), customer))
+    customer_text = '%s%s' % (translate('Customer:'), customer)
+    sheet.text(5, META_MM,
+               fit_text(sheet.draw, customer_text, sheet.body_font,
+                        mm(META_DATE_MM - 8 - 5)),
+               anchor='la')
     sheet.text(META_DATE_MM, META_MM,
-               '%s%s' % (translate('Business Date:'),
+               '%s%s' % (translate('Date:'),
                          date_text(picking, picking.scheduled_date)))
+    number_text = '%s%s' % (translate('Delivery Note No.:'), picking.name or '')
     sheet.text(META_NUMBER_MM, META_MM,
-               '%s%s' % (translate('Delivery Note No.:'), picking.name or ''))
-    sheet.text(5, NOTE_MM, '%s%s' % (
-        translate('Summary:'), picking._sn_get_sales_delivery_prn_summary()))
+               fit_text(sheet.draw, number_text, sheet.body_font,
+                        sheet.right - mm(META_NUMBER_MM)),
+               anchor='la')
+    note_text = '%s%s' % (translate('Remark:'),
+                          picking._sn_get_sales_delivery_prn_note())
+    sheet.text(5, NOTE_MM,
+               fit_text(sheet.draw, note_text, sheet.small_font,
+                        sheet.right - sheet.left),
+               text_font=sheet.small_font, anchor='la')
 
     values = [(
         row['sequence'],
+        row['product_code'],
         row['product_name'],
         row['material_specification'],
         row['uom'],
@@ -106,26 +124,26 @@ def _draw_band(picking, rows, is_last, page, page_count, translate):
             picking._sn_get_sales_delivery_prn_total(),
             font=sheet.body_font, fill=INK, anchor='rm')
 
-        # Terms of the delivery under the table: the customer signs against
-        # them, so they belong to the sheet and not to the picking remark.
-        for index, term in enumerate(picking._sn_get_sales_delivery_prn_terms()):
-            sheet.draw.text(
-                (sheet.left, mm(TERMS_MM + index * TERMS_STEP_MM)),
-                translate(term), font=sheet.small_font, fill=INK, anchor='la')
-
+    # The four names of the paper form: the maker, the keeper who picked the
+    # goods, the picker who carries them and the approver of the delivery.
     sign_y = mm(SIGNATURE_MM)
-    issued_left, page_left, customer_left = (
+    maker_left, keeper_left, picker_left, approver_left = (
         mm(value) for value in SIGNATURE_COLUMNS_MM)
-    sheet.draw.text((issued_left, sign_y),
-                    '%s%s' % (translate('Issued by:'),
-                              picking.create_uid.name or ''),
+    sheet.draw.text((maker_left, sign_y),
+                    '%s%s' % (translate('Prepared by:'),
+                              picking._sn_get_sales_delivery_prn_maker()),
                     font=sheet.body_font, fill=INK, anchor='la')
-    sheet.draw.text(
-        (page_left, sign_y),
-        translate('Page %(page)d of %(total)d', page=page, total=page_count),
-        font=sheet.body_font, fill=INK, anchor='la')
-    sheet.draw.text((customer_left, sign_y),
-                    translate('Customer Signature (Stamp):'),
+    sheet.draw.text((keeper_left, sign_y),
+                    '%s%s' % (translate('Warehouse:'),
+                              picking._sn_get_sales_delivery_prn_keeper()),
+                    font=sheet.body_font, fill=INK, anchor='la')
+    sheet.draw.text((picker_left, sign_y),
+                    '%s%s' % (translate('Picked by:'),
+                              picking._sn_get_sales_delivery_prn_picker()),
+                    font=sheet.body_font, fill=INK, anchor='la')
+    sheet.draw.text((approver_left, sign_y),
+                    '%s%s' % (translate('Approved by:'),
+                              picking._sn_get_sales_delivery_prn_approver()),
                     font=sheet.body_font, fill=INK, anchor='la')
 
     return sheet.band()

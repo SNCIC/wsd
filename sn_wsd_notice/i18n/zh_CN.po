@@ -1485,3 +1485,49 @@ msgstr "调出："
 #: code:addons/sn_wsd_notice/report/transfer_notice_prn.py:0
 msgid "To:"
 msgstr "调入："
+
+#. module: sn_wsd_notice
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_form
+msgid "Print Sales Sheet"
+msgstr "打印销售开单"
+
+#. module: sn_wsd_notice
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_form
+msgid "Print Sales Delivery"
+msgstr "打印销售出库单"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
+msgid "Sales Billing Sheet"
+msgstr "销售开单"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
+msgid "Specification Model"
+msgstr "规格型号"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
+msgid "Unit Price"
+msgstr "单价"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
+msgid "Amount"
+msgstr "金额"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
+msgid "Quantity Total:"
+msgstr "数量合计："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
+msgid "Amount Total:"
+msgstr "金额合计："
