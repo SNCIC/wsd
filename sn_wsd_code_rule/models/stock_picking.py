@@ -1,4 +1,4 @@
-from odoo import models
+from odoo import api, models
 
 
 class StockPickingCodeRule(models.Model):
@@ -9,6 +9,7 @@ class StockPickingCodeRule(models.Model):
 
     _inherit = 'stock.picking'
 
+    @api.model_create_multi
     def create(self, vals_list):
         rule_model = self.env['sn.code.rule']
         for vals in vals_list:
@@ -18,15 +19,18 @@ class StockPickingCodeRule(models.Model):
             if not picking_type_id:
                 continue
             # build a new() proxy to render against pre-create vals
-            proxy = self.new({
+            proxy_vals = {
                 'picking_type_id': picking_type_id,
                 'company_id': vals.get('company_id')
                     or self.env['stock.picking.type'].browse(
                         picking_type_id).company_id.id,
                 'partner_id': vals.get('partner_id'),
                 'origin': vals.get('origin'),
-                'x_mes_order_id': vals.get('x_mes_order_id'),
-            })
+            }
+            # x_mes_order_id comes from sn_wsd_stock, not a hard dependency
+            if 'x_mes_order_id' in self._fields:
+                proxy_vals['x_mes_order_id'] = vals.get('x_mes_order_id')
+            proxy = self.new(proxy_vals)
             rule = rule_model._find_rule(proxy)
             if rule:
                 vals['name'] = rule.render(proxy)

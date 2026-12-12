@@ -11,8 +11,9 @@ picking moves). The ``action_sync_pick_components`` button reconciles it:
 * a whole picking whose lines all went   -> picking state flips to cancelled;
 * a line already picked (barcode)        -> blocks the sync with an error;
 * a line holding a mere reservation      -> unreserved, then cancelled/shrunk;
-* a group-shared picking line still      -> kept when a sibling order of the
-  demanded by a sibling order               same production group needs it.
+* a sibling order of the same production
+  group                                 -> keeps its own picking and lines
+  (pickings are split per order).
 """
 
 from odoo import fields
@@ -204,13 +205,14 @@ class TestMrpProductionPickSync(TransactionCase):
         self.assertEqual(picking.move_ids.read(['state', 'product_uom_qty']), before)
         self.assertEqual(len(mo.message_ids), message_count)
 
-    def test_sibling_order_demand_keeps_shared_line(self):
-        """Group-shared demand: sibling order keeps the line alive.
+    def test_sibling_order_picking_untouched(self):
+        """Sibling order of the group keeps its own picking untouched.
 
         Two orders of the same production group consuming the SAME
-        component share the demand resolution (mts_else_mto leaves the
-        picking moves unlinked). Deleting the component on one order must
-        not cancel a line still demanded by the sibling order.
+        component each get their own Pick Components picking (supply moves
+        are tagged with their order). Deleting the component on one order
+        cancels the line of its own picking only; the sibling's transfer
+        and its lines stay untouched.
         """
         mo1, comps1 = self._make_mo()
         mo2, comps2 = self._make_mo(component=comps1)
@@ -223,14 +225,21 @@ class TestMrpProductionPickSync(TransactionCase):
         # picking_ids is a non-stored compute only invalidated on state
         # changes; the manual group surgery above needs a fresh read.
         mo1.invalidate_recordset()
-        self.assertEqual(len(mo1.picking_ids), 2, 'group pickings shared')
+        self.assertEqual(len(mo1.picking_ids), 2, 'one picking per order')
 
         mo1.write({'move_raw_ids': [fields.Command.delete(mo1.move_raw_ids.id)]})
         mo1.action_sync_pick_components()
-        for picking in mo1.picking_ids:
-            for move in picking.move_ids:
-                self.assertNotEqual(move.state, 'cancel',
-                                    'sibling demand must keep the shared lines')
+        mo1_picking = mo1.picking_ids.filtered(
+            lambda p: p.move_ids.mes_supply_production_id == mo1)
+        mo2_picking = mo1.picking_ids.filtered(
+            lambda p: p.move_ids.mes_supply_production_id == mo2)
+        self.assertTrue(mo2_picking, 'the sibling order keeps its transfer')
+        for move in mo1_picking.move_ids:
+            self.assertEqual(move.state, 'cancel',
+                             'the order own line is cancelled')
+        for move in mo2_picking.move_ids:
+            self.assertNotEqual(move.state, 'cancel',
+                                'the sibling order lines stay alive')
 
     def test_draft_mo_refuses_sync(self):
         """Guard: the button logic refuses orders outside confirmed/progress."""
