@@ -2,7 +2,7 @@
 
 One 135 mm band of the 241 mm continuous form per sheet, the pitch of the sale
 order form: the delivery leaves with the order and is printed on the same paper.
-Six materials are printed per band and the table keeps a fixed height whatever
+Five materials are printed per band and the table keeps a fixed height whatever
 the delivery carries, so a short delivery fills the form with empty rows instead
 of closing its table higher up. A longer delivery continues on the next band.
 
@@ -10,28 +10,44 @@ The sheet follows the paper form the customer receives with the goods: the code,
 the name, the specification, the unit and the quantity of every material, the
 remark of the delivery under the customer line, and the four names the warehouse
 fills in under the table (maker, keeper, picker and approver). The terms of the
-delivery are printed on the sales billing sheet of the notice, not here, and the
-physical issue seal is stamped on the pre-printed form, so the room it takes on
-the bottom right of the band stays blank.
+delivery are printed on the sales billing sheet of the notice, not here.
+
+The physical issue seal of the company is printed above the names, on the right
+of the form: the paper form is stamped when the goods leave the warehouse, and
+the band keeps the 40 x 30 mm the seal takes under the table.
 """
+import functools
+import os
+
+from odoo.modules.module import get_module_path
+
 from odoo.addons.sn_wsd_prn.escp import (
     BAND_MM_135, CELL_PADDING_MM, HORIZONTAL_DPI, INK, PRINTABLE_MM_135, Sheet,
     date_text, fit_text, mm, rule, stream)
 
-# Item rows of the sheet, as on the paper form: one band carries six materials.
-ITEM_ROWS = 6
+# Item rows of the sheet: one band carries five materials, the count the seal
+# above the names of the form leaves room for.
+ITEM_ROWS = 5
 
 # Bands of the sheet, in millimetres from the top of the form. The printer
 # already leaves 6 mm above the form, and the whole sheet has to end above
 # PRINTABLE_MM_135.
 TITLE_MM = 2
-META_MM = 13
-NOTE_MM = 20
-TABLE_TOP_MM = 26
+META_MM = 12
+NOTE_MM = 18.5
+TABLE_TOP_MM = 23
 HEAD_HEIGHT_MM = 6
 ITEM_HEIGHT_MM = 8.5
 TOTAL_HEIGHT_MM = 6
-SIGNATURE_MM = 104
+SIGNATURE_MM = 110
+
+# Seal of the physical issue, printed above the names of the sheet: the size is
+# the one the company stamps on the paper form.
+STAMP_LEFT_MM = 152
+STAMP_TOP_MM = 79
+STAMP_WIDTH_MM = 40
+STAMP_HEIGHT_MM = 30
+STAMP_RESOURCE = 'static/src/img/physical_issue_stamp.png'
 
 LOGO_LEFT_MM = 5
 LOGO_TOP_MM = 2
@@ -52,6 +68,22 @@ COLUMNS = (
     (0.11, 'Remark'),
 )
 TOTAL_QUANTITY_COLUMN = 5
+
+
+@functools.lru_cache(maxsize=None)
+def stamp():
+    """Raster of the physical issue seal, read once per process.
+
+    The seal is an image of the module rather than a company field: it is the
+    stamp of the printed form, the same for every delivery, and the renderer
+    hands it to the sheet like the logo.
+    """
+    module_path = get_module_path('sn_wsd_sale') or ''
+    path = os.path.join(module_path, *STAMP_RESOURCE.split('/'))
+    if not os.path.exists(path):
+        return None
+    with open(path, 'rb') as stamp_file:
+        return stamp_file.read()
 
 
 def _draw_band(picking, rows, is_last, page, page_count, translate):
@@ -123,6 +155,13 @@ def _draw_band(picking, rows, is_last, page, page_count, translate):
             (bounds[TOTAL_QUANTITY_COLUMN + 1] - mm(CELL_PADDING_MM), total_y),
             picking._sn_get_sales_delivery_prn_total(),
             font=sheet.body_font, fill=INK, anchor='rm')
+
+    # The physical issue seal, above the names of the form: the paper sheet is
+    # stamped when the goods leave the warehouse, the seal takes the last band
+    # of the page.
+    if is_last:
+        sheet.logo(STAMP_LEFT_MM, STAMP_TOP_MM, stamp(),
+                   STAMP_WIDTH_MM, STAMP_HEIGHT_MM)
 
     # The four names of the paper form: the maker, the keeper who picked the
     # goods, the picker who carries them and the approver of the delivery.

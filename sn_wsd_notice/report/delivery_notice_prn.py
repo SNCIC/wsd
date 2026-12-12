@@ -4,34 +4,44 @@ One 135 mm band of the 241 mm continuous form per sheet, the pitch of the
 sales delivery sheet: the notice is printed on the same paper the deliveries
 leave on. The sheet consolidates the lines of several delivery orders on one
 form, so the column of the delivery number tells the customer which delivery
-each row belongs to. Six materials are printed per band and the table keeps the
-height of the form; a longer notice continues on the next band.
+each row belongs to. Five materials are printed per band and the table keeps
+the height of the form; a longer notice continues on the next band.
+
+The physical issue seal of the company is printed above the signature line, on
+the right of the form, where the paper sheet is stamped: it takes the band of
+the sixth material, so the table carries five.
 """
 from odoo.addons.sn_wsd_prn.escp import (
     BAND_MM_135, CELL_PADDING_MM, HORIZONTAL_DPI, INK, PRINTABLE_MM_135, Sheet,
-    fit_text, mm, rule, stream)
+    fit_text, mm, rule, stream, wrap_text)
 from odoo.addons.sn_wsd_sale.models.stock_picking_prn import (
     SN_SALES_DELIVERY_TERMS)
+from odoo.addons.sn_wsd_sale.report.sales_delivery_prn import (
+    STAMP_HEIGHT_MM, STAMP_LEFT_MM, STAMP_TOP_MM, STAMP_WIDTH_MM, stamp)
 
-from ..models.notice_mixin import SN_NOTICE_PRN_ROWS
+from ..models.delivery_notice import SN_DELIVERY_NOTICE_PRN_ROWS
 
-# Item rows of the sheet: one band carries six materials, as the delivery form.
-ITEM_ROWS = SN_NOTICE_PRN_ROWS
+# Item rows of the sheet: one band carries five materials, the count the seal
+# above the signature line leaves room for.
+ITEM_ROWS = SN_DELIVERY_NOTICE_PRN_ROWS
 
 TITLE_MM = 2
-META_MM = 14
+META_MM = 12
 # Delivery code, summary and delivery address, above the item table: the
 # customer reads where the goods go before the materials.
-CODE_MM = 19
-ADDRESS_MM = 23.5
+CODE_MM = 17.5
+ADDRESS_MM = 21.5
 REMARK_MM = 95
-TABLE_TOP_MM = 29
+TABLE_TOP_MM = 26
 HEAD_HEIGHT_MM = 6
 ITEM_HEIGHT_MM = 8.0
 TOTAL_HEIGHT_MM = 6
-TERMS_MM = 91
+TERMS_MM = 80
 TERMS_STEP_MM = 3.4
-SIGNATURE_MM = 104
+SIGNATURE_MM = 110
+
+# The terms stay left of the seal, which is drawn above the signature line.
+TERMS_WIDTH_MM = STAMP_LEFT_MM - 5 - 3
 
 LOGO_LEFT_MM = 5
 LOGO_TOP_MM = 2
@@ -132,11 +142,19 @@ def _draw_band(notice, rows, is_last, page, page_count, translate):
             font=sheet.body_font, fill=INK, anchor='rm')
 
         # Terms of the delivery under the table: the customer signs against
-        # them, so they are the terms of the delivery sheet itself.
-        for index, term in enumerate(SN_SALES_DELIVERY_TERMS):
-            sheet.draw.text(
-                (sheet.left, mm(TERMS_MM + index * TERMS_STEP_MM)),
-                translate(term), font=sheet.small_font, fill=INK, anchor='la')
+        # them, so they are the terms of the delivery sheet itself. They stop
+        # before the seal, which is drawn further right.
+        terms_y = mm(TERMS_MM)
+        for term in SN_SALES_DELIVERY_TERMS:
+            for line in wrap_text(sheet.draw, translate(term),
+                                  sheet.small_font, mm(TERMS_WIDTH_MM), 2):
+                sheet.draw.text((sheet.left, terms_y), line,
+                                font=sheet.small_font, fill=INK, anchor='la')
+                terms_y += mm(TERMS_STEP_MM)
+
+        # Physical issue seal of the company, above the signature line.
+        sheet.logo(STAMP_LEFT_MM, STAMP_TOP_MM, stamp(),
+                   STAMP_WIDTH_MM, STAMP_HEIGHT_MM)
 
     sign_y = mm(SIGNATURE_MM)
     issued_left, page_left, customer_left = (

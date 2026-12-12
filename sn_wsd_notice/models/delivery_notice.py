@@ -7,6 +7,10 @@ from odoo.tools.float_utils import float_compare
 # take the place of the seventh row of the order sheet.
 SN_SALES_SHEET_ROWS = 6
 
+# Item rows of the consolidated sheet: the seal of the physical issue printed
+# above the signature line takes the room of the sixth material.
+SN_DELIVERY_NOTICE_PRN_ROWS = 5
+
 
 class SnDeliveryNotice(models.Model):
     """Notice the sales staff sends to the warehouse for a shipment.
@@ -20,6 +24,10 @@ class SnDeliveryNotice(models.Model):
     _name = 'sn.delivery.notice'
     _description = 'Sales Delivery Notice'
     _inherit = ['sn.notice.mixin']
+
+    # Item rows of the consolidated sheet, which carries the seal of the
+    # physical issue above its signature line.
+    _sn_prn_rows = SN_DELIVERY_NOTICE_PRN_ROWS
 
     _sn_sequence_code = 'sn.delivery.notice'
     _sn_print_route = '/sn_wsd_notice/delivery_notice/prn'

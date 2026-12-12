@@ -1,9 +1,10 @@
 from odoo import api, fields, models
 
-# Item rows of the delivery sheet: a band of the 135 mm form carries six
-# materials, a longer delivery continues on the next band. The signature line
-# of the paper form sits under the table, which is what keeps the count at six.
-SN_SALES_DELIVERY_ROWS = 6
+# Item rows of the delivery sheet: a band of the 135 mm form carries five
+# materials, a longer delivery continues on the next band. The seal of the
+# physical issue and the signature line of the form sit under the table, which
+# is what keeps the count at five.
+SN_SALES_DELIVERY_ROWS = 5
 
 # Terms printed under the item table of the sheets the customer signs. They are
 # the terms the customer signs against, so they are kept here rather than on the
