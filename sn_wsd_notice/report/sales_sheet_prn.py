@@ -45,7 +45,7 @@ LOGO_WIDTH_MM = 42
 LOGO_HEIGHT_MM = 11
 
 META_DATE_MM = 95
-META_NUMBER_MM = 152
+META_NUMBER_MM = 140
 SIGNATURE_COLUMNS_MM = (5, 78, 140)
 
 # Columns of the item table: share of the width, header message. The paper form

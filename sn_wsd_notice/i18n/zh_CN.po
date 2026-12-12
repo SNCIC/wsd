@@ -811,16 +811,20 @@ msgid "Product Code"
 msgstr "产品编码"
 
 #. module: sn_wsd_notice
+#. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__product_name
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard_line__product_name
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__product_name
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard_line__product_name
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
 msgid "Product Name"
 msgstr "产品名称"
 
 #. module: sn_wsd_notice
+#. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__quantity
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard_line__quantity
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
 msgid "Quantity"
 msgstr "数量"
 
@@ -864,6 +868,7 @@ msgid "Ratings"
 msgstr ""
 
 #. module: sn_wsd_notice
+#. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice__note
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__note
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard__note
@@ -873,6 +878,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__note
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard__note
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard_line__note
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
 msgid "Remark"
 msgstr "备注"
 
@@ -1299,10 +1305,12 @@ msgid ""
 msgstr ""
 
 #. module: sn_wsd_notice
+#. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__product_uom_id
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard_line__product_uom_id
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__product_uom_id
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard_line__product_uom_id
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
 msgid "Unit"
 msgstr "单位"
 
@@ -1531,3 +1539,73 @@ msgstr "数量合计："
 #: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
 msgid "Amount Total:"
 msgstr "金额合计："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
+msgid "Customer:"
+msgstr "客户："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
+msgid "Business Date:"
+msgstr "业务日期："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
+msgid "Order No.:"
+msgstr "单号："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
+msgid "Summary:"
+msgstr "摘要："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
+msgid "No."
+msgstr "序号"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
+msgid "Issued by:"
+msgstr "开单人："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
+msgid "Customer Signature (Stamp):"
+msgstr "客户签字（盖章）："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
+msgid "Page %(page)d of %(total)d"
+msgstr "第%(page)d页，共%(total)d页"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
+msgid "Please inspect the goods within 3 days of the delivery, then sign and "
+"stamp this sheet and send it back to us."
+msgstr "货到3天内客户应对产品进行验收，验收无误后请签字、盖章并将本单回传我司。"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
+msgid "The goods are taken as accepted when this sheet is not sent back "
+"within 3 days of the delivery. Damage caused by the transport has to be "
+"reported to us within 7 days of the delivery."
+msgstr "若收到产品3日内未回传本单即视为默认收货。如运输造成的破损请在7日内向我司提出。"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
+msgid "We answer such a claim within 3 days. Beyond that delay we carry no "
+"risk of the transport."
+msgstr "我司在3日内给予回复。逾期我司不承担任何运输造成的风险。"

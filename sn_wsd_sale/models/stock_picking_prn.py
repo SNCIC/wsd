@@ -47,6 +47,15 @@ class StockPicking(models.Model):
             lambda move: move.state != 'cancel' and move.product_id
         ).sorted(lambda move: (move.sequence, move.id))
 
+    def _sn_get_sales_delivery_prn_quantity(self, move):
+        """Quantity of a move as the sheet shows it.
+
+        A delivery printed before it is booked shows the quantity to ship: the
+        booked quantity is still zero, and a row of the table without a
+        quantity is not what the carrier counts the goods against.
+        """
+        return move.quantity or move.product_uom_qty
+
     def _sn_get_sales_delivery_prn_lines(self):
         """Rows of the item table, one per delivered material."""
         self.ensure_one()
@@ -54,7 +63,6 @@ class StockPicking(models.Model):
         for index, move in enumerate(self._sn_get_sales_delivery_prn_moves(),
                                      start=1):
             sale_line = move.sale_line_id
-            quantity = move.quantity or move.product_uom_qty
             rows.append({
                 'sequence': index,
                 'product_code': (sale_line.product_code
@@ -64,7 +72,8 @@ class StockPicking(models.Model):
                 'material_specification':
                     move.product_id.material_specification or '',
                 'uom': move.product_uom.name or '',
-                'quantity': self._sn_prn_number(quantity),
+                'quantity': self._sn_prn_number(
+                    self._sn_get_sales_delivery_prn_quantity(move)),
                 'note': (sale_line.note if sale_line else '') or '',
             })
         return rows
@@ -79,11 +88,13 @@ class StockPicking(models.Model):
     def _sn_get_sales_delivery_prn_total(self):
         """Total quantity of the delivery, printed in the total row.
 
-        The total keeps the six decimals of the paper form, where the quantity
-        is booked by the inventory system.
+        The total sums the quantity of the rows above it, and keeps the six
+        decimals of the paper form, where the quantity is booked by the
+        inventory system.
         """
         self.ensure_one()
-        total = sum(self._sn_get_sales_delivery_prn_moves().mapped('quantity'))
+        total = sum(self._sn_get_sales_delivery_prn_quantity(move)
+                    for move in self._sn_get_sales_delivery_prn_moves())
         return self._sn_prn_number(total, 6)
 
     def _sn_get_sales_delivery_prn_note(self):
