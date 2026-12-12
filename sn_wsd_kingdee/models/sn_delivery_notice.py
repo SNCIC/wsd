@@ -26,6 +26,8 @@ records its sale prices tax included, so the tax excluded figure is derived from
 
 from odoo import _, models
 
+from .kingdee_sync_mixin import CLIENT_MODEL
+
 DELIVERY_NOTICE_KIND = "delivery_notice"
 
 
@@ -80,6 +82,37 @@ class SnDeliveryNotice(models.Model):
             round(price * line.quantity, 2),
             round(tax_price * line.quantity, 2),
         )
+
+    # ------------------------------------------------------------------
+    # Link to the sales order
+    # ------------------------------------------------------------------
+    def _kingdee_sale_orders(self):
+        """Sale orders the lines of the notice ship."""
+        self.ensure_one()
+        return self.line_ids.sale_line_id.order_id
+
+    def _kingdee_fill_sale_entry_ids(self, client=None):
+        """Keep the Kingdee entry id of the lines of the orders of the notice.
+
+        The id is read back from the order when the push of the order did not
+        store it (orders pushed before the ids were kept). Without it the notice
+        line cannot name its source and the order does not count the notice.
+        """
+        self.ensure_one()
+        orders = self._kingdee_sale_orders()
+        if not orders:
+            return
+        client = client or self.env[CLIENT_MODEL].with_company(
+            self.company_id or self.env.company)
+        for order in orders:
+            if any(not line.kingdee_entry_id for line in order.order_line
+                   if line.product_uom_qty and not line.display_type):
+                order._kingdee_read_sale_entries(client)
+
+    def _kingdee_bill_check_ready(self):
+        """Fill the entry ids first: the readiness check needs them."""
+        self._kingdee_fill_sale_entry_ids()
+        return super()._kingdee_bill_check_ready()
 
     # ------------------------------------------------------------------
     # Values of the document
@@ -164,6 +197,10 @@ class SnDeliveryNotice(models.Model):
             self._kd_put(entry, "FSrcBillNo", order_number)
             if order_number:
                 entry["FSrcType"] = "SAL_SaleOrder"
+            if line.sale_line_id and line.sale_line_id.kingdee_entry_id:
+                # The key the account links the notice to the order with: the
+                # order number as text does not make the order show the notice.
+                entry["FSOEntryId"] = line.sale_line_id.kingdee_entry_id
             self._kd_put(entry, "FNoteEntry", line.note or self._kd_note_text())
             self._kd_put(entry, "FOwnerTypeID", self._kd_owner_type(account))
             self._kd_put(entry, "FOwnerID", self._kd_ref(self._kd_org("create")))
@@ -182,10 +219,17 @@ class SnDeliveryNotice(models.Model):
         return header
 
     def _kingdee_bill_required_settings(self):
-        return [
+        checks = [
             (_("customer"), self.partner_id and self.partner_id.kingdee_number),
             (_("salesman"), self._kingdee_salesman_number()),
         ]
+        missing = self.line_ids.filtered(
+            lambda line: line.sale_line_id
+            and not line.sale_line_id.kingdee_entry_id)
+        if missing:
+            checks.append((_("sales order line in Kingdee"), ", ".join(sorted(
+                set(missing.mapped("sale_line_id.order_id.name"))))))
+        return checks
 
     # ------------------------------------------------------------------
     # Business events

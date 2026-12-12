@@ -412,6 +412,15 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         """Same two amounts, as read back from a document of the account."""
         return None, None
 
+    def _kingdee_store_readback(self, data):
+        """Keep values of the read-back the document needs later (hook).
+
+        A sales order stores the internal id of its Kingdee lines here: a delivery
+        notice names them as its source (``FSOEntryId``), which is what makes the
+        order show the notice.
+        """
+        return
+
     def _kingdee_bill_entry_count(self):
         """Number of lines the document is sent with (``None`` when unknown)."""
         return None
@@ -793,6 +802,7 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             values["kingdee_pushed_qty"] = qty
             values["kingdee_pushed_amount"] = amount
         self.write(values)
+        self._kingdee_store_readback(data)
 
     def _kingdee_mark_push_failed(self, error):
         """Record a failed push and schedule the next attempt."""

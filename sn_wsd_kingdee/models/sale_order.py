@@ -30,7 +30,9 @@ a mandatory field of an entity that is not sent is not enforced). It is written
 only when Odoo has a tracking number to give.
 """
 
-from odoo import _, models
+from odoo import _, fields, models
+
+from .kingdee_sync_mixin import CLIENT_MODEL
 
 
 class SaleOrder(models.Model):
@@ -108,6 +110,43 @@ class SaleOrder(models.Model):
             sum(entry.get("Amount") or 0.0 for entry in entries),
             sum(entry.get("AllAmount") or 0.0 for entry in entries),
         )
+
+    def _kingdee_store_readback(self, data):
+        """Keep the internal id of every Kingdee line of the order.
+
+        A delivery notice names the sales order entry it ships (``FSOEntryId``);
+        without that key the account does not count the notice on the order, even
+        though the line carries the order number as text.
+        """
+        entries = [entry for entry in (
+            data.get("SaleOrderEntry") or data.get("FSaleOrderEntry") or [])
+            if isinstance(entry, dict)]
+        lines = self.order_line.filtered(
+            lambda line: line.product_uom_qty and not line.display_type)
+        entries.sort(key=lambda entry: entry.get("Seq") or 0)
+        if not entries or len(entries) != len(lines):
+            return
+        for line, entry in zip(lines, entries):
+            entry_id = entry.get("Id")
+            number = ((entry.get("MaterialId") or {}).get("Number") or "").strip()
+            product_number = (line.product_id.kingdee_number
+                              or line.product_id.default_code or "").strip()
+            if not entry_id or (number and product_number and number != product_number):
+                continue
+            line.kingdee_entry_id = entry_id
+
+    def _kingdee_read_sale_entries(self, client=None):
+        """Read the order back and keep the internal id of its lines."""
+        self.ensure_one()
+        if not self.kingdee_number:
+            return False
+        client = client or self.env[CLIENT_MODEL].with_company(
+            self.company_id or self.env.company)
+        data = client.get_response_data(
+            client.view("SAL_SaleOrder", number=self.kingdee_number, res_record=self))
+        if data:
+            self._kingdee_store_readback(data)
+        return True
 
     def _kingdee_bill_parts(self, kind, map_row, account):
         header = {"FBillNo": self._kingdee_number()}
@@ -196,3 +235,17 @@ class SaleOrder(models.Model):
             lambda order: order.kingdee_sync_state == "cancelled"
         )._kingdee_auto_reopen()
         return result
+
+
+class SaleOrderLine(models.Model):
+    """A line of the order, linked to its Kingdee entry."""
+
+    _name = "sale.order.line"
+    _inherit = ["sale.order.line"]
+
+    kingdee_entry_id = fields.Integer(
+        string="Kingdee Entry Id", readonly=True, copy=False,
+        help="Internal id of this line in the Kingdee sales order. A delivery "
+             "notice names it as its source (FSOEntryId), which is what makes the "
+             "order show the notice.",
+    )

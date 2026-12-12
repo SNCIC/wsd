@@ -5103,6 +5103,22 @@ msgid "Sales Delivery Notice"
 msgstr "销售发货通知单"
 
 #. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sale_order_line__kingdee_entry_id
+msgid "Kingdee Entry Id"
+msgstr "金蝶分录内码"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sale_order_line__kingdee_entry_id
+msgid "Internal id of this line in the Kingdee sales order. A delivery notice names it as its source (FSOEntryId), which is what makes the order show the notice."
+msgstr "该行在金蝶销售订单中的分录内码。发货通知单以它作为源单（FSOEntryId），销售订单才能显示已创建通知单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/sn_delivery_notice.py:0
+msgid "sales order line in Kingdee"
+msgstr "金蝶销售订单行"
+
+#. module: sn_wsd_kingdee
 #: model:ir.actions.server,name:sn_wsd_kingdee.action_server_kingdee_delivery_notice_push
 msgid "Kingdee: Push Delivery Notices"
 msgstr "金蝶：推送发货通知单"
