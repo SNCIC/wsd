@@ -137,6 +137,7 @@ msgstr "来料检验"
 #. module: sn_wsd_iqc
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+#: model:ir.actions.report,name:sn_wsd_iqc.action_report_sn_iqc_inspection_request
 msgid "Incoming Inspection Request"
 msgstr "来料检验申请单"
 
@@ -957,3 +958,9 @@ msgstr "采购订单"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "Waived"
 msgstr "免检"
+
+#. module: sn_wsd_iqc
+#: model:ir.actions.report,name:sn_wsd_iqc.action_report_sn_iqc_record
+#: model:ir.actions.report,name:sn_wsd_iqc.action_report_sn_iqc_record_preview
+msgid "Incoming Inspection Record"
+msgstr "来料检验记录"
