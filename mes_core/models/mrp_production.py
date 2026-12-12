@@ -3,7 +3,7 @@
 import math
 from collections import Counter
 
-from odoo import _, api, fields, models
+from odoo import Command, _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import float_compare
 
@@ -47,6 +47,16 @@ class MrpProduction(models.Model):
         related='mes_route_id.is_mo_override',
         string='Using MO Override Route',
         readonly=True,
+    )
+    mes_removed_bom_line_ids = fields.Many2many(
+        'mrp.bom.line',
+        'mes_mrp_production_removed_bom_line_rel',
+        'production_id',
+        'bom_line_id',
+        string='Removed BOM Components',
+        copy=False,
+        help='Components the planner deleted from this draft order. The component '
+             'list recompute skips them until the bill of materials changes.',
     )
     mes_unit_ids = fields.One2many(
         'mes.unit',
@@ -339,7 +349,82 @@ class MrpProduction(models.Model):
             mo.mes_scrapped_unit_count = scraps.get(mo.id, 0)
             mo.mes_output_qty = outputs.get(mo.id, 0.0)
 
+    def _compute_move_raw_ids(self):
+        """Rebuild the components without the BOM lines the planner deleted.
+
+        ``mrp`` keeps a draft order's components as a stored computed field:
+        every dependency change (quantity, bill of materials, source
+        location...) re-explodes the bill and recreates each missing BOM
+        line. A component deleted on a draft order therefore came back on
+        the next write - typically the save triggered by clicking Confirm.
+        Lines remembered in ``mes_removed_bom_line_ids`` are filtered out of
+        the recompute so the deletion sticks until the bill changes.
+        """
+        return super(
+            MrpProduction,
+            self.with_context(mes_filter_removed_bom_lines=True),
+        )._compute_move_raw_ids()
+
+    def _get_moves_raw_values(self):
+        """Component values of the bill, minus the lines deleted on this order."""
+        values = super()._get_moves_raw_values()
+        if not self.env.context.get('mes_filter_removed_bom_lines'):
+            return values
+        removed_bom_line_ids = set(self.mes_removed_bom_line_ids.ids)
+        if not removed_bom_line_ids:
+            return values
+        return [
+            values_ for values_ in values
+            if values_['bom_line_id'] not in removed_bom_line_ids
+        ]
+
+    def _mes_track_removed_bom_lines(self, commands):
+        """Remember the BOM lines deleted through a component write.
+
+        The web client deletes a component row with a delete command on
+        ``move_raw_ids``; the line has to be recorded before the moves are
+        gone, otherwise the next recompute sees it as missing and recreates
+        it. Writes issued by the component recompute itself are ignored
+        (they carry ``mes_filter_removed_bom_lines``).
+        """
+        if self.env.context.get('mes_filter_removed_bom_lines'):
+            return
+        draft_mos = self.filtered(lambda mo: mo.state == 'draft')
+        if not draft_mos:
+            return
+        deleted_move_ids = set()
+        kept_move_ids = None
+        for command in commands:
+            if command[0] in (Command.DELETE, Command.UNLINK):
+                deleted_move_ids.add(command[1])
+            elif command[0] == Command.SET:
+                kept_move_ids = set(command[2] or ())
+            elif command[0] == Command.CLEAR:
+                kept_move_ids = set()
+        if kept_move_ids is not None:
+            deleted_move_ids.update(
+                move.id for move in draft_mos.move_raw_ids
+                if move.id not in kept_move_ids
+            )
+        if not deleted_move_ids:
+            return
+        deleted_moves = self.env['stock.move'].browse(
+            list(deleted_move_ids)).exists()
+        for production in draft_mos:
+            bom_lines = deleted_moves.filtered(
+                lambda move: move.raw_material_production_id == production
+            ).bom_line_id
+            if bom_lines:
+                production.mes_removed_bom_line_ids = [
+                    Command.link(bom_line.id) for bom_line in bom_lines
+                ]
+
     def write(self, vals):
+        if 'bom_id' in vals:
+            # A new bill re-explodes the components from scratch.
+            vals = dict(vals, mes_removed_bom_line_ids=[Command.clear()])
+        elif 'move_raw_ids' in vals:
+            self._mes_track_removed_bom_lines(vals['move_raw_ids'])
         if 'mes_route_id' in vals and not self.env.context.get('mes_allow_route_fork'):
             new_route_id = vals['mes_route_id']
             for mo in self:
