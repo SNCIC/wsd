@@ -5106,3 +5106,34 @@ msgstr "销售发货通知单"
 #: model:ir.actions.server,name:sn_wsd_kingdee.action_server_kingdee_delivery_notice_push
 msgid "Kingdee: Push Delivery Notices"
 msgstr "金蝶：推送发货通知单"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0
+msgid "Kingdee answered the read-back of %(asked)s with the number %(read)s: the record was not refreshed."
+msgstr "金蝶按编号 %(asked)s 回读时返回了编号 %(read)s：该记录未刷新。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "%(document)s cannot be pushed to Kingdee: these lines have no Kingdee material number: %(lines)s."
+msgstr "%(document)s 无法推送到金蝶：以下明细行没有金蝶物料编码：%(lines)s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "%(document)s cannot be pushed to Kingdee: a line carries a Kingdee number that does not match its Odoo code (%(details)s). Refresh or fix the material in the Kingdee tab of the product before pushing."
+msgstr "%(document)s 无法推送到金蝶：某行的金蝶编码与 Odoo 编码不一致（%(details)s）。请先在产品金蝶页签中刷新或修正该物料后再推送。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "Kingdee does not hold these materials: %(numbers)s. The document %(document)s was not sent: the account would accept it and drop their lines."
+msgstr "金蝶中不存在这些物料：%(numbers)s。单据 %(document)s 未推送：金蝶会接受该单据并丢弃这些物料的明细行。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "Kingdee kept %(read)s of the %(expected)s lines of %(document)s: the saved document is incomplete. The account drops a line whose material it does not hold, so check the materials of the document."
+msgstr "金蝶只保留了 %(document)s 的 %(read)s/%(expected)s 行：保存后的单据不完整。金蝶会丢弃物料不存在或无法识别的明细行，请检查单据中的物料。"
+

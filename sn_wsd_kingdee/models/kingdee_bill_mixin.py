@@ -34,6 +34,7 @@ from datetime import timedelta
 from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import UserError
 
+from .kingdee_client import MATERIAL_FORM_ID
 from .kingdee_sync_mixin import CLIENT_MODEL, KINGDEE_PENDING_STATES
 
 _logger = logging.getLogger(__name__)
@@ -411,6 +412,14 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         """Same two amounts, as read back from a document of the account."""
         return None, None
 
+    def _kingdee_bill_entry_count(self):
+        """Number of lines the document is sent with (``None`` when unknown)."""
+        return None
+
+    def _kingdee_readback_entry_count(self, data):
+        """Number of lines the read-back holds (``None`` when unknown)."""
+        return None
+
     def _kingdee_amount_difference(self, data):
         """Message describing amounts the account does not hold as they were sent.
 
@@ -499,6 +508,71 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         """Values this document kind cannot be accepted without (hook)."""
         return []
 
+    def _kingdee_bill_entry_materials(self):
+        """``(label, number, code)`` of every entry, for the material checks.
+
+        ``number`` is the Kingdee number the entry is sent with, ``code`` the Odoo
+        code the number is mirrored from; a kind that carries no material (a
+        payment, a price list) keeps the empty default and skips both checks.
+        """
+        return []
+
+    def _kingdee_bill_check_materials(self):
+        """Refuse a document whose lines carry no sound material number.
+
+        Runs offline, before the call: the account answers a line it cannot resolve
+        by dropping it from the saved document without an error (P00358 lost a line
+        that way), so an entry without a number, or a product whose Kingdee number
+        no longer matches its Odoo code, is reported to the operator instead.
+        """
+        self.ensure_one()
+        entries = self._kingdee_bill_entry_materials()
+        missing = [label for label, number, _code in entries if not number]
+        if missing:
+            raise UserError(_(
+                "%(document)s cannot be pushed to Kingdee: these lines have no "
+                "Kingdee material number: %(lines)s.",
+            ) % {"document": self.display_name, "lines": ", ".join(missing)})
+        mismatched = [
+            (label, number, code) for label, number, code in entries
+            if code and number != code
+        ]
+        if mismatched:
+            details = "; ".join(
+                "%(line)s: %(number)s != %(code)s" % {
+                    "line": label, "number": number, "code": code}
+                for label, number, code in mismatched[:8]
+            )
+            raise UserError(_(
+                "%(document)s cannot be pushed to Kingdee: a line carries a Kingdee "
+                "number that does not match its Odoo code (%(details)s). Refresh or "
+                "fix the material in the Kingdee tab of the product before pushing.",
+            ) % {"document": self.display_name, "details": details})
+        return True
+
+    def _kingdee_verify_materials(self, client):
+        """Refuse a document that cites materials the account does not hold.
+
+        ``Save`` does not verify base data by default, so an unknown material is
+        accepted and its entry disappears: the references are checked in one query
+        before the document is sent rather than discovered on the read-back.
+        """
+        self.ensure_one()
+        numbers = {
+            number for _label, number, _code in self._kingdee_bill_entry_materials()
+            if number
+        }
+        if not numbers:
+            return True
+        missing = client.missing_bill_numbers(MATERIAL_FORM_ID, numbers)
+        if missing:
+            raise UserError(_(
+                "Kingdee does not hold these materials: %(numbers)s. The document "
+                "%(document)s was not sent: the account would accept it and drop "
+                "their lines.",
+            ) % {"numbers": ", ".join(missing), "document": self.display_name})
+        return True
+
     def _kingdee_bill_check_ready(self):
         """Refuse a document that cannot be accepted, with an actionable message."""
         self.ensure_one()
@@ -523,6 +597,7 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         quantity, _amount = self._kingdee_bill_qty_amount()
         if not quantity:
             raise UserError(_("%s has no quantity to push.") % self.display_name)
+        self._kingdee_bill_check_materials()
         return True
 
     # ------------------------------------------------------------------
@@ -597,6 +672,7 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         if not number:
             raise UserError(_("%s has no number to identify it in Kingdee.")
                             % self.display_name)
+        self._kingdee_verify_materials(client)
         model = self._kingdee_bill_payload(client)
         options = {}
         if self._kd_account() and self._kd_account().send_create_org_id:
@@ -686,6 +762,23 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             "kingdee_sync_message": _("Read back from Kingdee: %(number)s, status "
                                       "%(status)s.") % {"number": read_number, "status": status},
         }
+        expected_entries = self._kingdee_bill_entry_count()
+        read_entries = self._kingdee_readback_entry_count(data)
+        if (expected_entries is not None and read_entries is not None
+                and read_entries != expected_entries):
+            # A line the account cannot resolve is not an error of the call: the
+            # document is saved with the remaining lines, so the read-back is the
+            # only place the loss shows (P00358 kept one of its two lines). The
+            # push is reported as failed instead of being left as audited.
+            raise UserError(_(
+                "Kingdee kept %(read)s of the %(expected)s lines of %(document)s: "
+                "the saved document is incomplete. The account drops a line whose "
+                "material it does not hold, so check the materials of the document.",
+            ) % {
+                "read": read_entries,
+                "expected": expected_entries,
+                "document": self.display_name,
+            })
         if status == "C":
             values["kingdee_sync_state"] = "audited"
         difference = self._kingdee_amount_difference(data)

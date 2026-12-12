@@ -991,6 +991,30 @@ class SnWsdKingdeeClient(models.AbstractModel):
                 numbers.append(number)
         return numbers
 
+    def missing_bill_numbers(self, form_id, numbers, number_field="FNumber"):
+        """Numbers of ``form_id`` the account does not hold.
+
+        One ``in (...)`` query instead of one query per number. ``Save`` accepts a
+        document whose reference points at a record the account does not know and
+        silently drops the entry (a purchase order of P00358 saved one of its two
+        lines), so a document checks its references here before it is sent.
+        """
+        wanted = sorted({
+            (number or "").strip() for number in numbers if (number or "").strip()
+        })
+        if not wanted:
+            return []
+        escaped = ", ".join("'%s'" % number.replace("'", "''") for number in wanted)
+        payload = self.bill_query(
+            form_id, number_field,
+            filter_string="%s in (%s)" % (number_field, escaped),
+        )
+        found = {
+            str(row.get(number_field) or "").strip()
+            for row in self.query_rows(payload, number_field)
+        }
+        return [number for number in wanted if number not in found]
+
     @staticmethod
     def number_parts(number, separator="."):
         """Split a number into the series prefix and its trailing segment.
