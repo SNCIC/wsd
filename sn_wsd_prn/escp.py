@@ -485,25 +485,26 @@ def load_colour_image(data):
     return image.convert('RGBA')
 
 
-def colour_seal(image, data, left_mm, top_mm, width_mm, height_mm):
-    """Colour preview of a band: the sheet stays grey, the seal keeps its ink.
+def colour_image(image, data, left_mm, top_mm, width_mm, height_mm):
+    """Colour preview of a band: the sheet stays grey, its marks keep their ink.
 
-    The printer is a single colour one, so the band itself is a grey raster.
-    The seal of the company is printed as its grey levels on paper, but the
-    preview shows it in its own colour: the seal is pasted over the grey one,
-    which keeps the reader of the screen from taking it for a printed seal.
+    The printer is a single colour one, so the band itself is a grey raster and
+    the logo and the seal of the company are printed as their grey levels. The
+    preview of a sheet is read on a screen, where the mark in colour is the one
+    the reader knows: the colour raster is pasted over the grey one, at the box
+    the grey mark was drawn in.
     """
     canvas = image.convert('RGB')
-    seal = load_colour_image(data)
-    if not seal:
+    mark = load_colour_image(data)
+    if not mark:
         return canvas
     box_width = mm(width_mm)
     box_height = mm(height_mm)
-    scale = min(box_width / seal.width, box_height / seal.height)
-    size = (max(1, int(round(seal.width * scale))),
-            max(1, int(round(seal.height * scale))))
-    seal = seal.resize(size, Image.Resampling.LANCZOS)
-    canvas.paste(seal, (mm(left_mm), mm(top_mm)), seal)
+    scale = min(box_width / mark.width, box_height / mark.height)
+    size = (max(1, int(round(mark.width * scale))),
+            max(1, int(round(mark.height * scale))))
+    mark = mark.resize(size, Image.Resampling.LANCZOS)
+    canvas.paste(mark, (mm(left_mm), mm(top_mm)), mark)
     return canvas
 
 

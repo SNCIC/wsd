@@ -13,7 +13,7 @@ the sixth material, so the table carries five.
 """
 from odoo.addons.sn_wsd_prn.escp import (
     BAND_MM_135, CELL_PADDING_MM, HORIZONTAL_DPI, INK, PRINTABLE_MM_135, Sheet,
-    colour_seal, data_uri, fit_text, mm, rule, stream, wrap_text)
+    colour_image, data_uri, fit_text, mm, rule, stream, wrap_text)
 from odoo.addons.sn_wsd_sale.models.stock_picking_prn import (
     SN_SALES_DELIVERY_TERMS)
 from odoo.addons.sn_wsd_sale.report.sales_delivery_prn import (
@@ -155,9 +155,8 @@ def _draw_band(notice, rows, is_last, page, page_count, translate,
 
         # Physical issue seal of the company, above the signature line. The
         # preview of the sheet pastes its own colour seal instead.
-        if seal:
-            sheet.logo(STAMP_LEFT_MM, STAMP_TOP_MM, stamp(),
-                       STAMP_WIDTH_MM, STAMP_HEIGHT_MM)
+        sheet.logo(STAMP_LEFT_MM, STAMP_TOP_MM, stamp(),
+                   STAMP_WIDTH_MM, STAMP_HEIGHT_MM)
 
     sign_y = mm(SIGNATURE_MM)
     issued_left, page_left, customer_left = (
@@ -177,35 +176,44 @@ def _draw_band(notice, rows, is_last, page, page_count, translate,
     return sheet.band()
 
 
-def _bands(notices, seal=True):
-    """Bands of the consolidated sheets of `notices`, with their last flag."""
+def _bands(notices):
+    """Bands of the consolidated sheets of `notices`, one per form."""
     translate = notices.env._
     bands = []
     for notice in notices:
         pages = notice._sn_get_prn_pages()
         for page, rows in enumerate(pages, start=1):
-            is_last = page == len(pages)
-            bands.append((_draw_band(notice, rows, is_last, page, len(pages),
-                                     translate, seal), is_last))
+            bands.append(_draw_band(notice, rows, page == len(pages), page,
+                                    len(pages), translate))
     return bands
 
 
 def render_delivery_notices(notices):
     """ESC/P bytes of the consolidated delivery notes."""
-    return stream([image for image, _is_last in _bands(notices)],
-                  PRINTABLE_MM_135, 'sales delivery notice')
+    return stream(_bands(notices), PRINTABLE_MM_135, 'sales delivery notice')
 
 
 def preview_delivery_notices(notices):
     """Previews of the consolidated notes, for the QWeb report.
 
-    The seal of the physical issue keeps its red on the screen, where a grey
-    one would read as the seal the printer puts on the paper.
+    The sheet stays grey, but the logo and the seal of the company keep their
+    colours: the preview is read on a screen, where a grey mark reads as the
+    one the printer puts on the paper.
     """
+    translate = notices.env._
     uris = []
-    for image, is_last in _bands(notices, seal=False):
-        if is_last:
-            image = colour_seal(image, stamp(), STAMP_LEFT_MM, STAMP_TOP_MM,
-                                STAMP_WIDTH_MM, STAMP_HEIGHT_MM)
-        uris.append(data_uri(image))
+    for notice in notices:
+        pages = notice._sn_get_prn_pages()
+        count = len(pages)
+        for page, rows in enumerate(pages, start=1):
+            is_last = page == count
+            image = _draw_band(notice, rows, is_last, page, count, translate)
+            image = colour_image(image, notice.company_id.logo,
+                                 LOGO_LEFT_MM, LOGO_TOP_MM,
+                                 LOGO_WIDTH_MM, LOGO_HEIGHT_MM)
+            if is_last:
+                image = colour_image(image, stamp(), STAMP_LEFT_MM,
+                                     STAMP_TOP_MM, STAMP_WIDTH_MM,
+                                     STAMP_HEIGHT_MM)
+            uris.append(data_uri(image))
     return uris
