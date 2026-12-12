@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="qms_spec_view_form_sn_iqc" model="ir.ui.view">
+        <field name="name">qms.spec.form.inherit.sn.wsd.iqc</field>
+        <field name="model">qms.spec</field>
+        <field name="inherit_id" ref="mes_qms.qms_spec_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='stage']" position="after">
+                <field name="sn_iqc_state" invisible="stage != 'iqc'"/>
+            </xpath>
+            <xpath expr="//field[@name='aql_plan_id']" position="after">
+                <field name="sn_iqc_sampling_standard_id" invisible="stage != 'iqc'"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Incoming Scope &amp; Sampling" name="sn_iqc_scope"
+                      invisible="stage != 'iqc'">
+                    <group>
+                        <group>
+                            <field name="sn_iqc_product_tmpl_ids" widget="many2many_tags"/>
+                            <field name="sn_iqc_product_categ_ids" widget="many2many_tags"/>
+                            <field name="sn_iqc_item_group_ids" widget="many2many_tags"/>
+                        </group>
+                        <group>
+                            <field name="sn_iqc_sampling_method"/>
+                            <field name="sn_iqc_lot_qty_source"/>
+                            <field name="sn_iqc_sample_selection_method"/>
+                            <field name="sn_iqc_sample_size"/>
+                            <field name="sn_iqc_accept_qty"/>
+                            <field name="sn_iqc_reject_qty"/>
+                            <field name="sn_iqc_inspection_basis"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+            <xpath expr="//field[@name='item_ids']/list/field[@name='defect_level']" position="after">
+                <field name="sn_iqc_sample_record_mode"/>
+                <field name="sn_iqc_nominal_value"/>
+                <field name="sn_iqc_decimal_places"/>
+                <field name="sn_iqc_expected_value" optional="hide"/>
+                <field name="sn_iqc_instruction" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="qms_aql_plan_view_form_sn_iqc" model="ir.ui.view">
+        <field name="name">qms.aql.plan.form.inherit.sn.wsd.iqc</field>
+        <field name="model">qms.aql.plan</field>
+        <field name="inherit_id" ref="mes_qms.qms_aql_plan_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='aql_mi']" position="after">
+                <field name="sn_iqc_sampling_standard_id"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -209,6 +209,14 @@ class SnWsdKingdeeAccount(models.Model):
         help="Push a document as soon as it is done, instead of waiting for the "
              "scheduled action. Each document type has its own switch.",
     )
+    auto_push_delivery_notice = fields.Boolean(
+        string="Push Delivery Notices",
+        default=False,
+        help="Save, submit and audit a sales delivery notice when the sales staff "
+             "sends it to the warehouse. The outbound the keeper then validates "
+             "names the notice as its source; the notice is a document of its own "
+             "in both systems.",
+    )
     auto_audit_contacts = fields.Boolean(
         string="Audit Contacts after Save",
         default=True,

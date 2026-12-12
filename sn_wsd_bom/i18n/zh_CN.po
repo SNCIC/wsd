@@ -867,3 +867,9 @@ msgstr "组件规格型号"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_list
 msgid "Open the BOM"
 msgstr "打开 BOM"
+
+#. module: sn_wsd_bom
+#: model:ir.actions.act_window,name:sn_wsd_bom.action_sn_mrp_workshop
+#: model:ir.ui.menu,name:sn_wsd_bom.menu_sn_mrp_workshop
+msgid "Workshops"
+msgstr "车间"

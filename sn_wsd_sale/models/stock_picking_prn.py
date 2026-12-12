@@ -1,13 +1,14 @@
 from odoo import api, fields, models
 
 # Item rows of the delivery sheet: a band of the 135 mm form carries six
-# materials, a longer delivery continues on the next band. The terms of the
-# delivery sit under the table, which is what keeps the count at six.
+# materials, a longer delivery continues on the next band. The signature line
+# of the paper form sits under the table, which is what keeps the count at six.
 SN_SALES_DELIVERY_ROWS = 6
 
-# Terms printed under the item table of the delivery note. They are the terms
-# the customer signs against, so they are kept here rather than on the company:
-# a customer receives the same terms whatever the warehouse it is served from.
+# Terms printed under the item table of the sheets the customer signs. They are
+# the terms the customer signs against, so they are kept here rather than on the
+# company: a customer receives the same terms whatever the warehouse it is
+# served from. The sales billing sheet of the delivery notice prints them.
 SN_SALES_DELIVERY_TERMS = (
     'Please inspect the goods within 3 days of the delivery, then sign and '
     'stamp this sheet and send it back to us.',
@@ -46,6 +47,15 @@ class StockPicking(models.Model):
             lambda move: move.state != 'cancel' and move.product_id
         ).sorted(lambda move: (move.sequence, move.id))
 
+    def _sn_get_sales_delivery_prn_quantity(self, move):
+        """Quantity of a move as the sheet shows it.
+
+        A delivery printed before it is booked shows the quantity to ship: the
+        booked quantity is still zero, and a row of the table without a
+        quantity is not what the carrier counts the goods against.
+        """
+        return move.quantity or move.product_uom_qty
+
     def _sn_get_sales_delivery_prn_lines(self):
         """Rows of the item table, one per delivered material."""
         self.ensure_one()
@@ -53,7 +63,6 @@ class StockPicking(models.Model):
         for index, move in enumerate(self._sn_get_sales_delivery_prn_moves(),
                                      start=1):
             sale_line = move.sale_line_id
-            quantity = move.quantity or move.product_uom_qty
             rows.append({
                 'sequence': index,
                 'product_code': (sale_line.product_code
@@ -63,7 +72,8 @@ class StockPicking(models.Model):
                 'material_specification':
                     move.product_id.material_specification or '',
                 'uom': move.product_uom.name or '',
-                'quantity': self._sn_prn_number(quantity),
+                'quantity': self._sn_prn_number(
+                    self._sn_get_sales_delivery_prn_quantity(move)),
                 'note': (sale_line.note if sale_line else '') or '',
             })
         return rows
@@ -76,25 +86,45 @@ class StockPicking(models.Model):
         return [rows[index:index + SN_SALES_DELIVERY_ROWS] for index in start]
 
     def _sn_get_sales_delivery_prn_total(self):
-        """Total quantity of the delivery, printed in the total row."""
+        """Total quantity of the delivery, printed in the total row.
+
+        The total sums the quantity of the rows above it, and keeps the six
+        decimals of the paper form, where the quantity is booked by the
+        inventory system.
+        """
         self.ensure_one()
-        total = sum(self._sn_get_sales_delivery_prn_moves().mapped('quantity'))
-        return self._sn_prn_number(total, 4)
+        total = sum(self._sn_get_sales_delivery_prn_quantity(move)
+                    for move in self._sn_get_sales_delivery_prn_moves())
+        return self._sn_prn_number(total, 6)
 
     def _sn_get_sales_delivery_prn_note(self):
         """Remark of the delivery head, the device test report line of the form."""
         self.ensure_one()
         return self.sn_prn_note or self.note or ''
 
-    def _sn_get_sales_delivery_prn_summary(self):
-        """Summary line of the head, read from the sale order of the delivery."""
+    def _sn_get_sales_delivery_prn_maker(self):
+        """Name printed on the maker line, the user who booked the delivery."""
         self.ensure_one()
-        return self.sale_id.sn_summary or ''
+        return self.create_uid.name or ''
 
-    def _sn_get_sales_delivery_prn_terms(self):
-        """Terms printed under the item table, one entry per line."""
+    def _sn_get_sales_delivery_prn_keeper(self):
+        """Name printed on the keeper line, the warehouse keeper of the sheet."""
         self.ensure_one()
-        return SN_SALES_DELIVERY_TERMS
+        return self.sn_prn_keeper_id.name or ''
+
+    def _sn_get_sales_delivery_prn_picker(self):
+        """Name printed on the picker line.
+
+        The carrier takes the goods against the sheet and signs it by hand: no
+        user of the system carries the delivery, so the line stays empty.
+        """
+        self.ensure_one()
+        return ''
+
+    def _sn_get_sales_delivery_prn_approver(self):
+        """Name printed on the approval line of the sheet."""
+        self.ensure_one()
+        return self.sn_prn_reviewer_id.name or ''
 
     def action_print_sales_delivery_prn(self):
         """Download the ESC/P stream of the delivery for the print bridge."""

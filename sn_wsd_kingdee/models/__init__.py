@@ -30,6 +30,7 @@ from . import purchase_price_list
 from . import purchase_price_adjust
 from . import product_supplierinfo
 from . import sale_order
+from . import sn_delivery_notice
 from . import mrp_production
 from . import mrp_bom
 from . import mrp_workcenter

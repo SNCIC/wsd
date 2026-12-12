@@ -1,0 +1,15 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sn_iqc_sampling_standard_user,sn.wsd.iqc.sampling.standard user,model_sn_wsd_iqc_sampling_standard,mes_core.mes_core_group_user,1,0,0,0
+access_sn_iqc_sampling_standard_manager,sn.wsd.iqc.sampling.standard manager,model_sn_wsd_iqc_sampling_standard,mes_core.mes_core_group_manager,1,1,1,1
+access_sn_iqc_sampling_lot_range_user,sn.wsd.iqc.sampling.lot.range user,model_sn_wsd_iqc_sampling_lot_range,mes_core.mes_core_group_user,1,0,0,0
+access_sn_iqc_sampling_lot_range_manager,sn.wsd.iqc.sampling.lot.range manager,model_sn_wsd_iqc_sampling_lot_range,mes_core.mes_core_group_manager,1,1,1,1
+access_sn_iqc_sampling_plan_user,sn.wsd.iqc.sampling.plan user,model_sn_wsd_iqc_sampling_plan,mes_core.mes_core_group_user,1,0,0,0
+access_sn_iqc_sampling_plan_manager,sn.wsd.iqc.sampling.plan manager,model_sn_wsd_iqc_sampling_plan,mes_core.mes_core_group_manager,1,1,1,1
+access_sn_iqc_sample_user,sn.wsd.iqc.sample user,model_sn_wsd_iqc_sample,mes_core.mes_core_group_user,1,1,1,1
+access_sn_iqc_sample_manager,sn.wsd.iqc.sample manager,model_sn_wsd_iqc_sample,mes_core.mes_core_group_manager,1,1,1,1
+access_sn_iqc_sample_value_user,sn.wsd.iqc.sample.value user,model_sn_wsd_iqc_sample_value,mes_core.mes_core_group_user,1,1,1,1
+access_sn_iqc_sample_value_manager,sn.wsd.iqc.sample.value manager,model_sn_wsd_iqc_sample_value,mes_core.mes_core_group_manager,1,1,1,1
+access_sn_iqc_item_group_user,sn.wsd.iqc.item.group user,model_sn_wsd_iqc_item_group,mes_core.mes_core_group_user,1,0,0,0
+access_sn_iqc_item_group_manager,sn.wsd.iqc.item.group manager,model_sn_wsd_iqc_item_group,mes_core.mes_core_group_manager,1,1,1,1
+access_sn_iqc_measure_wizard_user,sn.wsd.iqc.measure.wizard user,model_sn_wsd_iqc_measure_wizard,mes_core.mes_core_group_user,1,1,1,1
+access_sn_iqc_measure_wizard_line_user,sn.wsd.iqc.measure.wizard.line user,model_sn_wsd_iqc_measure_wizard_line,mes_core.mes_core_group_user,1,1,1,1

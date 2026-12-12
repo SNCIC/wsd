@@ -304,7 +304,7 @@ msgid "A failed automatic push is retried by the scheduled action from this time
 msgstr "自动推送失败后，定时任务从该时间起重试。为空表示该记录等待下次修改或人工处理。"
 
 #. module: sn_wsd_kingdee
-#: model:ir.model.fields,help:sn_wsd_kingdee.field_mrp_production__kingdee_next_retry_at model:ir.model.fields,help:sn_wsd_kingdee.field_purchase_order__kingdee_next_retry_at model:ir.model.fields,help:sn_wsd_kingdee.field_sale_order__kingdee_next_retry_at model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_next_retry_at model:ir.model.fields,help:sn_wsd_kingdee.field_stock_picking__kingdee_next_retry_at
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_mrp_production__kingdee_next_retry_at model:ir.model.fields,help:sn_wsd_kingdee.field_purchase_order__kingdee_next_retry_at model:ir.model.fields,help:sn_wsd_kingdee.field_sale_order__kingdee_next_retry_at model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_next_retry_at model:ir.model.fields,help:sn_wsd_kingdee.field_stock_picking__kingdee_next_retry_at model:ir.model.fields,help:sn_wsd_kingdee.field_sn_delivery_notice__kingdee_next_retry_at
 msgid "A failed document is retried by the scheduled action from this time."
 msgstr "失败单据由计划任务从此时间起重试。"
 
@@ -440,14 +440,14 @@ msgid "Allow the scheduled action to refresh the materials already linked to Kin
 msgstr "允许计划任务刷新已对接金蝶的物料。"
 
 #. module: sn_wsd_kingdee
-#: model:ir.model.fields,help:sn_wsd_kingdee.field_mrp_production__kingdee_pushed_amount model:ir.model.fields,help:sn_wsd_kingdee.field_purchase_order__kingdee_pushed_amount model:ir.model.fields,help:sn_wsd_kingdee.field_sale_order__kingdee_pushed_amount model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_pushed_amount model:ir.model.fields,help:sn_wsd_kingdee.field_stock_picking__kingdee_pushed_amount
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_mrp_production__kingdee_pushed_amount model:ir.model.fields,help:sn_wsd_kingdee.field_purchase_order__kingdee_pushed_amount model:ir.model.fields,help:sn_wsd_kingdee.field_sale_order__kingdee_pushed_amount model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_pushed_amount model:ir.model.fields,help:sn_wsd_kingdee.field_stock_picking__kingdee_pushed_amount model:ir.model.fields,help:sn_wsd_kingdee.field_sn_delivery_notice__kingdee_pushed_amount
 msgid "Amount read back from Kingdee, compared with the Odoo one."
 msgstr "从金蝶回读的金额，用于与 Odoo 金额比对。"
 
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/process_route.py:0
 msgid "An operation of %s has no Kingdee code (node code)."
-msgstr ""
+msgstr "%s 有一道工序没有金蝶编码（节点编码）。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_config_settings__kingdee_app_id model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__app_id
@@ -502,7 +502,7 @@ msgstr "审核"
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__auto_audit_contacts
 msgid "Audit Contacts after Save"
-msgstr ""
+msgstr "保存后审核联系人"
 
 #. module: sn_wsd_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_form
@@ -510,7 +510,7 @@ msgid "Audit in Kingdee"
 msgstr "在金蝶审核"
 
 #. module: sn_wsd_kingdee
-#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__account_payment_term__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_department__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_employee__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_job__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_operation_template__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_production__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__purchase_order__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_bank__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_currency__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_partner__kingdee_supplier_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_partner__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sale_order__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_adjust__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_list__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_mixin__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_pay_condition__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_settle_type__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_sync_mixin__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_location__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_lot__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_picking__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__uom_uom__kingdee_sync_state__audited
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__account_payment_term__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_department__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_employee__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_job__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_operation_template__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_production__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__purchase_order__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_bank__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_currency__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_partner__kingdee_supplier_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_partner__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sale_order__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_adjust__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_list__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_mixin__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_pay_condition__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_settle_type__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_sync_mixin__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_location__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_lot__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_picking__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__uom_uom__kingdee_sync_state__audited model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_delivery_notice__kingdee_sync_state__audited
 msgid "Audited"
 msgstr "已审核"
 
@@ -734,7 +734,7 @@ msgid "Change the prices of a supplier"
 msgstr "调整供应商的价格"
 
 #. module: sn_wsd_kingdee
-#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_production_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_picking_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_purchase_order_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sale_order_form_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_production_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_picking_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_purchase_order_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sale_order_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_delivery_notice_form_kingdee
 msgid "Check Readiness"
 msgstr "检查推送条件"
 
@@ -761,7 +761,7 @@ msgstr "公司"
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__company_ids
 msgid "Companies whose calls go to this account. Mandatory: the catalogue of a company is its own, so an account that names no company could be used by the other one and write one data center into the other company."
-msgstr ""
+msgstr "调用走该账套的公司。必填：每家公司的物料目录是独立的，未绑定公司的账套可能被另一家公司使用，把一家公司的数据写进另一家的数据中心。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__company_id model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__company_id model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__company_id model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_log__company_id
@@ -1026,7 +1026,7 @@ msgstr "默认销售员"
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__default_supplier_group_id
 msgid "Default Supplier Group"
-msgstr ""
+msgstr "默认供应商分组"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__default_stocker_number
@@ -1046,7 +1046,7 @@ msgstr "默认值"
 #. module: sn_wsd_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_payment_term_form_kingdee
 msgid "Defaults to no Kingdee condition"
-msgstr ""
+msgstr "默认不关联金蝶收款条件"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__use_org_number
@@ -1121,7 +1121,7 @@ msgid "Description of the document (FDescription)."
 msgstr "单据描述（FDescription）。"
 
 #. module: sn_wsd_kingdee
-#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_production_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_picking_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_purchase_order_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sale_order_form_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_production_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_picking_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_purchase_order_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sale_order_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_delivery_notice_form_kingdee
 msgid "Diagnostics"
 msgstr "诊断"
 
@@ -1291,7 +1291,7 @@ msgid "Entry Note"
 msgstr "明细备注"
 
 #. module: sn_wsd_kingdee
-#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_log__error_message model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__account_payment_term__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_department__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_employee__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_job__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_operation_template__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_production__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__purchase_order__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_bank__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_currency__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_partner__kingdee_supplier_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_partner__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sale_order__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_adjust__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_list__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_mixin__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_pay_condition__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_settle_type__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_sync_log__state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_sync_mixin__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_location__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_lot__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_picking__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__uom_uom__kingdee_sync_state__error model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_sync_log_form
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_log__error_message model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__account_payment_term__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_department__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_employee__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_job__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_operation_template__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_production__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__purchase_order__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_bank__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_currency__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_partner__kingdee_supplier_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_partner__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sale_order__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_adjust__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_list__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_mixin__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_pay_condition__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_settle_type__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_sync_log__state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_sync_mixin__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_location__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_lot__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_picking__kingdee_sync_state__error model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__uom_uom__kingdee_sync_state__error model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_sync_log_form model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_delivery_notice__kingdee_sync_state__error
 msgid "Error"
 msgstr "错误"
 
@@ -1312,7 +1312,7 @@ msgid "Every difference is booked as an inventory adjustment in Odoo, using the 
 msgstr "每处差异都将在 Odoo 中生成盘点调整，以金蝶数量为准。是否继续？"
 
 #. module: sn_wsd_kingdee
-#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_production__kingdee_skip_push model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_order__kingdee_skip_push model:ir.model.fields,field_description:sn_wsd_kingdee.field_sale_order__kingdee_skip_push model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_skip_push model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_skip_push
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_production__kingdee_skip_push model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_order__kingdee_skip_push model:ir.model.fields,field_description:sn_wsd_kingdee.field_sale_order__kingdee_skip_push model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_skip_push model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_skip_push model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_delivery_notice__kingdee_skip_push
 msgid "Exclude from Kingdee Push"
 msgstr "不推送金蝶"
 
@@ -1372,7 +1372,7 @@ msgid "Failed automatic pushes since the last success. The delay before the sche
 msgstr "上次成功以来自动推送失败的次数。定时重试前的等待时间随该次数递增。"
 
 #. module: sn_wsd_kingdee
-#: model:ir.model.fields,help:sn_wsd_kingdee.field_mrp_production__kingdee_push_attempts model:ir.model.fields,help:sn_wsd_kingdee.field_purchase_order__kingdee_push_attempts model:ir.model.fields,help:sn_wsd_kingdee.field_sale_order__kingdee_push_attempts model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_push_attempts model:ir.model.fields,help:sn_wsd_kingdee.field_stock_picking__kingdee_push_attempts
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_mrp_production__kingdee_push_attempts model:ir.model.fields,help:sn_wsd_kingdee.field_purchase_order__kingdee_push_attempts model:ir.model.fields,help:sn_wsd_kingdee.field_sale_order__kingdee_push_attempts model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_push_attempts model:ir.model.fields,help:sn_wsd_kingdee.field_stock_picking__kingdee_push_attempts model:ir.model.fields,help:sn_wsd_kingdee.field_sn_delivery_notice__kingdee_push_attempts
 msgid "Failed pushes since the last success. The delay before the next attempt grows with it."
 msgstr "上次成功以来的失败次数，重试间隔随之递增。"
 
@@ -1384,7 +1384,7 @@ msgstr "特征"
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_map__picking_type_field
 msgid "Field of stock.warehouse holding the operation type of this kind, e.g. store_type_id for the storage transfer of a three step reception. The type is compared at runtime: several types share the incoming, outgoing and internal codes, so a code cannot tell them apart. Left empty for the retired MES requisitions, recognized on the sequence code of their operation type."
-msgstr ""
+msgstr "仓库上保存该单据类型作业类型的字段，如 store_type_id 表示三步收货中的上架作业。运行时按作业类型比较：多个作业类型共用 incoming、outgoing、internal 代码，仅凭代码无法区分。已停用的 MES 领料单留空，按作业类型的序列代码识别。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_product_product__kingdee_image_hash model:ir.model.fields,help:sn_wsd_kingdee.field_product_template__kingdee_image_hash
@@ -1449,7 +1449,7 @@ msgstr "冻结库存状态"
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__default_supplier_group_id
 msgid "Group a supplier created without one is filed under, so the supplier code rule can number it. Defaults to 99 (Other)."
-msgstr ""
+msgstr "新建供应商未指定分组时归入的分组，便于供应商编码规则取号。默认 99（其他）。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__has_message model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__has_message
@@ -1525,12 +1525,12 @@ msgstr "从金蝶导入 %(entity)s：新建 %(created)s 条，更新 %(updated)s
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/process_route.py:0
 msgid "Import operation prices from Kingdee: %(companies)s company(ies), %(routes)s route(s) with a price, %(matched)s matched, %(missing)s without a route, %(lines)s priced line(s); %(updated)s updated, %(unchanged)s unchanged."
-msgstr ""
+msgstr "从金蝶导入工序单价：%(companies)s 家公司、%(routes)s 条有单价的路线、匹配 %(matched)s 条、无路线 %(missing)s 条、计价行 %(lines)s 行；更新 %(updated)s 条、未变 %(unchanged)s 条。"
 
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/process_route.py:0
 msgid "Import process routes from Kingdee: %(read)s read, %(created)s created, %(updated)s updated, %(skipped)s skipped, %(failed)s failed; %(bindings)s material bindings and %(prices)s prices written, %(operations)s operations created."
-msgstr ""
+msgstr "从金蝶导入工艺路线：读取 %(read)s 条、新建 %(created)s 条、更新 %(updated)s 条、跳过 %(skipped)s 条、失败 %(failed)s 条；写入物料绑定 %(bindings)s 条、单价 %(prices)s 条，新建工序 %(operations)s 条。"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
@@ -1622,7 +1622,7 @@ msgstr "价目表的价格类型（FPriceType）。"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
-#: code:addons/sn_wsd_kingdee/models/kingdee_bill_map.py:0 code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0 code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0 code:addons/sn_wsd_kingdee/models/mes_operation_template.py:0 code:addons/sn_wsd_kingdee/models/mrp_bom.py:0 code:addons/sn_wsd_kingdee/models/mrp_workcenter.py:0 code:addons/sn_wsd_kingdee/models/process_route.py:0 code:addons/sn_wsd_kingdee/models/product_template.py:0 code:addons/sn_wsd_kingdee/models/purchase_price_adjust.py:0 code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0 code:addons/sn_wsd_kingdee/models/res_config_settings.py:0 code:addons/sn_wsd_kingdee/models/res_partner.py:0 code:addons/sn_wsd_kingdee/models/res_users.py:0 code:addons/sn_wsd_kingdee/wizard/kingdee_inventory_compare.py:0 model:ir.ui.menu,name:sn_wsd_kingdee.menu_sn_wsd_kingdee_root model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_production_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.product_template_form_view_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.res_config_settings_view_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_bank_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_currency_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_department_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_employee_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_job_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_bill_map_form model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_inventory_compare_form model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_location_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_lot_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_operation_template_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_route_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_partner_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_picking_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_picking_type_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_purchase_order_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sale_order_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_uom_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_users_form_kingdee
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_map.py:0 code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0 code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0 code:addons/sn_wsd_kingdee/models/mes_operation_template.py:0 code:addons/sn_wsd_kingdee/models/mrp_bom.py:0 code:addons/sn_wsd_kingdee/models/mrp_workcenter.py:0 code:addons/sn_wsd_kingdee/models/process_route.py:0 code:addons/sn_wsd_kingdee/models/product_template.py:0 code:addons/sn_wsd_kingdee/models/purchase_price_adjust.py:0 code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0 code:addons/sn_wsd_kingdee/models/res_config_settings.py:0 code:addons/sn_wsd_kingdee/models/res_partner.py:0 code:addons/sn_wsd_kingdee/models/res_users.py:0 code:addons/sn_wsd_kingdee/wizard/kingdee_inventory_compare.py:0 model:ir.ui.menu,name:sn_wsd_kingdee.menu_sn_wsd_kingdee_root model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_production_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.product_template_form_view_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.res_config_settings_view_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_bank_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_currency_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_department_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_employee_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_job_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_bill_map_form model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_inventory_compare_form model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_location_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_lot_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_operation_template_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_route_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_partner_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_picking_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_picking_type_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_purchase_order_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sale_order_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_uom_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_users_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_delivery_notice_form_kingdee
 msgid "Kingdee"
 msgstr "金蝶"
 
@@ -1792,7 +1792,7 @@ msgid "Kingdee Name"
 msgstr "金蝶名称"
 
 #. module: sn_wsd_kingdee
-#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_payment_term__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_hr_department__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_hr_employee__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_hr_employee_public__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_hr_job__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_operation_template__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_production__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_product__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_template__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_order__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_bank__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_currency__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_partner__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_users__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_sale_order__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_pay_condition__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_settle_type__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_mixin__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_location__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_lot__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_uom_uom__kingdee_number
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_payment_term__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_hr_department__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_hr_employee__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_hr_employee_public__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_hr_job__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_operation_template__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_production__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_product__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_template__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_order__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_bank__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_currency__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_partner__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_users__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_sale_order__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_pay_condition__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_settle_type__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_mixin__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_location__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_lot__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_uom_uom__kingdee_number model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_delivery_notice__kingdee_number
 msgid "Kingdee Number"
 msgstr "金蝶编码"
 
@@ -1867,7 +1867,7 @@ msgid "Kingdee Settlement Method"
 msgstr "金蝶结算方式"
 
 #. module: sn_wsd_kingdee
-#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_payment_term__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_hr_department__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_hr_employee__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_hr_employee_public__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_hr_job__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_operation_template__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_production__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_product__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_template__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_order__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_bank__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_currency__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_partner__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_users__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_sale_order__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_pay_condition__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_settle_type__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_mixin__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_location__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_lot__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_uom_uom__kingdee_sync_state
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_payment_term__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_hr_department__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_hr_employee__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_hr_employee_public__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_hr_job__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_operation_template__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_production__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_product__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_template__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_order__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_bank__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_currency__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_partner__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_users__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_sale_order__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_pay_condition__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_settle_type__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_mixin__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_location__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_lot__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_uom_uom__kingdee_sync_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_delivery_notice__kingdee_sync_state
 msgid "Kingdee Status"
 msgstr "金蝶状态"
 
@@ -2038,7 +2038,7 @@ msgstr "本账套要求的客户销售部门编号（BD_Department，对应 FSAL
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/res_partner.py:0
 msgid "Kingdee did not return the number of the contact created for %s."
-msgstr ""
+msgstr "金蝶未返回为 %s 创建的联系人编码。"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
@@ -2066,7 +2066,7 @@ msgstr "接收 Odoo 单号的金蝶字段，双录阶段据此逐单核对。对
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/kingdee_client.py:0
 msgid "Kingdee file upload failed: %(error)s"
-msgstr ""
+msgstr "金蝶文件上传失败：%(error)s"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
@@ -2082,7 +2082,7 @@ msgstr "该物料的金蝶存货类别编码（FCategoryID），如 CHLB05_SYS�
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/kingdee_client.py:0
 msgid "Kingdee login for the file service failed: %(error)s"
-msgstr ""
+msgstr "金蝶文件服务登录失败：%(error)s"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_product_product__kingdee_erp_cls_id model:ir.model.fields,help:sn_wsd_kingdee.field_product_template__kingdee_erp_cls_id
@@ -2097,12 +2097,12 @@ msgstr "金蝶业务对象的 formId，如 BD_MATERIAL。它与方向一起决�
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/kingdee_client.py:0
 msgid "Kingdee refused the file %(name)s: %(message)s"
-msgstr ""
+msgstr "金蝶拒绝了文件 %(name)s：%(message)s"
 
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/kingdee_client.py:0
 msgid "Kingdee refused the login of %(user)s for the file service: %(message)s"
-msgstr ""
+msgstr "金蝶拒绝了 %(user)s 的文件服务登录：%(message)s"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
@@ -2163,7 +2163,7 @@ msgstr "金蝶：物料对账（只读）"
 #. module: sn_wsd_kingdee
 #: model:ir.actions.server,name:sn_wsd_kingdee.action_server_kingdee_map_users
 msgid "Kingdee: Map Users"
-msgstr ""
+msgstr "金蝶：映射用户"
 
 #. module: sn_wsd_kingdee
 #: model:ir.actions.server,name:sn_wsd_kingdee.action_server_kingdee_mrp_production_push
@@ -2228,7 +2228,7 @@ msgstr "金蝶：重试失败单据"
 #. module: sn_wsd_kingdee
 #: model:ir.actions.server,name:sn_wsd_kingdee.ir_cron_kingdee_push_master_data_ir_actions_server
 msgid "Kingdee: retry failed master data"
-msgstr ""
+msgstr "金蝶：重试失败的基础资料"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__name
@@ -2266,7 +2266,7 @@ msgid "Line No."
 msgstr "序号"
 
 #. module: sn_wsd_kingdee
-#: model:ir.model.fields,help:sn_wsd_kingdee.field_mrp_production__kingdee_skip_push model:ir.model.fields,help:sn_wsd_kingdee.field_purchase_order__kingdee_skip_push model:ir.model.fields,help:sn_wsd_kingdee.field_sale_order__kingdee_skip_push model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_skip_push model:ir.model.fields,help:sn_wsd_kingdee.field_stock_picking__kingdee_skip_push
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_mrp_production__kingdee_skip_push model:ir.model.fields,help:sn_wsd_kingdee.field_purchase_order__kingdee_skip_push model:ir.model.fields,help:sn_wsd_kingdee.field_sale_order__kingdee_skip_push model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_skip_push model:ir.model.fields,help:sn_wsd_kingdee.field_stock_picking__kingdee_skip_push model:ir.model.fields,help:sn_wsd_kingdee.field_sn_delivery_notice__kingdee_skip_push
 msgid "Leave the document out of the automatic and the bulk push, e.g. a document that was entered in Kingdee by hand before the synchronization of its kind was switched on. Uncheck it to send this document deliberately."
 msgstr "将该单据排除在自动推送与批量推送之外，例如某类单据启用同步前已手工录入金蝶的单据。取消勾选即可单独推送该单据。"
 
@@ -2328,7 +2328,7 @@ msgstr "批次/序列号"
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__from_qty
 msgid "Lower bound of the quantity range the price applies to (FFROMQTY), taken from the vendor price."
-msgstr ""
+msgstr "价格适用数量段的下限（FFROMQTY），取自供应商价格。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_product_supplierinfo__sn_down_price
@@ -2338,17 +2338,17 @@ msgstr "该物料允许的最低价格（FDownPrice）。金蝶要求必填：�
 #. module: sn_wsd_kingdee
 #: model:ir.model,name:sn_wsd_kingdee.model_mes_route
 msgid "MES Manufacturing Route (DAG)"
-msgstr ""
+msgstr "MES 制造工艺路线（DAG）"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model,name:sn_wsd_kingdee.model_mes_route_node
 msgid "MES Route Process Node"
-msgstr ""
+msgstr "MES 工艺路线节点"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model,name:sn_wsd_kingdee.model_mes_operation_template
 msgid "MES Standard Operation Template"
-msgstr ""
+msgstr "MES 标准工序模板"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_push_daily_line__module__mrp model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_sync_target__module__mrp
@@ -2617,7 +2617,7 @@ msgid "Next Activity Type"
 msgstr "下一活动类型"
 
 #. module: sn_wsd_kingdee
-#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_production__kingdee_next_retry_at model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_order__kingdee_next_retry_at model:ir.model.fields,field_description:sn_wsd_kingdee.field_sale_order__kingdee_next_retry_at model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_next_retry_at model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_next_retry_at
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_production__kingdee_next_retry_at model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_order__kingdee_next_retry_at model:ir.model.fields,field_description:sn_wsd_kingdee.field_sale_order__kingdee_next_retry_at model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_next_retry_at model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_next_retry_at model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_delivery_notice__kingdee_next_retry_at
 msgid "Next Retry"
 msgstr "下次重试"
 
@@ -2639,7 +2639,93 @@ msgid "No push report yet"
 msgstr "尚无推送日报"
 
 #. module: sn_wsd_kingdee
-#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__account_payment_term__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_department__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_employee__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_job__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_operation_template__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_production__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__purchase_order__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_bank__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_currency__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_partner__kingdee_supplier_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_partner__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sale_order__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_adjust__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_list__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_mixin__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_pay_condition__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_settle_type__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_sync_mixin__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_location__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_lot__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_picking__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__uom_uom__kingdee_sync_state__not_synced
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_map__notice_bill_type_number
+msgid "Delivery Notice Bill Type"
+msgstr "发货通知单类型"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_map__notice_bill_type_number
+msgid "Bill type of the delivery notice a sales delivery is created from, e.g. FHTZD01_SYS for the standard one. The notice is pushed before the outbound, which names it as its source. Only the delivery uses this value."
+msgstr "销售出库单所依据的发货通知单的单据类型，标准为 FHTZD01_SYS。通知单先推送，出库单以它为源单；仅出库单使用该值。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_notice_number
+msgid "Notice Number"
+msgstr "通知单号"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_stock_picking__kingdee_notice_number
+msgid "Number of the delivery notice this delivery created in Kingdee before its outbound."
+msgstr "该出库单在金蝶先生成的发货通知单号。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_notice_state
+msgid "Notice Status"
+msgstr "通知单状态"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_notice_pushed_at
+msgid "Notice Pushed At"
+msgstr "通知单推送时间"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_notice_message
+msgid "Notice Message"
+msgstr "通知单消息"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_picking_form_kingdee
+msgid "Push Delivery Notice"
+msgstr "推送发货通知单"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__auto_push_delivery_notice
+msgid "Push Delivery Notices"
+msgstr "自动推送发货通知单"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__auto_push_delivery_notice
+msgid "Save, submit and audit a sales delivery notice when the sales staff sends it to the warehouse. The outbound the keeper then validates names the notice as its source; the notice is a document of its own in both systems."
+msgstr "销售发货通知单“发送给仓库”时自动保存、提交并审核到金蝶。仓库随后校验的出库单以该通知单为源单；两个系统里通知单都是独立单据。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "Submitted to Kingdee."
+msgstr "已提交金蝶。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "Delivery notice %s saved and audited in Kingdee."
+msgstr "发货通知单 %s 已保存并审核到金蝶。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "%s cannot be pushed: its customer carries no Kingdee number."
+msgstr "%s 无法推送：其客户没有金蝶编码。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "%s cannot be pushed: its customer carries no Kingdee salesman."
+msgstr "%s 无法推送：其客户没有金蝶销售员。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "%s has no number to identify its delivery notice."
+msgstr "%s 没有可用于标识发货通知单的编号。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "Kingdee refused the delivery notice of %(document)s: %(message)s"
+msgstr "金蝶拒绝了 %(document)s 的发货通知单：%(message)s"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__account_payment_term__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_department__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_employee__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_job__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_operation_template__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_production__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__purchase_order__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_bank__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_currency__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_partner__kingdee_supplier_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_partner__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sale_order__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_adjust__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_list__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_mixin__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_pay_condition__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_settle_type__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_sync_mixin__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_location__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_lot__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_picking__kingdee_notice_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_picking__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__uom_uom__kingdee_sync_state__not_synced model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_delivery_notice__kingdee_sync_state__not_synced
 msgid "Not Synchronized"
 msgstr "未同步"
 
@@ -2698,17 +2784,17 @@ msgstr "备注"
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_account_payment_term__kingdee_pay_condition_number
 msgid "Number (FNumber) of the Kingdee payment condition (BD_PaymentCondition) this term stands for as vendor payment terms. Kept apart from kingdee_number: the account numbers its receivable and its payment conditions independently (001 is 票后1个月 on one and 预付 on the other), so one field could not hold both."
-msgstr ""
+msgstr "该条款作为供应商付款条件对应的金蝶付款条件编码（BD_PaymentCondition 的 FNumber）。与 kingdee_number 分开保存：账套对收款条件和付款条件分别编号（001 在两边分别是“票后1个月”和“预付”），一个字段无法同时保存两者。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_account_payment_term__kingdee_number
 msgid "Number (FNumber) of the Kingdee receivable condition (BD_RecCondition) this term stands for as customer payment terms. Filled in by the Kingdee import, which claims a term by its number first and by its name second."
-msgstr ""
+msgstr "该条款作为客户收款条件对应的金蝶收款条件编码（BD_RecCondition 的 FNumber）。由金蝶导入填写：先按编码、再按名称认领条款。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_mrp_workcenter__kingdee_workcenter_number
 msgid "Number (FNumber) of the work center the account plans this work center under, e.g. WC000003. A route line pushed to the account needs one: it is reused from the account line when it exists, else taken from the first allowed work center of the node that carries it."
-msgstr ""
+msgstr "该工作中心在金蝶排产时对应的金蝶工作中心编码（FNumber），如 WC000003。推送路线行时需要：账套已有该行时沿用，否则取节点上第一个允许的工作中心。"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
@@ -2722,7 +2808,7 @@ msgid "Number (FNumber) of this partner in Kingdee BD_Supplier. The account numb
 msgstr "该伙伴在金蝶 BD_Supplier 中的编码（FNumber）。账套对客户与供应商分别编号，因此两者兼具的伙伴会同时保留两个编码。"
 
 #. module: sn_wsd_kingdee
-#: model:ir.model.fields,help:sn_wsd_kingdee.field_hr_department__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_hr_employee__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_hr_employee_public__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_hr_job__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_mes_operation_template__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_mes_route__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_mrp_bom__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_mrp_production__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_product_product__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_product_template__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_purchase_order__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_res_bank__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_res_currency__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_res_partner__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_res_users__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_sale_order__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_pay_condition__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_settle_type__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_mixin__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_stock_location__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_stock_lot__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_stock_picking__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_uom_uom__kingdee_number
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_hr_department__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_hr_employee__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_hr_employee_public__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_hr_job__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_mes_operation_template__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_mes_route__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_mrp_bom__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_mrp_production__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_product_product__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_product_template__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_purchase_order__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_res_bank__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_res_currency__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_res_partner__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_res_users__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_sale_order__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_pay_condition__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_settle_type__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_mixin__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_stock_location__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_stock_lot__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_stock_picking__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_uom_uom__kingdee_number model:ir.model.fields,help:sn_wsd_kingdee.field_sn_delivery_notice__kingdee_number
 msgid "Number (FNumber) of this record in Kingdee. While it is empty the model derives one from the Odoo data: the internal reference for a product, the reference for a partner."
 msgstr "该记录在金蝶的编码（FNumber）。留空时由模型从 Odoo 数据推导：产品取内部参考，客户取参考。"
 
@@ -2764,7 +2850,7 @@ msgstr "该分类对应的金蝶物料分组编码（FMaterialGroup），如 B.5
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_res_partner__kingdee_contact_number model:ir.model.fields,help:sn_wsd_kingdee.field_res_users__kingdee_contact_number
 msgid "Number of the contact (BD_CommonContact) this module created for the vendor's organization entry: the entry of the account requires a contact, so the company is filed as its own contact."
-msgstr ""
+msgstr "本模块为供应商组织信息分录创建的联系人编码（BD_CommonContact）：账套要求该分录必须填联系人，因此把公司本身作为联系人。"
 
 #. module: sn_wsd_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_inventory_compare_form
@@ -2872,7 +2958,7 @@ msgstr "工序"
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_mes_route__x_flow_text
 msgid "Operations of the route, in order, as the list shows them."
-msgstr ""
+msgstr "路线上的工序，按列表显示的顺序排列。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_target__sync_filter
@@ -3002,7 +3088,7 @@ msgstr "拣货类型"
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_mrp_bom_line__x_line_no
 msgid "Position of the component in the list, in the order the account returns it."
-msgstr ""
+msgstr "组件在列表中的位置，按账套返回的顺序。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__default_customer_prefix
@@ -3012,17 +3098,17 @@ msgstr "本账套新建客户编号使用的前缀，例如 09。"
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_res_partner__kingdee_customer_prefix model:ir.model.fields,help:sn_wsd_kingdee.field_res_users__kingdee_customer_prefix
 msgid "Prefix of the customer number, the way the account groups its customers: 09 for a customer counted on its own (09.59), 01.10 for the customers of one provincial company (01.10.05). It defaults to the prefix configured in Settings (Kingdee); a customer created with a prefix and no number takes the next two-digit serial of that prefix."
-msgstr ""
+msgstr "客户编码前缀，即账套对客户的编号分组：09 表示独立计数的一个客户（09.59），01.10 表示某省公司的客户（01.10.05）。默认取设置（金蝶）中配置的前缀；只填前缀不填编码的新客户取该前缀的下一个两位序号。"
 
 #. module: sn_wsd_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.res_config_settings_view_form_kingdee
 msgid "Prefix of the number given to a new customer: 09 counts a customer on its own (09.59), 01.10 counts the customers of one provincial company (01.10.05). Each partner can override it."
-msgstr ""
+msgstr "新客户编码的前缀：09 表示独立计数的一个客户（09.59），01.10 表示某省公司的客户（01.10.05）。每个伙伴可单独覆盖。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_res_config_settings__kingdee_customer_prefix
 msgid "Prefix of the number given to a new customer: 09 counts a customer on its own (09.59), 01.10 counts the customers of one provincial company (01.10.05). Each partner can override it. Defaults to 09 when empty."
-msgstr ""
+msgstr "新客户编码的前缀：09 表示独立计数的一个客户（09.59），01.10 表示某省公司的客户（01.10.05）。每个伙伴可单独覆盖。留空时默认 09。"
 
 #. module: sn_wsd_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_wsd_kingdee_sync_target_form model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_wsd_kingdee_sync_target_list
@@ -3048,12 +3134,12 @@ msgstr "预演 %(entity)s：预计新建 %(created)s 条，更新 %(updated)s �
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/process_route.py:0
 msgid "Preview operation prices: %(companies)s company(ies), %(routes)s route(s) with a price, %(matched)s matched, %(missing)s without a route, %(lines)s priced line(s); %(updated)s to update, %(unchanged)s unchanged."
-msgstr ""
+msgstr "预览工序单价：%(companies)s 家公司、%(routes)s 条有单价的路线、匹配 %(matched)s 条、无路线 %(missing)s 条、计价行 %(lines)s 行；待更新 %(updated)s 条、未变 %(unchanged)s 条。"
 
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/process_route.py:0
 msgid "Preview process routes: %(read)s read, %(created)s to create, %(updated)s to update, %(skipped)s skipped, %(failed)s failed; %(bindings)s material bindings and %(prices)s prices would be written."
-msgstr ""
+msgstr "预览工艺路线：读取 %(read)s 条、待新建 %(created)s 条、待更新 %(updated)s 条、跳过 %(skipped)s 条、失败 %(failed)s 条；将写入物料绑定 %(bindings)s 条、单价 %(prices)s 条。"
 
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/purchase_price_adjust.py:0
@@ -3162,7 +3248,7 @@ msgstr "调前不含税单价"
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__price_list_id
 msgid "Price list the price belongs to (FPriceListId), taken from the vendor price."
-msgstr ""
+msgstr "价格所属的价目表（FPriceListId），取自供应商价格。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__line_ids model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_adjust_form
@@ -3310,7 +3396,7 @@ msgid "Purchased"
 msgstr "外购"
 
 #. module: sn_wsd_kingdee
-#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_production__kingdee_push_attempts model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_order__kingdee_push_attempts model:ir.model.fields,field_description:sn_wsd_kingdee.field_sale_order__kingdee_push_attempts model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_push_attempts model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_push_attempts
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_production__kingdee_push_attempts model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_order__kingdee_push_attempts model:ir.model.fields,field_description:sn_wsd_kingdee.field_sale_order__kingdee_push_attempts model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_push_attempts model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_push_attempts model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_delivery_notice__kingdee_push_attempts
 msgid "Push Attempts"
 msgstr "推送次数"
 
@@ -3346,7 +3432,7 @@ msgid "Push the document as soon as it is done. Off: only a manual push or the s
 msgstr "单据完成后立即推送。关闭后仅手工推送或计划任务会发送。"
 
 #. module: sn_wsd_kingdee
-#: code:addons/sn_wsd_kingdee/models/purchase_price_adjust.py:0 model:ir.actions.server,name:sn_wsd_kingdee.action_server_kingdee_push_routes model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_production_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_picking_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_purchase_order_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sale_order_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_adjust_form model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_form
+#: code:addons/sn_wsd_kingdee/models/purchase_price_adjust.py:0 model:ir.actions.server,name:sn_wsd_kingdee.action_server_kingdee_push_routes model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_production_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_picking_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_purchase_order_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sale_order_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_adjust_form model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_form model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_delivery_notice_form_kingdee
 msgid "Push to Kingdee"
 msgstr "推送金蝶"
 
@@ -3406,17 +3492,17 @@ msgid "Pushed"
 msgstr "已推送"
 
 #. module: sn_wsd_kingdee
-#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_production__kingdee_pushed_amount model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_order__kingdee_pushed_amount model:ir.model.fields,field_description:sn_wsd_kingdee.field_sale_order__kingdee_pushed_amount model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_pushed_amount model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_pushed_amount
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_production__kingdee_pushed_amount model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_order__kingdee_pushed_amount model:ir.model.fields,field_description:sn_wsd_kingdee.field_sale_order__kingdee_pushed_amount model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_pushed_amount model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_pushed_amount model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_delivery_notice__kingdee_pushed_amount
 msgid "Pushed Amount"
 msgstr "推送金额"
 
 #. module: sn_wsd_kingdee
-#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_production__kingdee_pushed_at model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_order__kingdee_pushed_at model:ir.model.fields,field_description:sn_wsd_kingdee.field_sale_order__kingdee_pushed_at model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_pushed_at model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_pushed_at
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_production__kingdee_pushed_at model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_order__kingdee_pushed_at model:ir.model.fields,field_description:sn_wsd_kingdee.field_sale_order__kingdee_pushed_at model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_pushed_at model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_pushed_at model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_delivery_notice__kingdee_pushed_at
 msgid "Pushed At"
 msgstr "推送时间"
 
 #. module: sn_wsd_kingdee
-#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_production__kingdee_pushed_qty model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_order__kingdee_pushed_qty model:ir.model.fields,field_description:sn_wsd_kingdee.field_sale_order__kingdee_pushed_qty model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_pushed_qty model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_pushed_qty
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_production__kingdee_pushed_qty model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_order__kingdee_pushed_qty model:ir.model.fields,field_description:sn_wsd_kingdee.field_sale_order__kingdee_pushed_qty model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_pushed_qty model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_pushed_qty model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_delivery_notice__kingdee_pushed_qty
 msgid "Pushed Quantity"
 msgstr "推送数量"
 
@@ -3443,7 +3529,7 @@ msgid "Quantity Differs"
 msgstr "数量不符"
 
 #. module: sn_wsd_kingdee
-#: model:ir.model.fields,help:sn_wsd_kingdee.field_mrp_production__kingdee_pushed_qty model:ir.model.fields,help:sn_wsd_kingdee.field_purchase_order__kingdee_pushed_qty model:ir.model.fields,help:sn_wsd_kingdee.field_sale_order__kingdee_pushed_qty model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_pushed_qty model:ir.model.fields,help:sn_wsd_kingdee.field_stock_picking__kingdee_pushed_qty
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_mrp_production__kingdee_pushed_qty model:ir.model.fields,help:sn_wsd_kingdee.field_purchase_order__kingdee_pushed_qty model:ir.model.fields,help:sn_wsd_kingdee.field_sale_order__kingdee_pushed_qty model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_pushed_qty model:ir.model.fields,help:sn_wsd_kingdee.field_stock_picking__kingdee_pushed_qty model:ir.model.fields,help:sn_wsd_kingdee.field_sn_delivery_notice__kingdee_pushed_qty
 msgid "Quantity read back from Kingdee, compared with the Odoo one."
 msgstr "从金蝶回读的数量，用于与 Odoo 数量比对。"
 
@@ -3534,7 +3620,7 @@ msgstr "仍需推送到金蝶的该对象记录（从未保存或上次失败）
 #. module: sn_wsd_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_partner_form_kingdee
 msgid "Refresh Supplier"
-msgstr ""
+msgstr "刷新供应商"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
@@ -3671,7 +3757,7 @@ msgstr "保存参数"
 #. module: sn_wsd_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_partner_form_kingdee
 msgid "Save Supplier to Kingdee"
-msgstr ""
+msgstr "保存供应商到金蝶"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
@@ -3680,14 +3766,14 @@ msgid "Save to Kingdee"
 msgstr "保存到金蝶"
 
 #. module: sn_wsd_kingdee
-#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__account_payment_term__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_department__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_employee__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_job__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_operation_template__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_production__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__purchase_order__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_bank__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_currency__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_partner__kingdee_supplier_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_partner__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sale_order__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_adjust__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_list__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_mixin__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_pay_condition__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_settle_type__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_sync_mixin__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_location__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_lot__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_picking__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__uom_uom__kingdee_sync_state__saved
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__account_payment_term__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_department__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_employee__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_job__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_operation_template__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_production__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__purchase_order__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_bank__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_currency__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_partner__kingdee_supplier_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_partner__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sale_order__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_adjust__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_list__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_mixin__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_pay_condition__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_settle_type__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_sync_mixin__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_location__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_lot__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_picking__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__uom_uom__kingdee_sync_state__saved model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_delivery_notice__kingdee_sync_state__saved
 msgid "Saved"
 msgstr "已保存"
 
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/res_partner.py:0
 msgid "Saved and audited in Kingdee."
-msgstr ""
+msgstr "已保存并审核到金蝶。"
 
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/process_route.py:0
@@ -3697,7 +3783,7 @@ msgstr "已保存并提交到金蝶。"
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
 msgid "Saved in Kingdee."
-msgstr ""
+msgstr "已保存到金蝶。"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
@@ -3792,7 +3878,7 @@ msgstr "该供应商在金蝶的结算币别（BD_Supplier 的 FPayCurrencyId，
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_res_partner__kingdee_settle_type_id model:ir.model.fields,help:sn_wsd_kingdee.field_res_users__kingdee_settle_type_id
 msgid "Settlement method of the vendor (FBusinessInfo.FSettleTypeId). The list is the account's own (23 methods: 电汇, 银行承兑汇票…), mirrored by the synchronization console."
-msgstr ""
+msgstr "供应商的结算方式（FBusinessInfo.FSettleTypeId）。列表属于账套（23 种：电汇、银行承兑汇票……），由同步控制台镜像。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__code
@@ -3916,10 +4002,10 @@ msgstr "提交并审核"
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__auto_audit_contacts
 msgid "Submit and audit a customer or a vendor right after saving it, so the account can use it in its documents (a draft master record cannot be picked on an order). A record already audited keeps its state."
-msgstr ""
+msgstr "保存客户或供应商后立即提交并审核，账套才能在其单据中选用（草稿主数据无法在订单上选择）。已审核的记录保持原状态。"
 
 #. module: sn_wsd_kingdee
-#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__account_payment_term__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_department__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_employee__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_job__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_operation_template__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_production__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__purchase_order__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_bank__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_currency__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_partner__kingdee_supplier_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_partner__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sale_order__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_adjust__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_list__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_mixin__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_pay_condition__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_settle_type__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_sync_mixin__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_location__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_lot__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_picking__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__uom_uom__kingdee_sync_state__submitted
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__account_payment_term__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_department__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_employee__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__hr_job__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_operation_template__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_production__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__purchase_order__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_bank__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_currency__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_partner__kingdee_supplier_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_partner__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sale_order__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_adjust__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_list__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_mixin__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_pay_condition__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_settle_type__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_sync_mixin__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_location__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_lot__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_picking__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__uom_uom__kingdee_sync_state__submitted model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_delivery_notice__kingdee_sync_state__submitted
 msgid "Submitted"
 msgstr "已提交"
 
@@ -3957,7 +4043,7 @@ msgstr "供应商 %s 不在 Odoo 中：请先同步供应商，再同步其价�
 #. module: sn_wsd_kingdee
 #: model:ir.model,name:sn_wsd_kingdee.model_sn_supplier_code_seed
 msgid "Supplier Code Rule Seeder"
-msgstr ""
+msgstr "供应商编码规则初始化"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model,name:sn_wsd_kingdee.model_product_supplierinfo
@@ -3981,7 +4067,7 @@ msgid "Sync Logs"
 msgstr "同步日志"
 
 #. module: sn_wsd_kingdee
-#: model:ir.ui.menu,name:sn_wsd_kingdee.menu_sn_wsd_kingdee_sync model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_production_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.product_template_form_view_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_operation_template_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_route_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_partner_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_picking_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_purchase_order_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sale_order_form_kingdee
+#: model:ir.ui.menu,name:sn_wsd_kingdee.menu_sn_wsd_kingdee_sync model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_production_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.product_template_form_view_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_operation_template_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_route_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_partner_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_picking_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_purchase_order_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sale_order_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_delivery_notice_form_kingdee
 msgid "Synchronization"
 msgstr "同步"
 
@@ -4106,7 +4192,7 @@ msgstr ""
 #. module: sn_wsd_kingdee
 #: model:ir.model.constraint,message:sn_wsd_kingdee.constraint_account_payment_term_kingdee_number_unique
 msgid "The Kingdee condition number must be unique."
-msgstr ""
+msgstr "金蝶收款条件编码必须唯一。"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
@@ -4133,7 +4219,7 @@ msgstr "%s 的金蝶对象未配置。"
 #. module: sn_wsd_kingdee
 #: model:ir.model.constraint,message:sn_wsd_kingdee.constraint_account_payment_term_kingdee_pay_condition_unique
 msgid "The Kingdee pay condition number must be unique."
-msgstr ""
+msgstr "金蝶付款条件编码必须唯一。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.constraint,message:sn_wsd_kingdee.constraint_res_partner_kingdee_supplier_number_unique
@@ -4148,7 +4234,7 @@ msgstr "账套编码必须唯一。"
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/process_route.py:0
 msgid "The account holds %(count)s routes for material %(material)s: link one of them to the route before pushing."
-msgstr ""
+msgstr "账套中物料 %(material)s 有 %(count)s 条路线：推送前请先把其中一条关联到本路线。"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
@@ -4202,7 +4288,7 @@ msgstr "该 BOM 因在本系统被存档而在金蝶禁用。取消存档时只�
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/res_partner.py:0
 msgid "The contact '%(name)s' already carries the Kingdee number %(linked)s: importing %(number)s would have to overwrite it. Link the account number on the right contact first (ids: %(ids)s)."
-msgstr ""
+msgstr "联系人“%(name)s”已带有金蝶编码 %(linked)s：导入 %(number)s 会覆盖它。请先把账套编码关联到正确的联系人（ID：%(ids)s）。"
 
 #. module: sn_wsd_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_partner_form_kingdee
@@ -4212,7 +4298,7 @@ msgstr "该客户将在金蝶中被删除，是否继续？"
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/res_partner.py:0
 msgid "The customer prefix %(prefix)s is full: its %(count)s serials are taken. Number this customer under another prefix."
-msgstr ""
+msgstr "客户前缀 %(prefix)s 的 %(count)s 个序号已用完。请为该客户改用其他前缀编号。"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
@@ -4316,12 +4402,12 @@ msgstr "路线没有工序：金蝶不接受空路线。"
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/res_partner.py:0
 msgid "The settlement method %(method)s is not audited in Kingdee: the account clears a reference to it. Pick another one on the contact."
-msgstr ""
+msgstr "结算方式 %(method)s 在金蝶未审核：账套会清空对它的引用。请在联系人上另选一种。"
 
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/res_partner.py:0
 msgid "The supplier group %(group)s is full: its %(count)s serials are taken. File this supplier under a sub-group."
-msgstr ""
+msgstr "供应商分组 %(group)s 的 %(count)s 个序号已用完。请把该供应商归入下级分组。"
 
 #. module: sn_wsd_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.res_config_settings_view_form_kingdee
@@ -4351,7 +4437,7 @@ msgid "This account refuses a customer without a salesman (FSELLER) and a sales 
 msgstr "本账套要求客户必须有销售员（FSELLER）与销售部门（FSALDEPTID），而接口元数据未标注为必录。每个客户可覆盖这两个值。"
 
 #. module: sn_wsd_kingdee
-#: model:ir.model.fields,help:sn_wsd_kingdee.field_mrp_production__kingdee_verified_at model:ir.model.fields,help:sn_wsd_kingdee.field_purchase_order__kingdee_verified_at model:ir.model.fields,help:sn_wsd_kingdee.field_sale_order__kingdee_verified_at model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_verified_at model:ir.model.fields,help:sn_wsd_kingdee.field_stock_picking__kingdee_verified_at
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_mrp_production__kingdee_verified_at model:ir.model.fields,help:sn_wsd_kingdee.field_purchase_order__kingdee_verified_at model:ir.model.fields,help:sn_wsd_kingdee.field_sale_order__kingdee_verified_at model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_verified_at model:ir.model.fields,help:sn_wsd_kingdee.field_stock_picking__kingdee_verified_at model:ir.model.fields,help:sn_wsd_kingdee.field_sn_delivery_notice__kingdee_verified_at
 msgid "Time of the read-back that matched the document that was sent."
 msgstr "回读结果与已发送单据一致的时间。"
 
@@ -4409,7 +4495,7 @@ msgstr "调价前价目表持有的单价（FBeforePrice）。"
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_product_supplierinfo__sn_tax_price
 msgid "Unit price with its tax, as the account keeps it (FTaxPrice). It is the same figure as the price, because the taxes of this database are included in the price."
-msgstr ""
+msgstr "含税单价，按账套保存方式（FTaxPrice）。它与单价相同，因为本库的税额已包含在价格中。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_product_supplierinfo__sn_price_exclude_tax
@@ -4489,7 +4575,7 @@ msgid "Vendor prices of the list. They are the rows the purchase flow reads, so 
 msgstr "价目表的供应商价格。采购取价读取的就是这些行，因此价目表明细与供应商价格是同一条记录。"
 
 #. module: sn_wsd_kingdee
-#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_production__kingdee_verified_at model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_order__kingdee_verified_at model:ir.model.fields,field_description:sn_wsd_kingdee.field_sale_order__kingdee_verified_at model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_verified_at model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_verified_at
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_production__kingdee_verified_at model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_order__kingdee_verified_at model:ir.model.fields,field_description:sn_wsd_kingdee.field_sale_order__kingdee_verified_at model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_verified_at model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_verified_at model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_delivery_notice__kingdee_verified_at
 msgid "Verified At"
 msgstr "校验时间"
 
@@ -4547,12 +4633,12 @@ msgstr "新价格写入本库价目表的时间。"
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_pay_condition__active
 msgid "Whether the account holds the condition as audited. An unaudited condition is not offered and no payment term is created from it."
-msgstr ""
+msgstr "账套中该条件是否已审核。未审核的条件不会被提供，也不会据此创建付款条款。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_settle_type__active
 msgid "Whether the account holds the method as audited. A settlement method in another state (created, to re-audit) cannot be referenced by a supplier: the account clears it on save, so it is kept out of the list."
-msgstr ""
+msgstr "账套中该结算方式是否已审核。处于其他状态（创建、重新审核）的结算方式不能被供应商引用：账套保存时会清空它，因此不列入可选列表。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_account_payment_term__kingdee_forbidden model:ir.model.fields,help:sn_wsd_kingdee.field_hr_department__kingdee_forbidden model:ir.model.fields,help:sn_wsd_kingdee.field_hr_employee__kingdee_forbidden model:ir.model.fields,help:sn_wsd_kingdee.field_hr_employee_public__kingdee_forbidden model:ir.model.fields,help:sn_wsd_kingdee.field_hr_job__kingdee_forbidden model:ir.model.fields,help:sn_wsd_kingdee.field_mes_operation_template__kingdee_forbidden model:ir.model.fields,help:sn_wsd_kingdee.field_mes_route__kingdee_forbidden model:ir.model.fields,help:sn_wsd_kingdee.field_mrp_bom__kingdee_forbidden model:ir.model.fields,help:sn_wsd_kingdee.field_mrp_production__kingdee_forbidden model:ir.model.fields,help:sn_wsd_kingdee.field_product_product__kingdee_forbidden model:ir.model.fields,help:sn_wsd_kingdee.field_product_template__kingdee_forbidden model:ir.model.fields,help:sn_wsd_kingdee.field_purchase_order__kingdee_forbidden model:ir.model.fields,help:sn_wsd_kingdee.field_res_bank__kingdee_forbidden model:ir.model.fields,help:sn_wsd_kingdee.field_res_currency__kingdee_forbidden model:ir.model.fields,help:sn_wsd_kingdee.field_res_partner__kingdee_forbidden model:ir.model.fields,help:sn_wsd_kingdee.field_res_users__kingdee_forbidden model:ir.model.fields,help:sn_wsd_kingdee.field_sale_order__kingdee_forbidden model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust__kingdee_forbidden model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__kingdee_forbidden model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_forbidden model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_pay_condition__kingdee_forbidden model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_settle_type__kingdee_forbidden model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_mixin__kingdee_forbidden model:ir.model.fields,help:sn_wsd_kingdee.field_stock_location__kingdee_forbidden model:ir.model.fields,help:sn_wsd_kingdee.field_stock_lot__kingdee_forbidden model:ir.model.fields,help:sn_wsd_kingdee.field_stock_picking__kingdee_forbidden model:ir.model.fields,help:sn_wsd_kingdee.field_uom_uom__kingdee_forbidden
@@ -4612,7 +4698,7 @@ msgstr "工作中心"
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/mrp_workcenter.py:0
 msgid "Work centers: %(workcenters)s read, %(matched)s matched, %(updated)s number(s) written, %(failed)s company(ies) failed."
-msgstr ""
+msgstr "工作中心：读取 %(workcenters)s 条、匹配 %(matched)s 条、写入编码 %(updated)s 条、失败 %(failed)s 家公司。"
 
 #. module: sn_wsd_kingdee
 #: model:sn.wsd.kingdee.sync.target,name:sn_wsd_kingdee.sync_target_workshop_in
@@ -4643,7 +4729,7 @@ msgstr "路线上有工序在本库不存在"
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/process_route.py:0
 msgid "conflicting price for node %(node)s: %(price)s against %(previous)s"
-msgstr ""
+msgstr "节点 %(node)s 的单价冲突：%(price)s 与 %(previous)s 不一致"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
@@ -4671,7 +4757,7 @@ msgstr "在金蝶中已禁用"
 #. module: sn_wsd_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_partner_form_kingdee
 msgid "e.g. 09 or 01.10"
-msgstr ""
+msgstr "例如 09 或 01.10"
 
 #. module: sn_wsd_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_form
@@ -4691,7 +4777,7 @@ msgstr "例如：3 月钢材涨价"
 #. module: sn_wsd_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_picking_type_form_kingdee
 msgid "e.g. ZN0305,ZN0306"
-msgstr ""
+msgstr "例如 ZN0305,ZN0306"
 
 #. module: sn_wsd_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_account_form
@@ -4791,7 +4877,7 @@ msgstr "无推送记录"
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/process_route.py:0
 msgid "operation %(operation)s is not on the route"
-msgstr ""
+msgstr "工序 %(operation)s 不在该路线上"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
@@ -4832,7 +4918,7 @@ msgstr "供应商"
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/process_route.py:0
 msgid "the account saved %s without its material and the route was removed again"
-msgstr ""
+msgstr "账套保存 %s 时没有带上物料，路线已被再次删除"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
@@ -4849,12 +4935,12 @@ msgstr "凭据被拒绝，请检查 App ID、App Secret 与用户名（重试无
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/process_route.py:0
 msgid "the material %s is not in the account of this company"
-msgstr ""
+msgstr "物料 %s 不在本公司的账套中"
 
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/process_route.py:0
 msgid "the material is already bound to route %s"
-msgstr ""
+msgstr "该物料已绑定到路线 %s"
 
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/process_route.py:0
@@ -4912,12 +4998,12 @@ msgid "Cancel Action"
 msgstr "取消处理方式"
 
 #. module: sn_wsd_kingdee
-#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_purchase_order_form_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_purchase_order_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_delivery_notice_form_kingdee
 msgid "Cancel in Kingdee"
 msgstr "金蝶取消处理"
 
 #. module: sn_wsd_kingdee
-#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__purchase_order__kingdee_sync_state__cancelled model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_mixin__kingdee_sync_state__cancelled model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_sync_mixin__kingdee_sync_state__cancelled
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__purchase_order__kingdee_sync_state__cancelled model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_mixin__kingdee_sync_state__cancelled model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_sync_mixin__kingdee_sync_state__cancelled model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_delivery_notice__kingdee_sync_state__cancelled
 msgid "Cancelled"
 msgstr "已取消"
 
@@ -4999,3 +5085,24 @@ msgstr "已在金蝶作废。"
 #: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
 msgid "Closed in Kingdee: the account refuses to void or delete a document bound to an approval workflow (%(error)s)."
 msgstr "已在金蝶整单关闭：该单据已关联审批工作流，金蝶拒绝通过接口作废或删除（%(error)s）。"
+
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_map__model_name__sn_delivery_notice
+msgid "Delivery Notice"
+msgstr "发货通知单"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_map__kind__delivery_notice
+msgid "Delivery Notice · SAL_DELIVERYNOTICE"
+msgstr "发货通知单 · SAL_DELIVERYNOTICE"
+
+#. module: sn_wsd_kingdee
+#: model:sn.wsd.kingdee.bill.map,name:sn_wsd_kingdee.bill_map_delivery_notice
+msgid "Sales Delivery Notice"
+msgstr "销售发货通知单"
+
+#. module: sn_wsd_kingdee
+#: model:ir.actions.server,name:sn_wsd_kingdee.action_server_kingdee_delivery_notice_push
+msgid "Kingdee: Push Delivery Notices"
+msgstr "金蝶：推送发货通知单"

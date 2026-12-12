@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===== Spot check plans ===== -->
+    <record id="eam_check_plan_view_list" model="ir.ui.view">
+        <field name="name">eam.check.plan.list</field>
+        <field name="model">eam.check.plan</field>
+        <field name="arch" type="xml">
+            <list string="Spot Check Plans">
+                <field name="equipment_category_id"/>
+                <field name="template_id"/>
+                <field name="cycle_type"/>
+                <field name="custom_cycle_days" invisible="cycle_type != 'custom'"/>
+                <field name="start_date"/>
+                <field name="last_generation_date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="eam_check_plan_view_form" model="ir.ui.view">
+        <field name="name">eam.check.plan.form</field>
+        <field name="model">eam.check.plan</field>
+        <field name="arch" type="xml">
+            <form string="Spot Check Plan">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="equipment_category_id" options="{'no_create': True}"/>
+                            <field name="template_id" options="{'no_create': True}"/>
+                            <field name="cycle_type"/>
+                            <field name="custom_cycle_days" invisible="cycle_type != 'custom'"/>
+                        </group>
+                        <group>
+                            <field name="start_date"/>
+                            <field name="last_generation_date" readonly="1"/>
+                            <field name="active"/>
+                            <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="Notes"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="eam_check_plan_view_search" model="ir.ui.view">
+        <field name="name">eam.check.plan.search</field>
+        <field name="model">eam.check.plan</field>
+        <field name="arch" type="xml">
+            <search string="Spot Check Plans">
+                <field name="equipment_category_id"/>
+                <field name="template_id"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="eam_check_plan_action" model="ir.actions.act_window">
+        <field name="name">Spot Check Plans</field>
+        <field name="res_model">eam.check.plan</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ===== Calibration plans ===== -->
+    <record id="eam_cal_plan_view_list" model="ir.ui.view">
+        <field name="name">eam.cal.plan.list</field>
+        <field name="model">eam.cal.plan</field>
+        <field name="arch" type="xml">
+            <list string="Calibration Plans">
+                <field name="equipment_id"/>
+                <field name="is_certified"/>
+                <field name="cycle_months"/>
+                <field name="advance_days"/>
+                <field name="initial_cal_date"/>
+                <field name="last_task_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="eam_cal_plan_view_form" model="ir.ui.view">
+        <field name="name">eam.cal.plan.form</field>
+        <field name="model">eam.cal.plan</field>
+        <field name="arch" type="xml">
+            <form string="Calibration Plan">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="equipment_id" options="{'no_create': True}"/>
+                            <field name="is_certified"/>
+                            <field name="cycle_months"/>
+                        </group>
+                        <group>
+                            <field name="advance_days"/>
+                            <field name="initial_cal_date"/>
+                            <field name="active"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="Notes"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="eam_cal_plan_view_search" model="ir.ui.view">
+        <field name="name">eam.cal.plan.search</field>
+        <field name="model">eam.cal.plan</field>
+        <field name="arch" type="xml">
+            <search string="Calibration Plans">
+                <field name="equipment_id"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <filter string="Certified" name="filter_certified" domain="[('is_certified', '=', True)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="eam_cal_plan_action" model="ir.actions.act_window">
+        <field name="name">Calibration Plans</field>
+        <field name="res_model">eam.cal.plan</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ===== Calibration tasks ===== -->
+    <record id="eam_cal_task_view_list" model="ir.ui.view">
+        <field name="name">eam.cal.task.list</field>
+        <field name="model">eam.cal.task</field>
+        <field name="arch" type="xml">
+            <list string="Calibration Tasks" decoration-muted="state != 'pending'">
+                <field name="name"/>
+                <field name="equipment_id"/>
+                <field name="task_date"/>
+                <field name="due_date"/>
+                <field name="responsible_user_id"/>
+                <field name="state" widget="badge"
+                       decoration-warning="state == 'pending'"
+                       decoration-success="state == 'done'"
+                       decoration-muted="state == 'cancelled'"/>
+                <field name="cert_no" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="eam_cal_task_view_form" model="ir.ui.view">
+        <field name="name">eam.cal.task.form</field>
+        <field name="model">eam.cal.task</field>
+        <field name="arch" type="xml">
+            <form string="Calibration Task">
+                <header>
+                    <button name="action_register" type="object" string="Register Certificate"
+                            class="btn-primary" invisible="state != 'pending'"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state != 'pending'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="pending,done"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="equipment_id" options="{'no_create': True}"/>
+                            <field name="plan_id" options="{'no_create': True}"/>
+                            <field name="responsible_user_id"/>
+                        </group>
+                        <group>
+                            <field name="task_date"/>
+                            <field name="due_date"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Certificate" name="certificate">
+                        <group>
+                            <field name="cert_no"/>
+                            <field name="calibration_date"/>
+                        </group>
+                        <group>
+                            <field name="next_calibration_date"/>
+                            <field name="result"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="Notes"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="eam_cal_task_view_search" model="ir.ui.view">
+        <field name="name">eam.cal.task.search</field>
+        <field name="model">eam.cal.task</field>
+        <field name="arch" type="xml">
+            <search string="Calibration Tasks">
+                <field name="name"/>
+                <field name="equipment_id"/>
+                <field name="responsible_user_id"/>
+                <filter string="Pending" name="filter_pending" domain="[('state', '=', 'pending')]"/>
+                <filter string="Done" name="filter_done" domain="[('state', '=', 'done')]"/>
+                <group>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="eam_cal_task_action" model="ir.actions.act_window">
+        <field name="name">Calibration Tasks</field>
+        <field name="res_model">eam.cal.task</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ===== Plan generation logs ===== -->
+    <record id="eam_plan_generation_log_view_list" model="ir.ui.view">
+        <field name="name">eam.plan.generation.log.list</field>
+        <field name="model">eam.plan.generation.log</field>
+        <field name="arch" type="xml">
+            <list string="Plan Generation Logs" create="0" edit="0">
+                <field name="generation_date"/>
+                <field name="plan_kind"/>
+                <field name="plan_label"/>
+                <field name="trigger_time"/>
+                <field name="expected_count"/>
+                <field name="generated_count"/>
+                <field name="skipped_count"/>
+                <field name="failed_count"/>
+                <field name="run_status" widget="badge"
+                       decoration-success="run_status == 'success'"
+                       decoration-warning="run_status == 'partial'"
+                       decoration-danger="run_status == 'failed'"/>
+                <field name="execution_time"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="eam_plan_generation_log_view_search" model="ir.ui.view">
+        <field name="name">eam.plan.generation.log.search</field>
+        <field name="model">eam.plan.generation.log</field>
+        <field name="arch" type="xml">
+            <search string="Plan Generation Logs">
+                <field name="plan_label"/>
+                <filter string="Spot Check" name="filter_check" domain="[('plan_kind', '=', 'check')]"/>
+                <filter string="Calibration" name="filter_cal" domain="[('plan_kind', '=', 'cal')]"/>
+                <filter string="Preventive Maintenance" name="filter_pm" domain="[('plan_kind', '=', 'pm')]"/>
+                <group>
+                    <filter string="Plan Kind" name="group_kind" context="{'group_by': 'plan_kind'}"/>
+                    <filter string="Generation Date" name="group_date" context="{'group_by': 'generation_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="eam_plan_generation_log_action" model="ir.actions.act_window">
+        <field name="name">Plan Generation Logs</field>
+        <field name="res_model">eam.plan.generation.log</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- ===== Plan settings ===== -->
+    <record id="eam_plan_config_view_form" model="ir.ui.view">
+        <field name="name">eam.plan.config.form</field>
+        <field name="model">eam.plan.config</field>
+        <field name="arch" type="xml">
+            <form string="EAM Plan Settings">
+                <group>
+                    <field name="check_trigger_time" placeholder="08:00"/>
+                    <field name="cal_trigger_time" placeholder="08:00"/>
+                </group>
+                <footer>
+                    <button name="action_save" type="object" string="Save" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="eam_plan_config_action" model="ir.actions.act_window">
+        <field name="name">Plan Settings</field>
+        <field name="res_model">eam.plan.config</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

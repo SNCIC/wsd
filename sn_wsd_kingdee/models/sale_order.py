@@ -60,6 +60,10 @@ class SaleOrder(models.Model):
             or self.date_order
         return date
 
+    def _kingdee_note_trace(self):
+        """The account note is the summary only: never the integration trace."""
+        return False
+
     def _kingdee_salesman_number(self):
         """BD_Saler number of the salesman of the order.
 
@@ -113,7 +117,12 @@ class SaleOrder(models.Model):
         self._kd_put(header, "FCustId", self._kd_ref(
             self._kd_partner_number(self.partner_id, "customer")))
         self._kd_put(header, "FSalerId", self._kd_ref(self._kingdee_salesman_number()))
-        self._kd_put(header, "FNote", self._kd_note_text())
+        # The note of the account is the summary the sales staff typed on the
+        # order (摘要, sn_summary): it is what a reader of the account expects.
+        # An order without a summary leaves the note empty - the Kingdee number
+        # already is the Odoo number, so the trace is not repeated there.
+        summary = (getattr(self, "sn_summary", "") or "").strip()
+        self._kd_put(header, "FNote", summary)
         header["FSaleOrderFinance"] = {
             "FSettleCurrId": self._kd_ref(self._kd_currency_number(self.currency_id)),
         }
@@ -144,7 +153,6 @@ class SaleOrder(models.Model):
                 entry["FTaxPrice"] = tax_price
             entry["FAmount"] = line.price_subtotal
             entry["FAllAmount"] = line.price_total
-            entry["FEntryNote"] = self._kd_note_text()
             entries.append(entry)
         self._kd_put(header, "FSaleOrderEntry", entries)
         return header

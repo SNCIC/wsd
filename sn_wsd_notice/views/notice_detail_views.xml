@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Detail reports of the notices (Sales > Orders).
+
+         A notice carries its lines, but the sales staff reads them as a whole
+         next to the order details: one line per material, with the information
+         of the notice printed once per notice. The lists below follow the
+         order detail report (see sn_wsd_sale.sale_detail_views): the notice
+         header is carried by related fields on the line models, the merged
+         cells list of sn_wsd_list hides the repeated cells, and clicking a
+         line opens the notice the line is maintained on. -->
+    <record id="view_sn_delivery_notice_detail_list" model="ir.ui.view">
+        <field name="name">sn.delivery.notice.line.detail.list</field>
+        <field name="model">sn.delivery.notice.line</field>
+        <field name="arch" type="xml">
+            <list string="Delivery Notice Details" create="false" delete="false"
+                  js_class="sn_wsd_merged_cells_list"
+                  action="action_open_notice" type="object"
+                  default_order="notice_name desc, picking_name, sequence, id">
+                <field name="notice_id" string="Notice No."/>
+                <field name="notice_name" column_invisible="1"/>
+                <field name="notice_date"/>
+                <field name="partner_id"/>
+                <field name="sale_order_id" optional="show"/>
+                <field name="keeper_user_id" widget="many2one_avatar_user"
+                       optional="hide"/>
+                <field name="notice_state" widget="badge"
+                       decoration-success="notice_state == 'validated'"
+                       decoration-info="notice_state in ('draft', 'confirmed')"
+                       decoration-danger="notice_state == 'cancel'"/>
+                <field name="picking_name" string="Delivery No."/>
+                <field name="product_code"/>
+                <field name="product_name"/>
+                <field name="material_specification"/>
+                <field name="product_uom_id" groups="uom.group_uom"
+                       options="{'no_open': True}"/>
+                <field name="product_uom_qty" string="Ordered"/>
+                <field name="quantity" string="Deliver Now" sum="Total"/>
+                <field name="done_quantity" string="Delivered" sum="Total"/>
+                <field name="price_unit" optional="show"/>
+                <field name="price_total" sum="Total" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="note"/>
+                <field name="sale_line_id" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company"
+                       optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_sn_delivery_notice_detail_search" model="ir.ui.view">
+        <field name="name">sn.delivery.notice.line.detail.search</field>
+        <field name="model">sn.delivery.notice.line</field>
+        <field name="arch" type="xml">
+            <search string="Delivery Notice Details">
+                <field name="notice_id"/>
+                <field name="partner_id" operator="child_of"/>
+                <field name="sale_order_id"/>
+                <field name="product_id"/>
+                <field name="product_code"/>
+                <field name="product_name"/>
+                <field name="material_specification"/>
+                <field name="picking_name" string="Delivery No."/>
+                <field name="keeper_user_id"/>
+                <field name="notice_date"/>
+                <separator/>
+                <filter name="to_send" string="To Send"
+                        domain="[('notice_state', '=', 'draft')]"/>
+                <filter name="to_validate" string="To Validate"
+                        domain="[('notice_state', '=', 'confirmed')]"/>
+                <filter name="validated" string="Validated"
+                        domain="[('notice_state', '=', 'validated')]"/>
+                <filter name="cancelled" string="Cancelled"
+                        domain="[('notice_state', '=', 'cancel')]"/>
+                <separator/>
+                <filter name="my_notices" string="My Notices"
+                        domain="[('keeper_user_id', '=', uid)]"/>
+                <group>
+                    <filter name="group_notice" string="Notice No."
+                            context="{'group_by': 'notice_id'}"/>
+                    <filter name="group_customer" string="Customer"
+                            context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_sale_order" string="Sale Order"
+                            context="{'group_by': 'sale_order_id'}"/>
+                    <filter name="group_product" string="Material"
+                            context="{'group_by': 'product_id'}"/>
+                    <filter name="group_keeper" string="Warehouse Keeper"
+                            context="{'group_by': 'keeper_user_id'}"/>
+                    <filter name="group_date" string="Delivery Date"
+                            context="{'group_by': 'notice_date:day'}"/>
+                    <filter name="group_state" string="Status"
+                            context="{'group_by': 'notice_state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_sn_delivery_notice_detail" model="ir.actions.act_window">
+        <field name="name">Delivery Notice Details</field>
+        <field name="res_model">sn.delivery.notice.line</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_sn_delivery_notice_detail_list"/>
+        <field name="search_view_id"
+               ref="view_sn_delivery_notice_detail_search"/>
+        <!-- The notice header information is printed once per notice: the
+             merged cells list compares the lines on the notice of the list
+             below. -->
+        <field name="context">{'create': False,
+            'sn_merged_cells_key': 'notice_id',
+            'sn_merged_cells_fields': ['notice_id', 'notice_date',
+                'partner_id', 'sale_order_id', 'keeper_user_id',
+                'notice_state']}</field>
+    </record>
+
+    <record id="view_sn_transfer_notice_detail_list" model="ir.ui.view">
+        <field name="name">sn.transfer.notice.line.detail.list</field>
+        <field name="model">sn.transfer.notice.line</field>
+        <field name="arch" type="xml">
+            <list string="Transfer Notice Details" create="false" delete="false"
+                  js_class="sn_wsd_merged_cells_list"
+                  action="action_open_notice" type="object"
+                  default_order="notice_name desc, picking_name, sequence, id">
+                <field name="notice_id" string="Notice No."/>
+                <field name="notice_name" column_invisible="1"/>
+                <field name="notice_date"/>
+                <field name="source_location_id"/>
+                <field name="destination_location_id"/>
+                <field name="sale_order_id" optional="show"/>
+                <field name="keeper_user_id" widget="many2one_avatar_user"
+                       optional="hide"/>
+                <field name="notice_state" widget="badge"
+                       decoration-success="notice_state == 'validated'"
+                       decoration-info="notice_state in ('draft', 'confirmed')"
+                       decoration-danger="notice_state == 'cancel'"/>
+                <field name="picking_name" string="Transfer No."/>
+                <field name="product_code"/>
+                <field name="product_name"/>
+                <field name="material_specification"/>
+                <field name="product_uom_id" groups="uom.group_uom"
+                       options="{'no_open': True}"/>
+                <field name="quantity" sum="Total"/>
+                <field name="done_quantity" string="Transferred" sum="Total"/>
+                <field name="note"/>
+                <field name="sale_line_id" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company"
+                       optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_sn_transfer_notice_detail_search" model="ir.ui.view">
+        <field name="name">sn.transfer.notice.line.detail.search</field>
+        <field name="model">sn.transfer.notice.line</field>
+        <field name="arch" type="xml">
+            <search string="Transfer Notice Details">
+                <field name="notice_id"/>
+                <field name="sale_order_id"/>
+                <field name="product_id"/>
+                <field name="product_code"/>
+                <field name="product_name"/>
+                <field name="material_specification"/>
+                <field name="picking_name" string="Transfer No."/>
+                <field name="keeper_user_id"/>
+                <field name="notice_date"/>
+                <separator/>
+                <filter name="to_send" string="To Send"
+                        domain="[('notice_state', '=', 'draft')]"/>
+                <filter name="to_validate" string="To Validate"
+                        domain="[('notice_state', '=', 'confirmed')]"/>
+                <filter name="validated" string="Validated"
+                        domain="[('notice_state', '=', 'validated')]"/>
+                <filter name="cancelled" string="Cancelled"
+                        domain="[('notice_state', '=', 'cancel')]"/>
+                <separator/>
+                <filter name="my_notices" string="My Notices"
+                        domain="[('keeper_user_id', '=', uid)]"/>
+                <group>
+                    <filter name="group_notice" string="Notice No."
+                            context="{'group_by': 'notice_id'}"/>
+                    <filter name="group_source" string="From Location"
+                            context="{'group_by': 'source_location_id'}"/>
+                    <filter name="group_destination" string="To Location"
+                            context="{'group_by': 'destination_location_id'}"/>
+                    <filter name="group_sale_order" string="Sale Order"
+                            context="{'group_by': 'sale_order_id'}"/>
+                    <filter name="group_product" string="Material"
+                            context="{'group_by': 'product_id'}"/>
+                    <filter name="group_keeper" string="Warehouse Keeper"
+                            context="{'group_by': 'keeper_user_id'}"/>
+                    <filter name="group_date" string="Transfer Date"
+                            context="{'group_by': 'notice_date:day'}"/>
+                    <filter name="group_state" string="Status"
+                            context="{'group_by': 'notice_state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_sn_transfer_notice_detail" model="ir.actions.act_window">
+        <field name="name">Transfer Notice Details</field>
+        <field name="res_model">sn.transfer.notice.line</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_sn_transfer_notice_detail_list"/>
+        <field name="search_view_id"
+               ref="view_sn_transfer_notice_detail_search"/>
+        <field name="context">{'create': False,
+            'sn_merged_cells_key': 'notice_id',
+            'sn_merged_cells_fields': ['notice_id', 'notice_date',
+                'source_location_id', 'destination_location_id',
+                'keeper_user_id', 'notice_state']}</field>
+    </record>
+
+    <!-- Each detail list is listed right after the menu of its notices, so
+         the two document lists and their details read as one block. -->
+    <menuitem id="menu_sn_delivery_notice_detail_sale"
+              name="Delivery Notice Details"
+              parent="sale.sale_order_menu"
+              action="action_sn_delivery_notice_detail"
+              groups="sales_team.group_sale_salesman"
+              sequence="27"/>
+    <menuitem id="menu_sn_transfer_notice_detail_sale"
+              name="Transfer Notice Details"
+              parent="sale.sale_order_menu"
+              action="action_sn_transfer_notice_detail"
+              groups="sales_team.group_sale_salesman"
+              sequence="29"/>
+</odoo>

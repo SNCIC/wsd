@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="eam_location_view_list" model="ir.ui.view">
+        <field name="name">eam.location.list</field>
+        <field name="model">eam.location</field>
+        <field name="arch" type="xml">
+            <list string="Equipment Locations">
+                <field name="complete_name"/>
+                <field name="code"/>
+                <field name="kind"/>
+                <field name="equipment_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="eam_location_view_form" model="ir.ui.view">
+        <field name="name">eam.location.form</field>
+        <field name="model">eam.location</field>
+        <field name="arch" type="xml">
+            <form string="Equipment Location">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_equipment" type="object"
+                                class="oe_stat_button" icon="fa-cogs">
+                            <field name="equipment_count" widget="statinfo" string="Equipment"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="parent_id"/>
+                        </group>
+                        <group>
+                            <field name="kind"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <field name="child_ids">
+                        <list>
+                            <field name="complete_name"/>
+                            <field name="kind"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="eam_location_view_search" model="ir.ui.view">
+        <field name="name">eam.location.search</field>
+        <field name="model">eam.location</field>
+        <field name="arch" type="xml">
+            <search string="Equipment Locations">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="parent_id"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter string="Location Kind" name="group_kind" context="{'group_by': 'kind'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="eam_location_action" model="ir.actions.act_window">
+        <field name="name">Equipment Locations</field>
+        <field name="res_model">eam.location</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="sampling_standard_gb2828" model="sn.wsd.iqc.sampling.standard">
+        <field name="name">GB/T 2828.1 Sampling Matrix</field>
+        <field name="code">GB2828</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

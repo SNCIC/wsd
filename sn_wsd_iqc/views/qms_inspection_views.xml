@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="qms_inspection_view_form_sn_iqc" model="ir.ui.view">
+        <field name="name">qms.inspection.form.inherit.sn.wsd.iqc</field>
+        <field name="model">qms.inspection</field>
+        <field name="inherit_id" ref="mes_qms.qms_inspection_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_set_all_pass" type="object" string="Set All Pass"
+                        invisible="stage != 'iqc' or state in ('done', 'cancelled')"/>
+                <button name="action_generate_all_values" type="object" string="Generate Test Data"
+                        invisible="stage != 'iqc' or state in ('done', 'cancelled')"/>
+                <button name="action_mark_concession" type="object" string="Concession"
+                        invisible="stage != 'iqc' or state == 'cancelled'"/>
+                <button name="action_reset_open" type="object" string="Reset"
+                        invisible="stage != 'iqc' or state != 'done'"/>
+                <button name="%(action_report_sn_iqc_record_preview)d" type="action"
+                        string="Preview Inspection Record"
+                        invisible="stage != 'iqc'"/>
+                <button name="%(action_report_sn_iqc_record)d" type="action"
+                        string="Inspection Record"
+                        invisible="stage != 'iqc'"/>
+            </xpath>
+            <xpath expr="//notebook" position="before">
+                <group string="Incoming Inspection" invisible="stage != 'iqc'">
+                    <group>
+                        <field name="sn_iqc_sampling_method"/>
+                        <field name="sn_iqc_lot_qty"/>
+                        <field name="sn_iqc_sampling_standard_id"/>
+                        <field name="sn_iqc_inspection_basis"/>
+                        <field name="sn_iqc_sample_size_code"/>
+                    </group>
+                    <group>
+                        <field name="sn_iqc_reviewer_id"/>
+                        <field name="sn_iqc_manufacturer"/>
+                        <field name="sn_iqc_pass_qty"/>
+                        <field name="sn_iqc_pass_rate"/>
+                        <field name="sn_iqc_report_file" filename="sn_iqc_report_filename"/>
+                        <field name="sn_iqc_report_filename" invisible="1"/>
+                    </group>
+                </group>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']/list/field[@name='name']" position="after">
+                <field name="sn_iqc_sample_record_mode" optional="show"/>
+                <field name="sn_iqc_inspect_qty" optional="show"/>
+                <field name="sn_iqc_checked_qty" optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']/list/field[@name='lower_limit']" position="after">
+                <field name="sn_iqc_nominal_value" optional="hide"/>
+                <field name="sn_iqc_decimal_places" optional="hide"/>
+                <field name="sn_iqc_expected_value" optional="hide"/>
+                <field name="sn_iqc_instruction" optional="hide"/>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']/list/field[@name='note']" position="after">
+                <button name="action_open_measure_wizard" type="object" string="Measure"
+                        icon="fa-flask"
+                        invisible="inspection_id.stage != 'iqc' or inspection_id.state == 'done'"/>
+            </xpath>
+            <xpath expr="//notebook/page[@name='targets']" position="after">
+                <page string="Samples" name="sn_iqc_samples"
+                      invisible="stage != 'iqc'">
+                    <field name="sn_iqc_sample_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="name"/>
+                            <field name="lot_id"/>
+                            <field name="qty"/>
+                            <field name="result" widget="badge"
+                                   decoration-success="result == 'pass'"
+                                   decoration-danger="result == 'fail'"/>
+                            <field name="defect_code_id" invisible="result != 'fail'"/>
+                            <field name="note"/>
+                        </list>
+                    </field>
+                    <group>
+                        <group>
+                            <field name="sn_iqc_sample_checked_qty"/>
+                            <field name="sn_iqc_sample_defect_qty"/>
+                        </group>
+                    </group>
+                </page>
+                <page string="Sample Measurements" name="sn_iqc_values"
+                      invisible="stage != 'iqc'">
+                    <field name="sn_iqc_sample_value_ids">
+                        <list editable="bottom">
+                            <field name="line_id"/>
+                            <field name="sample_id"/>
+                            <field name="sequence" optional="hide"/>
+                            <field name="measured_value"/>
+                            <field name="text_value" optional="hide"/>
+                            <field name="selection_value" optional="hide"/>
+                            <field name="pass_fail_val" optional="hide"/>
+                            <field name="result" widget="badge"
+                                   decoration-success="result == 'pass'"
+                                   decoration-danger="result == 'fail'"/>
+                            <field name="note"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

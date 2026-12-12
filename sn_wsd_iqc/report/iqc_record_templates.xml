@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_sn_iqc_record">
+        <t t-call="web.html_container">
+            <meta charset="utf-8"/>
+            <t t-foreach="docs" t-as="o">
+                <t t-call="sn_wsd_iqc.report_sn_iqc_record_document"/>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_sn_iqc_record_document">
+        <t t-set="company" t-value="o.company_id"/>
+        <t t-set="lot" t-value="o.lot_id"/>
+        <t t-set="supplier" t-value="o.picking_id.partner_id"/>
+        <t t-set="metrics" t-value="o._sn_iqc_get_report_metrics()"/>
+        <t t-set="result_labels" t-value="o._sn_iqc_get_result_labels()"/>
+        <div class="article" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id">
+            <div class="page o_sn_iqc_record"
+                 style="font-family: SimSun, serif; color: #111; font-size: 11px;">
+                <style>
+                    .o_sn_iqc_record, .o_sn_iqc_record table, .o_sn_iqc_record td,
+                    .o_sn_iqc_record th, .o_sn_iqc_record span, .o_sn_iqc_record b {
+                        font-family: SimSun, serif;
+                    }
+                    .o_sn_iqc_record table { width: 100%; border-collapse: collapse; }
+                    .o_sn_iqc_record { page-break-inside: avoid; }
+                    body.o_in_iframe .o_sn_iqc_record {
+                        width: 190mm;
+                        margin: 0 auto;
+                        background: #fff;
+                    }
+                    .o_sn_iqc_record table.items tr { page-break-inside: avoid; }
+                    .o_sn_iqc_record td, .o_sn_iqc_record th {
+                        padding: 3px 4px;
+                        vertical-align: middle;
+                    }
+                    .o_sn_iqc_record .marks,
+                    .o_sn_iqc_record table.summary td.conclusion {
+                        text-align: left;
+                    }
+                    .o_sn_iqc_record table.info td,
+                    .o_sn_iqc_record table.info th,
+                    .o_sn_iqc_record table.items td,
+                    .o_sn_iqc_record table.items th,
+                    .o_sn_iqc_record table.summary td,
+                    .o_sn_iqc_record table.summary th,
+                    .o_sn_iqc_record table.test-data td,
+                    .o_sn_iqc_record table.test-data th {
+                        border: 1px solid #111;
+                        text-align: center;
+                    }
+                    .o_sn_iqc_record table.head,
+                    .o_sn_iqc_record table.head thead,
+                    .o_sn_iqc_record table.head tbody,
+                    .o_sn_iqc_record table.head tr,
+                    .o_sn_iqc_record table.head td,
+                    .o_sn_iqc_record table.head th,
+                    .o_sn_iqc_record table.meta,
+                    .o_sn_iqc_record table.meta thead,
+                    .o_sn_iqc_record table.meta tbody,
+                    .o_sn_iqc_record table.meta tr,
+                    .o_sn_iqc_record table.meta td,
+                    .o_sn_iqc_record table.meta th {
+                        border: 0 none !important;
+                    }
+                    .o_sn_iqc_record .title {
+                        text-align: center;
+                        font-size: 21px;
+                        font-weight: 700;
+                        margin: 0 0 4px;
+                    }
+                    .o_sn_iqc_record .logo { height: 12mm; width: auto; max-width: 100%; }
+                    .o_sn_iqc_record .label { white-space: nowrap; }
+                    .o_sn_iqc_record .center { text-align: center; }
+                    .o_sn_iqc_record .test-data td {
+                        text-align: center;
+                        padding: 2px 3px;
+                    }
+                    .o_sn_iqc_record .fail { color: #b00; }
+                    .o_sn_iqc_record .marks span { margin-right: 3px; }
+                </style>
+                <style t-out="o._sn_iqc_get_report_styles()"/>
+
+                <table class="plain head">
+                    <tr>
+                        <td style="width: 30%;">
+                            <img t-if="company.logo"
+                                 t-att-src="image_data_uri(company.logo)"
+                                 class="logo" alt="Logo"/>
+                        </td>
+                        <td class="center">
+                            <div class="title">Inspection Record of Purchased (Outsourced) Parts</div>
+                        </td>
+                        <td class="head-block" style="width: 30%;"/>
+                    </tr>
+                </table>
+                <table class="plain meta">
+                    <tr>
+                        <td>No.: <span t-field="o.code"/></td>
+                        <td class="center meta-block">
+                            Inspection Date:
+                            <span t-if="o.inspected_at" t-field="o.inspected_at"
+                                  t-options='{"widget": "datetime"}'/>
+                        </td>
+                    </tr>
+                </table>
+
+                <table class="info">
+                    <tr>
+                        <td class="label" style="width: 12%;">Part Name</td>
+                        <td style="width: 16%;"><span t-field="o.product_id.name"/></td>
+                        <td class="label" style="width: 12%;">Part Model</td>
+                        <td style="width: 32%;"><span t-field="o.material_specification"/></td>
+                        <td class="label" style="width: 12%;">Batch Qty</td>
+                        <td class="center info-block" style="width: 16%;">
+                            <span t-out="o.sn_iqc_lot_qty or o.total_qty"/>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">Production Batch No.</td>
+                        <td><span t-out="o._sn_iqc_get_supplier_batch_no()"/></td>
+                        <td class="label center">Manufacturer Name
+                            <div>(Supplier Name)</div>
+                        </td>
+                        <td class="center">
+                            <div t-foreach="o._sn_iqc_get_manufacturer_supplier_lines()"
+                                 t-as="maker_line" t-esc="maker_line"/>
+                        </td>
+                        <td class="label">Inspection Qty</td>
+                        <td class="center info-block"><span t-field="o.sample_qty"/></td>
+                    </tr>
+                    <tr>
+                        <td class="label">Inspection Batch No.</td>
+                        <td><span t-field="lot.name"/></td>
+                        <td class="label">Inspection Basis</td>
+                        <td><span t-out="o.sn_iqc_inspection_basis or ''"/></td>
+                        <td class="label">Qualified Qty</td>
+                        <td class="center info-block"><span t-field="o.sn_iqc_pass_qty"/></td>
+                    </tr>
+                    <tr>
+                        <td class="label">Inspection Mode</td>
+                        <td>
+                            <t t-if="o.sn_iqc_sampling_method == 'full'">Full Inspection</t>
+                            <t t-else="">Sampling Inspection</t>
+                        </td>
+                        <td colspan="2" class="center">
+                            <span t-out="o._sn_iqc_get_sampling_notice()"/>
+                        </td>
+                        <td class="label">Qualified Rate</td>
+                        <td class="center info-block">
+                            <span t-out="'%.2f' % (o.sn_iqc_pass_rate or 0.0)"/>%
+                        </td>
+                    </tr>
+                </table>
+
+                <table class="items">
+                    <thead>
+                        <tr>
+                            <th style="width: 7%;">Item No.</th>
+                            <th style="width: 14%;">Items Inspected</th>
+                            <th style="width: 22%;">Requirement</th>
+                            <th>Test Data</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="o.line_ids" t-as="line">
+                            <td t-att-class="'center numeric-item-block' if line.input_type == 'numeric' else 'center plain-item-block'">
+                                <t t-out="line_index + 1"/>
+                            </td>
+                            <td class="center"><span t-field="line.name"/></td>
+                            <td>
+                                <span t-out="line._sn_iqc_get_report_requirement()"/>
+                            </td>
+                            <td>
+                                <t t-if="line.input_type == 'numeric'">
+                                    <table class="test-data"
+                                           t-attf-style="font-size: #{metrics['font_size']}px;">
+                                        <tr t-foreach="line._sn_iqc_get_report_test_data_rows()"
+                                            t-as="row">
+                                            <td t-foreach="row" t-as="cell"
+                                                t-att-class="cell[1]">
+                                                <t t-out="cell[0]"/>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </t>
+                                <t t-else="">
+                                    <div class="marks">
+                                        <t t-foreach="line._sn_iqc_get_report_mark_cells()"
+                                           t-as="mark">
+                                            <span t-if="mark == 'pass'">&#10003;</span>
+                                            <span t-elif="mark == 'fail'" class="fail">&#10007;</span>
+                                            <span t-else="">&#9633;</span>
+                                        </t>
+                                    </div>
+                                </t>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <table class="summary">
+                    <tr>
+                        <td class="label" style="width: 14%;">Defect Description</td>
+                        <td class="description" colspan="5">
+                            <span t-field="o.note"/>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">Conclusion</td>
+                        <td class="conclusion" colspan="5">
+                            <span>
+                                <t t-if="o.result == 'pass'">&#9745;</t>
+                                <t t-else="">&#9744;</t>
+                            </span>
+                            <span t-out="result_labels.get('pass')"/>
+                            <span style="margin-left: 46px;">
+                                <t t-if="o.result in ('fail', 'concession')">&#9745;</t>
+                                <t t-else="">&#9744;</t>
+                            </span>
+                            <span t-out="result_labels.get('fail')"/>
+                            <span style="margin-left: 46px;">
+                                <t t-if="o.result == 'fail'">&#9745;</t>
+                                <t t-else="">&#9744;</t>
+                            </span>
+                            <span t-out="result_labels.get('fail')"/>
+                            <span style="margin-left: 46px;">
+                                <t t-if="o.result == 'concession'">&#9745;</t>
+                                <t t-else="">&#9744;</t>
+                            </span>
+                            <span t-out="result_labels.get('concession')"/>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label">Inspector</td>
+                        <td colspan="2"><span t-field="o.inspector_id.name"/></td>
+                        <td class="label" style="width: 14%;">Reviewer</td>
+                        <td class="inspector" colspan="2">
+                            <span t-field="o.sn_iqc_reviewer_id.name"/>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </template>
+
+    <template id="report_sn_iqc_inspection_request">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="sn_wsd_iqc.report_sn_iqc_inspection_request_document"/>
+                <div t-if="not o_last" style="page-break-after: always;"/>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_sn_iqc_inspection_request_document">
+        <t t-set="company" t-value="o.company_id"/>
+        <t t-set="lines" t-value="o._qms_get_inspection_request_lines()"/>
+        <t t-set="waived" t-value="o._qms_is_inspection_request_waived(lines)"/>
+        <div class="article" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id">
+            <div class="page o_sn_iqc_request"
+                 style="font-family: SimSun, serif; color: #111; font-size: 11px;">
+                <style>
+                    .o_sn_iqc_request, .o_sn_iqc_request table,
+                    .o_sn_iqc_request td, .o_sn_iqc_request th,
+                    .o_sn_iqc_request span, .o_sn_iqc_request b {
+                        font-family: SimSun, serif;
+                    }
+                    .o_sn_iqc_request table { width: 100%; border-collapse: collapse; }
+                    .o_sn_iqc_request table.items th,
+                    .o_sn_iqc_request table.items td {
+                        border: 1pt solid #111;
+                        padding: 2px 3px;
+                    }
+                    .o_sn_iqc_request table.title,
+                    .o_sn_iqc_request table.title tr,
+                    .o_sn_iqc_request table.title td,
+                    .o_sn_iqc_request table.meta,
+                    .o_sn_iqc_request table.meta tr,
+                    .o_sn_iqc_request table.meta td,
+                    .o_sn_iqc_request table.signatures,
+                    .o_sn_iqc_request table.signatures tr,
+                    .o_sn_iqc_request table.signatures td {
+                        border: 0 none !important;
+                    }
+                    .o_sn_iqc_request .sheet-title {
+                        text-align: center;
+                        font-size: 22px;
+                        font-weight: 700;
+                        letter-spacing: 2px;
+                        padding-top: 1mm;
+                        margin: 0 0 1mm;
+                    }
+                    .o_sn_iqc_request .company-name {
+                        font-size: 14px;
+                        letter-spacing: 1px;
+                    }
+                    .o_sn_iqc_request table.meta td {
+                        height: 6mm;
+                        padding: 0 2px;
+                        font-size: 11px;
+                    }
+                    .o_sn_iqc_request table.meta { margin-top: 2mm; }
+                    .o_sn_iqc_request .center { text-align: center; }
+                    .o_sn_iqc_request table.items th {
+                        font-weight: 700;
+                        text-align: center;
+                    }
+                    .o_sn_iqc_request table.items { margin-top: 2mm; }
+                    .o_sn_iqc_request table.signatures {
+                        margin-top: 6mm;
+                    }
+                    .o_sn_iqc_request table.signatures td {
+                        height: 10mm;
+                        padding: 2px 6px;
+                        font-size: 12px;
+                        vertical-align: bottom;
+                    }
+                    .o_sn_iqc_request .waived-mark {
+                        border: 1pt solid #000;
+                        padding: 0 4px;
+                        font-size: 11px;
+                        font-weight: 700;
+                    }
+                </style>
+
+                <table class="plain title">
+                    <tr>
+                        <td class="sheet-title">
+                            <span class="company-name" t-field="company.name"/>
+                            <div style="display: inline;">Incoming Inspection Request</div>
+                        </td>
+                    </tr>
+                </table>
+
+                <table class="plain meta">
+                    <tr>
+                        <td style="width: 34%;">
+                            <span class="label">Supplier:</span>
+                            <span t-out="o.partner_id.name or ''"/>
+                        </td>
+                        <td style="width: 33%;">
+                            <span class="label">Document No.:</span>
+                            <b t-field="o.name"/>
+                        </td>
+                        <td style="width: 33%;">
+                            <span class="label">Source Document / PO:</span>
+                            <span t-out="o.origin or ''"/>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <span class="label">Scheduled Date:</span>
+                            <span t-if="o.scheduled_date" t-field="o.scheduled_date"
+                                  t-options='{"widget": "date", "format": "yyyy-MM-dd"}'/>
+                            <span t-else="">&#8212;</span>
+                        </td>
+                        <td>
+                            <span class="label">Completion Date:</span>
+                            <span t-if="o.date_done" t-field="o.date_done"
+                                  t-options='{"widget": "date", "format": "yyyy-MM-dd"}'/>
+                            <span t-else="">&#8212;</span>
+                        </td>
+                        <td>
+                            <span class="label">IQC Status:</span>
+                            <span t-field="o.qms_iqc_state"/>
+                        </td>
+                    </tr>
+                </table>
+
+                <table class="items">
+                    <thead>
+                        <tr>
+                            <th style="width: 4%;">No.</th>
+                            <th style="width: 11%;">Material Code</th>
+                            <th style="width: 11%;">Specification</th>
+                            <th style="width: 18%;">Material Name</th>
+                            <th style="width: 6%;">Weight</th>
+                            <th style="width: 8%;">Qty</th>
+                            <th style="width: 5%;">Unit</th>
+                            <th style="width: 12%;">Batch</th>
+                            <th style="width: 10%;">Warehouse</th>
+                            <th style="width: 7%;">PO</th>
+                            <th style="width: 8%;">Inspection</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="lines" t-as="row">
+                            <td class="center"><t t-out="row['sequence']"/></td>
+                            <td><t t-out="row['product_code']"/></td>
+                            <td><t t-out="row['product_spec']"/></td>
+                            <td><t t-out="row['product_name']"/></td>
+                            <td class="center"><t t-out="row['weight']"/></td>
+                            <td class="center"><t t-out="row['quantity']"/></td>
+                            <td class="center"><t t-out="row['uom']"/></td>
+                            <td class="center"><t t-out="row['lot_name']"/></td>
+                            <td class="center"><t t-out="row['warehouse']"/></td>
+                            <td class="center"><t t-out="row['origin']"/></td>
+                            <td class="center">
+                                <span t-if="row['waived']" class="waived-mark">&#10003; Waived</span>
+                                <span t-else="">To Inspect</span>
+                            </td>
+                        </tr>
+                        <tr t-foreach="[0] * (5 - len(lines))" t-as="blank_row">
+                            <td class="center">&#160;</td>
+                            <td/><td/><td/><td/><td/><td/><td/><td/><td/><td/>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <table class="plain signatures">
+                    <tr>
+                        <td style="width: 24%;">Warehouse Keeper:</td>
+                        <td style="width: 22%;">QC Inspector:</td>
+                        <td class="center" style="width: 12%;">
+                            <span t-if="waived" class="waived-mark">WAIVED</span>
+                        </td>
+                        <td style="width: 21%;">
+                            <span class="label">Prepared by:</span>
+                            <span t-out="o.create_uid.name or ''"/>
+                        </td>
+                        <td style="width: 21%;">
+                            <span class="label">Reviewed by:</span>
+                            <span t-out="o.sn_iqc_request_reviewer_id.name or ''"/>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </template>
+</odoo>

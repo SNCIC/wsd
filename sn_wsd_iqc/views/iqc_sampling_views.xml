@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sn_iqc_sampling_standard_view_list" model="ir.ui.view">
+        <field name="name">sn.wsd.iqc.sampling.standard.list</field>
+        <field name="model">sn.wsd.iqc.sampling.standard</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="not active">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="active"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="sn_iqc_sampling_standard_view_form" model="ir.ui.view">
+        <field name="name">sn.wsd.iqc.sampling.standard.form</field>
+        <field name="model">sn.wsd.iqc.sampling.standard</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_generate_gb2828_matrix" type="object"
+                            string="Generate GB/T 2828.1 Matrix"/>
+                    <button name="action_align_gb2828_matrix" type="object"
+                            string="Align Matrix with GB/T 2828.1"
+                            confirm="This overwrites every cell that differs from the GB/T 2828.1 master table. Continue?"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="lot_ranges" string="Lot Ranges">
+                            <field name="lot_range_ids">
+                                <list editable="bottom">
+                                    <field name="inspection_level"/>
+                                    <field name="lot_qty_min"/>
+                                    <field name="lot_qty_max"/>
+                                    <field name="sample_size_code"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="plans" string="Sampling Plans">
+                            <field name="plan_ids">
+                                <list editable="bottom">
+                                    <field name="switching_mode"/>
+                                    <field name="sample_size_code"/>
+                                    <field name="sample_size"/>
+                                    <field name="aql_value"/>
+                                    <field name="accept_qty"/>
+                                    <field name="reject_qty"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="notes" string="Notes">
+                            <field name="note" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="sn_iqc_sampling_standard_view_search" model="ir.ui.view">
+        <field name="name">sn.wsd.iqc.sampling.standard.search</field>
+        <field name="model">sn.wsd.iqc.sampling.standard</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code"/>
+                <field name="name"/>
+                <filter name="active" string="Active" domain="[('active', '=', True)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="sn_iqc_sampling_lot_range_view_list" model="ir.ui.view">
+        <field name="name">sn.wsd.iqc.sampling.lot.range.list</field>
+        <field name="model">sn.wsd.iqc.sampling.lot.range</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="inspection_level"/>
+                <field name="lot_qty_min"/>
+                <field name="lot_qty_max"/>
+                <field name="sample_size_code"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="sn_iqc_sampling_plan_view_list" model="ir.ui.view">
+        <field name="name">sn.wsd.iqc.sampling.plan.list</field>
+        <field name="model">sn.wsd.iqc.sampling.plan</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="switching_mode"/>
+                <field name="sample_size_code"/>
+                <field name="sample_size"/>
+                <field name="aql_value"/>
+                <field name="accept_qty"/>
+                <field name="reject_qty"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_sn_iqc_sampling_standard" model="ir.actions.act_window">
+        <field name="name">IQC Sampling Standards</field>
+        <field name="res_model">sn.wsd.iqc.sampling.standard</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="sn_iqc_sampling_standard_view_search"/>
+        <field name="context">{'search_default_active': 1}</field>
+    </record>
+
+    <record id="action_sn_iqc_sampling_matrix" model="ir.actions.server">
+        <field name="name">AQL Sampling Matrix</field>
+        <field name="model_id" ref="model_sn_wsd_iqc_sampling_standard"/>
+        <field name="state">code</field>
+        <field name="code">action = env['sn.wsd.iqc.sampling.standard'].action_open_sampling_matrix()</field>
+    </record>
+
+    <record id="action_sn_iqc_inspection" model="ir.actions.act_window">
+        <field name="name">IQC Inspections</field>
+        <field name="res_model">qms.inspection</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('stage', '=', 'iqc')]</field>
+        <field name="context">{'default_stage': 'iqc'}</field>
+    </record>
+
+    <record id="action_sn_iqc_item_group" model="ir.actions.act_window">
+        <field name="name">IQC Item Groups</field>
+        <field name="res_model">sn.wsd.iqc.item.group</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="sn_iqc_item_group_view_list" model="ir.ui.view">
+        <field name="name">sn.wsd.iqc.item.group.list</field>
+        <field name="model">sn.wsd.iqc.item.group</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="active"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="sn_iqc_item_group_view_form" model="ir.ui.view">
+        <field name="name">sn.wsd.iqc.item.group.form</field>
+        <field name="model">sn.wsd.iqc.item.group</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Check Items" name="items">
+                            <field name="item_ids">
+                                <list>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="input_type"/>
+                                    <field name="defect_level"/>
+                                    <field name="lower_limit"/>
+                                    <field name="upper_limit"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

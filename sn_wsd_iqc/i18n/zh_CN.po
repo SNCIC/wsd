@@ -1,0 +1,1152 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* sn_wsd_iqc
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-12-12 00:00+0800\n"
+"Last-Translator: SNCIC\n"
+"Language-Team: Chinese (Simplified)\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: sn_wsd_iqc
+#. odoo-javascript
+#: model:ir.actions.server,name:sn_wsd_iqc.action_sn_iqc_sampling_matrix
+#: model:ir.ui.menu,name:sn_wsd_iqc.menu_sn_iqc_sampling_matrix
+#: code:addons/sn_wsd_iqc/static/src/sampling_matrix/sampling_matrix.js:0
+msgid "AQL Sampling Matrix"
+msgstr "AQL 抽样矩阵"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_spec__sn_iqc_accept_qty
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sampling_plan__accept_qty
+msgid "Accept Qty"
+msgstr "接收数 Ac"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.sn_iqc_sampling_standard_view_form
+msgid "Align Matrix with GB/T 2828.1"
+msgstr "按 GB/T 2828.1 对齐矩阵"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sample__lot_id
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_measure_wizard__lot_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Batch"
+msgstr "批号"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Batch Qty"
+msgstr "批量"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection_line__sn_iqc_checked_qty
+msgid "Checked Qty"
+msgstr "已检数"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection__sn_iqc_sample_checked_qty
+msgid "Checked Samples"
+msgstr "已检样本"
+
+#. module: sn_wsd_iqc
+msgid "Completion Date"
+msgstr "完成日期"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__qms_inspection__result__concession
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.qms_inspection_view_form_sn_iqc
+msgid "Concession"
+msgstr "让步接收"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Conclusion"
+msgstr "结论"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection_line__sn_iqc_decimal_places
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_spec_item__sn_iqc_decimal_places
+msgid "Decimal Places"
+msgstr "小数位"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Defect Description"
+msgstr "不良描述"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection__sn_iqc_sample_defect_qty
+msgid "Defect Samples"
+msgstr "不良样本"
+
+#. module: sn_wsd_iqc
+msgid "Document No."
+msgstr "单据编号"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection_line__sn_iqc_expected_value
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_spec_item__sn_iqc_expected_value
+msgid "Expected Value"
+msgstr "预期值"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.sn_iqc_sampling_standard_view_form
+msgid "Generate GB/T 2828.1 Matrix"
+msgstr "生成 GB/T 2828.1 矩阵"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.qms_inspection_view_form_sn_iqc
+msgid "Generate Test Data"
+msgstr "生成检验数据"
+
+#. module: sn_wsd_iqc
+#: model:ir.actions.act_window,name:sn_wsd_iqc.action_sn_iqc_inspection
+#: model:ir.ui.menu,name:sn_wsd_iqc.menu_sn_iqc_inspection
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.view_stock_picking_form_sn_iqc
+msgid "IQC Inspections"
+msgstr "来料检验单"
+
+#. module: sn_wsd_iqc
+#: model:ir.actions.act_window,name:sn_wsd_iqc.action_sn_iqc_item_group
+#: model:ir.ui.menu,name:sn_wsd_iqc.menu_sn_iqc_item_group
+msgid "IQC Item Groups"
+msgstr "来料检验项目组"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_spec__sn_iqc_product_tmpl_ids
+msgid "IQC Products"
+msgstr "来料检验产品"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_spec__sn_iqc_product_categ_ids
+msgid "IQC Product Categories"
+msgstr "来料检验产品类别"
+
+#. module: sn_wsd_iqc
+#: model:ir.actions.act_window,name:sn_wsd_iqc.action_sn_iqc_sampling_standard
+#: model:ir.ui.menu,name:sn_wsd_iqc.menu_sn_iqc_sampling_standard
+msgid "IQC Sampling Standards"
+msgstr "来料检验抽样标准"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_spec__sn_iqc_state
+msgid "IQC Status"
+msgstr "来料检验状态"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.qms_inspection_view_form_sn_iqc
+msgid "Incoming Inspection"
+msgstr "来料检验"
+
+#. module: sn_wsd_iqc
+#. odoo-python
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+#: model:ir.actions.report,name:sn_wsd_iqc.action_report_sn_iqc_inspection_request
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
+msgid "Incoming Inspection Request"
+msgstr "来料检验申请单"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.qms_spec_view_form_sn_iqc
+msgid "Incoming Scope & Sampling"
+msgstr "来料范围与抽样"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection__sn_iqc_inspection_basis
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_spec__sn_iqc_inspection_basis
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Inspection Basis"
+msgstr "检验依据"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Inspection Batch No."
+msgstr "检验批号"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sample_value__line_id
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_measure_wizard__line_id
+msgid "Inspection Item"
+msgstr "检验项目"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_spec__sn_iqc_item_group_ids
+msgid "Inspection Item Groups"
+msgstr "检验项目组"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection_line__sn_iqc_instruction
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_spec_item__sn_iqc_instruction
+msgid "Inspection Method / Standard"
+msgstr "检验方法/标准"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Inspection Mode"
+msgstr "检验方式"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Inspection Qty"
+msgstr "检验数量"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.qms_inspection_view_form_sn_iqc
+msgid "Inspection Record"
+msgstr "来料检验记录"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Inspection Record of Purchased (Outsourced) Parts"
+msgstr "外购（外协）件检验记录"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection__sn_iqc_report_file
+msgid "Inspection Report"
+msgstr "检验报告"
+
+#. module: sn_wsd_iqc
+msgid "Inspection Spec (IQC)"
+msgstr "来料检验规范"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Inspector"
+msgstr "检验员"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Item No."
+msgstr "序号"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Items Inspected"
+msgstr "检验项目"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection__sn_iqc_lot_qty
+msgid "Lot Quantity"
+msgstr "批量"
+
+#. module: sn_wsd_iqc
+#. odoo-javascript
+#: code:addons/sn_wsd_iqc/static/src/sampling_matrix/sampling_matrix.xml:0
+msgid "Lot Range Code Matrix"
+msgstr "批量范围代码矩阵"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sampling_standard__lot_range_ids
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.sn_iqc_sampling_standard_view_form
+msgid "Lot Ranges"
+msgstr "批量范围"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection__sn_iqc_manufacturer
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_res_partner__manufacturer
+msgid "Manufacturer"
+msgstr "制造商"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Manufacturer Name"
+msgstr "制造商名称"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Material Code"
+msgstr "物料编码"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Material Name"
+msgstr "物料名称"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.qms_inspection_view_form_sn_iqc
+msgid "Measure"
+msgstr "测量"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sample_value__measured_value
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_measure_wizard_line__measured_value
+msgid "Measured Value"
+msgstr "实测值"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection_line__sn_iqc_nominal_value
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_spec_item__sn_iqc_nominal_value
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_measure_wizard__nominal_value
+msgid "Nominal Value"
+msgstr "标准值"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__qms_inspection_line__sn_iqc_sample_record_mode__per_lot
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__qms_spec_item__sn_iqc_sample_record_mode__per_lot
+msgid "One Value per Lot"
+msgstr "每批一个值"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__qms_inspection_line__sn_iqc_sample_record_mode__per_sample
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__qms_spec_item__sn_iqc_sample_record_mode__per_sample
+msgid "One Value per Sample"
+msgstr "每样本一个值"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Part Model"
+msgstr "规格型号"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Part Name"
+msgstr "零件名称"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sample_value__pass_fail_val
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_measure_wizard_line__pass_fail_val
+msgid "Pass / Fail"
+msgstr "合格/不合格"
+
+#. module: sn_wsd_iqc
+#. odoo-python
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
+msgid "Prepared by: %s"
+msgstr "制单：%s"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.qms_inspection_view_form_sn_iqc
+msgid "Preview Inspection Record"
+msgstr "预览检验记录"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.view_stock_picking_form_sn_iqc
+msgid "Print Inspection Request"
+msgstr "打印来料检验申请单"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Production Batch No."
+msgstr "生产批号"
+
+#. module: sn_wsd_iqc
+#. odoo-python
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
+msgid "QC Inspector:"
+msgstr "质检签字："
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection__sn_iqc_pass_qty
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Qualified Qty"
+msgstr "合格数"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection__sn_iqc_pass_rate
+msgid "Qualified Rate (%)"
+msgstr "合格率（%）"
+
+#. module: sn_wsd_iqc
+msgid "Qty Received"
+msgstr "收货数量"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection_line__sn_iqc_inspect_qty
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_stock_move__sn_iqc_inspect_qty
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_stock_move_line__sn_iqc_inspect_qty
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_measure_wizard__inspect_qty
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.qms_inspection_view_form_sn_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.view_stock_picking_form_sn_iqc
+msgid "Qty to Inspect"
+msgstr "应检数"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_spec__sn_iqc_reject_qty
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sampling_plan__reject_qty
+msgid "Reject Qty"
+msgstr "拒收数 Re"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Requirement"
+msgstr "要求"
+
+#. module: sn_wsd_iqc
+#. odoo-python
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
+msgid "Reviewed by: %s"
+msgstr "审核：%s"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection__sn_iqc_reviewer_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Reviewer"
+msgstr "审核人"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sample__name
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sample_value__sample_id
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_measure_wizard_line__sample_id
+msgid "Sample"
+msgstr "样本"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection__sn_iqc_sample_value_ids
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection_line__sn_iqc_sample_value_ids
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.qms_inspection_view_form_sn_iqc
+msgid "Sample Measurements"
+msgstr "样本测量值"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection_line__sn_iqc_sample_record_mode
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_spec_item__sn_iqc_sample_record_mode
+msgid "Sample Record Mode"
+msgstr "样本记录方式"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection__sn_iqc_sample_selection_method
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_spec__sn_iqc_sample_selection_method
+msgid "Sample Selection"
+msgstr "抽样方式"
+
+#. module: sn_wsd_iqc
+#. odoo-javascript
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_spec__sn_iqc_sample_size
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sampling_plan__sample_size
+#: code:addons/sn_wsd_iqc/static/src/sampling_matrix/sampling_matrix.xml:0
+msgid "Sample Size"
+msgstr "样本量"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection__sn_iqc_sample_size_code
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sampling_lot_range__sample_size_code
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sampling_plan__sample_size_code
+msgid "Sample Size Code"
+msgstr "样本量代码"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection__sn_iqc_sample_ids
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.qms_inspection_view_form_sn_iqc
+msgid "Samples"
+msgstr "样本"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection__sn_iqc_sampling_standard_id
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_spec__sn_iqc_sampling_standard_id
+msgid "Sampling Matrix"
+msgstr "抽样矩阵"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection__sn_iqc_sampling_method
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_spec__sn_iqc_sampling_method
+msgid "Sampling Method"
+msgstr "抽样方式"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sampling_standard__plan_ids
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.sn_iqc_sampling_standard_view_form
+msgid "Sampling Plans"
+msgstr "抽样方案"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sampling_lot_range__standard_id
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sampling_plan__standard_id
+msgid "Sampling Standard"
+msgstr "抽样标准"
+
+#. module: sn_wsd_iqc
+msgid "Scheduled Date"
+msgstr "计划日期"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.qms_inspection_view_form_sn_iqc
+msgid "Set All Pass"
+msgstr "全部合格"
+
+#. module: sn_wsd_iqc
+msgid "Source Document"
+msgstr "来源单据"
+
+#. module: sn_wsd_iqc
+msgid "Source Document / PO"
+msgstr "来源单据/采购订单"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Specification"
+msgstr "规格型号"
+
+#. module: sn_wsd_iqc
+msgid "Supplier"
+msgstr "供应商"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Supplier Name"
+msgstr "供应商名称"
+
+#. module: sn_wsd_iqc
+#. odoo-python
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
+msgid "Supplier: %s"
+msgstr "供应商：%s"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sampling_plan__switching_mode
+msgid "Switching Mode"
+msgstr "转移规则"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Test Data"
+msgstr "检验数据"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "To Inspect"
+msgstr "待检"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_measure_wizard__uom
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Unit"
+msgstr "单位"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Warehouse"
+msgstr "仓库"
+
+#. module: sn_wsd_iqc
+#. odoo-python
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
+msgid "Warehouse Keeper:"
+msgstr "仓管签字："
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Weight"
+msgstr "重量"
+
+#. module: sn_wsd_iqc
+#. odoo-python
+#: code:addons/sn_wsd_iqc/models/qms_inspection.py:0
+msgid "100% inspection"
+msgstr "全检"
+
+#. module: sn_wsd_iqc
+#. odoo-python
+#: code:addons/sn_wsd_iqc/models/qms_inspection.py:0
+msgid "Fixed sample size"
+msgstr "固定样本量"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__qms_inspection__sn_iqc_sampling_method__fixed
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__qms_spec__sn_iqc_sampling_method__fixed
+msgid "Fixed Quantity"
+msgstr "固定数量"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__qms_inspection__sn_iqc_lot_qty_source__picking_product
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__qms_spec__sn_iqc_lot_qty_source__picking_product
+msgid "Transfer Product Quantity"
+msgstr "调拨产品数量"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__qms_inspection__sn_iqc_lot_qty_source__move_line
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__qms_spec__sn_iqc_lot_qty_source__move_line
+msgid "Operation Line Quantity"
+msgstr "作业行数量"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__qms_inspection__sn_iqc_lot_qty_source__manual
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__qms_inspection__sn_iqc_sample_selection_method__manual
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__qms_spec__sn_iqc_lot_qty_source__manual
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__qms_spec__sn_iqc_sample_selection_method__manual
+msgid "Manual"
+msgstr "手工"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__qms_inspection__sn_iqc_sample_selection_method__systematic
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__qms_spec__sn_iqc_sample_selection_method__systematic
+msgid "Systematic"
+msgstr "系统抽样"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__qms_spec__sn_iqc_state__draft
+msgid "Draft"
+msgstr "草稿"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__qms_spec__sn_iqc_state__effective
+msgid "Effective"
+msgstr "生效"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__qms_spec__sn_iqc_state__obsolete
+msgid "Obsolete"
+msgstr "作废"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Prepared by:"
+msgstr "制单："
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Reviewed by:"
+msgstr "审核："
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Supplier:"
+msgstr "供应商："
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Document No.:"
+msgstr "单据编号："
+
+#. module: sn_wsd_iqc
+#. odoo-python
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
+msgid "Date: %s"
+msgstr "日期：%s"
+
+#. module: sn_wsd_iqc
+msgid "Inspection Date:"
+msgstr "检验日期："
+
+#. module: sn_wsd_iqc
+msgid "No.:"
+msgstr "编号："
+
+#. module: sn_wsd_iqc
+msgid "Lot sample"
+msgstr "整批样本"
+
+#. module: sn_wsd_iqc
+msgid "Sample %(number)s"
+msgstr "样本 %(number)s"
+
+#. module: sn_wsd_iqc
+#. odoo-javascript
+#: code:addons/sn_wsd_iqc/static/src/sampling_matrix/sampling_matrix.xml:0
+msgid "Ac"
+msgstr "Ac"
+
+#. module: sn_wsd_iqc
+#. odoo-javascript
+#: code:addons/sn_wsd_iqc/static/src/sampling_matrix/sampling_matrix.xml:0
+msgid "Re"
+msgstr "Re"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection__sn_iqc_lot_qty_source
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_spec__sn_iqc_lot_qty_source
+msgid "Lot Quantity Source"
+msgstr "批量来源"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection__sn_iqc_report_filename
+msgid "Report Filename"
+msgstr "报告文件名"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_aql_plan__sn_iqc_sampling_standard_id
+msgid "IQC Sampling Matrix"
+msgstr "来料检验抽样矩阵"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_stock_picking__sn_iqc_control_picking
+msgid "IQC Controlled Operation"
+msgstr "来料检验控制作业"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_stock_picking__sn_iqc_inspection_count
+msgid "IQC Inspection Count"
+msgstr "来料检验单数"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_stock_picking__sn_iqc_is_reception_receipt
+msgid "Reception Receipt"
+msgstr "收货单"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_stock_picking__sn_iqc_request_reviewer_id
+msgid "Inspection Request Reviewer"
+msgstr "送检单审核人"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sampling_standard__name
+msgid "Standard Name"
+msgstr "标准名称"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sampling_standard__code
+msgid "Standard Code"
+msgstr "标准代码"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sampling_standard__active
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_item_group__active
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.sn_iqc_sampling_standard_view_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.sn_iqc_item_group_view_form
+msgid "Active"
+msgstr "有效"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sampling_standard__company_id
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sampling_lot_range__company_id
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sampling_plan__company_id
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sample__company_id
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_item_group__company_id
+msgid "Company"
+msgstr "公司"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sampling_standard__note
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_item_group__note
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.sn_iqc_sampling_standard_view_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.sn_iqc_item_group_view_form
+msgid "Notes"
+msgstr "备注"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sampling_lot_range__inspection_level
+msgid "Inspection Level"
+msgstr "检验水平"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sampling_lot_range__lot_qty_min
+msgid "From Quantity"
+msgstr "起始数量"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sampling_lot_range__lot_qty_max
+msgid "To Quantity"
+msgstr "结束数量"
+
+#. module: sn_wsd_iqc
+#. odoo-javascript
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sampling_plan__aql_value
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__qms_inspection__sn_iqc_sampling_method__aql
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__qms_spec__sn_iqc_sampling_method__aql
+#: code:addons/sn_wsd_iqc/static/src/sampling_matrix/sampling_matrix.xml:0
+msgid "AQL"
+msgstr "AQL"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sample__inspection_id
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sample_value__inspection_id
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_measure_wizard__inspection_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Inspection"
+msgstr "检验单"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sample__sequence
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sample_value__sequence
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_measure_wizard_line__sequence
+msgid "Sequence"
+msgstr "序号"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sample__qty
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Qty"
+msgstr "数量"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sample__result
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sample_value__result
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_measure_wizard_line__result
+msgid "Result"
+msgstr "结果"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sample__defect_code_id
+msgid "Defect Code"
+msgstr "不良代码"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sample__note
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sample_value__note
+msgid "Remarks"
+msgstr "备注"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sample__value_ids
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_measure_wizard__value_ids
+msgid "Measurements"
+msgstr "测量值"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sample_value__measured_at
+msgid "Measured At"
+msgstr "测量时间"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sample_value__text_value
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_measure_wizard_line__text_value
+msgid "Text Value"
+msgstr "文本值"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sample_value__selection_value
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_measure_wizard_line__selection_value
+msgid "Selected Option"
+msgstr "选择值"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_item_group__name
+msgid "Group Name"
+msgstr "项目组名称"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_item_group__code
+msgid "Group Code"
+msgstr "项目组代码"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_item_group__item_ids
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.sn_iqc_item_group_view_form
+msgid "Check Items"
+msgstr "检验项目"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_measure_wizard__product_id
+msgid "Material"
+msgstr "物料"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_measure_wizard__lot_qty
+msgid "Received Qty"
+msgstr "收货数量"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_measure_wizard__lower_limit
+msgid "Lower Limit"
+msgstr "下限"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_measure_wizard__upper_limit
+msgid "Upper Limit"
+msgstr "上限"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_measure_wizard_line__wizard_id
+msgid "Wizard"
+msgstr "向导"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__qms_inspection__sn_iqc_sampling_method__full
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__qms_spec__sn_iqc_sampling_method__full
+msgid "100% Inspection"
+msgstr "全检"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__sn_wsd_iqc_sampling_standard__inspection_level__s1
+msgid "S-1"
+msgstr "S-1"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__sn_wsd_iqc_sampling_standard__inspection_level__s2
+msgid "S-2"
+msgstr "S-2"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__sn_wsd_iqc_sampling_standard__inspection_level__s3
+msgid "S-3"
+msgstr "S-3"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__sn_wsd_iqc_sampling_standard__inspection_level__s4
+msgid "S-4"
+msgstr "S-4"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__sn_wsd_iqc_sampling_standard__inspection_level__g1
+msgid "General I"
+msgstr "一般检验水平 I"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__sn_wsd_iqc_sampling_standard__inspection_level__g2
+msgid "General II"
+msgstr "一般检验水平 II"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__sn_wsd_iqc_sampling_standard__inspection_level__g3
+msgid "General III"
+msgstr "一般检验水平 III"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__sn_wsd_iqc_sampling_standard__switching_mode__normal
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__sn_wsd_iqc_sampling_plan__switching_mode__normal
+msgid "Normal"
+msgstr "正常"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__sn_wsd_iqc_sampling_standard__switching_mode__tightened
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__sn_wsd_iqc_sampling_plan__switching_mode__tightened
+msgid "Tightened"
+msgstr "加严"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__sn_wsd_iqc_sampling_standard__switching_mode__reduced
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__sn_wsd_iqc_sampling_plan__switching_mode__reduced
+msgid "Reduced"
+msgstr "放宽"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__sn_wsd_iqc_sample__result__pending
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__sn_wsd_iqc_sample_value__result__pending
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__sn_wsd_iqc_measure_wizard_line__result__pending
+msgid "Pending"
+msgstr "待定"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__sn_wsd_iqc_sample__result__pass
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__sn_wsd_iqc_sample_value__result__pass
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__sn_wsd_iqc_measure_wizard_line__result__pass
+msgid "PASS"
+msgstr "合格"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__sn_wsd_iqc_sample__result__fail
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__sn_wsd_iqc_sample_value__result__fail
+#: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__sn_wsd_iqc_measure_wizard_line__result__fail
+msgid "FAIL"
+msgstr "不合格"
+
+#. module: sn_wsd_iqc
+#. odoo-python
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
+msgid "WAIVED"
+msgstr "免检"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Qualified Rate"
+msgstr "合格率"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Full Inspection"
+msgstr "全检"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Sampling Inspection"
+msgstr "抽检"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Scheduled Date:"
+msgstr "计划日期："
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Completion Date:"
+msgstr "完成日期："
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "IQC Status:"
+msgstr "IQC 状态："
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "PO"
+msgstr "采购订单"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Waived"
+msgstr "免检"
+
+#. module: sn_wsd_iqc
+#: model:ir.actions.report,name:sn_wsd_iqc.action_report_sn_iqc_record
+#: model:ir.actions.report,name:sn_wsd_iqc.action_report_sn_iqc_record_preview
+msgid "Incoming Inspection Record"
+msgstr "来料检验记录"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.qms_inspection_view_form_sn_iqc
+msgid "Reset"
+msgstr "重置"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.view_stock_picking_form_sn_iqc
+msgid "IQC"
+msgstr "检验"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.sn_iqc_measure_wizard_view_form
+msgid "Apply"
+msgstr "应用"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.sn_iqc_measure_wizard_view_form
+msgid "Cancel"
+msgstr "取消"
+
+#. module: sn_wsd_iqc
+#. odoo-javascript
+#: code:addons/sn_wsd_iqc/static/src/sampling_matrix/sampling_matrix.xml:0
+msgid "Save"
+msgstr "保存"
+
+#. module: sn_wsd_iqc
+#. odoo-javascript
+#: code:addons/sn_wsd_iqc/static/src/sampling_matrix/sampling_matrix.xml:0
+msgid "Reload"
+msgstr "重新加载"
+
+#. module: sn_wsd_iqc
+#. odoo-javascript
+#: code:addons/sn_wsd_iqc/static/src/sampling_matrix/sampling_matrix.xml:0
+msgid "Select..."
+msgstr "请选择..."
+
+#. module: sn_wsd_iqc
+#. odoo-javascript
+#: code:addons/sn_wsd_iqc/static/src/sampling_matrix/sampling_matrix.xml:0
+msgid "Unsaved changes"
+msgstr "有未保存的更改"
+
+#. module: sn_wsd_iqc
+#. odoo-javascript
+#: code:addons/sn_wsd_iqc/static/src/sampling_matrix/sampling_matrix.xml:0
+msgid "Loading..."
+msgstr "加载中..."
+
+#. module: sn_wsd_iqc
+#. odoo-javascript
+#: code:addons/sn_wsd_iqc/static/src/sampling_matrix/sampling_matrix.xml:0
+msgid "Add Range"
+msgstr "新增范围"
+
+#. module: sn_wsd_iqc
+#. odoo-javascript
+#: code:addons/sn_wsd_iqc/static/src/sampling_matrix/sampling_matrix.xml:0
+msgid "From"
+msgstr "起始"
+
+#. module: sn_wsd_iqc
+#. odoo-javascript
+#: code:addons/sn_wsd_iqc/static/src/sampling_matrix/sampling_matrix.xml:0
+msgid "To"
+msgstr "结束"
+
+#. module: sn_wsd_iqc
+#. odoo-javascript
+#: code:addons/sn_wsd_iqc/static/src/sampling_matrix/sampling_matrix.xml:0
+msgid "Delete"
+msgstr "删除"
+
+#. module: sn_wsd_iqc
+#. odoo-javascript
+#: code:addons/sn_wsd_iqc/static/src/sampling_matrix/sampling_matrix.xml:0
+msgid "AQL Ac/Re Matrix"
+msgstr "AQL Ac/Re 矩阵"
+
+#. module: sn_wsd_iqc
+#. odoo-javascript
+#: code:addons/sn_wsd_iqc/static/src/sampling_matrix/sampling_matrix.xml:0
+msgid "Add Code"
+msgstr "新增字码"
+
+#. module: sn_wsd_iqc
+#. odoo-javascript
+#: code:addons/sn_wsd_iqc/static/src/sampling_matrix/sampling_matrix.xml:0
+msgid "Code"
+msgstr "字码"
+
+#. module: sn_wsd_iqc
+#. odoo-javascript
+#: code:addons/sn_wsd_iqc/static/src/sampling_matrix/sampling_matrix.js:0
+msgid "Select a sampling standard before saving."
+msgstr "保存前请先选择抽样标准。"
+
+#. module: sn_wsd_iqc
+#. odoo-javascript
+#: code:addons/sn_wsd_iqc/static/src/sampling_matrix/sampling_matrix.js:0
+msgid "Sampling matrix saved."
+msgstr "抽样矩阵已保存。"
+
+#. module: sn_wsd_iqc
+#. odoo-javascript
+#: code:addons/sn_wsd_iqc/static/src/sampling_matrix/sampling_matrix.js:0
+msgid "An inspection spec still misses %s plan cell(s): %s."
+msgstr "仍有检验规范缺少 %s 个抽样方案单元：%s。"
+
+#. module: sn_wsd_iqc
+#. odoo-python
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
+msgid "Document No.: %s"
+msgstr "单据编号：%s"
+
+#. module: sn_wsd_iqc
+#. odoo-python
+#: code:addons/sn_wsd_iqc/models/qms_inspection.py:0
+msgid ""
+"GB/T 2828.1 normal inspection, single sampling: level %(level)s, AQL "
+"%(aql)s, AC %(ac)s, Re %(re)s"
+msgstr "GB/T 2828.1 正常检验一次抽样：检验水平 %(level)s，AQL %(aql)s，Ac %(ac)s，Re %(re)s"

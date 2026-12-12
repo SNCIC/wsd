@@ -158,9 +158,60 @@ class StockPicking(models.Model):
                     "uom": line.product_uom_id or product.uom_id,
                     "price": price,
                     "note": (getattr(move, "reference", "") or move.origin or ""),
+                    "location": line.location_id,
                 }
             row["quantity"] += quantity
         return [row for row in rows.values() if row["product"]]
+
+    # ------------------------------------------------------------------
+    # Delivery notice (the source of a sales outbound)
+    # ------------------------------------------------------------------
+    def _kingdee_delivery_partner(self):
+        """Customer of the delivery: the one of its sale order, then its own."""
+        self.ensure_one()
+        sale = self.sale_id
+        return (sale.partner_id if sale else False) or self.partner_id
+
+    def _kingdee_delivery_notice(self):
+        """Delivery notice this transfer ships, when its moves come from one.
+
+        The account builds every sales outbound from a delivery notice, so the
+        outbound names the Kingdee number of the notice the sales staff sent to
+        the warehouse (``sn.delivery.notice``), not a document created here.
+        """
+        self.ensure_one()
+        if not self.move_ids:
+            return self.env["sn.delivery.notice"]
+        line = self.env["sn.delivery.notice.line"].search(
+            [("move_id", "in", self.move_ids.ids)], limit=1)
+        return line.notice_id
+
+    def _kingdee_delivery_salesman_number(self, partner=None):
+        """BD_Saler number of the salesman of the delivery.
+
+        A sale order resolves it (customer ``FSELLER``, then the account default);
+        a delivery without a sale order falls back to its own customer.
+        """
+        self.ensure_one()
+        if self.sale_id:
+            return self.sale_id._kingdee_salesman_number()
+        partner = partner or self._kingdee_delivery_partner()
+        number = (getattr(partner, "kingdee_salesman_number", False) or "").strip()
+        if number:
+            return number
+        account = self._kd_account()
+        return (account.default_salesman_number or "").strip() if account else ""
+
+    def _kingdee_delivery_department_number(self, partner=None):
+        """BD_Department number the account expects on a delivery."""
+        self.ensure_one()
+        partner = partner or self._kingdee_delivery_partner()
+        number = (getattr(partner, "kingdee_sales_dept_number", False) or "").strip()
+        if number:
+            return number
+        account = self._kd_account()
+        return (account.default_sales_dept_number or "").strip() if account else ""
+
 
     def _kingdee_entry(self, row, qty_key="FQty", material_key="FMaterialId",
                        uom_key="FUnitID", lot_key="FLot"):
@@ -576,17 +627,20 @@ class StockPicking(models.Model):
 
         The entity keys of this object differ from the sales order ones
         (``SubHeadEntity`` and ``FEntity``), which is why each object keeps its own
-        builder instead of a shared one with a renaming table.
+        builder instead of a shared one with a renaming table. The account builds
+        every outbound from a delivery notice, so each line names the notice and
+        the sales order it comes from.
         """
         header = self._kd_header_common(map_row, account, org_field="FSaleOrgId")
         self._kd_put(header, "FStockOrgId", self._kd_ref(self._kd_org("create")))
         sale = self.sale_id
-        partner = sale.partner_id if sale else self.partner_id
+        partner = self._kingdee_delivery_partner()
         self._kd_put(header, "FCustomerID", self._kd_ref(
             self._kd_partner_number(partner, "customer")))
-        self._kd_put(header, "FSaleDeptID", self._kd_ref(self._kd_sales_department_number()))
-        self._kd_put(header, "FSalesManID", self._kd_ref(self._kd_employee_number(
-            getattr(getattr(sale, "user_id", False), "employee_id", False), "salesman")))
+        self._kd_put(header, "FSaleDeptID", self._kd_ref(
+            self._kingdee_delivery_department_number(partner)))
+        self._kd_put(header, "FSalesManID", self._kd_ref(
+            self._kingdee_delivery_salesman_number(partner)))
         header["SubHeadEntity"] = {
             "FSettleOrgID": self._kd_ref(self._kd_org("create")),
             "FSettleCurrID": self._kd_ref(self._kd_currency_number(
@@ -594,14 +648,21 @@ class StockPicking(models.Model):
         }
         owner = self._kd_owner(account)
         owner_type = self._kd_owner_type(account)
+        order_number = (sale.kingdee_number or sale.name) if sale else ""
+        notice = self._kingdee_delivery_notice()
+        notice_number = (notice.kingdee_number or "").strip() if notice else ""
         entries = []
         for row in self._kingdee_move_lines():
             entry = self._kingdee_entry(row, qty_key="FRealQty",
                                         material_key="FMaterialID", uom_key="FUnitID")
-            self._kd_put(entry, "FStockId",
-                         self._kd_ref(self._kd_stock_number(self.location_id)))
-            self._kd_put(entry, "FStockStatusId",
+            self._kd_put(entry, "FStockID",
+                         self._kd_ref(self._kd_stock_number(row["location"])))
+            self._kd_put(entry, "FStockStatusID",
                          self._kd_ref(self._kd_stock_status(row["lot"])))
+            self._kd_put(entry, "FSoorDerno", order_number)
+            if notice_number:
+                entry["FSrcBillNo"] = notice_number
+                entry["FSrcType"] = "SAL_DELIVERYNOTICE"
             entry["FOwnerTypeID"] = owner_type
             entry["FOwnerID"] = owner
             self._kd_put(entry, "FEntrynote", row["note"] or self._kd_note_text())
@@ -675,11 +736,12 @@ class StockPicking(models.Model):
             checks.append((_("supplier"), self.partner_id and self._kd_partner_number(
                 self.partner_id, "supplier")))
         if kind == "delivery":
+            partner = self._kingdee_delivery_partner()
             checks.extend([
-                (_("sales department"), self._kd_sales_department_number()),
-                (_("salesman"), self._kd_employee_number(
-                    getattr(getattr(self.sale_id, "user_id", False), "employee_id", False),
-                    "salesman")),
+                (_("customer"), partner and partner.kingdee_number),
+                (_("sales department"),
+                 self._kingdee_delivery_department_number(partner)),
+                (_("salesman"), self._kingdee_delivery_salesman_number(partner)),
             ])
         if kind == "sale_return":
             checks.append((_("return type"),
@@ -689,6 +751,10 @@ class StockPicking(models.Model):
             checks.append((_("manufacturing order in Kingdee"),
                            production and production.kingdee_number))
         return checks
+
+    def _kingdee_is_cancelled(self):
+        """A cancelled transfer is never pushed (its copy is voided instead)."""
+        return self.state == "cancel"
 
     def button_validate(self):
         """Push the transfer to Kingdee once it is done."""

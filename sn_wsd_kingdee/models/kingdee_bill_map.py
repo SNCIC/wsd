@@ -36,6 +36,7 @@ BILL_MODEL_SELECTION = [
     ("stock.picking", "Transfer"),
     ("purchase.order", "Purchase Order"),
     ("sale.order", "Sales Order"),
+    ("sn.delivery.notice", "Delivery Notice"),
     ("mrp.production", "Manufacturing Order"),
 ]
 
@@ -47,6 +48,7 @@ BILL_KINDS = [
     ("receipt", "Purchase Receipt · STK_InStock"),
     ("vendor_return", "Purchase Return · PUR_MRB"),
     ("sale_order", "Sales Order · SAL_SaleOrder"),
+    ("delivery_notice", "Delivery Notice · SAL_DELIVERYNOTICE"),
     ("delivery", "Sales Delivery · SAL_OUTSTOCK"),
     ("sale_return", "Sales Return · SAL_RETURNSTOCK"),
     ("other_in", "Other Receipt · STK_MISCELLANEOUS"),
@@ -79,6 +81,10 @@ BILL_KIND_DEFAULTS = {
     "sale_order": {
         "model_name": "sale.order", "form_id": "SAL_SaleOrder",
         "bill_type_number": "XSDD01_SYS", "auto_audit": True,
+    },
+    "delivery_notice": {
+        "model_name": "sn.delivery.notice", "form_id": "SAL_DELIVERYNOTICE",
+        "bill_type_number": "FHTZD01_SYS", "auto_audit": True,
     },
     "delivery": {
         "model_name": "stock.picking", "picking_type_field": "out_type_id",

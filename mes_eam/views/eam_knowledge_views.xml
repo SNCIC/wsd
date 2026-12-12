@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="eam_knowledge_view_list" model="ir.ui.view">
+        <field name="name">eam.knowledge.list</field>
+        <field name="model">eam.knowledge</field>
+        <field name="arch" type="xml">
+            <list string="Equipment Knowledge">
+                <field name="kb_code"/>
+                <field name="name"/>
+                <field name="knowledge_type"/>
+                <field name="equipment_id" optional="show"/>
+                <field name="equipment_category_id" optional="hide"/>
+                <field name="version" optional="hide"/>
+                <field name="view_count" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="eam_knowledge_view_form" model="ir.ui.view">
+        <field name="name">eam.knowledge.form</field>
+        <field name="model">eam.knowledge</field>
+        <field name="arch" type="xml">
+            <form string="Equipment Knowledge">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_toggle_like" type="object" class="oe_stat_button" icon="fa-thumbs-up">
+                            <field name="like_count" widget="statinfo" string="Likes"/>
+                        </button>
+                        <button name="action_toggle_favorite" type="object" class="oe_stat_button" icon="fa-star">
+                            <field name="favorite_count" widget="statinfo" string="Favorites"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Feeder jam on the mounter"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="knowledge_type"/>
+                            <field name="equipment_id" options="{'no_create': True}"/>
+                            <field name="equipment_category_id" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="version"/>
+                            <field name="parent_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <field name="summary" placeholder="One line summary"/>
+                    <notebook>
+                        <page string="Fault Case" name="fault_case"
+                              invisible="knowledge_type != 'case'">
+                            <field name="fault_phenomenon" placeholder="What the operator sees"/>
+                            <field name="fault_cause" placeholder="Root cause"/>
+                            <field name="solution" placeholder="How it was fixed"/>
+                            <field name="preventive_measures" placeholder="How to prevent it"/>
+                        </page>
+                        <page string="Procedure" name="procedure"
+                              invisible="knowledge_type != 'sop'">
+                            <group>
+                                <field name="sop_tools"/>
+                                <field name="sop_spare_parts"/>
+                            </group>
+                            <field name="step_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="instruction"/>
+                                    <field name="warning"/>
+                                </list>
+                            </field>
+                            <field name="sop_safety_notes" placeholder="Safety notes"/>
+                        </page>
+                        <page string="Content" name="content"
+                              invisible="knowledge_type in ('case', 'sop')">
+                            <group invisible="knowledge_type != 'tip'">
+                                <field name="tip_scenario"/>
+                            </group>
+                            <field name="content" placeholder="Body"/>
+                            <field name="faq_answer" placeholder="Answer"
+                                   invisible="knowledge_type != 'faq'"/>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="eam_knowledge_view_search" model="ir.ui.view">
+        <field name="name">eam.knowledge.search</field>
+        <field name="model">eam.knowledge</field>
+        <field name="arch" type="xml">
+            <search string="Equipment Knowledge">
+                <field name="name"/>
+                <field name="kb_code"/>
+                <field name="equipment_id"/>
+                <field name="equipment_category_id"/>
+                <filter string="Fault Cases" name="filter_case"
+                        domain="[('knowledge_type', '=', 'case')]"/>
+                <filter string="Procedures" name="filter_sop"
+                        domain="[('knowledge_type', '=', 'sop')]"/>
+                <group>
+                    <filter string="Knowledge Type" name="group_type" context="{'group_by': 'knowledge_type'}"/>
+                    <filter string="Equipment" name="group_equipment" context="{'group_by': 'equipment_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="eam_knowledge_action" model="ir.actions.act_window">
+        <field name="name">Equipment Knowledge</field>
+        <field name="res_model">eam.knowledge</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The Kingdee state of a sales delivery notice. The notice is pushed when it
+         is sent to the warehouse (Send to Warehouse), and the outbound the keeper
+         validates from it names the notice as its source. -->
+    <record id="view_sn_delivery_notice_form_kingdee" model="ir.ui.view">
+        <field name="name">sn.delivery.notice.form.kingdee</field>
+        <field name="model">sn.delivery.notice</field>
+        <field name="inherit_id" ref="sn_wsd_notice.view_sn_delivery_notice_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Kingdee" name="kingdee">
+                    <group>
+                        <group string="Synchronization">
+                            <field name="kingdee_sync_state" widget="badge"
+                                   decoration-success="kingdee_sync_state == 'audited'"
+                                   decoration-warning="kingdee_sync_state in ['saved', 'submitted']"
+                                   decoration-muted="kingdee_sync_state == 'cancelled'"
+                                   decoration-danger="kingdee_sync_state == 'error'"/>
+                            <field name="kingdee_number"/>
+                            <field name="kingdee_pushed_at"/>
+                            <field name="kingdee_verified_at"/>
+                            <field name="kingdee_skip_push"/>
+                        </group>
+                        <group string="Diagnostics">
+                            <field name="kingdee_push_attempts"/>
+                            <field name="kingdee_next_retry_at"
+                                   invisible="not kingdee_next_retry_at"/>
+                            <field name="kingdee_pushed_qty"/>
+                            <field name="kingdee_pushed_amount"/>
+                        </group>
+                    </group>
+                    <field name="kingdee_sync_message" readonly="1"/>
+                    <div class="mt-2">
+                        <button name="action_kingdee_check" type="object"
+                                string="Check Readiness" class="btn-secondary"/>
+                        <button name="action_kingdee_push" type="object"
+                                string="Push to Kingdee" class="btn-primary"
+                                invisible="state not in ['draft', 'confirmed']"/>
+                        <button name="action_kingdee_cancel" type="object"
+                                string="Cancel in Kingdee" class="btn-secondary"
+                                invisible="not kingdee_number or kingdee_sync_state not in ['saved', 'submitted', 'audited']"/>
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_sn_delivery_notice_list_kingdee" model="ir.ui.view">
+        <field name="name">sn.delivery.notice.list.kingdee</field>
+        <field name="model">sn.delivery.notice</field>
+        <field name="inherit_id" ref="sn_wsd_notice.view_sn_delivery_notice_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="kingdee_sync_state" widget="badge" optional="show"
+                       decoration-success="kingdee_sync_state == 'audited'"
+                       decoration-warning="kingdee_sync_state in ['saved', 'submitted']"
+                       decoration-muted="kingdee_sync_state == 'cancelled'"
+                       decoration-danger="kingdee_sync_state == 'error'"/>
+                <field name="kingdee_number" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

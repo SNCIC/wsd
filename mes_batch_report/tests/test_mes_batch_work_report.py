@@ -488,3 +488,45 @@ class TestMesBatchWorkReport(TransactionCase):
         report = self.env['mes.work.report'].search([('mo_id', '=', mo.id)], limit=1)
         self.assertTrue(report)
         self.assertFalse(report.line_ids)
+
+    def test_15_node_without_workcenter_does_not_block_the_wizard(self):
+        """A route node does not have to carry a work center: the wizard must
+        build the line anyway (the work center is then the user's choice) and
+        say which line still needs one instead of failing on a required field."""
+        route = self.env['mes.route'].create({
+            'name': 'Batch Report Route Without Work Center',
+            'code': 'RT-BR-NOWC',
+            'version': '1.0',
+            'default_track_mode': 'batch_report',
+        })
+        node = self.env['mes.route.node'].create({
+            'route_id': route.id,
+            'sequence': 10,
+            'code': 'ASM-NOWC',
+            'name': 'Final Assembly Without Work Center',
+            'node_type': 'start',
+            'track_mode': 'batch_report',
+        })
+        route.action_activate()
+        mo = self._create_mo(self.product, self.bom, route, 3.0)
+
+        wizard = self.env['mes.batch.work.report.wizard'].create({
+            'mo_ids': [Command.set(mo.ids)],
+            'route_id': route.id,
+            'line_ids': [Command.create({
+                'mo_id': mo.id,
+                'node_id': node.id,
+                'qty_good': 3.0,
+            })],
+        })
+        self.assertFalse(wizard.line_ids.workcenter_id)
+
+        with self.assertRaises(UserError):
+            wizard.action_submit()
+
+        wizard.line_ids.write({'workcenter_id': self.wc.id})
+        wizard.action_submit()
+        report = self.env['mes.work.report'].search([('mo_id', '=', mo.id)], limit=1)
+        self.assertTrue(report)
+        self.assertEqual(report.workcenter_id.id, self.wc.id)
+        self.assertEqual(report.state, 'confirmed')

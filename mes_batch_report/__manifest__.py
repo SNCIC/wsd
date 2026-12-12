@@ -2,7 +2,7 @@
 
 {
     'name': 'MES 批量报工',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'category': 'Manufacturing/MES',
     'summary': 'Batch work report across manufacturing orders with automatic finished goods receipt',
     'depends': ['mes_core', 'mes_team', 'mes_erp_partial_sync'],

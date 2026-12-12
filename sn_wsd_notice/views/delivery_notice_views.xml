@@ -41,6 +41,17 @@
                             string="Validate" class="btn-primary"
                             groups="stock.group_stock_user"
                             invisible="state != 'confirmed'"/>
+                    <!-- The two sheets of the shipment: the billing sheet the
+                         customer signs, printed from the notice, and the
+                         delivery sheet of the deliveries behind it. -->
+                    <button name="action_print_sales_sheet" type="object"
+                            string="Print Sales Sheet" class="btn-secondary"
+                            groups="sales_team.group_sale_salesman"
+                            invisible="state not in ('confirmed', 'validated')"/>
+                    <button name="action_print_sales_delivery" type="object"
+                            string="Print Sales Delivery" class="btn-secondary"
+                            groups="stock.group_stock_user"
+                            invisible="state not in ('confirmed', 'validated')"/>
                     <button name="action_print" type="object"
                             string="Print Consolidated Note" class="btn-secondary"
                             invisible="state not in ('confirmed', 'validated')"/>
@@ -102,6 +113,10 @@
                                            string="Ordered"/>
                                     <field name="quantity"/>
                                     <field name="done_quantity"/>
+                                    <field name="price_unit"/>
+                                    <field name="price_total" sum="Total"/>
+                                    <field name="currency_id"
+                                           column_invisible="1"/>
                                     <field name="note"/>
                                     <field name="move_id" column_invisible="1"/>
                                     <field name="sale_line_id"

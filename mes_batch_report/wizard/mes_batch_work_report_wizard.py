@@ -541,7 +541,7 @@ class MesBatchWorkReportLine(models.TransientModel):
         required=True,
         domain="[('route_id', '=', wizard_id.route_id)]",
     )
-    workcenter_id = fields.Many2one('mrp.workcenter', string='Work Center', required=True)
+    workcenter_id = fields.Many2one('mrp.workcenter', string='Work Center')
     product_id = fields.Many2one(related='mo_id.product_id', string='Product', readonly=True)
     plan_qty = fields.Float(string='Planned Qty', related='mo_id.product_qty', readonly=True)
     reported_qty = fields.Float(string='Reported Qty', compute='_compute_reported_qty')
@@ -633,6 +633,16 @@ class MesBatchWorkReportLine(models.TransientModel):
             mo, self.node_id, extra_lines=tuple(siblings))
         if cap is not None:
             _trim_line_qty(self, cap)
+    @api.onchange('node_id')
+    def _onchange_node_id(self):
+        """Default the work center of the line from the chosen process node.
+
+        A node does not have to carry a work center (that list only defaults
+        the shop floor selections), so the field is left for the user to fill
+        when the node declares none; the work report itself still needs one.
+        """
+        if self.node_id and not self.workcenter_id:
+            self.workcenter_id = self.node_id.workcenter_ids[:1]
 
     @api.onchange('team_id')
     def _onchange_team_id(self):

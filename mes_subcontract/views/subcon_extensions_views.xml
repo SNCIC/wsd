@@ -49,10 +49,6 @@
                         string="Record Subcon Reels"
                         type="object"
                         invisible="picking_type_code != 'internal' or state != 'done'"/>
-                <button name="action_trigger_subcon_iqc"
-                        string="Trigger Subcon IQC"
-                        type="object"
-                        invisible="picking_type_code != 'incoming' or state in ('done', 'cancel') or mes_subcon_iqc_triggered"/>
                 <button name="action_create_subcon_backflush"
                         string="Create Loss Backflush"
                         type="object"

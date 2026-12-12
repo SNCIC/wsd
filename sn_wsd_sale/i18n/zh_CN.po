@@ -490,3 +490,15 @@ msgid ""
 msgstr ""
 "报价单 %(order)s 无法确认：以下行单价为 0。\n"
 "%(lines)s"
+
+#. module: sn_wsd_sale
+#. odoo-python
+#: code:addons/sn_wsd_sale/report/sales_delivery_prn.py:0
+msgid "Approved by:"
+msgstr "审核："
+
+#. module: sn_wsd_sale
+#. odoo-python
+#: code:addons/sn_wsd_sale/report/sales_delivery_prn.py:0
+msgid "Specification Model"
+msgstr "规格型号"

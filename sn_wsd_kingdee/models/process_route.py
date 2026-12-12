@@ -12,7 +12,9 @@ same way, so a route of the account becomes:
 
 * ``mes.route`` — the route itself, the account number mirrored on ``code``;
 * ``mes.route.node`` — one node per account operation line, with the piece unit
-  price written directly on ``piece_unit_price``;
+  price written directly on ``piece_unit_price`` and the work center of the line
+  linked on ``workcenter_ids`` (the default work center the shop floor starts
+  from);
 * ``mes.route.edge`` — the linear main sequence as pass edges between the nodes;
 * ``mes.route.product_ids`` and ``product.mes_default_route_id`` — the binding of
   the route to the material it is built for.
@@ -20,7 +22,8 @@ same way, so a route of the account becomes:
 **A route without a material is skipped.** The account also keeps routes for a
 material group or a generic operation set (``FProcessType`` G/C, no
 ``FMATERIALID``): they bind no material here, so there is nothing to import them
-onto.
+onto. Their **name** is still read back onto a route of this database carrying
+the same number, so one number never shows two names.
 
 **Structure changes are versions, not edits.** The MES core locks a route once it
 is active or referenced by manufacturing orders: an import whose sequence changed
@@ -62,7 +65,9 @@ KINGDEE_ROUTE_HEADER_FIELDS = (
 
 # Entry fields. ``FOperNumber`` is the position of the operation in the route
 # (10, 20, ...) and the only order a query exposes: a BillQuery returns the
-# entries unordered, so the operations are sorted on it.
+# entries unordered, so the operations are sorted on it. ``FWorkCenterId`` is the
+# work center the account plans the line in (WC000003, 整机): it is what fills the
+# default work center of the node here.
 KINGDEE_ROUTE_ENTRY_FIELDS = (
     "FNumber",
     "FSeqType",
@@ -72,6 +77,7 @@ KINGDEE_ROUTE_ENTRY_FIELDS = (
     "FProcessId.FName",
     "FOperDescription",
     "F_GYGX_Price",
+    "FWorkCenterId.FNumber",
 )
 
 # Main sequence (FSeqType): alternate and parallel sequences are not part of the
@@ -1212,6 +1218,7 @@ class MesRoute(models.Model):
         summary = {
             "created": 0, "updated": 0, "skipped": 0, "failed": 0, "errors": [],
             "read": 0, "bindings": 0, "prices": 0, "operations": 0,
+            "renamed": 0,
         }
         headers = list(client.iter_bill_query(
             ROUTE_FORM_ID, ",".join(KINGDEE_ROUTE_HEADER_FIELDS),
@@ -1234,6 +1241,8 @@ class MesRoute(models.Model):
             reason = self._kingdee_route_skip_reason(header, include_disabled)
             if reason:
                 self._kingdee_route_skip(summary, number, reason)
+                self._kingdee_route_adopt_generic_name(
+                    header, summary, dry_run)
                 continue
             lines = self._kingdee_route_lines(entries.get(number, []))
             if not lines:
@@ -1295,6 +1304,41 @@ class MesRoute(models.Model):
         summary["errors"].append("%s: %s" % (number, reason))
 
     @api.model
+    def _kingdee_route_adopt_generic_name(self, header, summary, dry_run=False):
+        """Give a route the account does not mirror the name the account holds.
+
+        A route without a material is not imported: it binds no product here, so
+        its lines and its state stay with the MES. Its **name** is another
+        matter. A route of this database may carry the number of the account - a
+        generic route the MES created and pushed, or a local one numbered after
+        the account - and the account is the reference for what that number is
+        called. Reading the name back is what keeps one number from showing two
+        names, which is the first thing a user compares.
+
+        Only the name is written: the structure, the state and the products of
+        the route stay as the MES maintains them. A disabled route is left alone,
+        the way a disabled bill is.
+        """
+        if self._kingdee_is_forbidden(header):
+            return
+        if (header.get("FMATERIALID.FNumber") or "").strip():
+            return
+        number = (header.get("FNumber") or "").strip()
+        name = (header.get("FName") or "").strip()
+        if not number or not name:
+            return
+        route = self._kingdee_find_record(number)
+        if not route or (route.name or "").strip() == name:
+            return
+        summary["renamed"] += 1
+        if dry_run:
+            return
+        route.with_context(sn_kingdee_syncing=True).write({
+            "name": name,
+            "kingdee_name": name,
+        })
+
+    @api.model
     def _kingdee_route_product(self, drawing):
         """Product carrying the drawing number, if the catalogue has it."""
         if not drawing:
@@ -1333,6 +1377,7 @@ class MesRoute(models.Model):
                 "description": (row.get("FOperDescription") or "").strip(),
                 "position": position,
                 "price": price,
+                "workcenter": (row.get("FWorkCenterId.FNumber") or "").strip(),
             })
         lines.sort(key=lambda line: line["position"])
         return lines
@@ -1466,6 +1511,29 @@ class MesRoute(models.Model):
             for node, operation in zip(nodes, operations))
 
     @api.model
+    def _kingdee_route_workcenter(self, number, company):
+        """Work center here carrying the account number ``number``, if any.
+
+        The account plans a line in a workshop-level work center (``WC000003``,
+        整机) while the MES also keeps its own reporting points: the number the
+        account gave the work center is what ties the two sides, never the name.
+        A number the MES does not know is left unlinked (the line still imports)
+        and reported by the caller, so a missing work center is never read as
+        "this line runs nowhere".
+        """
+        number = (number or "").strip()
+        if not number:
+            return self.env["mrp.workcenter"]
+        domain = [("kingdee_workcenter_number", "=", number)]
+        if company:
+            domain += [("company_id", "in", [False, company.id])]
+        # Read through sudo: the multi-company rule of ``mrp.workcenter`` would
+        # hide a work center shared with the other company and the line would
+        # look as if the MES had none.
+        return self.env["mrp.workcenter"].sudo().with_context(
+            active_test=False).search(domain, limit=1)
+
+    @api.model
     def _kingdee_route_update_nodes(self, route, lines, sync_values, name):
         """Update the nodes and the prices of a route whose sequence did not change."""
         nodes = route.node_ids.sorted(key=lambda node: (node.sequence, node.id))
@@ -1480,6 +1548,14 @@ class MesRoute(models.Model):
                 # zero: a rate a human maintains here is never erased by the
                 # import.
                 values["piece_unit_price"] = line["price"]
+            workcenter = self._kingdee_route_workcenter(
+                line.get("workcenter"), route.company_id)
+            if workcenter and workcenter not in node.workcenter_ids:
+                # The account's work center is added, never substituted for the
+                # reporting point a user linked here: both default the station
+                # selection, and only the first one is the account's planning.
+                values["workcenter_ids"] = [
+                    fields.Command.link(workcenter.id)]
             commands.append(fields.Command.update(node.id, values))
         route.with_context(
             sn_kingdee_syncing=True, mes_skip_route_lock=True,
@@ -1508,7 +1584,9 @@ class MesRoute(models.Model):
 
         The account runs one main sequence: the nodes are chained by pass edges,
         in the order of the operations (``FOperNumber``). Each node carries the
-        piece unit price of its line directly (``piece_unit_price``).
+        piece unit price of its line directly (``piece_unit_price``) and the work
+        center of the line on ``workcenter_ids`` (the default work center the shop
+        floor starts from).
         """
         Node = self.env["mes.route.node"].with_context(
             mes_skip_route_lock=True, mes_skip_wip_sync=True)
@@ -1517,6 +1595,17 @@ class MesRoute(models.Model):
         nodes = Node
         for index, (line, operation) in enumerate(zip(lines, operations)):
             values = operation._prepare_route_node_vals(route)
+            workcenter = self._kingdee_route_workcenter(
+                line.get("workcenter"), route.company_id)
+            if workcenter:
+                values["workcenter_ids"] = list(
+                    values.get("workcenter_ids") or []) + [
+                        fields.Command.link(workcenter.id)]
+            elif line.get("workcenter"):
+                _logger.warning(
+                    "Route %s: work center %s of operation %s is unknown here, "
+                    "the node is imported without it.",
+                    route.code, line["workcenter"], line["code"])
             values.update({
                 "sequence": (index + 1) * 10,
                 "name": line["name"] or operation.name or line["code"],
@@ -1597,19 +1686,21 @@ class MesRoute(models.Model):
             "prices": summary["prices"],
             "operations": summary["operations"],
             "read": summary["read"],
+            "renamed": summary["renamed"],
         }
         if dry_run:
             message = _(
                 "Preview process routes: %(read)s read, %(created)s to create, "
                 "%(updated)s to update, %(skipped)s skipped, %(failed)s failed; "
                 "%(bindings)s material bindings and %(prices)s prices would be "
-                "written.") % counts
+                "written, %(renamed)s name(s) aligned on the account.") % counts
         else:
             message = _(
                 "Import process routes from Kingdee: %(read)s read, %(created)s "
                 "created, %(updated)s updated, %(skipped)s skipped, %(failed)s "
                 "failed; %(bindings)s material bindings and %(prices)s prices "
-                "written, %(operations)s operations created.") % counts
+                "written, %(operations)s operations created, %(renamed)s name(s) "
+                "aligned on the account.") % counts
         details = summary["errors"]
         if not details:
             return self._kingdee_notify(_("Kingdee"), message)
@@ -1724,9 +1815,15 @@ class MesRouteNode(models.Model):
                     "no process route with this number in %s") % company.name))
                 continue
             summary["matched"] += 1
-            for line in lines:
+            occurrences = {}
+            for line in sorted(lines,
+                               key=lambda row: row.get("FOperNumber") or 0):
                 code = (line.get("FProcessId.FNumber") or "").strip()
-                node = model._kingdee_price_node(route, code)
+                name = (line.get("FProcessId.FName") or "").strip()
+                occurrence = occurrences.get(code, 0)
+                occurrences[code] = occurrence + 1
+                node = model._kingdee_price_node(
+                    route, code, occurrence, name)
                 summary["lines"] += 1
                 if not node:
                     summary["unmatched"] += 1
@@ -1760,22 +1857,33 @@ class MesRouteNode(models.Model):
                     ).write({"piece_unit_price": price})
 
     @api.model
-    def _kingdee_price_node(self, route, code):
+    def _kingdee_price_node(self, route, code, occurrence=0, name=None):
         """Node of the route running the account operation ``code``.
 
         The node of an imported route carries the account operation code, either
         on its template or on its own code (a repeated operation gets a suffix:
-        ``PRC000015-2``).
+        ``PRC000015-2``). A route may run the same operation twice at two
+        different prices (点胶 0.05 then 0.26): ``occurrence`` picks the n-th node
+        in flow order, so the two lines never overwrite each other.
+
+        An operation the MES runs under its own code (``ZN-BBTY`` for the account
+        ``PRC001000``, 板表通用) is matched on its name, and only when that name
+        designates a single node of the route.
         """
-        if not code:
-            return self.browse()
-        nodes = route.node_ids
-        node = nodes.filtered(
-            lambda item: (item.template_id.code or "") == code)[:1]
-        if not node:
-            node = nodes.filtered(
-                lambda item: (item.code or "").split("-")[0] == code)[:1]
-        return node
+        nodes = route.node_ids.sorted(
+            key=lambda item: (item.sequence, item.id))
+        if code:
+            matches = nodes.filtered(
+                lambda item: (item.template_id.code or "").split("-")[0] == code
+                or (item.code or "").split("-")[0] == code)
+            if occurrence < len(matches):
+                return matches[occurrence]
+        if name:
+            named = nodes.filtered(
+                lambda item: (item.name or "").strip() == name)
+            if len(named) == 1:
+                return named
+        return self.browse()
 
     @staticmethod
     def _kingdee_price(line):

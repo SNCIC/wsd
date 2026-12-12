@@ -93,6 +93,8 @@ msgid "Production Team"
 msgstr "生产班组"
 
 #. module: mes_team
+#: model:ir.actions.act_window,name:mes_team.mes_team_action
+#: model:ir.ui.menu,name:mes_team.mes_core_menu_team
 msgid "Production Teams"
 msgstr "生产班组"
 

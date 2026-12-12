@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="eam_oee_record_view_list" model="ir.ui.view">
+        <field name="name">eam.oee.record.list</field>
+        <field name="model">eam.oee.record</field>
+        <field name="arch" type="xml">
+            <list string="OEE Records" decoration-success="oee_value &gt;= 85" decoration-warning="oee_value &gt;= 55 and oee_value &lt; 70" decoration-danger="oee_value and oee_value &lt; 55">
+                <field name="date"/>
+                <field name="shift"/>
+                <field name="equipment_code"/>
+                <field name="equipment_id"/>
+                <field name="planned_time"/>
+                <field name="downtime_hours"/>
+                <field name="actual_output"/>
+                <field name="qualified_qty"/>
+                <field name="availability_rate"/>
+                <field name="performance_rate"/>
+                <field name="quality_rate"/>
+                <field name="oee_value"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="eam_oee_record_view_form" model="ir.ui.view">
+        <field name="name">eam.oee.record.form</field>
+        <field name="model">eam.oee.record</field>
+        <field name="arch" type="xml">
+            <form string="OEE Record">
+                <header>
+                    <button name="action_compute" type="object" string="Compute"
+                            class="btn-primary" invisible="state == 'done'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="equipment_id" options="{'no_create': True}"/>
+                            <field name="date"/>
+                            <field name="shift"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Inputs" name="inputs">
+                            <field name="planned_time"/>
+                            <field name="downtime_hours"/>
+                            <field name="design_capacity"/>
+                            <field name="actual_output"/>
+                            <field name="qualified_qty"/>
+                        </group>
+                    </group>
+                    <group string="Results" name="results">
+                        <group>
+                            <field name="run_hours"/>
+                            <field name="theoretical_output"/>
+                            <field name="unqualified_qty"/>
+                        </group>
+                        <group>
+                            <field name="availability_rate"/>
+                            <field name="performance_rate"/>
+                            <field name="quality_rate"/>
+                            <field name="oee_value"/>
+                        </group>
+                    </group>
+                    <field name="downtime_ids">
+                        <list editable="bottom">
+                            <field name="reason"/>
+                            <field name="hours"/>
+                            <field name="remark"/>
+                        </list>
+                    </field>
+                    <field name="note" placeholder="Note"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="eam_oee_record_view_search" model="ir.ui.view">
+        <field name="name">eam.oee.record.search</field>
+        <field name="model">eam.oee.record</field>
+        <field name="arch" type="xml">
+            <search string="OEE Records">
+                <field name="equipment_id"/>
+                <field name="equipment_code"/>
+                <field name="date"/>
+                <filter string="Today" name="filter_today" domain="[('date', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter string="Last 30 Days" name="filter_month" domain="[('date', '&gt;=', (context_today() - datetime.timedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                <group>
+                    <filter string="Equipment" name="group_equipment" context="{'group_by': 'equipment_id'}"/>
+                    <filter string="Date" name="group_date" context="{'group_by': 'date'}"/>
+                    <filter string="Shift" name="group_shift" context="{'group_by': 'shift'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="eam_oee_record_view_pivot" model="ir.ui.view">
+        <field name="name">eam.oee.record.pivot</field>
+        <field name="model">eam.oee.record</field>
+        <field name="arch" type="xml">
+            <pivot string="OEE Analysis">
+                <field name="equipment_id" type="row"/>
+                <field name="date" interval="month" type="col"/>
+                <field name="oee_value" type="measure"/>
+                <field name="availability_rate" type="measure"/>
+                <field name="performance_rate" type="measure"/>
+                <field name="quality_rate" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="eam_oee_record_view_graph" model="ir.ui.view">
+        <field name="name">eam.oee.record.graph</field>
+        <field name="model">eam.oee.record</field>
+        <field name="arch" type="xml">
+            <graph string="OEE Trend" type="line">
+                <field name="date" interval="day"/>
+                <field name="equipment_id"/>
+                <field name="oee_value" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="eam_oee_record_action" model="ir.actions.act_window">
+        <field name="name">OEE Records</field>
+        <field name="res_model">eam.oee.record</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+    </record>
+
+    <record id="eam_oee_batch_wizard_view_form" model="ir.ui.view">
+        <field name="name">eam.oee.batch.wizard.form</field>
+        <field name="model">eam.oee.batch.wizard</field>
+        <field name="arch" type="xml">
+            <form string="OEE Batch Entry">
+                <group>
+                    <group>
+                        <field name="date"/>
+                    </group>
+                    <group>
+                        <field name="shift"/>
+                    </group>
+                </group>
+                <field name="line_ids">
+                    <list editable="bottom">
+                        <field name="equipment_id" options="{'no_create': True}"/>
+                        <field name="planned_time"/>
+                        <field name="downtime_hours"/>
+                        <field name="design_capacity"/>
+                        <field name="actual_output"/>
+                        <field name="qualified_qty"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_create" type="object" string="Create Records" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="eam_oee_batch_wizard_action" model="ir.actions.act_window">
+        <field name="name">OEE Batch Entry</field>
+        <field name="res_model">eam.oee.batch.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="eam_oee_import_wizard_view_form" model="ir.ui.view">
+        <field name="name">eam.oee.import.wizard.form</field>
+        <field name="model">eam.oee.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="OEE Import">
+                <group>
+                    <field name="file" filename="file_name"/>
+                    <field name="file_name" invisible="1"/>
+                </group>
+                <div class="text-muted">
+                    CSV columns: equipment_code, date, shift, planned_time,
+                    downtime_hours, actual_output, qualified_qty, design_capacity.
+                </div>
+                <footer>
+                    <button name="action_import" type="object" string="Import" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="eam_oee_import_wizard_action" model="ir.actions.act_window">
+        <field name="name">OEE Import</field>
+        <field name="res_model">eam.oee.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

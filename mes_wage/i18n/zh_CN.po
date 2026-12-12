@@ -46,6 +46,8 @@ msgid "Cancelled"
 msgstr "已取消"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment__company_id
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment_line__company_id
 msgid "Company"
 msgstr "公司"
 
@@ -230,6 +232,11 @@ msgid "Report Line"
 msgstr "报工明细行"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_report__report_type
+msgid "Report Type"
+msgstr "报工类型"
+
+#. module: mes_wage
 msgid "Report Reference"
 msgstr "报工参考"
 
@@ -264,6 +271,16 @@ msgstr "返工"
 #. module: mes_wage
 msgid "Signed amount: negative for the clawed-back person, positive for the people receiving the redistribution."
 msgstr "带符号金额：被追回人员为负，接收再分配的人员为正。"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_report__shift
+msgid "Shift"
+msgstr "班次"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_report__state
+msgid "State"
+msgstr "状态"
 
 #. module: mes_wage
 msgid "Status"

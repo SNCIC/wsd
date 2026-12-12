@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="eam_manufacturer_view_list" model="ir.ui.view">
+        <field name="name">eam.manufacturer.list</field>
+        <field name="model">eam.manufacturer</field>
+        <field name="arch" type="xml">
+            <list string="Manufacturers">
+                <field name="name"/>
+                <field name="code" optional="show"/>
+                <field name="supplier_id"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="eam_manufacturer_view_form" model="ir.ui.view">
+        <field name="name">eam.manufacturer.form</field>
+        <field name="model">eam.manufacturer</field>
+        <field name="arch" type="xml">
+            <form string="Manufacturer">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="supplier_id" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="active"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="Internal note"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="eam_manufacturer_view_search" model="ir.ui.view">
+        <field name="name">eam.manufacturer.search</field>
+        <field name="model">eam.manufacturer</field>
+        <field name="arch" type="xml">
+            <search string="Manufacturers">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="supplier_id"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="eam_manufacturer_action" model="ir.actions.act_window">
+        <field name="name">Manufacturers</field>
+        <field name="res_model">eam.manufacturer</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

@@ -14,6 +14,19 @@ class MaintenanceEquipment(models.Model):
         'Equipment code must be unique per company.',
     )
 
+    # Labels of the two catalog fields the equipment ledger shares with the
+    # maintenance module: a device is identified by its model / specification
+    # and by the serial number stamped by its factory.
+    model = fields.Char(
+        string='Model / Specification',
+        help='Model or specification of the equipment.',
+    )
+    serial_no = fields.Char(
+        string='Factory Serial Number',
+        copy=False,
+        help='Serial number stamped by the manufacturer.',
+    )
+
     equipment_code = fields.Char(
         string='Equipment Code',
         copy=False,
@@ -27,6 +40,131 @@ class MaintenanceEquipment(models.Model):
         check_company=True,
         tracking=True,
         help='Work center or station interlocked with this equipment.',
+    )
+    manufacturer_id = fields.Many2one(
+        'eam.manufacturer',
+        string='Manufacturer',
+        index='btree_not_null',
+        check_company=True,
+        tracking=True,
+        help='Maker of the equipment. A manufacturer that carries a default '
+             'supplier pre-fills the vendor of the equipment.',
+    )
+    # State Grid / Southern Grid naming, restored from the retired device ledger.
+    is_state_grid_bid = fields.Boolean(
+        string='State Grid Bid Equipment',
+        tracking=True,
+        help='Equipment proposed for a State Grid bid: the State Grid naming '
+             'below is the identity printed on the bid documents.',
+    )
+    name_sgcc = fields.Char(string='State Grid Equipment Name')
+    model_sgcc = fields.Char(string='State Grid Equipment Model')
+    manufacturer_sgcc = fields.Char(string='State Grid Manufacturer')
+    serial_no_sgcc = fields.Char(string='State Grid Serial Number')
+    is_southern_grid_bid = fields.Boolean(
+        string='Southern Grid Bid Equipment',
+        tracking=True,
+        help='Equipment proposed for a Southern Grid bid: the Southern Grid '
+             'naming below is the identity printed on the bid documents.',
+    )
+    name_csg = fields.Char(string='Southern Grid Equipment Name')
+    model_csg = fields.Char(string='Southern Grid Equipment Model')
+    manufacturer_csg = fields.Char(string='Southern Grid Manufacturer')
+    serial_no_csg = fields.Char(string='Southern Grid Serial Number')
+
+    # ===== Ledger identity restored from the retired device module =====
+    image = fields.Image(
+        string='Equipment Picture',
+        max_width=1920,
+        max_height=1920,
+    )
+    equipment_kind = fields.Selection(
+        [
+            ('device', 'Equipment'),
+            ('tooling', 'Tooling'),
+        ],
+        string='Equipment Kind',
+        default='device',
+    )
+    equipment_grade = fields.Selection(
+        [
+            ('a', 'Class A (Critical)'),
+            ('b', 'Class B (Important)'),
+            ('c', 'Class C (General)'),
+        ],
+        string='Equipment Grade',
+    )
+    asset_status = fields.Selection(
+        [
+            ('enabled', 'In Use'),
+            ('repair', 'Under Repair'),
+            ('sealed', 'Sealed'),
+            ('scrapped', 'Scrapped'),
+        ],
+        string='Asset Status',
+        default='enabled',
+        index=True,
+        help='Lifecycle state of the asset. The EAM status drives the station '
+             'interlock; this one is the ledger view of the device.',
+    )
+    applicable_product_category_id = fields.Many2one(
+        'product.category',
+        string='Applicable Product Category',
+    )
+    position_count = fields.Integer(string='Meter Position Count')
+    commissioning_date = fields.Date(string='Commissioning Date')
+    original_value = fields.Float(string='Original Value', digits=(16, 2))
+    length_cm = fields.Float(string='Length (cm)', digits=(10, 1))
+    width_cm = fields.Float(string='Width (cm)', digits=(10, 1))
+    height_cm = fields.Float(string='Height (cm)', digits=(10, 1))
+    weight_kg = fields.Float(string='Weight (kg)', digits=(10, 2))
+    total_power_kw = fields.Float(string='Total Power (kW)', digits=(10, 2))
+    air_consumption = fields.Float(string='Air Consumption (m3/h)', digits=(10, 2))
+    eam_location_id = fields.Many2one(
+        'eam.location',
+        string='Installation Location',
+        index='btree_not_null',
+    )
+    usage_user_id = fields.Many2one(
+        'res.users',
+        string='Usage Responsible',
+        check_company=True,
+    )
+    maintenance_user_id = fields.Many2one(
+        'res.users',
+        string='Maintenance Responsible',
+        check_company=True,
+    )
+    calibration_user_id = fields.Many2one(
+        'res.users',
+        string='Calibration Responsible',
+        check_company=True,
+    )
+    last_internal_calibration_date = fields.Datetime(
+        string='Last Internal Calibration',
+    )
+    last_external_calibration_date = fields.Datetime(
+        string='Last Certified Calibration',
+    )
+    last_spot_check_date = fields.Datetime(string='Last Spot Check')
+    last_maintenance_date = fields.Datetime(string='Last Maintenance')
+    last_repair_date = fields.Datetime(string='Last Repair')
+
+    # ===== Invoice and contract of the purchase =====
+    invoice_number = fields.Char(string='Invoice Number')
+    invoice_equipment_name = fields.Char(string='Invoice Equipment Name')
+    contract_number = fields.Char(string='Contract Number')
+    contract_equipment_name = fields.Char(string='Contract Equipment Name')
+
+    # ===== Archived documents (invoices, contracts, certificates...) =====
+    document_ids = fields.One2many(
+        'eam.equipment.document',
+        'equipment_id',
+        string='Equipment Documents',
+    )
+    document_count = fields.Integer(
+        string='Document Count',
+        compute='_compute_document_count',
     )
     asset_class = fields.Selection(
         [
@@ -175,6 +313,18 @@ class MaintenanceEquipment(models.Model):
         help='Mean Time Between Failures in hours based on corrective maintenance history.',
     )
 
+    @api.onchange('manufacturer_id')
+    def _onchange_manufacturer_id(self):
+        """Pull the default supplier of the chosen manufacturer onto the equipment.
+
+        Only a user action on the manufacturer replaces the vendor; the ledger
+        records stay untouched otherwise (imports never lose a vendor this
+        way).
+        """
+        supplier = self.manufacturer_id.supplier_id
+        if supplier and supplier != self.partner_id:
+            self.partner_id = supplier
+
     @api.depends('asset_class')
     def _compute_is_metrology(self):
         for eq in self:
@@ -210,6 +360,14 @@ class MaintenanceEquipment(models.Model):
                 reasons.append(_('PM overdue'))
             eq.is_station_locked = bool(reasons)
             eq.lock_reason = '; '.join(reasons) if reasons else False
+
+    @api.depends('document_ids')
+    def _compute_document_count(self):
+        groups = self.env['eam.equipment.document']._read_group(
+            [('equipment_id', 'in', self.ids)], ['equipment_id'], ['__count'])
+        counts = {equipment.id: count for equipment, count in groups}
+        for eq in self:
+            eq.document_count = counts.get(eq.id, 0)
 
     def _compute_eam_counts(self):
         check_data = self.env['eam.daily.check']._read_group(
@@ -397,6 +555,17 @@ class MaintenanceEquipment(models.Model):
         if mo_id:
             vals['mo_id'] = mo_id
         return self.env['maintenance.request'].create(vals)
+
+    def action_open_documents(self):
+        self.ensure_one()
+        return {
+            'name': _('Equipment Documents'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'eam.equipment.document',
+            'view_mode': 'list,form',
+            'domain': [('equipment_id', '=', self.id)],
+            'context': {'default_equipment_id': self.id},
+        }
 
     def action_open_daily_checks(self):
         self.ensure_one()

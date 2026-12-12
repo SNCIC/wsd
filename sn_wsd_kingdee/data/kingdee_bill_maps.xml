@@ -59,6 +59,22 @@
             <field name="form_id">SAL_SaleOrder</field>
             <field name="bill_type_number">XSDD01_SYS</field>
             <field name="note_field">FNote</field>
+            <!-- The account controls the source of an order price and answers a
+                 Save whose price does not match its price list with an
+                 interaction ("存在记录不符合价格来源检查控制条件，是否继续操作？").
+                 The WebAPI cannot answer a prompt, so the interaction is ignored
+                 with its flag; the price Odoo computed is the one to keep. -->
+            <field name="save_options" eval="{'IgnoreInterationFlag': 'true', 'InterationFlags': 'SAL_CHECKPRICESOURCEFB'}"/>
+        </record>
+
+        <record id="bill_map_delivery_notice" model="sn.wsd.kingdee.bill.map">
+            <field name="sequence">45</field>
+            <field name="name">Sales Delivery Notice</field>
+            <field name="model_name">sn.delivery.notice</field>
+            <field name="kind">delivery_notice</field>
+            <field name="form_id">SAL_DELIVERYNOTICE</field>
+            <field name="bill_type_number">FHTZD01_SYS</field>
+            <field name="note_field">FNote</field>
         </record>
 
         <record id="bill_map_delivery" model="sn.wsd.kingdee.bill.map">
