@@ -807,10 +807,12 @@ msgid "Product"
 msgstr "产品"
 
 #. module: sn_wsd_notice
+#. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_line__product_code
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_delivery_notice_wizard_line__product_code
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__product_code
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard_line__product_code
+#: code:addons/sn_wsd_notice/report/delivery_notice_prn.py:0
 msgid "Product Code"
 msgstr "产品编码"
 
@@ -1687,3 +1689,45 @@ msgstr "销售开单（预览）"
 #: model:ir.actions.report,name:sn_wsd_notice.action_report_delivery_notice_preview
 msgid "Consolidated Delivery Note (Preview)"
 msgstr "合并发货通知单（预览）"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/delivery_notice_prn.py:0
+msgid "Date:"
+msgstr "日期："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/delivery_notice_prn.py:0
+msgid "Remark:"
+msgstr "备注："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/delivery_notice_prn.py:0
+msgid "Prepared by:"
+msgstr "制单人："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/delivery_notice_prn.py:0
+msgid "Warehouse:"
+msgstr "仓管："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/delivery_notice_prn.py:0
+msgid "Picked by:"
+msgstr "提货人："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/delivery_notice_prn.py:0
+msgid "Approved by:"
+msgstr "审核："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/delivery_notice_prn.py:0
+msgid "Sales Delivery"
+msgstr "销售出库单"

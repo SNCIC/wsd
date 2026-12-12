@@ -25,26 +25,33 @@ from odoo.addons.sn_wsd_prn.escp import (
     BAND_MM_135, CELL_PADDING_MM, HORIZONTAL_DPI, INK, PRINTABLE_MM_135, Sheet,
     colour_image, data_uri, date_text, fit_text, mm, rule, stream)
 
-# Item rows of the sheet: one band carries five materials, the count the seal
-# above the names of the form leaves room for.
-ITEM_ROWS = 5
+# Item rows of the sheet: one band carries four materials with the larger type,
+# the count the seal above the names of the form leaves room for.
+ITEM_ROWS = 4
 
 # Bands of the sheet, in millimetres from the top of the form. The printer
 # already leaves 6 mm above the form, and the whole sheet has to end above
 # PRINTABLE_MM_135.
 TITLE_MM = 2
 META_MM = 12
-NOTE_MM = 18.5
-TABLE_TOP_MM = 23
-HEAD_HEIGHT_MM = 6
-ITEM_HEIGHT_MM = 8.5
-TOTAL_HEIGHT_MM = 6
-SIGNATURE_MM = 110
+NOTE_MM = 19
+TABLE_TOP_MM = 24
+HEAD_HEIGHT_MM = 7
+ITEM_HEIGHT_MM = 9
+TOTAL_HEIGHT_MM = 7
+SIGNATURE_MM = 107
+
+# Type of the sheet: the paper form is read at the goods ramp, so the sheet is
+# set larger than the other dot-matrix forms, and the item rows hold two lines
+# of a wrapped value.
+TITLE_SIZE = 96
+BODY_SIZE = 52
+SMALL_SIZE = 44
 
 # Seal of the physical issue, printed above the names of the sheet: the size is
 # the one the company stamps on the paper form.
 STAMP_LEFT_MM = 152
-STAMP_TOP_MM = 79
+STAMP_TOP_MM = 75
 STAMP_WIDTH_MM = 40
 STAMP_HEIGHT_MM = 30
 STAMP_RESOURCE = 'static/src/img/physical_issue_stamp.png'
@@ -62,10 +69,10 @@ COLUMNS = (
     (0.05, 'No.'),
     (0.16, 'Product Code'),
     (0.24, 'Product Name'),
-    (0.28, 'Specification Model'),
+    (0.26, 'Specification Model'),
     (0.06, 'Unit'),
     (0.10, 'Quantity'),
-    (0.11, 'Remark'),
+    (0.13, 'Remark'),
 )
 TOTAL_QUANTITY_COLUMN = 5
 
@@ -88,7 +95,8 @@ def stamp():
 
 def _draw_band(picking, rows, is_last, page, page_count, translate):
     """Draw one 135 mm band of the delivery on the drawing grid."""
-    sheet = Sheet(BAND_MM_135, PRINTABLE_MM_135)
+    sheet = Sheet(BAND_MM_135, PRINTABLE_MM_135, title_size=TITLE_SIZE,
+                  body_size=BODY_SIZE, small_size=SMALL_SIZE)
 
     company = picking.company_id
     sheet.logo(LOGO_LEFT_MM, LOGO_TOP_MM, company.logo,

@@ -191,15 +191,30 @@ def wrap_text(draw, text, text_font, max_width, max_lines):
 
 
 def draw_cell(draw, text, text_font, center, max_width, max_lines):
-    """Draw the value of a cell, wrapped and centred on the cell."""
+    """Draw the value of a cell, wrapped and centred on the cell.
+
+    A value longer than the lines of the row keeps the lines the row holds and
+    marks the cut: the reader of the sheet has to see that the cell is not the
+    whole value.
+    """
     lines = wrap_text(draw, text, text_font, max_width, max_lines)
     if not lines:
         return
+    if len(''.join(lines)) < len(clean(text)):
+        lines[-1] = _cut_text(draw, lines[-1], text_font, max_width)
     step = int(round(text_font.size * 1.2))
     top = center[1] - (len(lines) - 1) * step // 2
     for index, line in enumerate(lines):
         draw.text((center[0], top + index * step),
                   line, font=text_font, fill=INK, anchor='mm')
+
+
+def _cut_text(draw, text, text_font, max_width):
+    """Last line of a cell the row cannot hold: end it on a visible cut."""
+    text = text.rstrip()
+    while text and draw.textlength(text + '..', font=text_font) > max_width:
+        text = text[:-1]
+    return text + '..'
 
 
 def column_bounds(left, right, columns):
@@ -212,13 +227,14 @@ def column_bounds(left, right, columns):
     return bounds
 
 
-def header_font(draw, column_widths, labels):
+def header_font(draw, column_widths, labels, body_size=BODY_SIZE,
+                small_size=SMALL_SIZE):
     """Largest font the headers fit in, so the head row stays even."""
-    for text_font in (font(BODY_SIZE), font(SMALL_SIZE)):
+    for text_font in (font(body_size), font(small_size)):
         if all(draw.textlength(label, font=text_font) <= width
                for label, width in zip(labels, column_widths)):
             return text_font
-    return font(SMALL_SIZE)
+    return font(small_size)
 
 
 def dot_matrix(image, printable_mm, label='dot-matrix sheet'):
@@ -306,7 +322,8 @@ class Sheet:
 
     def __init__(self, band_mm=BAND_MM_135, printable_mm=PRINTABLE_MM_135,
                  width_mm=WIDTH_MM, content_left_mm=CONTENT_LEFT_MM,
-                 content_right_mm=CONTENT_RIGHT_MM):
+                 content_right_mm=CONTENT_RIGHT_MM, title_size=TITLE_SIZE,
+                 body_size=BODY_SIZE, small_size=SMALL_SIZE):
         self.band_mm = band_mm
         self.printable_mm = printable_mm
         self.width = mm(width_mm)
@@ -314,9 +331,9 @@ class Sheet:
         self.right = mm(content_right_mm)
         self.image = Image.new('L', (self.width, mm(band_mm)), PAPER)
         self.draw = ImageDraw.Draw(self.image)
-        self.title_font = font(TITLE_SIZE)
-        self.body_font = font(BODY_SIZE)
-        self.small_font = font(SMALL_SIZE)
+        self.title_font = font(title_size)
+        self.body_font = font(body_size)
+        self.small_font = font(small_size)
 
     # -- text ------------------------------------------------------------
     def text(self, x_mm, y_mm, value, text_font=None, anchor='la'):
@@ -395,7 +412,8 @@ class Sheet:
 
         labels = [self._header_label(column) for column in columns]
         head_center = (table_top + head_bottom) // 2
-        head_font = header_font(self.draw, widths, labels)
+        head_font = header_font(self.draw, widths, labels,
+                                self.body_font.size, self.small_font.size)
         for index, label in enumerate(labels):
             center = (bounds[index] + bounds[index + 1]) // 2
             self.draw.text(

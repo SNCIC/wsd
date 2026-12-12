@@ -171,6 +171,7 @@ class SnDeliveryNotice(models.Model):
             rows.append({
                 'sequence': index,
                 'delivery': line.picking_name or '',
+                'product_code': line.product_code or '',
                 'product_name': line.product_name or '',
                 'specification': line.material_specification or '',
                 'uom': line.product_uom_id.name or '',
@@ -179,10 +180,26 @@ class SnDeliveryNotice(models.Model):
             })
         return rows
 
-    def _sn_get_prn_total(self):
-        """Total quantity of the notice, printed in the total row."""
+    def _sn_get_prn_total(self, decimals=None):
+        """Total quantity of the notice, printed in the total row.
+
+        The consolidated sheet keeps the six decimals of the delivery sheet,
+        where the quantity is booked by the inventory system; the billing sheet
+        prints the quantity as the customer reads it, without them.
+        """
         self.ensure_one()
-        return self._sn_prn_number(sum(self.line_ids.mapped('quantity')))
+        return self._sn_prn_number(
+            sum(self.line_ids.mapped('quantity')), decimals)
+
+    def _sn_get_prn_maker(self):
+        """Name printed on the maker line of the consolidated sheet."""
+        self.ensure_one()
+        return self.create_uid.name or ''
+
+    def _sn_get_prn_approver(self):
+        """Name printed on the approval line of the consolidated sheet."""
+        self.ensure_one()
+        return self.sn_prn_reviewer_id.name or ''
 
     # ------------------------------------------------------------------
     # Data of the sales billing sheet

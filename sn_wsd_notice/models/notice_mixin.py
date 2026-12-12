@@ -6,13 +6,13 @@ from odoo.exceptions import UserError
 SN_NOTICE_PRN_ROWS = 6
 
 # Item rows of the consolidated sheet of a delivery notice: the seal of the
-# physical issue printed above the signature line takes the room of the sixth
-# material.
-SN_DELIVERY_NOTICE_PRN_ROWS = 5
+# physical issue printed above the names of the form takes the room of the fifth
+# and sixth material.
+SN_DELIVERY_NOTICE_PRN_ROWS = 4
 
 # Item rows of the sales billing sheet: the two total rows (quantity and
 # amount) and the terms under them take the place of the sixth material.
-SN_SALES_SHEET_ROWS = 6
+SN_SALES_SHEET_ROWS = 5
 
 
 

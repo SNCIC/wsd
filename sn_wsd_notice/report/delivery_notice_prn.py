@@ -1,47 +1,33 @@
 """ESC/P dot-matrix output of the consolidated sales delivery note.
 
-One 135 mm band of the 241 mm continuous form per sheet, the pitch of the
+One 135 mm band of the 241 mm continuous form per sheet, the layout of the
 sales delivery sheet: the notice is printed on the same paper the deliveries
-leave on. The sheet consolidates the lines of several delivery orders on one
-form, so the column of the delivery number tells the customer which delivery
-each row belongs to. Five materials are printed per band and the table keeps
-the height of the form; a longer notice continues on the next band.
+leave on, and the customer and the carrier read one form. The sheet
+consolidates the lines of the delivery orders of the notice on one form; a
+longer notice continues on the next band.
 
-The physical issue seal of the company is printed above the signature line, on
-the right of the form, where the paper sheet is stamped: it takes the band of
-the sixth material, so the table carries five.
+The physical issue seal of the company is printed above the names of the form,
+on the right, in the box the delivery sheet uses for it.
 """
 from odoo.addons.sn_wsd_prn.escp import (
     BAND_MM_135, CELL_PADDING_MM, HORIZONTAL_DPI, INK, PRINTABLE_MM_135, Sheet,
-    colour_image, data_uri, fit_text, mm, rule, stream, wrap_text)
-from odoo.addons.sn_wsd_sale.models.stock_picking_prn import (
-    SN_SALES_DELIVERY_TERMS)
+    colour_image, data_uri, fit_text, mm, rule, stream)
 from odoo.addons.sn_wsd_sale.report.sales_delivery_prn import (
-    STAMP_HEIGHT_MM, STAMP_LEFT_MM, STAMP_TOP_MM, STAMP_WIDTH_MM, stamp)
+    BODY_SIZE, HEAD_HEIGHT_MM, ITEM_HEIGHT_MM, SIGNATURE_MM, SMALL_SIZE,
+    STAMP_HEIGHT_MM, STAMP_LEFT_MM, STAMP_TOP_MM, STAMP_WIDTH_MM,
+    TABLE_TOP_MM, TITLE_SIZE, TOTAL_HEIGHT_MM, stamp)
 
 from ..models.notice_mixin import SN_DELIVERY_NOTICE_PRN_ROWS
 
-# Item rows of the sheet: one band carries five materials, the count the seal
-# above the signature line leaves room for.
+# Item rows of the sheet: one band carries four materials with the larger type,
+# the count the seal above the names of the form leaves room for.
 ITEM_ROWS = SN_DELIVERY_NOTICE_PRN_ROWS
 
+# Bands of the sheet, in millimetres from the top of the form: the grid of the
+# delivery sheet, so both forms sit on the same paper the same way.
 TITLE_MM = 2
 META_MM = 12
-# Delivery code, summary and delivery address, above the item table: the
-# customer reads where the goods go before the materials.
-CODE_MM = 17.5
-ADDRESS_MM = 21.5
-REMARK_MM = 95
-TABLE_TOP_MM = 26
-HEAD_HEIGHT_MM = 6
-ITEM_HEIGHT_MM = 8.0
-TOTAL_HEIGHT_MM = 6
-TERMS_MM = 80
-TERMS_STEP_MM = 3.4
-SIGNATURE_MM = 110
-
-# The terms stay left of the seal, which is drawn above the signature line.
-TERMS_WIDTH_MM = STAMP_LEFT_MM - 5 - 3
+NOTE_MM = 19
 
 LOGO_LEFT_MM = 5
 LOGO_TOP_MM = 2
@@ -49,17 +35,17 @@ LOGO_WIDTH_MM = 42
 LOGO_HEIGHT_MM = 11
 
 META_DATE_MM = 95
-META_NUMBER_MM = 152
-SIGNATURE_COLUMNS_MM = (5, 90, 150)
+META_NUMBER_MM = 140
+SIGNATURE_COLUMNS_MM = (5, 58, 108, 150)
 
 COLUMNS = (
     (0.05, 'No.'),
-    (0.14, 'Delivery No.'),
-    (0.27, 'Product Name'),
-    (0.28, 'Specification'),
-    (0.07, 'Unit'),
-    (0.09, 'Quantity'),
-    (0.10, 'Remark'),
+    (0.16, 'Product Code'),
+    (0.24, 'Product Name'),
+    (0.26, 'Specification Model'),
+    (0.06, 'Unit'),
+    (0.10, 'Quantity'),
+    (0.13, 'Remark'),
 )
 TOTAL_QUANTITY_COLUMN = 5
 
@@ -69,46 +55,43 @@ def _date_text(value):
     return value.strftime('%Y/%m/%d') if value else ''
 
 
-def _draw_band(notice, rows, is_last, page, page_count, translate,
-               seal=True):
+def _draw_band(notice, rows, is_last, page, page_count, translate):
     """Draw one 135 mm band of the consolidated delivery note."""
-    sheet = Sheet(BAND_MM_135, PRINTABLE_MM_135)
+    sheet = Sheet(BAND_MM_135, PRINTABLE_MM_135, title_size=TITLE_SIZE,
+                  body_size=BODY_SIZE, small_size=SMALL_SIZE)
 
     company = notice.company_id
     sheet.logo(LOGO_LEFT_MM, LOGO_TOP_MM, company.logo,
                LOGO_WIDTH_MM, LOGO_HEIGHT_MM)
-    sheet.title('%s  %s' % (company.name or '',
-                            translate('Sales Delivery Note')))
+    sheet.title(translate('Sales Delivery'))
+    # Page count of the sheet at the top right, where the paper form writes it.
+    sheet.draw.text((sheet.right, mm(1.5)),
+                    '%s %d / %d' % (translate('Page'), page, page_count),
+                    font=sheet.small_font, fill=INK, anchor='ra')
 
     customer = notice.partner_id.display_name or ''
-    sheet.text(5, META_MM, '%s%s' % (translate('Customer:'), customer))
+    customer_text = '%s%s' % (translate('Customer:'), customer)
+    sheet.text(5, META_MM,
+               fit_text(sheet.draw, customer_text, sheet.body_font,
+                        mm(META_DATE_MM - 8 - 5)),
+               anchor='la')
     sheet.text(META_DATE_MM, META_MM,
-               '%s%s' % (translate('Business Date:'),
+               '%s%s' % (translate('Date:'),
                          _date_text(notice.date_delivery)))
+    number_text = '%s%s' % (translate('Delivery Note No.:'), notice.name or '')
     sheet.text(META_NUMBER_MM, META_MM,
-               '%s%s' % (translate('Delivery Note No.:'), notice.name or ''))
-
-    # Delivery code and site of the customer profile, then the summary: the
-    # customer reads where the goods go before the materials below.
-    code_text = '%s%s' % (translate('Delivery Code:'),
-                          notice.sn_delivery_code or '')
-    sheet.text(5, CODE_MM,
-               fit_text(sheet.draw, code_text, sheet.small_font, mm(83)),
-               text_font=sheet.small_font, anchor='la')
-    remark_text = '%s%s' % (translate('Summary:'), notice._sn_get_remark())
-    sheet.text(REMARK_MM, CODE_MM,
-               fit_text(sheet.draw, remark_text, sheet.small_font, mm(100)),
-               text_font=sheet.small_font, anchor='la')
-    address_text = '%s%s' % (translate('Delivery Address:'),
-                             notice.sn_delivery_address or '')
-    sheet.text(5, ADDRESS_MM,
-               fit_text(sheet.draw, address_text, sheet.small_font,
+               fit_text(sheet.draw, number_text, sheet.body_font,
+                        sheet.right - mm(META_NUMBER_MM)),
+               anchor='la')
+    note_text = '%s%s' % (translate('Remark:'), notice._sn_get_remark())
+    sheet.text(5, NOTE_MM,
+               fit_text(sheet.draw, note_text, sheet.small_font,
                         sheet.right - sheet.left),
                text_font=sheet.small_font, anchor='la')
 
     values = [(
         row['sequence'],
-        row['delivery'],
+        row['product_code'],
         row['product_name'],
         row['specification'],
         row['uom'],
@@ -127,8 +110,8 @@ def _draw_band(notice, rows, is_last, page, page_count, translate,
     if is_last:
         bounds = geometry['bounds']
         total_y = (geometry['body_bottom'] + geometry['table_bottom']) // 2
-        # The total row spans the columns up to the quantity and keeps the
-        # rules of the quantity and the remark columns, as on the paper form.
+        # The total row spans the columns up to the quantity and keeps the rules
+        # of the quantity and the remark columns, as on the paper form.
         for column in (TOTAL_QUANTITY_COLUMN, TOTAL_QUANTITY_COLUMN + 1):
             x = bounds[column]
             sheet.draw.line([(x, geometry['body_bottom']),
@@ -139,38 +122,32 @@ def _draw_band(notice, rows, is_last, page, page_count, translate,
                         anchor='lm')
         sheet.draw.text(
             (bounds[TOTAL_QUANTITY_COLUMN + 1] - mm(CELL_PADDING_MM), total_y),
-            notice._sn_get_prn_total(),
+            notice._sn_get_prn_total(6),
             font=sheet.body_font, fill=INK, anchor='rm')
 
-        # Terms of the delivery under the table: the customer signs against
-        # them, so they are the terms of the delivery sheet itself. They stop
-        # before the seal, which is drawn further right.
-        terms_y = mm(TERMS_MM)
-        for term in SN_SALES_DELIVERY_TERMS:
-            for line in wrap_text(sheet.draw, translate(term),
-                                  sheet.small_font, mm(TERMS_WIDTH_MM), 2):
-                sheet.draw.text((sheet.left, terms_y), line,
-                                font=sheet.small_font, fill=INK, anchor='la')
-                terms_y += mm(TERMS_STEP_MM)
-
-        # Physical issue seal of the company, above the signature line. The
-        # preview of the sheet pastes its own colour seal instead.
+        # Physical issue seal of the company, above the names of the form.
         sheet.logo(STAMP_LEFT_MM, STAMP_TOP_MM, stamp(),
                    STAMP_WIDTH_MM, STAMP_HEIGHT_MM)
 
+    # The four names of the paper form: the maker, the keeper who picked the
+    # goods, the picker who carries them and the approver of the notice.
     sign_y = mm(SIGNATURE_MM)
-    issued_left, page_left, customer_left = (
+    maker_left, keeper_left, picker_left, approver_left = (
         mm(value) for value in SIGNATURE_COLUMNS_MM)
-    sheet.draw.text((issued_left, sign_y),
-                    '%s%s' % (translate('Issued by:'),
-                              notice.create_uid.name or ''),
+    sheet.draw.text((maker_left, sign_y),
+                    '%s%s' % (translate('Prepared by:'),
+                              notice._sn_get_prn_maker()),
                     font=sheet.body_font, fill=INK, anchor='la')
-    sheet.draw.text(
-        (page_left, sign_y),
-        translate('Page %(page)d of %(total)d', page=page, total=page_count),
-        font=sheet.body_font, fill=INK, anchor='la')
-    sheet.draw.text((customer_left, sign_y),
-                    translate('Customer Signature (Stamp):'),
+    sheet.draw.text((keeper_left, sign_y),
+                    '%s%s' % (translate('Warehouse:'),
+                              notice._sn_get_keeper_name()),
+                    font=sheet.body_font, fill=INK, anchor='la')
+    sheet.draw.text((picker_left, sign_y),
+                    translate('Picked by:'),
+                    font=sheet.body_font, fill=INK, anchor='la')
+    sheet.draw.text((approver_left, sign_y),
+                    '%s%s' % (translate('Approved by:'),
+                              notice._sn_get_prn_approver()),
                     font=sheet.body_font, fill=INK, anchor='la')
 
     return sheet.band()

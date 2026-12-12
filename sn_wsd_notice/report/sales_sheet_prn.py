@@ -20,9 +20,9 @@ from odoo.addons.sn_wsd_sale.models.stock_picking_prn import (
 
 from ..models.notice_mixin import SN_SALES_SHEET_ROWS
 
-# Item rows of the sheet: one band carries six materials, the count of the
-# delivery form. The two total rows and the terms under them are what keep the
-# count at six, where the order sheet fits one more row.
+# Item rows of the sheet: one band carries five materials with the larger type.
+# The two total rows and the terms under them take the room of the sixth row of
+# the delivery form.
 ITEM_ROWS = SN_SALES_SHEET_ROWS
 
 # Bands of the sheet, in millimetres from the top of the form. The printer
@@ -32,12 +32,19 @@ TITLE_MM = 1
 META_MM = 12
 SUMMARY_MM = 18.5
 TABLE_TOP_MM = 24
-HEAD_HEIGHT_MM = 5.5
-ITEM_HEIGHT_MM = 8.5
-TOTAL_ROW_MM = 5.5
-TERMS_MM = 93
-TERMS_STEP_MM = 3.4
-SIGNATURE_MM = 107
+HEAD_HEIGHT_MM = 7
+ITEM_HEIGHT_MM = 9
+TOTAL_ROW_MM = 6
+TERMS_MM = 89.5
+TERMS_STEP_MM = 3.8
+SIGNATURE_MM = 103
+
+# Type of the sheet: the customer reads it at the order desk, so the sheet is
+# set larger than the other dot-matrix forms, and the item rows hold two lines
+# of a wrapped value.
+TITLE_SIZE = 96
+BODY_SIZE = 52
+SMALL_SIZE = 44
 
 LOGO_LEFT_MM = 5
 LOGO_TOP_MM = 2
@@ -116,7 +123,8 @@ def _draw_totals(sheet, notice, geometry, translate):
 
 def _draw_band(notice, rows, is_last, page, page_count, translate):
     """Draw one 135 mm band of the billing sheet on the drawing grid."""
-    sheet = Sheet(BAND_MM_135, PRINTABLE_MM_135)
+    sheet = Sheet(BAND_MM_135, PRINTABLE_MM_135, title_size=TITLE_SIZE,
+                  body_size=BODY_SIZE, small_size=SMALL_SIZE)
 
     company = notice.company_id
     sheet.logo(LOGO_LEFT_MM, LOGO_TOP_MM, company.logo,
