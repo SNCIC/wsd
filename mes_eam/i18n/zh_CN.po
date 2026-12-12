@@ -1954,3 +1954,24 @@ msgstr "拟参与南网投标的设备：下方南网信息为投标文件上使
 msgid "Supplier pulled onto the equipment when this manufacturer is chosen. Leave empty when the equipment may be bought anywhere."
 msgstr "选择该制造商时自动带出到设备的供应商；设备可在任意供应商采购时留空。"
 
+#. module: mes_eam
+#: model:ir.model.fields,field_description:maintenance.field_maintenance_equipment__serial_no
+msgid "Factory Serial Number"
+msgstr "出厂编号"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:maintenance.field_maintenance_equipment__serial_no
+msgid "Serial number stamped by the manufacturer."
+msgstr "制造商在出厂时打上的编号。"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:maintenance.field_maintenance_equipment__model
+msgid "Model / Specification"
+msgstr "型号/规格"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:maintenance.field_maintenance_equipment__model
+msgid "Model or specification of the equipment."
+msgstr "设备的型号或规格。"
+
+

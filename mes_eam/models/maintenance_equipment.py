@@ -14,6 +14,19 @@ class MaintenanceEquipment(models.Model):
         'Equipment code must be unique per company.',
     )
 
+    # Labels of the two catalog fields the equipment ledger shares with the
+    # maintenance module: a device is identified by its model / specification
+    # and by the serial number stamped by its factory.
+    model = fields.Char(
+        string='Model / Specification',
+        help='Model or specification of the equipment.',
+    )
+    serial_no = fields.Char(
+        string='Factory Serial Number',
+        copy=False,
+        help='Serial number stamped by the manufacturer.',
+    )
+
     equipment_code = fields.Char(
         string='Equipment Code',
         copy=False,
