@@ -43,6 +43,12 @@ class SaleOrder(models.Model):
 
     _kingdee_bill_kind_default = "sale_order"
 
+    kingdee_id = fields.Integer(
+        string="Kingdee Id", readonly=True, copy=False,
+        help="Internal id (FID) of the order in Kingdee, used to convert it into "
+             "its delivery notice.",
+    )
+
     def _kingdee_bill_qty_amount(self):
         self.ensure_one()
         quantity = sum(self.order_line.mapped("product_uom_qty"))
@@ -112,12 +118,16 @@ class SaleOrder(models.Model):
         )
 
     def _kingdee_store_readback(self, data):
-        """Keep the internal id of every Kingdee line of the order.
+        """Keep the internal id of the order and of its Kingdee lines.
 
-        A delivery notice names the sales order entry it ships (``FSOEntryId``);
-        without that key the account does not count the notice on the order, even
-        though the line carries the order number as text.
+        The delivery notice is created by the account's conversion from the order
+        (``Push``): it names the order by its internal id and the lines by their
+        entry ids. Without them the notice, even saved with the order number as
+        text, is not linked and the order shows no notice.
         """
+        header_id = data.get("Id")
+        if header_id:
+            self.kingdee_id = header_id
         entries = [entry for entry in (
             data.get("SaleOrderEntry") or data.get("FSaleOrderEntry") or [])
             if isinstance(entry, dict)]

@@ -5103,6 +5103,40 @@ msgid "Sales Delivery Notice"
 msgstr "销售发货通知单"
 
 #. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sale_order__kingdee_id
+msgid "Kingdee Id"
+msgstr "金蝶内码"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sale_order__kingdee_id
+msgid "Internal id (FID) of the order in Kingdee, used to convert it into its delivery notice."
+msgstr "销售订单在金蝶的内部内码（FID），用于下推生成发货通知单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/sn_delivery_notice.py:0
+msgid "The sales order %(orders)s is not in Kingdee: push it before its delivery notice."
+msgstr "销售订单 %(orders)s 尚未推送金蝶：请先推送订单，再推发货通知单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/sn_delivery_notice.py:0
+msgid "Kingdee refused the conversion of %(document)s: %(message)s"
+msgstr "金蝶拒绝了下推 %(document)s：%(message)s"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/sn_delivery_notice.py:0
+msgid "Kingdee returned no number for the notice converted from %s."
+msgstr "金蝶未返回由 %s 下推生成的通知单号。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/sn_delivery_notice.py:0
+msgid "Converted from the sales orders: %(number)s."
+msgstr "已由销售订单下推生成：%(number)s。"
+
+#. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sale_order_line__kingdee_entry_id
 msgid "Kingdee Entry Id"
 msgstr "金蝶分录内码"
