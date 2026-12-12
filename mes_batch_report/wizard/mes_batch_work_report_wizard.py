@@ -494,6 +494,9 @@ class MesBatchWorkReportLine(models.TransientModel):
             rate.price if rate else (self.node_id.piece_unit_price or 0.0)
         )
         self.employee_line_ids = [Command.create({
+            # The client applies the create command as-is on save: without
+            # the parent wizard_id the new row fails the required check.
+            'wizard_id': wizard.id if wizard else False,
             'employee_id': member.employee_id.id,
             'weight': member.weight,
             'weight_fixed': member.weight_fixed,
