@@ -42,6 +42,21 @@
             <td class="text-end"/>
             <td class="text-end"/>
         </xpath>
+
+        <!-- Hierarchy number column, left of the product name. The product
+             itself is 1, its components 1.1, 1.2. Inserted last so that no
+             unnamed cell selector matches these cells. -->
+        <xpath expr="//th[@name='th_mrp_bom_h']" position="before">
+            <th class="text-nowrap">Level</th>
+        </xpath>
+
+        <xpath expr="//td[@name='td_mrp_bom_f']" position="before">
+            <td name="td_mrp_bom_seq_f"/>
+        </xpath>
+
+        <xpath expr="//td[@name='td_mrp_bom_b']" position="before">
+            <td name="td_mrp_bom_seq_b"/>
+        </xpath>
     </t>
 
 </templates>

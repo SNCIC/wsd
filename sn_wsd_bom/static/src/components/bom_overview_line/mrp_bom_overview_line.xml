@@ -34,6 +34,14 @@
                 <t t-if="data.loss_rate" t-esc="formatFloat(data.loss_rate, {'digits': [false, 2]})"/>
             </td>
         </xpath>
+
+        <!-- Hierarchy number of the line, left of the product name. The
+             operations and byproducts lines carry an empty number. -->
+        <xpath expr="//td[@name='td_mrp_bom']" position="before">
+            <td name="td_mrp_bom_seq" class="text-end text-nowrap">
+                <t t-esc="data.sn_sequence or ''"/>
+            </td>
+        </xpath>
     </t>
 
 </templates>
