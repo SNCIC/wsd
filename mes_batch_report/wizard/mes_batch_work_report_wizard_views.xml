@@ -42,7 +42,19 @@
                                     <field name="qty_ng"/>
                                     <field name="qty_scrap"/>
                                     <field name="team_id"/>
-                                    <field name="employee_line_ids" widget="many2many_tags" invisible="1"/>
+                                    <field name="employee_line_ids" invisible="1">
+                                        <list>
+                                            <field name="wizard_id" invisible="1"/>
+                                            <field name="employee_id" invisible="1"/>
+                                            <field name="weight" invisible="1"/>
+                                            <field name="weight_fixed" invisible="1"/>
+                                            <field name="work_hours" invisible="1"/>
+                                            <field name="wage_type" invisible="1"/>
+                                            <field name="piece_unit_price" invisible="1"/>
+                                            <field name="piece_rate_factor" invisible="1"/>
+                                            <field name="node_rate_id" invisible="1"/>
+                                        </list>
+                                    </field>
                                     <field name="employee_summary"/>
                                     <field name="allocation_mode" optional="hide"/>
                                     <field name="shift" optional="hide"/>
