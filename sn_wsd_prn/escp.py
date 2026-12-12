@@ -467,6 +467,54 @@ def load_image(data):
     return image.convert('L')
 
 
+def load_colour_image(data):
+    """Decode an image with its transparency, for the colour preview."""
+    if not data:
+        return None
+    if isinstance(data, str):
+        data = data.encode()
+    image = _open_image(data)
+    if image is None:
+        try:
+            image = _open_image(base64.b64decode(data, validate=False))
+        except (TypeError, ValueError):
+            return None
+    if image is None:
+        _logger.warning('dot-matrix sheet: unusable colour image')
+        return None
+    return image.convert('RGBA')
+
+
+def colour_seal(image, data, left_mm, top_mm, width_mm, height_mm):
+    """Colour preview of a band: the sheet stays grey, the seal keeps its ink.
+
+    The printer is a single colour one, so the band itself is a grey raster.
+    The seal of the company is printed as its grey levels on paper, but the
+    preview shows it in its own colour: the seal is pasted over the grey one,
+    which keeps the reader of the screen from taking it for a printed seal.
+    """
+    canvas = image.convert('RGB')
+    seal = load_colour_image(data)
+    if not seal:
+        return canvas
+    box_width = mm(width_mm)
+    box_height = mm(height_mm)
+    scale = min(box_width / seal.width, box_height / seal.height)
+    size = (max(1, int(round(seal.width * scale))),
+            max(1, int(round(seal.height * scale))))
+    seal = seal.resize(size, Image.Resampling.LANCZOS)
+    canvas.paste(seal, (mm(left_mm), mm(top_mm)), seal)
+    return canvas
+
+
+def data_uri(image):
+    """A band as a PNG the report templates embed without a second route."""
+    buffer = io.BytesIO()
+    image.save(buffer, format='PNG')
+    return 'data:image/png;base64,%s' % base64.b64encode(
+        buffer.getvalue()).decode()
+
+
 def _open_image(data):
     """Image content of a byte string, or None when it is not one."""
     try:

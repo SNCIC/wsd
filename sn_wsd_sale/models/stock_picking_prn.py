@@ -1,5 +1,7 @@
 from odoo import api, fields, models
 
+from ..report.sales_delivery_prn import preview_sales_deliveries
+
 # Item rows of the delivery sheet: a band of the 135 mm form carries five
 # materials, a longer delivery continues on the next band. The seal of the
 # physical issue and the signature line of the form sit under the table, which
@@ -131,7 +133,13 @@ class StockPicking(models.Model):
         """Download the ESC/P stream of the delivery for the print bridge."""
         return self._sn_prn_action('/sn_wsd_sale/sales_delivery/prn')
 
+    def _sn_get_sales_delivery_images(self):
+        """Sheets of the delivery as PNG, embedded by the QWeb preview."""
+        self.ensure_one()
+        return preview_sales_deliveries(self)
+
     def action_preview_sales_delivery_prn(self):
-        """Show the delivery sheet in a new tab, before it is printed."""
-        return self._sn_prn_action('/sn_wsd_sale/sales_delivery/preview',
-                                   'picking_ids', target='new')
+        """Show the report page of the delivery sheet, before it is printed."""
+        return self.env.ref(
+            'sn_wsd_sale.action_report_sales_delivery_preview'
+        ).report_action(self, config=False)

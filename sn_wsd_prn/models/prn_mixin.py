@@ -73,17 +73,16 @@ class SnPrnMixin(models.AbstractModel):
             text = '%.*f' % (decimals, value or 0.0)
         return text or '0'
 
-    def _sn_prn_action(self, route, ids_key='ids', target='self'):
+    def _sn_prn_action(self, route, ids_key='ids'):
         """URL action that hands the ESC/P stream of a selection to SNERP.
 
         SNERP intercepts the download and sends the bytes unchanged to the
-        selected dot-matrix printer queue. The preview of a sheet opens the same
-        selection in a new tab, where the sheets are shown before they print.
+        selected dot-matrix printer queue.
         """
         return {
             'type': 'ir.actions.act_url',
             'url': '%s?%s=%s' % (
                 route, ids_key,
                 ','.join(str(record_id) for record_id in self.ids)),
-            'target': target,
+            'target': 'self',
         }

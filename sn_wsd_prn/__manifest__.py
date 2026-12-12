@@ -1,6 +1,6 @@
 {
     'name': 'SN WSD Dot-Matrix Sheets',
-    'version': '19.0.1.3.0',
+    'version': '19.0.1.4.0',
     'summary': 'ESC/P dot-matrix engine shared by the printed transport and '
                'production documents',
     'category': 'Inventory/Inventory',

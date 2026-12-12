@@ -13,13 +13,13 @@ the sixth material, so the table carries five.
 """
 from odoo.addons.sn_wsd_prn.escp import (
     BAND_MM_135, CELL_PADDING_MM, HORIZONTAL_DPI, INK, PRINTABLE_MM_135, Sheet,
-    fit_text, mm, rule, stream, wrap_text)
+    colour_seal, data_uri, fit_text, mm, rule, stream, wrap_text)
 from odoo.addons.sn_wsd_sale.models.stock_picking_prn import (
     SN_SALES_DELIVERY_TERMS)
 from odoo.addons.sn_wsd_sale.report.sales_delivery_prn import (
     STAMP_HEIGHT_MM, STAMP_LEFT_MM, STAMP_TOP_MM, STAMP_WIDTH_MM, stamp)
 
-from ..models.delivery_notice import SN_DELIVERY_NOTICE_PRN_ROWS
+from ..models.notice_mixin import SN_DELIVERY_NOTICE_PRN_ROWS
 
 # Item rows of the sheet: one band carries five materials, the count the seal
 # above the signature line leaves room for.
@@ -69,7 +69,8 @@ def _date_text(value):
     return value.strftime('%Y/%m/%d') if value else ''
 
 
-def _draw_band(notice, rows, is_last, page, page_count, translate):
+def _draw_band(notice, rows, is_last, page, page_count, translate,
+               seal=True):
     """Draw one 135 mm band of the consolidated delivery note."""
     sheet = Sheet(BAND_MM_135, PRINTABLE_MM_135)
 
@@ -152,9 +153,11 @@ def _draw_band(notice, rows, is_last, page, page_count, translate):
                                 font=sheet.small_font, fill=INK, anchor='la')
                 terms_y += mm(TERMS_STEP_MM)
 
-        # Physical issue seal of the company, above the signature line.
-        sheet.logo(STAMP_LEFT_MM, STAMP_TOP_MM, stamp(),
-                   STAMP_WIDTH_MM, STAMP_HEIGHT_MM)
+        # Physical issue seal of the company, above the signature line. The
+        # preview of the sheet pastes its own colour seal instead.
+        if seal:
+            sheet.logo(STAMP_LEFT_MM, STAMP_TOP_MM, stamp(),
+                       STAMP_WIDTH_MM, STAMP_HEIGHT_MM)
 
     sign_y = mm(SIGNATURE_MM)
     issued_left, page_left, customer_left = (
@@ -174,23 +177,35 @@ def _draw_band(notice, rows, is_last, page, page_count, translate):
     return sheet.band()
 
 
-def _bands(notices):
-    """Bands of the consolidated sheets of `notices`, one per form."""
+def _bands(notices, seal=True):
+    """Bands of the consolidated sheets of `notices`, with their last flag."""
     translate = notices.env._
     bands = []
     for notice in notices:
         pages = notice._sn_get_prn_pages()
         for page, rows in enumerate(pages, start=1):
-            bands.append(_draw_band(notice, rows, page == len(pages), page,
-                                    len(pages), translate))
+            is_last = page == len(pages)
+            bands.append((_draw_band(notice, rows, is_last, page, len(pages),
+                                     translate, seal), is_last))
     return bands
 
 
 def render_delivery_notices(notices):
     """ESC/P bytes of the consolidated delivery notes."""
-    return stream(_bands(notices), PRINTABLE_MM_135, 'sales delivery notice')
+    return stream([image for image, _is_last in _bands(notices)],
+                  PRINTABLE_MM_135, 'sales delivery notice')
 
 
 def preview_delivery_notices(notices):
-    """Rasters of the consolidated delivery notes, for the preview page."""
-    return _bands(notices)
+    """Previews of the consolidated notes, for the QWeb report.
+
+    The seal of the physical issue keeps its red on the screen, where a grey
+    one would read as the seal the printer puts on the paper.
+    """
+    uris = []
+    for image, is_last in _bands(notices, seal=False):
+        if is_last:
+            image = colour_seal(image, stamp(), STAMP_LEFT_MM, STAMP_TOP_MM,
+                                STAMP_WIDTH_MM, STAMP_HEIGHT_MM)
+        uris.append(data_uri(image))
+    return uris

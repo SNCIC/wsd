@@ -23,7 +23,7 @@ from odoo.modules.module import get_module_path
 
 from odoo.addons.sn_wsd_prn.escp import (
     BAND_MM_135, CELL_PADDING_MM, HORIZONTAL_DPI, INK, PRINTABLE_MM_135, Sheet,
-    date_text, fit_text, mm, rule, stream)
+    colour_seal, data_uri, date_text, fit_text, mm, rule, stream)
 
 # Item rows of the sheet: one band carries five materials, the count the seal
 # above the names of the form leaves room for.
@@ -86,7 +86,8 @@ def stamp():
         return stamp_file.read()
 
 
-def _draw_band(picking, rows, is_last, page, page_count, translate):
+def _draw_band(picking, rows, is_last, page, page_count, translate,
+               seal=True):
     """Draw one 135 mm band of the delivery on the drawing grid."""
     sheet = Sheet(BAND_MM_135, PRINTABLE_MM_135)
 
@@ -158,8 +159,8 @@ def _draw_band(picking, rows, is_last, page, page_count, translate):
 
     # The physical issue seal, above the names of the form: the paper sheet is
     # stamped when the goods leave the warehouse, the seal takes the last band
-    # of the page.
-    if is_last:
+    # of the page. The preview of the sheet pastes its own colour seal instead.
+    if is_last and seal:
         sheet.logo(STAMP_LEFT_MM, STAMP_TOP_MM, stamp(),
                    STAMP_WIDTH_MM, STAMP_HEIGHT_MM)
 
@@ -188,23 +189,35 @@ def _draw_band(picking, rows, is_last, page, page_count, translate):
     return sheet.band()
 
 
-def _bands(pickings):
-    """Bands of the sheets of `pickings`, one per form of the continuous paper."""
+def _bands(pickings, seal=True):
+    """Bands of the sheets of `pickings`, with the flag of their last band."""
     translate = pickings.env._
     bands = []
     for picking in pickings:
         pages = picking._sn_get_sales_delivery_prn_pages()
         for page, rows in enumerate(pages, start=1):
-            bands.append(_draw_band(picking, rows, page == len(pages), page,
-                                    len(pages), translate))
+            is_last = page == len(pages)
+            bands.append((_draw_band(picking, rows, is_last, page, len(pages),
+                                     translate, seal), is_last))
     return bands
 
 
 def render_sales_deliveries(pickings):
     """ESC/P bytes of the sales delivery sheets of `pickings`."""
-    return stream(_bands(pickings), PRINTABLE_MM_135, 'sales delivery')
+    return stream([image for image, _is_last in _bands(pickings)],
+                  PRINTABLE_MM_135, 'sales delivery')
 
 
 def preview_sales_deliveries(pickings):
-    """Rasters of the sales delivery sheets, for the preview page."""
-    return _bands(pickings)
+    """Previews of the sales delivery sheets, for the QWeb report.
+
+    The sheet is grey as on the dot-matrix printer, but the seal keeps its red:
+    the preview is read on a screen, where a grey seal reads as a printed one.
+    """
+    uris = []
+    for image, is_last in _bands(pickings, seal=False):
+        if is_last:
+            image = colour_seal(image, stamp(), STAMP_LEFT_MM, STAMP_TOP_MM,
+                                STAMP_WIDTH_MM, STAMP_HEIGHT_MM)
+        uris.append(data_uri(image))
+    return uris

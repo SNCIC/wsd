@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Preview of the delivery sheet, before it is printed.
+
+         The report shows the rasters the ESC/P stream is built from, so the
+         page and the printer cannot print two different sheets. The sheet is
+         drawn in grey, as the printer has one colour only, but the seal of the
+         physical issue keeps its red ink on the screen. -->
+    <template id="report_sales_delivery_preview">
+        <t t-call="web.html_container">
+            <meta charset="utf-8"/>
+            <style>
+                .o_sn_sheet { width: 200mm; margin: 6mm auto; background: #fff;
+                              border: 1px solid #c2c8d0;
+                              box-shadow: 0 1px 4px rgba(0, 0, 0, .2);
+                              page-break-after: always; }
+                .o_sn_sheet img { display: block; width: 100%; height: auto; }
+            </style>
+            <t t-foreach="docs" t-as="o">
+                <t t-foreach="o._sn_get_sales_delivery_images()" t-as="sheet">
+                    <div class="o_sn_sheet">
+                        <img t-att-src="sheet" t-att-alt="o.name"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_sales_delivery_preview" model="ir.actions.report">
+        <field name="name">Sales Delivery Sheet (Preview)</field>
+        <field name="model">stock.picking</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">sn_wsd_sale.report_sales_delivery_preview</field>
+        <field name="report_file">sn_wsd_sale.report_sales_delivery_preview</field>
+        <field name="paperformat_id" ref="sn_wsd_sale.paperformat_sale_order_prn"/>
+    </record>
+</odoo>

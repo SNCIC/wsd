@@ -1677,3 +1677,13 @@ msgstr "预览销售出库单"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_form
 msgid "Preview Consolidated Note"
 msgstr "预览合并通知单"
+
+#. module: sn_wsd_notice
+#: model:ir.actions.report,name:sn_wsd_notice.action_report_sales_sheet_preview
+msgid "Sales Billing Sheet (Preview)"
+msgstr "销售开单（预览）"
+
+#. module: sn_wsd_notice
+#: model:ir.actions.report,name:sn_wsd_notice.action_report_delivery_notice_preview
+msgid "Consolidated Delivery Note (Preview)"
+msgstr "合并发货通知单（预览）"

@@ -14,11 +14,11 @@ what is shipped rather than what was ordered.
 from odoo.addons.sn_wsd_prn.amount import amount_to_chinese
 from odoo.addons.sn_wsd_prn.escp import (
     BAND_MM_135, CELL_PADDING_MM, HORIZONTAL_DPI, INK, PRINTABLE_MM_135, Sheet,
-    fit_text, mm, rule, stream, wrap_text)
+    data_uri, fit_text, mm, rule, stream, wrap_text)
 from odoo.addons.sn_wsd_sale.models.stock_picking_prn import (
     SN_SALES_DELIVERY_TERMS)
 
-from ..models.delivery_notice import SN_SALES_SHEET_ROWS
+from ..models.notice_mixin import SN_SALES_SHEET_ROWS
 
 # Item rows of the sheet: one band carries six materials, the count of the
 # delivery form. The two total rows and the terms under them are what keep the
@@ -218,5 +218,8 @@ def render_sales_sheets(notices):
 
 
 def preview_sales_sheets(notices):
-    """Rasters of the billing sheets, for the preview page."""
-    return _bands(notices)
+    """Previews of the billing sheets, for the QWeb report.
+
+    The sheet carries no seal: it is shown as the rasters the printer receives.
+    """
+    return [data_uri(image) for image in _bands(notices)]
