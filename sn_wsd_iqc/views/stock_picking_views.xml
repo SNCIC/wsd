@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_stock_picking_form_sn_iqc" model="ir.ui.view">
+        <field name="name">stock.picking.form.inherit.sn.wsd.iqc</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_sn_iqc_print_request_prn"
+                        type="object"
+                        string="Print Inspection Request"
+                        class="btn-secondary"
+                        invisible="not sn_iqc_is_reception_receipt or state == 'cancel'"
+                        groups="stock.group_stock_user"/>
+                <button name="action_open_iqc_inspections"
+                        type="object"
+                        string="IQC Inspections"
+                        invisible="sn_iqc_inspection_count == 0"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_iqc_inspections"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-check-square-o"
+                        invisible="sn_iqc_inspection_count == 0">
+                    <field name="sn_iqc_inspection_count" string="IQC" widget="statinfo"/>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='move_ids']/list/field[@name='product_uom_qty']" position="after">
+                <field name="sn_iqc_inspect_qty"
+                       string="Qty to Inspect"
+                       optional="show"
+                       column_invisible="not parent.sn_iqc_control_picking"/>
+                <button name="action_create_iqc_inspection"
+                        type="object"
+                        string="IQC"
+                        icon="fa-flask"
+                        column_invisible="not parent.sn_iqc_control_picking"/>
+            </xpath>
+            <xpath expr="//sheet" position="inside">
+                <field name="sn_iqc_control_picking" invisible="1"/>
+                <field name="sn_iqc_is_reception_receipt" invisible="1"/>
+                <field name="sn_iqc_inspection_count" invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='origin']" position="after">
+                <field name="sn_iqc_request_reviewer_id"
+                       invisible="not sn_iqc_is_reception_receipt"
+                       readonly="state in ('done', 'cancel')"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_sn_iqc_record" model="report.paperformat">
+        <field name="name">A4 Incoming Inspection Record</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="page_height">0</field>
+        <field name="page_width">0</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">10</field>
+        <field name="margin_bottom">10</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+        <field name="css_margins" eval="True"/>
+    </record>
+
+    <record id="paperformat_sn_iqc_request" model="report.paperformat">
+        <field name="name">A4 Incoming Inspection Request</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="page_height">0</field>
+        <field name="page_width">0</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">10</field>
+        <field name="margin_bottom">10</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+        <field name="css_margins" eval="True"/>
+    </record>
+
+    <record id="action_report_sn_iqc_record" model="ir.actions.report">
+        <field name="name">Incoming Inspection Record</field>
+        <field name="model">qms.inspection</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">sn_wsd_iqc.report_sn_iqc_record</field>
+        <field name="report_file">sn_wsd_iqc.report_sn_iqc_record</field>
+        <field name="paperformat_id" ref="paperformat_sn_iqc_record"/>
+        <field name="print_report_name">'Incoming Inspection Record - %s' % (object.code)</field>
+    </record>
+
+    <record id="action_report_sn_iqc_record_preview" model="ir.actions.report">
+        <field name="name">Incoming Inspection Record (Preview)</field>
+        <field name="model">qms.inspection</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">sn_wsd_iqc.report_sn_iqc_record</field>
+        <field name="report_file">sn_wsd_iqc.report_sn_iqc_record</field>
+        <field name="paperformat_id" ref="paperformat_sn_iqc_record"/>
+        <field name="print_report_name">'Incoming Inspection Record - %s' % (object.code)</field>
+    </record>
+
+    <record id="action_report_sn_iqc_inspection_request" model="ir.actions.report">
+        <field name="name">Incoming Inspection Request</field>
+        <field name="model">stock.picking</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">sn_wsd_iqc.report_sn_iqc_inspection_request</field>
+        <field name="report_file">sn_wsd_iqc.report_sn_iqc_inspection_request</field>
+        <field name="paperformat_id" ref="paperformat_sn_iqc_request"/>
+        <field name="print_report_name">'Incoming Inspection Request - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_stock_picking"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>
