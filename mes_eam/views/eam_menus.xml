@@ -11,6 +11,13 @@
               action="maintenance.hr_equipment_action"
               sequence="10"/>
 
+    <menuitem id="mes_eam_menu_manufacturer"
+              name="Manufacturers"
+              parent="mes_eam_menu_root"
+              action="eam_manufacturer_action"
+              groups="maintenance.group_equipment_manager"
+              sequence="15"/>
+
     <menuitem id="mes_eam_menu_daily_check"
               name="Daily Checks"
               parent="mes_eam_menu_root"

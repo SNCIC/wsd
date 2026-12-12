@@ -38,6 +38,29 @@
                 <field name="is_station_locked" readonly="1"/>
                 <field name="lock_reason" invisible="not is_station_locked" readonly="1"/>
             </field>
+            <field name="partner_id" position="before">
+                <field name="manufacturer_id" options="{'no_create': True}"/>
+            </field>
+            <page name="product_information" position="after">
+                <page string="State Grid Information" name="grid_information">
+                    <group>
+                        <group string="State Grid" name="grid_state">
+                            <field name="is_state_grid_bid"/>
+                            <field name="name_sgcc" invisible="not is_state_grid_bid"/>
+                            <field name="model_sgcc" invisible="not is_state_grid_bid"/>
+                            <field name="manufacturer_sgcc" invisible="not is_state_grid_bid"/>
+                            <field name="serial_no_sgcc" invisible="not is_state_grid_bid"/>
+                        </group>
+                        <group string="Southern Grid" name="grid_southern">
+                            <field name="is_southern_grid_bid"/>
+                            <field name="name_csg" invisible="not is_southern_grid_bid"/>
+                            <field name="model_csg" invisible="not is_southern_grid_bid"/>
+                            <field name="manufacturer_csg" invisible="not is_southern_grid_bid"/>
+                            <field name="serial_no_csg" invisible="not is_southern_grid_bid"/>
+                        </group>
+                    </group>
+                </page>
+            </page>
             <group name="statistics" position="after">
                 <group string="MES EAM Reliability" name="eam_reliability">
                     <field name="eam_mttr_min"/>
@@ -115,11 +138,36 @@
             <field name="category_id" position="after">
                 <field name="equipment_code" optional="show"/>
                 <field name="workcenter_id" optional="show"/>
+                <field name="manufacturer_id" optional="show"/>
+                <field name="is_state_grid_bid" optional="hide"/>
+                <field name="is_southern_grid_bid" optional="hide"/>
                 <field name="asset_class" optional="show"/>
                 <field name="eam_state" optional="show"/>
                 <field name="next_calibration_date" optional="hide"/>
                 <field name="is_station_locked" optional="show"/>
             </field>
+        </field>
+    </record>
+
+    <record id="maintenance_equipment_view_search_inherit_mes_eam" model="ir.ui.view">
+        <field name="name">maintenance.equipment.search.inherit.mes.eam</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_search"/>
+        <field name="arch" type="xml">
+            <field name="category_id" position="after">
+                <field name="manufacturer_id"/>
+            </field>
+            <filter name="inactive" position="before">
+                <separator/>
+                <filter string="State Grid Bid" name="filter_state_grid_bid"
+                        domain="[('is_state_grid_bid', '=', True)]"/>
+                <filter string="Southern Grid Bid" name="filter_southern_grid_bid"
+                        domain="[('is_southern_grid_bid', '=', True)]"/>
+            </filter>
+            <filter name="vendor" position="after">
+                <filter string="Manufacturer" name="group_manufacturer"
+                        context="{'group_by': 'manufacturer_id'}"/>
+            </filter>
         </field>
     </record>
 

@@ -1813,3 +1813,144 @@ msgstr "报工单"
 #: model:ir.ui.menu,name:mes_eam.mes_eam_menu_downtime
 msgid "Downtime Logs (OEE)"
 msgstr "停机记录（OEE）"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_manufacturer__supplier_id
+msgid "Default Supplier"
+msgstr "默认供应商"
+
+#. module: mes_eam
+#: model:ir.model,name:mes_eam.model_eam_manufacturer
+msgid "Equipment Manufacturer"
+msgstr "设备制造商"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_manufacturer_view_form
+msgid "Internal note"
+msgstr "内部备注"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_eam_manufacturer__company_id
+msgid "Leave empty to share the manufacturer with every company."
+msgstr "留空表示所有公司共享该制造商。"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_maintenance_equipment__manufacturer_id
+msgid "Maker of the equipment. A manufacturer that carries a default supplier pre-fills the vendor of the equipment."
+msgstr "设备制造商；制造商维护了默认供应商时，选择后自动带出设备的供应商。"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__manufacturer_id
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_manufacturer_view_form
+#: model_terms:ir.ui.view,arch_db:mes_eam.maintenance_equipment_view_search_inherit_mes_eam
+msgid "Manufacturer"
+msgstr "制造商"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_manufacturer__code
+msgid "Manufacturer Code"
+msgstr "制造商编码"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_manufacturer__name
+msgid "Manufacturer Name"
+msgstr "制造商名称"
+
+#. module: mes_eam
+#: model:ir.actions.act_window,name:mes_eam.eam_manufacturer_action
+#: model:ir.ui.menu,name:mes_eam.mes_eam_menu_manufacturer
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_manufacturer_view_list
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_manufacturer_view_search
+msgid "Manufacturers"
+msgstr "制造商"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.maintenance_equipment_view_form_inherit_mes_eam
+msgid "Southern Grid"
+msgstr "南网"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.maintenance_equipment_view_search_inherit_mes_eam
+msgid "Southern Grid Bid"
+msgstr "南网投标设备"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__is_southern_grid_bid
+msgid "Southern Grid Bid Equipment"
+msgstr "是否南网投标设备"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__model_csg
+msgid "Southern Grid Equipment Model"
+msgstr "南网设备型号"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__name_csg
+msgid "Southern Grid Equipment Name"
+msgstr "南网设备名称"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__manufacturer_csg
+msgid "Southern Grid Manufacturer"
+msgstr "南网制造厂商"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__serial_no_csg
+msgid "Southern Grid Serial Number"
+msgstr "南网出厂编号"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.maintenance_equipment_view_form_inherit_mes_eam
+msgid "State Grid"
+msgstr "国网"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.maintenance_equipment_view_search_inherit_mes_eam
+msgid "State Grid Bid"
+msgstr "国网投标设备"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__is_state_grid_bid
+msgid "State Grid Bid Equipment"
+msgstr "是否国网投标设备"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__model_sgcc
+msgid "State Grid Equipment Model"
+msgstr "国网设备型号"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__name_sgcc
+msgid "State Grid Equipment Name"
+msgstr "国网设备名称"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.maintenance_equipment_view_form_inherit_mes_eam
+msgid "State Grid Information"
+msgstr "国网信息"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__manufacturer_sgcc
+msgid "State Grid Manufacturer"
+msgstr "国网制造厂商"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__serial_no_sgcc
+msgid "State Grid Serial Number"
+msgstr "国网出厂编号"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_maintenance_equipment__is_state_grid_bid
+msgid "Equipment proposed for a State Grid bid: the State Grid naming below is the identity printed on the bid documents."
+msgstr "拟参与国网投标的设备：下方国网信息为投标文件上使用的名称与型号。"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_maintenance_equipment__is_southern_grid_bid
+msgid "Equipment proposed for a Southern Grid bid: the Southern Grid naming below is the identity printed on the bid documents."
+msgstr "拟参与南网投标的设备：下方南网信息为投标文件上使用的名称与型号。"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_eam_manufacturer__supplier_id
+msgid "Supplier pulled onto the equipment when this manufacturer is chosen. Leave empty when the equipment may be bought anywhere."
+msgstr "选择该制造商时自动带出到设备的供应商；设备可在任意供应商采购时留空。"
+

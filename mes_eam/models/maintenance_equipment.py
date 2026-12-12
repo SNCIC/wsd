@@ -28,6 +28,36 @@ class MaintenanceEquipment(models.Model):
         tracking=True,
         help='Work center or station interlocked with this equipment.',
     )
+    manufacturer_id = fields.Many2one(
+        'eam.manufacturer',
+        string='Manufacturer',
+        index='btree_not_null',
+        check_company=True,
+        tracking=True,
+        help='Maker of the equipment. A manufacturer that carries a default '
+             'supplier pre-fills the vendor of the equipment.',
+    )
+    # State Grid / Southern Grid naming, restored from the retired device ledger.
+    is_state_grid_bid = fields.Boolean(
+        string='State Grid Bid Equipment',
+        tracking=True,
+        help='Equipment proposed for a State Grid bid: the State Grid naming '
+             'below is the identity printed on the bid documents.',
+    )
+    name_sgcc = fields.Char(string='State Grid Equipment Name')
+    model_sgcc = fields.Char(string='State Grid Equipment Model')
+    manufacturer_sgcc = fields.Char(string='State Grid Manufacturer')
+    serial_no_sgcc = fields.Char(string='State Grid Serial Number')
+    is_southern_grid_bid = fields.Boolean(
+        string='Southern Grid Bid Equipment',
+        tracking=True,
+        help='Equipment proposed for a Southern Grid bid: the Southern Grid '
+             'naming below is the identity printed on the bid documents.',
+    )
+    name_csg = fields.Char(string='Southern Grid Equipment Name')
+    model_csg = fields.Char(string='Southern Grid Equipment Model')
+    manufacturer_csg = fields.Char(string='Southern Grid Manufacturer')
+    serial_no_csg = fields.Char(string='Southern Grid Serial Number')
     asset_class = fields.Selection(
         [
             ('production', 'Production Equipment'),
@@ -174,6 +204,18 @@ class MaintenanceEquipment(models.Model):
         compute='_compute_eam_reliability',
         help='Mean Time Between Failures in hours based on corrective maintenance history.',
     )
+
+    @api.onchange('manufacturer_id')
+    def _onchange_manufacturer_id(self):
+        """Pull the default supplier of the chosen manufacturer onto the equipment.
+
+        Only a user action on the manufacturer replaces the vendor; the ledger
+        records stay untouched otherwise (imports never lose a vendor this
+        way).
+        """
+        supplier = self.manufacturer_id.supplier_id
+        if supplier and supplier != self.partner_id:
+            self.partner_id = supplier
 
     @api.depends('asset_class')
     def _compute_is_metrology(self):

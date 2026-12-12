@@ -4,6 +4,7 @@ from . import (
     aging_data,
     eam_calibration,
     eam_daily_check,
+    eam_manufacturer,
     eam_pm_plan,
     eam_spare_part,
     maintenance_equipment,
