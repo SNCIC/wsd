@@ -1185,3 +1185,36 @@ class MrpProduction(models.Model):
                 'type': 'success',
             },
         }
+
+    # ------------------------------------------------------------------
+    # Lineside issue export (Excel)
+    # ------------------------------------------------------------------
+
+    def _mes_lineside_issue_moves(self):
+        """Component moves the lineside location contributes to.
+
+        A component line is in when its lineside share
+        (``mes_lineside_qty``) is positive: the quantity the
+        ``Pre-Production -> Production`` mts_else_mto rule covered from the
+        lineside location's own stock, without any warehouse picking line.
+        Mixed supplies are included: the warehouse share keeps travelling
+        on the Pick Components transfer, the lineside share is exactly what
+        this export is meant to keep a record of.
+        """
+        self.ensure_one()
+        return self.move_raw_ids.filtered(
+            lambda m: m.state not in ('draft', 'cancel')
+            and m.mes_lineside_qty > 0.0)
+
+    def action_export_lineside_issue(self):
+        """Download the lineside issue lines of this order as an Excel file."""
+        self.ensure_one()
+        if not self._mes_lineside_issue_moves():
+            raise UserError(_(
+                'No component is issued from the lineside location on this '
+                'order: nothing to export.'))
+        return {
+            'type': 'ir.actions.act_url',
+            'url': '/mes_core/lineside_issue/%s/lineside_issue.xlsx' % self.id,
+            'target': 'self',
+        }
