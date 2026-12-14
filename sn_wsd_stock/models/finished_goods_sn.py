@@ -115,14 +115,15 @@ class StockPickingFinishedSn(models.Model):
     def _is_finished_goods_receipt(self):
         """Whether this transfer brings finished goods into the stock.
 
-        Either the dedicated warehouse operation type, or any transfer whose
-        moves carry the finished goods of a manufacturing order (the native
-        stock-after-manufacturing flow).
+        Either the native store-after-manufacturing operation of the
+        warehouse (the current flow, which replaced the dedicated MES
+        completion receipt), or any transfer whose moves carry the finished
+        goods of a manufacturing order.
         """
         self.ensure_one()
         picking_type = self.picking_type_id
         warehouse = picking_type.warehouse_id
-        if warehouse and picking_type == warehouse.picking_type_receipt_id:
+        if warehouse and picking_type == warehouse.sam_type_id:
             return True
         return bool(
             self.move_ids.mapped('production_id')

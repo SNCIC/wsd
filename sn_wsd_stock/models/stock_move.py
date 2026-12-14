@@ -40,14 +40,17 @@ SN_OPERATION_KINDS = [
 
 # Operation kinds of the retired MES requisitions. The production databases
 # still carry the operation types they were booked with (the material issue,
-# the return and the over-pick), but the transfers are no longer linked to the
-# warehouse: the feature was replaced by the native pick components picking,
-# and the link is what reads the kind. Their sequence code is the only marker
-# left, and no other operation type uses it.
+# the return, the over-pick and the completion receipt), but the transfers are
+# no longer linked to the warehouse: the issue and the return were replaced by
+# the native pick components picking, the completion receipt by the native
+# store-after-manufacturing picking, and the warehouse link was what used to
+# read the kind. Their sequence code is the only marker left, and no other
+# operation type uses it.
 LEGACY_MES_KINDS = {
     'sn.wsd.mes.picking.issue': 'mes_issue',
     'sn.wsd.mes.picking.return': 'mes_return',
     'sn.wsd.mes.picking.over': 'mes_over_pick',
+    'sn.wsd.mes.picking.receipt': 'mes_fg_receipt',
 }
 
 # Documents of one print job: the print bridge hands the buffer of a job to the
@@ -382,7 +385,6 @@ class StockMove(models.Model):
         'picking_type_id.warehouse_id.manu_type_id',
         'picking_type_id.warehouse_id.pbm_type_id',
         'picking_type_id.warehouse_id.sam_type_id',
-        'picking_type_id.warehouse_id.picking_type_receipt_id',
         'picking_type_id.sequence_code',
         'is_inventory',
         'location_id.usage',
@@ -459,7 +461,6 @@ class StockMove(models.Model):
             (warehouse.manu_type_id, 'manufacture'),
             (warehouse.pbm_type_id, 'pbm'),
             (warehouse.sam_type_id, 'sam'),
-            (warehouse.picking_type_receipt_id, 'mes_fg_receipt'),
         )
         for operation_type, kind in operation_types:
             if operation_type and picking_type == operation_type:

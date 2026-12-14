@@ -133,7 +133,9 @@ BILL_KIND_DEFAULTS = {
         "auto_audit": True,
     },
     "mes_fg_receipt": {
-        "model_name": "stock.picking", "picking_type_field": "picking_type_receipt_id",
+        # Retired MES completion receipt: recognized on the sequence code of
+        # the operation type, there is no warehouse field to name any more.
+        "model_name": "stock.picking", "picking_type_field": "",
         "form_id": "PRD_INSTOCK", "bill_type_number": "SCRKD02_SYS",
         "auto_audit": True,
     },

@@ -38,7 +38,6 @@ KIND_BY_WAREHOUSE_FIELD = (
     # picking of the current flow: the components leave the stock for the
     # workshop store before the order consumes them.
     ("pbm_type_id", "mes_issue"),
-    ("picking_type_receipt_id", "mes_fg_receipt"),
     ("store_type_id", "receipt"),
     ("int_type_id", "internal_transfer"),
     ("out_type_id", "delivery"),
@@ -56,6 +55,7 @@ LEGACY_MES_KINDS = {
     "sn.wsd.mes.picking.issue": "mes_issue",
     "sn.wsd.mes.picking.return": "mes_return",
     "sn.wsd.mes.picking.over": "mes_over_pick",
+    "sn.wsd.mes.picking.receipt": "mes_fg_receipt",
 }
 
 

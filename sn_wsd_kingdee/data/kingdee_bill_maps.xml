@@ -181,7 +181,7 @@
             <field name="name">Finished Goods Receipt</field>
             <field name="model_name">stock.picking</field>
             <field name="kind">mes_fg_receipt</field>
-            <field name="picking_type_field">picking_type_receipt_id</field>
+            <field name="picking_type_field"></field>
             <field name="form_id">PRD_INSTOCK</field>
             <field name="bill_type_number">SCRKD02_SYS</field>
             <field name="note_field">FDescription</field>

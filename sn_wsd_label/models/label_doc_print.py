@@ -120,7 +120,7 @@ class SnLabelDocPrint(models.AbstractModel):
 
     @api.model
     def document_label_list(self, days=0, include_printed=False):
-        """Pending finished-goods receipts waiting for warehouse validation.
+        """Pending store-after-manufacturing receipts waiting for validation.
 
         2026-12-02 现场口径：
         - 仅展示入成品库且待仓库验证的完工入库单（state 为
@@ -134,8 +134,10 @@ class SnLabelDocPrint(models.AbstractModel):
         """
         picking_model = self.env['stock.picking']
         picking_model.check_access('read')
+        # The completion receipts are the native store-after-manufacturing
+        # pickings since the dedicated MES receipt operation was retired.
         receipt_types = self.env['stock.warehouse'].search([]).mapped(
-            'picking_type_receipt_id')
+            'sam_type_id')
         if not receipt_types:
             return []
         domain = [
