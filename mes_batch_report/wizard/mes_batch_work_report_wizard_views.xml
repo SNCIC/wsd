@@ -79,7 +79,7 @@
                                     <field name="mo_id" string="制造订单" optional="hide"/>
                                     <field name="employee_id"/>
                                     <field name="weight"/>
-                                    <field name="weight_fixed" widget="boolean_toggle"/>
+                                    <field name="weight_fixed" widget="weight_fixed_autosplit"/>
                                     <field name="work_hours" optional="show"/>
                                     <field name="wage_type"/>
                                     <field name="piece_unit_price" optional="show"/>
