@@ -78,7 +78,7 @@
                                            domain="[('wizard_id', '=', parent.id)]"/>
                                     <field name="mo_id" string="制造订单" optional="hide"/>
                                     <field name="employee_id"/>
-                                    <field name="qty" sum="Total"/>
+                                    <field name="qty" string="数量" sum="Total"/>
                                     <field name="weight"/>
                                     <field name="weight_fixed" widget="weight_fixed_autosplit"/>
                                     <field name="work_hours" optional="show"/>
