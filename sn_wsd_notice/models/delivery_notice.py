@@ -481,7 +481,9 @@ class SnDeliveryNoticeLine(models.Model):
         The amount is read on the tax included total of the order line rather
         than on its unit price: the prices of this database are entered tax
         included for some taxes only, so the unit price alone does not carry
-        the tax.
+        the tax. The amount is computed straight from that total: deriving it
+        from the unit price first rounds that price to the currency (0.095
+        becomes 0.10) and inflates the amount of the delivered quantity.
         """
         for line in self:
             sale_line = line._sn_get_sale_line()
@@ -490,8 +492,8 @@ class SnDeliveryNoticeLine(models.Model):
                 line.price_unit = 0.0
                 line.price_total = 0.0
                 continue
+            line.price_total = sale_line.price_total * line.quantity / ordered
             line.price_unit = sale_line.price_total / ordered
-            line.price_total = line.price_unit * line.quantity
 
     def action_open_notice(self):
         """Open the notice of the line.
