@@ -1,0 +1,20 @@
+// Group headers and per-order sub-headers of the process-grouped employee
+// allocation list (mes.batch.work.report.wizard, "员工分配" page). The bands
+// are drawn here rather than with Bootstrap table classes so they keep the
+// same look whatever the colour bundle in use.
+
+.o_list_renderer .o_list_table {
+    tbody > tr.o_process_group_header > th {
+        background-color: $o-gray-100;
+        border-top: 1px solid $o-gray-300;
+        border-bottom: 1px solid $o-gray-300;
+    }
+
+    tbody > tr.o_process_order_header > td {
+        padding-top: 4px;
+        padding-bottom: 4px;
+        border-bottom: 1px solid $o-gray-200;
+        color: $o-gray-700;
+        font-weight: $font-weight-bold;
+    }
+}

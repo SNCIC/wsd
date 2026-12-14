@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!--
+        The loop variable must not be called "group": the record row template
+        of the list renderer reads a "group" variable from its calling scope
+        and treats any truthy value as a grouped list Group (it then expects
+        group.list). The blocks below are plain data of the renderer, so they
+        travel as "processGroup".
+    -->
+    <t t-name="mes_batch_report.ProcessGroupedRows">
+        <t t-foreach="processGroups" t-as="processGroup" t-key="processGroup.key">
+            <tr t-attf-class="o_group_header o_process_group_header {{ processGroup.folded ? '' : 'o_group_open' }} cursor-pointer"
+                t-att-data-process-group="processGroup.key"
+                t-on-click="() => this.toggleGroup(processGroup.key)">
+                <th t-att-colspan="nbCols"
+                    t-attf-class="o_group_name fs-6 fw-bold {{ processGroup.folded ? 'text-body' : 'text-black' }}"
+                    role="button"
+                    tabindex="0"
+                    t-att-aria-expanded="processGroup.folded ? 'false' : 'true'"
+                    t-on-keydown.stop="(ev) => this.onGroupKeydown(ev, processGroup.key)">
+                    <div class="d-flex align-items-center">
+                        <span t-attf-class="o_group_caret fa fa-fw {{ processGroup.folded ? 'fa-caret-right' : 'fa-caret-down' }} me-1"/>
+                        <t t-esc="processGroup.label"/>
+                        <span class="text-muted fw-normal ms-2">(<t t-esc="processGroup.count"/>)</span>
+                    </div>
+                </th>
+            </tr>
+            <t t-if="!processGroup.folded">
+                <t t-foreach="processGroup.lines" t-as="lineBlock" t-key="lineBlock.key">
+                    <tr t-if="processGroup.showOrders" class="o_process_order_header">
+                        <td t-att-colspan="nbCols" class="ps-4 small text-muted">
+                            <t t-esc="lineBlock.label"/>
+                        </td>
+                    </tr>
+                    <t t-foreach="lineBlock.records" t-as="record" t-key="record.id">
+                        <t t-call="{{ constructor.recordRowTemplate }}"/>
+                    </t>
+                    <tr t-if="canCreate and lineBlock.lineId" class="d-print-none">
+                        <td t-att-colspan="nbCols" class="o_field_x2many_list_row_add ps-4">
+                            <a href="#"
+                               role="button"
+                               t-att-tabindex="props.list.editedRecord ? '-1' : '0'"
+                               t-on-click.stop.prevent="() => this.addForLine(lineBlock)">
+                                <t t-esc="addLabel"/>
+                            </a>
+                        </td>
+                    </tr>
+                </t>
+            </t>
+        </t>
+        <tr t-if="!processGroups.length">
+            <td t-att-colspan="nbCols">&#8203;</td>
+        </tr>
+    </t>
+
+</templates>
