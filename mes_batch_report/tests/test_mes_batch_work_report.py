@@ -553,3 +553,38 @@ class TestMesBatchWorkReport(TransactionCase):
         self.assertTrue(report)
         self.assertEqual(report.workcenter_id.id, self.wc.id)
         self.assertEqual(report.state, 'confirmed')
+
+    def test_16_employee_can_be_added_by_hand_without_team(self):
+        """A line without team starts with no allocation row, but one can be
+        added by hand on the employee page: it takes the plan quantity, the
+        remaining 100% weight and the piece rate of its line."""
+        employee = self.env['hr.employee'].create({'name': 'BR Manual Operator'})
+        mo = self._create_mo(self.product, self.bom, self.route, 4.0)
+
+        wizard = self.env['mes.batch.work.report.wizard'].create({
+            'mo_ids': [Command.set(mo.ids)],
+        })
+        wizard._onchange_mo_ids()
+        self.assertFalse(wizard.employee_line_ids)
+        line = wizard.line_ids[0]
+
+        row = self.env['mes.batch.work.report.employee'].with_context(
+            default_line_id=line.id,
+        ).create({
+            'wizard_id': wizard.id,
+            'line_id': line.id,
+            'employee_id': employee.id,
+        })
+        self.assertEqual(wizard.employee_line_ids, row)
+        self.assertAlmostEqual(row.qty, line.plan_qty)
+        self.assertAlmostEqual(row.weight, 100.0)
+        self.assertFalse(row.weight_fixed)
+        self.assertAlmostEqual(row.piece_unit_price, line.node_id.piece_unit_price)
+        self.assertAlmostEqual(row.piece_rate_factor, 1.0)
+
+        wizard.action_submit()
+        report = self.env['mes.work.report'].search([('mo_id', '=', mo.id)], limit=1)
+        self.assertTrue(report)
+        self.assertEqual(len(report.line_ids), 1)
+        self.assertEqual(report.line_ids.employee_id, employee)
+        self.assertAlmostEqual(report.line_ids.weight, 100.0)

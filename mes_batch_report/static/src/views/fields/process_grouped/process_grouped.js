@@ -23,12 +23,18 @@ import { ListRenderer } from "@web/views/list/list_renderer";
  * headers fold, and each block carries its own "Add a line" link pre-filling
  * the line of the block: the line column itself is hidden, and an allocation
  * row is meaningless (and not savable) without its line.
+ *
+ * A line whose team is empty (or has no on-duty member) gets no row from the
+ * server, but its block is still rendered from the wizard lines so an
+ * employee can be added by hand: the blocks are not limited to the lines that
+ * already carry an allocation row.
  */
 
 const NO_PROCESS_KEY = "none";
 
 export class ProcessGroupedListRenderer extends ListRenderer {
     static rowsTemplate = "mes_batch_report.ProcessGroupedRows";
+    static props = [...ListRenderer.props, "parentRecord?"];
 
     setup() {
         super.setup();
@@ -44,43 +50,66 @@ export class ProcessGroupedListRenderer extends ListRenderer {
      */
     get processGroups() {
         const groups = new Map();
-        for (const record of this.props.list.records) {
-            const node = record.data.node_id;
-            const nodeKey = node ? `node_${node.id}` : NO_PROCESS_KEY;
-            let group = groups.get(nodeKey);
+        const ensureGroup = (node) => {
+            const key = node ? `node_${node.id}` : NO_PROCESS_KEY;
+            let group = groups.get(key);
             if (!group) {
                 group = {
-                    key: nodeKey,
+                    key,
                     label: node ? node.display_name : _t("No process"),
                     count: 0,
                     lines: new Map(),
                 };
-                groups.set(nodeKey, group);
+                groups.set(key, group);
             }
-            const line = record.data.line_id;
-            const lineKey = line ? `line_${line.id}` : "none";
+            return group;
+        };
+        const ensureLineBlock = (group, lineKey, lineId, order) => {
             let lineBlock = group.lines.get(lineKey);
             if (!lineBlock) {
-                const order = record.data.mo_id;
                 lineBlock = {
-                    key: `${nodeKey}_${lineKey}`,
-                    lineId: line ? line.id : false,
+                    key: `${group.key}_${lineKey}`,
+                    lineId,
                     label: order ? order.display_name : _t("No order"),
                     records: [],
                 };
                 group.lines.set(lineKey, lineBlock);
             }
+            return lineBlock;
+        };
+        for (const record of this.props.list.records) {
+            const group = ensureGroup(record.data.node_id);
+            const line = record.data.line_id;
+            const lineKey = line ? `line_${line.id}` : "none";
+            const lineBlock = ensureLineBlock(
+                group,
+                lineKey,
+                line ? line.id : false,
+                record.data.mo_id,
+            );
             lineBlock.records.push(record);
             group.count++;
+        }
+        // A line with an empty team gets no allocation row, but keeps its
+        // block: it is the only place the "add a line" link of that line can
+        // live, the line column being hidden.
+        for (const line of this.wizardLines) {
+            const lineId = line.resId ?? line.data.id;
+            if (!lineId) {
+                continue;
+            }
+            const group = ensureGroup(line.data.node_id);
+            ensureLineBlock(group, `line_${lineId}`, lineId, line.data.mo_id);
         }
         return [...groups.values()].map((group) => {
             const lines = [...group.lines.values()];
             return {
                 ...group,
                 lines,
-                // The order name is only worth a sub-header when the block
-                // holds more than one order.
-                showOrders: lines.length > 1,
+                // The order name stays above every block: the line column is
+                // hidden, so it is the only place telling which manufacturing
+                // order the rows and the "add a line" link belong to.
+                showOrders: true,
                 folded: !!this.foldedGroups[group.key],
             };
         });
@@ -89,6 +118,15 @@ export class ProcessGroupedListRenderer extends ListRenderer {
     get addLabel() {
         const control = this.controls.find((control) => control.type === "create");
         return control ? control.string : _t("Add a line");
+    }
+
+    /**
+     * Process lines of the wizard owning this field. They are read from the
+     * parent record so a line whose team produced no allocation row still
+     * gets a block (and an "add a line" link).
+     */
+    get wizardLines() {
+        return this.props.parentRecord?.data?.line_ids?.records ?? [];
     }
 
     toggleGroup(key) {
@@ -126,6 +164,15 @@ export class ProcessGroupedField extends X2ManyField {
         ...X2ManyField.components,
         ListRenderer: ProcessGroupedListRenderer,
     };
+
+    get rendererProps() {
+        // The renderer needs the wizard lines to draw a block for the lines
+        // that carry no allocation row (empty team).
+        return {
+            ...super.rendererProps,
+            parentRecord: this.props.record,
+        };
+    }
 }
 
 export const processGroupedField = {
