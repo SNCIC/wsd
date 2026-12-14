@@ -37,7 +37,7 @@ import os
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-from odoo.addons.sn_wsd_prn.escp import load_image
+from odoo.addons.sn_wsd_prn.escp import colour_image, data_uri, load_image
 
 _logger = logging.getLogger(__name__)
 
@@ -80,8 +80,8 @@ TITLE_MM = 2
 META_MM = 12
 SUMMARY_MM = 19
 TABLE_TOP_MM = 24
-HEAD_HEIGHT_MM = 5.5
-ITEM_HEIGHT_MM = 9
+HEAD_HEIGHT_MM = 7
+ITEM_HEIGHT_MM = 9.5
 # One total row under the item rows: the quantity of the order. The sheet shows
 # no money, and the row reads as one more item row above the signature line.
 TOTAL_HEIGHT_MM = 9
@@ -101,10 +101,12 @@ LOGO_HEIGHT_MM = 11
 # order is printed on the next bands of the continuous form.
 ITEM_ROWS = 7
 
-# Font sizes of the drawing grid (360 dpi): 88 dots are a 6.2 mm em.
-TITLE_SIZE = 88
-BODY_SIZE = 44
-SMALL_SIZE = 36
+# Font sizes of the drawing grid (360 dpi): 96 dots are a 6.8 mm em. The sheet
+# is set with the larger type of the delivery sheets, and the item rows hold two
+# lines of a wrapped value.
+TITLE_SIZE = 96
+BODY_SIZE = 52
+SMALL_SIZE = 44
 # Table rules: two printed dots. A single dot line is thinner than the dot the
 # needle puts on the paper and comes out dotted, the same reason the PDF report
 # draws its rules in points instead of pixels.
@@ -113,13 +115,13 @@ RULE_DOTS = 2
 # Columns of the item table: share of the width, header message. The headers are
 # translated with the language of the user, so the sheet follows the interface.
 COLUMNS = (
-    (0.04, 'No.'),
+    (0.05, 'No.'),
     (0.16, 'Material Code'),
     (0.22, 'Product Name'),
     (0.27, 'Specification'),
     (0.05, 'Unit'),
     (0.08, 'Quantity'),
-    (0.18, 'Remark'),
+    (0.17, 'Remark'),
 )
 # Column the cells of the total row line up with, so that the row reads under
 # the column above it.
@@ -220,15 +222,29 @@ def _wrap_text(draw, text, font, max_width, max_lines):
 
 
 def _draw_cell(draw, text, font, center, max_width, max_lines):
-    """Draw the value of a cell, wrapped and centred on the cell."""
+    """Draw the value of a cell, wrapped and centred on the cell.
+
+    A value longer than the lines of the row keeps the lines the row holds and
+    marks the cut, as on the other sheets of the printer.
+    """
     lines = _wrap_text(draw, text, font, max_width, max_lines)
     if not lines:
         return
+    if len(''.join(lines)) < len(_clean(text)):
+        lines[-1] = _cut_text(draw, lines[-1], font, max_width)
     step = int(round(font.size * 1.2))
     top = center[1] - (len(lines) - 1) * step // 2
     for index, line in enumerate(lines):
         draw.text((center[0], top + index * step),
                   line, font=font, fill=INK, anchor='mm')
+
+
+def _cut_text(draw, text, font, max_width):
+    """Last line of a cell the row cannot hold: end it on a visible cut."""
+    text = text.rstrip()
+    while text and draw.textlength(text + '..', font=font) > max_width:
+        text = text[:-1]
+    return text + '..'
 
 
 def _column_bounds(left, right):
@@ -490,3 +506,22 @@ def render_sale_orders(orders):
             # The printer keeps the line spacing between jobs: hand the
             # default back.
             + LINE_SPACING_RESET + CARRIAGE_RETURN)
+
+
+def preview_sale_orders(orders):
+    """Previews of the order sheets, for the QWeb report.
+
+    The sheet is grey as on the dot-matrix printer, but the logo of the company
+    keeps its colours: the preview is read on a screen.
+    """
+    uris = []
+    for order in orders:
+        bands = order._sn_get_dot_matrix_pages()
+        for page, rows in enumerate(bands, start=1):
+            image = _draw_band(order, rows, page == len(bands), page,
+                               len(bands))
+            image = colour_image(image, order.company_id.logo,
+                                 LOGO_LEFT_MM, LOGO_TOP_MM,
+                                 LOGO_WIDTH_MM, LOGO_HEIGHT_MM)
+            uris.append(data_uri(image))
+    return uris

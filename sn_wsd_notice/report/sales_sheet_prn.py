@@ -14,15 +14,15 @@ what is shipped rather than what was ordered.
 from odoo.addons.sn_wsd_prn.amount import amount_to_chinese
 from odoo.addons.sn_wsd_prn.escp import (
     BAND_MM_135, CELL_PADDING_MM, HORIZONTAL_DPI, INK, PRINTABLE_MM_135, Sheet,
-    fit_text, mm, rule, stream, wrap_text)
+    colour_image, data_uri, fit_text, mm, rule, stream, wrap_text)
 from odoo.addons.sn_wsd_sale.models.stock_picking_prn import (
     SN_SALES_DELIVERY_TERMS)
 
-from ..models.delivery_notice import SN_SALES_SHEET_ROWS
+from ..models.notice_mixin import SN_SALES_SHEET_ROWS
 
-# Item rows of the sheet: one band carries six materials, the count of the
-# delivery form. The two total rows and the terms under them are what keep the
-# count at six, where the order sheet fits one more row.
+# Item rows of the sheet: one band carries five materials with the larger type.
+# The two total rows and the terms under them take the room of the sixth row of
+# the delivery form.
 ITEM_ROWS = SN_SALES_SHEET_ROWS
 
 # Bands of the sheet, in millimetres from the top of the form. The printer
@@ -32,12 +32,19 @@ TITLE_MM = 1
 META_MM = 12
 SUMMARY_MM = 18.5
 TABLE_TOP_MM = 24
-HEAD_HEIGHT_MM = 5.5
-ITEM_HEIGHT_MM = 8.5
-TOTAL_ROW_MM = 5.5
-TERMS_MM = 93
-TERMS_STEP_MM = 3.4
-SIGNATURE_MM = 107
+HEAD_HEIGHT_MM = 7
+ITEM_HEIGHT_MM = 9
+TOTAL_ROW_MM = 6
+TERMS_MM = 89.5
+TERMS_STEP_MM = 3.8
+SIGNATURE_MM = 103
+
+# Type of the sheet: the customer reads it at the order desk, so the sheet is
+# set larger than the other dot-matrix forms, and the item rows hold two lines
+# of a wrapped value.
+TITLE_SIZE = 96
+BODY_SIZE = 52
+SMALL_SIZE = 44
 
 LOGO_LEFT_MM = 5
 LOGO_TOP_MM = 2
@@ -116,7 +123,8 @@ def _draw_totals(sheet, notice, geometry, translate):
 
 def _draw_band(notice, rows, is_last, page, page_count, translate):
     """Draw one 135 mm band of the billing sheet on the drawing grid."""
-    sheet = Sheet(BAND_MM_135, PRINTABLE_MM_135)
+    sheet = Sheet(BAND_MM_135, PRINTABLE_MM_135, title_size=TITLE_SIZE,
+                  body_size=BODY_SIZE, small_size=SMALL_SIZE)
 
     company = notice.company_id
     sheet.logo(LOGO_LEFT_MM, LOGO_TOP_MM, company.logo,
@@ -200,8 +208,8 @@ def _draw_band(notice, rows, is_last, page, page_count, translate):
     return sheet.band()
 
 
-def render_sales_sheets(notices):
-    """ESC/P bytes of the billing sheets of `notices`."""
+def _bands(notices):
+    """Bands of the billing sheets of `notices`, one per form of the paper."""
     translate = notices.env._
     bands = []
     for notice in notices:
@@ -209,4 +217,29 @@ def render_sales_sheets(notices):
         for page, rows in enumerate(pages, start=1):
             bands.append(_draw_band(notice, rows, page == len(pages), page,
                                     len(pages), translate))
-    return stream(bands, PRINTABLE_MM_135, 'sales billing sheet')
+    return bands
+
+
+def render_sales_sheets(notices):
+    """ESC/P bytes of the billing sheets of `notices`."""
+    return stream(_bands(notices), PRINTABLE_MM_135, 'sales billing sheet')
+
+
+def preview_sales_sheets(notices):
+    """Previews of the billing sheets, for the QWeb report.
+
+    The sheet carries no seal, and it is shown as the rasters the printer
+    receives, but the logo of the company keeps its colours on the screen.
+    """
+    translate = notices.env._
+    uris = []
+    for notice in notices:
+        pages = notice._sn_get_sales_sheet_pages()
+        for page, rows in enumerate(pages, start=1):
+            image = _draw_band(notice, rows, page == len(pages), page,
+                               len(pages), translate)
+            image = colour_image(image, notice.company_id.logo,
+                                 LOGO_LEFT_MM, LOGO_TOP_MM,
+                                 LOGO_WIDTH_MM, LOGO_HEIGHT_MM)
+            uris.append(data_uri(image))
+    return uris

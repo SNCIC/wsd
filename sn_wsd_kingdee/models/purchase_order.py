@@ -64,6 +64,30 @@ class PurchaseOrder(models.Model):
             sum(entry.get("AllAmount") or 0.0 for entry in entries),
         )
 
+    def _kingdee_bill_entry_materials(self):
+        """Materials of the lines that are sent, with the code they mirror."""
+        self.ensure_one()
+        entries = []
+        for line in self.order_line:
+            if not line.product_qty:
+                continue
+            product = line.product_id
+            entries.append((
+                product.display_name,
+                self._kd_product_number(product),
+                (product.default_code or "").strip(),
+            ))
+        return entries
+
+    def _kingdee_bill_entry_count(self):
+        """Lines the order is sent with: the ones carrying a quantity."""
+        self.ensure_one()
+        return len([line for line in self.order_line if line.product_qty])
+
+    def _kingdee_readback_entry_count(self, data):
+        """Lines the account holds on the order."""
+        return len(data.get("POOrderEntry") or data.get("FPOOrderEntry") or [])
+
     def _kingdee_tax_rate(self, line):
         """Tax rate in percent of an order line (0 when it carries no tax)."""
         rate = 0.0

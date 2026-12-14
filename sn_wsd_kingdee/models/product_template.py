@@ -110,6 +110,31 @@ KINGDEE_MATERIAL_FIELDS = (
     "FWorkShopId.FName",
 )
 
+# A material ``View`` answers the property names of the form while a query answers
+# the FieldKeys it was sent: the root of a material is ``Number`` / ``Name``, not
+# ``FNumber`` / ``FName``, and the references live under ``MaterialBase``,
+# ``MaterialGroup`` or ``MaterialProduce``. Feeding the query key to the nested
+# lookup unchanged made ``FNumber`` resolve to the first nested ``FNumber`` of the
+# answer -- ``MaterialCMK[0].FBusinessType_CMK.FNumber`` ("001") on the materials
+# of this account -- and a "Refresh from Kingdee" then renamed the product
+# (P00358, see the SOP). The table mirrors the one ``res.partner`` keeps for the
+# same reason.
+KINGDEE_MATERIAL_VIEW_KEYS = {
+    "FNumber": "Number",
+    "FName": "Name",
+    "FDocumentStatus": "DocumentStatus",
+    "FForbidStatus": "ForbidStatus",
+    "FErpClsID": "ErpClsID",
+    "FCategoryID.FNumber": "CategoryID.Number",
+    "FCategoryID.FName": "CategoryID.Name",
+    "FMaterialGroup.FNumber": "MaterialGroup.Number",
+    "FMaterialGroup.FName": "MaterialGroup.Name",
+    "FBaseUnitId.FNumber": "BaseUnitId.Number",
+    "FBaseUnitId.FName": "BaseUnitId.Name",
+    "FWorkShopId.FNumber": "WorkShopId.Number",
+    "FWorkShopId.FName": "WorkShopId.Name",
+}
+
 # Inbound field mapping (Kingdee field -> Odoo field). It holds the values the
 # outbound payload derives from a record, so a material imported here can be pushed
 # back without any value changing, plus the descriptive ones the Kingdee page
@@ -487,6 +512,22 @@ class ProductTemplate(models.Model):
         if isinstance(value, bytes):
             return base64.b64encode(value).decode("ascii")
         return value
+
+    @classmethod
+    def _kingdee_data_from_view(cls, data, form_id=None):
+        """Normalise a material ``View`` answer to the BillQuery key shape.
+
+        A View answers ``Number`` / ``Name`` at its root and nests the entity
+        values, so the query keys are translated through
+        ``KINGDEE_MATERIAL_VIEW_KEYS`` before the lookup: read unchanged, a nested
+        ``FNumber`` of the answer would stand for the material number (see the
+        table above).
+        """
+        values = {}
+        for key in cls._kingdee_query_fields_for(form_id):
+            view_key = KINGDEE_MATERIAL_VIEW_KEYS.get(key, key)
+            values[key] = cls._kingdee_text(cls._kingdee_nested_value(data, view_key))
+        return values
 
     def _kingdee_prepare_save(self):
         """Save a material that already exists in the account by its id.

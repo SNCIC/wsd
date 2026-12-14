@@ -176,6 +176,7 @@ class SnMrpPlan(models.Model):
             ('forecast', 'Forecast'),
             ('production', 'Production Order'),
             ('subcontract', 'Subcontract Order'),
+            ('stock_build', 'Stock Build Order'),
             ('safety_stock', 'Safety Stock'),
             ('intercompany', 'Intercompany Demand'),
             ('plan', 'Plan Order'),
@@ -204,6 +205,19 @@ class SnMrpPlan(models.Model):
     production_id = fields.Many2one(
         comodel_name='mrp.production',
         string='Production Order',
+        ondelete='set null',
+    )
+    stock_build_id = fields.Many2one(
+        comodel_name='sn.stock.build.order',
+        string='Stock Build Order',
+        ondelete='set null',
+        index=True,
+        help='Stock build order of the product: a demand document without a '
+             'stock move.',
+    )
+    stock_build_line_id = fields.Many2one(
+        comodel_name='sn.stock.build.line',
+        string='Stock Build Line',
         ondelete='set null',
     )
     orderpoint_id = fields.Many2one(
@@ -407,6 +421,23 @@ class SnMrpPlan(models.Model):
         action['context'] = dict(self.env.context, create=False)
         return action
 
+    def action_view_stock_build(self):
+        """Open the stock build order this plan was computed for."""
+        self.ensure_one()
+        action = self.env['ir.actions.actions']._for_xml_id(
+            'sn_wsd_planning.action_sn_stock_build')
+        action['res_id'] = self.stock_build_id.id
+        action['view_mode'] = 'form'
+        action['views'] = [(False, 'form')]
+        action['target'] = 'current'
+        return action
+
+    def _origin_names(self):
+        """Document names of the released order: the plans and their builds."""
+        names = list(self.mapped('name')) + list(
+            self.stock_build_id.mapped('name'))
+        return ', '.join(dict.fromkeys(names))
+
     @api.depends('confirm_qty', 'released_qty')
     def _compute_remaining_qty(self):
         for plan in self:
@@ -477,7 +508,7 @@ class SnMrpPlan(models.Model):
             request = self.env['purchase.request'].sudo().create({
                 'requested_by': user_id,
                 'company_id': company_id,
-                'origin': ', '.join(group.mapped('name')),
+                'origin': group._origin_names(),
                 'line_ids': [
                     Command.create(vals) for vals in group._merged_purchase_line_vals()
                 ],
@@ -494,7 +525,7 @@ class SnMrpPlan(models.Model):
             order = self.env['purchase.order'].sudo().create({
                 'partner_id': supplier_id,
                 'company_id': company_id,
-                'origin': ', '.join(group.mapped('name')),
+                'origin': group._origin_names(),
                 'order_line': [
                     Command.create(vals) for vals in group._merged_purchase_line_vals(order=True)
                 ],

@@ -1,9 +1,12 @@
 from odoo import api, fields, models
 
-# Item rows of the delivery sheet: a band of the 135 mm form carries six
-# materials, a longer delivery continues on the next band. The signature line
-# of the paper form sits under the table, which is what keeps the count at six.
-SN_SALES_DELIVERY_ROWS = 6
+from ..report.sales_delivery_prn import preview_sales_deliveries
+
+# Item rows of the delivery sheet: a band of the 135 mm form carries five
+# materials, a longer delivery continues on the next band. The seal of the
+# physical issue and the signature line of the form sit under the table, which
+# is what keeps the count at five.
+SN_SALES_DELIVERY_ROWS = 5
 
 # Terms printed under the item table of the sheets the customer signs. They are
 # the terms the customer signs against, so they are kept here rather than on the
@@ -129,3 +132,14 @@ class StockPicking(models.Model):
     def action_print_sales_delivery_prn(self):
         """Download the ESC/P stream of the delivery for the print bridge."""
         return self._sn_prn_action('/sn_wsd_sale/sales_delivery/prn')
+
+    def _sn_get_sales_delivery_images(self):
+        """Sheets of the delivery as PNG, embedded by the QWeb preview."""
+        self.ensure_one()
+        return preview_sales_deliveries(self)
+
+    def action_preview_sales_delivery_prn(self):
+        """Show the report page of the delivery sheet, before it is printed."""
+        return self.env.ref(
+            'sn_wsd_sale.action_report_sales_delivery_preview'
+        ).report_action(self, config=False)

@@ -2,10 +2,10 @@
 
 {
     'name': 'Planning',
-    'version': '19.0.1.4.1',
+    'version': '19.0.1.5.0',
     'category': 'Inventory/Inventory',
-    'summary': 'Replenishment demand, plan orders and their release to purchase, '
-               'production, subcontracting and inter-company',
+    'summary': 'Replenishment demand, stock build orders, plan orders and their '
+               'release to purchase, production, subcontracting and inter-company',
     'depends': [
         'mes_core',
         'sn_wsd_bom',
@@ -25,6 +25,7 @@
         'views/stock_orderpoint_views.xml',
         'views/stock_move_demand_views.xml',
         'views/mrp_plan_views.xml',
+        'views/stock_build_views.xml',
         'wizard/mrp_compute_wizard_views.xml',
     ],
     'post_init_hook': '_post_init_refresh',

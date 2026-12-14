@@ -24,9 +24,14 @@ records its sale prices tax included, so the tax excluded figure is derived from
 ``price_subtotal`` instead of being read on ``price_unit``.
 """
 
-from odoo import _, models
+from odoo import _, fields, models
+
+from .kingdee_sync_mixin import CLIENT_MODEL
 
 DELIVERY_NOTICE_KIND = "delivery_notice"
+# Conversion rule of the account: a delivery notice is created from the sales
+# order, never saved standalone (a standalone notice is not linked to the order).
+CONVERSION_RULE = "SaleOrder-DeliveryNotice"
 
 
 class SnDeliveryNotice(models.Model):
@@ -80,6 +85,134 @@ class SnDeliveryNotice(models.Model):
             round(price * line.quantity, 2),
             round(tax_price * line.quantity, 2),
         )
+
+    # ------------------------------------------------------------------
+    # Link to the sales order
+    # ------------------------------------------------------------------
+    def _kingdee_sale_orders(self):
+        """Sale orders the lines of the notice ship."""
+        self.ensure_one()
+        return self.line_ids.sale_line_id.order_id
+
+    def _kingdee_fill_sale_entry_ids(self, client=None):
+        """Keep the Kingdee entry id of the lines of the orders of the notice.
+
+        The id is read back from the order when the push of the order did not
+        store it (orders pushed before the ids were kept). Without it the notice
+        line cannot name its source and the order does not count the notice.
+        """
+        self.ensure_one()
+        orders = self._kingdee_sale_orders()
+        if not orders:
+            return
+        client = client or self.env[CLIENT_MODEL].with_company(
+            self.company_id or self.env.company)
+        for order in orders:
+            if any(not line.kingdee_entry_id for line in order.order_line
+                   if line.product_uom_qty and not line.display_type):
+                order._kingdee_read_sale_entries(client)
+
+    def _kingdee_bill_check_ready(self):
+        """Fill the entry ids first: the readiness check needs them."""
+        self._kingdee_fill_sale_entry_ids()
+        return super()._kingdee_bill_check_ready()
+
+    # ------------------------------------------------------------------
+    # Push: conversion from the sales orders
+    # ------------------------------------------------------------------
+    def _kingdee_convert(self, client):
+        """Create the notice in the account by converting its sales orders.
+
+        The account links a notice to its orders through the entries of the
+        conversion (``T_SAL_DELIVERYNOTICEENTRY_LK``); a standalone ``Save``
+        carries the order number as text but is not linked, and the order shows
+        no notice. ``Push`` builds the linked notice natively.
+        """
+        orders = self._kingdee_sale_orders()
+        for order in orders:
+            if not order.kingdee_id:
+                order._kingdee_read_sale_entries(client)
+        missing = orders.filtered(lambda order: not order.kingdee_id)
+        if missing:
+            raise UserError(_(
+                "The sales order %(orders)s is not in Kingdee: push it before its "
+                "delivery notice.",
+            ) % {"orders": ", ".join(missing.mapped("name"))})
+        entry_ids = [
+            str(line.sale_line_id.kingdee_entry_id)
+            for line in self.line_ids
+            if line.sale_line_id and line.sale_line_id.kingdee_entry_id
+        ]
+        data = {
+            "Ids": ",".join(str(order.kingdee_id) for order in orders),
+            "Numbers": [],
+            "EntryIds": ",".join(entry_ids),
+            "RuleId": CONVERSION_RULE,
+            "TargetBillTypeId": "",
+            "TargetOrgId": 0,
+            "TargetFormId": "",
+            "IsEnableDefaultRule": "false",
+            "IsDraftWhenSaveFail": "false",
+            "CustomParams": {},
+        }
+        answer = client._call(
+            "Push", lambda: client._get_sdk().Push("SAL_SaleOrder", data),
+            form_id="SAL_SaleOrder", res_record=self, request_payload=data)
+        result = client.get_result(answer)
+        status = (result.get("ResponseStatus") or {}) if isinstance(
+            result.get("ResponseStatus"), dict) else {}
+        entities = status.get("SuccessEntitys") or []
+        if not status.get("IsSuccess") or not entities:
+            raise UserError(_(
+                "Kingdee refused the conversion of %(document)s: %(message)s",
+            ) % {
+                "document": self.display_name,
+                "message": status.get("Message") or status.get("Errors")
+                or _("no status"),
+            })
+        entity = entities[0] if isinstance(entities[0], dict) else {}
+        number = str(entity.get("Number") or "").strip()
+        if not number:
+            raise UserError(_(
+                "Kingdee returned no number for the notice converted from %s.",
+            ) % self.display_name)
+        self.write({
+            "kingdee_number": number,
+            "kingdee_sync_state": "saved",
+            "kingdee_pushed_at": fields.Datetime.now(),
+            "kingdee_sync_message": _(
+                "Converted from the sales orders: %(number)s.",
+            ) % {"number": number},
+        })
+        return number
+
+    def _kingdee_push_one(self):
+        """Convert the notice from its sales orders, submit it and audit it."""
+        self.ensure_one()
+        if self._kingdee_is_cancelled():
+            raise UserError(_(
+                "%s is cancelled: a cancelled document is not pushed to Kingdee.",
+            ) % self.display_name)
+        map_row = self._kingdee_bill_map()
+        self._kingdee_bill_check_ready()
+        client = self.env[CLIENT_MODEL].with_company(
+            self.company_id or self.env.company)
+        number = (self.kingdee_number or "").strip() or self._kingdee_convert(client)
+        for api_name, target in (("Submit", "submitted"), ("Audit", "audited")):
+            try:
+                client.bill_action(
+                    api_name, map_row.form_id, numbers=[number], res_record=self)
+            except UserError as err:
+                if not self._kingdee_is_benign_action_error(err):
+                    self.write({"kingdee_sync_message": str(err)})
+                    raise
+            self.write({
+                "kingdee_sync_state": target,
+                "kingdee_sync_message": _("Submitted to Kingdee.")
+                if target == "submitted" else _("Pushed to Kingdee and audited."),
+            })
+        self._kingdee_verify_readback(client, map_row, number)
+        return True
 
     # ------------------------------------------------------------------
     # Values of the document
@@ -164,6 +297,10 @@ class SnDeliveryNotice(models.Model):
             self._kd_put(entry, "FSrcBillNo", order_number)
             if order_number:
                 entry["FSrcType"] = "SAL_SaleOrder"
+            if line.sale_line_id and line.sale_line_id.kingdee_entry_id:
+                # The key the account links the notice to the order with: the
+                # order number as text does not make the order show the notice.
+                entry["FSOEntryId"] = line.sale_line_id.kingdee_entry_id
             self._kd_put(entry, "FNoteEntry", line.note or self._kd_note_text())
             self._kd_put(entry, "FOwnerTypeID", self._kd_owner_type(account))
             self._kd_put(entry, "FOwnerID", self._kd_ref(self._kd_org("create")))
@@ -182,10 +319,17 @@ class SnDeliveryNotice(models.Model):
         return header
 
     def _kingdee_bill_required_settings(self):
-        return [
+        checks = [
             (_("customer"), self.partner_id and self.partner_id.kingdee_number),
             (_("salesman"), self._kingdee_salesman_number()),
         ]
+        missing = self.line_ids.filtered(
+            lambda line: line.sale_line_id
+            and not line.sale_line_id.kingdee_entry_id)
+        if missing:
+            checks.append((_("sales order line in Kingdee"), ", ".join(sorted(
+                set(missing.mapped("sale_line_id.order_id.name"))))))
+        return checks
 
     # ------------------------------------------------------------------
     # Business events

@@ -77,6 +77,8 @@ msgstr "结论"
 #. module: sn_wsd_iqc
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection_line__sn_iqc_decimal_places
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_spec_item__sn_iqc_decimal_places
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_check_item_library__sn_iqc_decimal_places
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.qms_check_item_library_view_form_sn_iqc
 msgid "Decimal Places"
 msgstr "小数位"
 
@@ -98,6 +100,8 @@ msgstr "单据编号"
 #. module: sn_wsd_iqc
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection_line__sn_iqc_expected_value
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_spec_item__sn_iqc_expected_value
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_check_item_library__sn_iqc_expected_value
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.qms_check_item_library_view_form_sn_iqc
 msgid "Expected Value"
 msgstr "预期值"
 
@@ -301,6 +305,8 @@ msgstr "实测值"
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection_line__sn_iqc_nominal_value
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_spec_item__sn_iqc_nominal_value
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_measure_wizard__nominal_value
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_check_item_library__sn_iqc_nominal_value
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.qms_check_item_library_view_form_sn_iqc
 msgid "Nominal Value"
 msgstr "标准值"
 
@@ -432,6 +438,8 @@ msgstr "样本测量值"
 #. module: sn_wsd_iqc
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection_line__sn_iqc_sample_record_mode
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_spec_item__sn_iqc_sample_record_mode
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_check_item_library__sn_iqc_sample_record_mode
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.qms_check_item_library_view_form_sn_iqc
 msgid "Sample Record Mode"
 msgstr "样本记录方式"
 
@@ -1150,3 +1158,11 @@ msgid ""
 "GB/T 2828.1 normal inspection, single sampling: level %(level)s, AQL "
 "%(aql)s, AC %(ac)s, Re %(re)s"
 msgstr "GB/T 2828.1 正常检验一次抽样：检验水平 %(level)s，AQL %(aql)s，Ac %(ac)s，Re %(re)s"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_check_item_library__sn_iqc_tolerance
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.qms_check_item_library_view_form_sn_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_spec_item__sn_iqc_tolerance
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection_line__sn_iqc_tolerance
+msgid "Tolerance (±)"
+msgstr "公差（±）"

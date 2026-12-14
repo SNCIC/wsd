@@ -335,6 +335,7 @@ class QmsInspection(models.Model):
                         'selection_options': item.selection_options,
                         'sn_iqc_sample_record_mode': item.sn_iqc_sample_record_mode,
                         'sn_iqc_nominal_value': item.sn_iqc_nominal_value,
+                        'sn_iqc_tolerance': item.sn_iqc_tolerance,
                         'sn_iqc_decimal_places': item.sn_iqc_decimal_places,
                         'sn_iqc_expected_value': item.sn_iqc_expected_value,
                         'sn_iqc_instruction': item.sn_iqc_instruction,
@@ -357,6 +358,11 @@ class QmsInspection(models.Model):
                             'uom': item.uom,
                             'selection_options': item.selection_options,
                             'sn_iqc_sample_record_mode': 'per_lot',
+                            'sn_iqc_nominal_value': item.sn_iqc_nominal_value,
+                            'sn_iqc_tolerance': item.sn_iqc_tolerance,
+                            'sn_iqc_decimal_places': item.sn_iqc_decimal_places,
+                            'sn_iqc_expected_value': item.sn_iqc_expected_value,
+                            'sn_iqc_instruction': item.description,
                         })
                 if line_vals:
                     self.env['qms.inspection.line'].create(line_vals)
@@ -472,13 +478,8 @@ class QmsInspection(models.Model):
                     for value in values:
                         value.write({'measured_at': fields.Datetime.now()})
                         if line.input_type == 'numeric':
-                            if line.lower_limit == line.upper_limit:
-                                value.measured_value = line.sn_iqc_nominal_value
-                            elif line.sn_iqc_nominal_value:
-                                value.measured_value = line.sn_iqc_nominal_value
-                            else:
-                                value.measured_value = (
-                                    line.lower_limit + line.upper_limit) / 2.0
+                            value.measured_value = \
+                                line._sn_iqc_generate_numeric_value()
                         elif line.input_type == 'pass_fail':
                             value.pass_fail_val = 'pass'
                         elif line.input_type == 'selection':
@@ -489,7 +490,9 @@ class QmsInspection(models.Model):
                             ]
                             value.selection_value = options[0] if options else 'OK'
                         else:
-                            value.text_value = value.text_value or 'OK'
+                            value.text_value = (
+                                value.text_value
+                                or line.sn_iqc_expected_value or 'OK')
                         line._sn_iqc_judge_value(value)
                     line._sn_iqc_evaluate_values()
                 else:
@@ -502,14 +505,20 @@ class QmsInspection(models.Model):
                             for option in (line.selection_options or '').split(',')
                             if option.strip()
                         ]
-                        vals['measured_selection'] = options[0] if options else 'OK'
+                        expected = line.sn_iqc_expected_value or ''
+                        vals['measured_selection'] = (
+                            expected if expected in options
+                            else (options[0] if options else 'OK'))
                     elif line.input_type == 'text':
-                        vals['measured_text'] = line.measured_text or 'OK'
+                        vals['measured_text'] = (
+                            line.sn_iqc_expected_value
+                            or line.measured_text or 'OK')
                     elif line.input_type == 'numeric':
                         values = [
-                            line.sn_iqc_nominal_value or line.lower_limit
-                            or line.upper_limit or 0.0
-                        ] * max(line.inspection_id.sample_qty or 1, 1)
+                            line._sn_iqc_generate_numeric_value()
+                            for _index in range(
+                                max(line.inspection_id.sample_qty or 1, 1))
+                        ]
                         vals['measured_values'] = ', '.join(
                             '%.*f' % (line.sn_iqc_decimal_places or 2, value)
                             for value in values

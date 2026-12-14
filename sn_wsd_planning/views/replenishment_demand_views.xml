@@ -37,6 +37,7 @@
                 <field name="on_hand" optional="show" width="60"/>
                 <field name="forecast" optional="show" width="60"/>
                 <field name="sale_order_id" optional="show" width="90"/>
+                <field name="stock_build_id" optional="show" width="110"/>
                 <field name="contract_number" optional="show" width="110"/>
                 <field name="partner_id" optional="show" width="140"/>
                 <field name="production_id" optional="show" width="100"/>
@@ -52,7 +53,8 @@
                        decoration-warning="risk_level == 'warning'"/>
                 <field name="source_type" widget="badge" optional="hide"
                        decoration-info="source_type == 'sale'"
-                       decoration-warning="source_type == 'production'"/>
+                       decoration-warning="source_type == 'production'"
+                       decoration-success="source_type == 'stock_build'"/>
                 <field name="location_id" optional="hide"/>
                 <field name="supply_order_number" optional="hide"/>
                 <field name="asset_number" optional="hide"/>
@@ -61,7 +63,13 @@
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
                 <button name="action_sn_replenish_row" type="object"
                         icon="fa-shopping-cart" title="Replenish This Row"
-                        invisible="not suggested_qty"/>
+                        invisible="not suggested_qty or source_type == 'stock_build'"/>
+                <button name="action_sn_compute_plan" type="object"
+                        icon="fa-calendar" title="Plan This Row"
+                        invisible="not suggested_qty or source_type != 'stock_build'"/>
+                <button name="action_sn_open_stock_build" type="object"
+                        icon="fa-file-text-o" title="Stock Build Order"
+                        invisible="not stock_build_id"/>
                 <button name="action_sn_open_orderpoint" type="object"
                         icon="fa-truck" title="Replenish"/>
                 <button name="action_sn_open_moves" type="object"
@@ -77,6 +85,7 @@
             <search string="Replenishment by Demand">
                 <field name="product_id"/>
                 <field name="sale_order_id"/>
+                <field name="stock_build_id"/>
                 <field name="partner_id"/>
                 <field name="contract_number"/>
                 <field name="production_id"/>
@@ -88,6 +97,8 @@
                         domain="[('source_type', '=', 'sale')]"/>
                 <filter name="filter_sn_production_demand" string="Production Demand"
                         domain="[('source_type', '=', 'production')]"/>
+                <filter name="filter_sn_stock_build_demand" string="Stock Build Demand"
+                        domain="[('source_type', '=', 'stock_build')]"/>
                 <group>
                     <filter name="group_sn_product" string="Product"
                             context="{'group_by': 'product_id'}"/>
@@ -97,6 +108,8 @@
                             context="{'group_by': 'contract_number'}"/>
                     <filter name="group_sn_source" string="Demand Type"
                             context="{'group_by': 'source_type'}"/>
+                    <filter name="group_sn_stock_build" string="Stock Build Order"
+                            context="{'group_by': 'stock_build_id'}"/>
                 </group>
             </search>
         </field>

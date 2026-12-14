@@ -608,6 +608,17 @@ class MesBatchWorkReportLine(models.TransientModel):
                 ) if part
             )
 
+    @api.onchange('node_id')
+    def _onchange_node_id(self):
+        """Default the work center of the line from the chosen process node.
+
+        A node does not have to carry a work center (that list only defaults
+        the shop floor selections), so the field is left for the user to fill
+        when the node declares none; the work report itself still needs one.
+        """
+        if self.node_id and not self.workcenter_id:
+            self.workcenter_id = self.node_id.workcenter_ids[:1]
+
     @api.onchange('qty_good', 'qty_ng', 'qty_scrap')
     def _onchange_chain_cap_qty(self):
         """Instant chain cap while typing: a line may not carry more than
@@ -633,16 +644,6 @@ class MesBatchWorkReportLine(models.TransientModel):
             mo, self.node_id, extra_lines=tuple(siblings))
         if cap is not None:
             _trim_line_qty(self, cap)
-    @api.onchange('node_id')
-    def _onchange_node_id(self):
-        """Default the work center of the line from the chosen process node.
-
-        A node does not have to carry a work center (that list only defaults
-        the shop floor selections), so the field is left for the user to fill
-        when the node declares none; the work report itself still needs one.
-        """
-        if self.node_id and not self.workcenter_id:
-            self.workcenter_id = self.node_id.workcenter_ids[:1]
 
     @api.onchange('team_id')
     def _onchange_team_id(self):

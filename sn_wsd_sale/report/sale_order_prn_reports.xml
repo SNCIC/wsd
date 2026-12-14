@@ -49,13 +49,15 @@
     </record>
 
     <!-- Same sheet, rendered in the browser only: the preview action of the
-         order form, so the layout is checked before the paper is used. -->
+         order form, so the layout is checked before the paper is used. The
+         page holds the rasters the ESC/P stream is built from, so the preview
+         and the printer cannot print two different sheets. -->
     <record id="action_report_sale_order_prn_preview" model="ir.actions.report">
         <field name="name">Sale Order (Dot Matrix) Preview</field>
         <field name="model">sale.order</field>
         <field name="report_type">qweb-html</field>
-        <field name="report_name">sn_wsd_sale.report_sale_order_prn</field>
-        <field name="report_file">sn_wsd_sale.report_sale_order_prn</field>
+        <field name="report_name">sn_wsd_sale.report_sale_order_preview</field>
+        <field name="report_file">sn_wsd_sale.report_sale_order_preview</field>
         <field name="paperformat_id" ref="sn_wsd_sale.paperformat_sale_order_prn"/>
         <field name="print_report_name">'Sale Order - %s' % (object.name)</field>
     </record>

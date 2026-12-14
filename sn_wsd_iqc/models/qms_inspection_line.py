@@ -1,5 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import random
+
 from odoo import _, api, fields, models
 
 
@@ -13,6 +15,12 @@ class QmsInspectionLine(models.Model):
         required=True,
     )
     sn_iqc_nominal_value = fields.Float(string='Nominal Value', digits=(16, 4))
+    sn_iqc_tolerance = fields.Float(
+        string='Tolerance (±)',
+        digits=(16, 4),
+        help='Half width of the band auto-generated measurements scatter in, '
+             'around the nominal value; a zero value uses the limits.',
+    )
     sn_iqc_decimal_places = fields.Integer(string='Decimal Places', default=2)
     sn_iqc_expected_value = fields.Char(string='Expected Value')
     sn_iqc_instruction = fields.Text(string='Inspection Method / Standard')
@@ -85,6 +93,19 @@ class QmsInspectionLine(models.Model):
         else:
             value.result = 'pass' if value.text_value or self.photo \
                 or self.attachment_ids else 'pending'
+
+    def _sn_iqc_generate_numeric_value(self):
+        """A pass measurement scattered inside the item tolerance band."""
+        self.ensure_one()
+        lower = self.lower_limit
+        upper = self.upper_limit
+        if lower == upper:
+            return round(self.sn_iqc_nominal_value or lower, self.sn_iqc_decimal_places or 2)
+        center = self.sn_iqc_nominal_value or (lower + upper) / 2.0
+        half_width = self.sn_iqc_tolerance or abs(upper - lower) / 2.0
+        value = random.uniform(center - half_width, center + half_width)
+        value = max(min(lower, upper), min(max(lower, upper), value))
+        return round(value, self.sn_iqc_decimal_places or 2)
 
     def _sn_iqc_seed_value_from_line(self, value, index=0):
         """Fill an untouched measurement with the line-level entry, if any."""
@@ -163,33 +184,40 @@ class QmsInspectionLine(models.Model):
         return '%s %s' % (limits, self.uom) if self.uom else limits
 
     def _sn_iqc_get_report_test_data_rows(self, columns=7, rows=8):
-        """Test data grid of the printed incoming inspection record."""
+        """Test data grid of the printed incoming inspection record.
+
+        A numeric cell carries its measured value and the verdict of that
+        sample, so the sheet shows both the figure and whether it passed:
+        a check for a good sample, a cross for a defective one.
+        """
         self.ensure_one()
         values = self.sn_iqc_sample_value_ids.sorted(
             lambda value: (value.sequence, value.id))
-        numbers = []
+        cells = []
         for value in values:
             if value.measured_at or value.text_value:
-                numbers.append('%.*f' % (
-                    self.sn_iqc_decimal_places or 2, value.measured_value))
+                cells.append((
+                    '%.*f' % (
+                        self.sn_iqc_decimal_places or 2, value.measured_value),
+                    value.result if value.result in ('pass', 'fail') else 'empty',
+                ))
             else:
-                numbers.append('')
+                cells.append(('', 'empty'))
         # The raw comma separated measurements of the QMS line fill the grid
         # too, so an inspection entered without the sample ledger still prints.
-        if not numbers and self.measured_values:
-            numbers = [
-                part.strip()
+        if not cells and self.measured_values:
+            result = self.result if self.result in ('pass', 'fail') else 'empty'
+            cells = [
+                (part.strip(), result)
                 for part in self.measured_values.replace(';', ',').split(',')
                 if part.strip()
             ]
-        grid = []
-        for row_index in range(rows):
-            row = []
-            for column_index in range(columns):
-                index = row_index * columns + column_index
-                row.append([numbers[index] if index < len(numbers) else '', 'empty'])
-            grid.append(row)
-        return grid
+        while len(cells) < columns * rows:
+            cells.append(('', 'empty'))
+        return [
+            cells[index:index + columns]
+            for index in range(0, columns * rows, columns)
+        ]
 
     def _sn_iqc_get_report_mark_cells(self):
         self.ensure_one()

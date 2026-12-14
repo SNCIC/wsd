@@ -486,13 +486,20 @@ class StockWarehouseOrderpoint(models.Model):
         action['context'] = dict(self.env.context, create=False)
         return action
 
-    def _sn_demand_row_vals(self):
+    def _sn_demand_row_vals(self, stock_build_lines=None):
         """Split the shortage of this rule into one row per demand document.
 
         A delivery belongs to a sale order line, a workshop store consumption
         belongs to a manufacturing order; both are one row. The quantity to
         order is then shared over the rows, earliest required date first, which
         is the quantity the purchasing clerk can commit to that document.
+
+        A stock build order is a demand document too, but it carries no stock
+        move: its quantity is planned against the same stock as the documents
+        of the sales orders and the manufacturing orders. The rows of a rule
+        covered by a stock build order are therefore allocated over the stock
+        and the planned supply actually available, earliest required date
+        first, instead of over the quantity to order of the rule.
         """
         self.ensure_one()
         rows = {}
@@ -550,8 +557,18 @@ class StockWarehouseOrderpoint(models.Model):
                 if plan and (not row['plan_date'] or plan < row['plan_date']):
                     row['plan_date'] = plan
         rows = list(rows.values())
-        rows.sort(key=lambda row: (
-            not row['required_date'], row['required_date'] or fields.Date.today()))
+        if stock_build_lines:
+            rows.extend(
+                self._sn_stock_build_row_vals(line) for line in stock_build_lines)
+            rows.sort(key=self._sn_row_sort_key)
+            available = self._sn_pool_availability(rows)
+            for row in rows:
+                covered = min(row['demand_qty'], max(available, 0.0))
+                available -= covered
+                row['suggested_qty'] = max(row['demand_qty'] - covered, 0.0)
+                self._sn_fill_row_display(row)
+            return rows
+        rows.sort(key=self._sn_row_sort_key)
         remaining = max(self.qty_to_order, 0.0)
         for row in rows:
             row['ordered_qty'] = self._sn_row_ordered_qty(row)
@@ -559,12 +576,71 @@ class StockWarehouseOrderpoint(models.Model):
             suggested = min(open_qty, remaining) if remaining > 0 else 0.0
             row['suggested_qty'] = suggested
             remaining -= suggested
-            row['on_hand'] = self.qty_on_hand
-            row['forecast'] = self.qty_forecast
-            row['risk_level'] = self.sn_risk_level
-            row['stoppage_date'] = self.sn_stoppage_date
-            row['move_ids'] = [Command.set(row['move_ids'])]
+            self._sn_fill_row_display(row)
         return rows
+
+    def _sn_row_sort_key(self, row):
+        return (not row['required_date'],
+                row['required_date'] or fields.Date.context_today(self))
+
+    def _sn_fill_row_display(self, row):
+        row['on_hand'] = self.qty_on_hand
+        row['forecast'] = self.qty_forecast
+        row['risk_level'] = self.sn_risk_level
+        row['stoppage_date'] = self.sn_stoppage_date
+        row['move_ids'] = [Command.set(row['move_ids'])]
+
+    def _sn_stock_build_row_vals(self, line):
+        """Demand row of a stock build order line, which has no stock move."""
+        self.ensure_one()
+        return {
+            'company_id': self.company_id.id,
+            'product_id': self.product_id.id,
+            'location_id': self.location_id.id,
+            'orderpoint_id': self.id,
+            'source_type': 'stock_build',
+            'stock_build_id': line.order_id.id,
+            'stock_build_line_id': line.id,
+            'required_date': line.required_date or line.order_id.date,
+            'demand_qty': line.product_qty,
+            'ordered_qty': 0.0,
+            'suggested_qty': 0.0,
+            'move_ids': [],
+        }
+
+    def _sn_pool_availability(self, rows):
+        """Stock, incoming and planned supply shared by the rows of the pool.
+
+        The forecast of the planned locations already nets every pending
+        outgoing move, the moves of the demand rows included, and the receipt
+        of a manufacturing order released by a plan order. The outgoing demand
+        is added back so the pool starts from the gross supply, and the open
+        plan orders, which no move reports, are added as well: a receipt
+        released by a plan and the remaining quantity of that plan never count
+        the same quantity twice.
+        """
+        self.ensure_one()
+        stores = self._orderpoint_workshop_stores().get(
+            self.location_id.id, self.env['stock.location'])
+        seen = self.env['stock.location']
+        available = 0.0
+        for location in self.location_id | stores:
+            if not location or location in seen:
+                continue
+            seen |= location
+            available += self.product_id.with_context(
+                location=location.id).virtual_available
+        available += sum(
+            row['demand_qty'] for row in rows if row.get('move_ids'))
+        plans = self.env['sn.mrp.plan'].search([
+            ('product_id', '=', self.product_id.id),
+            ('company_id', '=', self.company_id.id),
+            ('state', 'in', ('draft', 'confirmed', 'partial')),
+            '|', ('location_id', '=', self.location_id.id),
+            ('location_id', '=', False),
+        ])
+        available += sum(plans.mapped('remaining_qty'))
+        return available
 
     def _sn_row_ordered_qty(self, row):
         """Quantity already ordered for one demand row.
@@ -923,6 +999,41 @@ class StockWarehouseOrderpoint(models.Model):
                 production.product_qty - production.qty_produced,
                 self.product_id.uom_id, round=False)
         return qty
+
+    def _sn_stock_build_rules(self):
+        """Rules still needed by a confirmed stock build order."""
+        return self.env['sn.stock.build.line'].sudo().search([
+            ('order_id.state', '=', 'confirmed'),
+            ('orderpoint_id', 'in', self.ids),
+        ]).orderpoint_id
+
+    def unlink(self):
+        """Keep the rules the products of an open stock build order use."""
+        keep = self._sn_stock_build_rules()
+        if keep:
+            self -= keep
+        if not self:
+            return True
+        return super().unlink()
+
+    @api.autovacuum
+    def _unlink_processed_orderpoints(self):
+        """The automatic clean-up leaves the stock build rules alone."""
+        keep = self.env['sn.stock.build.line'].sudo().search([
+            ('order_id.state', '=', 'confirmed'),
+            ('orderpoint_id', '!=', False),
+        ]).orderpoint_id
+        domain = Domain([
+            ('create_uid', '=', SUPERUSER_ID),
+            ('trigger', '=', 'manual'),
+        ])
+        if self.ids:
+            domain &= Domain('id', 'in', self.ids)
+        candidates = self.env['stock.warehouse.orderpoint'].with_context(
+            active_test=False).search(domain) - keep
+        if not candidates:
+            return self.env['stock.warehouse.orderpoint']
+        return super(StockWarehouseOrderpoint, candidates)._unlink_processed_orderpoints()
 
     def _prepare_procurement_values(self, date=False):
         """Forward the sale references of the shortage to the generated documents.

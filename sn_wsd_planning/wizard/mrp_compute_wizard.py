@@ -27,7 +27,25 @@ class SnMrpComputeWizard(models.TransientModel):
         comodel_name='sale.order',
         string='Sales Orders',
         domain="[('state', '=', 'sale'), ('company_id', '=', company_id)]",
-        help='Leave empty to compute every shortage of the company.',
+        help='Sales orders to calculate, when the scope is a selection of them.',
+    )
+    scope = fields.Selection(
+        selection=[
+            ('all', 'Every Shortage of the Company'),
+            ('sale', 'Selected Sales Orders'),
+            ('stock_build', 'Selected Stock Build Orders'),
+        ],
+        string='Calculation Scope',
+        required=True,
+        default='all',
+        help='A stock build order is a demand document without a stock move: '
+             'it is calculated on its own, or with every shortage of the '
+             'company, and never through the sales orders.',
+    )
+    stock_build_ids = fields.Many2many(
+        comodel_name='sn.stock.build.order',
+        string='Stock Build Orders',
+        domain="[('state', '=', 'confirmed'), ('company_id', '=', company_id)]",
     )
 
     def action_compute(self):
@@ -35,19 +53,27 @@ class SnMrpComputeWizard(models.TransientModel):
         Demands = self.env['sn.replenishment.demand']
         Demands._refresh_demands()
         domain = [('company_id', '=', self.company_id.id)]
-        if self.sale_order_ids:
+        if self.scope == 'sale':
+            if not self.sale_order_ids:
+                raise UserError(_('Select the sales orders to calculate.'))
             domain.append(('sale_order_id', 'in', self.sale_order_ids.ids))
+        elif self.scope == 'stock_build':
+            if not self.stock_build_ids:
+                raise UserError(_('Select the stock build orders to calculate.'))
+            domain.append(('stock_build_id', 'in', self.stock_build_ids.ids))
         rows = Demands.search(domain)
         if not rows:
-            raise UserError(_('No shortage was found for the selected sales orders.'))
+            raise UserError(_('No shortage was found for the selected scope.'))
         run = self.env['sn.mrp.run'].create({'company_id': self.company_id.id})
         groups = defaultdict(lambda: self.env['sn.replenishment.demand'])
         for row in rows:
-            key = (row.product_id.id, row.sale_order_id.id, row.production_id.id)
+            key = (row.product_id.id, row.sale_order_id.id,
+                   row.production_id.id, row.stock_build_line_id.id)
             groups[key] |= row
         plan_vals = []
-        for (product_id, sale_id, production_id), group in groups.items():
-            vals = self._plan_vals(run, product_id, sale_id, production_id, group)
+        for (product_id, sale_id, production_id, stock_build_line_id), group in groups.items():
+            vals = self._plan_vals(
+                run, product_id, sale_id, production_id, stock_build_line_id, group)
             if vals:
                 plan_vals.append(vals)
         if not plan_vals:
@@ -65,7 +91,8 @@ class SnMrpComputeWizard(models.TransientModel):
     # ------------------------------------------------------------------
     # Plan orders of the demand documents
     # ------------------------------------------------------------------
-    def _plan_vals(self, run, product_id, sale_id, production_id, group):
+    def _plan_vals(self, run, product_id, sale_id, production_id,
+                   stock_build_line_id, group):
         product = self.env['product.product'].browse(product_id)
         orderpoint = group[0].orderpoint_id
         confirm = sum(group.mapped('suggested_qty'))
@@ -77,8 +104,17 @@ class SnMrpComputeWizard(models.TransientModel):
         sale = self.env['sale.order'].browse(sale_id) if sale_id else self.env['sale.order']
         production = self.env['mrp.production'].browse(
             production_id) if production_id else self.env['mrp.production']
-        demand_type = 'production' if production_id else (
-            'sale' if sale_id else 'safety_stock')
+        stock_build_line = self.env['sn.stock.build.line'].browse(
+            stock_build_line_id) if stock_build_line_id else self.env['sn.stock.build.line']
+        stock_build = stock_build_line.order_id
+        if stock_build_line:
+            demand_type = 'stock_build'
+        elif production_id:
+            demand_type = 'production'
+        elif sale_id:
+            demand_type = 'sale'
+        else:
+            demand_type = 'safety_stock'
         return self._plan_vals_for(
             run,
             product,
@@ -91,12 +127,15 @@ class SnMrpComputeWizard(models.TransientModel):
             orderpoint=orderpoint,
             demand_type=demand_type,
             location=self._planning_location(product, orderpoint),
+            stock_build=stock_build,
+            stock_build_line=stock_build_line,
         )
 
     def _plan_vals_for(self, run, product, qty, demand, demand_date, sale=False,
                        production=False, sale_line=False, orderpoint=False,
                        demand_type='plan', parent=False, parent_line=False,
-                       level=1, location=False):
+                       level=1, location=False, stock_build=False,
+                       stock_build_line=False):
         """Values of one plan order, shared by the demands and their components."""
         supply_type, release_type, bom = self._supply(product, orderpoint)
         plan_start = demand_date
@@ -115,6 +154,8 @@ class SnMrpComputeWizard(models.TransientModel):
             'sale_order_id': sale.id if sale else False,
             'sale_line_id': sale_line.id if sale_line else False,
             'production_id': production.id if production else False,
+            'stock_build_id': stock_build.id if stock_build else False,
+            'stock_build_line_id': stock_build_line.id if stock_build_line else False,
             'orderpoint_id': orderpoint.id if orderpoint else False,
             'demand_qty': demand,
             'order_qty': qty,
@@ -199,7 +240,8 @@ class SnMrpComputeWizard(models.TransientModel):
                     lambda item, bom_line=line: item.bom_line_id == bom_line)[:1]
                 if not plan_line:
                     continue
-                key = (line.product_id.id, plan.sale_order_id.id)
+                key = (line.product_id.id, plan.sale_order_id.id,
+                       plan.stock_build_id.id)
                 requirement = requirements.get(key)
                 if not requirement:
                     requirement = requirements[key] = {
@@ -208,6 +250,7 @@ class SnMrpComputeWizard(models.TransientModel):
                         'sale_ids': self.env['sale.order'],
                         'sale_line_ids': self.env['sale.order.line'],
                         'production_ids': self.env['mrp.production'],
+                        'stock_builds': self.env['sn.stock.build.order'],
                         'qty': 0.0,
                         'demand_date': False,
                         'location': plan.location_id,
@@ -222,6 +265,8 @@ class SnMrpComputeWizard(models.TransientModel):
                     requirement['sale_line_ids'] |= plan.sale_line_id
                 if plan.production_id:
                     requirement['production_ids'] |= plan.production_id
+                if plan.stock_build_id:
+                    requirement['stock_builds'] |= plan.stock_build_id
                 if demand_date and (not requirement['demand_date']
                                     or demand_date < requirement['demand_date']):
                     requirement['demand_date'] = demand_date
@@ -240,6 +285,8 @@ class SnMrpComputeWizard(models.TransientModel):
             requirement['production_ids']) == 1 else self.env['mrp.production']
         sale_line = requirement['sale_line_ids'][:1] if len(
             requirement['sale_line_ids']) == 1 else self.env['sale.order.line']
+        stock_build = requirement['stock_builds'][:1] if len(
+            requirement['stock_builds']) == 1 else self.env['sn.stock.build.order']
         orderpoint = self._component_orderpoint(product, requirement['location'])
         parent, parent_line, _qty = requirement['contributions'][0]
         return self._plan_vals_for(
@@ -257,6 +304,7 @@ class SnMrpComputeWizard(models.TransientModel):
             parent_line=parent_line,
             level=level,
             location=requirement['location'] or parent.location_id,
+            stock_build=stock_build,
         )
 
     def _apply_requirement(self, requirement, child):

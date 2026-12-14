@@ -4,6 +4,16 @@
          PDF export. The screen report is rendered by the OWL components
          instead. -->
     <template id="report_mrp_bom_inherit_sn_wsd_bom" inherit_id="mrp.report_mrp_bom">
+        <!-- Hierarchy number of the product and of every component, left of the
+             product column. The product itself is 1, its components 1.1, 1.2. -->
+        <xpath expr="//th[@name='th_mrp_bom_h']" position="before">
+            <th class="text-nowrap">Level</th>
+        </xpath>
+
+        <xpath expr="//td[@name='td_mrp_bom']" position="before">
+            <td name="td_mrp_bom_seq" class="text-end" t-esc="data.get('sn_sequence', '')"/>
+        </xpath>
+
         <xpath expr="//th[@name='th_mrp_bom_h']" position="after">
             <th t-if="data['has_specifications']">Specification</th>
         </xpath>
@@ -70,6 +80,18 @@
             <td class="text-end"/>
             <td class="text-end"/>
         </xpath>
+
+        <!-- The unit cost row needs an empty hierarchy number to stay aligned
+             with the header. Inserted last so that the fraction cells above are
+             matched before this cell exists, and named so that no unnamed cell
+             selector matches it. -->
+        <xpath expr="//td[@name='td_mrp_bom_f']" position="before">
+            <td name="td_mrp_bom_seq_f" class="text-end"/>
+        </xpath>
+
+        <xpath expr="//td[@name='td_mrp_bom_byproducts_f']" position="before">
+            <td name="td_mrp_bom_seq_byproducts_f" class="text-end"/>
+        </xpath>
     </template>
 
     <template id="report_mrp_bom_pdf_line_inherit_sn_wsd_bom" inherit_id="mrp.report_mrp_bom_pdf_line">
@@ -93,6 +115,12 @@
             <td class="text-end">
                 <t t-if="l.get('loss_rate')" t-esc="l['loss_rate']" t-options='{"widget": "float", "precision": 2}'/>
             </td>
+        </xpath>
+
+        <!-- Hierarchy number of the component, left of its product cell. The
+             operations and byproducts rows carry an empty number. -->
+        <xpath expr="//td[@name='td_mrp_code']" position="before">
+            <td name="td_mrp_bom_seq_line" class="text-end" t-esc="l.get('sn_sequence', '')"/>
         </xpath>
     </template>
 </odoo>

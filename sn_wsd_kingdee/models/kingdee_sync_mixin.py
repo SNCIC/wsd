@@ -1323,9 +1323,20 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             # import uses, so the number and the name are read the same way.
             flat = record._kingdee_data_from_view(data)
             master_id = result.get("Id") or inner.get("Id")
+            read_number = (flat.get("FNumber") or "").strip()
+            if read_number and read_number != number and (record.kingdee_number or "").strip():
+                # A refresh never renames a record already linked in the account:
+                # a number that comes back different is a mistake of this module
+                # and must not be stored. A nested FNumber of the material answer
+                # once replaced the number of the product with "001" and every
+                # later purchase order of it lost that line in Kingdee (P00358).
+                raise UserError(_(
+                    "Kingdee answered the read-back of %(asked)s with the number "
+                    "%(read)s: the record was not refreshed.",
+                ) % {"asked": number, "read": read_number})
             record._kingdee_mark_done(
                 "saved", _("Refreshed from Kingdee."),
-                number=(flat.get("FNumber") or number),
+                number=read_number or number,
                 master_id=master_id,
                 name=flat.get("FName"),
             )

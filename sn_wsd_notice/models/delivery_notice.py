@@ -2,10 +2,9 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools.float_utils import float_compare
 
-# Item rows of the sales billing sheet. The band of the 135 mm form carries six
-# materials: the two total rows (quantity and amount) and the terms under them
-# take the place of the seventh row of the order sheet.
-SN_SALES_SHEET_ROWS = 6
+from ..report.delivery_notice_prn import preview_delivery_notices
+from ..report.sales_sheet_prn import preview_sales_sheets
+from .notice_mixin import SN_DELIVERY_NOTICE_PRN_ROWS, SN_SALES_SHEET_ROWS
 
 
 class SnDeliveryNotice(models.Model):
@@ -20,6 +19,10 @@ class SnDeliveryNotice(models.Model):
     _name = 'sn.delivery.notice'
     _description = 'Sales Delivery Notice'
     _inherit = ['sn.notice.mixin']
+
+    # Item rows of the consolidated sheet, which carries the seal of the
+    # physical issue above its signature line.
+    _sn_prn_rows = SN_DELIVERY_NOTICE_PRN_ROWS
 
     _sn_sequence_code = 'sn.delivery.notice'
     _sn_print_route = '/sn_wsd_notice/delivery_notice/prn'
@@ -147,14 +150,13 @@ class SnDeliveryNotice(models.Model):
     # Actions
     # ------------------------------------------------------------------
     def action_validate(self):
-        """Validate the deliveries, then print the delivery sheets.
+        """Validate the deliveries, then print the consolidated note.
 
         The keeper validates the notice when the goods leave the warehouse: the
-        sheet handed to the carrier is the delivery sheet, not the consolidated
-        notice the transfers were prepared with.
+        sheet handed to the carrier is the consolidated note of the notice.
         """
         super().action_validate()
-        return self.action_print_sales_delivery()
+        return self.action_print()
 
     # ------------------------------------------------------------------
     # Data of the consolidated sheet
@@ -169,6 +171,7 @@ class SnDeliveryNotice(models.Model):
             rows.append({
                 'sequence': index,
                 'delivery': line.picking_name or '',
+                'product_code': line.product_code or '',
                 'product_name': line.product_name or '',
                 'specification': line.material_specification or '',
                 'uom': line.product_uom_id.name or '',
@@ -177,10 +180,26 @@ class SnDeliveryNotice(models.Model):
             })
         return rows
 
-    def _sn_get_prn_total(self):
-        """Total quantity of the notice, printed in the total row."""
+    def _sn_get_prn_total(self, decimals=None):
+        """Total quantity of the notice, printed in the total row.
+
+        The consolidated sheet keeps the six decimals of the delivery sheet,
+        where the quantity is booked by the inventory system; the billing sheet
+        prints the quantity as the customer reads it, without them.
+        """
         self.ensure_one()
-        return self._sn_prn_number(sum(self.line_ids.mapped('quantity')))
+        return self._sn_prn_number(
+            sum(self.line_ids.mapped('quantity')), decimals)
+
+    def _sn_get_prn_maker(self):
+        """Name printed on the maker line of the consolidated sheet."""
+        self.ensure_one()
+        return self.create_uid.name or ''
+
+    def _sn_get_prn_approver(self):
+        """Name printed on the approval line of the consolidated sheet."""
+        self.ensure_one()
+        return self.sn_prn_reviewer_id.name or ''
 
     # ------------------------------------------------------------------
     # Data of the sales billing sheet
@@ -236,25 +255,27 @@ class SnDeliveryNotice(models.Model):
         return self._sn_prn_action(
             '/sn_wsd_notice/delivery_notice/sales_sheet/prn')
 
-    def action_print_sales_delivery(self):
-        """Download the ESC/P delivery sheets of the notice for the bridge.
+    def _sn_get_sales_sheet_images(self):
+        """Sheets of the billing as PNG, embedded by the QWeb preview."""
+        self.ensure_one()
+        return preview_sales_sheets(self)
 
-        The delivery sheet is the sheet of the delivery order, not of the
-        notice: a notice covering several deliveries prints one sheet per
-        delivery, each with its own number, on the same continuous form.
-        """
-        pickings = self.line_ids.picking_id
-        if not pickings:
-            raise UserError(_(
-                'The notice %(name)s is not linked to a delivery.',
-                name=', '.join(self.mapped('name')),
-            ))
-        return {
-            'type': 'ir.actions.act_url',
-            'url': '/sn_wsd_sale/sales_delivery/prn?picking_ids=%s' % ','.join(
-                str(picking_id) for picking_id in pickings.ids),
-            'target': 'self',
-        }
+    def action_preview_sales_sheet(self):
+        """Show the report page of the billing sheet, before it is printed."""
+        return self.env.ref(
+            'sn_wsd_notice.action_report_sales_sheet_preview'
+        ).report_action(self, config=False)
+
+    def _sn_get_consolidated_images(self):
+        """Sheets of the consolidated note as PNG, for the QWeb preview."""
+        self.ensure_one()
+        return preview_delivery_notices(self)
+
+    def action_preview(self):
+        """Show the report page of the consolidated note, before printing."""
+        return self.env.ref(
+            'sn_wsd_notice.action_report_delivery_notice_preview'
+        ).report_action(self, config=False)
 
 
 class SnDeliveryNoticeLine(models.Model):

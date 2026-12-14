@@ -234,6 +234,18 @@ class StockPicking(models.Model):
             amount += row["quantity"] * (row["price"] or 0.0)
         return quantity, amount
 
+    def _kingdee_bill_entry_materials(self):
+        """Materials of the rows that are sent, with the code they mirror."""
+        self.ensure_one()
+        return [
+            (
+                row["product"].display_name,
+                self._kd_product_number(row["product"]),
+                (row["product"].default_code or "").strip(),
+            )
+            for row in self._kingdee_move_lines()
+        ]
+
     # ------------------------------------------------------------------
     # Payload parts
     # ------------------------------------------------------------------

@@ -21,6 +21,7 @@
                 <field name="release_type" widget="badge"
                        decoration-info="release_type == 'purchase_requisition'"
                        decoration-warning="release_type in ('production', 'subcontract')"/>
+                <field name="demand_type" optional="hide"/>
                 <field name="product_id"/>
                 <field name="material_specification"/>
                 <field name="level" optional="show"/>
@@ -33,6 +34,7 @@
                 <field name="remaining_qty" optional="show"/>
                 <field name="demand_date"/>
                 <field name="sale_order_id"/>
+                <field name="stock_build_id" optional="show"/>
                 <field name="customer_id" optional="show"/>
                 <field name="production_id" optional="hide"/>
                 <field name="supply_type" optional="hide"/>
@@ -54,6 +56,7 @@
                 <field name="run_name" string="Run Number"/>
                 <field name="product_id"/>
                 <field name="sale_order_id"/>
+                <field name="stock_build_id"/>
                 <field name="customer_id"/>
                 <field name="production_id"/>
                 <field name="parent_id"/>
@@ -67,6 +70,9 @@
                 <filter name="filter_root" string="Demand Documents" domain="[('parent_id', '=', False)]"/>
                 <filter name="filter_component" string="BOM Components" domain="[('parent_id', '!=', False)]"/>
                 <separator/>
+                <filter name="filter_stock_build" string="Stock Build"
+                        domain="[('demand_type', '=', 'stock_build')]"/>
+                <separator/>
                 <filter name="filter_purchase" string="Purchase"
                         domain="[('release_type', 'in', ['purchase_requisition', 'purchase_order'])]"/>
                 <filter name="filter_production" string="Production"
@@ -77,6 +83,8 @@
                     <filter name="group_run" string="Run" context="{'group_by': 'run_id'}"/>
                     <filter name="group_product" string="Product" context="{'group_by': 'product_id'}"/>
                     <filter name="group_customer" string="Customer" context="{'group_by': 'customer_id'}"/>
+                    <filter name="group_stock_build" string="Stock Build Order"
+                            context="{'group_by': 'stock_build_id'}"/>
                     <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
                     <filter name="group_release" string="Release Type" context="{'group_by': 'release_type'}"/>
                 </group>
@@ -126,6 +134,9 @@
                                 icon="fa-sitemap" invisible="not child_plan_count">
                             <field name="child_plan_count" widget="statinfo" string="Child Plans"/>
                         </button>
+                        <button class="oe_stat_button" type="object"
+                                name="action_view_stock_build" icon="fa-cube"
+                                string="Stock Build" invisible="not stock_build_id"/>
                     </div>
                     <div class="oe_title">
                         <h1><field name="name" readonly="1"/></h1>
@@ -144,6 +155,7 @@
                             <field name="parent_id" readonly="1" invisible="not parent_id"/>
                             <field name="demand_type" readonly="1"/>
                             <field name="sale_order_id" readonly="1"/>
+                            <field name="stock_build_id" readonly="1" invisible="not stock_build_id"/>
                             <field name="sale_line_id" readonly="1" invisible="not sale_line_id"/>
                             <field name="customer_id" readonly="1" invisible="not customer_id"/>
                             <field name="production_id" readonly="1" invisible="not production_id"/>

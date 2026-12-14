@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sn_stock_build_order_list" model="ir.ui.view">
+        <field name="name">sn.stock.build.order.list</field>
+        <field name="model">sn.stock.build.order</field>
+        <field name="arch" type="xml">
+            <list string="Stock Build Orders" default_order="date desc, id desc">
+                <field name="name" string="Number"/>
+                <field name="date"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'confirmed'"
+                       decoration-muted="state in ('done', 'cancel')"/>
+                <field name="warehouse_id"/>
+                <field name="location_id" optional="show"/>
+                <field name="product_qty" sum="Total"/>
+                <field name="open_qty" sum="Left"/>
+                <field name="plan_count" optional="show"/>
+                <field name="user_id" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_sn_stock_build_order_search" model="ir.ui.view">
+        <field name="name">sn.stock.build.order.search</field>
+        <field name="model">sn.stock.build.order</field>
+        <field name="arch" type="xml">
+            <search string="Stock Build Orders">
+                <field name="name" string="Number"/>
+                <field name="line_ids" string="Product"
+                       filter_domain="[('line_ids.product_id', 'ilike', self)]"/>
+                <separator/>
+                <filter name="filter_draft" string="Draft"
+                        domain="[('state', '=', 'draft')]"/>
+                <filter name="filter_confirmed" string="Confirmed"
+                        domain="[('state', '=', 'confirmed')]"/>
+                <filter name="filter_done" string="Done"
+                        domain="[('state', '=', 'done')]"/>
+                <filter name="filter_cancel" string="Cancelled"
+                        domain="[('state', '=', 'cancel')]"/>
+                <separator/>
+                <group>
+                    <filter name="group_state" string="Status"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="group_warehouse" string="Warehouse"
+                            context="{'group_by': 'warehouse_id'}"/>
+                    <filter name="group_date" string="Required Date"
+                            context="{'group_by': 'date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_sn_stock_build_order_form" model="ir.ui.view">
+        <field name="name">sn.stock.build.order.form</field>
+        <field name="model">sn.stock.build.order</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_compute" type="object" string="Run Calculation"
+                            class="btn-primary" invisible="state != 'confirmed'"/>
+                    <button name="action_done" type="object" string="Mark as Done"
+                            invisible="state != 'confirmed'"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state in ('done', 'cancel')"/>
+                    <button name="action_draft" type="object" string="Reset to Draft"
+                            invisible="state != 'cancel'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,confirmed,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" type="object"
+                                name="action_view_plans" icon="fa-calendar"
+                                invisible="not plan_count">
+                            <field name="plan_count" widget="statinfo" string="Plan Orders"/>
+                        </button>
+                        <button class="oe_stat_button" type="object"
+                                name="action_view_purchase_requests"
+                                icon="fa-file-text-o" invisible="not purchase_request_count">
+                            <field name="purchase_request_count" widget="statinfo" string="Requisitions"/>
+                        </button>
+                        <button class="oe_stat_button" type="object"
+                                name="action_view_purchase_orders"
+                                icon="fa-shopping-cart" invisible="not purchase_order_count">
+                            <field name="purchase_order_count" widget="statinfo" string="Purchase Orders"/>
+                        </button>
+                        <button class="oe_stat_button" type="object"
+                                name="action_view_productions"
+                                icon="fa-cogs" invisible="not production_count">
+                            <field name="production_count" widget="statinfo" string="Production Orders"/>
+                        </button>
+                        <button class="oe_stat_button" type="object"
+                                name="action_view_intercompany_orders"
+                                icon="fa-exchange" invisible="not intercompany_order_count">
+                            <field name="intercompany_order_count" widget="statinfo" string="Intercompany Orders"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="user_id" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company"
+                                   readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="warehouse_id" readonly="state != 'draft'"/>
+                            <field name="location_id" readonly="state != 'draft'"/>
+                            <field name="product_qty"/>
+                            <field name="open_qty"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Products" name="lines">
+                            <field name="line_ids" readonly="state != 'draft'"
+                                   context="{'default_location_id': location_id}">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="product_id"/>
+                                    <field name="material_specification" optional="show"/>
+                                    <field name="product_uom_id" groups="uom.group_uom"/>
+                                    <field name="product_qty"/>
+                                    <field name="required_date"/>
+                                    <field name="location_id"/>
+                                    <field name="planned_qty" optional="show"/>
+                                    <field name="released_qty" optional="show"/>
+                                    <field name="open_qty" optional="show"/>
+                                    <field name="orderpoint_id" optional="hide"/>
+                                </list>
+                            </field>
+                            <field name="note" placeholder="Note"/>
+                        </page>
+                        <page string="Plan Orders" name="plans" invisible="not plan_count">
+                            <field name="plan_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="product_id"/>
+                                    <field name="level"/>
+                                    <field name="demand_qty"/>
+                                    <field name="confirm_qty"/>
+                                    <field name="remaining_qty"/>
+                                    <field name="supply_type"/>
+                                    <field name="release_type"/>
+                                    <field name="state" widget="badge"
+                                           decoration-info="state == 'draft'"
+                                           decoration-success="state in ('confirmed', 'released')"
+                                           decoration-warning="state == 'partial'"
+                                           decoration-muted="state == 'closed'"/>
+                                    <field name="demand_date"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_sn_stock_build" model="ir.actions.act_window">
+        <field name="name">Stock Build Orders</field>
+        <field name="res_model">sn.stock.build.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_sn_stock_build_order_list"/>
+        <field name="search_view_id" ref="view_sn_stock_build_order_search"/>
+        <field name="context">{'search_default_filter_confirmed': 1}</field>
+    </record>
+
+    <menuitem id="menu_sn_stock_build"
+              name="Stock Build Orders"
+              parent="menu_sn_planning_root"
+              action="action_sn_stock_build"
+              groups="sn_wsd_planning.group_sn_planning_user,stock.group_stock_manager"
+              sequence="0"/>
+</odoo>

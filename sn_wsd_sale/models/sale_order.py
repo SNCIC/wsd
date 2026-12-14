@@ -3,6 +3,8 @@ from odoo.exceptions import ValidationError
 from odoo.tools import formatLang
 from odoo.tools.misc import get_lang
 
+from ..report.sale_order_prn import preview_sale_orders
+
 # Item rows of the dot-matrix order sheet. The continuous form gives one 140 mm
 # band per order; a longer order continues on the next band instead of losing
 # its last lines, the same way the inspection request of the quality module
@@ -185,6 +187,11 @@ class SaleOrder(models.Model):
     # ------------------------------------------------------------------
     # Actions
     # ------------------------------------------------------------------
+    def _sn_get_order_sheet_images(self):
+        """Sheets of the order as PNG, embedded by the QWeb preview."""
+        self.ensure_one()
+        return preview_sale_orders(self)
+
     def action_sale_order_prn_preview(self):
         """Show the dot-matrix sheet in the browser, before any printing."""
         self.ensure_one()

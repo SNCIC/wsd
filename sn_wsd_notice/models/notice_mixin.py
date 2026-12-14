@@ -5,6 +5,15 @@ from odoo.exceptions import UserError
 # materials, the count of the sales delivery sheet the notice consolidates.
 SN_NOTICE_PRN_ROWS = 6
 
+# Item rows of the consolidated sheet of a delivery notice: the seal of the
+# physical issue printed above the names of the form takes the room of the fifth
+# and sixth material.
+SN_DELIVERY_NOTICE_PRN_ROWS = 4
+
+# Item rows of the sales billing sheet: the two total rows (quantity and
+# amount) and the terms under them take the place of the sixth material.
+SN_SALES_SHEET_ROWS = 5
+
 
 
 class SnNoticeMixin(models.AbstractModel):
@@ -308,12 +317,17 @@ class SnNoticeMixin(models.AbstractModel):
         self.ensure_one()
         raise NotImplementedError()
 
+    # Item rows of the consolidated sheet: the notices that carry a seal set
+    # their own count.
+    _sn_prn_rows = SN_NOTICE_PRN_ROWS
+
     def _sn_get_prn_pages(self):
         """Split the item rows into the bands of the continuous form."""
         self.ensure_one()
         rows = self._sn_get_prn_rows()
-        start = range(0, max(len(rows), 1), SN_NOTICE_PRN_ROWS)
-        return [rows[index:index + SN_NOTICE_PRN_ROWS] for index in start]
+        rows_per_band = self._sn_prn_rows
+        start = range(0, max(len(rows), 1), rows_per_band)
+        return [rows[index:index + rows_per_band] for index in start]
 
     def _sn_schedule_keeper_activity(self):
         """Ask the keeper to validate the notice from their activity list."""

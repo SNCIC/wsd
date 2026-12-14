@@ -66,10 +66,21 @@ class SnReplenishmentDemand(models.Model):
         selection=[
             ('sale', 'Sales Order'),
             ('production', 'Production Order'),
+            ('stock_build', 'Stock Build Order'),
             ('other', 'Other Demand'),
         ],
         string='Demand Type',
         required=True,
+    )
+    stock_build_id = fields.Many2one(
+        comodel_name='sn.stock.build.order',
+        string='Stock Build Order',
+        ondelete='set null',
+    )
+    stock_build_line_id = fields.Many2one(
+        comodel_name='sn.stock.build.line',
+        string='Stock Build Line',
+        ondelete='set null',
     )
     sale_order_id = fields.Many2one(
         comodel_name='sale.order',
@@ -152,7 +163,14 @@ class SnReplenishmentDemand(models.Model):
 
     @api.model
     def _refresh_demands(self):
-        """Rebuild the split rows of every shortage that is not snoozed."""
+        """Rebuild the split rows of every shortage that is not snoozed.
+
+        The rows of a stock build order are built from the order itself: it is
+        a demand document without a stock move, so the report of the
+        replenishment rules never lists it. Its rule is visited even when it
+        has nothing to order, because the quantity of the order is the demand
+        and the rule only carries the location.
+        """
         Demands = self.sudo()
         Orderpoint = self.env['stock.warehouse.orderpoint'].sudo()
         # The replenishment report only creates the rules of the products that
@@ -164,13 +182,28 @@ class SnReplenishmentDemand(models.Model):
             force_orderpoint_recompute=True)._get_orderpoint_action()
         Demands.search([]).unlink()
         today = fields.Date.context_today(self)
+        build_lines = self.env['sn.stock.build.line'].sudo().search([
+            ('order_id.state', '=', 'confirmed'),
+            ('product_qty', '>', 0),
+        ])
+        lines_by_orderpoint = {}
+        for line in build_lines:
+            if line.open_qty <= 0:
+                continue
+            orderpoint = line._sn_orderpoint()
+            lines_by_orderpoint.setdefault(orderpoint.id, self.env[
+                'sn.stock.build.line'])
+            lines_by_orderpoint[orderpoint.id] |= line
         orderpoints = Orderpoint.search([
             ('qty_to_order', '>', 0),
             '|', ('snoozed_until', '=', False), ('snoozed_until', '<=', today),
         ])
+        orderpoint_ids = list(dict.fromkeys(
+            orderpoints.ids + list(lines_by_orderpoint)))
         vals_list = []
-        for orderpoint in orderpoints:
-            vals_list.extend(orderpoint._sn_demand_row_vals())
+        for orderpoint in Orderpoint.browse(orderpoint_ids):
+            vals_list.extend(orderpoint._sn_demand_row_vals(
+                lines_by_orderpoint.get(orderpoint.id)))
         if vals_list:
             Demands.create(vals_list)
         return True
@@ -232,8 +265,14 @@ class SnReplenishmentDemand(models.Model):
         and the source of the demand is handed to the procurement so the
         generated request or order line carries this sale order or production
         order and no other.
+
+        A stock build order is planned, not ordered: its row opens the
+        calculation so the plan orders and the bill of materials explosion keep
+        the same traceability as a sales demand.
         """
         self.ensure_one()
+        if self.source_type == 'stock_build':
+            return self.action_sn_compute_plan()
         orderpoint = self.orderpoint_id
         qty = self.suggested_qty or 0.0
         if not orderpoint:
@@ -280,9 +319,12 @@ class SnReplenishmentDemand(models.Model):
 
         Rows of the same replenishment rule are ordered in one procurement:
         the rule orders for the product, so the quantities are summed and the
-        sources of the selected rows are handed over together.
+        sources of the selected rows are handed over together. The stock build
+        rows are left out: they are planned, never ordered from the rule.
         """
-        rows = self.filtered(lambda row: row.suggested_qty > 0)
+        rows = self.filtered(
+            lambda row: row.suggested_qty > 0
+            and row.source_type != 'stock_build')
         if not rows:
             raise UserError(_('Select at least one demand with a quantity to order.'))
         for orderpoint in rows.orderpoint_id:
@@ -302,7 +344,8 @@ class SnReplenishmentDemand(models.Model):
 
     def action_sn_order_to_max_selected(self):
         """Order up to the maximum of the rules of the selected rows."""
-        orderpoints = self.orderpoint_id
+        orderpoints = self.filtered(
+            lambda row: row.source_type != 'stock_build').orderpoint_id
         if not orderpoints:
             raise UserError(_('Select at least one demand.'))
         orderpoints.action_replenish(force_to_max=True)
@@ -325,4 +368,33 @@ class SnReplenishmentDemand(models.Model):
             'sn_wsd_planning.action_sn_demand_stock_move')
         action['domain'] = [('id', 'in', self.move_ids.ids)]
         action['context'] = dict(self.env.context, create=False)
+        return action
+
+    def action_sn_compute_plan(self):
+        """Run the calculation for the stock build orders of these rows."""
+        build_orders = self.stock_build_id
+        if not build_orders:
+            raise UserError(_('The selected rows carry no stock build order.'))
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Replenishment Calculation'),
+            'res_model': 'sn.mrp.compute.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_scope': 'stock_build',
+                'default_stock_build_ids': [Command.set(build_orders.ids)],
+                'default_company_id': build_orders[:1].company_id.id,
+            },
+        }
+
+    def action_sn_open_stock_build(self):
+        """Open the stock build order of the demand."""
+        self.ensure_one()
+        action = self.env['ir.actions.actions']._for_xml_id(
+            'sn_wsd_planning.action_sn_stock_build')
+        action['res_id'] = self.stock_build_id.id
+        action['view_mode'] = 'form'
+        action['views'] = [(False, 'form')]
+        action['target'] = 'current'
         return action

@@ -56,7 +56,22 @@ class ReportMrpReportBomStructure(models.AbstractModel):
         # fraction. A sub-BoM keeps the fraction of the line it is reached by.
         res['qty_numerator'] = bom_line.qty_numerator if bom_line else False
         res['qty_denominator'] = bom_line.qty_denominator if bom_line else False
+        if not level:
+            self._set_component_sequences(res, '1')
         return res
+
+    @api.model
+    def _set_component_sequences(self, data, sequence):
+        """Number the BoM tree like a printed parts list.
+
+        The product itself is 1, its components 1.1, 1.2, and the components
+        of the sub-BoM reached by 1.1 are 1.1.1, 1.1.2. The numbers are given
+        to the final component lists, so the lines merged by the overview keep
+        a continuous numbering.
+        """
+        data['sn_sequence'] = sequence
+        for ordinal, component in enumerate(data.get('components', []), start=1):
+            self._set_component_sequences(component, f'{sequence}.{ordinal}')
 
     @api.model
     def _get_component_data(self, parent_bom, parent_product, warehouse, bom_line, line_quantity,
@@ -78,6 +93,7 @@ class ReportMrpReportBomStructure(models.AbstractModel):
         lines = super()._get_bom_array_lines(data, level, unfolded_ids, unfolded, parent_unfolded)
         self._set_line_specifications(lines, 0, data)
         self._set_line_fractions(lines, 0, data)
+        self._set_line_sequences(lines, 0, data)
         return lines
 
     @api.model
@@ -96,6 +112,7 @@ class ReportMrpReportBomStructure(models.AbstractModel):
             position += 1
             if component.get('components'):
                 position = self._set_line_specifications(lines, position, component)
+            position += self._extra_line_count(component)
         return position
 
     @api.model
@@ -127,4 +144,37 @@ class ReportMrpReportBomStructure(models.AbstractModel):
             position += 1
             if component.get('components'):
                 position = self._set_line_fractions(lines, position, component)
+            position += self._extra_line_count(component)
         return position
+
+    @api.model
+    def _set_line_sequences(self, lines, position, data):
+        """Copy the hierarchy number of each component on its flat PDF line.
+
+        Same cursor rule as the specification and fraction columns. The
+        operations and byproducts rows of a sub-BoM stay unnumbered.
+        """
+        for component in data.get('components', []):
+            if position >= len(lines):
+                return position
+            lines[position]['sn_sequence'] = component.get('sn_sequence', '')
+            position += 1
+            if component.get('components'):
+                position = self._set_line_sequences(lines, position, component)
+            position += self._extra_line_count(component)
+        return position
+
+    @api.model
+    def _extra_line_count(self, component):
+        """Number of rows a sub-BoM adds after its own component rows.
+
+        The overview appends one Operations heading plus one row per operation,
+        then the same for the byproducts, once the components of the sub-BoM
+        are listed.
+        """
+        count = 0
+        if component.get('operations'):
+            count += 1 + len(component['operations'])
+        if component.get('byproducts'):
+            count += 1 + len(component['byproducts'])
+        return count

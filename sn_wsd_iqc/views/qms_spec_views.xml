@@ -1,5 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="qms_check_item_library_view_form_sn_iqc" model="ir.ui.view">
+        <field name="name">qms.check.item.library.form.inherit.sn.wsd.iqc</field>
+        <field name="model">qms.check.item.library</field>
+        <field name="inherit_id" ref="mes_qms.qms_check_item_library_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='upper_limit']" position="after">
+                <field name="sn_iqc_nominal_value" invisible="input_type != 'numeric'"/>
+                <field name="sn_iqc_tolerance" invisible="input_type != 'numeric'"/>
+                <field name="sn_iqc_decimal_places" invisible="input_type != 'numeric'"/>
+                <field name="sn_iqc_expected_value"/>
+                <field name="sn_iqc_sample_record_mode"/>
+            </xpath>
+        </field>
+    </record>
+
     <record id="qms_spec_view_form_sn_iqc" model="ir.ui.view">
         <field name="name">qms.spec.form.inherit.sn.wsd.iqc</field>
         <field name="model">qms.spec</field>
@@ -16,8 +31,6 @@
                       invisible="stage != 'iqc'">
                     <group>
                         <group>
-                            <field name="sn_iqc_product_tmpl_ids" widget="many2many_tags"/>
-                            <field name="sn_iqc_product_categ_ids" widget="many2many_tags"/>
                             <field name="sn_iqc_item_group_ids" widget="many2many_tags"/>
                         </group>
                         <group>
@@ -35,6 +48,7 @@
             <xpath expr="//field[@name='item_ids']/list/field[@name='defect_level']" position="after">
                 <field name="sn_iqc_sample_record_mode"/>
                 <field name="sn_iqc_nominal_value"/>
+                <field name="sn_iqc_tolerance"/>
                 <field name="sn_iqc_decimal_places"/>
                 <field name="sn_iqc_expected_value" optional="hide"/>
                 <field name="sn_iqc_instruction" optional="hide"/>

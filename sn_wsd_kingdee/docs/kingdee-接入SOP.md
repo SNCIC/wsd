@@ -94,6 +94,8 @@ kingdee_last_sync_at / kingdee_sync_message / kingdee_log_ids` 状态字段、
 | 13 | **本库「录价含税」**：`res.company.account_price_include = tax_included`（两家公司都是），`purchase/sale order line.price_unit` 已经是含税价；金蝶 `FPrice` 是**不含税单价**。按不含税发给 `FPrice` 再 `×(1+税率)` 算 `FTaxPrice`，税就被算了两遍 —— 实测 P00270：落成单价 2.10、含税单价 2.373、税额 13.65（应为 12.08），`AllAmountExceptDisCount` 118.65、`BillAllAmount_LC` 106.57 与 105 自相矛盾 | 单价一律由金额反推：`FPrice = price_subtotal / 数量`、`FTaxPrice = price_total / 数量`（`kingdee_bill_mixin._kd_line_unit_prices()`）；回读用 `_kingdee_bill_amounts()` 比对金额 |
 | 14 | **创建人/修改人/审核人取自 WebAPI 登录用户**。Save 只认 `"FCreatorId": {"FUserId": "<内码>"}`（传账号名会静默回落成登录用户）；修改人、审核人接口**没有**覆盖参数，由 Audit 的会话用户写入；本账套多数用户 `FUserAccount` 为空，无法「按人登录」 | 创建人用 `res.users.kingdee_user_id`（内码，用户表单 Kingdee 页签，`Kingdee: Map Users` 自动预填）；经办人用员工类字段承载（采购员 `FPurchaserId`、仓管员 `FStockerId`、销售员 `FSalerId`）；审核人要真实人需金蝶 BOS 操作插件改 `context.UserId`，或给本人开金蝶登录账号后按人建会话 |
 | 15 | **两步审批的采购单不会自动推送**：`res.company.po_double_validation = two_step`（ZONE0 中南仪表）时，`button_confirm` 只把单据置为「等待批准」，自动推送按 `state == 'purchase'` 过滤，一单都不发；真正变成采购订单的是「批准」（`button_approve`）。实测 P00327：07:50 确认（倪泽慧）→ 08:21 批准（林克腾）→ 08:29 手工点同步才发出 | `purchase.order` 的 `button_confirm` **与** `button_approve` 都挂 `_kingdee_auto_push()`；延迟推送在自己的事务里再判一次待推送状态，避免一次业务事件排两次推送 |
+| 16 | **物料 `View` 的根节点是 `Number`/`Name`，不是 `FNumber`/`FName`**，引用字段嵌在 `MaterialBase`/`MaterialGroup`/`MaterialProduce` 下。按查询键直接做嵌套查找会命中 `MaterialCMK[0].FBusinessType_CMK.FNumber`（本账套为 `001`），于是「从金蝶刷新」把产品的金蝶编码改成了 `001`。实测 P00358：两行采购明细发到金蝶，第 2 行物料 `001` 不存在，金蝶只落第 1 行，接口仍返回成功；收据 `WH/IN/01188` 当时未推送，否则同样丢行 | 入站刷新前先按对象翻译键：物料用 `KINGDEE_MATERIAL_VIEW_KEYS`（`product_template.py`），客户用 `KINGDEE_VIEW_KEYS`（`res_partner.py`）；`action_kingdee_pull()` 拒绝用回读编号重命名已链接记录；产品上的 `kingdee_number` 与 `default_code` 必须一致 |
+| 17 | **`Save` 默认 `IsVerifyBaseDataField=False`，解析不了的明细行被静默丢弃**：接口返回 `IsSuccess=true`、单号与内码齐全，单据却没有那一行。只比金额的对账会把它当成"金额不一致"提示，单据仍被标成 `audited` | 推送前用一次 `FNumber in (...)` 确认物料存在（`_kingdee_verify_materials()`），离线校验物料号（`_kingdee_bill_check_materials()`），回读再比对明细行数（`_kingdee_bill_entry_count()` / `_kingdee_readback_entry_count()`）；行数不符按推送失败处理，不能标 `audited` |
 
 ## 5. 重构时的 payload 回归（工具化做法）
 
@@ -380,13 +382,15 @@ Odoo 的取消随事务回滚 —— 宁可取消不了，也不要一边取消�
 
 | 单据 | Odoo 锚点 | formId | 触发 | 关键字段 |
 | :--- | :--- | :--- | :--- | :--- |
-| 发货通知单 | `sn.delivery.notice` | `SAL_DELIVERYNOTICE` | 销售“发送给仓库”（`action_confirm`），受账套 `Push Delivery Notices` 控制 | 单号 = Odoo 通知单号 `DN/xxxxx`；表头 `FSaleOrgId`/`FDeliveryOrgID`/`FCustomerID`/`FSaleDeptID`/`FSalesManID`/`FBillTypeID`（`FHTZD01_SYS`）；行取通知单行的“Deliver Now”数量、销售单位、基本单位、仓库、要货日期、`FOutLmtUnit=SAL`、`FOrderNo`+`FSrcBillNo`=销售订单号、`FSrcType=SAL_SaleOrder`、价格/金额 |
+| 发货通知单 | `sn.delivery.notice` | `SAL_DELIVERYNOTICE` | 销售“发送给仓库”（`action_confirm`），受账套 `Push Delivery Notices` 控制；用金蝶**下推**生成 | 用通知单涉及的销售订单内码（`sale.order.kingdee_id`，回读时保存）与分录内码（`sale.order.line.kingdee_entry_id`）调用转换规则 `SaleOrder-DeliveryNotice`；单号由金蝶生成（`FHTZD...`）并写回 `kingdee_number`；多张订单合并成一张通知单 |
 | 销售出库单 | `stock.picking`（出库） | `SAL_OUTSTOCK` | 仓库校验通知单、出库单 done 时 | 行 `FRealQty` 实发、`FLot` 批号、`FStockStatusID` 库存状态、`FOwnerTypeID/FOwnerID` 货主；`FSoorDerno`=订单号，`FSrcBillNo`=该出库行所属通知单的金蝶号、`FSrcType=SAL_DELIVERYNOTICE` |
 
+- **必须下推，不能独立 Save**：金蝶的订单“已通知数量/发货通知单”读的是转换生成的关联表（`T_SAL_DELIVERYNOTICEENTRY_LK`）。独立 `Save` 的通知单即使带 `FSOEntryId` 也不建关联，订单看不到通知单（2026-12-12 实测 DN/00015：`SOEntryId` 已写、`DeliQty` 仍为 0；改为下推后 `DeliQty` 立即变为 1/150/6）。
+- 下推按订单行与**订购数量**生成；Odoo 通知单若只选部分行或部分数量，金蝶会带上整单，需要时在金蝶里调整。本账套现有手工通知单也是整单下推。
 - 通知单的销售员取客户 `kingdee_salesman_number`（**BD_Saler**），销售部门取客户 `kingdee_sales_dept_number`（回退账套 `default_sales_dept_number`）：两者都是账套必录。
 - 出库单的源单号来自**出库行所属的通知单**（`sn.delivery.notice.line.move_id` → `notice.kingdee_number`），不再由出库单自己生成通知单。
 - 仓库按**出库行库位链**解析 `kingdee_number`；未维护编码时省略，由金蝶按物料默认仓库，正式使用前应把 Odoo 发货库位与 `BD_STOCK` 对齐（如 `板表成品仓一仓` → `05.02`）。
-- 通知单被取消时同步结掉金蝶副本（作废/删除/关闭）；通知单已审核则重试时复用，不重复建单。
+- 通知单被取消时同步结掉金蝶副本（作废/删除/关闭）；通知单已有金蝶单号时重试只走提交/审核，不重复下推。
 
 **启用方式（2026-12-11）**：账套打开 `Push Delivery Notices`，并在 `Kingdee → Documents` 激活 `Sales Delivery Notice` 映射行。销售出库单的 `Sales Delivery` 映射行保持归档——两个系统的批号与库存尚未对齐（Odoo 批号 `20261130`，金蝶该物料库存挂在批号“1”），按 Odoo 批号推出库单会因该批次无库存被拒。待批号/库存对齐后，再激活该行并补库位 `kingdee_number`，出库单才会自动推送。
 
