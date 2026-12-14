@@ -9,6 +9,7 @@
     'data': [
         'security/ir.model.access.csv',
         'data/mes_finished_lot_sequence.xml',
+        'data/mes_production_batch_sequence.xml',
         'wizard/mes_manual_receipt_wizard_views.xml',
         'views/mrp_production_views.xml',
         'views/mes_package_views.xml',
