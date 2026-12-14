@@ -50,8 +50,9 @@ def build_lineside_issue_xlsx(production, env):
     Column headers reuse the (translated) field labels of the models so the
     file matches what the components tab shows.
     """
-    moves = production._mes_lineside_issue_moves().sorted(
-        'product_id.default_code, id')
+    moves = sorted(
+        production._mes_lineside_issue_moves(),
+        key=lambda m: (m.product_id.default_code or '', m.id))
     output = io.BytesIO()
     workbook = xlsxwriter.Workbook(output, {'in_memory': True})
     sheet = workbook.add_worksheet(env._('Lineside Issue')[:31])
