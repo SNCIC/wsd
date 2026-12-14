@@ -482,9 +482,6 @@ class QmsInspection(models.Model):
         self.ensure_one()
         if self.stage != 'iqc':
             return self.env['sn.wsd.iqc.sample']
-        if self.sn_iqc_sampling_method == 'fixed' and not self.sn_iqc_sample_ids \
-                and not self.spec_id:
-            return self.env['sn.wsd.iqc.sample']
         sample_count = max(self.sample_qty or 1, 1)
         samples = self.sn_iqc_sample_ids
         commands = []
