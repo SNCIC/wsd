@@ -46,6 +46,8 @@
                 <field name="sn_iqc_request_reviewer_id"
                        invisible="not sn_iqc_is_reception_receipt"
                        readonly="state in ('done', 'cancel')"/>
+                <field name="sn_iqc_validated_by_id"
+                       invisible="not sn_iqc_is_reception_receipt or not sn_iqc_validated_by_id"/>
             </xpath>
         </field>
     </record>

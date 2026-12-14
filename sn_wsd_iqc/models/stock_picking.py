@@ -41,6 +41,27 @@ class StockPicking(models.Model):
         default=lambda self: self.env.user,
         help='Person who reviews the inspection request printed on the receipt.',
     )
+    sn_iqc_validated_by_id = fields.Many2one(
+        'res.users',
+        string='Validated By',
+        copy=False,
+        readonly=True,
+        help='User who validated the transfer. The inspection request prints '
+             'this user on the prepared and the reviewed lines, together with '
+             'the validation date, because the same person signs the sheet.',
+    )
+
+    def _sn_iqc_get_sheet_signer(self):
+        """User printed on the prepared and reviewed lines of the sheets.
+
+        The validator signs the sheet once the transfer is validated; the
+        chosen reviewer stands in while the transfer still waits, and the
+        creator covers the records that pre-date the validation stamp.
+        """
+        self.ensure_one()
+        return (self.sn_iqc_validated_by_id
+                or self.sn_iqc_request_reviewer_id
+                or self.create_uid)
 
     @api.depends('picking_type_id', 'return_id')
     def _compute_sn_iqc_control_picking(self):
@@ -295,6 +316,9 @@ class StockPicking(models.Model):
         for picking in self.filtered(lambda record: record._sn_iqc_is_control_picking()):
             picking._sn_iqc_check_before_validate()
         result = super()._action_done()
+        done = self.filtered(lambda record: record.state == 'done')
+        if done:
+            done.write({'sn_iqc_validated_by_id': self.env.user.id})
         self._sn_iqc_create_downstream_inspections()
         return result
 

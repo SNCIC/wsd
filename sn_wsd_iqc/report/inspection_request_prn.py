@@ -45,8 +45,9 @@ def _sheet(picking, lines, page, page_count):
     sheet.page_label(page, page_count, y_mm=PAGE_MM)
     sheet.text(5, META_MM,
                env._('Supplier: %s', picking.partner_id.name or ''))
-    scheduled = escp.date_text(picking, picking.scheduled_date)
-    sheet.text(105, META_MM, env._('Date: %s', scheduled))
+    validated = escp.date_text(picking,
+                               picking.date_done or picking.scheduled_date)
+    sheet.text(105, META_MM, env._('Date: %s', validated))
     sheet.text(150, META_MM, env._('Document No.: %s', picking.name or ''))
     header = [
         (share, env._(label)) for share, label in COLUMNS
@@ -71,11 +72,11 @@ def _sheet(picking, lines, page, page_count):
                env._('Warehouse Keeper:'))
     sheet.text(SIGNATURE_COLUMNS_MM[1], SIGNATURE_MM,
                env._('QC Inspector:'))
+    signer = picking._sn_iqc_get_sheet_signer().name or ''
     sheet.text(SIGNATURE_COLUMNS_MM[2], SIGNATURE_MM,
-               env._('Prepared by: %s', picking.create_uid.name or ''))
+               env._('Prepared by: %s', signer))
     sheet.text(SIGNATURE_COLUMNS_MM[3], SIGNATURE_MM,
-               env._('Reviewed by: %s',
-                     picking.sn_iqc_request_reviewer_id.name or ''))
+               env._('Reviewed by: %s', signer))
     return sheet
 
 

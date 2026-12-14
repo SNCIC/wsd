@@ -446,11 +446,11 @@
                         <td style="width: 25%;">QC Inspector:</td>
                         <td style="width: 25%;">
                             <span class="label">Prepared by:</span>
-                            <span t-out="o.create_uid.name or ''"/>
+                            <span t-out="o._sn_iqc_get_sheet_signer().name or ''"/>
                         </td>
                         <td class="reviewer-cell" style="width: 25%;">
                             <span class="label">Reviewed by:</span>
-                            <span t-out="o.sn_iqc_request_reviewer_id.name or ''"/>
+                            <span t-out="o._sn_iqc_get_sheet_signer().name or ''"/>
                             <img t-if="o._sn_iqc_get_stamp_data_uri()"
                                  t-att-src="o._sn_iqc_get_stamp_data_uri()"
                                  class="quality-stamp" alt="Quality Department"/>
