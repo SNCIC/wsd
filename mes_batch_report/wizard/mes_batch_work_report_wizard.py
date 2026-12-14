@@ -531,6 +531,7 @@ class MesBatchWorkReportWizard(models.TransientModel):
                         'report_id': report.id,
                         'employee_id': row.employee_id.id,
                         'wage_type': row.wage_type,
+                        'piece_qty': row.qty,
                         'weight': row.weight,
                         'weight_fixed': row.weight_fixed,
                         'work_hours': row.work_hours,
@@ -772,7 +773,11 @@ class MesBatchWorkReportEmployee(models.TransientModel):
         digits='Product Price',
         default=0.0,
     )
-    piece_rate_factor = fields.Float(string='Piece Rate Factor', default=1.0)
+    piece_rate_factor = fields.Float(
+        string='Piece Rate Factor',
+        digits=(16, 3),
+        default=1.0,
+    )
     node_rate_id = fields.Many2one(
         'mes.node.rate',
         string='Piece Rate Version',

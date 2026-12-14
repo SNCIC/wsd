@@ -51,7 +51,7 @@ class MesWageReport(models.Model):
     synced_to_erp = fields.Boolean(string='Synced to ERP', readonly=True)
     piece_qty = fields.Float(string='Piece Qty', readonly=True, digits='Product Unit')
     piece_unit_price = fields.Float(string='Unit Price', readonly=True, digits='Product Price')
-    piece_rate_factor = fields.Float(string='Piece Rate Factor', readonly=True)
+    piece_rate_factor = fields.Float(string='Piece Rate Factor', readonly=True, digits=(16, 3))
     work_hours = fields.Float(string='Work Hours', readonly=True, digits=(16, 4))
     piece_amount = fields.Float(string='Piece Amount', readonly=True, digits='Product Price')
 

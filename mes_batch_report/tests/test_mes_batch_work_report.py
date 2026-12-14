@@ -279,8 +279,19 @@ class TestMesBatchWorkReport(TransactionCase):
         self.assertEqual(len(report_b.line_ids), 3)
         self.assertAlmostEqual(sum(report_a.line_ids.mapped('weight')), 100.0)
         self.assertAlmostEqual(sum(report_b.line_ids.mapped('weight')), 100.0)
-        self.assertEqual(set(report_a.line_ids.mapped('piece_qty')), {10.0})
-        self.assertAlmostEqual(report_a.line_ids[0].piece_amount, 50.0)
+        # no operator row was allocated in the wizard: the report loads the
+        # team members on confirm, and their quantities are typed afterwards
+        self.assertEqual(set(report_a.line_ids.mapped('piece_qty')), {0.0})
+        for line in report_a.line_ids:
+            self.assertAlmostEqual(line.piece_amount, 0.0, places=2)
+        # the amount follows the operator quantity once it is entered
+        line = report_a.line_ids[0]
+        line.piece_qty = 10.0
+        self.assertAlmostEqual(
+            line.piece_amount,
+            round(10.0 * line.piece_unit_price * line.piece_rate_factor, 2),
+            places=2,
+        )
 
     def test_07_single_report_auto_receipt_is_idempotent(self):
         mo = self._create_mo(self.product, self.bom, self.route, 6.0)
@@ -448,6 +459,9 @@ class TestMesBatchWorkReport(TransactionCase):
         self.assertEqual(len(wizard.line_ids), 4)
         self.assertEqual(len(wizard.employee_line_ids), 8)
         self.assertEqual(set(wizard.employee_line_ids.mapped('weight')), {50.0})
+        # the wizard rows carry their own quantity (defaulted to the line plan
+        # qty), and it is written on the report lines as-is
+        self.assertEqual(set(wizard.employee_line_ids.mapped('qty')), {5.0, 3.0})
 
         wizard.action_submit()
 
@@ -457,6 +471,15 @@ class TestMesBatchWorkReport(TransactionCase):
             self.assertEqual(len(report.line_ids), 2)
             self.assertAlmostEqual(sum(report.line_ids.mapped('weight')), 100.0)
             self.assertEqual(set(report.line_ids.mapped('piece_qty')), {report.qty_good})
+        # amount = operator qty x unit price x rate factor (the weight no
+        # longer enters the amount)
+        report_line = reports[0].line_ids[0]
+        self.assertGreater(report_line.piece_qty, 0.0)
+        self.assertAlmostEqual(
+            report_line.piece_amount,
+            round(report_line.piece_qty * report_line.piece_unit_price * report_line.piece_rate_factor, 2),
+            places=2,
+        )
 
     def test_13_employee_weight_must_total_100(self):
         team = self._employee_team()

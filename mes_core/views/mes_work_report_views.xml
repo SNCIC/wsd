@@ -84,6 +84,7 @@
                             <field name="line_ids" readonly="state != 'draft'">
                                 <list editable="bottom">
                                     <field name="employee_id"/>
+                                    <field name="piece_qty" sum="Total"/>
                                     <field name="weight"/>
                                     <field name="weight_fixed" widget="boolean_toggle"/>
                                     <field name="work_hours" optional="show"/>
