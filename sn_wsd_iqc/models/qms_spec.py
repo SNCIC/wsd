@@ -177,6 +177,14 @@ class QmsSpecItem(models.Model):
     _inherit = 'qms.spec.item'
 
     sn_iqc_nominal_value = fields.Float(string='Nominal Value', digits=(16, 4))
+    sn_iqc_tolerance = fields.Float(
+        string='Tolerance (±)',
+        digits=(16, 4),
+        help='Half width of the band auto-generated measurements scatter in, '
+             'around the nominal value. Generated figures stay inside the '
+             'item limits; when it is left at zero the symmetric deviation of '
+             'the limits is used instead.',
+    )
     sn_iqc_decimal_places = fields.Integer(string='Decimal Places', default=2)
     sn_iqc_expected_value = fields.Char(string='Expected Value')
     sn_iqc_instruction = fields.Text(string='Inspection Method / Standard')
@@ -186,6 +194,52 @@ class QmsSpecItem(models.Model):
         default='per_lot',
         required=True,
     )
+
+    @api.onchange('library_item_id')
+    def _onchange_library_item_id(self):
+        """Copy the incoming fields of the library item onto the spec item."""
+        super()._onchange_library_item_id()
+        for item in self:
+            library = item.library_item_id
+            if not library:
+                continue
+            item.sn_iqc_nominal_value = library.sn_iqc_nominal_value
+            item.sn_iqc_tolerance = library.sn_iqc_tolerance
+            item.sn_iqc_decimal_places = library.sn_iqc_decimal_places
+            item.sn_iqc_expected_value = library.sn_iqc_expected_value
+            if library.description and not item.sn_iqc_instruction:
+                item.sn_iqc_instruction = library.description
+            item.sn_iqc_sample_record_mode = library.sn_iqc_sample_record_mode
+
+
+class QmsCheckItemLibrary(models.Model):
+    _inherit = 'qms.check.item.library'
+
+    sn_iqc_nominal_value = fields.Float(string='Nominal Value', digits=(16, 4))
+    sn_iqc_tolerance = fields.Float(
+        string='Tolerance (±)',
+        digits=(16, 4),
+        help='Half width of the band auto-generated measurements scatter in, '
+             'around the nominal value. Generated figures stay inside the '
+             'item limits; when it is left at zero the symmetric deviation of '
+             'the limits is used instead.',
+    )
+    sn_iqc_decimal_places = fields.Integer(string='Decimal Places', default=2)
+    sn_iqc_expected_value = fields.Char(string='Expected Value')
+    sn_iqc_sample_record_mode = fields.Selection(
+        [('per_lot', 'One Value per Lot'), ('per_sample', 'One Value per Sample')],
+        string='Sample Record Mode',
+        default='per_lot',
+        required=True,
+    )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if 'sn_iqc_sample_record_mode' not in vals \
+                    and vals.get('input_type') == 'numeric':
+                vals['sn_iqc_sample_record_mode'] = 'per_sample'
+        return super().create(vals_list)
 
 
 class SnIqcItemGroup(models.Model):

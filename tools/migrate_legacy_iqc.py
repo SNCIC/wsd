@@ -212,6 +212,7 @@ def _library_item(env, code, name, values, state):
         'upper_limit': values.get('upper_limit', 0.0),
         'uom': values.get('uom') or False,
         'selection_options': values.get('selection_values') or False,
+        'sn_iqc_tolerance': values.get('tolerance') or 0.0,
         'is_required': bool(values.get('required', True)),
     })
     count(state, 'library_items_created')
@@ -305,7 +306,7 @@ def import_schemes(env, state, standard_map):
                         group_lines = fetch(env.cr, """
                             SELECT item_code, name, item_type, required,
                                    lower_limit, upper_limit, nominal_value,
-                                   unit, selection_values, instruction
+                                   tolerance, unit, selection_values, instruction
                             FROM sn_wsd_quality_inspection_item_group_line
                             WHERE group_id = %s
                             ORDER BY sequence, id
@@ -319,6 +320,7 @@ def import_schemes(env, state, standard_map):
                                     'upper_limit': group_line['upper_limit'] or 0.0,
                                     'uom': group_line['unit'],
                                     'selection_values': group_line['selection_values'],
+                                    'tolerance': group_line['tolerance'],
                                     'required': group_line['required'],
                                 }, state)
                             if library:
@@ -354,6 +356,7 @@ def import_schemes(env, state, standard_map):
                     'uom': line['unit'] or False,
                     'selection_options': line['selection_values'] or False,
                     'sn_iqc_nominal_value': line['nominal_value'] or 0.0,
+                    'sn_iqc_tolerance': line['tolerance'] or 0.0,
                     'sn_iqc_decimal_places': line['decimal_places'] or 2,
                     'sn_iqc_expected_value': line['expected_value'] or False,
                     'sn_iqc_instruction': line['instruction'] or False,

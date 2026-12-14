@@ -1,5 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import random
+
 from odoo import _, api, fields, models
 
 
@@ -13,6 +15,12 @@ class QmsInspectionLine(models.Model):
         required=True,
     )
     sn_iqc_nominal_value = fields.Float(string='Nominal Value', digits=(16, 4))
+    sn_iqc_tolerance = fields.Float(
+        string='Tolerance (±)',
+        digits=(16, 4),
+        help='Half width of the band auto-generated measurements scatter in, '
+             'around the nominal value; a zero value uses the limits.',
+    )
     sn_iqc_decimal_places = fields.Integer(string='Decimal Places', default=2)
     sn_iqc_expected_value = fields.Char(string='Expected Value')
     sn_iqc_instruction = fields.Text(string='Inspection Method / Standard')
@@ -85,6 +93,19 @@ class QmsInspectionLine(models.Model):
         else:
             value.result = 'pass' if value.text_value or self.photo \
                 or self.attachment_ids else 'pending'
+
+    def _sn_iqc_generate_numeric_value(self):
+        """A pass measurement scattered inside the item tolerance band."""
+        self.ensure_one()
+        lower = self.lower_limit
+        upper = self.upper_limit
+        if lower == upper:
+            return round(self.sn_iqc_nominal_value or lower, self.sn_iqc_decimal_places or 2)
+        center = self.sn_iqc_nominal_value or (lower + upper) / 2.0
+        half_width = self.sn_iqc_tolerance or abs(upper - lower) / 2.0
+        value = random.uniform(center - half_width, center + half_width)
+        value = max(min(lower, upper), min(max(lower, upper), value))
+        return round(value, self.sn_iqc_decimal_places or 2)
 
     def _sn_iqc_seed_value_from_line(self, value, index=0):
         """Fill an untouched measurement with the line-level entry, if any."""
