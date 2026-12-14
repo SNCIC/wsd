@@ -277,7 +277,6 @@
     <template id="report_sn_iqc_inspection_request_document">
         <t t-set="company" t-value="o.company_id"/>
         <t t-set="lines" t-value="o._qms_get_inspection_request_lines()"/>
-        <t t-set="waived" t-value="o._qms_is_inspection_request_waived(lines)"/>
         <div class="article" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id">
             <div class="page o_sn_iqc_request"
                  style="font-family: SimSun, serif; color: #111; font-size: 11px;">
@@ -443,16 +442,13 @@
 
                 <table class="plain signatures">
                     <tr>
-                        <td style="width: 24%;">Warehouse Keeper:</td>
-                        <td style="width: 22%;">QC Inspector:</td>
-                        <td class="center" style="width: 12%;">
-                            <span t-if="waived" class="waived-mark">WAIVED</span>
-                        </td>
-                        <td style="width: 21%;">
+                        <td style="width: 25%;">Warehouse Keeper:</td>
+                        <td style="width: 25%;">QC Inspector:</td>
+                        <td style="width: 25%;">
                             <span class="label">Prepared by:</span>
                             <span t-out="o.create_uid.name or ''"/>
                         </td>
-                        <td class="reviewer-cell" style="width: 21%;">
+                        <td class="reviewer-cell" style="width: 25%;">
                             <span class="label">Reviewed by:</span>
                             <span t-out="o.sn_iqc_request_reviewer_id.name or ''"/>
                             <img t-if="o._sn_iqc_get_stamp_data_uri()"

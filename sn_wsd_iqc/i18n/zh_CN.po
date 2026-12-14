@@ -16,6 +16,12 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #. module: sn_wsd_iqc
+#. odoo-python
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
+msgid "%(company)s Incoming Inspection Request"
+msgstr "%(company)s 来料检验申请单"
+
+#. module: sn_wsd_iqc
 #. odoo-javascript
 #: model:ir.actions.server,name:sn_wsd_iqc.action_sn_iqc_sampling_matrix
 #: model:ir.ui.menu,name:sn_wsd_iqc.menu_sn_iqc_sampling_matrix
@@ -35,10 +41,12 @@ msgid "Align Matrix with GB/T 2828.1"
 msgstr "按 GB/T 2828.1 对齐矩阵"
 
 #. module: sn_wsd_iqc
+#. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sample__lot_id
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_measure_wizard__lot_id
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
 msgid "Batch"
 msgstr "批号"
 
@@ -280,14 +288,18 @@ msgid "Manufacturer Name"
 msgstr "制造商名称"
 
 #. module: sn_wsd_iqc
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
 msgid "Material Code"
 msgstr "物料编码"
 
 #. module: sn_wsd_iqc
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
 msgid "Material Name"
 msgstr "物料名称"
 
@@ -384,6 +396,8 @@ msgid "Qualified Rate (%)"
 msgstr "合格率（%）"
 
 #. module: sn_wsd_iqc
+#. odoo-python
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
 msgid "Qty Received"
 msgstr "收货数量"
 
@@ -505,6 +519,8 @@ msgid "Set All Pass"
 msgstr "全部合格"
 
 #. module: sn_wsd_iqc
+#. odoo-python
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
 msgid "Source Document"
 msgstr "来源单据"
 
@@ -513,8 +529,10 @@ msgid "Source Document / PO"
 msgstr "来源单据/采购订单"
 
 #. module: sn_wsd_iqc
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
 msgid "Specification"
 msgstr "规格型号"
 
@@ -552,15 +570,19 @@ msgid "To Inspect"
 msgstr "待检"
 
 #. module: sn_wsd_iqc
+#. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_measure_wizard__uom
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
 msgid "Unit"
 msgstr "单位"
 
 #. module: sn_wsd_iqc
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
 msgid "Warehouse"
 msgstr "仓库"
 
@@ -573,8 +595,10 @@ msgid "Warehouse Keeper:"
 msgstr "仓管签字："
 
 #. module: sn_wsd_iqc
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
 msgid "Weight"
 msgstr "重量"
 
@@ -1181,7 +1205,9 @@ msgid "Source Document / PO:"
 msgstr "来源单据/采购订单："
 
 #. module: sn_wsd_iqc
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
 msgid "No."
 msgstr "序号"
 
