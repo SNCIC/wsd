@@ -106,10 +106,10 @@ export class ProcessGroupedListRenderer extends ListRenderer {
             return {
                 ...group,
                 lines,
-                // The order name is only worth a sub-header when the block
-                // holds more than one order, or when a block has no row yet
-                // (an empty team): the order name is then its only label.
-                showOrders: lines.length > 1 || !lines[0].records.length,
+                // The order name stays above every block: the line column is
+                // hidden, so it is the only place telling which manufacturing
+                // order the rows and the "add a line" link belong to.
+                showOrders: true,
                 folded: !!this.foldedGroups[group.key],
             };
         });
