@@ -667,10 +667,12 @@ msgid "Date: %s"
 msgstr "日期：%s"
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
 msgid "Inspection Date:"
 msgstr "检验日期："
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
 msgid "No.:"
 msgstr "编号："
 
@@ -1166,3 +1168,24 @@ msgstr "GB/T 2828.1 正常检验一次抽样：检验水平 %(level)s，AQL %(aq
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection_line__sn_iqc_tolerance
 msgid "Tolerance (±)"
 msgstr "公差（±）"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+msgid "(Supplier Name)"
+msgstr "（供应商名称）"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Source Document / PO:"
+msgstr "来源单据/采购订单："
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "No."
+msgstr "序号"
+
+#. module: sn_wsd_iqc
+#. odoo-python
+#: code:addons/sn_wsd_iqc/models/qms_inspection.py:0
+msgid "Supplier: %(name)s"
+msgstr "供应商：%(name)s"

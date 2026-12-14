@@ -191,8 +191,7 @@ class QmsInspection(models.Model):
             vals['sn_iqc_inspection_basis'] = spec.sn_iqc_inspection_basis
         if not self.sn_iqc_manufacturer and self.picking_id.partner_id:
             vals['sn_iqc_manufacturer'] = (
-                self.picking_id.partner_id.manufacturer
-                or self.picking_id.partner_id.name or ''
+                self.picking_id.partner_id.manufacturer or ''
             )
         self.write(vals)
 
@@ -711,14 +710,20 @@ class QmsInspection(models.Model):
     def _sn_iqc_get_manufacturer_supplier_lines(self):
         """Maker and supplier as the maker cell of the paper form reads."""
         self.ensure_one()
-        manufacturer = self.sn_iqc_manufacturer or ''
-        supplier = (self.picking_id.partner_id.name
-                    or (self.partner_id.name if self.partner_id else ''))
+        manufacturer = (self.sn_iqc_manufacturer or '').strip()
+        supplier = (
+            self.picking_id.partner_id.name
+            or (self.partner_id.name if self.partner_id else '')
+            or ''
+        ).strip()
         if not manufacturer:
             return [supplier] if supplier else []
         if not supplier or supplier == manufacturer:
             return [manufacturer]
-        return [manufacturer, _('(%(name)s)', name=supplier)]
+        return [
+            manufacturer,
+            _('Supplier: %(name)s', name=supplier),
+        ]
 
     def _sn_iqc_get_sampling_notice(self):
         self.ensure_one()
