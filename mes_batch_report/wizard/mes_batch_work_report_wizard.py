@@ -246,20 +246,12 @@ class MesBatchWorkReportWizard(models.TransientModel):
         lines = self.line_ids if lines is None else lines
         if not lines:
             return
-        today = fields.Date.context_today(self, self.start_time)
-        rework = self.report_type == 'rework'
         vals_list = []
         for line in lines:
             members = line.team_id.member_ids.filtered('active')
             if not members:
                 continue
-            rate = (
-                self.env['mes.node.rate'].sudo()._rate_for(line.node_id, today)
-                if line.node_id else self.env['mes.node.rate']
-            )
-            price = 0.0 if rework else (
-                rate.price if rate else (line.node_id.piece_unit_price or 0.0)
-            )
+            rate, price, factor = line._mes_rate_and_price()
             for member in members:
                 vals_list.append({
                     'wizard_id': self.id,
@@ -271,7 +263,7 @@ class MesBatchWorkReportWizard(models.TransientModel):
                     'work_hours': 0.0,
                     'wage_type': 'piece',
                     'piece_unit_price': price,
-                    'piece_rate_factor': 0.0 if rework else 1.0,
+                    'piece_rate_factor': factor,
                     'node_rate_id': rate.id if rate else False,
                 })
         Employee = self.env['mes.batch.work.report.employee']
@@ -689,6 +681,26 @@ class MesBatchWorkReportLine(models.TransientModel):
         # Force the summary to be computed so the onchange result carries it.
         _summary = self.employee_summary
 
+    def _mes_rate_and_price(self):
+        """Current piece rate, unit price and factor of this line.
+
+        Shared by the team rebuild and by the defaults of a row added by hand,
+        so both carry the same pay: the node rate in force on the report date,
+        or the node price when no rate covers it, and a zero factor on a
+        rework report.
+        """
+        wizard = self.wizard_id._origin if self.wizard_id else self.wizard_id
+        today = fields.Date.context_today(self, wizard.start_time if wizard else False)
+        rework = wizard.report_type == 'rework' if wizard else False
+        rate = (
+            self.env['mes.node.rate'].sudo()._rate_for(self.node_id, today)
+            if self.node_id else self.env['mes.node.rate']
+        )
+        if rework:
+            return rate, 0.0, 0.0
+        price = rate.price if rate else (self.node_id.piece_unit_price or 0.0)
+        return rate, price, 1.0
+
     def _mes_rebuild_line_employees(self):
         """Rebuild this line's employee rows from its team (virtual-safe).
 
@@ -703,15 +715,7 @@ class MesBatchWorkReportLine(models.TransientModel):
         if not members:
             return
         wizard = self.wizard_id._origin if self.wizard_id else self.wizard_id
-        today = fields.Date.context_today(self, wizard.start_time if wizard else False)
-        rework = wizard.report_type == 'rework' if wizard else False
-        rate = (
-            self.env['mes.node.rate'].sudo()._rate_for(self.node_id, today)
-            if self.node_id else self.env['mes.node.rate']
-        )
-        price = 0.0 if rework else (
-            rate.price if rate else (self.node_id.piece_unit_price or 0.0)
-        )
+        rate, price, factor = self._mes_rate_and_price()
         self.employee_line_ids = [Command.create({
             # The client applies the create command as-is on save: without
             # the parent wizard_id the new row fails the required check.
@@ -723,7 +727,7 @@ class MesBatchWorkReportLine(models.TransientModel):
             'work_hours': 0.0,
             'wage_type': 'piece',
             'piece_unit_price': price,
-            'piece_rate_factor': 0.0 if rework else 1.0,
+            'piece_rate_factor': factor,
             'node_rate_id': rate.id if rate else False,
         }) for member in members]
 
@@ -756,7 +760,11 @@ class MesBatchWorkReportEmployee(models.TransientModel):
              'process may add up to more than the plan (e.g. 500 planned, '
              '500 done by one operator and 300 by another).',
     )
-    weight = fields.Float(string='Weight (%)', digits=(16, 2), default=0.0)
+    weight = fields.Float(
+        string='Weight (%)',
+        digits=(16, 2),
+        default=lambda self: self._mes_default_weight(),
+    )
     weight_fixed = fields.Boolean(string='Fixed Weight', default=False)
     work_hours = fields.Float(string='Work Hours', default=0.0)
     wage_type = fields.Selection(
@@ -771,12 +779,12 @@ class MesBatchWorkReportEmployee(models.TransientModel):
     piece_unit_price = fields.Float(
         string='Unit Price',
         digits='Product Price',
-        default=0.0,
+        default=lambda self: self._mes_default_piece_rate()[1],
     )
     piece_rate_factor = fields.Float(
         string='Piece Rate Factor',
         digits=(16, 3),
-        default=1.0,
+        default=lambda self: self._mes_default_piece_rate()[2],
     )
     node_rate_id = fields.Many2one(
         'mes.node.rate',
@@ -799,6 +807,42 @@ class MesBatchWorkReportEmployee(models.TransientModel):
         if not isinstance(line_id, int):
             return 0.0
         return self.env['mes.batch.work.report.line'].browse(line_id).plan_qty
+
+    @api.model
+    def _mes_default_weight(self):
+        """Default weight of a row added by hand: what is left of the 100% of
+        its line (the first operator of a line without team starts at 100)."""
+        line_id = self.env.context.get('default_line_id')
+        if not isinstance(line_id, int):
+            return 0.0
+        line = self.env['mes.batch.work.report.line'].browse(line_id)
+        used = sum(line.employee_line_ids.mapped('weight'))
+        return max(0.0, round(WEIGHT_TOTAL - used, 2))
+
+    @api.model
+    def _mes_default_piece_rate(self):
+        """Default rate of a row added by hand: the same rate the team rebuild
+        would give it. Returns ``(rate, unit price, factor)``."""
+        line_id = self.env.context.get('default_line_id')
+        if not isinstance(line_id, int):
+            return self.env['mes.node.rate'], 0.0, 1.0
+        return self.env['mes.batch.work.report.line'].browse(
+            line_id)._mes_rate_and_price()
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Complete a row added by hand with the rate version it is priced
+        from, which the employee page does not display; the team rebuild and
+        the client-sent defaults already carry it when they can."""
+        for vals in vals_list:
+            line_id = vals.get('line_id')
+            if 'node_rate_id' in vals or not isinstance(line_id, int):
+                continue
+            rate = self.env['mes.batch.work.report.line'].browse(
+                line_id)._mes_rate_and_price()[0]
+            if rate:
+                vals['node_rate_id'] = rate.id
+        return super().create(vals_list)
 
     @api.depends('qty', 'piece_unit_price', 'piece_rate_factor')
     def _compute_piece_amount(self):
