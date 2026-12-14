@@ -23,6 +23,7 @@
         'views/qms_inspection_views.xml',
         'views/qms_spec_views.xml',
         'views/iqc_sampling_views.xml',
+        'views/res_config_settings_views.xml',
         'views/menu_views.xml',
         'wizard/iqc_measure_wizard_views.xml',
         'report/iqc_record_templates.xml',

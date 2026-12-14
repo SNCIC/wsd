@@ -12,6 +12,8 @@ with the goods lists the materials the quality control has to look at.
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+from .qms_inspection import sn_iqc_stamp_data_uri
+
 
 class StockPicking(models.Model):
     _inherit = 'stock.picking'
@@ -395,6 +397,10 @@ class StockPicking(models.Model):
                 'waived': self._qms_is_move_inspection_waived(move),
             })
         return rows
+
+    @api.model
+    def _sn_iqc_get_stamp_data_uri(self):
+        return sn_iqc_stamp_data_uri()
 
     def action_sn_iqc_print_request_prn(self):
         """Download the ESC/P stream for the SNERP desktop print bridge."""

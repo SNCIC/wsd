@@ -79,6 +79,18 @@
                     }
                     .o_sn_iqc_record .fail { color: #b00; }
                     .o_sn_iqc_record .marks span { margin-right: 3px; }
+                    .o_sn_iqc_record table.summary td.inspector {
+                        position: relative;
+                    }
+                    .o_sn_iqc_record .quality-stamp {
+                        bottom: 10mm;
+                        height: 38mm;
+                        opacity: 0.8;
+                        position: absolute;
+                        right: 6mm;
+                        width: 38mm;
+                        z-index: 2;
+                    }
                 </style>
                 <style t-out="o._sn_iqc_get_report_styles()"/>
 
@@ -238,6 +250,9 @@
                         <td class="label" style="width: 14%;">Reviewer</td>
                         <td class="inspector" colspan="2">
                             <span t-field="o.sn_iqc_reviewer_id.name"/>
+                            <img t-if="o._sn_iqc_get_stamp_data_uri()"
+                                 t-att-src="o._sn_iqc_get_stamp_data_uri()"
+                                 class="quality-stamp" alt="Quality Department"/>
                         </td>
                     </tr>
                 </table>
@@ -316,6 +331,18 @@
                         padding: 2px 6px;
                         font-size: 12px;
                         vertical-align: bottom;
+                    }
+                    .o_sn_iqc_request table.signatures td.reviewer-cell {
+                        position: relative;
+                    }
+                    .o_sn_iqc_request .quality-stamp {
+                        bottom: 8mm;
+                        height: 38mm;
+                        opacity: 0.8;
+                        position: absolute;
+                        right: 4mm;
+                        width: 38mm;
+                        z-index: 2;
                     }
                     .o_sn_iqc_request .waived-mark {
                         border: 1pt solid #000;
@@ -420,9 +447,12 @@
                             <span class="label">Prepared by:</span>
                             <span t-out="o.create_uid.name or ''"/>
                         </td>
-                        <td style="width: 21%;">
+                        <td class="reviewer-cell" style="width: 21%;">
                             <span class="label">Reviewed by:</span>
                             <span t-out="o.sn_iqc_request_reviewer_id.name or ''"/>
+                            <img t-if="o._sn_iqc_get_stamp_data_uri()"
+                                 t-att-src="o._sn_iqc_get_stamp_data_uri()"
+                                 class="quality-stamp" alt="Quality Department"/>
                         </td>
                     </tr>
                 </table>

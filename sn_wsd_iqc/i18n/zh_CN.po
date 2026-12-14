@@ -151,6 +151,7 @@ msgstr "来料检验状态"
 
 #. module: sn_wsd_iqc
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.qms_inspection_view_form_sn_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.res_config_settings_view_form_sn_iqc
 msgid "Incoming Inspection"
 msgstr "来料检验"
 
@@ -1189,3 +1190,54 @@ msgstr "序号"
 #: code:addons/sn_wsd_iqc/models/qms_inspection.py:0
 msgid "Supplier: %(name)s"
 msgstr "供应商：%(name)s"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.qms_inspection_view_form_sn_iqc
+msgid "Regenerate Samples"
+msgstr "重新生成样本"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.qms_inspection_view_list_sn_iqc
+msgid "IQC: Set All Pass"
+msgstr "来料检验：全部合格"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.qms_inspection_view_list_sn_iqc
+msgid "IQC: Submit & Judge"
+msgstr "来料检验：提交并判定"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.res_config_settings_view_form_sn_iqc
+msgid "Incoming Inspection Defaults"
+msgstr "来料检验默认值"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.res_config_settings_view_form_sn_iqc
+msgid "Default Inspector"
+msgstr "默认检验员"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.res_config_settings_view_form_sn_iqc
+msgid "Default Reviewer"
+msgstr "默认审核人"
+
+#. module: sn_wsd_iqc
+#: model:ir.actions.act_window,name:sn_wsd_iqc.action_sn_iqc_settings
+#: model:ir.ui.menu,name:sn_wsd_iqc.menu_sn_iqc_settings
+msgid "IQC Settings"
+msgstr "来料检验设置"
+
+#. module: sn_wsd_iqc
+#: model:ir.actions.act_window,name:sn_wsd_iqc.action_sn_iqc_settings
+msgid "Incoming Inspection Settings"
+msgstr "来料检验设置"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_res_company__sn_iqc_default_inspector_id
+msgid "Default Incoming Inspector"
+msgstr "默认来料检验员"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_res_company__sn_iqc_default_reviewer_id
+msgid "Default Incoming Reviewer"
+msgstr "默认来料检验审核人"

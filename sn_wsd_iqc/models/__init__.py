@@ -6,5 +6,7 @@ from . import qms_inspection_line
 from . import qms_inspection
 from . import qms_ncr
 from . import res_partner
+from . import res_company
+from . import res_config_settings
 from . import stock_picking
 from . import stock_move

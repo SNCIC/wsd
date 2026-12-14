@@ -11,6 +11,26 @@ inspection record.
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.modules.module import get_module_path
+
+import base64
+import functools
+import os
+
+
+@functools.lru_cache(maxsize=1)
+def sn_iqc_stamp_data_uri():
+    """Inline PNG of the quality department stamp of the printed sheets."""
+    module_path = get_module_path('sn_wsd_iqc')
+    if not module_path:
+        return ''
+    path = os.path.join(
+        module_path, 'static', 'src', 'img', 'pinzhibu_38mm_300dpi.png')
+    if not os.path.exists(path):
+        return ''
+    with open(path, 'rb') as stamp:
+        encoded = base64.b64encode(stamp.read()).decode()
+    return 'data:image/png;base64,%s' % encoded
 
 
 # Height of the printed record, in millimetres, and the height of every block
@@ -177,6 +197,93 @@ class QmsInspection(models.Model):
     # ------------------------------------------------------------------
     # Filling the inspection from its spec and sampling matrix
     # ------------------------------------------------------------------
+    # ------------------------------------------------------------------
+    # Creation, defaults and sample regeneration
+    # ------------------------------------------------------------------
+    @api.model
+    def default_get(self, fields_list):
+        values = super().default_get(fields_list)
+        stage = values.get('stage') or self.env.context.get('default_stage')
+        if stage == 'iqc':
+            company = self.env.company
+            if company.sn_iqc_default_inspector_id:
+                values['inspector_id'] = company.sn_iqc_default_inspector_id.id
+            if company.sn_iqc_default_reviewer_id:
+                values['sn_iqc_reviewer_id'] = \
+                    company.sn_iqc_default_reviewer_id.id
+        return values
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('stage') != 'iqc':
+                continue
+            company = self.env['res.company'].browse(
+                vals.get('company_id') or self.env.company.id).exists()
+            vals.setdefault(
+                'inspector_id',
+                company.sn_iqc_default_inspector_id.id
+                if company and company.sn_iqc_default_inspector_id
+                else self.env.user.id,
+            )
+            vals.setdefault(
+                'sn_iqc_reviewer_id',
+                company.sn_iqc_default_reviewer_id.id
+                if company and company.sn_iqc_default_reviewer_id
+                else self.env.user.id,
+            )
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if 'total_qty' in vals and 'sn_iqc_lot_qty' not in vals:
+            vals['sn_iqc_lot_qty'] = int(vals['total_qty'] or 0)
+        regenerate = 'sample_qty' in vals \
+            and not self.env.context.get('sn_iqc_skip_regenerate')
+        result = super().write(vals)
+        if regenerate:
+            inspections = self.filtered(
+                lambda inspection: inspection.stage == 'iqc'
+                and inspection.state in ('draft', 'in_progress')
+                and inspection.line_ids)
+            if inspections:
+                inspections.with_context(
+                    sn_iqc_skip_regenerate=True)._sn_iqc_regenerate_samples()
+        return result
+
+    def _sn_iqc_regenerate_samples(self):
+        """Rebuild the sample ledger and measurements from the header."""
+        for inspection in self:
+            inspection.with_context(sn_iqc_skip_regenerate=True).write({
+                'sn_iqc_lot_qty': int(
+                    inspection.total_qty or inspection.sn_iqc_lot_qty or 0),
+                'sn_iqc_sample_value_ids': [fields.Command.clear()],
+                'sn_iqc_sample_ids': [fields.Command.clear()],
+            })
+            inspection._sn_iqc_ensure_sample_ledger()
+            inspection._sn_iqc_sync_sample_results()
+        return True
+
+    def action_sn_iqc_regenerate_samples(self):
+        self._sn_iqc_regenerate_samples()
+        return True
+
+    def _sn_iqc_batch_records(self):
+        return self.filtered(
+            lambda inspection: inspection.stage == 'iqc'
+            and inspection.state not in ('done', 'cancelled'))
+
+    def action_sn_iqc_batch_set_pass(self):
+        records = self._sn_iqc_batch_records()
+        if records:
+            records.action_set_all_pass()
+        return True
+
+    def action_sn_iqc_batch_submit(self):
+        records = self._sn_iqc_batch_records()
+        if records:
+            records.action_submit_result()
+        return True
+
     def _sn_iqc_snapshot_from_spec(self, spec):
         self.ensure_one()
         if not spec:
@@ -655,6 +762,10 @@ class QmsInspection(models.Model):
     # ------------------------------------------------------------------
     # Printed incoming inspection record
     # ------------------------------------------------------------------
+    @api.model
+    def _sn_iqc_get_stamp_data_uri(self):
+        return sn_iqc_stamp_data_uri()
+
     def _sn_iqc_get_receipt_picking(self):
         """Receipt the inspected material came from."""
         self.ensure_one()
