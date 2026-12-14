@@ -64,7 +64,9 @@
                 <field name="sn_iqc_checked_qty" optional="show"/>
             </xpath>
             <xpath expr="//field[@name='line_ids']/list/field[@name='lower_limit']" position="after">
-                <field name="sn_iqc_nominal_value" optional="hide"/>
+                <field name="upper_limit" optional="show"/>
+                <field name="sn_iqc_nominal_value" optional="show"/>
+                <field name="sn_iqc_tolerance" optional="show"/>
                 <field name="sn_iqc_decimal_places" optional="hide"/>
                 <field name="sn_iqc_expected_value" optional="hide"/>
                 <field name="sn_iqc_instruction" optional="hide"/>
