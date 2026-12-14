@@ -222,11 +222,21 @@ class SnDeliveryNotice(models.Model):
                 'specification': line.material_specification or '',
                 'uom': line.product_uom_id.name or '',
                 'quantity': self._sn_prn_number(line.quantity),
-                'unit_price': self._sn_prn_number(line.price_unit, 2),
+                'unit_price': self._sn_prn_price(line.price_unit),
                 'amount': self._sn_prn_number(line.price_total, 2),
                 'note': line.note or '',
             })
         return rows
+
+    def _sn_prn_price(self, value):
+        """Unit price of the sheet with the decimals the price needs.
+
+        A price like 0.095 is what the order holds and what the customer checks
+        against: the two decimals of an amount would print 0.10, a different
+        price from the one that produced the amount.
+        """
+        text = self._sn_prn_number(value, 3).rstrip('0').rstrip('.')
+        return text or '0'
 
     def _sn_get_sales_sheet_pages(self):
         """Split the item rows into the bands of the continuous form."""
@@ -427,12 +437,13 @@ class SnDeliveryNoticeLine(models.Model):
         store=True,
         help='Currency of the order line, the one the amounts are read in.',
     )
-    price_unit = fields.Monetary(
+    price_unit = fields.Float(
         string='Tax Included Price',
-        currency_field='currency_id',
+        digits='Product Price',
         compute='_compute_price_data',
-        store=True,
-        help='Unit price of the order line, tax included.',
+        help='Unit price of the order line, tax included, at the precision of the '
+             'price (0.095). A currency rounding would turn it into 0.10 and the '
+             'printed amount would no longer match the order.',
     )
     price_total = fields.Monetary(
         string='Tax Included Amount',
