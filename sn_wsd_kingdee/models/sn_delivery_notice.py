@@ -25,6 +25,7 @@ records its sale prices tax included, so the tax excluded figure is derived from
 """
 
 from odoo import _, fields, models
+from odoo.exceptions import UserError
 
 from .kingdee_sync_mixin import CLIENT_MODEL
 
