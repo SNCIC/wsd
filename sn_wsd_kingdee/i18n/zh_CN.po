@@ -5133,6 +5133,12 @@ msgstr "金蝶未返回由 %s 下推生成的通知单号。"
 #. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/sn_delivery_notice.py:0
+msgid "The Kingdee order had less left than the notice asked: %s."
+msgstr "金蝶订单剩余数量少于通知单数量：%s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/sn_delivery_notice.py:0
 msgid "Converted from the sales orders: %(number)s."
 msgstr "已由销售订单下推生成：%(number)s。"
 
