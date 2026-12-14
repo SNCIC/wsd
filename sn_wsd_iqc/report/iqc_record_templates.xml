@@ -73,9 +73,14 @@
                     .o_sn_iqc_record .logo { height: 12mm; width: auto; max-width: 100%; }
                     .o_sn_iqc_record .label { white-space: nowrap; }
                     .o_sn_iqc_record .center { text-align: center; }
+                    .o_sn_iqc_record table.test-data {
+                        table-layout: fixed;
+                        width: 100%;
+                    }
                     .o_sn_iqc_record .test-data td {
                         text-align: center;
                         padding: 2px 3px;
+                        width: 14.2857%;
                     }
                     .o_sn_iqc_record .fail { color: #b00; }
                     .o_sn_iqc_record .marks span { margin-right: 3px; }
