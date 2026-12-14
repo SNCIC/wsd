@@ -83,7 +83,7 @@
                         position: relative;
                     }
                     .o_sn_iqc_record .quality-stamp {
-                        bottom: 10mm;
+                        bottom: 0mm;
                         height: 38mm;
                         opacity: 0.8;
                         position: absolute;
@@ -336,7 +336,7 @@
                         position: relative;
                     }
                     .o_sn_iqc_request .quality-stamp {
-                        bottom: 8mm;
+                        bottom: 0mm;
                         height: 38mm;
                         opacity: 0.8;
                         position: absolute;
