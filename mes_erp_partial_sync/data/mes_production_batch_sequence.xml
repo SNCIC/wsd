@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
     <!-- Production batch code: one per product per day. Uses date ranges so
-         the daily counter restarts each day; the prefix/padding are editable
-         on the Sequences screen. -->
+         the daily counter restarts each day. The whole format comes from this
+         record (prefix/suffix/padding) and is editable on the Sequences
+         screen; the shipped prefix renders the day, e.g. '20261214-1'. -->
     <record id="seq_mes_production_batch" model="ir.sequence">
         <field name="name">MES Production Batch</field>
         <field name="code">mes.production.batch</field>
-        <field name="prefix"></field>
+        <field name="prefix">%(year)s%(month)s%(day)s-</field>
         <field name="padding">1</field>
         <field name="use_date_range" eval="True"/>
         <field name="date_range_ids" eval="[]"/>

@@ -2,7 +2,7 @@
 
 {
     'name': 'MES ERP Partial Receipt & Lot Sync',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Manufacturing/MES',
     'summary': 'Single-MO partial ERP sync with 3-step store picking merge/split and dedicated lot sequence',
     'depends': ['mes_core'],

@@ -369,3 +369,25 @@ class TestMesManualReceipt(TransactionCase):
         batches = set(lots.mapped('mes_production_batch'))
         self.assertEqual(len(batches), 1)
         self.assertRegex(batches.pop(), r'^\d{8}-\d+$')
+
+    def test_07_production_batch_format_follows_sequence(self):
+        """The batch code is rendered by the sequence record: its prefix,
+        suffix and padding are the format, and all of them are editable on the
+        Sequences screen."""
+        sequence = self.env['ir.sequence'].search([
+            ('code', '=', 'mes.production.batch'),
+        ], limit=1)
+        self.assertTrue(sequence, "The production batch sequence is missing")
+        self.assertEqual(
+            sequence.prefix, '%(year)s%(month)s%(day)s-',
+            "The shipped prefix must render the day, e.g. 20261214-1",
+        )
+
+        sequence.write({
+            'prefix': 'PB%(y)s%(month)s%(day)s-',
+            'suffix': '-CN',
+            'padding': 4,
+        })
+        code = self.env['ir.sequence'].date_range_next_by_code(
+            'mes.production.batch')
+        self.assertRegex(code, r'^PB\d{6}-\d{4}-CN$')

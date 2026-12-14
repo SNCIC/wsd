@@ -186,8 +186,9 @@ class MrpProduction(models.Model):
         Each receipt keeps its own stock.lot (LOT-001, LOT-002, ...), but all
         receipts posted on the same day carry the same production batch code
         (e.g. 20261214-1) stored on the lot. The counter restarts per day via
-        the 'mes.production.batch' sequence date ranges; the format is
-        editable on the Sequences screen.
+        the 'mes.production.batch' sequence date ranges; the code itself is
+        rendered from that sequence, so prefix, suffix and padding can be
+        changed on the Sequences screen without touching this code.
         """
         self.ensure_one()
         today = fields.Date.context_today(self)
