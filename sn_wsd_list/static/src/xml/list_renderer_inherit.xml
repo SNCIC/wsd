@@ -5,7 +5,7 @@
        t-inherit="web.ListRenderer.Rows"
        t-inherit-mode="extension">
         <xpath expr="//t[@t-foreach='list.records']" position="attributes">
-            <attribute name="t-foreach">filteredRecords</attribute>
+            <attribute name="t-foreach">getFilteredRecords(list)</attribute>
         </xpath>
     </t>
 
