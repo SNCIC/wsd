@@ -70,6 +70,7 @@ class TestMesWageReport(TransactionCase):
         rep.line_ids = [fields.Command.create({
             'employee_id': self.emp.id,
             'weight': 100.0,
+            'piece_qty': qty_good,
             'piece_unit_price': 0.40,
             'work_hours': 8.0,
         })]

@@ -198,6 +198,11 @@ class MesWorkReportWageFixWizardLine(models.TransientModel):
         readonly=True,
     )
     piece_qty = fields.Float(related='line_id.piece_qty', string='Piece Qty', readonly=True)
+    piece_rate_factor = fields.Float(
+        related='line_id.piece_rate_factor',
+        string='Rate Factor',
+        readonly=True,
+    )
     # before (snapshot) / after (editable) pairs
     weight_old = fields.Float(related='line_id.weight', string='Old Weight')
     weight = fields.Float(string='New Weight (%)', digits=(16, 2))
@@ -214,12 +219,16 @@ class MesWorkReportWageFixWizardLine(models.TransientModel):
         compute='_compute_piece_amount_new',
     )
 
-    @api.depends('weight', 'piece_unit_price')
+    @api.depends('piece_qty', 'piece_unit_price', 'piece_rate_factor')
     def _compute_piece_amount_new(self):
+        """Same formula as the stored amount: quantity x unit price x factor.
+
+        The weight is the crew allocation reference and no longer enters the
+        piece amount, so the preview must not follow it either.
+        """
         for line in self:
-            qty_good = line.line_id.report_id.qty_good
             line.piece_amount_new = round(
-                qty_good * (line.weight / 100.0) * line.piece_unit_price, 2)
+                line.piece_qty * line.piece_unit_price * line.piece_rate_factor, 2)
 
     @api.onchange('line_id')
     def _onchange_line_id(self):

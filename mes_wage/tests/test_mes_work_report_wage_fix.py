@@ -77,6 +77,13 @@ class TestMesWorkReportWageFixWizard(TransactionCase):
         })
         # load members + allocation, then confirm (no guards block: batch node)
         rep.action_load_team_members()
+        # Every operator carries the quantity he actually did (the piece amount
+        # is qty x unit price x rate factor now, the weight stays the crew
+        # allocation reference).
+        rep.line_ids.filtered(
+            lambda l: l.employee_id == self.emp).piece_qty = 10.0
+        rep.line_ids.filtered(
+            lambda l: l.employee_id == self.emp2).piece_qty = 20.0
         rep.action_confirm()
         return rep
 
@@ -88,15 +95,14 @@ class TestMesWorkReportWageFixWizard(TransactionCase):
 
     def test_01_fix_weight_and_unit_price(self):
         """Wrong weight / price on a confirmed report is corrected, the stored
-        amount recomputes from good qty x weight x price, and the chatter gets
+        amount recomputes from the operator qty x unit price x rate factor
+        (the weight stays the crew allocation reference), and the chatter gets
         the before/after trail."""
         rep = self._confirmed_report()
         line = rep.line_ids.filtered(lambda l: l.employee_id == self.emp)
-        # 30 good qty, 60% share, 0.30 unit price -> 5.40
-        self.assertAlmostEqual(line.piece_amount, 30.0 * 0.60 * 0.30, places=4)
-        # piece qty is the report good qty on every line (no split)
-        for l in rep.line_ids:
-            self.assertAlmostEqual(l.piece_qty, 30.0, places=4)
+        # 10 units done by this operator at 0.30 -> 3.00
+        self.assertAlmostEqual(line.piece_amount, 10.0 * 0.30, places=4)
+        self.assertAlmostEqual(line.piece_qty, 10.0, places=4)
 
         wizard = self._wizard(rep)
         wline = wizard.line_ids.filtered(lambda l: l.employee_id == self.emp)
@@ -106,12 +112,12 @@ class TestMesWorkReportWageFixWizard(TransactionCase):
         wline.weight = 70.0
         # rebalance the other line so the weights still cover 100%
         wizard.line_ids.filtered(lambda l: l.employee_id == self.emp2).weight = 30.0
-        self.assertAlmostEqual(wline.piece_amount_new, 30.0 * 0.70 * 0.50, places=4)
+        self.assertAlmostEqual(wline.piece_amount_new, 10.0 * 0.50, places=4)
 
         wizard.action_apply()
         self.assertAlmostEqual(line.piece_unit_price, 0.50, places=4)
         self.assertAlmostEqual(line.weight, 70.0, places=4)
-        self.assertAlmostEqual(line.piece_amount, 30.0 * 0.70 * 0.50, places=4)
+        self.assertAlmostEqual(line.piece_amount, 10.0 * 0.50, places=4)
         # chatter trail
         self.assertTrue(rep.message_ids.filtered(
             lambda m: 'Wage correction' in (m.body or '')))
