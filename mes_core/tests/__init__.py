@@ -13,7 +13,9 @@ from . import test_mes_work_report_qty_budget
 from . import test_mrp_production_issued_sets
 from . import test_mes_cross_mo_claim
 from . import test_mrp_production_supply_split
+from . import test_mrp_lineside_issue_export
 from . import test_mrp_production_pick_sync
 from . import test_mrp_production_pick_defer
 from . import test_mrp_production_cancel_cleanup
+from . import test_mrp_production_removed_components
 from . import test_forecasted_perf

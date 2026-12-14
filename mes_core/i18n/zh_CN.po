@@ -7366,3 +7366,68 @@ msgstr "默认取报工日期当天生效的工序节点费率版本中的计件
 #. module: mes_core
 msgid "Why does the price change?"
 msgstr "为什么价格会变化？"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mrp_lineside_issue_export.py:0
+msgid "Lineside Issue"
+msgstr "线边仓发料"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mrp_lineside_issue_export.py:0
+msgid "Lineside Location"
+msgstr "线边库位"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mrp_lineside_issue_export.py:0
+msgid "No component is issued from the lineside location on this order: nothing to export."
+msgstr "该订单没有从线边仓发出的物料，无可导出数据。"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mrp_production_form_view
+msgid "Export Lineside Issue"
+msgstr "导出线边仓发料清单"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mrp_lineside_issue_export.py:0
+msgid "Material Code"
+msgstr "物料编码"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mrp_lineside_issue_export.py:0
+msgid "Material Name"
+msgstr "物料名称"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mrp_lineside_issue_export.py:0
+msgid "Material Specification"
+msgstr "规格型号"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mrp_lineside_issue_export.py:0
+msgid "Unit"
+msgstr "单位"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mrp_lineside_issue_export.py:0
+msgid "Manufacturing Order"
+msgstr "制造订单"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mrp_lineside_issue_export.py:0
+msgid "Product"
+msgstr "产品"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mrp_lineside_issue_export.py:0
+msgid "Total"
+msgstr "合计"

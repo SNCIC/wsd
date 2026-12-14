@@ -105,9 +105,10 @@ class MesWorkReport(models.Model):
         """Propagate the report machine hours to operator lines that have no
         typed hours yet.
 
-        Piece quantities are no longer split across operators: piece_qty is
-        the report good quantity on every line (see _compute_piece_qty) and
-        the weight percentage allocates the piece amount directly."""
+        Piece quantities are typed per operator line: the piece amount is
+        computed from that quantity (qty x unit price x rate factor), while the
+        weight percentage remains the crew allocation reference and must still
+        total 100% on confirm."""
         for rep in self:
             if rep.allocation_mode == 'hours':
                 continue
@@ -142,8 +143,9 @@ class MesWorkReport(models.Model):
                 rep.action_load_team_members()
             elif rep.line_ids:
                 rep._allocate_team_lines()
-            # Weights are percentages of the report good quantity: the operator
-            # lines must cover exactly 100% before wages can be computed
+            # The crew allocation must cover exactly 100% of the crew share
+            # before the report is confirmed (the weight no longer enters the
+            # piece amount, which is driven by the operator quantities)
             if rep.line_ids:
                 total_weight = sum(rep.line_ids.mapped('weight'))
                 if abs(total_weight - WEIGHT_TOTAL) > WEIGHT_TOLERANCE:

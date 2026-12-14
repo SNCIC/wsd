@@ -2,6 +2,8 @@
 
 """Direct single-MO manual receipt posting."""
 
+from datetime import timedelta
+
 from odoo import Command, _, fields, models
 from odoo.exceptions import UserError
 
@@ -154,8 +156,12 @@ class MrpProduction(models.Model):
         return super()._are_finished_serials_already_produced(
             remaining_lots, excluded_sml=excluded_sml)
 
-    def _mes_get_or_create_finished_lot(self, lot_code):
-        """Fetch or create a finished-product stock.lot for this MO."""
+    def _mes_get_or_create_finished_lot(self, lot_code, production_batch=False):
+        """Fetch or create a finished-product stock.lot for this MO.
+
+        When ``production_batch`` is given, it is stamped on the lot so that
+        all lots received the same day share one production batch code.
+        """
         self.ensure_one()
         StockLot = self.env['stock.lot']
         lot = StockLot.search([
@@ -164,12 +170,46 @@ class MrpProduction(models.Model):
             ('company_id', '=', self.company_id.id),
         ], limit=1)
         if not lot:
-            lot = StockLot.create({
+            vals = {
                 'name': lot_code,
                 'product_id': self.product_id.id,
                 'company_id': self.company_id.id,
-            })
+            }
+            if production_batch:
+                vals['mes_production_batch'] = production_batch
+            lot = StockLot.create(vals)
         return lot
+
+    def _mes_get_or_create_production_batch(self):
+        """Production batch code shared by every receipt of the same day.
+
+        Each receipt keeps its own stock.lot (LOT-001, LOT-002, ...), but all
+        receipts posted on the same day carry the same production batch code
+        (e.g. 20261214-1) stored on the lot. The counter restarts per day via
+        the 'mes.production.batch' sequence date ranges; the code itself is
+        rendered from that sequence, so prefix, suffix and padding can be
+        changed on the Sequences screen without touching this code.
+        """
+        self.ensure_one()
+        today = fields.Date.context_today(self)
+        StockLot = self.env['stock.lot']
+        # Reuse today's batch already stamped on any lot received for this
+        # product today (any MO): one production batch per product per day.
+        day_start = fields.Datetime.to_datetime(today)
+        day_end = day_start + timedelta(days=1)
+        existing = StockLot.search([
+            ('product_id', '=', self.product_id.id),
+            ('company_id', '=', self.company_id.id),
+            ('mes_production_batch', '!=', False),
+            ('create_date', '>=', day_start),
+            ('create_date', '<', day_end),
+        ], order='create_date desc', limit=1)
+        if existing:
+            return existing.mes_production_batch
+        batch = self.env['ir.sequence'].date_range_next_by_code(
+            'mes.production.batch', today,
+        )
+        return batch or f"{today.strftime('%Y%m%d')}-1"
 
     def _mes_post_manual_receipt(
         self,
@@ -256,7 +296,10 @@ class MrpProduction(models.Model):
                 code = (lot_name or '').strip()
                 if not code:
                     code = self.env['ir.sequence'].next_by_code('mes.finished.lot') or self.name
-                lots = self._mes_get_or_create_finished_lot(code)
+                # Production batch is per-day: every receipt posted the same
+                # day shares one batch code even though each gets its own lot.
+                production_batch = self._mes_get_or_create_production_batch()
+                lots = self._mes_get_or_create_finished_lot(code, production_batch)
 
         self.invalidate_recordset()
         finish_moves = self.move_finished_ids.filtered(

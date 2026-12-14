@@ -2,7 +2,7 @@
 
 {
     'name': 'MES 批量报工',
-    'version': '19.0.1.0.1',
+    'version': '19.0.1.0.4',
     'category': 'Manufacturing/MES',
     'summary': 'Batch work report across manufacturing orders with automatic finished goods receipt',
     'depends': ['mes_core', 'mes_team', 'mes_erp_partial_sync'],
@@ -13,6 +13,14 @@
         'views/mes_work_report_views.xml',
         'views/mes_menus.xml',
     ],
+    'assets': {
+        'web.assets_backend': [
+            'mes_batch_report/static/src/views/fields/process_grouped/process_grouped.xml',
+            'mes_batch_report/static/src/views/fields/process_grouped/process_grouped.js',
+            'mes_batch_report/static/src/views/fields/process_grouped/process_grouped.scss',
+            'mes_batch_report/static/src/views/fields/weight_fixed_autosplit/weight_fixed_autosplit.js',
+        ],
+    },
     'installable': True,
     'application': False,
     'author': 'Odoo MES',

@@ -23,6 +23,11 @@
                         class="btn-secondary ms-2"
                         confirm="Reconcile the unfinished Pick Components pickings with the current components of this order? Obsolete lines are cancelled, oversized lines are shrunk."
                         invisible="state not in ('confirmed', 'progress') or not mes_has_pending_supply_pickings"/>
+                <button name="action_export_lineside_issue"
+                        string="Export Lineside Issue"
+                        type="object"
+                        class="btn-secondary ms-2"
+                        invisible="state not in ('confirmed', 'progress', 'done')"/>
             </xpath>
             <!-- "Scheduled Date" (安排的日期) → planned start; date_finished is the
                  computed planned finish (start + BOM produce_delay), actual after done. -->

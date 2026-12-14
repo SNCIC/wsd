@@ -265,6 +265,7 @@ class MesBatchWorkReportWizard(models.TransientModel):
                     'wizard_id': self.id,
                     'line_id': line.id,
                     'employee_id': member.employee_id.id,
+                    'qty': line.plan_qty,
                     'weight': member.weight,
                     'weight_fixed': member.weight_fixed,
                     'work_hours': 0.0,
@@ -323,6 +324,33 @@ class MesBatchWorkReportWizard(models.TransientModel):
                     node=line.node_id.display_name,
                     total=f'{total:.2f}',
                 ))
+
+    def _mes_check_employee_qty(self, lines):
+        """Each operator quantity is capped by the planned quantity of its
+        line. Operators of one line may each go up to the plan, so their
+        quantities may add up to more than the plan (500 planned, one operator
+        500 and another 300)."""
+        for line in lines:
+            plan = line.plan_qty or 0.0
+            rows = self.employee_line_ids.filtered(lambda row: row.line_id == line)
+            for row in rows:
+                if row.qty < 0:
+                    raise UserError(_(
+                        'The quantity of %(employee)s on %(mo)s / %(node)s '
+                        'cannot be negative.',
+                        employee=row.employee_id.display_name,
+                        mo=line.mo_id.display_name,
+                        node=line.node_id.display_name,
+                    ))
+                if plan and row.qty - plan > 1e-6:
+                    raise UserError(_(
+                        'The quantity of %(employee)s on %(mo)s / %(node)s '
+                        'cannot exceed the planned quantity (%(plan)s).',
+                        employee=row.employee_id.display_name,
+                        mo=line.mo_id.display_name,
+                        node=line.node_id.display_name,
+                        plan=f'{plan:.2f}',
+                    ))
 
     def write(self, vals):
         res = super().write(vals)
@@ -472,6 +500,7 @@ class MesBatchWorkReportWizard(models.TransientModel):
                 ),
             ))
         self._mes_check_employee_weights(lines)
+        self._mes_check_employee_qty(lines)
         self._mes_apply_chain_caps(lines)
         # Recompute after the caps may have zeroed some lines.
         lines = self.line_ids.filtered(
@@ -502,6 +531,7 @@ class MesBatchWorkReportWizard(models.TransientModel):
                         'report_id': report.id,
                         'employee_id': row.employee_id.id,
                         'wage_type': row.wage_type,
+                        'piece_qty': row.qty,
                         'weight': row.weight,
                         'weight_fixed': row.weight_fixed,
                         'work_hours': row.work_hours,
@@ -687,6 +717,7 @@ class MesBatchWorkReportLine(models.TransientModel):
             # the parent wizard_id the new row fails the required check.
             'wizard_id': wizard.id if wizard else False,
             'employee_id': member.employee_id.id,
+            'qty': self.plan_qty,
             'weight': member.weight,
             'weight_fixed': member.weight_fixed,
             'work_hours': 0.0,
@@ -717,6 +748,14 @@ class MesBatchWorkReportEmployee(models.TransientModel):
     mo_id = fields.Many2one(related='line_id.mo_id', string='Manufacturing Order', readonly=True)
     node_id = fields.Many2one(related='line_id.node_id', string='Process Node', readonly=True)
     employee_id = fields.Many2one('hr.employee', string='Employee', required=True)
+    qty = fields.Float(
+        string='Quantity',
+        default=lambda self: self._mes_default_qty(),
+        help='Quantity this operator actually did. It may go up to the planned '
+             'quantity of the process, so the operator quantities of one '
+             'process may add up to more than the plan (e.g. 500 planned, '
+             '500 done by one operator and 300 by another).',
+    )
     weight = fields.Float(string='Weight (%)', digits=(16, 2), default=0.0)
     weight_fixed = fields.Boolean(string='Fixed Weight', default=False)
     work_hours = fields.Float(string='Work Hours', default=0.0)
@@ -734,7 +773,11 @@ class MesBatchWorkReportEmployee(models.TransientModel):
         digits='Product Price',
         default=0.0,
     )
-    piece_rate_factor = fields.Float(string='Piece Rate Factor', default=1.0)
+    piece_rate_factor = fields.Float(
+        string='Piece Rate Factor',
+        digits=(16, 3),
+        default=1.0,
+    )
     node_rate_id = fields.Many2one(
         'mes.node.rate',
         string='Piece Rate Version',
@@ -747,11 +790,21 @@ class MesBatchWorkReportEmployee(models.TransientModel):
         compute='_compute_piece_amount',
     )
 
-    @api.depends('line_id.qty_good', 'weight', 'piece_unit_price')
+    @api.model
+    def _mes_default_qty(self):
+        """Default quantity of a new allocation row: the planned quantity of
+        the line the row is added to (the operator starts from the whole plan
+        and lowers it to what they actually did)."""
+        line_id = self.env.context.get('default_line_id')
+        if not isinstance(line_id, int):
+            return 0.0
+        return self.env['mes.batch.work.report.line'].browse(line_id).plan_qty
+
+    @api.depends('qty', 'piece_unit_price', 'piece_rate_factor')
     def _compute_piece_amount(self):
         for row in self:
             row.piece_amount = round(
-                row.line_id.qty_good * (row.weight / 100.0) * row.piece_unit_price,
+                row.qty * row.piece_unit_price * row.piece_rate_factor,
                 2,
             )
 

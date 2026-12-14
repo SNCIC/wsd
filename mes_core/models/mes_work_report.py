@@ -576,11 +576,11 @@ class MesWorkReportLine(models.Model):
     work_hours = fields.Float(string='Work Hours', default=0.0)
     piece_qty = fields.Float(
         string='Piece Qty',
-        compute='_compute_piece_qty',
-        store=True,
-        help='Piece quantity = good quantity of the report: every operator line '
-             'carries the full good qty and the weight percentage allocates '
-             'the piece amount (no per-operator quantity split anymore).',
+        default=0.0,
+        help='Quantity this operator actually did. The piece amount is '
+             'computed from this quantity (qty x unit price x rate factor), '
+             'not from a share of the report quantity: operators working on '
+             'the same report each carry their own quantity.',
     )
     piece_unit_price = fields.Float(
         string='Unit Price',
@@ -603,24 +603,21 @@ class MesWorkReportLine(models.Model):
         digits='Product Price',
         compute='_compute_piece_amount',
         store=True,
-        help='Piece amount = good qty x (weight / 100) x unit price.',
+        help='Piece amount = operator qty x unit price x rate factor.',
     )
     piece_rate_factor = fields.Float(
         string='Piece Rate Factor',
+        digits=(16, 3),
         default=1.0,
-        help='Multiplier for piece-rate payroll (e.g. 0.0 or 0.5 for rework reports).',
+        help='Multiplier for piece-rate payroll (e.g. 0.0 or 0.5 for rework reports). '
+             'Kept with 3 decimals so a rate such as 1.125 stays exact.',
     )
 
-    @api.depends('report_id.qty_good')
-    def _compute_piece_qty(self):
-        for line in self:
-            line.piece_qty = line.report_id.qty_good
-
-    @api.depends('report_id.qty_good', 'weight', 'piece_unit_price')
+    @api.depends('piece_qty', 'piece_unit_price', 'piece_rate_factor')
     def _compute_piece_amount(self):
         for line in self:
             line.piece_amount = round(
-                line.report_id.qty_good * (line.weight / 100.0) * line.piece_unit_price,
+                line.piece_qty * line.piece_unit_price * line.piece_rate_factor,
                 2,
             )
 

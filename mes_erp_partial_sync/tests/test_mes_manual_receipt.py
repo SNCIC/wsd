@@ -344,3 +344,50 @@ class TestMesManualReceipt(TransactionCase):
         }).action_confirm()
         self.assertAlmostEqual(mo._mes_get_completed_good_qty(), 3.0)
         self.assertAlmostEqual(mo._mes_get_unreceipted_qty(), 1.0)
+
+    def test_06_production_batch_code_is_shared_per_day(self):
+        """Receipts of the same product on the same day share one production
+        batch code, formatted YYYYMMDD-n, stamped on their lots."""
+        mo = self._create_mo(self.product_lot, self.bom_lot, self.route_batch, 20.0)
+        self.env['mes.work.report'].create({
+            'mo_id': mo.id,
+            'node_id': self.node_batch.id,
+            'workcenter_id': self.wc_batch.id,
+            'qty_good': 20.0,
+        }).action_confirm()
+
+        lots = self.env['stock.lot']
+        for qty in (8.0, 12.0):
+            wiz = self.env['mes.manual.receipt.wizard'].with_context(
+                default_mo_id=mo.id).create({})
+            wiz.qty_to_receipt = qty
+            action = wiz.action_confirm_receipt()
+            picking = self.env['stock.picking'].browse(action['res_id'])
+            lots |= picking.move_line_ids.lot_id
+
+        self.assertEqual(len(lots), 2)
+        batches = set(lots.mapped('mes_production_batch'))
+        self.assertEqual(len(batches), 1)
+        self.assertRegex(batches.pop(), r'^\d{8}-\d+$')
+
+    def test_07_production_batch_format_follows_sequence(self):
+        """The batch code is rendered by the sequence record: its prefix,
+        suffix and padding are the format, and all of them are editable on the
+        Sequences screen."""
+        sequence = self.env['ir.sequence'].search([
+            ('code', '=', 'mes.production.batch'),
+        ], limit=1)
+        self.assertTrue(sequence, "The production batch sequence is missing")
+        self.assertEqual(
+            sequence.prefix, '%(year)s%(month)s%(day)s-',
+            "The shipped prefix must render the day, e.g. 20261214-1",
+        )
+
+        sequence.write({
+            'prefix': 'PB%(y)s%(month)s%(day)s-',
+            'suffix': '-CN',
+            'padding': 4,
+        })
+        code = self.env['ir.sequence'].date_range_next_by_code(
+            'mes.production.batch')
+        self.assertRegex(code, r'^PB\d{6}-\d{4}-CN$')

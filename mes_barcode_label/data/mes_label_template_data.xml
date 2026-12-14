@@ -15,18 +15,18 @@ BOX 4 4 636 476 2
 LINE 4 96 636 96 2
 LINE 4 176 636 176 2
 LINE 4 256 636 256 2
+LINE 4 304 636 304 2
 LINE 340 4 340 96 2
-LINE 506 256 506 400 2
-LINE 4 330 506 330 2
+LINE 540 304 540 400 2
 LINE 4 400 636 400 2
 TEXT 7 3 16 34 物料编码:{{ product_code }}
 TEXT 7 3 356 34 批次:{{ lot_name }}
 TEXT 7 3 16 114 物料名称:{{ product_name }}
 TEXT 7 3 16 194 规格型号:{{ material_specification }}
-TEXT 7 3 16 276 供应商:{{ partner_name }}
-TEXT 7 3 16 348 数量:{{ qty }}{{ uom_name }}
+TEXT 7 3 16 262 供应商:{{ partner_name }}
+TEXT 7 3 16 334 数量:{{ qty }}{{ uom_name }}
 TEXT 7 2 16 424 SN:{{ barcode }}
-QRCODE M A 528 268 3 3 {{ barcode }}
+QRCODE M A 550 314 3 3 {{ barcode }}
 PRINT</field>
     </record>
 
