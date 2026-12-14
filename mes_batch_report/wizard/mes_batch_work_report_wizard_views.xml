@@ -84,8 +84,6 @@
                                     <field name="wage_type"/>
                                     <field name="piece_unit_price" optional="show"/>
                                     <field name="piece_amount" readonly="1" sum="Total"/>
-                                    <field name="node_rate_id" optional="hide"/>
-                                    <field name="piece_rate_factor" optional="hide"/>
                                 </list>
                             </field>
                         </page>
