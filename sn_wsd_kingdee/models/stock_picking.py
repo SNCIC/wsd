@@ -71,6 +71,8 @@ class StockPicking(models.Model):
     def _kingdee_picking_kind(self):
         """Business kind of the transfer, read on its operation type."""
         self.ensure_one()
+        if self.sn_reversal_source_id:
+            return False
         picking_type = self.picking_type_id
         warehouse = picking_type.warehouse_id
         kind = LEGACY_MES_KINDS.get(picking_type.sequence_code)
@@ -768,9 +770,68 @@ class StockPicking(models.Model):
         """A cancelled transfer is never pushed (its copy is voided instead)."""
         return self.state == "cancel"
 
+    def _sn_sync_reverse_validation(self):
+        super()._sn_sync_reverse_validation()
+        known = bool(self.kingdee_number or self.kingdee_master_id or self.kingdee_pushed_at)
+        if not known and self.kingdee_sync_state != "error":
+            return
+        number = self._kingdee_number()
+        form = self._kingdee_bill_map().form_id
+        client = self.env["sn.wsd.kingdee.client"].with_company(self.company_id)
+        if not client.is_enabled():
+            raise UserError(_("Enable the Kingdee account before reversing a synchronized transfer."))
+        bill = client.bill_state(form, number)
+        if not bill and not known:
+            return
+        if not bill or bill["cancelled"] or bill["closed"]:
+            raise UserError(_("The Kingdee document %s is missing, voided or closed.", number))
+        if self.kingdee_master_id and str(bill["id"]) != self.kingdee_master_id:
+            raise UserError(_("The Kingdee document ID for %s does not match the original.", number))
+        if not bill["id"]:
+            raise UserError(_("Kingdee did not return the original document ID for %s.", number))
+        if bill["status"] in ("B", "C"):
+            client.bill_action("UnAudit", form, ids=str(bill["id"]), res_record=self)
+            verified = client.bill_state(form, number)
+            if verified.get("id") != bill["id"] or verified.get("status") not in ("A", "D", "Z"):
+                raise UserError(_("Kingdee did not confirm reversal of %s. Retry after checking its status.", number))
+        elif bill["status"] not in ("A", "D", "Z"):
+            raise UserError(_("The Kingdee document %s is not in a supported workflow state.", number))
+        self.write({
+            "kingdee_number": bill["number"],
+            "kingdee_master_id": str(bill["id"]),
+            "kingdee_sync_state": "saved",
+            "kingdee_sync_message": _("Kingdee document is editable after reversal of validation."),
+        })
+
+    def _kingdee_bill_check_ready(self):
+        if self.sn_reversal_history_ids and self.state != "done":
+            raise UserError(_("Validate the reopened transfer before sending it to Kingdee."))
+        return super()._kingdee_bill_check_ready()
+
+    def _kingdee_push_one(self):
+        if self._kingdee_picking_kind() in ("other_in", "other_out"):
+            self.lock_for_update(allow_referencing=True)
+        return super()._kingdee_push_one()
+
+    def _kingdee_mark_push_failed(self, error):
+        if self.sn_reversal_history_ids and self.state == "draft":
+            return
+        return super()._kingdee_mark_push_failed(error)
+
+    def _kingdee_bill_payload(self, client=None):
+        payload = super()._kingdee_bill_payload(client)
+        if self.sn_reversal_history_ids and self.kingdee_master_id:
+            payload["FID"] = int(self.kingdee_master_id)
+        return payload
+
     def button_validate(self):
         """Push the transfer to Kingdee once it is done."""
+        reopened = self.filtered(lambda p: p.state != "done" and p.sn_reversal_history_ids)
         result = super().button_validate()
-        if self.state == "done":
-            self._kingdee_auto_push()
+        reopened.filtered(lambda p: p.state == "done").write({
+            "kingdee_sync_state": "not_synced",
+            "kingdee_push_attempts": 0,
+            "kingdee_next_retry_at": False,
+        })
+        self.filtered(lambda p: p.state == "done")._kingdee_auto_push()
         return result

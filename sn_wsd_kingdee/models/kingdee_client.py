@@ -1085,7 +1085,7 @@ class SnWsdKingdeeClient(models.AbstractModel):
     def bill_state(self, form_id, number):
         """Lifecycle of one document, as the account holds it.
 
-        Returns ``{"number", "status", "cancelled", "closed"}``, or an empty dict
+        Returns ``{"id", "number", "status", "cancelled", "closed"}``, or an empty dict
         when the account does not hold the number at all. ``status`` is
         ``FDocumentStatus`` (``A`` created, ``B`` submitted, ``C`` audited, ``D`` to
         re-audit, ``Z`` draft); ``cancelled`` is ``FCancelStatus`` (``B`` voided) and
@@ -1097,7 +1097,9 @@ class SnWsdKingdeeClient(models.AbstractModel):
         text = (number or "").strip()
         if not text:
             return {}
-        keys = "FBillNo,FDocumentStatus,FCancelStatus,FCloseStatus"
+        keys = "FID,FBillNo,FDocumentStatus,FCancelStatus"
+        if form_id not in ("STK_MISCELLANEOUS", "STK_MisDelivery"):
+            keys += ",FCloseStatus"
         filter_string = "FBillNo = '%s'" % text.replace("'", "''")
         payload = self.bill_query(form_id, keys, filter_string=filter_string, limit=1)
         rows = self.query_rows(payload, keys)
@@ -1105,6 +1107,7 @@ class SnWsdKingdeeClient(models.AbstractModel):
             return {}
         row = rows[0]
         return {
+            "id": row.get("FID"),
             "number": str(row.get("FBillNo") or text).strip(),
             "status": str(row.get("FDocumentStatus") or "").strip(),
             "cancelled": str(row.get("FCancelStatus") or "").strip() == "B",

@@ -88,12 +88,14 @@ class StockPicking(models.Model):
              'empty on the purchase receipts and the sales deliveries.',
     )
 
-    @api.depends('picking_type_id')
+    @api.depends('picking_type_id', 'sn_reversal_source_id')
     def _compute_sn_other_operation(self):
         for picking in self:
             picking_type = picking.picking_type_id
             warehouse = picking_type.warehouse_id
-            if warehouse and picking_type == warehouse.other_in_type_id:
+            if picking.sn_reversal_source_id:
+                picking.sn_other_operation = False
+            elif warehouse and picking_type == warehouse.other_in_type_id:
                 picking.sn_other_operation = 'other_in'
             elif warehouse and picking_type == warehouse.other_out_type_id:
                 picking.sn_other_operation = 'other_out'

@@ -78,6 +78,8 @@ class StockPicking(models.Model):
     def _sn_get_other_operation_kind(self):
         """Return the other operation this transfer belongs to, if any."""
         self.ensure_one()
+        if self.sn_reversal_source_id:
+            return False
         picking_type = self.picking_type_id
         warehouse = picking_type.warehouse_id
         if not warehouse:
