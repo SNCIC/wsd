@@ -38,6 +38,7 @@ BILL_MODEL_SELECTION = [
     ("sale.order", "Sales Order"),
     ("sn.delivery.notice", "Delivery Notice"),
     ("mrp.production", "Manufacturing Order"),
+    ("mes.work.report", "Work Reports"),
 ]
 
 # Business kinds, and what the default payload of each one needs. ``form_id``,
@@ -55,6 +56,7 @@ BILL_KINDS = [
     ("other_out", "Other Delivery · STK_MisDelivery"),
     ("internal_transfer", "Direct Transfer · STK_TransferDirect"),
     ("production_order", "Production Order · PRD_MO"),
+    ("operation_report", "Operation Report"),
     ("mes_issue", "Material Issue · PRD_PickMtrl"),
     ("mes_over_pick", "Material Over-pick · PRD_PickMtrl"),
     ("mes_return", "Material Return · PRD_ReturnMtrl"),
@@ -62,6 +64,10 @@ BILL_KINDS = [
 ]
 
 BILL_KIND_DEFAULTS = {
+    "operation_report": {
+        "model_name": "mes.work.report", "form_id": "SFC_OperationReport",
+        "bill_type_number": "GXHB01_SYS",
+    },
     "purchase_order": {
         "model_name": "purchase.order", "form_id": "PUR_PurchaseOrder",
         "bill_type_number": "CGDD01_SYS", "business_type": "CG",
@@ -331,9 +337,7 @@ class SnWsdKingdeeBillMap(models.Model):
             model = self.env.get(row.model_name or "")
             if model is None or "kingdee_sync_state" not in model._fields:
                 continue
-            records = model.search([
-                ("kingdee_sync_state", "in", ("not_synced", "error")),
-            ], limit=2000)
+            records = model.search(row._pending_domain(), limit=2000)
             mine = records.filtered(
                 lambda record: self._belongs(record, row)
                 and not record._kingdee_is_cancelled()
@@ -350,6 +354,13 @@ class SnWsdKingdeeBillMap(models.Model):
         except Exception:  # noqa: BLE001 - a document without mapping is not ours
             return False
 
+    def _pending_domain(self):
+        self.ensure_one()
+        domain = [("kingdee_sync_state", "in", ("not_synced", "error"))]
+        if self.kind == "operation_report":
+            domain += [("state", "=", "confirmed"), ("kingdee_report_queued", "=", True)]
+        return domain
+
     def _pending_documents(self, limit=100):
         """Pending documents of this row that are due, oldest first.
 
@@ -359,8 +370,7 @@ class SnWsdKingdeeBillMap(models.Model):
         self.ensure_one()
         model = self.env[self.model_name]
         now = fields.Datetime.now()
-        records = model.search([
-            ("kingdee_sync_state", "in", ("not_synced", "error")),
+        records = model.search(self._pending_domain() + [
             "|", ("kingdee_next_retry_at", "=", False),
             ("kingdee_next_retry_at", "<=", now),
         ], limit=limit, order="kingdee_next_retry_at asc, id asc")

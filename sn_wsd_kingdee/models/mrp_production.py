@@ -27,7 +27,11 @@ account. The three transfers therefore require this order to be pushed first and
 so with an explicit error.
 """
 
-from odoo import _, models
+from odoo import _, fields, models
+from odoo.exceptions import UserError
+
+MO_FORM = "PRD_MO"
+PLAN_FORM = "SFC_OperationPlanning"
 
 
 class MrpProduction(models.Model):
@@ -37,6 +41,8 @@ class MrpProduction(models.Model):
     _inherit = ["mrp.production", "sn.wsd.kingdee.bill.mixin"]
 
     _kingdee_bill_kind_default = "production_order"
+
+    kingdee_mo_entry_id = fields.Char(string="Kingdee Production Entry ID", readonly=True, copy=False)
 
     def _kingdee_product_uom(self):
         self.ensure_one()
@@ -73,13 +79,79 @@ class MrpProduction(models.Model):
         entry["FScheduleStatus"] = "1"
         entry["FFirstInspectStatus"] = "B"
         entry["FFirstQCControlType"] = "0"
+        if account.linked_manufacturing:
+            header.update(FBillType=self._kd_ref("SCDD05_SYS"), FPPBOMType="1")
+            workshop = self.product_id.product_tmpl_id.kingdee_workshop_number
+            header["FWorkShopID0"] = self._kd_ref(workshop)
+            entry.update(
+                FBomId=self._kd_ref(self.bom_id.kingdee_number),
+                FRoutingId=self._kd_ref(self.mes_route_id._kingdee_number()),
+                FWorkShopID=self._kd_ref(workshop),
+            )
         header["FTreeEntity"] = [entry]
         return header
 
     def _kingdee_bill_required_settings(self):
-        return [
+        checks = [
             (_("product"), self._kd_product_number(self.product_id)),
         ]
+        if self._kingdee_linked_mode():
+            checks.extend([
+                (_("bill of materials"), self.bom_id.kingdee_number),
+                (_("process route"), self.mes_route_id and self.mes_route_id._kingdee_number()),
+                (_("workshop"), self.product_id.product_tmpl_id.kingdee_workshop_number),
+            ])
+        return checks
+
+    def _kingdee_is_cancelled(self):
+        return self.state == "cancel"
+
+    def _kingdee_mo_identity(self, data):
+        entries = [entry for entry in data.get("TreeEntity", [])
+                   if str(entry.get("ProductType")) == "1"]
+        if len(entries) != 1 or not entries[0].get("Id"):
+            raise UserError(_("Kingdee did not return a unique main production entry."))
+        return entries[0]
+
+    def _kingdee_push_one(self):
+        if not self._kingdee_linked_mode():
+            return super()._kingdee_push_one()
+        self.lock_for_update(allow_referencing=True)
+        if self.state in ("draft", "cancel"):
+            raise UserError(_("Confirm the manufacturing order before pushing it to Kingdee."))
+        self._kingdee_bill_check_ready()
+        client = self.env["sn.wsd.kingdee.client"].with_company(self.company_id)
+        mapping = self._kingdee_bill_map()
+        number = self._kingdee_number().replace("'", "''")
+        existing = self._kingdee_manufacturing_query(
+            client, MO_FORM, "FID", f"FBillNo = '{number}'",
+        )
+        if not existing:
+            self._kingdee_verify_materials(client)
+            result = client.get_result(client.save(
+                MO_FORM, self._kingdee_bill_payload(client), res_record=self,
+                **(mapping.save_options or {}),
+            ))
+            record_id = result.get("Id")
+        else:
+            record_id = existing["FID"]
+        if not record_id:
+            raise UserError(_("Kingdee did not return the production order ID."))
+        data = client.get_response_data(client.view(MO_FORM, record_id=str(record_id), res_record=self))
+        entry = self._kingdee_mo_identity(data)
+        if ((data.get("BillType") or {}).get("Number") != "SCDD05_SYS"
+                or data.get("CancelStatus") == "B"
+                or str(data.get("PPBOMType")) != "1"
+                or (data.get("PrdOrgId") or {}).get("Number") != self._kd_org("create")
+                or (entry.get("MaterialId") or {}).get("Number") != self._kd_product_number(self.product_id)
+                or (entry.get("BomId") or {}).get("Number") != self.bom_id.kingdee_number
+                or (entry.get("RoutingId") or {}).get("Number") != self.mes_route_id._kingdee_number()
+                or (entry.get("UnitId") or {}).get("Number") != self._kd_uom_number(self.product_uom_id)
+                or self.product_uom_id.compare(entry.get("Qty", 0), self.product_qty)):
+            raise UserError(_("The existing Kingdee production order does not match this manufacturing order."))
+        result = self._kingdee_finish_manufacturing(client, mapping, data, self.product_qty)
+        self.kingdee_mo_entry_id = str(entry["Id"])
+        return result
 
     def action_confirm(self):
         """Push the order to Kingdee as soon as the plan releases it."""

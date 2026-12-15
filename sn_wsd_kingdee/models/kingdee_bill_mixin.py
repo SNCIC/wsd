@@ -28,6 +28,7 @@ must never leave a Kingdee document behind. The fallback is the scheduled action
 which retries the failed documents with a growing delay.
 """
 
+import json
 import logging
 from datetime import timedelta
 
@@ -744,6 +745,80 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
                 _logger.info("Kingdee %s of %s: %s", api_name, number, err)
             state = target
         return state, _("Pushed to Kingdee and audited.")
+
+    def _kingdee_linked_mode(self):
+        return bool(self._kd_account().linked_manufacturing)
+
+    def _kingdee_convert_manufacturing(self, client, source_form, source_id, entry_ids,
+                                       rule, target_form):
+        """Recover a conversion independently of the document savepoint."""
+        account = self._kd_account()
+        domain = [
+            ("res_model", "=", self._name), ("res_id", "=", self.id),
+            ("account_id", "=", account.id), ("form_id", "=", source_form),
+        ]
+        marker_name = "Push:%s" % rule
+        with self.env.registry.cursor() as cr:
+            env = client.env(cr=cr, su=True)
+            logs = env["sn.wsd.kingdee.sync.log"]
+            marker = logs.search(domain + [("api_name", "=", marker_name)], limit=1)
+            pending = not marker
+            if pending:
+                client._create_log(
+                    env, marker_name, source_form, "out", False, None, None,
+                    {"source_id": source_id, "entry_ids": list(entry_ids)}, 0, self,
+                )
+                answer = {}
+            else:
+                log = logs.search(domain + [
+                    ("id", ">", marker.id), ("api_name", "=", "Push"),
+                    ("state", "=", "success"),
+                ], limit=1)
+                answer = json.loads(log.response_payload) if log and log.response_payload else {}
+        if pending:
+            answer = client.push(source_form, source_id, entry_ids, rule, target_form, self)
+        entities = client.get_result(answer).get("ResponseStatus", {}).get("SuccessEntitys") or []
+        if len(entities) != 1 or not entities[0].get("Id"):
+            raise UserError(_("Check the Kingdee conversion log and reconcile the target document before retrying."))
+        data = client.get_response_data(client.view(
+            target_form, record_id=str(entities[0]["Id"]), res_record=self,
+        ))
+        if not data.get("Id") or not data.get("BillNo") or data.get("CancelStatus") == "B":
+            raise UserError(_("The linked Kingdee document is missing or voided."))
+        return data
+
+    def _kingdee_manufacturing_query(self, client, form, keys, filter_string):
+        response = client.execute_bill_query(form, keys, filter_string=filter_string, limit=2)
+        rows = client.query_rows(response, keys)
+        if len(rows) > 1:
+            raise UserError(_("More than one Kingdee source document matches this operation."))
+        return rows[0] if rows else {}
+
+    def _kingdee_finish_manufacturing(self, client, mapping, data, quantity):
+        number = (data.get("BillNo") or "").strip()
+        status = data.get("DocumentStatus")
+        if not data.get("Id") or not number or data.get("CancelStatus") == "B":
+            raise UserError(_("The linked Kingdee document is missing or voided."))
+        if mapping.auto_audit and status != "C":
+            self._kingdee_submit_audit(client, mapping, number)
+            data = client.get_response_data(client.view(
+                mapping.form_id, record_id=str(data["Id"]), res_record=self,
+            ))
+            status = data.get("DocumentStatus")
+            if status != "C" or data.get("CancelStatus") == "B":
+                raise UserError(_("Kingdee did not confirm the document audit."))
+        now = fields.Datetime.now()
+        values = {
+            "kingdee_number": number, "kingdee_master_id": str(data["Id"]),
+            "kingdee_sync_state": {"C": "audited", "B": "submitted"}.get(status, "saved"),
+            "kingdee_pushed_at": now, "kingdee_last_sync_at": now,
+            "kingdee_verified_at": now, "kingdee_pushed_qty": quantity,
+            "kingdee_push_attempts": 0, "kingdee_next_retry_at": False,
+            "kingdee_sync_message": _("Read back from Kingdee: %(number)s, status %(status)s.",
+                                      number=number, status=status),
+        }
+        self.write(values)
+        return values
 
     @staticmethod
     def _kingdee_is_benign_action_error(error):

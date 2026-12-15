@@ -620,7 +620,7 @@ class SnWsdKingdeeClient(models.AbstractModel):
     # Generic call
     # ------------------------------------------------------------------
     def _call(self, api_name, call, *, form_id=None, direction="out", res_record=None,
-              request_payload=None):
+              request_payload=None, durable_success=False):
         """Run one WebAPI call, store it on the sync log and validate the answer."""
         started = time.monotonic()
 
@@ -662,6 +662,7 @@ class SnWsdKingdeeClient(models.AbstractModel):
         self._store_log(
             api_name, form_id=form_id, direction=direction, success=True, payload=payload,
             request_payload=request_payload, duration_ms=elapsed(), res_record=res_record,
+            force_new_cursor=durable_success,
         )
         return payload
 
@@ -690,6 +691,25 @@ class SnWsdKingdeeClient(models.AbstractModel):
         return self._call(
             "Save", lambda: self._get_sdk().Save(form_id, payload), form_id=form_id,
             res_record=res_record, request_payload=payload,
+        )
+
+    def push(self, source_form, source_id, entry_ids, rule, target_form, res_record):
+        payload = {
+            "Ids": str(source_id),
+            "Numbers": [],
+            "EntryIds": ",".join(map(str, entry_ids)),
+            "RuleId": rule,
+            "TargetFormId": target_form,
+            "TargetBillTypeId": "",
+            "TargetOrgId": 0,
+            "IsEnableDefaultRule": "false",
+            "IsDraftWhenSaveFail": "false",
+            "CustomParams": {},
+        }
+        return self._call(
+            "Push", lambda: self._get_sdk().Push(source_form, payload),
+            form_id=source_form, res_record=res_record, request_payload=payload,
+            durable_success=True,
         )
 
     def batch_save(self, form_id, models, res_record=None, **options):
