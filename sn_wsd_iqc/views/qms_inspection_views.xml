@@ -59,6 +59,10 @@
                         <field name="sn_iqc_pass_rate"/>
                         <field name="sn_iqc_report_file" filename="sn_iqc_report_filename"/>
                         <field name="sn_iqc_report_filename" invisible="1"/>
+                        <field name="sn_iqc_agency_certificate"
+                               filename="sn_iqc_agency_certificate_filename"
+                               options="{'accepted_file_extensions': '.pdf'}"/>
+                        <field name="sn_iqc_agency_certificate_filename" invisible="1"/>
                     </group>
                 </group>
             </xpath>

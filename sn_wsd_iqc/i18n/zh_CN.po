@@ -1300,3 +1300,30 @@ msgstr "不合格（退货）"
 #: code:addons/sn_wsd_iqc/models/qms_inspection.py:0
 msgid "Concession Acceptance"
 msgstr "让步接收"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection__sn_iqc_agency_certificate
+msgid "Agency Certificate"
+msgstr "代理证"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection__sn_iqc_agency_certificate_filename
+msgid "Agency Certificate Filename"
+msgstr "代理证文件名"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,help:sn_wsd_iqc.field_qms_inspection__sn_iqc_agency_certificate
+msgid "PDF appended after this inspection record when printing."
+msgstr "打印时追加在本份检验记录后面的 PDF。"
+
+#. module: sn_wsd_iqc
+#. odoo-python
+#: code:addons/sn_wsd_iqc/models/qms_inspection.py:0
+msgid "The agency certificate must be a PDF file."
+msgstr "代理证必须为 PDF 文件。"
+
+#. module: sn_wsd_iqc
+#. odoo-python
+#: code:addons/sn_wsd_iqc/models/qms_inspection.py:0
+msgid "Upload a readable, unencrypted agency certificate PDF with at least one page."
+msgstr "请上传可读取、未加密且至少包含一页的代理证 PDF。"

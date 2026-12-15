@@ -14,8 +14,12 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.modules.module import get_module_path
 
 import base64
+import binascii
 import functools
+import io
 import os
+
+from odoo.tools.pdf import PdfFileReader, PdfReadError
 
 
 @functools.lru_cache(maxsize=1)
@@ -146,6 +150,34 @@ class QmsInspection(models.Model):
         help='Measuring report handed in by the inspection unit (PDF only).',
     )
     sn_iqc_report_filename = fields.Char(string='Report Filename', copy=False)
+    sn_iqc_agency_certificate = fields.Binary(
+        string='Agency Certificate', attachment=True, copy=False,
+        help='PDF appended after this inspection record when printing.',
+    )
+    sn_iqc_agency_certificate_filename = fields.Char(
+        string='Agency Certificate Filename', copy=False,
+    )
+
+    @api.constrains('sn_iqc_agency_certificate', 'sn_iqc_agency_certificate_filename')
+    def _check_sn_iqc_agency_certificate(self):
+        for inspection in self:
+            if not inspection.sn_iqc_agency_certificate:
+                continue
+            name = inspection.sn_iqc_agency_certificate_filename or ''
+            if name and not name.lower().endswith(REPORT_FILE_SUFFIX):
+                raise ValidationError(_('The agency certificate must be a PDF file.'))
+            try:
+                content = base64.b64decode(inspection.sn_iqc_agency_certificate)
+                reader = PdfFileReader(io.BytesIO(content), strict=False)
+                if reader.isEncrypted or not reader.numPages:
+                    raise ValueError('Encrypted or empty PDF')
+                for page in reader.pages:
+                    page.get_contents()
+            except (binascii.Error, PdfReadError, ValueError, TypeError,
+                    NotImplementedError, KeyError) as error:
+                raise ValidationError(_(
+                    'Upload a readable, unencrypted agency certificate PDF with at least one page.'
+                )) from error
 
     @api.depends('sn_iqc_sample_ids.result', 'sn_iqc_sample_ids.qty')
     def _compute_sn_iqc_sample_counts(self):
