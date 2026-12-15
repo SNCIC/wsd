@@ -777,13 +777,22 @@ class StockPicking(models.Model):
     def _sn_sync_reverse_validation(self):
         super()._sn_sync_reverse_validation()
         known = bool(self.kingdee_number or self.kingdee_master_id or self.kingdee_pushed_at)
-        if not known and self.kingdee_sync_state != "error":
+        if self.kingdee_skip_push or (not known and self.kingdee_sync_state != "error"):
             return
-        number = self._kingdee_number()
-        form = self._kingdee_bill_map().form_id
         client = self.env["sn.wsd.kingdee.client"].with_company(self.company_id)
         if not client.is_enabled():
-            raise UserError(_("Enable the Kingdee account before reversing a synchronized transfer."))
+            return
+        account = self._kd_account()
+        if account and not account.auto_push_bills:
+            return
+        try:
+            mapping = self._kingdee_bill_map()
+        except UserError:
+            return
+        if not mapping.auto_push:
+            return
+        number = self._kingdee_number()
+        form = mapping.form_id
         bill = client.bill_state(form, number)
         if not bill and not known:
             return

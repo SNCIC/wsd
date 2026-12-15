@@ -161,6 +161,7 @@ msgstr "可打印物料标签"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_lot_reel_split_wizard_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_incoming_material_label_wizard_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_meter_sn_register_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_stock_reverse_validation_form
 msgid "Cancel"
 msgstr "取消"
 
@@ -1275,6 +1276,7 @@ msgstr "追溯报表"
 
 #. module: sn_wsd_stock
 #: model:ir.model,name:sn_wsd_stock.model_stock_picking
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_stock_reverse_validation__picking_id
 msgid "Transfer"
 msgstr "调拨"
 
@@ -2612,6 +2614,8 @@ msgid "Manufacturing Order"
 msgstr "制造订单"
 
 #. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/models/other_operation_reversal.py:0
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_stock_reverse_validation_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_picking_form_other_operation_reversal
 msgid "Reverse Validation"
@@ -2639,72 +2643,84 @@ msgid "Reverse Stock Validation"
 msgstr "库存反验证"
 
 #. module: sn_wsd_stock
+#. odoo-python
 #: code:addons/sn_wsd_stock/models/other_operation_reversal.py:0
 #, python-format
 msgid "Reversal history is managed by the system."
 msgstr "反验证历史由系统维护。"
 
 #. module: sn_wsd_stock
+#. odoo-python
 #: code:addons/sn_wsd_stock/models/other_operation_reversal.py:0
 #, python-format
 msgid "The number, operation type and company of a reopened transfer must be kept."
 msgstr "重新打开的调拨单必须保留原单号、操作类型和公司。"
 
 #. module: sn_wsd_stock
+#. odoo-python
 #: code:addons/sn_wsd_stock/models/other_operation_reversal.py:0
 #, python-format
 msgid "Only inventory administrators can reverse validation."
 msgstr "仅库存管理员可以反验证。"
 
 #. module: sn_wsd_stock
+#. odoo-python
 #: code:addons/sn_wsd_stock/models/other_operation_reversal.py:0
 #, python-format
 msgid "Only completed other receipts and deliveries can be reopened."
 msgstr "仅已完成的其他入库单和其他出库单可反验证。"
 
 #. module: sn_wsd_stock
+#. odoo-python
 #: code:addons/sn_wsd_stock/models/other_operation_reversal.py:0
 #, python-format
 msgid "Resolve linked transfers, returns or backorders before reversing validation."
 msgstr "请先处理关联调拨、退回单或欠单，再进行反验证。"
 
 #. module: sn_wsd_stock
+#. odoo-python
 #: code:addons/sn_wsd_stock/models/other_operation_reversal.py:0
 #, python-format
 msgid "This transfer has no supported completed stock movements to reverse."
 msgstr "此调拨单没有可反验证的已完成库存移动。"
 
 #. module: sn_wsd_stock
+#. odoo-python
 #: code:addons/sn_wsd_stock/models/other_operation_reversal.py:0
 #, python-format
 msgid "Insufficient unreserved stock for %(product)s at %(location)s."
 msgstr "%(location)s 中的 %(product)s 可用库存不足。"
 
 #. module: sn_wsd_stock
+#. odoo-python
 #: code:addons/sn_wsd_stock/models/other_operation_reversal.py:0
 #, python-format
 msgid "Reversal of %s"
 msgstr "%s 的冲回单"
 
 #. module: sn_wsd_stock
+#. odoo-python
 #: code:addons/sn_wsd_stock/models/other_operation_reversal.py:0
 #, python-format
 msgid "Previous validation of %s"
 msgstr "%s 的原过账记录"
 
 #. module: sn_wsd_stock
+#. odoo-python
 #: code:addons/sn_wsd_stock/models/other_operation_reversal.py:0
 #, python-format
 msgid "The reversal transfer could not be completed."
 msgstr "冲回单未能完成。"
 
 #. module: sn_wsd_stock
+#. odoo-python
 #: code:addons/sn_wsd_stock/models/other_operation_reversal.py:0
 #, python-format
 msgid "Validation reversed by %(reversal)s. Previous validation: %(history)s. Reason: %(reason)s"
 msgstr "已通过 %(reversal)s 反验证。原过账记录为 %(history)s。原因为 %(reason)s。"
 
 #. module: sn_wsd_stock
+#. odoo-python
 #: code:addons/sn_wsd_stock/models/other_operation_reversal.py:0
 #, python-format
 msgid "Enter a reason for reversing validation."

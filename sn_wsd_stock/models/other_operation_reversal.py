@@ -35,6 +35,7 @@ class StockPicking(models.Model):
         self.ensure_one()
         self._sn_check_reverse_validation()
         return {
+            'name': _('Reverse Validation'),
             'type': 'ir.actions.act_window',
             'res_model': 'sn.stock.reverse.validation',
             'view_mode': 'form',

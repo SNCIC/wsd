@@ -5195,48 +5195,56 @@ msgstr "金蝶只保留了 %(document)s 的 %(read)s/%(expected)s 行：保存�
 
 
 #. module: sn_wsd_kingdee
+#. odoo-python
 #: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
 #, python-format
 msgid "Enable the Kingdee account before reversing a synchronized transfer."
 msgstr "请启用金蝶账套后再对已同步调拨单反验证。"
 
 #. module: sn_wsd_kingdee
+#. odoo-python
 #: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
 #, python-format
 msgid "The Kingdee document %s is missing, voided or closed."
 msgstr "金蝶单据 %s 不存在、已作废或已关闭。"
 
 #. module: sn_wsd_kingdee
+#. odoo-python
 #: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
 #, python-format
 msgid "The Kingdee document ID for %s does not match the original."
 msgstr "金蝶单据 %s 的内码与原记录不符。"
 
 #. module: sn_wsd_kingdee
+#. odoo-python
 #: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
 #, python-format
 msgid "Kingdee did not return the original document ID for %s."
 msgstr "金蝶未返回原单据 %s 的内码。"
 
 #. module: sn_wsd_kingdee
+#. odoo-python
 #: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
 #, python-format
 msgid "Kingdee did not confirm reversal of %s. Retry after checking its status."
 msgstr "金蝶未确认单据 %s 的反审核结果。请核对状态后重试。"
 
 #. module: sn_wsd_kingdee
+#. odoo-python
 #: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
 #, python-format
 msgid "The Kingdee document %s is not in a supported workflow state."
 msgstr "金蝶单据 %s 当前状态不支持反审核。"
 
 #. module: sn_wsd_kingdee
+#. odoo-python
 #: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
 #, python-format
 msgid "Kingdee document is editable after reversal of validation."
 msgstr "反验证后，原金蝶单据可编辑。"
 
 #. module: sn_wsd_kingdee
+#. odoo-python
 #: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
 #, python-format
 msgid "Validate the reopened transfer before sending it to Kingdee."
