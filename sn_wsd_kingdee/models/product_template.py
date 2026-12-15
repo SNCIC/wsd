@@ -55,6 +55,8 @@ MATERIAL_FIELD_ENTITY = {
     "FBaseUnitId": "SubHeadEntity",
     "FFeatureItem": "SubHeadEntity",
     "FSuite": "SubHeadEntity",
+    "FGROSSWEIGHT": "SubHeadEntity",
+    "FNETWEIGHT": "SubHeadEntity",
     "FUnitConvertDir": "SubHeadEntity1",
     "FCurrencyId": "SubHeadEntity1",
     "FSNManageType": "SubHeadEntity1",
@@ -79,6 +81,7 @@ MATERIAL_FIELD_ENTITY = {
     "FStandHourUnitId": "SubHeadEntity5",
     "FBackFlushType": "SubHeadEntity5",
     "FFirstQCControlType": "SubHeadEntity6",
+    "FDefaultRouting": "SubHeadEntity5",
     # 品牌 of the 零售特性 block, a reference to the account brand master.
     "FComBrandId_CMK": "FSubHeadEntity",
 }
@@ -191,6 +194,12 @@ CRON_BATCH_SIZE = 50
 # thousands of products: sending all of them on every click would be thousands of
 # WebAPI calls, so a run only takes what is not in sync yet.
 PUSH_BATCH_LIMIT = 200
+
+# Route synchronization states that mean the route exists in the account. A
+# material may only reference a route the account holds, so a route still waiting
+# for its push (not_synced / error / cancelled) is left out of the material payload
+# instead of making the Save fail on an unknown reference.
+KINGDEE_MATERIAL_ROUTE_STATES = ("saved", "submitted", "audited")
 
 
 class ProductTemplate(models.Model):
@@ -455,6 +464,27 @@ class ProductTemplate(models.Model):
             if "mnemonic_code" in self._fields else ""
         if mnemonic:
             values["FMnemonicCode"] = mnemonic
+        # 重量: Odoo keeps one weight per product (kg, see product.weight_in_lbs),
+        # while the account keeps gross and net weight separately. Both take the
+        # single Odoo value; zero means not set and is left out like the other
+        # optional fields so a blank value never erases what the account holds.
+        weight = self.weight or 0.0
+        if weight:
+            values["FGROSSWEIGHT"] = weight
+            values["FNETWEIGHT"] = weight
+        # 默认工艺路线: reference to the active mes.route by its Kingdee route
+        # number (ENG_Route FNumber, SubHeadEntity5.FDefaultRouting). A route not
+        # yet in the account or belonging to another company is left out rather
+        # than sending a reference Kingdee cannot resolve.
+        default_route = self.mes_default_route_id
+        if (default_route and default_route.state == "active"
+                and not default_route.is_mo_override
+                and default_route.kingdee_sync_state in KINGDEE_MATERIAL_ROUTE_STATES
+                and (not default_route.company_id or not self.company_id
+                     or default_route.company_id == self.company_id)):
+            route_number = (default_route._kingdee_number() or "").strip()
+            if route_number:
+                values["FDefaultRouting"] = {"FNumber": route_number}
         # 图片: the account shows a material picture from its file server or from its
         # database. The WebAPI only writes the database one, so the picture is
         # uploaded to the file service first (the account validates the user token of
@@ -502,16 +532,26 @@ class ProductTemplate(models.Model):
         """Base64 of the material picture, as the account stores it in its database.
 
         ``image_512`` is the thumbnail the account shows in its lists and forms, and
-        keeps the Save payload small; the Odoo binary fields may hand the raw bytes
-        instead of the base64 string, so both are accepted.
+        keeps the Save payload small. Odoo hands a Binary/Image field as the base64
+        content in bytes; a raw binary value is accepted too and encoded once, so both
+        shapes yield exactly one base64 layer.
         """
         self.ensure_one()
         value = self.image_512 or self.image_1920
         if not value:
             return ""
         if isinstance(value, bytes):
-            return base64.b64encode(value).decode("ascii")
-        return value
+            if value.startswith((b"\xff\xd8\xff", b"\x89PNG\r\n\x1a\n",
+                                 b"GIF87a", b"GIF89a", b"RIFF")):
+                return base64.b64encode(value).decode("ascii")
+            try:
+                value = value.decode("ascii")
+            except UnicodeDecodeError:
+                return base64.b64encode(value).decode("ascii")
+        value = value.strip()
+        if value.startswith("data:") and ";base64," in value:
+            value = value.split(";base64,", 1)[1].strip()
+        return "".join(value.split())
 
     @classmethod
     def _kingdee_data_from_view(cls, data, form_id=None):
@@ -957,7 +997,7 @@ class ProductTemplate(models.Model):
         return ("name", "uom_id", "categ_id", "kingdee_material_group",
                 "kingdee_unit_number", "kingdee_erp_cls_id",
                 "kingdee_category_number", "material_specification", "brand_id",
-                "mnemonic_code", "image_1920")
+                "mnemonic_code", "image_1920", "weight", "mes_default_route_id")
 
     def _kingdee_apply_payload(self, payload):
         """Keep the values the run sent when the record left them empty.
@@ -1033,7 +1073,12 @@ class ProductTemplate(models.Model):
 
     def write(self, vals):
         """Send the material again when a field the account reads has changed."""
-        result = super().write(vals)
+        if (not self.env.context.get("sn_kingdee_template_writing")
+                and {"mes_default_route_id", "weight"} & set(vals)):
+            result = super(ProductTemplate, self.with_context(
+                sn_kingdee_template_writing=True)).write(vals)
+        else:
+            result = super().write(vals)
         if "uom_id" in vals:
             self._kingdee_carry_unit_number()
         if {"kingdee_workshop_number", "company_id"} & set(vals):
@@ -1128,6 +1173,19 @@ class ProductProduct(models.Model):
     """
 
     _inherit = "product.product"
+
+    def write(self, vals):
+        """Push the template when a variant form changes a material field."""
+        result = super().write(vals)
+        if (self.env.context.get("sn_kingdee_template_writing")
+                or self.env.context.get("sn_kingdee_syncing")):
+            return result
+        watched = {name: vals[name] for name in ("mes_default_route_id", "weight")
+                   if name in vals}
+        if watched:
+            for template in self.product_tmpl_id:
+                template._kingdee_auto_push_after_write(watched)
+        return result
 
     def action_kingdee_save(self):
         return self.product_tmpl_id.action_kingdee_save()
