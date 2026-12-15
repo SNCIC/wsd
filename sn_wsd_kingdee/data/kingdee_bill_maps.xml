@@ -156,6 +156,17 @@
             <field name="note_field">FDescription</field>
         </record>
 
+        <record id="bill_map_operation_report" model="sn.wsd.kingdee.bill.map">
+            <field name="sequence">115</field>
+            <field name="name">Operation Report</field>
+            <field name="model_name">mes.work.report</field>
+            <field name="kind">operation_report</field>
+            <field name="form_id">SFC_OperationReport</field>
+            <field name="bill_type_number">GXHB01_SYS</field>
+            <field name="auto_push" eval="False"/>
+            <field name="auto_cancel" eval="False"/>
+        </record>
+
         <record id="bill_map_mes_over_pick" model="sn.wsd.kingdee.bill.map">
             <field name="sequence">120</field>
             <field name="name">Material Over-pick</field>
@@ -181,7 +192,7 @@
             <field name="name">Finished Goods Receipt</field>
             <field name="model_name">stock.picking</field>
             <field name="kind">mes_fg_receipt</field>
-            <field name="picking_type_field">picking_type_receipt_id</field>
+            <field name="picking_type_field"></field>
             <field name="form_id">PRD_INSTOCK</field>
             <field name="bill_type_number">SCRKD02_SYS</field>
             <field name="note_field">FDescription</field>

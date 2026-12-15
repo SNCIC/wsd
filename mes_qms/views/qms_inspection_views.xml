@@ -67,7 +67,7 @@
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                     </group>
-                    <group string="AQL Sampling &amp; Defect Summary">
+                    <group string="AQL Sampling &amp; Defect Summary" name="aql_summary">
                         <group>
                             <field name="total_qty"/>
                             <field name="sample_letter" readonly="1"/>

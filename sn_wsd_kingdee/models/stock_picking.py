@@ -38,7 +38,6 @@ KIND_BY_WAREHOUSE_FIELD = (
     # picking of the current flow: the components leave the stock for the
     # workshop store before the order consumes them.
     ("pbm_type_id", "mes_issue"),
-    ("picking_type_receipt_id", "mes_fg_receipt"),
     ("store_type_id", "receipt"),
     ("int_type_id", "internal_transfer"),
     ("out_type_id", "delivery"),
@@ -56,6 +55,7 @@ LEGACY_MES_KINDS = {
     "sn.wsd.mes.picking.issue": "mes_issue",
     "sn.wsd.mes.picking.return": "mes_return",
     "sn.wsd.mes.picking.over": "mes_over_pick",
+    "sn.wsd.mes.picking.receipt": "mes_fg_receipt",
 }
 
 
@@ -71,6 +71,8 @@ class StockPicking(models.Model):
     def _kingdee_picking_kind(self):
         """Business kind of the transfer, read on its operation type."""
         self.ensure_one()
+        if self.sn_reversal_source_id:
+            return False
         picking_type = self.picking_type_id
         warehouse = picking_type.warehouse_id
         kind = LEGACY_MES_KINDS.get(picking_type.sequence_code)
@@ -493,6 +495,10 @@ class StockPicking(models.Model):
         self.ensure_one()
         productions = self.move_ids.mapped("raw_material_production_id") \
             | self.move_ids.mapped("production_id")
+        if self._kingdee_picking_kind() in ("mes_issue", "mes_over_pick"):
+            productions |= self.move_ids.mapped("mes_supply_production_id")
+            if len(productions) > 1:
+                raise UserError(_("Use a separate transfer for each manufacturing order."))
         return productions[:1] if productions else self.env["mrp.production"]
 
     def _kd_mo_number(self, production):
@@ -768,9 +774,153 @@ class StockPicking(models.Model):
         """A cancelled transfer is never pushed (its copy is voided instead)."""
         return self.state == "cancel"
 
+    def _sn_sync_reverse_validation(self):
+        super()._sn_sync_reverse_validation()
+        known = bool(self.kingdee_number or self.kingdee_master_id or self.kingdee_pushed_at)
+        if not known and self.kingdee_sync_state != "error":
+            return
+        number = self._kingdee_number()
+        form = self._kingdee_bill_map().form_id
+        client = self.env["sn.wsd.kingdee.client"].with_company(self.company_id)
+        if not client.is_enabled():
+            raise UserError(_("Enable the Kingdee account before reversing a synchronized transfer."))
+        bill = client.bill_state(form, number)
+        if not bill and not known:
+            return
+        if not bill or bill["cancelled"] or bill["closed"]:
+            raise UserError(_("The Kingdee document %s is missing, voided or closed.", number))
+        if self.kingdee_master_id and str(bill["id"]) != self.kingdee_master_id:
+            raise UserError(_("The Kingdee document ID for %s does not match the original.", number))
+        if not bill["id"]:
+            raise UserError(_("Kingdee did not return the original document ID for %s.", number))
+        if bill["status"] in ("B", "C"):
+            client.bill_action("UnAudit", form, ids=str(bill["id"]), res_record=self)
+            verified = client.bill_state(form, number)
+            if verified.get("id") != bill["id"] or verified.get("status") not in ("A", "D", "Z"):
+                raise UserError(_("Kingdee did not confirm reversal of %s. Retry after checking its status.", number))
+        elif bill["status"] not in ("A", "D", "Z"):
+            raise UserError(_("The Kingdee document %s is not in a supported workflow state.", number))
+        self.write({
+            "kingdee_number": bill["number"],
+            "kingdee_master_id": str(bill["id"]),
+            "kingdee_sync_state": "saved",
+            "kingdee_sync_message": _("Kingdee document is editable after reversal of validation."),
+        })
+
+    def _kingdee_bill_check_ready(self):
+        if self.sn_reversal_history_ids and self.state != "done":
+            raise UserError(_("Validate the reopened transfer before sending it to Kingdee."))
+        return super()._kingdee_bill_check_ready()
+
+    def _kingdee_push_one(self):
+        if self._kingdee_linked_mode():
+            kind = self._kingdee_picking_kind()
+            if kind == "mes_issue":
+                return self._kingdee_push_linked_issue()
+            if kind == "mes_over_pick":
+                raise UserError(_("This transfer is outside the linked manufacturing workflow."))
+        if self._kingdee_picking_kind() in ("other_in", "other_out"):
+            self.lock_for_update(allow_referencing=True)
+        return super()._kingdee_push_one()
+
+    def _kingdee_push_linked_issue(self):
+        self.lock_for_update(allow_referencing=True)
+        if self.state != "done":
+            raise UserError(_("Complete the transfer before pushing it to Kingdee."))
+        self._kingdee_bill_check_ready()
+        mo = self._kd_production()
+        if not mo.kingdee_mo_entry_id:
+            raise UserError(_("Synchronize the linked Kingdee production order first."))
+        client = self.env["sn.wsd.kingdee.client"].with_company(self.company_id)
+        mapping = self._kingdee_bill_map()
+        source = self._kingdee_manufacturing_query(
+            client, "PRD_PPBOM", "FID",
+            f"FMOEntryID = {int(mo.kingdee_mo_entry_id)} AND FDocumentStatus = 'C'",
+        )
+        if not source:
+            raise UserError(_("No audited Kingdee production material list was found."))
+        source_id = source["FID"]
+        bom = client.get_response_data(client.view("PRD_PPBOM", record_id=str(source_id), res_record=self))
+        if str(bom.get("MoId")) != mo.kingdee_master_id:
+            raise UserError(_("The Kingdee material list belongs to another production order."))
+        wanted = {}
+        for line in self.move_line_ids.filtered(lambda move_line: move_line.quantity > 0):
+            material = self._kd_product_number(line.product_id)
+            unit = self._kd_uom_number(line.product_uom_id)
+            matches = [row for row in bom.get("PPBomEntry", [])
+                       if (row.get("MaterialID") or {}).get("Number") == material
+                       and (row.get("UnitID") or {}).get("Number") == unit]
+            if len(matches) != 1:
+                raise UserError(_("The Kingdee material list has no unique entry for %s.", material))
+            entry_id = str(matches[0]["Id"])
+            warehouse = self._kd_stock_number(line.location_id)
+            lot = self._kd_lot_number(line.lot_id)
+            identity = (warehouse, lot, self._kd_stock_status(line.lot_id))
+            if not warehouse or (entry_id in wanted and wanted[entry_id][0] != identity):
+                raise UserError(_("Use separate transfers for different batches or warehouses of the same material entry."))
+            wanted[entry_id] = (identity, line.quantity + (wanted[entry_id][1] if entry_id in wanted else 0))
+        if not wanted:
+            raise UserError(_("The transfer has no completed quantities to push."))
+        if self.kingdee_master_id:
+            target = client.get_response_data(client.view(
+                mapping.form_id, record_id=self.kingdee_master_id, res_record=self,
+            ))
+        else:
+            target = self._kingdee_convert_manufacturing(
+                client, "PRD_PPBOM", source_id, wanted, "PRD_PPBOM2PICKMTRL_NORMAL", mapping.form_id,
+            )
+        entries = {str(row.get("PPBomEntryId")): row for row in target.get("Entity", [])}
+        if set(entries) != set(wanted) or len(entries) != len(target.get("Entity", [])):
+            raise UserError(_("The Kingdee issue entries do not match the selected material entries."))
+        if target.get("DocumentStatus") in ("A", "D", "Z"):
+            updates = []
+            for entry_id, ((warehouse, lot, status), quantity) in wanted.items():
+                row = entries[entry_id]
+                stock = row.get("StockId") or {}
+                if row.get("StockLocId_Id") and stock.get("Number") != warehouse:
+                    raise UserError(_("The Kingdee stock location does not match the transfer warehouse."))
+                updates.append({
+                    "FEntryID": row["Id"], "FAppQty": quantity, "FActualQty": quantity,
+                    "FStockId": self._kd_ref(warehouse), "FStockStatusId": self._kd_ref(status),
+                    "FLot": self._kd_ref(lot) or {"FNumber": ""},
+                })
+            client.save(mapping.form_id, {
+                "FID": target["Id"], "FDate": self._kd_date(self.date_done), "FEntity": updates,
+                "FDescription": self._kd_note_text(),
+            }, res_record=self, IsDeleteEntry="False")
+            target = client.get_response_data(client.view(
+                mapping.form_id, record_id=str(target["Id"]), res_record=self,
+            ))
+        entries = {str(row.get("PPBomEntryId")): row for row in target.get("Entity", [])}
+        if set(entries) != set(wanted) or any(
+            abs(entries[key].get("ActualQty", 0) - quantity) > 1e-6
+            or (entries[key].get("StockId") or {}).get("Number") != warehouse
+            or (entries[key].get("StockStatusId") or {}).get("Number") != status
+            or ((entries[key].get("Lot") or {}).get("Number") or "") != lot
+            for key, ((warehouse, lot, status), quantity) in wanted.items()
+        ):
+            raise UserError(_("The Kingdee issue quantities, warehouses or batches do not match the transfer."))
+        return self._kingdee_finish_manufacturing(client, mapping, target, sum(qty for _, qty in wanted.values()))
+
+    def _kingdee_mark_push_failed(self, error):
+        if self.sn_reversal_history_ids and self.state == "draft":
+            return
+        return super()._kingdee_mark_push_failed(error)
+
+    def _kingdee_bill_payload(self, client=None):
+        payload = super()._kingdee_bill_payload(client)
+        if self.sn_reversal_history_ids and self.kingdee_master_id:
+            payload["FID"] = int(self.kingdee_master_id)
+        return payload
+
     def button_validate(self):
         """Push the transfer to Kingdee once it is done."""
+        reopened = self.filtered(lambda p: p.state != "done" and p.sn_reversal_history_ids)
         result = super().button_validate()
-        if self.state == "done":
-            self._kingdee_auto_push()
+        reopened.filtered(lambda p: p.state == "done").write({
+            "kingdee_sync_state": "not_synced",
+            "kingdee_push_attempts": 0,
+            "kingdee_next_retry_at": False,
+        })
+        self.filtered(lambda p: p.state == "done")._kingdee_auto_push()
         return result

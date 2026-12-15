@@ -32,6 +32,7 @@ from . import product_supplierinfo
 from . import sale_order
 from . import sn_delivery_notice
 from . import mrp_production
+from . import mes_work_report
 from . import mrp_bom
 from . import mrp_workcenter
 from . import mes_operation_template

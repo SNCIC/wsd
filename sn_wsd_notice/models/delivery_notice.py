@@ -222,11 +222,21 @@ class SnDeliveryNotice(models.Model):
                 'specification': line.material_specification or '',
                 'uom': line.product_uom_id.name or '',
                 'quantity': self._sn_prn_number(line.quantity),
-                'unit_price': self._sn_prn_number(line.price_unit, 2),
+                'unit_price': self._sn_prn_price(line.price_unit),
                 'amount': self._sn_prn_number(line.price_total, 2),
                 'note': line.note or '',
             })
         return rows
+
+    def _sn_prn_price(self, value):
+        """Unit price of the sheet with the decimals the price needs.
+
+        A price like 0.095 is what the order holds and what the customer checks
+        against: the two decimals of an amount would print 0.10, a different
+        price from the one that produced the amount.
+        """
+        text = self._sn_prn_number(value, 3).rstrip('0').rstrip('.')
+        return text or '0'
 
     def _sn_get_sales_sheet_pages(self):
         """Split the item rows into the bands of the continuous form."""
@@ -427,12 +437,13 @@ class SnDeliveryNoticeLine(models.Model):
         store=True,
         help='Currency of the order line, the one the amounts are read in.',
     )
-    price_unit = fields.Monetary(
+    price_unit = fields.Float(
         string='Tax Included Price',
-        currency_field='currency_id',
+        digits='Product Price',
         compute='_compute_price_data',
-        store=True,
-        help='Unit price of the order line, tax included.',
+        help='Unit price of the order line, tax included, at the precision of the '
+             'price (0.095). A currency rounding would turn it into 0.10 and the '
+             'printed amount would no longer match the order.',
     )
     price_total = fields.Monetary(
         string='Tax Included Amount',
@@ -481,7 +492,9 @@ class SnDeliveryNoticeLine(models.Model):
         The amount is read on the tax included total of the order line rather
         than on its unit price: the prices of this database are entered tax
         included for some taxes only, so the unit price alone does not carry
-        the tax.
+        the tax. The amount is computed straight from that total: deriving it
+        from the unit price first rounds that price to the currency (0.095
+        becomes 0.10) and inflates the amount of the delivered quantity.
         """
         for line in self:
             sale_line = line._sn_get_sale_line()
@@ -490,8 +503,8 @@ class SnDeliveryNoticeLine(models.Model):
                 line.price_unit = 0.0
                 line.price_total = 0.0
                 continue
+            line.price_total = sale_line.price_total * line.quantity / ordered
             line.price_unit = sale_line.price_total / ordered
-            line.price_total = line.price_unit * line.quantity
 
     def action_open_notice(self):
         """Open the notice of the line.

@@ -14,7 +14,7 @@ from odoo.addons.sn_wsd_prn import escp
 
 ITEM_ROWS = 5
 COLUMNS = (
-    (0.04, 'No.'),
+    (0.05, 'No.'),
     (0.13, 'Material Code'),
     (0.15, 'Material Name'),
     (0.18, 'Specification'),
@@ -23,7 +23,7 @@ COLUMNS = (
     (0.05, 'Unit'),
     (0.09, 'Qty Received'),
     (0.09, 'Warehouse'),
-    (0.12, 'Source Document'),
+    (0.11, 'Source Document'),
 )
 TITLE_MM = 1
 PAGE_MM = 2.5
@@ -33,7 +33,6 @@ HEAD_HEIGHT_MM = 5
 ITEM_HEIGHT_MM = 10.2
 SIGNATURE_MM = 72.5
 SIGNATURE_COLUMNS_MM = (5, 55, 110, 160)
-WAIVER_BOX_MM = (92, 106)
 
 
 def _sheet(picking, lines, page, page_count):
@@ -46,8 +45,9 @@ def _sheet(picking, lines, page, page_count):
     sheet.page_label(page, page_count, y_mm=PAGE_MM)
     sheet.text(5, META_MM,
                env._('Supplier: %s', picking.partner_id.name or ''))
-    scheduled = escp.date_text(picking, picking.scheduled_date)
-    sheet.text(105, META_MM, env._('Date: %s', scheduled))
+    validated = escp.date_text(picking,
+                               picking.date_done or picking.scheduled_date)
+    sheet.text(105, META_MM, env._('Date: %s', validated))
     sheet.text(150, META_MM, env._('Document No.: %s', picking.name or ''))
     header = [
         (share, env._(label)) for share, label in COLUMNS
@@ -72,19 +72,11 @@ def _sheet(picking, lines, page, page_count):
                env._('Warehouse Keeper:'))
     sheet.text(SIGNATURE_COLUMNS_MM[1], SIGNATURE_MM,
                env._('QC Inspector:'))
+    signer = picking._sn_iqc_get_sheet_signer().name or ''
     sheet.text(SIGNATURE_COLUMNS_MM[2], SIGNATURE_MM,
-               env._('Prepared by: %s', picking.create_uid.name or ''))
+               env._('Prepared by: %s', signer))
     sheet.text(SIGNATURE_COLUMNS_MM[3], SIGNATURE_MM,
-               env._('Reviewed by: %s',
-                     picking.sn_iqc_request_reviewer_id.name or ''))
-    if picking._qms_is_inspection_request_waived(
-            picking._qms_get_inspection_request_lines()):
-        left, right = (escp.mm(value) for value in WAIVER_BOX_MM)
-        sheet.draw.rectangle(
-            [left, escp.mm(SIGNATURE_MM - 1), right, escp.mm(SIGNATURE_MM + 5)],
-            outline=escp.INK, width=escp.rule(escp.VERTICAL_DPI))
-        sheet.text((WAIVER_BOX_MM[0] + WAIVER_BOX_MM[1]) / 2.0,
-                   SIGNATURE_MM + 2, env._('WAIVED'), anchor='mm')
+               env._('Reviewed by: %s', signer))
     return sheet
 
 

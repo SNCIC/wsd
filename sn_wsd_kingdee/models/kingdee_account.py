@@ -203,6 +203,8 @@ class SnWsdKingdeeAccount(models.Model):
         help="BD_Department number required by a delivery when the order names no "
              "sales department.",
     )
+    linked_manufacturing = fields.Boolean(string="Linked Manufacturing Documents")
+
     auto_push_bills = fields.Boolean(
         string="Automatic Push",
         default=True,

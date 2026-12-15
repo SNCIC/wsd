@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_sn_iqc" model="ir.ui.view">
+        <field name="name">res.config.settings.form.inherit.sn.wsd.iqc</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base_setup.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='general_settings']" position="after">
+                <app data-string="Incoming Inspection"
+                     string="Incoming Inspection"
+                     name="sn_iqc_settings"
+                     logo="/base/static/description/settings.png">
+                    <block title="Incoming Inspection Defaults" id="sn_iqc_defaults">
+                        <setting id="sn_iqc_default_inspector"
+                                 string="Default Inspector"
+                                 help="Inspector defaulted on a new incoming inspection.">
+                            <field name="sn_iqc_default_inspector_id"
+                                   options="{'no_create': True}"/>
+                        </setting>
+                        <setting id="sn_iqc_default_reviewer"
+                                 string="Default Reviewer"
+                                 help="Reviewer defaulted on a new incoming inspection.">
+                            <field name="sn_iqc_default_reviewer_id"
+                                   options="{'no_create': True}"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_sn_iqc_settings" model="ir.actions.act_window">
+        <field name="name">Incoming Inspection Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'module': 'sn_wsd_iqc'}</field>
+    </record>
+
+    <menuitem id="menu_sn_iqc_settings"
+              name="IQC Settings"
+              parent="mes_qms.mes_qms_menu_config"
+              action="action_sn_iqc_settings"
+              sequence="38"/>
+</odoo>

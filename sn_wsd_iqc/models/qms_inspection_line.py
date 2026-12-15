@@ -186,9 +186,8 @@ class QmsInspectionLine(models.Model):
     def _sn_iqc_get_report_test_data_rows(self, columns=7, rows=8):
         """Test data grid of the printed incoming inspection record.
 
-        A numeric cell carries its measured value and the verdict of that
-        sample, so the sheet shows both the figure and whether it passed:
-        a check for a good sample, a cross for a defective one.
+        A numeric cell prints the measured value only; the pass or fail mark
+        belongs to the non-numeric checks of the sheet.
         """
         self.ensure_one()
         values = self.sn_iqc_sample_value_ids.sorted(
@@ -199,16 +198,15 @@ class QmsInspectionLine(models.Model):
                 cells.append((
                     '%.*f' % (
                         self.sn_iqc_decimal_places or 2, value.measured_value),
-                    value.result if value.result in ('pass', 'fail') else 'empty',
+                    'empty',
                 ))
             else:
                 cells.append(('', 'empty'))
         # The raw comma separated measurements of the QMS line fill the grid
         # too, so an inspection entered without the sample ledger still prints.
         if not cells and self.measured_values:
-            result = self.result if self.result in ('pass', 'fail') else 'empty'
             cells = [
-                (part.strip(), result)
+                (part.strip(), 'empty')
                 for part in self.measured_values.replace(';', ',').split(',')
                 if part.strip()
             ]

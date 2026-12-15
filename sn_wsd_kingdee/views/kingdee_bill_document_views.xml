@@ -243,6 +243,7 @@
                                    decoration-muted="kingdee_sync_state == 'cancelled'"
                                    decoration-danger="kingdee_sync_state == 'error'"/>
                             <field name="kingdee_number"/>
+                            <field name="kingdee_mo_entry_id" invisible="not kingdee_mo_entry_id"/>
                             <field name="kingdee_pushed_at"/>
                             <field name="kingdee_verified_at"/>
                         </group>
@@ -260,6 +261,25 @@
                                 string="Push to Kingdee" class="btn-primary"
                                 invisible="state in ['draft', 'cancel']"/>
                     </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="mes_work_report_form_kingdee" model="ir.ui.view">
+        <field name="name">mes.work.report.form.kingdee</field>
+        <field name="model">mes.work.report</field>
+        <field name="inherit_id" ref="mes_core.mes_work_report_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Kingdee" name="kingdee" groups="mes_core.mes_core_group_manager">
+                    <group>
+                        <field name="kingdee_sync_state"/>
+                        <field name="kingdee_number"/>
+                        <field name="kingdee_sync_message" readonly="1"/>
+                    </group>
+                    <button name="action_kingdee_push" type="object" string="Push to Kingdee"
+                            class="btn-primary" invisible="state != 'confirmed' or synced_to_erp"/>
                 </page>
             </xpath>
         </field>

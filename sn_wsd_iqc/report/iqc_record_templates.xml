@@ -73,18 +73,29 @@
                     .o_sn_iqc_record .logo { height: 12mm; width: auto; max-width: 100%; }
                     .o_sn_iqc_record .label { white-space: nowrap; }
                     .o_sn_iqc_record .center { text-align: center; }
+                    .o_sn_iqc_record table.test-data {
+                        table-layout: fixed;
+                        width: 100%;
+                    }
                     .o_sn_iqc_record .test-data td {
                         text-align: center;
                         padding: 2px 3px;
+                        width: 14.2857%;
                     }
-                    .o_sn_iqc_record .test-data .mark {
-                        font-size: 9px;
-                        margin-left: 1px;
-                    }
-                    .o_sn_iqc_record .test-data .mark.pass { color: #0a7a2f; }
-                    .o_sn_iqc_record .test-data .mark.fail { color: #b00; }
                     .o_sn_iqc_record .fail { color: #b00; }
                     .o_sn_iqc_record .marks span { margin-right: 3px; }
+                    .o_sn_iqc_record table.summary td.inspector {
+                        position: relative;
+                    }
+                    .o_sn_iqc_record .quality-stamp {
+                        bottom: 0mm;
+                        height: 38mm;
+                        opacity: 0.8;
+                        position: absolute;
+                        right: 6mm;
+                        width: 38mm;
+                        z-index: 2;
+                    }
                 </style>
                 <style t-out="o._sn_iqc_get_report_styles()"/>
 
@@ -186,11 +197,7 @@
                                             t-as="row">
                                             <td t-foreach="row" t-as="cell"
                                                 t-att-class="cell[1]">
-                                                <span t-out="cell[0]"/>
-                                                <span t-if="cell[1] == 'pass'"
-                                                      class="mark pass">&#10003;</span>
-                                                <span t-elif="cell[1] == 'fail'"
-                                                      class="mark fail">&#10007;</span>
+                                                <t t-out="cell[0]"/>
                                             </td>
                                         </tr>
                                     </table>
@@ -248,6 +255,9 @@
                         <td class="label" style="width: 14%;">Reviewer</td>
                         <td class="inspector" colspan="2">
                             <span t-field="o.sn_iqc_reviewer_id.name"/>
+                            <img t-if="o._sn_iqc_get_stamp_data_uri()"
+                                 t-att-src="o._sn_iqc_get_stamp_data_uri()"
+                                 class="quality-stamp" alt="Quality Department"/>
                         </td>
                     </tr>
                 </table>
@@ -267,7 +277,6 @@
     <template id="report_sn_iqc_inspection_request_document">
         <t t-set="company" t-value="o.company_id"/>
         <t t-set="lines" t-value="o._qms_get_inspection_request_lines()"/>
-        <t t-set="waived" t-value="o._qms_is_inspection_request_waived(lines)"/>
         <div class="article" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id">
             <div class="page o_sn_iqc_request"
                  style="font-family: SimSun, serif; color: #111; font-size: 11px;">
@@ -326,6 +335,18 @@
                         padding: 2px 6px;
                         font-size: 12px;
                         vertical-align: bottom;
+                    }
+                    .o_sn_iqc_request table.signatures td.reviewer-cell {
+                        position: relative;
+                    }
+                    .o_sn_iqc_request .quality-stamp {
+                        bottom: 0mm;
+                        height: 38mm;
+                        opacity: 0.8;
+                        position: absolute;
+                        right: 4mm;
+                        width: 38mm;
+                        z-index: 2;
                     }
                     .o_sn_iqc_request .waived-mark {
                         border: 1pt solid #000;
@@ -421,18 +442,18 @@
 
                 <table class="plain signatures">
                     <tr>
-                        <td style="width: 24%;">Warehouse Keeper:</td>
-                        <td style="width: 22%;">QC Inspector:</td>
-                        <td class="center" style="width: 12%;">
-                            <span t-if="waived" class="waived-mark">WAIVED</span>
-                        </td>
-                        <td style="width: 21%;">
+                        <td style="width: 25%;">Warehouse Keeper:</td>
+                        <td style="width: 25%;">QC Inspector:</td>
+                        <td style="width: 25%;">
                             <span class="label">Prepared by:</span>
-                            <span t-out="o.create_uid.name or ''"/>
+                            <span t-out="o._sn_iqc_get_sheet_signer().name or ''"/>
                         </td>
-                        <td style="width: 21%;">
+                        <td class="reviewer-cell" style="width: 25%;">
                             <span class="label">Reviewed by:</span>
-                            <span t-out="o.sn_iqc_request_reviewer_id.name or ''"/>
+                            <span t-out="o._sn_iqc_get_sheet_signer().name or ''"/>
+                            <img t-if="o._sn_iqc_get_stamp_data_uri()"
+                                 t-att-src="o._sn_iqc_get_stamp_data_uri()"
+                                 class="quality-stamp" alt="Quality Department"/>
                         </td>
                     </tr>
                 </table>

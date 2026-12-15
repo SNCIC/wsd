@@ -16,6 +16,12 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #. module: sn_wsd_iqc
+#. odoo-python
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
+msgid "%(company)s Incoming Inspection Request"
+msgstr "%(company)s 来料检验申请单"
+
+#. module: sn_wsd_iqc
 #. odoo-javascript
 #: model:ir.actions.server,name:sn_wsd_iqc.action_sn_iqc_sampling_matrix
 #: model:ir.ui.menu,name:sn_wsd_iqc.menu_sn_iqc_sampling_matrix
@@ -35,10 +41,12 @@ msgid "Align Matrix with GB/T 2828.1"
 msgstr "按 GB/T 2828.1 对齐矩阵"
 
 #. module: sn_wsd_iqc
+#. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sample__lot_id
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_measure_wizard__lot_id
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
 msgid "Batch"
 msgstr "批号"
 
@@ -151,6 +159,7 @@ msgstr "来料检验状态"
 
 #. module: sn_wsd_iqc
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.qms_inspection_view_form_sn_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.res_config_settings_view_form_sn_iqc
 msgid "Incoming Inspection"
 msgstr "来料检验"
 
@@ -279,14 +288,18 @@ msgid "Manufacturer Name"
 msgstr "制造商名称"
 
 #. module: sn_wsd_iqc
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
 msgid "Material Code"
 msgstr "物料编码"
 
 #. module: sn_wsd_iqc
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
 msgid "Material Name"
 msgstr "物料名称"
 
@@ -383,6 +396,8 @@ msgid "Qualified Rate (%)"
 msgstr "合格率（%）"
 
 #. module: sn_wsd_iqc
+#. odoo-python
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
 msgid "Qty Received"
 msgstr "收货数量"
 
@@ -504,6 +519,8 @@ msgid "Set All Pass"
 msgstr "全部合格"
 
 #. module: sn_wsd_iqc
+#. odoo-python
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
 msgid "Source Document"
 msgstr "来源单据"
 
@@ -512,8 +529,10 @@ msgid "Source Document / PO"
 msgstr "来源单据/采购订单"
 
 #. module: sn_wsd_iqc
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
 msgid "Specification"
 msgstr "规格型号"
 
@@ -551,15 +570,19 @@ msgid "To Inspect"
 msgstr "待检"
 
 #. module: sn_wsd_iqc
+#. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_measure_wizard__uom
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
 msgid "Unit"
 msgstr "单位"
 
 #. module: sn_wsd_iqc
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
 msgid "Warehouse"
 msgstr "仓库"
 
@@ -572,8 +595,10 @@ msgid "Warehouse Keeper:"
 msgstr "仓管签字："
 
 #. module: sn_wsd_iqc
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
 msgid "Weight"
 msgstr "重量"
 
@@ -667,10 +692,12 @@ msgid "Date: %s"
 msgstr "日期：%s"
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
 msgid "Inspection Date:"
 msgstr "检验日期："
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
 msgid "No.:"
 msgstr "编号："
 
@@ -1166,3 +1193,77 @@ msgstr "GB/T 2828.1 正常检验一次抽样：检验水平 %(level)s，AQL %(aq
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection_line__sn_iqc_tolerance
 msgid "Tolerance (±)"
 msgstr "公差（±）"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+msgid "(Supplier Name)"
+msgstr "（供应商名称）"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+msgid "Source Document / PO:"
+msgstr "来源单据/采购订单："
+
+#. module: sn_wsd_iqc
+#. odoo-python
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
+msgid "No."
+msgstr "序号"
+
+#. module: sn_wsd_iqc
+#. odoo-python
+#: code:addons/sn_wsd_iqc/models/qms_inspection.py:0
+msgid "Supplier: %(name)s"
+msgstr "供应商：%(name)s"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.qms_inspection_view_form_sn_iqc
+msgid "Regenerate Samples"
+msgstr "重新生成样本"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.qms_inspection_view_list_sn_iqc
+msgid "IQC: Set All Pass"
+msgstr "来料检验：全部合格"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.qms_inspection_view_list_sn_iqc
+msgid "IQC: Submit & Judge"
+msgstr "来料检验：提交并判定"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.res_config_settings_view_form_sn_iqc
+msgid "Incoming Inspection Defaults"
+msgstr "来料检验默认值"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.res_config_settings_view_form_sn_iqc
+msgid "Default Inspector"
+msgstr "默认检验员"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.res_config_settings_view_form_sn_iqc
+msgid "Default Reviewer"
+msgstr "默认审核人"
+
+#. module: sn_wsd_iqc
+#: model:ir.actions.act_window,name:sn_wsd_iqc.action_sn_iqc_settings
+#: model:ir.ui.menu,name:sn_wsd_iqc.menu_sn_iqc_settings
+msgid "IQC Settings"
+msgstr "来料检验设置"
+
+#. module: sn_wsd_iqc
+#: model:ir.actions.act_window,name:sn_wsd_iqc.action_sn_iqc_settings
+msgid "Incoming Inspection Settings"
+msgstr "来料检验设置"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_res_company__sn_iqc_default_inspector_id
+msgid "Default Incoming Inspector"
+msgstr "默认来料检验员"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_res_company__sn_iqc_default_reviewer_id
+msgid "Default Incoming Reviewer"
+msgstr "默认来料检验审核人"

@@ -227,3 +227,15 @@ msgstr "包装/托盘 %(pkg)s 归属制造单 %(pkg_mo)s，但其内部单件归
 #. module: mes_erp_partial_sync
 msgid "Receive Pallet to ERP"
 msgstr "收货托盘到 ERP"
+
+#. module: mes_erp_partial_sync
+#: model:ir.model.fields,field_description:mes_erp_partial_sync.field_stock_lot__mes_production_batch
+msgid "Production Batch"
+msgstr "生产批次号"
+
+#. module: mes_erp_partial_sync
+#: model:ir.model.fields,help:mes_erp_partial_sync.field_stock_lot__mes_production_batch
+msgid ""
+"Production batch code shared by every lot received the same day "
+"(one production batch per product per day)."
+msgstr "当天收到的各批次共用的生产批次号（同一产品每天一个生产批次）。"

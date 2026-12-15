@@ -5133,6 +5133,12 @@ msgstr "金蝶未返回由 %s 下推生成的通知单号。"
 #. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/sn_delivery_notice.py:0
+msgid "The Kingdee order had less left than the notice asked: %s."
+msgstr "金蝶订单剩余数量少于通知单数量：%s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/sn_delivery_notice.py:0
 msgid "Converted from the sales orders: %(number)s."
 msgstr "已由销售订单下推生成：%(number)s。"
 
@@ -5187,3 +5193,261 @@ msgstr "金蝶中不存在这些物料：%(numbers)s。单据 %(document)s 未�
 msgid "Kingdee kept %(read)s of the %(expected)s lines of %(document)s: the saved document is incomplete. The account drops a line whose material it does not hold, so check the materials of the document."
 msgstr "金蝶只保留了 %(document)s 的 %(read)s/%(expected)s 行：保存后的单据不完整。金蝶会丢弃物料不存在或无法识别的明细行，请检查单据中的物料。"
 
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "Enable the Kingdee account before reversing a synchronized transfer."
+msgstr "请启用金蝶账套后再对已同步调拨单反验证。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "The Kingdee document %s is missing, voided or closed."
+msgstr "金蝶单据 %s 不存在、已作废或已关闭。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "The Kingdee document ID for %s does not match the original."
+msgstr "金蝶单据 %s 的内码与原记录不符。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "Kingdee did not return the original document ID for %s."
+msgstr "金蝶未返回原单据 %s 的内码。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "Kingdee did not confirm reversal of %s. Retry after checking its status."
+msgstr "金蝶未确认单据 %s 的反审核结果。请核对状态后重试。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "The Kingdee document %s is not in a supported workflow state."
+msgstr "金蝶单据 %s 当前状态不支持反审核。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "Kingdee document is editable after reversal of validation."
+msgstr "反验证后，原金蝶单据可编辑。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "Validate the reopened transfer before sending it to Kingdee."
+msgstr "请先重新验证调拨单，再同步到金蝶。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__linked_manufacturing
+msgid "Linked Manufacturing Documents"
+msgstr "关联生产单据"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_production__kingdee_mo_entry_id
+msgid "Kingdee Production Entry ID"
+msgstr "金蝶生产订单分录内码"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_work_report__kingdee_report_queued
+msgid "Queued for Kingdee"
+msgstr "已加入金蝶推送队列"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_map__kind__operation_report
+msgid "Operation Report"
+msgstr "工序汇报"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_map__model_name__mes_work_report
+msgid "Work Reports"
+msgstr "报工单"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "Check the Kingdee conversion log and reconcile the target document before retrying."
+msgstr "请先检查金蝶下推日志并核对目标单据，再重试。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "The linked Kingdee document is missing or voided."
+msgstr "关联的金蝶单据不存在或已作废。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "Kingdee did not confirm the document audit."
+msgstr "金蝶未确认单据已审核。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "More than one Kingdee source document matches this operation."
+msgstr "有多张金蝶源单符合本次操作条件。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/mrp_production.py:0
+msgid "Kingdee did not return a unique main production entry."
+msgstr "金蝶未返回唯一的主产品分录。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/mrp_production.py:0
+msgid "Confirm the manufacturing order before pushing it to Kingdee."
+msgstr "请先确认制造订单，再推送至金蝶。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/mrp_production.py:0
+msgid "Kingdee did not return the production order ID."
+msgstr "金蝶未返回生产订单内码。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/mrp_production.py:0
+msgid "The existing Kingdee production order does not match this manufacturing order."
+msgstr "金蝶已有生产订单与当前制造订单不符。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/mrp_production.py:0
+msgid "bill of materials"
+msgstr "物料清单"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/mrp_production.py:0
+msgid "process route"
+msgstr "工艺路线"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/mrp_production.py:0
+msgid "workshop"
+msgstr "车间"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "Use a separate transfer for each manufacturing order."
+msgstr "请按制造订单分别创建调拨。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "This transfer is outside the linked manufacturing workflow."
+msgstr "这类调拨不适用关联生产流程。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "Complete the transfer before pushing it to Kingdee."
+msgstr "请先完成调拨，再推送至金蝶。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "No audited Kingdee production material list was found."
+msgstr "未找到已审核的金蝶生产用料清单。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "The Kingdee material list belongs to another production order."
+msgstr "该金蝶用料清单属于另一张生产订单。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "The Kingdee material list has no unique entry for %s."
+msgstr "金蝶用料清单中没有与 %s 唯一对应的分录。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "Use separate transfers for different batches or warehouses of the same material entry."
+msgstr "同一用料分录对应不同批次或仓库时，请分别调拨。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "The transfer has no completed quantities to push."
+msgstr "调拨中没有可推送的实发数量。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "The Kingdee issue entries do not match the selected material entries."
+msgstr "金蝶领料分录与所选用料分录不符。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "The Kingdee stock location does not match the transfer warehouse."
+msgstr "金蝶仓位与调拨仓库不符。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "The Kingdee issue quantities, warehouses or batches do not match the transfer."
+msgstr "金蝶实发数量、仓库或批次与调拨不符。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/mes_work_report.py:0
+msgid "Enable linked manufacturing on the Kingdee account."
+msgstr "请在金蝶账套上启用关联生产单据。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/mes_work_report.py:0
+msgid "Only a MES manager can push a work report manually."
+msgstr "仅 MES 管理员可手动推送报工单。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/mes_work_report.py:0
+msgid "No unique Kingdee operation matches this route node."
+msgstr "该路线节点未找到唯一对应的金蝶工序。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/mes_work_report.py:0
+#, python-format
+msgid "Map the Kingdee employee number for %s."
+msgstr "请为 %s 映射金蝶员工编号。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/mes_work_report.py:0
+msgid "Confirm the work report before pushing it to Kingdee."
+msgstr "请先确认报工单，再推送至金蝶。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/mes_work_report.py:0
+msgid "Linked manufacturing currently supports good quantities on normal reports."
+msgstr "关联生产目前支持普通报工中的合格数量。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/mes_work_report.py:0
+msgid "Add at least one operator to the work report."
+msgstr "请在报工单中至少添加一名操作工。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/mes_work_report.py:0
+#, python-format
+msgid "Audit and release the Kingdee operation plan %s."
+msgstr "请审核并下达金蝶工序计划 %s。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/mes_work_report.py:0
+#, python-format
+msgid "Set automatic receipt to No on Kingdee operation plan %s."
+msgstr "请将金蝶工序计划 %s 的自动入库设为否。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/mes_work_report.py:0
+msgid "The Kingdee operation unit must match the manufacturing order unit."
+msgstr "金蝶工序单位须与制造订单单位一致。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/mes_work_report.py:0
+msgid "The Kingdee reported quantity does not match the work report."
+msgstr "金蝶汇报数量与报工单不符。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/mes_work_report.py:0
+msgid "The Kingdee operators do not match the work report."
+msgstr "金蝶操作工明细与报工单不符。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/mes_work_report.py:0
+msgid "The Kingdee report does not match the selected operation."
+msgstr "金蝶汇报单与所选工序不符。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#: code:addons/sn_wsd_kingdee/models/mes_work_report.py:0
+msgid "Synchronize the linked Kingdee production order first."
+msgstr "请先同步关联的金蝶生产订单。"

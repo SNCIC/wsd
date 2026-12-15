@@ -43,8 +43,7 @@ class TestDocLabelFinishedSn(TransactionCase):
     def _create_receipt(self, production, qty=10.0, dest_location=None):
         """One pending completion receipt of the dedicated operation type,
         carrying the finished goods move of the production order."""
-        self.warehouse._ensure_fg_receipt_type()
-        picking_type = self.warehouse.picking_type_receipt_id
+        picking_type = self.warehouse.sam_type_id
         picking = self.env['stock.picking'].create({
             'picking_type_id': picking_type.id,
             'origin': production.name,
