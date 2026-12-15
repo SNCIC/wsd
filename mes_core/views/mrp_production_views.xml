@@ -201,4 +201,12 @@
             </xpath>
         </field>
     </record>
+
+    <!-- Group the MO list by Operation Type by default: the group_picking_type
+         filter above becomes active on open, next to the native todo default.
+         The context is the native one (mrp.mrp_production_action) plus the new
+         search default key. -->
+    <record id="mrp.mrp_production_action" model="ir.actions.act_window">
+        <field name="context">{'search_default_todo': True, 'search_default_group_picking_type': True, 'default_company_id': allowed_company_ids[0]}</field>
+    </record>
 </odoo>

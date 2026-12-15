@@ -165,11 +165,16 @@ patch(ListRenderer.prototype, {
     },
 
     /**
-     * Records rendered by the list, with the sub list filters applied.
+     * Records rendered by the given list, with the sub list filters applied.
      * Root lists are filtered server side through the search model.
+     *
+     * The list is a parameter on purpose: in grouped views the rows template
+     * is called recursively for each open group with that group's list, so
+     * reading this.props.list here would render the records of every open
+     * group inside each group.
      */
-    get filteredRecords() {
-        const records = this.props.list.records;
+    getFilteredRecords(list) {
+        const records = list.records;
         const filters = this.subListFilters;
         const fieldNames = Object.keys(filters || {});
         if (!fieldNames.length) {
