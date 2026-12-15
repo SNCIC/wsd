@@ -26,7 +26,8 @@
                     .o_sn_iqc_record table { width: 100%; border-collapse: collapse; }
                     .o_sn_iqc_record { page-break-inside: avoid; }
                     body.o_in_iframe .o_sn_iqc_record {
-                        width: 190mm;
+                        width: 100%;
+                        max-width: 190mm;
                         margin: 0 auto;
                         background: #fff;
                     }
@@ -219,24 +220,19 @@
 
                 <table class="summary">
                     <tr>
-                        <td class="label" style="width: 14%;">Defect Description</td>
+                        <td class="label" style="width: 14%;">Unqualified Product Description</td>
                         <td class="description" colspan="5">
                             <span t-field="o.note"/>
                         </td>
                     </tr>
                     <tr>
-                        <td class="label">Conclusion</td>
+                        <td class="label">Inspection Conclusion</td>
                         <td class="conclusion" colspan="5">
                             <span>
                                 <t t-if="o.result == 'pass'">&#9745;</t>
                                 <t t-else="">&#9744;</t>
                             </span>
                             <span t-out="result_labels.get('pass')"/>
-                            <span style="margin-left: 46px;">
-                                <t t-if="o.result in ('fail', 'concession')">&#9745;</t>
-                                <t t-else="">&#9744;</t>
-                            </span>
-                            <span t-out="result_labels.get('fail')"/>
                             <span style="margin-left: 46px;">
                                 <t t-if="o.result == 'fail'">&#9745;</t>
                                 <t t-else="">&#9744;</t>

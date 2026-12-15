@@ -5,6 +5,10 @@
         <field name="model">qms.inspection</field>
         <field name="inherit_id" ref="mes_qms.qms_inspection_view_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//field[@name='inspected_at']" position="attributes">
+                <attribute name="readonly">False</attribute>
+                <attribute name="string">Inspection Time</attribute>
+            </xpath>
             <xpath expr="//header" position="inside">
                 <button name="action_set_all_pass" type="object" string="Set All Pass"
                         invisible="stage != 'iqc' or state in ('done', 'cancelled')"/>

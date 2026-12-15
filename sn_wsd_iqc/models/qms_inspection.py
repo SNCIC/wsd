@@ -671,7 +671,7 @@ class QmsInspection(models.Model):
             inspection.write({
                 'result': 'concession',
                 'state': 'done',
-                'inspected_at': fields.Datetime.now(),
+                'inspected_at': inspection.inspected_at or fields.Datetime.now(),
                 'inspector_id': self.env.user.id,
             })
             inspection._sn_iqc_release_quality_hold()
@@ -683,7 +683,6 @@ class QmsInspection(models.Model):
             inspection.write({
                 'state': 'in_progress',
                 'result': 'pending',
-                'inspected_at': False,
             })
             inspection._sn_iqc_sync_picking()
         return True
@@ -854,7 +853,11 @@ class QmsInspection(models.Model):
 
     def _sn_iqc_get_result_labels(self):
         self.ensure_one()
-        return dict(self._fields['result']._description_selection(self.env))
+        return {
+            'pass': _('Qualified'),
+            'fail': _('Unqualified Product (Return)'),
+            'concession': _('Concession Acceptance'),
+        }
 
     def _sn_iqc_get_report_metrics(self):
         self.ensure_one()

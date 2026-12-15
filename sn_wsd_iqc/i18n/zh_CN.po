@@ -1267,3 +1267,36 @@ msgstr "默认来料检验员"
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_res_company__sn_iqc_default_reviewer_id
 msgid "Default Incoming Reviewer"
 msgstr "默认来料检验审核人"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.qms_inspection_view_form_sn_iqc
+msgid "Inspection Time"
+msgstr "检验时间"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+msgid "Unqualified Product Description"
+msgstr "不合格品描述"
+
+#. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
+msgid "Inspection Conclusion"
+msgstr "检验结论"
+
+#. module: sn_wsd_iqc
+#. odoo-python
+#: code:addons/sn_wsd_iqc/models/qms_inspection.py:0
+msgid "Qualified"
+msgstr "合格"
+
+#. module: sn_wsd_iqc
+#. odoo-python
+#: code:addons/sn_wsd_iqc/models/qms_inspection.py:0
+msgid "Unqualified Product (Return)"
+msgstr "不合格（退货）"
+
+#. module: sn_wsd_iqc
+#. odoo-python
+#: code:addons/sn_wsd_iqc/models/qms_inspection.py:0
+msgid "Concession Acceptance"
+msgstr "让步接收"

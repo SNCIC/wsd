@@ -292,7 +292,7 @@ class QmsInspection(models.Model):
             insp.write({
                 'result': verdict,
                 'state': 'done',
-                'inspected_at': now,
+                'inspected_at': (insp.inspected_at or now) if insp.stage == 'iqc' else now,
                 'inspector_id': self.env.user.id,
             })
             insp._on_inspection_completed()
