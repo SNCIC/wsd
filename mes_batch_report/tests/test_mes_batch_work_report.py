@@ -312,7 +312,7 @@ class TestMesBatchWorkReport(TransactionCase):
         self.assertIsNone(action2)
         self.assertEqual(self._store_pickings() - before, new_pickings)
 
-    def test_08_rework_and_aggregated_reports_skip_receipt(self):
+    def test_08_rework_skips_receipt_while_aggregated_is_eligible(self):
         mo = self._create_mo(self.product, self.bom, self.route, 10.0)
         before = self._store_pickings()
         self.env['mes.work.report'].create({
@@ -331,16 +331,19 @@ class TestMesBatchWorkReport(TransactionCase):
             'qty_good': 2.0,
         })
         self.assertIsNone(rework.with_context(mes_auto_receipt=True).action_confirm())
+        self.assertEqual(self._store_pickings(), before)
 
+        mo2 = self._create_mo(self.product, self.bom, self.route, 5.0)
         aggregated = self.env['mes.work.report'].create({
-            'mo_id': mo.id,
+            'mo_id': mo2.id,
             'node_id': self.node.id,
             'workcenter_id': self.wc.id,
-            'qty_good': 1.0,
+            'qty_good': 2.0,
             'is_aggregated_from_pass': True,
         })
-        self.assertIsNone(aggregated.with_context(mes_auto_receipt=True).action_confirm())
-        self.assertEqual(self._store_pickings(), before)
+        action = aggregated.with_context(mes_auto_receipt=True).action_confirm()
+        self.assertEqual(action['res_model'], 'stock.picking')
+        self.assertAlmostEqual(mo2.qty_produced, 2.0)
 
     def _route_two_nodes(self):
         return self.route_two.node_ids.filtered(
@@ -404,7 +407,18 @@ class TestMesBatchWorkReport(TransactionCase):
         self.assertFalse(self.env['mes.work.report'].search([
             ('mo_id', 'in', (mo1 | mo2).ids)]))
 
-    def test_11_pass_nodes_are_not_listed(self):
+    def _create_sn_units(self, mo, count, prefix='SN-BR', start_node=None):
+        allowed = start_node or mo.mes_route_id._get_start_nodes()
+        return self.env['mes.unit'].create([{
+            'sn': f'{prefix}-{mo.id}-{idx}',
+            'mo_id': mo.id,
+            'product_id': mo.product_id.id,
+            'route_id': mo.mes_route_id.id,
+            'unit_type': 'pcba',
+            'allowed_next_node_ids': [Command.set(allowed.ids)],
+        } for idx in range(1, count + 1)])
+
+    def test_11_pass_nodes_are_listed_with_unreported_qty(self):
         route = self.env['mes.route'].create({
             'name': 'Batch Report Mixed Route',
             'code': 'RT-BR3',
@@ -418,6 +432,7 @@ class TestMesBatchWorkReport(TransactionCase):
             'name': 'SMT 3',
             'node_type': 'start',
             'track_mode': 'batch_report',
+            'gate_policy': 'no_block',
             'workcenter_ids': [Command.set([self.wc.id])],
         })
         pass_node = self.env['mes.route.node'].create({
@@ -427,6 +442,15 @@ class TestMesBatchWorkReport(TransactionCase):
             'name': 'SN Pass',
             'node_type': 'normal',
             'track_mode': 'sn_pass',
+            'workcenter_ids': [Command.set([self.wc.id])],
+        })
+        repair_node = self.env['mes.route.node'].create({
+            'route_id': route.id,
+            'sequence': 30,
+            'code': 'REP',
+            'name': 'Repair',
+            'node_type': 'repair',
+            'track_mode': 'sn_pass',
         })
         self.env['mes.route.edge'].create({
             'route_id': route.id,
@@ -434,16 +458,32 @@ class TestMesBatchWorkReport(TransactionCase):
             'to_node_id': pass_node.id,
             'condition_type': 'pass',
         })
+        self.env['mes.route.edge'].create({
+            'route_id': route.id,
+            'from_node_id': pass_node.id,
+            'to_node_id': repair_node.id,
+            'condition_type': 'fail',
+        })
         route.action_activate()
         mo = self._create_mo(self.product, self.bom, route, 4.0)
+        units = self._create_sn_units(mo, 2, prefix='SN-T11', start_node=pass_node)
+        for unit in units:
+            unit.action_pass(pass_node, self.wc)
 
         wizard = self.env['mes.batch.work.report.wizard'].create({
             'mo_ids': [Command.set(mo.ids)],
         })
         wizard._onchange_mo_ids()
 
-        self.assertEqual(wizard.line_ids.node_id, batch_node)
-        self.assertNotIn(pass_node, wizard.line_ids.node_id)
+        self.assertEqual(wizard.line_ids.node_id, batch_node | pass_node)
+        self.assertNotIn(repair_node, wizard.line_ids.node_id)
+        batch_line = wizard.line_ids.filtered(lambda l: l.node_id == batch_node)
+        pass_line = wizard.line_ids.filtered(lambda l: l.node_id == pass_node)
+        self.assertEqual(batch_line.track_mode, 'batch_report')
+        self.assertEqual(pass_line.track_mode, 'sn_pass')
+        self.assertAlmostEqual(batch_line.qty_good, 4.0)
+        self.assertAlmostEqual(pass_line.qty_good, 2.0)
+        self.assertTrue(pass_line.is_terminal)
 
     def test_12_employee_rows_follow_team(self):
         team = self._employee_team()
@@ -588,3 +628,288 @@ class TestMesBatchWorkReport(TransactionCase):
         self.assertEqual(len(report.line_ids), 1)
         self.assertEqual(report.line_ids.employee_id, employee)
         self.assertAlmostEqual(report.line_ids.weight, 100.0)
+
+    def test_17_pass_node_overreport_blocked_and_partial_report(self):
+        """Pass node forbids over-reporting above unreported pass logs and
+        supports partial reporting with FIFO pass-log consumption."""
+        route = self.env['mes.route'].create({
+            'name': 'Pass Partial Route',
+            'code': 'RT-PASS-PARTIAL',
+            'version': '1.0',
+            'default_track_mode': 'sn_pass',
+        })
+        pass_node = self.env['mes.route.node'].create({
+            'route_id': route.id,
+            'sequence': 10,
+            'code': 'SNP17',
+            'name': 'SN Pass 17',
+            'node_type': 'start',
+            'track_mode': 'sn_pass',
+            'workcenter_ids': [Command.set([self.wc.id])],
+        })
+        route.action_activate()
+        mo = self._create_mo(self.product, self.bom, route, 5.0)
+        units = self._create_sn_units(mo, 5, prefix='SN-T17')
+        for unit in units:
+            unit.action_pass(pass_node, self.wc)
+
+        wizard = self.env['mes.batch.work.report.wizard'].create({
+            'mo_ids': [Command.set(mo.ids)],
+        })
+        wizard._onchange_mo_ids()
+        line = wizard.line_ids[0]
+        self.assertAlmostEqual(line.qty_good, 5.0)
+
+        # Over-reporting (6 > 5) is blocked on submit.
+        line.write({'qty_good': 6.0})
+        with self.assertRaises(UserError):
+            wizard.action_submit()
+
+        # Partial report (3 of 5) succeeds and marks 3 pass logs reported.
+        line.write({'qty_good': 3.0})
+        wizard.action_submit()
+
+        reports = self.env['mes.work.report'].search([('mo_id', '=', mo.id)])
+        self.assertEqual(len(reports), 1)
+        self.assertTrue(reports.is_aggregated_from_pass)
+        self.assertAlmostEqual(reports.qty_good, 3.0)
+        logs = self.env['mes.pass.log'].search(
+            [('mo_id', '=', mo.id), ('node_id', '=', pass_node.id)],
+            order='pass_time asc, id asc',
+        )
+        self.assertEqual(len(logs.filtered('reported')), 3)
+        self.assertEqual(logs[:3].mapped('work_report_id'), reports)
+        self.assertFalse(any(logs[3:].mapped('reported')))
+
+        # Re-opening wizard auto-fills remaining 2 and submits cleanly.
+        wizard2 = self.env['mes.batch.work.report.wizard'].create({
+            'mo_ids': [Command.set(mo.ids)],
+        })
+        wizard2._onchange_mo_ids()
+        self.assertAlmostEqual(wizard2.line_ids[0].qty_good, 2.0)
+        wizard2.action_submit()
+        self.assertEqual(len(logs.filtered('reported')), 5)
+
+    def test_18_cancel_pass_report_releases_pass_logs(self):
+        """Cancelling a pass-node work report releases its pass logs so they
+        appear again in batch work report."""
+        route = self.env['mes.route'].create({
+            'name': 'Pass Cancel Release Route',
+            'code': 'RT-PASS-CANCEL',
+            'version': '1.0',
+            'default_track_mode': 'sn_pass',
+        })
+        pass_node = self.env['mes.route.node'].create({
+            'route_id': route.id,
+            'sequence': 10,
+            'code': 'SNP18',
+            'name': 'SN Pass 18',
+            'node_type': 'start',
+            'track_mode': 'sn_pass',
+            'workcenter_ids': [Command.set([self.wc.id])],
+        })
+        batch_end = self.env['mes.route.node'].create({
+            'route_id': route.id,
+            'sequence': 20,
+            'code': 'END18',
+            'name': 'End 18',
+            'node_type': 'normal',
+            'track_mode': 'batch_report',
+            'workcenter_ids': [Command.set([self.wc.id])],
+        })
+        self.env['mes.route.edge'].create({
+            'route_id': route.id,
+            'from_node_id': pass_node.id,
+            'to_node_id': batch_end.id,
+            'condition_type': 'pass',
+        })
+        route.action_activate()
+        mo = self._create_mo(self.product, self.bom, route, 4.0)
+        units = self._create_sn_units(mo, 3, prefix='SN-T18')
+        for unit in units:
+            unit.action_pass(pass_node, self.wc)
+
+        wizard = self.env['mes.batch.work.report.wizard'].create({
+            'mo_ids': [Command.set(mo.ids)],
+        })
+        wizard._onchange_mo_ids()
+        wizard.line_ids.filtered(lambda l: l.node_id == batch_end).write({'qty_good': 0.0})
+        wizard.action_submit()
+
+        report = self.env['mes.work.report'].search([
+            ('mo_id', '=', mo.id), ('node_id', '=', pass_node.id),
+        ])
+        self.assertEqual(len(report), 1)
+        logs = self.env['mes.pass.log'].search([
+            ('mo_id', '=', mo.id), ('node_id', '=', pass_node.id),
+        ])
+        self.assertTrue(all(l.reported and l.work_report_id == report for l in logs))
+
+        # Cancel releases the pass logs.
+        report.action_cancel()
+        self.assertTrue(all(not l.reported and not l.work_report_id for l in logs))
+
+        # Re-open batch wizard: all 3 unreported pass logs are pre-filled again.
+        wizard2 = self.env['mes.batch.work.report.wizard'].create({
+            'mo_ids': [Command.set(mo.ids)],
+        })
+        wizard2._onchange_mo_ids()
+        pass_line = wizard2.line_ids.filtered(lambda l: l.node_id == pass_node)
+        self.assertAlmostEqual(pass_line.qty_good, 3.0)
+        wizard2.line_ids.filtered(lambda l: l.node_id == batch_end).write({'qty_good': 0.0})
+        wizard2.action_submit()
+        self.assertTrue(all(l.reported for l in logs))
+
+    def test_19_terminal_pass_node_partial_receipt_no_premature_close(self):
+        """Partial batch report on a terminal pass node receives ONLY the
+        reported qty (never all done units) and does not prematurely close MO."""
+        route = self.env['mes.route'].create({
+            'name': 'Terminal Pass Receipt Route',
+            'code': 'RT-TERM-PASS',
+            'version': '1.0',
+            'default_track_mode': 'sn_pass',
+        })
+        pass_node = self.env['mes.route.node'].create({
+            'route_id': route.id,
+            'sequence': 10,
+            'code': 'TERM-SNP',
+            'name': 'Terminal SN Pass',
+            'node_type': 'start',
+            'track_mode': 'sn_pass',
+            'workcenter_ids': [Command.set([self.wc.id])],
+        })
+        route.action_activate()
+
+        # 1) Non-serial product: 5 units done, report 3 -> receipt 3, MO stays open.
+        mo = self._create_mo(self.product, self.bom, route, 5.0)
+        for unit in self._create_sn_units(mo, 5, prefix='SN-T19-N'):
+            unit.action_pass(pass_node, self.wc)
+        self.assertEqual(len(mo.mes_unit_ids.filtered(lambda u: u.state == 'done')), 5)
+
+        wiz1 = self.env['mes.batch.work.report.wizard'].create({
+            'mo_ids': [Command.set(mo.ids)],
+        })
+        wiz1._onchange_mo_ids()
+        wiz1.line_ids.write({'qty_good': 3.0})
+        action1 = wiz1.action_submit()
+        self.assertEqual(action1['res_model'], 'stock.picking')
+        picking1 = self.env['stock.picking'].browse(action1['res_id'])
+        self.assertAlmostEqual(sum(picking1.move_ids.mapped('product_uom_qty')), 3.0)
+        self.assertAlmostEqual(mo.qty_produced, 3.0)
+        self.assertNotEqual(mo.state, 'done')
+
+        # Round 2: report remaining 2 -> receipt 2, MO closes.
+        wiz2 = self.env['mes.batch.work.report.wizard'].create({
+            'mo_ids': [Command.set(mo.ids)],
+        })
+        wiz2._onchange_mo_ids()
+        self.assertAlmostEqual(wiz2.line_ids.qty_good, 2.0)
+        action2 = wiz2.action_submit()
+        picking2 = self.env['stock.picking'].browse(action2['res_id'])
+        self.assertAlmostEqual(sum(picking2.move_ids.mapped('product_uom_qty')), 2.0)
+        self.assertAlmostEqual(mo.qty_produced, 5.0)
+        self.assertEqual(mo.state, 'done')
+
+        # 2) Serial-tracked product: 5 units done, report 3 -> receives exactly 3 SNs.
+        product_sn = self.env['product.product'].create({
+            'name': 'Batch Report Serial Product',
+            'type': 'consu',
+            'is_storable': True,
+            'tracking': 'serial',
+            'default_code': 'BR-SN1',
+        })
+        bom_sn = self.env['mrp.bom'].create({
+            'product_tmpl_id': product_sn.product_tmpl_id.id,
+            'product_qty': 1.0,
+            'bom_line_ids': [Command.create({
+                'product_id': self.component.id,
+                'product_qty': 1.0,
+            })],
+        })
+        mo_sn = self._create_mo(product_sn, bom_sn, route, 5.0)
+        sn_units = self._create_sn_units(mo_sn, 5, prefix='SN-T19-S')
+        for unit in sn_units:
+            unit.action_pass(pass_node, self.wc)
+
+        wiz_sn1 = self.env['mes.batch.work.report.wizard'].create({
+            'mo_ids': [Command.set(mo_sn.ids)],
+        })
+        wiz_sn1._onchange_mo_ids()
+        wiz_sn1.line_ids.write({'qty_good': 3.0})
+        action_sn1 = wiz_sn1.action_submit()
+        picking_sn1 = self.env['stock.picking'].browse(action_sn1['res_id'])
+        self.assertAlmostEqual(sum(picking_sn1.move_ids.mapped('product_uom_qty')), 3.0)
+        self.assertAlmostEqual(mo_sn.qty_produced, 3.0)
+        self.assertNotEqual(mo_sn.state, 'done')
+        self.assertEqual(len(sn_units.filtered('synced_to_erp')), 3)
+
+        wiz_sn2 = self.env['mes.batch.work.report.wizard'].create({
+            'mo_ids': [Command.set(mo_sn.ids)],
+        })
+        wiz_sn2._onchange_mo_ids()
+        self.assertAlmostEqual(wiz_sn2.line_ids.qty_good, 2.0)
+        action_sn2 = wiz_sn2.action_submit()
+        picking_sn2 = self.env['stock.picking'].browse(action_sn2['res_id'])
+        self.assertAlmostEqual(sum(picking_sn2.move_ids.mapped('product_uom_qty')), 2.0)
+        self.assertAlmostEqual(mo_sn.qty_produced, 5.0)
+        self.assertEqual(mo_sn.state, 'done')
+        self.assertEqual(len(sn_units.filtered('synced_to_erp')), 5)
+
+    def test_20_upstream_pass_node_caps_downstream_batch_node(self):
+        """When upstream sn_pass only passed 3 of 5 planned units, downstream
+        terminal batch_report is capped at 3 both on load and on submit."""
+        route = self.env['mes.route'].create({
+            'name': 'Pass To Batch Chain Route',
+            'code': 'RT-PASS-BATCH',
+            'version': '1.0',
+            'default_track_mode': 'batch_report',
+        })
+        pass_node = self.env['mes.route.node'].create({
+            'route_id': route.id,
+            'sequence': 10,
+            'code': 'SNP20',
+            'name': 'SN Pass 20',
+            'node_type': 'start',
+            'track_mode': 'sn_pass',
+            'workcenter_ids': [Command.set([self.wc.id])],
+        })
+        batch_node = self.env['mes.route.node'].create({
+            'route_id': route.id,
+            'sequence': 20,
+            'code': 'PACK20',
+            'name': 'Pack 20',
+            'node_type': 'normal',
+            'track_mode': 'batch_report',
+            'workcenter_ids': [Command.set([self.wc.id])],
+        })
+        self.env['mes.route.edge'].create({
+            'route_id': route.id,
+            'from_node_id': pass_node.id,
+            'to_node_id': batch_node.id,
+            'condition_type': 'pass',
+        })
+        route.action_activate()
+        mo = self._create_mo(self.product, self.bom, route, 5.0)
+        for unit in self._create_sn_units(mo, 3, prefix='SN-T20'):
+            unit.action_pass(pass_node, self.wc)
+
+        wizard = self.env['mes.batch.work.report.wizard'].create({
+            'mo_ids': [Command.set(mo.ids)],
+        })
+        wizard._onchange_mo_ids()
+        pass_line = wizard.line_ids.filtered(lambda l: l.node_id == pass_node)
+        batch_line = wizard.line_ids.filtered(lambda l: l.node_id == batch_node)
+        self.assertAlmostEqual(pass_line.qty_good, 3.0)
+        self.assertAlmostEqual(batch_line.qty_good, 3.0)
+
+        # Even if downstream is forced to 5, submit clamps it to 3.
+        batch_line.write({'qty_good': 5.0})
+        action = wizard.action_submit()
+        self.assertEqual(action['res_model'], 'stock.picking')
+        picking = self.env['stock.picking'].browse(action['res_id'])
+        self.assertAlmostEqual(sum(picking.move_ids.mapped('product_uom_qty')), 3.0)
+        self.assertAlmostEqual(mo.qty_produced, 3.0)
+        batch_report = self.env['mes.work.report'].search([
+            ('mo_id', '=', mo.id), ('node_id', '=', batch_node.id),
+        ])
+        self.assertAlmostEqual(batch_report.qty_good, 3.0)

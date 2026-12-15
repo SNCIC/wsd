@@ -122,9 +122,126 @@ class MesBatchWorkReportWizard(models.TransientModel):
         }
 
     def _mes_batch_nodes(self, route):
-        """All batch-quantity operations of the route, in process order."""
-        nodes = route.node_ids.filtered(lambda node: node.track_mode == 'batch_report')
+        """All reportable (non-repair) operations of the route, in process order."""
+        nodes = route.node_ids.filtered(lambda node: node.node_type != 'repair')
         return nodes.sorted(lambda node: (node.sequence, node.id))
+
+    @staticmethod
+    def _mes_is_pass_node(node):
+        return bool(node and node.track_mode in ('sn_pass', 'lot_pass'))
+
+    @staticmethod
+    def _mes_pass_log_qty(log):
+        """Effective (good, ng, scrap) quantities of a single pass log."""
+        good = float(log.qty_good or 0.0)
+        ng = float(log.qty_ng or 0.0)
+        scrap = float(log.qty_scrap or 0.0)
+        if good == 0.0 and ng == 0.0 and scrap == 0.0:
+            if log.result == 'pass':
+                good = 1.0
+            elif log.result == 'fail':
+                ng = 1.0
+        return good, ng, scrap
+
+    def _mes_unreported_pass_logs(self, mo, node, report_type=None):
+        """Unreported non-panel pass logs for ``mo`` / ``node`` in FIFO order."""
+        if not mo or not node:
+            return self.env['mes.pass.log']
+        rtype = report_type or self.report_type or 'normal'
+        return self.env['mes.pass.log'].search([
+            ('mo_id', '=', mo.id),
+            ('node_id', '=', node.id),
+            ('unit_id.unit_type', '!=', 'panel'),
+            ('reported', '=', False),
+            ('is_rework', '=', rtype == 'rework'),
+        ], order='pass_time asc, id asc')
+
+    def _mes_unreported_pass_qty(self, mo, node, report_type=None):
+        """Total unreported (good, ng, scrap) quantities from pass logs."""
+        logs = self._mes_unreported_pass_logs(mo, node, report_type=report_type)
+        good = ng = scrap = 0.0
+        for log in logs:
+            g, n, s = self._mes_pass_log_qty(log)
+            good += g
+            ng += n
+            scrap += s
+        return good, ng, scrap
+
+    def _mes_select_pass_logs_to_consume(self, mo, node, qty_good, qty_ng, qty_scrap):
+        """Pick unreported pass logs in FIFO order matching the requested quantities."""
+        logs = self._mes_unreported_pass_logs(mo, node)
+        rem_good = float(qty_good or 0.0)
+        rem_ng = float(qty_ng or 0.0)
+        rem_scrap = float(qty_scrap or 0.0)
+        selected = self.env['mes.pass.log']
+        for log in logs:
+            if rem_good <= 1e-6 and rem_ng <= 1e-6 and rem_scrap <= 1e-6:
+                break
+            g, n, s = self._mes_pass_log_qty(log)
+            if g <= 0.0 and n <= 0.0 and s <= 0.0:
+                continue
+            if (
+                g <= rem_good + 1e-6
+                and n <= rem_ng + 1e-6
+                and s <= rem_scrap + 1e-6
+                and (
+                    (g > 0.0 and rem_good > 1e-6)
+                    or (n > 0.0 and rem_ng > 1e-6)
+                    or (s > 0.0 and rem_scrap > 1e-6)
+                )
+            ):
+                selected |= log
+                rem_good = max(0.0, rem_good - g)
+                rem_ng = max(0.0, rem_ng - n)
+                rem_scrap = max(0.0, rem_scrap - s)
+        if rem_good > 1e-6 or rem_ng > 1e-6 or rem_scrap > 1e-6:
+            raise UserError(_(
+                'Cannot match unreported pass logs for %(mo)s / %(node)s '
+                'without splitting a single lot pass log (remaining unmatched: '
+                'good %(g)g / NG %(n)g / scrap %(s)g). Please report quantities '
+                'that align with complete pass log records.',
+                mo=mo.display_name,
+                node=node.display_name,
+                g=max(0.0, rem_good),
+                n=max(0.0, rem_ng),
+                s=max(0.0, rem_scrap),
+            ))
+        return selected
+
+    def _mes_check_pass_node_caps(self, lines):
+        """Forbid negative or over-reported quantities on sn_pass / lot_pass lines."""
+        for line in self.line_ids:
+            if not self._mes_is_pass_node(line.node_id):
+                continue
+            if line.qty_good < -1e-6 or line.qty_ng < -1e-6 or line.qty_scrap < -1e-6:
+                raise UserError(_(
+                    'Quantities on %(mo)s / %(node)s cannot be negative.',
+                    mo=line.mo_id.display_name,
+                    node=line.node_id.display_name,
+                ))
+        for line in lines:
+            if not self._mes_is_pass_node(line.node_id):
+                continue
+            mo = line.mo_id._origin or line.mo_id
+            max_good, max_ng, max_scrap = self._mes_unreported_pass_qty(mo, line.node_id)
+            if (
+                line.qty_good - max_good > 1e-6
+                or line.qty_ng - max_ng > 1e-6
+                or line.qty_scrap - max_scrap > 1e-6
+            ):
+                raise UserError(_(
+                    'Over-report prevented on pass operation %(mo)s / %(node)s: '
+                    'entered (good %(g)g / NG %(n)g / scrap %(s)g) exceeds '
+                    'unreported pass logs (good %(mg)g / NG %(mn)g / scrap %(ms)g).',
+                    mo=line.mo_id.display_name,
+                    node=line.node_id.display_name,
+                    g=line.qty_good,
+                    n=line.qty_ng,
+                    s=line.qty_scrap,
+                    mg=max_good,
+                    mn=max_ng,
+                    ms=max_scrap,
+                ))
 
     def _mes_validate_mos(self, mos):
         if not mos:
@@ -171,7 +288,8 @@ class MesBatchWorkReportWizard(models.TransientModel):
                     has_data = True
                     ancestor_total += sum(reports.mapped('qty_good'))
             for line in extra_lines:
-                if line.node_id == ancestor:
+                line_mo = line.mo_id._origin or line.mo_id
+                if line.node_id == ancestor and (not mo or line_mo == mo):
                     has_data = True
                     ancestor_total += line.qty_good
             if has_data:
@@ -202,6 +320,33 @@ class MesBatchWorkReportWizard(models.TransientModel):
     def _mes_line_vals(self, mo, node):
         reported = self.env['mes.work.report']._get_mo_reported_qty(mo, node)
         remaining = max(0.0, mo.product_qty - reported)
+        if self._mes_is_pass_node(node):
+            logs = self._mes_unreported_pass_logs(mo, node)
+            good = ng = scrap = 0.0
+            for log in logs:
+                g, n, s = self._mes_pass_log_qty(log)
+                good += g
+                ng += n
+                scrap += s
+            if self.report_type != 'rework':
+                good = min(good, remaining)
+                upstream_cap = self._mes_chain_upstream_cap(mo, node, extra_lines=())
+                if upstream_cap is not None and upstream_cap < good:
+                    good = upstream_cap
+            wc_id = node.workcenter_ids[:1].id
+            if not wc_id and logs:
+                wc_id = logs[0].workcenter_id.id
+            return {
+                'mo_id': mo.id,
+                'node_id': node.id,
+                'workcenter_id': wc_id,
+                'qty_good': good,
+                'qty_ng': ng,
+                'qty_scrap': scrap,
+                'team_id': self.team_id.id if self.team_id else False,
+                'allocation_mode': self.allocation_mode,
+                'shift': self.shift,
+            }
         # The default of a downstream line is also capped by the upstream
         # confirmed good output: nothing may flow past a short operation.
         upstream_cap = self._mes_chain_upstream_cap(mo, node, extra_lines=())
@@ -417,7 +562,7 @@ class MesBatchWorkReportWizard(models.TransientModel):
         nodes = self._mes_batch_nodes(route)
         if not nodes:
             raise UserError(_(
-                'Route %s has no batch report operation to report.', route.display_name
+                'Route %s has no reportable operation to report.', route.display_name
             ))
         self.route_id = route
         if not self.team_id:
@@ -432,7 +577,22 @@ class MesBatchWorkReportWizard(models.TransientModel):
             for mo in mos
             for node in nodes
         ]
+        if self.report_type != 'rework':
+            self._mes_chain_trim_lines()
         self._mes_rebuild_employees()
+
+    @api.onchange('report_type')
+    def _onchange_report_type(self):
+        for line in self.line_ids:
+            if not self._mes_is_pass_node(line.node_id):
+                continue
+            mo = line.mo_id._origin or line.mo_id
+            vals = self._mes_line_vals(mo, line.node_id)
+            line.qty_good = vals['qty_good']
+            line.qty_ng = vals['qty_ng']
+            line.qty_scrap = vals['qty_scrap']
+        if self.report_type != 'rework':
+            self._mes_chain_trim_lines()
 
     @api.onchange('team_id')
     def _onchange_team_id(self):
@@ -491,6 +651,7 @@ class MesBatchWorkReportWizard(models.TransientModel):
                     for line in missing[:5]
                 ),
             ))
+        self._mes_check_pass_node_caps(lines)
         self._mes_check_employee_weights(lines)
         self._mes_check_employee_qty(lines)
         self._mes_apply_chain_caps(lines)
@@ -501,6 +662,16 @@ class MesBatchWorkReportWizard(models.TransientModel):
         reports = self.env['mes.work.report']
         with self.env.cr.savepoint():
             for line in lines:
+                is_pass_node = self._mes_is_pass_node(line.node_id)
+                logs_to_consume = self.env['mes.pass.log']
+                if is_pass_node:
+                    logs_to_consume = self._mes_select_pass_logs_to_consume(
+                        line.mo_id,
+                        line.node_id,
+                        line.qty_good,
+                        line.qty_ng,
+                        line.qty_scrap,
+                    )
                 report = self.env['mes.work.report'].create({
                     'mo_id': line.mo_id.id,
                     'node_id': line.node_id.id,
@@ -514,7 +685,13 @@ class MesBatchWorkReportWizard(models.TransientModel):
                     'qty_good': line.qty_good,
                     'qty_ng': line.qty_ng,
                     'qty_scrap': line.qty_scrap,
+                    'is_aggregated_from_pass': is_pass_node,
                 })
+                if logs_to_consume:
+                    logs_to_consume.sudo().write({
+                        'reported': True,
+                        'work_report_id': report.id,
+                    })
                 rows = self.employee_line_ids.filtered(lambda row: row.line_id == line)
                 if rows:
                     rate = report._piece_rate()
@@ -563,6 +740,11 @@ class MesBatchWorkReportLine(models.TransientModel):
         required=True,
         domain="[('route_id', '=', wizard_id.route_id)]",
     )
+    track_mode = fields.Selection(
+        related='node_id.track_mode',
+        string='Track Mode',
+        readonly=True,
+    )
     workcenter_id = fields.Many2one('mrp.workcenter', string='Work Center')
     product_id = fields.Many2one(related='mo_id.product_id', string='Product', readonly=True)
     plan_qty = fields.Float(string='Planned Qty', related='mo_id.product_qty', readonly=True)
@@ -606,10 +788,7 @@ class MesBatchWorkReportLine(models.TransientModel):
             if not line.node_id or not route:
                 line.is_terminal = False
                 continue
-            terminal_nodes = route._get_terminal_nodes().filtered(
-                lambda node: node.track_mode == 'batch_report'
-            )
-            line.is_terminal = line.node_id in terminal_nodes
+            line.is_terminal = line.node_id in route._get_terminal_nodes()
 
     @api.depends('employee_line_ids.employee_id', 'employee_line_ids.weight')
     def _compute_employee_summary(self):
@@ -643,24 +822,28 @@ class MesBatchWorkReportLine(models.TransientModel):
 
     @api.onchange('qty_good', 'qty_ng', 'qty_scrap')
     def _onchange_chain_cap_qty(self):
-        """Instant chain cap while typing: a line may not carry more than
-        its reported upstream ancestors produced. The web client runs the
-        onchange on the line's own record (sibling lines are only visible
-        as the parent state), so the cap here covers the confirmed
-        upstream output plus the parent's in-memory upstream lines."""
-        if not self.wizard_id or self.wizard_id.report_type == 'rework':
-            return
-        if not self.mo_id or not self.node_id:
+        """Instant cap while typing: pass nodes are clamped to unreported pass
+        logs, and non-rework lines may not carry more than their reported
+        upstream ancestors produced."""
+        if not self.wizard_id or not self.mo_id or not self.node_id:
             return
         wizard = self.wizard_id
+        mo = self.mo_id._origin if not isinstance(self.id, int) else self.mo_id
+        if wizard._mes_is_pass_node(self.node_id):
+            max_good, max_ng, max_scrap = wizard._mes_unreported_pass_qty(
+                mo, self.node_id,
+            )
+            self.qty_good = min(max(self.qty_good, 0.0), max_good)
+            self.qty_ng = min(max(self.qty_ng, 0.0), max_ng)
+            self.qty_scrap = min(max(self.qty_scrap, 0.0), max_scrap)
+        if wizard.report_type == 'rework':
+            return
         if not isinstance(self.id, int):
             # Virtual line (onchange): its own qty already reflects the
             # user's edit; the parent state carries the sibling lines.
-            mo = self.mo_id._origin
             siblings = wizard.line_ids._origin.filtered(
                 lambda l: l.id != self._origin.id)
         else:
-            mo = self.mo_id
             siblings = wizard.line_ids.filtered(lambda l: l.id != self.id)
         cap = wizard._mes_chain_upstream_cap(
             mo, self.node_id, extra_lines=tuple(siblings))
