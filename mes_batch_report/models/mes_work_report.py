@@ -7,23 +7,20 @@ class MesWorkReport(models.Model):
     _inherit = 'mes.work.report'
 
     def _mes_is_receipt_eligible(self):
-        """A report posts finished goods only on the terminal batch operation."""
+        """A report posts finished goods only on a terminal operation."""
         self.ensure_one()
-        if self.report_type != 'normal' or self.is_aggregated_from_pass:
+        if self.report_type != 'normal':
             return False
         if not self.mo_id or not self.node_id or not self.mo_id.mes_route_id:
             return False
-        terminal_batch_nodes = self.mo_id.mes_route_id._get_terminal_nodes().filtered(
-            lambda node: node.track_mode == 'batch_report'
-        )
-        return self.node_id in terminal_batch_nodes
+        return self.node_id in self.mo_id.mes_route_id._get_terminal_nodes()
 
     def _mes_auto_post_receipts(self):
         """Post the finished-goods receipt of the orders behind the eligible reports."""
         reports = self.filtered(lambda report: report._mes_is_receipt_eligible())
         if not reports:
             return self.env['stock.picking']
-        return reports.mapped('mo_id')._mes_post_receipts_for_mos()
+        return reports.mapped('mo_id')._mes_post_receipts_for_mos(reports=reports)
 
     def _mes_open_pickings_action(self, pickings):
         if len(pickings) == 1:

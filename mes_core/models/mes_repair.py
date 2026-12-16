@@ -168,6 +168,7 @@ class MesRepairOrder(models.Model):
                 order.unit_id.write({
                     'state': 'in_progress',
                     'repair_count': new_repair_count,
+                    'return_node_id': return_node.id,
                     'allowed_next_node_ids': [fields.Command.set([return_node.id])],
                 })
                 order.write({
@@ -215,6 +216,7 @@ class MesRepairOrder(models.Model):
                         order.unit_id.write({
                             'state': 'in_progress',
                             'repair_count': new_repair_count,
+                            'return_node_id': return_node.id,
                             'allowed_next_node_ids': [fields.Command.set([return_node.id])],
                         })
                     else:

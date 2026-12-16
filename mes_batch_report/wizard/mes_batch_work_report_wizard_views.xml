@@ -11,7 +11,7 @@
                 </header>
                 <sheet>
                     <div class="alert alert-info" role="alert">
-                        已按路线带出全部批量报工工序；只有末道工序计入完工并生成入库单。
+                        已按路线带出全部非维修工序（含批量报工与过站工序）。过站工序自动带出未报过站数，可改小分批报工但不可超报；只有末道工序计入完工并生成入库单。
                     </div>
                     <group>
                         <group>
@@ -34,6 +34,7 @@
                                 <list editable="bottom" create="0" decoration-muted="not is_terminal">
                                     <field name="mo_id" readonly="1" force_save="1"/>
                                     <field name="node_id" readonly="1" force_save="1"/>
+                                    <field name="track_mode" optional="show"/>
                                     <field name="product_id" optional="hide"/>
                                     <field name="plan_qty" optional="hide"/>
                                     <field name="reported_qty"/>

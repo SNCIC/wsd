@@ -986,7 +986,7 @@ class MesRouteNode(models.Model):
         ])
         return sum(reports.mapped('qty_good'))
 
-    def _check_upstream_batch_gates(self, mo, incoming_qty=1):
+    def _check_upstream_batch_gates(self, mo, incoming_qty=1, unit=False, is_rework=False):
         """Enforce quota_check waterline on upstream batch_report nodes before allowing SN or Lot pass here."""
         self.ensure_one()
         if not mo or self.track_mode not in ('sn_pass', 'lot_pass'):
@@ -994,15 +994,32 @@ class MesRouteNode(models.Model):
         gate_nodes = self._get_upstream_batch_gate_nodes()
         if not gate_nodes:
             return
-        # Sum passed good qty across non-panel pass logs on this MO and node (fallback 1.0 for legacy logs)
+        # Deduplicate passed good qty per non-panel unit on this MO and node so rework
+        # re-passes of an already-passed unit neither trigger false blocks nor inflate
+        # already_passed for subsequent units.
         passed_logs = self.env['mes.pass.log'].search([
             ('mo_id', '=', mo.id),
             ('node_id', '=', self.id),
             ('result', '=', 'pass'),
             ('unit_id.unit_type', '!=', 'panel'),
         ])
-        already_passed = sum((log.qty_good if log.qty_good > 0 else 1.0) for log in passed_logs)
-        needed_qty = already_passed + incoming_qty
+        passed_by_unit = {}
+        for log in passed_logs:
+            log_qty = log.qty_good if log.qty_good > 0 else 1.0
+            uid = log.unit_id.id
+            if log_qty > passed_by_unit.get(uid, 0.0):
+                passed_by_unit[uid] = log_qty
+        already_passed = sum(passed_by_unit.values())
+        effective_incoming = incoming_qty
+        if unit:
+            unit_prev = passed_by_unit.get(unit.id, 0.0)
+            if unit_prev > 0:
+                effective_incoming = max(0.0, incoming_qty - unit_prev)
+        elif is_rework:
+            return
+        if effective_incoming <= 0:
+            return
+        needed_qty = already_passed + effective_incoming
         for gate in gate_nodes:
             reported_good = gate._get_confirmed_good_qty(mo)
             if reported_good < needed_qty:

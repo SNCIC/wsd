@@ -1060,3 +1060,239 @@ class TestMesCore(TransactionCase):
         ], limit=1)
         self.assertEqual(log.workcenter_id, self.wc_dip)
         self.assertEqual(unit.allowed_next_node_ids, self.node_aoi)
+
+    def test_17_repair_return_to_prior_node_rework_and_work_report(self):
+        """Repair returning to an already-passed upstream node syncs unit.return_node_id,
+        marks all re-passed upstream & trigger nodes as is_rework=True (avoiding double
+        normal work reporting), and marks unvisited downstream nodes as is_rework=False."""
+        mo = self._create_mo(qty=2.0)
+        u1, u2 = mo.action_generate_mes_units(unit_type='pcba', qty=2)
+        t0 = fields.Datetime.now()
+
+        # --- Case 1: 1-hop return (DIP fail -> repair return to already-passed AOI) ---
+        with freeze_time(t0):
+            u1.action_pass(self.node_smt, self.wc_smt, result='pass')
+            u1.action_pass(self.node_aoi, self.wc_aoi, result='pass')
+            res_fail = u1.action_pass(self.node_dip, self.wc_dip, result='fail', defect_code=self.defect_solder)
+
+        self.assertEqual(u1.state, 'ng')
+        self.assertEqual(u1.return_node_id, self.node_dip)
+        repair1 = self.env['mes.repair.order'].browse(res_fail['repair_order_id'])
+        repair1.action_start_repair()
+        repair1.write({'return_node_id': self.node_aoi.id})
+        repair1.action_complete_repair()
+
+        # unit.return_node_id must be synced to the repair order's return_node_id (AOI)
+        self.assertEqual(u1.return_node_id, self.node_aoi)
+        self.assertEqual(u1.allowed_next_node_ids, self.node_aoi)
+
+        with freeze_time(t0 + timedelta(seconds=10)):
+            res_aoi_repass = u1.action_pass(self.node_aoi, self.wc_aoi, result='pass')
+        self.assertTrue(res_aoi_repass['is_rework'])
+        self.assertFalse(u1.return_node_id)
+        self.assertEqual(u1.allowed_next_node_ids, self.node_dip)
+
+        with freeze_time(t0 + timedelta(seconds=20)):
+            res_dip_repass = u1.action_pass(self.node_dip, self.wc_dip, result='pass')
+        self.assertTrue(res_dip_repass['is_rework'])
+        self.assertEqual(u1.allowed_next_node_ids, self.node_fct)
+
+        with freeze_time(t0 + timedelta(seconds=30)):
+            res_fct_pass = u1.action_pass(self.node_fct, self.wc_fct, result='pass')
+        self.assertFalse(res_fct_pass['is_rework'])
+        self.assertEqual(u1.state, 'done')
+
+        # Work report aggregation at AOI must NOT double-count u1 as normal good
+        reports = self.env['mes.work.report'].action_generate_from_pass_logs(
+            mo_id=mo.id,
+            node_id=self.node_aoi.id,
+            workcenter_id=self.wc_aoi.id,
+            start_time=t0 - timedelta(minutes=1),
+            end_time=t0 + timedelta(minutes=5),
+        )
+        normal_rep = reports.filtered(lambda r: r.report_type == 'normal')
+        rework_rep = reports.filtered(lambda r: r.report_type == 'rework')
+        self.assertEqual(len(normal_rep), 1)
+        self.assertEqual(normal_rep.qty_good, 1.0)
+        self.assertEqual(len(rework_rep), 1)
+        self.assertEqual(rework_rep.qty_good, 1.0)
+
+        # --- Case 2: Multi-hop return (DIP fail -> repair return to SMT -> AOI -> DIP -> FCT) ---
+        with freeze_time(t0 + timedelta(minutes=1)):
+            u2.action_pass(self.node_smt, self.wc_smt, result='pass')
+            u2.action_pass(self.node_aoi, self.wc_aoi, result='pass')
+            res_fail2 = u2.action_pass(self.node_dip, self.wc_dip, result='fail', defect_code=self.defect_solder)
+
+        repair2 = self.env['mes.repair.order'].browse(res_fail2['repair_order_id'])
+        repair2.write({'return_node_id': self.node_smt.id})
+        repair2.action_complete_repair()
+        self.assertEqual(u2.return_node_id, self.node_smt)
+        self.assertEqual(u2.allowed_next_node_ids, self.node_smt)
+
+        with freeze_time(t0 + timedelta(minutes=2)):
+            res_smt2 = u2.action_pass(self.node_smt, self.wc_smt, result='pass')
+            res_aoi2 = u2.action_pass(self.node_aoi, self.wc_aoi, result='pass')
+            res_dip2 = u2.action_pass(self.node_dip, self.wc_dip, result='pass')
+            res_fct2 = u2.action_pass(self.node_fct, self.wc_fct, result='pass')
+        self.assertTrue(res_smt2['is_rework'])
+        self.assertTrue(res_aoi2['is_rework'])
+        self.assertTrue(res_dip2['is_rework'])
+        self.assertFalse(res_fct2['is_rework'])
+        self.assertEqual(u2.state, 'done')
+
+        # --- Case 3: Batch/lot repair also syncs unit.return_node_id ---
+        lot_mo = self._create_mo(qty=10.0)
+        lot = self.env['mes.unit'].create({
+            'sn': f'LOT-RET-{self.wc_uniq}',
+            'unit_type': 'lot',
+            'qty': 10.0,
+            'mo_id': lot_mo.id,
+            'product_id': self.pcba_product.id,
+            'route_id': self.route.id,
+            'allowed_next_node_ids': [fields.Command.set([self.node_smt.id])],
+        })
+        lot.action_pass(self.node_smt, self.wc_smt, result='pass')
+        lot.action_pass(self.node_aoi, self.wc_aoi, result='pass')
+        res_lot_fail = lot.action_pass(
+            self.node_dip, self.wc_dip, result='fail', defect_code=self.defect_solder,
+        )
+        lot_repair = self.env['mes.repair.order'].browse(res_lot_fail['repair_order_id'])
+        lot_repair.write({
+            'return_node_id': self.node_aoi.id,
+            'qty_repaired': 10.0,
+            'qty_scrapped': 0.0,
+        })
+        lot_repair.action_complete_repair()
+        self.assertEqual(lot.return_node_id, self.node_aoi)
+        self.assertEqual(lot.allowed_next_node_ids, self.node_aoi)
+        with freeze_time(t0 + timedelta(minutes=3)):
+            res_lot_repass = lot.action_pass(self.node_aoi, self.wc_aoi, result='pass')
+        self.assertTrue(res_lot_repass['is_rework'])
+        self.assertFalse(lot.return_node_id)
+
+    def test_18_mixed_route_waterline_gate_repair_return(self):
+        """Mixed-route quota_check waterline must not block rework re-passes of a unit
+        that already passed the gated node, nor inflate already_passed for other units,
+        while still blocking units that have never passed the gated node."""
+        mixed_route = self.env['mes.route'].create({
+            'name': 'Mixed SN-Batch-SN-SN-SN Rework Route',
+            'code': f'RT-MIX-RW-{self.wc_uniq}',
+            'version': '1.0',
+            'default_track_mode': 'sn_pass',
+        })
+        node_start = self.env['mes.route.node'].create({
+            'route_id': mixed_route.id,
+            'sequence': 5,
+            'code': 'ST',
+            'name': 'Node Start SN',
+            'node_type': 'start',
+            'track_mode': 'sn_pass',
+        })
+        node_batch = self.env['mes.route.node'].create({
+            'route_id': mixed_route.id,
+            'sequence': 10,
+            'code': 'BA',
+            'name': 'Node A Batch',
+            'node_type': 'normal',
+            'track_mode': 'batch_report',
+            'gate_policy': 'quota_check',
+        })
+        node_b = self.env['mes.route.node'].create({
+            'route_id': mixed_route.id,
+            'sequence': 20,
+            'code': 'SB',
+            'name': 'Node B SN',
+            'node_type': 'normal',
+            'track_mode': 'sn_pass',
+        })
+        node_c = self.env['mes.route.node'].create({
+            'route_id': mixed_route.id,
+            'sequence': 30,
+            'code': 'SC',
+            'name': 'Node C SN',
+            'node_type': 'inspect',
+            'track_mode': 'sn_pass',
+        })
+        node_d = self.env['mes.route.node'].create({
+            'route_id': mixed_route.id,
+            'sequence': 40,
+            'code': 'SD',
+            'name': 'Node D Final SN',
+            'node_type': 'normal',
+            'track_mode': 'sn_pass',
+        })
+        self.env['mes.route.edge'].create([
+            {'route_id': mixed_route.id, 'from_node_id': node_start.id, 'to_node_id': node_batch.id, 'condition_type': 'pass'},
+            {'route_id': mixed_route.id, 'from_node_id': node_batch.id, 'to_node_id': node_b.id, 'condition_type': 'pass'},
+            {'route_id': mixed_route.id, 'from_node_id': node_b.id, 'to_node_id': node_c.id, 'condition_type': 'pass'},
+            {'route_id': mixed_route.id, 'from_node_id': node_c.id, 'to_node_id': node_d.id, 'condition_type': 'pass'},
+        ])
+        mixed_route.action_activate()
+
+        mo = self._create_mo(qty=2.0, route=mixed_route)
+        u1, u2 = mo.action_generate_mes_units(unit_type='pcba', qty=2)
+        t0 = fields.Datetime.now()
+
+        # Pass start node -> engine penetrates Node A Batch and allows Node B SN
+        with freeze_time(t0):
+            u1.action_pass(node_start, self.wc_smt, result='pass')
+            u2.action_pass(node_start, self.wc_smt, result='pass')
+        self.assertEqual(u1.allowed_next_node_ids, node_b)
+        self.assertEqual(u2.allowed_next_node_ids, node_b)
+
+        # Confirm 1 good on upstream batch node -> waterline = 1
+        rep1 = self.env['mes.work.report'].create({
+            'mo_id': mo.id,
+            'node_id': node_batch.id,
+            'workcenter_id': self.wc_smt.id,
+            'report_type': 'normal',
+            'qty_good': 1.0,
+        })
+        rep1.action_confirm()
+
+        # u1 passes Node B (consumes waterline 1/1), then fails at Node C
+        with freeze_time(t0):
+            u1.action_pass(node_b, self.wc_aoi, result='pass')
+            res_c_fail = u1.action_pass(node_c, self.wc_dip, result='fail', defect_code=self.defect_solder)
+
+        # u2 fails on its FIRST scan at Node B and repairs back to Node B:
+        # because u2 never passed Node B, waterline (1) must STILL block u2 from passing!
+        with freeze_time(t0 + timedelta(seconds=5)):
+            res_u2_fail = u2.action_pass(node_b, self.wc_aoi, result='fail', defect_code=self.defect_solder)
+        rep_u2 = self.env['mes.repair.order'].browse(res_u2_fail['repair_order_id'])
+        rep_u2.action_complete_repair()
+        with freeze_time(t0 + timedelta(seconds=15)):
+            with self.assertRaises(UserError):
+                u2.action_pass(node_b, self.wc_aoi, result='pass')
+
+        # Repair u1 with return_node_id = Node B -> re-pass at Node B must NOT be blocked
+        # even though waterline is only 1 (u1 already passed Node B once)
+        rep_u1 = self.env['mes.repair.order'].browse(res_c_fail['repair_order_id'])
+        rep_u1.write({'return_node_id': node_b.id})
+        rep_u1.action_complete_repair()
+        self.assertEqual(u1.return_node_id, node_b)
+
+        with freeze_time(t0 + timedelta(seconds=20)):
+            res_u1_b_repass = u1.action_pass(node_b, self.wc_aoi, result='pass')
+            res_u1_c_repass = u1.action_pass(node_c, self.wc_dip, result='pass')
+            res_u1_d_pass = u1.action_pass(node_d, self.wc_fct, result='pass')
+        self.assertTrue(res_u1_b_repass['is_rework'])
+        self.assertTrue(res_u1_c_repass['is_rework'])
+        self.assertFalse(res_u1_d_pass['is_rework'])
+        self.assertEqual(u1.state, 'done')
+
+        # Confirm 2nd good on upstream batch node -> waterline = 2.
+        # u1's rework re-pass at Node B must NOT have inflated already_passed to 2,
+        # so u2 can now pass Node B!
+        rep2 = self.env['mes.work.report'].create({
+            'mo_id': mo.id,
+            'node_id': node_batch.id,
+            'workcenter_id': self.wc_smt.id,
+            'report_type': 'normal',
+            'qty_good': 1.0,
+        })
+        rep2.action_confirm()
+        with freeze_time(t0 + timedelta(seconds=30)):
+            res_u2_b_pass = u2.action_pass(node_b, self.wc_aoi, result='pass')
+        self.assertTrue(res_u2_b_pass['is_rework'])
+        self.assertEqual(u2.allowed_next_node_ids, node_c)

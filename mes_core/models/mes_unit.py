@@ -1203,18 +1203,22 @@ class MesUnit(models.Model):
                     required=node.min_stay_minutes,
                 ))
 
-        # 7. Resolve quantities & mixed-route upstream batch waterline check
+        # 7. Resolve quantities & detect whether this pass is a rework re-test at this node
         pass_good, pass_ng, pass_scrap = self._resolve_lot_pass_quantities(result, qty_good, qty_ng, qty_scrap)
         effective_result = 'pass' if pass_good > 0 else 'fail'
-        if pass_good > 0:
-            node._check_upstream_batch_gates(self.mo_id, incoming_qty=pass_good)
-
-        # 8. Detect whether this pass is a rework re-test at this node
         is_rework = bool(self.env['mes.pass.log'].search_count([
             ('unit_id', '=', self.id),
             ('node_id', '=', node.id),
-            ('result', '=', 'fail'),
         ])) or (self.repair_count > 0 and self.return_node_id == node)
+
+        # 8. Mixed-route upstream batch waterline check
+        if pass_good > 0:
+            node._check_upstream_batch_gates(
+                self.mo_id,
+                incoming_qty=pass_good,
+                unit=self,
+                is_rework=is_rework,
+            )
 
         # 9. Append-only pass log
         pass_log = self.env['mes.pass.log'].create({
@@ -1318,6 +1322,8 @@ class MesUnit(models.Model):
                         'allowed_next_node_ids': [fields.Command.clear()],
                     })
                 next_nodes = node._resolve_next_sn_nodes(condition='pass', unit=self)
+                if self.return_node_id == node:
+                    update_vals['return_node_id'] = False
                 if next_nodes:
                     update_vals['state'] = 'in_progress'
                     update_vals['allowed_next_node_ids'] = [fields.Command.set(next_nodes.ids)]

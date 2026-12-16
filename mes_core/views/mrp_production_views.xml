@@ -11,7 +11,7 @@
                         string="Work Report"
                         type="object"
                         class="btn-secondary"
-                        invisible="not mes_route_id or state in ('draft', 'cancel')"/>
+                        invisible="1"/>
                 <button name="action_pick_components"
                         string="Pick Components"
                         type="object"
