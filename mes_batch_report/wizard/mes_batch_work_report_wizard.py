@@ -1004,6 +1004,18 @@ class MesBatchWorkReportEmployee(models.TransientModel):
         digits='Product Price',
         compute='_compute_piece_amount',
     )
+    row_number = fields.Integer(
+        string='#',
+        compute='_compute_row_number',
+    )
+
+    @api.depends('wizard_id.employee_line_ids', 'line_id')
+    def _compute_row_number(self):
+        """Row number (1, 2, 3...) restarting from 1 for each line (工序)."""
+        for row in self:
+            siblings = row.wizard_id.employee_line_ids.filtered(
+                lambda r, lid=row.line_id: r.line_id == lid)
+            row.row_number = list(siblings._ids).index(row.id) + 1 if row.id in siblings._ids else 0
 
     @api.model
     def _mes_default_qty(self):
