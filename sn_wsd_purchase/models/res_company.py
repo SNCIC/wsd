@@ -10,3 +10,9 @@ class ResCompany(models.Model):
         help='Buy procurements of replenishment rules create a purchase '
              'request instead of a request for quotation.',
     )
+    sn_purchase_request_approver_id = fields.Many2one(
+        'res.users',
+        string='Purchase Request Approver',
+        domain=[('share', '=', False)],
+        help='Approver assigned to new purchase requests of this company.',
+    )
