@@ -24,7 +24,7 @@
                 <field name="route_track_mode"/>
                 <field name="route_date_start"/>
                 <field name="route_date_end"/>
-                <field name="product_ids" widget="many2many_tags"/>
+                <field name="product_ids" widget="many2many_tags" optional="hide"/>
                 <field name="route_mo_id" optional="hide"/>
                 <field name="sequence" string="No."/>
                 <field name="template_id"/>
