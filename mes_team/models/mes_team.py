@@ -8,20 +8,20 @@ from odoo.exceptions import ValidationError
 # a valid set of weights always totals this value (percent)
 WEIGHT_TOTAL = 100.0
 # tolerance accepted when checking that weights add up to 100%
-WEIGHT_TOLERANCE = 0.01
+WEIGHT_TOLERANCE = 0.001
 
 
 def equal_split_weights(total, count):
-    """Split ``total`` into ``count`` even shares rounded to 2 decimals.
+    """Split ``total`` into ``count`` even shares rounded to 3 decimals.
 
     The last share absorbs the rounding residual so the shares always add up
-    exactly to ``total`` (e.g. 100 over 3 members -> 33.33 / 33.33 / 33.34).
+    exactly to ``total`` (e.g. 100 over 3 members -> 33.333 / 33.333 / 33.334).
     """
     if count <= 0:
         return []
-    base = round(total / count, 2)
+    base = round(total / count, 3)
     shares = [base] * (count - 1)
-    shares.append(round(total - base * (count - 1), 2))
+    shares.append(round(total - base * (count - 1), 3))
     return shares
 
 
@@ -75,9 +75,9 @@ class MesTeam(models.Model):
     total_weight = fields.Float(
         string='Total Weight (%)',
         compute='_compute_total_weight',
-        digits=(16, 2),
+        digits=(16, 3),
         help='Sum of the weights of the active members. The team is the template '
-             'for work report lines, so a valid team always totals 100.00%.',
+             'for work report lines, so a valid team always totals 100.000%.',
     )
     active = fields.Boolean(default=True)
     company_id = fields.Many2one(
@@ -102,12 +102,12 @@ class MesTeam(models.Model):
         """Smart weight split on the team form ("edit one, lock one"): the
         members whose weight the user typed keep their value (weight_fixed is
         set by the line onchange), the remaining weight is shared evenly
-        between the other active members so the total stays 100.00%."""
+        between the other active members so the total stays 100.000%."""
         self._apply_weight_autosplit()
 
     def _apply_weight_autosplit(self):
         """Share the weight left over by the fixed active members evenly
-        between the unfixed active members (2-decimal split, the last member
+        between the unfixed active members (3-decimal split, the last member
         absorbs the rounding residual).
 
         Works both on in-memory records (form onchange) and on saved records
@@ -121,7 +121,7 @@ class MesTeam(models.Model):
             unfixed = members - fixed
             if not unfixed:
                 continue
-            remaining = round(WEIGHT_TOTAL - sum(fixed.mapped('weight')), 2)
+            remaining = round(WEIGHT_TOTAL - sum(fixed.mapped('weight')), 3)
             for member, share in zip(unfixed, equal_split_weights(remaining, len(unfixed))):
                 if member.weight != share:
                     member.weight = share
@@ -138,7 +138,7 @@ class MesTeam(models.Model):
     def _check_member_weights(self):
         """The team is the template copied onto work report lines: when it has
         active members, each weight is a percentage in (0, 100] and together
-        they must add up to 100.00%."""
+        they must add up to 100.000%."""
         for team in self:
             members = team.member_ids.filtered('active')
             if not members:
@@ -159,7 +159,7 @@ class MesTeam(models.Model):
                     'is decided and let the others split the remainder, or use the '
                     'Equal Split button.',
                     team=team.display_name,
-                    total=f'{total:.2f}',
+                    total=f'{total:.3f}',
                 ))
 
     def action_set_on_duty(self):
@@ -202,7 +202,7 @@ class MesTeamMember(models.Model):
         string='Weight (%)',
         default=0.0,
         required=True,
-        digits=(16, 2),
+        digits=(16, 3),
         help='Share of the team piece-rate in percent (0 < weight <= 100). '
              'Members with a fixed weight keep their exact value; the others '
              'automatically share the remaining percentage evenly.',
@@ -243,7 +243,7 @@ class MesTeamMember(models.Model):
             active = team.member_ids.filtered('active')
             fixed_weight = sum(active.filtered('weight_fixed').mapped('weight'))
             unlocked = len(active.filtered(lambda m: not m.weight_fixed)) + newcomers[team.id]
-            share = round((WEIGHT_TOTAL - fixed_weight) / unlocked, 2) if unlocked else 0.0
+            share = round((WEIGHT_TOTAL - fixed_weight) / unlocked, 3) if unlocked else 0.0
             for vals in vals_list:
                 if (
                     vals.get('team_id') == team.id

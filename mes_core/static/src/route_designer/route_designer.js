@@ -168,7 +168,14 @@ export class MesRouteDesigner extends Component {
             return `${meta.label} 1/${edge.sample_rate}`;
         }
         if (edge.is_dynamic_return) {
-            return `${meta.label} ↩ 动态回流`;
+            const back = this.getNodeById(edge.to_node_id);
+            return `${meta.label} ↩ 回流至 ${back ? back.code : ""}`;
+        }
+        // Converging edges: name the source station so each branch is identifiable at a glance
+        const converging = this.state.edges.filter((e) => e.to_node_id === edge.to_node_id).length > 1;
+        if (converging) {
+            const src = this.getNodeById(edge.from_node_id);
+            return `${meta.label} ← ${src ? src.code : ""}`;
         }
         return meta.label;
     }
@@ -191,11 +198,53 @@ export class MesRouteDesigner extends Component {
         }
     }
 
+    getEdgeGroupInfo(edge) {
+        // Edges converging on the same target node: fan arrowheads apart and stagger labels
+        const siblings = this.state.edges
+            .filter((e) => e.to_node_id === edge.to_node_id)
+            .sort((a, b) => a.id - b.id);
+        return { idx: siblings.findIndex((e) => e.id === edge.id), count: siblings.length };
+    }
+
+    getEdgeSourceGroupInfo(edge) {
+        // Edges fanning out of the same source node (e.g. repair station returns): spread anchors and lanes
+        const siblings = this.state.edges
+            .filter((e) => e.from_node_id === edge.from_node_id)
+            .sort((a, b) => a.id - b.id);
+        return { idx: siblings.findIndex((e) => e.id === edge.id), count: siblings.length };
+    }
+
+    getBelowLaneIndex(edge) {
+        // Global deterministic lane number for every edge routed through the below-canvas bus area
+        // (converging edges + dynamic returns), so no two edges ever share or crowd the same lane.
+        const qualified = this.state.edges
+            .filter((e) => {
+                const converging = this.state.edges.filter((x) => x.to_node_id === e.to_node_id).length > 1;
+                return converging || e.is_dynamic_return;
+            })
+            .sort((a, b) => a.id - b.id);
+        return qualified.findIndex((e) => e.id === edge.id);
+    }
+
     getEdgeGeometry(edge) {
         const src = this.getNodeById(edge.from_node_id);
         const dst = this.getNodeById(edge.to_node_id);
         if (!src || !dst) {
             return { path: "", midX: 0, midY: 0 };
+        }
+        const { idx, count } = this.getEdgeGroupInfo(edge);
+        if (count > 1) {
+            // Converging edges (e.g. multiple NG branches into one repair station):
+            // orthogonal bus routing — down from source, across a dedicated lane, up into target bottom.
+            // Anchors spread along the target's bottom edge and lanes stack at different depths.
+            const p1 = this.getPortCoords(src, "bottom");
+            const p2 = this.getPortCoords(dst, "bottom");
+            p2.x = dst.pos_x + (NODE_WIDTH * (idx + 1)) / (count + 1);
+            const laneY = Math.max(src.pos_y, dst.pos_y) + NODE_HEIGHT + 34 + this.getBelowLaneIndex(edge) * 38;
+            const path = `M ${p1.x} ${p1.y} L ${p1.x} ${laneY} L ${p2.x} ${laneY} L ${p2.x} ${p2.y}`;
+            // Keep the label near the source's drop line, away from the crowded converge area
+            const midX = p1.x + Math.max((p2.x - p1.x) * 0.3, 0) + 8;
+            return { path, midX, midY: laneY };
         }
         const scx = src.pos_x + NODE_WIDTH / 2;
         const scy = src.pos_y + NODE_HEIGHT / 2;
@@ -216,11 +265,16 @@ export class MesRouteDesigner extends Component {
                 toPort = "bottom";
             }
         } else if (dx < 0) {
-            // Backward return edge on roughly same row -> crisp straight orthogonal polyline underneath
+            // Backward return edge on roughly same row -> crisp straight orthogonal polyline underneath.
+            // Spread sibling returns across the source's bottom edge and stack lanes at distinct depths.
             if (Math.abs(dy) < NODE_HEIGHT) {
+                const { idx: sIdx, count: sCount } = this.getEdgeSourceGroupInfo(edge);
                 const p1 = this.getPortCoords(src, "bottom");
+                if (sCount > 1) {
+                    p1.x = src.pos_x + (NODE_WIDTH * (sIdx + 1)) / (sCount + 1);
+                }
                 const p2 = this.getPortCoords(dst, "bottom");
-                const dropY = Math.max(src.pos_y, dst.pos_y) + NODE_HEIGHT + 46;
+                const dropY = Math.max(src.pos_y, dst.pos_y) + NODE_HEIGHT + 34 + this.getBelowLaneIndex(edge) * 38;
                 const midX = (p1.x + p2.x) / 2;
                 const path = `M ${p1.x} ${p1.y} L ${p1.x} ${dropY} L ${p2.x} ${dropY} L ${p2.x} ${p2.y}`;
                 return { path, midX, midY: dropY };

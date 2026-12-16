@@ -168,9 +168,9 @@ class MesWorkReport(models.Model):
     total_weight = fields.Float(
         string='Total Weight (%)',
         compute='_compute_total_weight',
-        digits=(16, 2),
+        digits=(16, 3),
         help='Sum of the operator weights. The weights are percentages, so '
-             'confirming a report with operator lines requires a total of 100.00%.',
+             'confirming a report with operator lines requires a total of 100.000%.',
     )
     scrapped_unit_ids = fields.Many2many(
         'mes.unit',
@@ -562,7 +562,7 @@ class MesWorkReportLine(models.Model):
     weight = fields.Float(
         string='Weight (%)',
         default=0.0,
-        digits=(16, 2),
+        digits=(16, 3),
         help='Share of the report piece-rate in percent (0 < weight <= 100). '
              'Lines with a fixed weight keep their exact value; the others '
              'automatically share the remaining percentage evenly.',

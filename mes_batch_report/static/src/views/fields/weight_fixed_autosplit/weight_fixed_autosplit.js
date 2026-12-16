@@ -13,7 +13,7 @@ import {
  * order) split 100% between them. Pinning a row therefore has to rebalance
  * the other rows of the same line: the pinned row keeps its own weight, and
  * the percentage left over by the pinned rows is shared evenly between the
- * rows still unlocked (last share absorbing the 2-decimal rounding, like
+ * rows still unlocked (last share absorbing the 3-decimal rounding, like
  * mes_team.equal_split_weights).
  *
  * This cannot live in a server onchange: editing a cell of an embedded
@@ -26,11 +26,11 @@ import {
 const WEIGHT_TOTAL = 100.0;
 
 function roundWeight(value) {
-    return Math.round(value * 100) / 100;
+    return Math.round(value * 1000) / 1000;
 }
 
 /**
- * Split ``total`` into ``count`` even shares rounded to 2 decimals.
+ * Split ``total`` into ``count`` even shares rounded to 3 decimals.
  *
  * @param {number} total
  * @param {number} count

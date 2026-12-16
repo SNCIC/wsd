@@ -19,6 +19,7 @@
             'mes_batch_report/static/src/views/fields/process_grouped/process_grouped.js',
             'mes_batch_report/static/src/views/fields/process_grouped/process_grouped.scss',
             'mes_batch_report/static/src/views/fields/weight_fixed_autosplit/weight_fixed_autosplit.js',
+            'mes_batch_report/static/src/views/fields/weight_fixed_autosplit/weight_fixed_autosplit.scss',
         ],
     },
     'installable': True,

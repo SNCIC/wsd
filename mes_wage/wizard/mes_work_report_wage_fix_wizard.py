@@ -120,7 +120,7 @@ class MesWorkReportWageFixWizard(models.TransientModel):
             if abs(total_weight - WEIGHT_TOTAL) > WEIGHT_TOLERANCE:
                 raise UserError(_(
                     'The operator weights must add up to 100%% (current total: %s).',
-                    f'{total_weight:.2f}',
+                    f'{total_weight:.3f}',
                 ))
 
         changed = []
@@ -205,7 +205,7 @@ class MesWorkReportWageFixWizardLine(models.TransientModel):
     )
     # before (snapshot) / after (editable) pairs
     weight_old = fields.Float(related='line_id.weight', string='Old Weight')
-    weight = fields.Float(string='New Weight (%)', digits=(16, 2))
+    weight = fields.Float(string='New Weight (%)', digits=(16, 3))
     piece_unit_price_old = fields.Float(related='line_id.piece_unit_price', string='Old Unit Price')
     piece_unit_price = fields.Float(string='New Unit Price')
     work_hours_old = fields.Float(related='line_id.work_hours', string='Old Work Hours')

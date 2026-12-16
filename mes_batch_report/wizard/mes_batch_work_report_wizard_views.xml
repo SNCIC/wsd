@@ -70,7 +70,7 @@
                                         string="按班组重置" class="btn-secondary"/>
                                 <button name="action_equal_split_employees" type="object"
                                         string="平均分配" class="btn-secondary"/>
-                                <span class="text-muted ms-2">每行权重合计必须 = 100.00%</span>
+                                <span class="text-muted ms-2">每行权重合计必须 = 100.000%</span>
                             </div>
                             <field name="employee_line_ids" widget="process_grouped">
                                 <list editable="bottom">
