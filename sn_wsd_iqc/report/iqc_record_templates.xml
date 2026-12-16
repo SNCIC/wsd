@@ -5,6 +5,7 @@
             <meta charset="utf-8"/>
             <t t-foreach="docs" t-as="o">
                 <t t-call="sn_wsd_iqc.report_sn_iqc_record_document"/>
+                <div t-if="not o_last" style="page-break-after: always;"/>
             </t>
         </t>
     </template>
