@@ -377,13 +377,13 @@ Odoo 的取消随事务回滚 —— 宁可取消不了，也不要一边取消�
 
 **取消与重开**：`action_cancel` 同时结掉金蝶副本（按映射行 `cancel_action` 作废/删除/关闭，工作流拦截时降级整单关闭），`action_draft` 反作废/反关闭/反审核后重开；已取消单不参与任何推送。
 
-**价格来源检查（2026-12-11 实测 S00206）**：本账套对销售订单启用了“价格来源检查”，当行单价与客户价目表不一致时，`Save` 返回交互提示“存在记录不符合价格来源检查控制条件，是否继续操作？”，接口无法弹窗确认，单据因此推送失败。映射行 `save_options` 固定为：
+**价格来源检查与最低限价控制（2026-12-11 实测 S00206、2026-12-16 实测 S00243）**：本账套对销售订单启用了“价格来源检查”和“最低限价控制”，当行单价与客户价目表不一致或低于最低限价时，`Save` 返回交互提示“存在记录不符合价格来源检查控制条件，是否继续操作？”/“存在记录不符合限价控制条件，是否继续操作？”，接口无法弹窗确认，单据因此推送失败。映射行 `save_options` 固定为：
 
 ```json
-{"IgnoreInterationFlag": "true", "InterationFlags": "SAL_CHECKPRICESOURCEFB"}
+{"IgnoreInterationFlag": "true", "InterationFlags": "SAL_CHECKPRICESOURCEFB;SAL_DOWNPRICECHECK"}
 ```
 
-即忽略交互并放行该检查；价格以 Odoo 计算为准。若账套还启用最低限价（`SAL_DOWNPRICECHECK`）或负库存（`STK_InvCheckResult`）交互，按同样方式把标识加到 `InterationFlags`（分号分隔）。
+即忽略交互并放行这两项检查；价格以 Odoo 计算为准。S00243 的三行单价 15 低于当时生效价目表（如 `XSJMB0103`）的最低限价 16，触发了最低限价交互。映射行属于 `noupdate="1"` 数据，已有数据库需依赖 `migrations/19.0.10.34/post-migrate.py` 合并 `save_options`（或在界面修改映射行）。若账套还启用负库存（`STK_InvCheckResult`）交互，按同样方式把标识加到 `InterationFlags`（分号分隔）。
 
 **历史单不补推**：启用同步前已存在的单据勾选“不推送金蝶”（`kingdee_skip_push`），自动推送、控制台 `Push Pending` 与定时重试都会跳过，控制台的待推计数也不再包含它们；确需推送某一张时，在单据“金蝶”页签取消勾选即可。ZONE0 于 2026-12-10 启用，启用前已有的销售订单全部按此处理（金蝶已由销售员手工录入同内容的单，重复推送会产生双份）。
 
