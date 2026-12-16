@@ -265,6 +265,7 @@ msgstr "适用工艺路线"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__product_ids
+#: model:ir.model.fields,field_description:mes_core.field_mes_route_node__product_ids
 msgid "Applicable Products"
 msgstr "适用产品"
 
@@ -651,6 +652,7 @@ msgstr "采集未同步单品"
 #: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__company_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__company_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__company_id
+#: model:ir.model.fields,field_description:mes_core.field_mes_route_node__company_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_team__company_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_test_record__company_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit__company_id
@@ -891,6 +893,7 @@ msgstr "默认班次"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__default_track_mode
+#: model:ir.model.fields,field_description:mes_core.field_mes_route_node__route_track_mode
 msgid "Default Tracking Mode"
 msgstr "默认追踪模式"
 
@@ -1188,6 +1191,7 @@ msgstr "已保存连线"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_esop__effective_date
+#: model:ir.model.fields,field_description:mes_core.field_mes_route_node__route_date_start
 msgid "Effective Date"
 msgstr "生效时间"
 
@@ -2208,6 +2212,7 @@ msgstr "工单专属副本"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__is_mo_override
+#: model:ir.model.fields,field_description:mes_core.field_mes_route_node__route_is_mo_override
 msgid "MO Specific Override"
 msgstr "工单专属工艺副本"
 
@@ -2268,6 +2273,7 @@ msgstr "人工批量报工"
 #: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__mo_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__mo_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__mo_id
+#: model:ir.model.fields,field_description:mes_core.field_mes_route_node__route_mo_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_test_record__mo_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit__mo_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_generate_units_wizard__mo_id
@@ -3759,11 +3765,13 @@ msgstr "工艺路线 %s 必须至少包含一个起始节点。"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__code
+#: model:ir.model.fields,field_description:mes_core.field_mes_route_node__route_code
 msgid "Route Code"
 msgstr "路线编码"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__name
+#: model:ir.model.fields,field_description:mes_core.field_mes_route_node__route_name
 msgid "Route Name"
 msgstr "路线名称"
 
@@ -4199,6 +4207,7 @@ msgstr "工位校验已拒绝此次扫描。"
 #: model:ir.model.fields,field_description:mes_core.field_mes_package__state
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__state
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__state
+#: model:ir.model.fields,field_description:mes_core.field_mes_route_node__route_state
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit__state
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__state
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_search
@@ -4663,6 +4672,7 @@ msgstr "在结构化步骤之外，同时挂上签核过的受控原件（PDF �
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_esop__version
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__version
+#: model:ir.model.fields,field_description:mes_core.field_mes_route_node__route_version
 msgid "Version"
 msgstr "版本"
 
@@ -6728,6 +6738,7 @@ msgstr "该工艺路线版本生效的第一天。ERP 在它持有的路线上�
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__date_end
+#: model:ir.model.fields,field_description:mes_core.field_mes_route_node__route_date_end
 msgid "Expiration Date"
 msgstr "失效日期"
 
@@ -7431,3 +7442,25 @@ msgstr "产品"
 #: code:addons/mes_core/models/mrp_lineside_issue_export.py:0
 msgid "Total"
 msgstr "合计"
+
+#. module: mes_core
+#: model:ir.actions.act_window,name:mes_core.action_mes_route_detail
+#: model:ir.ui.menu,name:mes_core.mes_core_menu_route_detail
+#: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_list
+msgid "MES Route Details"
+msgstr "MES 工艺路线明细"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_search
+msgid "Search MES Route Details"
+msgstr "搜索 MES 工艺路线明细"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_list
+msgid "Open the Route"
+msgstr "打开工艺路线"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_list
+msgid "No."
+msgstr "项次"

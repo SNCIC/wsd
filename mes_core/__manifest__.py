@@ -2,10 +2,10 @@
 
 {
     'name': 'MES Core',
-    'version': '19.0.1.2.4',
+    'version': '19.0.1.2.5',
     'category': 'Supply Chain/Manufacturing',
     'summary': 'Electronics MES Core: DAG Routing, SN/Panel Tracking, Testing, 3-Code Packing & Dual-Mode Reporting',
-    'depends': ['web', 'mrp', 'stock', 'hr', 'mail'],
+    'depends': ['web', 'mrp', 'stock', 'hr', 'mail', 'sn_wsd_list'],
     'data': [
         'security/mes_security.xml',
         'security/ir.model.access.csv',
@@ -20,6 +20,7 @@
         'views/product_views.xml',
         'views/mrp_production_views.xml',
         'views/mes_route_views.xml',
+        'views/mes_route_detail_views.xml',
         'views/mes_unit_views.xml',
         'views/mes_test_views.xml',
         'views/mes_package_views.xml',

@@ -635,6 +635,81 @@ class MesRouteNode(models.Model):
         ondelete='cascade',
         index=True,
     )
+
+    # Header information of the route carried on every node line, so the route
+    # detail list can browse every node flat, sort, search and group on the
+    # route columns, and hide the repeated header cells per route.
+    route_code = fields.Char(
+        string='Route Code',
+        related='route_id.code',
+        store=True,
+        index=True,
+        readonly=True,
+    )
+    route_name = fields.Char(
+        string='Route Name',
+        related='route_id.name',
+        store=True,
+        index=True,
+        readonly=True,
+    )
+    route_version = fields.Char(
+        string='Version',
+        related='route_id.version',
+        store=True,
+        readonly=True,
+    )
+    route_state = fields.Selection(
+        related='route_id.state',
+        store=True,
+        index=True,
+        readonly=True,
+    )
+    route_track_mode = fields.Selection(
+        string='Default Tracking Mode',
+        related='route_id.default_track_mode',
+        store=True,
+        readonly=True,
+    )
+    route_date_start = fields.Date(
+        string='Effective Date',
+        related='route_id.date_start',
+        store=True,
+        readonly=True,
+    )
+    route_date_end = fields.Date(
+        string='Expiration Date',
+        related='route_id.date_end',
+        store=True,
+        readonly=True,
+    )
+    product_ids = fields.Many2many(
+        related='route_id.product_ids',
+        string='Applicable Products',
+        readonly=True,
+    )
+    route_is_mo_override = fields.Boolean(
+        string='MO Specific Override',
+        related='route_id.is_mo_override',
+        store=True,
+        index=True,
+        readonly=True,
+    )
+    route_mo_id = fields.Many2one(
+        'mrp.production',
+        string='Manufacturing Order',
+        related='route_id.mo_id',
+        store=True,
+        readonly=True,
+    )
+    company_id = fields.Many2one(
+        'res.company',
+        string='Company',
+        related='route_id.company_id',
+        store=True,
+        index=True,
+        readonly=True,
+    )
     sequence = fields.Integer(string='Sequence', default=10, required=True)
     template_id = fields.Many2one(
         'mes.operation.template',
@@ -1031,6 +1106,16 @@ class MesRouteNode(models.Model):
                     reported=reported_good,
                     needed=needed_qty,
                 ))
+
+    def action_open_route(self):
+        """Open the route the node belongs to, for the route detail list."""
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'res_model': 'mes.route',
+            'res_id': self.route_id.id,
+            'view_mode': 'form',
+        }
 
 
 class MesRouteEdge(models.Model):
