@@ -107,8 +107,12 @@ class BomImportWizard(models.TransientModel):
         Bom = self.env['mrp.bom'].with_context(active_test=False)
 
         product_map = {}
+        company = self.env.company
         if used_codes:
-            for product in Product.search([('default_code', 'in', sorted(used_codes))]):
+            for product in Product.search([
+                    ('default_code', 'in', sorted(used_codes)),
+                    '|', ('company_id', '=', False),
+                    ('company_id', '=', company.id)]):
                 if product.default_code not in product_map:
                     product_map[product.default_code] = product.id
 
@@ -120,7 +124,9 @@ class BomImportWizard(models.TransientModel):
         ws_map = {}
         workshop_names = {c['workshop'] for c in candidates if c['workshop']}
         if workshop_names:
-            for workshop in Workshop.search([('name', 'in', sorted(workshop_names))]):
+            for workshop in Workshop.search([
+                    ('name', 'in', sorted(workshop_names)),
+                    ('company_id', '=', company.id)]):
                 ws_map.setdefault(workshop.name, workshop.id)
 
         bom_codes = []
@@ -132,7 +138,10 @@ class BomImportWizard(models.TransientModel):
 
         existing_codes = set()
         if bom_codes:
-            for bom in Bom.search([('code', 'in', bom_codes)]):
+            for bom in Bom.search([
+                    ('code', 'in', bom_codes),
+                    '|', ('company_id', '=', False),
+                    ('company_id', '=', company.id)]):
                 existing_codes.add(bom.code)
 
         missing_products = []
@@ -350,8 +359,12 @@ class BomImportWizard(models.TransientModel):
                       for ln in cand['lines'] if not ln['disabled']}
         all_codes |= line_codes
 
+        company = self.env.company
         product_map = {}
-        for product in Product.search([('default_code', 'in', sorted(all_codes))]):
+        for product in Product.search([
+                ('default_code', 'in', sorted(all_codes)),
+                '|', ('company_id', '=', False),
+                ('company_id', '=', company.id)]):
             product_map.setdefault(product.default_code, product)
 
         uom_map = {}
@@ -362,8 +375,9 @@ class BomImportWizard(models.TransientModel):
             uom_map.setdefault(uom.name, uom)
 
         ws_map = {}
-        for workshop in Workshop.search([('name', 'in',
-                                          sorted({c['workshop'] for c in candidates}))]):
+        for workshop in Workshop.search([
+                ('name', 'in', sorted({c['workshop'] for c in candidates})),
+                ('company_id', '=', company.id)]):
             ws_map.setdefault(workshop.name, workshop)
 
         # Deepest sub-assemblies first, then the top-level BOMs.
@@ -398,6 +412,7 @@ class BomImportWizard(models.TransientModel):
 
             Bom.create({
                 'code': cand['bom_code'],
+                'company_id': company.id,
                 'type': 'normal',
                 'product_tmpl_id': product_map[cand['code']].product_tmpl_id.id,
                 'product_qty': 1.0,
