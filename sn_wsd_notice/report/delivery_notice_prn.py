@@ -123,9 +123,10 @@ def _draw_band(notice, rows, is_last, page, page_count, translate):
                         translate('Total:'), font=sheet.body_font, fill=INK,
                         anchor='lm')
         sheet.draw.text(
-            (bounds[TOTAL_QUANTITY_COLUMN + 1] - mm(CELL_PADDING_MM), total_y),
+            ((bounds[TOTAL_QUANTITY_COLUMN]
+              + bounds[TOTAL_QUANTITY_COLUMN + 1]) // 2, total_y),
             notice._sn_get_prn_total(),
-            font=sheet.body_font, fill=INK, anchor='rm')
+            font=sheet.body_font, fill=INK, anchor='mm')
 
     # Physical issue seal of the company, stamped over the lower right corner of
     # every band of the notice.

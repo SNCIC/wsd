@@ -163,9 +163,10 @@ def _draw_band(picking, rows, is_last, page, page_count, translate):
                         translate('Total:'), font=sheet.body_font, fill=INK,
                         anchor='lm')
         sheet.draw.text(
-            (bounds[TOTAL_QUANTITY_COLUMN + 1] - mm(CELL_PADDING_MM), total_y),
+            ((bounds[TOTAL_QUANTITY_COLUMN]
+              + bounds[TOTAL_QUANTITY_COLUMN + 1]) // 2, total_y),
             picking._sn_get_sales_delivery_prn_total(),
-            font=sheet.body_font, fill=INK, anchor='rm')
+            font=sheet.body_font, fill=INK, anchor='mm')
 
     # The physical issue seal of every band: the goods leave the warehouse with
     # every sheet of the delivery, so the seal is stamped on each of them, over

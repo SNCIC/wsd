@@ -302,12 +302,10 @@ def _draw_band(order, rows, is_last, page, page_count):
               font=small, fill=INK, anchor='ra')
 
     meta_y = _mm(META_MM)
-    customer = _clean(order.partner_id.ref)
-    customer_name = _clean(order.partner_id.name)
-    if customer and customer_name:
-        customer = '%s %s' % (customer, customer_name)
-    else:
-        customer = customer or customer_name
+    # The customer line carries the customer code of the paper form: the name
+    # is printed only when the customer has no code.
+    customer = (_clean(order.partner_id.ref)
+                or _clean(order.partner_id.name))
     draw.text((left, meta_y),
               '%s%s' % (translate('Customer:'), customer),
               font=body, fill=INK, anchor='la')

@@ -20,6 +20,13 @@
                               box-shadow: 0 1px 4px rgba(0, 0, 0, .2);
                               page-break-after: always; }
                 .o_sn_sheet img { display: block; width: 100%; height: auto; }
+                @media print {
+                    @page { margin: 0; }
+                    html, body { margin: 0; padding: 0; background: #fff; }
+                    .o_sn_bar { display: none; }
+                    .o_sn_sheet { margin: 0; border: 0; box-shadow: none;
+                                  width: 200mm; }
+                }
             </style>
             <t t-foreach="docs" t-as="o">
                 <t t-set="preview" t-value="o._sn_get_order_sheet_preview()"/>
@@ -186,9 +193,7 @@
                     <table class="meta">
                         <tr>
                             <td style="width: 42%;">Customer:
-                                <span t-out="o.partner_id.ref or ''"/>
-                                <t t-if="o.partner_id.ref"> </t>
-                                <span t-out="o.partner_id.name or ''"/>
+                                <span t-out="o.partner_id.ref or o.partner_id.name or ''"/>
                             </td>
                             <td style="width: 28%;">Business Date:
                                 <span t-field="o.date_order"
