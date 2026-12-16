@@ -5143,6 +5143,48 @@ msgid "Converted from the sales orders: %(number)s."
 msgstr "已由销售订单下推生成：%(number)s。"
 
 #. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/sn_delivery_notice.py:0
+msgid "%(document)s cannot be pushed to Kingdee: these lines have no Kingdee sales order entry: %(lines)s."
+msgstr "%(document)s 无法推送到金蝶：以下明细行没有金蝶销售订单分录：%(lines)s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/sn_delivery_notice.py:0
+msgid "Kingdee returned no delivery notice %s to check."
+msgstr "金蝶未返回单号为 %s 的发货通知单可供核对。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/sn_delivery_notice.py:0
+msgid "%(document)s: Kingdee returned several lines for entry %(entry)s."
+msgstr "%(document)s：金蝶针对分录 %(entry)s 返回了多条明细。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/sn_delivery_notice.py:0
+msgid "%(document)s cannot be pushed to Kingdee: the Kingdee sales order has no open quantity for %(lines)s."
+msgstr "%(document)s 无法推送到金蝶：金蝶销售订单对以下物料已无可通知数量：%(lines)s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/sn_delivery_notice.py:0
+msgid "%(document)s cannot be pushed to Kingdee: the Kingdee sales order has less open quantity than the notice asks (%(lines)s)."
+msgstr "%(document)s 无法推送到金蝶：金蝶销售订单剩余可通知数量小于通知单数量（%(lines)s）。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/sn_delivery_notice.py:0
+msgid "%(document)s: the Kingdee delivery notice %(number)s does not match the notice (%(details)s)."
+msgstr "%(document)s：金蝶发货通知单 %(number)s 与通知单不一致（%(details)s）。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/sn_delivery_notice.py:0
+msgid "Kingdee returned no delivery notice %s after saving it."
+msgstr "金蝶保存后未返回单号为 %s 的发货通知单。"
+
+#. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sale_order_line__kingdee_entry_id
 msgid "Kingdee Entry Id"
 msgstr "金蝶分录内码"

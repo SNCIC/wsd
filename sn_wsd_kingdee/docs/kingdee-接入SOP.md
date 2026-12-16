@@ -393,7 +393,7 @@ Odoo 的取消随事务回滚 —— 宁可取消不了，也不要一边取消�
 | 销售出库单 | `stock.picking`（出库） | `SAL_OUTSTOCK` | 仓库校验通知单、出库单 done 时 | 行 `FRealQty` 实发、`FLot` 批号、`FStockStatusID` 库存状态、`FOwnerTypeID/FOwnerID` 货主；`FSoorDerno`=订单号，`FSrcBillNo`=该出库行所属通知单的金蝶号、`FSrcType=SAL_DELIVERYNOTICE` |
 
 - **必须下推，不能独立 Save**：金蝶的订单“已通知数量/发货通知单”读的是转换生成的关联表（`T_SAL_DELIVERYNOTICEENTRY_LK`）。独立 `Save` 的通知单即使带 `FSOEntryId` 也不建关联，订单看不到通知单（2026-12-12 实测 DN/00015：`SOEntryId` 已写、`DeliQty` 仍为 0；改为下推后 `DeliQty` 立即变为 1/150/6）。
-- 下推按订单行与**订购数量**生成；Odoo 通知单若只选部分行或部分数量，金蝶会带上整单，需要时在金蝶里调整。本账套现有手工通知单也是整单下推。
+- 金蝶下推按订单行与**订购数量**生成且忽略 `EntryIds`，会把订单整单未通知明细带到通知单；推送在审核前按 Odoo 通知单对齐：保存保留分录（`FEntity`）并传 `IsDeleteEntry="True"` 删除通知单未包含的多余分录，只对已有分录传 `FEntryID + FQty` 调减为通知单数量（保留金蝶价格）；金蝶订单剩余可通知数量不足时拒绝推送，回读时再校验分录集合、物料与数量一致。Odoo 若只选部分行或部分数量，不再需要在金蝶里手工调整。
 - 通知单的销售员取客户 `kingdee_salesman_number`（**BD_Saler**），销售部门取客户 `kingdee_sales_dept_number`（回退账套 `default_sales_dept_number`）：两者都是账套必录。
 - 出库单的源单号来自**出库行所属的通知单**（`sn.delivery.notice.line.move_id` → `notice.kingdee_number`），不再由出库单自己生成通知单。
 - 仓库按**出库行库位链**解析 `kingdee_number`；未维护编码时省略，由金蝶按物料默认仓库，正式使用前应把 Odoo 发货库位与 `BD_STOCK` 对齐（如 `板表成品仓一仓` → `05.02`）。

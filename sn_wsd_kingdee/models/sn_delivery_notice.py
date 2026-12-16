@@ -198,74 +198,217 @@ class SnDeliveryNotice(models.Model):
         self._kingdee_bill_check_ready()
         client = self.env[CLIENT_MODEL].with_company(
             self.company_id or self.env.company)
-        number = (self.kingdee_number or "").strip() or self._kingdee_convert(client)
-        limited = []
-        if self.kingdee_sync_state != "audited":
-            limited = self._kingdee_apply_notice_quantities(client, number)
-        for api_name, target in (("Submit", "submitted"), ("Audit", "audited")):
-            try:
-                client.bill_action(
-                    api_name, map_row.form_id, numbers=[number], res_record=self)
-            except UserError as err:
-                if not self._kingdee_is_benign_action_error(err):
-                    self.write({"kingdee_sync_message": str(err)})
-                    raise
-            self.write({
-                "kingdee_sync_state": target,
-                "kingdee_sync_message": _("Submitted to Kingdee.")
-                if target == "submitted" else _("Pushed to Kingdee and audited."),
-            })
-        self._kingdee_verify_readback(client, map_row, number)
-        if limited:
-            text = ", ".join(
-                "%(product)s: %(asked)s of %(available)s" % {
-                    "product": product, "asked": asked, "available": available}
-                for product, asked, available in limited)
-            self.write({"kingdee_sync_message": "%s %s" % (
-                self.kingdee_sync_message or "",
-                _("The Kingdee order had less left than the notice asked: %s.") % text)})
+        number = (self.kingdee_number or "").strip()
+        converted = not number
+        try:
+            if converted:
+                number = self._kingdee_convert(client)
+            if self.kingdee_sync_state != "audited":
+                self._kingdee_apply_notice_quantities(client, number)
+            for api_name, target in (("Submit", "submitted"), ("Audit", "audited")):
+                try:
+                    client.bill_action(
+                        api_name, map_row.form_id, numbers=[number], res_record=self)
+                except UserError as err:
+                    if not self._kingdee_is_benign_action_error(err):
+                        self.write({"kingdee_sync_message": str(err)})
+                        raise
+                self.write({
+                    "kingdee_sync_state": target,
+                    "kingdee_sync_message": _("Submitted to Kingdee.")
+                    if target == "submitted" else _("Pushed to Kingdee and audited."),
+                })
+            self._kingdee_verify_readback(client, map_row, number)
+        except Exception as err:
+            if converted and number:
+                # The caller rolls the savepoint back on error; carry the
+                # number Kingdee already created so the failure keeps it and
+                # the retry reconciles that notice instead of converting the
+                # orders into a second one.
+                err.kingdee_notice_number = number
+            raise
         return True
 
-    def _kingdee_apply_notice_quantities(self, client, number):
-        """Reduce the converted lines to the quantities the notice ships.
+    def _kingdee_notice_target_lines(self):
+        """Map Kingdee sales order entry id -> notice line quantity and material."""
+        self.ensure_one()
+        targets = {}
+        missing = []
+        for line in self.line_ids:
+            if not line.quantity or line.move_id.state == "cancel":
+                continue
+            sale_line = line.sale_line_id
+            entry_id = sale_line.kingdee_entry_id if sale_line else 0
+            if not entry_id:
+                missing.append(line.product_id.display_name or line.display_name)
+                continue
+            target = targets.setdefault(entry_id, {
+                "quantity": 0.0,
+                "product": line.product_id.display_name or str(entry_id),
+                "materials": set(),
+            })
+            target["quantity"] += line.quantity
+            number = (self._kd_product_number(line.product_id) or "").strip()
+            if number:
+                target["materials"].add(number)
+        if missing:
+            raise UserError(_(
+                "%(document)s cannot be pushed to Kingdee: these lines have no "
+                "Kingdee sales order entry: %(lines)s.",
+            ) % {
+                "document": self.display_name,
+                "lines": ", ".join(sorted(set(missing))),
+            })
+        return targets
 
-        The conversion brings the quantity still open on the order; a notice
-        that ships less reduces its line here. Only ``FQty`` is sent with the
-        entry id: the account keeps the price and recomputes the amounts, while
-        sending the base quantities as well would clear the price. A notice that
-        asks more than the order has left keeps the account quantity and reports
-        the lines, instead of over-notifying the order.
+    @staticmethod
+    def _kingdee_readback_entries(data):
+        entries = data.get("SAL_DELIVERYNOTICEENTRY") or data.get("FEntity") or []
+        if not isinstance(entries, list):
+            return []
+        return [entry for entry in entries if isinstance(entry, dict)]
+
+    def _kingdee_check_notice_matches(self, entries, targets, number):
+        """Refuse a converted notice whose lines or quantities differ."""
+        self.ensure_one()
+        details = []
+        seen = set()
+        for entry in entries:
+            source = entry.get("SOEntryId")
+            target = targets.get(source)
+            material = entry.get("MaterialID") or {}
+            material_number = (
+                material.get("Number") if isinstance(material, dict) else "")
+            material_number = (material_number or "").strip()
+            quantity = entry.get("Qty") or 0.0
+            if target is None:
+                details.append("%s x %s" % (
+                    material_number or source or "?", quantity))
+                continue
+            if source in seen:
+                details.append("%s x %s (duplicate)" % (
+                    material_number or source, quantity))
+                continue
+            seen.add(source)
+            if abs(quantity - target["quantity"]) > 0.000001:
+                details.append("%s: %s != %s" % (
+                    target["product"], quantity, target["quantity"]))
+            if target["materials"] and material_number not in target["materials"]:
+                details.append("%s: %s not in %s" % (
+                    target["product"], material_number or "?",
+                    ", ".join(sorted(target["materials"]))))
+        for source, target in targets.items():
+            if source not in seen:
+                details.append("%s x %s" % (
+                    target["product"], target["quantity"]))
+        if details:
+            raise UserError(_(
+                "%(document)s: the Kingdee delivery notice %(number)s does not "
+                "match the notice (%(details)s).",
+            ) % {
+                "document": self.display_name,
+                "number": number,
+                "details": "; ".join(details),
+            })
+
+    def _kingdee_apply_notice_quantities(self, client, number):
+        """Make the converted notice carry exactly the lines of this notice.
+
+        Kingdee Push converts every open line of the sales orders involved and
+        ignores ``EntryIds``, so a notice that carries only part of the orders
+        receives extra entries. The entries the notice does not carry are
+        removed by saving only its own entries with ``IsDeleteEntry=True``; the
+        lines it ships keep the account price because only ``FEntryID`` and
+        ``FQty`` are sent. A notice that asks more than the sales order has open
+        is refused here instead of leaving a different quantity in the account.
         """
         self.ensure_one()
+        targets = self._kingdee_notice_target_lines()
+        if not targets:
+            raise UserError(_("%s has no quantity to push.") % self.display_name)
         data = client.get_response_data(
             client.view("SAL_DELIVERYNOTICE", number=number, res_record=self))
-        entries = data.get("SAL_DELIVERYNOTICEENTRY") or []
-        updates = []
-        limited = []
+        if not data.get("Id"):
+            raise UserError(_(
+                "Kingdee returned no delivery notice %s to check.",
+            ) % number)
+        entries = self._kingdee_readback_entries(data)
+        by_source = {}
         for entry in entries:
             source = entry.get("SOEntryId")
             if not source:
                 continue
-            line = self.line_ids.filtered(
-                lambda notice_line: notice_line.sale_line_id
-                and notice_line.sale_line_id.kingdee_entry_id == source)[:1]
-            if not line:
-                continue
-            available = entry.get("Qty") or 0.0
-            if abs(available - line.quantity) < 0.000001:
-                continue
-            if line.quantity < available:
-                updates.append({"FEntryID": entry.get("Id"), "FQty": line.quantity})
-            else:
-                limited.append(
-                    (line.product_id.display_name, line.quantity, available))
-        if updates and data.get("Id"):
+            if source in by_source:
+                raise UserError(_(
+                    "%(document)s: Kingdee returned several lines for entry "
+                    "%(entry)s.",
+                ) % {"document": self.display_name, "entry": source})
+            by_source[source] = entry
+        missing = [
+            target for source, target in targets.items() if source not in by_source]
+        if missing:
+            raise UserError(_(
+                "%(document)s cannot be pushed to Kingdee: the Kingdee sales order "
+                "has no open quantity for %(lines)s.",
+            ) % {
+                "document": self.display_name,
+                "lines": ", ".join(sorted(
+                    "%s x %s" % (target["product"], target["quantity"])
+                    for target in missing)),
+            })
+        over = []
+        for source, target in targets.items():
+            available = by_source[source].get("Qty") or 0.0
+            if target["quantity"] > available + 0.000001:
+                over.append("%s: %s > %s" % (
+                    target["product"], target["quantity"], available))
+        if over:
+            raise UserError(_(
+                "%(document)s cannot be pushed to Kingdee: the Kingdee sales order "
+                "has less open quantity than the notice asks (%(lines)s).",
+            ) % {
+                "document": self.display_name,
+                "lines": "; ".join(sorted(over)),
+            })
+        save_entries = [
+            {
+                "FEntryID": entry.get("Id"),
+                "FQty": targets[source]["quantity"],
+            }
+            for source, entry in by_source.items()
+            if source in targets
+        ]
+        needs_save = (
+            len(entries) != len(targets)
+            or any(
+                abs((by_source[source].get("Qty") or 0.0)
+                    - targets[source]["quantity"]) > 0.000001
+                for source in targets)
+        )
+        if needs_save:
             client.save(
                 "SAL_DELIVERYNOTICE",
-                {"FID": data.get("Id"), "FEntity": updates},
-                res_record=self, IsDeleteEntry="False",
+                {"FID": data.get("Id"), "FEntity": save_entries},
+                res_record=self, IsDeleteEntry="True",
             )
-        return limited
+            data = client.get_response_data(
+                client.view("SAL_DELIVERYNOTICE", number=number, res_record=self))
+            if not data.get("Id"):
+                raise UserError(_(
+                    "Kingdee returned no delivery notice %s after saving it.",
+                ) % number)
+            entries = self._kingdee_readback_entries(data)
+        self._kingdee_check_notice_matches(entries, targets, number)
+        return True
+
+    def _kingdee_bill_entry_count(self):
+        """Lines the notice is sent with, one per Kingdee sales order entry."""
+        self.ensure_one()
+        return len(self._kingdee_notice_target_lines())
+
+    def _kingdee_readback_entry_count(self, data):
+        """Lines the account holds on the notice."""
+        return len(self._kingdee_readback_entries(data))
 
     # ------------------------------------------------------------------
     # Values of the document

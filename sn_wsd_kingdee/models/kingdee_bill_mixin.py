@@ -659,6 +659,9 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
                 try:
                     with self.env.cr.savepoint():
                         record._kingdee_mark_push_failed(message)
+                        number = getattr(err, "kingdee_notice_number", False)
+                        if number:
+                            record.write({"kingdee_number": number})
                 except Exception:  # noqa: BLE001
                     _logger.exception("Unable to flag the Kingdee error on %s",
                                       record.display_name)
