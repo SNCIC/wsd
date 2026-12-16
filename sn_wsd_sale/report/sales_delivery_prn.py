@@ -170,7 +170,7 @@ def _draw_band(picking, rows, is_last, page, page_count, translate):
     # The physical issue seal of every band: the goods leave the warehouse with
     # every sheet of the delivery, so the seal is stamped on each of them, over
     # the lower right of the form. The preview pastes its own colour seal.
-    sheet.logo(STAMP_LEFT_MM, STAMP_TOP_MM, stamp(),
+    sheet.mark(STAMP_LEFT_MM, STAMP_TOP_MM, stamp(),
                STAMP_WIDTH_MM, STAMP_HEIGHT_MM)
 
     # The four names of the paper form: the maker, the keeper who picked the

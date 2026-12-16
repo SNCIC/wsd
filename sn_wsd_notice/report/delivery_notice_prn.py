@@ -129,7 +129,7 @@ def _draw_band(notice, rows, is_last, page, page_count, translate):
 
     # Physical issue seal of the company, stamped over the lower right corner of
     # every band of the notice.
-    sheet.logo(STAMP_LEFT_MM, STAMP_TOP_MM, stamp(),
+    sheet.mark(STAMP_LEFT_MM, STAMP_TOP_MM, stamp(),
                STAMP_WIDTH_MM, STAMP_HEIGHT_MM)
 
     # The four names of the paper form: the maker, the keeper who picked the
