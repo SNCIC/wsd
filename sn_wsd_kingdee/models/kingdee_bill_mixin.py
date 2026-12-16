@@ -555,6 +555,12 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         account = self._kd_account()
         payload = dict(self._kingdee_bill_parts(kind, map_row, account) or {})
         self._kd_put(payload, "FBillNo", self._kingdee_number())
+        # Updating a document the account already holds requires its internal id:
+        # Save with the number alone refuses a second bill ("编码唯一"). The id is
+        # stored by the read-back of the push that created the document.
+        master_id = (getattr(self, "kingdee_master_id", "") or "").strip()
+        if master_id.isdigit():
+            payload["FID"] = int(master_id)
         note_field = (map_row.note_field or "").strip()
         if note_field and not payload.get(note_field) and self._kingdee_note_trace():
             # The adapter may write a business note (the summary of a sales
