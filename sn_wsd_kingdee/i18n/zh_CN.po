@@ -5507,3 +5507,88 @@ msgstr "请先同步关联的金蝶生产订单。"
 #: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
 msgid "The unit price of line %(line)s differs from what was sent: sent %(sent)s + tax = %(sent_tax)s, Kingdee holds %(read)s + tax = %(read_tax)s."
 msgstr "第 %(line)s 行单价与发送值不一致：发送 %(sent)s + 税 = %(sent_tax)s，金蝶持有 %(read)s + 税 = %(read_tax)s。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_supplierinfo__sn_approved
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_product_supplierinfo_tree_specification
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_product_supplierinfo_form_approval
+msgid "Approved"
+msgstr "已审核"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_product_supplierinfo_tree_specification
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_product_supplierinfo_form_approval
+msgid "Approve"
+msgstr "审核"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_supplierinfo__sn_approved_by
+msgid "Approved By"
+msgstr "审核人"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_supplierinfo__sn_approved_at
+msgid "Approved At"
+msgstr "审核时间"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__sn_all_entries_approved
+msgid "Entries Approved"
+msgstr "明细已审核"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_supplierinfo__sn_approved
+msgid "Whether the price list entry is approved to be synchronized with Kingdee. New or changed entries wait for a Purchase Manager to approve them; entries read from the account are approved."
+msgstr "该价目表明细是否已审核可同步到金蝶。新增或修改的明细需等待采购经理审核；从账套读入的明细为已审核。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_supplierinfo__sn_approved_by
+msgid "Purchase Manager who approved the vendor price for Kingdee."
+msgstr "审核该供应商价格可同步到金蝶的采购经理。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_supplierinfo__sn_approved_at
+msgid "When the vendor price was approved for Kingdee."
+msgstr "该供应商价格的审核时间。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__sn_all_entries_approved
+msgid "Whether every entry of the list is approved for Kingdee."
+msgstr "价目表的所有明细是否均已审核可同步到金蝶。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/product_supplierinfo.py:0
+msgid "Only a Purchase Manager can approve vendor prices."
+msgstr "只有采购经理可以审核供应商价格。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
+msgid "Only a Purchase Manager can approve purchase price lists."
+msgstr "只有采购经理可以审核采购价目表。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/product_supplierinfo.py:0
+msgid "Vendor is required before approving a vendor price."
+msgstr "审核供应商价格前必须先选择供应商。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
+msgid "%s has no entry waiting for approval."
+msgstr "%s 没有待审核的明细。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
+msgid "%(list)s cannot be pushed, these entries are waiting for approval: %(lines)s."
+msgstr "%(list)s 无法推送，以下明细尚未审核：%(lines)s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
+msgid "The entries were approved. The Kingdee integration is not configured, so nothing was pushed."
+msgstr "明细已审核。金蝶集成尚未配置，因此未推送。"
