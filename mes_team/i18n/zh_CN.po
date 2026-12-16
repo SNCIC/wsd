@@ -161,3 +161,8 @@ msgstr "权重合计 (%)"
 #. module: mes_team
 msgid "Weight (%)"
 msgstr "权重 (%)"
+
+#. module: mes_team
+#: model:ir.model.fields,help:mes_team.field_mes_team__total_weight
+msgid "Sum of the weights of the active members. The team is the template for work report lines, so a valid team always totals 100.000%."
+msgstr "生效成员权重之和。班组是报工行的模板，因此有效班组的权重合计始终为 100.000%。"
