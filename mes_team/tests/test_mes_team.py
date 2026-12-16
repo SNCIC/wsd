@@ -283,7 +283,7 @@ class TestMesWorkReportWeightSplit(TransactionCase):
 
     def test_01_team_template_copied_onto_lines(self):
         """Loading the team copies weight AND weight_fixed, and defaults the
-        unit price from the node (0.0 for rework)."""
+        unit price from the node (rework reports pay the same node price)."""
         rep = self._draft_report(qty_good=10.0)
         self.assertEqual(len(rep.line_ids), 2)
         line_a = self._line(rep, self.emp_a)
@@ -366,17 +366,20 @@ class TestMesWorkReportWeightSplit(TransactionCase):
         for line in rep.line_ids:
             self.assertAlmostEqual(line.piece_amount, 5.0 * 0.25, places=2)
 
-    def test_06_rework_report_defaults_zero_unit_price(self):
-        """Rework reports carry no piece-rate: unit price defaults to 0.0 so
-        the amounts are zero."""
+    def test_06_rework_report_defaults_node_unit_price(self):
+        """Rework reports pay the normal node price with a factor of 1.0
+        (same piece-rate rules as a normal report)."""
         normal = self._draft_report(qty_good=8.0)
         normal.write({'qty_ng': 2.0})
         normal.action_confirm()
         rework = self._draft_report(qty_good=2.0, report_type='rework')
         rework.action_confirm()
+        self.assertTrue(rework.line_ids)
         for line in rework.line_ids:
-            self.assertAlmostEqual(line.piece_unit_price, 0.0, places=4)
-            self.assertAlmostEqual(line.piece_amount, 0.0, places=4)
+            self.assertAlmostEqual(line.piece_unit_price, 0.25, places=4)
+            self.assertAlmostEqual(line.piece_rate_factor, 1.0, places=4)
+            line.piece_qty = 1.0
+            self.assertAlmostEqual(line.piece_amount, 1.0 * 0.25, places=4)
 
 
 @tagged('post_install', '-at_install')
@@ -672,17 +675,19 @@ class TestMesWorkReportPieceAmount(TransactionCase):
         self.assertAlmostEqual(line.piece_qty, 8.0, places=4)
         self.assertAlmostEqual(line.piece_amount, 8.0 * 1.25 * 1.125, places=4)
 
-    def test_03_rework_factor_zero_amount(self):
+    def test_03_rework_pays_node_price_full_factor(self):
         # A normal report with 2 NG builds the pending NG pool (2) first
         normal = self._create_report(report_type='normal', qty_good=4.0)
         normal.write({'qty_ng': 2.0})
         normal.action_confirm()
-        # Rework report recovering the 2 NG: unit price 0.0 (and legacy factor
-        # 0.0) -> piece amounts are zero
+        # Rework report recovering the 2 NG: normal node unit price and a
+        # factor of 1.0 -> each recovered piece is paid like a normal piece
         rework = self._create_report(report_type='rework', qty_good=2.0)
         rework.action_confirm()
         self.assertTrue(rework.line_ids)
         for line in rework.line_ids:
-            self.assertAlmostEqual(line.piece_rate_factor, 0.0, places=4)
-            self.assertAlmostEqual(line.piece_unit_price, 0.0, places=4)
-            self.assertAlmostEqual(line.piece_amount, 0.0, places=4)
+            self.assertAlmostEqual(line.piece_rate_factor, 1.0, places=4)
+            self.assertAlmostEqual(line.piece_unit_price, 0.5, places=4)
+            line.piece_qty = 1.0
+            # amount = operator qty x unit price x factor = 1 x 0.5 x 1.0
+            self.assertAlmostEqual(line.piece_amount, 1.0 * 0.5, places=4)

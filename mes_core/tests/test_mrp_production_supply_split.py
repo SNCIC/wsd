@@ -185,7 +185,13 @@ class TestMrpProductionSupplySplit(TransactionCase):
 
     def test_one_step_mo_has_no_split(self):
         """One-step compatibility: no supply chain, no split, sets stay 0."""
-        self.warehouse.manufacture_steps = 'mrp_one_step'
+        # Going back to one step archives the Pre-Production locations, which
+        # stock refuses while they hold stock. The shared database may carry
+        # committed lineside stock (manual testing): skip stock's own guard
+        # flag, the test transaction rolls everything back anyway.
+        self.warehouse.with_context(do_not_check_quant=True).write({
+            'manufacture_steps': 'mrp_one_step',
+        })
         mo, component = self._make_mo(lineside_qty=8.0)
         mo.action_confirm()
         result = mo.action_pick_components()

@@ -25,6 +25,7 @@
         'views/mes_package_views.xml',
         'views/mes_work_report_views.xml',
         'views/mes_repair_views.xml',
+        'views/mes_rework_release_wizard_views.xml',
         'views/mes_menus.xml',
         'wizard/mes_node_rate_change_wizard_views.xml',
         'views/mes_node_rate_views.xml',

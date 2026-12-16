@@ -334,7 +334,11 @@ class TestMesBatchWorkReport(TransactionCase):
         self.assertEqual(self._store_pickings(), before)
 
         mo2 = self._create_mo(self.product, self.bom, self.route, 5.0)
-        aggregated = self.env['mes.work.report'].create({
+        # the aggregation flag is reserved to the aggregation paths: only the
+        # mes_from_pass_log_aggregation context may set it
+        aggregated = self.env['mes.work.report'].with_context(
+            mes_from_pass_log_aggregation=True,
+        ).create({
             'mo_id': mo2.id,
             'node_id': self.node.id,
             'workcenter_id': self.wc.id,
@@ -913,3 +917,50 @@ class TestMesBatchWorkReport(TransactionCase):
             ('mo_id', '=', mo.id), ('node_id', '=', batch_node.id),
         ])
         self.assertAlmostEqual(batch_report.qty_good, 3.0)
+
+    def test_21_rework_wizard_pays_node_price_full_factor(self):
+        """A rework report submitted through the batch wizard pays the normal
+        node price with a factor of 1.0: the employee rows carry the node rate
+        price and the report line amount is operator qty x price x 1.0."""
+        team = self._employee_team()
+        mo = self._create_mo(self.product, self.bom, self.route, 10.0)
+        # NG pool the hand-typed rework quantities are bound by
+        self.env['mes.work.report'].create({
+            'mo_id': mo.id,
+            'node_id': self.node.id,
+            'workcenter_id': self.wc.id,
+            'qty_good': 8.0,
+            'qty_ng': 2.0,
+        }).action_confirm()
+
+        wizard = self.env['mes.batch.work.report.wizard'].create({
+            'mo_ids': [Command.set(mo.ids)],
+            'team_id': team.id,
+            'report_type': 'rework',
+        })
+        wizard._onchange_mo_ids()
+        line = wizard.line_ids[0]
+        self.assertAlmostEqual(line.qty_good, 2.0)
+        self.assertEqual(len(wizard.employee_line_ids), 2)
+        for row in wizard.employee_line_ids:
+            self.assertAlmostEqual(row.piece_unit_price, self.node.piece_unit_price)
+            self.assertAlmostEqual(row.piece_rate_factor, 1.0)
+
+        wizard.action_submit()
+
+        rework = self.env['mes.work.report'].search([
+            ('mo_id', '=', mo.id), ('report_type', '=', 'rework'),
+        ])
+        self.assertEqual(len(rework), 1)
+        self.assertEqual(rework.state, 'confirmed')
+        self.assertEqual(len(rework.line_ids), 2)
+        for rep_line in rework.line_ids:
+            self.assertAlmostEqual(rep_line.piece_unit_price, self.node.piece_unit_price)
+            self.assertAlmostEqual(rep_line.piece_rate_factor, 1.0, places=4)
+            self.assertAlmostEqual(rep_line.piece_qty, 2.0)
+            # amount = operator qty x normal node price x 1.0
+            self.assertAlmostEqual(
+                rep_line.piece_amount,
+                round(2.0 * self.node.piece_unit_price * 1.0, 2),
+                places=2,
+            )

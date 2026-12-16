@@ -695,7 +695,9 @@ class MesBatchWorkReportWizard(models.TransientModel):
                         line.qty_ng,
                         line.qty_scrap,
                     )
-                report = self.env['mes.work.report'].create({
+                report = self.env['mes.work.report'].with_context(
+                    mes_from_pass_log_aggregation=True,
+                ).create({
                     'mo_id': line.mo_id.id,
                     'node_id': line.node_id.id,
                     'workcenter_id': line.workcenter_id.id,
@@ -708,6 +710,9 @@ class MesBatchWorkReportWizard(models.TransientModel):
                     'qty_good': line.qty_good,
                     'qty_ng': line.qty_ng,
                     'qty_scrap': line.qty_scrap,
+                    # on a pass node the entered quantities are FIFO-matched
+                    # against real unreported pass logs below, so the report
+                    # counts as aggregated from them
                     'is_aggregated_from_pass': is_pass_node,
                 })
                 if logs_to_consume:
@@ -718,7 +723,6 @@ class MesBatchWorkReportWizard(models.TransientModel):
                 rows = self.employee_line_ids.filtered(lambda row: row.line_id == line)
                 if rows:
                     rate = report._piece_rate()
-                    rework = report.report_type == 'rework'
                     self.env['mes.work.report.line'].create([{
                         'report_id': report.id,
                         'employee_id': row.employee_id.id,
@@ -727,8 +731,8 @@ class MesBatchWorkReportWizard(models.TransientModel):
                         'weight': row.weight,
                         'weight_fixed': row.weight_fixed,
                         'work_hours': row.work_hours,
-                        'piece_rate_factor': 0.0 if rework else row.piece_rate_factor,
-                        'piece_unit_price': 0.0 if rework else row.piece_unit_price,
+                        'piece_rate_factor': row.piece_rate_factor,
+                        'piece_unit_price': row.piece_unit_price,
                         'node_rate_id': rate.id if rate else False,
                     } for row in rows])
                 reports |= report
@@ -892,18 +896,15 @@ class MesBatchWorkReportLine(models.TransientModel):
 
         Shared by the team rebuild and by the defaults of a row added by hand,
         so both carry the same pay: the node rate in force on the report date,
-        or the node price when no rate covers it, and a zero factor on a
-        rework report.
+        or the node price when no rate covers it, and a factor of 1.0 (rework
+        reports pay the normal node price).
         """
         wizard = self.wizard_id._origin if self.wizard_id else self.wizard_id
         today = fields.Date.context_today(self, wizard.start_time if wizard else False)
-        rework = wizard.report_type == 'rework' if wizard else False
         rate = (
             self.env['mes.node.rate'].sudo()._rate_for(self.node_id, today)
             if self.node_id else self.env['mes.node.rate']
         )
-        if rework:
-            return rate, 0.0, 0.0
         price = rate.price if rate else (self.node_id.piece_unit_price or 0.0)
         return rate, price, 1.0
 

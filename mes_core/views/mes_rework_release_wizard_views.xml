@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_rework_release_wizard_view_form" model="ir.ui.view">
+        <field name="name">mes.rework.release.wizard.form</field>
+        <field name="model">mes.rework.release.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Rework Release">
+                <field name="state" invisible="1"/>
+                <div class="alert alert-info" role="alert">
+                    Circle the units of an order that passed the defect trigger station and send the whole batch back to an upstream return node to re-run the affected stations. A batch repair order is created as the voucher.
+                </div>
+                <group invisible="state != 'choose'">
+                    <group>
+                        <field name="mo_id" options="{'no_create': True}"
+                               domain="[('state', 'not in', ('done', 'cancel')), ('mes_route_id', '!=', False)]"/>
+                        <field name="route_id" invisible="1"/>
+                        <field name="trigger_node_id" options="{'no_create': True}"/>
+                        <field name="return_node_id" options="{'no_create': True}"/>
+                    </group>
+                    <group>
+                        <field name="defect_code_id" options="{'no_create': True}"/>
+                        <field name="root_cause"/>
+                        <field name="pass_from"/>
+                        <field name="pass_to"/>
+                    </group>
+                </group>
+                <group invisible="state != 'confirm'">
+                    <group>
+                        <field name="line_count" readonly="1"/>
+                    </group>
+                    <field name="line_ids" nolabel="1" readonly="1" colspan="2">
+                        <list create="0" edit="0" delete="0">
+                            <field name="sn"/>
+                            <field name="current_node_id"/>
+                            <field name="state" widget="badge"
+                                   decoration-info="state == 'in_progress'"
+                                   decoration-success="state == 'done'"/>
+                            <field name="trigger_pass_time"/>
+                        </list>
+                    </field>
+                </group>
+                <footer>
+                    <button name="action_preview" type="object" string="Preview Circled Units"
+                            class="btn-primary" invisible="state != 'choose'"/>
+                    <button name="action_release" type="object" string="Release to Rework"
+                            class="btn-primary" invisible="state != 'confirm'"
+                            confirm="Send the circled units back to the return node?"/>
+                    <button name="action_back" type="object" string="Back"
+                            class="btn-secondary" invisible="state != 'confirm'"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_mes_rework_release_wizard" model="ir.actions.act_window">
+        <field name="name">Rework Release</field>
+        <field name="res_model">mes.rework.release.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

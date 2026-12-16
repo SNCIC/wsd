@@ -194,12 +194,29 @@ class MesWorkReport(models.Model):
         default=lambda self: self.env.company,
     )
 
+    @api.model
+    def _mes_strip_aggregated_flag(self, vals):
+        """Drop a client-supplied ``is_aggregated_from_pass`` from ``vals``.
+
+        The flag exempts a report from the hand-entered checks (qty budget,
+        station guards, pending NG pool), so it must stay reserved to the
+        aggregation paths, which run with the ``mes_from_pass_log_aggregation``
+        context key. ``readonly`` only decorates the view: without this strip a
+        plain create / write (RPC, import) could forge the exemption."""
+        if 'is_aggregated_from_pass' in vals and not self.env.context.get('mes_from_pass_log_aggregation'):
+            del vals['is_aggregated_from_pass']
+
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
             if not vals.get('name') or vals['name'] == _('New'):
                 vals['name'] = self.env['ir.sequence'].next_by_code('mes.work.report') or _('New')
+            self._mes_strip_aggregated_flag(vals)
         return super().create(vals_list)
+
+    def write(self, vals):
+        self._mes_strip_aggregated_flag(vals)
+        return super().write(vals)
 
     @api.depends('start_time', 'end_time')
     def _compute_hours(self):
@@ -274,9 +291,14 @@ class MesWorkReport(models.Model):
             domain.append(('id', '!=', exclude_report_id))
         confirmed = self.search(domain)
         normal_ng = sum(confirmed.filtered(lambda r: r.report_type == 'normal').mapped('qty_ng'))
+        # Only hand-entered rework reports consume the pool. Aggregated rework
+        # reports are backed by real re-pass scans (circled re-runs included),
+        # which are not NG repairs: letting them deduct from the pool would
+        # starve the hand-entered path the pool is meant to bound.
         rework_resolved = sum(
             r.qty_good + r.qty_scrap
-            for r in confirmed.filtered(lambda r: r.report_type == 'rework')
+            for r in confirmed.filtered(
+                lambda r: r.report_type == 'rework' and not r.is_aggregated_from_pass)
         )
         return max(0.0, normal_ng - rework_resolved)
 
@@ -407,7 +429,11 @@ class MesWorkReport(models.Model):
                     report_type=rep.report_type,
                     now=now,
                 )
-            if rep.report_type == 'rework':
+            # Pending NG pool: only hand-entered rework reports are bound by
+            # it; rework reports aggregated from pass logs are backed by real
+            # scans (each rework pass is an actual SN passing the node), so
+            # they are exempt.
+            if rep.report_type == 'rework' and not rep.is_aggregated_from_pass:
                 pending_ng = rep._get_pending_ng_qty(rep.mo_id, rep.node_id, exclude_report_id=rep.id)
                 rework_total = rep.qty_good + rep.qty_scrap
                 if rework_total > pending_ng:
@@ -459,6 +485,12 @@ class MesWorkReport(models.Model):
     def action_reset_draft(self):
         if any(r.synced_to_erp for r in self):
             raise UserError(_('Cannot reset work reports to draft after they have been synced to ERP.'))
+        if any(r.is_aggregated_from_pass for r in self):
+            raise UserError(_(
+                'Reports aggregated from pass logs cannot be reset to draft (a '
+                'hand edit would keep the aggregation exemptions). Cancel the '
+                'report instead: cancelling releases its pass logs so the '
+                'aggregation can be run again.'))
         self.write({'state': 'draft'})
 
     @api.model
@@ -528,7 +560,7 @@ class MesWorkReport(models.Model):
             if team_id:
                 # the team field only exists when the team module is installed
                 vals['team_id'] = team_id
-            rep = self.create(vals)
+            rep = self.with_context(mes_from_pass_log_aggregation=True).create(vals)
             self._load_pass_log_team_lines(rep)
             # Least-privilege sudo: operators lack write access on mes.pass.log directly.
             bucket_logs.sudo().write({'reported': True, 'work_report_id': rep.id})
@@ -609,8 +641,9 @@ class MesWorkReportLine(models.Model):
         string='Piece Rate Factor',
         digits=(16, 3),
         default=1.0,
-        help='Multiplier for piece-rate payroll (e.g. 0.0 or 0.5 for rework reports). '
-             'Kept with 3 decimals so a rate such as 1.125 stays exact.',
+        help='Multiplier for piece-rate payroll. Rework reports pay the normal '
+             'node price of the report date, so they keep the default 1.0; '
+             'kept with 3 decimals so a rate such as 1.125 stays exact.',
     )
 
     @api.depends('piece_qty', 'piece_unit_price', 'piece_rate_factor')
