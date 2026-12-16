@@ -265,10 +265,19 @@ class SnDeliveryNotice(models.Model):
         return self._sn_prn_action(
             '/sn_wsd_notice/delivery_notice/sales_sheet/prn')
 
-    def _sn_get_sales_sheet_images(self):
-        """Sheets of the billing as PNG, embedded by the QWeb preview."""
+    def _sn_get_sales_sheet_preview(self):
+        """Data of the preview page of the billing sheet.
+
+        The page shows the rasters of the printer stream and carries the link
+        that hands the same sheet to the printer bridge.
+        """
         self.ensure_one()
-        return preview_sales_sheets(self)
+        return {
+            'images': preview_sales_sheets(self),
+            'print_url': '/sn_wsd_notice/delivery_notice/sales_sheet/prn?ids=%s'
+                         % self.id,
+            'print_label': self.env._('Print'),
+        }
 
     def action_preview_sales_sheet(self):
         """Show the report page of the billing sheet, before it is printed."""
@@ -276,10 +285,18 @@ class SnDeliveryNotice(models.Model):
             'sn_wsd_notice.action_report_sales_sheet_preview'
         ).report_action(self, config=False)
 
-    def _sn_get_consolidated_images(self):
-        """Sheets of the consolidated note as PNG, for the QWeb preview."""
+    def _sn_get_consolidated_preview(self):
+        """Data of the preview page of the consolidated sheet.
+
+        The page shows the rasters of the printer stream and carries the link
+        that hands the same sheet to the printer bridge.
+        """
         self.ensure_one()
-        return preview_delivery_notices(self)
+        return {
+            'images': preview_delivery_notices(self),
+            'print_url': '/sn_wsd_notice/delivery_notice/prn?ids=%s' % self.id,
+            'print_label': self.env._('Print'),
+        }
 
     def action_preview(self):
         """Show the report page of the consolidated note, before printing."""

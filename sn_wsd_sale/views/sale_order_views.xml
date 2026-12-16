@@ -74,11 +74,10 @@
         </field>
     </record>
 
-    <!-- Dot-matrix sheet of the order: the single button of the header opens
-         the preview of the 241 x 140 mm form, and the Print button of that
-         preview renders the same report as a PDF. The ESC/P stream of the
-         printer bridge is handed out from the list, where a whole selection is
-         printed in one job. -->
+    <!-- Dot-matrix sheet of the order: the header carries the two buttons of
+         the other sheets of the printer, the ESC/P stream the bridge prints and
+         the preview page that shows the same sheet before it is printed. The
+         list hands a whole selection to the bridge in one job. -->
     <record id="view_sale_order_form_prn_buttons" model="ir.ui.view">
         <field name="name">sale.order.form.prn.buttons</field>
         <field name="model">sale.order</field>
@@ -86,8 +85,12 @@
         <field name="priority">92</field>
         <field name="arch" type="xml">
             <xpath expr="//header" position="inside">
+                <button name="action_print_sale_order_prn" type="object"
+                        string="Print Order Sheet" class="btn-secondary"
+                        invisible="state == 'cancel'"/>
                 <button name="action_sale_order_prn_preview" type="object"
-                        string="Preview Order Sheet" invisible="state == 'cancel'"/>
+                        string="Preview Order Sheet" class="btn-secondary"
+                        invisible="state == 'cancel'"/>
             </xpath>
             <xpath expr="//field[@name='client_order_ref']" position="after">
                 <field name="sn_summary"/>

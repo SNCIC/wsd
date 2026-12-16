@@ -36,16 +36,18 @@ LOGO_HEIGHT_MM = 11
 
 META_DATE_MM = 95
 META_NUMBER_MM = 140
-SIGNATURE_COLUMNS_MM = (5, 58, 108, 150)
+# The four names of the form stay left of the seal, which is stamped over the
+# lower right corner of every band.
+SIGNATURE_COLUMNS_MM = (5, 48, 92, 124)
 
 COLUMNS = (
     (0.05, 'No.'),
     (0.16, 'Product Code'),
     (0.24, 'Product Name'),
-    (0.26, 'Specification Model'),
+    (0.19, 'Specification Model'),
     (0.06, 'Unit'),
     (0.10, 'Quantity'),
-    (0.13, 'Remark'),
+    (0.20, 'Remark'),
 )
 TOTAL_QUANTITY_COLUMN = 5
 
@@ -122,12 +124,13 @@ def _draw_band(notice, rows, is_last, page, page_count, translate):
                         anchor='lm')
         sheet.draw.text(
             (bounds[TOTAL_QUANTITY_COLUMN + 1] - mm(CELL_PADDING_MM), total_y),
-            notice._sn_get_prn_total(6),
+            notice._sn_get_prn_total(),
             font=sheet.body_font, fill=INK, anchor='rm')
 
-        # Physical issue seal of the company, above the names of the form.
-        sheet.logo(STAMP_LEFT_MM, STAMP_TOP_MM, stamp(),
-                   STAMP_WIDTH_MM, STAMP_HEIGHT_MM)
+    # Physical issue seal of the company, stamped over the lower right corner of
+    # every band of the notice.
+    sheet.logo(STAMP_LEFT_MM, STAMP_TOP_MM, stamp(),
+               STAMP_WIDTH_MM, STAMP_HEIGHT_MM)
 
     # The four names of the paper form: the maker, the keeper who picked the
     # goods, the picker who carries them and the approver of the notice.
@@ -183,14 +186,13 @@ def preview_delivery_notices(notices):
         pages = notice._sn_get_prn_pages()
         count = len(pages)
         for page, rows in enumerate(pages, start=1):
-            is_last = page == count
-            image = _draw_band(notice, rows, is_last, page, count, translate)
+            image = _draw_band(notice, rows, page == count, page, count,
+                               translate)
             image = colour_image(image, notice.company_id.logo,
                                  LOGO_LEFT_MM, LOGO_TOP_MM,
                                  LOGO_WIDTH_MM, LOGO_HEIGHT_MM)
-            if is_last:
-                image = colour_image(image, stamp(), STAMP_LEFT_MM,
-                                     STAMP_TOP_MM, STAMP_WIDTH_MM,
-                                     STAMP_HEIGHT_MM)
+            image = colour_image(image, stamp(), STAMP_LEFT_MM,
+                                 STAMP_TOP_MM, STAMP_WIDTH_MM,
+                                 STAMP_HEIGHT_MM)
             uris.append(data_uri(image))
     return uris

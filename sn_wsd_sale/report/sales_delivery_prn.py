@@ -25,9 +25,10 @@ from odoo.addons.sn_wsd_prn.escp import (
     BAND_MM_135, CELL_PADDING_MM, HORIZONTAL_DPI, INK, PRINTABLE_MM_135, Sheet,
     colour_image, data_uri, date_text, fit_text, mm, rule, stream)
 
-# Item rows of the sheet: one band carries four materials with the larger type,
-# the count the seal above the names of the form leaves room for.
-ITEM_ROWS = 4
+# Item rows of the sheet: one band carries seven materials; the seal of the
+# physical issue is stamped over the lower right of every band, as on the paper
+# form.
+ITEM_ROWS = 7
 
 # Bands of the sheet, in millimetres from the top of the form. The printer
 # already leaves 6 mm above the form, and the whole sheet has to end above
@@ -48,10 +49,10 @@ TITLE_SIZE = 96
 BODY_SIZE = 52
 SMALL_SIZE = 44
 
-# Seal of the physical issue, printed above the names of the sheet: the size is
-# the one the company stamps on the paper form.
-STAMP_LEFT_MM = 152
-STAMP_TOP_MM = 75
+# Seal of the physical issue, stamped on every band over the lower right of the
+# form: the size is the one the company stamps on the paper form.
+STAMP_LEFT_MM = 157
+STAMP_TOP_MM = 82
 STAMP_WIDTH_MM = 40
 STAMP_HEIGHT_MM = 30
 STAMP_RESOURCE = 'static/src/img/physical_issue_stamp.png'
@@ -63,16 +64,18 @@ LOGO_HEIGHT_MM = 11
 
 META_DATE_MM = 95
 META_NUMBER_MM = 140
-SIGNATURE_COLUMNS_MM = (5, 58, 108, 150)
+# The four names of the form stay left of the seal, which is stamped over the
+# lower right corner of every band.
+SIGNATURE_COLUMNS_MM = (5, 48, 92, 124)
 
 COLUMNS = (
     (0.05, 'No.'),
     (0.16, 'Product Code'),
     (0.24, 'Product Name'),
-    (0.26, 'Specification Model'),
+    (0.19, 'Specification Model'),
     (0.06, 'Unit'),
     (0.10, 'Quantity'),
-    (0.13, 'Remark'),
+    (0.20, 'Remark'),
 )
 TOTAL_QUANTITY_COLUMN = 5
 
@@ -164,12 +167,11 @@ def _draw_band(picking, rows, is_last, page, page_count, translate):
             picking._sn_get_sales_delivery_prn_total(),
             font=sheet.body_font, fill=INK, anchor='rm')
 
-    # The physical issue seal, above the names of the form: the paper sheet is
-    # stamped when the goods leave the warehouse, the seal takes the last band
-    # of the page. The preview of the sheet pastes its own colour seal instead.
-    if is_last:
-        sheet.logo(STAMP_LEFT_MM, STAMP_TOP_MM, stamp(),
-                   STAMP_WIDTH_MM, STAMP_HEIGHT_MM)
+    # The physical issue seal of every band: the goods leave the warehouse with
+    # every sheet of the delivery, so the seal is stamped on each of them, over
+    # the lower right of the form. The preview pastes its own colour seal.
+    sheet.logo(STAMP_LEFT_MM, STAMP_TOP_MM, stamp(),
+               STAMP_WIDTH_MM, STAMP_HEIGHT_MM)
 
     # The four names of the paper form: the maker, the keeper who picked the
     # goods, the picker who carries them and the approver of the delivery.
@@ -226,14 +228,13 @@ def preview_sales_deliveries(pickings):
         pages = picking._sn_get_sales_delivery_prn_pages()
         count = len(pages)
         for page, rows in enumerate(pages, start=1):
-            is_last = page == count
-            image = _draw_band(picking, rows, is_last, page, count, translate)
+            image = _draw_band(picking, rows, page == count, page, count,
+                               translate)
             image = colour_image(image, picking.company_id.logo,
                                  LOGO_LEFT_MM, LOGO_TOP_MM,
                                  LOGO_WIDTH_MM, LOGO_HEIGHT_MM)
-            if is_last:
-                image = colour_image(image, stamp(), STAMP_LEFT_MM,
-                                     STAMP_TOP_MM, STAMP_WIDTH_MM,
-                                     STAMP_HEIGHT_MM)
+            image = colour_image(image, stamp(), STAMP_LEFT_MM,
+                                 STAMP_TOP_MM, STAMP_WIDTH_MM,
+                                 STAMP_HEIGHT_MM)
             uris.append(data_uri(image))
     return uris

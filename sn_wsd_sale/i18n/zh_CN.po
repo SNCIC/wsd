@@ -518,3 +518,8 @@ msgstr "预览销售出库单"
 #: model:ir.actions.report,name:sn_wsd_sale.action_report_sales_delivery_preview
 msgid "Sales Delivery Sheet (Preview)"
 msgstr "销售出库单（预览）"
+
+#. module: sn_wsd_sale
+#: model_terms:ir.ui.view,arch_db:sn_wsd_sale.view_sale_order_form_prn_buttons
+msgid "Print Order Sheet"
+msgstr "打印订单"
