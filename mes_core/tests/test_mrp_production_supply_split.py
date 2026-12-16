@@ -138,6 +138,28 @@ class TestMrpProductionSupplySplit(TransactionCase):
         self._assert_split(move, 6.0, 4.0, 0.0, 'mixed')
         self.assertEqual(mo.mes_issued_sets_qty, 10.0)
 
+    def test_overdelivered_picking_covers_demand(self):
+        """Warehouse over-delivers (full reel vs smaller picking line).
+
+        The shortage check must count the delivered quantity, not the picking
+        demand: an over-delivered picking legitimately covers the demand, the
+        raw move reserves the surplus from the lineside location it landed in,
+        and the split must not report a phantom shortage (prod case
+        MO/SMT/2612000020 / E.02.001.1017: demand 3500, picking line 504,
+        4000 delivered).
+        """
+        mo, component = self._make_mo(lineside_qty=4.0)
+        mo.action_confirm()
+        mo.action_pick_components()
+        move = mo.move_raw_ids
+        picking = self._component_picking(mo)
+        self.assertEqual(picking.move_ids.product_uom_qty, 6.0)
+
+        # deliver the full reel instead of the picked 6
+        self._validate(picking, {component.id: 10.0})
+        self._assert_split(move, 6.0, 0.0, 0.0, 'warehouse')
+        self.assertEqual(mo.mes_issued_sets_qty, 10.0)
+
     def test_cancelled_backorder_creates_shortage(self):
         """Partial picking with the backorder cancelled leaves a visible gap."""
         mo, component = self._make_mo(lineside_qty=0.0)

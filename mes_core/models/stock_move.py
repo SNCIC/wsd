@@ -298,6 +298,14 @@ class StockMove(models.Model):
                 orig.quantity or 0.0
                 for orig in supply_moves.filtered(lambda m: m.state == 'done')
             )
+            # Warehouse coverage for the shortage check: done supply moves count
+            # their delivered quantity, not their picking demand — the warehouse
+            # may over-deliver a full reel against a smaller picking line, and
+            # that surplus legitimately covers the demand.
+            covered_supply_qty = done_supply_qty + sum(
+                orig.product_uom_qty or 0.0
+                for orig in supply_moves.filtered(lambda m: m.state != 'done')
+            )
             demand = move.product_uom_qty or 0.0
             is_mtso = procure_method.get(move.rule_id.id) == 'mts_else_mto'
             if is_mtso:
@@ -312,7 +320,7 @@ class StockMove(models.Model):
                 # straight from stock at MO completion (one-step).
                 lineside_qty = 0.0
             if is_mtso or supply_moves:
-                shortage_qty = max(demand - warehouse_qty - lineside_qty, 0.0)
+                shortage_qty = max(demand - covered_supply_qty - lineside_qty, 0.0)
             else:
                 # No supply chain context (one-step): nothing to be short of.
                 shortage_qty = 0.0
