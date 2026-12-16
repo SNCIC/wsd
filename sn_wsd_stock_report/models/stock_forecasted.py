@@ -24,9 +24,17 @@ class StockForecasted_Product_Product(models.AbstractModel):
             # stock_account skipped the valuation (no manager access / no locations)
             return res
         company = self.env['stock.location'].browse(wh_location_ids[0]).company_id
+        # same warehouse subtree as wh_location_ids, as a parent_path subquery
+        # instead of a huge IN(...) list (主仓 1.7 万库位, see mes_core)
+        view = self._get_warehouse().view_location_id
+        location_term = (
+            ('location_id', 'in', self.env['stock.location']._search([('id', 'child_of', view.id)]))
+            if view.id == wh_location_ids[0] else
+            ('location_id', 'in', wh_location_ids)
+        )
         domain_quants = [
             ('company_id', '=', company.id),
-            ('location_id', 'in', wh_location_ids),
+            location_term,
         ]
         if product_template_ids:
             domain_quants += [('product_id.product_tmpl_id', 'in', product_template_ids)]
