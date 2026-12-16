@@ -60,6 +60,7 @@
                 <field name="customer_id"/>
                 <field name="production_id"/>
                 <field name="parent_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
                 <separator/>
                 <filter name="filter_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
                 <filter name="filter_confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>
@@ -87,6 +88,7 @@
                             context="{'group_by': 'stock_build_id'}"/>
                     <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
                     <filter name="group_release" string="Release Type" context="{'group_by': 'release_type'}"/>
+                    <filter name="group_company" string="Company" context="{'group_by': 'company_id'}"/>
                 </group>
             </search>
         </field>
@@ -187,17 +189,21 @@
                             <field name="line_ids" readonly="0">
                                 <list editable="bottom">
                                     <field name="sequence" widget="handle"/>
-                                    <field name="product_id"/>
+                                    <field name="company_id" invisible="1"/>
+                                    <field name="product_id"
+                                           domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]"/>
                                     <field name="product_uom_id" groups="uom.group_uom"/>
                                     <field name="std_qty"/>
                                     <field name="plan_qty"/>
                                     <field name="available_qty"/>
                                     <field name="must_qty"/>
                                     <field name="supply_type"/>
-                                    <field name="child_plan_id"/>
+                                    <field name="child_plan_id"
+                                           domain="[('company_id', '=', company_id)]"/>
                                     <field name="scrap_rate"/>
                                     <field name="dosage_type"/>
-                                    <field name="location_id"/>
+                                    <field name="location_id"
+                                           domain="[('company_id', '=', company_id)]"/>
                                     <field name="offset_days"/>
                                 </list>
                             </field>

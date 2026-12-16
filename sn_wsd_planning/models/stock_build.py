@@ -24,7 +24,7 @@ class SnStockBuildOrder(models.Model):
         required=True,
         copy=False,
         readonly=True,
-        default=lambda self: self.env['ir.sequence'].next_by_code('sn.stock.build.order') or '/',
+        default='/',
     )
     date = fields.Date(
         string='Required Date',
@@ -108,6 +108,41 @@ class SnStockBuildOrder(models.Model):
     @api.model
     def _default_location(self):
         return self._default_warehouse().lot_stock_id
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('name', '/') == '/':
+                company = self.env['res.company'].browse(
+                    vals.get('company_id')) if vals.get('company_id') else self.env.company
+                vals['name'] = self.env['ir.sequence']._sn_next_by_company(
+                    'sn.stock.build.order', company) or '/'
+        orders = super().create(vals_list)
+        self.env['sn.replenishment.demand']._mark_stale(
+            orders.mapped('company_id'))
+        return orders
+
+    def write(self, vals):
+        res = super().write(vals)
+        self.env['sn.replenishment.demand']._mark_stale(
+            self.mapped('company_id'))
+        return res
+
+    def unlink(self):
+        companies = self.mapped('company_id')
+        res = super().unlink()
+        self.env['sn.replenishment.demand']._mark_stale(companies)
+        return res
+
+    @api.onchange('company_id')
+    def _onchange_company_id(self):
+        if not self.company_id:
+            return
+        warehouse = self.env['stock.warehouse'].search([
+            ('company_id', '=', self.company_id.id),
+        ], limit=1)
+        self.warehouse_id = warehouse
+        self.location_id = warehouse.lot_stock_id
 
     @api.depends('line_ids.product_qty', 'line_ids.open_qty')
     def _compute_quantities(self):
@@ -263,6 +298,7 @@ class SnStockBuildLine(models.Model):
         string='Product',
         required=True,
         ondelete='restrict',
+        check_company=True,
     )
     product_tmpl_id = fields.Many2one(
         related='product_id.product_tmpl_id',
@@ -330,6 +366,26 @@ class SnStockBuildLine(models.Model):
         'The quantity of a stock build order line must be positive.',
     )
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        lines = super().create(vals_list)
+        self.env['sn.replenishment.demand']._mark_stale(
+            lines.mapped('order_id.company_id'))
+        return lines
+
+    def write(self, vals):
+        companies = self.mapped('order_id.company_id')
+        res = super().write(vals)
+        self.env['sn.replenishment.demand']._mark_stale(
+            companies | self.mapped('order_id.company_id'))
+        return res
+
+    def unlink(self):
+        companies = self.mapped('order_id.company_id')
+        res = super().unlink()
+        self.env['sn.replenishment.demand']._mark_stale(companies)
+        return res
+
     @api.depends('product_qty', 'plan_ids.state', 'plan_ids.confirm_qty',
                  'plan_ids.released_qty')
     def _compute_plan_quantities(self):
@@ -351,7 +407,8 @@ class SnStockBuildLine(models.Model):
     def _sn_orderpoint(self):
         """Replenishment rule of the product for the location of the line."""
         self.ensure_one()
-        Orderpoint = self.env['stock.warehouse.orderpoint'].sudo()
+        Orderpoint = self.env['stock.warehouse.orderpoint'].sudo().with_context(
+            allowed_company_ids=[self.company_id.id])
         location = self.location_id or self.order_id.location_id
         orderpoint = Orderpoint.search([
             ('product_id', '=', self.product_id.id),
@@ -359,6 +416,8 @@ class SnStockBuildLine(models.Model):
             ('company_id', '=', self.company_id.id),
         ], limit=1)
         if orderpoint:
+            if self.orderpoint_id != orderpoint:
+                self.orderpoint_id = orderpoint.id
             return orderpoint
         values = Orderpoint._get_orderpoint_values(self.product_id.id, location.id)
         values.update({

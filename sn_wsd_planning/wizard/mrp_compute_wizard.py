@@ -3,7 +3,7 @@ from collections import defaultdict
 from dateutil.relativedelta import relativedelta
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.fields import Command
 
 
@@ -50,29 +50,49 @@ class SnMrpComputeWizard(models.TransientModel):
 
     def action_compute(self):
         self.ensure_one()
-        Demands = self.env['sn.replenishment.demand']
-        Demands._refresh_demands()
-        domain = [('company_id', '=', self.company_id.id)]
+        company = self.company_id
+        if company.id not in self.env.companies.ids:
+            raise AccessError(_(
+                'You are not allowed to calculate plan orders for %(company)s.',
+                company=company.display_name))
         if self.scope == 'sale':
             if not self.sale_order_ids:
                 raise UserError(_('Select the sales orders to calculate.'))
-            domain.append(('sale_order_id', 'in', self.sale_order_ids.ids))
+            if self.sale_order_ids.filtered(
+                    lambda sale: sale.company_id != company):
+                raise UserError(_(
+                    'The selected sales orders must belong to %(company)s.',
+                    company=company.display_name))
         elif self.scope == 'stock_build':
             if not self.stock_build_ids:
                 raise UserError(_('Select the stock build orders to calculate.'))
+            if self.stock_build_ids.filtered(
+                    lambda order: order.company_id != company):
+                raise UserError(_(
+                    'The selected stock build orders must belong to %(company)s.',
+                    company=company.display_name))
+        env = self.env(context=dict(
+            self.env.context, allowed_company_ids=[company.id]))
+        wizard = self.with_env(env)
+        Demands = env['sn.replenishment.demand']
+        Demands._refresh_demands(company)
+        domain = [('company_id', '=', company.id)]
+        if self.scope == 'sale':
+            domain.append(('sale_order_id', 'in', self.sale_order_ids.ids))
+        elif self.scope == 'stock_build':
             domain.append(('stock_build_id', 'in', self.stock_build_ids.ids))
         rows = Demands.search(domain)
         if not rows:
             raise UserError(_('No shortage was found for the selected scope.'))
-        run = self.env['sn.mrp.run'].create({'company_id': self.company_id.id})
-        groups = defaultdict(lambda: self.env['sn.replenishment.demand'])
+        run = env['sn.mrp.run'].create({'company_id': company.id})
+        groups = defaultdict(lambda: env['sn.replenishment.demand'])
         for row in rows:
             key = (row.product_id.id, row.sale_order_id.id,
                    row.production_id.id, row.stock_build_line_id.id)
             groups[key] |= row
         plan_vals = []
         for (product_id, sale_id, production_id, stock_build_line_id), group in groups.items():
-            vals = self._plan_vals(
+            vals = wizard._plan_vals(
                 run, product_id, sale_id, production_id, stock_build_line_id, group)
             if vals:
                 plan_vals.append(vals)
@@ -80,9 +100,9 @@ class SnMrpComputeWizard(models.TransientModel):
             raise UserError(_(
                 'The selected demands have no quantity left to order: they are '
                 'already planned, released or supplied.'))
-        plans = self.env['sn.mrp.plan'].create(plan_vals)
-        self._explode_children(run, plans)
-        action = self.env['ir.actions.actions']._for_xml_id(
+        plans = env['sn.mrp.plan'].create(plan_vals)
+        wizard._explode_children(run, plans)
+        action = env['ir.actions.actions']._for_xml_id(
             'sn_wsd_planning.action_sn_mrp_plan')
         action['domain'] = [('run_id', '=', run.id)]
         action['context'] = dict(self.env.context, create=False)
@@ -141,7 +161,19 @@ class SnMrpComputeWizard(models.TransientModel):
         plan_start = demand_date
         if bom and bom.produce_delay:
             plan_start = demand_date - relativedelta(days=bom.produce_delay)
-        supplier = product.seller_ids[:1].partner_id if supply_type == 'purchase' else False
+        supplier = False
+        if supply_type == 'purchase':
+            seller = product.with_company(self.company_id).seller_ids.filtered(
+                lambda item: (
+                    not item.company_id or item.company_id == self.company_id)
+                and (not item.partner_id.company_id
+                     or item.partner_id.company_id == self.company_id))[:1]
+            supplier = seller.partner_id
+        workshop = False
+        if bom and 'x_workshop_id' in bom._fields and bom.x_workshop_id:
+            if not bom.x_workshop_id.company_id \
+                    or bom.x_workshop_id.company_id == self.company_id:
+                workshop = bom.x_workshop_id
         return {
             'run_id': run.id,
             'product_id': product.id,
@@ -166,7 +198,7 @@ class SnMrpComputeWizard(models.TransientModel):
             'supply_type': supply_type,
             'release_type': release_type,
             'supplier_id': supplier.id if supplier else False,
-            'workshop_id': bom.x_workshop_id.id if bom and 'x_workshop_id' in bom._fields else False,
+            'workshop_id': workshop.id if workshop else False,
             'subcontractor_id': self._subcontractor(product, bom, supply_type),
             'line_ids': [
                 Command.create(self._line_vals(line, bom, qty))
@@ -348,6 +380,7 @@ class SnMrpComputeWizard(models.TransientModel):
         stores_by_location = Orderpoint._orderpoint_workshop_stores()
         seen = self.env['stock.location']
         total = 0.0
+        product = product.with_company(self.company_id)
         for location in locations:
             if not location or location in seen:
                 continue
@@ -408,11 +441,20 @@ class SnMrpComputeWizard(models.TransientModel):
     # ------------------------------------------------------------------
     def _supply(self, product, orderpoint):
         actions = set(orderpoint.rule_ids.mapped('action')) if orderpoint else set()
-        boms = product.bom_ids.filtered(lambda bom: bom.active)
-        subcontract = boms.filtered(lambda bom: bom.type == 'subcontract')[:1]
+        boms = product.bom_ids.filtered(
+            lambda bom: bom.active and (
+                not bom.company_id or bom.company_id == self.company_id))
+        subcontract_boms = boms.filtered(lambda bom: bom.type == 'subcontract')
+        normal_boms = boms.filtered(lambda bom: bom.type == 'normal')
+        subcontract = (
+            subcontract_boms.filtered(
+                lambda bom: bom.company_id == self.company_id)
+            or subcontract_boms)[:1]
         if subcontract:
             return 'subcontract', 'subcontract', subcontract
-        normal = boms.filtered(lambda bom: bom.type == 'normal')[:1]
+        normal = (
+            normal_boms.filtered(lambda bom: bom.company_id == self.company_id)
+            or normal_boms)[:1]
         if 'manufacture' in actions or (not actions and normal):
             return 'manufacture', 'production', normal
         return 'purchase', self._purchase_release(product), self.env['mrp.bom']
@@ -423,7 +465,11 @@ class SnMrpComputeWizard(models.TransientModel):
         subcontractor = bom.subcontractor_ids[:1]
         if subcontractor:
             return subcontractor.id
-        seller = product.seller_ids[:1]
+        seller = product.with_company(self.company_id).seller_ids.filtered(
+            lambda item: (
+                not item.company_id or item.company_id == self.company_id)
+            and (not item.partner_id.company_id
+                 or item.partner_id.company_id == self.company_id))[:1]
         return seller.partner_id.id if seller else False
 
     def _purchase_release(self, product):

@@ -22,7 +22,7 @@ class SnMrpRun(models.Model):
         required=True,
         copy=False,
         readonly=True,
-        default=lambda self: self.env['ir.sequence'].next_by_code('sn.mrp.run') or '/',
+        default='/',
     )
     date = fields.Datetime(
         string='Run Date',
@@ -66,6 +66,16 @@ class SnMrpRun(models.Model):
     )
     note = fields.Text(string='Note')
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('name', '/') == '/':
+                company = self.env['res.company'].browse(
+                    vals.get('company_id')) if vals.get('company_id') else self.env.company
+                vals['name'] = self.env['ir.sequence']._sn_next_by_company(
+                    'sn.mrp.run', company) or '/'
+        return super().create(vals_list)
+
     @api.depends('plan_ids')
     def _compute_plan_count(self):
         for run in self:
@@ -94,7 +104,7 @@ class SnMrpPlan(models.Model):
         required=True,
         copy=False,
         readonly=True,
-        default=lambda self: self.env['ir.sequence'].next_by_code('sn.mrp.plan') or '/',
+        default='/',
     )
     run_id = fields.Many2one(
         comodel_name='sn.mrp.run',
@@ -114,12 +124,14 @@ class SnMrpPlan(models.Model):
         string='Parent Plan Order',
         ondelete='cascade',
         index=True,
+        check_company=True,
         help='Plan order of the manufactured parent that needs this material.',
     )
     parent_line_id = fields.Many2one(
         comodel_name='sn.mrp.plan.line',
         string='Parent Component Line',
         ondelete='set null',
+        check_company=True,
     )
     level = fields.Integer(
         string='BOM Level',
@@ -138,6 +150,7 @@ class SnMrpPlan(models.Model):
         comodel_name='stock.location',
         string='Planned Location',
         index=True,
+        check_company=True,
         help='Location the material is planned for: the stock of the '
              'replenishment rule.',
     )
@@ -152,6 +165,7 @@ class SnMrpPlan(models.Model):
         required=True,
         ondelete='restrict',
         index=True,
+        check_company=True,
     )
     product_tmpl_id = fields.Many2one(
         related='product_id.product_tmpl_id',
@@ -169,6 +183,7 @@ class SnMrpPlan(models.Model):
         comodel_name='mrp.bom',
         string='Bill of Materials',
         ondelete='set null',
+        check_company=True,
     )
     demand_type = fields.Selection(
         selection=[
@@ -190,11 +205,13 @@ class SnMrpPlan(models.Model):
         string='Sales Order',
         ondelete='set null',
         index=True,
+        check_company=True,
     )
     sale_line_id = fields.Many2one(
         comodel_name='sale.order.line',
         string='Sales Order Line',
         ondelete='set null',
+        check_company=True,
     )
     customer_id = fields.Many2one(
         related='sale_order_id.partner_id',
@@ -206,12 +223,14 @@ class SnMrpPlan(models.Model):
         comodel_name='mrp.production',
         string='Production Order',
         ondelete='set null',
+        check_company=True,
     )
     stock_build_id = fields.Many2one(
         comodel_name='sn.stock.build.order',
         string='Stock Build Order',
         ondelete='set null',
         index=True,
+        check_company=True,
         help='Stock build order of the product: a demand document without a '
              'stock move.',
     )
@@ -219,11 +238,13 @@ class SnMrpPlan(models.Model):
         comodel_name='sn.stock.build.line',
         string='Stock Build Line',
         ondelete='set null',
+        check_company=True,
     )
     orderpoint_id = fields.Many2one(
         comodel_name='stock.warehouse.orderpoint',
         string='Replenishment Rule',
         ondelete='set null',
+        check_company=True,
     )
     demand_qty = fields.Float(
         string='Net Demand',
@@ -287,6 +308,7 @@ class SnMrpPlan(models.Model):
         comodel_name='res.partner',
         string='Supplier',
         ondelete='set null',
+        check_company=True,
     )
     planner_id = fields.Many2one(
         comodel_name='res.users',
@@ -297,11 +319,13 @@ class SnMrpPlan(models.Model):
         comodel_name='sn.mrp.workshop',
         string='Workshop',
         ondelete='set null',
+        check_company=True,
     )
     subcontractor_id = fields.Many2one(
         comodel_name='res.partner',
         string='Subcontractor',
         ondelete='set null',
+        check_company=True,
     )
     state = fields.Selection(
         selection=[
@@ -453,16 +477,41 @@ class SnMrpPlan(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         counters = {}
+        runs = {}
         for vals in vals_list:
             run_id = vals.get('run_id')
             if not run_id:
+                if vals.get('name', '/') == '/':
+                    company = self.env['res.company'].browse(
+                        vals.get('company_id')) if vals.get('company_id') else self.env.company
+                    vals['name'] = self.env['ir.sequence']._sn_next_by_company(
+                        'sn.mrp.plan', company) or '/'
                 continue
-            if run_id not in counters:
-                counters[run_id] = len(self.env['sn.mrp.run'].browse(run_id).plan_ids)
+            if run_id not in runs:
+                run = self.env['sn.mrp.run'].sudo().browse(run_id)
+                context = dict(self.env.context)
+                if run.company_id:
+                    context['allowed_company_ids'] = [run.company_id.id]
+                run_env = self.env(context=context, su=True)['sn.mrp.run'].browse(run_id)
+                runs[run_id] = run_env
+                counters[run_id] = len(run_env.plan_ids)
             counters[run_id] += 1
-            vals['name'] = '%s-%02d' % (
-                self.env['sn.mrp.run'].browse(run_id).name, counters[run_id])
-        return super().create(vals_list)
+            vals['name'] = '%s-%02d' % (runs[run_id].name, counters[run_id])
+        plans = super().create(vals_list)
+        self.env['sn.replenishment.demand']._mark_stale(plans.mapped('company_id'))
+        return plans
+
+    def write(self, vals):
+        res = super().write(vals)
+        if {'state', 'confirm_qty', 'released_qty', 'location_id', 'company_id'} & set(vals):
+            self.env['sn.replenishment.demand']._mark_stale(self.mapped('company_id'))
+        return res
+
+    def unlink(self):
+        companies = self.mapped('company_id')
+        res = super().unlink()
+        self.env['sn.replenishment.demand']._mark_stale(companies)
+        return res
 
     def action_confirm(self):
         for plan in self:
@@ -477,22 +526,27 @@ class SnMrpPlan(models.Model):
         if not plans:
             return True
         quantities = {plan.id: plan._release_qty() for plan in plans}
-        plans._release_purchase_requisitions()
-        plans._release_purchase_orders()
-        for plan in plans.filtered(
-                lambda plan: plan.release_type in ('production', 'subcontract')):
-            release = getattr(plan, '_release_%s' % plan.release_type)
-            release()
-        plans._release_intercompanies()
-        for plan in plans:
-            plan.released_qty += quantities[plan.id]
-            if plan.released_qty >= plan.confirm_qty - 0.0001:
-                plan.state = 'released'
-            elif plan.released_qty > 0:
-                plan.state = 'partial'
-            else:
-                plan.state = 'confirmed'
-        plans.write({'release_now_qty': 0.0})
+        for company in plans.company_id:
+            context = dict(self.env.context, allowed_company_ids=[company.id])
+            scoped = plans.filtered(
+                lambda plan, c=company: plan.company_id == c).with_env(
+                    self.env(context=context))
+            scoped._release_purchase_requisitions()
+            scoped._release_purchase_orders()
+            for plan in scoped.filtered(
+                    lambda plan: plan.release_type in ('production', 'subcontract')):
+                release = getattr(plan, '_release_%s' % plan.release_type)
+                release()
+            scoped._release_intercompanies()
+            for plan in scoped:
+                plan.released_qty += quantities[plan.id]
+                if plan.released_qty >= plan.confirm_qty - 0.0001:
+                    plan.state = 'released'
+                elif plan.released_qty > 0:
+                    plan.state = 'partial'
+                else:
+                    plan.state = 'confirmed'
+            scoped.write({'release_now_qty': 0.0})
         return True
 
     def action_close(self):
@@ -725,7 +779,11 @@ class SnMrpPlan(models.Model):
         self.ensure_one()
         if self.supplier_id:
             return self.supplier_id
-        seller = self.product_id.seller_ids[:1]
+        seller = self.product_id.with_company(self.company_id).seller_ids.filtered(
+            lambda item: (
+                not item.company_id or item.company_id == self.company_id)
+            and (not item.partner_id.company_id
+                 or item.partner_id.company_id == self.company_id))[:1]
         if not seller:
             raise UserError(_(
                 'Plan order %(plan)s has no supplier: add a vendor to the product.',
@@ -739,6 +797,7 @@ class SnMrpPlanLine(models.Model):
     _name = 'sn.mrp.plan.line'
     _description = 'Plan Order Component'
     _order = 'plan_id, sequence, id'
+    _check_company_auto = True
 
     plan_id = fields.Many2one(
         comodel_name='sn.mrp.plan',
@@ -747,12 +806,21 @@ class SnMrpPlanLine(models.Model):
         ondelete='cascade',
         index=True,
     )
+    company_id = fields.Many2one(
+        comodel_name='res.company',
+        string='Company',
+        related='plan_id.company_id',
+        store=True,
+        index=True,
+        readonly=True,
+    )
     sequence = fields.Integer(default=10)
     product_id = fields.Many2one(
         comodel_name='product.product',
         string='Component Material',
         required=True,
         ondelete='restrict',
+        check_company=True,
     )
     product_uom_id = fields.Many2one(
         related='product_id.uom_id',
@@ -762,6 +830,7 @@ class SnMrpPlanLine(models.Model):
         comodel_name='mrp.bom.line',
         string='Bill of Materials Line',
         ondelete='set null',
+        check_company=True,
     )
     dosage_type = fields.Selection(
         selection=[
@@ -795,6 +864,7 @@ class SnMrpPlanLine(models.Model):
         comodel_name='sn.mrp.plan',
         string='Child Plan Order',
         ondelete='set null',
+        check_company=True,
         help='Plan order of this component, created when the parent order was '
              'exploded.',
     )
@@ -806,6 +876,7 @@ class SnMrpPlanLine(models.Model):
         comodel_name='stock.location',
         string='Location',
         ondelete='set null',
+        check_company=True,
     )
     supply_type = fields.Selection(
         selection=[

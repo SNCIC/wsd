@@ -32,6 +32,7 @@ class SnReplenishmentDemand(models.Model):
         required=True,
         ondelete='cascade',
         index=True,
+        check_company=True,
     )
     product_tmpl_id = fields.Many2one(
         related='product_id.product_tmpl_id',
@@ -51,6 +52,7 @@ class SnReplenishmentDemand(models.Model):
         string='Location',
         required=True,
         ondelete='cascade',
+        check_company=True,
     )
     warehouse_id = fields.Many2one(
         related='location_id.warehouse_id',
@@ -61,6 +63,7 @@ class SnReplenishmentDemand(models.Model):
         string='Replenishment Rule',
         ondelete='cascade',
         index=True,
+        check_company=True,
     )
     source_type = fields.Selection(
         selection=[
@@ -76,26 +79,31 @@ class SnReplenishmentDemand(models.Model):
         comodel_name='sn.stock.build.order',
         string='Stock Build Order',
         ondelete='set null',
+        check_company=True,
     )
     stock_build_line_id = fields.Many2one(
         comodel_name='sn.stock.build.line',
         string='Stock Build Line',
         ondelete='set null',
+        check_company=True,
     )
     sale_order_id = fields.Many2one(
         comodel_name='sale.order',
         string='Sales Order',
         ondelete='set null',
+        check_company=True,
     )
     sale_line_id = fields.Many2one(
         comodel_name='sale.order.line',
         string='Sales Order Line',
         ondelete='set null',
+        check_company=True,
     )
     partner_id = fields.Many2one(
         comodel_name='res.partner',
         string='Customer',
         ondelete='set null',
+        check_company=True,
     )
     contract_number = fields.Char(
         string='Contract',
@@ -108,6 +116,7 @@ class SnReplenishmentDemand(models.Model):
         comodel_name='mrp.production',
         string='Production Order',
         ondelete='set null',
+        check_company=True,
     )
     required_date = fields.Date(
         string='Required Date',
@@ -162,7 +171,39 @@ class SnReplenishmentDemand(models.Model):
     )
 
     @api.model
-    def _refresh_demands(self):
+    def _stale_param_key(self, company_id):
+        return 'sn_wsd_planning.demand_stale.%s' % company_id
+
+    @api.model
+    def _mark_stale(self, companies=None):
+        """Mark the demand rows of the given companies as stale."""
+        if not companies:
+            companies = self.env.company
+        params = self.env['ir.config_parameter'].sudo()
+        for company in companies:
+            if company:
+                params.set_param(self._stale_param_key(company.id), '1')
+
+    @api.model
+    def _clear_stale(self, companies=None):
+        if companies is None:
+            companies = self.env.companies
+        params = self.env['ir.config_parameter'].sudo()
+        for company in companies:
+            if company:
+                params.set_param(self._stale_param_key(company.id), '0')
+
+    @api.model
+    def _is_stale(self, company=None):
+        company = company or self.env.company
+        if not self.sudo().search_count(
+                [('company_id', '=', company.id)], limit=1):
+            return True
+        return self.env['ir.config_parameter'].sudo().get_param(
+            self._stale_param_key(company.id)) == '1'
+
+    @api.model
+    def _refresh_demands(self, companies=None):
         """Rebuild the split rows of every shortage that is not snoozed.
 
         The rows of a stock build order are built from the order itself: it is
@@ -170,9 +211,22 @@ class SnReplenishmentDemand(models.Model):
         replenishment rules never lists it. Its rule is visited even when it
         has nothing to order, because the quantity of the order is the demand
         and the rule only carries the location.
+
+        Each company is rebuilt in its own company context so the stock,
+        forecast and planned supply of another company never leak in.
         """
-        Demands = self.sudo()
-        Orderpoint = self.env['stock.warehouse.orderpoint'].sudo()
+        companies = companies if companies is not None else self.env.companies
+        for company in companies:
+            if company:
+                self._refresh_company_demands(company)
+        return True
+
+    @api.model
+    def _refresh_company_demands(self, company):
+        context = dict(self.env.context, allowed_company_ids=[company.id])
+        env = self.env(context=context, su=True)
+        Demands = env['sn.replenishment.demand']
+        Orderpoint = env['stock.warehouse.orderpoint']
         # The replenishment report only creates the rules of the products that
         # must be reordered; build them first so the split covers the same
         # shortages as the aggregated page. The quantity to order is computed
@@ -180,10 +234,11 @@ class SnReplenishmentDemand(models.Model):
         # are supply that no stock move reports.
         Orderpoint.with_context(
             force_orderpoint_recompute=True)._get_orderpoint_action()
-        Demands.search([]).unlink()
+        Demands.search([('company_id', '=', company.id)]).unlink()
         today = fields.Date.context_today(self)
-        build_lines = self.env['sn.stock.build.line'].sudo().search([
+        build_lines = env['sn.stock.build.line'].search([
             ('order_id.state', '=', 'confirmed'),
+            ('company_id', '=', company.id),
             ('product_qty', '>', 0),
         ])
         lines_by_orderpoint = {}
@@ -191,10 +246,11 @@ class SnReplenishmentDemand(models.Model):
             if line.open_qty <= 0:
                 continue
             orderpoint = line._sn_orderpoint()
-            lines_by_orderpoint.setdefault(orderpoint.id, self.env[
+            lines_by_orderpoint.setdefault(orderpoint.id, env[
                 'sn.stock.build.line'])
             lines_by_orderpoint[orderpoint.id] |= line
         orderpoints = Orderpoint.search([
+            ('company_id', '=', company.id),
             ('qty_to_order', '>', 0),
             '|', ('snoozed_until', '=', False), ('snoozed_until', '<=', today),
         ])
@@ -206,32 +262,19 @@ class SnReplenishmentDemand(models.Model):
                 lines_by_orderpoint.get(orderpoint.id)))
         if vals_list:
             Demands.create(vals_list)
-        return True
+        self._clear_stale(company)
 
     @api.model
     def _cron_refresh_demands(self):
-        self._refresh_demands()
-
-    @api.model
-    def _mark_stale(self):
-        params = self.env['ir.config_parameter'].sudo()
-        if params.get_param('sn_wsd_planning.demand_stale') != '1':
-            params.set_param('sn_wsd_planning.demand_stale', '1')
-
-    @api.model
-    def _is_stale(self):
-        if not self.search_count([]):
-            return True
-        return self.env['ir.config_parameter'].sudo().get_param(
-            'sn_wsd_planning.demand_stale') == '1'
+        companies = self.env['res.company'].sudo().search([])
+        self._refresh_demands(companies)
 
     @api.model
     def action_open_demands(self):
         """Open the cached rows, recomputing them only when the data moved."""
-        if self._is_stale():
-            self._refresh_demands()
-            self.env['ir.config_parameter'].sudo().set_param(
-                'sn_wsd_planning.demand_stale', '0')
+        companies = self.env.companies
+        if any(self._is_stale(company) for company in companies):
+            self._refresh_demands(companies)
         action = self.env['ir.actions.actions']._for_xml_id(
             'sn_wsd_planning.action_sn_replenishment_demand')
         action['context'] = dict(self.env.context, create=False)
@@ -239,10 +282,8 @@ class SnReplenishmentDemand(models.Model):
 
     @api.model
     def action_refresh_demands(self):
-        """Menu entry point: refresh every shortage, then open the split list."""
-        self._refresh_demands()
-        self.env['ir.config_parameter'].sudo().set_param(
-            'sn_wsd_planning.demand_stale', '0')
+        """Menu entry point: refresh the active companies, then open the split list."""
+        self._refresh_demands(self.env.companies)
         action = self.env['ir.actions.actions']._for_xml_id(
             'sn_wsd_planning.action_sn_replenishment_demand')
         action['context'] = dict(self.env.context, create=False)
@@ -288,7 +329,10 @@ class SnReplenishmentDemand(models.Model):
             'supply_numbers': self.supply_order_number or '',
             'asset_numbers': self.asset_number or '',
         }
-        orderpoint = orderpoint.with_context(sn_demand_source_override=source)
+        orderpoint = orderpoint.with_context(dict(
+            self.env.context,
+            allowed_company_ids=[self.company_id.id],
+            sn_demand_source_override=source))
         try:
             orderpoint.write({'qty_to_order_manual': qty})
             orderpoint.action_replenish()
@@ -333,7 +377,10 @@ class SnReplenishmentDemand(models.Model):
             if qty <= 0:
                 continue
             source = selected._sn_merged_source()
-            targeted = orderpoint.with_context(sn_demand_source_override=source)
+            targeted = orderpoint.with_context(dict(
+                self.env.context,
+                allowed_company_ids=[orderpoint.company_id.id],
+                sn_demand_source_override=source))
             try:
                 targeted.write({'qty_to_order_manual': qty})
                 targeted.action_replenish()
@@ -348,7 +395,13 @@ class SnReplenishmentDemand(models.Model):
             lambda row: row.source_type != 'stock_build').orderpoint_id
         if not orderpoints:
             raise UserError(_('Select at least one demand.'))
-        orderpoints.action_replenish(force_to_max=True)
+        for company in orderpoints.company_id:
+            company_orders = orderpoints.filtered(
+                lambda orderpoint, c=company: orderpoint.company_id == c)
+            company_orders.with_context(dict(
+                self.env.context,
+                allowed_company_ids=[company.id])).action_replenish(
+                    force_to_max=True)
         return self.env['sn.replenishment.demand'].action_refresh_demands()
 
     def action_sn_snooze_selected(self):
@@ -375,6 +428,10 @@ class SnReplenishmentDemand(models.Model):
         build_orders = self.stock_build_id
         if not build_orders:
             raise UserError(_('The selected rows carry no stock build order.'))
+        companies = build_orders.company_id
+        if len(companies) != 1:
+            raise UserError(_(
+                'Select stock build orders of one company only.'))
         return {
             'type': 'ir.actions.act_window',
             'name': _('Replenishment Calculation'),
@@ -384,7 +441,7 @@ class SnReplenishmentDemand(models.Model):
             'context': {
                 'default_scope': 'stock_build',
                 'default_stock_build_ids': [Command.set(build_orders.ids)],
-                'default_company_id': build_orders[:1].company_id.id,
+                'default_company_id': companies.id,
             },
         }
 

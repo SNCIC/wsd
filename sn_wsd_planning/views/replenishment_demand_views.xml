@@ -90,6 +90,7 @@
                 <field name="contract_number"/>
                 <field name="production_id"/>
                 <field name="orderpoint_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
                 <separator/>
                 <filter name="filter_sn_stockout" string="Stockout Risk"
                         domain="[('stoppage_date', '!=', False)]"/>
@@ -110,6 +111,8 @@
                             context="{'group_by': 'source_type'}"/>
                     <filter name="group_sn_stock_build" string="Stock Build Order"
                             context="{'group_by': 'stock_build_id'}"/>
+                    <filter name="group_sn_company" string="Company"
+                            context="{'group_by': 'company_id'}"/>
                 </group>
             </search>
         </field>

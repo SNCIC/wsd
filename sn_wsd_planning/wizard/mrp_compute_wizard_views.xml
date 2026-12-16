@@ -6,7 +6,8 @@
         <field name="arch" type="xml">
             <form string="Replenishment Calculation">
                 <group>
-                    <field name="company_id" groups="base.group_multi_company"/>
+                    <field name="company_id" groups="base.group_multi_company"
+                           domain="[('id', 'in', allowed_company_ids)]"/>
                     <field name="scope" widget="radio"/>
                     <field name="sale_order_ids" widget="many2many_tags"
                            invisible="scope != 'sale'"
