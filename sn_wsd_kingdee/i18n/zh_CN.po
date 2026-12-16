@@ -5501,3 +5501,9 @@ msgstr "金蝶汇报单与所选工序不符。"
 #: code:addons/sn_wsd_kingdee/models/mes_work_report.py:0
 msgid "Synchronize the linked Kingdee production order first."
 msgstr "请先同步关联的金蝶生产订单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "The unit price of line %(line)s differs from what was sent: sent %(sent)s + tax = %(sent_tax)s, Kingdee holds %(read)s + tax = %(read_tax)s."
+msgstr "第 %(line)s 行单价与发送值不一致：发送 %(sent)s + 税 = %(sent_tax)s，金蝶持有 %(read)s + 税 = %(read_tax)s。"

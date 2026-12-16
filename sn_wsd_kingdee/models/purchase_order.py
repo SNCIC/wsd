@@ -64,6 +64,28 @@ class PurchaseOrder(models.Model):
             sum(entry.get("AllAmount") or 0.0 for entry in entries),
         )
 
+    def _kingdee_bill_unit_prices(self):
+        """Prices of the order lines in the order they are sent."""
+        self.ensure_one()
+        return [
+            self._kd_line_unit_prices(line, line.product_qty)
+            for line in self.order_line if line.product_qty
+        ]
+
+    def _kingdee_readback_unit_prices(self, data):
+        """Prices the account holds on the lines of the order."""
+        entries = data.get("POOrderEntry") or data.get("FPOOrderEntry") or []
+        if not entries:
+            return None
+        ordered = sorted(entries, key=lambda entry: entry.get("Seq") or 0)
+        return [
+            (
+                self._kd_readback_float(entry, "Price", "FPrice"),
+                self._kd_readback_float(entry, "TaxPrice", "FTaxPrice"),
+            )
+            for entry in ordered
+        ]
+
     def _kingdee_bill_entry_materials(self):
         """Materials of the lines that are sent, with the code they mirror."""
         self.ensure_one()
@@ -133,9 +155,12 @@ class PurchaseOrder(models.Model):
             price, tax_price = self._kd_line_unit_prices(line, line.product_qty)
             entry["FPrice"] = price
             rate = self._kingdee_tax_rate(line)
-            if rate:
-                entry["FEntryTaxRate"] = rate
-                entry["FTaxPrice"] = tax_price
+            # Both figures are sent even when the line carries no tax: the account
+            # treats an omitted FTaxPrice as zero, so a tax-free line (rate 0) was
+            # shown with an empty tax included price although that price equals the
+            # tax excluded one (P00364).
+            entry["FEntryTaxRate"] = rate
+            entry["FTaxPrice"] = tax_price
             entry["FEntryAmount"] = line.price_subtotal
             entry["FAllAmount"] = line.price_total
             self._kd_put(entry, "FDeliveryDate", self._kd_date(

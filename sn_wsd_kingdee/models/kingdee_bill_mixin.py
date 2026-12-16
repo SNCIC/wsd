@@ -244,6 +244,19 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         values[key] = value
         return values
 
+    @staticmethod
+    def _kd_readback_float(entry, *keys):
+        """First numeric value of a read-back entry among ``keys``."""
+        for key in keys:
+            value = entry.get(key)
+            if value in (None, False, ""):
+                continue
+            try:
+                return float(value)
+            except (TypeError, ValueError):
+                continue
+        return 0.0
+
     def _kd_currency_number(self, currency=None):
         currency = currency or self.company_id.currency_id or self.env.company.currency_id
         number = (getattr(currency, "kingdee_number", False) or "").strip()
@@ -413,6 +426,41 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         """Same two amounts, as read back from a document of the account."""
         return None, None
 
+    def _kingdee_bill_unit_prices(self):
+        """Per-line ``(price, tax_price)`` the document is sent with, or ``None``.
+
+        The order is the order of the lines in the payload: comparing them with the
+        read-back needs the two lists to line up one to one.
+        """
+        return None
+
+    def _kingdee_readback_unit_prices(self, data):
+        """Same pairs as the account holds them on the read-back, or ``None``."""
+        return None
+
+    def _kingdee_price_difference(self, data):
+        """Message for unit prices the account does not hold as they were sent."""
+        expected = self._kingdee_bill_unit_prices()
+        read = self._kingdee_readback_unit_prices(data)
+        if expected is None or read is None or len(expected) != len(read):
+            return ""
+        for index, ((sent_price, sent_tax), (read_price, read_tax)) in enumerate(
+                zip(expected, read), start=1):
+            if (abs(read_price - sent_price) > 0.0005
+                    or abs(read_tax - sent_tax) > 0.0005):
+                return _(
+                    "The unit price of line %(line)s differs from what was sent: "
+                    "sent %(sent)s + tax = %(sent_tax)s, Kingdee holds %(read)s + "
+                    "tax = %(read_tax)s."
+                ) % {
+                    "line": index,
+                    "sent": round(sent_price, 6),
+                    "sent_tax": round(sent_tax, 6),
+                    "read": round(read_price, 6),
+                    "read_tax": round(read_tax, 6),
+                }
+        return ""
+
     def _kingdee_store_readback(self, data):
         """Keep values of the read-back the document needs later (hook).
 
@@ -440,20 +488,23 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         """
         expected = self._kingdee_bill_amounts()
         read = self._kingdee_readback_amounts(data)
-        if None in expected or None in read:
-            return ""
-        if abs(read[0] - expected[0]) <= 0.01 and abs(read[1] - expected[1]) <= 0.01:
-            return ""
-        return _(
-            "The amounts read back from Kingdee differ from the document: sent "
-            "%(expected)s + tax = %(expected_total)s, Kingdee holds %(read)s + tax = "
-            "%(read_total)s."
-        ) % {
-            "expected": round(expected[0], 2),
-            "expected_total": round(expected[1], 2),
-            "read": round(read[0], 2),
-            "read_total": round(read[1], 2),
-        }
+        messages = []
+        if None not in expected and None not in read:
+            if abs(read[0] - expected[0]) > 0.01 or abs(read[1] - expected[1]) > 0.01:
+                messages.append(_(
+                    "The amounts read back from Kingdee differ from the document: sent "
+                    "%(expected)s + tax = %(expected_total)s, Kingdee holds %(read)s + tax = "
+                    "%(read_total)s."
+                ) % {
+                    "expected": round(expected[0], 2),
+                    "expected_total": round(expected[1], 2),
+                    "read": round(read[0], 2),
+                    "read_total": round(read[1], 2),
+                })
+        price_difference = self._kingdee_price_difference(data)
+        if price_difference:
+            messages.append(price_difference)
+        return " ".join(messages)
 
     # ------------------------------------------------------------------
     # Payload
