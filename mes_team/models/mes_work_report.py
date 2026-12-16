@@ -78,7 +78,7 @@ class MesWorkReport(models.Model):
 
     def _apply_weight_autosplit(self):
         """Share the weight left over by the fixed lines evenly between the
-        unfixed lines (2-decimal split, the last line absorbs the rounding
+        unfixed lines (3-decimal split, the last line absorbs the rounding
         residual). Works on in-memory records (form onchange) and on saved
         records (action buttons)."""
         for rep in self:
@@ -89,7 +89,7 @@ class MesWorkReport(models.Model):
             unfixed = lines - fixed
             if not unfixed:
                 continue
-            remaining = round(WEIGHT_TOTAL - sum(fixed.mapped('weight')), 2)
+            remaining = round(WEIGHT_TOTAL - sum(fixed.mapped('weight')), 3)
             for line, share in zip(unfixed, equal_split_weights(remaining, len(unfixed))):
                 if line.weight != share:
                     line.weight = share
@@ -155,7 +155,7 @@ class MesWorkReport(models.Model):
                         'decided and let the others split the remainder, or use '
                         'the Equal Split button.',
                         rep.name,
-                        f'{total_weight:.2f}',
+                        f'{total_weight:.3f}',
                     ))
         return super().action_confirm()
 

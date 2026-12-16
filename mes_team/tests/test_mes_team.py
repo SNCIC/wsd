@@ -37,12 +37,12 @@ class TestEqualSplitWeights(TransactionCase):
     def test_01_even_share_math(self):
         # single member takes the whole total
         self.assertEqual(equal_split_weights(100.0, 1), [100.0])
-        # 3 members: 2 decimals each, the last one absorbs the residual
-        self.assertEqual(equal_split_weights(100.0, 3), [33.33, 33.33, 33.34])
-        # 6 members still add up to exactly 100.00
+        # 3 members: 3 decimals each, the last one absorbs the residual
+        self.assertEqual(equal_split_weights(100.0, 3), [33.333, 33.333, 33.334])
+        # 6 members still add up to exactly 100.000
         shares = equal_split_weights(100.0, 6)
         self.assertEqual(len(shares), 6)
-        self.assertEqual(round(sum(shares), 2), 100.00)
+        self.assertEqual(round(sum(shares), 3), 100.0)
         # remainder after locked members is shared the same way
         self.assertEqual(equal_split_weights(30.0, 2), [15.0, 15.0])
         self.assertEqual(equal_split_weights(0.0, 2), [0.0, 0.0])
@@ -88,7 +88,7 @@ class TestMesTeamWeightSplit(TransactionCase):
         self.assertEqual(team.active_member_count, 3)
         self.assertAlmostEqual(team.total_weight, 100.00, places=2)
         self.assertEqual(
-            sorted(team.member_ids.mapped('weight')), [33.33, 33.33, 33.34])
+            sorted(team.member_ids.mapped('weight')), [33.333, 33.333, 33.334])
         self.assertFalse(any(team.member_ids.mapped('weight_fixed')))
 
     def test_02_form_edit_locks_member_and_shares_rest(self):
@@ -150,7 +150,7 @@ class TestMesTeamWeightSplit(TransactionCase):
         self.assertTrue(all(team.member_ids.mapped('weight_fixed')))
         team.action_equal_split_weights()
         self.assertEqual(
-            sorted(team.member_ids.mapped('weight')), [33.33, 33.33, 33.34])
+            sorted(team.member_ids.mapped('weight')), [33.333, 33.333, 33.334])
         self.assertFalse(any(team.member_ids.mapped('weight_fixed')))
         self.assertAlmostEqual(team.total_weight, 100.00, places=2)
 
@@ -169,9 +169,9 @@ class TestMesTeamWeightSplit(TransactionCase):
             'employee_id': emp_d.id,
         })
         weights = {m.employee_id.name: m.weight for m in team.member_ids.filtered('active')}
-        self.assertAlmostEqual(weights['Weight Op A'], 33.33, places=2)
-        self.assertAlmostEqual(weights['Weight Op D'], 33.34, places=2)
-        self.assertAlmostEqual(sum(weights.values()), 100.00, places=2)
+        self.assertAlmostEqual(weights['Weight Op A'], 33.333, places=3)
+        self.assertAlmostEqual(weights['Weight Op D'], 33.334, places=3)
+        self.assertAlmostEqual(sum(weights.values()), 100.000, places=3)
         # a member leaves the crew
         self._member(team, emp_d).unlink()
         self.assertAlmostEqual(self._member(team, self.emp_a).weight, 50.0, places=2)

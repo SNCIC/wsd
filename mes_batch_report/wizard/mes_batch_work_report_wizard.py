@@ -402,7 +402,7 @@ class MesBatchWorkReportWizard(models.TransientModel):
                     'wizard_id': self.id,
                     'line_id': line.id,
                     'employee_id': member.employee_id.id,
-                    'qty': line.plan_qty,
+                    'qty': line.qty_good or 0.0,
                     'weight': member.weight,
                     'weight_fixed': member.weight_fixed,
                     'work_hours': 0.0,
@@ -459,16 +459,16 @@ class MesBatchWorkReportWizard(models.TransientModel):
                     '100%% (current total: %(total)s).',
                     mo=line.mo_id.display_name,
                     node=line.node_id.display_name,
-                    total=f'{total:.2f}',
+                    total=f'{total:.3f}',
                 ))
 
     def _mes_check_employee_qty(self, lines):
-        """Each operator quantity is capped by the planned quantity of its
-        line. Operators of one line may each go up to the plan, so their
-        quantities may add up to more than the plan (500 planned, one operator
-        500 and another 300)."""
+        """Each operator quantity is capped by the good quantity its line
+        reports this time. Operators of one line may each go up to that
+        quantity, so their quantities may add up to more than it (500
+        reported, one operator 500 and another 300)."""
         for line in lines:
-            plan = line.plan_qty or 0.0
+            good = line.qty_good or 0.0
             rows = self.employee_line_ids.filtered(lambda row: row.line_id == line)
             for row in rows:
                 if row.qty < 0:
@@ -479,14 +479,15 @@ class MesBatchWorkReportWizard(models.TransientModel):
                         mo=line.mo_id.display_name,
                         node=line.node_id.display_name,
                     ))
-                if plan and row.qty - plan > 1e-6:
+                if row.qty - good > 1e-6:
                     raise UserError(_(
                         'The quantity of %(employee)s on %(mo)s / %(node)s '
-                        'cannot exceed the planned quantity (%(plan)s).',
+                        'cannot exceed the good quantity reported this time '
+                        '(%(good)s).',
                         employee=row.employee_id.display_name,
                         mo=line.mo_id.display_name,
                         node=line.node_id.display_name,
-                        plan=f'{plan:.2f}',
+                        good=f'{good:.2f}',
                     ))
 
     def write(self, vals):
@@ -602,6 +603,20 @@ class MesBatchWorkReportWizard(models.TransientModel):
         self._mes_apply_team_to_lines()
         self._mes_rebuild_employees()
 
+    @api.onchange('line_ids.qty_good')
+    def _onchange_line_qty_good(self):
+        """Keep the employee quantities in step with their line: a row never
+        carries more good pieces than its line reports this time. Rows below
+        the line quantity are left alone (they may have been split or lowered
+        by hand)."""
+        for row in self.employee_line_ids:
+            line = row.line_id
+            if not line:
+                continue
+            good = line.qty_good or 0.0
+            if row.qty - good > 1e-6:
+                row.qty = good
+
     # ------------------------------------------------------------------
     # Employee allocation buttons
     # ------------------------------------------------------------------
@@ -655,6 +670,14 @@ class MesBatchWorkReportWizard(models.TransientModel):
         self._mes_check_employee_weights(lines)
         self._mes_check_employee_qty(lines)
         self._mes_apply_chain_caps(lines)
+        # The caps may have trimmed a line below its operator quantities:
+        # clamp the rows to the final line quantity so the report is born
+        # consistent with the constraint above.
+        for row in self.employee_line_ids:
+            line = row.line_id
+            good = (line.qty_good or 0.0) if line else 0.0
+            if row.qty - good > 1e-6:
+                row.qty = good
         # Recompute after the caps may have zeroed some lines.
         lines = self.line_ids.filtered(
             lambda line: line.qty_good + line.qty_ng + line.qty_scrap > 0
@@ -904,7 +927,7 @@ class MesBatchWorkReportLine(models.TransientModel):
             # the parent wizard_id the new row fails the required check.
             'wizard_id': wizard.id if wizard else False,
             'employee_id': member.employee_id.id,
-            'qty': self.plan_qty,
+            'qty': self.qty_good or 0.0,
             'weight': member.weight,
             'weight_fixed': member.weight_fixed,
             'work_hours': 0.0,
@@ -938,14 +961,14 @@ class MesBatchWorkReportEmployee(models.TransientModel):
     qty = fields.Float(
         string='Quantity',
         default=lambda self: self._mes_default_qty(),
-        help='Quantity this operator actually did. It may go up to the planned '
-             'quantity of the process, so the operator quantities of one '
-             'process may add up to more than the plan (e.g. 500 planned, '
-             '500 done by one operator and 300 by another).',
+        help='Quantity this operator actually did. It may go up to the good '
+             'quantity its line reports this time, so the operator quantities '
+             'of one process may add up to more than that quantity (e.g. 500 '
+             'reported, 500 done by one operator and 300 by another).',
     )
     weight = fields.Float(
         string='Weight (%)',
-        digits=(16, 2),
+        digits=(16, 3),
         default=lambda self: self._mes_default_weight(),
     )
     weight_fixed = fields.Boolean(string='Fixed Weight', default=False)
@@ -983,13 +1006,13 @@ class MesBatchWorkReportEmployee(models.TransientModel):
 
     @api.model
     def _mes_default_qty(self):
-        """Default quantity of a new allocation row: the planned quantity of
-        the line the row is added to (the operator starts from the whole plan
-        and lowers it to what they actually did)."""
+        """Default quantity of a new allocation row: the good quantity its
+        line reports this time (the operator starts from the whole line
+        quantity and lowers it to what they actually did)."""
         line_id = self.env.context.get('default_line_id')
         if not isinstance(line_id, int):
             return 0.0
-        return self.env['mes.batch.work.report.line'].browse(line_id).plan_qty
+        return self.env['mes.batch.work.report.line'].browse(line_id).qty_good or 0.0
 
     @api.model
     def _mes_default_weight(self):
@@ -1000,7 +1023,7 @@ class MesBatchWorkReportEmployee(models.TransientModel):
             return 0.0
         line = self.env['mes.batch.work.report.line'].browse(line_id)
         used = sum(line.employee_line_ids.mapped('weight'))
-        return max(0.0, round(WEIGHT_TOTAL - used, 2))
+        return max(0.0, round(WEIGHT_TOTAL - used, 3))
 
     @api.model
     def _mes_default_piece_rate(self):
@@ -1046,7 +1069,7 @@ class MesBatchWorkReportEmployee(models.TransientModel):
         unfixed = siblings - fixed
         if not unfixed:
             return
-        remaining = round(WEIGHT_TOTAL - sum(fixed.mapped('weight')), 2)
+        remaining = round(WEIGHT_TOTAL - sum(fixed.mapped('weight')), 3)
         for row, share in zip(unfixed, equal_split_weights(remaining, len(unfixed))):
             row.weight = share
 
