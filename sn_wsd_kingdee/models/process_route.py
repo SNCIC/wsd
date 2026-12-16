@@ -247,7 +247,7 @@ class MesRoute(models.Model):
         rows = list(client.iter_bill_query(
             ROUTE_FORM_ID,
             "FNumber,FMATERIALID.FNumber,FProcessType,FUnitID.FNumber,"
-            "FDocumentStatus,FEFFECTDATE,FExpireDate,FID",
+            "FName,FDocumentStatus,FEFFECTDATE,FExpireDate,FID",
             filter_string="FNumber = '%s'" % number.replace("'", "''"),
             page_size=1))
         return rows[0] if rows else {}
@@ -719,7 +719,31 @@ class MesRoute(models.Model):
             if round(self._kingdee_line_price(node, entry["price"])
                      - float(entry["price"] or 0.0), 5) != 0.0:
                 return False
+            expected_workcenter, _reason = self._kingdee_node_workcenter(node)
+            account_workcenter = (entry.get("workcenter") or "").strip()
+            if expected_workcenter and account_workcenter \
+                    and expected_workcenter != account_workcenter:
+                return False
         return True
+
+    def _kingdee_route_header_matches(self, header):
+        """Whether local header fields agree with the account route."""
+        account_name = (header.get("FName") or "").strip()
+        if account_name and (self.name or "").strip() != account_name:
+            return False
+        if self.date_start and self.date_start != self._kingdee_route_date(
+                header.get("FEFFECTDATE")):
+            return False
+        if self.date_end and self.date_end != self._kingdee_route_date(
+                header.get("FExpireDate")):
+            return False
+        return True
+
+    def _kingdee_route_content_matches(self, client, number, header):
+        """Compare all route content that the outbound payload can change."""
+        return (self._kingdee_route_header_matches(header)
+                and self._kingdee_route_matches(
+                    self._kingdee_route_entries(client, number)))
 
     def _kingdee_save_number(self, client):
         """Number the route in the account, allocating one when it carries none.
@@ -1013,6 +1037,17 @@ class MesRoute(models.Model):
                         number = (route.kingdee_number or "").strip()
                     header = route._kingdee_route_header(client, number) if number else {}
                     status = (header.get("FDocumentStatus") or "").strip()
+                    if header and route._kingdee_route_content_matches(
+                            client, number, header):
+                        route._kingdee_mark_done(
+                            route._kingdee_sync_state(header),
+                            _("Kingdee already holds the same route content: "
+                              "status refreshed without saving."),
+                            number=number,
+                            master_id=header.get("FID"),
+                            name=(header.get("FName") or "").strip() or None)
+                        skipped += 1
+                        continue
                     if status == "B":
                         route.with_context(sn_kingdee_syncing=True).write({
                             "kingdee_sync_state": "submitted",
