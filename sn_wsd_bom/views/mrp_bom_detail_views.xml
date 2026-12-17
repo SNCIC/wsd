@@ -29,6 +29,7 @@
                        string="Component Material Name"
                        context="{'display_default_code': False}"/>
                 <field name="material_specification" string="Component Specification"/>
+                <field name="remark" optional="show"/>
                 <field name="qty_numerator"
                        options="{'hide_trailing_zeros': True}"/>
                 <field name="qty_denominator"/>
@@ -78,6 +79,7 @@
                             <field name="product_id" readonly="1"/>
                             <field name="product_code" string="Component Material Code"/>
                             <field name="material_specification" string="Component Specification"/>
+                            <field name="remark"/>
                         </group>
                         <group string="Usage">
                             <field name="qty_numerator"/>
