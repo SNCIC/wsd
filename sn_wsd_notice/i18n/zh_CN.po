@@ -138,6 +138,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sn_wsd_notice/models/sale_order_line.py:0
 #: model:ir.actions.server,name:sn_wsd_notice.action_sn_create_delivery_notice
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sale_order_form_delivery_notice_button
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_wizard_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_sale_detail_list_notice_buttons
 msgid "Create Delivery Notice"
