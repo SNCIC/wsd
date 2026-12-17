@@ -42,6 +42,9 @@
             <xpath expr="//field[@name='default_code']" position="attributes">
                 <attribute name="string">Material Code</attribute>
             </xpath>
+            <xpath expr="//field[@name='material_specification']" position="after">
+                <field name="mnemonic_code" optional="show"/>
+            </xpath>
             <xpath expr="//field[@name='categ_id']" position="after">
                 <field name="brand_id" optional="show"/>
                 <field name="sn_min_packaging_uom_id" optional="hide"/>
@@ -56,6 +59,9 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='default_code']" position="attributes">
                 <attribute name="string">Material Code</attribute>
+            </xpath>
+            <xpath expr="//field[@name='material_specification']" position="after">
+                <field name="mnemonic_code" optional="show"/>
             </xpath>
         </field>
     </record>

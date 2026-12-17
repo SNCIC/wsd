@@ -142,6 +142,15 @@ msgid "With Minimum Packaging"
 msgstr "已设最小包装"
 
 #. module: sn_wsd_material
+#: model:ir.model.fields,field_description:sn_wsd_material.field_product_product__mnemonic_code
+#: model:ir.model.fields,field_description:sn_wsd_material.field_product_template__mnemonic_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_product_product_list_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_product_template_list_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_product_template_only_form_mnemonic_code
+msgid "Mnemonic Code"
+msgstr "助记码"
+
+#. module: sn_wsd_material
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_product_template_search_material_specification
 msgid "Without Minimum Packaging"
 msgstr "未设最小包装"
