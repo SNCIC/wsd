@@ -18,6 +18,13 @@ function staticListSelection(list) {
     return list.records.filter((record) => record.selected);
 }
 
+// Owl validates every props key against the component's declared schema:
+// declare the mesMultiDelete flag passed by X2ManyMultiDeleteField below as
+// optional so other ListRenderer usages are unaffected.
+if (!ListRenderer.props.includes("mesMultiDelete?")) {
+    ListRenderer.props.push("mesMultiDelete?");
+}
+
 patch(ListRenderer.prototype, {
     toggleSelection() {
         if (!(this.props.list instanceof StaticList)) {
