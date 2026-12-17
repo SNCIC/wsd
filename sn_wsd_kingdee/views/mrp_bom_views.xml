@@ -17,6 +17,7 @@
                                 <field name="kingdee_sync_state" widget="badge"/>
                                 <field name="kingdee_forbidden"/>
                                 <field name="kingdee_number"/>
+                                <field name="kingdee_bom_use"/>
                                 <field name="kingdee_master_id"/>
                                 <field name="kingdee_last_sync_at"/>
                             </group>

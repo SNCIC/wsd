@@ -5592,3 +5592,28 @@ msgstr "%(list)s 无法推送，以下明细尚未审核：%(lines)s。"
 #: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
 msgid "The entries were approved. The Kingdee integration is not configured, so nothing was pushed."
 msgstr "明细已审核。金蝶集成尚未配置，因此未推送。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom__kingdee_bom_use__4
+msgid "Assembly"
+msgstr "组装"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom__kingdee_bom_use__99
+msgid "General"
+msgstr "通用"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom__kingdee_bom_use
+msgid "Kingdee BOM Use"
+msgstr "金蝶BOM用途"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom__kingdee_bom_use__5
+msgid "Quotation"
+msgstr "报价"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_mrp_bom__kingdee_bom_use
+msgid "Usage of the bill in the account (FBOMUSE): 2 self-made, 3 subcontract, 4 assembly, 5 quotation, 99 general. Read from Kingdee so a push keeps the value the account holds; when empty it follows the BoM type."
+msgstr "该 BOM 在金蝶的用途（FBOMUSE）：2=自制、3=委外、4=组装、5=报价、99=通用。从金蝶读取，推送时保留账套原值；留空时按 BOM 类型推导。"

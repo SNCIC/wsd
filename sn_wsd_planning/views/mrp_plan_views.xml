@@ -41,6 +41,7 @@
                 <field name="plan_start_date" optional="hide"/>
                 <field name="plan_finish_date" optional="hide"/>
                 <field name="bom_id" optional="hide"/>
+                <field name="subcontractor_id" optional="hide"/>
                 <field name="planner_id" optional="hide"/>
                 <field name="run_name" optional="hide"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
@@ -179,7 +180,8 @@
                             <field name="supplier_id" readonly="1" invisible="supply_type != 'purchase'"/>
                             <field name="planner_id"/>
                             <field name="workshop_id" readonly="1" invisible="not workshop_id"/>
-                            <field name="subcontractor_id" readonly="1" invisible="supply_type != 'subcontract'"/>
+                            <field name="subcontractor_id" invisible="supply_type != 'subcontract'"
+                                   readonly="state in ('released', 'closed')"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                             <field name="data_source"/>
                         </group>

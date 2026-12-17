@@ -29,6 +29,11 @@
         <field name="model">mrp.bom</field>
         <field name="inherit_id" ref="mrp_subcontracting.mrp_bom_form_view"/>
         <field name="arch" type="xml">
+            <xpath expr="//field[@name='subcontractor_ids']" position="attributes">
+                <!-- The subcontractor may be chosen when the plan order is released:
+                     a bill without a suitable supplier keeps the field empty. -->
+                <attribute name="required"/>
+            </xpath>
             <xpath expr="//field[@name='subcontractor_ids']" position="after">
                 <field name="mes_subcon_loss_rate" invisible="type != 'subcontract'"/>
                 <field name="mes_subcon_iqc_required" invisible="type != 'subcontract'"/>

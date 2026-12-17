@@ -41,6 +41,15 @@ stays disabled, which is what ``kingdee_forbidden_by_archive`` records. That
 disable state (``FForbidStatus``) is independent from the document status
 (``FDocumentStatus``): a disabled bill is still audited in the account, which is
 why it is shown on its own field.
+
+**The material property of the parent travels with the bill.** The account shows
+the material property of the parent material (``BD_MATERIAL.FErpClsID``) on its
+bill of materials, while ``ENG_BOM`` itself has no such field. A bill read from
+the account therefore takes its type from that property (3 outsourced ->
+subcontract, 2 self-made -> manufacturing; a kit stays a kit) and a bill pushed
+here turns its type back into the property of the parent material. The BOM use
+(``FBOMUSE``) is a value of the bill itself, so it is mirrored and pushed
+unchanged instead of being replaced by the default.
 """
 
 import logging
@@ -91,6 +100,28 @@ BOM_DEFAULTS = {
     "bom_expiry_date": "9999-12-31T00:00:00",
 }
 
+# Material property (BD_MATERIAL.FErpClsID) of the parent material -> BoM type.
+# The account shows that property on the bill screen, while the bill itself has
+# no such field: 2 self-made is a manufacturing bill, 3 outsourced is a
+# subcontracting one. Other properties do not name a BoM type.
+KINGDEE_ERP_CLS_BOM_TYPE = {"2": "normal", "3": "subcontract"}
+
+# BoM type -> material property written on the parent material. A kit keeps the
+# property its product carries: this catalogue has no virtual material there.
+ODOO_BOM_TYPE_KINGDEE_ERP_CLS = {"normal": "2", "subcontract": "3"}
+
+# BOM use (FBOMUSE) options of ENG_BOM, measured on the account 2026-12-17.
+KINGDEE_BOM_USE_SELECTION = [
+    ("2", "Self-made"),
+    ("3", "Subcontract"),
+    ("4", "Assembly"),
+    ("5", "Quotation"),
+    ("99", "General"),
+]
+
+# Fallback BOM use of a bill that carries none yet, by its BoM type.
+ODOO_BOM_TYPE_KINGDEE_BOM_USE = {"normal": "2", "subcontract": "3"}
+
 
 class MrpBom(models.Model):
     """A bill of materials, kept in step with ENG_BOM."""
@@ -109,6 +140,14 @@ class MrpBom(models.Model):
         help="The bill was disabled in Kingdee because it is archived here. Only "
              "such a bill is enabled again when it is unarchived: a version the "
              "team disabled by hand stays disabled.",
+    )
+    kingdee_bom_use = fields.Selection(
+        KINGDEE_BOM_USE_SELECTION,
+        string="Kingdee BOM Use",
+        copy=False,
+        help="Usage of the bill in the account (FBOMUSE): 2 self-made, 3 subcontract, "
+             "4 assembly, 5 quotation, 99 general. Read from Kingdee so a push keeps "
+             "the value the account holds; when empty it follows the BoM type.",
     )
 
     # ------------------------------------------------------------------
@@ -190,6 +229,74 @@ class MrpBom(models.Model):
             return False
         pattern = re.compile(r"^%s_V\d+\.\d+$" % re.escape(parent))
         return bool(pattern.match(number.strip()))
+
+    # ------------------------------------------------------------------
+    # BoM type and material property of the parent
+    # ------------------------------------------------------------------
+    @api.model
+    def _kingdee_bom_type(self, erp_cls_id, current=None):
+        """BoM type matching the material property of the parent material.
+
+        The account shows ``BD_MATERIAL.FErpClsID`` (物料属性) on the bill screen:
+        3 outsourced is a subcontracting bill, 2 self-made a manufacturing one.
+        Anything else names no BoM type and keeps the current one, and a kit stays
+        a kit because this catalogue has no virtual material to mirror.
+        """
+        current = current or "normal"
+        target = KINGDEE_ERP_CLS_BOM_TYPE.get((erp_cls_id or "").strip())
+        if not target:
+            return current
+        if target == "subcontract" and "subcontract" not in dict(
+                self._fields["type"].selection):
+            # The subcontracting module is not installed: the value cannot be stored.
+            return current
+        if target == "normal" and current == "phantom":
+            return current
+        return target
+
+    def _kingdee_material_type_values(self):
+        """Pairs (product, target type) whose material property has to change.
+
+        A subcontracting bill needs an outsourced material (3); a manufacturing
+        bill turns an outsourced material back to self-made (2) or fills an empty
+        one, but leaves a purchased/feature material its own property. A kit has no
+        counterpart in the account and leaves the material alone.
+        """
+        pairs = []
+        for bom in self:
+            target = ODOO_BOM_TYPE_KINGDEE_ERP_CLS.get(bom.type)
+            product = bom.product_tmpl_id
+            if not target or not product:
+                continue
+            current = (product.kingdee_erp_cls_id or "").strip()
+            if current == target:
+                continue
+            if bom.type == "normal" and current and current != "3":
+                continue
+            pairs.append((product, target))
+        return pairs
+
+    def _kingdee_apply_material_type(self):
+        """Follow a change of the BoM type on the material of its product.
+
+        The product is written normally: ``kingdee_erp_cls_id`` is a watched field
+        of the product, so its automatic push sends the material whose property
+        the Kingdee bill screen shows.
+        """
+        for product, target in self._kingdee_material_type_values():
+            product.write({"kingdee_erp_cls_id": target})
+
+    def _kingdee_push_material_type(self):
+        """Save the parent material when its property disagrees with this bill.
+
+        ``ENG_BOM.Save`` has no material property field: moving it is a material
+        Save. Pushing a bill therefore saves the parent material first when its
+        type does not match the bill, so the account holds both sides agreeing.
+        """
+        for product, target in self._kingdee_material_type_values():
+            product.with_context(sn_kingdee_syncing=True).write(
+                {"kingdee_erp_cls_id": target})
+            product._kingdee_save_record()
 
     @api.onchange("product_tmpl_id")
     def onchange_product_tmpl_id(self):
@@ -297,6 +404,9 @@ class MrpBom(models.Model):
         result = super().write(vals)
         if product_changed:
             self._kingdee_reconcile_number_with_product()
+        if ("type" in vals
+                and not self.env.context.get("sn_kingdee_syncing")):
+            self._kingdee_apply_material_type()
         self._kingdee_auto_push_after_write(vals)
         if "active" in vals:
             # The archive flag is not a field the account reads: it moves the disable
@@ -312,7 +422,7 @@ class MrpBom(models.Model):
         A bill is one object, so ``form_id`` is not needed.
         """
         return ("code", "product_tmpl_id", "product_qty", "product_uom_id",
-                "bom_line_ids", "version")
+                "bom_line_ids", "version", "type", "kingdee_bom_use")
 
     # ------------------------------------------------------------------
     # Archived bills: disabling the version in the account
@@ -342,6 +452,7 @@ class MrpBom(models.Model):
                 and (self.kingdee_number or "").strip()):
             self._kingdee_apply_visibility("Forbid", by_archive=True)
             return
+        self._kingdee_push_material_type()
         super()._kingdee_save_record()
 
     # ------------------------------------------------------------------
@@ -427,6 +538,10 @@ class MrpBom(models.Model):
         self.ensure_one()
         parent_unit = ((self.product_uom_id.kingdee_number or "").strip()
                        or client.get_setting("unit_number"))
+        bom_use = ((self.kingdee_bom_use or "").strip()
+                   or ODOO_BOM_TYPE_KINGDEE_BOM_USE.get(self.type, "")
+                   or client.get_setting("bom_use")
+                   or BOM_DEFAULTS["bom_use"])
         values = {
             "FCreateOrgId": {"FNumber": client.get_default_org("create")},
             "FUseOrgId": {"FNumber": client.get_default_org("use")},
@@ -435,7 +550,7 @@ class MrpBom(models.Model):
             "FMATERIALID": {"FNumber": self.product_tmpl_id.default_code.strip()},
             "FUNITID": {"FNumber": parent_unit},
             "FQty": self.product_qty,
-            "FBOMUSE": client.get_setting("bom_use") or BOM_DEFAULTS["bom_use"],
+            "FBOMUSE": bom_use,
             "FBOMCATEGORY": (client.get_setting("bom_category")
                              or BOM_DEFAULTS["bom_category"]),
             "FBILLTYPE": {"FNumber": client.get_setting("bom_bill_type")
@@ -547,8 +662,8 @@ class MrpBom(models.Model):
 
         headers = list(client.iter_bill_query(
             BOM_FORM_ID,
-            "FNumber,FMATERIALID.FNumber,FQty,FUNITID.FNumber,FDocumentStatus,"
-            "FForbidStatus,FID",
+            "FNumber,FMATERIALID.FNumber,FMATERIALID.FErpClsID,FBOMUSE,FQty,"
+            "FUNITID.FNumber,FDocumentStatus,FForbidStatus,FID",
             filter_string=filter_string))
         components = {}
         for row in client.iter_bill_query(
@@ -626,6 +741,9 @@ class MrpBom(models.Model):
             "product_qty": float(header.get("FQty") or 1.0) or 1.0,
             "product_uom_id": (unit or product.uom_id).id,
         }
+        bom_use = str(header.get("FBOMUSE") or "").strip()
+        if bom_use in dict(KINGDEE_BOM_USE_SELECTION):
+            values["kingdee_bom_use"] = bom_use
         lines = []
         target = []
         for component in components:
@@ -672,29 +790,11 @@ class MrpBom(models.Model):
             summary_archived = True
         else:
             summary_archived = False
-        if bom:
-            # Nothing to write when the bill here already says what the account
-            # says: rewriting 6 000 identical bills would only churn the database.
-            # A component may appear twice (two operations of the same item), so the
-            # comparison keeps every row instead of collapsing them by code.
-            current = sorted(self._kingdee_line_key(line)
-                             for line in bom.bom_line_ids)
-            header_same = (
-                bom.product_tmpl_id.id == product.id
-                and bom.product_uom_id.id == values["product_uom_id"]
-                and abs((bom.product_qty or 0) - values["product_qty"]) < 1e-6)
-            if header_same and current == sorted(target):
-                if not bom.kingdee_number or bom.kingdee_sync_state != "saved":
-                    bom.write({
-                        "kingdee_number": number,
-                        "kingdee_sync_state": self._kingdee_sync_state(header),
-                        "kingdee_forbidden": forbidden,
-                        "kingdee_last_sync_at": fields.Datetime.now(),
-                        "kingdee_sync_message": _("Read from Kingdee."),
-                    })
-                return "archived" if summary_archived else "unchanged"
-        if dry_run:
-            return "updated" if bom else "created"
+        # The material property of the parent (BD_MATERIAL.FErpClsID) is what the
+        # bill screen of the account shows as 物料属性; mirror it on the BoM type.
+        values["type"] = self._kingdee_bom_type(
+            str(header.get("FMATERIALID.FErpClsID") or "").strip(),
+            bom.type if bom else "normal")
         stamp = {
             "code": number,
             "kingdee_number": number,
@@ -710,6 +810,43 @@ class MrpBom(models.Model):
         master_id = str(header.get("FID") or "").strip()
         if master_id:
             stamp["kingdee_master_id"] = master_id
+        if bom:
+            # Nothing to write when the bill here already says what the account
+            # says: rewriting 6 000 identical bills would only churn the database.
+            # A component may appear twice (two operations of the same item), so the
+            # comparison keeps every row instead of collapsing them by code.
+            current = sorted(self._kingdee_line_key(line)
+                             for line in bom.bom_line_ids)
+            lines_same = current == sorted(target)
+            core_same = (
+                bom.product_tmpl_id.id == product.id
+                and bom.product_uom_id.id == values["product_uom_id"]
+                and abs((bom.product_qty or 0) - values["product_qty"]) < 1e-6)
+            target_bom_use = values.get("kingdee_bom_use")
+            meta_same = (
+                bom.type == values["type"]
+                and (target_bom_use is None
+                     or (bom.kingdee_bom_use or "") == target_bom_use))
+            if core_same and lines_same and meta_same:
+                if not bom.kingdee_number or bom.kingdee_sync_state != "saved":
+                    bom.write({
+                        "kingdee_number": stamp["kingdee_number"],
+                        "kingdee_sync_state": stamp["kingdee_sync_state"],
+                        "kingdee_forbidden": stamp["kingdee_forbidden"],
+                        "kingdee_last_sync_at": stamp["kingdee_last_sync_at"],
+                        "kingdee_sync_message": stamp["kingdee_sync_message"],
+                    })
+                return "archived" if summary_archived else "unchanged"
+            if dry_run:
+                return "updated"
+            if core_same and lines_same:
+                # Only header values changed (BoM type or use): keep the component
+                # lines, whose ids other records may reference.
+                bom.with_context(active_test=False).write(
+                    dict(values, **stamp))
+                return "archived" if summary_archived else "updated"
+        if dry_run:
+            return "updated" if bom else "created"
         if bom:
             bom.with_context(active_test=False).write(
                 dict(values, bom_line_ids=[Command.clear()] + lines, **stamp))

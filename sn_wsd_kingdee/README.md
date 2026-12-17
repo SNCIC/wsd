@@ -46,6 +46,11 @@
   BOM 在 Odoo 被存档（人工存档，或 ECO 升版时废弃旧版本）后，金蝶侧走 `Forbid` 操作把该版本置为禁用
   （`FForbidStatus`），取消存档再 `Enable` 反禁用。禁用状态与单据状态（`FDocumentStatus`）相互独立，
   所以表单单独显示“金蝶已禁用”，列表的“金蝶状态”在禁用后依旧是“已审核”；也可在 Kingdee 页签手动禁用/反禁用
+- 物料清单的**物料属性**与 Odoo 的 BOM 类型双向对应：金蝶 BOM 页签显示的「物料属性」来自父项物料
+  `BD_MATERIAL.FErpClsID`（`ENG_BOM` 本身没有该字段）。入站按 `FErpClsID` 置 `type`：
+  `3 委外 → subcontract（分包）`、`2 自制 → normal（制造该产品）`，套件（`phantom`）保持不变；
+  出站修改 BOM 类型时同步更新父项产品的 `kingdee_erp_cls_id` 并推送物料；
+  `FBOMUSE`（BOM用途）另存 `kingdee_bom_use`，入站读取、出站原值回传，避免把「通用」覆盖成默认值
 - 子项用量按**分子 / 分母**成对同步：Odoo 的 `qty_numerator` / `qty_denominator` 与金蝶的
   `FNUMERATOR` / `FDENOMINATOR` 一一对应，**不约分也不折算成小数**——改分子只动分子、改分母只动分母；
   入站同样照搬账套的分子分母（分母为 0、非整数或超过 20000 时才回退为“用量 / 1”）

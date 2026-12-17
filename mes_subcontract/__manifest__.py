@@ -2,7 +2,7 @@
 
 {
     'name': 'MES Subcontracting Management',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'category': 'Supply Chain/Manufacturing',
     'summary': 'Electronics MES Subcontracting: Virtual Location Reel Ledger, Receipt IQC Gate, BOM Loss Backflush & Statements',
     'depends': ['mes_core', 'mes_qms', 'mrp_subcontracting', 'purchase', 'stock'],
