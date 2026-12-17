@@ -1,6 +1,6 @@
 from collections import defaultdict
 
-from odoo import api, fields, models, _
+from odoo import SUPERUSER_ID, api, fields, models, _
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command
 from odoo.tools import float_compare
@@ -932,43 +932,185 @@ class PurchaseRequest(models.Model):
 
     _inherit = 'purchase.request'
 
+    def _sn_is_system_actor(self):
+        return self.env.is_superuser() or self.env.uid == SUPERUSER_ID
+
+    def _sn_can_manage_state(self):
+        return self._sn_is_system_actor() or self.env.user.has_group(
+            'purchase_request.group_purchase_request_manager')
+
     @api.model
     def _get_organizational_approver(self, requested_by, company=None):
         """Return the configured approver when the company sets one.
 
         The setting fixes the approver of every purchase request of the company;
-        otherwise the official manager hierarchy decides.
+        otherwise the official manager hierarchy decides. The requester is never
+        returned as approver.
         """
         company = company or self.env.company
         approver = company.sn_purchase_request_approver_id
-        if approver:
+        if approver and approver != requested_by:
             return approver
-        return super()._get_organizational_approver(requested_by, company)
+        fallback = super()._get_organizational_approver(requested_by, company)
+        if fallback and fallback != requested_by:
+            return fallback
+        return self.env['res.users']
+
+    @api.model
+    def _sn_validate_approver(self, requested_by_id, assigned_to_id, creator_id=None):
+        """Refuse an approver that is the requester or the creator."""
+        if not assigned_to_id or self.env.is_superuser() or self.env.uid == SUPERUSER_ID:
+            return
+        creator_id = creator_id or self.env.uid
+        if assigned_to_id == requested_by_id:
+            raise UserError(_(
+                "The approver cannot be the requester of the purchase request."))
+        if assigned_to_id == creator_id:
+            raise UserError(_(
+                "The approver cannot be the creator of the purchase request."))
+
+    @api.constrains('requested_by', 'assigned_to')
+    def _check_sn_approver_not_self(self):
+        for request in self:
+            self._sn_validate_approver(
+                request.requested_by.id,
+                request.assigned_to.id if request.assigned_to else False,
+                request.create_uid.id,
+            )
 
     @api.model_create_multi
     def create(self, vals_list):
         """Give every new request the configured approver when none is named.
 
         Requests created by code (replenishment, planning) do not go through the
-        form default, so the configured approver is filled here as well.
+        form default, so the configured approver is filled here as well. The
+        requester and the creator are never assigned as their own approver.
         """
         for vals in vals_list:
-            if vals.get('assigned_to'):
-                continue
+            requested_by_id = vals.get('requested_by') or self.env.uid
+            requested_by = self.env['res.users'].browse(requested_by_id)
             company = self.env['res.company'].browse(
                 vals.get('company_id') or self.env.company.id)
-            approver = company.sn_purchase_request_approver_id
-            if approver:
-                vals['assigned_to'] = approver.id
+            if not vals.get('assigned_to'):
+                approver = self._get_organizational_approver(requested_by, company)
+                if approver and approver.id == self.env.uid:
+                    fallback = super()._get_organizational_approver(
+                        requested_by, company)
+                    approver = fallback if fallback and fallback.id != self.env.uid \
+                        else self.env['res.users']
+                if approver:
+                    vals['assigned_to'] = approver.id
+            self._sn_validate_approver(
+                requested_by_id, vals.get('assigned_to'), self.env.uid)
         return super().create(vals_list)
+
+    def _check_approval_user(self):
+        if self._sn_is_system_actor():
+            return
+        for request in self:
+            if self.env.uid in (request.requested_by.id, request.create_uid.id):
+                raise UserError(_(
+                    "The creator or requester of Purchase Request %(name)s cannot "
+                    "approve or reject it.",
+                    name=request.name,
+                ))
+            if not request.assigned_to:
+                raise UserError(_(
+                    "No approver is configured for Purchase Request %(name)s. "
+                    "Set the requester's manager and link that manager to a user.",
+                    name=request.name,
+                ))
+            if request.assigned_to != self.env.user:
+                raise UserError(_(
+                    "Only the assigned approver can approve or reject Purchase "
+                    "Request %(name)s.",
+                    name=request.name,
+                ))
+
+    def write(self, vals):
+        if 'state' in vals:
+            target = vals['state']
+            if target in ('approved', 'rejected'):
+                self._check_approval_user()
+            elif target == 'in_progress':
+                if not (
+                    self._sn_can_manage_state()
+                    or self.env.user.has_group('purchase.group_purchase_user')
+                ):
+                    raise UserError(_(
+                        "Only a purchase user or Purchase Request Manager can start "
+                        "a purchase request."))
+            elif target == 'done':
+                if not self._sn_can_manage_state():
+                    raise UserError(_(
+                        "Only a Purchase Request Manager can complete a purchase request."))
+            elif target == 'draft':
+                if not self._sn_can_manage_state():
+                    raise UserError(_(
+                        "Only a Purchase Request Manager can reopen a purchase request."))
+        if any(field in vals for field in ('assigned_to', 'requested_by')):
+            for request in self:
+                if (
+                    'assigned_to' in vals
+                    and request.state != 'draft'
+                    and not self._sn_can_manage_state()
+                    and vals.get('assigned_to') != (
+                        request.assigned_to.id if request.assigned_to else False)
+                ):
+                    raise UserError(_(
+                        "Only a Purchase Request Manager can change the approver "
+                        "after the request is submitted."))
+                self._sn_validate_approver(
+                    vals.get('requested_by', request.requested_by.id),
+                    vals.get('assigned_to', request.assigned_to.id
+                             if request.assigned_to else False),
+                    request.create_uid.id,
+                )
+        return super().write(vals)
+
+    def button_to_approve(self):
+        for request in self:
+            self._sn_validate_approver(
+                request.requested_by.id,
+                request.assigned_to.id if request.assigned_to else False,
+                request.create_uid.id,
+            )
+        return super().button_to_approve()
+
+    def button_draft(self):
+        if not self._sn_can_manage_state():
+            raise UserError(_(
+                "Only a Purchase Request Manager can reopen a purchase request."))
+        return super().button_draft()
+
+    def button_in_progress(self):
+        if not (
+            self._sn_can_manage_state()
+            or self.env.user.has_group('purchase.group_purchase_user')
+        ):
+            raise UserError(_(
+                "Only a purchase user or Purchase Request Manager can start a purchase request."))
+        return super().button_in_progress()
+
+    def button_done(self):
+        if not self._sn_can_manage_state():
+            raise UserError(_(
+                "Only a Purchase Request Manager can complete a purchase request."))
+        return super().button_done()
+
+    def check_auto_reject(self):
+        """Reject a request whose lines are all cancelled, as the system."""
+        for request in self:
+            if not request.line_ids.filtered(lambda line: line.cancelled is False):
+                request.sudo().write({"state": "rejected"})
 
     @api.model
     def _get_default_name(self):
         proxy = self.new({})
-        rule = self.env['sn.code.rule']._find_rule(proxy)
+        rule = self.env['sn.code.rule'].sudo()._find_rule(proxy)
         if rule:
             return rule.render(proxy)
-        return self.env['ir.sequence'].next_by_code('purchase.request')
+        return self.env['ir.sequence'].sudo().next_by_code('purchase.request')
 
     def _auto_set_done(self):
         """Complete the request once every line is served.
@@ -986,7 +1128,7 @@ class PurchaseRequest(models.Model):
             if active_lines and all(
                 line._sn_is_purchase_complete() for line in active_lines
             ):
-                request.button_done()
+                request.sudo().button_done()
 
 
 class PurchaseRequestAllocation(models.Model):
