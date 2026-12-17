@@ -40,7 +40,9 @@ class StockForecasted_Product_Product(models.AbstractModel):
             domain_quants += [('product_id.product_tmpl_id', 'in', product_template_ids)]
         else:
             domain_quants += [('product_id', 'in', product_ids)]
-        [value] = self.env['stock.quant']._read_group(domain_quants, aggregates=['value:sum'])
+        # _read_group returns one row per group as a tuple, even with no groupby
+        # and a single aggregate: [(value,)]. Unpack the inner tuple as well.
+        [(value,)] = self.env['stock.quant']._read_group(domain_quants, aggregates=['value:sum'])
         currency = self.env.company.currency_id
         value = float_repr(value or 0.0, precision_digits=currency.decimal_places)
         if currency.position == 'after':
