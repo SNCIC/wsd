@@ -1,4 +1,5 @@
-from odoo import api, fields, models
+from odoo import api, fields, models, _
+from odoo.exceptions import UserError
 
 # Item rows of the purchase receipt sheet. One band of the three-part form
 # carries five materials; a longer receipt continues on the next part, the same
@@ -12,6 +13,13 @@ class StockPicking(models.Model):
     _name = 'stock.picking'
     _inherit = ['stock.picking', 'sn.prn.mixin']
 
+    sn_prn_goods_receipt = fields.Boolean(
+        string='Purchase Receipt Sheet',
+        compute='_compute_sn_prn_goods_receipt',
+        store=True,
+        help='The transfer is a purchase receipt: it is printed on the '
+             'purchase receipt sheet.',
+    )
     sn_prn_vendor_return = fields.Boolean(
         string='Vendor Return',
         compute='_compute_sn_prn_vendor_return',
@@ -19,6 +27,11 @@ class StockPicking(models.Model):
         help='The transfer sends goods back to a vendor: it is printed on the '
              'purchase return sheet.',
     )
+
+    @api.depends('picking_type_id.code', 'move_ids.purchase_line_id')
+    def _compute_sn_prn_goods_receipt(self):
+        for picking in self:
+            picking.sn_prn_goods_receipt = picking._sn_is_goods_receipt_prn()
 
     @api.depends('picking_type_id', 'location_dest_id')
     def _compute_sn_prn_vendor_return(self):
@@ -49,6 +62,9 @@ class StockPicking(models.Model):
             quantity = move.quantity or move.product_uom_qty
             price_incl, tax_rate = self._sn_get_goods_receipt_price(
                 move.purchase_line_id)
+            note = move.description_picking or ''
+            if index == 1 and self.sn_prn_note:
+                note = self.sn_prn_note
             rows.append({
                 'sequence': index,
                 'product_code': move.product_id.default_code or '',
@@ -60,8 +76,9 @@ class StockPicking(models.Model):
                 'unit_price': self._sn_prn_number(price_incl, 4),
                 'tax_rate': tax_rate,
                 'amount': self._sn_prn_number(price_incl * quantity, 2),
-                'warehouse': move.location_dest_id.display_name or '',
-                'note': move.description_picking or '',
+                'warehouse': (self.picking_type_id.warehouse_id.name
+                              or move.location_dest_id.display_name or ''),
+                'note': note,
             })
         return rows
 
@@ -113,4 +130,8 @@ class StockPicking(models.Model):
 
     def action_print_goods_receipt_prn(self):
         """Download the ESC/P stream of the receipt for the print bridge."""
+        if any(not picking._sn_is_goods_receipt_prn() for picking in self):
+            raise UserError(_(
+                'Only purchase receipts can be printed on the purchase '
+                'receipt sheet.'))
         return self._sn_prn_action('/sn_wsd_purchase/goods_receipt/prn')

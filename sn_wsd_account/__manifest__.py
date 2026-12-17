@@ -1,6 +1,6 @@
 {
     'name': 'SN WSD Account Documents',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'summary': 'Dot-matrix expense invoice of the vendor bills',
     'category': 'Accounting/Accounting',
     'depends': ['account', 'hr', 'sn_wsd_prn'],

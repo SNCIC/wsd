@@ -1786,3 +1786,49 @@ msgstr "请购申请审核人"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.res_config_settings_view_form_purchase_request
 msgid "Approver assigned to new purchase requests of this company."
 msgstr "该公司新建请购申请的审核人。"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/goods_receipt_prn.py:0
+msgid "Item Code"
+msgstr "产品编码"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/goods_receipt_prn.py:0
+msgid "Price"
+msgstr "单价"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/goods_receipt_prn.py:0
+msgid "Grand Total"
+msgstr "合计"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/goods_receipt_prn.py:0
+msgid "Page %(page)d/%(total)d"
+msgstr "页码 第%(page)d/%(total)d页"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/models/stock_picking_prn.py:0
+msgid "Only purchase receipts can be printed on the purchase receipt sheet."
+msgstr "只有采购收货单可以打印外购入库单。"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/goods_receipt_prn.py:0
+msgid "Specification Model"
+msgstr "规格型号"
+
+#. module: sn_wsd_purchase
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_stock_picking__sn_prn_goods_receipt
+msgid "Purchase Receipt Sheet"
+msgstr "外购入库单"
+
+#. module: sn_wsd_purchase
+#: model:ir.model.fields,help:sn_wsd_purchase.field_stock_picking__sn_prn_goods_receipt
+msgid "The transfer is a purchase receipt: it is printed on the purchase receipt sheet."
+msgstr "该调拨为采购收货单：打印在外购入库单上。"

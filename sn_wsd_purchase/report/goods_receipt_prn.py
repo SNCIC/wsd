@@ -10,7 +10,8 @@ The columns and the amount column follow the paper form: the value of a line is
 the tax included value booked on the stock.
 """
 from odoo.addons.sn_wsd_prn.escp import (
-    BAND_MM_93, CELL_PADDING_MM, INK, PRINTABLE_MM_93, Sheet, mm, stream)
+    BAND_MM_93, CELL_PADDING_MM, INK, PRINTABLE_MM_93, Sheet, date_text, mm,
+    stream)
 
 # Item rows of the sheet, as on the paper form.
 ITEM_ROWS = 5
@@ -37,12 +38,12 @@ SIGNATURE_COLUMNS_MM = (5, 110)
 # translated with the language of the user, so the sheet follows the interface.
 COLUMNS = (
     (0.04, 'No.'),
-    (0.12, 'Product Code'),
+    (0.12, 'Item Code'),
     (0.12, 'Product Name'),
-    (0.18, 'Specification'),
+    (0.18, 'Specification Model'),
     (0.05, 'Unit'),
     (0.09, 'Quantity'),
-    (0.08, 'Unit Price'),
+    (0.08, 'Price'),
     (0.05, 'Tax %'),
     (0.09, 'Amount'),
     (0.09, 'Warehouse'),
@@ -63,11 +64,14 @@ def _draw_band(picking, rows, is_last, page, page_count, print_count,
                             translate('Purchase Receipt')))
     sheet.text(META_COUNT_MM, NUMBER_MM, 'NO. %s' % (picking.name or ''),
                anchor='ra')
-    sheet.page_label(page, page_count, PAGE_MM)
+    sheet.draw.text(
+        (sheet.right, mm(PAGE_MM)),
+        translate('Page %(page)d/%(total)d', page=page, total=page_count),
+        font=sheet.small_font, fill=INK, anchor='ra')
 
     vendor = picking.partner_id.display_name or ''
-    business_date = (picking.scheduled_date.strftime('%Y-%m-%d')
-                     if picking.scheduled_date else '')
+    business_date = date_text(
+        picking, picking.date_done or picking.scheduled_date)
     sheet.text(5, META_MM, '%s%s' % (translate('Vendor:'), vendor))
     sheet.text(META_DATE_MM, META_MM,
                '%s%s' % (translate('Date:'), business_date))
@@ -75,7 +79,7 @@ def _draw_band(picking, rows, is_last, page, page_count, print_count,
                '%s%s' % (translate('Document Type:'),
                          picking.picking_type_id.name or ''))
     sheet.text(META_COUNT_MM, META_MM,
-               '%s %s' % (translate('Printed:'), print_count), anchor='ra')
+               '%s%s' % (translate('Printed:'), print_count), anchor='ra')
 
     values = [(
         row['sequence'],
@@ -105,8 +109,8 @@ def _draw_band(picking, rows, is_last, page, page_count, print_count,
         bounds = geometry['bounds']
         total_y = (geometry['body_bottom'] + geometry['table_bottom']) // 2
         sheet.draw.text((sheet.left + mm(CELL_PADDING_MM), total_y),
-                        translate('Total:'), font=sheet.body_font, fill=INK,
-                        anchor='lm')
+                        translate('Grand Total'), font=sheet.body_font,
+                        fill=INK, anchor='lm')
         for column, value in ((TOTAL_QUANTITY_COLUMN, totals['quantity']),
                               (TOTAL_AMOUNT_COLUMN, totals['amount'])):
             sheet.draw.text(

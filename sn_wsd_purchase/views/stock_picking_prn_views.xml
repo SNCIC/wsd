@@ -16,7 +16,7 @@
                         type="object"
                         string="Print Purchase Receipt"
                         class="btn-secondary"
-                        invisible="picking_type_code != 'incoming' or state == 'cancel'"
+                        invisible="not sn_prn_goods_receipt or state == 'cancel'"
                         groups="stock.group_stock_user"/>
                 <button name="action_print_vendor_return_prn"
                         type="object"
@@ -27,9 +27,10 @@
             </xpath>
             <xpath expr="//field[@name='origin']" position="after">
                 <field name="sn_prn_reviewer_id"
-                       invisible="picking_type_code != 'incoming' and not sn_prn_vendor_return"/>
+                       invisible="not sn_prn_goods_receipt and not sn_prn_vendor_return"/>
                 <field name="sn_prn_note"
-                       invisible="picking_type_code != 'incoming' and not sn_prn_vendor_return"/>
+                       invisible="not sn_prn_goods_receipt and not sn_prn_vendor_return"/>
+                <field name="sn_prn_goods_receipt" invisible="1"/>
                 <field name="sn_prn_vendor_return" invisible="1"/>
                 <field name="sn_prn_print_count" readonly="1" invisible="1"/>
             </xpath>
