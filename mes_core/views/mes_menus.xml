@@ -132,6 +132,12 @@
               action="mes_route_action"
               sequence="10"/>
 
+    <menuitem id="mes_core_menu_route_detail"
+              name="MES Route Details"
+              parent="mes_core_menu_config_process"
+              action="action_mes_route_detail"
+              sequence="11"/>
+
     <menuitem id="mes_core_menu_operation_template"
               name="Standard Operation Templates"
               parent="mes_core_menu_config_process"

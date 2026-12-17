@@ -910,6 +910,36 @@ class PurchaseRequest(models.Model):
     _inherit = 'purchase.request'
 
     @api.model
+    def _get_organizational_approver(self, requested_by, company=None):
+        """Return the configured approver when the company sets one.
+
+        The setting fixes the approver of every purchase request of the company;
+        otherwise the official manager hierarchy decides.
+        """
+        company = company or self.env.company
+        approver = company.sn_purchase_request_approver_id
+        if approver:
+            return approver
+        return super()._get_organizational_approver(requested_by, company)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Give every new request the configured approver when none is named.
+
+        Requests created by code (replenishment, planning) do not go through the
+        form default, so the configured approver is filled here as well.
+        """
+        for vals in vals_list:
+            if vals.get('assigned_to'):
+                continue
+            company = self.env['res.company'].browse(
+                vals.get('company_id') or self.env.company.id)
+            approver = company.sn_purchase_request_approver_id
+            if approver:
+                vals['assigned_to'] = approver.id
+        return super().create(vals_list)
+
+    @api.model
     def _get_default_name(self):
         proxy = self.new({})
         rule = self.env['sn.code.rule']._find_rule(proxy)

@@ -91,11 +91,12 @@ kingdee_last_sync_at / kingdee_sync_message / kingdee_log_ids` 状态字段、
 | 10 | 密钥易外泄（明文入库、日志、终端） | 不进日志；终端输出只报长度；泄露后轮换 |
 | 11 | **平台版元数据 ≠ 账套元数据**：`metadata/{formId}.json` 是开放平台**登记版**。实测 `BD_Customer` 平台版只标 3 项必录，账套版**另外**标了 `FSELLER`/`FSALDEPTID`/`FTTel` | **查主索引 `fields_master.csv`（账套优先），不要只读平台版树** —— `tools/probe_form.py` 默认已改读主索引。再按第 6 步用真实 `Save` 确认「必录 ≠ 可写」，并把账套的额外要求写进 `_kingdee_check_ready()` |
 | 12 | **业务规则不在元数据里**：本账套的客户**必须先提交（Submit）再审核（Audit）**，销售部门还必须是**销售类**部门（如 `ZN0801` 销售一部，`ZN01` 总经办会被当成未填） | 第 4 步顺便读几条已有单据的真实取值；第 7 步按完整生命周期（Save→Submit→Audit→Un-audit→Delete）走一遍 |
-| 13 | **本库「录价含税」**：`res.company.account_price_include = tax_included`（两家公司都是），`purchase/sale order line.price_unit` 已经是含税价；金蝶 `FPrice` 是**不含税单价**。按不含税发给 `FPrice` 再 `×(1+税率)` 算 `FTaxPrice`，税就被算了两遍 —— 实测 P00270：落成单价 2.10、含税单价 2.373、税额 13.65（应为 12.08），`AllAmountExceptDisCount` 118.65、`BillAllAmount_LC` 106.57 与 105 自相矛盾 | 单价一律由金额反推：`FPrice = price_subtotal / 数量`、`FTaxPrice = price_total / 数量`（`kingdee_bill_mixin._kd_line_unit_prices()`）；回读用 `_kingdee_bill_amounts()` 比对金额 |
+| 13 | **本库「录价含税」**：`res.company.account_price_include = tax_included`（两家公司都是），`purchase/sale order line.price_unit` 已经是含税价；金蝶 `FPrice` 是**不含税单价**。按不含税发给 `FPrice` 再 `×(1+税率)` 算 `FTaxPrice`，税就被算了两遍 —— 实测 P00270：落成单价 2.10、含税单价 2.373、税额 13.65（应为 12.08），`AllAmountExceptDisCount` 118.65、`BillAllAmount_LC` 106.57 与 105 自相矛盾。**另：金蝶把未传的 `FTaxPrice` 当成 0**，只在税率 > 0 时才写 `FTaxPrice`/`FEntryTaxRate` 会让无税订单行的含税单价为空/0 —— 实测 P00364：单价 0.64/1.00、价税合计 320/500 正确，含税单价为 0；P00365（13% 税）正常 | 单价一律由金额反推：`FPrice = price_subtotal / 数量`、`FTaxPrice = price_total / 数量`（`kingdee_bill_mixin._kd_line_unit_prices()`）；**税率 0 也要发送 `FEntryTaxRate = 0` 与 `FTaxPrice`**，不得放在 `if rate:` 里；回读用 `_kingdee_bill_amounts()` 比对金额，并用 `_kingdee_bill_unit_prices()` / `_kingdee_readback_unit_prices()` 比对逐行单价（`_kingdee_price_difference()`） |
 | 14 | **创建人/修改人/审核人取自 WebAPI 登录用户**。Save 只认 `"FCreatorId": {"FUserId": "<内码>"}`（传账号名会静默回落成登录用户）；修改人、审核人接口**没有**覆盖参数，由 Audit 的会话用户写入；本账套多数用户 `FUserAccount` 为空，无法「按人登录」 | 创建人用 `res.users.kingdee_user_id`（内码，用户表单 Kingdee 页签，`Kingdee: Map Users` 自动预填）；经办人用员工类字段承载（采购员 `FPurchaserId`、仓管员 `FStockerId`、销售员 `FSalerId`）；审核人要真实人需金蝶 BOS 操作插件改 `context.UserId`，或给本人开金蝶登录账号后按人建会话 |
 | 15 | **两步审批的采购单不会自动推送**：`res.company.po_double_validation = two_step`（ZONE0 中南仪表）时，`button_confirm` 只把单据置为「等待批准」，自动推送按 `state == 'purchase'` 过滤，一单都不发；真正变成采购订单的是「批准」（`button_approve`）。实测 P00327：07:50 确认（倪泽慧）→ 08:21 批准（林克腾）→ 08:29 手工点同步才发出 | `purchase.order` 的 `button_confirm` **与** `button_approve` 都挂 `_kingdee_auto_push()`；延迟推送在自己的事务里再判一次待推送状态，避免一次业务事件排两次推送 |
 | 16 | **物料 `View` 的根节点是 `Number`/`Name`，不是 `FNumber`/`FName`**，引用字段嵌在 `MaterialBase`/`MaterialGroup`/`MaterialProduce` 下。按查询键直接做嵌套查找会命中 `MaterialCMK[0].FBusinessType_CMK.FNumber`（本账套为 `001`），于是「从金蝶刷新」把产品的金蝶编码改成了 `001`。实测 P00358：两行采购明细发到金蝶，第 2 行物料 `001` 不存在，金蝶只落第 1 行，接口仍返回成功；收据 `WH/IN/01188` 当时未推送，否则同样丢行 | 入站刷新前先按对象翻译键：物料用 `KINGDEE_MATERIAL_VIEW_KEYS`（`product_template.py`），客户用 `KINGDEE_VIEW_KEYS`（`res_partner.py`）；`action_kingdee_pull()` 拒绝用回读编号重命名已链接记录；产品上的 `kingdee_number` 与 `default_code` 必须一致 |
 | 17 | **`Save` 默认 `IsVerifyBaseDataField=False`，解析不了的明细行被静默丢弃**：接口返回 `IsSuccess=true`、单号与内码齐全，单据却没有那一行。只比金额的对账会把它当成"金额不一致"提示，单据仍被标成 `audited` | 推送前用一次 `FNumber in (...)` 确认物料存在（`_kingdee_verify_materials()`），离线校验物料号（`_kingdee_bill_check_materials()`），回读再比对明细行数（`_kingdee_bill_entry_count()` / `_kingdee_readback_entry_count()`）；行数不符按推送失败处理，不能标 `audited` |
+| 18 | **已存在的单据只带 `FBillNo` 调 `Save` 会报「违反字段唯一性要求：编码唯一」**（实测 P00364 反审核后重推） | 已同步单据在 `kingdee_master_id` 保存了金蝶内码，`_kingdee_bill_payload()` 在 `FID` 为数字时随报文携带 `FID`，`Save` 才会更新原单而不是试图新建 |
 
 ## 5. 重构时的 payload 回归（工具化做法）
 
@@ -183,9 +184,12 @@ PY
 **单价必须由金额反推**：本库两家公司都是「录价含税」，订单行的 `price_unit` 就是含税价，而金蝶
 `FPrice` 是不含税单价、`FTaxPrice` 是含税单价。两个值都取订单行已算好的金额 ——
 `kingdee_bill_mixin._kd_line_unit_prices()`（`price_subtotal / 数量` 与 `price_total / 数量`）——
-**不要**再乘税率，否则税算两遍（见坑 13 的 P00270 实测）。回读时
+**不要**再乘税率，否则税算两遍（见坑 13 的 P00270 实测）。`FEntryTaxRate` 与 `FTaxPrice` **必须
+无条件发送**（税率为 0 也发 0 与含税价），否则金蝶把含税单价落成 0（坑 13 的 P00364）。回读时
 `_kingdee_bill_amounts()` / `_kingdee_readback_amounts()` 会比对金蝶持有的金额，差异超过 0.01
-写入 `kingdee_sync_message` 并在单据上留言，避免「推送成功但金额已错」再次静默通过。
+写入 `kingdee_sync_message` 并在单据上留言；`_kingdee_bill_unit_prices()` /
+`_kingdee_readback_unit_prices()` 再逐行比对 `FPrice` / `FTaxPrice`（`_kingdee_price_difference()`），
+避免「推送成功但金额或单价已错」再次静默通过。
 
 **单据上的人**：创建人由 `res.users.kingdee_user_id`（金蝶 `FUserID` 内码）随 Save 报文发送
 （`FCreatorId`），未映射则不发 —— 实测 P00270/P00283 已落成创建人「倪泽慧」。经办人另用员工类字段
@@ -373,13 +377,13 @@ Odoo 的取消随事务回滚 —— 宁可取消不了，也不要一边取消�
 
 **取消与重开**：`action_cancel` 同时结掉金蝶副本（按映射行 `cancel_action` 作废/删除/关闭，工作流拦截时降级整单关闭），`action_draft` 反作废/反关闭/反审核后重开；已取消单不参与任何推送。
 
-**价格来源检查（2026-12-11 实测 S00206）**：本账套对销售订单启用了“价格来源检查”，当行单价与客户价目表不一致时，`Save` 返回交互提示“存在记录不符合价格来源检查控制条件，是否继续操作？”，接口无法弹窗确认，单据因此推送失败。映射行 `save_options` 固定为：
+**价格来源检查与最低限价控制（2026-12-11 实测 S00206、2026-12-16 实测 S00243）**：本账套对销售订单启用了“价格来源检查”和“最低限价控制”，当行单价与客户价目表不一致或低于最低限价时，`Save` 返回交互提示“存在记录不符合价格来源检查控制条件，是否继续操作？”/“存在记录不符合限价控制条件，是否继续操作？”，接口无法弹窗确认，单据因此推送失败。映射行 `save_options` 固定为：
 
 ```json
-{"IgnoreInterationFlag": "true", "InterationFlags": "SAL_CHECKPRICESOURCEFB"}
+{"IgnoreInterationFlag": "true", "InterationFlags": "SAL_CHECKPRICESOURCEFB;SAL_DOWNPRICECHECK"}
 ```
 
-即忽略交互并放行该检查；价格以 Odoo 计算为准。若账套还启用最低限价（`SAL_DOWNPRICECHECK`）或负库存（`STK_InvCheckResult`）交互，按同样方式把标识加到 `InterationFlags`（分号分隔）。
+即忽略交互并放行这两项检查；价格以 Odoo 计算为准。S00243 的三行单价 15 低于当时生效价目表（如 `XSJMB0103`）的最低限价 16，触发了最低限价交互。映射行属于 `noupdate="1"` 数据，已有数据库需依赖 `migrations/19.0.10.34/post-migrate.py` 合并 `save_options`（或在界面修改映射行）。若账套还启用负库存（`STK_InvCheckResult`）交互，按同样方式把标识加到 `InterationFlags`（分号分隔）。
 
 **历史单不补推**：启用同步前已存在的单据勾选“不推送金蝶”（`kingdee_skip_push`），自动推送、控制台 `Push Pending` 与定时重试都会跳过，控制台的待推计数也不再包含它们；确需推送某一张时，在单据“金蝶”页签取消勾选即可。ZONE0 于 2026-12-10 启用，启用前已有的销售订单全部按此处理（金蝶已由销售员手工录入同内容的单，重复推送会产生双份）。
 
@@ -393,7 +397,7 @@ Odoo 的取消随事务回滚 —— 宁可取消不了，也不要一边取消�
 | 销售出库单 | `stock.picking`（出库） | `SAL_OUTSTOCK` | 仓库校验通知单、出库单 done 时 | 行 `FRealQty` 实发、`FLot` 批号、`FStockStatusID` 库存状态、`FOwnerTypeID/FOwnerID` 货主；`FSoorDerno`=订单号，`FSrcBillNo`=该出库行所属通知单的金蝶号、`FSrcType=SAL_DELIVERYNOTICE` |
 
 - **必须下推，不能独立 Save**：金蝶的订单“已通知数量/发货通知单”读的是转换生成的关联表（`T_SAL_DELIVERYNOTICEENTRY_LK`）。独立 `Save` 的通知单即使带 `FSOEntryId` 也不建关联，订单看不到通知单（2026-12-12 实测 DN/00015：`SOEntryId` 已写、`DeliQty` 仍为 0；改为下推后 `DeliQty` 立即变为 1/150/6）。
-- 下推按订单行与**订购数量**生成；Odoo 通知单若只选部分行或部分数量，金蝶会带上整单，需要时在金蝶里调整。本账套现有手工通知单也是整单下推。
+- 金蝶下推按订单行与**订购数量**生成且忽略 `EntryIds`，会把订单整单未通知明细带到通知单；推送在审核前按 Odoo 通知单对齐：保存保留分录（`FEntity`）并传 `IsDeleteEntry="True"` 删除通知单未包含的多余分录，只对已有分录传 `FEntryID + FQty` 调减为通知单数量（保留金蝶价格）；金蝶订单剩余可通知数量不足时拒绝推送，回读时再校验分录集合、物料与数量一致。Odoo 若只选部分行或部分数量，不再需要在金蝶里手工调整。
 - 通知单的销售员取客户 `kingdee_salesman_number`（**BD_Saler**），销售部门取客户 `kingdee_sales_dept_number`（回退账套 `default_sales_dept_number`）：两者都是账套必录。
 - 出库单的源单号来自**出库行所属的通知单**（`sn.delivery.notice.line.move_id` → `notice.kingdee_number`），不再由出库单自己生成通知单。
 - 仓库按**出库行库位链**解析 `kingdee_number`；未维护编码时省略，由金蝶按物料默认仓库，正式使用前应把 Odoo 发货库位与 `BD_STOCK` 对齐（如 `板表成品仓一仓` → `05.02`）。

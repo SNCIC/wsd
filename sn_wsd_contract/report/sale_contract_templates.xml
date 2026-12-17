@@ -134,15 +134,6 @@
                         <td>Phone:
                             <span t-out="customer.phone or ''"/></td>
                     </tr>
-                    <!-- Odoo 19 dropped the fax field of the contact: the
-                         line of the paper form carries the e-mail instead. -->
-                    <tr>
-                        <td>Email:
-                            <span t-out="supplier.email or ''"/></td>
-                        <td/>
-                        <td>Email:
-                            <span t-out="customer.email or ''"/></td>
-                    </tr>
                     <tr>
                         <td>Bank:
                             <span t-out="supplier_bank.bank_id.name if supplier_bank else ''"/></td>

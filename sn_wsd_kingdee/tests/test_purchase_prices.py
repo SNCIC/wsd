@@ -55,6 +55,9 @@ class TestPurchasePrices(TransactionCase):
                 "date_end": "2100-01-01",
             })],
         })
+        cls.price_list.line_ids.with_context(sn_approval_write=True).write({
+            "sn_approved": True,
+        })
 
     # ------------------------------------------------------------------
     # Helpers

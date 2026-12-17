@@ -6,17 +6,20 @@ class StockMove(models.Model):
 
     def create(self, vals_list):
         moves = super().create(vals_list)
-        self.env['sn.replenishment.demand']._mark_stale()
+        self.env['sn.replenishment.demand']._mark_stale(
+            moves.mapped('company_id'))
         return moves
 
     def write(self, vals):
         res = super().write(vals)
-        self.env['sn.replenishment.demand']._mark_stale()
+        self.env['sn.replenishment.demand']._mark_stale(
+            self.mapped('company_id'))
         return res
 
     def unlink(self):
+        companies = self.mapped('company_id')
         res = super().unlink()
-        self.env['sn.replenishment.demand']._mark_stale()
+        self.env['sn.replenishment.demand']._mark_stale(companies)
         return res
 
     # Demand drill-down of the replenishment report. A move knows the sale

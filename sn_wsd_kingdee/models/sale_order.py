@@ -117,6 +117,29 @@ class SaleOrder(models.Model):
             sum(entry.get("AllAmount") or 0.0 for entry in entries),
         )
 
+    def _kingdee_bill_unit_prices(self):
+        """Prices of the order lines in the order they are sent."""
+        self.ensure_one()
+        return [
+            self._kd_line_unit_prices(line, line.product_uom_qty)
+            for line in self.order_line
+            if line.product_uom_qty and not line.display_type
+        ]
+
+    def _kingdee_readback_unit_prices(self, data):
+        """Prices the account holds on the lines of the order."""
+        entries = data.get("SaleOrderEntry") or data.get("FSaleOrderEntry") or []
+        if not entries:
+            return None
+        ordered = sorted(entries, key=lambda entry: entry.get("Seq") or 0)
+        return [
+            (
+                self._kd_readback_float(entry, "Price", "FPrice"),
+                self._kd_readback_float(entry, "TaxPrice", "FTaxPrice"),
+            )
+            for entry in ordered
+        ]
+
     def _kingdee_store_readback(self, data):
         """Keep the internal id of the order and of its Kingdee lines.
 
@@ -197,9 +220,10 @@ class SaleOrder(models.Model):
             price, tax_price = self._kd_line_unit_prices(line, line.product_uom_qty)
             entry["FPrice"] = price
             rate = self._kingdee_tax_rate(line)
-            if rate:
-                entry["FEntryTaxRate"] = rate
-                entry["FTaxPrice"] = tax_price
+            # Send both prices even for a tax-free line: Kingdee reads an omitted
+            # FTaxPrice as zero instead of the tax included price of the line.
+            entry["FEntryTaxRate"] = rate
+            entry["FTaxPrice"] = tax_price
             entry["FAmount"] = line.price_subtotal
             entry["FAllAmount"] = line.price_total
             entries.append(entry)

@@ -5,10 +5,10 @@ from odoo.exceptions import UserError
 # materials, the count of the sales delivery sheet the notice consolidates.
 SN_NOTICE_PRN_ROWS = 6
 
-# Item rows of the consolidated sheet of a delivery notice: the seal of the
-# physical issue printed above the names of the form takes the room of the fifth
-# and sixth material.
-SN_DELIVERY_NOTICE_PRN_ROWS = 4
+# Item rows of the consolidated sheet of a delivery notice: a band of the form
+# carries seven materials, the seal of the physical issue is stamped over the
+# lower right corner of every band.
+SN_DELIVERY_NOTICE_PRN_ROWS = 7
 
 # Item rows of the sales billing sheet: the two total rows (quantity and
 # amount) and the terms under them take the place of the sixth material.

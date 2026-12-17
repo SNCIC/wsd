@@ -389,11 +389,13 @@ msgid ""
 msgstr "批准采购的数量。申请审批时，默认等于申请数量。"
 
 #. module: sn_wsd_purchase
+#. odoo-python
 #: code:addons/sn_wsd_purchase/models/purchase_request.py:0
 msgid "Approved quantity can only be changed before the request is approved."
 msgstr "批准数量只能在采购申请批准前修改。"
 
 #. module: sn_wsd_purchase
+#. odoo-python
 #: code:addons/sn_wsd_purchase/models/purchase_request.py:0
 msgid "The approved quantity must be between zero and the requested quantity."
 msgstr "批准数量必须介于零和申请数量之间。"
@@ -608,11 +610,13 @@ msgid "Write the unit prices and discounts changed on the order lines back to th
 msgstr "确认订单时，把订单行上修改过的单价与折扣写回该订单供应商的价格表，使下一张采购订单默认带出这些价格。"
 
 #. module: sn_wsd_purchase
+#. odoo-python
 #: code:addons/sn_wsd_purchase/models/purchase_order.py:0
 msgid "%(order)s updated the vendor price of %(vendor)s from %(old_price)s to %(new_price)s %(currency)s (discount %(old_discount)s%% -> %(new_discount)s%%)."
 msgstr "%(order)s 已将 %(vendor)s 的供应商价格由 %(old_price)s 更新为 %(new_price)s %(currency)s（折扣 %(old_discount)s%% → %(new_discount)s%%）。"
 
 #. module: sn_wsd_purchase
+#. odoo-python
 #: code:addons/sn_wsd_purchase/models/purchase_order.py:0
 msgid "%(order)s: the vendor pricelist was not updated for %(product)s, the taxes of the order line differ from the vendor taxes of the product."
 msgstr "%(order)s：未更新 %(product)s 的供应商价格表，订单行的税与产品的供应商税不一致。"
@@ -633,6 +637,7 @@ msgid "Create Outstanding Receipt"
 msgstr "创建欠单"
 
 #. module: sn_wsd_purchase
+#. odoo-python
 #: code:addons/sn_wsd_purchase/models/purchase_order.py:0
 #: model:ir.model.fields,field_description:sn_wsd_purchase.field_account_move_line__sn_picking_id
 #: model:ir.model.fields,field_description:sn_wsd_purchase.field_sn_vendor_bill_wizard_line__picking_id
@@ -640,16 +645,19 @@ msgid "Receipt"
 msgstr "收货单"
 
 #. module: sn_wsd_purchase
+#. odoo-python
 #: code:addons/sn_wsd_purchase/models/purchase_order.py:0
 msgid "A missing receipt can only be created on a confirmed purchase order."
 msgstr "只有已确认的采购订单才能补建收货单。"
 
 #. module: sn_wsd_purchase
+#. odoo-python
 #: code:addons/sn_wsd_purchase/models/purchase_order.py:0
 msgid "There is no quantity left to receive on this purchase order."
 msgstr "该采购订单没有待收数量。"
 
 #. module: sn_wsd_purchase
+#. odoo-python
 #: code:addons/sn_wsd_purchase/models/purchase_order.py:0
 msgid "No receipt was created: the order lines must hold a storable product with a quantity left to receive."
 msgstr "未生成收货单：订单行必须是可库存的产品，且仍有待收数量。"
@@ -1555,6 +1563,7 @@ msgid "Change Purchase Order Number"
 msgstr "修改采购订单编号"
 
 #. module: sn_wsd_purchase
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.purchase_order_form_change_number
 #: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.view_sn_purchase_order_rename_form
 #: code:addons/sn_wsd_purchase/models/purchase_order.py:0
@@ -1729,14 +1738,19 @@ msgid "Receipt Overdue"
 msgstr "收货逾期"
 
 #. module: sn_wsd_purchase
+#. odoo-python
 #: code:addons/sn_wsd_purchase/models/purchase_order.py:0
 msgid "%(order)s: %(product)s quoted at %(price)s %(currency)s by %(vendor)s."
 msgstr "%(order)s：%(vendor)s 对 %(product)s 的报价为 %(price)s %(currency)s。"
+
 #. module: sn_wsd_purchase
+#. odoo-python
 #: code:addons/sn_wsd_purchase/models/purchase_order.py:0
 msgid "%(order)s: the price of %(product)s changed to %(price)s %(currency)s. The price list %(list)s belongs to the Kingdee price lists, so a price adjustment was prepared instead of overwriting the vendor price: apply it to change the price on both sides."
 msgstr "%(order)s：%(product)s 的价格已改为 %(price)s %(currency)s。价目表 %(list)s 属于与金蝶同步的采购价目表，因此已生成调价单而不是直接改写供应商价格：生效后两边的价格才会同时变更。"
+
 #. module: sn_wsd_purchase
+#. odoo-python
 #: code:addons/sn_wsd_purchase/models/purchase_order.py:0
 msgid "Price change requested by %s"
 msgstr "%s 提出的价格变动"
@@ -1754,6 +1768,21 @@ msgid "Buy procurements of replenishment rules create a purchase request instead
 msgstr "补货规则触发的采购生成请购单，而不是询价单。"
 
 #. module: sn_wsd_purchase
+#. odoo-python
 #: code:addons/sn_wsd_purchase/models/stock_orderpoint.py:0
 msgid "The following replenishment request has been generated"
 msgstr "已生成以下补货请购单"
+
+#. module: sn_wsd_purchase
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_res_company__sn_purchase_request_approver_id
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_res_config_settings__sn_purchase_request_approver_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.res_config_settings_view_form_purchase_request
+msgid "Purchase Request Approver"
+msgstr "请购申请审核人"
+
+#. module: sn_wsd_purchase
+#: model:ir.model.fields,help:sn_wsd_purchase.field_res_company__sn_purchase_request_approver_id
+#: model:ir.model.fields,help:sn_wsd_purchase.field_res_config_settings__sn_purchase_request_approver_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.res_config_settings_view_form_purchase_request
+msgid "Approver assigned to new purchase requests of this company."
+msgstr "该公司新建请购申请的审核人。"

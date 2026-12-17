@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Flat route detail list: every process node of a route is one read-only
+         line, with the route header information printed once per route. The
+         merged cells list of sn_wsd_list hides the repeated header cells; the
+         button of a line opens the route the node belongs to. -->
+    <record id="view_mes_route_detail_list" model="ir.ui.view">
+        <field name="name">mes.route.node.route.detail.list</field>
+        <field name="model">mes.route.node</field>
+        <field name="arch" type="xml">
+            <list string="MES Route Details" create="false" delete="false"
+                  js_class="sn_wsd_merged_cells_list"
+                  default_order="route_code, route_version, route_id, sequence, id">
+                <field name="route_id" column_invisible="1"/>
+                <button name="action_open_route" type="object"
+                        icon="fa-external-link" title="Open the Route"/>
+                <field name="route_code"/>
+                <field name="route_name"/>
+                <field name="route_version"/>
+                <field name="route_state" widget="badge"
+                       decoration-info="route_state == 'draft'"
+                       decoration-success="route_state == 'active'"
+                       decoration-muted="route_state == 'obsolete'"/>
+                <field name="route_track_mode"/>
+                <field name="route_date_start"/>
+                <field name="route_date_end"/>
+                <field name="product_ids" widget="many2many_tags" optional="hide"/>
+                <field name="route_mo_id" optional="hide"/>
+                <field name="sequence" string="No."/>
+                <field name="template_id"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="node_type"/>
+                <field name="track_mode"/>
+                <field name="report_mode" optional="hide"/>
+                <field name="gate_policy" optional="hide"/>
+                <field name="workcenter_ids" widget="many2many_tags"/>
+                <field name="is_panel_split" optional="show"/>
+                <field name="min_stay_minutes" optional="show"/>
+                <field name="max_rework_count" optional="hide"/>
+                <field name="allow_inline_retest" optional="hide"/>
+                <field name="inline_retest_limit" optional="hide"/>
+                <field name="piece_unit_price" optional="show"/>
+                <field name="is_locked" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company"
+                       optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mes_route_detail_search" model="ir.ui.view">
+        <field name="name">mes.route.node.route.detail.search</field>
+        <field name="model">mes.route.node</field>
+        <field name="arch" type="xml">
+            <search string="Search MES Route Details">
+                <field name="route_id"/>
+                <field name="route_code"/>
+                <field name="route_name"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="template_id"/>
+                <field name="product_ids"/>
+                <field name="workcenter_ids"/>
+                <separator/>
+                <filter name="standard_routes" string="Standard Routes"
+                        domain="[('route_is_mo_override', '=', False)]"/>
+                <filter name="mo_overrides" string="MO Overrides"
+                        domain="[('route_is_mo_override', '=', True)]"/>
+                <separator/>
+                <filter name="active_routes" string="Active"
+                        domain="[('route_state', '=', 'active')]"/>
+                <filter name="draft_routes" string="Draft"
+                        domain="[('route_state', '=', 'draft')]"/>
+                <filter name="obsolete_routes" string="Obsolete"
+                        domain="[('route_state', '=', 'obsolete')]"/>
+                <group>
+                    <filter name="group_route" string="MES Route"
+                            context="{'group_by': 'route_id'}"/>
+                    <filter name="group_node_type" string="Node Type"
+                            context="{'group_by': 'node_type'}"/>
+                    <filter name="group_track_mode" string="Tracking Mode"
+                            context="{'group_by': 'track_mode'}"/>
+                    <filter name="group_workcenter" string="Default Work Centers"
+                            context="{'group_by': 'workcenter_ids'}"/>
+                    <filter name="group_route_state" string="Status"
+                            context="{'group_by': 'route_state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_mes_route_detail" model="ir.actions.act_window">
+        <field name="name">MES Route Details</field>
+        <field name="res_model">mes.route.node</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_mes_route_detail_list"/>
+        <field name="search_view_id" ref="view_mes_route_detail_search"/>
+        <!-- The route header information is printed once per route: the
+             merged cells list compares the node lines on the route of the
+             list below. -->
+        <field name="context">{'create': False,
+            'search_default_standard_routes': 1,
+            'sn_merged_cells_key': 'route_id',
+            'sn_merged_cells_fields': ['route_code', 'route_name',
+                'route_version', 'route_state', 'route_track_mode',
+                'route_date_start', 'route_date_end', 'product_ids',
+                'route_mo_id', 'company_id']}</field>
+    </record>
+</odoo>

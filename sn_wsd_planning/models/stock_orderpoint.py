@@ -145,31 +145,52 @@ class StockWarehouseOrderpoint(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         records = super().create(vals_list)
-        records.env['sn.replenishment.demand']._mark_stale()
+        records.env['sn.replenishment.demand']._mark_stale(
+            records.mapped('company_id'))
         return records
 
     def write(self, vals):
         res = super().write(vals)
-        self.env['sn.replenishment.demand']._mark_stale()
+        self.env['sn.replenishment.demand']._mark_stale(
+            self.mapped('company_id'))
         return res
+
+    @api.model
+    def _sn_company_ids(self):
+        """Companies the current context works on."""
+        return self.env.companies.ids or [self.env.company.id]
+
+    def _get_product_context(self):
+        self.ensure_one()
+        context = super()._get_product_context()
+        if self.company_id:
+            context['allowed_company_ids'] = [self.company_id.id]
+        return context
 
     @api.model
     def _orderpoint_workshop_stores(self):
         """Map a stock location id to the workshop stores planned with it."""
+        company_ids = self._sn_company_ids()
         workshops = self.env['sn.mrp.workshop'].search([
             ('component_location_id', '!=', False),
+            ('company_id', 'in', company_ids),
         ])
         stores = workshops.component_location_id.filtered(
-            lambda location: not location.replenish_location)
+            lambda location: not location.replenish_location
+            and (not location.company_id
+                 or location.company_id.id in company_ids))
         # A manufacturing operation type takes the components from the store of
         # its workshop: the location is planned with the stock of its warehouse
         # even when the workshop registry does not list it.
         operations = self.env['stock.picking.type'].search([
             ('code', '=', 'mrp_operation'),
             ('default_location_src_id', '!=', False),
+            ('company_id', 'in', company_ids + [False]),
         ])
         stores |= operations.default_location_src_id.filtered(
-            lambda location: not location.replenish_location)
+            lambda location: not location.replenish_location
+            and (not location.company_id
+                 or location.company_id.id in company_ids))
         # Only the deepest stores are kept: the forecast of a parent location
         # already holds the stock of its sub-locations, summing both would
         # count the same quantity twice.
@@ -199,10 +220,14 @@ class StockWarehouseOrderpoint(models.Model):
         path = planning.parent_path or ''
         return bool(path) and (location.parent_path or '').startswith(path)
 
-    def _sn_sale_orders_of(self, references):
+    def _sn_sale_orders_of(self, references, company=None):
         if 'sale.order' not in self.env or 'sale_ids' not in self.env['stock.reference']._fields:
             return None
-        return references.sale_ids
+        sales = references.sale_ids
+        if company:
+            sales = sales.filtered(
+                lambda sale: not sale.company_id or sale.company_id == company)
+        return sales
 
     def _sn_references_of_sales(self, sale_ids):
         """Stock references of the given sales, for a demand limited order."""
@@ -235,11 +260,13 @@ class StockWarehouseOrderpoint(models.Model):
         if not production:
             return self.env['sale.order']
         if 'reference_ids' in production._fields:
-            sales = self._sn_sale_orders_of(production.reference_ids)
+            sales = self._sn_sale_orders_of(
+                production.reference_ids, production.company_id)
             if sales:
                 return sales[:1]
         plan = self.env['sn.mrp.plan'].sudo().search([
             ('name', '=', production.origin),
+            ('company_id', '=', production.company_id.id),
             ('sale_order_id', '!=', False),
         ], limit=1)
         return plan.sale_order_id
@@ -250,13 +277,15 @@ class StockWarehouseOrderpoint(models.Model):
         productions = self.env['mrp.production']
         if 'sale_line_id' in move._fields and move.sale_line_id:
             sales = move.sale_line_id.order_id
-        reference_sales = self._sn_sale_orders_of(move.reference_ids)
+        reference_sales = self._sn_sale_orders_of(
+            move.reference_ids, move.company_id)
         if reference_sales:
             sales = (sales or self.env['sale.order']) | reference_sales
         production = move.raw_material_production_id
         if production:
             productions |= production
-            production_sales = self._sn_sale_orders_of(production.reference_ids)
+            production_sales = self._sn_sale_orders_of(
+                production.reference_ids, production.company_id)
             if not production_sales:
                 production_sales = self._sn_production_sale(production)
             if production_sales:
@@ -299,6 +328,7 @@ class StockWarehouseOrderpoint(models.Model):
             scope_locations |= stores
         moves = self.env['stock.move'].search([
             ('product_id', 'in', self.product_id.ids),
+            ('company_id', 'in', self.company_id.ids),
             ('state', 'in', ('waiting', 'confirmed', 'assigned', 'partially_available')),
             '|',
             ('location_id', 'child_of', scope_locations.ids),
@@ -317,6 +347,8 @@ class StockWarehouseOrderpoint(models.Model):
             demand_qty = 0.0
             events = []
             for move in moves_by_product.get(orderpoint.product_id.id, []):
+                if move.company_id != orderpoint.company_id:
+                    continue
                 location_in = self._sn_location_in_scope(move.location_id, planning, stores)
                 destination_in = self._sn_location_in_scope(move.location_dest_id, planning, stores)
                 if not location_in and not destination_in:
@@ -470,6 +502,7 @@ class StockWarehouseOrderpoint(models.Model):
             self.location_id.id, self.env['stock.location'])
         moves = self.env['stock.move'].search([
             ('product_id', '=', self.product_id.id),
+            ('company_id', '=', self.company_id.id),
             ('state', 'in', ('waiting', 'confirmed', 'assigned', 'partially_available')),
             ('location_id', 'child_of', (self.location_id | stores).ids),
         ])
@@ -628,8 +661,9 @@ class StockWarehouseOrderpoint(models.Model):
             if not location or location in seen:
                 continue
             seen |= location
+            product_context = dict(self._get_product_context(), location=location.id)
             available += self.product_id.with_context(
-                location=location.id).virtual_available
+                **product_context).virtual_available
         available += sum(
             row['demand_qty'] for row in rows if row.get('move_ids'))
         plans = self.env['sn.mrp.plan'].search([
@@ -659,6 +693,7 @@ class StockWarehouseOrderpoint(models.Model):
         if PoLine is not None and 'sn_sale_order_ids' in PoLine._fields:
             domain = [
                 ('orderpoint_id', '=', self.id),
+                ('company_id', '=', self.company_id.id),
                 ('state', 'in', ('draft', 'sent', 'to approve', 'purchase')),
             ]
             if document:
@@ -674,6 +709,7 @@ class StockWarehouseOrderpoint(models.Model):
         if RequestLine is not None and 'sn_sale_order_ids' in RequestLine._fields:
             domain = [
                 ('orderpoint_id', '=', self.id),
+                ('request_id.company_id', '=', self.company_id.id),
                 ('request_id.state', 'not in', ('cancel', 'rejected')),
                 ('purchase_state', '=', False),
             ]
@@ -703,6 +739,7 @@ class StockWarehouseOrderpoint(models.Model):
             return total
         plans = self.env['sn.mrp.plan'].search([
             ('product_id', '=', self.product_id.id),
+            ('company_id', '=', self.company_id.id),
             '|', ('location_id', '=', self.location_id.id), ('location_id', '=', False),
         ])
         for plan in plans:
@@ -715,6 +752,7 @@ class StockWarehouseOrderpoint(models.Model):
         plans_by_name = {plan.name: plan for plan in plans}
         productions = self.env['mrp.production'].search([
             ('product_id', '=', self.product_id.id),
+            ('company_id', '=', self.company_id.id),
             ('state', 'in', ('draft', 'confirmed', 'progress', 'to_close')),
             ('origin', '=like', 'MRP%'),
         ])
@@ -736,7 +774,7 @@ class StockWarehouseOrderpoint(models.Model):
     def action_sn_open_demand_split(self):
         """Open the shortage of this rule, one row per demand document."""
         self.ensure_one()
-        self.env['sn.replenishment.demand']._refresh_demands()
+        self.env['sn.replenishment.demand']._refresh_demands(self.company_id)
         action = self.env['ir.actions.actions']._for_xml_id(
             'sn_wsd_planning.action_sn_replenishment_demand')
         action['domain'] = [('orderpoint_id', '=', self.id)]
@@ -767,8 +805,15 @@ class StockWarehouseOrderpoint(models.Model):
 
         action = self.env["ir.actions.actions"]._for_xml_id("stock.action_orderpoint_replenish")
         action['context'] = self.env.context
+        company_ids = self._sn_company_ids()
+        allowed_product_company_ids = set(company_ids)
+        for company in self.env['res.company'].sudo().browse(company_ids):
+            allowed_product_company_ids.update(
+                int(part) for part in (company.parent_path or '').split('/')
+                if part)
         # Search also with archived ones to avoid to trigger product_location_check SQL constraints later
-        orderpoints = self.env['stock.warehouse.orderpoint'].with_context(active_test=False).search([])
+        orderpoints = self.env['stock.warehouse.orderpoint'].with_context(
+            active_test=False).search([('company_id', 'in', company_ids)])
         # Remove previous automatically created orderpoint that has been refilled.
         orderpoints_removed = orderpoints._unlink_processed_orderpoints()
         orderpoints = orderpoints - orderpoints_removed
@@ -776,8 +821,12 @@ class StockWarehouseOrderpoint(models.Model):
             orderpoints._compute_qty_to_order_computed()
             orderpoints._compute_deadline_date()
         to_refill = defaultdict(float)
-        all_product_ids = self._get_orderpoint_products()
-        all_replenish_location_ids = self._get_orderpoint_locations()
+        all_product_ids = self._get_orderpoint_products().filtered(
+            lambda product: not product.company_id
+            or product.company_id.id in allowed_product_company_ids)
+        all_replenish_location_ids = self._get_orderpoint_locations().filtered(
+            lambda location: not location.company_id
+            or location.company_id.id in company_ids)
         ploc_per_day = defaultdict(set)
 
         Move = self.env['stock.move'].with_context(active_test=False)
@@ -792,9 +841,12 @@ class StockWarehouseOrderpoint(models.Model):
         domain_state = Domain('state', 'in', ('waiting', 'confirmed', 'assigned', 'partially_available'))
         domain_product = Domain('product_id', 'in', all_product_ids.ids)
 
-        domain_quant = Domain.AND((domain_product, domain_quant))
-        domain_move_in = Domain.AND((domain_product, domain_state, domain_move_in_loc))
-        domain_move_out = Domain.AND((domain_product, domain_state, domain_move_out_loc))
+        domain_quant = Domain.AND((domain_product, domain_quant, Domain(
+            'company_id', 'in', company_ids + [False])))
+        domain_move_in = Domain.AND((domain_product, domain_state, domain_move_in_loc, Domain(
+            'company_id', 'in', company_ids)))
+        domain_move_out = Domain.AND((domain_product, domain_state, domain_move_out_loc, Domain(
+            'company_id', 'in', company_ids)))
 
         moves_in = defaultdict(list)
         for item in Move._read_group(domain_move_in, ['product_id', 'location_dest_id', 'location_final_id'], ['product_qty:sum']):
@@ -808,7 +860,7 @@ class StockWarehouseOrderpoint(models.Model):
         for item in Quant._read_group(domain_quant, ['product_id', 'location_id'], ['quantity:sum']):
             quants[item[0]].append((item[1], item[2]))
 
-        path = {loc: loc.parent_path for loc in self.env['stock.location'].with_context(active_test=False).search([('id', 'child_of', all_replenish_location_ids.ids)])}
+        path = {loc: loc.parent_path for loc in self.env['stock.location'].with_context(active_test=False).search([('id', 'child_of', all_replenish_location_ids.ids), ('company_id', 'in', company_ids + [False])])}
         for loc in all_replenish_location_ids:
             for product in all_product_ids:
                 qty_available = sum(q[1] for q in quants.get(product, [(0, 0)]) if in_scope(loc, path, q[0]))
@@ -828,12 +880,15 @@ class StockWarehouseOrderpoint(models.Model):
         for (days, loc), prod_ids in ploc_per_day.items():
             products = self.env['product.product'].browse(prod_ids)
             to_date = today + relativedelta.relativedelta(days=days)
+            location_company_ids = [loc.company_id.id] if loc.company_id else company_ids
             qties = products.with_context(
+                allowed_company_ids=location_company_ids,
                 location=loc.id,
                 to_date=to_date,
             ).read(['virtual_available'])
             for store in stores_by_location.get(loc.id, self.env['stock.location']):
                 store_qties = products.with_context(
+                    allowed_company_ids=location_company_ids,
                     location=store.id,
                     to_date=to_date,
                 ).read(['virtual_available'])
@@ -882,7 +937,7 @@ class StockWarehouseOrderpoint(models.Model):
             for product, location, orderpoint in orderpoint_by_product_location
         }
 
-        orderpoint_values_list = []
+        values_by_company = defaultdict(list)
         for (product, location_id), product_qty in to_refill.items():
             orderpoint = orderpoint_by_product_location.get((product, location_id))
             if orderpoint:
@@ -893,11 +948,15 @@ class StockWarehouseOrderpoint(models.Model):
                 orderpoint_values.update({
                     'name': _('Replenishment Report'),
                     'warehouse_id': location.warehouse_id.id or self.env['stock.warehouse'].search([('company_id', '=', location.company_id.id)], limit=1).id,
-                    'company_id': location.company_id.id,
+                    'company_id': location.company_id.id or self.env.company.id,
                 })
-                orderpoint_values_list.append(orderpoint_values)
+                values_by_company[orderpoint_values['company_id']].append(
+                    orderpoint_values)
 
-        orderpoints = self.env['stock.warehouse.orderpoint'].with_user(SUPERUSER_ID).create(orderpoint_values_list)
+        Orderpoint = self.env['stock.warehouse.orderpoint'].with_user(SUPERUSER_ID)
+        for company_id, orderpoint_values_list in values_by_company.items():
+            Orderpoint.with_context(
+                allowed_company_ids=[company_id]).create(orderpoint_values_list)
         return action
 
     def _compute_qty(self):
@@ -978,6 +1037,8 @@ class StockWarehouseOrderpoint(models.Model):
         self.ensure_one()
         qty = 0.0
         for plan in plans:
+            if plan.company_id != self.company_id:
+                continue
             if plan.product_id != self.product_id:
                 continue
             if plan.location_id and plan.location_id != self.location_id:
@@ -986,6 +1047,8 @@ class StockWarehouseOrderpoint(models.Model):
         stores = stores_by_location.get(
             self.location_id.id, self.env['stock.location'])
         for production in productions:
+            if production.company_id != self.company_id:
+                continue
             if production.product_id != self.product_id:
                 continue
             if production.state == 'draft' and production.orderpoint_id == self:
@@ -1005,6 +1068,7 @@ class StockWarehouseOrderpoint(models.Model):
         return self.env['sn.stock.build.line'].sudo().search([
             ('order_id.state', '=', 'confirmed'),
             ('orderpoint_id', 'in', self.ids),
+            ('company_id', 'in', self.company_id.ids or self._sn_company_ids()),
         ]).orderpoint_id
 
     def unlink(self):
@@ -1014,18 +1078,24 @@ class StockWarehouseOrderpoint(models.Model):
             self -= keep
         if not self:
             return True
-        return super().unlink()
+        companies = self.mapped('company_id')
+        res = super().unlink()
+        self.env['sn.replenishment.demand']._mark_stale(companies)
+        return res
 
     @api.autovacuum
     def _unlink_processed_orderpoints(self):
         """The automatic clean-up leaves the stock build rules alone."""
+        company_ids = self._sn_company_ids()
         keep = self.env['sn.stock.build.line'].sudo().search([
             ('order_id.state', '=', 'confirmed'),
             ('orderpoint_id', '!=', False),
+            ('company_id', 'in', company_ids),
         ]).orderpoint_id
         domain = Domain([
             ('create_uid', '=', SUPERUSER_ID),
             ('trigger', '=', 'manual'),
+            ('company_id', 'in', company_ids),
         ])
         if self.ids:
             domain &= Domain('id', 'in', self.ids)

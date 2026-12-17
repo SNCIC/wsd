@@ -10,14 +10,31 @@
         <t t-call="web.html_container">
             <meta charset="utf-8"/>
             <style>
+                .o_sn_bar { width: 200mm; margin: 6mm auto 0; text-align: right; }
+                .o_sn_print { display: inline-block; padding: 5px 22px;
+                              background: #7c3aed; color: #fff;
+                              border-radius: 4px; text-decoration: none;
+                              font: 600 13px system-ui, sans-serif; }
                 .o_sn_sheet { width: 200mm; margin: 6mm auto; background: #fff;
                               border: 1px solid #c2c8d0;
                               box-shadow: 0 1px 4px rgba(0, 0, 0, .2);
                               page-break-after: always; }
                 .o_sn_sheet img { display: block; width: 100%; height: auto; }
+                @media print {
+                    @page { margin: 0; }
+                    html, body { margin: 0; padding: 0; background: #fff; }
+                    .o_sn_bar { display: none; }
+                    .o_sn_sheet { margin: 0; border: 0; box-shadow: none;
+                                  width: 200mm; }
+                }
             </style>
             <t t-foreach="docs" t-as="o">
-                <t t-foreach="o._sn_get_order_sheet_images()" t-as="sheet">
+                <t t-set="preview" t-value="o._sn_get_order_sheet_preview()"/>
+                <div class="o_sn_bar">
+                    <a class="o_sn_print" t-att-href="preview['print_url']"
+                       t-out="preview['print_label']"/>
+                </div>
+                <t t-foreach="preview['images']" t-as="sheet">
                     <div class="o_sn_sheet">
                         <img t-att-src="sheet" t-att-alt="o.name"/>
                     </div>
@@ -176,9 +193,7 @@
                     <table class="meta">
                         <tr>
                             <td style="width: 42%;">Customer:
-                                <span t-out="o.partner_id.ref or ''"/>
-                                <t t-if="o.partner_id.ref"> </t>
-                                <span t-out="o.partner_id.name or ''"/>
+                                <span t-out="o.partner_id.ref or o.partner_id.name or ''"/>
                             </td>
                             <td style="width: 28%;">Business Date:
                                 <span t-field="o.date_order"

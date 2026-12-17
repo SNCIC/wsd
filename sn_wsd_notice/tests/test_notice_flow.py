@@ -229,3 +229,60 @@ class TestNoticeFlow(TransactionCase):
         })
         self.assertFalse(wizard2.line_ids)
         self.assertTrue(wizard2.warning)
+
+    def test_partial_notice_splits_the_remaining_delivery(self):
+        """A partial notice leaves the rest of the delivery to a second one."""
+        order = self._create_order([(self.product_a, 30.0)])
+        sale_line = order.order_line
+        action = sale_line.action_sn_create_delivery_notice()
+        wizard_model = self.env['sn.delivery.notice.wizard'].with_context(
+            **action['context'])
+        wizard = wizard_model.create({
+            'keeper_user_id': self.keeper.id,
+            **wizard_model.default_get(['line_ids']),
+        })
+        self.assertEqual(len(wizard.line_ids), 1)
+        wizard.line_ids.quantity = 10.0
+        notice = self.env['sn.delivery.notice'].browse(
+            wizard.action_create()['res_id'])
+        first_move = notice.line_ids.move_id
+        self.assertEqual(first_move.product_uom_qty, 30.0)
+        notice.action_confirm()
+        self.assertEqual(notice.state, 'confirmed')
+
+        # The notice keeps the 10 it carries; the remaining 20 waits on a
+        # backorder delivery so it can be notified on its own.
+        self.assertEqual(first_move.product_uom_qty, 10.0)
+        backorder = self.env['stock.picking'].search([
+            ('backorder_id', '=', first_move.picking_id.id),
+        ])
+        self.assertEqual(len(backorder), 1)
+        remainder_move = backorder.move_ids.filtered(
+            lambda move: move.product_id == self.product_a)
+        self.assertEqual(len(remainder_move), 1)
+        self.assertEqual(remainder_move.product_uom_qty, 20.0)
+        self.assertEqual(sale_line.sn_notice_qty, 10.0)
+        self.assertTrue(sale_line.sn_notice_pending)
+
+        action2 = sale_line.action_sn_create_delivery_notice()
+        wizard_model2 = self.env['sn.delivery.notice.wizard'].with_context(
+            **action2['context'])
+        wizard2 = wizard_model2.create({
+            'keeper_user_id': self.keeper.id,
+            **wizard_model2.default_get(['line_ids']),
+        })
+        self.assertEqual(len(wizard2.line_ids), 1)
+        self.assertEqual(wizard2.line_ids.move_id, remainder_move)
+        self.assertEqual(wizard2.line_ids.quantity, 20.0)
+        notice2 = self.env['sn.delivery.notice'].browse(
+            wizard2.action_create()['res_id'])
+        notice2.action_confirm()
+        self.assertEqual(notice2.state, 'confirmed')
+        self.assertEqual(sale_line.sn_notice_qty, 30.0)
+        self.assertFalse(sale_line.sn_notice_pending)
+
+        notice.action_validate()
+        notice2.action_validate()
+        self.assertEqual(notice.state, 'validated')
+        self.assertEqual(notice2.state, 'validated')
+        self.assertEqual(sale_line.qty_delivered, 30.0)

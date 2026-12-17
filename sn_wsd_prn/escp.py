@@ -369,6 +369,25 @@ class Sheet:
         image = image.resize(size, Image.Resampling.LANCZOS)
         self.image.paste(image, (mm(x_mm), mm(y_mm)))
 
+    def mark(self, x_mm, y_mm, data, max_width_mm=45, max_height_mm=12):
+        """Stamp a mark with its transparency, over what is already drawn.
+
+        The seal of the company is an image with a transparent background: the
+        sheet keeps its lines and its values under the transparent part, and
+        only the ink of the mark covers them, as a hand stamp does on paper.
+        """
+        mark = load_colour_image(data)
+        if not mark:
+            return
+        width = mm(max_width_mm)
+        height = mm(max_height_mm)
+        scale = min(width / mark.width, height / mark.height)
+        size = (max(1, int(round(mark.width * scale))),
+                max(1, int(round(mark.height * scale))))
+        mark = mark.resize(size, Image.Resampling.LANCZOS)
+        self.image.paste(mark.convert('L'), (mm(x_mm), mm(y_mm)),
+                         mark.split()[-1])
+
     # -- table -----------------------------------------------------------
     def table_bounds(self, columns):
         """Left edge of every column of the item table."""

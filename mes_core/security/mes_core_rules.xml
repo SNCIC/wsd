@@ -7,6 +7,12 @@
             <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
         </record>
 
+        <record id="rule_mes_route_node_company" model="ir.rule">
+            <field name="name">mes.route.node multi-company</field>
+            <field name="model_id" ref="model_mes_route_node"/>
+            <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+        </record>
+
         <record id="rule_mes_unit_company" model="ir.rule">
             <field name="name">mes.unit multi-company</field>
             <field name="model_id" ref="model_mes_unit"/>

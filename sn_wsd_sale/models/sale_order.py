@@ -187,10 +187,18 @@ class SaleOrder(models.Model):
     # ------------------------------------------------------------------
     # Actions
     # ------------------------------------------------------------------
-    def _sn_get_order_sheet_images(self):
-        """Sheets of the order as PNG, embedded by the QWeb preview."""
+    def _sn_get_order_sheet_preview(self):
+        """Data of the preview page of the order sheet.
+
+        The page shows the rasters of the printer stream and carries the link
+        that hands the same sheet to the printer bridge.
+        """
         self.ensure_one()
-        return preview_sale_orders(self)
+        return {
+            'images': preview_sale_orders(self),
+            'print_url': '/sn_wsd_sale/sale_order/prn?order_ids=%s' % self.id,
+            'print_label': self.env._('Print'),
+        }
 
     def action_sale_order_prn_preview(self):
         """Show the dot-matrix sheet in the browser, before any printing."""

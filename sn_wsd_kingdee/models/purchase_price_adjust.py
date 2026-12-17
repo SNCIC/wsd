@@ -521,6 +521,7 @@ class SnPurchasePriceAdjustLine(models.Model):
             "date_start": self.date_start,
             "date_end": self.date_end or False,
             "sn_disabled": False,
+            "sn_approved": True,
         }
         if self.note:
             values["sn_note"] = self.note
@@ -528,7 +529,7 @@ class SnPurchasePriceAdjustLine(models.Model):
 
     def _apply(self):
         """Write the change of this line into its price list."""
-        for line in self:
+        for line in self.with_context(sn_approval_write=True):
             version = line._find_version()
             if version and not line.before_price:
                 # The document has to say what it changes: the "before" prices are
@@ -544,7 +545,10 @@ class SnPurchasePriceAdjustLine(models.Model):
                 if version:
                     # A deleted price is not removed: its validity ends where the
                     # adjustment says, so the history of the list stays readable.
-                    version.write({"date_end": line.date_start})
+                    version.write({
+                        "date_end": line.date_start,
+                        "sn_approved": True,
+                    })
                 continue
             if line.adjust_type == "A":
                 # An added price is a **new** version, unless one already starts that
@@ -577,7 +581,10 @@ class SnPurchasePriceAdjustLine(models.Model):
             and (not line.date_end or line.date_end >= self.date_start),
         )
         for line in superseded:
-            line.write({"date_end": self.date_start})
+            line.write({
+                "date_end": self.date_start,
+                "sn_approved": True,
+            })
         values = dict(
             self._version_values(),
             sn_price_list_id=price_list.id,

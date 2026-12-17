@@ -2,11 +2,10 @@ from odoo import api, fields, models
 
 from ..report.sales_delivery_prn import preview_sales_deliveries
 
-# Item rows of the delivery sheet: a band of the 135 mm form carries five
+# Item rows of the delivery sheet: a band of the 135 mm form carries seven
 # materials, a longer delivery continues on the next band. The seal of the
-# physical issue and the signature line of the form sit under the table, which
-# is what keeps the count at five.
-SN_SALES_DELIVERY_ROWS = 5
+# physical issue is stamped over the lower right of every band.
+SN_SALES_DELIVERY_ROWS = 7
 
 # Terms printed under the item table of the sheets the customer signs. They are
 # the terms the customer signs against, so they are kept here rather than on the
@@ -91,14 +90,14 @@ class StockPicking(models.Model):
     def _sn_get_sales_delivery_prn_total(self):
         """Total quantity of the delivery, printed in the total row.
 
-        The total sums the quantity of the rows above it, and keeps the six
-        decimals of the paper form, where the quantity is booked by the
+        The total sums the quantity of the rows above it, in whole units: the
+        sheet is read by the carrier and the customer, not booked by the
         inventory system.
         """
         self.ensure_one()
         total = sum(self._sn_get_sales_delivery_prn_quantity(move)
                     for move in self._sn_get_sales_delivery_prn_moves())
-        return self._sn_prn_number(total, 6)
+        return self._sn_prn_number(total)
 
     def _sn_get_sales_delivery_prn_note(self):
         """Remark of the delivery head, the device test report line of the form."""
@@ -133,10 +132,19 @@ class StockPicking(models.Model):
         """Download the ESC/P stream of the delivery for the print bridge."""
         return self._sn_prn_action('/sn_wsd_sale/sales_delivery/prn')
 
-    def _sn_get_sales_delivery_images(self):
-        """Sheets of the delivery as PNG, embedded by the QWeb preview."""
+    def _sn_get_sales_delivery_preview(self):
+        """Data of the preview page of the delivery sheet.
+
+        The page shows the rasters of the printer stream and carries the link
+        that hands the same sheet to the printer bridge.
+        """
         self.ensure_one()
-        return preview_sales_deliveries(self)
+        return {
+            'images': preview_sales_deliveries(self),
+            'print_url': '/sn_wsd_sale/sales_delivery/prn?picking_ids=%s'
+                         % self.id,
+            'print_label': self.env._('Print'),
+        }
 
     def action_preview_sales_delivery_prn(self):
         """Show the report page of the delivery sheet, before it is printed."""

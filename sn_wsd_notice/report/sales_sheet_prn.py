@@ -104,8 +104,9 @@ def _draw_totals(sheet, notice, geometry, translate):
                     translate('Quantity Total:'), font=sheet.body_font,
                     fill=INK, anchor='lm')
     sheet.draw.text(
-        (bounds[TOTAL_QUANTITY_COLUMN + 1] - mm(CELL_PADDING_MM), quantity_y),
-        notice._sn_get_prn_total(), font=sheet.body_font, fill=INK, anchor='rm')
+        ((bounds[TOTAL_QUANTITY_COLUMN] + bounds[TOTAL_QUANTITY_COLUMN + 1])
+         // 2, quantity_y),
+        notice._sn_get_prn_total(), font=sheet.body_font, fill=INK, anchor='mm')
 
     # The amount is read twice, in figures on its cell and in Chinese capitals
     # under the label: the capitals are what the signature is checked against.
@@ -116,9 +117,10 @@ def _draw_totals(sheet, notice, geometry, translate):
         '%s%s' % (translate('Amount Total:'), amount_to_chinese(amount_total)),
         font=sheet.small_font, fill=INK, anchor='lm')
     sheet.draw.text(
-        (bounds[TOTAL_AMOUNT_COLUMN + 1] - mm(CELL_PADDING_MM), amount_y),
+        ((bounds[TOTAL_AMOUNT_COLUMN] + bounds[TOTAL_AMOUNT_COLUMN + 1]) // 2,
+         amount_y),
         notice._sn_prn_number(amount_total, 2), font=sheet.body_font, fill=INK,
-        anchor='rm')
+        anchor='mm')
 
 
 def _draw_band(notice, rows, is_last, page, page_count, translate):

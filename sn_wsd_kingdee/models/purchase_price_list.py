@@ -31,7 +31,7 @@ Directions:
 import logging
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 
 from .kingdee_client import PRICE_LIST_FORM_ID
 from .kingdee_sync_mixin import CLIENT_MODEL, KINGDEE_PENDING_STATES
@@ -183,11 +183,50 @@ class SnPurchasePriceList(models.Model):
              "so a price list entry and a vendor price are the same record.",
     )
     line_count = fields.Integer(string="Entry Count", compute="_compute_line_count")
+    sn_all_entries_approved = fields.Boolean(
+        string="Entries Approved",
+        compute="_compute_sn_all_entries_approved",
+        help="Whether every entry of the list is approved for Kingdee.",
+    )
+
+    @api.depends("line_ids", "line_ids.sn_approved")
+    def _compute_sn_all_entries_approved(self):
+        for price_list in self:
+            price_list.sn_all_entries_approved = price_list._sn_all_entries_approved()
+
+    def _sn_all_entries_approved(self):
+        self.ensure_one()
+        return bool(self.line_ids) and all(self.line_ids.mapped("sn_approved"))
 
     @api.depends("line_ids")
     def _compute_line_count(self):
         for price_list in self:
             price_list.line_count = len(price_list.line_ids)
+
+    def action_sn_approve(self):
+        """Approve the pending entries, then push the list to Kingdee.
+
+        Mirrors the approval of a purchase order: the buyer prepares the prices
+        and a Purchase Manager approves them, which is what sends the list to the
+        account.
+        """
+        if not self.env.user.has_group("purchase.group_purchase_manager"):
+            raise AccessError(_("Only a Purchase Manager can approve purchase price lists."))
+        for price_list in self:
+            pending = price_list.line_ids.filtered(lambda line: not line.sn_approved)
+            if not pending:
+                raise UserError(_(
+                    "%s has no entry waiting for approval.", price_list.display_name))
+            pending.with_context(sn_approval_write=True).write({
+                "sn_approved": True,
+                "sn_approved_by": self.env.user.id,
+                "sn_approved_at": fields.Datetime.now(),
+            })
+        if not self.env[CLIENT_MODEL].is_enabled():
+            return self._kingdee_notify(_("Kingdee"), _(
+                "The entries were approved. The Kingdee integration is not configured, "
+                "so nothing was pushed."))
+        return self.action_kingdee_save()
 
     # ------------------------------------------------------------------
     # Identity
@@ -230,6 +269,14 @@ class SnPurchasePriceList(models.Model):
             ))
         if not self.line_ids:
             raise UserError(_("%s has no entry to push.", self.display_name))
+        pending = self.line_ids.filtered(lambda line: not line.sn_approved)
+        if pending:
+            raise UserError(_(
+                "%(list)s cannot be pushed, these entries are waiting for approval: "
+                "%(lines)s.",
+                list=self.display_name,
+                lines=", ".join(pending.mapped("product_tmpl_id.display_name")) or "-",
+            ))
         missing = self.line_ids.filtered(
             lambda line: not line.product_tmpl_id or not line.product_uom_id
             or not line.date_start
@@ -339,6 +386,14 @@ class SnPurchasePriceList(models.Model):
         self._kingdee_auto_push_after_write(values)
         return result
 
+    def _kingdee_auto_push_after_write(self, vals, form_id=None):
+        """A list with entries waiting for approval is not pushed yet."""
+        if not all(
+            price_list._sn_all_entries_approved() for price_list in self
+        ):
+            return False
+        return super()._kingdee_auto_push_after_write(vals, form_id)
+
     def _kingdee_visibility_api(self, api_name):
         """Disable and re-enable a price list with the numbers the account publishes.
 
@@ -432,6 +487,7 @@ class SnPurchasePriceList(models.Model):
             "sn_note": (data.get("FNote") or "").strip(),
             "sn_price_coefficient": self._kingdee_float(
                 data.get("FPriceCoefficient")) or 1.0,
+            "sn_approved": True,
         }
         return values
 
@@ -606,6 +662,7 @@ class SnPurchasePriceList(models.Model):
         records = self.search(
             [("kingdee_sync_state", "in", KINGDEE_PENDING_STATES)],
             limit=limit or PUSH_BATCH_LIMIT, order="id")
+        records = records.filtered(lambda record: record._sn_all_entries_approved())
         if dry_run:
             return self._kingdee_notify(_("Kingdee"), _(
                 "Preview push to Kingdee: %s price list(s) to send.") % len(records))
