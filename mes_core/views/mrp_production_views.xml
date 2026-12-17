@@ -89,9 +89,9 @@
                        decoration-warning="mes_supply_status == 'mixed'"
                        decoration-success="mes_supply_status == 'lineside'"
                        decoration-info="mes_supply_status == 'warehouse'"/>
-                <field name="mes_lineside_qty" optional="show"/>
-                <field name="mes_warehouse_supply_qty" optional="show"/>
-                <field name="mes_shortage_qty" optional="show"
+                <field name="mes_lineside_qty" optional="hide"/>
+                <field name="mes_warehouse_supply_qty" optional="hide"/>
+                <field name="mes_shortage_qty" optional="hide"
                        decoration-danger="mes_shortage_qty > 0"/>
             </xpath>
             <xpath expr="//div[@name='bom_div']" position="after">

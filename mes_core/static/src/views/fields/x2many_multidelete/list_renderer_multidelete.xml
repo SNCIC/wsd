@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mes_core.ListRendererMultiDelete" t-inherit="web.ListRenderer.Rows" t-inherit-mode="extension">
+        <xpath expr="//td[hasclass('o_field_x2many_list_row_add')]" position="inside">
+            <button t-if="props.mesMultiDelete and this.mesSelectionCount"
+                    type="button"
+                    class="btn btn-sm btn-danger ms-3"
+                    t-on-click.stop.prevent="() => this.deleteSelectedRows()">
+                <t t-esc="this.mesDeleteSelectedLabel"/>
+            </button>
+        </xpath>
+    </t>
+
+</templates>
