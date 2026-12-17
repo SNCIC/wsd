@@ -462,15 +462,10 @@ class SnMrpComputeWizard(models.TransientModel):
     def _subcontractor(self, product, bom, supply_type):
         if supply_type != 'subcontract' or not bom:
             return False
+        # Only a supplier of the bill is proposed: when the bill names none the
+        # planner selects one on the plan order before releasing it.
         subcontractor = bom.subcontractor_ids[:1]
-        if subcontractor:
-            return subcontractor.id
-        seller = product.with_company(self.company_id).seller_ids.filtered(
-            lambda item: (
-                not item.company_id or item.company_id == self.company_id)
-            and (not item.partner_id.company_id
-                 or item.partner_id.company_id == self.company_id))[:1]
-        return seller.partner_id.id if seller else False
+        return subcontractor.id if subcontractor else False
 
     def _purchase_release(self, product):
         company = product.company_id or self.company_id or self.env.company
