@@ -225,13 +225,18 @@ class TestMrpProductionPickSync(TransactionCase):
         # picking_ids is a non-stored compute only invalidated on state
         # changes; the manual group surgery above needs a fresh read.
         mo1.invalidate_recordset()
-        self.assertEqual(len(mo1.picking_ids), 2, 'one picking per order')
+        mo2.invalidate_recordset()
+        # Each order only sees the transfer carrying its own supply moves,
+        # never the sibling's (per-order attribution, not the group's).
+        self.assertEqual(mo1.picking_ids.move_ids.mes_supply_production_id, mo1)
+        self.assertEqual(len(mo1.picking_ids), 1, 'one picking per order')
+        self.assertEqual(mo2.picking_ids.move_ids.mes_supply_production_id, mo2)
 
         mo1.write({'move_raw_ids': [fields.Command.delete(mo1.move_raw_ids.id)]})
         mo1.action_sync_pick_components()
         mo1_picking = mo1.picking_ids.filtered(
             lambda p: p.move_ids.mes_supply_production_id == mo1)
-        mo2_picking = mo1.picking_ids.filtered(
+        mo2_picking = mo2.picking_ids.filtered(
             lambda p: p.move_ids.mes_supply_production_id == mo2)
         self.assertTrue(mo2_picking, 'the sibling order keeps its transfer')
         for move in mo1_picking.move_ids:
