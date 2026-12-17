@@ -8,10 +8,15 @@
              product column. The product itself is 1, its components 1.1, 1.2. -->
         <xpath expr="//th[@name='th_mrp_bom_h']" position="before">
             <th class="text-nowrap">Level</th>
+            <th>Image</th>
         </xpath>
 
         <xpath expr="//td[@name='td_mrp_bom']" position="before">
             <td name="td_mrp_bom_seq" class="text-end" t-esc="data.get('sn_sequence', '')"/>
+            <td name="td_mrp_bom_image" class="text-center">
+                <img t-if="data.get('product_image_data')" t-att-src="data['product_image_data']"
+                     style="max-height: 32px; max-width: 32px;"/>
+            </td>
         </xpath>
 
         <xpath expr="//th[@name='th_mrp_bom_h']" position="after">
@@ -87,10 +92,12 @@
              selector matches it. -->
         <xpath expr="//td[@name='td_mrp_bom_f']" position="before">
             <td name="td_mrp_bom_seq_f" class="text-end"/>
+            <td name="td_mrp_bom_image_f" class="text-center"/>
         </xpath>
 
         <xpath expr="//td[@name='td_mrp_bom_byproducts_f']" position="before">
             <td name="td_mrp_bom_seq_byproducts_f" class="text-end"/>
+            <td name="td_mrp_bom_image_byproducts_f" class="text-center"/>
         </xpath>
     </template>
 
@@ -121,6 +128,10 @@
              operations and byproducts rows carry an empty number. -->
         <xpath expr="//td[@name='td_mrp_code']" position="before">
             <td name="td_mrp_bom_seq_line" class="text-end" t-esc="l.get('sn_sequence', '')"/>
+            <td name="td_mrp_bom_image_line" class="text-center">
+                <img t-if="l.get('image_data')" t-att-src="l['image_data']"
+                     style="max-height: 32px; max-width: 32px;"/>
+            </td>
         </xpath>
     </template>
 </odoo>

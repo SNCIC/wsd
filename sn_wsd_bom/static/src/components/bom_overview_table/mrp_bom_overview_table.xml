@@ -48,14 +48,17 @@
              unnamed cell selector matches these cells. -->
         <xpath expr="//th[@name='th_mrp_bom_h']" position="before">
             <th class="text-nowrap">Level</th>
+            <th>Image</th>
         </xpath>
 
         <xpath expr="//td[@name='td_mrp_bom_f']" position="before">
             <td name="td_mrp_bom_seq_f"/>
+            <td name="td_mrp_bom_image_f"/>
         </xpath>
 
         <xpath expr="//td[@name='td_mrp_bom_b']" position="before">
             <td name="td_mrp_bom_seq_b"/>
+            <td name="td_mrp_bom_image_b"/>
         </xpath>
     </t>
 

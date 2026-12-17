@@ -2,6 +2,16 @@ from odoo import api, models
 
 from ..models.mrp_bom_line import fraction_from_qty
 
+# First base64 character of the common image formats, used to give the PDF
+# export the mime type of the embedded component pictures.
+IMAGE_MIMETYPES = {
+    '/': 'image/jpeg',
+    'R': 'image/gif',
+    'i': 'image/png',
+    'P': 'image/svg+xml',
+    'U': 'image/webp',
+}
+
 
 class ReportMrpReportBomStructure(models.AbstractModel):
     """Show the material specification and the usage fraction of the BoM lines.
@@ -29,7 +39,26 @@ class ReportMrpReportBomStructure(models.AbstractModel):
     def _get_pdf_doc(self, bom_id, data, quantity, product_variant_id=None):
         doc = super()._get_pdf_doc(bom_id, data, quantity, product_variant_id)
         doc['has_specifications'] = self._has_specifications(doc)
+        doc['product_image_data'] = self._get_product_image_data_uri(doc.get('product'))
         return doc
+
+    @api.model
+    def _get_product_image_url(self, product):
+        if not product:
+            return ''
+        return f'/web/image/product.product/{product.id}/image_128'
+
+    @api.model
+    def _get_product_image_data_uri(self, product):
+        """Return the component picture as a data URI for the PDF export."""
+        if not product:
+            return ''
+        image = product.with_context(bin_size=False, bin_size_image_128=False).image_128
+        if not image:
+            return ''
+        encoded = image.decode('ascii') if isinstance(image, bytes) else image
+        mimetype = IMAGE_MIMETYPES.get(encoded[:1], 'image/png')
+        return f'data:{mimetype};base64,{encoded}'
 
     @api.model
     def _has_specifications(self, data):
@@ -52,6 +81,7 @@ class ReportMrpReportBomStructure(models.AbstractModel):
         # display name.
         res['product_name'] = bom_product.name or ''
         res['product_code'] = bom_product.default_code or ''
+        res['product_image_url'] = self._get_product_image_url(bom_product)
         # The top-level product is not a component line and has no usage
         # fraction. A sub-BoM keeps the fraction of the line it is reached by.
         res['qty_numerator'] = bom_line.qty_numerator if bom_line else False
@@ -83,6 +113,7 @@ class ReportMrpReportBomStructure(models.AbstractModel):
         res['material_specification'] = bom_line.product_id.material_specification or ''
         res['product_name'] = bom_line.product_id.name or ''
         res['product_code'] = bom_line.product_id.default_code or ''
+        res['product_image_url'] = self._get_product_image_url(bom_line.product_id)
         res['qty_numerator'] = bom_line.qty_numerator
         res['qty_denominator'] = bom_line.qty_denominator
         res['loss_rate'] = getattr(bom_line, "loss_rate", 0.0) or 0.0
@@ -94,6 +125,7 @@ class ReportMrpReportBomStructure(models.AbstractModel):
         self._set_line_specifications(lines, 0, data)
         self._set_line_fractions(lines, 0, data)
         self._set_line_sequences(lines, 0, data)
+        self._set_line_images(lines, 0, data)
         return lines
 
     @api.model
@@ -161,6 +193,23 @@ class ReportMrpReportBomStructure(models.AbstractModel):
             position += 1
             if component.get('components'):
                 position = self._set_line_sequences(lines, position, component)
+            position += self._extra_line_count(component)
+        return position
+
+    @api.model
+    def _set_line_images(self, lines, position, data):
+        """Copy the component picture on each flat PDF line.
+
+        Same cursor rule as the specification and fraction columns. The
+        operations and byproducts rows keep an empty picture cell.
+        """
+        for component in data.get('components', []):
+            if position >= len(lines):
+                return position
+            lines[position]['image_data'] = self._get_product_image_data_uri(component.get('product'))
+            position += 1
+            if component.get('components'):
+                position = self._set_line_images(lines, position, component)
             position += self._extra_line_count(component)
         return position
 

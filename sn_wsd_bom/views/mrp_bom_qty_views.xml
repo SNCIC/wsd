@@ -9,6 +9,9 @@
         <field name="inherit_id" ref="mrp.mrp_bom_form_view"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='bom_line_ids']/list/field[@name='product_id']" position="before">
+                <field name="product_image_128" widget="image_viewer"
+                       options="{'size': [40, 40], 'img_class': 'object-fit-contain', 'viewer_image': 'product_image_1920'}"
+                       optional="show" readonly="1"/>
                 <field name="product_code" optional="show"/>
             </xpath>
             <xpath expr="//field[@name='bom_line_ids']/list/field[@name='product_id']" position="attributes">
@@ -42,6 +45,10 @@
             <xpath expr="//field[@name='product_id']" position="attributes">
                 <attribute name="string">Material Name</attribute>
                 <attribute name="context">{'display_default_code': False}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='product_id']" position="before">
+                <field name="product_image_128" widget="image_viewer"
+                       options="{'size': [90, 90], 'img_class': 'object-fit-contain', 'viewer_image': 'product_image_1920'}"/>
             </xpath>
             <xpath expr="//field[@name='product_id']" position="after">
                 <field name="product_code"/>
