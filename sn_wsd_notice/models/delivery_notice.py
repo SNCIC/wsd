@@ -146,6 +146,64 @@ class SnDeliveryNotice(models.Model):
                     demand=demand,
                 ))
 
+    def _sn_confirm(self):
+        """Prepare the deliveries of a notice sent to the warehouse.
+
+        A notice covering part of a delivery move keeps the part it carries
+        and splits the rest of the demand onto a backorder delivery: the
+        remainder can be notified again without waiting for the first notice
+        to be validated.
+        """
+        super()._sn_confirm()
+        self._sn_split_partial_deliveries(self.line_ids)
+
+    @api.model
+    def _sn_split_partial_deliveries(self, lines):
+        """Split the remainder of the moves carried by partial notice lines.
+
+        Each move is reduced to the quantity of its notice line and the rest
+        of its demand becomes a new move on a backorder delivery of the same
+        picking. The split uses the API of the stock module, so the new move
+        keeps the order line, the locations and the procurement values of the
+        delivery it comes from and is reserved on its own.
+        """
+        Move = self.env['stock.move']
+        splits_by_picking = {}
+        for line in lines:
+            move = line.move_id
+            if not move or move.state in ('draft', 'done', 'cancel'):
+                continue
+            rounding = move.product_uom.rounding or 0.01
+            if line.quantity <= 0 or float_compare(
+                    line.quantity, move.product_uom_qty,
+                    precision_rounding=rounding) >= 0:
+                continue
+            remainder = move.product_uom_qty - line.quantity
+            if move.picked:
+                move.picked = False
+            move._do_unreserve()
+            remainder_base = move.product_uom._compute_quantity(
+                remainder, move.product_id.uom_id,
+                rounding_method='HALF-UP')
+            vals_list = move._split(remainder_base)
+            if not vals_list:
+                continue
+            entry = splits_by_picking.setdefault(
+                move.picking_id.id,
+                {'picking': move.picking_id, 'moves': []})
+            entry['moves'].extend(vals_list)
+        for entry in splits_by_picking.values():
+            picking = entry['picking']
+            backorder = picking._create_backorder_picking()
+            new_moves = Move.create([
+                dict(vals, picking_id=backorder.id) for vals in entry['moves']
+            ])
+            new_moves.with_context(
+                bypass_entire_pack=True
+            )._action_confirm(merge=False, create_proc=False)
+            backorder.action_assign()
+            picking.action_assign()
+
     # ------------------------------------------------------------------
     # Actions
     # ------------------------------------------------------------------
