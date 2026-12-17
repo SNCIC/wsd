@@ -275,14 +275,16 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         """Kingdee number of a partner, in the role of the document.
 
         A partner is both a customer and a supplier and the account numbers the two
-        roles independently, so the role decides which field is read.
+        roles independently, so the role decides which field is read. The supplier
+        role only uses its own link: falling back to the reference of a customer
+        would send the customer number as ``FSupplierId``, which the account cannot
+        resolve and reports as an empty supplier (P00369).
         """
         if not partner:
             return ""
         if role == "supplier":
-            number = (getattr(partner, "kingdee_supplier_number", False) or "").strip()
-        else:
-            number = (getattr(partner, "kingdee_number", False) or "").strip()
+            return (getattr(partner, "kingdee_supplier_number", False) or "").strip()
+        number = (getattr(partner, "kingdee_number", False) or "").strip()
         return number or (partner.ref or "").strip() or (partner.name or "").strip()
 
     @staticmethod

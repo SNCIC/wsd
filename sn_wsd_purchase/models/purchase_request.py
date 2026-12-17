@@ -299,6 +299,11 @@ class PurchaseRequestLine(models.Model):
         'purchase_lines.qty_received',
         'purchase_request_allocation_ids',
         'purchase_request_allocation_ids.requested_product_uom_qty',
+        'product_qty',
+        'product_uom_id',
+        'purchased_qty',
+        'qty_done',
+        'sn_business_closed',
     )
     def _compute_purchase_state(self):
         """Follow the receipt as well as the state of the purchase order.
@@ -307,8 +312,8 @@ class PurchaseRequestLine(models.Model):
         not change when the goods are received, so a fully received line kept
         the status of its order. The quantities the computation compares are
         added to its dependencies, and a line is only received in full when the
-        order line it is split on is, and when a quantity is really ordered for
-        it.
+        request line itself is served, not when one of the purchase order lines
+        it is split on happens to be received.
         """
         quantities = self._get_ordered_quantities()
         for line in self:
@@ -318,23 +323,24 @@ class PurchaseRequestLine(models.Model):
         """Purchase status of the line, given its split quantities.
 
         Same states as the module: the line follows the state of its orders,
-        and 'done' is reported for a fully received order line. The quantities
-        split on the line tell whether the line is really served by that order
-        line.
+        and 'done' is reported only when the request line is served as a whole
+        (received full target, or full ordered quantity when business closed).
+        A line may be split over several purchase orders, so one fully received
+        order line does not complete a request line that still has a pending
+        approved quantity (PR00049, line 114).
         """
         self.ensure_one()
         purchase_lines = self.purchase_lines
         if not purchase_lines:
             return False
-        if any(
-            quantities.get((self.id, purchase_line.id))
-            and purchase_line.qty_received >= purchase_line.product_qty
-            and purchase_line.state == 'purchase'
-            for purchase_line in purchase_lines
-        ):
-            return 'done'
         if all(purchase_line.state == 'cancel' for purchase_line in purchase_lines):
             return 'cancel'
+        received_purchase_lines = purchase_lines.filtered(
+            lambda purchase_line: purchase_line.state == 'purchase'
+            and quantities.get((self.id, purchase_line.id))
+        )
+        if received_purchase_lines and self._sn_is_purchase_complete():
+            return 'done'
         if any(purchase_line.state == 'purchase' for purchase_line in purchase_lines):
             return 'purchase'
         if any(purchase_line.state == 'to approve' for purchase_line in purchase_lines):
@@ -809,14 +815,31 @@ class PurchaseRequestLine(models.Model):
         if not po_line:
             return quantity
         purchase_uom = po_line.product_uom_id or request_line.product_id.uom_id
-        approved_quantity = sum(
-            line.product_uom_id._compute_quantity(line.approved_qty, purchase_uom)
-            for line in po_line.purchase_request_lines.exists()
-        )
         supplier_min_qty = self._get_supplier_min_qty(
             po_line.product_id,
             po_line.order_id.partner_id,
         ) if not po_line.order_id.dest_address_id else 0.0
+        if new_pr_line:
+            # The wizard already carries the quantity left to buy (the approved
+            # pending quantity of the request line). Replacing it with the full
+            # approved quantity would order the already purchased quantity again
+            # (PR00049, line 114: 109011 ordered, 390989 left).
+            initial_quantity = po_line.product_uom_id._compute_quantity(
+                po_line.product_qty, purchase_uom
+            )
+            return max(initial_quantity, supplier_min_qty)
+        approved_quantity = 0.0
+        for line in po_line.purchase_request_lines.exists():
+            quantities = line._get_ordered_quantities()
+            ordered_elsewhere = sum(
+                line_quantity
+                for (line_id, purchase_line_id), line_quantity in quantities.items()
+                if line_id == line.id and purchase_line_id != po_line.id
+            )
+            remaining = max(line.approved_qty - ordered_elsewhere, 0.0)
+            approved_quantity += line.product_uom_id._compute_quantity(
+                remaining, purchase_uom
+            )
         return max(approved_quantity, supplier_min_qty)
 
 
