@@ -1731,3 +1731,9 @@ msgstr "审核："
 #: code:addons/sn_wsd_notice/report/delivery_notice_prn.py:0
 msgid "Sales Delivery"
 msgstr "销售出库单"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/models/sale_order.py:0
+msgid "The order %(order)s has no delivery left to notify."
+msgstr "订单%(order)s已无待下发的发货数量。"

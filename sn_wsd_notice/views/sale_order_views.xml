@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Button of the sale order header: one click opens the delivery notice
+         wizard with the order lines still waiting to be notified, so the
+         sales staff does not have to select them in the order details first.
+         The button is offered on confirmed orders only, where a delivery
+         notice can be created. -->
+    <record id="view_sale_order_form_delivery_notice_button" model="ir.ui.view">
+        <field name="name">sale.order.form.delivery.notice.button</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="priority">95</field>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_sn_create_delivery_notice" type="object"
+                        string="Create Delivery Notice" class="btn-secondary"
+                        invisible="state != 'sale'"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,6 +1,6 @@
 {
     'name': 'SN WSD Stock Notices',
-    'version': '19.0.1.12.0',
+    'version': '19.0.1.13.0',
     'summary': 'Sales delivery notices and internal transfer notices sent to '
                'the warehouse keeper, validated across their transfers and '
                'printed on one consolidated dot-matrix sheet, with the sales '
@@ -17,6 +17,7 @@
         'views/transfer_notice_views.xml',
         'views/notice_detail_views.xml',
         'views/wizard_views.xml',
+        'views/sale_order_views.xml',
         'views/sale_order_line_views.xml',
         'views/res_config_settings_views.xml',
     ],

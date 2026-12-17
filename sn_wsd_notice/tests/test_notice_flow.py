@@ -1,4 +1,5 @@
 from odoo import Command
+from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
 
@@ -286,3 +287,58 @@ class TestNoticeFlow(TransactionCase):
         self.assertEqual(notice.state, 'validated')
         self.assertEqual(notice2.state, 'validated')
         self.assertEqual(sale_line.qty_delivered, 30.0)
+
+    def test_order_button_preselects_pending_lines(self):
+        """The order button opens the wizard on the lines left to notify."""
+        order = self._create_order([
+            (self.product_a, 10.0),
+            (self.product_b, 5.0),
+        ])
+        action = order.action_sn_create_delivery_notice()
+        self.assertEqual(action['res_model'], 'sn.delivery.notice.wizard')
+        wizard_model = self.env['sn.delivery.notice.wizard'].with_context(
+            **action['context'])
+        wizard = wizard_model.create({
+            'keeper_user_id': self.keeper.id,
+            **wizard_model.default_get(['line_ids']),
+        })
+        self.assertEqual(len(wizard.line_ids), 2)
+        self.assertEqual(
+            set(wizard.line_ids.mapped('move_id.product_id').ids),
+            {self.product_a.id, self.product_b.id})
+
+        # Notifying all of product A leaves only product B to the next click.
+        line_a = order.order_line.filtered(
+            lambda line: line.product_id == self.product_a)
+        action_a = line_a.action_sn_create_delivery_notice()
+        wizard_a_model = self.env['sn.delivery.notice.wizard'].with_context(
+            **action_a['context'])
+        wizard_a = wizard_a_model.create({
+            'keeper_user_id': self.keeper.id,
+            **wizard_a_model.default_get(['line_ids']),
+        })
+        self.env['sn.delivery.notice'].browse(
+            wizard_a.action_create()['res_id']).action_confirm()
+        self.assertFalse(line_a.sn_notice_pending)
+        line_b = order.order_line - line_a
+        self.assertTrue(line_b.sn_notice_pending)
+
+        action_b = order.action_sn_create_delivery_notice()
+        self.assertEqual(action_b['context']['default_sale_line_ids'],
+                         line_b.ids)
+        wizard_b_model = self.env['sn.delivery.notice.wizard'].with_context(
+            **action_b['context'])
+        defaults_b = wizard_b_model.default_get(['line_ids'])
+        self.assertEqual(len(defaults_b['line_ids']), 1)
+        wizard_b = wizard_b_model.create({
+            'keeper_user_id': self.keeper.id,
+            **defaults_b,
+        })
+        self.assertEqual(wizard_b.line_ids.move_id.product_id,
+                         self.product_b)
+        self.assertEqual(wizard_b.line_ids.quantity, 5.0)
+        self.env['sn.delivery.notice'].browse(
+            wizard_b.action_create()['res_id']).action_confirm()
+
+        with self.assertRaises(UserError):
+            order.action_sn_create_delivery_notice()
