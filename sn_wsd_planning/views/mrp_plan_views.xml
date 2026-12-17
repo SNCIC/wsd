@@ -5,7 +5,8 @@
         <field name="model">sn.mrp.plan</field>
         <field name="arch" type="xml">
             <list string="Plan Orders" create="false" delete="true" edit="true"
-                  multi_edit="1" default_order="run_id desc, product_id, id">
+                  editable="top" open_form_view="True" multi_edit="1"
+                  default_order="run_id desc, product_id, id">
                 <header>
                     <button name="action_confirm" type="object" string="Confirm"
                             class="btn-primary"/>
