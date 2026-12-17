@@ -130,7 +130,7 @@ class MrpBom(models.Model):
         return self._kingdee_number_for(self.product_tmpl_id)
 
     @api.model
-    def _kingdee_number_for(self, product):
+    def _kingdee_number_for(self, product, exclude=None):
         """Next free number of a material: ``<material code>_V1.<minor>``.
 
         The account names a bill after its product and a version, and two versions
@@ -138,16 +138,21 @@ class MrpBom(models.Model):
         the existing catalogue): the minor of a new bill is the one after the
         highest already used by that product in this company. A product without a
         code cannot be numbered, and a bill numbered without it would be a bill the
-        account cannot line up with the material.
+        account cannot line up with the material. ``exclude`` leaves out the bill
+        being changed, whose old reference must not count as a version of the new
+        product.
         """
         parent = (product.default_code or "").strip() if product else ""
         if not parent:
             return ""
         company = (product.company_id or self.env.company)
-        boms = self.with_context(active_test=False).search([
+        domain = [
             ("company_id", "=", company.id),
             ("code", "=like", "%s\\_V%%" % parent),
-        ])
+        ]
+        if exclude:
+            domain.append(("id", "not in", exclude.ids))
+        boms = self.with_context(active_test=False).search(domain)
         pattern = re.compile(r"^%s_V(\d+)\.(\d+)$" % re.escape(parent))
         major, minor = 1, -1
         for code in boms.mapped("code"):
@@ -176,6 +181,44 @@ class MrpBom(models.Model):
         if number:
             reserved.add(number)
         return number
+
+    @api.model
+    def _kingdee_number_matches_product(self, number, product):
+        """Whether a reference follows the material code of the given product."""
+        parent = (product.default_code or "").strip() if product else ""
+        if not parent or not number:
+            return False
+        pattern = re.compile(r"^%s_V\d+\.\d+$" % re.escape(parent))
+        return bool(pattern.match(number.strip()))
+
+    @api.onchange("product_tmpl_id")
+    def onchange_product_tmpl_id(self):
+        """Preview the reference of the newly chosen product on the form."""
+        result = super().onchange_product_tmpl_id()
+        if self.product_tmpl_id:
+            number = self.env["mrp.bom"]._kingdee_number_for(
+                self.product_tmpl_id, exclude=self._origin)
+            if number:
+                self.code = number
+        return result
+
+    def _kingdee_reconcile_number_with_product(self):
+        """Give a bill whose product changed the reference of its new product.
+
+        A copied bill carries the reference of its old product; changing the
+        product leaves that number unless it is regenerated. The number names the
+        material, so it follows the product. A reference already following the new
+        product is kept.
+        """
+        for bom in self:
+            product = bom.product_tmpl_id
+            code = (bom.code or "").strip()
+            if (not product
+                    or self._kingdee_number_matches_product(code, product)):
+                continue
+            number = bom._kingdee_number_for(product, exclude=bom)
+            if number and number != code:
+                bom.with_context(sn_kingdee_syncing=True).write({"code": number})
 
     def copy_data(self, default=None):
         """A duplicate is the next version of its bill, not the same number twice.
@@ -243,7 +286,17 @@ class MrpBom(models.Model):
         return boms
 
     def write(self, vals):
+        product_changed = (
+            "product_tmpl_id" in vals
+            and not self.env.context.get("sn_kingdee_syncing")
+            and any(
+                bom.product_tmpl_id.id != (vals.get("product_tmpl_id") or False)
+                for bom in self
+            )
+        )
         result = super().write(vals)
+        if product_changed:
+            self._kingdee_reconcile_number_with_product()
         self._kingdee_auto_push_after_write(vals)
         if "active" in vals:
             # The archive flag is not a field the account reads: it moves the disable
