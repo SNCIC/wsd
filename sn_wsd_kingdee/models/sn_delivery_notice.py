@@ -203,8 +203,7 @@ class SnDeliveryNotice(models.Model):
         try:
             if converted:
                 number = self._kingdee_convert(client)
-            if self.kingdee_sync_state != "audited":
-                self._kingdee_apply_notice_quantities(client, number)
+            self._kingdee_apply_notice_quantities(client, number)
             for api_name, target in (("Submit", "submitted"), ("Audit", "audited")):
                 try:
                     client.bill_action(
@@ -268,11 +267,17 @@ class SnDeliveryNotice(models.Model):
             return []
         return [entry for entry in entries if isinstance(entry, dict)]
 
-    def _kingdee_check_notice_matches(self, entries, targets, number):
-        """Refuse a converted notice whose lines or quantities differ."""
+    def _kingdee_check_notice_matches(self, entries, targets, number, data=None):
+        """Refuse a converted notice whose lines, quantities or dates differ."""
         self.ensure_one()
         details = []
         seen = set()
+        expected_date = self._kd_date(self.date_delivery)
+        if data is not None and expected_date:
+            header_date = str(
+                data.get("Date") or data.get("FDate") or "")[:10]
+            if header_date != expected_date:
+                details.append("date %s != %s" % (header_date, expected_date))
         for entry in entries:
             source = entry.get("SOEntryId")
             target = targets.get(source)
@@ -290,6 +295,13 @@ class SnDeliveryNotice(models.Model):
                     material_number or source, quantity))
                 continue
             seen.add(source)
+            if expected_date:
+                entry_date = str(
+                    entry.get("DeliveryDate")
+                    or entry.get("FDeliveryDate") or "")[:10]
+                if entry_date != expected_date:
+                    details.append("date %s != %s" % (
+                        entry_date, expected_date))
             if abs(quantity - target["quantity"]) > 0.000001:
                 details.append("%s: %s != %s" % (
                     target["product"], quantity, target["quantity"]))
@@ -312,15 +324,22 @@ class SnDeliveryNotice(models.Model):
             })
 
     def _kingdee_apply_notice_quantities(self, client, number):
-        """Make the converted notice carry exactly the lines of this notice.
+        """Make the converted notice carry the lines, quantities and date of this notice.
 
         Kingdee Push converts every open line of the sales orders involved and
         ignores ``EntryIds``, so a notice that carries only part of the orders
         receives extra entries. The entries the notice does not carry are
         removed by saving only its own entries with ``IsDeleteEntry=True``; the
-        lines it ships keep the account price because only ``FEntryID`` and
-        ``FQty`` are sent. A notice that asks more than the sales order has open
-        is refused here instead of leaving a different quantity in the account.
+        lines it ships keep the account price because only ``FEntryID``,
+        ``FQty`` and ``FDeliveryDate`` are sent. A notice that asks more than
+        the sales order has open is refused here instead of leaving a different
+        quantity in the account.
+
+        The conversion dates the delivery notice on the day of the conversion
+        and its entries on the delivery date of the sales order, so the header
+        date and the delivery date of the entries are set to the delivery date
+        of this notice. An audited document is un-audited before the save and
+        audited again by the push.
         """
         self.ensure_one()
         targets = self._kingdee_notice_target_lines()
@@ -370,25 +389,46 @@ class SnDeliveryNotice(models.Model):
                 "document": self.display_name,
                 "lines": "; ".join(sorted(over)),
             })
-        save_entries = [
-            {
+        notice_date = self._kd_date(self.date_delivery)
+        save_entries = []
+        entries_dated = False
+        for source, entry in by_source.items():
+            if source not in targets:
+                continue
+            row = {
                 "FEntryID": entry.get("Id"),
                 "FQty": targets[source]["quantity"],
             }
-            for source, entry in by_source.items()
-            if source in targets
-        ]
+            if notice_date:
+                row["FDeliveryDate"] = notice_date
+                entry_date = str(
+                    entry.get("DeliveryDate")
+                    or entry.get("FDeliveryDate") or "")[:10]
+                if entry_date != notice_date:
+                    entries_dated = True
+            save_entries.append(row)
+        header_date = str(data.get("Date") or data.get("FDate") or "")[:10]
+        header_dated = bool(notice_date) and header_date != notice_date
         needs_save = (
             len(entries) != len(targets)
             or any(
                 abs((by_source[source].get("Qty") or 0.0)
                     - targets[source]["quantity"]) > 0.000001
                 for source in targets)
+            or header_dated
+            or entries_dated
         )
         if needs_save:
+            model = {"FID": data.get("Id"), "FEntity": save_entries}
+            if notice_date:
+                model["FDate"] = notice_date
+            status = str(data.get("DocumentStatus") or "").strip()
+            if status in ("B", "C"):
+                client.bill_action(
+                    "UnAudit", "SAL_DELIVERYNOTICE",
+                    numbers=[number], res_record=self)
             client.save(
-                "SAL_DELIVERYNOTICE",
-                {"FID": data.get("Id"), "FEntity": save_entries},
+                "SAL_DELIVERYNOTICE", model,
                 res_record=self, IsDeleteEntry="True",
             )
             data = client.get_response_data(
@@ -398,7 +438,7 @@ class SnDeliveryNotice(models.Model):
                     "Kingdee returned no delivery notice %s after saving it.",
                 ) % number)
             entries = self._kingdee_readback_entries(data)
-        self._kingdee_check_notice_matches(entries, targets, number)
+        self._kingdee_check_notice_matches(entries, targets, number, data)
         return True
 
     def _kingdee_bill_entry_count(self):
