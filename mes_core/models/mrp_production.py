@@ -396,7 +396,10 @@ class MrpProduction(models.Model):
         kept_move_ids = None
         for command in commands:
             if command[0] in (Command.DELETE, Command.UNLINK):
-                deleted_move_ids.add(command[1])
+                # Unsaved inline rows delete with virtual ids ("virtual_42"):
+                # no database record to look up, no BOM line to remember.
+                if isinstance(command[1], int):
+                    deleted_move_ids.add(command[1])
             elif command[0] == Command.SET:
                 kept_move_ids = set(command[2] or ())
             elif command[0] == Command.CLEAR:
@@ -964,7 +967,15 @@ class MrpProduction(models.Model):
         moves = self.move_raw_ids.filtered(lambda m: m.state not in ('done', 'cancel'))
         # Reserved quantities count as already covered from lineside stock:
         # pass them as the old demand so only the uncovered gap is replenished.
-        reserved_qties = {move.id: move.quantity for move in moves}
+        # Clamp at the demand: a move can carry reservations above its current
+        # demand (qty edited down after assignment without unreserve); passing
+        # the raw reservation would make the procurement quantity NEGATIVE,
+        # which Odoo treats as a refund and creates a reversed picking
+        # (lineside -> warehouse instead of warehouse -> lineside).
+        reserved_qties = {
+            move.id: min(move.quantity, move.product_uom_qty)
+            for move in moves
+        }
         moves._run_procurement(reserved_qties)
         self.invalidate_recordset()
         created = self._mes_pending_supply_pickings()

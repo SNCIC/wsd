@@ -7661,6 +7661,8 @@ msgstr "确认下发"
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_rework_release_wizard_view_form
 msgid "Circle the units of an order that passed the defect trigger station and send the whole batch back to an upstream return node to re-run the affected stations. A batch repair order is created as the voucher."
 msgstr "圈选订单中已过不良触发站的单品，整批送回上游回线站重新过站受影响工序，并生成一张批量维修单作为凭证。"
+
+#. module: mes_core
 #: model:ir.actions.act_window,name:mes_core.action_mes_route_detail
 #: model:ir.ui.menu,name:mes_core.mes_core_menu_route_detail
 #: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_list
