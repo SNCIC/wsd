@@ -74,6 +74,7 @@
                             </div>
                             <field name="employee_line_ids" widget="process_grouped">
                                 <list editable="bottom">
+                                    <field name="row_number" string="序号" readonly="1" nolabel="1"/>
                                     <field name="node_id" string="工序" optional="hide"/>
                                     <field name="line_id" string="订单 / 工序" optional="hide"
                                            domain="[('wizard_id', '=', parent.id)]"/>

@@ -27,7 +27,12 @@ class TestMrpProductionIssuedSets(TransactionCase):
         # manufacture_steps (pbm) is guarded by the advanced locations group
         cls.env.user.group_ids += cls.env.ref('stock.group_adv_location')
         cls.warehouse = cls.env['stock.warehouse'].search([], limit=1)
-        cls.warehouse.manufacture_steps = 'pbm'
+        # 'pbm' archives the Post-Production location, which stock refuses
+        # while it holds stock committed in the shared database (manual
+        # testing): skip stock's own guard flag, tests roll back anyway.
+        cls.warehouse.with_context(do_not_check_quant=True).write({
+            'manufacture_steps': 'pbm',
+        })
         # This class covers the standard chained two-step flow (picking moves
         # linked through move_orig_ids). The database-wide "Pre-Production ->
         # Production" rule may be configured as mts_else_mto (lineside split,
@@ -147,8 +152,16 @@ class TestMrpProductionIssuedSets(TransactionCase):
 
     def test_mo_without_supply_picking_reads_zero(self):
         """One-step MOs (no component picking) read 0 until consumption is posted."""
-        self.warehouse.manufacture_steps = 'mrp_one_step'
+        # Same as the supply split suite: archiving the Pre-Production and
+        # Post-Production locations is refused while they hold stock
+        # committed in the shared database, skip stock's guard flag for the
+        # step switches (both leave the two-step setup).
+        self.warehouse.with_context(do_not_check_quant=True).write({
+            'manufacture_steps': 'mrp_one_step',
+        })
         mo = self._create_mo()
         self.assertFalse(mo.move_raw_ids.move_orig_ids)
         self.assertEqual(mo.mes_issued_sets_qty, 0.0)
-        self.warehouse.manufacture_steps = 'pbm'
+        self.warehouse.with_context(do_not_check_quant=True).write({
+            'manufacture_steps': 'pbm',
+        })

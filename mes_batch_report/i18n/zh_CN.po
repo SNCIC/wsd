@@ -481,3 +481,18 @@ msgstr "订单 / 工序"
 #: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
 msgid "订单工序"
 msgstr "订单工序"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__track_mode
+msgid "Track Mode"
+msgstr "跟踪模式"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_employee__qty
+msgid "Quantity"
+msgstr "数量"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,help:mes_batch_report.field_mes_batch_work_report_employee__qty
+msgid "Quantity this operator actually did. It may go up to the good quantity its line reports this time, so the operator quantities of one process may add up to more than that quantity (e.g. 500 reported, 500 done by one operator and 300 by another)."
+msgstr "该操作员实际完成的数量。可以超过本行本次报工的良品数量，因此同一工序各操作员数量之和可能大于报工数量（例如报工 500，一人完成 500、另一人完成 300）。"

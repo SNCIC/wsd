@@ -3,6 +3,7 @@
 from . import test_mes_core
 from . import test_mes_core_ui_fix
 from . import test_mes_piece_price_freeze
+from . import test_mes_rework_release
 from . import test_product_route
 from . import test_three_code_lifecycle
 from . import test_mes_inline_retest

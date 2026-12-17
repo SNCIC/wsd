@@ -87,6 +87,13 @@
               action="mes_repair_order_action"
               sequence="30"/>
 
+    <menuitem id="mes_core_menu_rework_release"
+              name="Rework Release"
+              parent="mes_core_menu_operations"
+              action="action_mes_rework_release_wizard"
+              sequence="40"
+              groups="mes_core.mes_core_group_manager"/>
+
     <menuitem id="mes_core_menu_smt_barcode"
               name="SMT Material &amp; Tooling"
               parent="mes_core_menu_root"

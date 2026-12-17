@@ -97,6 +97,15 @@
                         <field name="root_cause"/>
                         <field name="action_taken"/>
                     </group>
+                    <group string="Released Units" invisible="not released_unit_ids">
+                        <field name="released_unit_ids" nolabel="1" readonly="1" colspan="2">
+                            <list>
+                                <field name="sn"/>
+                                <field name="state"/>
+                                <field name="current_node_id" optional="show"/>
+                            </list>
+                        </field>
+                    </group>
                 </sheet>
                 <chatter/>
             </form>

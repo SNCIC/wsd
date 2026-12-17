@@ -49,19 +49,16 @@ class MesWorkReport(models.Model):
         """One operator line dict per active team member: the team is the
         template, so weight / weight_fixed are copied as-is and the piece
         unit price defaults from the rate version in force on the report date
-        (rework reports start at 0.0: no piece-rate on a rework)."""
-        rework = self.report_type == 'rework'
-        factor = 0.0 if rework else 1.0
-        rate = self.env['mes.node.rate'].browse() if rework else self._piece_rate()
-        unit_price = 0.0 if rework else (
-            rate.price if rate else (self.node_id.piece_unit_price or 0.0))
+        (rework reports pay the normal node price with a factor of 1.0)."""
+        rate = self._piece_rate()
+        unit_price = rate.price if rate else (self.node_id.piece_unit_price or 0.0)
         return [
             {
                 'employee_id': member.employee_id.id,
                 'weight': member.weight,
                 'weight_fixed': member.weight_fixed,
                 'work_hours': self.machine_hours or 0.0,
-                'piece_rate_factor': factor,
+                'piece_rate_factor': 1.0,
                 'piece_unit_price': unit_price,
                 'node_rate_id': rate.id if rate else False,
             }

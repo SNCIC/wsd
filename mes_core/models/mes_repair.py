@@ -86,6 +86,15 @@ class MesRepairOrder(models.Model):
         index='btree_not_null',
         check_company=True,
     )
+    released_unit_ids = fields.Many2many(
+        'mes.unit',
+        'mes_repair_order_released_unit_rel',
+        'repair_id',
+        'unit_id',
+        string='Released Units',
+        help='SN units circled by a rework release and sent back to the return '
+             'node; voucher of the batch they belong to.',
+    )
     trigger_node_id = fields.Many2one(
         'mes.route.node',
         string='Trigger NG Node',

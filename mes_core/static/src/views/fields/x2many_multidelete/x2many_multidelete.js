@@ -6,6 +6,7 @@ import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
 import { patch } from "@web/core/utils/patch";
 import { StaticList } from "@web/model/relational_model/static_list";
+import { x2ManyCommands } from "@web/core/orm_service";
 
 /**
  * Embedded x2many lists are StaticList datapoints, which unlike DynamicList
@@ -38,6 +39,38 @@ patch(ListRenderer.prototype, {
         const list = this.props.list;
         return list.records.length > 0 && staticListSelection(list).length === list.records.length;
     },
+    get mesSelection() {
+        // StaticList.selection is always empty; read the records instead.
+        const list = this.props.list;
+        return list instanceof StaticList ? staticListSelection(list) : list.selection;
+    },
+    get mesSelectionCount() {
+        return this.mesSelection.length;
+    },
+    get mesDeleteSelectedLabel() {
+        return _t("Delete Selected (%s)", this.mesSelectionCount);
+    },
+    async deleteSelectedRows() {
+        // Batch all DELETE commands in one mutex transaction instead of one
+        // delete() per row: the list is re-rendered once, saved lines get a
+        // single ORM delete set on form save, unsaved inline rows are simply
+        // dropped. Mirrors StaticList.delete() with a multi-command payload.
+        const list = this.props.list;
+        const records = [...this.mesSelection];
+        await list.model.mutex.exec(async () => {
+            await list._applyCommands(
+                records.map((record) => [
+                    x2ManyCommands.DELETE,
+                    record.resId || record._virtualId,
+                ])
+            );
+            // All records of last page are deleted => reload the new last page
+            if (list.count === list.offset) {
+                await list._load({ offset: Math.max(list.offset - list.limit, 0) });
+            }
+            await list._onUpdate();
+        });
+    },
 });
 
 /**
@@ -45,11 +78,12 @@ patch(ListRenderer.prototype, {
  *
  * Native embedded x2many lists render without selection checkboxes
  * (ListRenderer.allowSelectors defaults to false; only standalone list
- * controllers enable them). This widget turns the selectors on and shows a
- * toolbar button that deletes every selected row through the same
- * StaticList.delete() path used by the per-row cog menu, so saved lines are
- * removed with the ORM delete command on form save and unsaved inline rows
- * are simply dropped.
+ * controllers enable them). This widget turns the selectors on and marks
+ * the renderer with mesMultiDelete so the footer add-row cell (next to
+ * "Add a line") renders a bulk delete button for the selected rows. Rows
+ * are removed through the same StaticList.delete() path used by the
+ * per-row cog menu: saved lines go through the ORM delete command on form
+ * save, unsaved inline rows are simply dropped.
  */
 export class X2ManyMultiDeleteField extends X2ManyField {
     static template = "mes_core.X2ManyMultiDelete";
@@ -57,29 +91,8 @@ export class X2ManyMultiDeleteField extends X2ManyField {
     get rendererProps() {
         const props = super.rendererProps;
         props.allowSelectors = true;
+        props.mesMultiDelete = true;
         return props;
-    }
-
-    get selection() {
-        // StaticList.selection is always empty; read the records instead.
-        return this.list instanceof StaticList ? staticListSelection(this.list) : this.list.selection;
-    }
-
-    get canDeleteSelection() {
-        return !this.props.readonly && this.selection.length > 0;
-    }
-
-    get deleteSelectedLabel() {
-        return _t("Delete Selected (%s)", this.selection.length);
-    }
-
-    async deleteSelected() {
-        // StaticList.delete runs through the model mutex; iterate over a copy
-        // because the live selection array shrinks as records are removed.
-        for (const record of [...this.selection]) {
-            // eslint-disable-next-line no-await-in-loop
-            await this.list.delete(record);
-        }
     }
 }
 

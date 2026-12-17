@@ -819,6 +819,7 @@ msgid "Current Manufacturing Order"
 msgstr "当前制造订单"
 
 #. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_line__current_node_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit__current_node_id
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_search
 msgid "Current Node"
@@ -919,6 +920,7 @@ msgstr "为该产品创建制造订单时自动套用的默认生效 MES 工艺�
 
 #. module: mes_core
 #. odoo-javascript
+#: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_wizard__defect_code_id
 #: code:addons/mes_core/static/src/pda_workbench/pda_scan_app.xml:0
 #: code:addons/mes_core/static/src/scan_workbench/scan_workbench.xml:0
 #: model:ir.model.fields,field_description:mes_core.field_mes_defect_code__code
@@ -2074,6 +2076,7 @@ msgid "MES Repair Order (Single SN / Batch Dual Mode)"
 msgstr "MES 维修单（单件 SN / 批次双模式）"
 
 #. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_wizard__route_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit__route_id
 #: model:ir.model.fields,field_description:mes_core.field_mrp_production__mes_route_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__route_id
@@ -2277,6 +2280,7 @@ msgstr "人工批量报工"
 #: model:ir.model.fields,field_description:mes_core.field_mes_test_record__mo_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit__mo_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_generate_units_wizard__mo_id
+#: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_wizard__mo_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__mo_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_wage_report__mo_id
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_search
@@ -3732,6 +3736,7 @@ msgid "Role"
 msgstr "岗位角色"
 
 #. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_wizard__root_cause
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__root_cause
 msgid "Root Cause Analysis"
 msgstr "根本原因分析"
@@ -3798,6 +3803,7 @@ msgstr "SMT"
 
 #. module: mes_core
 #. odoo-javascript
+#: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_line__sn
 #: code:addons/mes_core/static/src/pda_workbench/pda_scan_app.xml:0
 #: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
 #: code:addons/mes_core/static/src/scan_workbench/scan_workbench.xml:0
@@ -4202,6 +4208,7 @@ msgid "Station validation rejected the scan."
 msgstr "工位校验已拒绝此次扫描。"
 
 #. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_line__state
 #: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__state
 #: model:ir.model.fields,field_description:mes_core.field_mes_esop__state
 #: model:ir.model.fields,field_description:mes_core.field_mes_package__state
@@ -4509,6 +4516,7 @@ msgstr "供车间终端与设备接口使用的唯一编码。"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__unit_id
+#: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_line__unit_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_test_item__uom
 #: model:ir.model.fields,field_description:mes_core.field_mes_test_record__unit_id
 msgid "Unit"
@@ -6092,6 +6100,7 @@ msgid "Operator Lines"
 msgstr "作业员行"
 
 #. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_line__wizard_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report_wage_fix_wizard_line__wizard_id
 msgid "Wizard"
 msgstr "向导"
@@ -7442,6 +7451,216 @@ msgstr "产品"
 #: code:addons/mes_core/models/mrp_lineside_issue_export.py:0
 msgid "Total"
 msgstr "合计"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/wizard/mes_rework_release_wizard.py:0
+#: model:ir.actions.act_window,name:mes_core.action_mes_rework_release_wizard
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_rework_release_wizard_view_form
+#: model:ir.ui.menu,name:mes_core.mes_core_menu_rework_release
+msgid "Rework Release"
+msgstr "返工下发"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_wizard__state
+msgid "Step"
+msgstr "步骤"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_wizard__trigger_node_id
+msgid "Defect Trigger Node"
+msgstr "不良触发站"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_rework_release_wizard__trigger_node_id
+msgid "Station where the defect was detected; only units with a PASS log at this station are circled."
+msgstr "检出不良的站点；仅圈选在该站有 PASS 过站日志的单品。"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_wizard__return_node_id
+msgid "Rework Return Node"
+msgstr "返工回线站"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_rework_release_wizard__return_node_id
+msgid "Upstream station the circled units are sent back to, to re-run the affected stations."
+msgstr "圈选单品被送回以重过受影响工序的上游站点。"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_rework_release_wizard__route_id
+msgid "Route of the selected order: the trigger and return node dropdowns only offer the nodes of this route."
+msgstr "所选订单的路线：触发站与回线站下拉仅提供该路线的工序节点。"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_wizard__pass_from
+msgid "Pass Window From"
+msgstr "过站时间从"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_rework_release_wizard__pass_from
+msgid "Optional lower bound on the trigger-station pass time."
+msgstr "触发站过站时间的可选下限。"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_wizard__pass_to
+msgid "Pass Window To"
+msgstr "过站时间至"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_rework_release_wizard__pass_to
+msgid "Optional upper bound on the trigger-station pass time."
+msgstr "触发站过站时间的可选上限。"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_wizard__line_ids
+msgid "Preview Lines"
+msgstr "预览明细"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_wizard__line_count
+msgid "Circled Units"
+msgstr "圈选单品数"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_line__trigger_pass_time
+msgid "Last Trigger-Node Pass"
+msgstr "触发站最后过站"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_rework_release_line__trigger_pass_time
+msgid "Latest PASS time of the unit at the defect trigger node."
+msgstr "该单品在不良触发站最近一次 PASS 过站时间。"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__released_unit_ids
+msgid "Released Units"
+msgstr "下发单品"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_repair_order__released_unit_ids
+msgid "SN units circled by a rework release and sent back to the return node; voucher of the batch they belong to."
+msgstr "被返工下发圈选并送回回线站的 SN 单品；所属批次以此凭证为准。"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_work_report__total_weight
+msgid "Sum of the operator weights. The weights are percentages, so confirming a report with operator lines requires a total of 100.000%."
+msgstr "操作员权重合计。权重为百分比，含操作员行的报工单确认前必须合计 100.000%。"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_work_report_line__piece_qty
+msgid "Quantity this operator actually did. The piece amount is computed from this quantity (qty x unit price x rate factor), not from a share of the report quantity: operators working on the same report each carry their own quantity."
+msgstr "该操作员实际完成的数量。计件金额按此数量计算（数量 × 单价 × 系数），而非按报工数量的份额分摊：同一张报工单上的多名操作员各记各自的数量。"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_work_report_line__piece_amount
+msgid "Piece amount = operator qty x unit price x rate factor."
+msgstr "计件金额 = 操作员数量 × 单价 × 系数。"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_work_report_line__piece_rate_factor
+msgid "Multiplier for piece-rate payroll. Rework reports pay the normal node price of the report date, so they keep the default 1.0; kept with 3 decimals so a rate such as 1.125 stays exact."
+msgstr "计件工资系数。返工报工按报工日节点的正常单价计酬，因此保持默认 1.0；保留 3 位小数以精确表达 1.125 这类系数。"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_rework_release_wizard_view_form
+msgid "Preview Circled Units"
+msgstr "预览圈选"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_rework_release_wizard_view_form
+msgid "Release to Rework"
+msgstr "下发返工"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_rework_release_wizard_view_form
+msgid "Send the circled units back to the return node?"
+msgstr "确认将圈选单品送回回线站？"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_rework_release_wizard_view_form
+msgid "Back"
+msgstr "返回"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/wizard/mes_rework_release_wizard.py:0
+msgid "Select both the defect trigger node and the rework return node."
+msgstr "请同时选择不良触发站和返工回线站。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/wizard/mes_rework_release_wizard.py:0
+msgid "Only MES managers can release a rework batch."
+msgstr "仅 MES 管理员可以下发返工批次。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/wizard/mes_rework_release_wizard.py:0
+msgid "Manufacturing Order %s has no MES Route; assign one before releasing rework."
+msgstr "生产订单 %s 未设置 MES 路线，请先分配路线再下发返工。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/wizard/mes_rework_release_wizard.py:0
+msgid "Return node %(ret)s is not upstream of trigger node %(trigger)s: the re-run would skip the defect station."
+msgstr "回线站 %(ret)s 不在触发站 %(trigger)s 的上游：重过会跳过不良站点。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/wizard/mes_rework_release_wizard.py:0
+msgid "Manufacturing Order %s is closed; rework cannot be released on it."
+msgstr "生产订单 %s 已关闭，不能对其下发返工。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/wizard/mes_rework_release_wizard.py:0
+msgid "Preview is empty: no unit matches the circle criteria."
+msgstr "预览为空：没有单品匹配圈选条件。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/wizard/mes_rework_release_wizard.py:0
+msgid "The preview is stale: unit(s) %(units)s no longer match the circle criteria (state, panel, claim, ERP sync, packing, nameplate binding or a rework return changed since the preview). Preview again to refresh the circle."
+msgstr "预览已过期：单品 %(units)s 不再匹配圈选条件（预览后其状态、拼板、认领、ERP 同步、装箱、铭牌绑定或返工回线发生了变化）。请重新预览刷新圈选。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/wizard/mes_rework_release_wizard.py:0
+msgid "Unit(s) %(sns)s reached the maximum rework limit (%(limit)s) of %(node)s. They cannot return to the line and must be scrapped."
+msgstr "单品 %(sns)s 已达 %(node)s 的最大返工次数上限（%(limit)s），不能再回线，必须报废。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/wizard/mes_rework_release_wizard.py:0
+msgid "Rework release: %(count)s on-line unit(s) of %(mo)s with a PASS log at %(trigger)s (window %(window)s) sent back to re-run from %(return_node)s."
+msgstr "返工下发：订单 %(mo)s 中在 %(trigger)s 站有 PASS 过站日志（时间窗 %(window)s）的 %(count)s 台在线单品，已送回 %(return_node)s 重新过站。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/wizard/mes_rework_release_wizard.py:0
+msgid "Rework Released"
+msgstr "返工已下发"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/wizard/mes_rework_release_wizard.py:0
+msgid "%(count)s unit(s) sent back to re-run from %(node)s. Voucher: %(repair)s."
+msgstr "已将 %(count)s 台单品送回 %(node)s 重新过站。凭证：%(repair)s。"
+
+#. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__mes_rework_release_wizard__state__choose
+msgid "Choose Scope"
+msgstr "选择范围"
+
+#. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__mes_rework_release_wizard__state__confirm
+msgid "Confirm Release"
+msgstr "确认下发"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_rework_release_wizard_view_form
+msgid "Circle the units of an order that passed the defect trigger station and send the whole batch back to an upstream return node to re-run the affected stations. A batch repair order is created as the voucher."
+msgstr "圈选订单中已过不良触发站的单品，整批送回上游回线站重新过站受影响工序，并生成一张批量维修单作为凭证。"
 
 #. module: mes_core
 #: model:ir.actions.act_window,name:mes_core.action_mes_route_detail
