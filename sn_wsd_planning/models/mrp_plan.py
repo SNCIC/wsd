@@ -85,6 +85,16 @@ class SnMrpRun(models.Model):
         self.write({'state': 'closed'})
 
 
+# Supply type that follows a release type when the release type is changed by
+# hand or in a batch edit. Intercompany keeps the supply type it carries.
+RELEASE_TYPE_SUPPLY_TYPE = {
+    'purchase_requisition': 'purchase',
+    'purchase_order': 'purchase',
+    'production': 'manufacture',
+    'subcontract': 'subcontract',
+}
+
+
 class SnMrpPlan(models.Model):
     """One plan order: the net requirement of a material, per demand document.
 
@@ -502,10 +512,19 @@ class SnMrpPlan(models.Model):
         return plans
 
     def write(self, vals):
+        supply_type = RELEASE_TYPE_SUPPLY_TYPE.get(vals.get('release_type'))
+        if supply_type and 'supply_type' not in vals:
+            vals = dict(vals, supply_type=supply_type)
         res = super().write(vals)
         if {'state', 'confirm_qty', 'released_qty', 'location_id', 'company_id'} & set(vals):
             self.env['sn.replenishment.demand']._mark_stale(self.mapped('company_id'))
         return res
+
+    @api.onchange('release_type')
+    def _onchange_release_type(self):
+        supply_type = RELEASE_TYPE_SUPPLY_TYPE.get(self.release_type)
+        if supply_type:
+            self.supply_type = supply_type
 
     def unlink(self):
         companies = self.mapped('company_id')
