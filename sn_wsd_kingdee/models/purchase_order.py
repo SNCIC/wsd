@@ -22,7 +22,12 @@ carries the tax and sending it as the tax excluded price of the account books th
 tax twice (the P00270 case, see docs/kingdee-接入SOP.md).
 """
 
-from odoo import _, models
+import logging
+
+from odoo import _, api, models
+from odoo.exceptions import UserError
+
+_logger = logging.getLogger(__name__)
 
 
 class PurchaseOrder(models.Model):
@@ -32,6 +37,13 @@ class PurchaseOrder(models.Model):
     _inherit = ["purchase.order", "sn.wsd.kingdee.bill.mixin"]
 
     _kingdee_bill_kind_default = "purchase_order"
+
+    # Header fields the Kingdee payload reads: a write of one of them on an order
+    # the account already holds means its copy is out of date.
+    _kingdee_change_watched_fields = (
+        "partner_id", "currency_id", "date_order", "date_approve",
+        "company_id", "user_id", "order_line",
+    )
 
     # ------------------------------------------------------------------
     # Values of the document
@@ -70,6 +82,25 @@ class PurchaseOrder(models.Model):
         return [
             self._kd_line_unit_prices(line, line.product_qty)
             for line in self.order_line if line.product_qty
+        ]
+
+    def _kingdee_bill_tax_rates(self):
+        """Tax rates of the lines that are sent, in the order they are sent."""
+        self.ensure_one()
+        return [
+            self._kingdee_tax_rate(line)
+            for line in self.order_line if line.product_qty
+        ]
+
+    def _kingdee_readback_tax_rates(self, data):
+        """Tax rates the account holds on the lines of the order."""
+        entries = data.get("POOrderEntry") or data.get("FPOOrderEntry") or []
+        if not entries:
+            return None
+        ordered = sorted(entries, key=lambda entry: entry.get("Seq") or 0)
+        return [
+            self._kd_readback_float(entry, "FEntryTaxRate", "TaxRate")
+            for entry in ordered
         ]
 
     def _kingdee_readback_unit_prices(self, data):
@@ -176,6 +207,70 @@ class PurchaseOrder(models.Model):
                 self.partner_id, "supplier")),
         ]
 
+    def _kingdee_is_existing_document(self):
+        """Whether the account already holds a copy of this order."""
+        self.ensure_one()
+        if self.kingdee_sync_state == "cancelled":
+            return False
+        return bool(
+            (self.kingdee_master_id or "").strip()
+            or (self.kingdee_number or "").strip()
+        )
+
+    def _kingdee_prepare_existing_document(self, client, map_row, number):
+        """Un-close and un-audit the copy before saving an update.
+
+        Kingdee refuses a Save on an audited or a closed purchase order. A copy
+        that was closed is re-opened first; an audited one is un-audited so the
+        Save lands the new prices, tax rates and amounts. The document is audited
+        again by the push itself (``auto_audit``). A failed un-audit re-closes the
+        copy it had re-opened, so the account is left as it was found.
+        """
+        self.ensure_one()
+        if not self._kingdee_is_existing_document():
+            return False
+        state = client.bill_state(map_row.form_id, number)
+        if not state:
+            if (self.kingdee_master_id or "").strip():
+                self.with_context(sn_kingdee_syncing=True).write({
+                    "kingdee_master_id": False,
+                })
+            return False
+        if state.get("cancelled"):
+            raise UserError(_(
+                "%(document)s is voided in Kingdee (%(number)s): reopen it in "
+                "Kingdee or cancel it in Odoo before updating it.",
+            ) % {"document": self.display_name, "number": number})
+        status = state.get("status") or ""
+        closed = bool(state.get("closed"))
+        if closed:
+            client.bill_action(
+                "BillUnClose", map_row.form_id, numbers=[number], res_record=self)
+        try:
+            if status in ("B", "C"):
+                client.bill_action(
+                    "UnAudit", map_row.form_id, numbers=[number], res_record=self)
+        except UserError:
+            if closed:
+                try:
+                    client.bill_action(
+                        "BillClose", map_row.form_id, numbers=[number], res_record=self)
+                except Exception:  # noqa: BLE001 - keep the original refusal
+                    _logger.warning(
+                        "Kingdee could not re-close %s after a failed un-audit", number)
+            raise
+        return True
+
+    def write(self, vals):
+        result = super().write(vals)
+        if (not self.env.context.get("sn_kingdee_syncing")
+                and any(field in vals for field in self._kingdee_change_watched_fields)):
+            orders = self.filtered(
+                lambda order: order.state in ("purchase", "done"))
+            if orders:
+                orders._kingdee_mark_modified()
+        return result
+
     # ------------------------------------------------------------------
     # Business events
     # ------------------------------------------------------------------
@@ -226,3 +321,48 @@ class PurchaseOrder(models.Model):
     def _kingdee_is_cancelled(self):
         """A cancelled order is never pushed (its copy is voided instead)."""
         return self.state == "cancel"
+
+
+class PurchaseOrderLine(models.Model):
+    """A purchase order line: its price, tax or date changes the order payload."""
+
+    _inherit = "purchase.order.line"
+
+    # Fields the purchase order payload reads from a line (the two display price
+    # fields belong to sn_wsd_purchase: editing them rewrites price_unit).
+    _kingdee_change_watched_fields = (
+        "product_id", "product_qty", "product_uom_id", "price_unit", "tax_ids",
+        "discount", "date_planned", "price_unit_tax_included",
+        "price_unit_tax_excluded",
+    )
+
+    def _kingdee_mark_orders_modified(self):
+        orders = self.mapped("order_id").filtered(
+            lambda order: order.state in ("purchase", "done"))
+        if orders:
+            orders._kingdee_mark_modified()
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        lines = super().create(vals_list)
+        if not self.env.context.get("sn_kingdee_syncing"):
+            changed = lines.filtered(
+                lambda line: not line.display_type
+                and (line.product_id or line.product_qty))
+            changed._kingdee_mark_orders_modified()
+        return lines
+
+    def write(self, vals):
+        result = super().write(vals)
+        if (not self.env.context.get("sn_kingdee_syncing")
+                and any(field in vals for field in self._kingdee_change_watched_fields)):
+            self._kingdee_mark_orders_modified()
+        return result
+
+    def unlink(self):
+        orders = self.mapped("order_id").filtered(
+            lambda order: order.state in ("purchase", "done"))
+        result = super().unlink()
+        if orders and not self.env.context.get("sn_kingdee_syncing"):
+            orders._kingdee_mark_modified()
+        return result

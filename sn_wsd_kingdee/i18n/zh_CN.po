@@ -5617,3 +5617,42 @@ msgstr "报价"
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_mrp_bom__kingdee_bom_use
 msgid "Usage of the bill in the account (FBOMUSE): 2 self-made, 3 subcontract, 4 assembly, 5 quotation, 99 general. Read from Kingdee so a push keeps the value the account holds; when empty it follows the BoM type."
 msgstr "该 BOM 在金蝶的用途（FBOMUSE）：2=自制、3=委外、4=组装、5=报价、99=通用。从金蝶读取，推送时保留账套原值；留空时按 BOM 类型推导。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_mixin__kingdee_sync_state__modified
+msgid "Modified in Odoo"
+msgstr "已修改待同步"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_change_seq
+msgid "Kingdee Change Sequence"
+msgstr "金蝶变更序号"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_mixin__kingdee_change_seq
+msgid "Counts the changes made after the push; a push that finishes while a newer change is waiting keeps the document pending instead of marking it synchronized."
+msgstr "统计推送之后发生的修改次数；若推送完成时已有更新的修改在等待，单据保持待同步状态，而不会标为已同步。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "Changed in Odoo: waiting to update Kingdee."
+msgstr "Odoo 已修改：等待更新金蝶。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "Changed in Odoo while it was being synchronized: it will be sent again."
+msgstr "同步过程中 Odoo 又发生修改，将重新推送金蝶。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "The tax rate of line %(line)s differs from what was sent: sent %(sent)s%%, Kingdee holds %(read)s%%."
+msgstr "第 %(line)s 行的税率与发送值不一致：发送 %(sent)s%%，金蝶为 %(read)s%%。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+msgid "%(document)s is voided in Kingdee (%(number)s): reopen it in Kingdee or cancel it in Odoo before updating it."
+msgstr "%(document)s 在金蝶已作废（%(number)s）：更新前请先在金蝶重新打开或在 Odoo 取消该单据。"

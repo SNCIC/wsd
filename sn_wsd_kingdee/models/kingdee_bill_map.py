@@ -29,6 +29,8 @@ import logging
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
+from .kingdee_sync_mixin import KINGDEE_PENDING_STATES
+
 _logger = logging.getLogger(__name__)
 
 # Odoo model the kind is read from.
@@ -356,7 +358,7 @@ class SnWsdKingdeeBillMap(models.Model):
 
     def _pending_domain(self):
         self.ensure_one()
-        domain = [("kingdee_sync_state", "in", ("not_synced", "error"))]
+        domain = [("kingdee_sync_state", "in", list(KINGDEE_PENDING_STATES))]
         if self.kind == "operation_report":
             domain += [("state", "=", "confirmed"), ("kingdee_report_queued", "=", True)]
         return domain

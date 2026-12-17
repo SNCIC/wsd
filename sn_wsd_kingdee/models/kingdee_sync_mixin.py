@@ -50,18 +50,22 @@ KINGDEE_DOCUMENT_STATE = {
 KINGDEE_FORBIDDEN_STATUS = "B"
 
 # States of a record that still has to be sent to Kingdee: one that was never saved
-# there, and one whose last attempt failed.
-KINGDEE_PENDING_STATES = ("not_synced", "error")
+# there, one whose last attempt failed, and a pushed document that was modified in
+# Odoo and has to be sent again.
+KINGDEE_PENDING_STATES = ("not_synced", "error", "modified")
 
 # Synchronization states, shared by every synchronized model: ``kingdee_sync_state``
 # and the state field a model declares per Kingdee object when it carries several.
-# ``cancelled`` is a document whose Odoo side was cancelled and whose account copy was
-# voided, deleted or closed: it is settled, never pushed again.
+# ``modified`` is a pushed document whose Odoo values changed after the push: the
+# account holds an older copy and the update has to be sent. ``cancelled`` is a
+# document whose Odoo side was cancelled and whose account copy was voided, deleted
+# or closed: it is settled, never pushed again.
 KINGDEE_SYNC_STATES = [
     ("not_synced", "Not Synchronized"),
     ("saved", "Saved"),
     ("submitted", "Submitted"),
     ("audited", "Audited"),
+    ("modified", "Modified in Odoo"),
     ("cancelled", "Cancelled"),
     ("error", "Error"),
 ]

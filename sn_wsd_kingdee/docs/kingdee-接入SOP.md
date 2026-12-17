@@ -207,6 +207,21 @@ Audit 的会话用户写入，BOS 插件就绪后用它回填。
 （`cr.postcommit` + 独立游标），业务单据不会因金蝶不可用而回滚；失败的按 10 分钟→30 分钟→2 小时→
 6 小时→1 天 退避，由 `Kingdee: retry failed documents` 定时任务重试（默认停用，开推前启用）。
 
+**已推送单据修改后同步（2026-12-17，P00370/P00371）**：采购订单确认后仍可修改行税率、单价、数量等
+字段（按行 `tax_ids` 没有随状态锁定），这些修改必须再送回金蝶，否则金蝶保留旧税率/旧未税金额而 Odoo
+已更新。实现分四层：
+
+| 层 | 行为 |
+| :--- | :--- |
+| `purchase.order` / `purchase.order.line` 的 `write` | 关注金蝶报文实际读取的字段（订单行：`product_id`、`product_qty`、`product_uom_id`、`price_unit`、`tax_ids`、`discount`、`date_planned` 等；订单头：供应商、币别、日期、公司、采购员等）；命中且订单已推送时调 `_kingdee_mark_modified()`；`qty_received`/`qty_invoiced` 等收发货字段不触发 |
+| `kingdee_sync_state = modified` | 新增的待同步状态（`Modified in Odoo`），已加入 `KINGDEE_PENDING_STATES` 与 `PUSHED_STATES`；`_kingdee_mark_modified()` 递增 `kingdee_change_seq` 并当前提交后按 `auto_push` 延迟重推；映射行/账套关闭自动推送时留在 `modified`，由人工点 **Push to Kingdee** 或控制台 **Push Pending** 发送 |
+| `_kingdee_prepare_existing_document()` | 采购单推送前读金蝶 `bill_state`：存在则先按状态处理——`FCloseStatus=B` 先 `BillUnClose`，`FDocumentStatus` 为 `B/C` 先 `UnAudit`（`D/A/Z` 不能反审核，直接 Save）；反审核失败时把已反关闭的单据重新 `BillClose` 再抛错。`CancelStatus=B`（已作废）明确报错 |
+| 回读与并发 | Save 仍带 `FID` 更新原单并重新 `Submit → Audit`；回读除行数/未税与含税金额/单价外还比对逐行 `FEntryTaxRate`；推送结束时若 `kingdee_change_seq` 已变化（推送期间又改了单据），保持 `modified` 并再排一次推送，避免把新修改误标成 `audited` |
+
+金蝶已审核/已关闭单据的 `Save` 必须先把单据退回可编辑状态；错误（例如已有下游收料或工作流拒绝
+`UnAudit`）由推送保存点回滚并记为 `error`，重试会按金蝶当前状态继续，不会重复反审核或重复创建。
+存量数据中在功能上线前已修改但未同步的单据（如 P00370/P00371）在升级后点 **Push to Kingdee** 补做即可。
+
 **取消与作废（2026-12-09）**：Odoo 侧取消（`button_cancel`）**必须同时结掉金蝶的那张单**，否则金蝶仍
 是「已审核」，采购会继续下推收货、财务会照单挂应付（P00331 就是这么漏掉的）。实现分三层：
 
