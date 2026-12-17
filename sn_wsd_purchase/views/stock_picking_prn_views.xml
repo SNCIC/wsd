@@ -27,7 +27,7 @@
             </xpath>
             <xpath expr="//field[@name='origin']" position="after">
                 <field name="sn_prn_reviewer_id"
-                       invisible="not sn_prn_goods_receipt and not sn_prn_vendor_return"/>
+                       invisible="not sn_prn_vendor_return"/>
                 <field name="sn_prn_note"
                        invisible="not sn_prn_goods_receipt and not sn_prn_vendor_return"/>
                 <field name="sn_prn_goods_receipt" invisible="1"/>

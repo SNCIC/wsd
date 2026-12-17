@@ -1832,3 +1832,19 @@ msgstr "外购入库单"
 #: model:ir.model.fields,help:sn_wsd_purchase.field_stock_picking__sn_prn_goods_receipt
 msgid "The transfer is a purchase receipt: it is printed on the purchase receipt sheet."
 msgstr "该调拨为采购收货单：打印在外购入库单上。"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/models/stock_picking_prn.py:0
+msgid "Warehouse receipt has not been validated."
+msgstr "仓库入库未验证"
+
+#. module: sn_wsd_purchase
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_stock_picking__sn_prn_validated_by_id
+msgid "Validated By"
+msgstr "验证人"
+
+#. module: sn_wsd_purchase
+#: model:ir.model.fields,help:sn_wsd_purchase.field_stock_picking__sn_prn_validated_by_id
+msgid "User who validated the transfer."
+msgstr "验证该调拨单的用户。"
