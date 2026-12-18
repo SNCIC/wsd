@@ -222,25 +222,34 @@ class StockMove(models.Model):
         lines = lines or self._sn_get_origin_purchase_lines()
         if not lines:
             return
-        lines.invalidate_recordset(
-            ['qty_received', 'qc_qty', 'stocked_qty'])
-        lines._compute_qty_received()
-        # qty_invoiced reads invoice_lines (account.move.line). A receipt
-        # validator such as the purchase request / material control staff has
-        # no accounting access, so compute it as superuser and refresh the
-        # caller's cache from the persisted values.
-        invoiced_lines = lines.sudo()
-        invoiced_lines.invalidate_recordset(['qty_invoiced', 'qty_to_invoice'])
-        invoiced_lines._compute_qty_invoiced()
-        invoiced_lines.flush_recordset(['qty_invoiced', 'qty_to_invoice'])
-        lines.invalidate_recordset(['qty_invoiced', 'qty_to_invoice'])
-        lines._compute_reception_step_quantities()
-        orders = lines.order_id
+        # These compute methods are called explicitly, outside the ORM
+        # protected compute flow: assigning a computed field then goes through
+        # write/check_access. A receipt validator such as the purchase request
+        # / material control staff has no purchase or accounting access, so
+        # compute as superuser and refresh the caller's cache from the
+        # persisted values. sudo() keeps the validating user's uid, so chatter
+        # messages remain authored by that user.
+        tracked = lines.sudo()
+        tracked.invalidate_recordset([
+            'qty_received', 'qc_qty', 'stocked_qty',
+            'qty_invoiced', 'qty_to_invoice',
+        ])
+        tracked._compute_qty_received()
+        tracked._compute_qty_invoiced()
+        tracked._compute_reception_step_quantities()
+        tracked.flush_recordset([
+            'qty_received', 'qty_invoiced', 'qty_to_invoice',
+        ])
+        lines.invalidate_recordset([
+            'qty_received', 'qc_qty', 'stocked_qty',
+            'qty_invoiced', 'qty_to_invoice',
+        ])
+        orders = tracked.order_id
         orders.invalidate_recordset(['sn_missing_receipt'])
         orders._compute_sn_missing_receipt()
-        request_lines = lines.sudo().purchase_request_lines
+        request_lines = tracked.purchase_request_lines
         if 'purchase_request_allocation_ids' in lines._fields:
-            request_lines |= lines.sudo().mapped(
+            request_lines |= tracked.mapped(
                 'purchase_request_allocation_ids.purchase_request_line_id')
         if request_lines:
             request_lines.invalidate_recordset([

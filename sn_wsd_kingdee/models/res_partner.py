@@ -433,6 +433,49 @@ class ResPartner(models.Model):
                 "kingdee_supplier_number": reference,
             })
 
+    def _kingdee_prepare_supplier_link(self):
+        """Make this contact a vendor Kingdee can identify, then save it there.
+
+        A price list can only be pushed once its supplier exists in Kingdee. A
+        contact picked in the price list may have been created without the supplier
+        role (a quick entry from a field that did not carry the supplier search
+        mode), so the role, the supplier group and the number are settled here, and
+        the supplier is saved to the account when it is not there yet. Called
+        before the price list save, outside its savepoint: a supplier created in
+        the account must not vanish here if the price list is refused afterwards.
+        """
+        self.ensure_one()
+        if "supplier_rank" in self._fields and not self.supplier_rank:
+            self.with_context(sn_kingdee_syncing=True).write({"supplier_rank": 1})
+        if not (self.kingdee_supplier_number or "").strip():
+            self.with_context(
+                sn_kingdee_syncing=True,
+                sn_kingdee_numbering=True,
+            )._kingdee_ensure_supplier_code()
+        if not (self.kingdee_supplier_number or "").strip():
+            raise UserError(_(
+                "Vendor %s has no Kingdee supplier number: set its supplier group or "
+                "internal reference before synchronizing.",
+                self.display_name,
+            ))
+        if self.kingdee_supplier_state not in ("saved", "submitted", "audited"):
+            self.with_context(
+                kingdee_form_id=SUPPLIER_FORM_ID,
+            ).action_kingdee_save()
+            self.invalidate_recordset()
+            if self.kingdee_supplier_state == "error":
+                raise UserError(_(
+                    "Vendor %(vendor)s could not be saved to Kingdee: %(error)s",
+                    vendor=self.display_name,
+                    error=self.kingdee_supplier_message or _("Unknown error"),
+                ))
+            if not (self.kingdee_supplier_number or "").strip():
+                raise UserError(_(
+                    "Vendor %s could not be synchronized to Kingdee.",
+                    self.display_name,
+                ))
+        return True
+
     def _kingdee_customer_prefix(self):
         """Prefix the next customer number is taken under."""
         self.ensure_one()

@@ -34,7 +34,12 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 from .kingdee_client import PRICE_ADJUST_FORM_ID, PRICE_ADJUST_REASONS
-from .kingdee_sync_mixin import CLIENT_MODEL, KINGDEE_PENDING_STATES
+from .kingdee_sync_mixin import (
+    CLIENT_MODEL,
+    KINGDEE_DOCUMENT_STATE,
+    KINGDEE_PENDING_STATES,
+    KINGDEE_SYNCED_STATES,
+)
 from .purchase_price_list import LONG_TERM_DATE
 
 _logger = logging.getLogger(__name__)
@@ -140,6 +145,10 @@ class SnPurchasePriceAdjust(models.Model):
         self.ensure_one()
         return (self.kingdee_number or self.name or "").strip()
 
+    def _kingdee_status_number_field(self):
+        """The number of the adjustment is ``FBillNo``, not ``FNumber``."""
+        return "FBillNo"
+
     # ------------------------------------------------------------------
     # Values of the document
     # ------------------------------------------------------------------
@@ -148,25 +157,73 @@ class SnPurchasePriceAdjust(models.Model):
         self.ensure_one()
         if not self.line_ids:
             raise UserError(_("%s has no price to adjust.", self.display_name))
-        missing = self.line_ids.filtered(
-            lambda line: not line.price_list_id.kingdee_number)
-        if missing:
+        not_in_kingdee = self.line_ids.filtered(
+            lambda line: not line.price_list_id
+            or not (line.price_list_id.kingdee_number or "").strip()
+            or line.price_list_id.kingdee_sync_state not in KINGDEE_SYNCED_STATES)
+        if not_in_kingdee:
+            names = sorted({
+                line.price_list_id.display_name for line in not_in_kingdee
+                if line.price_list_id
+            })
             raise UserError(_(
                 "%(document)s cannot be pushed, these price lists are not in Kingdee "
                 "yet: %(lists)s.",
                 document=self.display_name,
-                lists=", ".join(missing.mapped("price_list_id.name")) or "-",
+                lists=", ".join(names) or "-",
             ))
-        without_product = self.line_ids.filtered(
-            lambda line: not (line.product_tmpl_id.kingdee_number or "").strip())
-        if without_product:
+        missing = self.line_ids.filtered(
+            lambda line: not line.product_tmpl_id
+            or not line.product_uom_id
+            or not line.date_start
+            or not (line.product_tmpl_id.kingdee_number or "").strip()
+            or not (line.product_uom_id.kingdee_number or "").strip())
+        if missing:
+            names = sorted({
+                line.product_tmpl_id.display_name for line in missing
+                if line.product_tmpl_id
+            })
             raise UserError(_(
-                "%(document)s cannot be pushed, these materials have no Kingdee "
-                "number: %(materials)s.",
+                "%(document)s cannot be pushed, these entries lack a product, a unit "
+                "with its Kingdee number or a start date: %(lines)s.",
                 document=self.display_name,
-                materials=", ".join(
-                    without_product.mapped("product_tmpl_id.display_name")) or "-",
+                lines=", ".join(names) or "-",
             ))
+        return True
+
+    def _kingdee_ensure_price_lists(self):
+        """Push the referenced price lists that are not in Kingdee yet.
+
+        An adjustment names a price list by number (``FPriceListId``); asking the
+        account to save one whose list does not exist there fails deep in the
+        field resolution ("请选择价目表"). The lists are pushed here first (which
+        also prepares and saves their supplier), and a list that still cannot be
+        synchronized stops the adjustment with the reason it carries.
+        """
+        for adjust in self:
+            price_lists = adjust.line_ids.mapped("price_list_id")
+            pending = price_lists.filtered(
+                lambda price_list: (
+                    price_list.kingdee_sync_state not in KINGDEE_SYNCED_STATES
+                    or not (price_list.kingdee_number or "").strip()))
+            for price_list in pending:
+                price_list.action_kingdee_save()
+            failed = price_lists.filtered(
+                lambda price_list: (
+                    price_list.kingdee_sync_state not in KINGDEE_SYNCED_STATES
+                    or not (price_list.kingdee_number or "").strip()))
+            if failed:
+                details = "; ".join(
+                    "%s: %s" % (
+                        price_list.display_name,
+                        price_list.kingdee_sync_message or _("Unknown error"))
+                    for price_list in failed)
+                raise UserError(_(
+                    "%(document)s cannot be pushed, these price lists are not in Kingdee "
+                    "yet: %(lists)s.",
+                    document=adjust.display_name,
+                    lists=details,
+                ))
         return True
 
     def _kingdee_line_payload(self, line):
@@ -229,6 +286,8 @@ class SnPurchasePriceAdjust(models.Model):
             raise UserError(_("%s is already effective.", self.display_name))
         if not self.line_ids:
             raise UserError(_("%s has no price to adjust.", self.display_name))
+        if self.env[CLIENT_MODEL].is_enabled():
+            self._kingdee_ensure_price_lists()
         self.line_ids._apply()
         self.write({
             "state": "effective",
@@ -298,15 +357,28 @@ class SnPurchasePriceAdjust(models.Model):
 
     def action_kingdee_push(self):
         """Save, submit, audit and make the document effective in the account."""
-        return self._kingdee_run(
-            _("Push to Kingdee"), lambda record: record._kingdee_push_one())
+        errors = {}
+        if self.env[CLIENT_MODEL].is_enabled():
+            for adjust in self:
+                try:
+                    adjust._kingdee_ensure_price_lists()
+                except Exception as err:  # noqa: BLE001 - reported on the record
+                    errors[adjust.id] = str(err)
+
+        def worker(record):
+            if record.id in errors:
+                raise UserError(errors[record.id])
+            record._kingdee_push_one()
+
+        return self._kingdee_run(_("Push to Kingdee"), worker)
 
     def _kingdee_push_one(self):
         """Drive one document through the four steps the account requires."""
         self.ensure_one()
         client = self.env[CLIENT_MODEL]
         number, model = self._kingdee_prepare_save()
-        client.save(PRICE_ADJUST_FORM_ID, model, res_record=self)
+        payload = client.save(PRICE_ADJUST_FORM_ID, model, res_record=self)
+        result = client.get_result(payload)
         for api_name in ("Submit", "Audit", "Effectitve"):
             try:
                 client.bill_action(
@@ -316,8 +388,46 @@ class SnPurchasePriceAdjust(models.Model):
                     raise
                 _logger.info("Kingdee %s of %s: %s", api_name, number, err)
         self._kingdee_mark_done(
-            "audited", _("Pushed to Kingdee and made effective."), number=number)
+            "audited", _("Pushed to Kingdee and made effective."), number=number,
+            master_id=result.get("Id"))
         self.write({"is_effective": True})
+
+    def action_kingdee_pull(self):
+        """Read the document status and the effective flag back from Kingdee.
+
+        An adjustment is created here and never imported (the account's history of
+        721 documents would replay old prices), so the read-back only fetches what
+        the account decided about this document: its document status and whether
+        it is effective. A document that was never saved there is reported instead
+        of asking ``View`` for a number the account does not hold.
+        """
+        def worker(record):
+            client = record.env[CLIENT_MODEL]
+            number = record._kingdee_number()
+            if not number:
+                raise UserError(_("The record has no Kingdee number to identify it in Kingdee."))
+            keys = "FBillNo,FDocumentStatus,FEffectiveStatus"
+            payload = client.bill_query(
+                PRICE_ADJUST_FORM_ID, keys,
+                filter_string="FBillNo = '%s'" % number.replace("'", "''"),
+                limit=1)
+            rows = client.query_rows(payload, keys)
+            if not rows:
+                raise UserError(_(
+                    "%(record)s has not been saved to Kingdee yet (number %(number)s): "
+                    "push it before refreshing.",
+                    record=record.display_name,
+                    number=number,
+                ))
+            row = rows[0]
+            status = str(row.get("FDocumentStatus") or "").strip()
+            state = KINGDEE_DOCUMENT_STATE.get(status, "saved")
+            effective = str(row.get("FEffectiveStatus") or "").strip() == "A"
+            record._kingdee_mark_done(
+                state, _("Refreshed from Kingdee."), number=number)
+            record.write({"is_effective": effective})
+
+        return self._kingdee_run(_("Refresh from Kingdee"), worker)
 
     @staticmethod
     def _kingdee_is_benign_action_error(error):
