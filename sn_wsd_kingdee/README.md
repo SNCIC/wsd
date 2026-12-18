@@ -392,28 +392,32 @@ PY
 也是 Odoo 与金蝶不会分叉的原因。手工维护的普通供应商价格（产品表单「供应商」页签、
 没有价目表的行）仍按原逻辑回写。
 
-### 9）费用应付单（费用应付单 → AP_Payable / YFD02_SYS）
+### 9）采购费用应付单（费用应付单 → AP_Payable / YFD02_SYS）
 
-菜单在 **会计 → 供应商 → Expense Payables**，单据本身是 Odoo 原生供应商账单
-（`account.move`，类型 `in_invoice` / `in_refund`），过账后按映射行推送到金蝶 `AP_Payable`
-（单据类型 `YFD02_SYS` 费用应付单，业务类型 `FY`）。
+菜单在 **采购 → 订单 → Expense Payables**，是 Odoo 里的独立采购单据
+`sn.purchase.expense.payable`（明细 `sn.purchase.expense.payable.line`、付款计划
+`sn.purchase.expense.payable.plan`），不改动 `account.move` 供应商账单。确认后按映射行推送到金蝶
+`AP_Payable`（单据类型 `YFD02_SYS` 费用应付单，业务类型 `FY`）。
 
 首次使用前先在 `Kingdee → Synchronization → Kingdee to Odoo` 对 **Expense Items**
 点 `Preview` 再 `Synchronize`，把账套的 `BD_Expense` 费用项目读入 Odoo
-（账套实测 40 条）。建单时填供应商、业务日期/到期日、币别、付款条件、备注，明细行选择
-**Expense Item**（费用项目）、**Cost Department**（费用承担部门）、数量、单价、税率；
-`Kingdee Payable Type` 由菜单默认设为 `Expense Payable`。
+（账套实测 40 条）。建单时填供应商、业务日期/到期日、结算币别、付款条件、采购部门/采购员、
+立账类型、发票状态/号码、备注；勾选框对应金蝶 `FISTAX`（按含税单价录入）、`FISPRICEEXCLUDETAX`
+（价外税）、`FISTAXINCOST`（税额计入成本）、`FIsGeneratePlanByCostItem`（按费用项目生成计划）。
+明细行填写 **Expense Item**（费用项目编码）、费用承担部门、可选物料/计价单位、数量、单价/含税单价、
+税率、折扣率与备注；`费用信息` 页签维护结算方式、本位币、汇率类型/汇率和到期日计算日期；
+`付款计划` 页签按到期日生成一行 100% 付款计划（勾选按费用项目生成计划时按费用项目+承担部门拆分）。
 
-- 过账后自动推送（映射行 `auto_push`）：`Save → Submit → Audit`，回读核对状态、明细行数、
-  未税/含税金额、逐行单价与税率；`Save` 失败按现有退避重试并写同步日志/留言。
-- **不是所有供应商账单都推**：历史账单升级时被标为 `Do Not Push` 且 `Exclude from Kingdee Push`；
-  带采购订单行或收货行（`purchase_line_id` / `sn_stock_move_id`）的标准账单不按费用应付单推送。
-- 取消账单（`button_cancel`）按映射行 `cancel_action` 结掉金蝶副本；退回草稿后重新过账会重新推送；
-  已审核单据更新前会先 `UnAudit`（工作流拒绝时按现有策略提示）。
-- 财务块使用供应商的结算方式（`FSettleTypeID`）、公司本位币、汇率类型 `HLTX01_SYS`、汇率和
-  业务日期；付款计划由过账后的付款条件到期行（`FEntityPlan`）生成。
-- 付款条件到期日口径需注意：金蝶「票到N个月」按月末到期，而现有 `account.payment.term` 换算按
-  30 天/月；首次启用前请用测试单与金蝶核对到期日/付款计划。采购员/采购部门为可选项，账套样本为空。
+- 单据状态为 `draft`（草稿，可编辑）→ `Confirm`（确认，锁定）→ 自动/手动推送到金蝶；
+  `Save → Submit → Audit` 后回读核对状态、明细行数、未税/含税金额、逐行单价与税率；
+  失败按现有退避重试并写同步日志/留言。
+- 勾选含税单价录入时，按含税单价 ÷ (1+税率) 反推金蝶 `FPrice` 并发送 `FTaxPrice`（不重复计税）；
+  未勾选时按 `单价 × (1+税率)` 反算含税单价。本位币金额按汇率换算，财务块使用供应商的结算方式
+  （`FSettleTypeID`）、公司本位币、`HLTX01_SYS` 固定汇率类型。
+- 确认后的单据取消会按映射行 `cancel_action` 结掉金蝶副本；取消后可 `Reset to Draft` 重新编辑；
+  已推送副本再次确认前会先处理 `BillUnClose` / `UnAudit`（工作流拒绝时按现有策略提示）。
+- 付款条件只作为 `FPayConditon` 发送；到期日与付款计划以单据上的到期日为准（与账套样本一致：
+  一行 100%、到期日=表头到期日）。采购员/采购部门为可选项，账套样本为空。
 
 ## 已知边界
 

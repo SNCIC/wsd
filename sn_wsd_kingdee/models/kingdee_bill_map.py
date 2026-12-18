@@ -41,7 +41,7 @@ BILL_MODEL_SELECTION = [
     ("sn.delivery.notice", "Delivery Notice"),
     ("mrp.production", "Manufacturing Order"),
     ("mes.work.report", "Work Reports"),
-    ("account.move", "Vendor Bill"),
+    ("sn.purchase.expense.payable", "Purchase Expense Payable"),
 ]
 
 # Business kinds, and what the default payload of each one needs. ``form_id``,
@@ -150,7 +150,7 @@ BILL_KIND_DEFAULTS = {
         "auto_audit": True,
     },
     "expense_payable": {
-        "model_name": "account.move", "form_id": "AP_Payable",
+        "model_name": "sn.purchase.expense.payable", "form_id": "AP_Payable",
         "bill_type_number": "YFD02_SYS", "business_type": "FY",
         "note_field": "FAP_Remark", "auto_audit": True,
     },
@@ -369,12 +369,10 @@ class SnWsdKingdeeBillMap(models.Model):
         if self.kind == "operation_report":
             domain += [("state", "=", "confirmed"), ("kingdee_report_queued", "=", True)]
         elif self.kind == "expense_payable":
-            # Vendor bills of other kinds (and historical bills marked Do Not Push)
-            # share account.move: restrict the search to the reachable expense bills
-            # so the 2000 record bound never hides one behind years of old bills.
+            # Restrict the search to the confirmed, pushable purchase expense
+            # payable bills so the bounded search never mixes in unrelated records.
             domain += [
-                ("move_type", "in", ("in_invoice", "in_refund")),
-                ("sn_kingdee_payable_type", "=", "expense"),
+                ("state", "=", "confirmed"),
                 ("kingdee_skip_push", "=", False),
             ]
         return domain

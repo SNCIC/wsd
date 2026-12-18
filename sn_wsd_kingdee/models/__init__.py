@@ -27,7 +27,7 @@ from . import res_bank
 from . import stock_picking
 from . import stock_picking_type
 from . import purchase_order
-from . import account_move
+from . import expense_payable
 from . import purchase_price_list
 from . import purchase_price_adjust
 from . import product_supplierinfo

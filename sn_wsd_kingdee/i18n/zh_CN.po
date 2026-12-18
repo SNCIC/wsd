@@ -52,6 +52,7 @@ msgstr "已按金蝶库存对齐 %(count)s 行。"
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
 #: code:addons/sn_wsd_kingdee/models/account_move.py:0
+#: code:addons/sn_wsd_kingdee/models/expense_payable.py:0
 msgid "%(document)s cannot be pushed to Kingdee, these values are missing: %(missing)s."
 msgstr "%(document)s 无法推送金蝶，缺少以下值：%(missing)s。"
 
@@ -307,6 +308,7 @@ msgstr "123456_xxxxxxxx"
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_mes_work_report__kingdee_auto_push_retry_at
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_delivery_notice__kingdee_auto_push_retry_at
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_expense_item__kingdee_auto_push_retry_at
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_auto_push_retry_at
 msgid "A failed automatic push is retried by the scheduled action from this time. Empty means the record waits for its next change or for a human."
 msgstr "自动推送失败后，定时任务从该时间起重试。为空表示该记录等待下次修改或人工处理。"
 
@@ -315,6 +317,7 @@ msgstr "自动推送失败后，定时任务从该时间起重试。为空表示
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_account_bank_statement_line__kingdee_next_retry_at
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_account_move__kingdee_next_retry_at
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_mes_work_report__kingdee_next_retry_at
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_next_retry_at
 msgid "A failed document is retried by the scheduled action from this time."
 msgstr "失败单据由计划任务从此时间起重试。"
 
@@ -361,6 +364,7 @@ msgstr "账套"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__message_needaction model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__message_needaction
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__message_needaction
 msgid "Action Needed"
 msgstr "待处理"
 
@@ -372,21 +376,25 @@ msgstr "启用"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__activity_ids model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__activity_ids
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__activity_ids
 msgid "Activities"
 msgstr "活动"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__activity_exception_decoration model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__activity_exception_decoration
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__activity_exception_decoration
 msgid "Activity Exception Decoration"
 msgstr "活动异常标示"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__activity_state model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__activity_state
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__activity_state
 msgid "Activity State"
 msgstr "活动状态"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__activity_type_icon model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__activity_type_icon
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__activity_type_icon
 msgid "Activity Type Icon"
 msgstr "活动类型图标"
 
@@ -455,6 +463,7 @@ msgstr "允许计划任务刷新已对接金蝶的物料。"
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_account_bank_statement_line__kingdee_pushed_amount
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_account_move__kingdee_pushed_amount
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_mes_work_report__kingdee_pushed_amount
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_pushed_amount
 msgid "Amount read back from Kingdee, compared with the Odoo one."
 msgstr "从金蝶回读的金额，用于与 Odoo 金额比对。"
 
@@ -505,6 +514,7 @@ msgstr "资产"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__message_attachment_count model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__message_attachment_count
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__message_attachment_count
 msgid "Attachment Count"
 msgstr "附件数量"
 
@@ -528,6 +538,7 @@ msgstr "在金蝶审核"
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__account_move__kingdee_sync_state__audited
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_work_report__kingdee_sync_state__audited
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_expense_item__kingdee_sync_state__audited
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_expense_payable__kingdee_sync_state__audited
 msgid "Audited"
 msgstr "已审核"
 
@@ -549,6 +560,7 @@ msgstr "自动推送"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_work_report__kingdee_auto_push_attempts
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_delivery_notice__kingdee_auto_push_attempts
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_expense_item__kingdee_auto_push_attempts
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_auto_push_attempts
 msgid "Automatic Push Attempts"
 msgstr "自动推送失败次数"
 
@@ -559,6 +571,7 @@ msgstr "自动推送失败次数"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_work_report__kingdee_auto_push_retry_at
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_delivery_notice__kingdee_auto_push_retry_at
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_expense_item__kingdee_auto_push_retry_at
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_auto_push_retry_at
 msgid "Automatic Push Retry"
 msgstr "自动推送重试时间"
 
@@ -675,6 +688,7 @@ msgstr "行为"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_map__bill_type_number
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__bill_type
 msgid "Bill Type"
 msgstr "单据类型"
 
@@ -763,6 +777,7 @@ msgstr "调整供应商的价格"
 #. module: sn_wsd_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_production_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_picking_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_purchase_order_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sale_order_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_delivery_notice_form_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_move_form_kingdee_expense
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_form
 msgid "Check Readiness"
 msgstr "检查推送条件"
 
@@ -793,6 +808,9 @@ msgstr "调用走该账套的公司。必填：每家公司的物料目录是独
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__company_id model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__company_id model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__company_id model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_log__company_id
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__company_id
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__company_id
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_plan__company_id
 msgid "Company"
 msgstr "公司"
 
@@ -831,6 +849,7 @@ msgstr "请先在“设置 → Kingdee”里配置默认组织，再进行同步
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
 #: code:addons/sn_wsd_kingdee/models/account_move.py:0
+#: code:addons/sn_wsd_kingdee/models/expense_payable.py:0
 msgid "Configure the organization of the Kingdee account before pushing a document."
 msgstr "推送单据前请先配置金蝶账套的组织。"
 
@@ -879,12 +898,18 @@ msgstr "创建组织"
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__create_uid model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__create_uid model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__create_uid model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__create_uid model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_map__create_uid model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_inventory_compare__create_uid model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_inventory_compare_line__create_uid model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_pay_condition__create_uid model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_push_daily__create_uid model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_push_daily_line__create_uid model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_settle_type__create_uid model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_log__create_uid model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_target__create_uid
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_expense_item__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_plan__create_uid
 msgid "Created by"
 msgstr "创建人"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__create_date model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__create_date model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__create_date model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__create_date model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_map__create_date model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_inventory_compare__create_date model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_inventory_compare_line__create_date model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_pay_condition__create_date model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_push_daily__create_date model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_push_daily_line__create_date model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_settle_type__create_date model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_log__create_date model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_target__create_date
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_expense_item__create_date
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__create_date
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__create_date
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_plan__create_date
 msgid "Created on"
 msgstr "创建时间"
 
@@ -895,6 +920,9 @@ msgstr "币别"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model,name:sn_wsd_kingdee.model_res_currency model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__currency_id model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__currency_id model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_search
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__currency_id
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__currency_id
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_plan__currency_id
 msgid "Currency"
 msgstr "币别"
 
@@ -1156,6 +1184,7 @@ msgstr "单据描述（FDescription）。"
 #. module: sn_wsd_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_production_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_picking_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_purchase_order_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sale_order_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_delivery_notice_form_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_move_form_kingdee_expense
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_form
 msgid "Diagnostics"
 msgstr "诊断"
 
@@ -1208,6 +1237,7 @@ msgstr "因存档禁用"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_work_report__kingdee_forbidden
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_delivery_notice__kingdee_forbidden
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_expense_item__kingdee_forbidden
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_forbidden
 msgid "Disabled in Kingdee"
 msgstr "金蝶已禁用"
 
@@ -1226,11 +1256,15 @@ msgstr "已在金蝶中禁用。"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sale_order_line__display_name
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_delivery_notice__display_name
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_expense_item__display_name
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__display_name
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__display_name
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_plan__display_name
 msgid "Display Name"
 msgstr "显示名称"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_map__name
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_form
 msgid "Document"
 msgstr "单据"
 
@@ -1252,6 +1286,8 @@ msgstr "单据"
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_adjust__state__draft model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_adjust_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_expense_payable_search
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_expense_payable__state__draft
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_search
 msgid "Draft"
 msgstr "草稿"
 
@@ -1342,6 +1378,7 @@ msgstr "明细备注"
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__account_move__kingdee_sync_state__error
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_work_report__kingdee_sync_state__error
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_expense_item__kingdee_sync_state__error
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_expense_payable__kingdee_sync_state__error
 msgid "Error"
 msgstr "错误"
 
@@ -1366,6 +1403,7 @@ msgstr "每处差异都将在 Odoo 中生成盘点调整，以金蝶数量为准
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_bank_statement_line__kingdee_skip_push
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move__kingdee_skip_push
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_work_report__kingdee_skip_push
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_skip_push
 msgid "Exclude from Kingdee Push"
 msgstr "不推送金蝶"
 
@@ -1426,6 +1464,7 @@ msgstr "失败"
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_mes_work_report__kingdee_auto_push_attempts
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_delivery_notice__kingdee_auto_push_attempts
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_expense_item__kingdee_auto_push_attempts
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_auto_push_attempts
 msgid "Failed automatic pushes since the last success. The delay before the scheduled retry grows with it."
 msgstr "上次成功以来自动推送失败的次数。定时重试前的等待时间随该次数递增。"
 
@@ -1434,6 +1473,7 @@ msgstr "上次成功以来自动推送失败的次数。定时重试前的等待
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_account_bank_statement_line__kingdee_push_attempts
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_account_move__kingdee_push_attempts
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_mes_work_report__kingdee_push_attempts
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_push_attempts
 msgid "Failed pushes since the last success. The delay before the next attempt grows with it."
 msgstr "上次成功以来的失败次数，重试间隔随之递增。"
 
@@ -1479,16 +1519,19 @@ msgstr "流程"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__message_follower_ids model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__message_follower_ids
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__message_follower_ids
 msgid "Followers"
 msgstr "关注者"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__message_partner_ids model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__message_partner_ids
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__message_partner_ids
 msgid "Followers (Partners)"
 msgstr "关注者（合作伙伴）"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust__activity_type_icon model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__activity_type_icon
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
 msgstr "Font Awesome图标，例如：fa-tasks"
 
@@ -1514,6 +1557,7 @@ msgstr "新建供应商未指定分组时归入的分组，便于供应商编码
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__has_message model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__has_message
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__has_message
 msgid "Has Message"
 msgstr "有消息"
 
@@ -1541,16 +1585,21 @@ msgstr "历史记录"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sale_order_line__id
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_delivery_notice__id
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_expense_item__id
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__id
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__id
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_plan__id
 msgid "ID"
 msgstr "ID"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__activity_exception_icon model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__activity_exception_icon
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__activity_exception_icon
 msgid "Icon"
 msgstr "图标"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust__activity_exception_icon model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__activity_exception_icon
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__activity_exception_icon
 msgid "Icon to indicate an exception activity."
 msgstr "指示异常活动的图标。"
 
@@ -1561,11 +1610,14 @@ msgstr "标识"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust__message_needaction model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__message_needaction
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__message_needaction
 msgid "If checked, new messages require your attention."
 msgstr "如果勾选此项，则需要查看新消息。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust__message_has_error model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust__message_has_sms_error model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__message_has_error model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__message_has_sms_error
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__message_has_error
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "如果勾选此项， 某些消息将出现发送错误。"
 
@@ -1615,6 +1667,7 @@ msgstr "已从金蝶导入。"
 #. module: sn_wsd_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_picking_search_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_expense_payable_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_search
 msgid "In Kingdee"
 msgstr "已在金蝶"
 
@@ -1655,6 +1708,7 @@ msgstr "该分类下物料使用的金蝶存货类别（FCategoryID），如 CHL
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__message_is_follower model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__message_is_follower
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__message_is_follower
 msgid "Is Follower"
 msgstr "是关注者"
 
@@ -1694,6 +1748,7 @@ msgstr "价目表的价格类型（FPriceType）。"
 #: code:addons/sn_wsd_kingdee/models/kingdee_bill_map.py:0 code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0 code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0 code:addons/sn_wsd_kingdee/models/mes_operation_template.py:0 code:addons/sn_wsd_kingdee/models/mrp_bom.py:0 code:addons/sn_wsd_kingdee/models/mrp_workcenter.py:0 code:addons/sn_wsd_kingdee/models/process_route.py:0 code:addons/sn_wsd_kingdee/models/product_template.py:0 code:addons/sn_wsd_kingdee/models/purchase_price_adjust.py:0 code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0 code:addons/sn_wsd_kingdee/models/res_config_settings.py:0 code:addons/sn_wsd_kingdee/models/res_partner.py:0 code:addons/sn_wsd_kingdee/models/res_users.py:0 code:addons/sn_wsd_kingdee/wizard/kingdee_inventory_compare.py:0 model:ir.ui.menu,name:sn_wsd_kingdee.menu_sn_wsd_kingdee_root model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_production_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.product_template_form_view_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.res_config_settings_view_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_bank_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_currency_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_department_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_employee_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_job_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_bill_map_form model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_inventory_compare_form model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_location_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_lot_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_operation_template_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_route_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_partner_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_picking_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_picking_type_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_purchase_order_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sale_order_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_uom_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_users_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_delivery_notice_form_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mes_work_report_form_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_move_form_kingdee_expense
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_form
 msgid "Kingdee"
 msgstr "金蝶"
 
@@ -1794,6 +1849,7 @@ msgstr "金蝶同步失败"
 #. module: sn_wsd_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.purchase_order_search_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mrp_production_filter_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_picking_search_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sales_order_filter_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_expense_payable_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_search
 msgid "Kingdee Failed"
 msgstr "金蝶推送失败"
 
@@ -1830,6 +1886,7 @@ msgstr "金蝶云星空服务地址，必须以 /k3cloud/ 结尾。"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_work_report__kingdee_last_sync_at
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_delivery_notice__kingdee_last_sync_at
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_expense_item__kingdee_last_sync_at
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_last_sync_at
 msgid "Kingdee Last Sync"
 msgstr "金蝶最后同步"
 
@@ -1840,6 +1897,7 @@ msgstr "金蝶最后同步"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_work_report__kingdee_log_ids
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_delivery_notice__kingdee_log_ids
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_expense_item__kingdee_log_ids
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_log_ids
 msgid "Kingdee Logs"
 msgstr "金蝶日志"
 
@@ -1850,6 +1908,7 @@ msgstr "金蝶日志"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_work_report__kingdee_master_id
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_delivery_notice__kingdee_master_id
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_expense_item__kingdee_master_id
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_master_id
 msgid "Kingdee Master ID"
 msgstr "金蝶内码"
 
@@ -1875,6 +1934,7 @@ msgstr "金蝶物料属性"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_work_report__kingdee_sync_message
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_delivery_notice__kingdee_sync_message
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_expense_item__kingdee_sync_message
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_sync_message
 msgid "Kingdee Message"
 msgstr "金蝶消息"
 
@@ -1885,6 +1945,7 @@ msgstr "金蝶消息"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_work_report__kingdee_name
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_delivery_notice__kingdee_name
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_expense_item__kingdee_name
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_name
 msgid "Kingdee Name"
 msgstr "金蝶名称"
 
@@ -1894,6 +1955,7 @@ msgstr "金蝶名称"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move__kingdee_number
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_work_report__kingdee_number
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_expense_item__kingdee_number
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_number
 msgid "Kingdee Number"
 msgstr "金蝶编码"
 
@@ -1916,6 +1978,7 @@ msgstr "金蝶付款条件"
 #. module: sn_wsd_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.purchase_order_search_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mrp_production_filter_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_picking_search_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sales_order_filter_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_expense_payable_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_search
 msgid "Kingdee Pending"
 msgstr "金蝶待推送"
 
@@ -1974,6 +2037,7 @@ msgstr "金蝶结算方式"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move__kingdee_sync_state
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_work_report__kingdee_sync_state
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_expense_item__kingdee_sync_state
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_sync_state
 msgid "Kingdee Status"
 msgstr "金蝶状态"
 
@@ -2349,12 +2413,18 @@ msgstr "最近调用"
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__write_uid model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__write_uid model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__write_uid model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__write_uid model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_map__write_uid model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_inventory_compare__write_uid model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_inventory_compare_line__write_uid model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_pay_condition__write_uid model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_push_daily__write_uid model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_push_daily_line__write_uid model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_settle_type__write_uid model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_log__write_uid model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_target__write_uid
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_expense_item__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_plan__write_uid
 msgid "Last Updated by"
 msgstr "最后更新人"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__write_date model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__write_date model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__write_date model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__write_date model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_map__write_date model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_inventory_compare__write_date model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_inventory_compare_line__write_date model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_pay_condition__write_date model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_push_daily__write_date model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_push_daily_line__write_date model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_settle_type__write_date model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_log__write_date model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_target__write_date
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_expense_item__write_date
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__write_date
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__write_date
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_plan__write_date
 msgid "Last Updated on"
 msgstr "最后更新时间"
 
@@ -2365,6 +2435,7 @@ msgstr "物料创建时选择的第四段首位：E.16.001.0126 表示段位 0 �
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_inventory_compare__line_count
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__line_count
 msgid "Line Count"
 msgstr "行数"
 
@@ -2378,11 +2449,14 @@ msgstr "序号"
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_account_bank_statement_line__kingdee_skip_push
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_account_move__kingdee_skip_push
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_mes_work_report__kingdee_skip_push
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_skip_push
 msgid "Leave the document out of the automatic and the bulk push, e.g. a document that was entered in Kingdee by hand before the synchronization of its kind was switched on. Uncheck it to send this document deliberately."
 msgstr "将该单据排除在自动推送与批量推送之外，例如某类单据启用同步前已手工录入金蝶的单据。取消勾选即可单独推送该单据。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_inventory_compare__line_ids model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_push_daily__line_ids
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__line_ids
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_form
 msgid "Lines"
 msgstr "明细"
 
@@ -2494,6 +2568,7 @@ msgstr "一致"
 #. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/product_category.py:0 code:addons/sn_wsd_kingdee/wizard/kingdee_inventory_compare.py:0 model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_inventory_compare_line__material_number model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.product_template_form_view_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__product_id
 msgid "Material"
 msgstr "物料"
 
@@ -2589,11 +2664,13 @@ msgstr "物料"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__message_has_error model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__message_has_error
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__message_has_error
 msgid "Message Delivery error"
 msgstr "消息发送错误"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__message_ids model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__message_ids
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__message_ids
 msgid "Messages"
 msgstr "消息"
 
@@ -2629,11 +2706,13 @@ msgstr "金蝶对价格应用的系数（FPriceCoefficient）。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__my_activity_date_deadline model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__my_activity_date_deadline
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__my_activity_date_deadline
 msgid "My Activity Deadline"
 msgstr "我的活动截止时间"
 
 #. module: sn_wsd_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_search
 msgid "My Company"
 msgstr "我的公司"
 
@@ -2650,6 +2729,7 @@ msgstr "名称"
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_mes_work_report__kingdee_name
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_delivery_notice__kingdee_name
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_expense_item__kingdee_name
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_name
 msgid "Name (FName) as returned by Kingdee."
 msgstr "金蝶返回的名称（FName）。"
 
@@ -2710,6 +2790,7 @@ msgstr "金蝶给该车间的名称（如 生产部—SMT车间），便于界�
 
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/purchase_price_adjust.py:0
+#: code:addons/sn_wsd_kingdee/models/expense_payable.py:0
 msgid "New"
 msgstr "新建"
 
@@ -2720,16 +2801,19 @@ msgstr "新品询价"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__activity_date_deadline model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__activity_date_deadline
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__activity_date_deadline
 msgid "Next Activity Deadline"
 msgstr "下一活动截止日期"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__activity_summary model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__activity_summary
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__activity_summary
 msgid "Next Activity Summary"
 msgstr "下一活动摘要"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__activity_type_id model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__activity_type_id
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__activity_type_id
 msgid "Next Activity Type"
 msgstr "下一活动类型"
 
@@ -2738,6 +2822,7 @@ msgstr "下一活动类型"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_bank_statement_line__kingdee_next_retry_at
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move__kingdee_next_retry_at
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_work_report__kingdee_next_retry_at
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_next_retry_at
 msgid "Next Retry"
 msgstr "下次重试"
 
@@ -2850,6 +2935,7 @@ msgstr "金蝶拒绝了 %(document)s 的发货通知单：%(message)s"
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__account_move__kingdee_sync_state__not_synced
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_work_report__kingdee_sync_state__not_synced
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_expense_item__kingdee_sync_state__not_synced
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_expense_payable__kingdee_sync_state__not_synced
 msgid "Not Synchronized"
 msgstr "未同步"
 
@@ -2928,6 +3014,7 @@ msgstr "该工序所在的工作中心编号（FNumber），例如 WC000009。�
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_res_partner__kingdee_supplier_number model:ir.model.fields,help:sn_wsd_kingdee.field_res_users__kingdee_supplier_number
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__supplier_code
 msgid "Number (FNumber) of this partner in Kingdee BD_Supplier. The account numbers its customers and its vendors independently, so a partner that is both keeps the two numbers side by side."
 msgstr "该伙伴在金蝶 BD_Supplier 中的编码（FNumber）。账套对客户与供应商分别编号，因此两者兼具的伙伴会同时保留两个编码。"
 
@@ -2937,6 +3024,8 @@ msgstr "该伙伴在金蝶 BD_Supplier 中的编码（FNumber）。账套对客�
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_account_move__kingdee_number
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_mes_work_report__kingdee_number
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_expense_item__kingdee_number
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_number
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__cost_item_code
 msgid "Number (FNumber) of this record in Kingdee. While it is empty the model derives one from the Odoo data: the internal reference for a product, the reference for a partner."
 msgstr "该记录在金蝶的编码（FNumber）。留空时由模型从 Odoo 数据推导：产品取内部参考，客户取参考。"
 
@@ -2947,21 +3036,25 @@ msgstr "编号段位"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__message_needaction_counter model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__message_needaction_counter
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__message_needaction_counter
 msgid "Number of Actions"
 msgstr "操作数量"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__message_has_error_counter model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__message_has_error_counter
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__message_has_error_counter
 msgid "Number of errors"
 msgstr "错误数量"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust__message_needaction_counter model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__message_needaction_counter
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__message_needaction_counter
 msgid "Number of messages requiring action"
 msgstr "需要采取行动的消息数量"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust__message_has_error_counter model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__message_has_error_counter
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__message_has_error_counter
 msgid "Number of messages with delivery error"
 msgstr "发送错误的消息的数量"
 
@@ -3190,6 +3283,8 @@ msgstr "付款条件"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model,name:sn_wsd_kingdee.model_account_payment_term
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__payment_term_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_search
 msgid "Payment Terms"
 msgstr "付款条款"
 
@@ -3528,6 +3623,7 @@ msgstr "外购"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_bank_statement_line__kingdee_push_attempts
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move__kingdee_push_attempts
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_work_report__kingdee_push_attempts
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_push_attempts
 msgid "Push Attempts"
 msgstr "推送次数"
 
@@ -3566,6 +3662,7 @@ msgstr "单据完成后立即推送。关闭后仅手工推送或计划任务会
 #: code:addons/sn_wsd_kingdee/models/purchase_price_adjust.py:0 model:ir.actions.server,name:sn_wsd_kingdee.action_server_kingdee_push_routes model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_production_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_picking_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_purchase_order_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sale_order_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_adjust_form model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_form model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_delivery_notice_form_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mes_work_report_form_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_move_form_kingdee_expense
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_form
 msgid "Push to Kingdee"
 msgstr "推送金蝶"
 
@@ -3629,6 +3726,7 @@ msgstr "已推送"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_bank_statement_line__kingdee_pushed_amount
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move__kingdee_pushed_amount
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_work_report__kingdee_pushed_amount
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_pushed_amount
 msgid "Pushed Amount"
 msgstr "推送金额"
 
@@ -3637,6 +3735,7 @@ msgstr "推送金额"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_bank_statement_line__kingdee_pushed_at
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move__kingdee_pushed_at
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_work_report__kingdee_pushed_at
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_pushed_at
 msgid "Pushed At"
 msgstr "推送时间"
 
@@ -3645,6 +3744,7 @@ msgstr "推送时间"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_bank_statement_line__kingdee_pushed_qty
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move__kingdee_pushed_qty
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_work_report__kingdee_pushed_qty
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_pushed_qty
 msgid "Pushed Quantity"
 msgstr "推送数量"
 
@@ -3676,6 +3776,7 @@ msgstr "数量不符"
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_account_bank_statement_line__kingdee_pushed_qty
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_account_move__kingdee_pushed_qty
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_mes_work_report__kingdee_pushed_qty
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_pushed_qty
 msgid "Quantity read back from Kingdee, compared with the Odoo one."
 msgstr "从金蝶回读的数量，用于与 Odoo 数量比对。"
 
@@ -3686,6 +3787,7 @@ msgstr "RDP、SCS 等，将该映射限定到一种其他出入库类型。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__rating_ids model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__rating_ids
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__rating_ids
 msgid "Ratings"
 msgstr "评价"
 
@@ -3812,6 +3914,7 @@ msgstr "读取超时（秒）"
 
 #. module: sn_wsd_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_adjust_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_form
 msgid "Reset to Draft"
 msgstr "重置为草稿"
 
@@ -3822,6 +3925,7 @@ msgstr "响应"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__activity_user_id model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__activity_user_id
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__activity_user_id
 msgid "Responsible User"
 msgstr "责任用户"
 
@@ -3857,6 +3961,7 @@ msgstr "保存后执行提交与审核：只有审核后的单据才会影响账
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__message_has_sms_error model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__message_has_sms_error
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr "短信发送错误"
 
@@ -3916,6 +4021,7 @@ msgstr "保存到金蝶"
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__account_move__kingdee_sync_state__saved
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_work_report__kingdee_sync_state__saved
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_expense_item__kingdee_sync_state__saved
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_expense_payable__kingdee_sync_state__saved
 msgid "Saved"
 msgstr "已保存"
 
@@ -3996,6 +4102,8 @@ msgstr "已发送图片"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__sequence model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__sequence model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_map__sequence model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_target__sequence
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__sequence
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_plan__sequence
 msgid "Sequence"
 msgstr "序号"
 
@@ -4058,11 +4166,14 @@ msgstr "状态"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__state model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_log__state model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_sync_log_search model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_operation_template_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_route_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_adjust_search
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__state
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_search
 msgid "Status"
 msgstr "状态"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust__activity_state model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__activity_state
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__activity_state
 msgid ""
 "Status based on activities\n"
 "Overdue: Due date is already passed\n"
@@ -4160,6 +4271,7 @@ msgstr "保存客户或供应商后立即提交并审核，账套才能在其单
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__account_move__kingdee_sync_state__submitted
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_work_report__kingdee_sync_state__submitted
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_expense_item__kingdee_sync_state__submitted
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_expense_payable__kingdee_sync_state__submitted
 msgid "Submitted"
 msgstr "已提交"
 
@@ -4223,6 +4335,7 @@ msgstr "同步日志"
 #. module: sn_wsd_kingdee
 #: model:ir.ui.menu,name:sn_wsd_kingdee.menu_sn_wsd_kingdee_sync model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_production_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.product_template_form_view_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_operation_template_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_route_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_partner_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_picking_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_purchase_order_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sale_order_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_delivery_notice_form_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_move_form_kingdee_expense
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_form
 msgid "Synchronization"
 msgstr "同步"
 
@@ -4259,6 +4372,7 @@ msgstr "价外税"
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_supplierinfo__sn_tax_rate
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move_line__sn_tax_rate
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__tax_rate
 msgid "Tax Rate (%)"
 msgstr "税率(%)"
 
@@ -4367,6 +4481,7 @@ msgstr "金蝶编号在同一公司内必须唯一。"
 #: model:ir.model.constraint,message:sn_wsd_kingdee.constraint_mes_work_report_kingdee_number_unique
 #: model:ir.model.constraint,message:sn_wsd_kingdee.constraint_sn_delivery_notice_kingdee_number_unique
 #: model:ir.model.constraint,message:sn_wsd_kingdee.constraint_sn_expense_item_kingdee_number_unique
+#: model:ir.model.constraint,message:sn_wsd_kingdee.constraint_sn_purchase_expense_payable_kingdee_number_unique
 msgid "The Kingdee number must be unique."
 msgstr "金蝶编码必须唯一。"
 
@@ -4374,6 +4489,7 @@ msgstr "金蝶编码必须唯一。"
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
 #: code:addons/sn_wsd_kingdee/models/account_move.py:0
+#: code:addons/sn_wsd_kingdee/models/expense_payable.py:0
 msgid "The Kingdee object of %s is not configured."
 msgstr "%s 的金蝶对象未配置。"
 
@@ -4439,6 +4555,7 @@ msgstr "物料清单 %(bom)s 没有子项：金蝶不接受空清单。"
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
 #: code:addons/sn_wsd_kingdee/models/account_move.py:0
+#: code:addons/sn_wsd_kingdee/models/expense_payable.py:0
 msgid "The bill type of %s is not configured."
 msgstr "%s 的单据类型未配置。"
 
@@ -4603,6 +4720,7 @@ msgstr "本账套要求客户必须有销售员（FSELLER）与销售部门（FS
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_account_bank_statement_line__kingdee_verified_at
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_account_move__kingdee_verified_at
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_mes_work_report__kingdee_verified_at
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_verified_at
 msgid "Time of the read-back that matched the document that was sent."
 msgstr "回读结果与已发送单据一致的时间。"
 
@@ -4633,6 +4751,7 @@ msgstr "调拨方向"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust__activity_exception_decoration model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__activity_exception_decoration
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__activity_exception_decoration
 msgid "Type of the exception activity on record."
 msgstr "记录中异常活动的类型。"
 
@@ -4722,6 +4841,8 @@ msgstr "失效日期"
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__partner_id model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__partner_id model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_expense_payable_search
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__partner_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_search
 msgid "Vendor"
 msgstr "供应商"
 
@@ -4745,6 +4866,7 @@ msgstr "价目表的供应商价格。采购取价读取的就是这些行，因
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_bank_statement_line__kingdee_verified_at
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move__kingdee_verified_at
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_work_report__kingdee_verified_at
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_verified_at
 msgid "Verified At"
 msgstr "校验时间"
 
@@ -4786,11 +4908,13 @@ msgstr "WebAPI 地址"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__website_message_ids model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__website_message_ids
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__website_message_ids
 msgid "Website Messages"
 msgstr "网站消息"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust__website_message_ids model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__website_message_ids
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__website_message_ids
 msgid "Website communication history"
 msgstr "网站沟通记录"
 
@@ -4816,6 +4940,7 @@ msgstr "账套中该结算方式是否已审核。处于其他状态（创建、
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_mes_work_report__kingdee_forbidden
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_delivery_notice__kingdee_forbidden
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_expense_item__kingdee_forbidden
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_forbidden
 msgid "Whether the account holds the record as disabled (FForbidStatus). The disable state is independent of the document status: a bill stays audited when it is disabled."
 msgstr "金蝶账套是否将该记录置为禁用（FForbidStatus）。禁用状态与单据状态相互独立：单据被禁用后仍然是已审核。"
 
@@ -5211,6 +5336,10 @@ msgstr "金蝶取消处理"
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_picking__kingdee_sync_state__cancelled
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__uom_uom__kingdee_sync_state__cancelled
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_expense_payable_search
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_expense_payable__kingdee_sync_state__cancelled
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_expense_payable__state__cancel
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_search
 msgid "Cancelled"
 msgstr "已取消"
 
@@ -5856,6 +5985,7 @@ msgstr "该 BOM 在金蝶的用途（FBOMUSE）：2=自制、3=委外、4=组装
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_lot__kingdee_sync_state__modified
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_picking__kingdee_sync_state__modified
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__uom_uom__kingdee_sync_state__modified
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_expense_payable__kingdee_sync_state__modified
 msgid "Modified in Odoo"
 msgstr "已修改待同步"
 
@@ -5869,6 +5999,7 @@ msgstr "已修改待同步"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sale_order__kingdee_change_seq
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_delivery_notice__kingdee_change_seq
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_change_seq
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_change_seq
 msgid "Kingdee Change Sequence"
 msgstr "金蝶变更序号"
 
@@ -5882,6 +6013,7 @@ msgstr "金蝶变更序号"
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sale_order__kingdee_change_seq
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_delivery_notice__kingdee_change_seq
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_stock_picking__kingdee_change_seq
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_change_seq
 msgid "Counts the changes made after the push; a push that finishes while a newer change is waiting keeps the document pending instead of marking it synchronized."
 msgstr "统计推送之后发生的修改次数；若推送完成时已有更新的修改在等待，单据保持待同步状态，而不会标为已同步。"
 
@@ -5907,6 +6039,7 @@ msgstr "第 %(line)s 行的税率与发送值不一致：发送 %(sent)s%%，金
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
 #: code:addons/sn_wsd_kingdee/models/account_move.py:0
+#: code:addons/sn_wsd_kingdee/models/expense_payable.py:0
 msgid "%(document)s is voided in Kingdee (%(number)s): reopen it in Kingdee or cancel it in Odoo before updating it."
 msgstr "%(document)s 在金蝶已作废（%(number)s）：更新前请先在金蝶重新打开或在 Odoo 取消该单据。"
 
@@ -5925,6 +6058,10 @@ msgstr "金蝶将该费用项目视为已审核时为启用；未审核项不会
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_map__kind__expense_payable
 #: model:sn.wsd.kingdee.bill.map,name:sn_wsd_kingdee.bill_map_expense_payable
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_move_form_kingdee_expense
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__payable_id
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_plan__payable_id
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_expense_payable__bill_type__expense_payable
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_form
 msgid "Expense Payable"
 msgstr "费用应付单"
 
@@ -5958,27 +6095,32 @@ msgstr "费用应付单 · AP_Payable"
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move__sn_accrual_type
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_bank_statement_line__sn_accrual_type
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__accrual_type
 msgid "Accrual Type"
 msgstr "立账类型"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__account_move__sn_accrual_type__1
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_expense_payable__accrual_type__1
 msgid "Business Payable"
 msgstr "业务应付"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__account_move__sn_accrual_type__2
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_expense_payable__accrual_type__2
 msgid "Estimated Payable"
 msgstr "暂估应付"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__account_move__sn_accrual_type__3
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_expense_payable__accrual_type__3
 msgid "Financial Payable"
 msgstr "财务应付"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move__sn_settle_type_id
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_bank_statement_line__sn_settle_type_id
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__settlement_type_id
 msgid "Settlement Method"
 msgstr "结算方式"
 
@@ -5991,6 +6133,7 @@ msgstr "发往财务块的结算方式（FSettleTypeID）。留空时使用供�
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move__sn_invoice_status
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_bank_statement_line__sn_invoice_status
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__invoice_status
 msgid "Invoice Status"
 msgstr "发票状态"
 
@@ -6002,22 +6145,26 @@ msgstr "费用应付单的发票状态（F_QNBG_Combo）。留空则金蝶侧保
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__account_move__sn_invoice_status__0
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_expense_payable__invoice_status__0
 msgid "Not Invoiced, Not Paid"
 msgstr "未开票未付款"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__account_move__sn_invoice_status__1
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_expense_payable__invoice_status__1
 msgid "Invoiced, Not Paid"
 msgstr "已开票未付款"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__account_move__sn_invoice_status__2
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_expense_payable__invoice_status__2
 msgid "Expense Type"
 msgstr "费用类型"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move__sn_invoice_number
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_bank_statement_line__sn_invoice_number
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__invoice_number
 msgid "Invoice Number"
 msgstr "发票号码"
 
@@ -6030,6 +6177,7 @@ msgstr "记在应付单上的发票号码（F_QNBG_Text）。"
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move__sn_price_tax_included
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_bank_statement_line__sn_price_tax_included
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__is_tax_included
 msgid "Enter Price Tax Included"
 msgstr "按含税单价录入"
 
@@ -6042,6 +6190,7 @@ msgstr "按含税单价录入（FISTAX）。"
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move__sn_price_excluded_tax
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_bank_statement_line__sn_price_excluded_tax
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__is_price_excluded_tax
 msgid "Price Excludes Tax"
 msgstr "价外税"
 
@@ -6054,6 +6203,7 @@ msgstr "价外税（FISPRICEEXCLUDETAX）：价款不含税。"
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move__sn_tax_in_cost
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_bank_statement_line__sn_tax_in_cost
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__is_tax_in_costs
 msgid "Tax Included in Cost"
 msgstr "税额计入成本"
 
@@ -6066,6 +6216,7 @@ msgstr "税额计入成本（FISTAXINCOST）：税额资本化计入成本。"
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move__sn_generate_plan_by_cost_item
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_bank_statement_line__sn_generate_plan_by_cost_item
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__generate_plan_by_cost_item
 msgid "Generate Plan by Expense Item"
 msgstr "按费用项目生成计划"
 
@@ -6078,6 +6229,7 @@ msgstr "按费用项目生成付款计划（FIsGeneratePlanByCostItem）。"
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move__sn_purchaser_id
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_bank_statement_line__sn_purchaser_id
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__purchaser_id
 msgid "Purchaser"
 msgstr "采购员"
 
@@ -6090,6 +6242,7 @@ msgstr "可选采购员（FPURCHASERID）。账套的应付单样本为空。"
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move__sn_purchase_dept_id
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_bank_statement_line__sn_purchase_dept_id
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__purchase_department_id
 msgid "Purchase Department"
 msgstr "采购部门"
 
@@ -6125,6 +6278,8 @@ msgstr "发送到金蝶的付款计划只读预览。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move_line__sn_expense_item_id
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__cost_item_id
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_plan__cost_item_id
 msgid "Expense Item"
 msgstr "费用项目"
 
@@ -6135,16 +6290,20 @@ msgstr "明细行的费用项目（FCOSTID）。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move_line__sn_cost_department_id
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__cost_department_id
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_plan__cost_department_id
 msgid "Cost Department"
 msgstr "费用承担部门"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_account_move_line__sn_cost_department_id
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__cost_department_id
 msgid "Department the expense is charged to (FCOSTDEPARTMENTID)."
 msgstr "费用记入的部门（FCOSTDEPARTMENTID）。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move_line__sn_include_cost
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__include_cost
 msgid "Include in Purchase Cost"
 msgstr "计入采购成本"
 
@@ -6155,6 +6314,7 @@ msgstr "明细行的计入采购成本（FINCLUDECOST）。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move_line__sn_tax_price
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__tax_price
 msgid "Price with Tax"
 msgstr "含税单价"
 
@@ -6172,6 +6332,10 @@ msgstr "发送到金蝶的明细行税率百分比。"
 #: model:ir.ui.menu,name:sn_wsd_kingdee.menu_sn_expense_payable
 #: model:ir.actions.act_window,name:sn_wsd_kingdee.action_sn_expense_payable
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_expense_payable_list
+#: model:ir.actions.act_window,name:sn_wsd_kingdee.action_sn_purchase_expense_payable
+#: model:ir.ui.menu,name:sn_wsd_kingdee.menu_sn_purchase_expense_payable
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_search
 msgid "Expense Payables"
 msgstr "费用应付单"
 
@@ -6214,6 +6378,7 @@ msgstr "%s 没有可在金蝶标识的单据编号。"
 #. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/account_move.py:0
+#: code:addons/sn_wsd_kingdee/models/expense_payable.py:0
 msgid "%s has no lines to push to Kingdee."
 msgstr "%s 没有可推送到金蝶的明细行。"
 
@@ -6226,12 +6391,14 @@ msgstr "%(document)s 无法推送到金蝶：以下明细行没有费用项目�
 #. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/account_move.py:0
+#: code:addons/sn_wsd_kingdee/models/expense_payable.py:0
 msgid "%(document)s cannot be pushed to Kingdee: these expense items have no Kingdee number: %(items)s."
 msgstr "%(document)s 无法推送到金蝶：以下费用项目没有金蝶编码：%(items)s。"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/account_move.py:0
+#: code:addons/sn_wsd_kingdee/models/expense_payable.py:0
 msgid "%(document)s cannot be pushed to Kingdee: these lines have no quantity: %(lines)s."
 msgstr "%(document)s 无法推送到金蝶：以下明细行没有数量：%(lines)s。"
 
@@ -6250,12 +6417,14 @@ msgstr "在 Odoo 重新过账：将再次推送到金蝶。"
 #. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/account_move.py:0
+#: code:addons/sn_wsd_kingdee/models/expense_payable.py:0
 msgid "supplier Kingdee number"
 msgstr "供应商金蝶编码"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/account_move.py:0
+#: code:addons/sn_wsd_kingdee/models/expense_payable.py:0
 msgid "currency Kingdee number"
 msgstr "币别金蝶编码"
 
@@ -6268,6 +6437,7 @@ msgstr "单据日期"
 #. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/account_move.py:0
+#: code:addons/sn_wsd_kingdee/models/expense_payable.py:0
 msgid "due date"
 msgstr "到期日"
 
@@ -6280,6 +6450,7 @@ msgstr "费用项目"
 
 #. module: sn_wsd_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_expense_payable_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_search
 msgid "Bill"
 msgstr "账单"
 
@@ -6335,3 +6506,519 @@ msgstr "随金蝶表头发送的备注"
 #: model:ir.model,name:sn_wsd_kingdee.model_sale_order_line
 msgid "Sales Order Line"
 msgstr "销售订单明细"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/expense_payable.py:0
+msgid "%(document)s cannot be confirmed: these lines have no cost department."
+msgstr "%(document)s 无法确认：以下明细行没有费用承担部门。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/expense_payable.py:0
+msgid "%(document)s cannot be confirmed: these lines have no expense item."
+msgstr "%(document)s 无法确认：以下明细行没有费用项目。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/expense_payable.py:0
+msgid "%(document)s cannot be pushed to Kingdee: these lines have no cost department or the department has no Kingdee number: %(departments)s."
+msgstr "%(document)s 无法推送到金蝶：以下明细行没有费用承担部门或该部门没有金蝶编码：%(departments)s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/expense_payable.py:0
+msgid "%s can only be confirmed from the draft status."
+msgstr "%s 只能从草稿状态确认。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/expense_payable.py:0
+msgid "%s can only be reset to draft when it is cancelled."
+msgstr "%s 只有在已取消状态才能重置为草稿。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/expense_payable.py:0
+msgid "%s has no business date or due date."
+msgstr "%s 没有业务日期或到期日。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/expense_payable.py:0
+msgid "%s has no expense line."
+msgstr "%s 没有费用明细行。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/expense_payable.py:0
+msgid "%s has no vendor."
+msgstr "%s 没有供应商。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/expense_payable.py:0
+msgid "%s is already cancelled."
+msgstr "%s 已经取消。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/expense_payable.py:0
+msgid "%s must be confirmed before it is pushed to Kingdee."
+msgstr "%s 必须先确认才能推送到金蝶。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__company_currency_id
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__company_currency_id
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable_plan__company_currency_id
+msgid "Accounting standard currency of the company (FMAINBOOKSTDCURRID)."
+msgstr "公司的会计核算本位币（FMAINBOOKSTDCURRID）。"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_form
+msgid "Amounts"
+msgstr "金额"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__name
+msgid "Bill Number"
+msgstr "单据编号"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__date
+msgid "Business Date"
+msgstr "业务日期"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__date
+msgid "Business date of the document (FDATE)."
+msgstr "单据的业务日期（FDATE）。"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_form
+msgid "Cancel"
+msgstr "取消"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__exchange_rate
+msgid "Company currency units per one unit of the document currency (FExchangeRate)."
+msgstr "每单位单据币别折合的公司本位币金额（FExchangeRate）。"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_form
+msgid "Confirm"
+msgstr "确认"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_expense_payable__state__confirmed
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_search
+msgid "Confirmed"
+msgstr "已确认"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable_plan__cost_department_id
+msgid "Cost department of the plan row (FCOSTDEPARTMENTID_P)."
+msgstr "付款计划行的费用承担部门（FCOSTDEPARTMENTID_P）。"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.actions.act_window,help:sn_wsd_kingdee.action_sn_purchase_expense_payable
+msgid "Create a purchase expense payable"
+msgstr "新建采购费用应付单"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_form
+msgid "Dates and Organizations"
+msgstr "日期与组织"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__discount_rate
+msgid "Discount (%)"
+msgstr "折扣(%)"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__discount_amount
+msgid "Discount Amount"
+msgstr "折扣额"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__due_date
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_plan__due_date
+msgid "Due Date"
+msgstr "到期日"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__due_calc_date
+msgid "Due Date Calculation Date"
+msgstr "到期日计算日期"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__due_date
+msgid "Due date of the document (FENDDATE_H)."
+msgstr "单据的到期日（FENDDATE_H）。"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_form
+msgid "Entry Options"
+msgstr "录入选项"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__exchange_rate
+msgid "Exchange Rate"
+msgstr "汇率"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__exchange_type
+msgid "Exchange Rate Type"
+msgstr "汇率类型"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__exchange_type
+msgid "Exchange rate type of the finance block (FEXCHANGETYPE); the account uses the fixed rate type HLTX01_SYS."
+msgstr "财务块的汇率类型（FEXCHANGETYPE）；账套使用固定汇率类型 HLTX01_SYS。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__cost_item_code
+msgid "Expense Item Code"
+msgstr "费用项目编码"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__cost_item_name
+msgid "Expense Item Name"
+msgstr "费用项目名称"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable_plan__cost_item_id
+msgid "Expense item of the plan row (FCOSTID_P)."
+msgstr "付款计划行的费用项目（FCOSTID_P）。"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_form
+msgid "Finance Information"
+msgstr "费用信息"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_expense_payable__exchange_type__hltx01_sys
+msgid "Fixed Rate"
+msgstr "固定汇率"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_form
+msgid "Invoice and Remark"
+msgstr "发票与备注"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__name
+msgid "Number of the document (FBillNo), which identifies it in Kingdee."
+msgstr "单据编号（FBillNo），用于在金蝶中标识该单据。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__product_id
+msgid "Optional material of the line (FMATERIALID)."
+msgstr "明细行可选的物料（FMATERIALID）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__purchaser_id
+msgid "Optional purchaser (FPURCHASERID)."
+msgstr "可选采购员（FPURCHASERID）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_plan__amount
+msgid "Payable Amount"
+msgstr "应付金额"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_plan__base_amount
+msgid "Payable Amount (Standard)"
+msgstr "应付金额（本位币）"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__pay_org_id
+msgid "Payment Organization"
+msgstr "付款组织"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__payment_plan_ids
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_form
+msgid "Payment Plan"
+msgstr "付款计划"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_plan__rate
+msgid "Payment Rate (%)"
+msgstr "付款比例(%)"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__payment_term_id
+msgid "Payment condition sent as FPayConditon (its Kingdee payment condition number)."
+msgstr "作为 FPayConditon 发送的付款条件（取其金蝶付款条件编码）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__pay_org_id
+msgid "Payment organization sent to Kingdee (FPAYORGID), the company organization of the account."
+msgstr "发送到金蝶的付款组织（FPAYORGID），即账套的公司组织。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__payment_plan_ids
+msgid "Payment plan of the document (FEntityPlan), derived from the lines and the due date."
+msgstr "单据的付款计划（FEntityPlan），由明细行与到期日推导。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__product_uom_id
+msgid "Pricing unit of the line (FPRICEUNITID)."
+msgstr "明细行的计价单位（FPRICEUNITID）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model,name:sn_wsd_kingdee.model_sn_purchase_expense_payable
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_map__model_name__sn_purchase_expense_payable
+msgid "Purchase Expense Payable"
+msgstr "采购费用应付单"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model,name:sn_wsd_kingdee.model_sn_purchase_expense_payable_line
+msgid "Purchase Expense Payable Line"
+msgstr "采购费用应付单明细"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model,name:sn_wsd_kingdee.model_sn_purchase_expense_payable_plan
+msgid "Purchase Expense Payable Payment Plan"
+msgstr "采购费用应付单付款计划"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__purchase_org_id
+msgid "Purchase Organization"
+msgstr "采购组织"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__purchase_department_id
+msgid "Purchase department (FPURCHASEDEPTID)."
+msgstr "采购部门（FPURCHASEDEPTID）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__purchase_org_id
+msgid "Purchase organization sent to Kingdee (FPURCHASEORGID), the company organization of the account."
+msgstr "发送到金蝶的采购组织（FPURCHASEORGID），即账套的公司组织。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__quantity
+msgid "Quantity"
+msgstr "数量"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.actions.act_window,help:sn_wsd_kingdee.action_sn_purchase_expense_payable
+msgid "Record an expense payable (费用应付单) of a supplier: expense items, cost departments and amounts; confirming it saves and audits it in Kingdee as an AP_Payable bill of type YFD02_SYS."
+msgstr "记录供应商的费用应付单：费用项目、费用承担部门与金额；确认后保存并审核为金蝶 AP_Payable 单据（单据类型 YFD02_SYS）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__due_calc_date
+msgid "Reference date the account uses to calculate the due date (FACCNTTIMEJUDGETIME)."
+msgstr "账套计算到期日使用的基准日期（FACCNTTIMEJUDGETIME）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__remark
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__comment
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_plan__remark
+msgid "Remark"
+msgstr "备注"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__remark
+msgid "Remark of the document (FAP_Remark)."
+msgstr "单据的备注（FAP_Remark）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__comment
+msgid "Remark of the line (FComment)."
+msgstr "明细行的备注（FComment）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable_plan__remark
+msgid "Remark of the plan row (FREMARK)."
+msgstr "付款计划行的备注（FREMARK）。"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_form
+msgid "Settlement"
+msgstr "结算"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__settle_org_id
+msgid "Settlement Organization"
+msgstr "结算组织"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__currency_id
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__currency_id
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable_plan__currency_id
+msgid "Settlement currency of the document (FCURRENCYID)."
+msgstr "单据的结算币别（FCURRENCYID）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__settlement_type_id
+msgid "Settlement method of the finance block (FSettleTypeID). Empty uses the settlement method of the supplier."
+msgstr "财务块的结算方式（FSettleTypeID）。留空时使用供应商的结算方式。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__settle_org_id
+msgid "Settlement organization sent to Kingdee (FSETTLEORGID), the company organization of the account."
+msgstr "发送到金蝶的结算组织（FSETTLEORGID），即账套的公司组织。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__company_currency_id
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__company_currency_id
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_plan__company_currency_id
+msgid "Standard Currency"
+msgstr "本位币"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__supplier_code
+msgid "Supplier Code"
+msgstr "供应商编码"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__partner_id
+msgid "Supplier of the expense (FSUPPLIERID)."
+msgstr "费用的供应商（FSUPPLIERID）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__amount_tax
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__amount_tax
+msgid "Tax Amount"
+msgstr "税额"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__amount_tax_base
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__amount_tax_base
+msgid "Tax Amount (Standard)"
+msgstr "税额（本位币）"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__price_unit
+msgid "Tax excluded unit price (FPrice)."
+msgstr "不含税单价（FPrice）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__tax_price
+msgid "Tax included unit price (FTaxPrice)."
+msgstr "含税单价（FTaxPrice）。"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_form
+msgid "Total"
+msgstr "合计"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__amount_total
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__amount_total
+msgid "Total Amount"
+msgstr "价税合计"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__amount_total_base
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__amount_total_base
+msgid "Total Amount (Standard)"
+msgstr "价税合计（本位币）"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__price_unit
+msgid "Unit Price"
+msgstr "单价"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__product_uom_id
+msgid "Unit of Measure"
+msgstr "计量单位"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__amount_untaxed
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__amount_untaxed
+msgid "Untaxed Amount"
+msgstr "不含税金额"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__amount_untaxed_base
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__amount_untaxed_base
+msgid "Untaxed Amount (Standard)"
+msgstr "不含税金额（本位币）"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/expense_payable.py:0
+msgid "business date"
+msgstr "业务日期"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/expense_payable.py:0
+msgid "due date calculation date"
+msgstr "到期日计算日期"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/expense_payable.py:0
+msgid "exchange rate"
+msgstr "汇率"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__is_price_excluded_tax
+msgid "价外税 (FISPRICEEXCLUDETAX): the price is booked outside the tax."
+msgstr "价外税（FISPRICEEXCLUDETAX）：价款不含税。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__bill_type
+msgid "单据类型 of the document: Expense Payable (YFD02_SYS)."
+msgstr "单据类型：费用应付单（YFD02_SYS）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__invoice_number
+msgid "发票号码 of the document (F_QNBG_Text)."
+msgstr "单据的发票号码（F_QNBG_Text）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__invoice_status
+msgid "发票状态 of the document (F_QNBG_Combo)."
+msgstr "单据的发票状态（F_QNBG_Combo）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__discount_rate
+msgid "折扣额(%) (FEntryDiscountRate)."
+msgstr "折扣率(%)（FEntryDiscountRate）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__is_tax_included
+msgid "按含税单价录入 (FISTAX): the line price entered is the tax included unit price."
+msgstr "按含税单价录入（FISTAX）：明细录入的单价为含税单价。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__generate_plan_by_cost_item
+msgid "按费用项目生成计划 (FIsGeneratePlanByCostItem): split the payment plan by expense item and cost department."
+msgstr "按费用项目生成计划（FIsGeneratePlanByCostItem）：按费用项目与费用承担部门拆分付款计划。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__tax_rate
+msgid "税率(%) (FEntryTaxRate)."
+msgstr "税率(%)（FEntryTaxRate）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__is_tax_in_costs
+msgid "税额计入成本 (FISTAXINCOST): the tax is capitalised in the cost."
+msgstr "税额计入成本（FISTAXINCOST）：税额资本化计入成本。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__accrual_type
+msgid "立账类型: 1 business payable, 2 estimated payable, 3 financial payable (FSetAccountType)."
+msgstr "立账类型：1 业务应付、2 暂估应付、3 财务应付（FSetAccountType）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__quantity
+msgid "计价数量 (FPriceQty)."
+msgstr "计价数量（FPriceQty）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__include_cost
+msgid "计入采购成本 (FINCLUDECOST)."
+msgstr "计入采购成本（FINCLUDECOST）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__cost_item_id
+msgid "费用项目编码 (FCOSTID), from the account's BD_Expense list."
+msgstr "费用项目编码（FCOSTID），来自账套的 BD_Expense 列表。"

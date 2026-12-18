@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Purchase expense payable (费用应付单): a purchase document of its own,
+         under Purchase > Orders, pushed to Kingdee AP_Payable / YFD02_SYS. -->
+    <record id="view_sn_purchase_expense_payable_list" model="ir.ui.view">
+        <field name="name">sn.purchase.expense.payable.list</field>
+        <field name="model">sn.purchase.expense.payable</field>
+        <field name="arch" type="xml">
+            <list string="Expense Payables"
+                  decoration-muted="state == 'cancel'"
+                  decoration-info="state == 'draft'">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="date"/>
+                <field name="due_date"/>
+                <field name="payment_term_id" optional="show"/>
+                <field name="currency_id" groups="base.group_multi_currency"/>
+                <field name="amount_untaxed" optional="hide"/>
+                <field name="amount_tax" optional="hide"/>
+                <field name="amount_total"/>
+                <field name="accrual_type" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'confirmed'"
+                       decoration-muted="state == 'cancel'"/>
+                <field name="kingdee_sync_state" widget="badge"
+                       decoration-success="kingdee_sync_state == 'audited'"
+                       decoration-warning="kingdee_sync_state in ('saved', 'submitted', 'modified')"
+                       decoration-muted="kingdee_sync_state == 'cancelled'"
+                       decoration-danger="kingdee_sync_state == 'error'"
+                       optional="show"/>
+                <field name="kingdee_number" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_sn_purchase_expense_payable_form" model="ir.ui.view">
+        <field name="name">sn.purchase.expense.payable.form</field>
+        <field name="model">sn.purchase.expense.payable</field>
+        <field name="arch" type="xml">
+            <form string="Expense Payable">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_kingdee_push" type="object"
+                            string="Push to Kingdee" class="btn-primary"
+                            invisible="state != 'confirmed'"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            class="btn-secondary" invisible="state == 'cancel'"/>
+                    <button name="action_draft" type="object"
+                            string="Reset to Draft" class="btn-secondary"
+                            invisible="state != 'cancel'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,confirmed,cancel"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Cancelled"
+                            bg_color="text-bg-danger" invisible="state != 'cancel'"/>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="state != 'draft'"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Document">
+                            <field name="bill_type" readonly="1"/>
+                            <field name="partner_id" readonly="state != 'draft'"
+                                   domain="[('supplier_rank', '&gt;', 0)]"/>
+                            <field name="supplier_code" readonly="1"/>
+                            <field name="currency_id" readonly="state != 'draft'"/>
+                            <field name="amount_total" readonly="1"/>
+                            <field name="payment_term_id" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Dates and Organizations">
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="due_date" readonly="state != 'draft'"/>
+                            <field name="accrual_type" readonly="state != 'draft'"/>
+                            <field name="purchase_department_id" readonly="state != 'draft'"/>
+                            <field name="purchaser_id" readonly="state != 'draft'"/>
+                            <field name="purchase_org_id" readonly="1"/>
+                            <field name="pay_org_id" readonly="1"/>
+                            <field name="settle_org_id" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company"
+                                   readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Entry Options">
+                            <field name="is_tax_included" readonly="state != 'draft'"/>
+                            <field name="is_price_excluded_tax" readonly="state != 'draft'"/>
+                            <field name="is_tax_in_costs" readonly="state != 'draft'"/>
+                            <field name="generate_plan_by_cost_item" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Invoice and Remark">
+                            <field name="invoice_status" readonly="state != 'draft'"/>
+                            <field name="invoice_number" readonly="state != 'draft'"/>
+                            <field name="remark" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Lines" name="lines">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="cost_item_code" optional="show"/>
+                                    <field name="cost_item_id" required="1"/>
+                                    <field name="product_id" optional="show"
+                                           domain="[('purchase_ok', '=', True)]"/>
+                                    <field name="product_uom_id" optional="show"
+                                           groups="uom.group_uom"/>
+                                    <field name="quantity"/>
+                                    <field name="price_unit"
+                                           readonly="parent.is_tax_included"/>
+                                    <field name="tax_price"
+                                           readonly="not parent.is_tax_included"/>
+                                    <field name="tax_rate"/>
+                                    <field name="discount_rate" optional="hide"/>
+                                    <field name="discount_amount" optional="hide"/>
+                                    <field name="amount_untaxed" optional="hide"/>
+                                    <field name="amount_tax" optional="hide"/>
+                                    <field name="amount_total" optional="show"/>
+                                    <field name="cost_department_id"/>
+                                    <field name="include_cost" optional="hide"/>
+                                    <field name="comment"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Finance Information" name="finance">
+                            <group>
+                                <group string="Settlement">
+                                    <field name="settlement_type_id"
+                                           readonly="state != 'draft'"/>
+                                    <field name="company_currency_id" readonly="1"/>
+                                    <field name="exchange_type"
+                                           readonly="state != 'draft'"/>
+                                    <field name="exchange_rate"
+                                           readonly="state != 'draft'"/>
+                                    <field name="due_calc_date"
+                                           readonly="state != 'draft'"/>
+                                </group>
+                                <group string="Amounts">
+                                    <field name="amount_untaxed" readonly="1"/>
+                                    <field name="amount_tax" readonly="1"/>
+                                    <field name="amount_total" readonly="1"/>
+                                    <field name="amount_untaxed_base" readonly="1"/>
+                                    <field name="amount_tax_base" readonly="1"/>
+                                    <field name="amount_total_base" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Payment Plan" name="payment_plan">
+                            <field name="payment_plan_ids" readonly="1">
+                                <list>
+                                    <field name="due_date"/>
+                                    <field name="rate"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="base_amount" sum="Total"/>
+                                    <field name="cost_item_id" optional="show"/>
+                                    <field name="cost_department_id" optional="show"/>
+                                    <field name="remark" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Kingdee" name="kingdee">
+                            <group>
+                                <group string="Synchronization">
+                                    <field name="kingdee_sync_state" widget="badge"
+                                           decoration-success="kingdee_sync_state == 'audited'"
+                                           decoration-warning="kingdee_sync_state in ('saved', 'submitted', 'modified')"
+                                           decoration-muted="kingdee_sync_state == 'cancelled'"
+                                           decoration-danger="kingdee_sync_state == 'error'"/>
+                                    <field name="kingdee_number" readonly="1"/>
+                                    <field name="kingdee_master_id" readonly="1"/>
+                                    <field name="kingdee_pushed_at" readonly="1"/>
+                                    <field name="kingdee_verified_at" readonly="1"/>
+                                    <field name="kingdee_skip_push" readonly="1"/>
+                                </group>
+                                <group string="Diagnostics">
+                                    <field name="kingdee_push_attempts" readonly="1"/>
+                                    <field name="kingdee_next_retry_at" readonly="1"
+                                           invisible="not kingdee_next_retry_at"/>
+                                    <field name="kingdee_pushed_qty" readonly="1"/>
+                                    <field name="kingdee_pushed_amount" readonly="1"/>
+                                </group>
+                            </group>
+                            <field name="kingdee_sync_message" readonly="1"/>
+                            <div class="mt-2">
+                                <button name="action_kingdee_check" type="object"
+                                        string="Check Readiness" class="btn-secondary"/>
+                            </div>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_sn_purchase_expense_payable_search" model="ir.ui.view">
+        <field name="name">sn.purchase.expense.payable.search</field>
+        <field name="model">sn.purchase.expense.payable</field>
+        <field name="arch" type="xml">
+            <search string="Expense Payables">
+                <field name="name" string="Bill"
+                       filter_domain="['|', '|', ('name', 'ilike', self), ('kingdee_number', 'ilike', self), ('partner_id', 'child_of', self)]"/>
+                <field name="partner_id" operator="child_of"/>
+                <field name="date"/>
+                <field name="due_date"/>
+                <field name="payment_term_id"/>
+                <field name="kingdee_number"/>
+                <field name="state"/>
+                <field name="kingdee_sync_state"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="cancel" string="Cancelled" domain="[('state', '=', 'cancel')]"/>
+                <separator/>
+                <filter name="kingdee_pending" string="Kingdee Pending"
+                        domain="[('kingdee_sync_state', 'in', ('not_synced', 'error', 'modified'))]"/>
+                <filter name="kingdee_failed" string="Kingdee Failed"
+                        domain="[('kingdee_sync_state', '=', 'error')]"/>
+                <filter name="kingdee_audited" string="In Kingdee"
+                        domain="[('kingdee_sync_state', '=', 'audited')]"/>
+                <separator/>
+                <filter name="filter_company" string="My Company"
+                        domain="[('company_id', '=', current_company_id)]"
+                        groups="base.group_multi_company"/>
+                <group>
+                    <filter name="group_partner" string="Vendor"
+                            context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_state" string="Status"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="group_payment_term" string="Payment Terms"
+                            context="{'group_by': 'payment_term_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_sn_purchase_expense_payable" model="ir.actions.act_window">
+        <field name="name">Expense Payables</field>
+        <field name="res_model">sn.purchase.expense.payable</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_sn_purchase_expense_payable_search"/>
+        <field name="context">{'display_account_trust': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a purchase expense payable
+            </p>
+            <p>
+                Record an expense payable (费用应付单) of a supplier: expense items, cost departments and amounts; confirming it saves and audits it in Kingdee as an AP_Payable bill of type YFD02_SYS.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_sn_purchase_expense_payable"
+              name="Expense Payables"
+              parent="purchase.menu_procurement_management"
+              action="action_sn_purchase_expense_payable"
+              sequence="7"
+              groups="purchase.group_purchase_user,purchase.group_purchase_manager"/>
+</odoo>

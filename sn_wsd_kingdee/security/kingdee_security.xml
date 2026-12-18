@@ -6,5 +6,20 @@
             <field name="model_id" ref="model_sn_wsd_kingdee_sync_log"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
         </record>
+        <record id="rule_sn_purchase_expense_payable_company" model="ir.rule">
+            <field name="name">Purchase Expense Payable: multi-company</field>
+            <field name="model_id" ref="model_sn_purchase_expense_payable"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_sn_purchase_expense_payable_line_company" model="ir.rule">
+            <field name="name">Purchase Expense Payable Line: multi-company</field>
+            <field name="model_id" ref="model_sn_purchase_expense_payable_line"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_sn_purchase_expense_payable_plan_company" model="ir.rule">
+            <field name="name">Purchase Expense Payable Payment Plan: multi-company</field>
+            <field name="model_id" ref="model_sn_purchase_expense_payable_plan"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
     </data>
 </odoo>

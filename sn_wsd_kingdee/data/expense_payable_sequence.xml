@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Number of the purchase expense payable bills created in Odoo. The account
+         numbers its own bills in the AP series, so this document keeps its own
+         ODFY prefix and the two series never collide. noupdate: numbering is
+         configuration. -->
+    <data noupdate="1">
+        <record id="seq_sn_purchase_expense_payable" model="ir.sequence">
+            <field name="name">Purchase Expense Payable</field>
+            <field name="code">sn.purchase.expense.payable</field>
+            <field name="prefix">ODFY</field>
+            <field name="padding">6</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

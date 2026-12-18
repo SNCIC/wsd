@@ -198,14 +198,13 @@
             <field name="note_field">FDescription</field>
         </record>
 
-        <!-- Expense payable: a vendor bill (account.move) booked as AP_Payable
-             with bill type YFD02_SYS (费用应付单) and business type FY. The bill
-             carries no purchase order or receipt line; historical and standard
-             bills stay Do Not Push. -->
+        <!-- Expense payable: a purchase expense payable (sn.purchase.expense.payable)
+             booked as AP_Payable with bill type YFD02_SYS (费用应付单) and
+             business type FY. -->
         <record id="bill_map_expense_payable" model="sn.wsd.kingdee.bill.map">
             <field name="sequence">150</field>
             <field name="name">Expense Payable</field>
-            <field name="model_name">account.move</field>
+            <field name="model_name">sn.purchase.expense.payable</field>
             <field name="kind">expense_payable</field>
             <field name="form_id">AP_Payable</field>
             <field name="bill_type_number">YFD02_SYS</field>
