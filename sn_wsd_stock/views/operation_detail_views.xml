@@ -48,6 +48,7 @@
                 <field name="sn_issue_type_id" string="Issue Type"/>
                 <field name="sn_receive_type_id" string="Receipt Type"/>
                 <field name="sn_production_id" string="Manufacturing Order"/>
+                <field name="sn_workshop_id" string="Workshop"/>
                 <field name="product_id"/>
                 <separator/>
                 <filter name="filter_in_progress" string="In Progress"
@@ -64,6 +65,8 @@
                             context="{'group_by': 'sn_warehouse_id'}"/>
                     <filter name="group_production" string="Manufacturing Order"
                             context="{'group_by': 'sn_production_id'}"/>
+                    <filter name="group_workshop" string="Workshop"
+                            context="{'group_by': 'sn_workshop_id'}"/>
                     <filter name="group_product" string="Material"
                             context="{'group_by': 'product_id'}"/>
                     <filter name="group_date" string="Scheduled Date"
@@ -262,6 +265,8 @@
                        optional="hide"/>
                 <field name="sn_warehouse_id" string="Warehouse" optional="hide"/>
                 <field name="sn_production_id" string="Manufacturing Order"
+                       optional="show"/>
+                <field name="sn_workshop_id" string="Workshop"
                        optional="show"/>
                 <field name="sn_picking_date" options="{'show_time': False}"/>
                 <field name="sn_validation_date" options="{'show_time': False}"/>
@@ -550,7 +555,7 @@
         <field name="search_view_id" ref="view_sn_wsd_operation_detail_search"/>
         <field name="domain">[('sn_operation_kind', '=', 'mes_fg_receipt')]</field>
         <field name="context">{'create': False, 'sn_merged_cells_key': 'picking_id',
-            'sn_merged_cells_fields': ['reference', 'picking_type_id', 'sn_warehouse_id', 'sn_production_id', 'sn_picking_date', 'sn_validation_date', 'sn_picking_partner_id', 'sn_picking_origin', 'sn_picking_state', 'sn_picking_user_id']}</field>
+            'sn_merged_cells_fields': ['reference', 'picking_type_id', 'sn_warehouse_id', 'sn_production_id', 'sn_workshop_id', 'sn_picking_date', 'sn_validation_date', 'sn_picking_partner_id', 'sn_picking_origin', 'sn_picking_state', 'sn_picking_user_id']}</field>
     </record>
 
     <menuitem id="menu_sn_wsd_consignment_in_detail"

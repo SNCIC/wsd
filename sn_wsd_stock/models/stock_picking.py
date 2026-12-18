@@ -24,6 +24,119 @@ class StockPicking(models.Model):
 
     _inherit = 'stock.picking'
 
+    sn_workshop_id = fields.Many2one(
+        'sn.mrp.workshop',
+        string='Workshop',
+        compute='_compute_sn_workshop_id',
+        store=True,
+        index=True,
+        check_company=True,
+    )
+
+    @api.depends(
+        'origin',
+        'company_id',
+        'move_ids.production_id.bom_id.x_workshop_id',
+        'move_ids.raw_material_production_id.bom_id.x_workshop_id',
+        'move_ids.created_production_id.bom_id.x_workshop_id',
+        'move_ids.move_orig_ids.production_id.bom_id.x_workshop_id',
+        'move_ids.move_orig_ids.raw_material_production_id.bom_id.x_workshop_id',
+        'move_ids.move_orig_ids.created_production_id.bom_id.x_workshop_id',
+    )
+    def _compute_sn_workshop_id(self):
+        """Workshop of the manufacturing orders behind the transfers.
+
+        A finished goods receipt is linked to its order by the finished move
+        its push move comes from (``move_orig_ids``) and, for the merged
+        receipts and the historical documents, by the order names listed in
+        the origin. The workshop is the one of the order's bill of materials,
+        with the workshop name of the product as fallback for an order without
+        a bill.
+        """
+        productions = self._sn_linked_productions()
+        empty = self.env['mrp.production']
+        for picking in self:
+            workshops = self._sn_workshop_for_productions(
+                productions.get(picking.id, empty), picking.company_id)
+            picking.sn_workshop_id = workshops.sorted('id')[:1]
+
+    def _sn_linked_productions(self):
+        """Map picking id to the manufacturing orders linked to its moves."""
+        empty = self.env['mrp.production']
+        result = {picking.id: empty for picking in self}
+        if not self:
+            return result
+        production_ids = {}
+        moves = self.env['stock.move'].sudo().search([
+            ('picking_id', 'in', self.ids),
+        ])
+        production_fields = (
+            'production_id',
+            'raw_material_production_id',
+            'created_production_id',
+        )
+        origin_names = {}
+        names = set()
+        for picking in self:
+            picking_names = [
+                name.strip()
+                for name in (picking.origin or '').replace(';', ',').split(',')
+                if name.strip()
+            ]
+            origin_names[picking.id] = picking_names
+            names.update(picking_names)
+        orders_by_name = {}
+        if names:
+            orders = empty.sudo().search([('name', 'in', sorted(names))])
+            orders_by_name = {order.name: order.id for order in orders}
+        for move in moves:
+            picking_ids = production_ids.setdefault(move.picking_id.id, set())
+            for source in (move, move.move_orig_ids):
+                for field_name in production_fields:
+                    picking_ids.update(source.mapped(field_name).ids)
+        for picking in self:
+            production_ids.setdefault(picking.id, set()).update(
+                order_id
+                for order_id in (
+                    orders_by_name.get(name)
+                    for name in origin_names[picking.id])
+                if order_id)
+        for picking in self:
+            ids = production_ids.get(picking.id)
+            if ids:
+                result[picking.id] = empty.sudo().browse(sorted(ids))
+        return result
+
+    def _sn_workshop_for_productions(self, productions, company):
+        """Workshops of the orders, from their bill of materials first."""
+        if not productions:
+            return self.env['sn.mrp.workshop']
+        workshops = productions.sudo().bom_id.x_workshop_id
+        workshops = workshops.filtered(
+            lambda workshop: workshop and (
+                not company
+                or not workshop.company_id
+                or workshop.company_id == company))
+        if workshops:
+            return workshops
+        templates = productions.sudo().product_id.product_tmpl_id
+        if 'kingdee_workshop_name' not in templates._fields:
+            return workshops
+        names = {
+            name.strip()
+            for name in templates.mapped('kingdee_workshop_name')
+            if name and name.strip()
+        }
+        if not names:
+            return workshops
+        domain = [('name', 'in', sorted(names))]
+        if company:
+            domain += [
+                '|', ('company_id', '=', company.id),
+                ('company_id', '=', False),
+            ]
+        return self.env['sn.mrp.workshop'].sudo().search(domain)
+
     def _get_unstored_return_picking_type(self):
         """Return operation used to send received goods back to the vendor.
 

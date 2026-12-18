@@ -210,6 +210,12 @@ class StockMove(models.Model):
         store=True,
         index=True,
     )
+    sn_workshop_id = fields.Many2one(
+        'sn.mrp.workshop',
+        string='Workshop',
+        related='picking_id.sn_workshop_id',
+        readonly=True,
+    )
     sn_inventory_session = fields.Char(
         string='Inventory Session',
         compute='_compute_sn_inventory_session',
