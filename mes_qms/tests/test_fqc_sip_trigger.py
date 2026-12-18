@@ -1,17 +1,19 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import Command
-from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
 
 @tagged('post_install', '-at_install')
-class TestFqcDocumentTrigger(TransactionCase):
-    """FQC inspections triggered automatically by MES route nodes."""
+class TestFqcSipTrigger(TransactionCase):
+    """FQC inspections created automatically from the FQC SIP (qms.spec
+    auto_trigger): the quality document owns the trigger, not the route
+    node (the former node-level trigger_fqc flag is gone)."""
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env['qms.spec'].search([]).write({'active': False})
         cls.company = cls.env.company
 
         cls.fg_product = cls.env['product.product'].create({
@@ -40,11 +42,11 @@ class TestFqcDocumentTrigger(TransactionCase):
             domain.append(('state', '!=', 'cancelled'))
         return self.env['qms.inspection'].search(domain)
 
-    def _make_trigger_route(self, trigger=True):
-        """Active route whose start node enables (or not) the FQC trigger."""
+    def _make_trigger_route(self):
+        """Active route with one start node carrying no quality flags."""
         route = self.env['mes.route'].create({
-            'name': 'FQC Node Trigger Route',
-            'code': 'RT-FQC-NODE-01',
+            'name': 'FQC SIP Trigger Route',
+            'code': 'RT-FQC-SIP-01',
             'version': '1.0',
             'default_track_mode': 'sn_pass',
         })
@@ -54,7 +56,6 @@ class TestFqcDocumentTrigger(TransactionCase):
             'code': 'ASM2',
             'name': 'Final Assembly 2',
             'node_type': 'start',
-            'trigger_fqc': trigger,
             'workcenter_ids': [Command.set([self.wc_pack.id])],
         })
         route.action_activate()
@@ -66,14 +67,24 @@ class TestFqcDocumentTrigger(TransactionCase):
         mo.action_confirm()
         return mo, node
 
+    def _make_fqc_spec(self, auto=True):
+        return self.env['qms.spec'].create({
+            'name': 'FQC SIP %s' % ('Auto' if auto else 'Manual'),
+            'code': 'SIP-FQC-%s' % ('TRIG-ON' if auto else 'TRIG-OFF'),
+            'stage': 'fqc',
+            'product_id': self.fg_product.id,
+            'auto_trigger': auto,
+        })
+
     # ------------------------------------------------------------------
-    # Route node "Trigger FQC" automatic trigger
+    # SIP "Auto Create Inspection" automatic trigger
     # ------------------------------------------------------------------
-    def test_10_node_trigger_creates_fqc_on_good_output(self):
-        """A node with trigger_fqc auto-creates one FQC per MO+node (AQL on MO
-        planned qty) on the first good output, without duplicates."""
-        mo, node = self._make_trigger_route(trigger=True)
-        units = mo.action_generate_mes_units(unit_type='fg', prefix='FG-NODE', qty=2)
+    def test_10_sip_trigger_creates_fqc_on_good_output(self):
+        """An FQC SIP with auto_trigger auto-creates one FQC per MO+node (AQL
+        on MO planned qty) on the first good output, without duplicates."""
+        spec = self._make_fqc_spec(auto=True)
+        mo, node = self._make_trigger_route()
+        units = mo.action_generate_mes_units(unit_type='fg', prefix='FG-SIP', qty=2)
 
         units[0].action_pass(node, self.wc_pack, result='pass')
         fqcs = self._node_fqcs(mo, node)
@@ -82,6 +93,7 @@ class TestFqcDocumentTrigger(TransactionCase):
         self.assertEqual(fqc.state, 'draft')
         self.assertEqual(fqc.product_id, self.fg_product)
         self.assertEqual(fqc.workcenter_id, self.wc_pack)
+        self.assertEqual(fqc.spec_id, spec)
         self.assertEqual(fqc.total_qty, 10)  # AQL based on MO planned qty
 
         # A second good output at the same node does not duplicate the FQC
@@ -92,16 +104,26 @@ class TestFqcDocumentTrigger(TransactionCase):
         # (Odoo 19: qms.inspection cancelled state is 'cancelled')
         fqc.action_cancel()
         self.assertEqual(fqc.state, 'cancelled')
-        more = mo.action_generate_mes_units(unit_type='fg', prefix='FG-NODE2', qty=1)
+        more = mo.action_generate_mes_units(unit_type='fg', prefix='FG-SIP2', qty=1)
         more[0].action_pass(node, self.wc_pack, result='pass')
         active = self._node_fqcs(mo, node, include_cancelled=False)
         self.assertEqual(len(active), 1)
         self.assertEqual(active.state, 'draft')
 
-    def test_11_node_without_trigger_creates_no_fqc(self):
-        """Nodes without trigger_fqc never auto-create FQC inspections."""
-        mo, node = self._make_trigger_route(trigger=False)
-        self.assertFalse(node.trigger_fqc)
+    def test_11_sip_without_trigger_creates_no_fqc(self):
+        """An FQC SIP without the auto flag (or no SIP at all) never
+        auto-creates FQC inspections."""
+        mo, node = self._make_trigger_route()
         units = mo.action_generate_mes_units(unit_type='fg', prefix='FG-NOTRIG', qty=1)
         units[0].action_pass(node, self.wc_pack, result='pass')
         self.assertFalse(self._node_fqcs(mo, node))
+
+        self._make_fqc_spec(auto=False)
+        more = mo.action_generate_mes_units(unit_type='fg', prefix='FG-NOTRIG2', qty=1)
+        more[0].action_pass(node, self.wc_pack, result='pass')
+        self.assertFalse(self._node_fqcs(mo, node))
+
+    def test_12_route_node_flag_removed(self):
+        """The trigger moved off the process route: mes.route.node carries no
+        quality trigger flag anymore."""
+        self.assertNotIn('trigger_fqc', self.env['mes.route.node']._fields)

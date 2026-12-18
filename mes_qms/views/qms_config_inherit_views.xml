@@ -20,6 +20,22 @@
         </field>
     </record>
 
+    <record id="mrp_workcenter_view_form_qms_fai" model="ir.ui.view">
+        <field name="name">mrp.workcenter.form.inherit.mes.qms.fai</field>
+        <field name="model">mrp.workcenter</field>
+        <field name="inherit_id" ref="mes_core.mrp_workcenter_view"/>
+        <field name="arch" type="xml">
+            <sheet position="before">
+                <header>
+                    <field name="fai_status" invisible="1"/>
+                    <button name="action_trigger_fai" type="object" string="Trigger FAI"
+                            confirm="Reset the first-article window and create a new FAI inspection?"
+                            invisible="fai_status == 'pending'"/>
+                </header>
+            </sheet>
+        </field>
+    </record>
+
     <record id="mes_repair_order_view_form_qms" model="ir.ui.view">
         <field name="name">mes.repair.order.form.inherit.mes.qms</field>
         <field name="model">mes.repair.order</field>
@@ -58,17 +74,6 @@
                 <field name="qms_iqc_state" invisible="picking_type_code != 'incoming'"/>
                 <field name="qms_oqc_state" invisible="picking_type_code != 'outgoing'"/>
             </field>
-        </field>
-    </record>
-
-    <record id="mes_route_view_form_qms" model="ir.ui.view">
-        <field name="name">mes.route.form.inherit.mes.qms</field>
-        <field name="model">mes.route</field>
-        <field name="inherit_id" ref="mes_core.mes_route_view_form"/>
-        <field name="arch" type="xml">
-            <xpath expr="//field[@name='node_ids']/list/field[@name='max_rework_count']" position="after">
-                <field name="trigger_fqc" readonly="is_locked" optional="show"/>
-            </xpath>
         </field>
     </record>
 </odoo>

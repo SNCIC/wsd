@@ -130,15 +130,28 @@ class QmsSpec(models.Model):
         string='Product Category',
         index='btree_not_null',
     )
-    node_id = fields.Many2one(
-        'mes.route.node',
-        string='Process Node',
+    operation_template_id = fields.Many2one(
+        'mes.operation.template',
+        string='Operation Template',
         index='btree_not_null',
+        help='Match any route node instantiated from this standard operation. '
+             'The same operation appears under many node ids (one per route '
+             'version), so the template is the only stable binding.',
     )
     aql_plan_id = fields.Many2one(
         'qms.aql.plan',
         string='AQL Sampling Plan',
         check_company=True,
+    )
+    auto_trigger = fields.Boolean(
+        string='Auto Create Inspection',
+        default=False,
+        tracking=True,
+        help='Shop-floor auto gate, FAI and FQC stages only: '
+             'FAI - the first-article inspection is created automatically when the first unit '
+             'of a product this station has not first-articled yet passes; '
+             'FQC - the FQC inspection is created automatically on the first good output '
+             'of each MO at this operation. Other stages ignore this flag.',
     )
     item_ids = fields.One2many('qms.spec.item', 'spec_id', string='Check Items', copy=True)
     active = fields.Boolean(default=True)
@@ -153,7 +166,8 @@ class QmsSpec(models.Model):
     def _match_spec(self, stage, product=None, partner=None, node=None, company=None):
         """Match SIP by strict priority: Customer/Partner > Product > Category > Generic Default.
 
-        Within the same scope tier, an exact process node match takes precedence over a generic node.
+        Within the same scope tier, an operation template binding takes precedence
+        over a generic (unbound) specification.
         """
         company = company or self.env.company
         domain = [
@@ -168,7 +182,6 @@ class QmsSpec(models.Model):
         product_id = product.id if product else False
         categ_id = product.categ_id.id if product and product.categ_id else False
         partner_id = partner.id if partner else False
-        node_id = node.id if node else False
 
         best_spec = self.browse()
         best_score = -1
@@ -180,10 +193,14 @@ class QmsSpec(models.Model):
                 continue
             if spec.categ_id and spec.categ_id.id != categ_id:
                 continue
-            if spec.node_id and spec.node_id.id != node_id:
+            # Operation constraint: a template binding matches every node the
+            # routes instantiated from the same standard operation.
+            node_template_id = (node.template_id.id if node and node.template_id else False)
+            if spec.operation_template_id and spec.operation_template_id.id != node_template_id:
                 continue
 
-            # Weighted priority: partner (1000) > product (100) > category (10) > node (1)
+            # Weighted priority: partner (1000) > product (100) > category (10)
+            # > operation template (2)
             score = 0
             if spec.partner_id:
                 score += 1000
@@ -191,12 +208,24 @@ class QmsSpec(models.Model):
                 score += 100
             if spec.categ_id:
                 score += 10
-            if spec.node_id:
-                score += 1
+            if spec.operation_template_id:
+                score += 2
             if score > best_score:
                 best_score = score
                 best_spec = spec
         return best_spec
+
+    @api.model
+    def _has_auto_trigger(self, stage, company=None):
+        """Cheap pre-check for station-pass hooks: skip spec matching entirely
+        when no active SIP of this stage is configured for auto creation."""
+        company = company or self.env.company
+        return bool(self.search_count([
+            ('stage', '=', stage),
+            ('auto_trigger', '=', True),
+            ('active', '=', True),
+            ('company_id', 'in', [company.id, False]),
+        ]))
 
 
 class QmsSpecItem(models.Model):

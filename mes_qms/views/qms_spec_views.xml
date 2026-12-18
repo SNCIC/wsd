@@ -55,7 +55,7 @@
         <field name="name">qms.spec.list</field>
         <field name="model">qms.spec</field>
         <field name="arch" type="xml">
-            <list string="Inspection Specifications (SIP)">
+                <list string="Inspection Specifications (SIP)">
                 <field name="code"/>
                 <field name="name"/>
                 <field name="stage"/>
@@ -63,8 +63,9 @@
                 <field name="product_id" optional="show"/>
                 <field name="material_specification" optional="show"/>
                 <field name="categ_id" optional="show"/>
-                <field name="node_id" optional="show"/>
+                <field name="operation_template_id" optional="show"/>
                 <field name="aql_plan_id"/>
+                <field name="auto_trigger" optional="hide"/>
                 <field name="active"/>
             </list>
         </field>
@@ -81,6 +82,7 @@
                             <field name="code"/>
                             <field name="name"/>
                             <field name="stage"/>
+                            <field name="auto_trigger" invisible="stage not in ('fai', 'fqc')"/>
                             <field name="aql_plan_id"/>
                             <field name="active"/>
                         </group>
@@ -89,7 +91,7 @@
                             <field name="product_id"/>
                             <field name="material_specification" readonly="1"/>
                             <field name="categ_id"/>
-                            <field name="node_id"/>
+                            <field name="operation_template_id"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                     </group>
