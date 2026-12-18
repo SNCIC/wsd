@@ -6698,6 +6698,7 @@ msgstr "物料"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_toll.view_sn_toll_order_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_toll.view_sn_toll_order_search
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__material_code_id
+#: model:ir.model.fields,field_description:sn_wsd_material.field_stock_move__material_code_id
 #: model:ir.model.fields,field_description:sn_wsd_material.field_stock_move_line__material_code_id
 #: model:ir.model.fields,field_description:sn_wsd_material.field_stock_quant__material_code_id
 #: model:ir.model.fields,field_description:sn_wsd_material.field_stock_scrap__material_code_id
