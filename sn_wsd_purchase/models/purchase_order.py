@@ -718,6 +718,38 @@ class PurchaseOrderLine(models.Model):
         return self._sn_location_in(
             move.location_dest_id, warehouse.wh_qc_stock_loc_id)
 
+    def _sn_is_qc_return(self, move, warehouse):
+        """Returned move reducing the quantity that completed quality control.
+
+        The returned goods leave the quality control location, either straight
+        to the vendor or back to the input location, or leave the stock
+        location straight to the vendor once they were stored. A storage return
+        back to quality control only moves the goods between the two internal
+        locations: the later return out of quality control is the one that
+        reduces the quality control quantity.
+        """
+        if move.state != 'done' or move.quantity <= 0.0:
+            return False
+        if not (move.origin_returned_move_id or move._is_purchase_return()):
+            return False
+        qc_type = warehouse.qc_type_id
+        if not qc_type or not qc_type.active:
+            return False
+        qc_location = warehouse.wh_qc_stock_loc_id
+        if not qc_location:
+            return False
+        if self._sn_location_in(move.location_id, qc_location):
+            return not self._sn_location_in(
+                move.location_dest_id, qc_location)
+        stock_location = warehouse.lot_stock_id
+        if self._sn_location_in(move.location_id, stock_location):
+            return bool(
+                move._is_purchase_return()
+                and not self._sn_location_in(
+                    move.location_dest_id, stock_location)
+            )
+        return False
+
     def _sn_is_final_storage_in(self, move, warehouse):
         """Move bringing the goods into the final stock location."""
         if move.state != 'done' or move.quantity <= 0.0:
@@ -779,7 +811,9 @@ class PurchaseOrderLine(models.Model):
                 rounding_method='HALF-UP')
             if line._sn_is_qc_in(move, warehouse):
                 totals[line.id]['qc'] += quantity
-            elif line._sn_is_final_storage_in(move, warehouse):
+            elif line._sn_is_qc_return(move, warehouse):
+                totals[line.id]['qc'] -= quantity
+            if line._sn_is_final_storage_in(move, warehouse):
                 totals[line.id]['storage'] += quantity
             elif line._sn_is_stock_return(move, warehouse):
                 totals[line.id]['storage'] -= quantity
