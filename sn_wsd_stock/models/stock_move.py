@@ -473,6 +473,24 @@ class StockMove(models.Model):
                 return kind
         return False
 
+    def _sn_is_returnable_other_operation_move(self):
+        """Whether the move ends on an other operation virtual location.
+
+        The other deliveries leave the stock for the virtual location of their
+        type, whose ``inventory`` usage makes the stock return wizard skip
+        them along with the inventory adjustments and the scraps. Those moves
+        stay returnable: their destination is one of the virtual locations of
+        the other operation types and they are neither inventory adjustments
+        nor scraps.
+        """
+        self.ensure_one()
+        return (
+            not self.is_inventory
+            and not self.scrap_id
+            and self.location_dest_usage == 'inventory'
+            and self.location_dest_id._sn_is_other_operation_location()
+        )
+
     def _get_sn_inventory_kind(self):
         """Inventory loss or gain the official physical inventory booked.
 
@@ -625,7 +643,8 @@ class StockMove(models.Model):
 
     @api.depends(
         'product_id', 'has_tracking', 'move_line_ids', 'state',
-        'picking_id.picking_type_id',
+        'picking_id.picking_type_id', 'picking_id.sn_other_operation',
+        'picking_id.return_id',
     )
     def _compute_show_details_visible(self):
         """Show the detail button of the other operations as soon as confirmed.
@@ -642,7 +661,8 @@ class StockMove(models.Model):
         for move in self:
             picking = move.picking_id
             if (move.product_id and move.state != 'draft' and picking
-                    and picking._sn_get_other_operation_kind()):
+                    and (picking._sn_get_other_operation_kind()
+                         or picking.sn_other_operation)):
                 move.show_details_visible = True
 
     def _action_assign(self, force_qty=False):

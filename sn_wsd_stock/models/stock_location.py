@@ -102,3 +102,10 @@ class StockLocation(models.Model):
             domain + [('name', 'in', list(INVENTORY_ADJUSTMENT_NAMES))],
             limit=1)
         return location or self.search(domain, limit=1)
+
+    def _sn_is_other_operation_location(self):
+        """Whether the location is the virtual location of an other operation."""
+        self.ensure_one()
+        return bool(self.env['sn.wsd.stock.other.operation.type'].sudo()
+                    .with_context(active_test=False)
+                    .search_count([('location_id', '=', self.id)], limit=1))

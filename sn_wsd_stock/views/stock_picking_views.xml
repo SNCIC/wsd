@@ -233,34 +233,35 @@
         <field name="arch" type="xml">
             <xpath expr="//div[hasclass('o_td_label')][label[@for='partner_id']]"
                    position="attributes">
-                <attribute name="invisible">sn_other_operation == 'other_out' or bool(sn_inventory_operation)</attribute>
+                <attribute name="invisible">(sn_other_operation == 'other_out' and not return_id) or bool(sn_inventory_operation)</attribute>
             </xpath>
             <xpath expr="//group/field[@name='partner_id']" position="attributes">
-                <attribute name="invisible">sn_other_operation == 'other_out' or bool(sn_inventory_operation)</attribute>
+                <attribute name="invisible">(sn_other_operation == 'other_out' and not return_id) or bool(sn_inventory_operation)</attribute>
             </xpath>
             <xpath expr="//group/field[@name='partner_id']" position="after">
                 <field name="sn_other_operation" invisible="1"/>
                 <field name="sn_inventory_operation" invisible="1"/>
+                <field name="return_id" invisible="1"/>
                 <field name="sn_issue_type_id"
-                       invisible="sn_other_operation != 'other_out'"
-                       required="sn_other_operation == 'other_out'"/>
+                       invisible="sn_other_operation != 'other_out' or return_id"
+                       required="sn_other_operation == 'other_out' and not return_id"/>
                 <field name="sn_issue_department_id"
-                       invisible="sn_other_operation != 'other_out'"/>
+                       invisible="sn_other_operation != 'other_out' or return_id"/>
                 <field name="sn_issue_employee_id"
-                       invisible="sn_other_operation != 'other_out'"
+                       invisible="sn_other_operation != 'other_out' or return_id"
                        domain="[('department_id', '=', sn_issue_department_id)] if sn_issue_department_id else []"/>
                 <field name="sn_issue_location_id"
-                       invisible="sn_other_operation != 'other_out'"/>
+                       invisible="sn_other_operation != 'other_out' or return_id"/>
                 <field name="sn_receive_type_id"
-                       invisible="sn_other_operation != 'other_in'"
-                       required="sn_other_operation == 'other_in'"/>
+                       invisible="sn_other_operation != 'other_in' or return_id"
+                       required="sn_other_operation == 'other_in' and not return_id"/>
                 <field name="sn_receive_department_id"
-                       invisible="sn_other_operation != 'other_in'"/>
+                       invisible="sn_other_operation != 'other_in' or return_id"/>
                 <field name="sn_receive_employee_id"
-                       invisible="sn_other_operation != 'other_in'"
+                       invisible="sn_other_operation != 'other_in' or return_id"
                        domain="[('department_id', '=', sn_receive_department_id)] if sn_receive_department_id else []"/>
                 <field name="sn_receive_location_id"
-                       invisible="sn_other_operation != 'other_in'"/>
+                       invisible="sn_other_operation != 'other_in' or return_id"/>
             </xpath>
         </field>
     </record>

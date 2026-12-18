@@ -76,9 +76,14 @@ class StockPicking(models.Model):
     )
 
     def _sn_get_other_operation_kind(self):
-        """Return the other operation this transfer belongs to, if any."""
+        """Return the other operation this transfer belongs to, if any.
+
+        A return is not a new other operation: it brings the goods back
+        through the virtual location of the original operation, so the
+        operation type fields and their location rules do not apply.
+        """
         self.ensure_one()
-        if self.sn_reversal_source_id:
+        if self.sn_reversal_source_id or self.return_id:
             return False
         picking_type = self.picking_type_id
         warehouse = picking_type.warehouse_id
