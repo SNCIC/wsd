@@ -198,3 +198,70 @@ class StockMove(models.Model):
         if len(bills) == 1:
             action.update({'view_mode': 'form', 'res_id': bills.id})
         return action
+
+    def _sn_get_origin_purchase_lines(self):
+        """Purchase order lines whose reception chain owns these moves."""
+        lines = self.env['purchase.order.line']
+        pending = set(self.ids)
+        seen = set()
+        while pending:
+            moves = self.env['stock.move'].browse(list(pending))
+            pending.clear()
+            for move in moves:
+                if move.id in seen:
+                    continue
+                seen.add(move.id)
+                lines |= move.purchase_line_id
+                parents = (
+                    move.move_orig_ids | move.origin_returned_move_id)
+                pending.update(set(parents.ids) - seen)
+        return lines
+
+    def _sn_refresh_reception_tracking(self, lines=None):
+        """Recompute the quantities derived from the reception chain."""
+        lines = lines or self._sn_get_origin_purchase_lines()
+        if not lines:
+            return
+        lines.invalidate_recordset(
+            ['qty_received', 'qc_qty', 'stocked_qty'])
+        lines._compute_qty_received()
+        lines._compute_qty_invoiced()
+        lines._compute_reception_step_quantities()
+        orders = lines.order_id
+        orders.invalidate_recordset(['sn_missing_receipt'])
+        orders._compute_sn_missing_receipt()
+        request_lines = lines.sudo().purchase_request_lines
+        if 'purchase_request_allocation_ids' in lines._fields:
+            request_lines |= lines.sudo().mapped(
+                'purchase_request_allocation_ids.purchase_request_line_id')
+        if request_lines:
+            request_lines.invalidate_recordset([
+                'qty_done',
+                'qty_in_progress',
+                'receipt_status',
+                'qc_qty',
+                'stocked_qty',
+                'purchase_state',
+                'qty_to_buy',
+                'pending_qty_to_receive',
+            ])
+            request_lines._compute_qty()
+            request_lines._compute_reception_step_quantities()
+            request_lines._compute_receipt_status()
+            request_lines._compute_purchase_state()
+            request_lines._compute_qty_to_buy()
+            request_lines.mapped('request_id')._auto_set_done()
+
+    def _action_done(self, cancel_backorder=False):
+        lines = self._sn_get_origin_purchase_lines()
+        result = super()._action_done(cancel_backorder=cancel_backorder)
+        if lines:
+            self._sn_refresh_reception_tracking(lines)
+        return result
+
+    def _action_cancel(self):
+        lines = self._sn_get_origin_purchase_lines()
+        result = super()._action_cancel()
+        if lines:
+            self._sn_refresh_reception_tracking(lines)
+        return result

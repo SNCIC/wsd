@@ -176,7 +176,8 @@ class PurchaseRequestLine(models.Model):
         string='Stocked Quantity',
         digits='Product Unit of Measure',
         compute='_compute_reception_step_quantities',
-        help='Quantity that has completed the storage step of the reception.',
+        help='Quantity finally stored in the warehouse stock location through the '
+             'reception, net of the returns leaving that location.',
     )
     # The module reports a fully received line as 'done', a state the purchase
     # order no longer has in Odoo 19 (a completed order is a 'purchase' order
@@ -546,63 +547,56 @@ class PurchaseRequestLine(models.Model):
         'purchase_request_allocation_ids.stock_move_id.picking_type_id',
         'purchase_request_allocation_ids.allocated_product_qty',
         'purchase_request_allocation_ids.open_product_qty',
+        'purchase_request_allocation_ids.purchase_line_id.qty_received',
         'purchase_lines',
-        'purchase_lines.qty_received',
+        'purchase_lines.product_qty',
         'purchase_lines.product_uom_id',
+        'purchase_lines.qty_received',
         'purchase_lines.state',
+        'purchased_qty',
         'product_uom_id',
     )
     def _compute_qty(self):
-        """Received and in-progress quantities, counted once per reception.
+        """Received and in-progress quantities follow the final storage.
 
-        The module adds up the allocated quantity of every allocation of the
-        line. A reception in several steps chains the moves with push rules
-        (vendors -> input -> quality -> stock), and the module copies the
-        allocation of the receipt move onto the move of the next step. Both
-        allocations are then allocated when their move is validated, so the
-        received quantity reports the same goods twice and can exceed the
-        quantity that was ordered.
-
-        Only the allocations of the move that brings the goods in are counted
-        here; the copies made on the moves of the following steps are ignored.
-        A line without such an allocation keeps the module fallback on the
-        received quantity of its purchase lines.
+        A request line shares its purchase order line with other request lines:
+        the quantity finally stored on the purchase line is split according to
+        the ordered quantity of the request line. The quantity still in
+        progress is the ordered quantity not finally stored yet.
         """
+        ordered = self._get_ordered_quantities()
         for line in self:
-            allocations = line.purchase_request_allocation_ids.filtered(
-                line._is_receipt_allocation
-            )
-            if allocations:
-                line.qty_done = sum(allocations.mapped('allocated_product_qty'))
-                line.qty_in_progress = sum(allocations.mapped('open_product_qty'))
-                continue
-            received_qty = sum(
-                purchase_line.product_uom_id._compute_quantity(
-                    purchase_line.qty_received,
-                    line.product_uom_id,
-                    rounding_method='HALF-UP',
-                )
-                for purchase_line in line.purchase_lines
-                if purchase_line.state != 'cancel' and purchase_line.qty_received
-            )
+            received_qty = line._sn_get_final_stored_share(ordered)
             line.qty_done = received_qty
-            line.qty_in_progress = max(line.purchased_qty - received_qty, 0.0)
+            line.qty_in_progress = max(
+                line.purchased_qty - received_qty, 0.0)
 
-    def _is_receipt_allocation(self, allocation):
-        """Whether the allocation belongs to the move that receives the goods.
+    def _sn_get_final_stored_share(self, ordered_quantities=None):
+        """Portion of this request line finally stored in stock.
 
-        An allocation without a stock move is the one of a service line, which
-        is filled from the received quantity of the purchase line. Otherwise
-        the move must bring the goods in: a move of a following reception step
-        is fed by the receipt move, which is what tells the copies apart.
+        The quantity of each purchase line finally stored (in its own UoM) is
+        shared between the request lines it was ordered for in proportion to
+        the ordered quantity of the request line.
         """
         self.ensure_one()
-        move = allocation.stock_move_id
-        if not move:
-            return True
-        if move.move_orig_ids:
-            return False
-        return move.location_id.usage == 'supplier' or move.picking_code == 'incoming'
+        ordered = (
+            ordered_quantities
+            if ordered_quantities is not None
+            else self._get_ordered_quantities()
+        )
+        received = 0.0
+        for purchase_line in self.purchase_lines.filtered(
+                lambda line: line.state != 'cancel'):
+            share = ordered.get((self.id, purchase_line.id), 0.0)
+            if not share or not purchase_line.product_qty \
+                    or not purchase_line.qty_received:
+                continue
+            ratio = purchase_line.qty_received / purchase_line.product_qty
+            ratio = min(max(ratio, 0.0), 1.0)
+            if ratio <= 0.0:
+                continue
+            received += share * ratio
+        return received
 
     @api.depends(
         'purchased_qty',
@@ -624,94 +618,47 @@ class PurchaseRequestLine(models.Model):
             else:
                 line.receipt_status = 'partially_received'
 
-    @api.depends('purchase_lines', 'qty_done', 'product_uom_id')
+    @api.depends(
+        'purchase_request_allocation_ids.requested_product_uom_qty',
+        'purchase_request_allocation_ids.product_uom_id',
+        'purchase_request_allocation_ids.purchase_line_id',
+        'purchase_request_allocation_ids.purchase_line_id.product_qty',
+        'purchase_request_allocation_ids.purchase_line_id.qty_received',
+        'purchase_lines',
+        'purchase_lines.state',
+        'purchase_lines.product_qty',
+        'purchase_lines.product_uom_id',
+        'purchase_lines.qty_received',
+        'qty_done',
+        'purchased_qty',
+        'product_uom_id',
+    )
     def _compute_reception_step_quantities(self):
-        quantities = self._get_reception_step_quantities()
+        ordered = self._get_ordered_quantities()
+        purchase_lines = self.mapped('purchase_lines').filtered(
+            lambda line: line.state != 'cancel')
+        step_quantities = (
+            purchase_lines._sn_get_reception_quantities()
+            if purchase_lines else {}
+        )
         for line in self:
-            line_quantities = quantities.get(line.id, {})
-            line.qc_qty = line_quantities.get('qc', 0.0)
-            line.stocked_qty = line_quantities.get('storage', 0.0)
-
-    def _get_reception_step(self, move):
-        """Return the reception step a move of this line belongs to.
-
-        ``'qc'`` and ``'storage'`` are the two steps that follow the receipt of
-        a three steps reception; both are created by push rules, so the
-        operation types tell them apart. Those operation types only exist once
-        the warehouse reception is set to three steps, which is the same
-        condition the other modules of this project use to decide whether the
-        receipt already reaches the stock by itself.
-        """
-        self.ensure_one()
-        picking_type = move.picking_type_id
-        warehouse = picking_type.warehouse_id
-        if not warehouse:
-            return False
-        qc_type = warehouse.qc_type_id
-        if qc_type.active and picking_type == qc_type:
-            return 'qc'
-        store_type = warehouse.store_type_id
-        if store_type.active:
-            return 'storage' if picking_type == store_type else False
-        return 'storage' if picking_type.code == 'incoming' else False
-
-    def _get_reception_step_quantities(self):
-        """Quantity of the quality control and the storage steps, per line.
-
-        A three steps reception chains the moves with push rules
-        (vendors -> input -> quality -> stock). Only the receipt move carries
-        the purchase line, and the push rules clear it on the copies they
-        create, so the downstream moves are walked down from the receipt move
-        and attributed back to the request line through that origin move.
-
-        Each quantity is capped by the quantity this line has allocated on the
-        receipt move, so the three steps of the reception compare with each
-        other (and with the received quantity) instead of reporting a
-        downstream step higher than the receipt it comes from.
-
-        Returns a dict of ``{line id: {'qc': quantity, 'storage': quantity}}``.
-        """
-        lines = self
-        receipt_moves = self.env['stock.move'].search([
-            ('purchase_line_id', 'in', lines.purchase_lines.ids),
-        ])
-        if not receipt_moves:
-            return {}
-        origin_moves = {move.id: move for move in receipt_moves}
-        chain = receipt_moves
-        frontier = receipt_moves
-        while frontier:
-            frontier = self.env['stock.move'].search([
-                ('move_orig_ids', 'in', frontier.ids),
-                ('id', 'not in', chain.ids),
-            ])
-            for move in frontier:
-                parent = (move.move_orig_ids & chain)[:1]
-                origin_moves[move.id] = origin_moves.get(parent.id, move)
-            chain |= frontier
-        allocations = defaultdict(float)
-        for allocation in receipt_moves.purchase_request_allocation_ids:
-            if allocation.purchase_request_line_id in lines:
-                key = (allocation.stock_move_id.id,
-                       allocation.purchase_request_line_id.id)
-                allocations[key] += allocation.allocated_product_qty
-        quantities = defaultdict(lambda: defaultdict(float))
-        for move in chain:
-            if move.state != 'done' or move.quantity <= 0.0:
-                continue
-            origin_move = origin_moves.get(move.id, move)
-            for line in origin_move.purchase_line_id.purchase_request_lines & lines:
-                step = line._get_reception_step(move)
-                if not step:
+            qc_qty = 0.0
+            for purchase_line in line.purchase_lines:
+                if purchase_line.state == 'cancel' \
+                        or not purchase_line.product_qty:
                     continue
-                uom = line.product_uom_id or move.product_uom
-                quantity = move.product_uom._compute_quantity(
-                    move.quantity, uom, rounding_method='HALF-UP')
-                cap = allocations.get((origin_move.id, line.id))
-                if cap is not None:
-                    quantity = min(quantity, cap)
-                quantities[line.id][step] += quantity
-        return quantities
+                share = ordered.get((line.id, purchase_line.id), 0.0)
+                if not share:
+                    continue
+                qc_total = (
+                    step_quantities.get(purchase_line.id) or {}
+                ).get('qc', 0.0)
+                if qc_total:
+                    ratio = min(
+                        qc_total / purchase_line.product_qty, 1.0)
+                    qc_qty += share * max(ratio, 0.0)
+            line.qc_qty = qc_qty
+            line.stocked_qty = line._sn_get_final_stored_share(ordered)
 
     def write(self, vals):
         if set(vals) & {'product_id', 'product_qty', 'product_uom_id'}:
