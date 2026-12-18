@@ -93,7 +93,12 @@
                         <notebook>
                             <page string="Entries" name="entries">
                                 <field name="line_ids"
-                                       context="{'default_sn_price_list_id': id}">
+                                       context="{
+                                           'default_sn_price_list_id': id,
+                                           'default_partner_id': partner_id,
+                                           'default_currency_id': currency_id,
+                                           'default_company_id': company_id,
+                                       }">
                                     <list editable="bottom">
                                         <field name="partner_id" column_invisible="1"/>
                                         <field name="currency_id" column_invisible="1"/>
