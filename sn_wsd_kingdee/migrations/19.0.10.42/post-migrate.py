@@ -9,10 +9,20 @@ created and posted after the upgrade are pushed.
 """
 
 from odoo import SUPERUSER_ID, api
+from odoo.tools.sql import column_exists
 
 
 def migrate(cr, version):
     if not version:
+        return
+    # 19.0.10.43 moved the expense payable onto its own purchase document and
+    # dropped the vendor bill columns. An installation that jumps straight to
+    # 19.0.10.43 (e.g. from 19.0.10.38) never created them, and there is no
+    # historical bill carrying the push to exclude: nothing to flag there.
+    if not (
+        column_exists(cr, 'account_move', 'sn_kingdee_payable_type')
+        and column_exists(cr, 'account_move', 'kingdee_skip_push')
+    ):
         return
     env = api.Environment(cr, SUPERUSER_ID, {})
     env.cr.execute("""
