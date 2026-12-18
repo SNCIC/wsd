@@ -1,0 +1,69 @@
+{
+ "mes_barcode_label": [
+  "mes_barcode_label/i18n\\zh_CN.po",
+  [
+   "Optional separator placed between segments, e.g. \"-\"."
+  ]
+ ],
+ "mes_core": [
+  "mes_core/i18n\\zh_CN.po",
+  [
+   "Choose Scope",
+   "Components the planner deleted from this draft order. The component list recompute skips them until the bill of materials changes.",
+   "Confirm Release",
+   "How the component demand is being supplied:\n- Pending: draft/cancelled move, or no split context (one-step);\n- Shortage (Replenish): uncovered demand, a replacement picking is needed;\n- Mixed Supply: part lineside stock, part warehouse picking;\n- Warehouse Only / Lineside Only: single-source supply.",
+   "How this order accepts serial numbers at its first station.\n\"Pre-Assigned SNs\" (set automatically when MES units are generated or SNs reserved for the order, e.g. laser printing) strictly rejects any scan whose SN is not already one of the order's units.\n\"Dynamic Claim / Auto Bind\" lets an unknown SN register itself on the order and lets a done unit from a previous (SMT) order be claimed under the same SN (one code through both orders).",
+   "Manufacturing order whose component demand this warehouse supply move (Pick Components) covers. Copied from the raw material move through the procurement values so pickings are split per order instead of being merged per production group: after a split, MO0001 and MO0001-001 each get their own Pick Components transfer.",
+   "Removed BOM Components",
+   "Supply Manufacturing Order",
+   "cancel",
+   "done",
+   "in_progress",
+   "lower_limit",
+   "measured_val",
+   "return_node_id",
+   "upper_limit"
+  ]
+ ],
+ "mes_eam": [
+  "mes_eam/i18n\\zh_CN.po",
+  [
+   "08:00",
+   "Overwrite: replace every document of the target equipment.\nSkip Existing: keep the target documents carrying the same name."
+  ]
+ ],
+ "mes_esop": [
+  "mes_esop/i18n\\zh_CN.po",
+  [
+   "https://dms.example.com/esop/..."
+  ]
+ ],
+ "mes_qms": [
+  "mes_qms/i18n\\zh_CN.po",
+  [
+   "fail"
+  ]
+ ],
+ "mes_smt": [
+  "mes_smt/i18n\\zh_CN.po",
+  [
+   "Controls feeder barcode validation during SMT reel loading:\n- No Check: feeder barcode is optional and stored for traceability only.\n- Basic: feeder barcode is required and cannot be active on two slots simultaneously.\n- Strict: feeder must exist in MES Feeder Master, be available, within maintenance due date, and match the slot feeder type.",
+   "cancel",
+   "line",
+   "progress",
+   "scrapped"
+  ]
+ ],
+ "mes_subcontract": [
+  "mes_subcontract/i18n\\zh_CN.po",
+  [
+   "done"
+  ]
+ ],
+ "mes_wage": [
+  "mes_wage/i18n\\zh_CN.po",
+  [
+   "Rate Factor"
+  ]
+ ]
+}

@@ -1678,6 +1678,19 @@ msgid "Is Rework Pass"
 msgstr "是否返工过站"
 
 #. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__is_retest
+msgid "Is Confirmation Retest"
+msgstr "是否复测过站"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_pass_log__is_retest
+msgid ""
+"Same-node re-test uploaded after a PASS (whole-group retest until every unit "
+"passes). Traceability-only: excluded from work report aggregation, so it "
+"never counts toward MO output or piece-rate pay."
+msgstr "PASS 之后上传的同站复测（整组重测直到全部良品）。仅作追溯留痕：不进报工聚合，不计入 MO 产量，也不计件。"
+
+#. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_test_item__item_code
 msgid "Item Code"
 msgstr "项目编码"
@@ -4233,6 +4246,15 @@ msgid ""
 msgstr "序列号 %(sn)s 工序防呆错误：预期工序 [%(expected)s]，实际扫描 [%(actual)s]。"
 
 #. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_unit.py:0
+msgid ""
+"Retest limit reached for SN %(sn)s at %(node)s: %(done)s tests already "
+"recorded, limit is %(limit)s. Pull it back via rework release or send it "
+"to repair."
+msgstr "序列号 %(sn)s 在 %(node)s 的重测次数已达上限：已记录 %(done)s 次测试，上限为 %(limit)s。请通过返工下发拉回，或送维修处理。"
+
+#. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__is_structure_locked
 msgid "Structure Locked"
 msgstr "结构已锁定"
@@ -5558,18 +5580,6 @@ msgid "Generate MES Units Wizard"
 msgstr "生成 MES 单元向导"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_route_node__allow_inline_retest
-msgid "Allow Inline Retest"
-msgstr "允许原工序原地重测"
-
-#. module: mes_core
-#: model:ir.model.fields,help:mes_core.field_mes_route_node__allow_inline_retest
-msgid ""
-"If enabled, a FAIL scan at this node allows re-scanning PASS directly at "
-"the same node without forcing a repair order."
-msgstr "启用后，该工序 FAIL 后可直接在原工序重扫 PASS 恢复正常流转，无需强制生成维修工单。"
-
-#. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_node__inline_retest_limit
 msgid "Inline Retest Limit"
 msgstr "原地重测次数上限"
@@ -5577,9 +5587,11 @@ msgstr "原地重测次数上限"
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_route_node__inline_retest_limit
 msgid ""
-"Maximum consecutive FAIL scans allowed for inline retest before blocking as "
-"NG and creating a repair order (0 = unlimited)."
-msgstr "原地重测允许的最大连续 FAIL 次数，超限后判定 NG 并生成维修工单（0 = 不限制）。"
+"Maximum same-node re-tests allowed per unit (0 = disabled). Covers both a "
+"FAIL re-scan after a misjudged FAIL and a PASS confirmation retest (whole-"
+"group retest until every unit passes). A FAIL beyond the limit blocks the "
+"unit as NG with a repair order; a PASS retest beyond the limit is rejected."
+msgstr "单件在本站允许的同站重测次数上限（0 = 禁止）。同时覆盖误判 FAIL 后的原地重扫与 PASS 后的复测确认（整组重测直到全部良品）。超限后再 FAIL 判定 NG 并生成维修工单；超限的 PASS 复测直接拒绝。"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_generate_units_wizard__qty

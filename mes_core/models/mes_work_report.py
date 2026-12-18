@@ -535,6 +535,16 @@ class MesWorkReport(models.Model):
             return self.env['mes.work.report']
         team_id, alloc_mode = self._resolve_pass_log_team(logs, workcenter_id, team_id)
 
+        # Confirmation retests (PASS re-uploads at the same node) are traceability-only:
+        # mark them reported so they stop resurfacing, but keep them out of both buckets --
+        # no work report line, no MO output, no piece-rate pay.
+        retest_logs = logs.filtered(lambda l: l.is_retest)
+        if retest_logs:
+            retest_logs.sudo().write({'reported': True})
+            logs = logs - retest_logs
+            if not logs:
+                return self.env['mes.work.report']
+
         normal_logs = logs.filtered(lambda l: not l.is_rework)
         rework_logs = logs.filtered(lambda l: l.is_rework)
         created = self.env['mes.work.report']

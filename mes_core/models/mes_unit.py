@@ -1009,10 +1009,47 @@ class MesUnit(models.Model):
         """Extra values stamped on the pass log created by ``action_pass``.
 
         Team-agnostic fallback: mes_core alone has no production teams, the
-        hook is overridden by the production team module (on-duty team of
-        the work center).
+        hook is overridden by the production team module (on-duty team of the
+        work center).
         """
         return {}
+
+    def _count_node_pass_logs(self, node):
+        """Number of pass logs this unit already has at ``node`` (first test included)."""
+        self.ensure_one()
+        return self.env['mes.pass.log'].search_count([
+            ('unit_id', '=', self.id),
+            ('node_id', '=', node.id),
+        ])
+
+    def _admit_same_node_retest(self, node):
+        """Admit a same-node retest upload for a single unit whose last action was a PASS
+        at this node and that has not been processed downstream yet.
+
+        Requires inline retest enabled at the node (``inline_retest_limit`` > 0) and the
+        retest count within the limit: with N existing tests at this node, uploading test
+        N+1 is retest number N, admitted while N <= limit (limit = 1 allows one retest on
+        top of the first test). Exceeding the limit raises a dedicated error so operators
+        can tell an over-retested unit from a route-skip.
+        """
+        self.ensure_one()
+        if self.unit_type in ('panel', 'lot'):
+            return False
+        if node.inline_retest_limit <= 0 or node != self.current_node_id:
+            return False
+        done_count = self._count_node_pass_logs(node)
+        if done_count > node.inline_retest_limit:
+            raise UserError(_(
+                'Retest limit reached for SN %(sn)s at %(node)s: %(done)s tests already '
+                'recorded, limit is %(limit)s. Pull it back via rework release or send it '
+                'to repair.',
+                sn=self.sn,
+                node=node.name,
+                done=done_count,
+                limit=node.inline_retest_limit,
+            ))
+        return True
+
 
     def action_pass(
         self,
@@ -1165,15 +1202,20 @@ class MesUnit(models.Model):
                     expected=', '.join(self.allowed_next_node_ids.mapped('name')) or _('Repair Station'),
                 ))
 
-        # 5. Route sequence check (anti-skip)
+        # 5. Route sequence check (anti-skip), with same-node retest admission
+        retest_admitted = False
         if node not in self.allowed_next_node_ids:
-            expected_names = ', '.join(self.allowed_next_node_ids.mapped('name')) or _('None')
-            raise UserError(_(
-                'Step sequence error for SN %(sn)s: expected [%(expected)s], got [%(actual)s].',
-                sn=self.sn,
-                expected=expected_names,
-                actual=node.name,
-            ))
+            # Whole-group retest scenario: the unit already PASSed this node and has not
+            # been processed downstream; the tester re-uploads an OK for the group.
+            retest_admitted = self._admit_same_node_retest(node)
+            if not retest_admitted:
+                expected_names = ', '.join(self.allowed_next_node_ids.mapped('name')) or _('None')
+                raise UserError(_(
+                    'Step sequence error for SN %(sn)s: expected [%(expected)s], got [%(actual)s].',
+                    sn=self.sn,
+                    expected=expected_names,
+                    actual=node.name,
+                ))
 
         # 6. Aging check-in / check-out dwell time guard
         if node.min_stay_minutes > 0:
@@ -1210,6 +1252,11 @@ class MesUnit(models.Model):
             ('unit_id', '=', self.id),
             ('node_id', '=', node.id),
         ])) or (self.repair_count > 0 and self.return_node_id == node)
+        # Confirmation retest: admitted past the anti-skip guard because the unit already
+        # PASSed this node (whole-group retest until all units pass). Traceability-only:
+        # excluded from work report aggregation and piece-rate pay. A retest FAIL is a real
+        # defect and stays unflagged so it flows into the classic NG path.
+        is_retest = retest_admitted and effective_result == 'pass'
 
         # 8. Mixed-route upstream batch waterline check
         if pass_good > 0:
@@ -1232,6 +1279,7 @@ class MesUnit(models.Model):
             'qty_ng': pass_ng,
             'qty_scrap': pass_scrap,
             'is_rework': is_rework,
+            'is_retest': is_retest,
             'operator_id': self.env.user.id,
             'pass_time': now,
             'note': note or False,
@@ -1268,22 +1316,14 @@ class MesUnit(models.Model):
                     update_vals['state'] = 'done'
                     update_vals['allowed_next_node_ids'] = [fields.Command.clear()]
             else:
-                # Check if inline retest is allowed at this node (misjudged FAIL can re-scan PASS here)
+                # Check if inline retest is allowed at this node (misjudged FAIL can re-scan
+                # PASS here, PASS confirmation retests share the same limit counter). The
+                # count below includes the FAIL log just written in step 9, so this upload
+                # is retest number (count - 1): admitted while count <= limit + 1.
                 fail_nodes = node._resolve_next_sn_nodes(condition='fail', unit=self)
                 inline_retest_ok = False
-                if node.allow_inline_retest:
-                    recent_logs = self.env['mes.pass.log'].search(
-                        [('unit_id', '=', self.id), ('node_id', '=', node.id)],
-                        order='id desc',
-                        limit=(max(node.inline_retest_limit, 1) + 1) if node.inline_retest_limit > 0 else 100,
-                    )
-                    consecutive_fails = 0
-                    for rlog in recent_logs:
-                        if rlog.result == 'fail':
-                            consecutive_fails += 1
-                        else:
-                            break
-                    if node.inline_retest_limit <= 0 or consecutive_fails <= node.inline_retest_limit:
+                if node.inline_retest_limit > 0:
+                    if self._count_node_pass_logs(node) <= node.inline_retest_limit + 1:
                         inline_retest_ok = True
 
                 if inline_retest_ok:
@@ -1376,6 +1416,7 @@ class MesUnit(models.Model):
             'scrap_split_sn': scrap_lot.sn if scrap_lot else False,
             'state': self.state,
             'is_rework': is_rework,
+            'is_retest': is_retest,
             'next_nodes': self.allowed_next_node_ids.mapped('name'),
         }
 
@@ -1555,6 +1596,14 @@ class MesPassLog(models.Model):
         check_company=True,
     )
     is_rework = fields.Boolean(string='Is Rework Pass', default=False, index=True)
+    is_retest = fields.Boolean(
+        string='Is Confirmation Retest',
+        default=False,
+        index=True,
+        help='Same-node re-test uploaded after a PASS (whole-group retest until every unit '
+             'passes). Traceability-only: excluded from work report aggregation, so it never '
+             'counts toward MO output or piece-rate pay.',
+    )
     operator_id = fields.Many2one('res.users', string='Operator', default=lambda self: self.env.user)
     pass_time = fields.Datetime(string='Pass Time', default=fields.Datetime.now, required=True, index=True)
     note = fields.Char(string='Note')

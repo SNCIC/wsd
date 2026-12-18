@@ -144,7 +144,9 @@ class MesBatchWorkReportWizard(models.TransientModel):
         return good, ng, scrap
 
     def _mes_unreported_pass_logs(self, mo, node, report_type=None):
-        """Unreported non-panel pass logs for ``mo`` / ``node`` in FIFO order."""
+        """Unreported non-panel pass logs for ``mo`` / ``node`` in FIFO order.
+
+        Confirmation retests (is_retest) are traceability-only and never reportable."""
         if not mo or not node:
             return self.env['mes.pass.log']
         rtype = report_type or self.report_type or 'normal'
@@ -154,6 +156,7 @@ class MesBatchWorkReportWizard(models.TransientModel):
             ('unit_id.unit_type', '!=', 'panel'),
             ('reported', '=', False),
             ('is_rework', '=', rtype == 'rework'),
+            ('is_retest', '=', False),
         ], order='pass_time asc, id asc')
 
     def _mes_unreported_pass_qty(self, mo, node, report_type=None):
