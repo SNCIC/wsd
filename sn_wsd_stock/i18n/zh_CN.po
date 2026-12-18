@@ -2430,7 +2430,13 @@ msgstr "库存状态"
 
 #. module: sn_wsd_stock
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_line_side_stock__workshop_id
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_picking__sn_workshop_id
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_move__sn_workshop_id
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_line_side_stock_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_picking_tree_workshop
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_picking_search_workshop
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_operation_detail_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_mes_detail_list
 msgid "Workshop"
 msgstr "车间"
 
