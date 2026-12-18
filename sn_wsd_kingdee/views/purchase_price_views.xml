@@ -53,7 +53,7 @@
                                 invisible="kingdee_sync_state in ('not_synced', 'error')"/>
                         <button name="action_kingdee_pull" type="object"
                                 string="Refresh from Kingdee"
-                                invisible="kingdee_sync_state == 'not_synced'"/>
+                                invisible="kingdee_sync_state in ('not_synced', 'error')"/>
                         <button name="action_kingdee_forbid" type="object"
                                 string="Disable in Kingdee"
                                 invisible="kingdee_sync_state == 'not_synced' or kingdee_forbidden"/>
@@ -75,7 +75,8 @@
                         </div>
                         <group>
                             <group>
-                                <field name="partner_id"/>
+                                <field name="partner_id"
+                                       context="{'res_partner_search_mode': 'supplier'}"/>
                                 <field name="currency_id"/>
                                 <field name="price_type"/>
                                 <field name="price_object"/>
@@ -251,7 +252,7 @@
                                 invisible="state != 'effective' or kingdee_sync_state == 'audited'"/>
                         <button name="action_kingdee_pull" type="object"
                                 string="Refresh from Kingdee"
-                                invisible="kingdee_sync_state == 'not_synced'"/>
+                                invisible="kingdee_sync_state in ('not_synced', 'error')"/>
                         <button name="action_reset_draft" type="object"
                                 string="Reset to Draft"
                                 invisible="state == 'effective'"/>
@@ -276,6 +277,10 @@
                             <group>
                                 <field name="kingdee_number" readonly="1"
                                        invisible="not kingdee_number"/>
+                                <field name="kingdee_sync_state" widget="badge"
+                                       decoration-success="kingdee_sync_state == 'audited'"
+                                       decoration-warning="kingdee_sync_state in ('saved', 'submitted')"
+                                       decoration-danger="kingdee_sync_state == 'error'"/>
                                 <field name="is_effective"/>
                                 <field name="effective_at" invisible="not effective_at"/>
                                 <field name="kingdee_sync_message" invisible="not kingdee_sync_message"/>

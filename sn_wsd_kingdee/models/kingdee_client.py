@@ -454,9 +454,20 @@ class SnWsdKingdeeClient(models.AbstractModel):
     AUTH_MSG_CODE = "1"
 
     @classmethod
-    def msg_code_hint(cls, msg_code):
-        """Return an actionable hint for a Kingdee ``MsgCode`` (empty when unknown)."""
+    def msg_code_hint(cls, msg_code, message=""):
+        """Return an actionable hint for a Kingdee ``MsgCode`` (empty when unknown).
+
+        The same code covers different situations: code 4 is returned both for an
+        unknown form id and for a referenced base data number the account cannot
+        resolve ("请选择价目表"), and code 8 is returned both for an empty required
+        parameter and for a number that does not exist on a ``View``. The message
+        tells the two apart, so the hint follows the answer instead of blaming the
+        form id or an empty parameter.
+        """
         code = str(msg_code or "").strip()
+        text = str(message or "")
+        missing_number = any(token in text for token in (
+            "传递的编码值不存在", "编码值不存在"))
         if code == cls.AUTH_MSG_CODE:
             # The message of this failure claims the session was lost, which is
             # misleading: with a valid session the server does not check the
@@ -465,8 +476,14 @@ class SnWsdKingdeeClient(models.AbstractModel):
             return _("the credentials were refused, check App ID, App Secret and User Name "
                      "(retrying will not help)")
         if code == "4":
-            return _("this form id does not exist in the account")
+            if missing_number or "请选择价目表" in text or "数据不存在" in text:
+                return _("Kingdee could not find the referenced number or record: "
+                         "synchronize it before pushing this document")
+            return _("the form or the referenced data does not exist in the account")
         if code == "8":
+            if missing_number:
+                return _("the number does not exist in Kingdee yet: push the record "
+                         "before refreshing it")
             return _("a required parameter is empty")
         if code == "9":
             # Observed in two situations: an unknown field name, and a number that
@@ -489,7 +506,7 @@ class SnWsdKingdeeClient(models.AbstractModel):
     def _error_message(cls, status):
         """Error text of a failed call, enriched with the ``MsgCode`` hint."""
         message = cls._status_error(status)
-        hint = cls.msg_code_hint(status.get("MsgCode"))
+        hint = cls.msg_code_hint(status.get("MsgCode"), message)
         return "%s (%s)" % (message, hint) if hint else message
 
     @classmethod

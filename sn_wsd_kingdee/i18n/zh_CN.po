@@ -7022,3 +7022,48 @@ msgstr "计入采购成本（FINCLUDECOST）。"
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__cost_item_id
 msgid "费用项目编码 (FCOSTID), from the account's BD_Expense list."
 msgstr "费用项目编码（FCOSTID），来自账套的 BD_Expense 列表。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/res_partner.py:0
+msgid "Vendor %s has no Kingdee supplier number: set its supplier group or internal reference before synchronizing."
+msgstr "供应商 %s 没有金蝶供应商编码：请先维护其供应商分组或内部参考，再同步。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/res_partner.py:0
+msgid "Vendor %(vendor)s could not be saved to Kingdee: %(error)s"
+msgstr "供应商 %(vendor)s 无法保存到金蝶：%(error)s"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/res_partner.py:0
+msgid "Vendor %s could not be synchronized to Kingdee."
+msgstr "供应商 %s 无法同步到金蝶。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
+msgid "%(list)s cannot be pushed, these entries have no price: %(lines)s."
+msgstr "%(list)s 无法推送，以下明细没有单价：%(lines)s。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
+msgid "%(record)s has not been saved to Kingdee yet (number %(number)s): push it before refreshing."
+msgstr "%(record)s 尚未保存到金蝶（编码 %(number)s）：请先推送到金蝶，再从金蝶刷新。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/purchase_price_adjust.py:0
+msgid "%(document)s cannot be pushed, these entries lack a product, a unit with its Kingdee number or a start date: %(lines)s."
+msgstr "%(document)s 无法推送，以下明细缺少产品、带金蝶编码的单位或开始日期：%(lines)s。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/kingdee_client.py:0
+msgid "Kingdee could not find the referenced number or record: synchronize it before pushing this document"
+msgstr "金蝶找不到引用的编码或单据：请先同步该资料，再推送本单据。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/kingdee_client.py:0
+msgid "the form or the referenced data does not exist in the account"
+msgstr "该表单或引用的资料在当前账套中不存在。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/kingdee_client.py:0
+msgid "the number does not exist in Kingdee yet: push the record before refreshing it"
+msgstr "该编码在金蝶中还不存在：请先推送该记录，再从金蝶刷新。"

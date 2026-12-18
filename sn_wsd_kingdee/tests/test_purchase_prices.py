@@ -33,6 +33,7 @@ class TestPurchasePrices(TransactionCase):
             "name": "ZZ Test Supplier",
             "supplier_rank": 1,
             "kingdee_supplier_number": "ZZ-TEST-001",
+            "kingdee_supplier_state": "audited",
         })
         cls.product = cls.env["product.template"].create({
             "name": "ZZ Test Material",
@@ -58,6 +59,8 @@ class TestPurchasePrices(TransactionCase):
         cls.price_list.line_ids.with_context(sn_approval_write=True).write({
             "sn_approved": True,
         })
+        cls.price_list._kingdee_mark_done(
+            "audited", "test", number=cls.price_list.kingdee_number, master_id="42")
 
     # ------------------------------------------------------------------
     # Helpers
@@ -204,6 +207,219 @@ class TestPurchasePrices(TransactionCase):
         self.uom.kingdee_number = False
         with self.assertRaises(Exception):
             self.price_list._kingdee_check_ready()
+
+    def test_price_list_refuses_an_entry_without_a_price(self):
+        """A zero price gives a zero mandatory band in Kingdee: refuse it here."""
+        self.price_list.line_ids.with_context(sn_approval_write=True).write({
+            "price": 0.0,
+        })
+        with self.assertRaises(Exception) as caught:
+            self.price_list._kingdee_check_ready()
+        self.assertIn("have no price", str(caught.exception))
+
+    def test_price_list_pushes_the_supplier_missing_its_number_first(self):
+        """A contact used as vendor gets its supplier number and is saved first."""
+        partner = self.env["res.partner"].create({
+            "name": "ZZ Auto Supplier",
+            "ref": "ZZ-AUTO-001",
+        })
+        price_list = self.env["sn.purchase.price.list"].create({
+            "name": "ZZ Auto List",
+            "partner_id": partner.id,
+            "currency_id": self.currency.id,
+            "line_ids": [(0, 0, {
+                "product_tmpl_id": self.product.id,
+                "product_uom_id": self.uom.id,
+                "price": 10.0,
+                "sn_tax_price": 10.0,
+                "sn_price_exclude_tax": 8.849558,
+                "sn_tax_rate": 13.0,
+                "date_start": "2026-01-01",
+            })],
+        })
+        price_list.line_ids.with_context(sn_approval_write=True).write({
+            "sn_approved": True,
+        })
+        calls = []
+        patches = self._stub_client(calls)
+        with patches[0], patches[1], patches[2], patches[3], patches[4]:
+            price_list.action_kingdee_save()
+        self.assertEqual(partner.kingdee_supplier_number, "ZZ-AUTO-001")
+        self.assertEqual(calls[0][0], "save")
+        self.assertEqual(calls[0][1], "BD_Supplier")
+        list_calls = [call for call in calls if call[1] == LIST_FORM_ID]
+        self.assertTrue(list_calls)
+        self.assertEqual(list_calls[0][0], "save")
+        self.assertGreater(
+            calls.index(list_calls[0]), 0,
+            "the supplier must be saved before the price list")
+        self.assertEqual(price_list.kingdee_sync_state, "audited")
+
+    def test_price_list_reports_a_supplier_that_cannot_be_numbered(self):
+        """A vendor with no group and no number is refused with its reason."""
+        partner = self.env["res.partner"].create({"name": "ZZ No Number Supplier"})
+        price_list = self.env["sn.purchase.price.list"].create({
+            "name": "ZZ No Number List",
+            "partner_id": partner.id,
+            "currency_id": self.currency.id,
+            "line_ids": [(0, 0, {
+                "product_tmpl_id": self.product.id,
+                "product_uom_id": self.uom.id,
+                "price": 10.0,
+                "date_start": "2026-01-01",
+            })],
+        })
+        price_list.line_ids.with_context(sn_approval_write=True).write({
+            "sn_approved": True,
+        })
+        partner_class = type(partner)
+        patches = self._stub_client([])
+        with patches[3], \
+                patch.object(partner_class, "_kingdee_ensure_supplier_code", return_value=False):
+            with self.assertRaises(Exception) as caught:
+                price_list.action_kingdee_save()
+        self.assertIn("no Kingdee supplier number", str(caught.exception))
+
+    def test_adjustment_refuses_a_price_list_not_in_kingdee(self):
+        """A locally numbered list that never reached Kingdee cannot be referenced."""
+        unsynced = self.price_list.copy({
+            "name": "ZZ Unsynced List",
+            "kingdee_number": "ZZ-UNSYNCED",
+            "kingdee_sync_state": "not_synced",
+            "kingdee_master_id": False,
+        })
+        adjust = self.env["sn.purchase.price.adjust"].create({
+            "description": "ZZ Unsynced Adjustment",
+            "reason": "TJYY03_SYS",
+            "line_ids": [(0, 0, {
+                "price_entry_id": unsynced.line_ids[:1].id,
+                "adjust_type": "A",
+                "after_price": 12.0,
+                "after_tax_price": round(12.0 / 1.13, 6),
+                "after_tax_rate": 13.0,
+                "date_start": "2026-06-01",
+            })],
+        })
+        with self.assertRaises(Exception) as caught:
+            adjust._kingdee_check_ready()
+        self.assertIn("not in Kingdee yet", str(caught.exception))
+
+    def test_apply_refuses_when_the_price_list_cannot_synchronize(self):
+        """No local effective state when the referenced list stays out of Kingdee."""
+        unsynced = self.price_list.copy({
+            "name": "ZZ Unsynced List 2",
+            "kingdee_number": "ZZ-UNSYNCED-2",
+            "kingdee_sync_state": "not_synced",
+            "kingdee_master_id": False,
+        })
+        adjust = self.env["sn.purchase.price.adjust"].create({
+            "description": "ZZ Unsynced Adjustment 2",
+            "reason": "TJYY03_SYS",
+            "line_ids": [(0, 0, {
+                "price_entry_id": unsynced.line_ids[:1].id,
+                "adjust_type": "A",
+                "after_price": 12.0,
+                "after_tax_price": round(12.0 / 1.13, 6),
+                "after_tax_rate": 13.0,
+                "date_start": "2026-06-01",
+            })],
+        })
+        client_model = type(self.env["sn.wsd.kingdee.client"])
+        list_class = type(self.env["sn.purchase.price.list"])
+        with patch.object(client_model, "is_enabled", return_value=True), \
+                patch.object(list_class, "action_kingdee_save", return_value=None):
+            with self.assertRaises(Exception) as caught:
+                adjust.action_apply()
+        self.assertIn("not in Kingdee yet", str(caught.exception))
+        self.assertEqual(adjust.state, "draft")
+
+    def test_adjustment_push_ensures_its_price_list_first(self):
+        """The adjustment saves its referenced list before itself."""
+        unsynced = self.price_list.copy({
+            "name": "ZZ Unsynced List 3",
+            "kingdee_number": "ZZ-UNSYNCED-3",
+            "kingdee_sync_state": "not_synced",
+            "kingdee_master_id": False,
+        })
+        unsynced.line_ids.with_context(sn_approval_write=True).write({
+            "sn_approved": True,
+        })
+        adjust = self.env["sn.purchase.price.adjust"].create({
+            "description": "ZZ Unsynced Adjustment 3",
+            "reason": "TJYY03_SYS",
+            "line_ids": [(0, 0, {
+                "price_entry_id": unsynced.line_ids[:1].id,
+                "adjust_type": "A",
+                "after_price": 12.0,
+                "after_tax_price": round(12.0 / 1.13, 6),
+                "after_tax_rate": 13.0,
+                "date_start": "2026-06-01",
+            })],
+        })
+        calls = []
+        patches = self._stub_client(calls)
+        with patches[0], patches[1], patches[2], patches[3], patches[4]:
+            adjust.action_kingdee_push()
+        self.assertEqual(
+            [(call[0], call[1]) for call in calls[:3]],
+            [("save", LIST_FORM_ID), ("Submit", LIST_FORM_ID), ("Audit", LIST_FORM_ID)])
+        self.assertEqual(
+            [call[0] for call in calls[3:]],
+            ["save", "Submit", "Audit", "Effectitve"])
+        self.assertEqual(unsynced.kingdee_sync_state, "audited")
+        self.assertEqual(adjust.kingdee_sync_state, "audited")
+        self.assertEqual(adjust.kingdee_master_id, "42")
+
+    def test_refresh_refuses_a_price_list_never_saved_to_kingdee(self):
+        """Refresh checks the account instead of asking View for a local number."""
+        price_list = self.env["sn.purchase.price.list"].create({
+            "name": "ZZ Never Pushed",
+            "partner_id": self.supplier.id,
+            "currency_id": self.currency.id,
+        })
+        client_model = type(self.env["sn.wsd.kingdee.client"])
+        with patch.object(client_model, "document_status", return_value=""), \
+                patch.object(client_model, "view") as view_mock:
+            price_list.action_kingdee_pull()
+        self.assertFalse(view_mock.called)
+        self.assertEqual(price_list.kingdee_sync_state, "error")
+        self.assertIn("has not been saved to Kingdee yet", price_list.kingdee_sync_message)
+
+    def test_adjustment_refresh_reads_status_and_effective_flag(self):
+        """The outbound-only adjustment reads its own status back by FBillNo."""
+        adjust = self._adjustment()
+        client_model = type(self.env["sn.wsd.kingdee.client"])
+        rows = {"Result": [{
+            "FBillNo": adjust.name,
+            "FDocumentStatus": "C",
+            "FEffectiveStatus": "A",
+        }]}
+        with patch.object(client_model, "bill_query", return_value=rows):
+            adjust.action_kingdee_pull()
+        self.assertEqual(adjust.kingdee_sync_state, "audited")
+        self.assertTrue(adjust.is_effective)
+
+    def test_adjustment_refresh_refuses_a_document_not_in_kingdee(self):
+        """Refreshing a local adjustment reports it instead of failing in View."""
+        adjust = self._adjustment()
+        client_model = type(self.env["sn.wsd.kingdee.client"])
+        with patch.object(client_model, "bill_query", return_value={"Result": []}):
+            adjust.action_kingdee_pull()
+        self.assertEqual(adjust.kingdee_sync_state, "error")
+        self.assertIn("has not been saved to Kingdee yet", adjust.kingdee_sync_message)
+
+    def test_kingdee_hints_follow_the_error_message(self):
+        """Code 4/8 hints explain the actual situation, not the wrong cause."""
+        client = type(self.env["sn.wsd.kingdee.client"])
+        self.assertTrue(client.msg_code_hint("4", "请选择价目表"))
+        self.assertTrue(client.msg_code_hint("8", "传递的编码值不存在"))
+        self.assertNotEqual(
+            client.msg_code_hint("4", "请选择价目表"),
+            client.msg_code_hint("4", "a different failure"))
+        self.assertNotEqual(
+            client.msg_code_hint("8", "传递的编码值不存在"),
+            client.msg_code_hint("8", "FName"))
+        self.assertTrue(client.msg_code_hint("8", "FName"))
 
     # ------------------------------------------------------------------
     # Lifecycle

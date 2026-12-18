@@ -140,6 +140,7 @@ class SnPurchasePriceList(models.Model):
         "res.partner", string="Vendor", required=True, index=True,
         check_company=True, tracking=True,
         domain="[('supplier_rank', '>', 0)]",
+        context={"res_partner_search_mode": "supplier"},
         help="Supplier this price file belongs to (FSupplierID).",
     )
     currency_id = fields.Many2one(
@@ -287,6 +288,13 @@ class SnPurchasePriceList(models.Model):
                 "its Kingdee number or a start date: %(lines)s.",
                 list=self.display_name,
                 lines=", ".join(missing.mapped("product_tmpl_id.display_name")) or "-",
+            ))
+        without_price = self.line_ids.filtered(lambda line: line.price <= 0)
+        if without_price:
+            raise UserError(_(
+                "%(list)s cannot be pushed, these entries have no price: %(lines)s.",
+                list=self.display_name,
+                lines=", ".join(without_price.mapped("product_tmpl_id.display_name")) or "-",
             ))
         return True
 
@@ -671,6 +679,39 @@ class SnPurchasePriceList(models.Model):
                 "Push to Kingdee: every price list is already in sync."))
         return records.action_kingdee_save()
 
+    def _kingdee_ensure_suppliers(self):
+        """Prepare and synchronize the vendor of each list before it is saved.
+
+        A price list names its supplier by number (``FSupplierID``): one that has
+        no number in the account cannot be pushed. The supplier itself gets its
+        role, its code and its Kingdee record here, once, so the buyer does not
+        have to visit the supplier screen first. Run outside ``_kingdee_run``:
+        the supplier must stay saved even if the price list is refused next.
+        """
+        for price_list in self:
+            price_list.partner_id._kingdee_prepare_supplier_link()
+        return True
+
+    def _kingdee_pull_check_exists(self, client, number):
+        """A price list never saved in Kingdee has nothing to refresh.
+
+        Its number is allocated here on creation, so the ``View`` would ask the
+        account for a number it does not hold and fail with "the code value does
+        not exist". Check the account first and say what to do instead.
+        """
+        self.ensure_one()
+        if (self.kingdee_sync_state in KINGDEE_PENDING_STATES
+                and not (self.kingdee_master_id or "").strip()):
+            status = client.document_status(PRICE_LIST_FORM_ID, number)
+            if not status:
+                raise UserError(_(
+                    "%(record)s has not been saved to Kingdee yet (number %(number)s): "
+                    "push it before refreshing.",
+                    record=self.display_name,
+                    number=number,
+                ))
+        return True
+
     def action_kingdee_save(self):
         """Save the list, then submit and audit it when the account needs it.
 
@@ -685,6 +726,8 @@ class SnPurchasePriceList(models.Model):
         makes the re-save of an entry from the standard Vendor Pricelists screen
         work.
         """
+        if self.env[CLIENT_MODEL].is_enabled():
+            self._kingdee_ensure_suppliers()
         result = super().action_kingdee_save()
         saved = self.filtered(lambda record: record.kingdee_sync_state == "saved")
         if not saved:
