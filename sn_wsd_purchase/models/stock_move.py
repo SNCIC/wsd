@@ -225,7 +225,15 @@ class StockMove(models.Model):
         lines.invalidate_recordset(
             ['qty_received', 'qc_qty', 'stocked_qty'])
         lines._compute_qty_received()
-        lines._compute_qty_invoiced()
+        # qty_invoiced reads invoice_lines (account.move.line). A receipt
+        # validator such as the purchase request / material control staff has
+        # no accounting access, so compute it as superuser and refresh the
+        # caller's cache from the persisted values.
+        invoiced_lines = lines.sudo()
+        invoiced_lines.invalidate_recordset(['qty_invoiced', 'qty_to_invoice'])
+        invoiced_lines._compute_qty_invoiced()
+        invoiced_lines.flush_recordset(['qty_invoiced', 'qty_to_invoice'])
+        lines.invalidate_recordset(['qty_invoiced', 'qty_to_invoice'])
         lines._compute_reception_step_quantities()
         orders = lines.order_id
         orders.invalidate_recordset(['sn_missing_receipt'])
