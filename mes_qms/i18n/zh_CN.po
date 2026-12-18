@@ -2526,3 +2526,12 @@ msgstr "✓ 已免检"
 #. module: mes_qms
 msgid "Units"
 msgstr "件"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_mes_route_node__trigger_fqc
+msgid "MES Route Process Node"
+msgstr "MES 工艺路线节点"
+
+#. module: mes_qms
+msgid "Ratings"
+msgstr "评分"
