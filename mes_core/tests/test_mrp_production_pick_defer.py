@@ -224,8 +224,13 @@ class TestMrpProductionPickDefer(TransactionCase):
                          backorder)
         self.assertEqual(result['res_id'], picking_child.id)
 
-        # Both transfers coexist, one per order.
+        # Both transfers coexist, one per order, and each order only sees
+        # its own behind the smart button (per-order attribution).
         mo.invalidate_recordset()
-        self.assertEqual(len(mo.picking_ids), 2, 'one picking per order')
+        backorder.invalidate_recordset()
+        self.assertEqual(mo.picking_ids, picking_mo,
+                         'the original order sees only its own transfer')
+        self.assertEqual(backorder.picking_ids, picking_child,
+                         'the split child sees only its own transfer')
         self.assertEqual(mo._mes_pending_supply_pickings(), picking_mo,
                          'the original order still sees only its own')

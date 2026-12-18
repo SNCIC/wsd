@@ -4,24 +4,9 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 
-class MesRouteNodeQms(models.Model):
-    _inherit = 'mes.route.node'
-
-    trigger_fqc = fields.Boolean(
-        string='Trigger FQC',
-        default=False,
-        help='Automatically create an FQC inspection order (based on MO planned qty) when good output is recorded at this node.',
-    )
-
-
 class MrpWorkcenter(models.Model):
     _inherit = 'mrp.workcenter'
 
-    fai_required = fields.Boolean(
-        string='Require FAI',
-        default=False,
-        help='Enforce First Article Inspection hard lock on this work center.',
-    )
     fai_status = fields.Selection(
         [
             ('not_required', 'Not Required'),
@@ -33,12 +18,6 @@ class MrpWorkcenter(models.Model):
         default='not_required',
         required=True,
         index=True,
-    )
-    fai_allowed_qty = fields.Integer(
-        string='FAI Allowed First Articles',
-        default=3,
-        required=True,
-        help='Maximum number of first-article units allowed to pass before FAI sign-off.',
     )
     fai_pass_count = fields.Integer(
         string='FAI Units Passed',
@@ -78,31 +57,90 @@ class MrpWorkcenter(models.Model):
         help='Auto-lock work center if a confirmed batch work report yield drops below this percentage (0 to disable).',
     )
 
-    def action_trigger_fai(self, mo=False, product=False, node=False):
-        """Place work center into FAI pending hard-lock and optionally create an FAI inspection."""
+    def action_trigger_fai(self, mo=False, product=False, node=False, spec=False):
+        """Place work center into FAI pending hard-lock and create its FAI inspection.
+
+        The first-article window size is owned by the FAI SIP (fai_allowed_qty):
+        when no spec is given, one is matched up front so the order and the
+        window agree on the limit.
+
+        Idempotent: while a window is open (pending with an unjudged inspection)
+        the existing order is returned as-is, so a double trigger never
+        duplicates the window nor resets the first-article count. Station-pass
+        hooks call this through sudo() as a system action; the button keeps
+        the regular work center write ACLs.
+        """
         self.ensure_one()
+        linked = self.fai_inspection_id
+        if linked and linked.state in ('draft', 'in_progress') and self.fai_status == 'pending':
+            return linked
         target_mo = mo or self.current_mo_id
         target_product = product or (target_mo.product_id if target_mo else False)
+        if target_product and not spec:
+            spec_model = self.env['qms.spec'].sudo()
+            spec = spec_model._match_spec(
+                'fai',
+                product=target_product,
+                node=node,
+                company=(target_mo.company_id if target_mo else (self.company_id or self.env.company)),
+            )
+        window_qty = (spec.fai_allowed_qty if spec else 0) or 3
         self.write({
-            'fai_required': True,
             'fai_status': 'pending',
             'fai_pass_count': 0,
         })
+        # Concurrent first passes serialize on the row lock of the write above;
+        # re-reading the link afterwards sees the winner's inspection instead
+        # of opening a duplicate window.
+        linked = self.fai_inspection_id
+        if linked and linked.state in ('draft', 'in_progress'):
+            return linked
         if target_product:
             insp = self.env['qms.inspection'].create({
                 'stage': 'fai',
+                'spec_id': spec.id if spec else False,
                 'product_id': target_product.id,
                 'mo_id': target_mo.id if target_mo else False,
                 'node_id': node.id if node else False,
                 'workcenter_id': self.id,
-                'total_qty': self.fai_allowed_qty or 1,
-                'sample_qty': self.fai_allowed_qty or 1,
+                'total_qty': window_qty,
+                'sample_qty': window_qty,
                 'company_id': self.company_id.id or self.env.company.id,
             })
             insp.action_load_spec_and_aql()
             self.fai_inspection_id = insp.id
             return insp
         return self.env['qms.inspection']
+
+    def _maybe_auto_trigger_fai(self, mo, node):
+        """Open the FAI window automatically on a product changeover.
+
+        The gate is configured on the FAI SIP (qms.spec auto_trigger), not on
+        the process route: when the first unit of a product this station has
+        not first-articled yet passes, the FAI inspection is created and the
+        station enters its first-article window. An open window or a failed
+        verdict is never re-triggered automatically -- the redo is a
+        deliberate QA action (Trigger FAI button).
+        """
+        self.ensure_one()
+        empty = self.env['qms.inspection']
+        if not mo or not node or self.fai_status in ('pending', 'failed'):
+            return empty
+        last = self.sudo().fai_inspection_id
+        if last and last.product_id == mo.product_id:
+            # Same product already first-articled on this station: no
+            # changeover, mass production flows on.
+            return empty
+        spec_model = self.env['qms.spec'].sudo()
+        if not spec_model._has_auto_trigger('fai', company=mo.company_id):
+            return empty
+        spec = spec_model._match_spec('fai', product=mo.product_id, node=node, company=mo.company_id)
+        if not spec or not spec.auto_trigger:
+            return empty
+        # Least-privilege sudo: station operators hold no write access on
+        # work centers; the auto FAI gate is a system action scoped to this
+        # work center's company.
+        return self.sudo().action_trigger_fai(mo=mo, node=node, spec=spec)
 
     def action_lock_by_quality(self, trigger_rule, detail, mo=False, node=False):
         """Lock work center due to IPQC/Andon violation and log OEE quality downtime."""
@@ -207,21 +245,33 @@ class MrpWorkcenter(models.Model):
             ))
 
         if mode in ('sn_pass', 'lot_pass') and not kwargs.get('is_panel'):
+            if self.fai_status in ('not_required', 'passed'):
+                self._maybe_auto_trigger_fai(mo, node)
             if self.fai_status == 'failed':
                 raise UserError(_(
                     'FAI failed on work center %(wc)s. Production is blocked until a new FAI passes.',
                     wc=self.name,
                 ))
-            if self.fai_status == 'pending' and self.fai_pass_count >= self.fai_allowed_qty:
-                raise UserError(_(
-                    'FAI not passed on work center %(wc)s: %(count)s/%(limit)s first articles already passed. '
-                    'Mass production is blocked until FAI sign-off.',
-                    wc=self.name,
-                    count=self.fai_pass_count,
-                    limit=self.fai_allowed_qty,
-                ))
+            if self.fai_status == 'pending':
+                # The open window's limit lives on the linked FAI order (it was
+                # captured from the SIP's first-article qty at trigger time).
+                fai_limit = self.fai_inspection_id.total_qty or 3
+                if self.fai_pass_count >= fai_limit:
+                    raise UserError(_(
+                        'FAI not passed on work center %(wc)s: %(count)s/%(limit)s first articles already passed. '
+                        'Mass production is blocked until FAI sign-off.',
+                        wc=self.name,
+                        count=self.fai_pass_count,
+                        limit=fai_limit,
+                    ))
         elif mode == 'batch_report' and kwargs.get('report_type', 'normal') == 'normal':
-            if self.fai_status in ('pending', 'failed'):
+            # A batch station's first report IS its first article: opening the
+            # FAI window lets it through once, every later report is blocked
+            # until the verdict. Blocking the triggering report itself would
+            # roll the whole request back and take the fresh inspection with
+            # it, leaving a gate with nothing to judge.
+            opened = self._maybe_auto_trigger_fai(mo, node)
+            if not opened and self.fai_status in ('pending', 'failed'):
                 rep = kwargs.get('report')
                 raise UserError(_(
                     'FAI not passed on work center %(wc)s. Batch work report %(rep)s is blocked until FAI passes.',
@@ -238,6 +288,12 @@ class MrpWorkcenter(models.Model):
             if self.fai_status == 'pending':
                 # Least-privilege sudo: operators cannot write mrp.workcenter directly.
                 self.sudo().fai_pass_count += 1
+                insp = self.sudo().fai_inspection_id
+                unit = kwargs.get('unit')
+                if unit and insp and insp.state in ('draft', 'in_progress'):
+                    # Track which SNs are the first articles so the judge
+                    # knows exactly which units to pull and measure.
+                    insp.unit_ids = [fields.Command.link(unit.id)]
             if mode == 'lot_pass' and (qty_ng > 0 or qty_scrap > 0):
                 min_rate = self.batch_yield_min_rate
                 total = qty_good + qty_ng + qty_scrap
@@ -270,29 +326,40 @@ class MrpWorkcenter(models.Model):
                         min=min_rate,
                     )
                     self.action_lock_by_quality('batch_yield', detail, mo=mo, node=node)
-        if node and node.trigger_fqc and qty_good > 0 and mo:
-            insp_model = self.env['qms.inspection'].sudo()
-            # Least-privilege sudo: station operators only have read access on
-            # qms.inspection, while the auto FQC gate is a system action
-            # scoped to this work center's company.
-            existing_fqc = insp_model.search([
-                ('stage', '=', 'fqc'),
-                ('mo_id', '=', mo.id),
-                ('node_id', '=', node.id),
-                # Odoo 19: qms.inspection cancelled state is 'cancelled'
-                ('state', '!=', 'cancelled'),
-            ], limit=1)
-            if not existing_fqc:
-                insp = insp_model.create({
-                    'stage': 'fqc',
-                    'product_id': mo.product_id.id,
-                    'mo_id': mo.id,
-                    'node_id': node.id,
-                    'workcenter_id': self.id,
-                    'total_qty': max(mo.product_qty, 1.0),
-                    'company_id': mo.company_id.id or self.env.company.id,
-                })
-                insp.action_load_spec_and_aql()
+        if node and qty_good > 0 and mo:
+            # FQC auto gate moved from the route node to the quality document:
+            # the FQC SIP (auto_trigger) owns the trigger, not the process
+            # route. Cheap pre-check first: companies without any auto FQC
+            # SIP skip the spec matching entirely.
+            spec_model = self.env['qms.spec'].sudo()
+            if spec_model._has_auto_trigger('fqc', company=mo.company_id):
+                fqc_spec = spec_model._match_spec(
+                    'fqc', product=mo.product_id, node=node, company=mo.company_id,
+                )
+                if fqc_spec.auto_trigger:
+                    insp_model = self.env['qms.inspection'].sudo()
+                    # Least-privilege sudo: station operators only have read access on
+                    # qms.inspection, while the auto FQC gate is a system action
+                    # scoped to this work center's company.
+                    existing_fqc = insp_model.search([
+                        ('stage', '=', 'fqc'),
+                        ('mo_id', '=', mo.id),
+                        ('node_id', '=', node.id),
+                        # Odoo 19: qms.inspection cancelled state is 'cancelled'
+                        ('state', '!=', 'cancelled'),
+                    ], limit=1)
+                    if not existing_fqc:
+                        insp = insp_model.create({
+                            'stage': 'fqc',
+                            'spec_id': fqc_spec.id,
+                            'product_id': mo.product_id.id,
+                            'mo_id': mo.id,
+                            'node_id': node.id,
+                            'workcenter_id': self.id,
+                            'total_qty': max(mo.product_qty, 1.0),
+                            'company_id': mo.company_id.id or self.env.company.id,
+                        })
+                        insp.action_load_spec_and_aql()
         return res
 
 

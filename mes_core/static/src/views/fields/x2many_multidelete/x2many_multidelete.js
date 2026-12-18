@@ -18,11 +18,12 @@ function staticListSelection(list) {
     return list.records.filter((record) => record.selected);
 }
 
-/**
- * Owl validates component props strictly, so the custom marker passed by
- * X2ManyMultiDeleteField must be declared on ListRenderer as well.
- */
-ListRenderer.props = [...ListRenderer.props, "mesMultiDelete?"];
+// Owl validates every props key against the component's declared schema:
+// declare the mesMultiDelete flag passed by X2ManyMultiDeleteField below as
+// optional so other ListRenderer usages are unaffected.
+if (!ListRenderer.props.includes("mesMultiDelete?")) {
+    ListRenderer.props.push("mesMultiDelete?");
+}
 
 patch(ListRenderer.prototype, {
     toggleSelection() {

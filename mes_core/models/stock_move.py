@@ -24,7 +24,7 @@ class StockMove(models.Model):
         'mrp.production',
         string='Supply Manufacturing Order',
         index=True,
-        copy=False,
+        copy=True,
         help="Manufacturing order whose component demand this warehouse "
              "supply move (Pick Components) covers. Copied from the raw "
              "material move through the procurement values so pickings are "

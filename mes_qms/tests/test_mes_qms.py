@@ -50,7 +50,6 @@ class TestMesQms(TransactionCase):
             'name': 'QMS SMT Line 1',
             'wc_type': 'station',
             'station_code': 'QMS-SMT-01',
-            'fai_allowed_qty': 2,
             'andon_consecutive_ng_limit': 3,
             'andon_fpy_window': 30,
             'andon_fpy_min_rate': 95.0,
@@ -266,11 +265,104 @@ class TestMesQms(TransactionCase):
         self.assertEqual(insp.result, 'pass')
         self.assertAlmostEqual(lines_by_code['T-NUM'].measured_avg, 0.1, places=3)
 
+    def test_02b_sip_operation_template_binding(self):
+        """A template-bound SIP matches the same operation across every route instance.
+
+        Routes instantiate one node per batch/version, so binding a SIP to a
+        template must match nodes from any route carrying that template, while
+        an exact node binding only matches its own instance and outranks the
+        template binding.
+        """
+        tpl = self.env['mes.operation.template'].create({
+            'code': 'OP-ASM',
+            'name': 'Final Assembly',
+            'category': 'assembly',
+        })
+        route_b = self.env['mes.route'].create({
+            'name': 'QMS Test Route B',
+            'code': 'RT-QMS-01',
+            'version': '2.0',
+            'default_track_mode': 'sn_pass',
+        })
+        route_c = self.env['mes.route'].create({
+            'name': 'QMS Test Route C',
+            'code': 'RT-QMS-01',
+            'version': '3.0',
+            'default_track_mode': 'sn_pass',
+        })
+        node_a = self.env['mes.route.node'].create({
+            'route_id': route_c.id,
+            'sequence': 90,
+            'code': 'ASM-A',
+            'name': 'Assembly A',
+            'template_id': tpl.id,
+        })
+        node_b = self.env['mes.route.node'].create({
+            'route_id': route_b.id,
+            'sequence': 10,
+            'code': 'ASM-B',
+            'name': 'Assembly B',
+            'template_id': tpl.id,
+        })
+        node_other = self.env['mes.route.node'].create({
+            'route_id': route_b.id,
+            'sequence': 95,
+            'code': 'TST-A',
+            'name': 'Testing A',
+        })
+        spec_tpl = self.env['qms.spec'].create({
+            'code': 'SIP-TPL-FAI',
+            'name': 'Assembly FAI SIP (Template)',
+            'stage': 'fai',
+            'product_id': self.fg_product.id,
+            'operation_template_id': tpl.id,
+        })
+        spec_plain = self.env['qms.spec'].create({
+            'code': 'SIP-PLAIN-FAI',
+            'name': 'Generic Product FAI SIP',
+            'stage': 'fai',
+            'product_id': self.fg_product.id,
+        })
+
+        # Template binding matches both route instances of the same operation
+        self.assertEqual(
+            self.env['qms.spec']._match_spec('fai', product=self.fg_product, node=node_a),
+            spec_tpl,
+        )
+        # A node instantiated from another operation falls back to the generic
+        # product SIP (the template binding no longer matches it)
+        self.assertEqual(
+            self.env['qms.spec']._match_spec('fai', product=self.fg_product, node=node_other),
+            spec_plain,
+        )
+        # The template binding outranks the generic product SIP on its nodes
+        self.assertEqual(
+            self.env['qms.spec']._match_spec('fai', product=self.fg_product, node=node_b),
+            spec_tpl,
+        )
+        # Without a node, the generic product SIP applies
+        self.assertEqual(
+            self.env['qms.spec']._match_spec('fai', product=self.fg_product),
+            spec_plain,
+        )
+
     def test_03_fai_hard_lock_dual_mode(self):
         """Test FAI hard lock on workcenter for both sn_pass and batch_report modes."""
+        # FAI orders must carry check items before they can be judged
+        self.env['qms.spec'].create({
+            'name': 'FAI SIP Energy Meter',
+            'code': 'SIP-FAI-QMS-03',
+            'stage': 'fai',
+            'product_id': self.fg_product.id,
+            'fai_allowed_qty': 2,
+            'item_ids': [fields.Command.create({
+                'code': 'FAI-DIM-01',
+                'name': 'First Article Key Dimension',
+            })],
+        })
         units = self.mo.action_generate_mes_units(unit_type='pcba', qty=4)
 
-        # Trigger FAI on SMT workcenter (fai_allowed_qty=2)
+        # Trigger FAI on SMT workcenter (window sized by the SIP: 2)
         fai_insp = self.wc_smt.action_trigger_fai(mo=self.mo, node=self.node_smt)
         self.assertEqual(self.wc_smt.fai_status, 'pending')
         self.assertTrue(fai_insp)
@@ -285,6 +377,18 @@ class TestMesQms(TransactionCase):
             units[2].action_pass(node=self.node_smt, workcenter=self.wc_smt, result='pass')
 
         # Approve FAI -> line unlocks and 3rd unit passes
+        # A FAI inspection without a work center cannot be judged (the verdict
+        # would have no station to unlock and be silently lost).
+        orphan_fai = self.env['qms.inspection'].create({
+            'stage': 'fai',
+            'product_id': self.fg_product.id,
+            'mo_id': self.mo.id,
+            'total_qty': 1,
+        })
+        with self.assertRaises(UserError):
+            orphan_fai.action_submit_result()
+
+        fai_insp.line_ids.write({'pass_fail_val': 'pass'})
         fai_insp.action_submit_result()
         self.assertEqual(fai_insp.result, 'pass')
         self.assertEqual(self.wc_smt.fai_status, 'passed')
@@ -305,6 +409,7 @@ class TestMesQms(TransactionCase):
         with self.assertRaises(UserError):
             report.action_confirm()
 
+        fai_batch.line_ids.write({'pass_fail_val': 'pass'})
         fai_batch.action_submit_result()
         self.assertEqual(self.wc_batch.fai_status, 'passed')
         report.action_confirm()

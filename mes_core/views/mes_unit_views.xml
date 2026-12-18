@@ -100,6 +100,7 @@
                                     <field name="qty_ng" optional="show"/>
                                     <field name="qty_scrap" optional="show"/>
                                     <field name="is_rework"/>
+                                    <field name="is_retest" optional="show"/>
                                     <field name="reported" optional="show"/>
                                     <field name="work_report_id" optional="show"/>
                                     <field name="operator_id"/>
@@ -203,6 +204,7 @@
                 <field name="qty_ng" optional="show"/>
                 <field name="qty_scrap" optional="show"/>
                 <field name="is_rework"/>
+                <field name="is_retest" optional="show"/>
                 <field name="reported" optional="show"/>
                 <field name="work_report_id" optional="show"/>
                 <field name="operator_id"/>

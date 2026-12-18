@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Printable replay of the imported verification-record Excel: sheet
+         title + bench info line + the original multi-header grid, one meter
+         per row.  Landscape A4 because the three-phase template has 80+
+         measurement columns. -->
+
+    <record id="paperformat_fqc_verification" model="report.paperformat">
+        <field name="name">A4 FQC Verification Record</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="page_height">0</field>
+        <field name="page_width">0</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">12</field>
+        <field name="margin_bottom">12</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+        <field name="css_margins" eval="True"/>
+    </record>
+
+    <record id="action_report_fqc_verification" model="ir.actions.report">
+        <field name="name">FQC Verification Record</field>
+        <field name="model">qms.inspection</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">sn_wsd_fqc.report_fqc_verification</field>
+        <field name="report_file">sn_wsd_fqc.report_fqc_verification</field>
+        <field name="paperformat_id" ref="paperformat_fqc_verification"/>
+        <field name="print_report_name">'FQC Verification Record - %s' % (object.code)</field>
+        <field name="binding_model_id" ref="mes_qms.model_qms_inspection"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_fqc_verification">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="sn_wsd_fqc.report_fqc_verification_document"/>
+                <div t-if="not o_last" style="page-break-after: always;"/>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_fqc_verification_document">
+        <t t-set="company" t-value="o.company_id"/>
+        <div class="article" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id">
+            <div class="page fqc-verification-record"
+                 style="font-family: SimSun, serif; color: #111; font-size: 11px;">
+                <p class="title" style="text-align:center; font-size:18px; font-weight:700;
+                                         letter-spacing:1px; margin:0 0 2px;">
+                    电能表检定记录
+                </p>
+                <p t-if="o.sn_fqc_data and o.sn_fqc_data.get('headers')"
+                   style="text-align:left; margin:0 0 6px; font-size:10px;">
+                    <t t-foreach="o.sn_fqc_data['headers'].items()" t-as="kv">
+                        <t t-out="kv[0]"/>：<t t-out="kv[1]"/>&amp;nbsp;&amp;nbsp;
+                    </t>
+                </p>
+                <t t-out="o.sn_fqc_report_html()"/>
+                <p style="margin-top:8px; font-size:9px; text-align:left;">
+                    受检 <t t-out="o.sn_fqc_total"/> 台：合格
+                    <t t-out="o.sn_fqc_pass"/>，不合格 <t t-out="o.sn_fqc_fail"/>，
+                    未匹配 <t t-out="o.sn_fqc_unmatched"/>。
+                    检验单：<t t-out="o.code"/>；检验员：<t t-out="o.inspector_id.name or ''"/>；
+                    检验日期：<t t-out="o.inspected_at and o.inspected_at.date() or ''"/>
+                </p>
+            </div>
+        </div>
+    </template>
+</odoo>

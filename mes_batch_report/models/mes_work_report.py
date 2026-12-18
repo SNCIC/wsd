@@ -51,6 +51,32 @@ class MesWorkReport(models.Model):
         pickings = reports._mes_auto_post_receipts()
         if pickings:
             return self._mes_open_pickings_action(pickings)
+        # A terminal report with produced goods should always open a
+        # receipt; falling back silently to the work report list is how a
+        # missing receipt went unnoticed (goods left in the post-production
+        # location with no transfer). Warn loudly instead.
+        unreceived = reports.filtered(
+            lambda report: report.qty_good > 0
+            and report._mes_is_receipt_eligible()
+        )
+        if unreceived:
+            return {
+                'type': 'ir.actions.client',
+                'tag': 'display_notification',
+                'params': {
+                    'type': 'warning',
+                    'title': _('Finished Goods Receipt Missing'),
+                    'message': _(
+                        'Report %s confirmed, but no finished goods receipt '
+                        'was created for its order: the goods are in the '
+                        'post-production location without a transfer. Check '
+                        'the order\'s finished move links before receiving '
+                        'again.',
+                        ', '.join(unreceived.mapped('display_name')[:5]),
+                    ),
+                    'sticky': True,
+                },
+            }
         return res
 
     @api.model

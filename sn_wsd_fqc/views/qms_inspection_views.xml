@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="qms_inspection_view_form_fqc" model="ir.ui.view">
+        <field name="name">qms.inspection.form.sn_wsd_fqc</field>
+        <field name="model">qms.inspection</field>
+        <field name="inherit_id" ref="mes_qms.qms_inspection_view_form"/>
+        <field name="arch" type="xml">
+            <page name="targets" position="replace">
+                <page string="Units" name="targets">
+                    <field name="unit_ids" nolabel="1"
+                           readonly="state in ('done', 'cancelled')">
+                        <list create="false" delete="false"
+                              readonly="state in ('done', 'cancelled')">
+                            <field name="sn" string="SN"/>
+                            <field name="external_sn" string="铭牌码"/>
+                            <field name="unit_type"/>
+                            <field name="state"/>
+                            <field name="mo_id" optional="show"/>
+                        </list>
+                    </field>
+                </page>
+            </page>
+            <page name="notes" position="before">
+                <page string="检定记录" name="sn_fqc_record" invisible="stage != 'fqc'">
+                    <group>
+                        <group string="上传检定记录" invisible="state not in ('draft', 'in_progress')">
+                            <field name="sn_fqc_file" filename="sn_fqc_filename"/>
+                            <field name="sn_fqc_filename" invisible="1"/>
+                            <button name="action_upload_and_parse" string="上传并解析" type="object"
+                                    class="btn-primary"/>
+                        </group>
+                        <group string="解析统计" invisible="not sn_fqc_has_data">
+                            <field name="sn_fqc_total"/>
+                            <field name="sn_fqc_pass"/>
+                            <field name="sn_fqc_fail"/>
+                            <field name="sn_fqc_unmatched"/>
+                            <field name="sn_fqc_has_data" invisible="1"/>
+                            <div colspan="2" invisible="not sn_fqc_fail_sns">
+                                <span class="text-danger">不合格 SN：</span>
+                                <field name="sn_fqc_fail_sns" style="white-space:pre-line"/>
+                            </div>
+                        </group>
+                    </group>
+                    <field name="sn_fqc_result_html" invisible="not sn_fqc_has_data"
+                           class="w-100" nolabel="1"/>
+                </page>
+            </page>
+        </field>
+    </record>
+</odoo>

@@ -454,6 +454,49 @@ class MrpProduction(models.Model):
                     ))
         return super().write(vals)
 
+    @api.depends('state')
+    def _compute_picking_ids(self):
+        """Show only the transfers that actually carry this order's moves.
+
+        The core gathers the pickings of the whole production group, so
+        after a split every sibling shows the group's shared component
+        transfer (and each other's) behind its smart button: an order that
+        picked once displays its siblings' pickings as its own. Keep a
+        picking only when one of its moves belongs to this order: its
+        components (raw_material_production_id, or mes_supply_production_id
+        on the unlinked mts_else_mto supply moves), its finished moves, or
+        a push move fed by its finished moves (move_orig_ids).
+        """
+        super()._compute_picking_ids()
+        if not self:
+            return
+        moves = self.env['stock.move'].search([
+            '|', '|', '|',
+            ('production_id', 'in', self.ids),
+            ('raw_material_production_id', 'in', self.ids),
+            ('mes_supply_production_id', 'in', self.ids),
+            ('move_orig_ids.production_id', 'in', self.ids),
+        ])
+        picking_by_mo = {}
+        for move in moves:
+            mos = set()
+            if move.production_id and move.production_id in self:
+                mos.add(move.production_id.id)
+            if move.raw_material_production_id and move.raw_material_production_id in self:
+                mos.add(move.raw_material_production_id.id)
+            if move.mes_supply_production_id and move.mes_supply_production_id in self:
+                mos.add(move.mes_supply_production_id.id)
+            for origin in move.move_orig_ids.production_id:
+                if origin in self:
+                    mos.add(origin.id)
+            for mo_id in mos:
+                picking_by_mo.setdefault(mo_id, self.env['stock.picking'])
+                if move.picking_id:
+                    picking_by_mo[mo_id] |= move.picking_id
+        for order in self:
+            order.picking_ids = picking_by_mo.get(order.id, self.env['stock.picking'])
+            order.delivery_count = len(order.picking_ids)
+
     def action_confirm(self):
         """Confirm the order without creating the Pick Components transfer.
 

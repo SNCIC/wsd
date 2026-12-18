@@ -1,0 +1,44 @@
+/* FQC verification-record block: blend the computed HTML table with the
+   backend list-view look. */
+.o_field_sn_fqc_table {
+    border: 1px solid var(--o-list-border-color, #dee2e6);
+    border-radius: 4px;
+    overflow: auto;
+    max-height: 480px;
+}
+
+.o_field_sn_fqc_table thead th {
+    position: sticky;
+    top: 0;
+    background-color: var(--o-gray-100, #f8f9fa);
+    border-bottom: 1px solid var(--o-list-border-color, #dee2e6);
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.o_field_sn_fqc_table td {
+    padding: 0.3rem 0.5rem;
+    vertical-align: top;
+}
+
+.o_field_sn_fqc_table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.o_field_sn_fqc_details > summary {
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.o_field_sn_fqc_report th,
+.o_field_sn_fqc_report td {
+    white-space: nowrap;
+    text-align: center;
+}
+.o_field_sn_fqc_report td:first-child,
+.o_field_sn_fqc_report th:first-child {
+    text-align: left;
+    position: sticky;
+    left: 0;
+    background-color: var(--o-view-background-color, #fff);
+}

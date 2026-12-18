@@ -270,6 +270,20 @@ class QmsInspection(models.Model):
             if insp.state in ('done', 'cancelled'):
                 raise UserError(_('Inspection %s is already closed.', insp.code))
 
+            if insp.stage == 'fai' and not insp.workcenter_id:
+                raise UserError(_(
+                    'FAI inspection %s must reference a work center: '
+                    'the PASS/FAIL verdict unlocks or locks that station.',
+                    insp.code,
+                ))
+            if insp.stage == 'fai' and not insp.line_ids:
+                raise UserError(_(
+                    'FAI inspection %s has no check items: attach an SIP or add '
+                    'check items before judging, an empty first article must '
+                    'not unlock the station.',
+                    insp.code,
+                ))
+
             # Evaluate each line
             for line in insp.line_ids:
                 line._evaluate_line()

@@ -38,7 +38,6 @@
                 <field name="is_panel_split" optional="show"/>
                 <field name="min_stay_minutes" optional="show"/>
                 <field name="max_rework_count" optional="hide"/>
-                <field name="allow_inline_retest" optional="hide"/>
                 <field name="inline_retest_limit" optional="hide"/>
                 <field name="piece_unit_price" optional="show"/>
                 <field name="is_locked" optional="hide"/>
