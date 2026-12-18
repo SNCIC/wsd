@@ -55,14 +55,18 @@
         <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='move_raw_ids']//list/field[@name='product_id']" position="before">
-                <field name="product_code" string="Material Code" optional="show"/>
+                <field name="material_code_id" string="Material Code" optional="show"
+                       readonly="move_lines_count > 0 or state == 'cancel' or (state != 'draft' and not additional)"
+                       context="{'display_only_code': True}"/>
             </xpath>
             <xpath expr="//field[@name='move_raw_ids']//list/field[@name='product_id']" position="attributes">
                 <attribute name="string">Material Name</attribute>
                 <attribute name="context">{'display_default_code': False}</attribute>
             </xpath>
             <xpath expr="//field[@name='move_byproduct_ids']//list/field[@name='product_id']" position="before">
-                <field name="product_code" string="Material Code" optional="show"/>
+                <field name="material_code_id" string="Material Code" optional="show"
+                       readonly="move_lines_count > 0 or state == 'cancel' or (state != 'draft' and not additional)"
+                       context="{'display_only_code': True}"/>
             </xpath>
             <xpath expr="//field[@name='move_byproduct_ids']//list/field[@name='product_id']" position="attributes">
                 <attribute name="string">Material Name</attribute>
