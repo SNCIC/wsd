@@ -24,7 +24,7 @@ tax twice (the P00270 case, see docs/kingdee-接入SOP.md).
 
 import logging
 
-from odoo import _, api, models
+from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
@@ -149,9 +149,52 @@ class PurchaseOrder(models.Model):
                 rate += tax.amount
         return rate
 
+    def _kd_purchase_date(self, value):
+        """Business date of a purchase datetime in the local ledger timezone.
+
+        Odoo stores datetimes in UTC while the operators plan in their own
+        timezone: a date-only planning date (for example one created by the
+        purchase request wizard) is stored as local midnight, which in UTC falls
+        on the previous day. Formatting the raw UTC value sent a delivery date
+        one day earlier than the date the buyer saw (P00377). Background pushes
+        run as the superuser without a timezone, so the order's user timezone is
+        the fallback instead of ``env.tz``.
+        """
+        if not value:
+            return ""
+        tz_name = (
+            self.env.context.get("tz")
+            or (self.user_id.partner_id.tz if self.user_id else False)
+            or (self.create_uid.partner_id.tz if self.create_uid else False)
+            or "Asia/Shanghai"
+        )
+        local_value = fields.Datetime.context_timestamp(
+            self.with_context(tz=tz_name), value)
+        return local_value.strftime("%Y-%m-%d")
+
+    def _kingdee_delivery_date(self, line, purchase_date):
+        """Delivery date of an order line, never before the purchase date.
+
+        Kingdee refuses to save a purchase order whose entry delivery date is
+        earlier than the document date (``FDeliveryDate < FDate``). Odoo allows
+        a planned date before the confirmation date (an overdue purchase
+        request, for example), so the payload falls back to the purchase date
+        when the line is earlier.
+        """
+        planned_date = self._kd_purchase_date(
+            line.date_planned or self.date_approve or self.date_order)
+        if purchase_date and planned_date:
+            return max(planned_date, purchase_date)
+        return planned_date or purchase_date
+
     def _kingdee_bill_parts(self, kind, map_row, account):
         header = {"FBillNo": self._kingdee_number()}
-        self._kd_put(header, "FDate", self._kd_date(self.date_order or self.date_approve))
+        # ``date_order`` is the RFQ deadline (Order Deadline) in Odoo 19, not the
+        # purchase date: ``date_approve`` is the date the order was confirmed and
+        # is the purchase date the account expects (P00270, P00280).
+        purchase_date = self._kd_purchase_date(
+            self.date_approve or self.date_order or fields.Datetime.now())
+        self._kd_put(header, "FDate", purchase_date)
         self._kd_put(header, "FPurchaseOrgId", self._kd_ref(self._kd_org("create")))
         self._kd_put(header, "FBillTypeID", self._kd_ref(map_row.bill_type_number))
         self._kd_put(header, "FBusinessType", (map_row.business_type or "").strip())
@@ -194,8 +237,9 @@ class PurchaseOrder(models.Model):
             entry["FTaxPrice"] = tax_price
             entry["FEntryAmount"] = line.price_subtotal
             entry["FAllAmount"] = line.price_total
-            self._kd_put(entry, "FDeliveryDate", self._kd_date(
-                line.date_planned or self.date_order))
+            self._kd_put(
+                entry, "FDeliveryDate",
+                self._kingdee_delivery_date(line, purchase_date))
             entry["FEntryNote"] = self._kd_note_text()
             entries.append(entry)
         self._kd_put(header, "FPOOrderEntry", entries)
