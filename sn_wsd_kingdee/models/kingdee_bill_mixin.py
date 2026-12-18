@@ -959,7 +959,10 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         # The serialized names keep the F prefix of a stock document and drop it on a
         # purchase or a sales document (FDocumentStatus / DocumentStatus), so both are
         # read: the answer is the record itself, not a projection of it.
-        status = str(data.get("FDocumentStatus") or data.get("DocumentStatus") or "").strip()
+        status = str(
+            data.get("FDocumentStatus") or data.get("DocumentStatus")
+            or data.get("DOCUMENTSTATUS") or ""
+        ).strip()
         read_number = str(
             data.get("FBillNo") or data.get("BillNo") or data.get("FNumber") or ""
         ).strip()

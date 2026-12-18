@@ -177,6 +177,15 @@ PY
 | `stock.picking`（`picking_type_over_pick_id`） | `mes_over_pick` | `PRD_PickMtrl` | `SCLLD01_SYS` | `FActualQty` |
 | `stock.picking`（`picking_type_return_id`） | `mes_return` | `PRD_ReturnMtrl` | `SCTLD01_SYS` | `FQty` |
 | `stock.picking`（`picking_type_receipt_id`） | `mes_fg_receipt` | `PRD_INSTOCK` | `SCRKD02_SYS` | `FRealQty` |
+| `account.move`（`sn_kingdee_payable_type = expense`，无 PO/收货行） | `expense_payable` | `AP_Payable` | `YFD02_SYS` | 无单一数量字段：按明细行金额/单价/税率核对 |
+
+**费用应付单（`expense_payable`）**：适配器在 `models/account_move.py`，明细嵌套实体为
+`FEntityDetail`（View 回读为 `AP_PAYABLEENTRY`，键名如 `FPrice` / `TaxPrice` / `EntryTaxRate` /
+`Comment`），财务块 `FsubHeadFinc`，付款计划 `FEntityPlan`。费用项目来自 `BD_Expense`
+（`sn.expense.item`，控制台入站同步），费用承担部门取行上 `sn_cost_department_id`；采购员/采购部门
+可选项，账套样本为空。已审核副本更新前同样先 `BillUnClose`/`UnAudit`；金蝶「票到N个月」按月末到期，
+Odoo 付款条款按 30 天/月换算，启用前需用测试单核对到期日与付款计划。带 `purchase_line_id` 或
+`sn_stock_move_id` 的供应商账单不会被当作费用应付单推送。
 
 **数量字段不可猜**：`FRealQty`（实收/实发）、`FQty`、`FRMREALQTY`（实退）、`FActualQty`（实发）分属
 不同对象，传错字段金蝶照样返回成功但**不记账**。统一在 `kingdee_bill_mixin.QTY_FIELDS` 里维护。

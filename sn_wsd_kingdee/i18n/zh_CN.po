@@ -5656,3 +5656,343 @@ msgstr "第 %(line)s 行的税率与发送值不一致：发送 %(sent)s%%，金
 #: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
 msgid "%(document)s is voided in Kingdee (%(number)s): reopen it in Kingdee or cancel it in Odoo before updating it."
 msgstr "%(document)s 在金蝶已作废（%(number)s）：更新前请先在金蝶重新打开或在 Odoo 取消该单据。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model,name:sn_wsd_kingdee.model_sn_expense_item
+msgid "Kingdee Expense Item"
+msgstr "金蝶费用项目"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_expense_item__active
+msgid "Whether the account holds the item as audited. An unaudited item does not appear in the selection of a payable line."
+msgstr "金蝶将该费用项目视为已审核时为启用；未审核项不会出现在应付单明细的选择中。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__account_move__sn_kingdee_payable_type__expense
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_map__kind__expense_payable
+#: model:sn.wsd.kingdee.bill.map,name:sn_wsd_kingdee.bill_map_expense_payable
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_move_form_kingdee_expense
+msgid "Expense Payable"
+msgstr "费用应付单"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move__sn_kingdee_payable_type
+msgid "Kingdee Payable Type"
+msgstr "金蝶应付类型"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_account_move__sn_kingdee_payable_type
+msgid "Expense Payable pushes this vendor bill to Kingdee as a 费用应付单 (AP_Payable, bill type YFD02_SYS). Do Not Push leaves it out, as for historical bills and bills created from purchase orders or receipts."
+msgstr "费用应付单：将本供应商账单作为金蝶费用应付单（AP_Payable，单据类型 YFD02_SYS）推送。不推送则跳过（历史账单及由采购订单或收货生成的账单）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__account_move__sn_kingdee_payable_type__none
+msgid "Do Not Push"
+msgstr "不推送"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_map__model_name__account_move
+msgid "Vendor Bill"
+msgstr "供应商账单"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_map__kind__expense_payable
+msgid "Expense Payable · AP_Payable"
+msgstr "费用应付单 · AP_Payable"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move__sn_accrual_type
+msgid "Accrual Type"
+msgstr "立账类型"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__account_move__sn_accrual_type__1
+msgid "Business Payable"
+msgstr "业务应付"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__account_move__sn_accrual_type__2
+msgid "Estimated Payable"
+msgstr "暂估应付"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__account_move__sn_accrual_type__3
+msgid "Financial Payable"
+msgstr "财务应付"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move__sn_settle_type_id
+msgid "Settlement Method"
+msgstr "结算方式"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_account_move__sn_settle_type_id
+msgid "Settlement method sent in the finance block (FSettleTypeID). Empty: the settlement method of the supplier is used."
+msgstr "发往财务块的结算方式（FSettleTypeID）。留空时使用供应商的结算方式。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move__sn_invoice_status
+msgid "Invoice Status"
+msgstr "发票状态"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_account_move__sn_invoice_status
+msgid "Invoice status of the expense payable (F_QNBG_Combo). Empty leaves the field empty in Kingdee."
+msgstr "费用应付单的发票状态（F_QNBG_Combo）。留空则金蝶侧保持为空。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__account_move__sn_invoice_status__0
+msgid "Not Invoiced, Not Paid"
+msgstr "未开票未付款"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__account_move__sn_invoice_status__1
+msgid "Invoiced, Not Paid"
+msgstr "已开票未付款"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__account_move__sn_invoice_status__2
+msgid "Expense Type"
+msgstr "费用类型"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move__sn_invoice_number
+msgid "Invoice Number"
+msgstr "发票号码"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_account_move__sn_invoice_number
+msgid "Invoice number stored on the payable (F_QNBG_Text)."
+msgstr "记在应付单上的发票号码（F_QNBG_Text）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move__sn_price_tax_included
+msgid "Enter Price Tax Included"
+msgstr "按含税单价录入"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_account_move__sn_price_tax_included
+msgid "FISTAX: the unit price is entered tax included."
+msgstr "按含税单价录入（FISTAX）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move__sn_price_excluded_tax
+msgid "Price Excludes Tax"
+msgstr "价外税"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_account_move__sn_price_excluded_tax
+msgid "FISPRICEEXCLUDETAX: the price is booked outside the tax."
+msgstr "价外税（FISPRICEEXCLUDETAX）：价款不含税。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move__sn_tax_in_cost
+msgid "Tax Included in Cost"
+msgstr "税额计入成本"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_account_move__sn_tax_in_cost
+msgid "FISTAXINCOST: the tax is capitalised in the cost."
+msgstr "税额计入成本（FISTAXINCOST）：税额资本化计入成本。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move__sn_generate_plan_by_cost_item
+msgid "Generate Plan by Expense Item"
+msgstr "按费用项目生成计划"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_account_move__sn_generate_plan_by_cost_item
+msgid "FIsGeneratePlanByCostItem: the payment plan is generated per expense item."
+msgstr "按费用项目生成付款计划（FIsGeneratePlanByCostItem）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move__sn_purchaser_id
+msgid "Purchaser"
+msgstr "采购员"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_account_move__sn_purchaser_id
+msgid "Optional buyer (FPURCHASERID). Empty in the account's payable bills."
+msgstr "可选采购员（FPURCHASERID）。账套的应付单样本为空。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move__sn_purchase_dept_id
+msgid "Purchase Department"
+msgstr "采购部门"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_account_move__sn_purchase_dept_id
+msgid "Optional purchase department (FPURCHASEDEPTID). Empty in the account's payable bills."
+msgstr "可选采购部门（FPURCHASEDEPTID）。账套的应付单样本为空。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move__sn_remark
+msgid "Kingdee Remark"
+msgstr "金蝶备注"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_account_move__sn_remark
+msgid "Free text sent as the header remark (FAP_Remark). When empty the bill's internal note (narration) is sent instead."
+msgstr "作为表头备注（FAP_Remark）发送的自由文本。留空时发送账单的内部备注（narration）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move__sn_payment_plan_preview
+msgid "Payment Schedule"
+msgstr "付款计划"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_account_move__sn_payment_plan_preview
+msgid "Read-only preview of the payment plan sent to Kingdee."
+msgstr "发送到金蝶的付款计划只读预览。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move_line__sn_expense_item_id
+msgid "Expense Item"
+msgstr "费用项目"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_account_move_line__sn_expense_item_id
+msgid "Expense item of the line (FCOSTID)."
+msgstr "明细行的费用项目（FCOSTID）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move_line__sn_cost_department_id
+msgid "Cost Department"
+msgstr "费用承担部门"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_account_move_line__sn_cost_department_id
+msgid "Department the expense is charged to (FCOSTDEPARTMENTID)."
+msgstr "费用记入的部门（FCOSTDEPARTMENTID）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move_line__sn_include_cost
+msgid "Include in Purchase Cost"
+msgstr "计入采购成本"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_account_move_line__sn_include_cost
+msgid "FINCLUDECOST of the line."
+msgstr "明细行的计入采购成本（FINCLUDECOST）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_move_line__sn_tax_price
+msgid "Price with Tax"
+msgstr "含税单价"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_account_move_line__sn_tax_price
+msgid "Tax included unit price of the line, as sent to Kingdee."
+msgstr "发送到金蝶的明细行含税单价。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_account_move_line__sn_tax_rate
+msgid "Percentage tax rate of the line, as sent to Kingdee."
+msgstr "发送到金蝶的明细行税率百分比。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.ui.menu,name:sn_wsd_kingdee.menu_sn_expense_payable
+#: model:ir.actions.act_window,name:sn_wsd_kingdee.action_sn_expense_payable
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_expense_payable_list
+msgid "Expense Payables"
+msgstr "费用应付单"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.actions.act_window,help:sn_wsd_kingdee.action_sn_expense_payable
+msgid "Create an expense payable bill"
+msgstr "新建费用应付单"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.actions.act_window,help:sn_wsd_kingdee.action_sn_expense_payable
+msgid "A bill posted here is pushed to Kingdee as an expense payable (AP_Payable, bill type YFD02_SYS). Each line names an expense item and the department the expense is charged to."
+msgstr "在此过账的账单将作为费用应付单推送到金蝶（AP_Payable，单据类型 YFD02_SYS）。每条明细需选择费用项目与费用承担部门。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.actions.server,name:sn_wsd_kingdee.action_server_kingdee_expense_payable_push
+msgid "Kingdee: Push Expense Payables"
+msgstr "金蝶：推送费用应付单"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/account_move.py:0
+msgid "%(document)s is not an expense payable for Kingdee. Use a vendor bill or vendor credit note, set Kingdee Payable Type to Expense Payable, and remove its purchase order or receipt lines."
+msgstr "%(document)s 不是金蝶费用应付单：请使用供应商账单或供应商红字账单，将“金蝶应付类型”设为“费用应付单”，并移除其采购订单或收货行。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/account_move.py:0
+msgid "%s must be posted before it is pushed to Kingdee."
+msgstr "%s 必须先过账才能推送到金蝶。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/account_move.py:0
+msgid "%s has no bill number to identify it in Kingdee."
+msgstr "%s 没有可在金蝶标识的单据编号。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/account_move.py:0
+msgid "%s has no lines to push to Kingdee."
+msgstr "%s 没有可推送到金蝶的明细行。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/account_move.py:0
+msgid "%(document)s cannot be pushed to Kingdee: these lines have no expense item: %(lines)s."
+msgstr "%(document)s 无法推送到金蝶：以下明细行没有费用项目：%(lines)s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/account_move.py:0
+msgid "%(document)s cannot be pushed to Kingdee: these expense items have no Kingdee number: %(items)s."
+msgstr "%(document)s 无法推送到金蝶：以下费用项目没有金蝶编码：%(items)s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/account_move.py:0
+msgid "%(document)s cannot be pushed to Kingdee: these lines have no quantity: %(lines)s."
+msgstr "%(document)s 无法推送到金蝶：以下明细行没有数量：%(lines)s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/account_move.py:0
+msgid "%(document)s line %(line)s has no Kingdee expense item."
+msgstr "%(document)s 第 %(line)s 行没有金蝶费用项目。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/account_move.py:0
+msgid "Posted again in Odoo: it will be sent again to Kingdee."
+msgstr "在 Odoo 重新过账：将再次推送到金蝶。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/account_move.py:0
+msgid "supplier Kingdee number"
+msgstr "供应商金蝶编码"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/account_move.py:0
+msgid "currency Kingdee number"
+msgstr "币别金蝶编码"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/account_move.py:0
+msgid "bill date"
+msgstr "单据日期"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/account_move.py:0
+msgid "due date"
+msgstr "到期日"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/expense_item.py:0
+#: model:sn.wsd.kingdee.sync.target,name:sn_wsd_kingdee.sync_target_expense_item_in
+msgid "Expense Items"
+msgstr "费用项目"

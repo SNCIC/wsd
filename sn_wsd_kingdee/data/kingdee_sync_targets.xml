@@ -136,6 +136,18 @@
             <field name="form_id">BD_PaymentCondition</field>
         </record>
 
+        <!-- The expense items an expense payable bill line names (FCOSTID).
+             The account owns the list; it is read into sn.expense.item before
+             a vendor bill is pushed as a 费用应付单. -->
+        <record id="sync_target_expense_item_in" model="sn.wsd.kingdee.sync.target">
+            <field name="name">Expense Items</field>
+            <field name="module">base</field>
+            <field name="direction">in</field>
+            <field name="sequence">48</field>
+            <field name="model_id" ref="model_sn_expense_item"/>
+            <field name="form_id">BD_Expense</field>
+        </record>
+
         <record id="sync_target_department_in" model="sn.wsd.kingdee.sync.target">
             <field name="name">Departments</field>
             <field name="module">base</field>

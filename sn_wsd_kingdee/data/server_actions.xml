@@ -103,6 +103,16 @@
             <field name="group_ids" eval="[Command.link(ref('base.group_system'))]"/>
         </record>
 
+        <record id="action_server_kingdee_expense_payable_push" model="ir.actions.server">
+            <field name="name">Kingdee: Push Expense Payables</field>
+            <field name="model_id" ref="account.model_account_move"/>
+            <field name="binding_model_id" ref="account.model_account_move"/>
+            <field name="binding_view_types">list,form</field>
+            <field name="state">code</field>
+            <field name="code">action = records.filtered(lambda r: r.state == 'posted' and r._kingdee_is_expense_payable()).action_kingdee_push()</field>
+            <field name="group_ids" eval="[Command.link(ref('base.group_system'))]"/>
+        </record>
+
         <record id="action_server_kingdee_material_compare" model="ir.actions.server">
             <field name="name">Kingdee: Compare Materials</field>
             <field name="model_id" ref="product.model_product_template"/>

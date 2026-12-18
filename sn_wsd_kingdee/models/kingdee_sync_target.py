@@ -41,6 +41,7 @@ SYNC_METHODS = {
     ("in", "BD_SETTLETYPE", "sn.wsd.kingdee.settle.type"): "_kingdee_import_settle_types",
     ("in", "BD_PaymentCondition", "sn.wsd.kingdee.pay.condition"):
         "_kingdee_import_pay_conditions",
+    ("in", "BD_Expense", "sn.expense.item"): "_kingdee_import_expense_items",
     ("in", "BD_Department", "hr.department"): "_kingdee_import_departments",
     ("in", "BD_UNIT", "uom.uom"): "_kingdee_import_units",
     ("in", "BD_STOCK", "stock.location"): "_kingdee_import_stocks",

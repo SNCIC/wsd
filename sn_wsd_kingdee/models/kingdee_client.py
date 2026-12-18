@@ -104,6 +104,7 @@ BANK_FORM_ID = "BD_BANK"
 REC_CONDITION_FORM_ID = "BD_RecCondition"
 SETTLE_TYPE_FORM_ID = "BD_SETTLETYPE"
 PAY_CONDITION_FORM_ID = "BD_PaymentCondition"
+EXPENSE_FORM_ID = "BD_Expense"
 COMMON_CONTACT_FORM_ID = "BD_CommonContact"
 
 # Purchase prices. A price list (采购价目表) is the vendor price master file of the

@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Expense payables (费用应付单) are native vendor bills pushed to
+        AP_Payable / YFD02_SYS. The form gets the Kingdee synchronization page
+        and the expense columns on the invoice lines; the Expense Payables menu
+        opens the bills carrying the expense payable type.
+    -->
+    <record id="view_move_form_kingdee_expense" model="ir.ui.view">
+        <field name="name">account.move.form.kingdee.expense</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='price_unit']"
+                   position="after">
+                <field name="sn_expense_item_id" optional="show"/>
+                <field name="sn_cost_department_id" optional="show"/>
+                <field name="sn_include_cost" optional="hide"/>
+                <field name="sn_tax_price" optional="show"/>
+                <field name="sn_tax_rate" optional="show"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Kingdee" name="kingdee"
+                      invisible="move_type not in ('in_invoice', 'in_refund')">
+                    <group>
+                        <group string="Synchronization">
+                            <field name="kingdee_sync_state" widget="badge"
+                                   decoration-success="kingdee_sync_state == 'audited'"
+                                   decoration-warning="kingdee_sync_state in ['saved', 'submitted', 'modified']"
+                                   decoration-muted="kingdee_sync_state == 'cancelled'"
+                                   decoration-danger="kingdee_sync_state == 'error'"/>
+                            <field name="kingdee_number"/>
+                            <field name="kingdee_master_id"/>
+                            <field name="kingdee_pushed_at"/>
+                            <field name="kingdee_verified_at"/>
+                            <field name="kingdee_skip_push"/>
+                        </group>
+                        <group string="Diagnostics">
+                            <field name="kingdee_push_attempts"/>
+                            <field name="kingdee_next_retry_at"
+                                   invisible="not kingdee_next_retry_at"/>
+                            <field name="kingdee_pushed_qty"/>
+                            <field name="kingdee_pushed_amount"/>
+                        </group>
+                    </group>
+                    <field name="kingdee_sync_message" readonly="1"/>
+                    <group string="Expense Payable">
+                        <group>
+                            <field name="sn_kingdee_payable_type"/>
+                            <field name="sn_accrual_type"/>
+                            <field name="sn_settle_type_id"/>
+                            <field name="sn_invoice_status"/>
+                            <field name="sn_invoice_number"/>
+                        </group>
+                        <group>
+                            <field name="sn_purchaser_id"/>
+                            <field name="sn_purchase_dept_id"/>
+                            <field name="sn_price_tax_included"/>
+                            <field name="sn_price_excluded_tax"/>
+                            <field name="sn_tax_in_cost"/>
+                            <field name="sn_generate_plan_by_cost_item"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="sn_remark" placeholder="Remark sent in the Kingdee header"/>
+                        <field name="sn_payment_plan_preview" readonly="1"
+                               invisible="not sn_payment_plan_preview"/>
+                    </group>
+                    <div class="mt-2">
+                        <button name="action_kingdee_check" type="object"
+                                string="Check Readiness" class="btn-secondary"/>
+                        <button name="action_kingdee_push" type="object"
+                                string="Push to Kingdee" class="btn-primary"
+                                invisible="state != 'posted' or sn_kingdee_payable_type != 'expense' or move_type not in ('in_invoice', 'in_refund')"/>
+                        <button name="action_kingdee_cancel" type="object"
+                                string="Cancel in Kingdee" class="btn-secondary"
+                                invisible="not kingdee_number or kingdee_sync_state not in ['saved', 'submitted', 'audited', 'modified']"/>
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_sn_expense_payable_list" model="ir.ui.view">
+        <field name="name">account.move.expense.payable.list</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_invoice_tree"/>
+        <field name="mode">primary</field>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="sn_kingdee_payable_type" optional="show"/>
+                <field name="kingdee_sync_state" widget="badge" optional="show"
+                       decoration-success="kingdee_sync_state == 'audited'"
+                       decoration-warning="kingdee_sync_state in ['saved', 'submitted', 'modified']"
+                       decoration-muted="kingdee_sync_state == 'cancelled'"
+                       decoration-danger="kingdee_sync_state == 'error'"/>
+                <field name="kingdee_number" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_sn_expense_payable_search" model="ir.ui.view">
+        <field name="name">account.move.expense.payable.search</field>
+        <field name="model">account.move</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Bill"
+                       filter_domain="['|', '|', ('name', 'ilike', self), ('ref', 'ilike', self), ('partner_id', 'child_of', self)]"/>
+                <field name="partner_id" operator="child_of" string="Vendor"/>
+                <field name="invoice_date"/>
+                <field name="amount_total"/>
+                <field name="kingdee_number"/>
+                <field name="sn_kingdee_payable_type"/>
+                <field name="kingdee_sync_state"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="posted" string="Posted" domain="[('state', '=', 'posted')]"/>
+                <filter name="cancel" string="Cancelled" domain="[('state', '=', 'cancel')]"/>
+                <separator/>
+                <filter name="kingdee_pending" string="Kingdee Pending"
+                        domain="[('kingdee_sync_state', 'in', ('not_synced', 'error', 'modified'))]"/>
+                <filter name="kingdee_failed" string="Kingdee Failed"
+                        domain="[('kingdee_sync_state', '=', 'error')]"/>
+                <filter name="kingdee_audited" string="In Kingdee"
+                        domain="[('kingdee_sync_state', '=', 'audited')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_sn_expense_payable" model="ir.actions.act_window">
+        <field name="name">Expense Payables</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_sn_expense_payable_list"/>
+        <field name="search_view_id" ref="view_sn_expense_payable_search"/>
+        <field name="domain">[('move_type', 'in', ['in_invoice', 'in_refund']), ('sn_kingdee_payable_type', '=', 'expense')]</field>
+        <field name="context">{'default_move_type': 'in_invoice', 'default_sn_kingdee_payable_type': 'expense', 'display_account_trust': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create an expense payable bill
+            </p>
+            <p>
+                A bill posted here is pushed to Kingdee as an expense payable
+                (AP_Payable, bill type YFD02_SYS). Each line names an expense item
+                and the department the expense is charged to.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_sn_expense_payable"
+              name="Expense Payables"
+              parent="account.menu_finance_payables"
+              action="action_sn_expense_payable"
+              sequence="3"
+              groups="account.group_account_invoice,account.group_account_readonly"/>
+</odoo>
