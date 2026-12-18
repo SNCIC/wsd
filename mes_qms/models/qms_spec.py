@@ -153,6 +153,13 @@ class QmsSpec(models.Model):
              'FQC - the FQC inspection is created automatically on the first good output '
              'of each MO at this operation. Other stages ignore this flag.',
     )
+    fai_allowed_qty = fields.Integer(
+        string='FAI Allowed First Articles',
+        default=3,
+        required=True,
+        help='Maximum number of first-article units allowed to pass before FAI sign-off. '
+             'FAI stage only: it sizes the first-article window opened on each station.',
+    )
     item_ids = fields.One2many('qms.spec.item', 'spec_id', string='Check Items', copy=True)
     active = fields.Boolean(default=True)
     note = fields.Text(string='Notes')

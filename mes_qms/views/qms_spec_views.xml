@@ -66,6 +66,7 @@
                 <field name="operation_template_id" optional="show"/>
                 <field name="aql_plan_id"/>
                 <field name="auto_trigger" optional="hide"/>
+                <field name="fai_allowed_qty" optional="hide"/>
                 <field name="active"/>
             </list>
         </field>
@@ -83,6 +84,7 @@
                             <field name="name"/>
                             <field name="stage"/>
                             <field name="auto_trigger" invisible="stage not in ('fai', 'fqc')"/>
+                            <field name="fai_allowed_qty" invisible="stage != 'fai'"/>
                             <field name="aql_plan_id"/>
                             <field name="active"/>
                         </group>

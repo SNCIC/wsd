@@ -37,7 +37,6 @@ class TestFaiAutoTrigger(TransactionCase):
             'name': 'FAI Auto SMT Line',
             'wc_type': 'station',
             'station_code': 'FAI-SMT-01',
-            'fai_allowed_qty': 2,
         })
         cls.wc_batch = cls.env['mrp.workcenter'].create({
             'name': 'FAI Auto Batch Station',
@@ -86,6 +85,7 @@ class TestFaiAutoTrigger(TransactionCase):
             'stage': 'fai',
             'product_id': product.id,
             'auto_trigger': auto,
+            'fai_allowed_qty': 2,
             'item_ids': [fields.Command.create({
                 'code': 'FAI-DIM-01',
                 'name': 'First Article Key Dimension',
@@ -121,7 +121,7 @@ class TestFaiAutoTrigger(TransactionCase):
         self.assertEqual(fai.node_id, self.node_smt)
         self.assertEqual(fai.workcenter_id, self.wc_smt)
         self.assertEqual(fai.spec_id, spec)
-        self.assertEqual(fai.total_qty, 2)  # sample = fai_allowed_qty
+        self.assertEqual(fai.total_qty, 2)  # window = SIP first-article qty
         self.assertEqual(len(fai.line_ids), 1)  # SIP check items loaded
         self.assertEqual(self.wc_smt.fai_pass_count, 1)
         self.assertIn(units[0], fai.unit_ids)  # first-article SN tracked
@@ -130,7 +130,7 @@ class TestFaiAutoTrigger(TransactionCase):
         self.assertEqual(self.wc_smt.action_trigger_fai(mo=mo, node=self.node_smt), fai)
         self.assertEqual(self.wc_smt.fai_pass_count, 1)
 
-        # Second unit fills the window (fai_allowed_qty=2)
+        # Second unit fills the window (SIP first-article qty = 2)
         units[1].action_pass(self.node_smt, self.wc_smt, result='pass')
         self.assertEqual(self.wc_smt.fai_pass_count, 2)
         self.assertIn(units[1], fai.unit_ids)

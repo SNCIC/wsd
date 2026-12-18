@@ -157,7 +157,9 @@ class MesIotDevice(models.Model):
             return 'LOCK', wc.quality_lock_reason or _('Work center locked by Quality Andon.')
         if wc.fai_status == 'failed':
             return 'LOCK', _('Work center FAI failed.')
-        if wc.fai_status == 'pending' and wc.fai_pass_count >= wc.fai_allowed_qty:
+        # Narrowly scoped sudo: device endpoints have no Odoo session; the
+        # window limit lives on the linked FAI order (from its SIP).
+        if wc.fai_status == 'pending' and wc.fai_pass_count >= (wc.sudo().fai_inspection_id.total_qty or 3):
             return 'HOLD', _('FAI sign-off required before mass production.')
         if pass_error:
             return 'HOLD', str(pass_error)

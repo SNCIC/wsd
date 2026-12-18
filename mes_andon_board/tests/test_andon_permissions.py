@@ -49,9 +49,7 @@ class TestAndonPermissionsAndSsrf(TransactionCase):
             'andon_fpy_window': 0,
         })
         wc_smt.write({
-            'fai_required': True,
             'fai_status': 'pending',
-            'fai_allowed_qty': 5,
             'fai_pass_count': 0,
         })
 

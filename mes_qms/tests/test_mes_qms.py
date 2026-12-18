@@ -50,7 +50,6 @@ class TestMesQms(TransactionCase):
             'name': 'QMS SMT Line 1',
             'wc_type': 'station',
             'station_code': 'QMS-SMT-01',
-            'fai_allowed_qty': 2,
             'andon_consecutive_ng_limit': 3,
             'andon_fpy_window': 30,
             'andon_fpy_min_rate': 95.0,
@@ -355,6 +354,7 @@ class TestMesQms(TransactionCase):
             'code': 'SIP-FAI-QMS-03',
             'stage': 'fai',
             'product_id': self.fg_product.id,
+            'fai_allowed_qty': 2,
             'item_ids': [fields.Command.create({
                 'code': 'FAI-DIM-01',
                 'name': 'First Article Key Dimension',
@@ -362,7 +362,7 @@ class TestMesQms(TransactionCase):
         })
         units = self.mo.action_generate_mes_units(unit_type='pcba', qty=4)
 
-        # Trigger FAI on SMT workcenter (fai_allowed_qty=2)
+        # Trigger FAI on SMT workcenter (window sized by the SIP: 2)
         fai_insp = self.wc_smt.action_trigger_fai(mo=self.mo, node=self.node_smt)
         self.assertEqual(self.wc_smt.fai_status, 'pending')
         self.assertTrue(fai_insp)

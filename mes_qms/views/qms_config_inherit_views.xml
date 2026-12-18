@@ -6,9 +6,7 @@
         <field name="inherit_id" ref="mes_core.mrp_workcenter_view"/>
         <field name="arch" type="xml">
             <field name="current_mo_id" position="after">
-                <field name="fai_required"/>
                 <field name="fai_status"/>
-                <field name="fai_allowed_qty"/>
                 <field name="fai_pass_count"/>
                 <field name="locked_by_quality"/>
                 <field name="quality_lock_reason"/>

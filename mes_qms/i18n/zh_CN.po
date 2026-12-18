@@ -760,6 +760,7 @@ msgstr "FAI（首件检验）"
 
 #. module: mes_qms
 #: model:ir.model.fields,field_description:mes_qms.field_mrp_workcenter__fai_allowed_qty
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__fai_allowed_qty
 msgid "FAI Allowed First Articles"
 msgstr "FAI 允许首件数"
 
@@ -2535,3 +2536,14 @@ msgstr "MES 工艺路线节点"
 #. module: mes_qms
 msgid "Ratings"
 msgstr "评分"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__auto_trigger
+msgid "Auto Create Inspection"
+msgstr "自动创建检验单"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__operation_template_id
+msgid "Operation Template"
+msgstr "标准工序模板"
+

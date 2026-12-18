@@ -7,11 +7,6 @@ from odoo.exceptions import UserError
 class MrpWorkcenter(models.Model):
     _inherit = 'mrp.workcenter'
 
-    fai_required = fields.Boolean(
-        string='Require FAI',
-        default=False,
-        help='Enforce First Article Inspection hard lock on this work center.',
-    )
     fai_status = fields.Selection(
         [
             ('not_required', 'Not Required'),
@@ -23,12 +18,6 @@ class MrpWorkcenter(models.Model):
         default='not_required',
         required=True,
         index=True,
-    )
-    fai_allowed_qty = fields.Integer(
-        string='FAI Allowed First Articles',
-        default=3,
-        required=True,
-        help='Maximum number of first-article units allowed to pass before FAI sign-off.',
     )
     fai_pass_count = fields.Integer(
         string='FAI Units Passed',
@@ -71,6 +60,10 @@ class MrpWorkcenter(models.Model):
     def action_trigger_fai(self, mo=False, product=False, node=False, spec=False):
         """Place work center into FAI pending hard-lock and create its FAI inspection.
 
+        The first-article window size is owned by the FAI SIP (fai_allowed_qty):
+        when no spec is given, one is matched up front so the order and the
+        window agree on the limit.
+
         Idempotent: while a window is open (pending with an unjudged inspection)
         the existing order is returned as-is, so a double trigger never
         duplicates the window nor resets the first-article count. Station-pass
@@ -83,8 +76,16 @@ class MrpWorkcenter(models.Model):
             return linked
         target_mo = mo or self.current_mo_id
         target_product = product or (target_mo.product_id if target_mo else False)
+        if target_product and not spec:
+            spec_model = self.env['qms.spec'].sudo()
+            spec = spec_model._match_spec(
+                'fai',
+                product=target_product,
+                node=node,
+                company=(target_mo.company_id if target_mo else (self.company_id or self.env.company)),
+            )
+        window_qty = (spec.fai_allowed_qty if spec else 0) or 3
         self.write({
-            'fai_required': True,
             'fai_status': 'pending',
             'fai_pass_count': 0,
         })
@@ -102,8 +103,8 @@ class MrpWorkcenter(models.Model):
                 'mo_id': target_mo.id if target_mo else False,
                 'node_id': node.id if node else False,
                 'workcenter_id': self.id,
-                'total_qty': self.fai_allowed_qty or 1,
-                'sample_qty': self.fai_allowed_qty or 1,
+                'total_qty': window_qty,
+                'sample_qty': window_qty,
                 'company_id': self.company_id.id or self.env.company.id,
             })
             insp.action_load_spec_and_aql()
@@ -251,14 +252,18 @@ class MrpWorkcenter(models.Model):
                     'FAI failed on work center %(wc)s. Production is blocked until a new FAI passes.',
                     wc=self.name,
                 ))
-            if self.fai_status == 'pending' and self.fai_pass_count >= self.fai_allowed_qty:
-                raise UserError(_(
-                    'FAI not passed on work center %(wc)s: %(count)s/%(limit)s first articles already passed. '
-                    'Mass production is blocked until FAI sign-off.',
-                    wc=self.name,
-                    count=self.fai_pass_count,
-                    limit=self.fai_allowed_qty,
-                ))
+            if self.fai_status == 'pending':
+                # The open window's limit lives on the linked FAI order (it was
+                # captured from the SIP's first-article qty at trigger time).
+                fai_limit = self.fai_inspection_id.total_qty or 3
+                if self.fai_pass_count >= fai_limit:
+                    raise UserError(_(
+                        'FAI not passed on work center %(wc)s: %(count)s/%(limit)s first articles already passed. '
+                        'Mass production is blocked until FAI sign-off.',
+                        wc=self.name,
+                        count=self.fai_pass_count,
+                        limit=fai_limit,
+                    ))
         elif mode == 'batch_report' and kwargs.get('report_type', 'normal') == 'normal':
             # A batch station's first report IS its first article: opening the
             # FAI window lets it through once, every later report is blocked
