@@ -665,7 +665,50 @@ class SnMrpPlan(models.Model):
         return sale.sudo().stock_reference_ids
 
     def _release_subcontract(self):
-        """Create the subcontracting manufacturing order (Odoo standard)."""
+        """Create the purchase order to the subcontractor.
+
+        Subcontracting is a purchase of the finished product to the
+        subcontractor in Odoo: confirming the purchase order creates the
+        receipt and ``mrp_subcontracting`` generates the subcontracting
+        manufacturing order from the receipt move. The plan order therefore
+        creates the RFQ to the subcontractor and does not create a
+        manufacturing order itself.
+        """
+        self.ensure_one()
+        subcontractor = self._get_subcontractor()
+        self.bom_id._sn_ensure_subcontractor(subcontractor)
+        product = self.product_id.with_company(self.company_id)
+        seller = product._select_seller(
+            partner_id=subcontractor, quantity=self._release_qty())
+        if not seller:
+            seller = product.seller_ids.filtered(
+                lambda item: item.partner_id == subcontractor
+                and (not item.company_id or item.company_id == self.company_id)
+                and (not item.partner_id.company_id
+                     or item.partner_id.company_id == self.company_id))[:1]
+        if not seller:
+            raise UserError(_(
+                'Product %(product)s has no vendor price for the subcontractor '
+                '%(subcontractor)s: add it to the vendor pricelist.',
+                product=self.product_id.display_name,
+                subcontractor=subcontractor.display_name))
+        order = self.env['purchase.order'].sudo().create({
+            'partner_id': subcontractor.id,
+            'company_id': self.company_id.id,
+            'origin': self._origin_names(),
+            'order_line': [
+                Command.create(self._purchase_line_vals(
+                    order=True, supplier=subcontractor)),
+            ],
+        })
+        references = self._sale_references()
+        if references:
+            order.sudo().write({
+                'reference_ids': [Command.set(references.ids)],
+            })
+        self.sudo().purchase_order_ids = [Command.link(order.id)]
+
+    def _get_subcontractor(self):
         self.ensure_one()
         if not self.bom_id or self.bom_id.type != 'subcontract':
             raise UserError(_(
@@ -676,39 +719,7 @@ class SnMrpPlan(models.Model):
             raise UserError(_(
                 'Plan order %(plan)s has no subcontractor: set one on the bill '
                 'of materials or on the plan order.', plan=self.name))
-        company = self.company_id
-        if 'subcontractor_id' not in self.env['mrp.production']._fields:
-            raise UserError(_('The subcontracting module is not installed.'))
-        location = False
-        if 'property_stock_subcontractor' in subcontractor._fields:
-            location = subcontractor.with_company(company).property_stock_subcontractor
-        location = location or getattr(company, 'subcontracting_location_id', False)
-        if not location:
-            raise UserError(_('The subcontracting location is not configured.'))
-        warehouse = self.orderpoint_id.warehouse_id or self.env['stock.warehouse'].search(
-            [('company_id', '=', company.id)], limit=1)
-        vals = {
-            'company_id': company.id,
-            'subcontractor_id': subcontractor.id,
-            'product_id': self.product_id.id,
-            'product_uom_id': self.product_uom_id.id,
-            'bom_id': self.bom_id.id,
-            'location_src_id': location.id,
-            'location_dest_id': location.id,
-            'product_qty': self._release_qty(),
-            'origin': self.name,
-            'orderpoint_id': self.orderpoint_id.id or False,
-            'reference_ids': [Command.set(self._sale_references().ids)],
-        }
-        if warehouse and 'subcontracting_type_id' in warehouse._fields \
-                and warehouse.subcontracting_type_id:
-            vals['picking_type_id'] = warehouse.subcontracting_type_id.id
-        if self.plan_start_date:
-            vals['date_start'] = fields.Datetime.to_datetime(self.plan_start_date)
-        if self.plan_finish_date:
-            vals['date_deadline'] = fields.Datetime.to_datetime(self.plan_finish_date)
-        production = self.env['mrp.production'].sudo().create(vals)
-        self.sudo().production_ids = [Command.link(production.id)]
+        return subcontractor
 
     def _release_intercompanies(self):
         """One inter-company sale order per buyer, one line per material.
@@ -772,11 +783,11 @@ class SnMrpPlan(models.Model):
             raise UserError(_('Company %(company)s has no partner.', company=buyer.name))
         return agreement, buyer
 
-    def _purchase_line_vals(self, order=False, qty=None, date=None):
+    def _purchase_line_vals(self, order=False, qty=None, date=None, supplier=False):
         self.ensure_one()
         quantity = qty if qty is not None else self._release_qty()
         date = date or self.plan_finish_date or self.demand_date or fields.Date.today()
-        supplier = self._get_supplier()
+        supplier = supplier or self._get_supplier()
         seller = self.product_id.with_company(self.company_id)._select_seller(
             partner_id=supplier, quantity=quantity)
         vals = {

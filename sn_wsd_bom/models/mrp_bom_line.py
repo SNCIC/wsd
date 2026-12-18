@@ -123,6 +123,20 @@ class MrpBomLine(models.Model):
         related='product_id.name',
         readonly=True,
     )
+    product_image_128 = fields.Image(
+        string='Image',
+        related='product_id.image_128',
+        readonly=True,
+    )
+    product_image_1920 = fields.Image(
+        string='Image',
+        related='product_id.image_1920',
+        readonly=True,
+    )
+    remark = fields.Char(
+        string='Remark',
+        help='Free-text remark of the component line.',
+    )
     qty_numerator = fields.Float(
         string='Numerator',
         default=1.0,

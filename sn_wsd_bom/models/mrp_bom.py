@@ -13,3 +13,7 @@ class MrpBom(models.Model):
         index=True,
         help='Workshop executing this BOM.',
     )
+    remark = fields.Char(
+        string='Remark',
+        help='Free-text remark of the bill of materials.',
+    )

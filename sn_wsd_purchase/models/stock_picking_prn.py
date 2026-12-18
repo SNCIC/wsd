@@ -20,6 +20,13 @@ class StockPicking(models.Model):
         help='The transfer is a purchase receipt: it is printed on the '
              'purchase receipt sheet.',
     )
+    sn_prn_validated_by_id = fields.Many2one(
+        'res.users',
+        string='Validated By',
+        copy=False,
+        readonly=True,
+        help='User who validated the transfer.',
+    )
     sn_prn_vendor_return = fields.Boolean(
         string='Vendor Return',
         compute='_compute_sn_prn_vendor_return',
@@ -39,6 +46,13 @@ class StockPicking(models.Model):
             picking.sn_prn_vendor_return = bool(
                 picking.picking_type_id.code == 'outgoing'
                 and picking.location_dest_id.usage == 'supplier')
+
+    def _action_done(self):
+        result = super()._action_done()
+        done = self.filtered(lambda picking: picking.state == 'done')
+        if done:
+            done.write({'sn_prn_validated_by_id': self.env.user.id})
+        return result
 
     def _sn_is_goods_receipt_prn(self):
         """Whether the transfer is a purchase receipt of the paper form."""
@@ -128,10 +142,61 @@ class StockPicking(models.Model):
                    if tax.amount_type == 'percent')
         return price_incl, self._sn_prn_number(rate) if rate else ''
 
+    def _sn_get_goods_receipt_prn_storage_pickings(self):
+        """Final storage pickings linked downstream to this receipt.
+
+        A multi-step reception chains the receipt to the quality control and
+        storage transfers through the push rules. The storage transfer is the
+        operation that books the goods into stock: its validator is the maker
+        printed on the purchase receipt sheet.
+        """
+        self.ensure_one()
+        warehouse = self.picking_type_id.warehouse_id
+        if not warehouse:
+            return self.browse()
+        if warehouse.reception_steps == 'one_step':
+            return self
+        store_type = warehouse.store_type_id
+        if not store_type:
+            return self.browse()
+        storage = self.env['stock.picking']
+        visited = self.env['stock.picking']
+        frontier = self
+        while frontier:
+            frontier = frontier - visited
+            if not frontier:
+                break
+            visited |= frontier
+            downstream = frontier.move_ids.move_dest_ids.picking_id
+            storage |= downstream.filtered(
+                lambda picking: picking.picking_type_id == store_type)
+            frontier = downstream - storage
+        return storage
+
+    def _sn_get_goods_receipt_prn_prepared_by(self):
+        """Validator of the storage step, or refuse an unvalidated receipt."""
+        self.ensure_one()
+        storage_pickings = self._sn_get_goods_receipt_prn_storage_pickings()
+        if not storage_pickings:
+            raise UserError(_('Warehouse receipt has not been validated.'))
+        validators = self.env['res.users']
+        for picking in storage_pickings:
+            if picking.state != 'done' or not picking.sn_prn_validated_by_id:
+                raise UserError(_('Warehouse receipt has not been validated.'))
+            validators |= picking.sn_prn_validated_by_id
+        return ', '.join(validators.mapped('name'))
+
+    def _sn_get_goods_receipt_prn_approved_by(self):
+        """Validator of the current receipt, printed on the approval line."""
+        self.ensure_one()
+        return self.sn_prn_validated_by_id.name or ''
+
     def action_print_goods_receipt_prn(self):
         """Download the ESC/P stream of the receipt for the print bridge."""
         if any(not picking._sn_is_goods_receipt_prn() for picking in self):
             raise UserError(_(
                 'Only purchase receipts can be printed on the purchase '
                 'receipt sheet.'))
+        for picking in self:
+            picking._sn_get_goods_receipt_prn_prepared_by()
         return self._sn_prn_action('/sn_wsd_purchase/goods_receipt/prn')

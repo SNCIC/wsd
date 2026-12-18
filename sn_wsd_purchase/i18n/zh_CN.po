@@ -628,8 +628,8 @@ msgstr "缺收货"
 
 #. module: sn_wsd_purchase
 #: model:ir.model.fields,help:sn_wsd_purchase.field_purchase_order__sn_missing_receipt
-msgid "Set when the order is confirmed, a quantity is still expected from the vendor and every receipt of the order is already done or cancelled. Only then is the missing receipt not reachable from the standard flow."
-msgstr "当订单已确认、仍有数量待向供应商收取，且订单下的收货单全部已完成或已取消时置位。只有这种情况才无法从标准流程进入收货。"
+msgid "Set when the order is confirmed, the final storage of a quantity is still expected and no reception move of the order is open. Only then is the missing receipt not reachable from the standard flow."
+msgstr "当订单已确认、仍有数量待最终入库，且订单下没有进行中的收货链移动时置位。只有这种情况才无法从标准流程进入收货。"
 
 #. module: sn_wsd_purchase
 #: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.purchase_order_form_missing_receipt
@@ -671,8 +671,8 @@ msgstr "入库数量"
 #. module: sn_wsd_purchase
 #: model:ir.model.fields,help:sn_wsd_purchase.field_purchase_order_line__stocked_qty
 #: model:ir.model.fields,help:sn_wsd_purchase.field_purchase_request_line__stocked_qty
-msgid "Quantity that has completed the storage step of the reception."
-msgstr "已完成来料上架入库环节的数量。"
+msgid "Quantity finally stored in the warehouse stock location through the reception, net of the returns leaving that location."
+msgstr "通过来料收货最终进入仓库库存库位的数量，已扣减从该库位退回的数量。"
 
 #. module: sn_wsd_purchase
 #: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_order__sn_sale_order_names
@@ -1832,3 +1832,73 @@ msgstr "外购入库单"
 #: model:ir.model.fields,help:sn_wsd_purchase.field_stock_picking__sn_prn_goods_receipt
 msgid "The transfer is a purchase receipt: it is printed on the purchase receipt sheet."
 msgstr "该调拨为采购收货单：打印在外购入库单上。"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/models/stock_picking_prn.py:0
+msgid "Warehouse receipt has not been validated."
+msgstr "仓库入库未验证"
+
+#. module: sn_wsd_purchase
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_stock_picking__sn_prn_validated_by_id
+msgid "Validated By"
+msgstr "验证人"
+
+#. module: sn_wsd_purchase
+#: model:ir.model.fields,help:sn_wsd_purchase.field_stock_picking__sn_prn_validated_by_id
+msgid "User who validated the transfer."
+msgstr "验证该调拨单的用户。"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/models/purchase_request.py:0
+msgid "The approver cannot be the requester of the purchase request."
+msgstr "审核人不能是该请购申请的申请人。"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/models/purchase_request.py:0
+msgid "The approver cannot be the creator of the purchase request."
+msgstr "审核人不能是该请购申请的创建人。"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/models/purchase_request.py:0
+msgid "The creator or requester of Purchase Request %(name)s cannot approve or reject it."
+msgstr "请购申请 %(name)s 的创建人或申请人不能审核或驳回该申请。"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/models/purchase_request.py:0
+msgid "No approver is configured for Purchase Request %(name)s. Set the requester's manager and link that manager to a user."
+msgstr "请购申请 %(name)s 未配置审核人。请设置申请人的上级并将该上级关联到用户。"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/models/purchase_request.py:0
+msgid "Only the assigned approver can approve or reject Purchase Request %(name)s."
+msgstr "只有指定的审核人可以审核或驳回请购申请 %(name)s。"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/models/purchase_request.py:0
+msgid "Only a purchase user or Purchase Request Manager can start a purchase request."
+msgstr "只有采购用户或请购经理可以开始处理请购申请。"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/models/purchase_request.py:0
+msgid "Only a Purchase Request Manager can complete a purchase request."
+msgstr "只有请购经理可以完成请购申请。"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/models/purchase_request.py:0
+msgid "Only a Purchase Request Manager can reopen a purchase request."
+msgstr "只有请购经理可以重新打开请购申请。"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/models/purchase_request.py:0
+msgid "Only a Purchase Request Manager can change the approver after the request is submitted."
+msgstr "请购申请提交后，只有请购经理可以更改审核人。"

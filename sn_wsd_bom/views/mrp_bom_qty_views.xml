@@ -9,6 +9,9 @@
         <field name="inherit_id" ref="mrp.mrp_bom_form_view"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='bom_line_ids']/list/field[@name='product_id']" position="before">
+                <field name="product_image_128" widget="image_viewer"
+                       options="{'size': [40, 40], 'img_class': 'object-fit-contain', 'viewer_image': 'product_image_1920'}"
+                       optional="show" readonly="1"/>
                 <field name="product_code" optional="show"/>
             </xpath>
             <xpath expr="//field[@name='bom_line_ids']/list/field[@name='product_id']" position="attributes">
@@ -25,10 +28,27 @@
             </xpath>
             <xpath expr="//field[@name='bom_line_ids']/list/field[@name='product_qty']" position="after">
                 <field name="loss_rate" optional="show"/>
+                <field name="remark" optional="show"/>
+            </xpath>
+            <!-- Remark of the BOM header. -->
+            <xpath expr="//group/group/field[@name='code']" position="after">
+                <field name="remark"/>
             </xpath>
             <!-- Workshop of the BOM, next to the producing product. -->
             <xpath expr="//group/group/field[@name='product_tmpl_id']" position="after">
                 <field name="x_workshop_id" invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Optional remark column on the Bill of Materials list. -->
+    <record id="view_mrp_bom_list_remark" model="ir.ui.view">
+        <field name="name">mrp.bom.list.remark</field>
+        <field name="model">mrp.bom</field>
+        <field name="inherit_id" ref="mrp.mrp_bom_tree_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/field[@name='product_uom_id']" position="after">
+                <field name="remark" optional="show"/>
             </xpath>
         </field>
     </record>
@@ -43,11 +63,16 @@
                 <attribute name="string">Material Name</attribute>
                 <attribute name="context">{'display_default_code': False}</attribute>
             </xpath>
+            <xpath expr="//field[@name='product_id']" position="before">
+                <field name="product_image_128" widget="image_viewer"
+                       options="{'size': [90, 90], 'img_class': 'object-fit-contain', 'viewer_image': 'product_image_1920'}"/>
+            </xpath>
             <xpath expr="//field[@name='product_id']" position="after">
                 <field name="product_code"/>
                 <field name="qty_numerator" options="{'hide_trailing_zeros': True}"/>
                 <field name="qty_denominator"/>
                 <field name="loss_rate"/>
+                <field name="remark"/>
                 <field name="x_board_side"/>
                 <field name="x_advance_issue"/>
             </xpath>

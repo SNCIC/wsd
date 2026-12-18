@@ -75,8 +75,10 @@ QTY_FIELDS = {
 
 
 # Sync states of a document the account holds, i.e. the ones a cancellation has
-# something to settle there. A document that was never pushed has no copy to void.
-PUSHED_STATES = ("saved", "submitted", "audited")
+# something to settle there. A document that was never pushed has no copy to void;
+# a document whose push failed after the account had already saved it still has one,
+# which is why ``error`` is included (the void checks the number before calling).
+PUSHED_STATES = ("saved", "submitted", "audited", "modified", "error")
 
 # What the account does with the copy of a cancelled document, as the mapping row
 # configures it: void it, delete it, or close the whole document.
@@ -130,6 +132,12 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
              "document that was entered in Kingdee by hand before the "
              "synchronization of its kind was switched on. Uncheck it to send "
              "this document deliberately.",
+    )
+    kingdee_change_seq = fields.Integer(
+        string="Kingdee Change Sequence", default=0, readonly=True, copy=False,
+        help="Counts the changes made after the push; a push that finishes while a "
+             "newer change is waiting keeps the document pending instead of "
+             "marking it synchronized.",
     )
 
     # ------------------------------------------------------------------
@@ -440,6 +448,37 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         """Same pairs as the account holds them on the read-back, or ``None``."""
         return None
 
+    def _kingdee_bill_tax_rates(self):
+        """Per-line tax rates (percent) the document is sent with, or ``None``.
+
+        Same order as ``_kingdee_bill_unit_prices()``: a tax rate change can keep
+        the total amount unchanged (13% removed from a taxed price), so the rates
+        are proved separately from the amounts.
+        """
+        return None
+
+    def _kingdee_readback_tax_rates(self, data):
+        """Per-line tax rates the account holds on the read-back, or ``None``."""
+        return None
+
+    def _kingdee_tax_rate_difference(self, data):
+        """Message for tax rates the account does not hold as they were sent."""
+        expected = self._kingdee_bill_tax_rates()
+        read = self._kingdee_readback_tax_rates(data)
+        if expected is None or read is None or len(expected) != len(read):
+            return ""
+        for index, (sent_rate, read_rate) in enumerate(zip(expected, read), start=1):
+            if abs(read_rate - sent_rate) > 0.0005:
+                return _(
+                    "The tax rate of line %(line)s differs from what was sent: sent "
+                    "%(sent)s%%, Kingdee holds %(read)s%%."
+                ) % {
+                    "line": index,
+                    "sent": round(sent_rate, 4),
+                    "read": round(read_rate, 4),
+                }
+        return ""
+
     def _kingdee_price_difference(self, data):
         """Message for unit prices the account does not hold as they were sent."""
         expected = self._kingdee_bill_unit_prices()
@@ -506,6 +545,9 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         price_difference = self._kingdee_price_difference(data)
         if price_difference:
             messages.append(price_difference)
+        tax_difference = self._kingdee_tax_rate_difference(data)
+        if tax_difference:
+            messages.append(tax_difference)
         return " ".join(messages)
 
     # ------------------------------------------------------------------
@@ -728,6 +770,17 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
                 summary["success"] += 1
         return summary
 
+    def _kingdee_prepare_existing_document(self, client, map_row, number):
+        """Make a copy the account already holds editable before ``Save`` (hook).
+
+        Called by ``_kingdee_push_one()`` with the number of the document, before
+        the payload is built. A source document that is updated after its push
+        needs the account copy un-closed and un-audited first: Kingdee refuses a
+        ``Save`` on an audited document and on a closed one. The hook is silent
+        for a document the account does not hold yet.
+        """
+        return False
+
     def _kingdee_push_one(self):
         """Save, submit, audit and verify one document."""
         self.ensure_one()
@@ -735,6 +788,7 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             raise UserError(_(
                 "%s is cancelled: a cancelled document is not pushed to Kingdee.",
             ) % self.display_name)
+        change_seq = self.kingdee_change_seq or 0
         map_row = self._kingdee_bill_map()
         self._kingdee_bill_check_ready()
         # The client of the document, not of the caller: the account follows the
@@ -745,6 +799,7 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             raise UserError(_("%s has no number to identify it in Kingdee.")
                             % self.display_name)
         self._kingdee_verify_materials(client)
+        self._kingdee_prepare_existing_document(client, map_row, number)
         model = self._kingdee_bill_payload(client)
         options = {}
         if self._kd_account() and self._kd_account().send_create_org_id:
@@ -792,6 +847,11 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             self._kingdee_verify_readback(client, map_row, kingdee_number)
         self._kingdee_post_message(_("Pushed to Kingdee: %(number)s (%(state)s).") % {
             "number": kingdee_number, "state": state})
+        self.invalidate_recordset(["kingdee_change_seq"])
+        if (self.kingdee_change_seq or 0) != change_seq:
+            self._kingdee_mark_modified(_(
+                "Changed in Odoo while it was being synchronized: it will be sent "
+                "again."))
         return values
 
     def _kingdee_submit_audit(self, client, map_row, number):
@@ -1190,6 +1250,46 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
                                   model_name, ids)
 
         self.env.cr.postcommit.add(_run)
+        return True
+
+    def _kingdee_can_mark_modified(self):
+        """Whether the account already holds a copy this document may update."""
+        self.ensure_one()
+        if self._kingdee_is_cancelled() or getattr(self, "kingdee_skip_push", False):
+            return False
+        if self.kingdee_sync_state == "cancelled":
+            return False
+        return bool(
+            (getattr(self, "kingdee_master_id", "") or "").strip()
+            or (getattr(self, "kingdee_number", "") or "").strip()
+        )
+
+    def _kingdee_mark_modified(self, message=None):
+        """Flag the pushed documents whose source changed and queue their update.
+
+        A pushed document stays ``audited`` in Odoo while the account holds older
+        values: the write of a price, a tax or a quantity used to leave the two
+        systems apart with no trace (P00370/P00371). The flag puts the document
+        back in the pending states, bumps the change sequence (a push already in
+        flight then does not mark it synchronized) and schedules the deferred push
+        under the same switches as a first push.
+        """
+        records = self.filtered(lambda record: record._kingdee_can_mark_modified())
+        if not records:
+            return False
+        body = message or _("Changed in Odoo: waiting to update Kingdee.")
+        for record in records:
+            already_pending = record.kingdee_sync_state == "modified"
+            record.with_context(sn_kingdee_syncing=True).write({
+                "kingdee_sync_state": "modified",
+                "kingdee_sync_message": body,
+                "kingdee_push_attempts": 0,
+                "kingdee_next_retry_at": False,
+                "kingdee_change_seq": (record.kingdee_change_seq or 0) + 1,
+            })
+            if not already_pending:
+                record._kingdee_post_message(body)
+        records._kingdee_auto_push()
         return True
 
     def _kingdee_auto_push(self):

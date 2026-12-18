@@ -55,7 +55,7 @@ TOTAL_AMOUNT_COLUMN = 8
 
 
 def _draw_band(picking, rows, is_last, page, page_count, print_count,
-               translate):
+               approved_by, prepared_by, translate):
     """Draw one 93 mm part of the receipt on the drawing grid."""
     sheet = Sheet(BAND_MM_93, PRINTABLE_MM_93)
 
@@ -122,12 +122,11 @@ def _draw_band(picking, rows, is_last, page, page_count, print_count,
     sign_y = mm(SIGNATURE_MM)
     sheet.draw.text(
         (reviewer_left, sign_y),
-        '%s%s' % (translate('Approved by:'),
-                  picking.sn_prn_reviewer_id.name or ''),
+        '%s%s' % (translate('Approved by:'), approved_by),
         font=sheet.body_font, fill=INK, anchor='la')
     sheet.draw.text(
         (prepared_left, sign_y),
-        '%s%s' % (translate('Prepared by:'), picking.create_uid.name or ''),
+        '%s%s' % (translate('Prepared by:'), prepared_by),
         font=sheet.body_font, fill=INK, anchor='la')
 
     return sheet.band()
@@ -136,6 +135,13 @@ def _draw_band(picking, rows, is_last, page, page_count, print_count,
 def render_goods_receipts(pickings):
     """ESC/P bytes of the purchase receipt sheets of `pickings`."""
     translate = pickings.env._
+    approved_by = {}
+    prepared_by = {}
+    for picking in pickings:
+        approved_by[picking.id] = (
+            picking._sn_get_goods_receipt_prn_approved_by())
+        prepared_by[picking.id] = (
+            picking._sn_get_goods_receipt_prn_prepared_by())
     counts = pickings._sn_prn_next_print_count()
     bands = []
     for picking in pickings:
@@ -143,5 +149,6 @@ def render_goods_receipts(pickings):
         for page, rows in enumerate(pages, start=1):
             bands.append(_draw_band(
                 picking, rows, page == len(pages), page, len(pages),
-                counts[picking.id], translate))
+                counts[picking.id], approved_by[picking.id],
+                prepared_by[picking.id], translate))
     return stream(bands, PRINTABLE_MM_93, 'purchase receipt')

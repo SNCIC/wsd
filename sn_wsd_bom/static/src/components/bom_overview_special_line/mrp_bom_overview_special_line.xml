@@ -18,6 +18,7 @@
              number either: keep the cell so the row stays aligned. -->
         <xpath expr="//td[@name='td_mrp_bom']" position="before">
             <td name="td_mrp_bom_seq_special"/>
+            <td name="td_mrp_bom_image_special"/>
         </xpath>
     </t>
 

@@ -21,11 +21,15 @@
                 <field name="bom_active" widget="boolean_toggle" readonly="1"/>
                 <field name="parent_material_specification"/>
                 <field name="sequence" string="No."/>
+                <field name="product_image_128" widget="image_viewer"
+                       options="{'size': [40, 40], 'img_class': 'object-fit-contain', 'viewer_image': 'product_image_1920'}"
+                       optional="show" readonly="1"/>
                 <field name="product_code" string="Component Material Code"/>
                 <field name="product_id" readonly="1"
                        string="Component Material Name"
                        context="{'display_default_code': False}"/>
                 <field name="material_specification" string="Component Specification"/>
+                <field name="remark" optional="show"/>
                 <field name="qty_numerator"
                        options="{'hide_trailing_zeros': True}"/>
                 <field name="qty_denominator"/>
@@ -70,9 +74,12 @@
                     </group>
                     <group>
                         <group string="Component">
+                            <field name="product_image_128" widget="image_viewer"
+                                   options="{'size': [90, 90], 'img_class': 'object-fit-contain', 'viewer_image': 'product_image_1920'}"/>
                             <field name="product_id" readonly="1"/>
                             <field name="product_code" string="Component Material Code"/>
                             <field name="material_specification" string="Component Specification"/>
+                            <field name="remark"/>
                         </group>
                         <group string="Usage">
                             <field name="qty_numerator"/>

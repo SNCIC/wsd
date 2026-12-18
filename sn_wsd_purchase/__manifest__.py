@@ -1,6 +1,6 @@
 {
     'name': 'SN WSD Purchase Contract Report',
-    'version': '19.0.4.27.0',
+    'version': '19.0.4.31.1',
     'summary': 'Purchase contract fields, purchase detail tracking, vendor price sync, '
                'supplier-only vendor field and vendor billing from receipts',
     'depends': ['purchase', 'sale', 'purchase_request', 'account', 'stock', 'mes_core', 'sn_wsd_material', 'sn_wsd_code_rule', 'sn_wsd_list', 'sn_wsd_prn'],
@@ -26,6 +26,7 @@
     'assets': {
         'web.assets_backend': [
             'sn_wsd_purchase/static/src/js/office_report_handler.js',
+            'sn_wsd_purchase/static/src/js/purchase_contract_report_handler.js',
         ],
     },
     'installable': True,

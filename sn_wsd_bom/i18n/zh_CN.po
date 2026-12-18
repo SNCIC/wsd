@@ -302,12 +302,31 @@ msgid "File summary"
 msgstr "文件概要"
 
 #. module: sn_wsd_bom
+#: model:ir.model.fields,help:sn_wsd_bom.field_mrp_bom__remark
+msgid "Free-text remark of the bill of materials."
+msgstr "物料清单的备注。"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,help:sn_wsd_bom.field_mrp_bom_line__remark
+msgid "Free-text remark of the component line."
+msgstr "组件明细行的备注。"
+
+#. module: sn_wsd_bom
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__id
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_import_log__id
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_import_wizard__id
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__id
 msgid "ID"
 msgstr "ID"
+
+#. module: sn_wsd_bom
+#. odoo-javascript
+#: code:addons/sn_wsd_bom/static/src/components/bom_overview_table/mrp_bom_overview_table.xml:0
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__product_image_128
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__product_image_1920
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.report_mrp_bom_inherit_sn_wsd_bom
+msgid "Image"
+msgstr "图片"
 
 #. module: sn_wsd_bom
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.sn_bom_import_wizard_form
@@ -512,6 +531,12 @@ msgstr "就绪："
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_import_log__name
 msgid "Reference"
 msgstr "参考号"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom__remark
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__remark
+msgid "Remark"
+msgstr "备注"
 
 #. module: sn_wsd_bom
 #. odoo-python

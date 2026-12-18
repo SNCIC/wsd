@@ -1,4 +1,3 @@
-from collections import defaultdict
 from decimal import Decimal
 from datetime import datetime
 
@@ -300,8 +299,8 @@ class PurchaseOrder(models.Model):
     sn_missing_receipt = fields.Boolean(
         string='Missing Receipt',
         compute='_compute_sn_missing_receipt',
-        help="Set when the order is confirmed, a quantity is still expected from the "
-             "vendor and every receipt of the order is already done or cancelled. "
+        help="Set when the order is confirmed, the final storage of a quantity "
+             "is still expected and no reception move of the order is open. "
              "Only then is the missing receipt not reachable from the standard flow.",
     )
 
@@ -313,11 +312,31 @@ class PurchaseOrder(models.Model):
             reviewed.write({'sn_reviewer_id': self.env.user.id})
         return result
 
-    @api.depends('state', 'order_line.product_qty', 'order_line.qty_received', 'picking_ids.state')
+    def _sn_get_open_reception_pickings(self):
+        """Pickings of the order whose reception chain is still open."""
+        self.ensure_one()
+        chain, _origin = self.order_line._sn_get_reception_chain()
+        pickings = chain.picking_id | self.picking_ids
+        return pickings.filtered(
+            lambda picking: picking.state not in ('done', 'cancel')
+        )
+
+    @api.depends(
+        'state',
+        'order_line.product_qty',
+        'order_line.qty_received',
+        'order_line.move_ids.state',
+        'picking_ids.state',
+    )
     def _compute_sn_missing_receipt(self):
         for order in self:
-            has_open_receipt = any(
-                picking.state not in ('done', 'cancel') for picking in order.picking_ids
+            chain, _origin = order.order_line._sn_get_reception_chain()
+            has_open_receipt = bool(
+                (chain.filtered(
+                    lambda move: move.state not in ('done', 'cancel'))
+                 )
+                or (order.picking_ids.filtered(
+                    lambda picking: picking.state not in ('done', 'cancel')))
             )
             has_missing_qty = any(
                 line.product_uom_id.compare(line.product_qty - line.qty_received, 0.0) > 0
@@ -338,23 +357,22 @@ class PurchaseOrder(models.Model):
         the same logic used when the order is confirmed, so the new moves stay
         linked to the order lines and feed the received quantity.
 
-        An order that still has an open receipt is simply sent to it: the manual
-        run must never raise a second receipt on top of one that is already
-        being processed.
+        The reception is followed through its whole chain (receipt, quality
+        control and storage): an order whose goods are still moving downstream
+        is simply sent to the open transfer instead of raising a second
+        reception on top of it. The new receipt covers the quantity that is not
+        finally stored yet.
         """
         self.ensure_one()
         if self.state != 'purchase':
             raise UserError(_("A missing receipt can only be created on a confirmed purchase order."))
-        pickings = self.picking_ids.filtered(
-            lambda picking: picking.state not in ('done', 'cancel')
-        )
+        pickings = self._sn_get_open_reception_pickings()
         if not pickings:
             if not self.sn_missing_receipt:
                 raise UserError(_("There is no quantity left to receive on this purchase order."))
-            self._create_picking()
-            pickings = self.picking_ids.filtered(
-                lambda picking: picking.state not in ('done', 'cancel')
-            )
+            self.with_context(sn_create_missing_receipt=True)._create_picking()
+            self.invalidate_recordset(['picking_ids'])
+            pickings = self._sn_get_open_reception_pickings()
         if not pickings:
             raise UserError(_(
                 "No receipt was created: the order lines must hold a storable product "
@@ -499,7 +517,8 @@ class PurchaseOrderLine(models.Model):
         string='Stocked Quantity',
         compute='_compute_reception_step_quantities',
         digits='Product Unit',
-        help='Quantity that has completed the storage step of the reception.',
+        help='Quantity finally stored in the warehouse stock location through the '
+             'reception, net of the returns leaving that location.',
     )
     # Receipt status of the order the line belongs to. The receipt step is
     # tracked on the receipts of the order, so a partial receipt validated
@@ -635,13 +654,203 @@ class PurchaseOrderLine(models.Model):
         res.update(demand_source_create_values(values))
         return res
 
-    def _get_reception_step(self, move):
-        """与请购明细同口径：来料收货之后的质检/入库环节。
+    def _sn_get_reception_chain(self):
+        """Moves of the reception chain of these lines and their origin map.
 
-        三步收货时来料入库后按推式规则生成质检与上架移动，这两个移动
-        类型只在仓库开启对应收货方式时存在；一步收货没有独立的入库
-        环节，收货移动本身就是入库。
+        The receipt move carries the purchase line; the push rules create the
+        following quality control and storage moves without it, and the return
+        wizard links returned moves through ``origin_returned_move_id`` or
+        ``move_orig_ids``. Walking both links from the receipt moves reaches
+        every move of the chain, and the origin map attributes each of them to
+        the receipt move it came from.
         """
+        lines = self
+        empty_moves = self.env['stock.move']
+        if not lines:
+            return empty_moves, {}
+        receipt_moves = self.env['stock.move'].search([
+            ('purchase_line_id', 'in', lines.ids),
+        ])
+        if not receipt_moves:
+            return empty_moves, {}
+        origin_moves = {move.id: move for move in receipt_moves}
+        chain = receipt_moves
+        frontier = receipt_moves
+        while frontier:
+            frontier = self.env['stock.move'].search([
+                '|',
+                ('move_orig_ids', 'in', frontier.ids),
+                ('origin_returned_move_id', 'in', frontier.ids),
+                ('id', 'not in', chain.ids),
+            ])
+            for move in frontier:
+                parents = (
+                    move.move_orig_ids | move.origin_returned_move_id) & chain
+                parent = parents[:1]
+                origin_moves[move.id] = (
+                    origin_moves.get(parent.id, move) if parent else move)
+            chain |= frontier
+        return chain, origin_moves
+
+    @api.model
+    def _sn_location_in(self, location, parent):
+        return bool(
+            location and parent
+            and (location == parent or location._child_of(parent))
+        )
+
+    @api.model
+    def _sn_in_accrual_date(self, move):
+        if not self.env.context.get('accrual_entry_date'):
+            return True
+        accrual_date = fields.Date.from_string(
+            self.env.context['accrual_entry_date'])
+        return fields.Date.context_today(move, move.date) <= accrual_date
+
+    def _sn_is_qc_in(self, move, warehouse):
+        """Move bringing the goods into the quality control location."""
+        if move.state != 'done' or move.quantity <= 0.0:
+            return False
+        qc_type = warehouse.qc_type_id
+        if not qc_type or not qc_type.active \
+                or move.picking_type_id != qc_type:
+            return False
+        return self._sn_location_in(
+            move.location_dest_id, warehouse.wh_qc_stock_loc_id)
+
+    def _sn_is_qc_return(self, move, warehouse):
+        """Returned move reducing the quantity that completed quality control.
+
+        The returned goods leave the quality control location, either straight
+        to the vendor or back to the input location, or leave the stock
+        location straight to the vendor once they were stored. A storage return
+        back to quality control only moves the goods between the two internal
+        locations: the later return out of quality control is the one that
+        reduces the quality control quantity.
+        """
+        if move.state != 'done' or move.quantity <= 0.0:
+            return False
+        if not (move.origin_returned_move_id or move._is_purchase_return()):
+            return False
+        qc_type = warehouse.qc_type_id
+        if not qc_type or not qc_type.active:
+            return False
+        qc_location = warehouse.wh_qc_stock_loc_id
+        if not qc_location:
+            return False
+        if self._sn_location_in(move.location_id, qc_location):
+            return not self._sn_location_in(
+                move.location_dest_id, qc_location)
+        stock_location = warehouse.lot_stock_id
+        if self._sn_location_in(move.location_id, stock_location):
+            return bool(
+                move._is_purchase_return()
+                and not self._sn_location_in(
+                    move.location_dest_id, stock_location)
+            )
+        return False
+
+    def _sn_is_final_storage_in(self, move, warehouse):
+        """Move bringing the goods into the final stock location."""
+        if move.state != 'done' or move.quantity <= 0.0:
+            return False
+        if move.origin_returned_move_id or move._is_purchase_return():
+            return False
+        if warehouse.reception_steps == 'one_step':
+            if move.picking_type_id != warehouse.in_type_id:
+                return False
+        elif move.picking_type_id != warehouse.store_type_id:
+            return False
+        stock_location = warehouse.lot_stock_id
+        return self._sn_location_in(move.location_dest_id, stock_location)
+
+    def _sn_is_stock_return(self, move, warehouse):
+        """Returned move taking the goods out of the final stock location."""
+        if move.state != 'done' or move.quantity <= 0.0:
+            return False
+        stock_location = warehouse.lot_stock_id
+        if not self._sn_location_in(move.location_id, stock_location):
+            return False
+        if self._sn_location_in(move.location_dest_id, stock_location):
+            return False
+        return bool(move._is_purchase_return() or move.origin_returned_move_id)
+
+    def _sn_get_reception_quantities(self):
+        """Quality control and final storage quantities per purchase line.
+
+        The final storage quantity counts the goods entering the warehouse
+        stock location through the storage step (or the receipt of a one-step
+        reception) and subtracts the returned goods leaving that location.
+        Goods returned before reaching the stock location do not change the
+        final stored quantity.
+        """
+        lines = self
+        totals = {
+            line.id: {'qc': 0.0, 'storage': 0.0} for line in lines
+        }
+        if not lines:
+            return totals
+        chain, origin_moves = lines._sn_get_reception_chain()
+        for move in chain:
+            if move.state != 'done' or move.quantity <= 0.0:
+                continue
+            if not self._sn_in_accrual_date(move):
+                continue
+            origin = origin_moves.get(move.id, move)
+            line = origin.purchase_line_id
+            if not line or line not in lines:
+                continue
+            warehouse = (
+                move.picking_type_id.warehouse_id
+                or line.order_id.picking_type_id.warehouse_id
+            )
+            if not warehouse:
+                continue
+            quantity = move.product_uom._compute_quantity(
+                move.quantity, line.product_uom_id,
+                rounding_method='HALF-UP')
+            if line._sn_is_qc_in(move, warehouse):
+                totals[line.id]['qc'] += quantity
+            elif line._sn_is_qc_return(move, warehouse):
+                totals[line.id]['qc'] -= quantity
+            if line._sn_is_final_storage_in(move, warehouse):
+                totals[line.id]['storage'] += quantity
+            elif line._sn_is_stock_return(move, warehouse):
+                totals[line.id]['storage'] -= quantity
+        return totals
+
+    def _sn_get_final_stored_quantities(self):
+        """Net quantity finally stored per purchase line, in line UoM."""
+        quantities = self._sn_get_reception_quantities()
+        return {
+            line_id: values['storage']
+            for line_id, values in quantities.items()
+        }
+
+    def _prepare_qty_received(self):
+        """Received quantity follows the final storage of the reception."""
+        stock_lines = self.filtered(
+            lambda line: line.qty_received_method == 'stock_moves')
+        received_qties = super(
+            PurchaseOrderLine, self - stock_lines)._prepare_qty_received()
+        if not stock_lines:
+            return received_qties
+        final_qties = stock_lines._sn_get_final_stored_quantities()
+        for line in stock_lines:
+            total = final_qties.get(line.id, 0.0)
+            if not self.env.context.get('sn_skip_qty_received_tracking'):
+                line._track_qty_received(total)
+            received_qties[line] = total
+        return received_qties
+
+    def _get_qty_procurement(self):
+        if self.env.context.get('sn_create_missing_receipt'):
+            self.ensure_one()
+            return self._sn_get_final_stored_quantities().get(self.id, 0.0)
+        return super()._get_qty_procurement()
+
+    def _get_reception_step(self, move):
+        """Reception step a move belongs to, read on the operation types."""
         self.ensure_one()
         picking_type = move.picking_type_id
         warehouse = picking_type.warehouse_id
@@ -655,52 +864,19 @@ class PurchaseOrderLine(models.Model):
             return 'storage' if picking_type == store_type else False
         return 'storage' if picking_type.code == 'incoming' else False
 
-    @api.depends('move_ids.quantity', 'move_ids.state', 'move_ids.picking_type_id')
+    @api.depends(
+        'move_ids.quantity',
+        'move_ids.state',
+        'move_ids.picking_type_id',
+    )
     def _compute_reception_step_quantities(self):
-        """质检/入库数量：从收货移动沿推式规则链走到下游移动汇总。
-
-        采购行是移动的最终归属（move.purchase_line_id），推式规则生成的
-        下游移动清空了该字段，所以先记下链首移动再回挂到采购行。
-        """
-        for line in self:
-            line.qc_qty = 0.0
-            line.stocked_qty = 0.0
+        """Quality control and final stored quantities of the purchase lines."""
         lines = self.filtered('id')
-        if not lines:
-            return
-        receipt_moves = self.env['stock.move'].search([
-            ('purchase_line_id', 'in', lines.ids),
-        ])
-        if not receipt_moves:
-            return
-        origin_moves = {move.id: move for move in receipt_moves}
-        chain = receipt_moves
-        frontier = receipt_moves
-        while frontier:
-            frontier = self.env['stock.move'].search([
-                ('move_orig_ids', 'in', frontier.ids),
-                ('id', 'not in', chain.ids),
-            ])
-            for move in frontier:
-                parent = move.move_orig_ids & chain
-                origin_moves[move.id] = origin_moves.get(parent[:1].id, move)
-            chain |= frontier
-        quantities = defaultdict(lambda: defaultdict(float))
-        for move in chain:
-            if move.state != 'done' or move.quantity <= 0.0:
-                continue
-            line = origin_moves.get(move.id, move).purchase_line_id
-            if not line or line not in lines:
-                continue
-            step = line._get_reception_step(move)
-            if not step:
-                continue
-            uom = line.product_uom_id or move.product_uom
-            quantities[line.id][step] += move.product_uom._compute_quantity(
-                move.quantity, uom, rounding_method='HALF-UP')
-        for line in lines:
-            line.qc_qty = quantities[line.id]['qc']
-            line.stocked_qty = quantities[line.id]['storage']
+        quantities = lines._sn_get_reception_quantities() if lines else {}
+        for line in self:
+            values = quantities.get(line.id, {})
+            line.qc_qty = values.get('qc', 0.0)
+            line.stocked_qty = values.get('storage', 0.0)
 
     def _get_tax_details(self, price_unit, special_mode=False):
         self.ensure_one()

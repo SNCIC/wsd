@@ -1,6 +1,6 @@
 from collections import defaultdict
 
-from odoo import api, fields, models, _
+from odoo import SUPERUSER_ID, api, fields, models, _
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command
 from odoo.tools import float_compare
@@ -176,7 +176,8 @@ class PurchaseRequestLine(models.Model):
         string='Stocked Quantity',
         digits='Product Unit of Measure',
         compute='_compute_reception_step_quantities',
-        help='Quantity that has completed the storage step of the reception.',
+        help='Quantity finally stored in the warehouse stock location through the '
+             'reception, net of the returns leaving that location.',
     )
     # The module reports a fully received line as 'done', a state the purchase
     # order no longer has in Odoo 19 (a completed order is a 'purchase' order
@@ -546,63 +547,56 @@ class PurchaseRequestLine(models.Model):
         'purchase_request_allocation_ids.stock_move_id.picking_type_id',
         'purchase_request_allocation_ids.allocated_product_qty',
         'purchase_request_allocation_ids.open_product_qty',
+        'purchase_request_allocation_ids.purchase_line_id.qty_received',
         'purchase_lines',
-        'purchase_lines.qty_received',
+        'purchase_lines.product_qty',
         'purchase_lines.product_uom_id',
+        'purchase_lines.qty_received',
         'purchase_lines.state',
+        'purchased_qty',
         'product_uom_id',
     )
     def _compute_qty(self):
-        """Received and in-progress quantities, counted once per reception.
+        """Received and in-progress quantities follow the final storage.
 
-        The module adds up the allocated quantity of every allocation of the
-        line. A reception in several steps chains the moves with push rules
-        (vendors -> input -> quality -> stock), and the module copies the
-        allocation of the receipt move onto the move of the next step. Both
-        allocations are then allocated when their move is validated, so the
-        received quantity reports the same goods twice and can exceed the
-        quantity that was ordered.
-
-        Only the allocations of the move that brings the goods in are counted
-        here; the copies made on the moves of the following steps are ignored.
-        A line without such an allocation keeps the module fallback on the
-        received quantity of its purchase lines.
+        A request line shares its purchase order line with other request lines:
+        the quantity finally stored on the purchase line is split according to
+        the ordered quantity of the request line. The quantity still in
+        progress is the ordered quantity not finally stored yet.
         """
+        ordered = self._get_ordered_quantities()
         for line in self:
-            allocations = line.purchase_request_allocation_ids.filtered(
-                line._is_receipt_allocation
-            )
-            if allocations:
-                line.qty_done = sum(allocations.mapped('allocated_product_qty'))
-                line.qty_in_progress = sum(allocations.mapped('open_product_qty'))
-                continue
-            received_qty = sum(
-                purchase_line.product_uom_id._compute_quantity(
-                    purchase_line.qty_received,
-                    line.product_uom_id,
-                    rounding_method='HALF-UP',
-                )
-                for purchase_line in line.purchase_lines
-                if purchase_line.state != 'cancel' and purchase_line.qty_received
-            )
+            received_qty = line._sn_get_final_stored_share(ordered)
             line.qty_done = received_qty
-            line.qty_in_progress = max(line.purchased_qty - received_qty, 0.0)
+            line.qty_in_progress = max(
+                line.purchased_qty - received_qty, 0.0)
 
-    def _is_receipt_allocation(self, allocation):
-        """Whether the allocation belongs to the move that receives the goods.
+    def _sn_get_final_stored_share(self, ordered_quantities=None):
+        """Portion of this request line finally stored in stock.
 
-        An allocation without a stock move is the one of a service line, which
-        is filled from the received quantity of the purchase line. Otherwise
-        the move must bring the goods in: a move of a following reception step
-        is fed by the receipt move, which is what tells the copies apart.
+        The quantity of each purchase line finally stored (in its own UoM) is
+        shared between the request lines it was ordered for in proportion to
+        the ordered quantity of the request line.
         """
         self.ensure_one()
-        move = allocation.stock_move_id
-        if not move:
-            return True
-        if move.move_orig_ids:
-            return False
-        return move.location_id.usage == 'supplier' or move.picking_code == 'incoming'
+        ordered = (
+            ordered_quantities
+            if ordered_quantities is not None
+            else self._get_ordered_quantities()
+        )
+        received = 0.0
+        for purchase_line in self.purchase_lines.filtered(
+                lambda line: line.state != 'cancel'):
+            share = ordered.get((self.id, purchase_line.id), 0.0)
+            if not share or not purchase_line.product_qty \
+                    or not purchase_line.qty_received:
+                continue
+            ratio = purchase_line.qty_received / purchase_line.product_qty
+            ratio = min(max(ratio, 0.0), 1.0)
+            if ratio <= 0.0:
+                continue
+            received += share * ratio
+        return received
 
     @api.depends(
         'purchased_qty',
@@ -624,94 +618,47 @@ class PurchaseRequestLine(models.Model):
             else:
                 line.receipt_status = 'partially_received'
 
-    @api.depends('purchase_lines', 'qty_done', 'product_uom_id')
+    @api.depends(
+        'purchase_request_allocation_ids.requested_product_uom_qty',
+        'purchase_request_allocation_ids.product_uom_id',
+        'purchase_request_allocation_ids.purchase_line_id',
+        'purchase_request_allocation_ids.purchase_line_id.product_qty',
+        'purchase_request_allocation_ids.purchase_line_id.qty_received',
+        'purchase_lines',
+        'purchase_lines.state',
+        'purchase_lines.product_qty',
+        'purchase_lines.product_uom_id',
+        'purchase_lines.qty_received',
+        'qty_done',
+        'purchased_qty',
+        'product_uom_id',
+    )
     def _compute_reception_step_quantities(self):
-        quantities = self._get_reception_step_quantities()
+        ordered = self._get_ordered_quantities()
+        purchase_lines = self.mapped('purchase_lines').filtered(
+            lambda line: line.state != 'cancel')
+        step_quantities = (
+            purchase_lines._sn_get_reception_quantities()
+            if purchase_lines else {}
+        )
         for line in self:
-            line_quantities = quantities.get(line.id, {})
-            line.qc_qty = line_quantities.get('qc', 0.0)
-            line.stocked_qty = line_quantities.get('storage', 0.0)
-
-    def _get_reception_step(self, move):
-        """Return the reception step a move of this line belongs to.
-
-        ``'qc'`` and ``'storage'`` are the two steps that follow the receipt of
-        a three steps reception; both are created by push rules, so the
-        operation types tell them apart. Those operation types only exist once
-        the warehouse reception is set to three steps, which is the same
-        condition the other modules of this project use to decide whether the
-        receipt already reaches the stock by itself.
-        """
-        self.ensure_one()
-        picking_type = move.picking_type_id
-        warehouse = picking_type.warehouse_id
-        if not warehouse:
-            return False
-        qc_type = warehouse.qc_type_id
-        if qc_type.active and picking_type == qc_type:
-            return 'qc'
-        store_type = warehouse.store_type_id
-        if store_type.active:
-            return 'storage' if picking_type == store_type else False
-        return 'storage' if picking_type.code == 'incoming' else False
-
-    def _get_reception_step_quantities(self):
-        """Quantity of the quality control and the storage steps, per line.
-
-        A three steps reception chains the moves with push rules
-        (vendors -> input -> quality -> stock). Only the receipt move carries
-        the purchase line, and the push rules clear it on the copies they
-        create, so the downstream moves are walked down from the receipt move
-        and attributed back to the request line through that origin move.
-
-        Each quantity is capped by the quantity this line has allocated on the
-        receipt move, so the three steps of the reception compare with each
-        other (and with the received quantity) instead of reporting a
-        downstream step higher than the receipt it comes from.
-
-        Returns a dict of ``{line id: {'qc': quantity, 'storage': quantity}}``.
-        """
-        lines = self
-        receipt_moves = self.env['stock.move'].search([
-            ('purchase_line_id', 'in', lines.purchase_lines.ids),
-        ])
-        if not receipt_moves:
-            return {}
-        origin_moves = {move.id: move for move in receipt_moves}
-        chain = receipt_moves
-        frontier = receipt_moves
-        while frontier:
-            frontier = self.env['stock.move'].search([
-                ('move_orig_ids', 'in', frontier.ids),
-                ('id', 'not in', chain.ids),
-            ])
-            for move in frontier:
-                parent = (move.move_orig_ids & chain)[:1]
-                origin_moves[move.id] = origin_moves.get(parent.id, move)
-            chain |= frontier
-        allocations = defaultdict(float)
-        for allocation in receipt_moves.purchase_request_allocation_ids:
-            if allocation.purchase_request_line_id in lines:
-                key = (allocation.stock_move_id.id,
-                       allocation.purchase_request_line_id.id)
-                allocations[key] += allocation.allocated_product_qty
-        quantities = defaultdict(lambda: defaultdict(float))
-        for move in chain:
-            if move.state != 'done' or move.quantity <= 0.0:
-                continue
-            origin_move = origin_moves.get(move.id, move)
-            for line in origin_move.purchase_line_id.purchase_request_lines & lines:
-                step = line._get_reception_step(move)
-                if not step:
+            qc_qty = 0.0
+            for purchase_line in line.purchase_lines:
+                if purchase_line.state == 'cancel' \
+                        or not purchase_line.product_qty:
                     continue
-                uom = line.product_uom_id or move.product_uom
-                quantity = move.product_uom._compute_quantity(
-                    move.quantity, uom, rounding_method='HALF-UP')
-                cap = allocations.get((origin_move.id, line.id))
-                if cap is not None:
-                    quantity = min(quantity, cap)
-                quantities[line.id][step] += quantity
-        return quantities
+                share = ordered.get((line.id, purchase_line.id), 0.0)
+                if not share:
+                    continue
+                qc_total = (
+                    step_quantities.get(purchase_line.id) or {}
+                ).get('qc', 0.0)
+                if qc_total:
+                    ratio = min(
+                        qc_total / purchase_line.product_qty, 1.0)
+                    qc_qty += share * max(ratio, 0.0)
+            line.qc_qty = qc_qty
+            line.stocked_qty = line._sn_get_final_stored_share(ordered)
 
     def write(self, vals):
         if set(vals) & {'product_id', 'product_qty', 'product_uom_id'}:
@@ -932,43 +879,185 @@ class PurchaseRequest(models.Model):
 
     _inherit = 'purchase.request'
 
+    def _sn_is_system_actor(self):
+        return self.env.is_superuser() or self.env.uid == SUPERUSER_ID
+
+    def _sn_can_manage_state(self):
+        return self._sn_is_system_actor() or self.env.user.has_group(
+            'purchase_request.group_purchase_request_manager')
+
     @api.model
     def _get_organizational_approver(self, requested_by, company=None):
         """Return the configured approver when the company sets one.
 
         The setting fixes the approver of every purchase request of the company;
-        otherwise the official manager hierarchy decides.
+        otherwise the official manager hierarchy decides. The requester is never
+        returned as approver.
         """
         company = company or self.env.company
         approver = company.sn_purchase_request_approver_id
-        if approver:
+        if approver and approver != requested_by:
             return approver
-        return super()._get_organizational_approver(requested_by, company)
+        fallback = super()._get_organizational_approver(requested_by, company)
+        if fallback and fallback != requested_by:
+            return fallback
+        return self.env['res.users']
+
+    @api.model
+    def _sn_validate_approver(self, requested_by_id, assigned_to_id, creator_id=None):
+        """Refuse an approver that is the requester or the creator."""
+        if not assigned_to_id or self.env.is_superuser() or self.env.uid == SUPERUSER_ID:
+            return
+        creator_id = creator_id or self.env.uid
+        if assigned_to_id == requested_by_id:
+            raise UserError(_(
+                "The approver cannot be the requester of the purchase request."))
+        if assigned_to_id == creator_id:
+            raise UserError(_(
+                "The approver cannot be the creator of the purchase request."))
+
+    @api.constrains('requested_by', 'assigned_to')
+    def _check_sn_approver_not_self(self):
+        for request in self:
+            self._sn_validate_approver(
+                request.requested_by.id,
+                request.assigned_to.id if request.assigned_to else False,
+                request.create_uid.id,
+            )
 
     @api.model_create_multi
     def create(self, vals_list):
         """Give every new request the configured approver when none is named.
 
         Requests created by code (replenishment, planning) do not go through the
-        form default, so the configured approver is filled here as well.
+        form default, so the configured approver is filled here as well. The
+        requester and the creator are never assigned as their own approver.
         """
         for vals in vals_list:
-            if vals.get('assigned_to'):
-                continue
+            requested_by_id = vals.get('requested_by') or self.env.uid
+            requested_by = self.env['res.users'].browse(requested_by_id)
             company = self.env['res.company'].browse(
                 vals.get('company_id') or self.env.company.id)
-            approver = company.sn_purchase_request_approver_id
-            if approver:
-                vals['assigned_to'] = approver.id
+            if not vals.get('assigned_to'):
+                approver = self._get_organizational_approver(requested_by, company)
+                if approver and approver.id == self.env.uid:
+                    fallback = super()._get_organizational_approver(
+                        requested_by, company)
+                    approver = fallback if fallback and fallback.id != self.env.uid \
+                        else self.env['res.users']
+                if approver:
+                    vals['assigned_to'] = approver.id
+            self._sn_validate_approver(
+                requested_by_id, vals.get('assigned_to'), self.env.uid)
         return super().create(vals_list)
+
+    def _check_approval_user(self):
+        if self._sn_is_system_actor():
+            return
+        for request in self:
+            if self.env.uid in (request.requested_by.id, request.create_uid.id):
+                raise UserError(_(
+                    "The creator or requester of Purchase Request %(name)s cannot "
+                    "approve or reject it.",
+                    name=request.name,
+                ))
+            if not request.assigned_to:
+                raise UserError(_(
+                    "No approver is configured for Purchase Request %(name)s. "
+                    "Set the requester's manager and link that manager to a user.",
+                    name=request.name,
+                ))
+            if request.assigned_to != self.env.user:
+                raise UserError(_(
+                    "Only the assigned approver can approve or reject Purchase "
+                    "Request %(name)s.",
+                    name=request.name,
+                ))
+
+    def write(self, vals):
+        if 'state' in vals:
+            target = vals['state']
+            if target in ('approved', 'rejected'):
+                self._check_approval_user()
+            elif target == 'in_progress':
+                if not (
+                    self._sn_can_manage_state()
+                    or self.env.user.has_group('purchase.group_purchase_user')
+                ):
+                    raise UserError(_(
+                        "Only a purchase user or Purchase Request Manager can start "
+                        "a purchase request."))
+            elif target == 'done':
+                if not self._sn_can_manage_state():
+                    raise UserError(_(
+                        "Only a Purchase Request Manager can complete a purchase request."))
+            elif target == 'draft':
+                if not self._sn_can_manage_state():
+                    raise UserError(_(
+                        "Only a Purchase Request Manager can reopen a purchase request."))
+        if any(field in vals for field in ('assigned_to', 'requested_by')):
+            for request in self:
+                if (
+                    'assigned_to' in vals
+                    and request.state != 'draft'
+                    and not self._sn_can_manage_state()
+                    and vals.get('assigned_to') != (
+                        request.assigned_to.id if request.assigned_to else False)
+                ):
+                    raise UserError(_(
+                        "Only a Purchase Request Manager can change the approver "
+                        "after the request is submitted."))
+                self._sn_validate_approver(
+                    vals.get('requested_by', request.requested_by.id),
+                    vals.get('assigned_to', request.assigned_to.id
+                             if request.assigned_to else False),
+                    request.create_uid.id,
+                )
+        return super().write(vals)
+
+    def button_to_approve(self):
+        for request in self:
+            self._sn_validate_approver(
+                request.requested_by.id,
+                request.assigned_to.id if request.assigned_to else False,
+                request.create_uid.id,
+            )
+        return super().button_to_approve()
+
+    def button_draft(self):
+        if not self._sn_can_manage_state():
+            raise UserError(_(
+                "Only a Purchase Request Manager can reopen a purchase request."))
+        return super().button_draft()
+
+    def button_in_progress(self):
+        if not (
+            self._sn_can_manage_state()
+            or self.env.user.has_group('purchase.group_purchase_user')
+        ):
+            raise UserError(_(
+                "Only a purchase user or Purchase Request Manager can start a purchase request."))
+        return super().button_in_progress()
+
+    def button_done(self):
+        if not self._sn_can_manage_state():
+            raise UserError(_(
+                "Only a Purchase Request Manager can complete a purchase request."))
+        return super().button_done()
+
+    def check_auto_reject(self):
+        """Reject a request whose lines are all cancelled, as the system."""
+        for request in self:
+            if not request.line_ids.filtered(lambda line: line.cancelled is False):
+                request.sudo().write({"state": "rejected"})
 
     @api.model
     def _get_default_name(self):
         proxy = self.new({})
-        rule = self.env['sn.code.rule']._find_rule(proxy)
+        rule = self.env['sn.code.rule'].sudo()._find_rule(proxy)
         if rule:
             return rule.render(proxy)
-        return self.env['ir.sequence'].next_by_code('purchase.request')
+        return self.env['ir.sequence'].sudo().next_by_code('purchase.request')
 
     def _auto_set_done(self):
         """Complete the request once every line is served.
@@ -986,7 +1075,7 @@ class PurchaseRequest(models.Model):
             if active_lines and all(
                 line._sn_is_purchase_complete() for line in active_lines
             ):
-                request.button_done()
+                request.sudo().button_done()
 
 
 class PurchaseRequestAllocation(models.Model):

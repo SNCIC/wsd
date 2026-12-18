@@ -10995,3 +10995,19 @@ msgstr "所选备货订单必须属于 %(company)s。"
 #: code:addons/sn_wsd_planning/models/replenishment_demand.py:0
 msgid "Select stock build orders of one company only."
 msgstr "请选择同一公司的备货订单。"
+
+#. module: sn_wsd_planning
+#. odoo-python
+#: code:addons/sn_wsd_planning/models/stock_orderpoint.py:0
+msgid ""
+"Product %(product)s has a subcontracting bill of materials without a "
+"subcontractor: set one on the bill of materials."
+msgstr "物料 %(product)s 的委外物料清单没有委外供应商，请在物料清单上指定。"
+
+#. module: sn_wsd_planning
+#. odoo-python
+#: code:addons/sn_wsd_planning/models/stock_orderpoint.py:0
+msgid ""
+"Product %(product)s has no vendor price for the subcontractor %(subcontractor)s: "
+"add it to the vendor pricelist."
+msgstr "物料 %(product)s 未维护委外供应商 %(subcontractor)s 的供应商价格，请在供应商价格表中添加该供应商。"

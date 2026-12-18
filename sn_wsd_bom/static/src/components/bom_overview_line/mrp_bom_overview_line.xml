@@ -41,6 +41,11 @@
             <td name="td_mrp_bom_seq" class="text-end text-nowrap">
                 <t t-esc="data.sn_sequence or ''"/>
             </td>
+            <td name="td_mrp_bom_image" class="text-center">
+                <img t-if="data.product_image_url" t-att-src="data.product_image_url"
+                     t-att-alt="data.product_name or data.name or ''"
+                     class="img-fluid" style="max-height: 32px; max-width: 32px;"/>
+            </td>
         </xpath>
     </t>
 

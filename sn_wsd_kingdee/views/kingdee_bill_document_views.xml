@@ -19,7 +19,7 @@
                         <group string="Synchronization">
                             <field name="kingdee_sync_state" widget="badge"
                                    decoration-success="kingdee_sync_state == 'audited'"
-                                   decoration-warning="kingdee_sync_state in ['saved', 'submitted']"
+                                   decoration-warning="kingdee_sync_state in ['saved', 'submitted', 'modified']"
                                    decoration-muted="kingdee_sync_state == 'cancelled'"
                                    decoration-danger="kingdee_sync_state == 'error'"/>
                             <field name="kingdee_number"/>
@@ -57,7 +57,7 @@
             <xpath expr="//list" position="inside">
                 <field name="kingdee_sync_state" widget="badge" optional="show"
                        decoration-success="kingdee_sync_state == 'audited'"
-                       decoration-warning="kingdee_sync_state in ['saved', 'submitted']"
+                       decoration-warning="kingdee_sync_state in ['saved', 'submitted', 'modified']"
                        decoration-muted="kingdee_sync_state == 'cancelled'"
                        decoration-danger="kingdee_sync_state == 'error'"/>
                 <field name="kingdee_number" optional="hide"/>
@@ -72,7 +72,7 @@
         <field name="arch" type="xml">
             <xpath expr="//search" position="inside">
                 <filter name="kingdee_pending" string="Kingdee Pending"
-                        domain="[('kingdee_sync_state', 'in', ('not_synced', 'error'))]"/>
+                        domain="[('kingdee_sync_state', 'in', ('not_synced', 'error', 'modified'))]"/>
                 <filter name="kingdee_failed" string="Kingdee Failed"
                         domain="[('kingdee_sync_state', '=', 'error')]"/>
                 <separator/>
@@ -94,7 +94,7 @@
                         <group string="Synchronization">
                             <field name="kingdee_sync_state" widget="badge"
                                    decoration-success="kingdee_sync_state == 'audited'"
-                                   decoration-warning="kingdee_sync_state in ['saved', 'submitted']"
+                                   decoration-warning="kingdee_sync_state in ['saved', 'submitted', 'modified']"
                                    decoration-muted="kingdee_sync_state == 'cancelled'"
                                    decoration-danger="kingdee_sync_state == 'error'"/>
                             <field name="kingdee_number"/>
@@ -132,7 +132,7 @@
             <xpath expr="//list" position="inside">
                 <field name="kingdee_sync_state" widget="badge" optional="show"
                        decoration-success="kingdee_sync_state == 'audited'"
-                       decoration-warning="kingdee_sync_state in ['saved', 'submitted']"
+                       decoration-warning="kingdee_sync_state in ['saved', 'submitted', 'modified']"
                        decoration-muted="kingdee_sync_state == 'cancelled'"
                        decoration-danger="kingdee_sync_state == 'error'"/>
                 <field name="kingdee_number" optional="hide"/>
@@ -147,7 +147,7 @@
         <field name="arch" type="xml">
             <xpath expr="//search" position="inside">
                 <filter name="kingdee_pending" string="Kingdee Pending"
-                        domain="[('kingdee_sync_state', 'in', ('not_synced', 'error'))]"/>
+                        domain="[('kingdee_sync_state', 'in', ('not_synced', 'error', 'modified'))]"/>
                 <filter name="kingdee_failed" string="Kingdee Failed"
                         domain="[('kingdee_sync_state', '=', 'error')]"/>
             </xpath>
@@ -166,7 +166,7 @@
                         <group string="Synchronization">
                             <field name="kingdee_sync_state" widget="badge"
                                    decoration-success="kingdee_sync_state == 'audited'"
-                                   decoration-warning="kingdee_sync_state in ['saved', 'submitted']"
+                                   decoration-warning="kingdee_sync_state in ['saved', 'submitted', 'modified']"
                                    decoration-muted="kingdee_sync_state == 'cancelled'"
                                    decoration-danger="kingdee_sync_state == 'error'"/>
                             <field name="kingdee_number"/>
@@ -205,7 +205,7 @@
             <xpath expr="//list" position="inside">
                 <field name="kingdee_sync_state" widget="badge" optional="show"
                        decoration-success="kingdee_sync_state == 'audited'"
-                       decoration-warning="kingdee_sync_state in ['saved', 'submitted']"
+                       decoration-warning="kingdee_sync_state in ['saved', 'submitted', 'modified']"
                        decoration-muted="kingdee_sync_state == 'cancelled'"
                        decoration-danger="kingdee_sync_state == 'error'"/>
                 <field name="kingdee_number" optional="hide"/>
@@ -220,7 +220,7 @@
         <field name="arch" type="xml">
             <xpath expr="//search" position="inside">
                 <filter name="kingdee_pending" string="Kingdee Pending"
-                        domain="[('kingdee_sync_state', 'in', ('not_synced', 'error'))]"/>
+                        domain="[('kingdee_sync_state', 'in', ('not_synced', 'error', 'modified'))]"/>
                 <filter name="kingdee_failed" string="Kingdee Failed"
                         domain="[('kingdee_sync_state', '=', 'error')]"/>
             </xpath>
@@ -239,7 +239,7 @@
                         <group string="Synchronization">
                             <field name="kingdee_sync_state" widget="badge"
                                    decoration-success="kingdee_sync_state == 'audited'"
-                                   decoration-warning="kingdee_sync_state in ['saved', 'submitted']"
+                                   decoration-warning="kingdee_sync_state in ['saved', 'submitted', 'modified']"
                                    decoration-muted="kingdee_sync_state == 'cancelled'"
                                    decoration-danger="kingdee_sync_state == 'error'"/>
                             <field name="kingdee_number"/>
@@ -293,7 +293,7 @@
             <xpath expr="//list" position="inside">
                 <field name="kingdee_sync_state" widget="badge" optional="show"
                        decoration-success="kingdee_sync_state == 'audited'"
-                       decoration-warning="kingdee_sync_state in ['saved', 'submitted']"
+                       decoration-warning="kingdee_sync_state in ['saved', 'submitted', 'modified']"
                        decoration-muted="kingdee_sync_state == 'cancelled'"
                        decoration-danger="kingdee_sync_state == 'error'"/>
                 <field name="kingdee_number" optional="hide"/>
@@ -308,7 +308,7 @@
         <field name="arch" type="xml">
             <xpath expr="//search" position="inside">
                 <filter name="kingdee_pending" string="Kingdee Pending"
-                        domain="[('kingdee_sync_state', 'in', ('not_synced', 'error'))]"/>
+                        domain="[('kingdee_sync_state', 'in', ('not_synced', 'error', 'modified'))]"/>
                 <filter name="kingdee_failed" string="Kingdee Failed"
                         domain="[('kingdee_sync_state', '=', 'error')]"/>
             </xpath>

@@ -5,7 +5,8 @@
         <field name="model">sn.mrp.plan</field>
         <field name="arch" type="xml">
             <list string="Plan Orders" create="false" delete="true" edit="true"
-                  multi_edit="1" default_order="run_id desc, product_id, id">
+                  editable="top" open_form_view="True" multi_edit="1"
+                  default_order="run_id desc, product_id, id">
                 <header>
                     <button name="action_confirm" type="object" string="Confirm"
                             class="btn-primary"/>
@@ -19,7 +20,6 @@
                        decoration-warning="state == 'partial'"
                        decoration-muted="state == 'closed'"/>
                 <field name="release_type"
-                       readonly="state in ('released', 'closed')"
                        decoration-info="release_type == 'purchase_requisition'"
                        decoration-warning="release_type in ('production', 'subcontract')"/>
                 <field name="demand_type" optional="hide" readonly="1"/>
@@ -30,7 +30,7 @@
                 <field name="product_uom_id" groups="uom.group_uom" readonly="1"/>
                 <field name="demand_qty" readonly="1"/>
                 <field name="order_qty" readonly="1"/>
-                <field name="confirm_qty" readonly="1"/>
+                <field name="confirm_qty"/>
                 <field name="released_qty" optional="hide" readonly="1"/>
                 <field name="remaining_qty" optional="show" readonly="1"/>
                 <field name="demand_date" readonly="1"/>
@@ -178,7 +178,7 @@
                             <field name="plan_start_date" readonly="1"/>
                             <field name="plan_finish_date" readonly="1"/>
                             <field name="supply_type" readonly="1"/>
-                            <field name="release_type" readonly="state in ('released', 'closed')"/>
+                            <field name="release_type"/>
                             <field name="supplier_id" readonly="1" invisible="supply_type != 'purchase'"/>
                             <field name="planner_id"/>
                             <field name="workshop_id" readonly="1" invisible="not workshop_id"/>

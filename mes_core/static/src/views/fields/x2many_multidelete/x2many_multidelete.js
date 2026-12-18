@@ -97,8 +97,12 @@ export class X2ManyMultiDeleteField extends X2ManyField {
 
     get rendererProps() {
         const props = super.rendererProps;
-        props.allowSelectors = true;
-        props.mesMultiDelete = true;
+        // Only the embedded list renderer understands these props; passing them
+        // to KanbanRenderer would fail Owl prop validation.
+        if (this.props.viewMode === "list") {
+            props.allowSelectors = true;
+            props.mesMultiDelete = true;
+        }
         return props;
     }
 }
