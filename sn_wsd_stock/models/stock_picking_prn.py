@@ -144,13 +144,29 @@ class StockPicking(models.Model):
     def _sn_get_mes_material_department(self):
         """Workshop the material is issued to.
 
-        The destination of the issue is the workshop store, a sub-location of
-        the pre-production area named after the workshop: its last path
-        segment is the workshop the paper form asks for.
+        The workshop of the manufacturing order, read from the bill of
+        materials through ``sn_workshop_id`` on the transfer.
         """
         self.ensure_one()
-        location_name = self.location_dest_id.complete_name or ''
-        return location_name.rsplit('/', 1)[-1].strip()
+        return self.sn_workshop_id.name or ''
+
+    def _sn_get_mes_issue_prn_approved_by(self):
+        """Validator of the transfer, printed on the approval line."""
+        self.ensure_one()
+        validator = self.env['res.users']
+        if 'sn_prn_validated_by_id' in self._fields:
+            validator = self.sn_prn_validated_by_id
+        if not validator and 'sn_iqc_validated_by_id' in self._fields:
+            validator = self.sn_iqc_validated_by_id
+        return validator.name or ''
+
+    def _sn_get_mes_issue_prn_prepared_by(self):
+        """Confirmer of the manufacturing order, printed as the maker."""
+        self.ensure_one()
+        order = self._sn_get_mes_material_order()
+        if 'mes_confirmed_by_id' not in order._fields:
+            return ''
+        return order.mes_confirmed_by_id.name or ''
 
     def _sn_get_mes_material_product(self):
         """Finished product the material is issued for."""
@@ -185,8 +201,8 @@ class StockPicking(models.Model):
         """Rows of the detailed issue sheet, with demand and issued quantity.
 
         The detailed sheet is printed when the workshop needs the quantity
-        asked for next to the quantity delivered, the product the material is
-        issued for and the code of the material replaced when there is one.
+        asked for next to the quantity delivered and the product the material
+        is issued for.
         """
         self.ensure_one()
         rows = []
@@ -201,10 +217,6 @@ class StockPicking(models.Model):
                 'uom': move.product_uom.name or '',
                 'demand_quantity': self._sn_prn_number(move.product_uom_qty),
                 'quantity': self._sn_prn_number(move.quantity),
-                # The paper form has a column for the code of the material the
-                # workshop used before the substitution; the stock does not
-                # keep it, so the column stays empty but keeps its place.
-                'old_code': '',
             })
         return rows
 
