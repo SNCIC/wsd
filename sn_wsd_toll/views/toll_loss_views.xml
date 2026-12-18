@@ -45,7 +45,8 @@
                         <page string="Loss Lines" name="lines">
                             <field name="line_ids" readonly="state != 'draft'">
                                 <list editable="bottom">
-                                    <field name="product_code" string="Material Code"
+                                    <field name="material_code_id" string="Material Code"
+                                           context="{'display_only_code': True}"
                                            options="{'no_create': True}"/>
                                     <field name="product_id"
                                            string="Material Name"

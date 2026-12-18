@@ -12,7 +12,8 @@
                 <field name="product_image_128" widget="image_viewer"
                        options="{'size': [40, 40], 'img_class': 'object-fit-contain', 'viewer_image': 'product_image_1920'}"
                        optional="show" readonly="1"/>
-                <field name="product_code" optional="show"/>
+                <field name="material_code_id" optional="show"
+                       context="{'display_only_code': True}"/>
             </xpath>
             <xpath expr="//field[@name='bom_line_ids']/list/field[@name='product_id']" position="attributes">
                 <attribute name="string">Material Name</attribute>

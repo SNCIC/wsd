@@ -75,7 +75,8 @@
                             <field name="date_deadline"/>
                         </group>
                         <group string="Finished Product">
-                            <field name="product_code" readonly="1"/>
+                            <field name="material_code_id" readonly="state != 'draft'"
+                                   context="{'display_only_code': True}"/>
                             <field name="product_id" readonly="state != 'draft'"
                                    string="Material Name"
                                    context="{'display_default_code': False}"
@@ -110,7 +111,8 @@
                                    readonly="state in ('done', 'cancel')">
                                 <list editable="bottom">
                                     <field name="sequence" widget="handle"/>
-                                    <field name="product_code" string="Material Code"
+                                    <field name="material_code_id" string="Material Code"
+                                           context="{'display_only_code': True}"
                                            options="{'no_create': True}"/>
                                     <field name="product_id"
                                            string="Material Name"

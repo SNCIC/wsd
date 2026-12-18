@@ -135,3 +135,40 @@ class ProductProduct(models.Model):
         store=True,
         readonly=False,
     )
+
+
+class ProductTemplate(models.Model):
+    _inherit = 'product.template'
+
+    @api.depends_context(
+        'display_only_code', 'formatted_display_name', 'display_default_code',
+        'lang',
+    )
+    def _compute_display_name(self):
+        """Show only the material code when the field asks for it.
+
+        Product pickers whose column is the material code read the product
+        with this context so the dropdown and the label show the code alone,
+        while the name has its own column.
+        """
+        if self.env.context.get('display_only_code'):
+            for template in self:
+                template.display_name = template.default_code or ''
+            return
+        return super()._compute_display_name()
+
+
+class ProductProduct(models.Model):
+    _inherit = 'product.product'
+
+    @api.depends_context(
+        'display_only_code', 'display_default_code', 'seller_id', 'company_id',
+        'partner_id', 'formatted_display_name', 'lang',
+    )
+    def _compute_display_name(self):
+        """Code-only label for the material code pickers."""
+        if self.env.context.get('display_only_code'):
+            for product in self:
+                product.display_name = product.default_code or ''
+            return
+        return super()._compute_display_name()

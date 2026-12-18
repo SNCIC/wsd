@@ -9,7 +9,9 @@
         <field name="priority">93</field>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='line_ids']/list/field[@name='product_id']" position="before">
-                <field name="product_code" string="Material Code" optional="show" readonly="1"/>
+                <field name="material_code_id" string="Material Code" optional="show"
+                       readonly="sn_business_closed"
+                       context="{'display_only_code': True}"/>
             </xpath>
             <xpath expr="//field[@name='line_ids']/list/field[@name='product_id']" position="attributes">
                 <attribute name="string">Material Name</attribute>
@@ -39,7 +41,7 @@
         <field name="inherit_id" ref="purchase_request.purchase_request_line_form"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='product_id']" position="before">
-                <field name="product_code" readonly="1"/>
+                <field name="material_code_id" context="{'display_only_code': True}"/>
             </xpath>
             <xpath expr="//field[@name='product_id']" position="attributes">
                 <attribute name="string">Material Name</attribute>

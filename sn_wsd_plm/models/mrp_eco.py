@@ -273,6 +273,24 @@ class MrpEco(models.Model):
         string='Material Name', related='product_tmpl_id.name',
         readonly=True,
     )
+    material_code_id = fields.Many2one(
+        'product.template',
+        string='Material Code',
+        compute='_compute_material_code_id',
+        readonly=False,
+        help='Select the material by its code: the product is set to the '
+             'picked material, the same way the product field does.',
+    )
+
+    @api.depends('product_tmpl_id')
+    def _compute_material_code_id(self):
+        for eco in self:
+            eco.material_code_id = eco.product_tmpl_id
+
+    @api.onchange('material_code_id')
+    def _onchange_material_code_id(self):
+        for eco in self:
+            eco.product_tmpl_id = eco.material_code_id
     production_id = fields.Many2one(
         'mrp.production', string='Manufacturing Orders', readonly=True, copy=False, index='btree_not_null')
     type = fields.Selection(selection=_get_type_selection, string='Apply on',

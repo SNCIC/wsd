@@ -24,7 +24,9 @@
         <field name="inherit_id" ref="stock.view_stock_quant_tree_inventory_editable"/>
         <field name="arch" type="xml">
             <xpath expr="//list/field[@name='product_id']" position="before">
-                <field name="product_code" string="Material Code" optional="show" readonly="1"/>
+                <field name="material_code_id" string="Material Code" optional="show"
+                       readonly="context.get('single_product', False) or id"
+                       context="{'display_only_code': True}"/>
             </xpath>
             <xpath expr="//list/field[@name='product_id']" position="attributes">
                 <attribute name="string">Material Name</attribute>
@@ -68,7 +70,9 @@
         <field name="inherit_id" ref="stock.view_stock_quant_tree_editable"/>
         <field name="arch" type="xml">
             <xpath expr="//list/field[@name='product_id']" position="before">
-                <field name="product_code" string="Material Code" optional="show" readonly="1"/>
+                <field name="material_code_id" string="Material Code" optional="show"
+                       readonly="context.get('single_product', False) or id"
+                       context="{'display_only_code': True}"/>
             </xpath>
             <xpath expr="//list/field[@name='product_id']" position="attributes">
                 <attribute name="string">Material Name</attribute>
@@ -101,7 +105,8 @@
         <field name="inherit_id" ref="stock.stock_scrap_form_view"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='product_id']" position="before">
-                <field name="product_code" readonly="1"/>
+                <field name="material_code_id" readonly="state == 'done'"
+                       context="{'display_only_code': True}"/>
             </xpath>
             <xpath expr="//field[@name='product_id']" position="attributes">
                 <attribute name="string">Material Name</attribute>

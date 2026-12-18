@@ -49,11 +49,31 @@ class PurchaseRequestLine(models.Model):
         string='Material Name',
         readonly=True,
     )
+    material_code_id = fields.Many2one(
+        'product.product',
+        string='Material Code',
+        compute='_compute_material_code_id',
+        readonly=False,
+        help='Select the material by its code: the line product is set to '
+             'the picked material, the same way the product field does.',
+    )
+
+    @api.depends('product_id')
+    def _compute_material_code_id(self):
+        for line in self:
+            line.material_code_id = line.product_id
+
+    @api.onchange('material_code_id')
+    def _onchange_material_code_id(self):
+        for line in self:
+            line.product_id = line.material_code_id
+
     material_specification = fields.Char(
         related='product_id.material_specification',
         string='Material Specification',
         readonly=True,
     )
+
     # Demand snapshot of the shortage. The procurement of a replenishment rule
     # is a make to stock procurement and carries no downstream move, so the
     # sale orders behind the request cannot be rebuilt later: the replenishment
