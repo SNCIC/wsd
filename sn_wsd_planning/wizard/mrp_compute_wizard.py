@@ -441,17 +441,14 @@ class SnMrpComputeWizard(models.TransientModel):
     # ------------------------------------------------------------------
     def _supply(self, product, orderpoint):
         actions = set(orderpoint.rule_ids.mapped('action')) if orderpoint else set()
+        subcontract = self.env['mrp.bom']._sn_subcontract_bom_for(
+            product, self.company_id)
+        if subcontract:
+            return 'subcontract', 'subcontract', subcontract
         boms = product.bom_ids.filtered(
             lambda bom: bom.active and (
                 not bom.company_id or bom.company_id == self.company_id))
-        subcontract_boms = boms.filtered(lambda bom: bom.type == 'subcontract')
         normal_boms = boms.filtered(lambda bom: bom.type == 'normal')
-        subcontract = (
-            subcontract_boms.filtered(
-                lambda bom: bom.company_id == self.company_id)
-            or subcontract_boms)[:1]
-        if subcontract:
-            return 'subcontract', 'subcontract', subcontract
         normal = (
             normal_boms.filtered(lambda bom: bom.company_id == self.company_id)
             or normal_boms)[:1]
