@@ -676,6 +676,7 @@ class SnMrpPlan(models.Model):
         """
         self.ensure_one()
         subcontractor = self._get_subcontractor()
+        self.bom_id._sn_ensure_subcontractor(subcontractor)
         product = self.product_id.with_company(self.company_id)
         seller = product._select_seller(
             partner_id=subcontractor, quantity=self._release_qty())
@@ -691,7 +692,6 @@ class SnMrpPlan(models.Model):
                 '%(subcontractor)s: add it to the vendor pricelist.',
                 product=self.product_id.display_name,
                 subcontractor=subcontractor.display_name))
-        self.bom_id._sn_ensure_subcontractor(subcontractor)
         order = self.env['purchase.order'].sudo().create({
             'partner_id': subcontractor.id,
             'company_id': self.company_id.id,
