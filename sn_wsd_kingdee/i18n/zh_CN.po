@@ -7881,3 +7881,15 @@ msgstr "由请购单下推生成"
 #: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
 msgid "Whether the Kingdee purchase order was created by converting the linked purchase requisitions. Off on orders already pushed before the conversion existed: they stay on the direct save path and are never converted a second time."
 msgstr "金蝶采购订单是否由关联请购单下推生成。在下推功能上线前已推送的历史采购订单保持关闭：它们仍走直接保存更新路径，不会再次下推转换。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_request.py:0
+msgid "Remaining Quantity Only"
+msgstr "仅剩余数量"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_request.py:0
+msgid "Whether this requisition was backfilled with only the quantity not already ordered on a legacy purchase order in Kingdee. The mode is kept so a retry sends the same quantity again."
+msgstr "该请购单补推时是否仅写入尚未被金蝶历史采购订单占用的数量。保留该模式以便重试时发送相同数量。"

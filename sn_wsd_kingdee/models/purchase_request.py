@@ -49,6 +49,13 @@ class PurchaseRequest(models.Model):
         "picking_type_id", "description", "origin", "line_ids",
     )
 
+    kingdee_backfill_remaining = fields.Boolean(
+        string="Remaining Quantity Only", readonly=True, copy=False,
+        help="Whether this requisition was backfilled with only the quantity "
+             "not already ordered on a legacy purchase order in Kingdee. The "
+             "mode is kept so a retry sends the same quantity again.",
+    )
+
     @api.model_create_multi
     def create(self, vals_list):
         """Number a new request the way the Kingdee account does."""
@@ -109,10 +116,15 @@ class PurchaseRequest(models.Model):
             return 0.0
         return max(approved - self._kingdee_legacy_ordered_qty(line), 0.0)
 
+    def _kingdee_backfill_remaining_mode(self):
+        return bool(
+            self.kingdee_backfill_remaining
+            or self.env.context.get("sn_kingdee_backfill_mode") == "remaining")
+
     def _kingdee_payload_lines(self):
         """Lines sent in the payload (remaining ones during the backfill)."""
         lines = self._kingdee_request_lines()
-        if self.env.context.get("sn_kingdee_backfill_mode") == "remaining":
+        if self._kingdee_backfill_remaining_mode():
             lines = lines.filtered(
                 lambda line: self._kingdee_backfill_remaining_qty(line) > 0.0)
         return lines
@@ -183,14 +195,14 @@ class PurchaseRequest(models.Model):
         self._kd_put(header, "FNote", note)
 
         entries = []
-        backfill = self.env.context.get("sn_kingdee_backfill_mode")
+        backfill = self._kingdee_backfill_remaining_mode()
         for line in self._kingdee_payload_lines():
             entry = {}
             self._kd_put(entry, "FMaterialId", self._kd_ref(
                 self._kd_product_number(line.product_id)))
             requested_qty = line.product_qty
             approved = getattr(line, "approved_qty", 0.0) or line.product_qty
-            if backfill == "remaining":
+            if backfill:
                 approved = self._kingdee_backfill_remaining_qty(line)
                 requested_qty = approved
             entry["FReqQty"] = requested_qty
@@ -224,8 +236,7 @@ class PurchaseRequest(models.Model):
             line_note = (
                 line.name or getattr(line, "specifications", "") or "").strip()
             legacy_qty = (
-                self._kingdee_legacy_ordered_qty(line)
-                if backfill == "remaining" else 0.0)
+                self._kingdee_legacy_ordered_qty(line) if backfill else 0.0)
             if legacy_qty:
                 line_note = " | ".join(part for part in (
                     line_note,
@@ -380,7 +391,7 @@ class PurchaseRequest(models.Model):
         Run with ``dry_run=True`` first: it reports for every request whether it
         is sent open with its remaining quantity or sent and closed as a
         historical document. One request failing never stops the batch; the
-        failures are returned and the request stays untouched for a retry.
+        failure is recorded on the request and returned for a retry.
         """
         if domain is None:
             domain = [
@@ -432,29 +443,52 @@ class PurchaseRequest(models.Model):
                 if mode == "complete":
                     if (not has_number
                             or request.kingdee_sync_state in KINGDEE_PENDING_STATES):
-                        request._kingdee_push_one()
+                        summary = request._kingdee_push_records()
+                        if not summary["success"]:
+                            request.invalidate_recordset(["kingdee_sync_message"])
+                            result["failed"].append((
+                                request.id, request.display_name,
+                                request.kingdee_sync_message
+                                or "; ".join(summary.get("details") or [])))
+                            continue
                         if not has_number:
                             result["synced"] += 1
-                    if (not request.kingdee_skip_push
-                            and (request.kingdee_number or "").strip()):
-                        state = client.bill_state(
-                            "PUR_Requisition", request.kingdee_number)
-                        if state and not state.get("closed"):
-                            client.bill_action(
-                                "BillClose", "PUR_Requisition",
-                                numbers=[request.kingdee_number],
-                                res_record=request)
-                        request.with_context(sn_kingdee_syncing=True).write({
-                            "kingdee_skip_push": True,
-                            "kingdee_sync_message": _(
-                                "Closed in Kingdee as a historical purchase request."),
-                        })
+                    try:
+                        with self.env.cr.savepoint():
+                            number = (request.kingdee_number or "").strip()
+                            state = (
+                                client.bill_state("PUR_Requisition", number)
+                                if number else {})
+                            if state and not state.get("closed"):
+                                client.bill_action(
+                                    "BillClose", "PUR_Requisition",
+                                    numbers=[number], res_record=request)
+                            request.with_context(sn_kingdee_syncing=True).write({
+                                "kingdee_skip_push": True,
+                                "kingdee_sync_message": _(
+                                    "Closed in Kingdee as a historical purchase "
+                                    "request."),
+                            })
                         result["closed"] += 1
-                elif not has_number:
-                    request.with_context(
-                        sn_kingdee_backfill_mode="remaining"
-                    )._kingdee_push_one()
-                    result["synced"] += 1
+                    except Exception as error:  # noqa: BLE001
+                        result["failed"].append((
+                            request.id, request.display_name, str(error)))
+                elif mode == "open":
+                    if (not has_number
+                            or request.kingdee_sync_state in KINGDEE_PENDING_STATES):
+                        if not request.kingdee_backfill_remaining:
+                            request.with_context(sn_kingdee_syncing=True).write({
+                                "kingdee_backfill_remaining": True,
+                            })
+                        summary = request._kingdee_push_records()
+                        if summary["success"]:
+                            result["synced"] += 1
+                        else:
+                            request.invalidate_recordset(["kingdee_sync_message"])
+                            result["failed"].append((
+                                request.id, request.display_name,
+                                request.kingdee_sync_message
+                                or "; ".join(summary.get("details") or [])))
             except Exception as error:  # noqa: BLE001 - one request must not stop the batch
                 result["failed"].append(
                     (request.id, request.display_name, str(error)))
