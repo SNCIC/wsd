@@ -137,6 +137,17 @@ class PurchaseRequest(models.Model):
             employee = getattr(user, "employee_ids", False)[:1]
         return employee or self.env["hr.employee"]
 
+    def _kingdee_quantity_in_base(self, line, quantity):
+        """Convert a quantity of the request line to the material base unit."""
+        line_uom = line.product_uom_id or line.product_id.uom_id
+        base_uom = line.product_id.uom_id or line_uom
+        if line_uom and base_uom and line_uom != base_uom:
+            try:
+                return line_uom._compute_quantity(quantity, base_uom)
+            except (UserError, ValueError):
+                return quantity
+        return quantity
+
     def _kingdee_bill_entry_count(self):
         self.ensure_one()
         return len(self._kingdee_payload_lines())
@@ -207,12 +218,16 @@ class PurchaseRequest(models.Model):
                 requested_qty = approved
             entry["FReqQty"] = requested_qty
             entry["FApproveQty"] = approved
-            uom = line.product_uom_id or line.product_id.uom_id
-            base_uom = line.product_id.uom_id or uom
-            uom_number = self._kd_uom_number(uom)
+            line_uom = line.product_uom_id or line.product_id.uom_id
+            base_uom = line.product_id.uom_id or line_uom
             base_number = self._kd_uom_number(base_uom)
-            self._kd_put(entry, "FUnitId", self._kd_ref(uom_number))
-            self._kd_put(entry, "FPriceUnitId", self._kd_ref(uom_number))
+            # The account resolves a requisition unit inside the material's
+            # unit group; a unit of another group is read as empty and the
+            # Save is refused ("申请单位是必填项"). The material base unit is
+            # the unit the account knows the material by, so every unit field
+            # names it and the quantities are converted to it.
+            self._kd_put(entry, "FUnitId", self._kd_ref(base_number))
+            self._kd_put(entry, "FPriceUnitId", self._kd_ref(base_number))
             self._kd_put(entry, "FREQSTOCKUNITID", self._kd_ref(base_number))
             self._kd_put(entry, "FBaseUnitId", self._kd_ref(base_number))
             self._kd_put(entry, "FPurchaseOrgId", self._kd_ref(
@@ -221,12 +236,9 @@ class PurchaseRequest(models.Model):
                 self._kd_org("create")))
             self._kd_put(entry, "FReceiveOrgId", self._kd_ref(
                 self._kd_org("create")))
-            if uom and base_uom and uom != base_uom:
-                base_qty = uom._compute_quantity(requested_qty, base_uom)
-                base_approved = uom._compute_quantity(approved, base_uom)
-            else:
-                base_qty, base_approved = requested_qty, approved
-            entry["FPriceUnitQty"] = requested_qty
+            base_qty = self._kingdee_quantity_in_base(line, requested_qty)
+            base_approved = self._kingdee_quantity_in_base(line, approved)
+            entry["FPriceUnitQty"] = base_qty
             entry["FREQSTOCKQTY"] = base_qty
             entry["FBaseReqQty"] = base_qty
             entry["FBaseUnitQty"] = base_approved
