@@ -191,6 +191,7 @@ class SnPurchaseExpensePayable(models.Model):
     )
     purchase_department_id = fields.Many2one(
         "hr.department", string="Purchase Department", check_company=True,
+        domain="[('kingdee_number', '!=', False)]",
         help="Purchase department (FPURCHASEDEPTID).",
     )
     purchaser_id = fields.Many2one(
@@ -437,12 +438,16 @@ class SnPurchaseExpensePayable(models.Model):
                 "item.",
             ) % {"document": self.display_name})
         missing_departments = self.line_ids.filtered(
-            lambda line: not line.cost_department_id)
+            lambda line: not line.cost_department_id
+            or not (line.cost_department_id.kingdee_number or "").strip())
         if missing_departments:
             raise UserError(_(
                 "%(document)s cannot be confirmed: these lines have no cost "
-                "department.",
-            ) % {"document": self.display_name})
+                "department with a Kingdee number: %(lines)s.",
+            ) % {
+                "document": self.display_name,
+                "lines": ", ".join(missing_departments.mapped("display_name")),
+            })
         return True
 
     def action_confirm(self):
@@ -922,7 +927,8 @@ class SnPurchaseExpensePayableLine(models.Model):
     cost_department_id = fields.Many2one(
         "hr.department", string="Cost Department", required=True,
         check_company=True,
-        default=lambda self: self.env.user.employee_id.department_id,
+        domain="[('kingdee_number', '!=', False)]",
+        default=lambda self: self._default_cost_department_id(),
         help="Department the expense is charged to (FCOSTDEPARTMENTID).",
     )
     include_cost = fields.Boolean(
@@ -932,6 +938,28 @@ class SnPurchaseExpensePayableLine(models.Model):
     comment = fields.Char(
         string="Remark", help="Remark of the line (FComment).",
     )
+
+    def _default_cost_department_id(self):
+        """Department of the user, when it carries its Kingdee number."""
+        department = self.env.user.employee_id.department_id
+        if department and (department.kingdee_number or "").strip():
+            return department
+        return self.env["hr.department"]
+
+    @api.depends("sequence", "cost_item_id", "cost_department_id", "comment")
+    def _compute_display_name(self):
+        """Identify a line by its expense item, department and comment."""
+        for line in self:
+            parts = [
+                value for value in (
+                    line.cost_item_id.display_name if line.cost_item_id else "",
+                    line.cost_department_id.display_name
+                    if line.cost_department_id else "",
+                    (line.comment or "").strip(),
+                ) if value
+            ]
+            line.display_name = " - ".join(parts) if parts else "#%s" % (
+                line.sequence or line.id or "")
     company_id = fields.Many2one(
         "res.company", related="payable_id.company_id", store=True, readonly=True,
         index=True,

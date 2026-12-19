@@ -7338,3 +7338,9 @@ msgstr "例如：采购订单编号规则"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_wsd_kingdee_number_rule_form
 msgid "Numbering Rule"
 msgstr "编号规则"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/expense_payable.py:0
+msgid "%(document)s cannot be confirmed: these lines have no cost department with a Kingdee number: %(lines)s."
+msgstr "%(document)s 无法确认：以下明细行没有带金蝶编码的费用承担部门：%(lines)s。"

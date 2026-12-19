@@ -76,7 +76,8 @@
                             <field name="date" readonly="state != 'draft'"/>
                             <field name="due_date" readonly="state != 'draft'"/>
                             <field name="accrual_type" readonly="state != 'draft'"/>
-                            <field name="purchase_department_id" readonly="state != 'draft'"/>
+                            <field name="purchase_department_id" readonly="state != 'draft'"
+                                   domain="[('kingdee_number', '!=', False)]"/>
                             <field name="purchaser_id" readonly="state != 'draft'"/>
                             <field name="purchase_org_id" readonly="1"/>
                             <field name="pay_org_id" readonly="1"/>
@@ -120,7 +121,8 @@
                                     <field name="amount_untaxed" optional="hide"/>
                                     <field name="amount_tax" optional="hide"/>
                                     <field name="amount_total" optional="show"/>
-                                    <field name="cost_department_id"/>
+                                    <field name="cost_department_id"
+                                           domain="[('kingdee_number', '!=', False)]"/>
                                     <field name="include_cost" optional="hide"/>
                                     <field name="comment"/>
                                 </list>
