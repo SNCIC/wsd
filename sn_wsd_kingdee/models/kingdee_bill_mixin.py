@@ -1128,7 +1128,9 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         if not client.is_enabled():
             return False
         map_row = self._kingdee_bill_map()
-        state = client.bill_state(map_row.form_id, number)
+        state = client.bill_state(
+            map_row.form_id, number,
+            record_id=(getattr(self, "kingdee_master_id", "") or "").strip() or None)
         if not state:
             self._kingdee_mark_cancelled(
                 number, _("Kingdee does not hold %s: there is nothing to cancel.") % number)
@@ -1151,7 +1153,9 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
                 self._kingdee_void_bill(client, map_row, number, status)
                 message = _("Voided in Kingdee.")
         except UserError as error:
-            if status not in ("B", "C") or not self._kingdee_is_workflow_refusal(error):
+            if (status not in ("B", "C")
+                    or action != "cancel"
+                    or not self._kingdee_is_workflow_refusal(error)):
                 raise
             # The account holds the document audited inside an approval workflow:
             # it will neither reverse it nor delete it through the API. Closing it
@@ -1221,7 +1225,9 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         if not client.is_enabled():
             return False
         map_row = self._kingdee_bill_map()
-        state = client.bill_state(map_row.form_id, number)
+        state = client.bill_state(
+            map_row.form_id, number,
+            record_id=(getattr(self, "kingdee_master_id", "") or "").strip() or None)
         form = self._kingdee_active_form()
         if not state:
             # Deleted (or never pushed): the next confirmation creates it again.

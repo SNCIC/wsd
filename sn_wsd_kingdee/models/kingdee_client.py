@@ -1120,25 +1120,35 @@ class SnWsdKingdeeClient(models.AbstractModel):
             return ""
         return str(rows[0].get("FDocumentStatus") or "").strip()
 
-    def bill_state(self, form_id, number):
+    def bill_state(self, form_id, number, record_id=None):
         """Lifecycle of one document, as the account holds it.
 
         Returns ``{"id", "number", "status", "cancelled", "closed"}``, or an empty dict
-        when the account does not hold the number at all. ``status`` is
+        when the account does not hold the document at all. ``status`` is
         ``FDocumentStatus`` (``A`` created, ``B`` submitted, ``C`` audited, ``D`` to
         re-audit, ``Z`` draft); ``cancelled`` is ``FCancelStatus`` (``B`` voided) and
         ``closed`` is ``FCloseStatus`` (``B`` closed). The two flags are independent
         of the status: a voided or a closed document keeps the status it had.
 
-        Read by number through ``FBillNo``: a document has no ``FNumber``.
+        Read by internal id (``FID``) when the document carries one: a document
+        number may be reused after its document is deleted (AP_Payable reuses
+        ``AP...`` numbers), and looking up a reused number would return a different
+        document. Without an id, read by number through ``FBillNo``.
         """
         text = (number or "").strip()
-        if not text:
+        record_id = str(record_id or "").strip()
+        if not text and not record_id.isdigit():
             return {}
         keys = "FID,FBillNo,FDocumentStatus,FCancelStatus"
-        if form_id not in ("STK_MISCELLANEOUS", "STK_MisDelivery"):
+        # AP payable / other payable have no close state; the account refuses
+        # the whole query when an unknown field is asked.
+        if form_id not in ("STK_MISCELLANEOUS", "STK_MisDelivery",
+                           "AP_Payable", "AP_OtherPayable"):
             keys += ",FCloseStatus"
-        filter_string = "FBillNo = '%s'" % text.replace("'", "''")
+        if record_id.isdigit():
+            filter_string = "FID = %s" % record_id
+        else:
+            filter_string = "FBillNo = '%s'" % text.replace("'", "''")
         payload = self.bill_query(form_id, keys, filter_string=filter_string, limit=1)
         rows = self.query_rows(payload, keys)
         if not rows:

@@ -211,6 +211,9 @@
             <field name="business_type">FY</field>
             <field name="note_field">FAP_Remark</field>
             <field name="auto_audit" eval="True"/>
+            <!-- AP_Payable has no void/close operation: reverse the audit and
+                 delete the bill so the account no longer holds the payable. -->
+            <field name="cancel_action">delete</field>
         </record>
     </data>
 </odoo>

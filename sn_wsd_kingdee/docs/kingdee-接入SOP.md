@@ -187,7 +187,8 @@ Expense Payables。明细嵌套实体为 `FEntityDetail`（View 回读为 `AP_PA
 `cost_department_id`；采购员/采购部门可选项，账套样本为空。含税单价录入时按含税价/(1+税率)
 反推 `FPrice`；付款计划默认一行 100% 至表头到期日，勾选按费用项目生成计划时按费用项目+承担部门拆分。
 已审核副本更新前同样先 `BillUnClose`/`UnAudit`；金蝶「票到N个月」按月末到期，本单据以录入的
-到期日为准。旧版 `account.move` 供应商账单费用应付字段/菜单已移除，升级迁移把映射行改到新模型。
+到期日为准。`AP_Payable` 没有 `FCloseStatus` 字段，也没有作废/关闭操作，映射行 `cancel_action=delete`：
+取消先按 `FID` 校验副本（避免编号复用误删新单），再 `UnAudit → Delete`。旧版 `account.move` 供应商账单费用应付字段/菜单已移除，升级迁移把映射行改到新模型。
 
 **数量字段不可猜**：`FRealQty`（实收/实发）、`FQty`、`FRMREALQTY`（实退）、`FActualQty`（实发）分属
 不同对象，传错字段金蝶照样返回成功但**不记账**。统一在 `kingdee_bill_mixin.QTY_FIELDS` 里维护。
@@ -241,7 +242,7 @@ Audit 的会话用户写入，BOS 插件就绪后用它回填。
 | 层 | 行为 |
 | :--- | :--- |
 | `purchase.order.button_cancel` | 取消后立即调 `_kingdee_auto_cancel()`；映射行 `auto_cancel` 关闭、公司没有账套、或单据从未推送过时直接跳过 |
-| `_kingdee_void_document()` | 先 `BillQuery` 读 `FBillNo/FDocumentStatus/FCancelStatus/FCloseStatus`，再按 `cancel_action` 执行：`cancel` 作废（拒绝对已审核单据直接作废时自动 `UnAudit → Cancel`）、`delete` 删除（先 `UnAudit`）、`close` 整单关闭 |
+| `_kingdee_void_document()` | 优先按金蝶内码 `FID`、否则按 `FBillNo` 读 `FDocumentStatus/FCancelStatus`（仅无关闭状态的 `STK_MISCELLANEOUS`/`STK_MisDelivery`/`AP_Payable`/`AP_OtherPayable` 不查 `FCloseStatus`），再按 `cancel_action` 执行：`cancel` 作废（拒绝对已审核单据直接作废时自动 `UnAudit → Cancel`）、`delete` 删除（先 `UnAudit`）、`close` 整单关闭 |
 | `kingdee_sync_state` | 结算后写 `cancelled`，并留言说明是作废、删除还是关闭；此后**不再参与推送和定时重试** |
 
 取消里的失败**不吞**：金蝶拒绝（已有下游收料/入库/应付、已关闭、已生成凭证）时抛出 `UserError`，

@@ -811,7 +811,9 @@ class SnPurchaseExpensePayable(models.Model):
         self.ensure_one()
         if not self._kingdee_is_existing_document():
             return False
-        state = client.bill_state(map_row.form_id, number)
+        state = client.bill_state(
+            map_row.form_id, number,
+            record_id=(self.kingdee_master_id or "").strip() or None)
         if not state:
             if (self.kingdee_master_id or "").strip():
                 self.with_context(sn_kingdee_syncing=True).write({
