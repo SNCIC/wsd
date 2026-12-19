@@ -30,9 +30,14 @@ a mandatory field of an entity that is not sent is not enforced). It is written
 only when Odoo has a tracking number to give.
 """
 
+import logging
+
 from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 from .kingdee_sync_mixin import CLIENT_MODEL
+
+_logger = logging.getLogger(__name__)
 
 
 class SaleOrder(models.Model):
@@ -221,6 +226,10 @@ class SaleOrder(models.Model):
             if not line.product_uom_qty or line.display_type:
                 continue
             entry = {}
+            if line.kingdee_entry_id:
+                # Updating a line the account already holds must keep its entry
+                # id: delivery notices point at that id as their source.
+                entry["FEntryID"] = line.kingdee_entry_id
             self._kd_put(entry, "FMaterialId",
                          self._kd_ref(self._kd_product_number(line.product_id)))
             entry["FQty"] = line.product_uom_qty
@@ -253,6 +262,62 @@ class SaleOrder(models.Model):
             (_("customer"), self.partner_id and self.partner_id.kingdee_number),
             (_("salesman"), self._kingdee_salesman_number()),
         ]
+
+    def _kingdee_is_existing_document(self):
+        """Whether the account already holds a copy of this order."""
+        self.ensure_one()
+        if self.kingdee_sync_state == "cancelled":
+            return False
+        return bool(
+            (self.kingdee_master_id or "").strip()
+            or (self.kingdee_number or "").strip()
+        )
+
+    def _kingdee_prepare_existing_document(self, client, map_row, number):
+        """Un-close and un-audit the order before saving an update.
+
+        Saving an audited sales order directly makes Kingdee create a change
+        version, which recreates its entries with new internal ids and breaks the
+        source entries named by the delivery notices (FSOEntryId). The order is
+        therefore un-audited first so the save updates the entries in place; a
+        refusal (for example a notice or an outbound transfer already exists in
+        the account) is reported and stops before any save.
+        """
+        self.ensure_one()
+        if not self._kingdee_is_existing_document():
+            return False
+        state = client.bill_state(map_row.form_id, number)
+        if not state:
+            if (self.kingdee_master_id or "").strip():
+                self.with_context(sn_kingdee_syncing=True).write({
+                    "kingdee_master_id": False,
+                    "kingdee_id": False,
+                })
+            return False
+        if state.get("cancelled"):
+            raise UserError(_(
+                "%(document)s is voided in Kingdee (%(number)s): reopen it in "
+                "Kingdee or cancel it in Odoo before updating it.",
+            ) % {"document": self.display_name, "number": number})
+        status = state.get("status") or ""
+        closed = bool(state.get("closed"))
+        if closed:
+            client.bill_action(
+                "BillUnClose", map_row.form_id, numbers=[number], res_record=self)
+        try:
+            if status in ("B", "C"):
+                client.bill_action(
+                    "UnAudit", map_row.form_id, numbers=[number], res_record=self)
+        except UserError:
+            if closed:
+                try:
+                    client.bill_action(
+                        "BillClose", map_row.form_id, numbers=[number], res_record=self)
+                except Exception:  # noqa: BLE001 - keep the original refusal
+                    _logger.warning(
+                        "Kingdee could not re-close %s after a failed un-audit", number)
+            raise
+        return True
 
     def action_confirm(self):
         """Push the order to Kingdee once it is confirmed."""

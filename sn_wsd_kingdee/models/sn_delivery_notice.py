@@ -96,11 +96,11 @@ class SnDeliveryNotice(models.Model):
         return self.line_ids.sale_line_id.order_id
 
     def _kingdee_fill_sale_entry_ids(self, client=None):
-        """Keep the Kingdee entry id of the lines of the orders of the notice.
+        """Keep the current Kingdee entry id of the lines of the notice's orders.
 
-        The id is read back from the order when the push of the order did not
-        store it (orders pushed before the ids were kept). Without it the notice
-        line cannot name its source and the order does not count the notice.
+        The entry ids are read again before every conversion: an order changed
+        in the account may have new entry ids, and a notice naming an old id
+        would lose its source link (FSOEntryId) and fail the Kingdee "上查".
         """
         self.ensure_one()
         orders = self._kingdee_sale_orders()
@@ -109,9 +109,7 @@ class SnDeliveryNotice(models.Model):
         client = client or self.env[CLIENT_MODEL].with_company(
             self.company_id or self.env.company)
         for order in orders:
-            if any(not line.kingdee_entry_id for line in order.order_line
-                   if line.product_uom_qty and not line.display_type):
-                order._kingdee_read_sale_entries(client)
+            order._kingdee_read_sale_entries(client)
 
     def _kingdee_bill_check_ready(self):
         """Fill the entry ids first: the readiness check needs them."""

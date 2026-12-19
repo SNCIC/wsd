@@ -252,6 +252,47 @@ class TestKingdeeDocumentNumbering(TransactionCase):
                 target_field="kingdee_number")
             self.assertEqual(price_list.kingdee_number, "CGJM001271")
 
+    def test_sale_order_update_keeps_source_entries(self):
+        """A re-saved order keeps its FEntryID and is un-audited before Save."""
+        numbers = {"SAL_SaleOrder": ["XSDD26120010"]}
+        enabled, query = self._patch_client(numbers)
+        with enabled, query:
+            product = self.env["product.product"].create({
+                "name": "ZZ Entry Product",
+                "type": "consu",
+            })
+            order = self.env["sale.order"].create({
+                "partner_id": self.customer.id,
+                "date_order": "2026-12-19 08:00:00",
+                "order_line": [(0, 0, {
+                    "product_id": product.id,
+                    "product_uom_qty": 1.0,
+                    "price_unit": 10.0,
+                })],
+            })
+            line = order.order_line[:1]
+            line.kingdee_entry_id = 123456
+            map_row = self.env["sn.wsd.kingdee.bill.map"].search(
+                [("kind", "=", "sale_order")], limit=1)
+            parts = order._kingdee_bill_parts("sale_order", map_row, self.account)
+            self.assertEqual(parts["FSaleOrderEntry"][0].get("FEntryID"), 123456)
+            order.write({
+                "kingdee_number": order.name,
+                "kingdee_master_id": "109970",
+            })
+            calls = []
+
+            class FakeClient:
+                def bill_state(self, form_id, number):
+                    return {"status": "C", "closed": False}
+
+                def bill_action(self, api_name, form_id, numbers=None, res_record=None):
+                    calls.append((api_name, numbers))
+
+            order._kingdee_prepare_existing_document(
+                FakeClient(), map_row, order.kingdee_number)
+            self.assertEqual(calls, [("UnAudit", [order.kingdee_number])])
+
     def test_company_without_account_keeps_native_numbering(self):
         """A company without a Kingdee account is left to the Odoo sequence."""
         other_company = self.env["res.company"].create({
