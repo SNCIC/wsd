@@ -20,6 +20,38 @@
         </field>
     </record>
 
+    <!-- Swap the two columns of the General Information page: the material
+         identity fields (material code, mnemonic code, specification) move to
+         the left column under the board type, followed by the on-hand
+         quantity; the ERP material master fields (brand, minimum packaging,
+         invoicing policy and stock tracking) move to the right column under
+         the category. -->
+    <record id="view_product_template_form_swap_basic_info" model="ir.ui.view">
+        <field name="name">product.template.form.swap.basic.info</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_only_form_view"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='group_general']/field[@name='brand_id']" position="after">
+                <xpath expr="//group[@name='group_standard_price']/field[@name='default_code']" position="move"/>
+                <xpath expr="//group[@name='group_standard_price']/field[@name='mnemonic_code']" position="move"/>
+                <xpath expr="//group[@name='group_standard_price']/field[@name='material_specification']" position="move"/>
+            </xpath>
+            <xpath expr="//group[@name='group_general']/field[@name='material_specification']" position="after">
+                <xpath expr="//group[@name='group_general']/field[@name='show_qty_update_button']" position="move"/>
+                <xpath expr="//group[@name='group_general']/label[@for='qty_available']" position="move"/>
+                <xpath expr="//group[@name='group_general']/div[a[@name='action_open_quants']]" position="move"/>
+            </xpath>
+            <xpath expr="//group[@name='group_standard_price']/field[@name='categ_id']" position="after">
+                <xpath expr="//group[@name='group_general']/field[@name='brand_id']" position="move"/>
+                <xpath expr="//group[@name='group_general']/field[@name='sn_min_packaging_uom_id']" position="move"/>
+                <xpath expr="//group[@name='group_general']/field[@name='invoice_policy']" position="move"/>
+                <xpath expr="//group[@name='group_general']/label[@for='is_storable']" position="move"/>
+                <xpath expr="//group[@name='group_general']/div[field[@name='is_storable']]" position="move"/>
+            </xpath>
+        </field>
+    </record>
+
     <!-- Mnemonic code right below the material code of the product form. -->
     <record id="view_product_template_only_form_mnemonic_code" model="ir.ui.view">
         <field name="name">product.template.only.form.mnemonic.code</field>

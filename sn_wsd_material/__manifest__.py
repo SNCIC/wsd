@@ -1,6 +1,6 @@
 {
     'name': 'SN WSD Material',
-    'version': '19.0.1.4.2',
+    'version': '19.0.1.4.3',
     'summary': 'Material specification fields on business document lines',
     'category': 'Inventory/Inventory',
     'depends': [
