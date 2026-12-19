@@ -50,6 +50,12 @@ subcontract, 2 self-made -> manufacturing; a kit stays a kit) and a bill pushed
 here turns its type back into the property of the parent material. The BOM use
 (``FBOMUSE``) is a value of the bill itself, so it is mirrored and pushed
 unchanged instead of being replaced by the default.
+
+**The remarks travel with the bill.** The bill description (``FDescription``)
+and the component remark (``FMEMO``) are mirrored to the remark fields of the
+bill and its lines when ``sn_wsd_bom`` provides them: an imported bill keeps
+the remarks the account holds, and a remark typed here is sent back with the
+bill.
 """
 
 import logging
@@ -422,7 +428,7 @@ class MrpBom(models.Model):
         A bill is one object, so ``form_id`` is not needed.
         """
         return ("code", "product_tmpl_id", "product_qty", "product_uom_id",
-                "bom_line_ids", "version", "type", "kingdee_bom_use")
+                "bom_line_ids", "version", "type", "kingdee_bom_use", "remark")
 
     # ------------------------------------------------------------------
     # Archived bills: disabling the version in the account
@@ -520,10 +526,12 @@ class MrpBom(models.Model):
         the user edited in one system must reach the other one.
         """
         numerator, denominator = self._kingdee_line_fraction(line)
+        remark = (line.remark or "") if "remark" in line._fields else ""
         return ((line.product_id.default_code or "").strip(),
                 round(numerator, 6), denominator,
                 round(line.loss_rate or 0.0, 4),
-                line.product_uom_id.id)
+                line.product_uom_id.id,
+                remark)
 
     def _kingdee_line_fraction_values(self, numerator, denominator):
         """Line values carrying the usage pair, when ``sn_wsd_bom`` is installed."""
@@ -562,6 +570,8 @@ class MrpBom(models.Model):
         if master_id.isdigit():
             # An update is matched by the internal id of the account.
             values["FID"] = int(master_id)
+        if "remark" in self._fields:
+            values["FDescription"] = self.remark or ""
         return values
 
     def _kingdee_component(self, line, client):
@@ -591,6 +601,8 @@ class MrpBom(models.Model):
             # The account only issues the loss when this flag is set; the
             # catalogue has it set on every component, loss or not.
             component["FISGETSCRAP"] = True
+        if "remark" in line._fields:
+            component["FMEMO"] = line.remark or ""
         return component
 
     # ------------------------------------------------------------------
@@ -663,13 +675,13 @@ class MrpBom(models.Model):
         headers = list(client.iter_bill_query(
             BOM_FORM_ID,
             "FNumber,FMATERIALID.FNumber,FMATERIALID.FErpClsID,FBOMUSE,FQty,"
-            "FUNITID.FNumber,FDocumentStatus,FForbidStatus,FID",
+            "FUNITID.FNumber,FDocumentStatus,FForbidStatus,FID,FDescription",
             filter_string=filter_string))
         components = {}
         for row in client.iter_bill_query(
                 BOM_FORM_ID,
                 "FNumber,FMATERIALIDCHILD.FNumber,FNUMERATOR,FDENOMINATOR,"
-                "FSCRAPRATE,FCHILDUNITID.FNumber",
+                "FSCRAPRATE,FCHILDUNITID.FNumber,FMEMO",
                 filter_string=component_filter):
             number = str(row.get("FNumber") or "").strip()
             child = str(row.get("FMATERIALIDCHILD.FNumber") or "").strip()
@@ -687,6 +699,7 @@ class MrpBom(models.Model):
                 "quantity": numerator / denominator,
                 "loss_rate": float(row.get("FSCRAPRATE") or 0.0),
                 "unit": str(row.get("FCHILDUNITID.FNumber") or "").strip(),
+                "remark": str(row.get("FMEMO") or ""),
                 # The account returns its entries in its own Seq order; the bill keeps
                 # that order so the shop floor and the account read the same list.
                 "sequence": (len(lines_of_bom) + 1) * 10,
@@ -744,6 +757,9 @@ class MrpBom(models.Model):
         bom_use = str(header.get("FBOMUSE") or "").strip()
         if bom_use in dict(KINGDEE_BOM_USE_SELECTION):
             values["kingdee_bom_use"] = bom_use
+        if "remark" in self._fields:
+            values["remark"] = str(header.get("FDescription") or "")
+        line_fields = self.env["mrp.bom.line"]._fields
         lines = []
         target = []
         for component in components:
@@ -760,13 +776,16 @@ class MrpBom(models.Model):
                            round(numerator, 6),
                            denominator,
                            round(component["loss_rate"], 4),
-                           child_unit.id))
+                           child_unit.id,
+                           str(component.get("remark") or "")))
             line_values = {
                 "product_id": child.id,
                 "loss_rate": component["loss_rate"],
                 "product_uom_id": child_unit.id,
                 "sequence": component.get("sequence", 10),
             }
+            if "remark" in line_fields:
+                line_values["remark"] = str(component.get("remark") or "")
             line_values.update(
                 self._kingdee_line_fraction_values(numerator, denominator))
             lines.append(Command.create(line_values))
@@ -823,8 +842,12 @@ class MrpBom(models.Model):
                 and bom.product_uom_id.id == values["product_uom_id"]
                 and abs((bom.product_qty or 0) - values["product_qty"]) < 1e-6)
             target_bom_use = values.get("kingdee_bom_use")
+            remark_same = (
+                "remark" not in self._fields
+                or (bom.remark or "") == values.get("remark", ""))
             meta_same = (
                 bom.type == values["type"]
+                and remark_same
                 and (target_bom_use is None
                      or (bom.kingdee_bom_use or "") == target_bom_use))
             if core_same and lines_same and meta_same:
