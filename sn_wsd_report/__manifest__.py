@@ -1,11 +1,12 @@
 {
     'name': 'SN WSD Report',
-    'version': '19.0.5.0.0',
+    'version': '19.0.5.1.0',
     'summary': 'Reporting extensions for SN WSD manufacturing',
-    'depends': ['sn_wsd_api', 'mes_core', 'mes_qms', 'mes_eam', 'stock', 'sale', 'mrp'],
+    'depends': ['sn_wsd_api', 'mes_core', 'mes_qms', 'mes_eam', 'stock', 'sale', 'mrp', 'sn_wsd_prn'],
     'data': [
         'security/ir.model.access.csv',
         'views/menu_views.xml',
+        'views/mrp_production_prn_views.xml',
         'report/mrp_production_task_order_templates.xml',
         'report/mrp_production_task_order_reports.xml',
     ],

@@ -1,4 +1,5 @@
 from . import mes_analysis_report
+from . import mrp_production_prn
 from . import warehouse_dashboard
 from . import ai_dashboard
 from . import order_flow_dashboard

@@ -996,7 +996,9 @@ msgstr "关联单号"
 
 #. module: sn_wsd_report
 #. odoo-javascript
+#. odoo-python
 #: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
+#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
 #: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__remark
 #: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__remark
 msgid "Remark"
@@ -2186,3 +2188,109 @@ msgstr "整机自动线看板"
 #: model:ir.model,name:sn_wsd_report.model_sn_wsd_assembly_line_3d_screen_service
 msgid "Assembly Line 3D Screen Data Service"
 msgstr "整机自动线看板数据服务"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
+msgid "Completion Date"
+msgstr "完工日期"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
+msgid "Document Date:"
+msgstr "制单日期："
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
+msgid "Document No.:"
+msgstr "编号："
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
+msgid "Issued By:"
+msgstr "下达人："
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
+msgid "Material Code"
+msgstr "物料代码"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
+msgid "Prepared By:"
+msgstr "制单人："
+
+#. module: sn_wsd_report
+#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_mrp_production_form_prn
+msgid "Preview Task Order"
+msgstr "预览生产任务单"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/mrp_production_prn.py:0
+msgid "Print"
+msgstr "打印"
+
+#. module: sn_wsd_report
+#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_mrp_production_form_prn
+msgid "Print Task Order"
+msgstr "打印生产任务单"
+
+#. module: sn_wsd_report
+#: model:ir.actions.server,name:sn_wsd_report.action_print_task_order_prn
+msgid "Print Task Orders (ESC/P)"
+msgstr "批量打印生产任务单（ESC/P）"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
+msgid "Printed At:"
+msgstr "单据打印日期："
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
+msgid "Production Qty"
+msgstr "生产数量"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
+#: model:ir.actions.report,name:sn_wsd_report.action_report_mrp_production_task_order
+msgid "Production Task Order"
+msgstr "生产任务单"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
+msgid "Product Name"
+msgstr "产品名称"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
+msgid "Specification"
+msgstr "规格型号"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
+msgid "Unit"
+msgstr "单位"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
+msgid "Work Start Date"
+msgstr "开工日期"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
+msgid "Workshop:"
+msgstr "生产车间："
