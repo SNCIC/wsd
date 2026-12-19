@@ -65,21 +65,44 @@ KINGDEE_CUSTOMER_FIELDS = (
 )
 
 # Vendor fields read from Kingdee (fields_master.csv, BD_Supplier: 119 fields, 8 of
-# them mandatory). Kept to the number, the name, the state and the settlement
-# currency: the four mandatory fields of the account that live in the location
-# sub-entity (FLocationInfo: name, address, mobile, contact) describe the vendor's
-# site, not the Odoo partner, and are not read here.
+# them mandatory). Besides the number, the name, the state and the settlement block,
+# the vendor carries the supplier group, the tax number, the address/phone of its
+# organization entry, its bank accounts and its contacts. The sub-entity fields are
+# plain FieldKeys (``FAddress``, ``FBankCode``...), the references keep their
+# ``.FNumber`` / ``.FName`` suffix (see docs/kingdee-接入SOP.md §6.2).
 KINGDEE_SUPPLIER_FIELDS = (
     "FNumber",
     "FName",
     "FDocumentStatus",
     "FForbidStatus",
+    "FGroup.FNumber",
+    "FGroup.FName",
+    "FAddress",
+    "FRegisterAddress",
+    "FSOCIALCRECODE",
     "FPayCurrencyId.FNumber",
     "FPayCurrencyId.FName",
     "FSettleTypeId.FNumber",
     "FSettleTypeId.FName",
     "FPayCondition.FNumber",
     "FPayCondition.FName",
+    "FTaxRegisterCode",
+    "FLocName",
+    "FLocAddress",
+    "FLocTel",
+    "FLocMobile",
+    "FLocNewContact.FNumber",
+    "FBankCode",
+    "FOpenBankName",
+    "FBankHolder",
+    "FBankIsDefault",
+    "FContact",
+    "FContactNumber",
+    "FPost",
+    "FTel",
+    "FMobile",
+    "FEMail",
+    "FContactIsDefault",
 )
 
 # Inbound field mapping (Kingdee field -> Odoo field). It holds the values the
@@ -107,9 +130,9 @@ KINGDEE_CUSTOMER_VALUE_MAP = {
     "F_QNBG_Remark": "sn_delivery_address",
 }
 
-# Vendor mapping. The vendor is read only for now: its payload is not established
-# yet (the console lists the vendor push as not implemented), so this holds what the
-# screen shows of the account value.
+# Vendor mapping. Only the values with a one-to-one Odoo field live here; the
+# supplier group, the address/phone, the tax number and the bank/contact records
+# are resolved in ``_kingdee_import_extra_values()`` / ``_kingdee_import_done()``.
 KINGDEE_SUPPLIER_VALUE_MAP = {
     "FPayCurrencyId.FNumber": "kingdee_supplier_currency_number",
     "FPayCurrencyId.FName": "kingdee_supplier_currency_name",
@@ -171,8 +194,8 @@ class ResPartner(models.Model):
     _name = "res.partner"
     _inherit = ["res.partner", "sn.wsd.kingdee.sync.mixin"]
 
-    # A partner is pushed to Kingdee as a customer: that is the object its payload
-    # was established for. The vendor direction is inbound only for now.
+    # A partner defaults to a customer for single-object methods; the vendor path is
+    # selected per call through ``kingdee_form_id`` (see ``_kingdee_active_form``).
     _kingdee_form_id = CUSTOMER_FORM_ID
     _kingdee_number_field = "ref"
     _kingdee_query_fields = KINGDEE_CUSTOMER_FIELDS
@@ -222,10 +245,136 @@ class ResPartner(models.Model):
         sent; ``KINGDEE_VIEW_KEYS`` translates the second into the first, so a
         read-back fills the same values an import does (see the table above).
         """
+        if cls._kingdee_form(form_id) == SUPPLIER_FORM_ID:
+            return cls._kingdee_supplier_view_data(data)
         values = {}
         for key in cls._kingdee_query_fields_for(form_id):
             view_key = KINGDEE_VIEW_KEYS.get(key, key)
             values[key] = cls._kingdee_text(cls._kingdee_nested_value(data, view_key))
+        return values
+
+    @classmethod
+    def _kingdee_supplier_view_data(cls, data):
+        """Normalise a View answer of BD_Supplier to the query key shape.
+
+        The same property name appears in several entries of the vendor form
+        (``Address`` in the base info and in the organization entry, ``Name``,
+        ``Tel``, ``Mobile``...), so the generic nested lookup cannot tell them
+        apart: the View entities (``SupplierBase``, ``SupplierBusiness``,
+        ``SupplierFinance``, ``SupplierLocation``, ``SupplierBank``,
+        ``SupplierContact``) are read explicitly here. The full bank and contact
+        entries are put beside the flat keys so a refresh mirrors every entry.
+        """
+        text = cls._kingdee_text
+        data = data or {}
+
+        def entries(name):
+            value = data.get(name)
+            if isinstance(value, dict):
+                return [value]
+            return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
+
+        def first_where(items, key, preferred=None):
+            if preferred:
+                for item in items:
+                    if item.get(preferred) and item.get(key):
+                        return item
+            for item in items:
+                if item.get(key):
+                    return item
+            return items[0] if items else {}
+
+        def reference_number(value):
+            if isinstance(value, dict):
+                return text(value.get("Number") or value.get("FNumber"))
+            return text(value)
+
+        values = {key: "" for key in KINGDEE_SUPPLIER_FIELDS}
+        values["FNumber"] = text(data.get("Number") or data.get("FNumber"))
+        values["FName"] = text(data.get("Name") or data.get("FName"))
+        values["FDocumentStatus"] = text(data.get("DocumentStatus") or data.get("FDocumentStatus"))
+        values["FForbidStatus"] = text(data.get("ForbidStatus") or data.get("FForbidStatus"))
+        group = data.get("FGroup") or data.get("Group") or {}
+        if isinstance(group, dict):
+            values["FGroup.FNumber"] = text(group.get("Number") or group.get("FNumber"))
+            values["FGroup.FName"] = text(group.get("Name") or group.get("FName"))
+
+        base = entries("SupplierBase") or entries("FBaseInfo")
+        base = base[0] if base else {}
+        values["FAddress"] = text(base.get("Address") or base.get("FAddress"))
+        values["FRegisterAddress"] = text(base.get("RegisterAddress") or base.get("FRegisterAddress"))
+        values["FSOCIALCRECODE"] = text(base.get("SOCIALCRECODE") or base.get("FSOCIALCRECODE"))
+
+        business = entries("SupplierBusiness") or entries("FBusinessInfo")
+        business = business[0] if business else {}
+        settle = business.get("SettleTypeId") or business.get("FSettleTypeId") or {}
+        if isinstance(settle, dict):
+            values["FSettleTypeId.FNumber"] = text(settle.get("Number") or settle.get("FNumber"))
+            values["FSettleTypeId.FName"] = text(settle.get("Name") or settle.get("FName"))
+
+        finance = entries("SupplierFinance") or entries("FFinanceInfo")
+        finance = finance[0] if finance else {}
+        currency = finance.get("PayCurrencyId") or finance.get("FPayCurrencyId") or {}
+        if isinstance(currency, dict):
+            values["FPayCurrencyId.FNumber"] = text(currency.get("Number") or currency.get("FNumber"))
+            values["FPayCurrencyId.FName"] = text(currency.get("Name") or currency.get("FName"))
+        values["FTaxRegisterCode"] = text(
+            finance.get("TaxRegisterCode") or finance.get("FTaxRegisterCode"))
+        condition = finance.get("PayCondition") or finance.get("FPayCondition") or {}
+        if isinstance(condition, dict):
+            values["FPayCondition.FNumber"] = text(condition.get("Number") or condition.get("FNumber"))
+            values["FPayCondition.FName"] = text(condition.get("Name") or condition.get("FName"))
+
+        locations = entries("SupplierLocation") or entries("FLocationInfo")
+        location = first_where(locations, "Address", preferred="IsDefaultSupply")
+        if not location and locations:
+            location = locations[0]
+        values["FLocName"] = text(location.get("Name") or location.get("FLocName"))
+        values["FLocAddress"] = text(location.get("Address") or location.get("FLocAddress"))
+        values["FLocTel"] = text(location.get("Tel") or location.get("FLocTel"))
+        values["FLocMobile"] = text(location.get("Mobile") or location.get("FLocMobile"))
+        values["FLocNewContact.FNumber"] = reference_number(
+            location.get("NEWCONTACTID") or location.get("FLocNewContact")
+            or location.get("ContactId") or location.get("FLocContact"))
+
+        banks = []
+        for bank in entries("SupplierBank") or entries("FBankInfo"):
+            account = text(bank.get("BankCode") or bank.get("FBankCode"))
+            if not account:
+                continue
+            banks.append({
+                "FBankCode": account,
+                "FOpenBankName": text(bank.get("OpenBankName") or bank.get("FOpenBankName")),
+                "FBankHolder": text(bank.get("BankHolder") or bank.get("FBankHolder")),
+                "FBankIsDefault": bool(bank.get("IsDefault") or bank.get("FBankIsDefault")),
+            })
+        values["_kingdee_supplier_banks"] = banks
+        bank = first_where(banks, "FBankCode", preferred="FBankIsDefault")
+        for key in ("FBankCode", "FOpenBankName", "FBankHolder", "FBankIsDefault"):
+            values[key] = bank.get(key, False) if bank else (False if key == "FBankIsDefault" else "")
+
+        contacts = []
+        for contact in entries("SupplierContact") or entries("FSupplierContact"):
+            name = text(contact.get("Contact") or contact.get("FContact"))
+            if not name:
+                continue
+            contacts.append({
+                "FContact": name,
+                "FContactNumber": text(
+                    contact.get("ContactNumber") or contact.get("FContactNumber")
+                    or contact.get("CONTACTNUMBER")),
+                "FPost": text(contact.get("FPost") or contact.get("Post")),
+                "FTel": text(contact.get("Tel") or contact.get("FTel")),
+                "FMobile": text(contact.get("Mobile") or contact.get("FMobile")),
+                "FEMail": text(contact.get("EMail") or contact.get("FEMail")),
+                "FContactIsDefault": bool(
+                    contact.get("IsDefault") or contact.get("FContactIsDefault")),
+            })
+        values["_kingdee_supplier_contacts"] = contacts
+        contact = first_where(contacts, "FContact", preferred="FContactIsDefault")
+        for key in ("FContact", "FContactNumber", "FPost", "FTel", "FMobile", "FEMail",
+                    "FContactIsDefault"):
+            values[key] = contact.get(key, False) if contact else (False if key == "FContactIsDefault" else "")
         return values
 
     kingdee_customer_prefix = fields.Char(
@@ -1186,6 +1335,15 @@ class ResPartner(models.Model):
             term = self._kingdee_vendor_term(data)
             if term:
                 values["property_supplier_payment_term_id"] = term.id
+            group = self._kingdee_supplier_group(data)
+            if group:
+                values["supplier_categ_id"] = group.id
+            address = self._kingdee_supplier_address(data)
+            if address:
+                values["street"] = address
+            phone = self._kingdee_supplier_phone(data)
+            if phone:
+                values["phone"] = phone
             return values
         if "customer_rank" in self._fields:
             values["customer_rank"] = max(self.customer_rank or 0, 1)
@@ -1200,6 +1358,45 @@ class ResPartner(models.Model):
             return self.env[model_name].browse()
         return self.env[model_name].sudo().search(
             [("kingdee_number", "=", number)], limit=1)
+
+    @api.model
+    def _kingdee_supplier_group(self, data):
+        """Odoo supplier group standing for the ``FGroup`` of a vendor row.
+
+        The account groups its vendors by a two-level code (01, 10.002...), the
+        same code ``sn.wsd.supplier.group`` carries, so the group is claimed by
+        code first and by its exact name second. A group the account has and Odoo
+        does not yet is created so the vendor can be filed under it.
+        """
+        code = ((data or {}).get("FGroup.FNumber") or "").strip()
+        name = ((data or {}).get("FGroup.FName") or "").strip()
+        Group = self.env["sn.wsd.supplier.group"].sudo().with_context(active_test=False)
+        group = Group.browse()
+        if code:
+            group = Group.search([("code", "=", code)], limit=1)
+        if not group and name:
+            group = Group.search([("name", "=", name)], limit=1)
+        if not group and code:
+            group = Group.create({"code": code, "name": name or code})
+        return group
+
+    @api.model
+    def _kingdee_supplier_address(self, data):
+        """Detailed address of a vendor row: organization entry first, base info next."""
+        for key in ("FLocAddress", "FAddress", "FRegisterAddress"):
+            value = ((data or {}).get(key) or "").strip()
+            if value:
+                return value
+        return ""
+
+    @api.model
+    def _kingdee_supplier_phone(self, data):
+        """Phone of a vendor row: organization entry first, contact next."""
+        for key in ("FLocTel", "FLocMobile", "FTel", "FMobile"):
+            value = ((data or {}).get(key) or "").strip()
+            if value:
+                return value
+        return ""
 
     @api.model
     def _kingdee_vendor_term(self, data):
@@ -1353,17 +1550,22 @@ class ResPartner(models.Model):
             [("name", "=", name)], limit=1)
 
     def _kingdee_import_done(self, data, form_id=None):
-        """Store what a customer row carries beside the contact itself.
+        """Store what a row carries beside the contact itself.
 
-        The invoicing bank account is a ``res.partner.bank`` of the contact, and the
-        tax number goes through the ``vat`` validation (``base_vat`` refuses a
-        format it does not know): neither can travel in the values written on the
-        contact without risking the whole row, so both run once the contact exists.
+        A customer's invoicing bank account and tax number, and a vendor's banks,
+        contacts and tax number, land on other records or go through a validation
+        (``base_vat`` refuses a format it does not know): they cannot travel in the
+        values written on the contact without risking the whole row, so they run
+        once the contact exists.
         """
-        if self._kingdee_form(form_id) != CUSTOMER_FORM_ID:
-            return
-        self._kingdee_store_invoice_bank(data)
-        self._kingdee_store_vat(data)
+        form = self._kingdee_form(form_id)
+        if form == CUSTOMER_FORM_ID:
+            self._kingdee_store_invoice_bank(data)
+            self._kingdee_store_vat(data, form_id=form)
+        elif form == SUPPLIER_FORM_ID:
+            self._kingdee_store_supplier_banks(data)
+            self._kingdee_store_supplier_contacts(data)
+            self._kingdee_store_vat(data, form_id=form)
 
     def _kingdee_store_invoice_bank(self, data):
         """Link the invoicing bank account of the row to the contact.
@@ -1397,19 +1599,146 @@ class ResPartner(models.Model):
             "bank_id": bank.id if bank else False,
         })
 
-    def _kingdee_store_vat(self, data):
+    def _kingdee_store_supplier_banks(self, data):
+        """Link the bank accounts of a vendor row to the contact.
+
+        The account number is the identity inside the partner (one bank account
+        per partner and number), so a second run updates the same record. The
+        branch name is the free text ``FOpenBankName``: only a ``res.bank`` of the
+        exact same name is claimed, none is created (same rule as a customer's
+        invoicing bank).
+        """
+        rows = (data or {}).get("_kingdee_supplier_banks")
+        if not rows:
+            account = ((data or {}).get("FBankCode") or "").strip()
+            if account:
+                rows = [{
+                    "FBankCode": account,
+                    "FOpenBankName": (data or {}).get("FOpenBankName") or "",
+                    "FBankHolder": (data or {}).get("FBankHolder") or "",
+                }]
+        if not rows:
+            return
+        BankAccount = self.env["res.partner.bank"].with_context(
+            sn_skip_supplier_finance_check=True, sn_kingdee_syncing=True).sudo()
+        Bank = self.env["res.bank"].sudo()
+        for row in rows:
+            account = ((row or {}).get("FBankCode") or "").strip()
+            if not account:
+                continue
+            try:
+                with self.env.cr.savepoint():
+                    existing = BankAccount.search([
+                        ("partner_id", "=", self.id),
+                        ("acc_number", "=", account),
+                    ], limit=1)
+                    bank_name = ((row.get("FOpenBankName") or "").strip())
+                    bank = (Bank.search([("name", "=", bank_name)], limit=1)
+                            if bank_name else Bank.browse())
+                    if existing:
+                        if bank and existing.bank_id != bank:
+                            existing.write({"bank_id": bank.id})
+                        continue
+                    BankAccount.create({
+                        "partner_id": self.id,
+                        "acc_number": account,
+                        "bank_id": bank.id if bank else False,
+                    })
+            except Exception as err:  # noqa: BLE001 - reported, the row must be kept
+                _logger.warning(
+                    "Kingdee supplier bank %s refused for partner %s: %s",
+                    account, self.id, err)
+
+    def _kingdee_store_supplier_contacts(self, data):
+        """Create or complete the child contacts a vendor row carries.
+
+        A vendor contact of the account (``FSupplierContact``) is a person child
+        of the vendor; its Kingdee contact number is kept in the child's
+        reference so a second run finds the same child instead of adding another
+        one. Values the account leaves empty do not clear what Odoo already holds.
+        """
+        rows = (data or {}).get("_kingdee_supplier_contacts")
+        if not rows:
+            name = ((data or {}).get("FContact") or "").strip()
+            if name:
+                rows = [{
+                    "FContact": name,
+                    "FContactNumber": (data or {}).get("FContactNumber") or "",
+                    "FPost": (data or {}).get("FPost") or "",
+                    "FTel": (data or {}).get("FTel") or "",
+                    "FMobile": (data or {}).get("FMobile") or "",
+                    "FEMail": (data or {}).get("FEMail") or "",
+                }]
+        if not rows:
+            return
+        Partner = self.env["res.partner"].with_context(
+            sn_kingdee_syncing=True).sudo()
+        for row in rows:
+            name = ((row or {}).get("FContact") or "").strip()
+            if not name:
+                continue
+            number = ((row.get("FContactNumber") or "").strip())
+            try:
+                with self.env.cr.savepoint():
+                    domain = [("parent_id", "=", self.id), ("is_company", "=", False)]
+                    contact = Partner.browse()
+                    if number:
+                        contact = Partner.search(domain + [("ref", "=", number)], limit=1)
+                    if not contact:
+                        contact = Partner.search(domain + [("name", "=", name)], limit=1)
+                    values = {}
+                    if number:
+                        values["ref"] = number
+                    phone = ((row.get("FTel") or "").strip()
+                             or (row.get("FMobile") or "").strip())
+                    if phone:
+                        values["phone"] = phone
+                    position = ((row.get("FPost") or "").strip())
+                    if position:
+                        values["function"] = position
+                    email = ((row.get("FEMail") or "").strip())
+                    if email:
+                        values["email"] = email
+                    if contact:
+                        updates = {
+                            key: value for key, value in values.items()
+                            if (contact[key] or "") != value
+                        }
+                        if updates:
+                            contact.write(updates)
+                    else:
+                        values.update({
+                            "name": name,
+                            "parent_id": self.id,
+                            "is_company": False,
+                        })
+                        if self.company_id:
+                            values["company_id"] = self.company_id.id
+                        Partner.create(values)
+            except Exception as err:  # noqa: BLE001 - reported, the row must be kept
+                _logger.warning(
+                    "Kingdee supplier contact %s refused for partner %s: %s",
+                    name, self.id, err)
+
+    def _kingdee_store_vat(self, data, form_id=None):
         """Store the tax number of the row, tolerating a format Odoo refuses.
 
         ``base_vat`` validates ``vat`` against the country format and raises for a
         number it does not know; a rejected number is reported and dropped rather
-        than failing the customer, whose other values have been written already.
+        than failing the record, whose other values have been written already.
+        A vendor carries it as the finance block's tax register code, with the
+        social credit code of the base info as fallback.
         """
-        vat = ((data or {}).get("FTAXREGISTERCODE") or "").strip()
+        if self._kingdee_form(form_id) == SUPPLIER_FORM_ID:
+            vat = ((data or {}).get("FTaxRegisterCode")
+                   or (data or {}).get("FSOCIALCRECODE") or "").strip()
+        else:
+            vat = ((data or {}).get("FTAXREGISTERCODE") or "").strip()
         if not vat or "vat" not in self._fields:
             return
         try:
             with self.env.cr.savepoint():
-                self.write({"vat": vat})
+                self.with_context(sn_kingdee_syncing=True).write({"vat": vat})
         except Exception as err:  # noqa: BLE001 - reported, the row must be kept
             _logger.warning(
                 "Kingdee tax number %s refused for partner %s: %s", vat, self.id, err,

@@ -348,6 +348,27 @@ Odoo 的取消随事务回滚 —— 宁可取消不了，也不要一边取消�
    伙伴的 `kingdee_contact_number` 复用。只在账套没有组织信息时补一条；**本模块自己建的分录**
    （联系人编号与伙伴记录一致、无旧联系人、名称为公司名）每次保存原地更新手机/地址；从金蝶
    导入的分录（有真实联系人/仓库地址）绝不覆盖。
+7. **供应商入站补齐分组、税号、地址电话、银行与子联系人**：`BD_Supplier`
+   主查询除编码/名称/状态/结算信息外，还平铺读取 `FGroup.FNumber/FName`、
+   `FAddress/FRegisterAddress/FSOCIALCRECODE`、`FTaxRegisterCode`、`FLocName/FLocAddress/
+   FLocTel/FLocMobile/FLocNewContact.FNumber`、`FBankCode/FOpenBankName/FBankHolder`、
+   `FContact/FContactNumber/FPost/FTel/FMobile/FEMail`。落点：
+   - `FGroup` 按 code、再按名称认领 `sn.wsd.supplier.group`，账套有而 Odoo 没有时建组；
+   - 地址 `FLocAddress` 优先（空则 `FAddress`）落 `street`；电话 `FLocTel/FLocMobile`
+     优先（空则 `FTel/FMobile`）落 `phone`；
+   - `FTaxRegisterCode`（空则 `FSOCIALCRECODE`）落 `vat`，沿用 `_kingdee_store_vat()`
+     的 savepoint，格式被拒只记日志；
+   - `FBankCode/FOpenBankName` 落 `res.partner.bank`（幂等键=伙伴+账号；银行名只认同名
+     `res.bank`，不新建）；`FContact/...` 落供应商子联系人（编号存子联系人 `ref`，按编号
+     或名称幂等更新，空字段不清 Odoo 已有值）；
+   - 这些写入都在导入/刷新的事务中带 `sn_kingdee_syncing`，不反向触发推送。
+   **View 刷新与 BillQuery 导入的差异**：`ResPartner._kingdee_supplier_view_data()` 按
+   `SupplierBase/SupplierBusiness/SupplierFinance/SupplierLocation/SupplierBank/
+   SupplierContact` 逐实体解析（同名属性 `Address/Name/Tel/Mobile` 不混淆），并把全部银行、
+   联系人分录放入内部键，点 `Refresh Supplier` 会补齐所有分录；控制台导入的 `BillQuery`
+   平铺字段按主查询每供应商取主分录（多分录时按多行逐条幂等合并）。
+   另修正 `action_kingdee_pull()`/`_kingdee_apply_readback()`：读取与回写统一用
+   `_kingdee_active_form()`，避免供应商刷新误写客户字段。
 
 ## 6.3 工艺路线（ENG_Route）推送生命周期
 
