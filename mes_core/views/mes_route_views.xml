@@ -90,15 +90,15 @@
                                     <field name="code" readonly="is_locked"/>
                                     <field name="name" readonly="is_locked"/>
                                     <field name="node_type" readonly="is_locked"/>
-                                    <field name="track_mode" readonly="is_locked"/>
-                                    <field name="report_mode" readonly="is_locked"/>
-                                    <field name="gate_policy" invisible="track_mode != 'batch_report'" readonly="is_locked"/>
-                                    <field name="workcenter_ids" widget="many2many_tags" readonly="is_locked" optional="show"/>
-                                    <field name="is_panel_split" readonly="is_locked"/>
-                                    <field name="min_stay_minutes" readonly="is_locked"/>
-                                    <field name="max_rework_count" readonly="is_locked"/>
-                                    <field name="inline_retest_limit" readonly="is_locked" optional="show"/>
-                                    <field name="piece_unit_price" readonly="is_locked" optional="show"/>
+                                    <field name="track_mode"/>
+                                    <field name="report_mode"/>
+                                    <field name="gate_policy" invisible="track_mode != 'batch_report'"/>
+                                    <field name="workcenter_ids" widget="many2many_tags" optional="show"/>
+                                    <field name="is_panel_split"/>
+                                    <field name="min_stay_minutes"/>
+                                    <field name="max_rework_count"/>
+                                    <field name="inline_retest_limit" optional="show"/>
+                                    <field name="piece_unit_price" optional="show"/>
                                 </list>
                             </field>
                         </page>

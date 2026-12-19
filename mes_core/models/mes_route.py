@@ -9,6 +9,8 @@ from odoo.exceptions import UserError, ValidationError
 
 _POSITION_ONLY_FIELDS = frozenset({'pos_x', 'pos_y'})
 _NODE_ROUTING_FIELDS = frozenset({'node_type', 'track_mode', 'sequence', 'gate_policy'})
+# Fields that define which operation a node is: frozen once the node has shopfloor execution records.
+_NODE_IDENTITY_FIELDS = frozenset({'template_id', 'code', 'name', 'node_type'})
 
 
 class MesRoute(models.Model):
@@ -398,6 +400,9 @@ class MesRoute(models.Model):
                     'pos_x': n.pos_x,
                     'pos_y': n.pos_y,
                     'is_locked': n.is_locked,
+                    'is_exec_locked': bool(
+                        n.is_locked and self.is_mo_override and not self.is_structure_locked
+                    ),
                 }
                 for n in nodes
             ],
@@ -897,6 +902,17 @@ class MesRouteNode(models.Model):
             route=node.route_id.display_name,
         ))
 
+    def _get_execution_locked(self):
+        """Nodes locked purely by shopfloor execution on their MO (route structure still editable).
+
+        Such nodes keep their operation identity and cannot be deleted, but all
+        other configuration items (piece rate, gate policy, track mode, work
+        centers, ...) stay editable.
+        """
+        return self.filtered(
+            lambda n: n.is_locked and n.route_id.is_mo_override and not n.route_id.is_structure_locked
+        )
+
     @api.model_create_multi
     def create(self, vals_list):
         if not (self.env.context.get('mes_skip_route_lock') or self.env.context.get('install_mode')):
@@ -916,7 +932,26 @@ class MesRouteNode(models.Model):
     def write(self, vals):
         skip_lock = self.env.context.get('mes_skip_route_lock') or self.env.context.get('install_mode')
         if not skip_lock and not (set(vals.keys()) <= _POSITION_ONLY_FIELDS):
-            self._check_not_locked(_('modify'))
+            locked_nodes = self.filtered('is_locked')
+            if locked_nodes:
+                exec_locked = locked_nodes._get_execution_locked()
+                hard_locked = locked_nodes - exec_locked
+                if hard_locked:
+                    hard_locked._check_not_locked(_('modify'))
+                if exec_locked:
+                    identity_changed = exec_locked.filtered(
+                        lambda n: any(n[f] != vals[f] for f in _NODE_IDENTITY_FIELDS if f in vals)
+                    )
+                    if identity_changed:
+                        node = identity_changed[0]
+                        raise UserError(_(
+                            'Cannot change the operation of node %(node)s because it already has pass logs, work '
+                            'reports, repair orders, or active units on Manufacturing Order %(mo)s. The node cannot '
+                            'be deleted and its operation cannot be changed, but other configuration items '
+                            '(piece rate, track mode, gate policy, work centers, ...) remain editable.',
+                            node=node.display_name,
+                            mo=node.route_id.mo_id.name,
+                        ))
         res = super().write(vals)
         if 'piece_unit_price' in vals:
             self._sync_rate_version()
