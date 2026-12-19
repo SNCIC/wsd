@@ -7344,3 +7344,269 @@ msgstr "编号规则"
 #: code:addons/sn_wsd_kingdee/models/expense_payable.py:0
 msgid "%(document)s cannot be confirmed: these lines have no cost department with a Kingdee number: %(lines)s."
 msgstr "%(document)s 无法确认：以下明细行没有带金蝶编码的费用承担部门：%(lines)s。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__surplus_transfer_out_department_number
+msgid "Surplus Transfer Out Department"
+msgstr "超领调拨调出部门"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__surplus_transfer_out_department_number
+msgid "BD_Department number written as the issuing department (FOUTDEPTID) of the direct transfer that moves an over-issued quantity to the workshop store, e.g. ZN0203. Empty falls back to the default department."
+msgstr "超领物料调入车间仓的直接调拨单上调出部门（FOUTDEPTID）所写的 BD_Department 编码，例如 ZN0203。为空时取默认部门。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_mrp_workshop__kingdee_stock_number
+msgid "Kingdee Workshop Stock"
+msgstr "金蝶车间仓"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_mrp_workshop__kingdee_stock_number
+msgid "BD_STOCK number the over-issued material is transferred to, e.g. 03.04 for the SMT virtual workshop warehouse. Empty falls back to the Kingdee number of the destination location of the transfer."
+msgstr "超领物料调入的金蝶 BD_STOCK 编码，例如 SMT 车间虚仓为 03.04。为空时取调拨单调入库位的金蝶编码。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_mrp_workshop__kingdee_department_number
+msgid "Kingdee Workshop Department"
+msgstr "金蝶车间部门"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_mrp_workshop__kingdee_department_number
+msgid "BD_Department number written as the receiving department (FINDEPTID) of the surplus direct transfer, e.g. ZN0305. Empty falls back to the Kingdee workshop number of the manufactured product."
+msgstr "超领直接调拨单上调入部门（FINDEPTID）所写的 BD_Department 编码，例如 ZN0305。为空时取制造产品上的金蝶车间编码。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_surplus_number
+msgid "Kingdee Surplus Transfer"
+msgstr "金蝶超领调拨单"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_stock_picking__kingdee_surplus_number
+msgid "Number of the direct transfer that moves the over-issued quantity of a linked material issue to the workshop store."
+msgstr "把关联领料超领数量调入车间仓的直接调拨单单号。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_surplus_master_id
+msgid "Kingdee Surplus Transfer ID"
+msgstr "金蝶超领调拨单内码"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_surplus_qty
+msgid "Surplus Transfer Quantity"
+msgstr "超领调拨数量"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_surplus_state
+msgid "Kingdee Surplus Transfer Status"
+msgstr "金蝶超领调拨单状态"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_surplus_message
+msgid "Kingdee Surplus Transfer Message"
+msgstr "金蝶超领调拨单消息"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "Configure the active Kingdee mapping of the direct transfer (STK_TransferDirect) before pushing a surplus transfer."
+msgstr "推送超领调拨前，请先配置直接调拨单（STK_TransferDirect）的有效金蝶单据映射。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "direct transfer object"
+msgstr "直接调拨单对象"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "direct transfer bill type"
+msgstr "直接调拨单单据类型"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "surplus transfer out department"
+msgstr "超领调拨调出部门"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "workshop department"
+msgstr "车间部门"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "workshop stock"
+msgstr "车间仓"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "source warehouse"
+msgstr "来源仓库"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "The surplus transfer cannot be pushed to Kingdee, these values are missing: %s."
+msgstr "超领调拨无法推送至金蝶，缺少以下配置：%s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "No Kingdee numbering rule is configured for %(form)s / %(bill_type)s."
+msgstr "未配置 %(form)s / %(bill_type)s 的金蝶编号规则。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "Kingdee refused the surplus transfer %(number)s: %(message)s"
+msgstr "金蝶拒绝超领调拨单 %(number)s：%(message)s"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "The Kingdee surplus transfer holds %(read)s lines instead of %(expected)s."
+msgstr "金蝶超领调拨单包含 %(read)s 行，应为 %(expected)s 行。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "The Kingdee surplus transfer destination warehouse is %(read)s instead of %(expected)s."
+msgstr "金蝶超领调拨单的调入仓库为 %(read)s，应为 %(expected)s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "The Kingdee surplus transfer quantities, warehouses or batches do not match the transfer."
+msgstr "金蝶超领调拨单的数量、仓库或批号与调拨单不一致。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "Kingdee did not return the surplus transfer %s."
+msgstr "金蝶未返回超领调拨单 %s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "The Kingdee surplus transfer %s is voided."
+msgstr "金蝶超领调拨单 %s 已作废。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "The Kingdee surplus transfer %(number)s is in an unsupported state %(status)s."
+msgstr "金蝶超领调拨单 %(number)s 处于不支持的状态 %(status)s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "Kingdee did not return the surplus transfer ID for %s."
+msgstr "金蝶未返回超领调拨单 %s 的内码。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "The Kingdee surplus transfer is missing or voided."
+msgstr "金蝶超领调拨单不存在或已作废。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "Kingdee did not confirm the audit of the surplus transfer %s."
+msgstr "金蝶未确认超领调拨单 %s 审核完成。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "Surplus transfer pushed to Kingdee: %(number)s (%(status)s)."
+msgstr "超领调拨单已推送金蝶：%(number)s（%(status)s）。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "Read back from Kingdee: %(pick)s (material issue), %(surplus)s (surplus transfer)."
+msgstr "金蝶回读：%(pick)s（生产领料单）、%(surplus)s（超领调拨单）。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "Read back from Kingdee: %(number)s."
+msgstr "金蝶回读：%(number)s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "Read back from Kingdee: %(number)s (surplus transfer)."
+msgstr "金蝶回读：%(number)s（超领调拨单）。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "The Kingdee surplus transfer %s is missing, voided or closed."
+msgstr "金蝶超领调拨单 %s 不存在、已作废或已关闭。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "The Kingdee surplus transfer ID for %s does not match the original."
+msgstr "金蝶超领调拨单 %s 的内码与原记录不符。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "Kingdee did not confirm reversal of the surplus transfer %s. Retry after checking its status."
+msgstr "金蝶未确认反审核超领调拨单 %s，请检查状态后重试。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "The Kingdee surplus transfer %s is not in a supported workflow state."
+msgstr "金蝶超领调拨单 %s 处于不支持的单据状态。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "Kingdee does not hold the surplus transfer any more: it is sent again when the transfer is validated."
+msgstr "金蝶已不存在该超领调拨单：重新验证调拨单时会再次推送。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "Kingdee cannot reopen the surplus transfer %(number)s: %(error)s"
+msgstr "金蝶无法重新打开超领调拨单 %(number)s：%(error)s"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "Reopened in Kingdee: the surplus transfer is updated when the transfer is validated."
+msgstr "已在金蝶重新打开：重新验证调拨单时会更新超领调拨单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "Surplus transfer %s settled in Kingdee."
+msgstr "超领调拨单 %s 已在金蝶处理。"

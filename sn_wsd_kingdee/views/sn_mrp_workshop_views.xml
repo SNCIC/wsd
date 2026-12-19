@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sn_mrp_workshop_form_kingdee" model="ir.ui.view">
+        <field name="name">sn.mrp.workshop.form.kingdee</field>
+        <field name="model">sn.mrp.workshop</field>
+        <field name="inherit_id" ref="sn_wsd_bom.view_sn_mrp_workshop_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='finished_product_location_id']" position="after">
+                <field name="kingdee_stock_number"/>
+                <field name="kingdee_department_number"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

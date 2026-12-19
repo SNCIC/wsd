@@ -34,9 +34,17 @@
                                    invisible="not kingdee_next_retry_at"/>
                             <field name="kingdee_pushed_qty"/>
                             <field name="kingdee_pushed_amount"/>
+                            <field name="kingdee_surplus_number"
+                                   invisible="not kingdee_surplus_number"/>
+                            <field name="kingdee_surplus_qty"
+                                   invisible="not kingdee_surplus_number"/>
+                            <field name="kingdee_surplus_state"
+                                   invisible="not kingdee_surplus_number"/>
                         </group>
                     </group>
                     <field name="kingdee_sync_message" readonly="1"/>
+                    <field name="kingdee_surplus_message" readonly="1"
+                           invisible="not kingdee_surplus_message"/>
                     <div class="mt-2">
                         <button name="action_kingdee_check" type="object"
                                 string="Check Readiness" class="btn-secondary"/>
