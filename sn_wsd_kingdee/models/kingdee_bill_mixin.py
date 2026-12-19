@@ -57,6 +57,7 @@ BENIGN_ACTION_ERRORS = (
 # ``FQty`` (采购数量), a purchase return ``FRMREALQTY`` (实退), a material issue
 # ``FActualQty`` (实发). Sending the wrong one is accepted and books nothing.
 QTY_FIELDS = {
+    "purchase_requisition": "FReqQty",
     "purchase_order": "FQty",
     "receipt": "FRealQty",
     "vendor_return": "FRMREALQTY",
@@ -788,13 +789,19 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
                     with self.env.cr.savepoint():
                         record._kingdee_mark_push_failed(message)
                         number = getattr(err, "kingdee_notice_number", False)
+                        master_id = getattr(err, "kingdee_master_id", False)
+                        number_vals = {}
                         if number:
-                            number_vals = {"kingdee_number": number}
+                            number_vals["kingdee_number"] = number
                             if (record._name != "sn.purchase.price.list"
                                     and "name" in record._fields):
                                 number_vals["name"] = number
+                        if master_id and "kingdee_master_id" in record._fields:
+                            number_vals["kingdee_master_id"] = str(master_id)
+                        if number_vals:
                             record.with_context(
-                                sn_kingdee_skip_numbering=True).write(number_vals)
+                                sn_kingdee_skip_numbering=True,
+                                sn_kingdee_syncing=True).write(number_vals)
                 except Exception:  # noqa: BLE001
                     _logger.exception("Unable to flag the Kingdee error on %s",
                                       record.display_name)

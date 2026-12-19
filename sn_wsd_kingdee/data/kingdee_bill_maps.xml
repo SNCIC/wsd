@@ -16,6 +16,20 @@
         module.
     -->
     <data noupdate="1">
+        <record id="bill_map_purchase_requisition" model="sn.wsd.kingdee.bill.map">
+            <field name="sequence">5</field>
+            <field name="name">Purchase Requisition</field>
+            <field name="model_name">purchase.request</field>
+            <field name="kind">purchase_requisition</field>
+            <field name="form_id">PUR_Requisition</field>
+            <field name="bill_type_number">CGSQD01_SYS</field>
+            <field name="note_field">FNote</field>
+            <field name="auto_push">True</field>
+            <field name="auto_audit">True</field>
+            <field name="auto_cancel">True</field>
+            <field name="cancel_action">cancel</field>
+        </record>
+
         <record id="bill_map_purchase_order" model="sn.wsd.kingdee.bill.map">
             <field name="sequence">10</field>
             <field name="name">Purchase Order</field>

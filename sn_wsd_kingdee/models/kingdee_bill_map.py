@@ -37,6 +37,7 @@ _logger = logging.getLogger(__name__)
 BILL_MODEL_SELECTION = [
     ("stock.picking", "Transfer"),
     ("purchase.order", "Purchase Order"),
+    ("purchase.request", "Purchase Request"),
     ("sale.order", "Sales Order"),
     ("sn.delivery.notice", "Delivery Notice"),
     ("mrp.production", "Manufacturing Order"),
@@ -48,6 +49,7 @@ BILL_MODEL_SELECTION = [
 # ``bill_type`` and ``picking_type_field`` are the values read from this account on
 # 2026-11-25; they are the defaults of a freshly created row, not hard coded ones.
 BILL_KINDS = [
+    ("purchase_requisition", "Purchase Requisition · PUR_Requisition"),
     ("purchase_order", "Purchase Order · PUR_PurchaseOrder"),
     ("receipt", "Purchase Receipt · STK_InStock"),
     ("vendor_return", "Purchase Return · PUR_MRB"),
@@ -71,6 +73,11 @@ BILL_KIND_DEFAULTS = {
     "operation_report": {
         "model_name": "mes.work.report", "form_id": "SFC_OperationReport",
         "bill_type_number": "GXHB01_SYS",
+    },
+    "purchase_requisition": {
+        "model_name": "purchase.request", "form_id": "PUR_Requisition",
+        "bill_type_number": "CGSQD01_SYS", "note_field": "FNote",
+        "auto_audit": True,
     },
     "purchase_order": {
         "model_name": "purchase.order", "form_id": "PUR_PurchaseOrder",
@@ -373,6 +380,13 @@ class SnWsdKingdeeBillMap(models.Model):
             # payable bills so the bounded search never mixes in unrelated records.
             domain += [
                 ("state", "=", "confirmed"),
+                ("kingdee_skip_push", "=", False),
+            ]
+        elif self.kind == "purchase_requisition":
+            # Only an approved request is a document of the account; drafts and
+            # requests waiting for approval stay out of the push queue.
+            domain += [
+                ("state", "in", ("approved", "in_progress", "done")),
                 ("kingdee_skip_push", "=", False),
             ]
         return domain

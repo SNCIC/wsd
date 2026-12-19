@@ -7610,3 +7610,256 @@ msgstr "已在金蝶重新打开：重新验证调拨单时会更新超领调拨
 #, python-format
 msgid "Surplus transfer %s settled in Kingdee."
 msgstr "超领调拨单 %s 已在金蝶处理。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_request.py:0
+#, python-format
+msgid "%(document)s is voided in Kingdee (%(number)s): reopen it in Kingdee or reset the request before updating it."
+msgstr "%(document)s 在金蝶已作废（%(number)s）：请先在本账套重新打开，或在 Odoo 重置该请购单后再更新。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+#, python-format
+msgid "%s has no purchase request line to convert in Kingdee."
+msgstr "%s 没有可转换为金蝶采购订单的请购单行。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+#, python-format
+msgid "Purchase request(s) %s have no Kingdee internal id yet."
+msgstr "请购单 %s 尚未取得金蝶内码。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+#, python-format
+msgid "Kingdee refused the conversion of the purchase requests of %(document)s into a purchase order: %(message)s"
+msgstr "金蝶拒绝将 %(document)s 的请购单转换为采购订单：%(message)s"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+#, python-format
+msgid "Kingdee returned %(count)s purchase orders from the conversion of %(document)s: the conversion must create one purchase order."
+msgstr "金蝶将 %(document)s 转换后返回了 %(count)s 张采购订单：必须只生成一张采购订单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+#, python-format
+msgid "Kingdee converted %s without returning the purchase order number and internal id."
+msgstr "金蝶转换 %s 后未返回采购订单编号与内码。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+#, python-format
+msgid "Kingdee does not hold the purchase order %s created from the purchase requests."
+msgstr "金蝶不存在由请购单转换生成的采购订单 %s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+#, python-format
+msgid "entries %(read)s != %(expected)s"
+msgstr "分录数 %(read)s != %(expected)s"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+#, python-format
+msgid "%(document)s: the Kingdee purchase order %(number)s does not match the purchase requests (%(details)s)."
+msgstr "%(document)s：金蝶采购订单 %(number)s 与请购单不一致（%(details)s）。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+#, python-format
+msgid "%s is cancelled: a cancelled purchase order is not pushed to Kingdee."
+msgstr "%s 已取消：已取消的采购订单不会推送到金蝶。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+#, python-format
+msgid "%(document)s line %(line)s cannot be pushed to Kingdee: it has no purchase request allocation. Create the order from the purchase request."
+msgstr "%(document)s 第 %(line)s 行无法推送到金蝶：该行没有请购单分配。请从请购单创建此订单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+#, python-format
+msgid "%(document)s line %(line)s: the ordered quantity %(qty)s does not match the quantity allocated to purchase requests %(allocated)s."
+msgstr "%(document)s 第 %(line)s 行：订购数量 %(qty)s 与请购单分配数量 %(allocated)s 不一致。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+#, python-format
+msgid "Purchase request %(request)s has lines without a Kingdee entry id: %(lines)s. Refresh the purchase request first."
+msgstr "请购单 %(request)s 存在没有金蝶分录内码的行：%(lines)s。请先刷新该请购单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+#, python-format
+msgid "Purchase request line %s has no Kingdee entry id."
+msgstr "请购单行 %s 没有金蝶分录内码。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+#, python-format
+msgid "Purchase request line %s has no Kingdee entry id: refresh the purchase request first."
+msgstr "请购单行 %s 没有金蝶分录内码：请先刷新该请购单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+#, python-format
+msgid "%(document)s cannot be pushed to Kingdee: the purchase requisition entry of %(request)s was not converted into a purchase order entry."
+msgstr "%(document)s 无法推送到金蝶：%(request)s 的请购分录未转换为采购订单分录。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+#, python-format
+msgid "%(document)s cannot be pushed to Kingdee: the purchase requisition has less open quantity than the purchase order asks (%(request)s: %(requested)s > %(available)s)."
+msgstr "%(document)s 无法推送到金蝶：请购单剩余可下推数量不足采购订单需求（%(request)s：%(requested)s > %(available)s）。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+#, python-format
+msgid "entry %(entry)s of %(request)s missing"
+msgstr "%(request)s 的分录 %(entry)s 缺失"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+#, python-format
+msgid "entry %(entry)s is not linked to requisition entry %(source)s"
+msgstr "分录 %(entry)s 未关联请购分录 %(source)s"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+#, python-format
+msgid "material %(read)s != %(expected)s"
+msgstr "物料 %(read)s != %(expected)s"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+#, python-format
+msgid "quantity %(read)s != %(expected)s"
+msgstr "数量 %(read)s != %(expected)s"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+#, python-format
+msgid "Purchase request line %(line)s is allocated to more than one line of %(document)s: one purchase request entry can be converted only once per purchase order."
+msgstr "请购单行 %(line)s 被分配到 %(document)s 的多行：同一请购分录在同一采购订单中只能转换一次。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+#, python-format
+msgid "Purchase request %s is not approved: its purchase order can only be converted after the requisition is approved."
+msgstr "请购单 %s 未审批通过：只有在请购单审批后才能转换生成采购订单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+#, python-format
+msgid "%(document)s: Kingdee returned several purchase order entries linked to requisition entry %(entry)s."
+msgstr "%(document)s：金蝶返回的多个采购订单分录关联到同一请购分录 %(entry)s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+#, python-format
+msgid "%s has no purchase request quantity to push."
+msgstr "%s 没有可推送的请购数量。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+#, python-format
+msgid "%s cannot be pushed to Kingdee: every purchase order of the account is created by converting a synchronized purchase requisition. Create the order from a purchase request."
+msgstr "%s 无法推送到金蝶：账套中的所有采购订单都必须由已同步的请购单转换生成。请从请购单创建此订单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+#, python-format
+msgid "%(document)s line %(line)s has no Kingdee requisition entry: synchronize the purchase request %(request)s first."
+msgstr "%(document)s 第 %(line)s 行没有金蝶请购分录：请先同步请购单 %(request)s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+#, python-format
+msgid "%(document)s line %(line)s has no Kingdee purchase order entry for purchase request line %(request)s: the order was changed after the requisition was converted."
+msgstr "%(document)s 第 %(line)s 行没有对应的金蝶采购订单分录（请购单行 %(request)s）：该订单在请购单转换后被修改过。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+#, python-format
+msgid "Purchase request %(request)s could not be synchronized to Kingdee: %(error)s"
+msgstr "请购单 %(request)s 无法同步到金蝶：%(error)s"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+#, python-format
+msgid "Purchase request %s is not synchronized to Kingdee yet: push it before its purchase order."
+msgstr "请购单 %s 尚未同步到金蝶：请先推送该请购单，再推送其采购订单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+msgid "Kingdee Entries"
+msgstr "金蝶分录"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+msgid "Kingdee purchase order entries this line is converted into: one per purchase request line it buys, with the internal id of the requisition entry it comes from."
+msgstr "本采购订单行转换成的金蝶采购订单分录：每条对应所采购的一个请购单行，并记录其来源请购分录的内码。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_request.py:0
+msgid "Internal id of this line in the Kingdee purchase requisition. A purchase order names it as its source when the requisition is pushed down into it."
+msgstr "本行在金蝶请购单中的分录内码。请购单下推生成采购订单时以此作为源单分录。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/data/kingdee_bill_maps.xml:0
+msgid "Purchase Requisition"
+msgstr "请购单"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/data/kingdee_number_rules.xml:0
+msgid "Purchase Requisition Numbering"
+msgstr "请购单编号规则"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/data/server_actions.xml:0
+msgid "Kingdee: Push Purchase Requests"
+msgstr "金蝶：推送请购单"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_request.py:0
+#, python-format
+msgid "%s must be approved before it is pushed to Kingdee."
+msgstr "%s 必须先审批通过，才能推送到金蝶。"
