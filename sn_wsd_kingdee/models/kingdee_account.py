@@ -193,6 +193,12 @@ class SnWsdKingdeeAccount(models.Model):
         help="BD_Department number used for the department fields when the document "
              "carries no department.",
     )
+    surplus_transfer_out_department_number = fields.Char(
+        string="Surplus Transfer Out Department",
+        help="BD_Department number written as the issuing department (FOUTDEPTID) of "
+             "the direct transfer that moves an over-issued quantity to the workshop "
+             "store, e.g. ZN0203. Empty falls back to the default department.",
+    )
     default_salesman_number = fields.Char(
         string="Default Salesman",
         help="BD_Saler number required by a sales order when the Odoo user has no "

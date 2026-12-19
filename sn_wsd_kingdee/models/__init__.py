@@ -5,6 +5,8 @@ from . import kingdee_client
 from . import kingdee_sync_mixin
 from . import kingdee_account
 from . import kingdee_option
+from . import kingdee_number_rule
+from . import expense_item
 from . import kingdee_bill_map
 from . import kingdee_bill_mixin
 from . import kingdee_sync_target
@@ -25,7 +27,9 @@ from . import hr_job
 from . import res_bank
 from . import stock_picking
 from . import stock_picking_type
+from . import sn_mrp_workshop
 from . import purchase_order
+from . import expense_payable
 from . import purchase_price_list
 from . import purchase_price_adjust
 from . import product_supplierinfo

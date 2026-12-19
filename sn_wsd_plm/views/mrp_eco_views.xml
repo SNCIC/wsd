@@ -375,7 +375,9 @@
                             <field name="active" invisible="1"/>
                             <field name="type_id" options="{'no_open': True, 'no_create': True}" readonly="state != 'confirmed'"/>
                             <field name="type" widget="radio" readonly="state != 'confirmed'"/>
-                            <field name="product_code" readonly="1" invisible="type == 'routing'"/>
+                            <field name="material_code_id" readonly="state != 'confirmed'"
+                                   invisible="type == 'routing'"
+                                   context="{'display_only_code': True}"/>
                             <field name="product_tmpl_id" domain="[('type', '=', 'consu')]" invisible="type == 'routing'" readonly="state != 'confirmed'" required="type in ('bom', 'both', 'product')"
                                    string="Material Name"
                                    context="{'display_default_code': False}"/>

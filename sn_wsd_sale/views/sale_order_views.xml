@@ -9,7 +9,9 @@
         <field name="priority">93</field>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='order_line']//list/field[@name='product_template_id']" position="before">
-                <field name="product_code" string="Material Code" optional="show"/>
+                <field name="material_code_id" string="Material Code" optional="show"
+                       readonly="id and not product_updatable"
+                       context="{'display_only_code': True}"/>
             </xpath>
             <xpath expr="//field[@name='order_line']//list/field[@name='product_template_id']" position="attributes">
                 <attribute name="string">Material Name</attribute>
@@ -26,7 +28,8 @@
                                             'display_default_code': False}</attribute>
             </xpath>
             <xpath expr="//field[@name='order_line']//form//field[@name='product_id']" position="before">
-                <field name="product_code" readonly="1"/>
+                <field name="material_code_id" readonly="not product_updatable"
+                       context="{'display_only_code': True}"/>
             </xpath>
             <xpath expr="//field[@name='order_line']//form//field[@name='product_id']" position="attributes">
                 <attribute name="string">Material Name</attribute>

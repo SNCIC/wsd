@@ -16,14 +16,11 @@ The physical issue seal of the company is printed above the names, on the right
 of the form: the paper form is stamped when the goods leave the warehouse, and
 the band keeps the 40 x 30 mm the seal takes under the table.
 """
-import functools
-import os
-
-from odoo.modules.module import get_module_path
-
 from odoo.addons.sn_wsd_prn.escp import (
     BAND_MM_135, CELL_PADDING_MM, HORIZONTAL_DPI, INK, PRINTABLE_MM_135, Sheet,
     colour_image, data_uri, date_text, fit_text, mm, rule, stream)
+from odoo.addons.sn_wsd_prn.stamp import (
+    STAMP_HEIGHT_MM, STAMP_WIDTH_MM, stamp)
 
 # Item rows of the sheet: one band carries seven materials; the seal of the
 # physical issue is stamped over the lower right of every band, as on the paper
@@ -53,9 +50,6 @@ SMALL_SIZE = 44
 # form: the size is the one the company stamps on the paper form.
 STAMP_LEFT_MM = 157
 STAMP_TOP_MM = 82
-STAMP_WIDTH_MM = 40
-STAMP_HEIGHT_MM = 30
-STAMP_RESOURCE = 'static/src/img/physical_issue_stamp.png'
 
 LOGO_LEFT_MM = 5
 LOGO_TOP_MM = 2
@@ -78,22 +72,6 @@ COLUMNS = (
     (0.20, 'Remark'),
 )
 TOTAL_QUANTITY_COLUMN = 5
-
-
-@functools.lru_cache(maxsize=None)
-def stamp():
-    """Raster of the physical issue seal, read once per process.
-
-    The seal is an image of the module rather than a company field: it is the
-    stamp of the printed form, the same for every delivery, and the renderer
-    hands it to the sheet like the logo.
-    """
-    module_path = get_module_path('sn_wsd_sale') or ''
-    path = os.path.join(module_path, *STAMP_RESOURCE.split('/'))
-    if not os.path.exists(path):
-        return None
-    with open(path, 'rb') as stamp_file:
-        return stamp_file.read()
 
 
 def _draw_band(picking, rows, is_last, page, page_count, translate):

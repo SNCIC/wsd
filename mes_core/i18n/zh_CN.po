@@ -7695,3 +7695,13 @@ msgstr "打开工艺路线"
 #: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_list
 msgid "No."
 msgstr "项次"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mrp_production__mes_confirmed_by_id
+msgid "Confirmed By"
+msgstr "确认人"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mrp_production__mes_confirmed_by_id
+msgid "User who confirmed the manufacturing order."
+msgstr "确认该制造订单的用户。"

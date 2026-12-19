@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Production task order sheet: the form hands the ESC/P stream to the
+         printer bridge and opens the screen preview of the same sheet; the
+         remark and the print count of the sheet live on the order. The list
+         hands a whole selection to the bridge in one print job. -->
+    <record id="view_mrp_production_form_prn" model="ir.ui.view">
+        <field name="name">mrp.production.form.prn</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="priority">92</field>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_print_task_order_prn"
+                        type="object" string="Print Task Order"
+                        class="btn-secondary"
+                        groups="mrp.group_mrp_user"
+                        invisible="not id"/>
+                <button name="action_task_order_prn_preview"
+                        type="object" string="Preview Task Order"
+                        class="btn-secondary"
+                        groups="mrp.group_mrp_user"
+                        invisible="not id"/>
+            </xpath>
+            <xpath expr="//page[@name='miscellaneous']//field[@name='origin']" position="after">
+                <field name="sn_prn_note"/>
+                <field name="sn_prn_print_count" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_print_task_order_prn" model="ir.actions.server">
+        <field name="name">Print Task Orders (ESC/P)</field>
+        <field name="model_id" ref="mrp.model_mrp_production"/>
+        <field name="binding_model_id" ref="mrp.model_mrp_production"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_print_task_order_prn()</field>
+    </record>
+</odoo>

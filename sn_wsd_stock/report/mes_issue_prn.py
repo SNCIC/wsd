@@ -2,8 +2,9 @@
 
 Two sheets leave the same picking, as on paper: the short one lists the
 materials and the quantity delivered, the detailed one adds the product the
-material is issued for, the quantity asked for and the code of the material it
-replaces. Both are one 135 mm band of the 241 mm continuous form.
+material is issued for and the quantity asked for. Both are one 135 mm band of
+the 241 mm continuous form and carry the physical issue seal as on the sales
+delivery sheets.
 
 The picking is the material issue document of a manufacturing order, the pick
 components picking of the current flow (see ``_sn_is_material_issue``): the
@@ -13,6 +14,8 @@ the manufacturing order the document names.
 """
 from odoo.addons.sn_wsd_prn.escp import (
     BAND_MM_135, CELL_PADDING_MM, INK, PRINTABLE_MM_135, Sheet, mm, stream)
+from odoo.addons.sn_wsd_prn.stamp import (
+    STAMP_HEIGHT_MM, STAMP_WIDTH_MM, stamp)
 
 ITEM_ROWS = 6
 DETAIL_ITEM_ROWS = 8
@@ -37,13 +40,21 @@ LOGO_TOP_MM = 2
 LOGO_WIDTH_MM = 42
 LOGO_HEIGHT_MM = 11
 
+# Seal of the physical issue, stamped on every band over the lower right of the
+# form as on the sales delivery sheets.
+STAMP_LEFT_MM = 157
+STAMP_TOP_MM = 82
+
 META_DATE_MM = 90
 META_NUMBER_MM = 150
-SIGNATURE_COLUMNS_MM = (5, 50, 100, 150)
-DETAIL_SIGNATURE_COLUMNS_MM = (5, 70, 140)
+# The names of the form stay left of the seal, which is stamped over the lower
+# right corner of every band; the workshop name printed as the receiver takes
+# the wider first columns.
+SIGNATURE_COLUMNS_MM = (5, 38, 96, 124)
+DETAIL_SIGNATURE_COLUMNS_MM = (5, 45, 88)
 
-DETAIL_META_DATE_MM = 85
-DETAIL_META_DEPARTMENT_MM = 145
+DETAIL_META_DATE_MM = 80
+DETAIL_META_DEPARTMENT_MM = 120
 DETAIL_META_NAME_MM = 70
 DETAIL_META_SPECIFICATION_MM = 140
 
@@ -61,11 +72,10 @@ DETAIL_COLUMNS = (
     (0.05, 'No.'),
     (0.16, 'Material Code'),
     (0.17, 'Material Name'),
-    (0.28, 'Specification'),
+    (0.36, 'Specification'),
     (0.06, 'Unit'),
     (0.10, 'Demand Qty'),
     (0.10, 'Issued Qty'),
-    (0.08, 'Old Code'),
 )
 
 
@@ -115,13 +125,20 @@ def _draw_band(picking, rows, is_last, page, page_count, translate):
             picking._sn_get_mes_material_prn_total(),
             font=sheet.body_font, fill=INK, anchor='rm')
 
+    # Physical issue seal of the company, stamped over the lower right corner of
+    # every band of the material issue sheet.
+    sheet.mark(STAMP_LEFT_MM, STAMP_TOP_MM, stamp(),
+               STAMP_WIDTH_MM, STAMP_HEIGHT_MM)
+
     sign_y = mm(SIGNATURE_MM)
+    department = picking._sn_get_mes_material_department()
     for left_mm, label, name in zip(
             SIGNATURE_COLUMNS_MM,
             ('Warehouse Keeper:', 'Received by:', 'Prepared by:',
              'Approved by:'),
-            ('', '', picking.create_uid.name or '',
-             picking.sn_prn_reviewer_id.name or '')):
+            ('', department,
+             picking._sn_get_mes_issue_prn_prepared_by(),
+             picking._sn_get_mes_issue_prn_approved_by())):
         sheet.draw.text((mm(left_mm), sign_y),
                         '%s%s' % (translate(label), name),
                         font=sheet.body_font, fill=INK, anchor='la')
@@ -168,7 +185,6 @@ def _draw_detail_band(picking, rows, page, page_count, translate):
         row['uom'],
         row['demand_quantity'],
         row['quantity'],
-        row['old_code'],
     ) for row in rows]
     values += sheet.blank_rows(len(DETAIL_COLUMNS),
                                DETAIL_ITEM_ROWS - len(values))
@@ -178,12 +194,19 @@ def _draw_detail_band(picking, rows, page, page_count, translate):
         DETAIL_TABLE_TOP_MM, HEAD_HEIGHT_MM, DETAIL_ITEM_HEIGHT_MM,
         columns, values)
 
+    # Physical issue seal of the company, stamped over the lower right corner of
+    # every band of the detailed material issue sheet.
+    sheet.mark(STAMP_LEFT_MM, STAMP_TOP_MM, stamp(),
+               STAMP_WIDTH_MM, STAMP_HEIGHT_MM)
+
     sign_y = mm(DETAIL_SIGNATURE_MM)
+    department = picking._sn_get_mes_material_department()
     for left_mm, label, name in zip(
             DETAIL_SIGNATURE_COLUMNS_MM,
             ('Approved by:', 'Prepared by:', 'Received by:'),
-            (picking.sn_prn_reviewer_id.name or '',
-             picking.create_uid.name or '', '')):
+            (picking._sn_get_mes_issue_prn_approved_by(),
+             picking._sn_get_mes_issue_prn_prepared_by(),
+             department)):
         sheet.draw.text((mm(left_mm), sign_y),
                         '%s%s' % (translate(label), name),
                         font=sheet.body_font, fill=INK, anchor='la')

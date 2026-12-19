@@ -8,7 +8,7 @@
 
 工序计划优先使用金蝶已有记录。没有计划时，从生产订单按 `SFC_MO2OPTPLN` 下推。先在金蝶审核、下达工序计划，将自动入库设为「否」，再从已确认的 MES 报工的 Kingdee 页推送。金蝶按 `SFC_OPRTPLAN2OPTRRPT` 生成工序汇报，Odoo 回填合格量、加工时间及人员计件明细。报工自动推送默认关闭，通过单据映射启用。
 
-试点覆盖两步制造的生产前领料及普通合格报工。同一用料分录的不同批号按不同调拨下推。超发、线边自有库存和返修、报废另行联测。下推响应超时或目标不唯一时，先核对同步日志及金蝶目标单据。只有记录到唯一转换结果才继续更新及审核。
+试点覆盖两步制造的生产前领料及普通合格报工。同一用料分录的不同批号按不同调拨下推。领料数量超过金蝶用料清单未领数量（如电子料整盘领料）时，下推按未领数量生成 `PRD_PickMtrl`，超出部分按同一批号生成 `STK_TransferDirect` 直接调拨单，调入车间对应的金蝶虚仓并写入调出/调入部门；调拨单号按 `STK_TransferDirect / ZJDB01_SYS` 编号规则另分配。车间虚仓与车间部门优先取车间配置（`Kingdee Workshop Stock` / `Kingdee Workshop Department`），调出部门取金蝶账套的 `Surplus Transfer Out Department`（为空时取默认部门）。线边自有库存和返修、报废另行联测。下推响应超时或目标不唯一时，先核对同步日志及金蝶目标单据。只有记录到唯一转换结果才继续更新及审核。
 
 通过金蝶官方的 Python 版 WebAPI SDK（`k3cloud_webapi_sdk`）对接金蝶云星空（K/3 Cloud）：
 
@@ -391,6 +391,36 @@ PY
 而是**生成一张调价草稿**（`采购 → 订单 → 采购调价表`），由人确认后生效——这是金蝶的规矩，
 也是 Odoo 与金蝶不会分叉的原因。手工维护的普通供应商价格（产品表单「供应商」页签、
 没有价目表的行）仍按原逻辑回写。
+
+### 9）采购费用应付单（费用应付单 → AP_Payable / YFD02_SYS）
+
+菜单在 **采购 → 订单 → Expense Payables**，是 Odoo 里的独立采购单据
+`sn.purchase.expense.payable`（明细 `sn.purchase.expense.payable.line`、付款计划
+`sn.purchase.expense.payable.plan`），不改动 `account.move` 供应商账单。确认后按映射行推送到金蝶
+`AP_Payable`（单据类型 `YFD02_SYS` 费用应付单，业务类型 `FY`）。
+
+首次使用前先在 `Kingdee → Synchronization → Kingdee to Odoo` 对 **Expense Items**
+点 `Preview` 再 `Synchronize`，把账套的 `BD_Expense` 费用项目读入 Odoo
+（账套实测 40 条）。建单时填供应商、业务日期/到期日、结算币别、付款条件、采购部门/采购员、
+立账类型、发票状态/号码、备注；勾选框对应金蝶 `FISTAX`（按含税单价录入）、`FISPRICEEXCLUDETAX`
+（价外税）、`FISTAXINCOST`（税额计入成本）、`FIsGeneratePlanByCostItem`（按费用项目生成计划）。
+明细行填写 **Expense Item**（费用项目编码）、费用承担部门（只能选已有金蝶编码 `kingdee_number` 的部门，
+没有编码的部门需先在 `Kingdee → Synchronization` 同步/维护部门编码）、可选物料/计价单位、数量、单价/含税单价、
+税率、折扣率与备注；`费用信息` 页签维护结算方式、本位币、汇率类型/汇率和到期日计算日期；
+`付款计划` 页签按到期日生成一行 100% 付款计划（勾选按费用项目生成计划时按费用项目+承担部门拆分）。
+
+- 单据状态为 `draft`（草稿，可编辑）→ `Confirm`（确认，锁定）→ 自动/手动推送到金蝶；
+  `Save → Submit → Audit` 后回读核对状态、明细行数、未税/含税金额、逐行单价与税率；
+  失败按现有退避重试并写同步日志/留言。
+- 勾选含税单价录入时，按含税单价 ÷ (1+税率) 反推金蝶 `FPrice` 并发送 `FTaxPrice`（不重复计税）；
+  未勾选时按 `单价 × (1+税率)` 反算含税单价。本位币金额按汇率换算，财务块使用供应商的结算方式
+  （`FSettleTypeID`）、公司本位币、`HLTX01_SYS` 固定汇率类型。
+- 确认后的单据取消会按映射行 `cancel_action` 结掉金蝶副本（`AP_Payable` 没有作废/关闭操作，映射为 `delete`：
+  先反审核再删除）；按金蝶内码 `FID` 校验副本，编号被复用也不会误删同号新单；取消后可 `Reset to Draft`
+  重新编辑；
+  已推送副本再次确认前会先处理 `BillUnClose` / `UnAudit`（工作流拒绝时按现有策略提示）。
+- 付款条件只作为 `FPayConditon` 发送；到期日与付款计划以单据上的到期日为准（与账套样本一致：
+  一行 100%、到期日=表头到期日）。采购员/采购部门为可选项，账套样本为空。
 
 ## 已知边界
 

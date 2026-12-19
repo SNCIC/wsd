@@ -58,6 +58,13 @@
                   sequence="8"
                   groups="base.group_system"/>
 
+        <menuitem id="menu_sn_wsd_kingdee_number_rule"
+                  name="Numbering Rules"
+                  parent="menu_sn_wsd_kingdee_root"
+                  action="action_kingdee_number_rule"
+                  sequence="9"
+                  groups="base.group_system"/>
+
         <menuitem id="menu_sn_wsd_kingdee_sync_log"
                   name="Sync Logs"
                   parent="menu_sn_wsd_kingdee_root"

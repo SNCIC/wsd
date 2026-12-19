@@ -77,6 +77,25 @@ class SnTollOrder(models.Model):
     product_name = fields.Char(
         string='Material Name', related='product_id.name', readonly=True,
     )
+    material_code_id = fields.Many2one(
+        'product.product',
+        string='Material Code',
+        compute='_compute_material_code_id',
+        readonly=False,
+        help='Select the material by its code: the product is set to the '
+             'picked material, the same way the product field does.',
+    )
+
+    @api.depends('product_id')
+    def _compute_material_code_id(self):
+        for order in self:
+            order.material_code_id = order.product_id
+
+    @api.onchange('material_code_id')
+    def _onchange_material_code_id(self):
+        for order in self:
+            order.product_id = order.material_code_id
+
     product_tmpl_id = fields.Many2one(
         'product.template', string='Product Template', store=True,
         related='product_id.product_tmpl_id', readonly=True,
@@ -803,6 +822,25 @@ class SnTollMaterialLine(models.Model):
     product_name = fields.Char(
         string='Material Name', related='product_id.name', readonly=True,
     )
+    material_code_id = fields.Many2one(
+        'product.product',
+        string='Material Code',
+        compute='_compute_material_code_id',
+        readonly=False,
+        help='Select the material by its code: the line product is set to '
+             'the picked material, the same way the product field does.',
+    )
+
+    @api.depends('product_id')
+    def _compute_material_code_id(self):
+        for line in self:
+            line.material_code_id = line.product_id
+
+    @api.onchange('material_code_id')
+    def _onchange_material_code_id(self):
+        for line in self:
+            line.product_id = line.material_code_id
+
     product_uom_id = fields.Many2one(
         'uom.uom', string='Unit', store=True, readonly=True,
         related='product_id.uom_id',

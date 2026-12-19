@@ -41,6 +41,7 @@ BILL_MODEL_SELECTION = [
     ("sn.delivery.notice", "Delivery Notice"),
     ("mrp.production", "Manufacturing Order"),
     ("mes.work.report", "Work Reports"),
+    ("sn.purchase.expense.payable", "Purchase Expense Payable"),
 ]
 
 # Business kinds, and what the default payload of each one needs. ``form_id``,
@@ -63,6 +64,7 @@ BILL_KINDS = [
     ("mes_over_pick", "Material Over-pick · PRD_PickMtrl"),
     ("mes_return", "Material Return · PRD_ReturnMtrl"),
     ("mes_fg_receipt", "Finished Goods Receipt · PRD_INSTOCK"),
+    ("expense_payable", "Expense Payable · AP_Payable"),
 ]
 
 BILL_KIND_DEFAULTS = {
@@ -146,6 +148,11 @@ BILL_KIND_DEFAULTS = {
         "model_name": "stock.picking", "picking_type_field": "",
         "form_id": "PRD_INSTOCK", "bill_type_number": "SCRKD02_SYS",
         "auto_audit": True,
+    },
+    "expense_payable": {
+        "model_name": "sn.purchase.expense.payable", "form_id": "AP_Payable",
+        "bill_type_number": "YFD02_SYS", "business_type": "FY",
+        "note_field": "FAP_Remark", "auto_audit": True,
     },
 }
 
@@ -361,6 +368,13 @@ class SnWsdKingdeeBillMap(models.Model):
         domain = [("kingdee_sync_state", "in", list(KINGDEE_PENDING_STATES))]
         if self.kind == "operation_report":
             domain += [("state", "=", "confirmed"), ("kingdee_report_queued", "=", True)]
+        elif self.kind == "expense_payable":
+            # Restrict the search to the confirmed, pushable purchase expense
+            # payable bills so the bounded search never mixes in unrelated records.
+            domain += [
+                ("state", "=", "confirmed"),
+                ("kingdee_skip_push", "=", False),
+            ]
         return domain
 
     def _pending_documents(self, limit=100):

@@ -31,6 +31,14 @@ class MrpProduction(models.Model):
         readonly=True,
     )
 
+    mes_confirmed_by_id = fields.Many2one(
+        'res.users',
+        string='Confirmed By',
+        copy=False,
+        readonly=True,
+        help='User who confirmed the manufacturing order.',
+    )
+
     mes_applicable_route_ids = fields.Many2many(
         'mes.route',
         compute='_compute_mes_applicable_route_ids',
@@ -499,8 +507,14 @@ class MrpProduction(models.Model):
         ``stock.rule.run`` drops its component procurements (mes_core
         override) and the Pick Components button re-runs them on demand.
         """
-        self.filtered(lambda mo: mo.state == 'draft').mes_pick_components_deferred = True
-        return super().action_confirm()
+        draft_orders = self.filtered(lambda mo: mo.state == 'draft')
+        draft_orders.mes_pick_components_deferred = True
+        result = super().action_confirm()
+        confirmed = draft_orders.filtered(
+            lambda mo: mo.state == 'confirmed' and not mo.mes_confirmed_by_id)
+        if confirmed:
+            confirmed.write({'mes_confirmed_by_id': self.env.user.id})
+        return result
 
     def action_cancel(self):
         """Cancel the order, then release its unused pre-assigned SN resources."""

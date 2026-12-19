@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Numbering rules of the documents pushed to Kingdee. The account numbers
+        its documents with a prefix, the year and month of the document and a
+        serial; the values below are the rules measured on the account
+        (2026-12-19) for both companies.
+
+        noupdate: a rule changed by an administrator to follow a change in the
+        account must survive an upgrade.
+    -->
+    <data noupdate="1">
+        <record id="number_rule_purchase_order" model="sn.wsd.kingdee.number.rule">
+            <field name="name">Purchase Order Numbering</field>
+            <field name="form_id">PUR_PurchaseOrder</field>
+            <field name="bill_type_number">CGDD01_SYS</field>
+            <field name="prefix">CGDD</field>
+            <field name="date_format">%y%m</field>
+            <field name="date_source">document</field>
+            <field name="serial_padding">4</field>
+            <field name="serial_reset">month</field>
+            <field name="kingdee_number_field">FBillNo</field>
+        </record>
+
+        <record id="number_rule_sale_order" model="sn.wsd.kingdee.number.rule">
+            <field name="name">Sales Order Numbering</field>
+            <field name="form_id">SAL_SaleOrder</field>
+            <field name="bill_type_number">XSDD01_SYS</field>
+            <field name="prefix">XSDD</field>
+            <field name="date_format">%y%m</field>
+            <field name="date_source">document</field>
+            <field name="serial_padding">4</field>
+            <field name="serial_reset">month</field>
+            <field name="kingdee_number_field">FBillNo</field>
+        </record>
+
+        <record id="number_rule_purchase_receipt" model="sn.wsd.kingdee.number.rule">
+            <field name="name">Purchase Receipt Numbering</field>
+            <field name="form_id">STK_InStock</field>
+            <field name="bill_type_number">RKD01_SYS</field>
+            <field name="prefix">CGRK</field>
+            <field name="date_format">%y%m</field>
+            <field name="date_source">document</field>
+            <field name="serial_padding">4</field>
+            <field name="serial_reset">month</field>
+            <field name="kingdee_number_field">FBillNo</field>
+        </record>
+
+        <record id="number_rule_purchase_return" model="sn.wsd.kingdee.number.rule">
+            <field name="name">Purchase Return Numbering</field>
+            <field name="form_id">PUR_MRB</field>
+            <field name="bill_type_number">TLD01_SYS</field>
+            <field name="prefix">CGTL</field>
+            <field name="date_format">%y%m</field>
+            <field name="date_source">document</field>
+            <field name="serial_padding">4</field>
+            <field name="serial_reset">month</field>
+            <field name="kingdee_number_field">FBillNo</field>
+        </record>
+
+        <record id="number_rule_sale_delivery" model="sn.wsd.kingdee.number.rule">
+            <field name="name">Sales Delivery Numbering</field>
+            <field name="form_id">SAL_OUTSTOCK</field>
+            <field name="bill_type_number">XSCKD01_SYS</field>
+            <field name="prefix">XSCKD</field>
+            <field name="date_format">%y%m</field>
+            <field name="date_source">document</field>
+            <field name="serial_padding">4</field>
+            <field name="serial_reset">month</field>
+            <field name="kingdee_number_field">FBillNo</field>
+        </record>
+
+        <record id="number_rule_sale_return" model="sn.wsd.kingdee.number.rule">
+            <field name="name">Sales Return Numbering</field>
+            <field name="form_id">SAL_RETURNSTOCK</field>
+            <field name="bill_type_number">XSTHD01_SYS</field>
+            <field name="prefix">XSTHD</field>
+            <field name="date_format">%y%m</field>
+            <field name="date_source">document</field>
+            <field name="serial_padding">4</field>
+            <field name="serial_reset">month</field>
+            <field name="kingdee_number_field">FBillNo</field>
+        </record>
+
+        <record id="number_rule_other_in" model="sn.wsd.kingdee.number.rule">
+            <field name="name">Other Receipt Numbering</field>
+            <field name="form_id">STK_MISCELLANEOUS</field>
+            <field name="bill_type_number">QTRKD01_SYS</field>
+            <field name="prefix">QTRK</field>
+            <field name="date_format">%y%m</field>
+            <field name="date_source">document</field>
+            <field name="serial_padding">4</field>
+            <field name="serial_reset">month</field>
+            <field name="kingdee_number_field">FBillNo</field>
+        </record>
+
+        <record id="number_rule_other_out" model="sn.wsd.kingdee.number.rule">
+            <field name="name">Other Delivery Numbering</field>
+            <field name="form_id">STK_MisDelivery</field>
+            <field name="bill_type_number">QTCKD01_SYS</field>
+            <field name="prefix">QTCK</field>
+            <field name="date_format">%y%m</field>
+            <field name="date_source">document</field>
+            <field name="serial_padding">4</field>
+            <field name="serial_reset">month</field>
+            <field name="kingdee_number_field">FBillNo</field>
+        </record>
+
+        <record id="number_rule_internal_transfer" model="sn.wsd.kingdee.number.rule">
+            <field name="name">Direct Transfer Numbering</field>
+            <field name="form_id">STK_TransferDirect</field>
+            <field name="bill_type_number">ZJDB01_SYS</field>
+            <field name="prefix">ZJDB</field>
+            <field name="date_format">%y%m</field>
+            <field name="date_source">document</field>
+            <field name="serial_padding">4</field>
+            <field name="serial_reset">month</field>
+            <field name="kingdee_number_field">FBillNo</field>
+        </record>
+
+        <record id="number_rule_production_order" model="sn.wsd.kingdee.number.rule">
+            <field name="name">Production Order Numbering</field>
+            <field name="form_id">PRD_MO</field>
+            <field name="bill_type_number">SCDD03_SYS</field>
+            <field name="prefix">MO</field>
+            <field name="date_format">%y%m</field>
+            <field name="date_source">document</field>
+            <field name="serial_padding">4</field>
+            <field name="serial_reset">month</field>
+            <field name="kingdee_number_field">FBillNo</field>
+        </record>
+
+        <!-- Material issue and over-pick share PRD_PickMtrl / SCLLD01_SYS: one
+             rule means one series and no duplicate numbers between the two. -->
+        <record id="number_rule_material_issue" model="sn.wsd.kingdee.number.rule">
+            <field name="name">Material Issue Numbering</field>
+            <field name="form_id">PRD_PickMtrl</field>
+            <field name="bill_type_number">SCLLD01_SYS</field>
+            <field name="prefix">SOUT</field>
+            <field name="date_format">%y%m</field>
+            <field name="date_source">document</field>
+            <field name="serial_padding">4</field>
+            <field name="serial_reset">month</field>
+            <field name="kingdee_number_field">FBillNo</field>
+        </record>
+
+        <record id="number_rule_material_return" model="sn.wsd.kingdee.number.rule">
+            <field name="name">Material Return Numbering</field>
+            <field name="form_id">PRD_ReturnMtrl</field>
+            <field name="bill_type_number">SCTL01_SYS</field>
+            <field name="prefix">SCTL</field>
+            <field name="date_format">%y%m</field>
+            <field name="date_source">document</field>
+            <field name="serial_padding">4</field>
+            <field name="serial_reset">month</field>
+            <field name="kingdee_number_field">FBillNo</field>
+        </record>
+
+        <record id="number_rule_finished_receipt" model="sn.wsd.kingdee.number.rule">
+            <field name="name">Finished Goods Receipt Numbering</field>
+            <field name="form_id">PRD_INSTOCK</field>
+            <field name="bill_type_number">SCRKD02_SYS</field>
+            <field name="prefix">SCRK</field>
+            <field name="date_format">%y%m</field>
+            <field name="date_source">document</field>
+            <field name="serial_padding">4</field>
+            <field name="serial_reset">month</field>
+            <field name="kingdee_number_field">FBillNo</field>
+        </record>
+
+        <record id="number_rule_operation_report" model="sn.wsd.kingdee.number.rule">
+            <field name="name">Operation Report Numbering</field>
+            <field name="form_id">SFC_OperationReport</field>
+            <field name="bill_type_number">GXHB01_SYS</field>
+            <field name="prefix">GXHB</field>
+            <field name="date_format">%y%m</field>
+            <field name="date_source">create</field>
+            <field name="serial_padding">5</field>
+            <field name="serial_reset">none</field>
+            <field name="kingdee_number_field">FBillNo</field>
+        </record>
+
+        <record id="number_rule_expense_payable" model="sn.wsd.kingdee.number.rule">
+            <field name="name">Expense Payable Numbering</field>
+            <field name="form_id">AP_Payable</field>
+            <field name="bill_type_number">YFD02_SYS</field>
+            <field name="prefix">AP</field>
+            <field name="date_format">%y%m</field>
+            <field name="date_source">document</field>
+            <field name="serial_padding">5</field>
+            <field name="serial_reset">none</field>
+            <field name="kingdee_number_field">FBillNo</field>
+        </record>
+
+        <record id="number_rule_price_list" model="sn.wsd.kingdee.number.rule">
+            <field name="name">Purchase Price List Numbering</field>
+            <field name="form_id">PUR_PriceCategory</field>
+            <field name="bill_type_number"></field>
+            <field name="prefix">CGJM</field>
+            <field name="date_format"></field>
+            <field name="date_source">document</field>
+            <field name="serial_padding">6</field>
+            <field name="serial_reset">none</field>
+            <field name="kingdee_number_field">FNumber</field>
+        </record>
+
+        <record id="number_rule_price_adjust" model="sn.wsd.kingdee.number.rule">
+            <field name="name">Purchase Price Adjustment Numbering</field>
+            <field name="form_id">PUR_PAT</field>
+            <field name="bill_type_number"></field>
+            <field name="prefix">CGTJ</field>
+            <field name="date_format"></field>
+            <field name="date_source">document</field>
+            <field name="serial_padding">4</field>
+            <field name="serial_reset">none</field>
+            <field name="kingdee_number_field">FBillNo</field>
+        </record>
+    </data>
+</odoo>

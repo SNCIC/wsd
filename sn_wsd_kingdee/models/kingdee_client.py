@@ -104,6 +104,7 @@ BANK_FORM_ID = "BD_BANK"
 REC_CONDITION_FORM_ID = "BD_RecCondition"
 SETTLE_TYPE_FORM_ID = "BD_SETTLETYPE"
 PAY_CONDITION_FORM_ID = "BD_PaymentCondition"
+EXPENSE_FORM_ID = "BD_Expense"
 COMMON_CONTACT_FORM_ID = "BD_CommonContact"
 
 # Purchase prices. A price list (采购价目表) is the vendor price master file of the
@@ -453,9 +454,20 @@ class SnWsdKingdeeClient(models.AbstractModel):
     AUTH_MSG_CODE = "1"
 
     @classmethod
-    def msg_code_hint(cls, msg_code):
-        """Return an actionable hint for a Kingdee ``MsgCode`` (empty when unknown)."""
+    def msg_code_hint(cls, msg_code, message=""):
+        """Return an actionable hint for a Kingdee ``MsgCode`` (empty when unknown).
+
+        The same code covers different situations: code 4 is returned both for an
+        unknown form id and for a referenced base data number the account cannot
+        resolve ("请选择价目表"), and code 8 is returned both for an empty required
+        parameter and for a number that does not exist on a ``View``. The message
+        tells the two apart, so the hint follows the answer instead of blaming the
+        form id or an empty parameter.
+        """
         code = str(msg_code or "").strip()
+        text = str(message or "")
+        missing_number = any(token in text for token in (
+            "传递的编码值不存在", "编码值不存在"))
         if code == cls.AUTH_MSG_CODE:
             # The message of this failure claims the session was lost, which is
             # misleading: with a valid session the server does not check the
@@ -464,8 +476,14 @@ class SnWsdKingdeeClient(models.AbstractModel):
             return _("the credentials were refused, check App ID, App Secret and User Name "
                      "(retrying will not help)")
         if code == "4":
-            return _("this form id does not exist in the account")
+            if missing_number or "请选择价目表" in text or "数据不存在" in text:
+                return _("Kingdee could not find the referenced number or record: "
+                         "synchronize it before pushing this document")
+            return _("the form or the referenced data does not exist in the account")
         if code == "8":
+            if missing_number:
+                return _("the number does not exist in Kingdee yet: push the record "
+                         "before refreshing it")
             return _("a required parameter is empty")
         if code == "9":
             # Observed in two situations: an unknown field name, and a number that
@@ -488,7 +506,7 @@ class SnWsdKingdeeClient(models.AbstractModel):
     def _error_message(cls, status):
         """Error text of a failed call, enriched with the ``MsgCode`` hint."""
         message = cls._status_error(status)
-        hint = cls.msg_code_hint(status.get("MsgCode"))
+        hint = cls.msg_code_hint(status.get("MsgCode"), message)
         return "%s (%s)" % (message, hint) if hint else message
 
     @classmethod
@@ -1102,25 +1120,35 @@ class SnWsdKingdeeClient(models.AbstractModel):
             return ""
         return str(rows[0].get("FDocumentStatus") or "").strip()
 
-    def bill_state(self, form_id, number):
+    def bill_state(self, form_id, number, record_id=None):
         """Lifecycle of one document, as the account holds it.
 
         Returns ``{"id", "number", "status", "cancelled", "closed"}``, or an empty dict
-        when the account does not hold the number at all. ``status`` is
+        when the account does not hold the document at all. ``status`` is
         ``FDocumentStatus`` (``A`` created, ``B`` submitted, ``C`` audited, ``D`` to
         re-audit, ``Z`` draft); ``cancelled`` is ``FCancelStatus`` (``B`` voided) and
         ``closed`` is ``FCloseStatus`` (``B`` closed). The two flags are independent
         of the status: a voided or a closed document keeps the status it had.
 
-        Read by number through ``FBillNo``: a document has no ``FNumber``.
+        Read by internal id (``FID``) when the document carries one: a document
+        number may be reused after its document is deleted (AP_Payable reuses
+        ``AP...`` numbers), and looking up a reused number would return a different
+        document. Without an id, read by number through ``FBillNo``.
         """
         text = (number or "").strip()
-        if not text:
+        record_id = str(record_id or "").strip()
+        if not text and not record_id.isdigit():
             return {}
         keys = "FID,FBillNo,FDocumentStatus,FCancelStatus"
-        if form_id not in ("STK_MISCELLANEOUS", "STK_MisDelivery"):
+        # AP payable / other payable have no close state; the account refuses
+        # the whole query when an unknown field is asked.
+        if form_id not in ("STK_MISCELLANEOUS", "STK_MisDelivery",
+                           "AP_Payable", "AP_OtherPayable"):
             keys += ",FCloseStatus"
-        filter_string = "FBillNo = '%s'" % text.replace("'", "''")
+        if record_id.isdigit():
+            filter_string = "FID = %s" % record_id
+        else:
+            filter_string = "FBillNo = '%s'" % text.replace("'", "''")
         payload = self.bill_query(form_id, keys, filter_string=filter_string, limit=1)
         rows = self.query_rows(payload, keys)
         if not rows:

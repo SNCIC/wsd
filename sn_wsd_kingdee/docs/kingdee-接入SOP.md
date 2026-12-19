@@ -177,6 +177,18 @@ PY
 | `stock.picking`（`picking_type_over_pick_id`） | `mes_over_pick` | `PRD_PickMtrl` | `SCLLD01_SYS` | `FActualQty` |
 | `stock.picking`（`picking_type_return_id`） | `mes_return` | `PRD_ReturnMtrl` | `SCTLD01_SYS` | `FQty` |
 | `stock.picking`（`picking_type_receipt_id`） | `mes_fg_receipt` | `PRD_INSTOCK` | `SCRKD02_SYS` | `FRealQty` |
+| `sn.purchase.expense.payable`（采购 → 订单 → Expense Payables） | `expense_payable` | `AP_Payable` | `YFD02_SYS` | 无单一数量字段：按明细行金额/单价/税率核对 |
+
+**费用应付单（`expense_payable`）**：独立采购单据适配器在 `models/expense_payable.py`（表头
+`sn.purchase.expense.payable`、明细 `.line`、付款计划 `.plan`），菜单在采购 → 订单 →
+Expense Payables。明细嵌套实体为 `FEntityDetail`（View 回读为 `AP_PAYABLEENTRY`，键名如
+`FPrice` / `TaxPrice` / `EntryTaxRate` / `Comment`），财务块 `FsubHeadFinc`，付款计划
+`FEntityPlan`。费用项目来自 `BD_Expense`（`sn.expense.item`，控制台入站同步），费用承担部门取行上
+`cost_department_id`；采购员/采购部门可选项，账套样本为空。含税单价录入时按含税价/(1+税率)
+反推 `FPrice`；付款计划默认一行 100% 至表头到期日，勾选按费用项目生成计划时按费用项目+承担部门拆分。
+已审核副本更新前同样先 `BillUnClose`/`UnAudit`；金蝶「票到N个月」按月末到期，本单据以录入的
+到期日为准。`AP_Payable` 没有 `FCloseStatus` 字段，也没有作废/关闭操作，映射行 `cancel_action=delete`：
+取消先按 `FID` 校验副本（避免编号复用误删新单），再 `UnAudit → Delete`。旧版 `account.move` 供应商账单费用应付字段/菜单已移除，升级迁移把映射行改到新模型。
 
 **数量字段不可猜**：`FRealQty`（实收/实发）、`FQty`、`FRMREALQTY`（实退）、`FActualQty`（实发）分属
 不同对象，传错字段金蝶照样返回成功但**不记账**。统一在 `kingdee_bill_mixin.QTY_FIELDS` 里维护。
@@ -230,7 +242,7 @@ Audit 的会话用户写入，BOS 插件就绪后用它回填。
 | 层 | 行为 |
 | :--- | :--- |
 | `purchase.order.button_cancel` | 取消后立即调 `_kingdee_auto_cancel()`；映射行 `auto_cancel` 关闭、公司没有账套、或单据从未推送过时直接跳过 |
-| `_kingdee_void_document()` | 先 `BillQuery` 读 `FBillNo/FDocumentStatus/FCancelStatus/FCloseStatus`，再按 `cancel_action` 执行：`cancel` 作废（拒绝对已审核单据直接作废时自动 `UnAudit → Cancel`）、`delete` 删除（先 `UnAudit`）、`close` 整单关闭 |
+| `_kingdee_void_document()` | 优先按金蝶内码 `FID`、否则按 `FBillNo` 读 `FDocumentStatus/FCancelStatus`（仅无关闭状态的 `STK_MISCELLANEOUS`/`STK_MisDelivery`/`AP_Payable`/`AP_OtherPayable` 不查 `FCloseStatus`），再按 `cancel_action` 执行：`cancel` 作废（拒绝对已审核单据直接作废时自动 `UnAudit → Cancel`）、`delete` 删除（先 `UnAudit`）、`close` 整单关闭 |
 | `kingdee_sync_state` | 结算后写 `cancelled`，并留言说明是作废、删除还是关闭；此后**不再参与推送和定时重试** |
 
 取消里的失败**不吞**：金蝶拒绝（已有下游收料/入库/应付、已关闭、已生成凭证）时抛出 `UserError`，
@@ -394,6 +406,8 @@ Odoo 的取消随事务回滚 —— 宁可取消不了，也不要一边取消�
 
 **取消与重开**：`action_cancel` 同时结掉金蝶副本（按映射行 `cancel_action` 作废/删除/关闭，工作流拦截时降级整单关闭），`action_draft` 反作废/反关闭/反审核后重开；已取消单不参与任何推送。
 
+**更新已审核订单**：Save 前先反审核（已关闭先反关闭），并且分录携带 `FEntryID` 更新原分录，避免金蝶生成“变更”版本后重建分录内码；金蝶因已有下游单据拒绝反审核时，推送直接报错，不强行变更。发货通知单下推前会重新读取销售订单当前分录内码，确保 `FSOEntryId` 与“上查”关联有效。
+
 **价格来源检查与最低限价控制（2026-12-11 实测 S00206、2026-12-16 实测 S00243）**：本账套对销售订单启用了“价格来源检查”和“最低限价控制”，当行单价与客户价目表不一致或低于最低限价时，`Save` 返回交互提示“存在记录不符合价格来源检查控制条件，是否继续操作？”/“存在记录不符合限价控制条件，是否继续操作？”，接口无法弹窗确认，单据因此推送失败。映射行 `save_options` 固定为：
 
 ```json
@@ -410,7 +424,7 @@ Odoo 的取消随事务回滚 —— 宁可取消不了，也不要一边取消�
 
 | 单据 | Odoo 锚点 | formId | 触发 | 关键字段 |
 | :--- | :--- | :--- | :--- | :--- |
-| 发货通知单 | `sn.delivery.notice` | `SAL_DELIVERYNOTICE` | 销售“发送给仓库”（`action_confirm`），受账套 `Push Delivery Notices` 控制；用金蝶**下推**生成 | 用通知单涉及的销售订单内码（`sale.order.kingdee_id`，回读时保存）与分录内码（`sale.order.line.kingdee_entry_id`）调用转换规则 `SaleOrder-DeliveryNotice`；单号由金蝶生成（`FHTZD...`）并写回 `kingdee_number`；多张订单合并成一张通知单 |
+| 发货通知单 | `sn.delivery.notice` | `SAL_DELIVERYNOTICE` | 销售“发送给仓库”（`action_confirm`），受账套 `Push Delivery Notices` 控制；用金蝶**下推**生成 | 用通知单涉及的销售订单内码（`sale.order.kingdee_id`，回读时保存）与分录内码（`sale.order.line.kingdee_entry_id`）调用转换规则 `SaleOrder-DeliveryNotice`；单号由金蝶生成（`FHTZD...`）并写回 `kingdee_number` 和 Odoo 单号 `name`；多张订单合并成一张通知单 |
 | 销售出库单 | `stock.picking`（出库） | `SAL_OUTSTOCK` | 仓库校验通知单、出库单 done 时 | 行 `FRealQty` 实发、`FLot` 批号、`FStockStatusID` 库存状态、`FOwnerTypeID/FOwnerID` 货主；`FSoorDerno`=订单号，`FSrcBillNo`=该出库行所属通知单的金蝶号、`FSrcType=SAL_DELIVERYNOTICE` |
 
 - **必须下推，不能独立 Save**：金蝶的订单“已通知数量/发货通知单”读的是转换生成的关联表（`T_SAL_DELIVERYNOTICEENTRY_LK`）。独立 `Save` 的通知单即使带 `FSOEntryId` 也不建关联，订单看不到通知单（2026-12-12 实测 DN/00015：`SOEntryId` 已写、`DeliQty` 仍为 0；改为下推后 `DeliQty` 立即变为 1/150/6）。
@@ -421,5 +435,42 @@ Odoo 的取消随事务回滚 —— 宁可取消不了，也不要一边取消�
 - 通知单被取消时同步结掉金蝶副本（作废/删除/关闭）；通知单已有金蝶单号时重试只走提交/审核，不重复下推。
 
 **启用方式（2026-12-11）**：账套打开 `Push Delivery Notices`，并在 `Kingdee → Documents` 激活 `Sales Delivery Notice` 映射行。销售出库单的 `Sales Delivery` 映射行保持归档——两个系统的批号与库存尚未对齐（Odoo 批号 `20261130`，金蝶该物料库存挂在批号“1”），按 Odoo 批号推出库单会因该批次无库存被拒。待批号/库存对齐后，再激活该行并补库位 `kingdee_number`，出库单才会自动推送。
+
+## 6.6 单据编号规则（金蝶编码规则）
+
+所有会推送到金蝶的单据，Odoo 新建时的单号按金蝶编码规则生成，Odoo 的 `name`（价目表为 `kingdee_number`）与推送的 `FBillNo`/`FNumber` 保持同一字符串。规则与计数器位于 `Kingdee → Numbering Rules`：
+
+* `sn.wsd.kingdee.number.rule`：按金蝶对象 `form_id` + 单据类型 `bill_type_number` + 公司（可留空为全局）配置前缀、日期格式/日期来源、流水号位数、重置周期（按月/不重置）和承载编号的金蝶字段（`FBillNo`/`FNumber`）。
+* `sn.wsd.kingdee.number.counter`：按规则、公司、周期保存已分配的最大流水号及是否已与金蝶对齐。
+* 计数器首次使用（以及每隔 24 小时）会读取金蝶该系列已有最大号并对齐，避免与金蝶中直接创建的单据撞号；金蝶不可达时先使用本地计数器并标记为未对齐，下次自动重试。规则表单的 **Sync Counters from Kingdee** 可手工重新对齐。
+
+已内置规则（实测 2026-12-19，两个账套一致、各自独立计数）：
+
+| 金蝶对象 / 单据类型 | 前缀与格式 |
+| :--- | :--- |
+| `PUR_PurchaseOrder` / `CGDD01_SYS` | `CGDD` + `YYMM` + 4 位，按月 |
+| `SAL_SaleOrder` / `XSDD01_SYS` | `XSDD` + `YYMM` + 4 位，按月 |
+| `STK_InStock` / `RKD01_SYS` | `CGRK` + `YYMM` + 4 位，按月 |
+| `PUR_MRB` / `TLD01_SYS` | `CGTL` + `YYMM` + 4 位，按月 |
+| `SAL_OUTSTOCK` / `XSCKD01_SYS` | `XSCKD` + `YYMM` + 4 位，按月 |
+| `SAL_RETURNSTOCK` / `XSTHD01_SYS` | `XSTHD` + `YYMM` + 4 位，按月 |
+| `STK_MISCELLANEOUS` / `QTRKD01_SYS` | `QTRK` + `YYMM` + 4 位，按月 |
+| `STK_MisDelivery` / `QTCKD01_SYS` | `QTCK` + `YYMM` + 4 位，按月 |
+| `STK_TransferDirect` / `ZJDB01_SYS` | `ZJDB` + `YYMM` + 4 位，按月 |
+| `PRD_MO` / `SCDD03_SYS` | `MO` + `YYMM` + 4 位，按月 |
+| `PRD_PickMtrl` / `SCLLD01_SYS` | `SOUT` + `YYMM` + 4 位，按月；领料与超领共用同一规则与计数器 |
+| `PRD_ReturnMtrl` / `SCTL01_SYS` | `SCTL` + `YYMM` + 4 位，按月 |
+| `PRD_INSTOCK` / `SCRKD02_SYS` | `SCRK` + `YYMM` + 4 位，按月 |
+| `SFC_OperationReport` / `GXHB01_SYS` | `GXHB` + 创建日期 `YYMM` + 5 位，不重置 |
+| `AP_Payable` / `YFD02_SYS` | `AP` + 单据日期 `YYMM` + 5 位，不重置 |
+| `PUR_PriceCategory`（`FNumber`） | `CGJM` + 6 位，不重置 |
+| `PUR_PAT` | `CGTJ` + 4 位，不重置 |
+
+补充约定：
+
+* 发货通知单仍由金蝶下推转换生成 `FHTZD...`；转换成功后同步写回 Odoo 的 `kingdee_number` 和 `name`。
+* 只对已绑定启用金蝶账套的公司生效；未配置金蝶账套的公司保留原 Odoo 序列。
+* 历史已同步到金蝶的单据不回改单号；尚未推送（或推送失败）的旧单在首次成功 Save 前会自动按新规则重新编号；旧 MES 领料/成品入库/超领/退料的 `sn.code.rule` 规则在升级 `19.0.10.44` 时归档，不再参与取号。
+* 修改规则前缀、位数或重置周期后，建议在规则表单点一次 **Sync Counters from Kingdee** 对齐现有金蝶最大号。
 
 

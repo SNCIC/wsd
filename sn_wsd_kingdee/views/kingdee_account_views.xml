@@ -102,6 +102,7 @@
                                 <group string="Defaults">
                                     <field name="default_currency_number"/>
                                     <field name="default_department_number"/>
+                                    <field name="surplus_transfer_out_department_number"/>
                                 </group>
                                 <group string="People">
                                     <field name="default_employee_number"/>

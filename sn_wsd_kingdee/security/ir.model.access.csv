@@ -3,6 +3,8 @@ access_sn_wsd_kingdee_sync_log_system,sn.wsd.kingdee.sync.log.system,model_sn_ws
 access_sn_wsd_kingdee_sync_target,sn.wsd.kingdee.sync.target,model_sn_wsd_kingdee_sync_target,base.group_system,1,1,1,1
 access_sn_wsd_kingdee_account_system,sn.wsd.kingdee.account.system,model_sn_wsd_kingdee_account,base.group_system,1,1,1,1
 access_sn_wsd_kingdee_bill_map_system,sn.wsd.kingdee.bill.map.system,model_sn_wsd_kingdee_bill_map,base.group_system,1,1,1,1
+access_sn_wsd_kingdee_number_rule_system,sn.wsd.kingdee.number.rule.system,model_sn_wsd_kingdee_number_rule,base.group_system,1,1,1,1
+access_sn_wsd_kingdee_number_counter_system,sn.wsd.kingdee.number.counter.system,model_sn_wsd_kingdee_number_counter,base.group_system,1,1,1,1
 access_sn_wsd_kingdee_push_daily_system,sn.wsd.kingdee.push.daily.system,model_sn_wsd_kingdee_push_daily,base.group_system,1,1,1,1
 access_sn_wsd_kingdee_push_daily_line_system,sn.wsd.kingdee.push.daily.line.system,model_sn_wsd_kingdee_push_daily_line,base.group_system,1,1,1,1
 access_sn_wsd_kingdee_inventory_compare_system,sn.wsd.kingdee.inventory.compare.system,model_sn_wsd_kingdee_inventory_compare,base.group_system,1,1,1,1
@@ -15,6 +17,8 @@ access_sn_wsd_kingdee_settle_type_user,sn.wsd.kingdee.settle.type.user,model_sn_
 access_sn_wsd_kingdee_settle_type_system,sn.wsd.kingdee.settle.type.system,model_sn_wsd_kingdee_settle_type,base.group_system,1,1,1,1
 access_sn_wsd_kingdee_pay_condition_user,sn.wsd.kingdee.pay.condition.user,model_sn_wsd_kingdee_pay_condition,base.group_user,1,0,0,0
 access_sn_wsd_kingdee_pay_condition_system,sn.wsd.kingdee.pay.condition.system,model_sn_wsd_kingdee_pay_condition,base.group_system,1,1,1,1
+access_sn_expense_item_user,sn.expense.item.user,model_sn_expense_item,base.group_user,1,0,0,0
+access_sn_expense_item_system,sn.expense.item.system,model_sn_expense_item,base.group_system,1,1,1,1
 access_sn_purchase_price_list_manager,sn.purchase.price.list.manager,model_sn_purchase_price_list,purchase.group_purchase_manager,1,1,1,1
 access_sn_purchase_price_list_user,sn.purchase.price.list.user,model_sn_purchase_price_list,purchase.group_purchase_user,1,1,1,1
 access_sn_purchase_price_adjust_manager,sn.purchase.price.adjust.manager,model_sn_purchase_price_adjust,purchase.group_purchase_manager,1,1,1,1
@@ -22,3 +26,9 @@ access_sn_purchase_price_adjust_user,sn.purchase.price.adjust.user,model_sn_purc
 access_sn_purchase_price_adjust_line_manager,sn.purchase.price.adjust.line.manager,model_sn_purchase_price_adjust_line,purchase.group_purchase_manager,1,1,1,1
 access_sn_purchase_price_adjust_line_user,sn.purchase.price.adjust.line.user,model_sn_purchase_price_adjust_line,purchase.group_purchase_user,1,1,1,1
 access_product_supplierinfo_purchase_user,product.supplierinfo purchase_user,product.model_product_supplierinfo,purchase.group_purchase_user,1,1,1,1
+access_sn_purchase_expense_payable_manager,sn.purchase.expense.payable.manager,model_sn_purchase_expense_payable,purchase.group_purchase_manager,1,1,1,1
+access_sn_purchase_expense_payable_user,sn.purchase.expense.payable.user,model_sn_purchase_expense_payable,purchase.group_purchase_user,1,1,1,1
+access_sn_purchase_expense_payable_line_manager,sn.purchase.expense.payable.line.manager,model_sn_purchase_expense_payable_line,purchase.group_purchase_manager,1,1,1,1
+access_sn_purchase_expense_payable_line_user,sn.purchase.expense.payable.line.user,model_sn_purchase_expense_payable_line,purchase.group_purchase_user,1,1,1,1
+access_sn_purchase_expense_payable_plan_manager,sn.purchase.expense.payable.plan.manager,model_sn_purchase_expense_payable_plan,purchase.group_purchase_manager,1,1,1,1
+access_sn_purchase_expense_payable_plan_user,sn.purchase.expense.payable.plan.user,model_sn_purchase_expense_payable_plan,purchase.group_purchase_user,1,1,1,1

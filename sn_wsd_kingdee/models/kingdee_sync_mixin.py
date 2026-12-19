@@ -54,6 +54,10 @@ KINGDEE_FORBIDDEN_STATUS = "B"
 # Odoo and has to be sent again.
 KINGDEE_PENDING_STATES = ("not_synced", "error", "modified")
 
+# States of a record that exists in Kingdee and may be referenced by another
+# document pushed there (a price adjustment referencing a price list, for one).
+KINGDEE_SYNCED_STATES = ("saved", "submitted", "audited")
+
 # Synchronization states, shared by every synchronized model: ``kingdee_sync_state``
 # and the state field a model declares per Kingdee object when it carries several.
 # ``modified`` is a pushed document whose Odoo values changed after the push: the
@@ -1228,6 +1232,7 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
                 "Configure the default Kingdee organization in Settings (Kingdee) "
                 "before synchronizing records."
             ))
+        self._kingdee_ensure_numbering()
         number = self._kingdee_number()
         if not number:
             raise UserError(_(
@@ -1236,6 +1241,10 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             ) % self.display_name)
         self._kingdee_check_ready()
         return number, self._kingdee_payload(client)
+
+    def _kingdee_ensure_numbering(self):
+        """Hook aligning the record number with a Kingdee numbering rule."""
+        return False
 
     def action_kingdee_save(self):
         """Create or update the record in Kingdee."""
@@ -1311,6 +1320,17 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             _("Enable in Kingdee"),
             lambda record: record._kingdee_apply_visibility("Enable"))
 
+    def _kingdee_pull_check_exists(self, client, number):
+        """Hook called before ``View`` by ``action_kingdee_pull()``.
+
+        A record created here carries a number from the first moment on (its own
+        sequence), so a draft that was never saved in Kingdee still has a number
+        and the ``View`` would fail with a cryptic "the code value does not
+        exist". A model that can be refreshed only once it exists in the account
+        overrides this to check the account first and raise an actionable message.
+        """
+        return True
+
     def action_kingdee_pull(self):
         """Refresh the values stored on the record from Kingdee."""
         def worker(record):
@@ -1318,6 +1338,7 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             number = record._kingdee_number()
             if not number:
                 raise UserError(_("The record has no Kingdee number to identify it in Kingdee."))
+            record._kingdee_pull_check_exists(client, number)
             payload = client.view(record._kingdee_active_form(), number=number, res_record=record)
             result = client.get_result(payload)
             inner = result.get("Result") if isinstance(result.get("Result"), dict) else {}

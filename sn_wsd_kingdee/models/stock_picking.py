@@ -23,8 +23,13 @@ return, ``FActualQty`` material issue) and is centralised in
 ``kingdee_bill_mixin.QTY_FIELDS``.
 """
 
-from odoo import _, models
+from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+
+from .kingdee_sync_mixin import KINGDEE_SYNC_STATES
+
+# Quantity tolerance below which a Kingdee quantity difference is floating noise.
+QTY_EPSILON = 1e-6
 
 # Warehouse field of the operation type of each kind, and the order they are tested
 # in. The explicit kinds come first: an other receipt is also an incoming transfer
@@ -64,6 +69,87 @@ class StockPicking(models.Model):
 
     _name = "stock.picking"
     _inherit = ["stock.picking", "sn.wsd.kingdee.bill.mixin"]
+
+    kingdee_surplus_number = fields.Char(
+        string="Kingdee Surplus Transfer",
+        copy=False,
+        readonly=True,
+        help="Number of the direct transfer that moves the over-issued quantity of "
+             "a linked material issue to the workshop store.",
+    )
+    kingdee_surplus_master_id = fields.Char(
+        string="Kingdee Surplus Transfer ID", copy=False, readonly=True,
+    )
+    kingdee_surplus_qty = fields.Float(
+        string="Surplus Transfer Quantity", copy=False, readonly=True, digits=(16, 4),
+    )
+    kingdee_surplus_state = fields.Selection(
+        selection=KINGDEE_SYNC_STATES,
+        string="Kingdee Surplus Transfer Status",
+        default="not_synced",
+        copy=False,
+        readonly=True,
+    )
+    kingdee_surplus_message = fields.Text(
+        string="Kingdee Surplus Transfer Message", copy=False, readonly=True,
+    )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Number a new transfer the way the Kingdee account does.
+
+        The number of a transfer that is pushed follows the coding rule of its
+        Kingdee object and bill type, so the Odoo name and the ``FBillNo`` sent
+        to the account stay the same. The operation kind is resolved on a new
+        record holding the operation type and the return link of the values.
+        """
+        rule_model = self.env["sn.wsd.kingdee.number.rule"].sudo()
+        if not self.env.context.get("sn_kingdee_skip_numbering"):
+            defaults = self.default_get(["picking_type_id", "company_id"])
+            for vals in vals_list:
+                if vals.get("kingdee_number") or vals.get("kingdee_master_id"):
+                    continue
+                picking_type_id = vals.get("picking_type_id") or defaults.get(
+                    "picking_type_id")
+                if not picking_type_id:
+                    continue
+                picking_type = self.env["stock.picking.type"].browse(picking_type_id)
+                company_id = (
+                    vals.get("company_id") or picking_type.company_id.id
+                    or defaults.get("company_id") or self.env.company.id)
+                company = self.env["res.company"].browse(company_id)
+                if not rule_model._sn_company_has_account(company):
+                    continue
+                proxy_vals = {
+                    "picking_type_id": picking_type.id,
+                    "company_id": company_id,
+                    "return_id": vals.get("return_id"),
+                }
+                if "sn_reversal_source_id" in self._fields:
+                    proxy_vals["sn_reversal_source_id"] = vals.get(
+                        "sn_reversal_source_id")
+                proxy = self.with_company(company).new(proxy_vals)
+                kind = proxy._kingdee_picking_kind()
+                if not kind:
+                    continue
+                bill_map_model = self.env["sn.wsd.kingdee.bill.map"].sudo()
+                map_domain = [
+                    ("kind", "=", kind),
+                    ("model_name", "=", self._name),
+                ]
+                row = bill_map_model.search(
+                    map_domain + [("active", "=", True)], limit=1) \
+                    or bill_map_model.search(map_domain, order="id", limit=1)
+                if not row:
+                    continue
+                number = rule_model.with_company(company)._sn_allocate_number(
+                    company, row.form_id, row.bill_type_number,
+                    document_date=vals.get("scheduled_date")
+                    or vals.get("date_done"),
+                    create_date=fields.Datetime.now())
+                if number:
+                    vals["name"] = number
+        return super().create(vals_list)
 
     # ------------------------------------------------------------------
     # Kind of the document
@@ -450,24 +536,45 @@ class StockPicking(models.Model):
 
     # ---- direct transfer --------------------------------------------------
     def _kingdee_parts_internal_transfer(self, map_row, account):
-        """``STK_TransferDirect``: goods moving between two warehouses."""
+        """``STK_TransferDirect``: goods moving between two warehouses.
+
+        The entry warehouse keys of the account are ``FSrcStockId`` (source) and
+        ``FDestStockId`` (destination); ``FStockId`` / ``FStockOutId`` do not exist
+        on this object. The sector departments are written from the transfer when
+        it names them.
+        """
         header = self._kd_header_common(map_row, account)
         owner = self._kd_owner(account)
         owner_type = self._kd_owner_type(account)
         self._kd_put(header, "FStockOrgId", self._kd_ref(self._kd_org("create")))
         self._kd_put(header, "FStockOutOrgId", self._kd_ref(self._kd_org("create")))
         self._kd_put(header, "FOwnerTypeIdHead", owner_type)
+        self._kd_put(header, "FOwnerIdHead", owner)
         self._kd_put(header, "FOwnerTypeOutIdHead", owner_type)
+        self._kd_put(header, "FOwnerOutIdHead", owner)
+        issue_department = getattr(self, "sn_issue_department_id", False)
+        if issue_department:
+            self._kd_put(header, "FOUTDEPTID", self._kd_ref(
+                self._kd_department_number(issue_department)))
+        receive_department = getattr(self, "sn_receive_department_id", False)
+        if receive_department:
+            self._kd_put(header, "FINDEPTID", self._kd_ref(
+                self._kd_department_number(receive_department)))
         header["FTransferBizType"] = (map_row.transfer_biz_type or "InnerOrgTransfer").strip()
         header["FTransferDirect"] = (map_row.transfer_direct or "GENERAL").strip()
+        source_stock = self._kd_stock_number(self.location_id)
+        dest_stock = self._kd_stock_number(self.location_dest_id)
         entries = []
         for row in self._kingdee_move_lines():
             entry = self._kingdee_entry(row, qty_key="FQty", material_key="FMaterialId",
                                         uom_key="FUnitID")
-            self._kd_put(entry, "FStockId",
-                         self._kd_ref(self._kd_stock_number(self.location_dest_id)))
-            self._kd_put(entry, "FStockOutId",
-                         self._kd_ref(self._kd_stock_number(self.location_id)))
+            self._kd_put(entry, "FSrcStockId", self._kd_ref(source_stock))
+            self._kd_put(entry, "FDestStockId", self._kd_ref(dest_stock))
+            lot = self._kd_lot_number(row["lot"])
+            self._kd_put(entry, "FDestLot", self._kd_ref(lot))
+            status = self._kd_stock_status(row["lot"])
+            self._kd_put(entry, "FSrcStockStatusId", self._kd_ref(status))
+            self._kd_put(entry, "FDestStockStatusId", self._kd_ref(status))
             self._kd_put(entry, "FBaseUnitId", self._kd_ref(
                 self._kd_uom_number(row["product"].uom_id)))
             for type_key, id_key in (
@@ -774,9 +881,19 @@ class StockPicking(models.Model):
         """A cancelled transfer is never pushed (its copy is voided instead)."""
         return self.state == "cancel"
 
+    def _kingdee_primary_known(self):
+        self.ensure_one()
+        return bool((self.kingdee_number or self.kingdee_master_id or "").strip())
+
+    def _kingdee_surplus_known(self):
+        self.ensure_one()
+        return bool((self.kingdee_surplus_number or self.kingdee_surplus_master_id or "").strip())
+
     def _sn_sync_reverse_validation(self):
         super()._sn_sync_reverse_validation()
-        known = bool(self.kingdee_number or self.kingdee_master_id or self.kingdee_pushed_at)
+        primary_known = self._kingdee_primary_known()
+        surplus_known = self._kingdee_surplus_known()
+        known = primary_known or surplus_known or bool(self.kingdee_pushed_at)
         if self.kingdee_skip_push or (not known and self.kingdee_sync_state != "error"):
             return
         client = self.env["sn.wsd.kingdee.client"].with_company(self.company_id)
@@ -788,8 +905,14 @@ class StockPicking(models.Model):
         try:
             mapping = self._kingdee_bill_map()
         except UserError:
+            if not surplus_known:
+                return
+            mapping = self.env["sn.wsd.kingdee.bill.map"]
+        if mapping and not mapping.auto_push:
             return
-        if not mapping.auto_push:
+        if surplus_known:
+            self._sn_reverse_surplus_transfer(client)
+        if not primary_known and surplus_known:
             return
         number = self._kingdee_number()
         form = mapping.form_id
@@ -816,6 +939,159 @@ class StockPicking(models.Model):
             "kingdee_sync_message": _("Kingdee document is editable after reversal of validation."),
         })
 
+    def _sn_reverse_surplus_transfer(self, client):
+        """Un-audit the surplus direct transfer when the picking is reopened."""
+        self.ensure_one()
+        number = (self.kingdee_surplus_number or "").strip()
+        if not number:
+            return False
+        mapping = self._kingdee_surplus_mapping()
+        bill = client.bill_state(mapping.form_id, number)
+        if not bill or bill["cancelled"] or bill["closed"]:
+            raise UserError(_("The Kingdee surplus transfer %s is missing, voided or closed.", number))
+        if self.kingdee_surplus_master_id and str(bill["id"]) != self.kingdee_surplus_master_id:
+            raise UserError(_(
+                "The Kingdee surplus transfer ID for %s does not match the original.", number))
+        if not bill["id"]:
+            raise UserError(_("Kingdee did not return the original document ID for %s.", number))
+        if bill["status"] in ("B", "C"):
+            client.bill_action("UnAudit", mapping.form_id, ids=str(bill["id"]), res_record=self)
+            verified = client.bill_state(mapping.form_id, number)
+            if verified.get("id") != bill["id"] or verified.get("status") not in ("A", "D", "Z"):
+                raise UserError(_(
+                    "Kingdee did not confirm reversal of the surplus transfer %s. "
+                    "Retry after checking its status.",) % number)
+        elif bill["status"] not in ("A", "D", "Z"):
+            raise UserError(_(
+                "The Kingdee surplus transfer %s is not in a supported workflow state.",) % number)
+        self.with_context(sn_kingdee_syncing=True).write({
+            "kingdee_surplus_number": bill["number"],
+            "kingdee_surplus_master_id": str(bill["id"]),
+            "kingdee_surplus_state": "saved",
+            "kingdee_surplus_message": _(
+                "Kingdee document is editable after reversal of validation."),
+        })
+        return True
+
+    def _kingdee_void_surplus_document(self):
+        """Settle the surplus direct transfer when the transfer is cancelled."""
+        self.ensure_one()
+        number = (self.kingdee_surplus_number or "").strip()
+        if not number or self.kingdee_surplus_state == "cancelled":
+            return False
+        client = self.env["sn.wsd.kingdee.client"].with_company(self.company_id or self.env.company)
+        if not client.is_enabled():
+            return False
+        mapping = self._kingdee_surplus_mapping()
+        state = client.bill_state(mapping.form_id, number)
+        if not state:
+            self.with_context(sn_kingdee_syncing=True).write({
+                "kingdee_surplus_state": "cancelled",
+                "kingdee_surplus_message": _(
+                    "Kingdee does not hold %s: there is nothing to cancel.",) % number,
+            })
+            return False
+        if state.get("cancelled"):
+            self.with_context(sn_kingdee_syncing=True).write({
+                "kingdee_surplus_state": "cancelled",
+                "kingdee_surplus_message": _("Kingdee already holds %s as voided.",) % number,
+            })
+            return False
+        action = (mapping.cancel_action or "cancel").strip()
+        if action not in ("cancel", "delete", "close"):
+            action = "cancel"
+        status = state.get("status") or ""
+        try:
+            if action == "delete":
+                self._kingdee_unsubmit(client, mapping, number, status)
+                client.bill_action("Delete", mapping.form_id, numbers=[number], res_record=self)
+                message = _("Deleted in Kingdee.")
+            elif action == "close":
+                client.bill_action("BillClose", mapping.form_id, numbers=[number], res_record=self)
+                message = _("Closed in Kingdee.")
+            else:
+                self._kingdee_void_bill(client, mapping, number, status)
+                message = _("Voided in Kingdee.")
+        except UserError as error:
+            if status not in ("B", "C") or not self._kingdee_is_workflow_refusal(error):
+                raise
+            client.bill_action("BillClose", mapping.form_id, numbers=[number], res_record=self)
+            message = _(
+                "Closed in Kingdee: the account refuses to void or delete a document "
+                "bound to an approval workflow (%(error)s).",
+            ) % {"error": error}
+        self.with_context(sn_kingdee_syncing=True).write({
+            "kingdee_surplus_number": state.get("number") or number,
+            "kingdee_surplus_state": "cancelled",
+            "kingdee_surplus_message": message,
+        })
+        return True
+
+    def _kingdee_reopen_surplus_document(self):
+        self.ensure_one()
+        if self.kingdee_surplus_state != "cancelled":
+            return False
+        number = (self.kingdee_surplus_number or "").strip()
+        if not number:
+            return False
+        client = self.env["sn.wsd.kingdee.client"].with_company(self.company_id or self.env.company)
+        if not client.is_enabled():
+            return False
+        mapping = self._kingdee_surplus_mapping()
+        state = client.bill_state(mapping.form_id, number)
+        if not state:
+            self.with_context(sn_kingdee_syncing=True).write({
+                "kingdee_surplus_state": "not_synced",
+                "kingdee_surplus_message": _(
+                    "Kingdee does not hold the surplus transfer any more: it is sent "
+                    "again when the transfer is validated."),
+            })
+            return False
+        try:
+            self._kingdee_unsubmit(client, mapping, number, state.get("status") or "")
+            if state.get("cancelled"):
+                client.bill_action(
+                    "Uncancel", mapping.form_id, numbers=[number], res_record=self)
+            if state.get("closed"):
+                client.bill_action(
+                    "BillUnClose", mapping.form_id, numbers=[number], res_record=self)
+        except UserError as error:
+            raise UserError(_(
+                "Kingdee cannot reopen the surplus transfer %(number)s: %(error)s",
+            ) % {"number": number, "error": error}) from error
+        self.with_context(sn_kingdee_syncing=True).write({
+            "kingdee_surplus_state": "saved",
+            "kingdee_surplus_message": _(
+                "Reopened in Kingdee: the surplus transfer is updated when the "
+                "transfer is validated."),
+        })
+        return True
+
+    def _kingdee_void_document(self):
+        primary_known = self._kingdee_primary_known()
+        surplus_known = self._kingdee_surplus_known()
+        if not primary_known and not surplus_known:
+            return super()._kingdee_void_document()
+        result = super()._kingdee_void_document() if primary_known else False
+        surplus_result = self._kingdee_void_surplus_document()
+        if surplus_result and not primary_known:
+            self.with_context(sn_kingdee_syncing=True).write({
+                "kingdee_sync_state": "cancelled",
+                "kingdee_last_sync_at": fields.Datetime.now(),
+                "kingdee_sync_message": _(
+                    "Surplus transfer %s settled in Kingdee.",
+                ) % self.kingdee_surplus_number,
+                "kingdee_push_attempts": 0,
+                "kingdee_next_retry_at": False,
+            })
+            result = True
+        return bool(result or surplus_result)
+
+    def _kingdee_reopen_document(self):
+        result = super()._kingdee_reopen_document()
+        self._kingdee_reopen_surplus_document()
+        return result
+
     def _kingdee_bill_check_ready(self):
         if self.sn_reversal_history_ids and self.state != "done":
             raise UserError(_("Validate the reopened transfer before sending it to Kingdee."))
@@ -831,6 +1107,375 @@ class StockPicking(models.Model):
         if self._kingdee_picking_kind() in ("other_in", "other_out"):
             self.lock_for_update(allow_referencing=True)
         return super()._kingdee_push_one()
+
+    # ------------------------------------------------------------------
+    # Linked material issue: split into PRD_PickMtrl + STK_TransferDirect
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _kingdee_ppbom_entry_allowance(entry):
+        """Quantity a linked issue may still take on one production material list line.
+
+        The account refuses an actual issue above the unpicked quantity of the
+        material list line (``FOverControlMode`` 3 and ``AllowOver`` false on the
+        linked orders). ``NoPickedQty`` is the account's own remaining quantity.
+        """
+        if entry.get("NoPickedQty") is not None:
+            try:
+                return max(0.0, float(entry.get("NoPickedQty") or 0.0))
+            except (TypeError, ValueError):
+                pass
+        must_qty = float(entry.get("MustQty") or entry.get("NeedQty") or 0.0)
+        picked_qty = float(entry.get("PickedQty") or 0.0)
+        repicked_qty = float(entry.get("RePickedQty") or 0.0)
+        return max(0.0, must_qty - picked_qty - repicked_qty)
+
+    @staticmethod
+    def _kingdee_dict_number(value):
+        """Number of a reference returned by the account (``{"Number": ...}``)."""
+        return str(value.get("Number") or "").strip() if isinstance(value, dict) else ""
+
+    def _kingdee_surplus_mapping(self):
+        """Mapping row of the direct transfer used for the over-issued quantity."""
+        self.ensure_one()
+        row = self.env["sn.wsd.kingdee.bill.map"].search([
+            ("kind", "=", "internal_transfer"),
+            ("model_name", "=", self._name),
+            ("active", "=", True),
+        ], limit=1)
+        if not row:
+            raise UserError(_(
+                "Configure the active Kingdee mapping of the direct transfer "
+                "(STK_TransferDirect) before pushing a surplus transfer.",
+            ))
+        return row
+
+    def _kingdee_surplus_workshop(self):
+        """Workshop of the manufacturing order behind the issue, if any."""
+        self.ensure_one()
+        if "sn_workshop_id" in self._fields and self.sn_workshop_id:
+            return self.sn_workshop_id
+        production = self._kd_production()
+        if production and production.bom_id:
+            workshop = getattr(production.bom_id, "x_workshop_id", False)
+            if workshop:
+                return workshop
+        return self.env["sn.mrp.workshop"]
+
+    def _kingdee_surplus_out_department_number(self):
+        """Issuing department (``FOUTDEPTID``) of the surplus transfer."""
+        self.ensure_one()
+        department = getattr(self, "sn_issue_department_id", False)
+        number = (getattr(department, "kingdee_number", "") or "").strip() if department else ""
+        if number:
+            return number
+        account = self._kd_account()
+        if not account:
+            return ""
+        return ((account.surplus_transfer_out_department_number or "").strip()
+                or (account.default_department_number or "").strip())
+
+    def _kingdee_surplus_in_department_number(self):
+        """Receiving workshop department (``FINDEPTID``) of the surplus transfer."""
+        self.ensure_one()
+        workshop = self._kingdee_surplus_workshop()
+        number = (getattr(workshop, "kingdee_department_number", "") or "").strip() \
+            if workshop else ""
+        if number:
+            return number
+        production = self._kd_production()
+        product = production.product_id if production else False
+        if product:
+            return (getattr(product.product_tmpl_id, "kingdee_workshop_number", "") or "").strip()
+        return ""
+
+    def _kingdee_surplus_dest_stock_number(self):
+        """Virtual workshop warehouse receiving the surplus quantity."""
+        self.ensure_one()
+        workshop = self._kingdee_surplus_workshop()
+        number = (getattr(workshop, "kingdee_stock_number", "") or "").strip() \
+            if workshop else ""
+        if number:
+            return number
+        return self._kd_stock_number(self.location_dest_id)
+
+    def _kingdee_surplus_check_ready(self, rows, map_row):
+        """Validate the configuration of the surplus transfer before any write."""
+        missing = []
+        if not (map_row.form_id or "").strip():
+            missing.append(_("direct transfer object"))
+        if not (map_row.bill_type_number or "").strip():
+            missing.append(_("direct transfer bill type"))
+        if not self._kingdee_surplus_out_department_number():
+            missing.append(_("surplus transfer out department"))
+        if not self._kingdee_surplus_in_department_number():
+            missing.append(_("workshop department"))
+        if not self._kingdee_surplus_dest_stock_number():
+            missing.append(_("workshop stock"))
+        if any(not row.get("warehouse") for row in rows):
+            missing.append(_("source warehouse"))
+        if missing:
+            raise UserError(_(
+                "The surplus transfer cannot be pushed to Kingdee, these values are "
+                "missing: %s.",
+            ) % ", ".join(sorted(set(missing))))
+        return True
+
+    def _kingdee_surplus_number_allocate(self, map_row):
+        """Number of the surplus transfer, allocated once and reused on retry."""
+        self.ensure_one()
+        number = (self.kingdee_surplus_number or "").strip()
+        if number:
+            return number
+        company = self.company_id or self.env.company
+        number = self.env["sn.wsd.kingdee.number.rule"].sudo(
+        ).with_company(company)._sn_allocate_number(
+            company, map_row.form_id, map_row.bill_type_number,
+            document_date=self.date_done or self.scheduled_date,
+            create_date=self.create_date or fields.Datetime.now())
+        if not number:
+            raise UserError(_(
+                "No Kingdee numbering rule is configured for %(form)s / %(bill_type)s.",
+            ) % {"form": map_row.form_id, "bill_type": map_row.bill_type_number})
+        self.with_context(sn_kingdee_syncing=True).write({
+            "kingdee_surplus_number": number,
+        })
+        return number
+
+    def _kingdee_surplus_payload(self, map_row, account, number, rows):
+        """``STK_TransferDirect`` moving the over-issued lines to the workshop store."""
+        self.ensure_one()
+        header = {
+            "FBillNo": number,
+            "FDate": self._kd_date(self.date_done or self.scheduled_date),
+            "FBillTypeID": self._kd_ref(map_row.bill_type_number),
+            "FStockOrgId": self._kd_ref(self._kd_org("create")),
+            "FStockOutOrgId": self._kd_ref(self._kd_org("create")),
+            "FTransferBizType": (map_row.transfer_biz_type or "InnerOrgTransfer").strip(),
+            "FTransferDirect": (map_row.transfer_direct or "GENERAL").strip(),
+        }
+        owner = self._kd_owner(account)
+        owner_type = self._kd_owner_type(account)
+        self._kd_put(header, "FOwnerTypeIdHead", owner_type)
+        self._kd_put(header, "FOwnerIdHead", owner)
+        self._kd_put(header, "FOwnerTypeOutIdHead", owner_type)
+        self._kd_put(header, "FOwnerOutIdHead", owner)
+        self._kd_put(header, "FCreatorId", self._kd_creator_ref())
+        self._kd_put(header, "FOUTDEPTID", self._kd_ref(
+            self._kingdee_surplus_out_department_number()))
+        self._kd_put(header, "FINDEPTID", self._kd_ref(
+            self._kingdee_surplus_in_department_number()))
+        note_field = (map_row.note_field or "").strip() or "FNote"
+        note = self._kd_note_text()
+        if self.origin:
+            note = "%s | %s" % (note, self.origin)
+        self._kd_put(header, note_field, note)
+        for key, value in (map_row.fixed_values or {}).items():
+            header.setdefault(key, value)
+        dest_stock = self._kingdee_surplus_dest_stock_number()
+        entries = []
+        for row in rows:
+            entry = {}
+            self._kd_put(entry, "FMaterialId", self._kd_ref(
+                self._kd_product_number(row["product"])))
+            self._kd_put(entry, "FQty", row["quantity"])
+            self._kd_put(entry, "FUnitID", self._kd_ref(self._kd_uom_number(row["uom"])))
+            self._kd_put(entry, "FBaseUnitId", self._kd_ref(
+                self._kd_uom_number(row["product"].uom_id)))
+            self._kd_put(entry, "FSrcStockId", self._kd_ref(row["warehouse"]))
+            self._kd_put(entry, "FDestStockId", self._kd_ref(dest_stock))
+            lot = self._kd_lot_number(row["lot"])
+            self._kd_put(entry, "FLot", self._kd_ref(lot))
+            self._kd_put(entry, "FDestLot", self._kd_ref(lot))
+            self._kd_put(entry, "FSrcStockStatusId", self._kd_ref(row["status"]))
+            self._kd_put(entry, "FDestStockStatusId", self._kd_ref(row["status"]))
+            for type_key, id_key in (
+                    ("FOwnerTypeId", "FOwnerId"),
+                    ("FOwnerTypeOutId", "FOwnerOutId"),
+                    ("FKeeperTypeId", "FKeeperId"),
+                    ("FKeeperTypeOutId", "FKeeperOutId")):
+                keeper = "Keeper" in type_key
+                entry[type_key] = self._kd_owner_type(account, keeper=keeper)
+                entry[id_key] = owner
+            self._kd_put(entry, "FNoteEntry", row.get("note") or note)
+            entries.append(entry)
+        header["FBillEntry"] = entries
+        return header
+
+    def _kingdee_surplus_save_options(self, map_row):
+        options = {}
+        account = self._kd_account()
+        if account and account.send_create_org_id:
+            org = self._kd_org("create")
+            if org.isdigit():
+                options["CreateOrgId"] = int(org)
+        for key, value in (map_row.save_options or {}).items():
+            options[key] = value
+        return options
+
+    @staticmethod
+    def _kingdee_save_result(answer, number):
+        """``(master_id, message)`` of a Save answer, checking the string flag."""
+        result = (answer or {}).get("Result") if isinstance(answer, dict) else {}
+        result = result if isinstance(result, dict) else {}
+        status = result.get("ResponseStatus")
+        status = status if isinstance(status, dict) else {}
+        success = str(status.get("IsSuccess")).strip().lower() == "true"
+        master_id = result.get("Id") or result.get("FID")
+        if not master_id:
+            entities = status.get("SuccessEntitys") or []
+            if entities and isinstance(entities[0], dict):
+                master_id = entities[0].get("Id")
+        message = status.get("Message") or status.get("Errors") or ""
+        if not success:
+            raise UserError(_(
+                "Kingdee refused the surplus transfer %(number)s: %(message)s",
+            ) % {"number": number, "message": message or _("no status")})
+        return master_id, message
+
+    def _kingdee_verify_surplus_entries(self, data, rows):
+        """Check the lines the account holds against the surplus lines sent."""
+        entries = (data.get("TransferDirectEntry") or data.get("FBillEntry")
+                   or data.get("BillEntry") or [])
+        if len(entries) != len(rows):
+            raise UserError(_(
+                "The Kingdee surplus transfer holds %(read)s lines instead of "
+                "%(expected)s.",
+            ) % {"read": len(entries), "expected": len(rows)})
+        expected = {}
+        for row in rows:
+            key = (
+                self._kd_product_number(row["product"]),
+                self._kd_lot_number(row["lot"]),
+                row["warehouse"],
+                row["status"],
+            )
+            expected[key] = expected.get(key, 0.0) + row["quantity"]
+        actual = {}
+        dest_expected = self._kingdee_surplus_dest_stock_number()
+        for entry in entries:
+            dest = self._kingdee_dict_number(entry.get("DestStockId"))
+            if dest_expected and dest != dest_expected:
+                raise UserError(_(
+                    "The Kingdee surplus transfer destination warehouse is "
+                    "%(read)s instead of %(expected)s.",
+                ) % {"read": dest or "-", "expected": dest_expected})
+            key = (
+                self._kingdee_dict_number(entry.get("MaterialId")),
+                self._kingdee_dict_number(entry.get("Lot")),
+                self._kingdee_dict_number(entry.get("SrcStockId")),
+                self._kingdee_dict_number(entry.get("SrcStockStatusId")),
+            )
+            actual[key] = actual.get(key, 0.0) + float(entry.get("Qty") or 0.0)
+        if set(expected) != set(actual) or any(
+                abs(expected[key] - actual[key]) > 1e-4 for key in expected):
+            raise UserError(_(
+                "The Kingdee surplus transfer quantities, warehouses or batches do "
+                "not match the transfer."))
+
+    def _kingdee_push_surplus_transfer(self, client, map_row, account, number, rows):
+        """Save, audit and verify the direct transfer of the over-issued lines."""
+        self.ensure_one()
+        escaped = number.replace("'", "''")
+        existing = self._kingdee_manufacturing_query(
+            client, map_row.form_id, "FID", f"FBillNo = '{escaped}'",
+        )
+        options = self._kingdee_surplus_save_options(map_row)
+        record_id = existing.get("FID") if existing else False
+        if record_id:
+            data = client.get_response_data(client.view(
+                map_row.form_id, record_id=str(record_id), res_record=self,
+            ))
+            if not data.get("Id"):
+                raise UserError(_("Kingdee did not return the surplus transfer %s.") % number)
+            if data.get("CancelStatus") == "B":
+                raise UserError(_("The Kingdee surplus transfer %s is voided.") % number)
+            status = str(data.get("DocumentStatus") or "")
+            if status in ("A", "D", "Z"):
+                payload = self._kingdee_surplus_payload(map_row, account, number, rows)
+                payload["FID"] = int(record_id)
+                answer = client.save(map_row.form_id, payload, res_record=self, **options)
+                saved_id, _message = self._kingdee_save_result(answer, number)
+                record_id = saved_id or record_id
+                data = client.get_response_data(client.view(
+                    map_row.form_id, record_id=str(record_id), res_record=self,
+                ))
+            elif status not in ("B", "C"):
+                raise UserError(_(
+                    "The Kingdee surplus transfer %(number)s is in an unsupported "
+                    "state %(status)s.",
+                ) % {"number": number, "status": status or "-"})
+        else:
+            payload = self._kingdee_surplus_payload(map_row, account, number, rows)
+            answer = client.save(map_row.form_id, payload, res_record=self, **options)
+            saved_id, _message = self._kingdee_save_result(answer, number)
+            if not saved_id:
+                found = self._kingdee_manufacturing_query(
+                    client, map_row.form_id, "FID", f"FBillNo = '{escaped}'",
+                )
+                saved_id = found.get("FID")
+            if not saved_id:
+                raise UserError(_("Kingdee did not return the surplus transfer ID for %s.") % number)
+            record_id = saved_id
+            data = client.get_response_data(client.view(
+                map_row.form_id, record_id=str(record_id), res_record=self,
+            ))
+        if not data.get("Id") or not data.get("BillNo") or data.get("CancelStatus") == "B":
+            raise UserError(_("The Kingdee surplus transfer is missing or voided."))
+        status = str(data.get("DocumentStatus") or "")
+        if map_row.auto_audit and status != "C":
+            self._kingdee_submit_audit(client, map_row, number)
+            data = client.get_response_data(client.view(
+                map_row.form_id, record_id=str(data["Id"]), res_record=self,
+            ))
+            status = str(data.get("DocumentStatus") or "")
+            if status != "C" or data.get("CancelStatus") == "B":
+                raise UserError(_("Kingdee did not confirm the audit of the surplus transfer %s.") % number)
+        self._kingdee_verify_surplus_entries(data, rows)
+        now = fields.Datetime.now()
+        values = {
+            "kingdee_surplus_number": (data.get("BillNo") or number).strip(),
+            "kingdee_surplus_master_id": str(data["Id"]),
+            "kingdee_surplus_qty": sum(row["quantity"] for row in rows),
+            "kingdee_surplus_state": {"C": "audited", "B": "submitted"}.get(status, "saved"),
+            "kingdee_surplus_message": _(
+                "Read back from Kingdee: %(number)s, status %(status)s.",
+            ) % {"number": data.get("BillNo") or number, "status": status},
+        }
+        self.with_context(sn_kingdee_syncing=True).write(values)
+        self._kingdee_post_message(_(
+            "Surplus transfer pushed to Kingdee: %(number)s (%(status)s).",
+        ) % {"number": values["kingdee_surplus_number"], "status": status})
+        return values
+
+    def _kingdee_split_linked_issue(self, wanted, bom_rows):
+        """Split the completed Odoo lines into Kingdee material issue and surplus.
+
+        The material issue takes at most the quantity the production material list
+        still allows (``NoPickedQty``); every quantity above it is returned as the
+        lines of the direct transfer to the workshop store.
+        """
+        pick_wanted = {}
+        surplus_rows = []
+        for entry_id, info in wanted.items():
+            entry_row = bom_rows.get(entry_id) or info["entry"]
+            allowance = self._kingdee_ppbom_entry_allowance(entry_row)
+            quantity = info["quantity"]
+            pick_qty = min(quantity, allowance)
+            surplus_qty = quantity - pick_qty
+            if pick_qty > QTY_EPSILON:
+                pick_wanted[entry_id] = (info["identity"], pick_qty)
+            if surplus_qty > QTY_EPSILON:
+                warehouse, lot, status = info["identity"]
+                surplus_rows.append({
+                    "product": info["product"],
+                    "lot": info["lot"],
+                    "uom": info["uom"],
+                    "quantity": surplus_qty,
+                    "warehouse": warehouse,
+                    "status": status,
+                    "note": info["note"],
+                })
+        return pick_wanted, surplus_rows
 
     def _kingdee_push_linked_issue(self):
         self.lock_for_update(allow_referencing=True)
@@ -852,6 +1497,7 @@ class StockPicking(models.Model):
         bom = client.get_response_data(client.view("PRD_PPBOM", record_id=str(source_id), res_record=self))
         if str(bom.get("MoId")) != mo.kingdee_master_id:
             raise UserError(_("The Kingdee material list belongs to another production order."))
+        bom_rows = {str(row.get("Id")): row for row in bom.get("PPBomEntry", [])}
         wanted = {}
         for line in self.move_line_ids.filtered(lambda move_line: move_line.quantity > 0):
             material = self._kd_product_number(line.product_id)
@@ -865,51 +1511,130 @@ class StockPicking(models.Model):
             warehouse = self._kd_stock_number(line.location_id)
             lot = self._kd_lot_number(line.lot_id)
             identity = (warehouse, lot, self._kd_stock_status(line.lot_id))
-            if not warehouse or (entry_id in wanted and wanted[entry_id][0] != identity):
+            info = wanted.get(entry_id)
+            if not warehouse or (info and info["identity"] != identity):
                 raise UserError(_("Use separate transfers for different batches or warehouses of the same material entry."))
-            wanted[entry_id] = (identity, line.quantity + (wanted[entry_id][1] if entry_id in wanted else 0))
+            if not info:
+                note = (getattr(line.move_id, "reference", "") or line.move_id.origin
+                        or self._kd_note_text())
+                wanted[entry_id] = {
+                    "identity": identity,
+                    "quantity": line.quantity,
+                    "entry": matches[0],
+                    "product": line.product_id,
+                    "lot": line.lot_id,
+                    "uom": line.product_uom_id or line.product_id.uom_id,
+                    "note": note,
+                }
+            else:
+                info["quantity"] += line.quantity
         if not wanted:
             raise UserError(_("The transfer has no completed quantities to push."))
-        if self.kingdee_master_id:
-            target = client.get_response_data(client.view(
-                mapping.form_id, record_id=self.kingdee_master_id, res_record=self,
-            ))
-        else:
-            target = self._kingdee_convert_manufacturing(
-                client, "PRD_PPBOM", source_id, wanted, "PRD_PPBOM2PICKMTRL_NORMAL", mapping.form_id,
+        pick_wanted, surplus_rows = self._kingdee_split_linked_issue(wanted, bom_rows)
+        surplus_map = self._kingdee_surplus_mapping() if surplus_rows \
+            else self.env["sn.wsd.kingdee.bill.map"]
+        if surplus_rows:
+            self._kingdee_surplus_check_ready(surplus_rows, surplus_map)
+
+        pick_total = 0.0
+        pick_values = {}
+        if pick_wanted:
+            if self.kingdee_master_id:
+                target = client.get_response_data(client.view(
+                    mapping.form_id, record_id=self.kingdee_master_id, res_record=self,
+                ))
+            else:
+                target = self._kingdee_convert_manufacturing(
+                    client, "PRD_PPBOM", source_id, list(pick_wanted),
+                    "PRD_PPBOM2PICKMTRL_NORMAL", mapping.form_id,
+                )
+            entries = {str(row.get("PPBomEntryId")): row for row in target.get("Entity", [])}
+            if set(entries) != set(pick_wanted) or len(entries) != len(target.get("Entity", [])):
+                raise UserError(_("The Kingdee issue entries do not match the selected material entries."))
+            if target.get("DocumentStatus") in ("A", "D", "Z"):
+                updates = []
+                for entry_id, ((warehouse, lot, status), quantity) in pick_wanted.items():
+                    row = entries[entry_id]
+                    stock = row.get("StockId") or {}
+                    if row.get("StockLocId_Id") and stock.get("Number") != warehouse:
+                        raise UserError(_("The Kingdee stock location does not match the transfer warehouse."))
+                    updates.append({
+                        "FEntryID": row["Id"], "FAppQty": quantity, "FActualQty": quantity,
+                        "FStockId": self._kd_ref(warehouse), "FStockStatusId": self._kd_ref(status),
+                        "FLot": self._kd_ref(lot) or {"FNumber": ""},
+                    })
+                client.save(mapping.form_id, {
+                    "FID": target["Id"], "FDate": self._kd_date(self.date_done), "FEntity": updates,
+                    "FDescription": self._kd_note_text(),
+                }, res_record=self, IsDeleteEntry="False")
+                target = client.get_response_data(client.view(
+                    mapping.form_id, record_id=str(target["Id"]), res_record=self,
+                ))
+            entries = {str(row.get("PPBomEntryId")): row for row in target.get("Entity", [])}
+            if set(entries) != set(pick_wanted) or any(
+                abs(entries[key].get("ActualQty", 0) - quantity) > 1e-6
+                or (entries[key].get("StockId") or {}).get("Number") != warehouse
+                or (entries[key].get("StockStatusId") or {}).get("Number") != status
+                or ((entries[key].get("Lot") or {}).get("Number") or "") != lot
+                for key, ((warehouse, lot, status), quantity) in pick_wanted.items()
+            ):
+                raise UserError(_("The Kingdee issue quantities, warehouses or batches do not match the transfer."))
+            pick_total = sum(quantity for _, quantity in pick_wanted.values())
+            pick_values = self._kingdee_finish_manufacturing(
+                client, mapping, target, pick_total,
             )
-        entries = {str(row.get("PPBomEntryId")): row for row in target.get("Entity", [])}
-        if set(entries) != set(wanted) or len(entries) != len(target.get("Entity", [])):
-            raise UserError(_("The Kingdee issue entries do not match the selected material entries."))
-        if target.get("DocumentStatus") in ("A", "D", "Z"):
-            updates = []
-            for entry_id, ((warehouse, lot, status), quantity) in wanted.items():
-                row = entries[entry_id]
-                stock = row.get("StockId") or {}
-                if row.get("StockLocId_Id") and stock.get("Number") != warehouse:
-                    raise UserError(_("The Kingdee stock location does not match the transfer warehouse."))
-                updates.append({
-                    "FEntryID": row["Id"], "FAppQty": quantity, "FActualQty": quantity,
-                    "FStockId": self._kd_ref(warehouse), "FStockStatusId": self._kd_ref(status),
-                    "FLot": self._kd_ref(lot) or {"FNumber": ""},
-                })
-            client.save(mapping.form_id, {
-                "FID": target["Id"], "FDate": self._kd_date(self.date_done), "FEntity": updates,
-                "FDescription": self._kd_note_text(),
-            }, res_record=self, IsDeleteEntry="False")
-            target = client.get_response_data(client.view(
-                mapping.form_id, record_id=str(target["Id"]), res_record=self,
-            ))
-        entries = {str(row.get("PPBomEntryId")): row for row in target.get("Entity", [])}
-        if set(entries) != set(wanted) or any(
-            abs(entries[key].get("ActualQty", 0) - quantity) > 1e-6
-            or (entries[key].get("StockId") or {}).get("Number") != warehouse
-            or (entries[key].get("StockStatusId") or {}).get("Number") != status
-            or ((entries[key].get("Lot") or {}).get("Number") or "") != lot
-            for key, ((warehouse, lot, status), quantity) in wanted.items()
-        ):
-            raise UserError(_("The Kingdee issue quantities, warehouses or batches do not match the transfer."))
-        return self._kingdee_finish_manufacturing(client, mapping, target, sum(qty for _, qty in wanted.values()))
+
+        surplus_total = 0.0
+        surplus_values = {}
+        if surplus_rows:
+            account = self._kd_account()
+            number = self._kingdee_surplus_number_allocate(surplus_map)
+            surplus_values = self._kingdee_push_surplus_transfer(
+                client, surplus_map, account, number, surplus_rows,
+            )
+            surplus_total = sum(row["quantity"] for row in surplus_rows)
+
+        total = pick_total + surplus_total
+        now = fields.Datetime.now()
+        if pick_wanted:
+            if surplus_rows:
+                message = _(
+                    "Read back from Kingdee: %(pick)s (material issue), "
+                    "%(surplus)s (surplus transfer).",
+                ) % {
+                    "pick": pick_values.get("kingdee_number") or self.kingdee_number or "",
+                    "surplus": surplus_values.get("kingdee_surplus_number") or "",
+                }
+            else:
+                message = pick_values.get("kingdee_sync_message") or _(
+                    "Read back from Kingdee: %(number)s.",
+                ) % {"number": pick_values.get("kingdee_number") or self.kingdee_number or ""}
+            values = {
+                "kingdee_pushed_qty": total,
+                "kingdee_sync_message": message,
+                "kingdee_verified_at": now,
+                "kingdee_last_sync_at": now,
+            }
+            self.with_context(sn_kingdee_syncing=True).write(values)
+            pick_values.update(values)
+            return pick_values
+
+        surplus_number = surplus_values.get("kingdee_surplus_number") or ""
+        state = surplus_values.get("kingdee_surplus_state") or "saved"
+        values = {
+            "kingdee_sync_state": state,
+            "kingdee_pushed_at": now,
+            "kingdee_verified_at": now,
+            "kingdee_last_sync_at": now,
+            "kingdee_pushed_qty": total,
+            "kingdee_push_attempts": 0,
+            "kingdee_next_retry_at": False,
+            "kingdee_sync_message": _(
+                "Read back from Kingdee: %(number)s (surplus transfer).",
+            ) % {"number": surplus_number},
+        }
+        self.with_context(sn_kingdee_syncing=True).write(values)
+        return values
 
     def _kingdee_mark_push_failed(self, error):
         if self.sn_reversal_history_ids and self.state == "draft":

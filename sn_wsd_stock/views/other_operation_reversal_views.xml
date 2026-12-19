@@ -26,7 +26,6 @@
                 <attribute name="invisible" add="sn_reversal_source_id" separator=" or "/>
             </xpath>
             <xpath expr="//header" position="inside">
-                <field name="return_id" invisible="1"/>
                 <button name="action_sn_open_reverse_validation" type="object"
                         string="Reverse Validation" groups="stock.group_stock_manager"
                         invisible="state != 'done' or not sn_other_operation or return_id"/>

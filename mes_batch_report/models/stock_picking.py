@@ -12,17 +12,23 @@ class StockPicking(models.Model):
         """Merge MES finished-goods receipts into one transfer per operation group.
 
         Pickings are only merged when they share the operation type, source and
-        destination locations and company. Pickings carrying a done move are
+        destination locations, company and workshop: receipts of different
+        workshops never land on one transfer. Pickings carrying a done move are
         left untouched so the merge never hides a posted operation.
         """
         merged = self.env['stock.picking']
         groups = OrderedDict()
         for picking in self:
+            workshop_id = (
+                picking.sn_workshop_id.id
+                if 'sn_workshop_id' in picking._fields else False
+            )
             key = (
                 picking.picking_type_id.id,
                 picking.location_id.id,
                 picking.location_dest_id.id,
                 picking.company_id.id,
+                workshop_id,
             )
             groups.setdefault(key, self.env['stock.picking'])
             groups[key] |= picking

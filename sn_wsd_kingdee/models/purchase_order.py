@@ -45,6 +45,24 @@ class PurchaseOrder(models.Model):
         "company_id", "user_id", "order_line",
     )
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Number a new order the way the Kingdee account does."""
+        rule_model = self.env["sn.wsd.kingdee.number.rule"].sudo()
+        for vals in vals_list:
+            if vals.get("name") and vals.get("name") not in (_("New"), "/"):
+                continue
+            company = (
+                self.env["res.company"].browse(vals.get("company_id"))
+                if vals.get("company_id") else self.env.company)
+            number = rule_model._sn_allocate_number(
+                company, "PUR_PurchaseOrder", "CGDD01_SYS",
+                document_date=vals.get("date_approve") or vals.get("date_order"),
+                create_date=fields.Datetime.now())
+            if number:
+                vals["name"] = number
+        return super().create(vals_list)
+
     # ------------------------------------------------------------------
     # Values of the document
     # ------------------------------------------------------------------
