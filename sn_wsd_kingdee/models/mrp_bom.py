@@ -56,6 +56,11 @@ and the component remark (``FMEMO``) are mirrored to the remark fields of the
 bill and its lines when ``sn_wsd_bom`` provides them: an imported bill keeps
 the remarks the account holds, and a remark typed here is sent back with the
 bill.
+
+**Co-products and by-products are read from the bill.** The account keeps them
+in the ``FEntryBOMCOBY`` sub-entry (material, quantity, unit and cost weight).
+Importing a bill mirrors them onto the ``mrp.bom.byproduct`` lines of the bill,
+so the by-products of the account are visible with the BoM here.
 """
 
 import logging
@@ -533,6 +538,14 @@ class MrpBom(models.Model):
                 line.product_uom_id.id,
                 remark)
 
+    @api.model
+    def _kingdee_byproduct_key(self, byproduct):
+        """What the account says about one co-product / by-product row."""
+        return ((byproduct.product_id.default_code or "").strip(),
+                round(byproduct.product_qty or 0.0, 6),
+                byproduct.product_uom_id.id,
+                round(byproduct.cost_share or 0.0, 4))
+
     def _kingdee_line_fraction_values(self, numerator, denominator):
         """Line values carrying the usage pair, when ``sn_wsd_bom`` is installed."""
         line_model = self.env["mrp.bom.line"]
@@ -671,6 +684,9 @@ class MrpBom(models.Model):
         summary = {"read": 0, "created": 0, "updated": 0, "unchanged": 0,
                    "archived": 0, "skipped": 0, "failed": 0, "errors": []}
         component_filter = filter_string
+        byproduct_filter = "FMATERIALIDCOBY.FNumber <> ''"
+        if filter_string:
+            byproduct_filter = "(%s) and %s" % (filter_string, byproduct_filter)
 
         headers = list(client.iter_bill_query(
             BOM_FORM_ID,
@@ -704,6 +720,24 @@ class MrpBom(models.Model):
                 # that order so the shop floor and the account read the same list.
                 "sequence": (len(lines_of_bom) + 1) * 10,
             })
+        cobys = {}
+        for row in client.iter_bill_query(
+                BOM_FORM_ID,
+                "FNumber,FMATERIALIDCOBY.FNumber,FQTYCOBY,FCOSTRATECOBY,"
+                "FUNITIDCOBY.FNumber",
+                filter_string=byproduct_filter):
+            number = str(row.get("FNumber") or "").strip()
+            material_code = str(row.get("FMATERIALIDCOBY.FNumber") or "").strip()
+            if not number or not material_code:
+                continue
+            cobys_of_bom = cobys.setdefault(number, [])
+            cobys_of_bom.append({
+                "code": material_code,
+                "quantity": float(row.get("FQTYCOBY") or 0.0),
+                "cost_share": float(row.get("FCOSTRATECOBY") or 0.0),
+                "unit": str(row.get("FUNITIDCOBY.FNumber") or "").strip(),
+                "sequence": (len(cobys_of_bom) + 1) * 10,
+            })
 
         done = 0
         for header in headers:
@@ -724,7 +758,8 @@ class MrpBom(models.Model):
                 with self.env.cr.savepoint():
                     outcome = self._kingdee_import_bom(
                         number, parent_code, header,
-                        components.get(number) or [], dry_run)
+                        components.get(number) or [], dry_run,
+                        cobys.get(number) or [])
                 summary[outcome] += 1
             except Exception as error:  # noqa: BLE001 - one bill must not stop the run
                 summary["failed"] += 1
@@ -733,7 +768,7 @@ class MrpBom(models.Model):
         return summary
 
     def _kingdee_import_bom(self, number, parent_code, header, components,
-                            dry_run):
+                            dry_run, cobys=None):
         """Create or update one bill; return ``created``/``updated``/``skipped``."""
         Product = self.env["product.template"].with_context(active_test=False)
         Variant = self.env["product.product"].with_context(active_test=False)
@@ -762,6 +797,8 @@ class MrpBom(models.Model):
         line_fields = self.env["mrp.bom.line"]._fields
         lines = []
         target = []
+        byproduct_lines = []
+        byproduct_target = []
         for component in components:
             child = Variant.search([
                 ("default_code", "=", component["code"]),
@@ -789,6 +826,28 @@ class MrpBom(models.Model):
             line_values.update(
                 self._kingdee_line_fraction_values(numerator, denominator))
             lines.append(Command.create(line_values))
+        for coby in cobys or []:
+            material = Variant.search([
+                ("default_code", "=", coby["code"]),
+                ("company_id", "in", [company.id, False]),
+            ], limit=1)
+            if not material:
+                raise UserError(_("unknown by-product %(code)s") % {
+                    "code": coby["code"]})
+            coby_unit = self._kingdee_uom(coby.get("unit")) or material.uom_id
+            quantity = float(coby.get("quantity") or 0.0)
+            cost_share = float(coby.get("cost_share") or 0.0)
+            byproduct_target.append(((coby["code"] or "").strip(),
+                                     round(quantity, 6),
+                                     coby_unit.id,
+                                     round(cost_share, 4)))
+            byproduct_lines.append(Command.create({
+                "product_id": material.id,
+                "product_qty": quantity,
+                "product_uom_id": coby_unit.id,
+                "cost_share": cost_share,
+                "sequence": coby.get("sequence", 10),
+            }))
         if not lines:
             raise UserError(_("the bill has no component in the account"))
 
@@ -837,6 +896,10 @@ class MrpBom(models.Model):
             current = sorted(self._kingdee_line_key(line)
                              for line in bom.bom_line_ids)
             lines_same = current == sorted(target)
+            current_byproducts = sorted(
+                self._kingdee_byproduct_key(byproduct)
+                for byproduct in bom.byproduct_ids)
+            byproducts_same = current_byproducts == sorted(byproduct_target)
             core_same = (
                 bom.product_tmpl_id.id == product.id
                 and bom.product_uom_id.id == values["product_uom_id"]
@@ -850,7 +913,7 @@ class MrpBom(models.Model):
                 and remark_same
                 and (target_bom_use is None
                      or (bom.kingdee_bom_use or "") == target_bom_use))
-            if core_same and lines_same and meta_same:
+            if core_same and lines_same and byproducts_same and meta_same:
                 if not bom.kingdee_number or bom.kingdee_sync_state != "saved":
                     bom.write({
                         "kingdee_number": stamp["kingdee_number"],
@@ -862,19 +925,26 @@ class MrpBom(models.Model):
                 return "archived" if summary_archived else "unchanged"
             if dry_run:
                 return "updated"
-            if core_same and lines_same:
-                # Only header values changed (BoM type or use): keep the component
+            if core_same and lines_same and meta_same:
+                # Only header values or by-products changed: keep the component
                 # lines, whose ids other records may reference.
-                bom.with_context(active_test=False).write(
-                    dict(values, **stamp))
+                header_values = dict(values, **stamp)
+                if not byproducts_same:
+                    header_values["byproduct_ids"] = (
+                        [Command.clear()] + byproduct_lines)
+                bom.with_context(active_test=False).write(header_values)
                 return "archived" if summary_archived else "updated"
         if dry_run:
             return "updated" if bom else "created"
         if bom:
-            bom.with_context(active_test=False).write(
-                dict(values, bom_line_ids=[Command.clear()] + lines, **stamp))
+            bom.with_context(active_test=False).write(dict(
+                values,
+                bom_line_ids=[Command.clear()] + lines,
+                byproduct_ids=[Command.clear()] + byproduct_lines,
+                **stamp))
             return "archived" if summary_archived else "updated"
-        create_values = dict(values, bom_line_ids=lines, **stamp)
+        create_values = dict(
+            values, bom_line_ids=lines, byproduct_ids=byproduct_lines, **stamp)
         self.create(create_values)
         return "created"
 
