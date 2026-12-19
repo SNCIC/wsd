@@ -377,6 +377,12 @@ class PurchaseRequest(models.Model):
         has_history = any(
             entry["legacy"] or entry["line"].purchase_lines
             for entry in plan_lines)
+        if self.state == "done" and not has_history:
+            # A completed request that never produced a purchase order has no
+            # demand left in the account to convert or receive.
+            return {"mode": "skip",
+                    "reason": "completed without purchase orders",
+                    "lines": plan_lines}
         if any(entry["remaining"] > 0.0 for entry in plan_lines):
             return {"mode": "open", "lines": plan_lines}
         if not has_history and self.state != "done":
