@@ -22,6 +22,7 @@ and matches against the link rows the conversion writes on the target order.
 """
 
 import logging
+from datetime import timedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
@@ -216,8 +217,10 @@ class PurchaseRequest(models.Model):
             if backfill:
                 approved = self._kingdee_backfill_remaining_qty(line)
                 requested_qty = approved
-            entry["FReqQty"] = requested_qty
-            entry["FApproveQty"] = approved
+            base_qty = self._kingdee_quantity_in_base(line, requested_qty)
+            base_approved = self._kingdee_quantity_in_base(line, approved)
+            entry["FReqQty"] = base_qty
+            entry["FApproveQty"] = base_approved
             line_uom = line.product_uom_id or line.product_id.uom_id
             base_uom = line.product_id.uom_id or line_uom
             base_number = self._kd_uom_number(base_uom)
@@ -236,8 +239,6 @@ class PurchaseRequest(models.Model):
                 self._kd_org("create")))
             self._kd_put(entry, "FReceiveOrgId", self._kd_ref(
                 self._kd_org("create")))
-            base_qty = self._kingdee_quantity_in_base(line, requested_qty)
-            base_approved = self._kingdee_quantity_in_base(line, approved)
             entry["FPriceUnitQty"] = base_qty
             entry["FREQSTOCKQTY"] = base_qty
             entry["FBaseReqQty"] = base_qty
@@ -518,7 +519,89 @@ class PurchaseRequest(models.Model):
             raise UserError(_(
                 "%s must be approved before it is pushed to Kingdee.",
             ) % self.display_name)
+        if self.kingdee_skip_push:
+            raise UserError(_(
+                "%s is excluded from Kingdee push: reconcile its existing "
+                "Kingdee requisition before pushing it.",
+            ) % self.display_name)
+        if (not (self.kingdee_master_id or "").strip()
+                and not (self.kingdee_number or "").strip()
+                and not self.env.context.get("sn_kingdee_allow_duplicate")):
+            client = self.env[CLIENT_MODEL].with_company(
+                self.company_id or self.env.company)
+            exact, same = self._kingdee_find_existing_requisitions(client)
+            if exact or same:
+                raise UserError(_(
+                    "Kingdee already holds purchase requisitions for %(date)s "
+                    "(%(exact)s exact matches, %(same)s with the same material "
+                    "set). Reconcile the existing requisition before pushing; "
+                    "no new requisition was created.",
+                ) % {
+                    "date": self._kd_date(self.date_start),
+                    "exact": ", ".join(exact[:8]) or _("none"),
+                    "same": ", ".join(same[:8]) or _("none"),
+                })
         return super()._kingdee_bill_check_ready()
+
+    def _kingdee_duplicate_signature(self):
+        """Material and quantities this request would write to the account."""
+        self.ensure_one()
+        signature = []
+        backfill = self._kingdee_backfill_remaining_mode()
+        for line in self._kingdee_payload_lines():
+            requested = line.product_qty
+            approved = getattr(line, "approved_qty", 0.0) or line.product_qty
+            if backfill:
+                approved = self._kingdee_backfill_remaining_qty(line)
+                requested = approved
+            signature.append((
+                self._kd_product_number(line.product_id),
+                round(self._kingdee_quantity_in_base(line, requested), 4),
+                round(self._kingdee_quantity_in_base(line, approved), 4),
+            ))
+        return tuple(sorted(signature))
+
+    def _kingdee_find_existing_requisitions(self, client):
+        """Requisitions of the account for the same day and content.
+
+        Returns ``(exact, same_materials)`` bill numbers: exact matches carry
+        the same material and quantities as this request, the second list only
+        shares the material set. Both are candidates the operator must review
+        before a new requisition is created.
+        """
+        self.ensure_one()
+        if not self.date_start:
+            return [], []
+        day = self.date_start
+        filter_string = "FApplicationDate >= '%s' AND FApplicationDate < '%s'" % (
+            self._kd_date(day), self._kd_date(day + timedelta(days=1)))
+        rows = list(client.iter_bill_query(
+            REQUISITION_FORM_ID,
+            "FBillNo,FCancelStatus,FMaterialId.FNumber,FReqQty,FApproveQty",
+            filter_string=filter_string, page_size=2000))
+        bills = {}
+        for row in rows:
+            number = str(row.get("FBillNo") or "").strip()
+            if not number:
+                continue
+            if str(row.get("FCancelStatus") or "A").strip() == "B":
+                continue
+            bills.setdefault(number, []).append(row)
+        mine = self._kingdee_duplicate_signature()
+        my_materials = tuple(sorted(entry[0] for entry in mine))
+        exact, same = [], []
+        for number, entries in sorted(bills.items()):
+            signature = tuple(sorted((
+                str(row.get("FMaterialId.FNumber") or "").strip(),
+                round(float(row.get("FReqQty") or 0.0), 4),
+                round(float(row.get("FApproveQty") or 0.0), 4),
+            ) for row in entries))
+            materials = tuple(sorted(entry[0] for entry in signature))
+            if signature == mine:
+                exact.append(number)
+            elif materials == my_materials:
+                same.append(number)
+        return exact, same
 
     def write(self, vals):
         result = super().write(vals)

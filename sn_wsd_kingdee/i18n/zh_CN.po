@@ -7893,3 +7893,24 @@ msgstr "仅剩余数量"
 #: code:addons/sn_wsd_kingdee/models/purchase_request.py:0
 msgid "Whether this requisition was backfilled with only the quantity not already ordered on a legacy purchase order in Kingdee. The mode is kept so a retry sends the same quantity again."
 msgstr "该请购单补推时是否仅写入尚未被金蝶历史采购订单占用的数量。保留该模式以便重试时发送相同数量。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_request.py:0
+#, python-format
+msgid "%s is excluded from Kingdee push: reconcile its existing Kingdee requisition before pushing it."
+msgstr "%s 已被排除在金蝶推送之外：推送前请先核对并处理其已有的金蝶请购单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_request.py:0
+#, python-format
+msgid "Kingdee already holds purchase requisitions for %(date)s (%(exact)s exact matches, %(same)s with the same material set). Reconcile the existing requisition before pushing; no new requisition was created."
+msgstr "金蝶已存在 %(date)s 的采购申请（完全匹配：%(exact)s；物料集合相同：%(same)s）。推送前请先核对已有请购单；本次未新建请购单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+#, python-format
+msgid "Purchase request %(request)s is excluded from Kingdee synchronization: reconcile its existing Kingdee requisition before pushing a purchase order from it."
+msgstr "采购申请 %(request)s 已被排除在金蝶同步之外：从该请购单下推采购订单前，请先核对并处理其已有的金蝶请购单。"
