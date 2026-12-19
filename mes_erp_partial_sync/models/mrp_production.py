@@ -118,7 +118,7 @@ class MrpProduction(models.Model):
         completed = self._mes_get_completed_good_qty()
         return max(0.0, self.product_uom_id.round(completed - self.qty_produced))
 
-    def _get_move_finished_values(self, product_id, product_uom_qty, product_uom, operation_id=False, byproduct_id=False):
+    def _get_move_finished_values(self, product_id, product_uom_qty, product_uom, operation_id=False, byproduct_id=False, cost_share=0):
         """Drop MES store-push moves from the sibling-order destination links.
 
         The core backfills the destination moves of the sibling orders of
@@ -133,6 +133,7 @@ class MrpProduction(models.Model):
         vals = super()._get_move_finished_values(
             product_id, product_uom_qty, product_uom,
             operation_id=operation_id, byproduct_id=byproduct_id,
+            cost_share=cost_share,
         )
         if self.move_dest_ids:
             # This order's own demand link: never sanitized.
