@@ -7067,3 +7067,274 @@ msgstr "该表单或引用的资料在当前账套中不存在。"
 #: code:addons/sn_wsd_kingdee/models/kingdee_client.py:0
 msgid "the number does not exist in Kingdee yet: push the record before refreshing it"
 msgstr "该编码在金蝶中还不存在：请先推送该记录，再从金蝶刷新。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__bill_type_number
+msgid "Kingdee Bill Type"
+msgstr "金蝶单据类型"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__prefix
+msgid "Prefix"
+msgstr "前缀"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__date_format
+msgid "Date Format"
+msgstr "日期格式"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__date_source
+msgid "Date Source"
+msgstr "日期来源"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_number_rule__date_source__document
+msgid "Document Date"
+msgstr "单据日期"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_number_rule__date_source__create
+msgid "Creation Date"
+msgstr "创建日期"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__serial_padding
+msgid "Serial Width"
+msgstr "流水号位数"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__serial_reset
+msgid "Serial Reset"
+msgstr "流水号重置"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_number_rule__serial_reset__month
+msgid "Monthly"
+msgstr "按月"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_number_rule__serial_reset__none
+msgid "Never"
+msgstr "不重置"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__start_number
+msgid "Start Number"
+msgstr "起始序号"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__kingdee_number_field
+msgid "Kingdee Number Field"
+msgstr "金蝶编号字段"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_counter__rule_id
+msgid "Rule"
+msgstr "规则"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_counter__period_key
+msgid "Period"
+msgstr "周期"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_counter__value
+msgid "Last Serial"
+msgstr "当前序号"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_counter__synced
+msgid "Aligned with Kingdee"
+msgstr "已与金蝶对齐"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_counter__last_kingdee_sync
+msgid "Last Kingdee Read"
+msgstr "最近读取金蝶"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_counter__last_kingdee_max
+msgid "Kingdee Maximum"
+msgstr "金蝶最大号"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__company_id
+msgid "Leave empty to apply to every company. A rule of the company wins over a rule without company."
+msgstr "留空表示适用于所有公司。公司专用规则优先于未指定公司的规则。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__form_id
+msgid "Form id of the Kingdee object, e.g. PUR_PurchaseOrder."
+msgstr "金蝶业务对象标识，例如 PUR_PurchaseOrder。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__bill_type_number
+msgid "Number of the Kingdee bill type (FBillTypeID.FNumber), e.g. CGDD01_SYS. Leave empty for an object numbered without bill type (purchase price lists)."
+msgstr "金蝶单据类型编码（FBillTypeID.FNumber），例如 CGDD01_SYS。无单据类型的对象（采购价目表）请留空。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__prefix
+msgid "Fixed text before the date and the serial, e.g. CGDD or XSDD."
+msgstr "日期和流水号前的固定前缀，例如 CGDD 或 XSDD。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__date_format
+msgid "Python strftime pattern for the date part of the number, e.g. %%y%%m gives 2612. Leave empty for a number without date."
+msgstr "编号中日期部分的 Python strftime 格式，例如 %%y%%m 生成 2612。编号不含日期时留空。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__date_source
+msgid "Document date: the business date of the document. Creation date: the date the record was created here (work reports)."
+msgstr "单据日期：单据的业务日期。创建日期：记录在 Odoo 中创建的日期（工序汇报单）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__serial_reset
+msgid "Monthly: the serial restarts each month. Never: one series across months and years."
+msgstr "按月：流水号每月重置。不重置：跨月跨年连续编号。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__kingdee_number_field
+msgid "Field carrying the number on the Kingdee object: FBillNo on a document, FNumber on a purchase price list."
+msgstr "金蝶对象承载编号的字段：单据为 FBillNo，采购价目表为 FNumber。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_number_counter__synced
+msgid "Whether the counter was read against the account. A counter that is not aligned is aligned before its next number is allocated."
+msgstr "计数器是否已与金蝶账套对齐。未对齐的计数器会在分配下一个编号前自动对齐。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/kingdee_number_rule.py:0
+msgid "The serial width of a numbering rule must be at least 1."
+msgstr "编号规则的流水号位数至少为 1。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/kingdee_number_rule.py:0
+msgid "The start number of a numbering rule must be at least 1."
+msgstr "编号规则的起始序号至少为 1。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/kingdee_number_rule.py:0
+msgid "A numbering rule already exists for %(form)s / %(bill_type)s (%(company)s)."
+msgstr "已存在业务对象 %(form)s / 单据类型 %(bill_type)s（%(company)s）的编号规则。"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/kingdee_number_rule.py:0
+msgid "All companies"
+msgstr "所有公司"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/kingdee_number_rule.py:0
+msgid "The Kingdee numbers of %(company)s could not be read: %(error)s"
+msgstr "无法读取 %(company)s 的金蝶编号：%(error)s"
+
+#. module: sn_wsd_kingdee
+#: code:addons/sn_wsd_kingdee/models/kingdee_number_rule.py:0
+msgid "A numbering counter must be unique per rule, company and period."
+msgstr "编号计数器在同一规则、公司、周期下必须唯一。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__name
+msgid "Purchase Order Numbering"
+msgstr "采购订单编号规则"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__name
+msgid "Sales Order Numbering"
+msgstr "销售订单编号规则"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__name
+msgid "Purchase Receipt Numbering"
+msgstr "采购入库单编号规则"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__name
+msgid "Purchase Return Numbering"
+msgstr "采购退料单编号规则"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__name
+msgid "Sales Delivery Numbering"
+msgstr "销售出库单编号规则"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__name
+msgid "Sales Return Numbering"
+msgstr "销售退货单编号规则"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__name
+msgid "Other Receipt Numbering"
+msgstr "其他入库单编号规则"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__name
+msgid "Other Delivery Numbering"
+msgstr "其他出库单编号规则"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__name
+msgid "Direct Transfer Numbering"
+msgstr "直接调拨单编号规则"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__name
+msgid "Production Order Numbering"
+msgstr "生产订单编号规则"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__name
+msgid "Material Issue Numbering"
+msgstr "生产领料单编号规则"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__name
+msgid "Material Return Numbering"
+msgstr "生产退料单编号规则"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__name
+msgid "Finished Goods Receipt Numbering"
+msgstr "成品入库单编号规则"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__name
+msgid "Operation Report Numbering"
+msgstr "工序汇报单编号规则"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__name
+msgid "Expense Payable Numbering"
+msgstr "费用应付单编号规则"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__name
+msgid "Purchase Price List Numbering"
+msgstr "采购价目表编号规则"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__name
+msgid "Purchase Price Adjustment Numbering"
+msgstr "采购调价表编号规则"
+
+#. module: sn_wsd_kingdee
+#: model:ir.actions.act_window,name:sn_wsd_kingdee.action_kingdee_number_rule
+#: model:ir.ui.menu,name:sn_wsd_kingdee.menu_sn_wsd_kingdee_number_rule
+msgid "Numbering Rules"
+msgstr "编号规则"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_wsd_kingdee_number_rule_form
+msgid "Sync Counters from Kingdee"
+msgstr "从金蝶同步计数器"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_wsd_kingdee_number_rule_form
+msgid "e.g. Purchase Order Numbering"
+msgstr "例如：采购订单编号规则"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_wsd_kingdee_number_rule_form
+msgid "Numbering Rule"
+msgstr "编号规则"

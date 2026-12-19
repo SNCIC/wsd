@@ -135,8 +135,20 @@ class SnPurchasePriceAdjust(models.Model):
     # ------------------------------------------------------------------
     @api.model_create_multi
     def create(self, vals_list):
+        rule_model = self.env["sn.wsd.kingdee.number.rule"].sudo()
         for vals in vals_list:
-            if not vals.get("name") or vals["name"] == _("New"):
+            if vals.get("name") and vals["name"] != _("New"):
+                continue
+            company = (
+                self.env["res.company"].browse(vals.get("company_id"))
+                if vals.get("company_id") else self.env.company)
+            number = rule_model._sn_allocate_number(
+                company, PRICE_ADJUST_FORM_ID, "",
+                document_date=vals.get("date"),
+                create_date=fields.Datetime.now())
+            if number:
+                vals["name"] = number
+            elif not vals.get("name") or vals["name"] == _("New"):
                 vals["name"] = self.env["ir.sequence"].next_by_code(
                     PRICE_ADJUST_SEQUENCE_CODE) or "/"
         return super().create(vals_list)
@@ -144,6 +156,17 @@ class SnPurchasePriceAdjust(models.Model):
     def _kingdee_number(self):
         self.ensure_one()
         return (self.kingdee_number or self.name or "").strip()
+
+    def _kingdee_ensure_numbering(self):
+        self.ensure_one()
+        if (self.kingdee_sync_state not in KINGDEE_PENDING_STATES
+                or (self.kingdee_master_id or "").strip()):
+            return False
+        return self.env["sn.wsd.kingdee.number.rule"].sudo(
+        )._sn_ensure_document_number(
+            self, PRICE_ADJUST_FORM_ID, "",
+            document_date=self.date,
+            target_field="name")
 
     def _kingdee_status_number_field(self):
         """The number of the adjustment is ``FBillNo``, not ``FNumber``."""

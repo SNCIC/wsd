@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sn_wsd_kingdee_number_rule_list" model="ir.ui.view">
+        <field name="name">sn.wsd.kingdee.number.rule.list</field>
+        <field name="model">sn.wsd.kingdee.number.rule</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="form_id"/>
+                <field name="bill_type_number"/>
+                <field name="company_id"/>
+                <field name="prefix"/>
+                <field name="date_format"/>
+                <field name="date_source"/>
+                <field name="serial_padding"/>
+                <field name="serial_reset"/>
+                <field name="kingdee_number_field"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_sn_wsd_kingdee_number_rule_form" model="ir.ui.view">
+        <field name="name">sn.wsd.kingdee.number.rule.form</field>
+        <field name="model">sn.wsd.kingdee.number.rule</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_sn_sync_counters" type="object"
+                            string="Sync Counters from Kingdee" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. Purchase Order Numbering"/></h1>
+                    </div>
+                    <group>
+                        <group string="Kingdee Object">
+                            <field name="form_id"/>
+                            <field name="bill_type_number"/>
+                            <field name="company_id"/>
+                            <field name="kingdee_number_field"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group string="Number">
+                            <field name="prefix"/>
+                            <field name="date_format" placeholder="%y%m"/>
+                            <field name="date_source"/>
+                            <field name="serial_padding"/>
+                            <field name="serial_reset"/>
+                            <field name="start_number"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Counters" name="counters">
+                            <field name="counter_ids" readonly="1">
+                                <list>
+                                    <field name="company_id"/>
+                                    <field name="period_key"/>
+                                    <field name="value"/>
+                                    <field name="synced"/>
+                                    <field name="last_kingdee_max"/>
+                                    <field name="last_kingdee_sync"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_sn_wsd_kingdee_number_rule_search" model="ir.ui.view">
+        <field name="name">sn.wsd.kingdee.number.rule.search</field>
+        <field name="model">sn.wsd.kingdee.number.rule</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="form_id"/>
+                <field name="prefix"/>
+                <filter name="archived" string="Archived"
+                        domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_form" string="Kingdee Object"
+                            context="{'group_by': 'form_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_kingdee_number_rule" model="ir.actions.act_window">
+        <field name="name">Numbering Rules</field>
+        <field name="res_model">sn.wsd.kingdee.number.rule</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

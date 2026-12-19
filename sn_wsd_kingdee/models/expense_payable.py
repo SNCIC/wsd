@@ -322,8 +322,20 @@ class SnPurchaseExpensePayable(models.Model):
     # ------------------------------------------------------------------
     @api.model_create_multi
     def create(self, vals_list):
+        rule_model = self.env["sn.wsd.kingdee.number.rule"].sudo()
         for vals in vals_list:
-            if not vals.get("name") or vals["name"] == _("New"):
+            if vals.get("name") and vals["name"] != _("New"):
+                continue
+            company = (
+                self.env["res.company"].browse(vals.get("company_id"))
+                if vals.get("company_id") else self.env.company)
+            number = rule_model._sn_allocate_number(
+                company, "AP_Payable", "YFD02_SYS",
+                document_date=vals.get("date"),
+                create_date=fields.Datetime.now())
+            if number:
+                vals["name"] = number
+            elif not vals.get("name") or vals["name"] == _("New"):
                 vals["name"] = self.env["ir.sequence"].next_by_code(
                     EXPENSE_PAYABLE_SEQUENCE_CODE) or "/"
         records = super().create(vals_list)

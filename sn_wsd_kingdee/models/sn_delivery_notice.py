@@ -179,6 +179,7 @@ class SnDeliveryNotice(models.Model):
             ) % self.display_name)
         self.write({
             "kingdee_number": number,
+            "name": number,
             "kingdee_sync_state": "saved",
             "kingdee_pushed_at": fields.Datetime.now(),
             "kingdee_sync_message": _(

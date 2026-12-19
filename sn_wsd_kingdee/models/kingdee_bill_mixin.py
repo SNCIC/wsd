@@ -169,6 +169,33 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         """
         return "FBillNo"
 
+    def _kingdee_number_document_date(self):
+        """Date the numbering rule reads for this document kind."""
+        self.ensure_one()
+        if "date_approve" in self._fields or "date_order" in self._fields:
+            return (getattr(self, "date_approve", False)
+                    or getattr(self, "date_order", False))
+        if "scheduled_date" in self._fields or "date_done" in self._fields:
+            return (getattr(self, "scheduled_date", False)
+                    or getattr(self, "date_done", False))
+        if "date_start" in self._fields:
+            return self.date_start
+        if "date" in self._fields:
+            return self.date
+        return self.create_date
+
+    def _kingdee_ensure_rule_number(self, map_row):
+        """Align a never-pushed document with its numbering rule before Save."""
+        self.ensure_one()
+        if (self.kingdee_master_id or (self.kingdee_number or "").strip()
+                or self.kingdee_sync_state not in KINGDEE_PENDING_STATES):
+            return False
+        return self.env["sn.wsd.kingdee.number.rule"].sudo(
+        )._sn_ensure_document_number(
+            self, map_row.form_id, map_row.bill_type_number,
+            document_date=self._kingdee_number_document_date(),
+            target_field="name")
+
     def _kingdee_is_cancelled(self):
         """Whether the business document is cancelled.
 
@@ -762,7 +789,12 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
                         record._kingdee_mark_push_failed(message)
                         number = getattr(err, "kingdee_notice_number", False)
                         if number:
-                            record.write({"kingdee_number": number})
+                            number_vals = {"kingdee_number": number}
+                            if (record._name != "sn.purchase.price.list"
+                                    and "name" in record._fields):
+                                number_vals["name"] = number
+                            record.with_context(
+                                sn_kingdee_skip_numbering=True).write(number_vals)
                 except Exception:  # noqa: BLE001
                     _logger.exception("Unable to flag the Kingdee error on %s",
                                       record.display_name)
@@ -791,6 +823,7 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         change_seq = self.kingdee_change_seq or 0
         map_row = self._kingdee_bill_map()
         self._kingdee_bill_check_ready()
+        self._kingdee_ensure_rule_number(map_row)
         # The client of the document, not of the caller: the account follows the
         # company of the document.
         client = self.env[CLIENT_MODEL].with_company(self.company_id or self.env.company)
@@ -843,6 +876,14 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             "kingdee_pushed_amount": amount,
         }
         self.write(values)
+        if (kingdee_number and self._name != "sn.purchase.price.list"
+                and "name" in self._fields
+                and (self.name or "").strip() != kingdee_number):
+            # A document whose number the account generated (or renumbered) keeps
+            # the same number here, so both systems show one document number.
+            self.with_context(sn_kingdee_skip_numbering=True,
+                              tracking_disable=True).write({"name": kingdee_number})
+            self.invalidate_recordset(["name"])
         if map_row.verify_readback:
             self._kingdee_verify_readback(client, map_row, kingdee_number)
         self._kingdee_post_message(_("Pushed to Kingdee: %(number)s (%(state)s).") % {
@@ -939,7 +980,10 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             "kingdee_sync_message": _("Read back from Kingdee: %(number)s, status %(status)s.",
                                       number=number, status=status),
         }
-        self.write(values)
+        if ("name" in self._fields
+                and (self.name or "").strip() != number):
+            values["name"] = number
+        self.with_context(sn_kingdee_skip_numbering=True).write(values)
         return values
 
     @staticmethod

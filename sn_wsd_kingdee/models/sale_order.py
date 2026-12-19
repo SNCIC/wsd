@@ -30,7 +30,7 @@ a mandatory field of an entity that is not sent is not enforced). It is written
 only when Odoo has a tracking number to give.
 """
 
-from odoo import _, fields, models
+from odoo import _, api, fields, models
 
 from .kingdee_sync_mixin import CLIENT_MODEL
 
@@ -48,6 +48,24 @@ class SaleOrder(models.Model):
         help="Internal id (FID) of the order in Kingdee, used to convert it into "
              "its delivery notice.",
     )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Number a new order the way the Kingdee account does."""
+        rule_model = self.env["sn.wsd.kingdee.number.rule"].sudo()
+        for vals in vals_list:
+            if vals.get("name") and vals.get("name") not in (_("New"), "/"):
+                continue
+            company = (
+                self.env["res.company"].browse(vals.get("company_id"))
+                if vals.get("company_id") else self.env.company)
+            number = rule_model._sn_allocate_number(
+                company, "SAL_SaleOrder", "XSDD01_SYS",
+                document_date=vals.get("date_order"),
+                create_date=fields.Datetime.now())
+            if number:
+                vals["name"] = number
+        return super().create(vals_list)
 
     def _kingdee_bill_qty_amount(self):
         self.ensure_one()

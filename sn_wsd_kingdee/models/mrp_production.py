@@ -27,7 +27,7 @@ account. The three transfers therefore require this order to be pushed first and
 so with an explicit error.
 """
 
-from odoo import _, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 MO_FORM = "PRD_MO"
@@ -43,6 +43,24 @@ class MrpProduction(models.Model):
     _kingdee_bill_kind_default = "production_order"
 
     kingdee_mo_entry_id = fields.Char(string="Kingdee Production Entry ID", readonly=True, copy=False)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Number a new production order the way the Kingdee account does."""
+        rule_model = self.env["sn.wsd.kingdee.number.rule"].sudo()
+        for vals in vals_list:
+            if vals.get("name") and vals.get("name") not in (_("New"), "/"):
+                continue
+            company = (
+                self.env["res.company"].browse(vals.get("company_id"))
+                if vals.get("company_id") else self.env.company)
+            number = rule_model._sn_allocate_number(
+                company, MO_FORM, "SCDD03_SYS",
+                document_date=vals.get("date_start"),
+                create_date=fields.Datetime.now())
+            if number:
+                vals["name"] = number
+        return super().create(vals_list)
 
     def _kingdee_product_uom(self):
         self.ensure_one()

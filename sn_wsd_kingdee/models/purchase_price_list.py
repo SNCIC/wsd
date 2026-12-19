@@ -240,8 +240,20 @@ class SnPurchasePriceList(models.Model):
         creation means the push of a record created here is idempotent from the
         first attempt, and a failed push is retried against the same list.
         """
+        rule_model = self.env["sn.wsd.kingdee.number.rule"].sudo()
         for vals in vals_list:
-            if not (vals.get("kingdee_number") or "").strip():
+            if (vals.get("kingdee_number") or "").strip():
+                continue
+            company = (
+                self.env["res.company"].browse(vals.get("company_id"))
+                if vals.get("company_id") else self.env.company)
+            number = rule_model._sn_allocate_number(
+                company, PRICE_LIST_FORM_ID, "",
+                document_date=fields.Date.context_today(self),
+                create_date=fields.Datetime.now())
+            if number:
+                vals["kingdee_number"] = number
+            else:
                 vals["kingdee_number"] = self.env["ir.sequence"].next_by_code(
                     PRICE_LIST_SEQUENCE_CODE) or False
         return super().create(vals_list)
@@ -249,6 +261,17 @@ class SnPurchasePriceList(models.Model):
     def _kingdee_number(self):
         self.ensure_one()
         return (self.kingdee_number or "").strip()
+
+    def _kingdee_ensure_numbering(self):
+        self.ensure_one()
+        if (self.kingdee_sync_state not in KINGDEE_PENDING_STATES
+                or (self.kingdee_master_id or "").strip()):
+            return False
+        return self.env["sn.wsd.kingdee.number.rule"].sudo(
+        )._sn_ensure_document_number(
+            self, PRICE_LIST_FORM_ID, "",
+            document_date=fields.Date.context_today(self),
+            target_field="kingdee_number")
 
     # ------------------------------------------------------------------
     # Values of the record
@@ -653,6 +676,9 @@ class SnPurchasePriceList(models.Model):
                         "number": number, "message": err})
                 continue
             summary[outcome] += 1
+        if not dry_run:
+            self.env["sn.wsd.kingdee.number.rule"].sudo()._sn_mark_unsynced(
+                PRICE_LIST_FORM_ID, self.env.company)
         return self._kingdee_import_notification(
             summary, dry_run=dry_run, entity=_("Purchase Price Lists"))
 

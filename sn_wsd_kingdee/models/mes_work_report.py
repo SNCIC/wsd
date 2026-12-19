@@ -1,4 +1,4 @@
-from odoo import _, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 from .mrp_production import MO_FORM, PLAN_FORM
@@ -14,6 +14,24 @@ class MesWorkReport(models.Model):
 
     _kingdee_bill_kind_default = "operation_report"
     kingdee_report_queued = fields.Boolean(string="Queued for Kingdee", copy=False, readonly=True, index=True)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Number a new report the way the Kingdee account does."""
+        rule_model = self.env["sn.wsd.kingdee.number.rule"].sudo()
+        now = fields.Datetime.now()
+        for vals in vals_list:
+            if vals.get("name") and vals.get("name") not in (_("New"), "/"):
+                continue
+            company = (
+                self.env["res.company"].browse(vals.get("company_id"))
+                if vals.get("company_id") else self.env.company)
+            number = rule_model._sn_allocate_number(
+                company, REPORT_FORM, "GXHB01_SYS",
+                document_date=now, create_date=now)
+            if number:
+                vals["name"] = number
+        return super().create(vals_list)
 
     def _kingdee_is_cancelled(self):
         return self.state == "cancelled"

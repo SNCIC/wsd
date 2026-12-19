@@ -23,7 +23,7 @@ return, ``FActualQty`` material issue) and is centralised in
 ``kingdee_bill_mixin.QTY_FIELDS``.
 """
 
-from odoo import _, models
+from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 # Warehouse field of the operation type of each kind, and the order they are tested
@@ -64,6 +64,63 @@ class StockPicking(models.Model):
 
     _name = "stock.picking"
     _inherit = ["stock.picking", "sn.wsd.kingdee.bill.mixin"]
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Number a new transfer the way the Kingdee account does.
+
+        The number of a transfer that is pushed follows the coding rule of its
+        Kingdee object and bill type, so the Odoo name and the ``FBillNo`` sent
+        to the account stay the same. The operation kind is resolved on a new
+        record holding the operation type and the return link of the values.
+        """
+        rule_model = self.env["sn.wsd.kingdee.number.rule"].sudo()
+        if not self.env.context.get("sn_kingdee_skip_numbering"):
+            defaults = self.default_get(["picking_type_id", "company_id"])
+            for vals in vals_list:
+                if vals.get("kingdee_number") or vals.get("kingdee_master_id"):
+                    continue
+                picking_type_id = vals.get("picking_type_id") or defaults.get(
+                    "picking_type_id")
+                if not picking_type_id:
+                    continue
+                picking_type = self.env["stock.picking.type"].browse(picking_type_id)
+                company_id = (
+                    vals.get("company_id") or picking_type.company_id.id
+                    or defaults.get("company_id") or self.env.company.id)
+                company = self.env["res.company"].browse(company_id)
+                if not rule_model._sn_company_has_account(company):
+                    continue
+                proxy_vals = {
+                    "picking_type_id": picking_type.id,
+                    "company_id": company_id,
+                    "return_id": vals.get("return_id"),
+                }
+                if "sn_reversal_source_id" in self._fields:
+                    proxy_vals["sn_reversal_source_id"] = vals.get(
+                        "sn_reversal_source_id")
+                proxy = self.with_company(company).new(proxy_vals)
+                kind = proxy._kingdee_picking_kind()
+                if not kind:
+                    continue
+                bill_map_model = self.env["sn.wsd.kingdee.bill.map"].sudo()
+                map_domain = [
+                    ("kind", "=", kind),
+                    ("model_name", "=", self._name),
+                ]
+                row = bill_map_model.search(
+                    map_domain + [("active", "=", True)], limit=1) \
+                    or bill_map_model.search(map_domain, order="id", limit=1)
+                if not row:
+                    continue
+                number = rule_model.with_company(company)._sn_allocate_number(
+                    company, row.form_id, row.bill_type_number,
+                    document_date=vals.get("scheduled_date")
+                    or vals.get("date_done"),
+                    create_date=fields.Datetime.now())
+                if number:
+                    vals["name"] = number
+        return super().create(vals_list)
 
     # ------------------------------------------------------------------
     # Kind of the document

@@ -1,0 +1,262 @@
+# -*- coding: utf-8 -*-
+"""Kingdee document numbering rules and the numbers the documents take."""
+
+from datetime import datetime
+from unittest.mock import patch
+
+from odoo import fields
+from odoo.tests import TransactionCase, tagged
+
+
+@tagged("post_install", "-at_install")
+class TestKingdeeDocumentNumbering(TransactionCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.company = cls.env.company
+        cls.account = cls.env["sn.wsd.kingdee.account"].create({
+            "name": "ZZ Numbering Account",
+            "code": "ZZ-NUM",
+            "company_ids": [(6, 0, [cls.company.id])],
+            "server_url": "https://kingdee.example/k3cloud/",
+            "acct_id": "ZZ-ACCT",
+            "user_name": "ZZ-USER",
+            "app_id": "ZZ-APP",
+            "app_secret": "ZZ-0123456789abcdef0123456789abcdef",
+            "create_org_number": "100",
+        })
+        cls.rule_model = cls.env["sn.wsd.kingdee.number.rule"]
+        cls.vendor = cls.env["res.partner"].create({
+            "name": "ZZ Numbering Vendor",
+            "supplier_rank": 1,
+            "kingdee_supplier_number": "ZZ-NUM-SUP",
+        })
+        cls.customer = cls.env["res.partner"].create({
+            "name": "ZZ Numbering Customer",
+            "customer_rank": 1,
+            "kingdee_number": "ZZ-NUM-CUS",
+        })
+
+    def _patch_client(self, existing_numbers=None):
+        """Patch the Kingdee client with fixed existing numbers per form."""
+        existing_numbers = existing_numbers or {}
+        client_cls = type(self.env["sn.wsd.kingdee.client"])
+
+        def fake_iter(client, form_id, field_keys, filter_string="",
+                      order_string="", page_size=2000, sub_system_id="",
+                      override=None):
+            numbers = existing_numbers.get(form_id, [])
+            field = field_keys.strip()
+            return [{field: number} for number in numbers]
+
+        return (
+            patch.object(client_cls, "is_enabled", return_value=True),
+            patch.object(client_cls, "iter_bill_query", new=fake_iter),
+        )
+
+    def test_rules_seeded(self):
+        """The rules measured on the account are shipped with the module."""
+        expected = {
+            ("PUR_PurchaseOrder", "CGDD01_SYS"): ("CGDD", "%y%m", 4, "month", "FBillNo"),
+            ("SAL_SaleOrder", "XSDD01_SYS"): ("XSDD", "%y%m", 4, "month", "FBillNo"),
+            ("PRD_PickMtrl", "SCLLD01_SYS"): ("SOUT", "%y%m", 4, "month", "FBillNo"),
+            ("PRD_MO", "SCDD03_SYS"): ("MO", "%y%m", 4, "month", "FBillNo"),
+            ("SFC_OperationReport", "GXHB01_SYS"): ("GXHB", "%y%m", 5, "none", "FBillNo"),
+            ("AP_Payable", "YFD02_SYS"): ("AP", "%y%m", 5, "none", "FBillNo"),
+            ("PUR_PriceCategory", ""): ("CGJM", False, 6, "none", "FNumber"),
+            ("PUR_PAT", ""): ("CGTJ", False, 4, "none", "FBillNo"),
+        }
+        for (form_id, bill_type), values in expected.items():
+            rule = self.rule_model._sn_find_rule(form_id, bill_type, self.company)
+            self.assertTrue(rule, "%s / %s has a numbering rule" % (form_id, bill_type))
+            self.assertEqual(
+                (rule.prefix, rule.date_format or False, rule.serial_padding,
+                 rule.serial_reset, rule.kingdee_number_field),
+                values)
+
+    def test_allocation_aligns_with_account_and_shares_series(self):
+        """The counter starts after the Kingdee maximum; shared forms share it."""
+        numbers = {
+            "PUR_PurchaseOrder": ["CGDD26120042"],
+            "SAL_SaleOrder": ["XSDD26120010"],
+            "PRD_PickMtrl": ["SOUT26120007"],
+            "AP_Payable": ["AP261219138"],
+            "SFC_OperationReport": ["GXHB261232246"],
+            "PUR_PriceCategory": ["CGJM001270"],
+            "PUR_PAT": ["CGTJ0834"],
+        }
+        enabled, query = self._patch_client(numbers)
+        with enabled, query:
+            doc_date = datetime(2026, 12, 19, 8, 0, 0)
+            allocate = self.rule_model._sn_allocate_number
+            self.assertEqual(
+                allocate(self.company, "PUR_PurchaseOrder", "CGDD01_SYS", document_date=doc_date),
+                "CGDD26120043")
+            self.assertEqual(
+                allocate(self.company, "PUR_PurchaseOrder", "CGDD01_SYS", document_date=doc_date),
+                "CGDD26120044")
+            self.assertEqual(
+                allocate(self.company, "SAL_SaleOrder", "XSDD01_SYS", document_date=doc_date),
+                "XSDD26120011")
+            self.assertEqual(
+                allocate(self.company, "PRD_PickMtrl", "SCLLD01_SYS", document_date=doc_date),
+                "SOUT26120008")
+            self.assertEqual(
+                allocate(self.company, "PRD_PickMtrl", "SCLLD01_SYS", document_date=doc_date),
+                "SOUT26120009")
+            self.assertEqual(
+                allocate(self.company, "AP_Payable", "YFD02_SYS", document_date=doc_date),
+                "AP261219139")
+            self.assertEqual(
+                allocate(self.company, "AP_Payable", "YFD02_SYS", document_date=doc_date),
+                "AP261219140")
+            self.assertEqual(
+                allocate(self.company, "SFC_OperationReport", "GXHB01_SYS",
+                         create_date=doc_date),
+                "GXHB261232247")
+            self.assertEqual(
+                allocate(self.company, "PUR_PriceCategory", ""),
+                "CGJM001271")
+            self.assertEqual(
+                allocate(self.company, "PUR_PAT", ""),
+                "CGTJ0835")
+
+    def test_document_creates_follow_the_kingdee_rule(self):
+        """Purchase order, sales order, price list and adjustment take the rule."""
+        numbers = {
+            "PUR_PurchaseOrder": ["CGDD26120042"],
+            "SAL_SaleOrder": ["XSDD26120010"],
+            "PUR_PriceCategory": ["CGJM001270"],
+            "PUR_PAT": ["CGTJ0834"],
+        }
+        enabled, query = self._patch_client(numbers)
+        with enabled, query:
+            purchase = self.env["purchase.order"].create({
+                "partner_id": self.vendor.id,
+                "date_order": "2026-12-19 08:00:00",
+            })
+            self.assertEqual(purchase.name, "CGDD26120043")
+            sale = self.env["sale.order"].create({
+                "partner_id": self.customer.id,
+                "date_order": "2026-12-19 08:00:00",
+            })
+            self.assertEqual(sale.name, "XSDD26120011")
+            price_list = self.env["sn.purchase.price.list"].create({
+                "name": "ZZ Numbered Price List",
+                "partner_id": self.vendor.id,
+                "currency_id": self.company.currency_id.id,
+                "company_id": self.company.id,
+            })
+            self.assertEqual(price_list.kingdee_number, "CGJM001271")
+            adjustment = self.env["sn.purchase.price.adjust"].create({
+                "description": "ZZ Numbered Adjustment",
+                "reason": "TJYY03_SYS",
+                "date": "2026-12-19",
+                "company_id": self.company.id,
+            })
+            self.assertEqual(adjustment.name, "CGTJ0835")
+
+    def test_unavailable_account_aligns_on_the_next_allocation(self):
+        """Without the account the counter is kept unaligned and aligned later."""
+        client_cls = type(self.env["sn.wsd.kingdee.client"])
+        with patch.object(client_cls, "is_enabled", return_value=False):
+            number = self.rule_model._sn_allocate_number(
+                self.company, "PUR_PurchaseOrder", "CGDD01_SYS",
+                document_date=datetime(2026, 12, 19, 8, 0, 0))
+            self.assertEqual(number, "CGDD26120001")
+        counter = self.env["sn.wsd.kingdee.number.counter"].search([
+            ("rule_id", "=", self.rule_model._sn_find_rule(
+                "PUR_PurchaseOrder", "CGDD01_SYS", self.company).id),
+            ("company_id", "=", self.company.id),
+        ], limit=1)
+        self.assertTrue(counter)
+        self.assertFalse(counter.synced)
+        enabled, query = self._patch_client(
+            {"PUR_PurchaseOrder": ["CGDD26120042"]})
+        with enabled, query:
+            number = self.rule_model._sn_allocate_number(
+                self.company, "PUR_PurchaseOrder", "CGDD01_SYS",
+                document_date=datetime(2026, 12, 19, 8, 0, 0))
+        self.assertEqual(number, "CGDD26120043")
+        self.assertTrue(counter.synced)
+
+    def test_picking_and_mo_creates_follow_the_rule(self):
+        """A pushed transfer and a production order take their Kingdee rule."""
+        numbers = {
+            "STK_MISCELLANEOUS": ["QTRK26120055"],
+            "PRD_MO": ["MO26120041"],
+        }
+        enabled, query = self._patch_client(numbers)
+        with enabled, query:
+            warehouse = self.env["stock.warehouse"].search(
+                [("company_id", "=", self.company.id)], limit=1)
+            picking_type = warehouse.other_in_type_id or self.env[
+                "stock.picking.type"].search([
+                    ("company_id", "=", self.company.id),
+                    ("sequence_code", "=", "OIN"),
+                ], limit=1)
+            self.assertTrue(picking_type)
+            picking = self.env["stock.picking"].create({
+                "picking_type_id": picking_type.id,
+                "location_id": (picking_type.default_location_src_id
+                                or warehouse.lot_stock_id).id,
+                "location_dest_id": (picking_type.default_location_dest_id
+                                     or warehouse.lot_stock_id).id,
+                "scheduled_date": "2026-12-19 08:00:00",
+            })
+            self.assertEqual(picking.name, "QTRK26120056")
+            product = self.env["product.product"].create({
+                "name": "ZZ Numbering MO Product",
+                "type": "consu",
+            })
+            production = self.env["mrp.production"].create({
+                "product_id": product.id,
+                "product_qty": 1.0,
+                "picking_type_id": warehouse.manu_type_id.id,
+                "date_start": "2026-12-19 08:00:00",
+            })
+            self.assertEqual(production.name, "MO26120042")
+
+    def test_legacy_document_number_is_realigned_before_push(self):
+        """An old Odoo-style number is replaced by a rule number before Save."""
+        numbers = {
+            "PUR_PurchaseOrder": ["CGDD26120042"],
+            "PUR_PriceCategory": ["CGJM001270"],
+        }
+        enabled, query = self._patch_client(numbers)
+        with enabled, query:
+            purchase = self.env["purchase.order"].create({
+                "name": "P99999",
+                "partner_id": self.vendor.id,
+                "date_order": "2026-12-19 08:00:00",
+            })
+            self.assertEqual(purchase.name, "P99999")
+            self.rule_model._sn_ensure_document_number(
+                purchase, "PUR_PurchaseOrder", "CGDD01_SYS",
+                document_date=purchase.date_order, target_field="name")
+            self.assertEqual(purchase.name, "CGDD26120043")
+            self.assertFalse(self.rule_model._sn_ensure_document_number(
+                purchase, "PUR_PurchaseOrder", "CGDD01_SYS",
+                document_date=purchase.date_order, target_field="name"))
+            price_list = self.env["sn.purchase.price.list"].create({
+                "name": "ZZ Legacy Price List",
+                "partner_id": self.vendor.id,
+                "currency_id": self.company.currency_id.id,
+                "company_id": self.company.id,
+                "kingdee_number": "ODJM000099",
+            })
+            self.rule_model._sn_ensure_document_number(
+                price_list, "PUR_PriceCategory", "",
+                document_date=fields.Date.context_today(self),
+                target_field="kingdee_number")
+            self.assertEqual(price_list.kingdee_number, "CGJM001271")
+
+    def test_company_without_account_keeps_native_numbering(self):
+        """A company without a Kingdee account is left to the Odoo sequence."""
+        other_company = self.env["res.company"].create({
+            "name": "ZZ No Kingdee Company",
+        })
+        self.assertFalse(self.rule_model._sn_allocate_number(
+            other_company, "PUR_PurchaseOrder", "CGDD01_SYS",
+            document_date=fields.Datetime.now()))

@@ -1232,6 +1232,7 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
                 "Configure the default Kingdee organization in Settings (Kingdee) "
                 "before synchronizing records."
             ))
+        self._kingdee_ensure_numbering()
         number = self._kingdee_number()
         if not number:
             raise UserError(_(
@@ -1240,6 +1241,10 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             ) % self.display_name)
         self._kingdee_check_ready()
         return number, self._kingdee_payload(client)
+
+    def _kingdee_ensure_numbering(self):
+        """Hook aligning the record number with a Kingdee numbering rule."""
+        return False
 
     def action_kingdee_save(self):
         """Create or update the record in Kingdee."""
