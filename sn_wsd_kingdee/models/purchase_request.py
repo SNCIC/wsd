@@ -26,7 +26,7 @@ import logging
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
-from .kingdee_sync_mixin import CLIENT_MODEL
+from .kingdee_sync_mixin import CLIENT_MODEL, KINGDEE_PENDING_STATES
 
 _logger = logging.getLogger(__name__)
 
@@ -78,6 +78,45 @@ class PurchaseRequest(models.Model):
             lambda line: line.product_id and line.product_qty
             and not line.cancelled).sorted("id")
 
+    def _kingdee_legacy_ordered_qty(self, line):
+        """Quantity of a line already ordered in Kingdee without conversion.
+
+        Historical purchase orders were saved in the account on their own before
+        the requisition conversion existed. Their quantity is not visible to the
+        requisition, so the backfill counts it out of the approved quantity of
+        the requisition it creates. Only orders the account already holds
+        without the conversion flag count: an order still waiting for its
+        push-down has to find its full quantity open in the requisition.
+        """
+        self.ensure_one()
+        total = 0.0
+        for allocation in line.purchase_request_allocation_ids:
+            purchase_line = allocation.purchase_line_id
+            if not purchase_line:
+                continue
+            order = purchase_line.order_id
+            if (order.state == "cancel" or purchase_line.state == "cancel"
+                    or order.kingdee_sync_state == "cancelled"):
+                continue
+            if (((order.kingdee_master_id or order.kingdee_number or "").strip())
+                    and not order.kingdee_push_down):
+                total += allocation.requested_product_uom_qty or 0.0
+        return total
+
+    def _kingdee_backfill_remaining_qty(self, line):
+        approved = getattr(line, "approved_qty", 0.0) or line.product_qty
+        if getattr(line, "sn_business_closed", False):
+            return 0.0
+        return max(approved - self._kingdee_legacy_ordered_qty(line), 0.0)
+
+    def _kingdee_payload_lines(self):
+        """Lines sent in the payload (remaining ones during the backfill)."""
+        lines = self._kingdee_request_lines()
+        if self.env.context.get("sn_kingdee_backfill_mode") == "remaining":
+            lines = lines.filtered(
+                lambda line: self._kingdee_backfill_remaining_qty(line) > 0.0)
+        return lines
+
     def _kingdee_requester_employee(self):
         self.ensure_one()
         user = self.requested_by or self.create_uid
@@ -88,7 +127,7 @@ class PurchaseRequest(models.Model):
 
     def _kingdee_bill_entry_count(self):
         self.ensure_one()
-        return len(self._kingdee_request_lines())
+        return len(self._kingdee_payload_lines())
 
     def _kingdee_readback_entries(self, data):
         entries = data.get("ReqEntry") or data.get("FEntity") or []
@@ -101,7 +140,7 @@ class PurchaseRequest(models.Model):
 
     def _kingdee_bill_qty_amount(self):
         self.ensure_one()
-        return sum(self._kingdee_request_lines().mapped("product_qty")), 0.0
+        return sum(self._kingdee_payload_lines().mapped("product_qty")), 0.0
 
     def _kingdee_bill_entry_materials(self):
         self.ensure_one()
@@ -111,7 +150,7 @@ class PurchaseRequest(models.Model):
                 self._kd_product_number(line.product_id),
                 (line.product_id.default_code or "").strip(),
             )
-            for line in self._kingdee_request_lines()
+            for line in self._kingdee_payload_lines()
         ]
 
     def _kingdee_bill_parts(self, kind, map_row, account):
@@ -144,12 +183,17 @@ class PurchaseRequest(models.Model):
         self._kd_put(header, "FNote", note)
 
         entries = []
-        for line in self._kingdee_request_lines():
+        backfill = self.env.context.get("sn_kingdee_backfill_mode")
+        for line in self._kingdee_payload_lines():
             entry = {}
             self._kd_put(entry, "FMaterialId", self._kd_ref(
                 self._kd_product_number(line.product_id)))
-            entry["FReqQty"] = line.product_qty
+            requested_qty = line.product_qty
             approved = getattr(line, "approved_qty", 0.0) or line.product_qty
+            if backfill == "remaining":
+                approved = self._kingdee_backfill_remaining_qty(line)
+                requested_qty = approved
+            entry["FReqQty"] = requested_qty
             entry["FApproveQty"] = approved
             uom = line.product_uom_id or line.product_id.uom_id
             base_uom = line.product_id.uom_id or uom
@@ -166,19 +210,28 @@ class PurchaseRequest(models.Model):
             self._kd_put(entry, "FReceiveOrgId", self._kd_ref(
                 self._kd_org("create")))
             if uom and base_uom and uom != base_uom:
-                base_qty = uom._compute_quantity(line.product_qty, base_uom)
+                base_qty = uom._compute_quantity(requested_qty, base_uom)
                 base_approved = uom._compute_quantity(approved, base_uom)
             else:
-                base_qty, base_approved = line.product_qty, approved
-            entry["FPriceUnitQty"] = line.product_qty
+                base_qty, base_approved = requested_qty, approved
+            entry["FPriceUnitQty"] = requested_qty
             entry["FREQSTOCKQTY"] = base_qty
             entry["FBaseReqQty"] = base_qty
             entry["FBaseUnitQty"] = base_approved
             required = line.date_required
             self._kd_put(entry, "FSuggestPurDate", self._kd_date(required))
             self._kd_put(entry, "FArrivalDate", self._kd_date(required))
-            self._kd_put(entry, "FEntryNote", (
-                line.name or getattr(line, "specifications", "") or "").strip())
+            line_note = (
+                line.name or getattr(line, "specifications", "") or "").strip()
+            legacy_qty = (
+                self._kingdee_legacy_ordered_qty(line)
+                if backfill == "remaining" else 0.0)
+            if legacy_qty:
+                line_note = " | ".join(part for part in (
+                    line_note,
+                    "Historical order quantity already in Kingdee: %s"
+                    % legacy_qty) if part)
+            self._kd_put(entry, "FEntryNote", line_note)
             entries.append(entry)
         self._kd_put(header, "FEntity", entries)
         return header
@@ -192,7 +245,7 @@ class PurchaseRequest(models.Model):
         entries = sorted(
             self._kingdee_readback_entries(data),
             key=lambda entry: entry.get("Seq") or 0)
-        lines = self._kingdee_request_lines()
+        lines = self._kingdee_payload_lines()
         if not entries or len(entries) != len(lines):
             return
         for line, entry in zip(lines, entries):
@@ -279,6 +332,133 @@ class PurchaseRequest(models.Model):
 
     def _kingdee_is_cancelled(self):
         return self.state == "rejected"
+
+    # ------------------------------------------------------------------
+    # Backfill of the requests that existed before the purchase order conversion
+    # ------------------------------------------------------------------
+    def _kingdee_backfill_plan(self):
+        """Decide how a historical request enters the account.
+
+        * ``open``: the request still has quantity to buy; it is sent with the
+          quantity not already ordered on a legacy Kingdee order (``remaining``)
+          and stays open for the push-down of its future orders.
+        * ``complete``: nothing remains to buy; it is sent with its original
+          quantities and closed in the account so it cannot be ordered again.
+        * ``skip``: no purchase history and nothing open (empty/cancelled).
+        """
+        self.ensure_one()
+        plan_lines = []
+        for line in self._kingdee_request_lines():
+            approved = getattr(line, "approved_qty", 0.0) or line.product_qty
+            legacy = self._kingdee_legacy_ordered_qty(line)
+            closed = bool(getattr(line, "sn_business_closed", False))
+            remaining = 0.0 if closed else max(approved - legacy, 0.0)
+            plan_lines.append({
+                "line": line,
+                "approved": approved,
+                "legacy": legacy,
+                "remaining": remaining,
+                "closed": closed,
+            })
+        if not plan_lines:
+            return {"mode": "skip", "reason": "no purchase request lines",
+                    "lines": plan_lines}
+        has_history = any(
+            entry["legacy"] or entry["line"].purchase_lines
+            for entry in plan_lines)
+        if any(entry["remaining"] > 0.0 for entry in plan_lines):
+            return {"mode": "open", "lines": plan_lines}
+        if not has_history and self.state != "done":
+            return {"mode": "skip", "reason": "no purchase history",
+                    "lines": plan_lines}
+        return {"mode": "complete", "lines": plan_lines}
+
+    @api.model
+    def _kingdee_backfill_requests(self, domain=None, dry_run=False):
+        """Synchronize the historical requests before the conversion goes live.
+
+        Run with ``dry_run=True`` first: it reports for every request whether it
+        is sent open with its remaining quantity or sent and closed as a
+        historical document. One request failing never stops the batch; the
+        failures are returned and the request stays untouched for a retry.
+        """
+        if domain is None:
+            domain = [
+                ("state", "in", ("approved", "in_progress", "done")),
+                ("kingdee_skip_push", "=", False),
+            ]
+        requests = self.search(domain, order="id")
+        result = {
+            "dry_run": dry_run, "planned": [], "synced": 0, "closed": 0,
+            "skipped": [], "failed": [],
+        }
+        for request in requests:
+            request.ensure_one()
+            try:
+                if request.kingdee_skip_push:
+                    result["skipped"].append((
+                        request.id, request.display_name,
+                        "excluded from Kingdee push"))
+                    continue
+                plan = request._kingdee_backfill_plan()
+                mode = plan["mode"]
+                if mode == "skip":
+                    result["skipped"].append((
+                        request.id, request.display_name, plan["reason"]))
+                    continue
+                has_number = bool(
+                    (request.kingdee_number or request.kingdee_master_id or "").strip())
+                if dry_run:
+                    actions = []
+                    if not has_number:
+                        actions.append(
+                            "push remaining" if mode == "open" else "push full")
+                    if mode == "complete":
+                        actions.append("close")
+                    result["planned"].append({
+                        "id": request.id,
+                        "request": request.display_name,
+                        "mode": mode,
+                        "actions": actions,
+                        "lines": [
+                            (entry["line"].display_name, entry["approved"],
+                             entry["legacy"], entry["remaining"])
+                            for entry in plan["lines"]
+                        ],
+                    })
+                    continue
+                client = self.env[CLIENT_MODEL].with_company(
+                    request.company_id or self.env.company)
+                if mode == "complete":
+                    if (not has_number
+                            or request.kingdee_sync_state in KINGDEE_PENDING_STATES):
+                        request._kingdee_push_one()
+                        if not has_number:
+                            result["synced"] += 1
+                    if (not request.kingdee_skip_push
+                            and (request.kingdee_number or "").strip()):
+                        state = client.bill_state(
+                            "PUR_Requisition", request.kingdee_number)
+                        if state and not state.get("closed"):
+                            client.bill_action(
+                                "BillClose", "PUR_Requisition",
+                                numbers=[request.kingdee_number],
+                                res_record=request)
+                        request.with_context(sn_kingdee_syncing=True).write({
+                            "kingdee_skip_push": True,
+                            "kingdee_sync_message": _(
+                                "Closed in Kingdee as a historical purchase request."),
+                        })
+                        result["closed"] += 1
+                elif not has_number:
+                    request.with_context(
+                        sn_kingdee_backfill_mode="remaining"
+                    )._kingdee_push_one()
+                    result["synced"] += 1
+            except Exception as error:  # noqa: BLE001 - one request must not stop the batch
+                result["failed"].append(
+                    (request.id, request.display_name, str(error)))
+        return result
 
     def _kingdee_bill_check_ready(self):
         self.ensure_one()

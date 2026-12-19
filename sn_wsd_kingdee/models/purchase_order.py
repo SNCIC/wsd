@@ -78,6 +78,14 @@ class PurchaseOrder(models.Model):
         "company_id", "user_id", "order_line",
     )
 
+    kingdee_push_down = fields.Boolean(
+        string="Converted from Purchase Requisitions", readonly=True, copy=False,
+        help="Whether the Kingdee purchase order was created by converting the "
+             "linked purchase requisitions. Off on orders already pushed before "
+             "the conversion existed: they stay on the direct save path and are "
+             "never converted a second time.",
+    )
+
     @api.model_create_multi
     def create(self, vals_list):
         """Number a new order the way the Kingdee account does."""
@@ -105,6 +113,23 @@ class PurchaseOrder(models.Model):
         return any(
             line.purchase_request_lines or line.purchase_request_allocation_ids
             for line in self.order_line if not line.display_type)
+
+    def _kingdee_uses_push_down(self):
+        """Whether the Kingdee copy of this order comes from the requisitions.
+
+        A new order and an order whose conversion already returned a Kingdee
+        copy use the conversion. An order the account received before the
+        conversion existed (its copy carries a number but no conversion flag or
+        entry ids) keeps the direct save path so its history and downstream
+        documents stay valid.
+        """
+        self.ensure_one()
+        if self.kingdee_push_down:
+            return True
+        if (not (self.kingdee_master_id or "").strip()
+                and not (self.kingdee_number or "").strip()):
+            return True
+        return any(line.kingdee_entries for line in self.order_line)
 
     def _kingdee_line_allocations(self, line):
         """``[(request line, quantity in its UOM)]`` an order line buys."""
@@ -234,7 +259,7 @@ class PurchaseOrder(models.Model):
     def _kingdee_readback_ordered_entries(self, data):
         """Read-back entries in the order of the specs that produced them."""
         entries = self._kingdee_readback_entries(data)
-        if self._kingdee_has_purchase_requests():
+        if self._kingdee_uses_push_down():
             specs = self._kingdee_order_specs()
             by_id = {str(entry.get("Id")): entry for entry in entries}
             ordered = []
@@ -258,7 +283,7 @@ class PurchaseOrder(models.Model):
     def _kingdee_bill_unit_prices(self):
         """Prices of the order lines in the order they are sent."""
         self.ensure_one()
-        if self._kingdee_has_purchase_requests():
+        if self._kingdee_uses_push_down():
             return [
                 self._kd_line_unit_prices(spec["line"],
                                           spec["line"].product_qty)
@@ -272,7 +297,7 @@ class PurchaseOrder(models.Model):
     def _kingdee_bill_tax_rates(self):
         """Tax rates of the lines that are sent, in the order they are sent."""
         self.ensure_one()
-        if self._kingdee_has_purchase_requests():
+        if self._kingdee_uses_push_down():
             return [
                 self._kingdee_tax_rate(spec["line"])
                 for spec in self._kingdee_order_specs()
@@ -309,7 +334,7 @@ class PurchaseOrder(models.Model):
         """Materials of the lines that are sent, with the code they mirror."""
         self.ensure_one()
         entries = []
-        if self._kingdee_has_purchase_requests():
+        if self._kingdee_uses_push_down():
             specs = self._kingdee_order_specs(require_entries=False)
         else:
             specs = [
@@ -329,7 +354,7 @@ class PurchaseOrder(models.Model):
     def _kingdee_bill_entry_count(self):
         """Lines the order is sent with: the ones carrying a quantity."""
         self.ensure_one()
-        if self._kingdee_has_purchase_requests():
+        if self._kingdee_uses_push_down():
             return len(self._kingdee_order_specs())
         return len([line for line in self.order_line if line.product_qty])
 
@@ -497,12 +522,14 @@ class PurchaseOrder(models.Model):
         self.with_context(sn_kingdee_syncing=True).write({
             "kingdee_master_id": target_id,
             "kingdee_number": number,
+            "kingdee_push_down": True,
         })
         try:
             return self._kingdee_read_target_order(client, record_id=target_id)
         except Exception as error:
             error.kingdee_notice_number = number
             error.kingdee_master_id = target_id
+            error.kingdee_push_down = True
             raise
 
     def _kingdee_read_target_order(self, client, record_id=None):
@@ -598,7 +625,7 @@ class PurchaseOrder(models.Model):
 
     def _kingdee_bill_check_ready(self):
         self.ensure_one()
-        if self._kingdee_has_purchase_requests():
+        if self._kingdee_uses_push_down():
             if not (self.kingdee_master_id or "").strip():
                 specs = self._kingdee_order_specs(require_entries=False)
                 if not specs:
@@ -702,7 +729,7 @@ class PurchaseOrder(models.Model):
             "FPriceTimePoint": "1",
         }
         entries = []
-        if self._kingdee_has_purchase_requests():
+        if self._kingdee_uses_push_down():
             specs = self._kingdee_order_specs()
             groups = {}
             for spec in specs:
@@ -775,7 +802,7 @@ class PurchaseOrder(models.Model):
         """
         super()._kingdee_store_readback(data)
         self.ensure_one()
-        if not self._kingdee_has_purchase_requests():
+        if not self._kingdee_uses_push_down():
             return
         specs = self._kingdee_order_specs()
         entries = self._kingdee_readback_entries(data)
@@ -832,19 +859,20 @@ class PurchaseOrder(models.Model):
                 "%s is cancelled: a cancelled purchase order is not pushed to "
                 "Kingdee.",
             ) % self.display_name)
+        push_down = self._kingdee_uses_push_down()
         has_requests = self._kingdee_has_purchase_requests()
         target_id = (self.kingdee_master_id or "").strip()
         target_number = (self.kingdee_number or "").strip()
         try:
-            if not has_requests:
-                if not target_id and not target_number:
-                    raise UserError(_(
-                        "%s cannot be pushed to Kingdee: every purchase order of "
-                        "the account is created by converting a synchronized "
-                        "purchase requisition. Create the order from a purchase "
-                        "request.",
-                    ) % self.display_name)
+            if not push_down:
                 return super()._kingdee_push_one()
+            if not has_requests:
+                raise UserError(_(
+                    "%s cannot be pushed to Kingdee: every purchase order of "
+                    "the account is created by converting a synchronized "
+                    "purchase requisition. Create the order from a purchase "
+                    "request.",
+                ) % self.display_name)
             client = self.env[CLIENT_MODEL].with_company(
                 self.company_id or self.env.company)
             self._kingdee_ensure_requisitions(client)
@@ -855,11 +883,16 @@ class PurchaseOrder(models.Model):
             else:
                 data = self._kingdee_read_target_order(client, record_id=target_id)
             self._kingdee_prepare_target_mapping(client, data)
+            if not self.kingdee_push_down:
+                self.with_context(sn_kingdee_syncing=True).write({
+                    "kingdee_push_down": True,
+                })
             return super()._kingdee_push_one()
         except Exception as err:
-            if target_id and target_number:
+            if push_down and target_id and target_number:
                 err.kingdee_notice_number = target_number
                 err.kingdee_master_id = target_id
+                err.kingdee_push_down = True
             raise
 
     # ------------------------------------------------------------------

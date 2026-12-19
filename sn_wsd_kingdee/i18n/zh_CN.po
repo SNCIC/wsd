@@ -7863,3 +7863,21 @@ msgstr "金蝶：推送请购单"
 #, python-format
 msgid "%s must be approved before it is pushed to Kingdee."
 msgstr "%s 必须先审批通过，才能推送到金蝶。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_request.py:0
+msgid "Closed in Kingdee as a historical purchase request."
+msgstr "已在金蝶按历史请购单关闭。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+msgid "Converted from Purchase Requisitions"
+msgstr "由请购单下推生成"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+msgid "Whether the Kingdee purchase order was created by converting the linked purchase requisitions. Off on orders already pushed before the conversion existed: they stay on the direct save path and are never converted a second time."
+msgstr "金蝶采购订单是否由关联请购单下推生成。在下推功能上线前已推送的历史采购订单保持关闭：它们仍走直接保存更新路径，不会再次下推转换。"

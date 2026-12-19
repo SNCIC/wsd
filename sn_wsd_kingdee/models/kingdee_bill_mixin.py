@@ -798,6 +798,9 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
                                 number_vals["name"] = number
                         if master_id and "kingdee_master_id" in record._fields:
                             number_vals["kingdee_master_id"] = str(master_id)
+                        if (getattr(err, "kingdee_push_down", False)
+                                and "kingdee_push_down" in record._fields):
+                            number_vals["kingdee_push_down"] = True
                         if number_vals:
                             record.with_context(
                                 sn_kingdee_skip_numbering=True,
