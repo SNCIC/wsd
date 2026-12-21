@@ -115,7 +115,7 @@
                                            options="{'no_open': True}"/>
                                     <field name="product_uom_qty"
                                            string="Ordered"/>
-                                    <field name="quantity"/>
+                                    <field name="quantity" sum="Total Quantity"/>
                                     <field name="done_quantity"/>
                                     <field name="price_unit"/>
                                     <field name="price_total" sum="Total"/>

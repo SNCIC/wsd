@@ -258,6 +258,11 @@ msgid "Total Quantity"
 msgstr "合计"
 
 #. module: sn_wsd_sale
+#: model_terms:ir.ui.view,arch_db:sn_wsd_sale.view_sale_order_form_line_total_qty
+msgid "Total Line Quantity"
+msgstr "合计数量"
+
+#. module: sn_wsd_sale
 #. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_sale.report_sale_order_prn_document
 #: code:addons/sn_wsd_sale/report/sale_order_prn.py:0
