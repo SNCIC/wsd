@@ -10,10 +10,13 @@ which is the only authoritative table (``sn_wsd_stock.models.stock_move.
 _get_sn_operation_kind()`` reaches the same conclusion).
 
 **A three step reception is three transfers** (receipt, quality control, storage).
-Only the storage transfer is pushed as ``STK_InStock``: it is the one carrying the
-final location and the batch a purchase receipt needs. That is what the mapping row
-of the ``receipt`` kind says (``store_type_id``) and it is a data decision, not a
-code one.
+The receipt step is pushed as the Kingdee receive notice (``PUR_ReceiveBill``),
+the incoming inspection is pushed from that notice as ``QM_InspectBill`` and the
+storage transfer is converted from the same notice into the purchase receipt
+(``STK_InStock``). The conversion preserves the Kingdee source links and lets
+the account update the received/stocked quantities of the receive notice. A one
+step reception has no separate storage transfer and keeps the direct purchase
+receipt save.
 
 **The quantity is read on the move lines, one line per batch**, because a receipt of
 a tracked product splits its quantity over several batches and a document whose
@@ -26,7 +29,7 @@ return, ``FActualQty`` material issue) and is centralised in
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
-from .kingdee_sync_mixin import KINGDEE_SYNC_STATES
+from .kingdee_sync_mixin import CLIENT_MODEL, KINGDEE_SYNC_STATES
 
 # Quantity tolerance below which a Kingdee quantity difference is floating noise.
 QTY_EPSILON = 1e-6
@@ -44,12 +47,12 @@ KIND_BY_WAREHOUSE_FIELD = (
     # workshop store before the order consumes them.
     ("pbm_type_id", "mes_issue"),
     ("store_type_id", "receipt"),
+    ("in_type_id", "receive_bill"),
     ("int_type_id", "internal_transfer"),
     ("out_type_id", "delivery"),
-    # The receipt and quality control steps of a three step reception are never
-    # pushed: they carry no final location and no batch. They are listed so the
+    # The quality control step of a three step reception is never pushed on its
+    # own: the incoming inspection carries its verdict. It is listed so the
     # reason is explicit instead of "no mapping found".
-    ("in_type_id", "receipt_step"),
     ("qc_type_id", "receipt_step"),
 )
 
@@ -182,10 +185,21 @@ class StockPicking(models.Model):
                     break
         if not kind or kind == "receipt_step":
             return False
+        if kind == "receive_bill" and (
+                not warehouse or warehouse.reception_steps == "one_step"):
+            # A one step reception has no separate storage transfer: its receipt
+            # books the stock directly as the purchase receipt of the account.
+            kind = "receipt"
         # A delivery of a return is the sales return.
         if kind == "delivery" and self.return_id:
             return "sale_return"
         return kind
+
+    def _kingdee_reception_steps(self):
+        """Reception steps of the warehouse of the transfer."""
+        self.ensure_one()
+        warehouse = self.picking_type_id.warehouse_id
+        return warehouse.reception_steps if warehouse else "one_step"
 
     def _kingdee_bill_kind(self):
         return self._kingdee_picking_kind()
@@ -212,8 +226,9 @@ class StockPicking(models.Model):
         if not kind:
             raise UserError(_(
                 "%s is not a transfer this integration pushes to Kingdee: its "
-                "operation type is neither a storage step, a vendor return, another "
-                "operation, a direct transfer nor a production transfer.",
+                "operation type is neither a receipt, a storage step, a vendor "
+                "return, another operation, a direct transfer nor a production "
+                "transfer.",
             ) % self.display_name)
         rows = self.env["sn.wsd.kingdee.bill.map"].search([
             ("kind", "=", kind), ("model_name", "=", self._name), ("active", "=", True),
@@ -420,6 +435,1051 @@ class StockPicking(models.Model):
             entries.append(entry)
         self._kd_put(header, "FInStockEntry", entries)
         return header
+
+    # ---- receive notice ---------------------------------------------------
+    def _kd_receive_owner(self, account, supplier_number=""):
+        """Owner of the goods of a receive notice of the account.
+
+        The account books the goods waiting for inspection as owned by the
+        supplier (``BD_Supplier`` with the supplier code) until the purchase
+        receipt moves them to the organization.
+        """
+        supplier_number = (supplier_number or "").strip()
+        if supplier_number:
+            return "BD_Supplier", supplier_number
+        return self._kd_owner_type(account), self._kd_org("create")
+
+    def _kingdee_receive_rows(self):
+        """Receipt lines grouped by purchase line and product."""
+        self.ensure_one()
+        rows = {}
+        for line in self.move_line_ids:
+            quantity = line.quantity or 0.0
+            if not quantity:
+                continue
+            move = line.move_id
+            purchase_line = move.purchase_line_id
+            product = line.product_id
+            key = (purchase_line.id or 0, product.id)
+            row = rows.get(key)
+            if not row:
+                row = rows[key] = {
+                    "purchase_line": purchase_line,
+                    "product": product,
+                    "quantity": 0.0,
+                    "uom": line.product_uom_id or product.uom_id,
+                    "price": getattr(move, "price_unit", 0.0) or 0.0,
+                    "note": (getattr(move, "reference", "") or move.origin or ""),
+                }
+            row["quantity"] += quantity
+        return [row for row in rows.values() if row["product"]]
+
+    def _kingdee_source_purchase_order(self):
+        """Purchase order of the receipt, which must be unique and in Kingdee."""
+        self.ensure_one()
+        orders = self.move_ids.mapped("purchase_line_id.order_id")
+        if not orders:
+            raise UserError(_(
+                "%s is not a purchase receipt: it carries no purchase order line.",
+            ) % self.display_name)
+        if len(orders) > 1:
+            raise UserError(_(
+                "%(document)s links several purchase orders (%(orders)s): use one "
+                "receipt per purchase order.",
+            ) % {
+                "document": self.display_name,
+                "orders": ", ".join(orders.mapped("name")),
+            })
+        order = orders[:1]
+        if not (order.kingdee_master_id or "").strip() \
+                and not (order.kingdee_number or "").strip():
+            raise UserError(_(
+                "The purchase order %s is not in Kingdee yet: push it before its "
+                "receipt.",
+            ) % order.display_name)
+        return order
+
+    def _kingdee_po_entries(self, client, order):
+        """Entries the account holds on the Kingdee purchase order."""
+        record_id = (order.kingdee_master_id or "").strip()
+        if not record_id:
+            number = (order.kingdee_number or "").strip()
+            escaped = number.replace("'", "''")
+            rows = client.query_rows(
+                client.bill_query(
+                    "PUR_PurchaseOrder", "FID,FBillNo",
+                    filter_string="FBillNo = '%s'" % escaped, limit=1),
+                "FID,FBillNo")
+            if not rows:
+                raise UserError(_(
+                    "Kingdee does not hold the purchase order %s.",
+                ) % number)
+            record_id = str(rows[0].get("FID") or "")
+        if not record_id:
+            raise UserError(_(
+                "The purchase order %s has no Kingdee internal id.",
+            ) % order.display_name)
+        data = client.get_response_data(client.view(
+            "PUR_PurchaseOrder", record_id=record_id, res_record=self))
+        entries = data.get("POOrderEntry") or []
+        if not isinstance(entries, list):
+            return []
+        return [entry for entry in entries if isinstance(entry, dict)]
+
+    def _kingdee_po_entry_map(self, client, order):
+        """Map each purchase order line to its Kingdee entry ids."""
+        entries = self._kingdee_po_entries(client, order)
+        by_id = {
+            str(entry.get("Id")): entry for entry in entries
+            if entry.get("Id") not in (None, "", 0)
+        }
+        by_material = {}
+        for entry in entries:
+            number = self._kd_ref_number(entry.get("MaterialId"))
+            if number:
+                by_material.setdefault(number, []).append(entry)
+        line_entries = {}
+        used = set()
+        lines = order.order_line.filtered(
+            lambda line: not line.display_type).sorted(
+            lambda line: (line.sequence, line.id))
+        for line in lines:
+            ids = []
+            for item in (line.kingdee_entries or []):
+                entry_id = str((item or {}).get("entry_id") or "").strip()
+                if entry_id and entry_id in by_id and entry_id not in ids:
+                    ids.append(entry_id)
+            if not ids:
+                material = self._kd_product_number(line.product_id)
+                for entry in by_material.get(material, []):
+                    entry_id = str(entry.get("Id") or "")
+                    if entry_id and entry_id not in used:
+                        ids.append(entry_id)
+                        break
+            for entry_id in ids:
+                used.add(entry_id)
+            line_entries[line.id] = ids
+        return by_id, line_entries
+
+    def _kingdee_receive_targets(self, client, order):
+        """Quantity of every Kingdee purchase order entry this receipt converts."""
+        self.ensure_one()
+        entries_by_id, line_entries = self._kingdee_po_entry_map(client, order)
+        targets = {}
+        for row in self._kingdee_receive_rows():
+            line = row["purchase_line"]
+            entry_ids = line_entries.get(line.id, []) if line else []
+            if not entry_ids:
+                material = self._kd_product_number(row["product"])
+                entry_ids = [
+                    entry_id for entry_id, entry in entries_by_id.items()
+                    if self._kd_ref_number(entry.get("MaterialId")) == material
+                ]
+            if not entry_ids:
+                raise UserError(_(
+                    "%(document)s cannot be pushed: the purchase order %(order)s has "
+                    "no Kingdee entry for %(product)s.",
+                ) % {
+                    "document": self.display_name,
+                    "order": order.display_name,
+                    "product": row["product"].display_name,
+                })
+            remaining = row["quantity"]
+            for entry_id in entry_ids:
+                if remaining <= QTY_EPSILON:
+                    break
+                entry = entries_by_id.get(str(entry_id)) or {}
+                cap = self._kd_float(entry.get("Qty"), entry.get("FQty"), remaining)
+                if cap <= QTY_EPSILON:
+                    continue
+                take = min(remaining, cap)
+                targets[str(entry_id)] = targets.get(str(entry_id), 0.0) + take
+                remaining -= take
+            if remaining > QTY_EPSILON:
+                raise UserError(_(
+                    "%(document)s asks more than the purchase order %(order)s holds "
+                    "for %(product)s.",
+                ) % {
+                    "document": self.display_name,
+                    "order": order.display_name,
+                    "product": row["product"].display_name,
+                })
+        if not targets:
+            raise UserError(_("%s has no quantity to push.") % self.display_name)
+        return targets
+
+    def _kingdee_parts_receive_bill(self, map_row, account):
+        """``PUR_ReceiveBill``: goods announced by the supplier for the receipt."""
+        header = self._kd_header_common(map_row, account)
+        header["FBusinessType"] = (map_row.business_type or "CG").strip()
+        header["FPricePoint"] = "1"
+        org = self._kd_org("create")
+        self._kd_put(header, "FPurOrgId", self._kd_ref(org))
+        self._kd_put(header, "FSettleOrgId", self._kd_ref(org))
+        self._kd_put(header, "FSettleCurrId", self._kd_ref(self._kd_currency_number()))
+        supplier = (
+            self._kd_partner_number(self.partner_id, "supplier")
+            if self.partner_id else "")
+        if supplier:
+            self._kd_put(header, "FSupplierId", self._kd_ref(supplier))
+        owner_type, owner_number = self._kd_receive_owner(account, supplier)
+        header["FOwnerTypeIdHead"] = owner_type
+        if owner_number:
+            self._kd_put(header, "FOwnerIdHead", self._kd_ref(owner_number))
+        header["FNote"] = self._kd_note_text()
+        warehouse = self._kd_stock_number(self.location_dest_id)
+        stock_status = (
+            (account.quarantine_stock_status_number if account else "")
+            or "KCZT02_SYS")
+        keeper_type = account.keeper_type if account else "BD_KeeperOrg"
+        entries = []
+        for row in self._kingdee_receive_rows():
+            entry = self._kingdee_entry(
+                row, qty_key="FActReceiveQty", material_key="FMaterialId",
+                uom_key="FUnitId")
+            entry["FActlandQty"] = row["quantity"]
+            entry["FMustQty"] = row["quantity"]
+            self._kd_put(entry, "FPriceUnitId", self._kd_ref(
+                self._kd_uom_number(row["uom"])))
+            self._kd_put(entry, "FStockUnitID", self._kd_ref(
+                self._kd_uom_number(row["uom"])))
+            self._kd_put(entry, "FBaseUnitId", self._kd_ref(
+                self._kd_uom_number(row["product"].uom_id)))
+            if warehouse:
+                self._kd_put(entry, "FStockID", self._kd_ref(warehouse))
+            if stock_status:
+                self._kd_put(entry, "FStockStatusId", self._kd_ref(stock_status))
+            entry["FOwnerTypeId"] = owner_type
+            if owner_number:
+                self._kd_put(entry, "FOwnerId", self._kd_ref(owner_number))
+            entry["FKeeperTypeId"] = keeper_type
+            self._kd_put(entry, "FKeeperId", self._kd_ref(org))
+            entries.append(entry)
+        self._kd_put(header, "FDetailEntity", entries)
+        return header
+
+    def _kingdee_view_receive_bill(self, client, master_id, number):
+        if master_id:
+            data = client.get_response_data(client.view(
+                "PUR_ReceiveBill", record_id=str(master_id), res_record=self))
+        else:
+            data = client.get_response_data(client.view(
+                "PUR_ReceiveBill", number=number, res_record=self))
+        if not data.get("Id") or not data.get("BillNo"):
+            raise UserError(_(
+                "Kingdee did not return the receive notice %s.",) % number)
+        if data.get("CancelStatus") == "B":
+            raise UserError(_(
+                "The Kingdee receive notice %s is voided.",) % number)
+        return data
+
+    def _kingdee_push_down_receive_bill(self, client, order, targets):
+        """Convert the purchase order entries into a receive notice."""
+        source_id = (order.kingdee_master_id or "").strip()
+        if not source_id:
+            raise UserError(_(
+                "The purchase order %s has no Kingdee internal id yet: push it first.",
+            ) % order.display_name)
+        answer = client.push(
+            "PUR_PurchaseOrder", source_id, list(targets),
+            "PUR_PurchaseOrder-PUR_ReceiveBill", "PUR_ReceiveBill", self)
+        result = client.get_result(answer)
+        status = result.get("ResponseStatus")
+        if not isinstance(status, dict):
+            status = {}
+        entities = status.get("SuccessEntitys") or []
+        if not status.get("IsSuccess") or not entities:
+            raise UserError(_(
+                "Kingdee refused the conversion of the purchase order %(order)s "
+                "into a receive notice: %(message)s",
+            ) % {
+                "order": order.display_name,
+                "message": status.get("Message") or status.get("Errors")
+                or _("no status"),
+            })
+        if len(entities) != 1 or not isinstance(entities[0], dict):
+            raise UserError(_(
+                "Kingdee returned %(count)s receive notices from %(document)s: "
+                "the conversion must create one.",
+            ) % {"count": len(entities), "document": self.display_name})
+        entity = entities[0]
+        target_id = str(entity.get("Id") or "").strip()
+        number = str(entity.get("Number") or "").strip()
+        if not target_id or not number:
+            raise UserError(_(
+                "Kingdee converted %s without returning the receive notice number "
+                "and internal id.",
+            ) % self.display_name)
+        return {"Id": target_id, "BillNo": number}
+
+    def _kingdee_verify_receive_entries(self, entries, targets, matched, number):
+        if len(entries) != len(targets):
+            raise UserError(_(
+                "The Kingdee receive notice %(number)s holds %(read)s lines "
+                "instead of %(expected)s.",
+            ) % {
+                "number": number,
+                "read": len(entries),
+                "expected": len(targets),
+            })
+        by_id = {
+            str(entry.get("Id")): entry for entry in entries
+            if isinstance(entry, dict)
+        }
+        for source_id, quantity in targets.items():
+            expected_entry = matched[source_id]
+            entry = by_id.get(str(expected_entry.get("Id")))
+            if entry is None:
+                raise UserError(_(
+                    "The Kingdee receive notice %(number)s lost the line of entry "
+                    "%(entry)s.",
+                ) % {"number": number, "entry": source_id})
+            actual = self._kd_float(
+                entry.get("ActReceiveQty"), entry.get("MustQty"))
+            if abs(actual - quantity) > QTY_EPSILON:
+                raise UserError(_(
+                    "The Kingdee receive notice %(number)s holds %(read)s instead "
+                    "of %(expected)s.",
+                ) % {
+                    "number": number,
+                    "read": actual,
+                    "expected": quantity,
+                })
+            material = self._kd_ref_number(expected_entry.get("MaterialID"))
+            if material and self._kd_ref_number(entry.get("MaterialID")) != material:
+                raise UserError(_(
+                    "The Kingdee receive notice %(number)s changed the material of "
+                    "entry %(entry)s.",
+                ) % {"number": number, "entry": source_id})
+
+    def _kingdee_apply_receive_bill(self, client, map_row, number, master_id,
+                                    targets, entries_by_id):
+        """Align the converted receive notice with the Odoo receipt."""
+        self.ensure_one()
+        data = self._kingdee_view_receive_bill(client, master_id, number)
+        entries = data.get("PUR_ReceiveEntry") or []
+        if not isinstance(entries, list):
+            entries = []
+        by_source = {}
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            source = entry.get("SrcEntryId")
+            if source in (None, "", 0):
+                for link in entry.get("FDetailEntity_Link") or []:
+                    if isinstance(link, dict) and link.get("SId") not in (None, "", 0):
+                        source = link.get("SId")
+                        break
+            if source not in (None, "", 0):
+                by_source[str(source)] = entry
+        matched = {}
+        used_ids = set()
+        for source_id, quantity in targets.items():
+            entry = by_source.get(str(source_id))
+            if entry is None:
+                material = self._kd_ref_number(
+                    (entries_by_id.get(str(source_id)) or {}).get("MaterialId"))
+                candidates = [
+                    candidate for candidate in entries
+                    if isinstance(candidate, dict)
+                    and material
+                    and self._kd_ref_number(candidate.get("MaterialID")) == material
+                    and str(candidate.get("Id")) not in used_ids
+                ]
+                if len(candidates) == 1:
+                    entry = candidates[0]
+            if entry is None:
+                raise UserError(_(
+                    "%(document)s: the Kingdee purchase order holds no open line "
+                    "for receipt entry %(entry)s.",
+                ) % {"document": self.display_name, "entry": source_id})
+            available = self._kd_float(
+                entry.get("ActReceiveQty"), entry.get("MustQty"))
+            if quantity > available + QTY_EPSILON:
+                raise UserError(_(
+                    "%(document)s asks %(qty)s but the Kingdee purchase order holds "
+                    "only %(available)s open for entry %(entry)s.",
+                ) % {
+                    "document": self.display_name,
+                    "qty": quantity,
+                    "available": available,
+                    "entry": source_id,
+                })
+            matched[str(source_id)] = entry
+            used_ids.add(str(entry.get("Id")))
+        account = self._kd_account()
+        supplier = (
+            self._kd_partner_number(self.partner_id, "supplier")
+            if self.partner_id else "")
+        owner_type, owner_number = self._kd_receive_owner(account, supplier)
+        org = self._kd_org("create")
+        warehouse = self._kd_stock_number(self.location_dest_id)
+        stock_status = (
+            (account.quarantine_stock_status_number if account else "")
+            or "KCZT02_SYS")
+        keeper_type = account.keeper_type if account else "BD_KeeperOrg"
+        order = self._kingdee_source_purchase_order()
+        header = {
+            "FID": data.get("Id"),
+            "FDate": self._kd_date(self.date_done or self.scheduled_date),
+            "FStockOrgId": self._kd_ref(org),
+            "FPurOrgId": self._kd_ref(org),
+            "FSettleOrgId": self._kd_ref(org),
+            "FBusinessType": (map_row.business_type or "CG").strip(),
+            "FPricePoint": "1",
+            "FSettleCurrId": self._kd_ref(
+                self._kd_currency_number(order.currency_id)),
+            "FOwnerTypeIdHead": owner_type,
+        }
+        if owner_number:
+            header["FOwnerIdHead"] = self._kd_ref(owner_number)
+        if supplier:
+            header["FSupplierId"] = self._kd_ref(supplier)
+        if (map_row.note_field or "") == "FNote":
+            header["FNote"] = self._kd_note_text()
+        save_entries = []
+        for source_id, quantity in targets.items():
+            entry = matched[source_id]
+            row = {
+                "FEntryID": entry.get("Id"),
+                "FActReceiveQty": quantity,
+                "FActlandQty": quantity,
+                "FMustQty": quantity,
+                "FOwnerTypeId": owner_type,
+                "FKeeperTypeId": keeper_type,
+            }
+            material = self._kd_ref_number(entry.get("MaterialID"))
+            if material:
+                row["FMaterialId"] = self._kd_ref(material)
+            for save_key, view_key in (
+                    ("FUnitId", "UnitId"),
+                    ("FPriceUnitId", "PriceUnitId"),
+                    ("FStockUnitID", "StockUnitID"),
+                    ("FBaseUnitId", "BaseUnitId")):
+                number = self._kd_ref_number(entry.get(view_key))
+                if number:
+                    row[save_key] = self._kd_ref(number)
+            if owner_number:
+                row["FOwnerId"] = self._kd_ref(owner_number)
+            if org:
+                row["FKeeperId"] = self._kd_ref(org)
+            stock = warehouse or self._kd_ref_number(entry.get("StockID"))
+            if stock:
+                row["FStockID"] = self._kd_ref(stock)
+            if stock_status:
+                row["FStockStatusId"] = self._kd_ref(stock_status)
+            save_entries.append(row)
+        header["FDetailEntity"] = save_entries
+        needs_save = len(entries) != len(targets)
+        if not needs_save:
+            for source_id, quantity in targets.items():
+                entry = matched[source_id]
+                current = self._kd_float(
+                    entry.get("ActReceiveQty"), entry.get("MustQty"))
+                if abs(current - quantity) > QTY_EPSILON:
+                    needs_save = True
+                    break
+                if warehouse and self._kd_ref_number(
+                        entry.get("StockID")) != warehouse:
+                    needs_save = True
+                    break
+                if stock_status and self._kd_ref_number(
+                        entry.get("StockStatusId")) != stock_status:
+                    needs_save = True
+                    break
+        if needs_save:
+            status = str(data.get("DocumentStatus") or "").strip()
+            if status in ("B", "C"):
+                client.bill_action(
+                    "UnAudit", map_row.form_id, numbers=[number], res_record=self)
+            client.save(
+                map_row.form_id, header, res_record=self, IsDeleteEntry="True")
+            data = self._kingdee_view_receive_bill(client, master_id, number)
+            entries = data.get("PUR_ReceiveEntry") or []
+            if not isinstance(entries, list):
+                entries = []
+        self._kingdee_verify_receive_entries(entries, targets, matched, number)
+        return data
+
+    def _kingdee_push_receive_bill(self):
+        """Convert the receipt into a receive notice and align its lines."""
+        self.ensure_one()
+        if self._kingdee_is_cancelled():
+            raise UserError(_(
+                "%s is cancelled: a cancelled receipt is not pushed to Kingdee.",
+            ) % self.display_name)
+        map_row = self._kingdee_bill_map()
+        self._kingdee_bill_check_ready()
+        client = self.env[CLIENT_MODEL].with_company(
+            self.company_id or self.env.company)
+        order = self._kingdee_source_purchase_order()
+        entries_by_id, _line_entries = self._kingdee_po_entry_map(client, order)
+        targets = self._kingdee_receive_targets(client, order)
+        number = (self.kingdee_number or "").strip()
+        master_id = (self.kingdee_master_id or "").strip()
+        converted = not (number or master_id)
+        try:
+            if converted:
+                pushed = self._kingdee_push_down_receive_bill(
+                    client, order, targets)
+                master_id = pushed["Id"]
+                number = pushed["BillNo"]
+                self.with_context(
+                    sn_kingdee_syncing=True, sn_kingdee_skip_numbering=True,
+                ).write({
+                    "kingdee_number": number,
+                    "kingdee_master_id": master_id,
+                    "kingdee_sync_state": "saved",
+                    "name": number,
+                    "kingdee_sync_message": _(
+                        "Converted from the purchase order: %(number)s.",
+                    ) % {"number": number},
+                })
+            data = self._kingdee_apply_receive_bill(
+                client, map_row, number, master_id, targets, entries_by_id)
+            if map_row.auto_audit:
+                status = str(data.get("DocumentStatus") or "").strip()
+                if status != "C":
+                    self._kingdee_submit_audit(client, map_row, number)
+                    data = self._kingdee_view_receive_bill(
+                        client, master_id, number)
+            status = str(data.get("DocumentStatus") or "").strip()
+            now = fields.Datetime.now()
+            values = {
+                "kingdee_number": number,
+                "kingdee_master_id": master_id,
+                "kingdee_sync_state": {
+                    "C": "audited", "B": "submitted"}.get(status, "saved"),
+                "kingdee_pushed_at": now,
+                "kingdee_last_sync_at": now,
+                "kingdee_verified_at": now,
+                "kingdee_pushed_qty": sum(targets.values()),
+                "kingdee_push_attempts": 0,
+                "kingdee_next_retry_at": False,
+                "kingdee_sync_message": _(
+                    "Read back from Kingdee: %(number)s, status %(status)s.",
+                ) % {
+                    "number": data.get("BillNo") or number,
+                    "status": status,
+                },
+            }
+            self.with_context(
+                sn_kingdee_syncing=True, sn_kingdee_skip_numbering=True,
+            ).write(values)
+            self._kingdee_post_message(_(
+                "Pushed to Kingdee: %(number)s (%(state)s).",
+            ) % {
+                "number": values["kingdee_number"],
+                "state": values["kingdee_sync_state"],
+            })
+            return values
+        except Exception as err:
+            if converted and number and master_id:
+                err.kingdee_notice_number = number
+                err.kingdee_master_id = master_id
+            raise
+
+    # ---- purchase receipt (storage transfer of a reception) ---------------
+    def _kingdee_reception_receipt_picking(self):
+        """Receipt transfer the storage transfer belongs to."""
+        self.ensure_one()
+        warehouse = self.picking_type_id.warehouse_id
+        if not warehouse or not warehouse.in_type_id:
+            return self.env["stock.picking"]
+        visited = self.env["stock.move"]
+        pending = self.move_ids
+        receipts = self.env["stock.picking"]
+        while pending:
+            origins = pending.move_orig_ids - visited
+            if not origins:
+                break
+            visited |= origins
+            receipts |= origins.picking_id.filtered(
+                lambda picking: picking.picking_type_id == warehouse.in_type_id)
+            pending = origins
+        if len(receipts) > 1:
+            raise UserError(_(
+                "%s links several receipts: use one storage transfer per receipt.",
+            ) % self.display_name)
+        return receipts[:1]
+
+    def _kingdee_view_stock_in(self, client, master_id, number):
+        if master_id:
+            data = client.get_response_data(client.view(
+                "STK_InStock", record_id=str(master_id), res_record=self))
+        else:
+            data = client.get_response_data(client.view(
+                "STK_InStock", number=number, res_record=self))
+        if not data.get("Id") or not data.get("BillNo"):
+            raise UserError(_(
+                "Kingdee did not return the purchase receipt %s.",) % number)
+        if data.get("CancelStatus") == "B":
+            raise UserError(_(
+                "The Kingdee purchase receipt %s is voided.",) % number)
+        return data
+
+    def _kingdee_stock_in_entries(self, data):
+        entries = data.get("InStockEntry") or data.get("FInStockEntry") or []
+        if not isinstance(entries, list):
+            return []
+        return [entry for entry in entries if isinstance(entry, dict)]
+
+    def _kingdee_stock_in_targets(self, receive_data):
+        """Desired purchase receipt lines, linked to receive notice entries."""
+        self.ensure_one()
+        entries = receive_data.get("PUR_ReceiveEntry") or []
+        if not isinstance(entries, list):
+            entries = []
+        rows = self._kingdee_move_lines()
+        if not rows:
+            raise UserError(_(
+                "%s has no completed quantities to push.",
+            ) % self.display_name)
+        targets = []
+        used = set()
+        for row in rows:
+            material = self._kd_product_number(row["product"])
+            candidates = [
+                entry for entry in entries
+                if isinstance(entry, dict)
+                and self._kd_ref_number(entry.get("MaterialID")) == material
+            ]
+            if not candidates:
+                raise UserError(_(
+                    "%(document)s: the Kingdee receive notice has no line for "
+                    "%(product)s.",
+                ) % {
+                    "document": self.display_name,
+                    "product": row["product"].display_name,
+                })
+            chosen = next(
+                (entry for entry in candidates
+                 if str(entry.get("Id")) in used),
+                None)
+            if chosen is None:
+                open_entries = [
+                    entry for entry in candidates
+                    if self._kd_float(entry.get("ActReceiveQty"))
+                    - self._kd_float(entry.get("InStockQty")) > QTY_EPSILON
+                ]
+                chosen = (open_entries or candidates)[0]
+                used.add(str(chosen.get("Id")))
+            targets.append({
+                "row": row,
+                "entry": chosen,
+                "receive_entry_id": str(chosen.get("Id")),
+                "material": material,
+                "quantity": row["quantity"],
+            })
+        return targets
+
+    def _kingdee_push_down_stock_in(self, client, receive_master_id, targets):
+        entry_ids = []
+        for target in targets:
+            if target["receive_entry_id"] not in entry_ids:
+                entry_ids.append(target["receive_entry_id"])
+        answer = client.push(
+            "PUR_ReceiveBill", receive_master_id, entry_ids,
+            "PUR_ReceiveBill-STK_InStock", "STK_InStock", self)
+        result = client.get_result(answer)
+        status = result.get("ResponseStatus")
+        if not isinstance(status, dict):
+            status = {}
+        entities = status.get("SuccessEntitys") or []
+        if not status.get("IsSuccess") or not entities:
+            raise UserError(_(
+                "Kingdee refused the conversion of the receive notice into a "
+                "purchase receipt: %(message)s",
+            ) % {
+                "message": status.get("Message") or status.get("Errors")
+                or _("no status"),
+            })
+        if len(entities) != 1 or not isinstance(entities[0], dict):
+            raise UserError(_(
+                "Kingdee returned %(count)s purchase receipts from the receive "
+                "notice: the conversion must create one.",
+            ) % {"count": len(entities)})
+        entity = entities[0]
+        target_id = str(entity.get("Id") or "").strip()
+        number = str(entity.get("Number") or "").strip()
+        if not target_id or not number:
+            raise UserError(_(
+                "Kingdee converted the receive notice without returning the "
+                "purchase receipt number and internal id.",
+            ))
+        return {"Id": target_id, "BillNo": number}
+
+    def _kingdee_new_stock_in_entry(self, base_entry, target, warehouse, lot,
+                                    status, receive_number):
+        """Additional purchase receipt line for another batch of the same entry."""
+        entry = {
+            "FMaterialId": self._kd_ref(target["material"]),
+            "FRealQty": target["quantity"],
+            "FMustQty": target["quantity"],
+        }
+        stock = warehouse or self._kd_ref_number(base_entry.get("StockId"))
+        if stock:
+            entry["FStockId"] = self._kd_ref(stock)
+        status_number = status or self._kd_ref_number(
+            base_entry.get("StockStatusId"))
+        if status_number:
+            entry["FStockStatusId"] = self._kd_ref(status_number)
+        if lot:
+            entry["FLot"] = self._kd_ref(lot)
+        else:
+            base_lot = self._kd_ref_number(base_entry.get("Lot"))
+            if base_lot:
+                entry["FLot"] = self._kd_ref(base_lot)
+        for save_key, view_key in (
+                ("FUnitID", "UnitID"),
+                ("FBaseUnitID", "BaseUnitID"),
+                ("FPriceUnitID", "PriceUnitID"),
+                ("FRemainInStockUnitId", "RemainInStockUnitId")):
+            number = self._kd_ref_number(base_entry.get(view_key))
+            if number:
+                entry[save_key] = self._kd_ref(number)
+        account = self._kd_account()
+        owner_type = (
+            base_entry.get("OWNERTYPEID") or self._kd_owner_type(account))
+        owner_id = (
+            self._kd_ref_number(base_entry.get("OWNERID"))
+            or self._kd_org("create"))
+        keeper_type = (
+            base_entry.get("KeeperTypeID")
+            or self._kd_owner_type(account, keeper=True))
+        keeper_id = (
+            self._kd_ref_number(base_entry.get("KeeperID"))
+            or self._kd_org("create"))
+        if owner_type:
+            entry["FOwnerTypeId"] = owner_type
+        if owner_id:
+            entry["FOwnerId"] = self._kd_ref(owner_id)
+        if keeper_type:
+            entry["FKeeperTypeId"] = keeper_type
+        if keeper_id:
+            entry["FKeeperId"] = self._kd_ref(keeper_id)
+        if base_entry.get("Price") is not None:
+            entry["FPrice"] = self._kd_float(base_entry.get("Price"))
+        if base_entry.get("TaxPrice") is not None:
+            entry["FTaxPrice"] = self._kd_float(base_entry.get("TaxPrice"))
+        if base_entry.get("TaxRate") is not None:
+            entry["FEntryTaxRate"] = self._kd_float(base_entry.get("TaxRate"))
+        entry["FSRCBILLTYPEID"] = "PUR_ReceiveBill"
+        if receive_number:
+            entry["FSRCBillNo"] = receive_number
+        if base_entry.get("POORDERENTRYID") not in (None, "", 0):
+            entry["FPOORDERENTRYID"] = base_entry.get("POORDERENTRYID")
+        note = target["row"].get("note") or ""
+        if note:
+            entry["FNote"] = note
+        return entry
+
+    def _kingdee_verify_stock_in_entries(self, entries, targets, number):
+        if len(entries) != len(targets):
+            raise UserError(_(
+                "The Kingdee purchase receipt %(number)s holds %(read)s lines "
+                "instead of %(expected)s.",
+            ) % {
+                "number": number,
+                "read": len(entries),
+                "expected": len(targets),
+            })
+        expected = {}
+        for target in targets:
+            key = (
+                target["material"],
+                self._kd_lot_number(target["row"]["lot"]),
+            )
+            expected[key] = expected.get(key, 0.0) + target["quantity"]
+        actual = {}
+        for entry in entries:
+            material = self._kd_ref_number(entry.get("MaterialId"))
+            lot = (
+                self._kd_ref_number(entry.get("Lot"))
+                or str(entry.get("Lot_Text") or "").strip())
+            key = (material, lot)
+            actual[key] = actual.get(key, 0.0) + self._kd_float(
+                entry.get("RealQty"))
+        if set(expected) != set(actual) or any(
+                abs(expected[key] - actual[key]) > 1e-4 for key in expected):
+            raise UserError(_(
+                "The Kingdee purchase receipt %(number)s quantities, materials or "
+                "batches do not match the storage transfer.",
+            ) % {"number": number})
+
+    def _kingdee_apply_stock_in(self, client, map_row, number, master_id,
+                                targets, receive_number):
+        """Align the converted purchase receipt with the storage transfer."""
+        self.ensure_one()
+        data = self._kingdee_view_stock_in(client, master_id, number)
+        entries = self._kingdee_stock_in_entries(data)
+        groups = {}
+        for target in targets:
+            groups.setdefault(target["receive_entry_id"], []).append(target)
+        existing_by_source = {}
+        unlinked = []
+        for entry in entries:
+            source = ""
+            for link in entry.get("FInStockEntry_Link") or []:
+                if isinstance(link, dict) and link.get("SId") not in (None, "", 0):
+                    source = str(link.get("SId"))
+                    break
+            if not source:
+                unlinked.append(entry)
+                continue
+            existing_by_source.setdefault(source, []).append(entry)
+        for entry in unlinked:
+            material = self._kd_ref_number(entry.get("MaterialId"))
+            candidates = [
+                source for source, items in groups.items()
+                if not existing_by_source.get(source)
+                and any(target["material"] == material for target in items)
+            ]
+            if candidates:
+                existing_by_source.setdefault(candidates[0], []).append(entry)
+            else:
+                existing_by_source.setdefault("__extra__", []).append(entry)
+        warehouse = self._kd_stock_number(self.location_dest_id)
+        save_entries = []
+        needs_save = len(entries) != len(targets)
+        for source, items in groups.items():
+            existing = existing_by_source.get(source, [])
+            if not existing:
+                raise UserError(_(
+                    "%(document)s: the Kingdee purchase receipt %(number)s has no "
+                    "line linked to receive notice entry %(entry)s.",
+                ) % {
+                    "document": self.display_name,
+                    "number": number,
+                    "entry": source,
+                })
+            base_entry = existing[0]
+            for index, target in enumerate(items):
+                row = target["row"]
+                quantity = target["quantity"]
+                lot = self._kd_lot_number(row["lot"])
+                status = self._kd_stock_status(row["lot"])
+                if index < len(existing):
+                    entry = existing[index]
+                    values = {
+                        "FEntryID": entry.get("Id"),
+                        "FRealQty": quantity,
+                        "FMustQty": quantity,
+                    }
+                    material = (
+                        self._kd_ref_number(entry.get("MaterialId"))
+                        or target["material"])
+                    if material:
+                        values["FMaterialId"] = self._kd_ref(material)
+                    for save_key, view_key in (
+                            ("FUnitID", "UnitID"),
+                            ("FBaseUnitID", "BaseUnitID"),
+                            ("FPriceUnitID", "PriceUnitID"),
+                            ("FRemainInStockUnitId", "RemainInStockUnitId")):
+                        number = self._kd_ref_number(entry.get(view_key))
+                        if number:
+                            values[save_key] = self._kd_ref(number)
+                    account = self._kd_account()
+                    owner_type = (
+                        entry.get("OWNERTYPEID")
+                        or self._kd_owner_type(account))
+                    owner_id = (
+                        self._kd_ref_number(entry.get("OWNERID"))
+                        or self._kd_org("create"))
+                    keeper_type = (
+                        entry.get("KeeperTypeID")
+                        or self._kd_owner_type(account, keeper=True))
+                    keeper_id = (
+                        self._kd_ref_number(entry.get("KeeperID"))
+                        or self._kd_org("create"))
+                    if owner_type:
+                        values["FOwnerTypeId"] = owner_type
+                    if owner_id:
+                        values["FOwnerId"] = self._kd_ref(owner_id)
+                    if keeper_type:
+                        values["FKeeperTypeId"] = keeper_type
+                    if keeper_id:
+                        values["FKeeperId"] = self._kd_ref(keeper_id)
+                    if lot:
+                        values["FLot"] = self._kd_ref(lot)
+                    stock = warehouse or self._kd_ref_number(entry.get("StockId"))
+                    if stock:
+                        values["FStockId"] = self._kd_ref(stock)
+                    if status:
+                        values["FStockStatusId"] = self._kd_ref(status)
+                    current_qty = self._kd_float(entry.get("RealQty"))
+                    current_lot = (
+                        self._kd_ref_number(entry.get("Lot"))
+                        or str(entry.get("Lot_Text") or "").strip())
+                    current_stock = self._kd_ref_number(entry.get("StockId"))
+                    current_status = self._kd_ref_number(
+                        entry.get("StockStatusId"))
+                    if (abs(current_qty - quantity) > QTY_EPSILON
+                            or (lot and current_lot != lot)
+                            or (warehouse and current_stock != warehouse)
+                            or (status and current_status != status)):
+                        needs_save = True
+                else:
+                    values = self._kingdee_new_stock_in_entry(
+                        base_entry, target, warehouse, lot, status,
+                        receive_number)
+                    needs_save = True
+                save_entries.append(values)
+        if needs_save:
+            status = str(data.get("DocumentStatus") or "").strip()
+            if status in ("B", "C"):
+                client.bill_action(
+                    "UnAudit", map_row.form_id, numbers=[number], res_record=self)
+            header = {
+                "FID": data.get("Id"),
+                "FDate": self._kd_date(self.date_done or self.scheduled_date),
+                "FInStockEntry": save_entries,
+            }
+            client.save(
+                map_row.form_id, header, res_record=self, IsDeleteEntry="True")
+            data = self._kingdee_view_stock_in(client, master_id, number)
+            entries = self._kingdee_stock_in_entries(data)
+        self._kingdee_verify_stock_in_entries(entries, targets, number)
+        return data
+
+    def _kingdee_push_receipt(self):
+        """Convert the receive notice into a purchase receipt of the account."""
+        self.ensure_one()
+        if self._kingdee_is_cancelled():
+            raise UserError(_(
+                "%s is cancelled: a cancelled transfer is not pushed to Kingdee.",
+            ) % self.display_name)
+        map_row = self._kingdee_bill_map()
+        self._kingdee_bill_check_ready()
+        client = self.env[CLIENT_MODEL].with_company(
+            self.company_id or self.env.company)
+        receipt = self._kingdee_reception_receipt_picking()
+        if not receipt:
+            raise UserError(_(
+                "%s has no receipt: validate and push the receipt before its "
+                "storage transfer.",
+            ) % self.display_name)
+        receive_master_id = (receipt.kingdee_master_id or "").strip()
+        receive_number = (receipt.kingdee_number or "").strip()
+        if not receive_master_id:
+            if receive_number:
+                rows = client.query_rows(
+                    client.bill_query(
+                        "PUR_ReceiveBill", "FID,FBillNo",
+                        filter_string="FBillNo = '%s'"
+                        % receive_number.replace("'", "''"), limit=1),
+                    "FID,FBillNo")
+                if rows:
+                    receive_master_id = str(rows[0].get("FID") or "")
+            if not receive_master_id:
+                raise UserError(_(
+                    "The receipt %(receipt)s is not in Kingdee yet: push it before "
+                    "the storage transfer %(document)s.",
+                ) % {
+                    "receipt": receipt.display_name,
+                    "document": self.display_name,
+                })
+        receive_data = client.get_response_data(client.view(
+            "PUR_ReceiveBill", record_id=receive_master_id, res_record=self))
+        if not receive_data.get("Id") or not receive_data.get("BillNo"):
+            raise UserError(_(
+                "Kingdee did not return the receive notice %s.",
+            ) % (receive_number or receive_master_id))
+        if receive_data.get("CancelStatus") == "B":
+            raise UserError(_(
+                "The Kingdee receive notice %s is voided.",
+            ) % (receive_data.get("BillNo") or receive_number))
+        receive_number = (
+            receive_data.get("BillNo") or receive_number).strip()
+        targets = self._kingdee_stock_in_targets(receive_data)
+        number = (self.kingdee_number or "").strip()
+        master_id = (self.kingdee_master_id or "").strip()
+        converted = not (number or master_id)
+        try:
+            if converted:
+                by_entry = {}
+                for target in targets:
+                    by_entry.setdefault(
+                        target["receive_entry_id"], []).append(target)
+                for entry_id, items in by_entry.items():
+                    entry = items[0]["entry"]
+                    open_qty = (
+                        self._kd_float(entry.get("ActReceiveQty"))
+                        - self._kd_float(entry.get("InStockQty")))
+                    if open_qty <= QTY_EPSILON:
+                        open_qty = self._kd_float(entry.get("ActReceiveQty"))
+                    total = sum(item["quantity"] for item in items)
+                    if total > open_qty + QTY_EPSILON:
+                        raise UserError(_(
+                            "%(document)s asks %(qty)s but the Kingdee receive "
+                            "notice %(number)s holds only %(open)s open for "
+                            "stock-in.",
+                        ) % {
+                            "document": self.display_name,
+                            "qty": total,
+                            "number": receive_number,
+                            "open": open_qty,
+                        })
+                pushed = self._kingdee_push_down_stock_in(
+                    client, receive_master_id, targets)
+                master_id = pushed["Id"]
+                number = pushed["BillNo"]
+                self.with_context(
+                    sn_kingdee_syncing=True, sn_kingdee_skip_numbering=True,
+                ).write({
+                    "kingdee_number": number,
+                    "kingdee_master_id": master_id,
+                    "kingdee_sync_state": "saved",
+                    "name": number,
+                    "kingdee_sync_message": _(
+                        "Converted from the receive notice %(notice)s: "
+                        "%(number)s.",
+                    ) % {"notice": receive_number, "number": number},
+                })
+            data = self._kingdee_apply_stock_in(
+                client, map_row, number, master_id, targets, receive_number)
+            if map_row.auto_audit:
+                status = str(data.get("DocumentStatus") or "").strip()
+                if status != "C":
+                    self._kingdee_submit_audit(client, map_row, number)
+                    data = self._kingdee_view_stock_in(
+                        client, master_id, number)
+            status = str(data.get("DocumentStatus") or "").strip()
+            now = fields.Datetime.now()
+            values = {
+                "kingdee_number": number,
+                "kingdee_master_id": master_id,
+                "kingdee_sync_state": {
+                    "C": "audited", "B": "submitted"}.get(status, "saved"),
+                "kingdee_pushed_at": now,
+                "kingdee_last_sync_at": now,
+                "kingdee_verified_at": now,
+                "kingdee_pushed_qty": sum(
+                    target["quantity"] for target in targets),
+                "kingdee_push_attempts": 0,
+                "kingdee_next_retry_at": False,
+                "kingdee_sync_message": _(
+                    "Read back from Kingdee: %(number)s, status %(status)s.",
+                ) % {
+                    "number": data.get("BillNo") or number,
+                    "status": status,
+                },
+            }
+            self.with_context(
+                sn_kingdee_syncing=True, sn_kingdee_skip_numbering=True,
+            ).write(values)
+            self._kingdee_post_message(_(
+                "Pushed to Kingdee: %(number)s (%(state)s).",
+            ) % {
+                "number": values["kingdee_number"],
+                "state": values["kingdee_sync_state"],
+            })
+            return values
+        except Exception as err:
+            if converted and number and master_id:
+                err.kingdee_notice_number = number
+                err.kingdee_master_id = master_id
+            raise
 
     # ---- vendor return ----------------------------------------------------
     def _kingdee_parts_vendor_return(self, map_row, account):
@@ -869,7 +1929,7 @@ class StockPicking(models.Model):
         if kind in ("other_in", "other_out"):
             checks.append((_("other operation type"),
                            self._kingdee_other_operation_code()))
-        if kind in ("receipt", "vendor_return"):
+        if kind in ("receipt", "vendor_return", "receive_bill"):
             checks.append((_("supplier"), self.partner_id and self._kd_partner_number(
                 self.partner_id, "supplier")))
         if kind == "delivery":
@@ -1110,13 +2170,17 @@ class StockPicking(models.Model):
         return super()._kingdee_bill_check_ready()
 
     def _kingdee_push_one(self):
+        kind = self._kingdee_picking_kind()
         if self._kingdee_linked_mode():
-            kind = self._kingdee_picking_kind()
             if kind == "mes_issue":
                 return self._kingdee_push_linked_issue()
             if kind == "mes_over_pick":
                 raise UserError(_("This transfer is outside the linked manufacturing workflow."))
-        if self._kingdee_picking_kind() in ("other_in", "other_out"):
+        if kind == "receive_bill":
+            return self._kingdee_push_receive_bill()
+        if kind == "receipt" and self._kingdee_reception_steps() != "one_step":
+            return self._kingdee_push_receipt()
+        if kind in ("other_in", "other_out"):
             self.lock_for_update(allow_referencing=True)
         return super()._kingdee_push_one()
 

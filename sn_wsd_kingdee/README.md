@@ -422,6 +422,30 @@ PY
 - 付款条件只作为 `FPayConditon` 发送；到期日与付款计划以单据上的到期日为准（与账套样本一致：
   一行 100%、到期日=表头到期日）。采购员/采购部门为可选项，账套样本为空。
 
+### 10）采购收货、质检与入库（三步收货自动同步）
+
+三步收货按金蝶的单据链自动推送，单据均由金蝶 `Push` 下推生成，保留源单关联与数量回写：
+
+| Odoo 动作 | 自动推送 | 金蝶单据 | 转换规则 |
+| :--- | :--- | :--- | :--- |
+| 收货单（`in_type_id`）校验完成 | 是 | `PUR_ReceiveBill` 收料通知单（`SLD01_SYS`） | `PUR_PurchaseOrder-PUR_ReceiveBill` |
+| IQC 检验提交 / 让步接收 | 是 | `QM_InspectBill` 检验单（`JYD001_SYS`） | `QM_PURReceive2Inspect` |
+| 上架单（`store_type_id`）校验完成 | 是 | `STK_InStock` 采购入库单（`RKD01_SYS`） | `PUR_ReceiveBill-STK_InStock` |
+
+- 前置条件：采购订单已推送金蝶（有金蝶内码/单号）、供应商与物料有金蝶编码、仓库/库位已映射金蝶仓库编码。
+- 收料通知单：从采购订单分录下推，按收货单实际数量对齐并删除多余分录；表头货主按账套实测为
+  `BD_Supplier` + 供应商编码，分录库存状态取账套「Inspection Stock Status」（默认 `KCZT02_SYS` 待检）。
+- 检验单：只推送 `stage='iqc'` 的来料检验；结果映射为 `pass → 1/A`、`fail → 2/F（判退）`、
+  `concession → 2/B（让步接收）`；写回检验数量、合格/不合格数量、使用决策，并把检验项目状态/结果置为一致
+  （项目本身由金蝶质检方案带出，Odoo 不重建 `QM_InspectItem`）。重置检验后待重新判定再更新。
+- 采购入库单：从收料通知单分录下推，按上架单实际数量与批次对齐；同一收料分录多个批次时，首个批次更新原分录，
+  其余批次追加新分录并写入源单字段。
+- 自动推送开关：采购订单、收料通知单、检验单、入库单的映射行 `auto_push` 已启用；失败按退避策略重试。
+- 取消/重开：这三张单据没有 `BillClose` 操作，`STK_InStock` 与 `QM_InspectBill` 也没有 `FCloseStatus`；
+  取消走 `Cancel`/`UnCancel`，工作流拒绝时直接报错，不再尝试关闭。
+- 一步仓（`reception_steps='one_step'`）没有独立的质检/上架单，收货单仍按原逻辑直接保存为 `STK_InStock`。
+- 文档修改后按项目规范同步更新了 `docs/kingdee-接入SOP.md` 的已接单据表。
+
 ## 已知边界
 
 - 已实现物料（`BD_MATERIAL`）与客户（`BD_Customer`）。其它单据（销售订单、采购订单、生产订单等）按 `docs/kingdee-接入SOP.md` 走一遍，再复用 `sn.wsd.kingdee.client` 的方法：`save` / `batch_save` / `bill_action` / `execute_bill_query` / `bill_query` / `iter_bill_query` / `view` / `get_sys_report_data` / `execute`，把 `FormId` 与字段换成目标单据即可；分页一律用 `iter_bill_query()`，因为金蝶的 `TopRowCount` 是绝对终止行号（须为 `StartRow + Limit`），写成页大小会让第二页之后的数据错乱

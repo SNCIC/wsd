@@ -7981,3 +7981,400 @@ msgstr "请购单"
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_map__kind__purchase_requisition
 msgid "Purchase Requisition · PUR_Requisition"
 msgstr "请购单 · PUR_Requisition"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_map__kind__receive_bill
+msgid "Receive Notice · PUR_ReceiveBill"
+msgstr "收料通知单 · PUR_ReceiveBill"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_map__kind__inspection
+msgid "Incoming Inspection · QM_InspectBill"
+msgstr "来料检验单 · QM_InspectBill"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_map__model_name__qms_inspection
+msgid "Quality Inspection"
+msgstr "质量检验"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_map__name
+msgid "Receive Notice"
+msgstr "收料通知单"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_map__name
+msgid "Incoming Inspection"
+msgstr "来料检验单"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_qms_inspection__kingdee_source_entry_id
+msgid "Kingdee Receive Entry"
+msgstr "金蝶收料分录"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_qms_inspection__kingdee_source_entry_id
+msgid "Internal id of the PUR_ReceiveBill entry this inspection was converted from."
+msgstr "本检验单下推来源的收料通知单（PUR_ReceiveBill）分录内码。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "%s is not a transfer this integration pushes to Kingdee: its operation type is neither a receipt, a storage step, a vendor return, another operation, a direct transfer nor a production transfer."
+msgstr "%s 不是本集成推送到金蝶的作业单：其作业类型既不是收货单、上架单、采购退料、其他出入库、直接调拨，也不是生产类单据。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "%s is not a purchase receipt: it carries no purchase order line."
+msgstr "%s 不是采购收货单：没有关联任何采购订单行。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "%(document)s links several purchase orders (%(orders)s): use one receipt per purchase order."
+msgstr "%(document)s 关联了多张采购订单（%(orders)s）：请按采购订单拆分收货单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "The purchase order %s is not in Kingdee yet: push it before its receipt."
+msgstr "采购订单 %s 尚未推送金蝶：请先推送采购订单，再推送收货单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "The purchase order %s has no Kingdee internal id."
+msgstr "采购订单 %s 没有金蝶内码。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "Kingdee did not return the receive notice %s."
+msgstr "金蝶未返回收料通知单 %s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "The Kingdee receive notice %s is voided."
+msgstr "金蝶收料通知单 %s 已作废。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "The purchase order %s has no Kingdee internal id yet: push it first."
+msgstr "采购订单 %s 尚未取得金蝶内码：请先推送该订单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "Kingdee refused the conversion of the purchase order %(order)s into a receive notice: %(message)s"
+msgstr "金蝶拒绝将采购订单 %(order)s 下推为收料通知单：%(message)s"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "Kingdee returned %(count)s receive notices from %(document)s: the conversion must create one."
+msgstr "金蝶由 %(document)s 生成了 %(count)s 张收料通知单：下推必须且只能生成一张。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "Kingdee converted %s without returning the receive notice number and internal id."
+msgstr "金蝶下推 %s 后未返回收料通知单号及内码。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "The Kingdee receive notice %(number)s holds %(read)s lines instead of %(expected)s."
+msgstr "金蝶收料通知单 %(number)s 有 %(read)s 行分录，应为 %(expected)s 行。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "%s is cancelled: a cancelled receipt is not pushed to Kingdee."
+msgstr "%s 已取消：已取消的收货单不推送金蝶。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "%s links several receipts: use one storage transfer per receipt."
+msgstr "%s 关联了多张收货单：请按收货单拆分上架单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "Kingdee did not return the purchase receipt %s."
+msgstr "金蝶未返回采购入库单 %s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "The Kingdee purchase receipt %s is voided."
+msgstr "金蝶采购入库单 %s 已作废。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "%s has no completed quantities to push."
+msgstr "%s 没有可推送的已完成数量。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "Kingdee refused the conversion of the receive notice into a purchase receipt: %(message)s"
+msgstr "金蝶拒绝将收料通知单下推为采购入库单：%(message)s"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "Kingdee returned %(count)s purchase receipts from the receive notice: the conversion must create one."
+msgstr "金蝶由收料通知单生成了 %(count)s 张采购入库单：下推必须且只能生成一张。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "Kingdee converted the receive notice without returning the purchase receipt number and internal id."
+msgstr "金蝶将收料通知单下推为采购入库单后未返回入库单号及内码。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "The Kingdee purchase receipt %(number)s holds %(read)s lines instead of %(expected)s."
+msgstr "金蝶采购入库单 %(number)s 有 %(read)s 行分录，应为 %(expected)s 行。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "The Kingdee purchase receipt %(number)s quantities, materials or batches do not match the storage transfer."
+msgstr "金蝶采购入库单 %(number)s 的数量、物料或批次与上架单不一致。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "%s is cancelled: a cancelled transfer is not pushed to Kingdee."
+msgstr "%s 已取消：已取消的调拨单不推送金蝶。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "%s has no receipt: validate and push the receipt before its storage transfer."
+msgstr "%s 没有对应的收货单：请先校验并推送收货单，再推送其上架单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "Kingdee does not hold the purchase order %s."
+msgstr "金蝶账套中不存在采购订单 %s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "%(document)s cannot be pushed: the purchase order %(order)s has no Kingdee entry for %(product)s."
+msgstr "%(document)s 无法推送：采购订单 %(order)s 中没有 %(product)s 的金蝶分录。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "%(document)s asks more than the purchase order %(order)s holds for %(product)s."
+msgstr "%(document)s 的数量超过采购订单 %(order)s 中 %(product)s 的数量。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "The Kingdee receive notice %(number)s lost the line of entry %(entry)s."
+msgstr "金蝶收料通知单 %(number)s 丢失了分录 %(entry)s 对应的行。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "The Kingdee receive notice %(number)s holds %(read)s instead of %(expected)s."
+msgstr "金蝶收料通知单 %(number)s 的数量为 %(read)s，应为 %(expected)s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "The Kingdee receive notice %(number)s changed the material of entry %(entry)s."
+msgstr "金蝶收料通知单 %(number)s 分录 %(entry)s 的物料发生变化。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "%(document)s: the Kingdee purchase order holds no open line for receipt entry %(entry)s."
+msgstr "%(document)s：金蝶采购订单中没有收货分录 %(entry)s 对应的未收行。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "%(document)s asks %(qty)s but the Kingdee purchase order holds only %(available)s open for entry %(entry)s."
+msgstr "%(document)s 请求 %(qty)s，但金蝶采购订单分录 %(entry)s 仅剩 %(available)s 未收。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "%(document)s: the Kingdee receive notice has no line for %(product)s."
+msgstr "%(document)s：金蝶收料通知单中没有 %(product)s 的行。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "%(document)s: the Kingdee purchase receipt %(number)s has no line linked to receive notice entry %(entry)s."
+msgstr "%(document)s：金蝶采购入库单 %(number)s 中没有关联到收料通知单分录 %(entry)s 的行。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "The receipt %(receipt)s is not in Kingdee yet: push it before the storage transfer %(document)s."
+msgstr "收货单 %(receipt)s 尚未推送金蝶：请先推送收货单，再推送其上架单 %(document)s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "Converted from the purchase order: %(number)s."
+msgstr "已由采购订单下推：%(number)s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "Converted from the receive notice %(notice)s: %(number)s."
+msgstr "已由收料通知单 %(notice)s 下推：%(number)s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "%(document)s asks %(qty)s but the Kingdee receive notice %(number)s holds only %(open)s open for stock-in."
+msgstr "%(document)s 请求 %(qty)s，但金蝶收料通知单 %(number)s 仅剩 %(open)s 可入库。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/qms_inspection.py:0
+msgid "Only incoming inspections (IQC) are pushed to Kingdee."
+msgstr "仅来料检验（IQC）可推送金蝶。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/qms_inspection.py:0
+#, python-format
+msgid "%s has no receipt: an incoming inspection can only be pushed from a receipt."
+msgstr "%s 没有对应的收货单：来料检验只能由收货单推送。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/qms_inspection.py:0
+#, python-format
+msgid "%(document)s: the Kingdee receive notice %(number)s has no line for %(product)s."
+msgstr "%(document)s：金蝶收料通知单 %(number)s 中没有 %(product)s 的行。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/qms_inspection.py:0
+#, python-format
+msgid "Kingdee did not return the inspection %s."
+msgstr "金蝶未返回检验单 %s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/qms_inspection.py:0
+#, python-format
+msgid "The Kingdee inspection %s is voided."
+msgstr "金蝶检验单 %s 已作废。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/qms_inspection.py:0
+#, python-format
+msgid "Kingdee refused the conversion of the receive notice %(notice)s into an inspection: %(message)s"
+msgstr "金蝶拒绝将收料通知单 %(notice)s 下推为检验单：%(message)s"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/qms_inspection.py:0
+#, python-format
+msgid "Kingdee returned %(count)s inspections from the receive notice: the conversion must create one."
+msgstr "金蝶由收料通知单生成了 %(count)s 张检验单：下推必须且只能生成一张。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/qms_inspection.py:0
+#, python-format
+msgid "Kingdee converted the receive notice without returning the inspection number and internal id."
+msgstr "金蝶下推收料通知单后未返回检验单号及内码。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/qms_inspection.py:0
+#, python-format
+msgid "The Kingdee inspection %s has no line for %s."
+msgstr "金蝶检验单 %s 中没有 %s 的行。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/qms_inspection.py:0
+#, python-format
+msgid "Inspection %(document)s has no verdict that can be pushed (verdict: %(result)s)."
+msgstr "检验单 %(document)s 没有可推送的判定结果（当前：%(result)s）。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/qms_inspection.py:0
+#, python-format
+msgid "%s is cancelled: a cancelled inspection is not pushed to Kingdee."
+msgstr "%s 已取消：已取消的检验单不推送金蝶。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/qms_inspection.py:0
+#, python-format
+msgid "The Kingdee receive notice %(number)s has no entry for %(product)s."
+msgstr "金蝶收料通知单 %(number)s 中没有 %(product)s 的分录。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/qms_inspection.py:0
+msgid "Reopened in Odoo: waiting for the new verdict."
+msgstr "已在 Odoo 重新打开：等待新的检验判定。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/qms_inspection.py:0
+#, python-format
+msgid "The receipt %(receipt)s is not in Kingdee yet: push it before the inspection %(document)s."
+msgstr "收货单 %(receipt)s 尚未推送金蝶：请先推送收货单，再推送检验单 %(document)s。"

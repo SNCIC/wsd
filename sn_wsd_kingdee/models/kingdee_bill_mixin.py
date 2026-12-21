@@ -59,6 +59,8 @@ BENIGN_ACTION_ERRORS = (
 QTY_FIELDS = {
     "purchase_requisition": "FReqQty",
     "purchase_order": "FQty",
+    "receive_bill": "FActReceiveQty",
+    "inspection": "FInspectQty",
     "receipt": "FRealQty",
     "vendor_return": "FRMREALQTY",
     "sale_order": "FQty",
@@ -93,6 +95,10 @@ CANCEL_ACTIONS = ("cancel", "delete", "close")
 # cancellation falls back to it instead of failing. The token is the account's own
 # wording, which the SDK does not give a machine readable code for.
 WORKFLOW_ERRORS = ("工作流", "workflow instance")
+
+# Forms of the account that publish no BillClose / BillUnClose operation: a
+# workflow refusal cannot fall back to closing the document there.
+NO_BILL_CLOSE_FORMS = ("PUR_ReceiveBill", "QM_InspectBill", "STK_InStock")
 
 
 class SnWsdKingdeeBillMixin(models.AbstractModel):
@@ -271,6 +277,25 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         """
         number = (number or "").strip() if isinstance(number, str) else number
         return {"FNumber": number} if number else False
+
+    @staticmethod
+    def _kd_ref_number(value):
+        """Number of a Kingdee reference returned by a read-back."""
+        if isinstance(value, dict):
+            return str(value.get("Number") or value.get("FNumber") or "").strip()
+        return str(value or "").strip()
+
+    @staticmethod
+    def _kd_float(*values):
+        """First numeric value among ``values``, or ``0.0``."""
+        for value in values:
+            if value in (None, False, ""):
+                continue
+            try:
+                return float(value)
+            except (TypeError, ValueError):
+                continue
+        return 0.0
 
     @staticmethod
     def _kd_put(values, key, value):
@@ -1165,7 +1190,8 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         except UserError as error:
             if (status not in ("B", "C")
                     or action != "cancel"
-                    or not self._kingdee_is_workflow_refusal(error)):
+                    or not self._kingdee_is_workflow_refusal(error)
+                    or map_row.form_id in NO_BILL_CLOSE_FORMS):
                 raise
             # The account holds the document audited inside an approval workflow:
             # it will neither reverse it nor delete it through the API. Closing it
@@ -1257,7 +1283,7 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             if state.get("cancelled"):
                 client.bill_action(
                     "Uncancel", map_row.form_id, numbers=[number], res_record=self)
-            if state.get("closed"):
+            if state.get("closed") and map_row.form_id not in NO_BILL_CLOSE_FORMS:
                 client.bill_action(
                     "BillUnClose", map_row.form_id, numbers=[number], res_record=self)
         except UserError as error:

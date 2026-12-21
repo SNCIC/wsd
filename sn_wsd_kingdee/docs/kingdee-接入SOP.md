@@ -164,6 +164,8 @@ PY
 | Odoo 锚点 | kind | formId | 单据类型 | 数量字段 |
 | :--- | :--- | :--- | :--- | :--- |
 | `purchase.order` | `purchase_order` | `PUR_PurchaseOrder` | `CGDD01_SYS` | `FQty` |
+| `stock.picking`（`in_type_id` 收货单，三步收货） | `receive_bill` | `PUR_ReceiveBill` | `SLD01_SYS` | `FActReceiveQty` |
+| `qms.inspection`（`stage='iqc'`） | `inspection` | `QM_InspectBill` | `JYD001_SYS` | `FInspectQty` |
 | `stock.picking`（`store_type_id` 上架单） | `receipt` | `STK_InStock` | `RKD01_SYS` | `FRealQty` |
 | `stock.picking`（`sn_unstored_return_type_id`） | `vendor_return` | `PUR_MRB` | `TLD01_SYS` | `FRMREALQTY` |
 | `sale.order` | `sale_order` | `SAL_SaleOrder` | `XSDD01_SYS` | `FQty` |
@@ -178,6 +180,18 @@ PY
 | `stock.picking`（`picking_type_return_id`） | `mes_return` | `PRD_ReturnMtrl` | `SCTLD01_SYS` | `FQty` |
 | `stock.picking`（`picking_type_receipt_id`） | `mes_fg_receipt` | `PRD_INSTOCK` | `SCRKD02_SYS` | `FRealQty` |
 | `sn.purchase.expense.payable`（采购 → 订单 → Expense Payables） | `expense_payable` | `AP_Payable` | `YFD02_SYS` | 无单一数量字段：按明细行金额/单价/税率核对 |
+
+采购收货链路使用金蝶下推（`Push`）保留源单关联与数量回写：
+
+| Odoo 动作 | 金蝶转换规则 | 目标 | 说明 |
+| :--- | :--- | :--- | :--- |
+| 收货单校验完成 | `PUR_PurchaseOrder-PUR_ReceiveBill` | `PUR_ReceiveBill` | 从采购订单分录下推，按收货单数量对齐，删除多余分录 |
+| IQC 检验提交/让步接收 | `QM_PURReceive2Inspect` | `QM_InspectBill` | 从收料通知单分录下推，再写回结果/数量/使用决策/项目状态 |
+| 上架单校验完成 | `PUR_ReceiveBill-STK_InStock` | `STK_InStock` | 从收料通知单分录下推，按存储单数量与批次对齐 |
+
+`STK_InStock` 与 `QM_InspectBill` 没有 `FCloseStatus`，且这三张单据都没有 `BillClose`/`BillUnClose` 操作；
+`client.bill_state()` 已按表单跳过关闭字段，取消/重开仅走 `Cancel`/`UnCancel`，工作流拒绝时直接报错。
+一步仓的 `in_type_id` 仍直接保存 `STK_InStock`。
 
 **费用应付单（`expense_payable`）**：独立采购单据适配器在 `models/expense_payable.py`（表头
 `sn.purchase.expense.payable`、明细 `.line`、付款计划 `.plan`），菜单在采购 → 订单 →
