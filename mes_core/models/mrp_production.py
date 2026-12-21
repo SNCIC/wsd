@@ -87,7 +87,12 @@ class MrpProduction(models.Model):
         string='MES Output Quantity',
         compute='_compute_mes_counts',
         digits='Product Unit',
-        help='Sum of quantities of done MES units (passed output; scrapped, in-flight and panel units excluded).',
+        help='Finished output of the order: quantities of done MES units (passed '
+             'output; scrapped, in-flight and panel units excluded) plus the '
+             'throughput of the batch-report chain (smallest confirmed good qty '
+             'along each reported chain, terminal nodes included). Reports on '
+             'sn_pass / lot_pass nodes are pass-log aggregates and are already '
+             'covered by the done units, so they never enter the chain part.',
     )
     mes_planned_date_finished = fields.Datetime(
         string='Planned Finish',
@@ -359,7 +364,88 @@ class MrpProduction(models.Model):
             mo.mes_unit_count = totals.get(mo.id, 0)
             mo.mes_done_unit_count = dones.get(mo.id, 0)
             mo.mes_scrapped_unit_count = scraps.get(mo.id, 0)
-            mo.mes_output_qty = outputs.get(mo.id, 0.0)
+            mo.mes_output_qty = outputs.get(mo.id, 0.0) + mo._mes_get_batch_report_output_qty()
+
+    def _mes_upstream_batch_nodes(self, node, terminal=True):
+        """Batch nodes reported upstream of ``node`` on 'pass' edges.
+
+        The walk starts at ``node`` and climbs 'pass' edges upstream; a
+        node without confirmed reports does not cap the chain (its output
+        is simply unknown yet) and stops the walk there. When ``terminal``
+        is false the start node itself is excluded from the result.
+        """
+        # Build the full upstream adjacency: a node may merge several parents.
+        upstream_map = {}
+        for edge in node.route_id.edge_ids:
+            if edge.condition_type == 'pass':
+                upstream_map.setdefault(edge.to_node_id.id, []).append(
+                    edge.from_node_id)
+        reported_nodes = set()
+        for report in self.env['mes.work.report'].search([
+            ('mo_id', '=', self.id),
+            ('node_id', 'in', node.route_id.node_ids.ids),
+            ('state', '=', 'confirmed'),
+        ]):
+            reported_nodes.add(report.node_id.id)
+        upstream = set()
+        seen = {node.id}
+        queue = [node]
+        while queue:
+            current = queue.pop()
+            if current.id in reported_nodes:
+                upstream.add(current.id)
+                for parent in upstream_map.get(current.id, []):
+                    if parent.id not in seen:
+                        seen.add(parent.id)
+                        queue.append(parent)
+        result = node.browse(upstream)
+        if not terminal:
+            result = result - node
+        return result
+
+    def _mes_get_batch_report_output_qty(self):
+        """Finished output reported through the batch-report chain of this MO.
+
+        For each terminal ``batch_report`` node the chain throughput is the
+        smallest confirmed ``qty_good`` along the reported chain (terminal
+        included): an early operation reporting fewer units than a later one
+        caps the finished output (good units that cannot have passed every
+        reported operation). The largest terminal chain wins. Reports on
+        sn_pass / lot_pass nodes are pass-log aggregates and are excluded:
+        their output is already counted through the done MES units.
+        """
+        self.ensure_one()
+        if not self.mes_route_id:
+            return 0.0
+        batch_nodes = self.mes_route_id.node_ids.filtered(
+            lambda n: n.track_mode == 'batch_report')
+        if not batch_nodes:
+            return 0.0
+        terminal_batch_nodes = batch_nodes.filtered(
+            lambda n: n in self.mes_route_id._get_terminal_nodes())
+        if not terminal_batch_nodes:
+            return 0.0
+        reports = self.env['mes.work.report'].search([
+            ('mo_id', '=', self.id),
+            ('node_id', 'in', batch_nodes.ids),
+            ('state', '=', 'confirmed'),
+        ])
+        if not reports:
+            return 0.0
+        good_by_node = {}
+        for report in reports:
+            good_by_node[report.node_id.id] = (
+                good_by_node.get(report.node_id.id, 0.0) + report.qty_good
+            )
+        # Cap the finished qty by every reported node of the chain and
+        # by each terminal node (an unreported terminal blocks output).
+        caps = []
+        for node in terminal_batch_nodes:
+            cap = good_by_node.get(node.id, 0.0)
+            for up in self._mes_upstream_batch_nodes(node, terminal=False):
+                cap = min(cap, good_by_node.get(up.id, 0.0))
+            caps.append(cap)
+        return max(caps) if caps else 0.0
 
     def _compute_move_raw_ids(self):
         """Rebuild the components without the BOM lines the planner deleted.
