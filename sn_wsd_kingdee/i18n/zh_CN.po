@@ -8500,3 +8500,16 @@ msgstr "物料 %s 不是自制件：金蝶不为采购件创建工艺路线。"
 #, python-format
 msgid "Kingdee saved %s without its material and the route was removed again."
 msgstr "金蝶保存 %s 时未保留其物料，路线已再次删除。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
+#, python-format
+msgid "Kingdee did not audit the process route %(number)s."
+msgstr "金蝶未审核工艺路线 %(number)s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
+msgid "Saved and audited in Kingdee."
+msgstr "已保存并审核到金蝶。"

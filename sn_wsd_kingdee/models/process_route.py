@@ -1073,7 +1073,6 @@ class MesRoute(models.Model):
                 payload = route._kingdee_payload(client, number=number, header=header)
                 route._kingdee_ensure_operations(client)
                 client.save(ROUTE_FORM_ID, payload, res_record=route)
-                route._kingdee_route_submit(client, route, number)
                 saved = route._kingdee_route_header(client, number)
                 if material and not (saved.get("FMATERIALID.FNumber") or "").strip():
                     client.bill_action(
@@ -1081,6 +1080,31 @@ class MesRoute(models.Model):
                     raise UserError(_(
                         "Kingdee saved %s without its material and the route was "
                         "removed again.") % number)
+                # Kingdee only lets a production order reference an audited route:
+                # approve the override route right away, the way the account does
+                # for the routes it runs.
+                status = (saved.get("FDocumentStatus") or "").strip()
+                if status in ("A", "D"):
+                    client.bill_action(
+                        "Submit", ROUTE_FORM_ID, numbers=[number], res_record=route)
+                if status != "C":
+                    try:
+                        client.bill_action(
+                            "Audit", ROUTE_FORM_ID, numbers=[number], res_record=route)
+                    except UserError as error:
+                        if not any(token in str(error) for token in (
+                                "无需再审", "已经审核")):
+                            raise
+                saved = route._kingdee_route_header(client, number)
+                state = route._kingdee_sync_state(saved)
+                if state != "audited":
+                    raise UserError(_(
+                        "Kingdee did not audit the process route %(number)s.",
+                    ) % {"number": number})
+                route._kingdee_mark_done(
+                    state, _("Saved and audited in Kingdee."),
+                    number=number, master_id=saved.get("FID"),
+                    name=(saved.get("FName") or "").strip() or None)
         except Exception as error:  # noqa: BLE001 - reported on the route
             route._kingdee_mark_failed(error)
             raise
