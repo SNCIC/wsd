@@ -423,6 +423,12 @@ class PurchaseOrder(models.Model):
             spec["request_line"].request_id.id for spec in specs))
         requests = self.env["purchase.request"].browse(request_ids)
         for request in requests:
+            if request.kingdee_skip_push:
+                raise UserError(_(
+                    "Purchase request %(request)s is excluded from Kingdee "
+                    "synchronization: reconcile its existing Kingdee requisition "
+                    "before pushing a purchase order from it.",
+                ) % {"request": request.display_name})
             if (request.kingdee_sync_state != "audited"
                     or not (request.kingdee_number or "").strip()
                     or request.kingdee_sync_state == "modified"):

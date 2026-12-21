@@ -210,6 +210,15 @@ class StockMove(models.Model):
         store=True,
         index=True,
     )
+    sn_production_name = fields.Char(
+        related='sn_production_id.name',
+        string='Manufacturing Order Name',
+        store=True,
+        index=True,
+        help='Name of the manufacturing order the move belongs to, used to '
+             'order the manufacturing detail report by manufacturing order '
+             'number.',
+    )
     sn_workshop_id = fields.Many2one(
         'sn.mrp.workshop',
         string='Workshop',

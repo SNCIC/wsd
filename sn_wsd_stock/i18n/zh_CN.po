@@ -2620,6 +2620,18 @@ msgid "Manufacturing Order"
 msgstr "制造订单"
 
 #. module: sn_wsd_stock
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_move__sn_production_name
+msgid "Manufacturing Order Name"
+msgstr "制造单号"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,help:sn_wsd_stock.field_stock_move__sn_production_name
+msgid ""
+"Name of the manufacturing order the move belongs to, used to order the "
+"manufacturing detail report by manufacturing order number."
+msgstr "该移动所属制造订单的名称，用于制造明细按制造单号排序。"
+
+#. module: sn_wsd_stock
 #. odoo-python
 #: code:addons/sn_wsd_stock/models/other_operation_reversal.py:0
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_stock_reverse_validation_form

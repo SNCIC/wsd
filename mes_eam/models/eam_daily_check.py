@@ -146,6 +146,26 @@ class EamDailyCheck(models.Model):
         default=lambda self: self.env.company,
     )
 
+    @api.onchange('template_id')
+    def _onchange_template_id(self):
+        """Bring template items into the check lines as soon as the template is picked."""
+        if self.state != 'draft':
+            return
+        self.line_ids = [
+            fields.Command.create({
+                'sequence': item.sequence,
+                'name': item.name,
+                'check_method': item.check_method,
+                'standard_desc': item.standard_desc,
+                'value_type': item.value_type,
+                'min_val': item.min_val,
+                'max_val': item.max_val,
+                'uom': item.uom,
+                'is_mandatory': item.is_mandatory,
+            })
+            for item in self.template_id.item_ids
+        ] or [(5, 0, 0)]
+
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:

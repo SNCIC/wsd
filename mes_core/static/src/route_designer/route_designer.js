@@ -147,7 +147,15 @@ export class MesRouteDesigner extends Component {
     }
 
     get isSelectedNodeLocked() {
-        return Boolean(this.state.nodeForm?.is_locked || this.isRouteLocked);
+        // Hard lock: standard route locked / MO closed — nothing can be modified.
+        const form = this.state.nodeForm;
+        return Boolean((form?.is_locked && !form?.is_exec_locked) || this.isRouteLocked);
+    }
+
+    get isNodeIdentityLocked() {
+        // Operation identity (code/name/type) is frozen as soon as the node has execution records.
+        const form = this.state.nodeForm;
+        return Boolean(form?.is_locked || this.isRouteLocked);
     }
 
     get isSelectedEdgeLocked() {
@@ -700,6 +708,7 @@ export class MesRouteDesigner extends Component {
             max_rework_count: node.max_rework_count || 3,
             piece_unit_price: node.piece_unit_price || 0,
             is_locked: Boolean(node.is_locked),
+            is_exec_locked: Boolean(node.is_exec_locked),
         };
     }
 

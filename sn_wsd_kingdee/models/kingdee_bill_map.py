@@ -43,6 +43,7 @@ BILL_MODEL_SELECTION = [
     ("mrp.production", "Manufacturing Order"),
     ("mes.work.report", "Work Reports"),
     ("sn.purchase.expense.payable", "Purchase Expense Payable"),
+    ("qms.inspection", "Quality Inspection"),
 ]
 
 # Business kinds, and what the default payload of each one needs. ``form_id``,
@@ -51,6 +52,8 @@ BILL_MODEL_SELECTION = [
 BILL_KINDS = [
     ("purchase_requisition", "Purchase Requisition · PUR_Requisition"),
     ("purchase_order", "Purchase Order · PUR_PurchaseOrder"),
+    ("receive_bill", "Receive Notice · PUR_ReceiveBill"),
+    ("inspection", "Incoming Inspection · QM_InspectBill"),
     ("receipt", "Purchase Receipt · STK_InStock"),
     ("vendor_return", "Purchase Return · PUR_MRB"),
     ("sale_order", "Sales Order · SAL_SaleOrder"),
@@ -83,6 +86,16 @@ BILL_KIND_DEFAULTS = {
         "model_name": "purchase.order", "form_id": "PUR_PurchaseOrder",
         "bill_type_number": "CGDD01_SYS", "business_type": "CG",
         "auto_audit": True,
+    },
+    "receive_bill": {
+        "model_name": "stock.picking", "picking_type_field": "in_type_id",
+        "form_id": "PUR_ReceiveBill", "bill_type_number": "SLD01_SYS",
+        "business_type": "CG", "note_field": "FNote", "auto_audit": True,
+    },
+    "inspection": {
+        "model_name": "qms.inspection", "form_id": "QM_InspectBill",
+        "bill_type_number": "JYD001_SYS", "business_type": "1",
+        "note_field": "FDescription", "auto_audit": True,
     },
     "receipt": {
         "model_name": "stock.picking", "picking_type_field": "store_type_id",
@@ -373,6 +386,13 @@ class SnWsdKingdeeBillMap(models.Model):
     def _pending_domain(self):
         self.ensure_one()
         domain = [("kingdee_sync_state", "in", list(KINGDEE_PENDING_STATES))]
+        if self.model_name == "stock.picking":
+            # A transfer is a document of the account only once it is done: a
+            # draft or assigned transfer keeps the default not_synced state and
+            # must never be picked by the retry action.
+            domain += [("state", "=", "done")]
+        if self.kind == "inspection":
+            domain += [("stage", "=", "iqc"), ("state", "=", "done")]
         if self.kind == "operation_report":
             domain += [("state", "=", "confirmed"), ("kingdee_report_queued", "=", True)]
         elif self.kind == "expense_payable":

@@ -22,7 +22,7 @@
             <list string="Receipt Details" create="false" delete="false"
                   js_class="sn_wsd_merged_cells_list"
                   action="sn_action_open_document" type="object"
-                  default_order="sn_validation_date desc, sn_picking_date desc, picking_id, id">
+                  default_order="reference desc, id">
                 <field name="picking_id" column_invisible="1"/>
                 <field name="reference" string="Document No."/>
                 <field name="sn_picking_date" options="{'show_time': False}"/>
@@ -59,7 +59,7 @@
             <list string="Quality Control Details" create="false" delete="false"
                   js_class="sn_wsd_merged_cells_list"
                   action="sn_action_open_document" type="object"
-                  default_order="sn_validation_date desc, sn_picking_date desc, picking_id, id">
+                  default_order="reference desc, id">
                 <field name="picking_id" column_invisible="1"/>
                 <field name="reference" string="Document No."/>
                 <field name="sn_picking_date" options="{'show_time': False}"/>
@@ -96,7 +96,7 @@
             <list string="Storage Details" create="false" delete="false"
                   js_class="sn_wsd_merged_cells_list"
                   action="sn_action_open_document" type="object"
-                  default_order="sn_validation_date desc, sn_picking_date desc, picking_id, id">
+                  default_order="reference desc, id">
                 <field name="picking_id" column_invisible="1"/>
                 <field name="reference" string="Document No."/>
                 <field name="sn_picking_date" options="{'show_time': False}"/>

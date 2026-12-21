@@ -806,6 +806,31 @@ class SnWsdKingdeeClient(models.AbstractModel):
             form_id=form_id, res_record=res_record, request_payload=payload,
         )
 
+    def execute_operation(self, form_id, operation, numbers=None, ids=None,
+                          pk_entry_ids=None, res_record=None):
+        """Run a business operation of a form (``ExcuteOperation``).
+
+        ``operation`` is the operation number published by the form metadata
+        (``ToStart``, ``ToRelease``, ``UnDoToRelease``, ...). ``pk_entry_ids``
+        carries the bill and entry correspondence Kingdee requires for the
+        operations that act on entries:
+        ``[{"Id": "<bill id>", "EntryIds": "<entry id>,<entry id>"}]``.
+        """
+        payload = {
+            "CreateOrgId": 0,
+            "Numbers": numbers or [],
+            "Ids": ids or "",
+            "SelectedPostId": 0,
+            "NetworkCtrl": "",
+            "IgnoreInterationFlag": "",
+            "PkEntryIds": pk_entry_ids or [],
+        }
+        return self._call(
+            operation,
+            lambda: self._get_sdk().ExcuteOperation(form_id, operation, payload),
+            form_id=form_id, res_record=res_record, request_payload=payload,
+        )
+
     def view(self, form_id, number=None, record_id=None, create_org_id=0, is_sort_by_seq="false",
              res_record=None):
         """Read one bill back.
@@ -1140,10 +1165,11 @@ class SnWsdKingdeeClient(models.AbstractModel):
         if not text and not record_id.isdigit():
             return {}
         keys = "FID,FBillNo,FDocumentStatus,FCancelStatus"
-        # AP payable / other payable have no close state; the account refuses
-        # the whole query when an unknown field is asked.
+        # These forms have no whole-document close state: the account refuses the
+        # whole query when an unknown field is asked.
         if form_id not in ("STK_MISCELLANEOUS", "STK_MisDelivery",
-                           "AP_Payable", "AP_OtherPayable"):
+                           "AP_Payable", "AP_OtherPayable",
+                           "STK_InStock", "QM_InspectBill", "PRD_MO"):
             keys += ",FCloseStatus"
         if record_id.isdigit():
             filter_string = "FID = %s" % record_id

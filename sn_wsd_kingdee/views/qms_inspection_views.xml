@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="qms_inspection_view_form_kingdee" model="ir.ui.view">
+        <field name="name">qms.inspection.form.kingdee</field>
+        <field name="model">qms.inspection</field>
+        <field name="inherit_id" ref="mes_qms.qms_inspection_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Kingdee" name="kingdee">
+                    <group>
+                        <group string="Synchronization">
+                            <field name="kingdee_sync_state" widget="badge"
+                                   decoration-success="kingdee_sync_state == 'audited'"
+                                   decoration-warning="kingdee_sync_state in ['saved', 'submitted', 'modified']"
+                                   decoration-muted="kingdee_sync_state == 'cancelled'"
+                                   decoration-danger="kingdee_sync_state == 'error'"/>
+                            <field name="kingdee_number"/>
+                            <field name="kingdee_master_id"/>
+                            <field name="kingdee_source_entry_id"/>
+                            <field name="kingdee_pushed_at"/>
+                            <field name="kingdee_verified_at"/>
+                            <field name="kingdee_skip_push"/>
+                        </group>
+                        <group string="Diagnostics">
+                            <field name="kingdee_push_attempts"/>
+                            <field name="kingdee_next_retry_at"
+                                   invisible="not kingdee_next_retry_at"/>
+                            <field name="kingdee_pushed_qty"/>
+                        </group>
+                    </group>
+                    <field name="kingdee_sync_message" readonly="1"/>
+                    <div class="mt-2">
+                        <button name="action_kingdee_check" type="object"
+                                string="Check Readiness" class="btn-secondary"/>
+                        <button name="action_kingdee_push" type="object"
+                                string="Push to Kingdee" class="btn-primary"
+                                invisible="stage != 'iqc' or state != 'done'"/>
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="qms_inspection_view_list_kingdee" model="ir.ui.view">
+        <field name="name">qms.inspection.list.kingdee</field>
+        <field name="model">qms.inspection</field>
+        <field name="inherit_id" ref="mes_qms.qms_inspection_view_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="kingdee_sync_state" widget="badge" optional="show"
+                       decoration-success="kingdee_sync_state == 'audited'"
+                       decoration-warning="kingdee_sync_state in ['saved', 'submitted', 'modified']"
+                       decoration-muted="kingdee_sync_state == 'cancelled'"
+                       decoration-danger="kingdee_sync_state == 'error'"/>
+                <field name="kingdee_number" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

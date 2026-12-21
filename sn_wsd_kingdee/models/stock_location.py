@@ -18,7 +18,7 @@ The name is not used to adopt an existing location - a name like 原材料仓 is
 identity, and this database already carries thousands of internal locations.
 """
 
-from odoo import api, models
+from odoo import api, fields, models
 
 from .kingdee_client import STOCK_FORM_ID
 
@@ -45,6 +45,14 @@ class StockLocation(models.Model):
     # Nothing in Odoo mirrors the Kingdee number of a location: it is stored on
     # kingdee_number and nothing else is matched.
     _kingdee_number_field = None
+
+    kingdee_stock_number = fields.Char(
+        string="Kingdee Warehouse Number",
+        help="BD_STOCK number the operations of this location are booked to in "
+             "Kingdee. Several Odoo locations (a warehouse, its line-side stores "
+             "and pending areas) can map to the same Kingdee warehouse; it is read "
+             "before Kingdee Number.",
+    )
 
     @api.model
     def _kingdee_import_extra_values(self, data, form_id=None):

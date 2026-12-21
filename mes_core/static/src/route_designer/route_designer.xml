@@ -189,7 +189,7 @@
                                     <span class="o_dag_node_code">
                                         <t t-out="node.code"/>
                                     </span>
-                                    <span t-if="node.is_locked" class="badge text-bg-secondary ms-auto" title="已锁定，不可修改或删除">
+                                    <span t-if="node.is_locked" class="badge text-bg-secondary ms-auto" title="已锁定：已过站节点不可删除/改工序（配置项仍可改），或路线已锁定">
                                         🔒
                                     </span>
                                 </div>
@@ -298,12 +298,16 @@
                         <div t-if="this.isSelectedNodeLocked" class="alert alert-warning py-1 px-2 small mb-2">
                             🔒 该节点已锁定（已过站/有实绩或标准路线已生效），不可修改或删除。
                         </div>
+                        <div t-elif="this.state.nodeForm.is_exec_locked" class="alert alert-info py-1 px-2 small mb-2">
+                            🚦 该节点已过站：不能删除、不能改工序（编码/名称/类型），其他配置项仍可修改。
+                        </div>
                         <fieldset t-att-disabled="this.isSelectedNodeLocked">
                         <div class="mb-2">
                             <label class="form-label small mb-1">节点编码</label>
                             <input type="text"
                                    class="form-control form-control-sm"
                                    t-att-value="this.state.nodeForm.code"
+                                   t-att-disabled="this.isNodeIdentityLocked"
                                    t-on-input="(ev) => this.setNodeField('code', ev.target.value)"/>
                         </div>
                         <div class="mb-2">
@@ -311,12 +315,14 @@
                             <input type="text"
                                    class="form-control form-control-sm"
                                    t-att-value="this.state.nodeForm.name"
+                                   t-att-disabled="this.isNodeIdentityLocked"
                                    t-on-input="(ev) => this.setNodeField('name', ev.target.value)"/>
                         </div>
                         <div class="mb-2">
                             <label class="form-label small mb-1">节点类型</label>
                             <select class="form-select form-select-sm"
                                     t-att-value="this.state.nodeForm.node_type"
+                                    t-att-disabled="this.isNodeIdentityLocked"
                                     t-on-change="(ev) => this.setNodeField('node_type', ev.target.value)">
                                 <t t-foreach="this.nodeTypeMeta" t-as="m" t-key="m.type">
                                     <option t-att-value="m.type" t-att-selected="this.state.nodeForm.node_type === m.type">
@@ -398,7 +404,7 @@
                             <button type="button" class="btn btn-sm btn-primary flex-grow-1" t-on-click="this.saveNodeForm" t-att-disabled="this.state.busy || this.isSelectedNodeLocked">
                                 保存节点
                             </button>
-                            <button type="button" class="btn btn-sm btn-outline-danger" t-on-click="this.deleteSelectedNode" t-att-disabled="this.state.busy || this.isSelectedNodeLocked">
+                            <button type="button" class="btn btn-sm btn-outline-danger" t-on-click="this.deleteSelectedNode" t-att-disabled="this.state.busy || this.isNodeIdentityLocked">
                                 删除
                             </button>
                         </div>

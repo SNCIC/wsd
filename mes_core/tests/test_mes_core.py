@@ -634,13 +634,17 @@ class TestMesCore(TransactionCase):
         self.assertEqual(units_a[0].allowed_next_node_ids, ov_aoi)
         self.assertEqual(units_a[0].pass_log_ids[0].node_id, ov_smt)
 
-        # Already-passed node ov_smt is locked (cannot modify or delete)
+        # Already-passed node ov_smt is locked: identity and delete are frozen
         self.assertTrue(ov_smt.is_locked)
         self.assertFalse(ov_aoi.is_locked)
         with self.assertRaises(UserError):
             ov_smt.write({'name': 'Cannot Rename Passed SMT'})
         with self.assertRaises(UserError):
             ov_smt.unlink()
+        # But its configuration items (piece rate, track mode, work centers, ...) stay editable
+        ov_smt.write({'piece_unit_price': 0.35, 'min_stay_minutes': 5, 'max_rework_count': 2})
+        self.assertEqual(ov_smt.piece_unit_price, 0.35)
+        self.assertEqual(ov_smt.min_stay_minutes, 5)
 
         # Unpassed node ov_aoi CAN be modified, and edge ov_smt -> ov_aoi CAN be replaced
         ov_aoi.write({'name': 'AOI Inspection (MO-A Adjusted)'})

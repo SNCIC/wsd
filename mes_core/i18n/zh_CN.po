@@ -2038,8 +2038,12 @@ msgstr "产出数量"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mrp_production__mes_output_qty
-msgid "Sum of quantities of done MES units (passed output; scrapped, in-flight and panel units excluded)."
-msgstr "完工 MES 单位的数量合计（合格产出；不含报废、在制与面板单位）。"
+msgid "Finished output of the order: quantities of done MES units (passed output; scrapped, in-flight and panel units excluded) plus the throughput of the batch-report chain (smallest confirmed good qty along each reported chain, terminal nodes included). Reports on sn_pass / lot_pass nodes are pass-log aggregates and are already covered by the done units, so they never enter the chain part."
+msgstr ""
+"订单的完工产出：完工 MES 单位的数量合计（合格产出；不含报废、在制与面板单位），加"
+"上报工链的产出（按每条已报链路取各节点已确认良品数的最小值，含终端节点）。"
+"sn_pass / lot_pass 节点上的报工是过站记录的聚合，其产出已计入完工单位，不重复进入"
+"报工链部分。"
 
 #. module: mes_core
 #. odoo-javascript

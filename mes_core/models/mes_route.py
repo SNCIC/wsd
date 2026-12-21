@@ -9,6 +9,8 @@ from odoo.exceptions import UserError, ValidationError
 
 _POSITION_ONLY_FIELDS = frozenset({'pos_x', 'pos_y'})
 _NODE_ROUTING_FIELDS = frozenset({'node_type', 'track_mode', 'sequence', 'gate_policy'})
+# Fields that define which operation a node is: frozen once the node has shopfloor execution records.
+_NODE_IDENTITY_FIELDS = frozenset({'template_id', 'code', 'name', 'node_type'})
 
 
 class MesRoute(models.Model):
@@ -22,6 +24,23 @@ class MesRoute(models.Model):
         'unique (code, version, company_id)',
         'Route code and version must be unique per company.',
     )
+
+    @api.model
+    def name_search(self, name='', args=None, operator='ilike', limit=100):
+        """Rank product-matched routes first when the caller passes the product
+        in the context (used by the MO route dropdown so dedicated routes sort
+        above generic ones)."""
+        product_id = self.env.context.get('mes_rank_product_id')
+        if not product_id:
+            return super().name_search(name, args, operator, limit=limit)
+        results = super().name_search(name, args, operator, limit=None)
+        matched_ids = set(
+            self.search(
+                [('id', 'in', [res[0] for res in results]), ('product_ids', 'in', [product_id])]
+            ).ids
+        )
+        ranked = sorted(results, key=lambda res: res[0] not in matched_ids)
+        return ranked[:limit] if limit else ranked
 
     name = fields.Char(string='Route Name', required=True, tracking=True)
     code = fields.Char(string='Route Code', required=True, index=True, tracking=True)
@@ -168,6 +187,63 @@ class MesRoute(models.Model):
                 return candidate
             idx += 1
 
+    def _get_next_code(self):
+        """Next available route code for copy/new: bump the trailing number within
+        the same code prefix, keeping zero padding (GXLX001 -> GXLX002). Codes
+        without a trailing number get one appended (ABC -> ABC1)."""
+        self.ensure_one()
+        code = (self.code or '').strip()
+        match = re.search(r'^(.*?)(\d+)$', code)
+        prefix, width = (match.group(1), len(match.group(2))) if match else (code, 0)
+        return self._next_code_for_prefix(prefix, width, self.company_id)
+
+    @api.model
+    def _next_code_for_prefix(self, prefix, width, company):
+        prefix = prefix or ''
+        codes = self.sudo().search([
+            ('code', '=like', prefix + '%'),
+            ('company_id', '=', company.id if company else False),
+        ]).mapped('code')
+        pattern = re.compile(r'^%s(\d+)$' % re.escape(prefix))
+        max_num = 0
+        for existing in codes:
+            match = pattern.match((existing or '').strip())
+            if match:
+                max_num = max(max_num, int(match.group(1)))
+        candidate = str(max_num + 1)
+        if width:
+            candidate = candidate.zfill(width)
+        return prefix + candidate
+
+    @api.model
+    def _next_default_code(self, company):
+        """Auto code for manually created routes: follow the code prefix that
+        currently holds the highest trailing number in the company."""
+        codes = self.sudo().search([
+            ('company_id', '=', company.id if company else False),
+        ]).mapped('code')
+        best = None  # (number, prefix, width)
+        for existing in codes:
+            match = re.search(r'^(.*?)(\d+)$', (existing or '').strip())
+            if match:
+                num = int(match.group(2))
+                if best is None or num > best[0]:
+                    best = (num, match.group(1), len(match.group(2)))
+        if best is None:
+            return 'ROUTE1'
+        return self._next_code_for_prefix(best[1], best[2], company)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if not (vals.get('code') or '').strip():
+                company = (
+                    self.env['res.company'].browse(vals['company_id'])
+                    if vals.get('company_id') else self.env.company
+                )
+                vals['code'] = self._next_default_code(company)
+        return super().create(vals_list)
+
     def _clone_route_structure(self, route_vals=None):
         """Deep-clone this route, all its nodes (with source_node_id), and remapped DAG edges."""
         self.ensure_one()
@@ -211,7 +287,8 @@ class MesRoute(models.Model):
         new_routes = self.env['mes.route']
         for route in self:
             vals = dict(default)
-            vals.setdefault('version', route._get_next_version())
+            vals.setdefault('code', route._get_next_code())
+            vals.setdefault('version', '1.0')
             vals.setdefault('state', 'draft')
             vals.setdefault('is_mo_override', False)
             vals.setdefault('mo_id', False)
@@ -398,6 +475,9 @@ class MesRoute(models.Model):
                     'pos_x': n.pos_x,
                     'pos_y': n.pos_y,
                     'is_locked': n.is_locked,
+                    'is_exec_locked': bool(
+                        n.is_locked and self.is_mo_override and not self.is_structure_locked
+                    ),
                 }
                 for n in nodes
             ],
@@ -897,6 +977,17 @@ class MesRouteNode(models.Model):
             route=node.route_id.display_name,
         ))
 
+    def _get_execution_locked(self):
+        """Nodes locked purely by shopfloor execution on their MO (route structure still editable).
+
+        Such nodes keep their operation identity and cannot be deleted, but all
+        other configuration items (piece rate, gate policy, track mode, work
+        centers, ...) stay editable.
+        """
+        return self.filtered(
+            lambda n: n.is_locked and n.route_id.is_mo_override and not n.route_id.is_structure_locked
+        )
+
     @api.model_create_multi
     def create(self, vals_list):
         if not (self.env.context.get('mes_skip_route_lock') or self.env.context.get('install_mode')):
@@ -916,7 +1007,26 @@ class MesRouteNode(models.Model):
     def write(self, vals):
         skip_lock = self.env.context.get('mes_skip_route_lock') or self.env.context.get('install_mode')
         if not skip_lock and not (set(vals.keys()) <= _POSITION_ONLY_FIELDS):
-            self._check_not_locked(_('modify'))
+            locked_nodes = self.filtered('is_locked')
+            if locked_nodes:
+                exec_locked = locked_nodes._get_execution_locked()
+                hard_locked = locked_nodes - exec_locked
+                if hard_locked:
+                    hard_locked._check_not_locked(_('modify'))
+                if exec_locked:
+                    identity_changed = exec_locked.filtered(
+                        lambda n: any(n[f] != vals[f] for f in _NODE_IDENTITY_FIELDS if f in vals)
+                    )
+                    if identity_changed:
+                        node = identity_changed[0]
+                        raise UserError(_(
+                            'Cannot change the operation of node %(node)s because it already has pass logs, work '
+                            'reports, repair orders, or active units on Manufacturing Order %(mo)s. The node cannot '
+                            'be deleted and its operation cannot be changed, but other configuration items '
+                            '(piece rate, track mode, gate policy, work centers, ...) remain editable.',
+                            node=node.display_name,
+                            mo=node.route_id.mo_id.name,
+                        ))
         res = super().write(vals)
         if 'piece_unit_price' in vals:
             self._sync_rate_version()

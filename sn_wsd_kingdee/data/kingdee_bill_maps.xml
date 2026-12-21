@@ -41,6 +41,37 @@
             <field name="note_field"></field>
         </record>
 
+        <record id="bill_map_receive_bill" model="sn.wsd.kingdee.bill.map">
+            <field name="sequence">15</field>
+            <field name="name">Receive Notice</field>
+            <field name="model_name">stock.picking</field>
+            <field name="kind">receive_bill</field>
+            <field name="picking_type_field">in_type_id</field>
+            <field name="form_id">PUR_ReceiveBill</field>
+            <field name="bill_type_number">SLD01_SYS</field>
+            <field name="business_type">CG</field>
+            <field name="note_field">FNote</field>
+            <field name="auto_push" eval="True"/>
+            <field name="auto_audit" eval="True"/>
+            <field name="auto_cancel" eval="True"/>
+            <field name="cancel_action">cancel</field>
+        </record>
+
+        <record id="bill_map_inspection" model="sn.wsd.kingdee.bill.map">
+            <field name="sequence">25</field>
+            <field name="name">Incoming Inspection</field>
+            <field name="model_name">qms.inspection</field>
+            <field name="kind">inspection</field>
+            <field name="form_id">QM_InspectBill</field>
+            <field name="bill_type_number">JYD001_SYS</field>
+            <field name="business_type">1</field>
+            <field name="note_field">FDescription</field>
+            <field name="auto_push" eval="True"/>
+            <field name="auto_audit" eval="True"/>
+            <field name="auto_cancel" eval="True"/>
+            <field name="cancel_action">cancel</field>
+        </record>
+
         <record id="bill_map_receipt" model="sn.wsd.kingdee.bill.map">
             <field name="sequence">20</field>
             <field name="name">Purchase Receipt</field>

@@ -34,6 +34,7 @@ from datetime import timedelta
 
 from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import UserError
+from psycopg2 import errors as psycopg_errors
 
 from .kingdee_client import MATERIAL_FORM_ID
 from .kingdee_sync_mixin import CLIENT_MODEL, KINGDEE_PENDING_STATES
@@ -52,6 +53,14 @@ BENIGN_ACTION_ERRORS = (
     "already submitted", "already audited",
 )
 
+# Save answers when the document number already exists in the account. The document
+# was created by a previous call whose Odoo write-back was lost (typically a
+# concurrent update of the source record); the push then adopts the existing copy
+# instead of reporting a duplicate number forever.
+DUPLICATE_NUMBER_ERRORS = (
+    "编码唯一", "已经被使用", "编码已存在", "already been used",
+)
+
 # Quantity field of each document kind, read from the account metadata. They differ
 # on purpose: a purchase receipt counts ``FRealQty`` (实收), a purchase order
 # ``FQty`` (采购数量), a purchase return ``FRMREALQTY`` (实退), a material issue
@@ -59,6 +68,8 @@ BENIGN_ACTION_ERRORS = (
 QTY_FIELDS = {
     "purchase_requisition": "FReqQty",
     "purchase_order": "FQty",
+    "receive_bill": "FActReceiveQty",
+    "inspection": "FInspectQty",
     "receipt": "FRealQty",
     "vendor_return": "FRMREALQTY",
     "sale_order": "FQty",
@@ -93,6 +104,10 @@ CANCEL_ACTIONS = ("cancel", "delete", "close")
 # cancellation falls back to it instead of failing. The token is the account's own
 # wording, which the SDK does not give a machine readable code for.
 WORKFLOW_ERRORS = ("工作流", "workflow instance")
+
+# Forms of the account that publish no BillClose / BillUnClose operation: a
+# workflow refusal cannot fall back to closing the document there.
+NO_BILL_CLOSE_FORMS = ("PUR_ReceiveBill", "QM_InspectBill", "STK_InStock")
 
 
 class SnWsdKingdeeBillMixin(models.AbstractModel):
@@ -273,6 +288,25 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         return {"FNumber": number} if number else False
 
     @staticmethod
+    def _kd_ref_number(value):
+        """Number of a Kingdee reference returned by a read-back."""
+        if isinstance(value, dict):
+            return str(value.get("Number") or value.get("FNumber") or "").strip()
+        return str(value or "").strip()
+
+    @staticmethod
+    def _kd_float(*values):
+        """First numeric value among ``values``, or ``0.0``."""
+        for value in values:
+            if value in (None, False, ""):
+                continue
+            try:
+                return float(value)
+            except (TypeError, ValueError):
+                continue
+        return 0.0
+
+    @staticmethod
     def _kd_put(values, key, value):
         """Write ``key`` in ``values`` unless the value would be empty."""
         if value in (None, False, "", []):
@@ -341,12 +375,16 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
 
         The account mirrors a **warehouse** as an internal location carrying its
         Kingdee number (``sn_wsd_kingdee.models.stock_location``), while a document
-        points at a sub location. The number is therefore read on the location
-        itself and then on its parents.
+        points at a sub location. The push mapping is read on
+        ``kingdee_stock_number`` first: several Odoo locations can map to the same
+        Kingdee warehouse (a warehouse root, its line-side stores and their pending
+        areas). The unique master-data link ``kingdee_number`` is the fallback, then
+        the parents.
         """
         depth = 0
         while location and depth < 12:
-            number = (getattr(location, "kingdee_number", False) or "").strip()
+            number = (getattr(location, "kingdee_stock_number", False)
+                      or getattr(location, "kingdee_number", False) or "").strip()
             if number:
                 return number
             location = location.location_id
@@ -765,6 +803,65 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             )
         return self._kingdee_push_notification(summary)
 
+    def _kingdee_flag_push_failure(self, error):
+        """Record a failed push on the document, with the identity it may carry.
+
+        A push refused after the account already saved the document may carry the
+        number and internal id on the error; keeping them lets the next attempt
+        update the same copy instead of trying to create a second one.
+        """
+        self.ensure_one()
+        self._kingdee_mark_push_failed(str(error))
+        number = getattr(error, "kingdee_notice_number", False)
+        master_id = getattr(error, "kingdee_master_id", False)
+        number_vals = {}
+        if number:
+            number_vals["kingdee_number"] = number
+            if (self._name != "sn.purchase.price.list"
+                    and "name" in self._fields):
+                number_vals["name"] = number
+        if master_id and "kingdee_master_id" in self._fields:
+            number_vals["kingdee_master_id"] = str(master_id)
+        if (getattr(error, "kingdee_push_down", False)
+                and "kingdee_push_down" in self._fields):
+            number_vals["kingdee_push_down"] = True
+        if number_vals:
+            self.with_context(
+                sn_kingdee_skip_numbering=True,
+                sn_kingdee_syncing=True).write(number_vals)
+
+    def _kingdee_flag_push_failure_detached(self, error):
+        """Flag a failed push in a new transaction after a database conflict.
+
+        The confirmation of a document leaves a long transaction that called the
+        account and then lost a PostgreSQL serialization race against another write
+        of the same row. That snapshot cannot update the row any more, so the error
+        state is written from a fresh cursor instead of disappearing with the
+        rolled back savepoint.
+        """
+        self.ensure_one()
+        registry = self.env.registry
+        with registry.cursor() as cr:
+            env = api.Environment(cr, self.env.uid, dict(self.env.context))
+            record = env[self._name].browse(self.id)
+            if "company_id" in record._fields and record.company_id:
+                record = record.with_company(record.company_id)
+            record._kingdee_flag_push_failure(error)
+
+    @staticmethod
+    def _kingdee_is_serialization_error(error):
+        """Whether ``error`` is a PostgreSQL concurrent-update conflict."""
+        if isinstance(error, psycopg_errors.SerializationFailure):
+            return True
+        text = str(error).lower()
+        return "could not serialize access" in text or "concurrent update" in text
+
+    @staticmethod
+    def _kingdee_is_duplicate_number_error(error):
+        """Whether ``error`` is the account refusing an existing document number."""
+        text = str(error)
+        return any(token in text for token in DUPLICATE_NUMBER_ERRORS)
+
     def _kingdee_push_records(self):
         """Push every document of the recordset, isolating each one.
 
@@ -787,27 +884,17 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
                             "name": record.display_name, "message": message})
                 try:
                     with self.env.cr.savepoint():
-                        record._kingdee_mark_push_failed(message)
-                        number = getattr(err, "kingdee_notice_number", False)
-                        master_id = getattr(err, "kingdee_master_id", False)
-                        number_vals = {}
-                        if number:
-                            number_vals["kingdee_number"] = number
-                            if (record._name != "sn.purchase.price.list"
-                                    and "name" in record._fields):
-                                number_vals["name"] = number
-                        if master_id and "kingdee_master_id" in record._fields:
-                            number_vals["kingdee_master_id"] = str(master_id)
-                        if (getattr(err, "kingdee_push_down", False)
-                                and "kingdee_push_down" in record._fields):
-                            number_vals["kingdee_push_down"] = True
-                        if number_vals:
-                            record.with_context(
-                                sn_kingdee_skip_numbering=True,
-                                sn_kingdee_syncing=True).write(number_vals)
-                except Exception:  # noqa: BLE001
-                    _logger.exception("Unable to flag the Kingdee error on %s",
-                                      record.display_name)
+                        record._kingdee_flag_push_failure(err)
+                except Exception as flag_error:  # noqa: BLE001
+                    _logger.warning(
+                        "Unable to flag the Kingdee error on %s in the current "
+                        "transaction (%s); retrying in a new transaction",
+                        record.display_name, flag_error)
+                    try:
+                        record._kingdee_flag_push_failure_detached(err)
+                    except Exception:  # noqa: BLE001
+                        _logger.exception("Unable to flag the Kingdee error on %s",
+                                          record.display_name)
             else:
                 summary["success"] += 1
         return summary
@@ -842,6 +929,10 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             raise UserError(_("%s has no number to identify it in Kingdee.")
                             % self.display_name)
         self._kingdee_verify_materials(client)
+        linked_before = bool(
+            (getattr(self, "kingdee_master_id", "") or "").strip()
+            or (getattr(self, "kingdee_number", "") or "").strip()
+        )
         self._kingdee_prepare_existing_document(client, map_row, number)
         model = self._kingdee_bill_payload(client)
         options = {}
@@ -852,25 +943,57 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         for key, value in (map_row.save_options or {}).items():
             options[key] = value
 
-        answer = client.save(map_row.form_id, model, res_record=self, **options)
-        result = client.get_result(answer)
-        status = (result.get("ResponseStatus") or {}) if isinstance(
-            result.get("ResponseStatus"), dict) else {}
-        kingdee_number = (result.get("Number") or result.get("FBillNo") or number or "").strip()
-        master_id = result.get("Id") or result.get("FID")
-        if not status.get("IsSuccess") or (not master_id and not kingdee_number):
-            raise UserError(_(
-                "Kingdee accepted the request of %(document)s without identifying the "
-                "saved document (%(answer)s).",
-            ) % {
-                "document": self.display_name,
-                "answer": status.get("Message") or status.get("Errors") or _("no status"),
-            })
+        answer = None
+        existing = {}
+        try:
+            answer = client.save(map_row.form_id, model, res_record=self, **options)
+        except UserError as err:
+            if not self._kingdee_is_duplicate_number_error(err):
+                raise
+            existing = self._kingdee_find_existing_document(client, map_row, number)
+            if not existing:
+                raise
+            if linked_before:
+                # The copy was meant to be updated, not created: retry the same
+                # payload carrying the internal id the account just confirmed.
+                retry_model = dict(model)
+                retry_model["FID"] = int(existing["master_id"])
+                answer = client.save(
+                    map_row.form_id, retry_model, res_record=self, **options)
+                existing = {}
 
-        state = "saved"
-        message = _("Saved to Kingdee.")
-        if map_row.auto_audit:
-            state, message = self._kingdee_submit_audit(client, map_row, kingdee_number)
+        if existing:
+            # A previous call created and audited the document, but Odoo lost the
+            # write-back of its identity. The number is unique in the account:
+            # adopt the existing copy rather than reporting a duplicate forever.
+            kingdee_number = existing["number"]
+            master_id = existing["master_id"]
+            doc_status = existing["status"]
+            state = {"C": "audited", "B": "submitted"}.get(doc_status, "saved")
+            message = (_("Pushed to Kingdee and audited.") if state == "audited"
+                       else _("Saved to Kingdee."))
+            if map_row.auto_audit and doc_status != "C":
+                state, message = self._kingdee_submit_audit(
+                    client, map_row, kingdee_number)
+        else:
+            result = client.get_result(answer)
+            status = (result.get("ResponseStatus") or {}) if isinstance(
+                result.get("ResponseStatus"), dict) else {}
+            kingdee_number = (result.get("Number") or result.get("FBillNo") or number or "").strip()
+            master_id = result.get("Id") or result.get("FID")
+            if not status.get("IsSuccess") or (not master_id and not kingdee_number):
+                raise UserError(_(
+                    "Kingdee accepted the request of %(document)s without identifying the "
+                    "saved document (%(answer)s).",
+                ) % {
+                    "document": self.display_name,
+                    "answer": status.get("Message") or status.get("Errors") or _("no status"),
+                })
+
+            state = "saved"
+            message = _("Saved to Kingdee.")
+            if map_row.auto_audit:
+                state, message = self._kingdee_submit_audit(client, map_row, kingdee_number)
 
         qty, amount = self._kingdee_bill_qty_amount()
         values = {
@@ -885,6 +1008,65 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             "kingdee_pushed_qty": qty,
             "kingdee_pushed_amount": amount,
         }
+        try:
+            with self.env.cr.savepoint():
+                return self._kingdee_finish_push(
+                    client, map_row, kingdee_number, values, change_seq)
+        except Exception as err:  # noqa: BLE001
+            if not self._kingdee_is_serialization_error(err):
+                raise
+            _logger.warning(
+                "Kingdee write-back for %s hit a concurrent update; saving the "
+                "result in a new transaction: %s", self.display_name, err)
+            try:
+                return self._kingdee_finish_push_detached(
+                    kingdee_number, values, change_seq)
+            except Exception as write_error:
+                if not getattr(write_error, "kingdee_notice_number", False):
+                    write_error.kingdee_notice_number = kingdee_number
+                if master_id and not getattr(write_error, "kingdee_master_id", False):
+                    write_error.kingdee_master_id = master_id
+                raise
+
+    def _kingdee_find_existing_document(self, client, map_row, number):
+        """Read the document the account already holds under ``number``.
+
+        Returns its read-back with its internal id, number and status, or an empty
+        mapping when the account does not hold a document of that number.
+        """
+        self.ensure_one()
+        answer = client.view(map_row.form_id, number=number, res_record=self)
+        data = client.get_response_data(answer)
+        if not isinstance(data, dict) or not data:
+            return {}
+        master_id = data.get("Id") or data.get("FID")
+        if not master_id:
+            return {}
+        doc_number = str(
+            data.get("FBillNo") or data.get("BillNo") or data.get("FNumber") or ""
+        ).strip()
+        if doc_number and doc_number != number:
+            return {}
+        cancel = str(
+            data.get("FCancelStatus") or data.get("CancelStatus") or ""
+        ).strip()
+        if cancel == "B":
+            raise UserError(_(
+                "%(document)s is voided in Kingdee (%(number)s): reopen it in "
+                "Kingdee or cancel it in Odoo before updating it.",
+            ) % {"document": self.display_name, "number": number})
+        return {
+            "data": data,
+            "number": doc_number or number,
+            "master_id": str(master_id),
+            "status": str(
+                data.get("FDocumentStatus") or data.get("DocumentStatus") or ""
+            ).strip(),
+        }
+
+    def _kingdee_finish_push(self, client, map_row, kingdee_number, values, change_seq):
+        """Write the result of a push, verify it and notify the document."""
+        self.ensure_one()
         self.write(values)
         if (kingdee_number and self._name != "sn.purchase.price.list"
                 and "name" in self._fields
@@ -897,13 +1079,32 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         if map_row.verify_readback:
             self._kingdee_verify_readback(client, map_row, kingdee_number)
         self._kingdee_post_message(_("Pushed to Kingdee: %(number)s (%(state)s).") % {
-            "number": kingdee_number, "state": state})
+            "number": kingdee_number, "state": values.get("kingdee_sync_state")})
         self.invalidate_recordset(["kingdee_change_seq"])
         if (self.kingdee_change_seq or 0) != change_seq:
             self._kingdee_mark_modified(_(
                 "Changed in Odoo while it was being synchronized: it will be sent "
                 "again."))
         return values
+
+    def _kingdee_finish_push_detached(self, kingdee_number, values, change_seq):
+        """Persist a push whose write-back lost a concurrent-update race.
+
+        The account already holds the document at this point. A fresh transaction
+        reads the source row again, so the write-back records the Kingdee identity
+        instead of being discarded with the stale snapshot of the original one.
+        """
+        self.ensure_one()
+        registry = self.env.registry
+        with registry.cursor() as cr:
+            env = api.Environment(cr, self.env.uid, dict(self.env.context))
+            record = env[self._name].browse(self.id)
+            if "company_id" in record._fields and record.company_id:
+                record = record.with_company(record.company_id)
+            client = env[CLIENT_MODEL].with_company(record.company_id or env.company)
+            map_row = record._kingdee_bill_map()
+            return record._kingdee_finish_push(
+                client, map_row, kingdee_number, values, change_seq)
 
     def _kingdee_submit_audit(self, client, map_row, number):
         """Submit then audit the document, tolerating an already reached state."""
@@ -1165,7 +1366,8 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         except UserError as error:
             if (status not in ("B", "C")
                     or action != "cancel"
-                    or not self._kingdee_is_workflow_refusal(error)):
+                    or not self._kingdee_is_workflow_refusal(error)
+                    or map_row.form_id in NO_BILL_CLOSE_FORMS):
                 raise
             # The account holds the document audited inside an approval workflow:
             # it will neither reverse it nor delete it through the API. Closing it
@@ -1257,7 +1459,7 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             if state.get("cancelled"):
                 client.bill_action(
                     "Uncancel", map_row.form_id, numbers=[number], res_record=self)
-            if state.get("closed"):
+            if state.get("closed") and map_row.form_id not in NO_BILL_CLOSE_FORMS:
                 client.bill_action(
                     "BillUnClose", map_row.form_id, numbers=[number], res_record=self)
         except UserError as error:

@@ -330,6 +330,7 @@
                             <field name="kingdee_mo_entry_id" invisible="not kingdee_mo_entry_id"/>
                             <field name="kingdee_pushed_at"/>
                             <field name="kingdee_verified_at"/>
+                            <field name="kingdee_skip_push"/>
                         </group>
                         <group string="Diagnostics">
                             <field name="kingdee_push_attempts"/>

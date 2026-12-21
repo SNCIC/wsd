@@ -1217,6 +1217,11 @@ msgid "Total"
 msgstr "合计"
 
 #. module: sn_wsd_notice
+#: model_terms:ir.ui.view,arch_db:sn_wsd_notice.view_sn_delivery_notice_form
+msgid "Total Quantity"
+msgstr "合计数量"
+
+#. module: sn_wsd_notice
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__date_transfer
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_line__notice_date
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard__date_transfer

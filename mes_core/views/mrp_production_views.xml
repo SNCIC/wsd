@@ -99,7 +99,8 @@
                 <field name="mes_route_is_override" invisible="1"/>
                 <label for="mes_route_id" name="mes_route_label"/>
                 <div class="o_row" name="mes_route_div">
-                    <field name="mes_route_id" readonly="mes_route_is_override or mes_unit_count &gt; 0"/>
+                    <field name="mes_route_id" readonly="mes_route_is_override or mes_unit_count &gt; 0"
+                           context="{'mes_rank_product_id': product_id}"/>
                     <span class="badge text-bg-info ms-1" invisible="not mes_route_is_override">MO Override</span>
                     <button name="action_customize_mes_route"
                             string="Customize MO Route"

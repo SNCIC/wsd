@@ -30,6 +30,10 @@ so with an explicit error.
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+import logging
+
+_logger = logging.getLogger(__name__)
+
 MO_FORM = "PRD_MO"
 PLAN_FORM = "SFC_OperationPlanning"
 
@@ -41,6 +45,13 @@ class MrpProduction(models.Model):
     _inherit = ["mrp.production", "sn.wsd.kingdee.bill.mixin"]
 
     _kingdee_bill_kind_default = "production_order"
+
+    # Fields the Kingdee payload reads from the order: a write of one of them on
+    # an order the account already holds means its copy is out of date.
+    _kingdee_change_watched_fields = (
+        "product_id", "product_qty", "product_uom_id", "bom_id",
+        "mes_route_id", "picking_type_id", "date_start",
+    )
 
     kingdee_mo_entry_id = fields.Char(string="Kingdee Production Entry ID", readonly=True, copy=False)
 
@@ -61,6 +72,56 @@ class MrpProduction(models.Model):
             if number:
                 vals["name"] = number
         return super().create(vals_list)
+
+    def write(self, vals):
+        watched = [
+            field for field in self._kingdee_change_watched_fields if field in vals
+        ]
+        before = {}
+        if watched and not self.env.context.get("sn_kingdee_syncing"):
+            for production in self:
+                before[production.id] = tuple(
+                    self._kingdee_watched_value(production, field) for field in watched)
+        result = super().write(vals)
+        if before:
+            changed = self.filtered(
+                lambda production: production.state not in ("draft", "cancel", "done")
+                and tuple(self._kingdee_watched_value(production, field)
+                          for field in watched) != before.get(production.id))
+            if changed:
+                changed._kingdee_mark_modified()
+        return result
+
+    @staticmethod
+    def _kingdee_watched_value(record, field):
+        value = record[field]
+        return value.id if hasattr(value, "id") else value
+
+    def _kingdee_workshop_number(self):
+        """Workshop written on the production order (``FWorkShopID``).
+
+        The operation type names the Kingdee workshops it manufactures for; when
+        the user changes the operation type of an order, its workshop changes with
+        it even if the material master carries another default workshop. The
+        material workshop is the fallback for an operation type without a mapping
+        and the tie-breaker of an operation type serving several workshops.
+        """
+        self.ensure_one()
+        product_workshop = (
+            self.product_id.product_tmpl_id.kingdee_workshop_number or "").strip()
+        picking_type = self.picking_type_id
+        numbers = (
+            self.env["stock.picking.type"]._kingdee_workshop_numbers(picking_type)
+            if picking_type else set())
+        if numbers:
+            if product_workshop in numbers:
+                return product_workshop
+            if len(numbers) == 1:
+                return next(iter(numbers))
+            if product_workshop:
+                return product_workshop
+            return sorted(numbers)[0]
+        return product_workshop
 
     def _kingdee_product_uom(self):
         self.ensure_one()
@@ -99,7 +160,7 @@ class MrpProduction(models.Model):
         entry["FFirstQCControlType"] = "0"
         if account.linked_manufacturing:
             header.update(FBillType=self._kd_ref("SCDD05_SYS"), FPPBOMType="1")
-            workshop = self.product_id.product_tmpl_id.kingdee_workshop_number
+            workshop = self._kingdee_workshop_number()
             header["FWorkShopID0"] = self._kd_ref(workshop)
             entry.update(
                 FBomId=self._kd_ref(self.bom_id.kingdee_number),
@@ -117,7 +178,7 @@ class MrpProduction(models.Model):
             checks.extend([
                 (_("bill of materials"), self.bom_id.kingdee_number),
                 (_("process route"), self.mes_route_id and self.mes_route_id._kingdee_number()),
-                (_("workshop"), self.product_id.product_tmpl_id.kingdee_workshop_number),
+                (_("workshop"), self._kingdee_workshop_number()),
             ])
         return checks
 
@@ -131,15 +192,302 @@ class MrpProduction(models.Model):
             raise UserError(_("Kingdee did not return a unique main production entry."))
         return entries[0]
 
+    def _kingdee_is_existing_document(self):
+        """Whether the account already holds a copy of this order."""
+        self.ensure_one()
+        if self.kingdee_sync_state == "cancelled":
+            return False
+        return bool(
+            (self.kingdee_master_id or "").strip()
+            or (self.kingdee_number or "").strip())
+
+    def _kingdee_view_document(self, client, record_id=None, number=None):
+        """Read the Kingdee production order and its main entry."""
+        self.ensure_one()
+        record_id = str(record_id or (self.kingdee_master_id or "")).strip()
+        if record_id.isdigit():
+            answer = client.view(MO_FORM, record_id=record_id, res_record=self)
+        else:
+            number = (number or self._kingdee_number()).strip()
+            if not number:
+                raise UserError(_(
+                    "%s has no number to identify it in Kingdee.") % self.display_name)
+            answer = client.view(MO_FORM, number=number, res_record=self)
+        data = client.get_response_data(answer)
+        if not isinstance(data, dict) or not data.get("Id"):
+            raise UserError(_(
+                "Kingdee returned nothing for production order %(number)s.",
+            ) % {"number": number or self._kingdee_number()})
+        return data, self._kingdee_mo_identity(data)
+
+    def _kingdee_execute(self, client, form_id, operation, numbers=None,
+                         head_id=None, entry_ids=None):
+        """Run one business operation of a form on its bill/entry ids."""
+        pk_entry_ids = []
+        if head_id and entry_ids:
+            pk_entry_ids = [{
+                "Id": str(head_id),
+                "EntryIds": ",".join(str(entry) for entry in entry_ids),
+            }]
+        return client.execute_operation(
+            form_id, operation, numbers=numbers or [],
+            pk_entry_ids=pk_entry_ids, res_record=self)
+
+    @staticmethod
+    def _kingdee_operation_errors(answer):
+        """Error messages Kingdee returns inside an operation answer."""
+        result = answer.get("Result") if isinstance(answer, dict) else {}
+        status = result.get("ResponseStatus") if isinstance(result, dict) else {}
+        errors = (status or {}).get("Errors") or []
+        return "; ".join(
+            str(error.get("Message") or error) for error in errors if error)
+
+    def _kingdee_view_plan(self, client, plan_number):
+        """Operation plan read-back: head id, operation ids and their statuses."""
+        data = client.get_response_data(client.view(
+            PLAN_FORM, number=plan_number, res_record=self))
+        entry_ids = []
+        statuses = []
+        for entity in data.get("Entity", []) or []:
+            for sub in (entity.get("SubEntity") or entity.get("FSubEntity") or []):
+                if sub.get("Id"):
+                    entry_ids.append(sub["Id"])
+                    statuses.append(str(sub.get("OperStatus") or ""))
+        return data, entry_ids, statuses
+
+    def _kingdee_unwind_plans(self, client, number):
+        """Remove the operation plans Kingdee generated for a released order.
+
+        A production order only goes back to plan-confirmed while its operation
+        plans are not released, started or closed. The plan of an order pushed
+        from Odoo is derived from the order itself and Kingdee regenerates it on
+        the next audit, so it is stepped back to plan-confirmed and deleted.
+        """
+        rows = list(client.iter_bill_query(
+            PLAN_FORM, "FID,FBillNo,FMONumber,FDocumentStatus",
+            filter_string="FMONumber = '%s'" % number.replace("'", "''"),
+            page_size=50))
+        for row in rows:
+            plan_number = (row.get("FBillNo") or "").strip()
+            if not plan_number:
+                continue
+            data, entry_ids, statuses = self._kingdee_view_plan(client, plan_number)
+            head_id = data.get("Id") or row.get("FID")
+            doc_status = str(data.get("DocumentStatus") or "").strip()
+            if any(status not in ("1", "2", "3", "4") for status in statuses):
+                raise UserError(_(
+                    "The Kingdee operation plan %(plan)s of %(number)s is finished "
+                    "or closed: it cannot be reversed automatically.",
+                ) % {"plan": plan_number, "number": number})
+            if "4" in statuses:
+                self._kingdee_execute(
+                    client, PLAN_FORM, "UnDoToRelease",
+                    head_id=head_id, entry_ids=entry_ids)
+                data, entry_ids, statuses = self._kingdee_view_plan(client, plan_number)
+                doc_status = str(data.get("DocumentStatus") or "").strip()
+                if any(status not in ("1", "2", "3") for status in statuses):
+                    raise UserError(_(
+                        "Kingdee refused to step the operation plan %(plan)s back "
+                        "from started.",) % {"plan": plan_number})
+            if doc_status == "C":
+                client.bill_action(
+                    "UnAudit", PLAN_FORM, numbers=[plan_number], res_record=self)
+            if "3" in statuses:
+                self._kingdee_execute(
+                    client, PLAN_FORM, "UnDoToPlanConfirm",
+                    head_id=head_id, entry_ids=entry_ids)
+                data, entry_ids, statuses = self._kingdee_view_plan(client, plan_number)
+            if any(status not in ("1", "2") for status in statuses):
+                raise UserError(_(
+                    "Kingdee refused to step the operation plan %(plan)s back to "
+                    "plan-confirmed.",) % {"plan": plan_number})
+            client.bill_action(
+                "Delete", PLAN_FORM, numbers=[plan_number], res_record=self)
+
+    def _kingdee_unwind_business_status(self, client, number, record_id=None):
+        """Bring a released or started order back to plan-confirmed.
+
+        Kingdee only accepts UnAudit (and therefore Save) while the business
+        status of the entry is 计划 or 计划确认. Reversing a started order first
+        removes the operation plan Kingdee generated for it and steps the order
+        back to 计划确认; the next audit regenerates the plan and ``ToStart``
+        releases the order again.
+        """
+        self.ensure_one()
+        data, entry = self._kingdee_view_document(
+            client, record_id=record_id, number=number)
+        status = str(entry.get("Status") or "")
+        if status in ("1", "2"):
+            return data, entry
+        if status not in ("3", "4"):
+            raise UserError(_(
+                "The Kingdee production order %(number)s is finished or closed "
+                "(business status %(status)s): reverse it in Kingdee before "
+                "updating or cancelling it.",
+            ) % {"number": data.get("BillNo") or number, "status": status})
+        self._kingdee_unwind_plans(client, data.get("BillNo") or number)
+        data, entry = self._kingdee_view_document(
+            client, record_id=data.get("Id"), number=number)
+        number = data.get("BillNo") or number
+        status = str(entry.get("Status") or "")
+        if status == "4":
+            self._kingdee_execute(
+                client, MO_FORM, "UndoToRelease", numbers=[number],
+                head_id=data.get("Id"), entry_ids=[entry.get("Id")])
+            data, entry = self._kingdee_view_document(
+                client, record_id=data.get("Id"), number=number)
+            status = str(entry.get("Status") or "")
+        if status == "3":
+            self._kingdee_execute(
+                client, MO_FORM, "UndoToPlanConfirm", numbers=[number],
+                head_id=data.get("Id"), entry_ids=[entry.get("Id")])
+            data, entry = self._kingdee_view_document(
+                client, record_id=data.get("Id"), number=number)
+            status = str(entry.get("Status") or "")
+        if status not in ("1", "2"):
+            raise UserError(_(
+                "Kingdee could not bring the production order %(number)s back to "
+                "plan-confirmed (business status %(status)s).",
+            ) % {"number": number, "status": status})
+        return data, entry
+
+    def _kingdee_start_production(self, client):
+        """Release the audited order to 开工 in Kingdee and verify the status."""
+        self.ensure_one()
+        data, entry = self._kingdee_view_document(client)
+        if str(data.get("DocumentStatus") or "") != "C":
+            return data, entry
+        status = str(entry.get("Status") or "")
+        if status in ("4", "5", "6", "7"):
+            return data, entry
+        number = data.get("BillNo") or self._kingdee_number()
+        last_error = ""
+        for operation in ("ToStart", "ToRelease"):
+            try:
+                answer = self._kingdee_execute(
+                    client, MO_FORM, operation, numbers=[number],
+                    head_id=data.get("Id"), entry_ids=[entry.get("Id")])
+            except UserError as error:
+                last_error = str(error)
+                continue
+            last_error = self._kingdee_operation_errors(answer) or last_error
+            after, after_entry = self._kingdee_view_document(
+                client, record_id=data.get("Id"), number=number)
+            status = str(after_entry.get("Status") or "")
+            if status in ("4", "5", "6", "7"):
+                return after, after_entry
+        raise UserError(_(
+            "Kingdee did not start the production order %(number)s (business "
+            "status %(status)s %(error)s).",
+        ) % {"number": number, "status": status, "error": last_error})
+
+    def _kingdee_ensure_route(self, client):
+        """Make sure an MO-specific route exists in Kingdee before the push."""
+        self.ensure_one()
+        route = self.mes_route_id
+        if route and route.is_mo_override:
+            route.with_company(self.company_id)._kingdee_save_mo_override(
+                activate=True)
+
+    def _kingdee_prepare_existing_document(self, client, map_row, number, record_id=None):
+        """Un-audit the order before saving an update of its fields."""
+        self.ensure_one()
+        record_id = str(record_id or (self.kingdee_master_id or "")).strip()
+        if not record_id.isdigit() and not self._kingdee_is_existing_document():
+            return False
+        state = client.bill_state(
+            MO_FORM, number,
+            record_id=record_id if record_id.isdigit() else None)
+        if not state:
+            if record_id.isdigit():
+                self.with_context(sn_kingdee_syncing=True).write({
+                    "kingdee_master_id": False,
+                })
+            return False
+        if state.get("cancelled"):
+            raise UserError(_(
+                "%(document)s is voided in Kingdee (%(number)s): reopen it in "
+                "Kingdee or cancel it in Odoo before updating it.",
+            ) % {"document": self.display_name, "number": number})
+        status = state.get("status") or ""
+        if status in ("B", "C"):
+            self._kingdee_unwind_business_status(
+                client, number, record_id=record_id or None)
+            client.bill_action(
+                "UnAudit", MO_FORM, numbers=[number], res_record=self)
+        return True
+
+    @api.model
+    def _kingdee_mo_same_datetime(self, value, expected):
+        """Compare a Kingdee read-back datetime with an Odoo datetime."""
+        text = str(value or "").replace("T", " ").strip()[:19]
+        expected_text = fields.Datetime.to_string(expected)[:19] if expected else ""
+        return text == expected_text
+
+    def _kingdee_mo_matches(self, data, entry):
+        """Whether the Kingdee copy carries the values of this order."""
+        self.ensure_one()
+        workshop = self._kingdee_workshop_number()
+        header = data.get("WorkShopID") if isinstance(data.get("WorkShopID"), dict) else {}
+        item = entry.get("WorkShopID") if isinstance(entry.get("WorkShopID"), dict) else {}
+        return (
+            (data.get("BillType") or {}).get("Number") == "SCDD05_SYS"
+            and data.get("CancelStatus") != "B"
+            and str(data.get("PPBOMType")) == "1"
+            and (data.get("PrdOrgId") or {}).get("Number") == self._kd_org("create")
+            and (header.get("Number") or "") == workshop
+            and (data.get("Date") or "")[:10] == self._kd_date(self.date_start)
+            and self._kingdee_mo_same_datetime(
+                entry.get("PlanStartDate"), self.date_start)
+            and (entry.get("MaterialId") or {}).get("Number")
+            == self._kd_product_number(self.product_id)
+            and (entry.get("BomId") or {}).get("Number") == self.bom_id.kingdee_number
+            and (entry.get("RoutingId") or {}).get("Number")
+            == self.mes_route_id._kingdee_number()
+            and (item.get("Number") or "") == workshop
+            and (entry.get("UnitId") or {}).get("Number")
+            == self._kd_uom_number(self.product_uom_id)
+            and not self.product_uom_id.compare(entry.get("Qty", 0), self.product_qty)
+        )
+
+    def _kingdee_mo_update(self, client, mapping, data, entry, record_id):
+        """Save the current values on the Kingdee copy of an existing order."""
+        self.ensure_one()
+        self._kingdee_prepare_existing_document(
+            client, mapping, (data.get("BillNo") or self._kingdee_number()),
+            record_id=str(record_id))
+        payload = self._kingdee_bill_payload(client)
+        payload["FID"] = int(record_id)
+        tree = payload.get("FTreeEntity") or []
+        if len(tree) != 1 or not entry.get("Id"):
+            raise UserError(_("Kingdee did not return a unique main production entry."))
+        # Keep the existing entry and every other row of the Kingdee tree
+        # (co-products or by-products): only the values of the main entry are
+        # sent, IsDeleteEntry stays off so nothing is removed.
+        tree[0]["FEntryID"] = int(entry["Id"])
+        options = dict(mapping.save_options or {})
+        options["IsDeleteEntry"] = "False"
+        client.save(MO_FORM, payload, res_record=self, **options)
+        updated = client.get_response_data(client.view(
+            MO_FORM, record_id=str(record_id), res_record=self))
+        return updated, self._kingdee_mo_identity(updated)
+
     def _kingdee_push_one(self):
         if not self._kingdee_linked_mode():
-            return super()._kingdee_push_one()
+            result = super()._kingdee_push_one()
+            if (self.kingdee_master_id or "").strip():
+                client = self.env["sn.wsd.kingdee.client"].with_company(self.company_id)
+                _data, entry = self._kingdee_start_production(client)
+                self.kingdee_mo_entry_id = str(entry["Id"])
+            return result
         self.lock_for_update(allow_referencing=True)
         if self.state in ("draft", "cancel"):
             raise UserError(_("Confirm the manufacturing order before pushing it to Kingdee."))
+        change_seq = self.kingdee_change_seq or 0
         self._kingdee_bill_check_ready()
         client = self.env["sn.wsd.kingdee.client"].with_company(self.company_id)
         mapping = self._kingdee_bill_map()
+        self._kingdee_ensure_route(client)
         number = self._kingdee_number().replace("'", "''")
         existing = self._kingdee_manufacturing_query(
             client, MO_FORM, "FID", f"FBillNo = '{number}'",
@@ -157,18 +505,42 @@ class MrpProduction(models.Model):
             raise UserError(_("Kingdee did not return the production order ID."))
         data = client.get_response_data(client.view(MO_FORM, record_id=str(record_id), res_record=self))
         entry = self._kingdee_mo_identity(data)
-        if ((data.get("BillType") or {}).get("Number") != "SCDD05_SYS"
-                or data.get("CancelStatus") == "B"
-                or str(data.get("PPBOMType")) != "1"
-                or (data.get("PrdOrgId") or {}).get("Number") != self._kd_org("create")
-                or (entry.get("MaterialId") or {}).get("Number") != self._kd_product_number(self.product_id)
-                or (entry.get("BomId") or {}).get("Number") != self.bom_id.kingdee_number
-                or (entry.get("RoutingId") or {}).get("Number") != self.mes_route_id._kingdee_number()
-                or (entry.get("UnitId") or {}).get("Number") != self._kd_uom_number(self.product_uom_id)
-                or self.product_uom_id.compare(entry.get("Qty", 0), self.product_qty)):
+        if existing and not self._kingdee_mo_matches(data, entry):
+            data, entry = self._kingdee_mo_update(
+                client, mapping, data, entry, record_id)
+        if not self._kingdee_mo_matches(data, entry):
             raise UserError(_("The existing Kingdee production order does not match this manufacturing order."))
         result = self._kingdee_finish_manufacturing(client, mapping, data, self.product_qty)
-        self.kingdee_mo_entry_id = str(entry["Id"])
+        _started, started_entry = self._kingdee_start_production(client)
+        self.kingdee_mo_entry_id = str(started_entry["Id"])
+        self.invalidate_recordset(["kingdee_change_seq"])
+        if (self.kingdee_change_seq or 0) != change_seq:
+            self._kingdee_mark_modified(_(
+                "Changed in Odoo while it was being synchronized: it will be sent "
+                "again."))
+        return result
+
+    def action_cancel(self):
+        """Cancel the Kingdee copy with the order: an audited order must not survive."""
+        result = super().action_cancel()
+        self._kingdee_auto_cancel()
+        return result
+
+    def _kingdee_void_bill(self, client, map_row, number, status):
+        """Step a released order back before Kingdee voids its copy."""
+        self._kingdee_unwind_business_status(client, number)
+        return super()._kingdee_void_bill(client, map_row, number, status)
+
+    def action_customize_mes_route(self):
+        """Push the MO-specific route as soon as the order forks it."""
+        result = super().action_customize_mes_route()
+        route = self.mes_route_id
+        if route and route.is_mo_override:
+            try:
+                route._kingdee_save_mo_override()
+            except Exception as error:  # noqa: BLE001 - the designer must still open
+                _logger.warning(
+                    "Kingdee route sync failed for %s: %s", route.display_name, error)
         return result
 
     def action_confirm(self):
