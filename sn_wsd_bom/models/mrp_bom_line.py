@@ -1,7 +1,11 @@
+import json
 from fractions import Fraction
+from urllib.parse import urlencode
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
+
+from .bom_export import BOM_DETAIL_EXPORT_URL
 
 # The ERP expresses the component usage as numerator / denominator. In the live
 # Kingdee accounts every denominator is an integer (measured up to 200000 on
@@ -308,3 +312,14 @@ class MrpBomLine(models.Model):
             "view_mode": "form",
             "target": "current",
         }
+
+    def action_export_xlsx(self):
+        """Download the BOM detail rows matching the current search."""
+        domain = self.env.context.get('active_domain')
+        params = {}
+        if domain:
+            params['domain'] = json.dumps(domain)
+        url = BOM_DETAIL_EXPORT_URL
+        if params:
+            url = '%s?%s' % (url, urlencode(params))
+        return {'type': 'ir.actions.act_url', 'url': url, 'target': 'self'}

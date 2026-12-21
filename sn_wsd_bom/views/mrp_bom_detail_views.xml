@@ -10,6 +10,11 @@
             <list string="BOM Details" create="false" delete="false"
                   editable="bottom" js_class="sn_wsd_bom_merged_cells_list"
                   default_order="parent_product_code, bom_version, sequence">
+                <header>
+                    <button name="action_export_xlsx" type="object"
+                            string="Export Excel" icon="fa-download"
+                            display="always"/>
+                </header>
                 <field name="bom_id" column_invisible="1"/>
                 <field name="categ_id" column_invisible="1"/>
                 <field name="bom_code" column_invisible="1"/>

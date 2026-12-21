@@ -12,4 +12,26 @@ patch(BomOverviewComponent.prototype, {
         this.state.showOptions.specification = bomData["has_specifications"];
         return bomData;
     },
+
+    getExportUrl() {
+        const params = new URLSearchParams();
+        params.set("bom_id", this.activeId);
+        params.set("quantity", this.state.bomQuantity || 1);
+        params.set("mode", this.state.showOptions.mode || "overview");
+        if (this.state.currentWarehouse) {
+            params.set("warehouse_id", this.state.currentWarehouse.id);
+        }
+        if (this.showVariants && this.state.currentVariantId) {
+            params.set("variant", this.state.currentVariantId);
+        }
+        return `/sn_wsd_bom/export/bom_overview_xlsx?${params.toString()}`;
+    },
+
+    async onClickExportXlsx() {
+        return this.actionService.doAction({
+            type: "ir.actions.act_url",
+            url: this.getExportUrl(),
+            target: "self",
+        });
+    },
 });
