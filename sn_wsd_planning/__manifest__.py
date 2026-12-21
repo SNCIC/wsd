@@ -2,7 +2,7 @@
 
 {
     'name': 'Planning',
-    'version': '19.0.1.9.0',
+    'version': '19.0.1.10.0',
     'category': 'Inventory/Inventory',
     'summary': 'Replenishment demand, stock build orders, plan orders and their '
                'release to purchase, production, subcontracting and inter-company',

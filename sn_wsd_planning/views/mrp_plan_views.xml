@@ -294,9 +294,9 @@
                         </group>
                         <group>
                             <field name="plan_count"/>
-                            <field name="excluded_location_ids"
+                            <field name="included_location_ids"
                                    widget="many2many_tags"
-                                   invisible="not excluded_location_ids"/>
+                                   invisible="not included_location_ids"/>
                             <field name="note"/>
                         </group>
                     </group>

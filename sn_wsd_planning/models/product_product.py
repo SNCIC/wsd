@@ -6,25 +6,25 @@ from odoo.tools import Query, SQL
 class ProductProduct(models.Model):
     _inherit = 'product.product'
 
-    @api.depends_context('sn_planning_excluded_location_ids')
+    @api.depends_context('sn_planning_included_location_ids')
     def _compute_quantities(self):
         return super()._compute_quantities()
 
     def _get_domain_locations_new(self, location_ids):
-        excluded_ids = self.env.context.get(
-            'sn_planning_excluded_location_ids')
-        if not excluded_ids or not location_ids:
+        included_ids = self.env.context.get(
+            'sn_planning_included_location_ids')
+        if not included_ids or not location_ids:
             return super()._get_domain_locations_new(location_ids)
-        if isinstance(excluded_ids, models.BaseModel):
-            excluded_ids = excluded_ids.ids
-        excluded_ids = tuple(dict.fromkeys(excluded_ids))
+        if isinstance(included_ids, models.BaseModel):
+            included_ids = included_ids.ids
+        included_ids = tuple(dict.fromkeys(included_ids))
         if isinstance(location_ids, models.BaseModel):
             location_ids = location_ids.ids
         location_ids = tuple(dict.fromkeys(location_ids))
         locations = self.env['stock.location'].browse(location_ids)
         if self.env.context.get('strict'):
             locations = locations.filtered(
-                lambda location: location.id not in excluded_ids)
+                lambda location: location.id in included_ids)
             if not locations:
                 return (Domain.FALSE,) * 3
             loc_domain = Domain('location_id', 'in', locations.ids)
@@ -42,7 +42,6 @@ class ProductProduct(models.Model):
                             SELECT id
                             FROM stock_location
                             WHERE id IN %s
-                              AND id NOT IN %s
 
                             UNION
 
@@ -50,14 +49,13 @@ class ProductProduct(models.Model):
                             FROM stock_location sl
                             JOIN descendants d
                                 ON sl.location_id = d.id
-                            WHERE sl.id NOT IN %s
                         )
                         SELECT id FROM descendants
+                        WHERE id IN %s
                     )
                     """,
                     location_ids,
-                    excluded_ids,
-                    excluded_ids,
+                    included_ids,
                 ),
             )
             loc_domain = Domain('location_id', 'in', descendants_query)

@@ -162,7 +162,7 @@ class StockWarehouseOrderpoint(models.Model):
         return self.env.companies.ids or [self.env.company.id]
 
     @api.model
-    def _sn_excluded_subtree(self, locations):
+    def _sn_included_subtree(self, locations):
         """Selected locations and all their sub-locations."""
         if not locations:
             return self.env['stock.location']
@@ -170,46 +170,76 @@ class StockWarehouseOrderpoint(models.Model):
             active_test=False).search([('id', 'child_of', locations.ids)])
 
     @api.model
-    def _sn_excluded_subtree_for_company(self, company):
-        """Subtree of locations excluded from planning for the company.
+    def _sn_included_subtree_for_company(self, company):
+        """Subtree of locations included in planning for the company.
 
-        The calculation wizard passes a per-run selection in the context;
-        without it the company setting applies.
+        An empty selection means every planning location participates. The
+        calculation wizard passes a per-run selection in the context; without
+        it the company setting applies.
         """
-        if 'sn_planning_excluded_location_ids' in self.env.context:
-            excluded_ids = self.env.context.get(
-                'sn_planning_excluded_location_ids') or []
-            if not excluded_ids:
+        if 'sn_planning_included_location_ids' in self.env.context:
+            included_ids = self.env.context.get(
+                'sn_planning_included_location_ids') or []
+            if not included_ids:
                 return self.env['stock.location']
             return self.env['stock.location'].sudo().with_context(
-                active_test=False).search([('id', 'in', list(excluded_ids))])
+                active_test=False).search([('id', 'in', list(included_ids))])
         if not company:
             return self.env['stock.location']
-        return self._sn_excluded_subtree(
-            company.sudo().sn_planning_excluded_location_ids)
+        return self._sn_included_subtree(
+            company.sudo().sn_planning_included_location_ids)
 
     @api.model
-    def _sn_excluded_subtrees(self, companies):
-        """Excluded subtree of each company, keyed by company id."""
+    def _sn_included_subtrees(self, companies):
+        """Included subtree of each company, keyed by company id."""
         return {
-            company.id: self._sn_excluded_subtree_for_company(company)
+            company.id: self._sn_included_subtree_for_company(company)
             for company in companies
         }
 
     @api.model
-    def _sn_location_excluded(self, location, excluded_subtree):
-        """True when the location belongs to an excluded subtree."""
-        if not location or not excluded_subtree:
+    def _sn_location_included(self, location, included_subtree):
+        """True when the location takes part in the calculation.
+
+        Without a selection every planning location participates.
+        """
+        if not location:
             return False
-        return location in excluded_subtree
+        if not included_subtree:
+            return True
+        return location in included_subtree
+
+    @api.model
+    def _sn_location_has_included(self, location, included_subtree):
+        """True when the location or one of its sub-locations is included."""
+        if not location:
+            return False
+        if not included_subtree:
+            return True
+        if location in included_subtree:
+            return True
+        path = location.parent_path or ''
+        return bool(path) and any(
+            (included.parent_path or '').startswith(path)
+            for included in included_subtree)
+
+    @api.model
+    def _sn_planning_scope_included(self, planning, stores, included_subtree):
+        """True when the rule planning scope intersects the included set."""
+        if not included_subtree:
+            return True
+        if self._sn_location_has_included(planning, included_subtree):
+            return True
+        return any(self._sn_location_has_included(store, included_subtree)
+                   for store in stores)
 
     def _get_product_context(self):
         self.ensure_one()
         context = super()._get_product_context()
         if self.company_id:
             context['allowed_company_ids'] = [self.company_id.id]
-        excluded = self._sn_excluded_subtree_for_company(self.company_id)
-        context['sn_planning_excluded_location_ids'] = excluded.ids
+        included = self._sn_included_subtree_for_company(self.company_id)
+        context['sn_planning_included_location_ids'] = included.ids
         return context
 
     @api.model
@@ -217,16 +247,16 @@ class StockWarehouseOrderpoint(models.Model):
         """Map a stock location id to the workshop stores planned with it."""
         company_ids = self._sn_company_ids()
         companies = self.env['res.company'].sudo().browse(company_ids)
-        excluded_by_company = self._sn_excluded_subtrees(companies)
-        union_excluded = self.env['stock.location']
-        for excluded in excluded_by_company.values():
-            union_excluded |= excluded
+        included_by_company = self._sn_included_subtrees(companies)
+        union_included = self.env['stock.location']
+        for included in included_by_company.values():
+            union_included |= included
 
-        def excluded_for(location):
+        def included_for(location):
             company = location.warehouse_id.company_id or location.company_id
-            if company and company.id in excluded_by_company:
-                return excluded_by_company[company.id]
-            return union_excluded
+            if company and company.id in included_by_company:
+                return included_by_company[company.id]
+            return union_included
 
         workshops = self.env['sn.mrp.workshop'].search([
             ('component_location_id', '!=', False),
@@ -249,8 +279,8 @@ class StockWarehouseOrderpoint(models.Model):
             and (not location.company_id
                  or location.company_id.id in company_ids))
         stores = stores.filtered(
-            lambda location: not self._sn_location_excluded(
-                location, excluded_for(location)))
+            lambda location: self._sn_location_has_included(
+                location, included_for(location)))
         # Only the deepest stores are kept: the forecast of a parent location
         # already holds the stock of its sub-locations, summing both would
         # count the same quantity twice.
@@ -263,9 +293,6 @@ class StockWarehouseOrderpoint(models.Model):
             stock_location = store.warehouse_id.lot_stock_id
             if not stock_location or store == stock_location:
                 continue
-            if self._sn_location_excluded(
-                    stock_location, excluded_for(stock_location)):
-                continue
             if stock_location.parent_path and store.parent_path.startswith(
                     stock_location.parent_path):
                 # Already inside the native scope, adding it would double count.
@@ -274,16 +301,14 @@ class StockWarehouseOrderpoint(models.Model):
         return result
 
     @api.model
-    def _sn_location_in_scope(self, location, planning, stores, excluded=None):
+    def _sn_location_in_scope(self, location, planning, stores, included=None):
         """True when the location belongs to the planning scope of the rule."""
         if not location:
             return False
-        if excluded is None:
+        if included is None:
             company = self.company_id[:1] or self.env.company
-            excluded = self._sn_excluded_subtree_for_company(company)
-        if self._sn_location_excluded(location, excluded):
-            return False
-        if self._sn_location_excluded(planning, excluded):
+            included = self._sn_included_subtree_for_company(company)
+        if not self._sn_location_included(location, included):
             return False
         if location == planning or location in stores:
             return True
@@ -393,7 +418,7 @@ class StockWarehouseOrderpoint(models.Model):
         if not self:
             return result
         stores_by_location = self._orderpoint_workshop_stores()
-        excluded_by_company = self._sn_excluded_subtrees(self.company_id)
+        included_by_company = self._sn_included_subtrees(self.company_id)
         scope_locations = self.location_id
         for stores in stores_by_location.values():
             scope_locations |= stores
@@ -411,7 +436,7 @@ class StockWarehouseOrderpoint(models.Model):
         for orderpoint in self:
             planning = orderpoint.location_id
             stores = stores_by_location.get(planning.id, self.env['stock.location'])
-            excluded = excluded_by_company.get(
+            included = included_by_company.get(
                 orderpoint.company_id.id, self.env['stock.location'])
             sales = None
             productions = self.env['mrp.production']
@@ -423,9 +448,9 @@ class StockWarehouseOrderpoint(models.Model):
                 if move.company_id != orderpoint.company_id:
                     continue
                 location_in = self._sn_location_in_scope(
-                    move.location_id, planning, stores, excluded)
+                    move.location_id, planning, stores, included)
                 destination_in = self._sn_location_in_scope(
-                    move.location_dest_id, planning, stores, excluded)
+                    move.location_dest_id, planning, stores, included)
                 if not location_in and not destination_in:
                     continue
                 qty = move.product_uom._compute_quantity(
@@ -527,7 +552,7 @@ class StockWarehouseOrderpoint(models.Model):
         'product_id.stock_move_ids.reference_ids',
         'product_id.stock_move_ids.raw_material_production_id',
         'company_id.horizon_days',
-        'company_id.sn_planning_excluded_location_ids',
+        'company_id.sn_planning_included_location_ids',
     )
     def _compute_sn_demand(self):
         defaults = {
@@ -576,7 +601,7 @@ class StockWarehouseOrderpoint(models.Model):
         self.ensure_one()
         stores = self._orderpoint_workshop_stores().get(
             self.location_id.id, self.env['stock.location'])
-        excluded = self._sn_excluded_subtree_for_company(self.company_id)
+        included = self._sn_included_subtree_for_company(self.company_id)
         moves = self.env['stock.move'].search([
             ('product_id', '=', self.product_id.id),
             ('company_id', '=', self.company_id.id),
@@ -585,9 +610,9 @@ class StockWarehouseOrderpoint(models.Model):
         ])
         return moves.filtered(lambda move: (
             self._sn_location_in_scope(
-                move.location_id, self.location_id, stores, excluded)
+                move.location_id, self.location_id, stores, included)
             and not self._sn_location_in_scope(
-                move.location_dest_id, self.location_id, stores, excluded)))
+                move.location_dest_id, self.location_id, stores, included)))
 
     def action_sn_open_demand(self):
         self.ensure_one()
@@ -732,16 +757,17 @@ class StockWarehouseOrderpoint(models.Model):
         the same quantity twice.
         """
         self.ensure_one()
-        excluded = self._sn_excluded_subtree_for_company(self.company_id)
-        if self._sn_location_excluded(self.location_id, excluded):
-            return 0.0
+        included = self._sn_included_subtree_for_company(self.company_id)
         stores = self._orderpoint_workshop_stores().get(
             self.location_id.id, self.env['stock.location'])
+        if not self._sn_planning_scope_included(
+                self.location_id, stores, included):
+            return 0.0
         seen = self.env['stock.location']
         available = 0.0
         for location in self.location_id | stores:
-            if not location or location in seen or self._sn_location_excluded(
-                    location, excluded):
+            if not location or location in seen or not self._sn_location_has_included(
+                    location, included):
                 continue
             seen |= location
             product_context = dict(self._get_product_context(), location=location.id)
@@ -878,23 +904,23 @@ class StockWarehouseOrderpoint(models.Model):
         }
         company_ids = self._sn_company_ids()
         companies = self.env['res.company'].sudo().browse(company_ids)
-        excluded_by_company = self._sn_excluded_subtrees(companies)
-        union_excluded = self.env['stock.location']
-        for excluded in excluded_by_company.values():
-            union_excluded |= excluded
+        included_by_company = self._sn_included_subtrees(companies)
+        union_included = self.env['stock.location']
+        for included in included_by_company.values():
+            union_included |= included
 
-        def excluded_for(location):
+        def included_for(location):
             company = location.company_id
-            if company and company.id in excluded_by_company:
-                return excluded_by_company[company.id]
-            return union_excluded
+            if company and company.id in included_by_company:
+                return included_by_company[company.id]
+            return union_included
 
         def in_scope(resupply_loc, path_dict, record_loc):
             """True when the record belongs to the planning scope of the location."""
             if not record_loc:
                 return False
-            if self._sn_location_excluded(
-                    record_loc, excluded_for(resupply_loc)):
+            if not self._sn_location_included(
+                    record_loc, included_for(resupply_loc)):
                 return False
             if is_parent_path_in(resupply_loc, path_dict, record_loc):
                 return True
@@ -925,8 +951,10 @@ class StockWarehouseOrderpoint(models.Model):
             lambda location: (
                 (not location.company_id
                  or location.company_id.id in company_ids)
-                and not self._sn_location_excluded(
-                    location, excluded_for(location))))
+                and (
+                    self._sn_location_has_included(
+                        location, included_for(location))
+                    or bool(stores_by_location.get(location.id)))))
         ploc_per_day = defaultdict(set)
 
         Move = self.env['stock.move'].with_context(active_test=False)
@@ -981,19 +1009,19 @@ class StockWarehouseOrderpoint(models.Model):
             products = self.env['product.product'].browse(prod_ids)
             to_date = today + relativedelta.relativedelta(days=days)
             location_company_ids = [loc.company_id.id] if loc.company_id else company_ids
-            excluded_ids = excluded_for(loc).ids
+            included_ids = included_for(loc).ids
             qties = products.with_context(
                 allowed_company_ids=location_company_ids,
                 location=loc.id,
                 to_date=to_date,
-                sn_planning_excluded_location_ids=excluded_ids,
+                sn_planning_included_location_ids=included_ids,
             ).read(['virtual_available'])
             for store in stores_by_location.get(loc.id, self.env['stock.location']):
                 store_qties = products.with_context(
                     allowed_company_ids=location_company_ids,
                     location=store.id,
                     to_date=to_date,
-                    sn_planning_excluded_location_ids=excluded_ids,
+                    sn_planning_included_location_ids=included_ids,
                 ).read(['virtual_available'])
                 for qty, store_qty in zip(qties, store_qties):
                     qty['virtual_available'] += store_qty['virtual_available']
@@ -1062,45 +1090,48 @@ class StockWarehouseOrderpoint(models.Model):
                 allowed_company_ids=[company_id]).create(orderpoint_values_list)
         return action
 
-    @api.depends('company_id.sn_planning_excluded_location_ids')
-    @api.depends_context('sn_planning_excluded_location_ids')
+    @api.depends('company_id.sn_planning_included_location_ids')
+    @api.depends_context('sn_planning_included_location_ids')
     def _compute_qty(self):
         """Expose the same scope as the replenishment report on the report columns."""
         super()._compute_qty()
         stores_by_location = self._orderpoint_workshop_stores()
-        excluded_by_company = self._sn_excluded_subtrees(self.company_id)
+        included_by_company = self._sn_included_subtrees(self.company_id)
         for orderpoint in self:
             if not orderpoint.product_id or not orderpoint.location_id:
                 continue
-            excluded = excluded_by_company.get(
+            included = included_by_company.get(
                 orderpoint.company_id.id, self.env['stock.location'])
-            if self._sn_location_excluded(orderpoint.location_id, excluded):
+            stores = stores_by_location.get(orderpoint.location_id.id)
+            if not self._sn_planning_scope_included(
+                    orderpoint.location_id, stores or self.env['stock.location'],
+                    included):
                 orderpoint.qty_on_hand = 0.0
                 orderpoint.qty_forecast = 0.0
                 continue
-            stores = stores_by_location.get(orderpoint.location_id.id)
             if not stores:
                 continue
             context = orderpoint._get_product_context()
             product = orderpoint.product_id
             for store in stores:
-                if self._sn_location_excluded(store, excluded):
+                if not self._sn_location_has_included(store, included):
                     continue
                 store_product = product.with_context(**{**context, 'location': store.id})
                 orderpoint.qty_on_hand += store_product.qty_available
                 orderpoint.qty_forecast += store_product.virtual_available
 
-    @api.depends('company_id.sn_planning_excluded_location_ids')
+    @api.depends('company_id.sn_planning_included_location_ids')
     def _compute_qty_to_order_computed(self):
         return super()._compute_qty_to_order_computed()
 
     def _get_qty_to_order(self, qty_in_progress_by_orderpoint=None):
         """Native quantity to order, with the workshop stores in the visibility forecast."""
         self.ensure_one()
-        excluded = self._sn_excluded_subtree_for_company(self.company_id)
-        if self._sn_location_excluded(self.location_id, excluded):
-            return 0.0
+        included = self._sn_included_subtree_for_company(self.company_id)
         stores = self._orderpoint_workshop_stores().get(self.location_id.id)
+        if not self._sn_planning_scope_included(
+                self.location_id, stores or self.env['stock.location'], included):
+            return 0.0
         if not stores:
             return super()._get_qty_to_order(qty_in_progress_by_orderpoint)
         qty_to_order = 0.0
@@ -1114,7 +1145,7 @@ class StockWarehouseOrderpoint(models.Model):
             qty_forecast_with_visibility = self.product_id.with_context(
                 product_context).read(['virtual_available'])[0]['virtual_available'] + qty_in_progress
             for store in stores:
-                if self._sn_location_excluded(store, excluded):
+                if not self._sn_location_has_included(store, included):
                     continue
                 qty_forecast_with_visibility += self.product_id.with_context(
                     **{**product_context, 'location': store.id},
@@ -1158,8 +1189,11 @@ class StockWarehouseOrderpoint(models.Model):
         forecast and is left out here.
         """
         self.ensure_one()
-        excluded = self._sn_excluded_subtree_for_company(self.company_id)
-        if self._sn_location_excluded(self.location_id, excluded):
+        included = self._sn_included_subtree_for_company(self.company_id)
+        stores = stores_by_location.get(
+            self.location_id.id, self.env['stock.location'])
+        if not self._sn_planning_scope_included(
+                self.location_id, stores, included):
             return 0.0
         qty = 0.0
         for plan in plans:
@@ -1167,14 +1201,12 @@ class StockWarehouseOrderpoint(models.Model):
                 continue
             if plan.product_id != self.product_id:
                 continue
-            if plan.location_id and self._sn_location_excluded(
-                    plan.location_id, excluded):
+            if plan.location_id and not self._sn_location_has_included(
+                    plan.location_id, included):
                 continue
             if plan.location_id and plan.location_id != self.location_id:
                 continue
             qty += plan.remaining_qty
-        stores = stores_by_location.get(
-            self.location_id.id, self.env['stock.location'])
         for production in productions:
             if production.company_id != self.company_id:
                 continue
@@ -1184,11 +1216,11 @@ class StockWarehouseOrderpoint(models.Model):
                 # Already counted by the manufacturing replenishment.
                 continue
             destination = production.move_finished_ids[:1].location_dest_id
-            if destination and self._sn_location_excluded(
-                    destination, excluded):
+            if destination and not self._sn_location_has_included(
+                    destination, included):
                 continue
             if destination and self._sn_location_in_scope(
-                    destination, self.location_id, stores, excluded):
+                    destination, self.location_id, stores, included):
                 continue
             qty += production.product_uom_id._compute_quantity(
                 production.product_qty - production.qty_produced,

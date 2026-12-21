@@ -6,10 +6,10 @@
         <field name="inherit_id" ref="stock.res_config_settings_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//block[@name='warehouse_setting_container']" position="inside">
-                <setting id="sn_planning_excluded_locations"
-                         string="Planning Excluded Locations"
-                         help="Stock of the selected locations and of all their sub-locations is excluded from replenishment calculations.">
-                    <field name="sn_planning_excluded_location_ids"
+                <setting id="sn_planning_included_locations"
+                         string="Planning Included Locations"
+                         help="Only stock of the selected locations and of all their sub-locations participates in replenishment calculations. Leave empty to include all planning locations.">
+                    <field name="sn_planning_included_location_ids"
                            widget="many2many_tags"/>
                 </setting>
             </xpath>

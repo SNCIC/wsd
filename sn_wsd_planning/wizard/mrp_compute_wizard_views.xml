@@ -17,8 +17,8 @@
                            invisible="scope != 'stock_build'"
                            required="scope == 'stock_build'"
                            placeholder="Select the stock build orders"/>
-                    <field name="excluded_location_ids" widget="many2many_tags"
-                           placeholder="Select locations to exclude"/>
+                    <field name="included_location_ids" widget="many2many_tags"
+                           placeholder="Select locations to include"/>
                 </group>
                 <footer>
                     <button name="action_compute" type="object" string="Run Calculation"
