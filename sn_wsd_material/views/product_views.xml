@@ -49,6 +49,17 @@
                 <field name="brand_id" optional="show"/>
                 <field name="sn_min_packaging_uom_id" optional="hide"/>
             </xpath>
+            <!-- The official list keeps sale_ok as a hidden helper field for
+                 the sales price decoration. Expose it as an optional column so
+                 the sales flag can be read and sorted, and add the purchase
+                 flag as an optional column next to it. -->
+            <xpath expr="//field[@name='sale_ok']" position="attributes">
+                <attribute name="column_invisible"/>
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <xpath expr="//field[@name='sale_ok']" position="after">
+                <field name="purchase_ok" optional="hide"/>
+            </xpath>
         </field>
     </record>
 

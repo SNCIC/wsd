@@ -488,6 +488,7 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         synchronization state.
         """
         self.ensure_one()
+        form_id = form_id or self._kingdee_active_form()
         flat = self._kingdee_data_from_view(data, form_id=form_id)
         values = self._kingdee_base_values(flat, form_id=form_id)
         values.update(self._kingdee_import_extra_values(flat, form_id=form_id))
@@ -1339,14 +1340,15 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             if not number:
                 raise UserError(_("The record has no Kingdee number to identify it in Kingdee."))
             record._kingdee_pull_check_exists(client, number)
-            payload = client.view(record._kingdee_active_form(), number=number, res_record=record)
+            form_id = record._kingdee_active_form()
+            payload = client.view(form_id, number=number, res_record=record)
             result = client.get_result(payload)
             inner = result.get("Result") if isinstance(result.get("Result"), dict) else {}
             data = client.get_response_data(payload)
             # A View answers the property names of the form, not the FieldKeys a
             # query was sent: the answer is normalised with the same key table an
             # import uses, so the number and the name are read the same way.
-            flat = record._kingdee_data_from_view(data)
+            flat = record._kingdee_data_from_view(data, form_id=form_id)
             master_id = result.get("Id") or inner.get("Id")
             read_number = (flat.get("FNumber") or "").strip()
             if read_number and read_number != number and (record.kingdee_number or "").strip():
@@ -1365,7 +1367,7 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
                 master_id=master_id,
                 name=flat.get("FName"),
             )
-            record._kingdee_apply_readback(data)
+            record._kingdee_apply_readback(data, form_id=form_id)
 
         return self._kingdee_run(_("Refresh from Kingdee"), worker)
 

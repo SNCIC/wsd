@@ -27,7 +27,9 @@ from . import hr_job
 from . import res_bank
 from . import stock_picking
 from . import stock_picking_type
+from . import qms_inspection
 from . import sn_mrp_workshop
+from . import purchase_request
 from . import purchase_order
 from . import expense_payable
 from . import purchase_price_list

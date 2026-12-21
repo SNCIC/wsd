@@ -170,7 +170,9 @@ class SnWsdKingdeeInventoryCompare(models.TransientModel):
                 ["|", ("kingdee_number", "=", material), ("default_code", "=", material)],
                 limit=1)
             location = location_model.search([
-                ("kingdee_number", "=", warehouse), ("usage", "=", "internal")], limit=1)
+                "|", ("kingdee_stock_number", "=", warehouse),
+                ("kingdee_number", "=", warehouse),
+                ("usage", "=", "internal")], limit=1)
             lot = self.env["stock.lot"]
             if product and lot_name:
                 lot = lot.search([("name", "=", lot_name), ("product_id", "=", product.id)],

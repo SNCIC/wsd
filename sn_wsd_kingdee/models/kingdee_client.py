@@ -1140,10 +1140,11 @@ class SnWsdKingdeeClient(models.AbstractModel):
         if not text and not record_id.isdigit():
             return {}
         keys = "FID,FBillNo,FDocumentStatus,FCancelStatus"
-        # AP payable / other payable have no close state; the account refuses
-        # the whole query when an unknown field is asked.
+        # These forms have no whole-document close state: the account refuses the
+        # whole query when an unknown field is asked.
         if form_id not in ("STK_MISCELLANEOUS", "STK_MisDelivery",
-                           "AP_Payable", "AP_OtherPayable"):
+                           "AP_Payable", "AP_OtherPayable",
+                           "STK_InStock", "QM_InspectBill"):
             keys += ",FCloseStatus"
         if record_id.isdigit():
             filter_string = "FID = %s" % record_id
