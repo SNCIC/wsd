@@ -64,6 +64,15 @@ class SnMrpRun(models.Model):
         string='Plan Orders',
         compute='_compute_plan_count',
     )
+    excluded_location_ids = fields.Many2many(
+        comodel_name='stock.location',
+        relation='sn_mrp_run_excluded_location_rel',
+        column1='run_id',
+        column2='location_id',
+        string='Excluded Locations',
+        readonly=True,
+        help='Locations excluded from the stock availability of this calculation.',
+    )
     note = fields.Text(string='Note')
 
     @api.model_create_multi

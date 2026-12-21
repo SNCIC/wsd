@@ -2007,6 +2007,12 @@ msgid "Exceptions"
 msgstr "异常"
 
 #. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_compute_wizard__excluded_location_ids
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_run__excluded_location_ids
+msgid "Excluded Locations"
+msgstr "排除库位"
+
+#. module: sn_wsd_planning
 #: model:ir.model,name:sn_wsd_planning.model_mrp_excess_return
 msgid "Excess Material Return"
 msgstr "超料退料单"
@@ -2980,6 +2986,11 @@ msgstr "上料数量"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_mrp_feeder_scan_wizard__loaded_qty
 msgid "Loaded Quantity"
 msgstr "上料数量"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_run__excluded_location_ids
+msgid "Locations excluded from the stock availability of this calculation."
+msgstr "本次运算排除库存可用量的库位。"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_mrp_bom_line__loss_rate
@@ -5108,6 +5119,13 @@ msgid "Planner"
 msgstr "计划员"
 
 #. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_res_company__sn_planning_excluded_location_ids
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_res_config_settings__sn_planning_excluded_location_ids
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.res_config_settings_view_form_planning
+msgid "Planning Excluded Locations"
+msgstr "计划运算排除库位"
+
+#. module: sn_wsd_planning
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_wsd_process_route_form
 msgid "PLM"
 msgstr "产品生命周期管理"
@@ -7212,6 +7230,12 @@ msgstr "文件编号在其清单内必须唯一。"
 #: model:ir.model.constraint,message:sn_wsd_planning.constraint_sn_mrp_team_member_sn_mrp_team_member_unique
 msgid "The employee is already a member of this team."
 msgstr "该员工已经是该团队的成员。"
+
+#. module: sn_wsd_planning
+#. odoo-python
+#: code:addons/sn_wsd_planning/wizard/mrp_compute_wizard.py:0
+msgid "The excluded locations must be internal locations of %(company)s."
+msgstr "排除库位必须是 %(company)s 的内部库位。"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields,help:sn_wsd_planning.field_sn_wsd_serial_binding__bound_serial_identity_id
@@ -10836,6 +10860,11 @@ msgid "Select the stock build orders"
 msgstr "选择备货订单"
 
 #. module: sn_wsd_planning
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_compute_wizard_form
+msgid "Select locations to exclude"
+msgstr "选择要排除的库位"
+
+#. module: sn_wsd_planning
 #. odoo-python
 #: code:addons/sn_wsd_planning/wizard/mrp_compute_wizard.py:0
 msgid "Select the stock build orders to calculate."
@@ -10927,6 +10956,28 @@ msgstr "备货订单 %(order)s：%(product)s 的数量必须大于 0。"
 msgid ""
 "Stock build order of the product: a demand document without a stock move."
 msgstr "该产品的备货订单：不产生库存移动的需求单据。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_res_config_settings__sn_planning_excluded_location_ids
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.res_config_settings_view_form_planning
+msgid ""
+"Stock of the selected locations and of all their sub-locations is excluded "
+"from replenishment calculations."
+msgstr "所选库位及其所有子库位的库存不参与补货运算。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_res_company__sn_planning_excluded_location_ids
+msgid ""
+"Stock of the selected locations and of all their sub-locations is excluded "
+"from the replenishment calculation of the company."
+msgstr "所选库位及其所有子库位的库存不参与公司的补货运算。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_compute_wizard__excluded_location_ids
+msgid ""
+"Stock of the selected locations and of all their sub-locations is excluded "
+"from this calculation."
+msgstr "所选库位及其所有子库位的库存不参与本次运算。"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields,help:sn_wsd_planning.field_sn_stock_build_line__location_id

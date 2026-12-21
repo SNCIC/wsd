@@ -23,6 +23,18 @@ class SnMrpComputeWizard(models.TransientModel):
         required=True,
         default=lambda self: self.env.company,
     )
+    excluded_location_ids = fields.Many2many(
+        comodel_name='stock.location',
+        relation='sn_mrp_compute_wizard_excluded_location_rel',
+        column1='wizard_id',
+        column2='location_id',
+        string='Excluded Locations',
+        domain="[('usage', 'in', ('internal', 'view')), "
+               "('company_id', 'in', [company_id, False])]",
+        default=lambda self: self._default_excluded_location_ids(),
+        help='Stock of the selected locations and of all their sub-locations '
+             'is excluded from this calculation.',
+    )
     sale_order_ids = fields.Many2many(
         comodel_name='sale.order',
         string='Sales Orders',
@@ -48,6 +60,13 @@ class SnMrpComputeWizard(models.TransientModel):
         domain="[('state', '=', 'confirmed'), ('company_id', '=', company_id)]",
     )
 
+    @api.model
+    def _default_excluded_location_ids(self):
+        company_id = self.env.context.get('default_company_id')
+        company = (self.env['res.company'].browse(company_id)
+                   if company_id else self.env.company)
+        return company.sn_planning_excluded_location_ids
+
     def action_compute(self):
         self.ensure_one()
         company = self.company_id
@@ -71,8 +90,23 @@ class SnMrpComputeWizard(models.TransientModel):
                 raise UserError(_(
                     'The selected stock build orders must belong to %(company)s.',
                     company=company.display_name))
+        excluded_locations = self.excluded_location_ids
+        invalid = excluded_locations.filtered(
+            lambda location: location.usage not in ('internal', 'view')
+            or (location.company_id and location.company_id != company))
+        if invalid:
+            raise UserError(_(
+                'The excluded locations must be internal locations of %(company)s.',
+                company=company.display_name))
+        excluded_subtree = (
+            self.env['stock.location'].sudo().with_context(
+                active_test=False).search([
+                    ('id', 'child_of', excluded_locations.ids)])
+            if excluded_locations else self.env['stock.location'])
         env = self.env(context=dict(
-            self.env.context, allowed_company_ids=[company.id]))
+            self.env.context,
+            allowed_company_ids=[company.id],
+            sn_planning_excluded_location_ids=excluded_subtree.ids))
         wizard = self.with_env(env)
         Demands = env['sn.replenishment.demand']
         Demands._refresh_demands(company)
@@ -84,7 +118,10 @@ class SnMrpComputeWizard(models.TransientModel):
         rows = Demands.search(domain)
         if not rows:
             raise UserError(_('No shortage was found for the selected scope.'))
-        run = env['sn.mrp.run'].create({'company_id': company.id})
+        run = env['sn.mrp.run'].create({
+            'company_id': company.id,
+            'excluded_location_ids': [Command.set(excluded_locations.ids)],
+        })
         groups = defaultdict(lambda: env['sn.replenishment.demand'])
         for row in rows:
             key = (row.product_id.id, row.sale_order_id.id,
@@ -102,11 +139,29 @@ class SnMrpComputeWizard(models.TransientModel):
                 'already planned, released or supplied.'))
         plans = env['sn.mrp.plan'].create(plan_vals)
         wizard._explode_children(run, plans)
+        wizard._restore_planning_stored_fields(company, excluded_locations)
         action = env['ir.actions.actions']._for_xml_id(
             'sn_wsd_planning.action_sn_mrp_plan')
         action['domain'] = [('run_id', '=', run.id)]
         action['context'] = dict(self.env.context, create=False)
         return action
+
+    def _restore_planning_stored_fields(self, company, excluded_locations):
+        """Restore stored planning values when a run overrides the setting."""
+        if excluded_locations == company.sudo().sn_planning_excluded_location_ids:
+            return
+        context = {
+            key: value for key, value in self.env.context.items()
+            if key != 'sn_planning_excluded_location_ids'
+        }
+        context['allowed_company_ids'] = [company.id]
+        env = self.env(context=context)
+        Orderpoint = env['stock.warehouse.orderpoint']
+        orderpoints = Orderpoint.search([('company_id', '=', company.id)])
+        if orderpoints:
+            orderpoints._compute_qty_to_order_computed()
+            orderpoints._compute_sn_demand()
+        env['sn.replenishment.demand']._mark_stale(company)
 
     # ------------------------------------------------------------------
     # Plan orders of the demand documents
@@ -249,10 +304,14 @@ class SnMrpComputeWizard(models.TransientModel):
         """Group the component needs of the plans by material and demand document."""
         Orderpoint = self.env['stock.warehouse.orderpoint']
         stores_by_location = Orderpoint._orderpoint_workshop_stores()
+        excluded = Orderpoint._sn_excluded_subtree_for_company(self.company_id)
         requirements = {}
         for plan in plans:
             bom = plan.bom_id
             if not plan.confirm_qty:
+                continue
+            if plan.location_id and Orderpoint._sn_location_excluded(
+                    plan.location_id, excluded):
                 continue
             factor = plan.confirm_qty / (bom.product_qty or 1.0)
             demand_date = plan.plan_start_date or plan.demand_date \
@@ -304,8 +363,9 @@ class SnMrpComputeWizard(models.TransientModel):
                     requirement['demand_date'] = demand_date
                 if plan.location_id:
                     requirement['locations'] |= plan.location_id
-                if source and not Orderpoint._sn_location_in_scope(
-                        source, plan.location_id, stores):
+                if source and not Orderpoint._sn_location_excluded(
+                        source, excluded) and not Orderpoint._sn_location_in_scope(
+                        source, plan.location_id, stores, excluded):
                     requirement['locations'] |= source
                 requirement['contributions'].append((plan, plan_line, qty))
         return requirements
@@ -378,17 +438,21 @@ class SnMrpComputeWizard(models.TransientModel):
         """Stock and pending moves of the locations the material can be taken from."""
         Orderpoint = self.env['stock.warehouse.orderpoint']
         stores_by_location = Orderpoint._orderpoint_workshop_stores()
+        excluded = Orderpoint._sn_excluded_subtree_for_company(self.company_id)
         seen = self.env['stock.location']
         total = 0.0
-        product = product.with_company(self.company_id)
+        product = product.with_company(self.company_id).with_context(
+            sn_planning_excluded_location_ids=excluded.ids)
         for location in locations:
-            if not location or location in seen:
+            if not location or location in seen or Orderpoint._sn_location_excluded(
+                    location, excluded):
                 continue
             seen |= location
             total += product.with_context(location=location.id).virtual_available
             for store in stores_by_location.get(
                     location.id, self.env['stock.location']):
-                if store in seen:
+                if store in seen or Orderpoint._sn_location_excluded(
+                        store, excluded):
                     continue
                 seen |= store
                 total += product.with_context(location=store.id).virtual_available
@@ -402,6 +466,8 @@ class SnMrpComputeWizard(models.TransientModel):
         already lands in the planned locations is counted by the forecast and
         is left out here.
         """
+        Orderpoint = self.env['stock.warehouse.orderpoint']
+        excluded = Orderpoint._sn_excluded_subtree_for_company(self.company_id)
         total = 0.0
         plans = self.env['sn.mrp.plan'].search([
             ('product_id', '=', product.id),
@@ -410,6 +476,9 @@ class SnMrpComputeWizard(models.TransientModel):
             ('state', 'in', ('draft', 'confirmed', 'partial')),
         ])
         for plan in plans:
+            if plan.location_id and Orderpoint._sn_location_excluded(
+                    plan.location_id, excluded):
+                continue
             if plan.location_id and locations and plan.location_id not in locations:
                 continue
             total += plan.remaining_qty
@@ -421,6 +490,9 @@ class SnMrpComputeWizard(models.TransientModel):
         ])
         for production in productions:
             destination = production.move_finished_ids[:1].location_dest_id
+            if destination and Orderpoint._sn_location_excluded(
+                    destination, excluded):
+                continue
             if destination and self._location_in_scope(destination, locations):
                 continue
             total += production.product_qty - production.qty_produced

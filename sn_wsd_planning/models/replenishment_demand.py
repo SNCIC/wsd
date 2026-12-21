@@ -223,7 +223,13 @@ class SnReplenishmentDemand(models.Model):
 
     @api.model
     def _refresh_company_demands(self, company):
-        context = dict(self.env.context, allowed_company_ids=[company.id])
+        Orderpoint = self.env['stock.warehouse.orderpoint']
+        excluded = Orderpoint._sn_excluded_subtree_for_company(company)
+        context = dict(
+            self.env.context,
+            allowed_company_ids=[company.id],
+            sn_planning_excluded_location_ids=excluded.ids,
+        )
         env = self.env(context=context, su=True)
         Demands = env['sn.replenishment.demand']
         Orderpoint = env['stock.warehouse.orderpoint']
@@ -241,6 +247,9 @@ class SnReplenishmentDemand(models.Model):
             ('company_id', '=', company.id),
             ('product_qty', '>', 0),
         ])
+        build_lines = build_lines.filtered(
+            lambda line: not Orderpoint._sn_location_excluded(
+                line.location_id or line.order_id.location_id, excluded))
         lines_by_orderpoint = {}
         for line in build_lines:
             if line.open_qty <= 0:
@@ -253,7 +262,9 @@ class SnReplenishmentDemand(models.Model):
             ('company_id', '=', company.id),
             ('qty_to_order', '>', 0),
             '|', ('snoozed_until', '=', False), ('snoozed_until', '<=', today),
-        ])
+        ]).filtered(
+            lambda orderpoint: not Orderpoint._sn_location_excluded(
+                orderpoint.location_id, excluded))
         orderpoint_ids = list(dict.fromkeys(
             orderpoints.ids + list(lines_by_orderpoint)))
         vals_list = []
