@@ -1144,7 +1144,7 @@ class SnWsdKingdeeClient(models.AbstractModel):
         # whole query when an unknown field is asked.
         if form_id not in ("STK_MISCELLANEOUS", "STK_MisDelivery",
                            "AP_Payable", "AP_OtherPayable",
-                           "STK_InStock", "QM_InspectBill"):
+                           "STK_InStock", "QM_InspectBill", "PRD_MO"):
             keys += ",FCloseStatus"
         if record_id.isdigit():
             filter_string = "FID = %s" % record_id
