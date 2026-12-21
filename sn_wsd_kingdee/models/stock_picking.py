@@ -63,6 +63,18 @@ LEGACY_MES_KINDS = {
     "sn.wsd.mes.picking.receipt": "mes_fg_receipt",
 }
 
+# The account's stock and batch master, read to translate an Odoo batch into the
+# batch the account actually holds its stock on (see
+# ``_kingdee_linked_issue_lot_numbers()``). Field keys follow the wizard stock
+# comparison and the batch master sync of this module.
+INVENTORY_FORM_ID = "STK_Inventory"
+INVENTORY_QUERY_FIELDS = (
+    "FMaterialId.FNumber,FStockId.FNumber,FLot.FNumber,"
+    "FStockStatusId.FNumber,FBaseQty"
+)
+BATCH_FORM_ID = "BD_BatchMainFile"
+BATCH_QUERY_FIELDS = "FNumber,FMaterialID.FNumber"
+
 
 class StockPicking(models.Model):
     """A transfer of the MES, pushed as the Kingdee document of its operation."""
@@ -1283,7 +1295,7 @@ class StockPicking(models.Model):
                 self._kd_uom_number(row["product"].uom_id)))
             self._kd_put(entry, "FSrcStockId", self._kd_ref(row["warehouse"]))
             self._kd_put(entry, "FDestStockId", self._kd_ref(dest_stock))
-            lot = self._kd_lot_number(row["lot"])
+            lot = row.get("kingdee_lot") or self._kd_lot_number(row["lot"])
             self._kd_put(entry, "FLot", self._kd_ref(lot))
             self._kd_put(entry, "FDestLot", self._kd_ref(lot))
             self._kd_put(entry, "FSrcStockStatusId", self._kd_ref(row["status"]))
@@ -1345,7 +1357,7 @@ class StockPicking(models.Model):
         for row in rows:
             key = (
                 self._kd_product_number(row["product"]),
-                self._kd_lot_number(row["lot"]),
+                row.get("kingdee_lot") or self._kd_lot_number(row["lot"]),
                 row["warehouse"],
                 row["status"],
             )
@@ -1447,6 +1459,107 @@ class StockPicking(models.Model):
         ) % {"number": values["kingdee_surplus_number"], "status": status})
         return values
 
+    def _kingdee_linked_issue_lot_numbers(self, client):
+        """Kingdee batch number sent for every line of a linked material issue.
+
+        The account does not subdivide its stock by the fine batches Odoo keeps:
+        the stock of a material sits on a placeholder batch (``1`` or ``2``) or
+        on the single batch of the material. Sending the Odoo lot name would
+        reference a batch that holds no stock in the account, which its audit
+        refuses. The batch of the Kingdee line is therefore resolved from the
+        account's own stock:
+        the Odoo lot when the account holds it in that warehouse and status,
+        otherwise the batch carrying the stock of the material in that warehouse
+        (the largest one when several do), falling back to the unique batch of
+        the material and finally to the Odoo lot name.
+        The Odoo lot stays the identity that groups lines and splits a material
+        entry into separate transfers per batch.
+        """
+        self.ensure_one()
+        lines = self.move_line_ids.filtered(lambda line: line.quantity > 0)
+        base = {}
+        materials, warehouses = set(), set()
+        for line in lines:
+            material = self._kd_product_number(line.product_id)
+            warehouse = self._kd_stock_number(line.location_id)
+            base[line.id] = (
+                material, warehouse, self._kd_stock_status(line.lot_id),
+                self._kd_lot_number(line.lot_id),
+            )
+            if warehouse:
+                materials.add(material)
+                warehouses.add(warehouse)
+        if not materials or not warehouses:
+            return {line.id: base[line.id][3] for line in lines}
+
+        def _in_clause(values):
+            return ",".join("'%s'" % value.replace("'", "''") for value in sorted(values))
+
+        inventory = {}
+        for row in client.iter_bill_query(
+                INVENTORY_FORM_ID, INVENTORY_QUERY_FIELDS,
+                filter_string="FMaterialId.FNumber in (%s) AND FStockId.FNumber in (%s)" % (
+                    _in_clause(materials), _in_clause(warehouses)),
+                page_size=2000):
+            material = str(row.get("FMaterialId.FNumber") or "").strip()
+            warehouse = str(row.get("FStockId.FNumber") or "").strip()
+            lot = str(row.get("FLot.FNumber") or "").strip()
+            status = str(row.get("FStockStatusId.FNumber") or "").strip()
+            try:
+                quantity = float(row.get("FBaseQty") or 0.0)
+            except (TypeError, ValueError):
+                quantity = 0.0
+            if not material or not warehouse or not lot or quantity <= 0:
+                continue
+            by_status = inventory.setdefault((material, warehouse), {}).setdefault(lot, {})
+            by_status[status] = by_status.get(status, 0.0) + quantity
+
+        def _choose(material, warehouse, status, odoo_lot):
+            lots = inventory.get((material, warehouse)) or {}
+            if not lots:
+                return ""
+            matching = {
+                lot: quantities.get(status, 0.0)
+                for lot, quantities in lots.items() if quantities.get(status, 0.0) > 0
+            }
+            candidates = matching or {
+                lot: sum(quantities.values())
+                for lot, quantities in lots.items() if sum(quantities.values()) > 0
+            }
+            if not candidates:
+                return ""
+            if odoo_lot and odoo_lot in candidates:
+                return odoo_lot
+            if len(candidates) == 1:
+                return next(iter(candidates))
+            return sorted(candidates.items(), key=lambda item: (-item[1], item[0]))[0][0]
+
+        resolved = {}
+        missing = set()
+        for line in lines:
+            material, warehouse, status, odoo_lot = base[line.id]
+            lot = _choose(material, warehouse, status, odoo_lot) if warehouse else ""
+            resolved[line.id] = lot
+            if not lot and material:
+                missing.add(material)
+        if missing:
+            unique_batches = {}
+            for row in client.iter_bill_query(
+                    BATCH_FORM_ID, BATCH_QUERY_FIELDS,
+                    filter_string="FMaterialID.FNumber in (%s)" % _in_clause(missing),
+                    page_size=2000):
+                material = str(row.get("FMaterialID.FNumber") or "").strip()
+                number = str(row.get("FNumber") or "").strip()
+                if material and number:
+                    unique_batches.setdefault(material, set()).add(number)
+            for line in lines:
+                if not resolved[line.id]:
+                    batches = unique_batches.get(base[line.id][0]) or set()
+                    resolved[line.id] = (
+                        next(iter(batches)) if len(batches) == 1 else base[line.id][3]
+                    )
+        return resolved
+
     def _kingdee_split_linked_issue(self, wanted, bom_rows):
         """Split the completed Odoo lines into Kingdee material issue and surplus.
 
@@ -1463,12 +1576,16 @@ class StockPicking(models.Model):
             pick_qty = min(quantity, allowance)
             surplus_qty = quantity - pick_qty
             if pick_qty > QTY_EPSILON:
-                pick_wanted[entry_id] = (info["identity"], pick_qty)
+                warehouse, _odoo_lot, status = info["identity"]
+                pick_wanted[entry_id] = (
+                    (warehouse, info["kingdee_lot"], status), pick_qty,
+                )
             if surplus_qty > QTY_EPSILON:
-                warehouse, lot, status = info["identity"]
+                warehouse, _odoo_lot, status = info["identity"]
                 surplus_rows.append({
                     "product": info["product"],
                     "lot": info["lot"],
+                    "kingdee_lot": info["kingdee_lot"],
                     "uom": info["uom"],
                     "quantity": surplus_qty,
                     "warehouse": warehouse,
@@ -1498,6 +1615,7 @@ class StockPicking(models.Model):
         if str(bom.get("MoId")) != mo.kingdee_master_id:
             raise UserError(_("The Kingdee material list belongs to another production order."))
         bom_rows = {str(row.get("Id")): row for row in bom.get("PPBomEntry", [])}
+        kingdee_lots = self._kingdee_linked_issue_lot_numbers(client)
         wanted = {}
         for line in self.move_line_ids.filtered(lambda move_line: move_line.quantity > 0):
             material = self._kd_product_number(line.product_id)
@@ -1511,6 +1629,7 @@ class StockPicking(models.Model):
             warehouse = self._kd_stock_number(line.location_id)
             lot = self._kd_lot_number(line.lot_id)
             identity = (warehouse, lot, self._kd_stock_status(line.lot_id))
+            kingdee_lot = kingdee_lots.get(line.id) or lot
             info = wanted.get(entry_id)
             if not warehouse or (info and info["identity"] != identity):
                 raise UserError(_("Use separate transfers for different batches or warehouses of the same material entry."))
@@ -1523,6 +1642,7 @@ class StockPicking(models.Model):
                     "entry": matches[0],
                     "product": line.product_id,
                     "lot": line.lot_id,
+                    "kingdee_lot": kingdee_lot,
                     "uom": line.product_uom_id or line.product_id.uom_id,
                     "note": note,
                 }
