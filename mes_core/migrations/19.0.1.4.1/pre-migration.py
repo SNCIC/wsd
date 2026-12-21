@@ -11,6 +11,14 @@ def migrate(cr, version):
     every node. Nodes that did enable it with limit 0 (old "unlimited" meaning)
     get a high bound instead of being switched off.
     """
+    cr.execute(
+        "SELECT 1 FROM information_schema.columns "
+        "WHERE table_name = 'mes_route_node' AND column_name = 'allow_inline_retest'"
+    )
+    if not cr.fetchone():
+        # Column never existed in this database (the switch was added and
+        # removed within the same upgrade gap); nothing to collapse.
+        return
     cr.execute("""
         UPDATE mes_route_node
         SET inline_retest_limit = 0
