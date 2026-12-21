@@ -24,6 +24,12 @@ class TestPurchasePrices(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # The prices of the account are kept with six decimals (1.017699 =
+        # 1.15 / 1.13); the assertions below compare them at that precision.
+        precision = cls.env["decimal.precision"].search(
+            [("name", "=", "Product Price")], limit=1)
+        if precision:
+            precision.digits = 6
         cls.company = cls.env.company
         cls.currency = cls.company.currency_id
         cls.currency.kingdee_number = "PRE001"
@@ -181,6 +187,61 @@ class TestPurchasePrices(TransactionCase):
             self.env["sn.wsd.kingdee.client"])["FPriceListEntry"][0]
         self.assertAlmostEqual(entry["FUpPrice"], 12.0)
         self.assertAlmostEqual(entry["FDownPrice"], 9.0)
+
+    def test_entry_autofills_tax_and_price_band(self):
+        """A new entry derives its tax rate, tax excluded price and price band."""
+        tax_group = self.env["account.tax.group"].create({
+            "name": "ZZ Tax Group",
+        })
+        country = self.env["res.country"].search([], limit=1)
+        purchase_tax = self.env["account.tax"].create({
+            "name": "ZZ Purchase 13%",
+            "amount": 13.0,
+            "amount_type": "percent",
+            "type_tax_use": "purchase",
+            "tax_group_id": tax_group.id,
+            "country_id": country.id,
+        })
+        product = self.env["product.template"].create({
+            "name": "ZZ Taxed Material",
+            "uom_id": self.uom.id,
+            "supplier_taxes_id": [(6, 0, purchase_tax.ids)],
+        })
+        entry = self.env["product.supplierinfo"].with_context(
+            sn_kingdee_no_auto_push=True, sn_kingdee_syncing=True,
+        ).create({
+            "partner_id": self.supplier.id,
+            "product_tmpl_id": product.id,
+            "product_uom_id": self.uom.id,
+            "price": 1.15,
+        })
+        self.assertAlmostEqual(entry.sn_tax_rate, 13.0)
+        self.assertAlmostEqual(entry.sn_price_exclude_tax, 1.017699)
+        self.assertAlmostEqual(entry.sn_up_price, 1.15)
+        self.assertAlmostEqual(entry.sn_down_price, round(1.15 * 0.81, 6))
+        entry.write({"price": 2.26})
+        self.assertAlmostEqual(entry.sn_price_exclude_tax, 2.0, places=6)
+        self.assertAlmostEqual(entry.sn_up_price, 2.26)
+        self.assertAlmostEqual(entry.sn_down_price, round(2.26 * 0.81, 6))
+
+    def test_entry_keeps_explicit_kingdee_values(self):
+        """Values read from the account (even zeroes) are not overwritten."""
+        entry = self.env["product.supplierinfo"].with_context(
+            sn_kingdee_no_auto_push=True, sn_kingdee_syncing=True,
+        ).create({
+            "partner_id": self.supplier.id,
+            "product_tmpl_id": self.product.id,
+            "product_uom_id": self.uom.id,
+            "price": 1.15,
+            "sn_tax_rate": 0.0,
+            "sn_price_exclude_tax": 0.0,
+            "sn_up_price": 1.15,
+            "sn_down_price": 1.0925,
+        })
+        self.assertEqual(entry.sn_tax_rate, 0.0)
+        self.assertEqual(entry.sn_price_exclude_tax, 0.0)
+        self.assertAlmostEqual(entry.sn_up_price, 1.15)
+        self.assertAlmostEqual(entry.sn_down_price, 1.0925)
 
     def test_price_list_payload_sends_a_long_term_expiry(self):
         """An entry without an end date is sent as the long term date, not empty."""

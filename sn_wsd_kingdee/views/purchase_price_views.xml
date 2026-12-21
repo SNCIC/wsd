@@ -115,8 +115,8 @@
                                         <field name="sn_tax_rate"/>
                                         <field name="date_start"/>
                                         <field name="date_end"/>
-                                        <field name="sn_up_price" optional="hide"/>
-                                        <field name="sn_down_price" optional="hide"/>
+                                        <field name="sn_up_price" optional="show"/>
+                                        <field name="sn_down_price" optional="show"/>
                                         <field name="sn_disabled" optional="show"/>
                                         <field name="sn_note" optional="hide"/>
                                         <field name="sn_approved" widget="badge"

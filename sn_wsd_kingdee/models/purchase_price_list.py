@@ -35,6 +35,7 @@ from odoo.exceptions import AccessError, UserError
 
 from .kingdee_client import PRICE_LIST_FORM_ID
 from .kingdee_sync_mixin import CLIENT_MODEL, KINGDEE_PENDING_STATES
+from .product_supplierinfo import PRICE_BAND_FLOOR_RATIO
 
 _logger = logging.getLogger(__name__)
 
@@ -333,7 +334,7 @@ class SnPurchasePriceList(models.Model):
         """
         base = line.price or line.sn_tax_price
         up_price = line.sn_up_price or base
-        down_price = line.sn_down_price or round(base * 0.81, 6)
+        down_price = line.sn_down_price or round(base * PRICE_BAND_FLOOR_RATIO, 6)
         return up_price, down_price
 
     def _kingdee_entry_payload(self, line):

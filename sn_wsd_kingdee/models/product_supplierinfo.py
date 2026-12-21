@@ -37,6 +37,23 @@ APPROVAL_RESET_FIELDS = (
 )
 APPROVAL_FIELDS = ("sn_approved", "sn_approved_by", "sn_approved_at")
 
+# Ratio of the floor of the accepted price band (FDownPrice), applied to the
+# tax included price when the entry leaves the bounds empty. Measured on the
+# account: most entries keep the ceiling at the tax included price and the floor
+# at 81 % of it (see ``_kingdee_price_band``).
+PRICE_BAND_FLOOR_RATIO = 0.81
+
+
+def _sn_percent_tax_rate(taxes):
+    """Sum of the percent rates of ``taxes``, tax groups flattened."""
+    rate = 0.0
+    for tax in taxes:
+        if tax.amount_type == "percent":
+            rate += tax.amount
+        elif tax.amount_type == "group":
+            rate += _sn_percent_tax_rate(tax.children_tax_ids)
+    return rate
+
 
 class ProductSupplierinfo(models.Model):
     """A vendor price row, optionally owned by a purchase price list."""
@@ -86,26 +103,38 @@ class ProductSupplierinfo(models.Model):
     sn_price_exclude_tax = fields.Float(
         string="Price Without Tax",
         digits="Product Price",
+        compute="_compute_sn_price_exclude_tax", store=True, readonly=False,
+        precompute=True,
         help="Unit price without its tax, as the account keeps it (FPrice). Kept "
              "beside the price, which holds the tax included figure the purchase "
-             "flow reads.",
+             "flow reads. Derived from the price and the tax rate when missing.",
     )
     sn_tax_rate = fields.Float(
         string="Tax Rate (%)",
         digits=(16, 4),
-        help="Tax rate of the price, in percent (FTaxRate).",
+        compute="_compute_sn_tax_rate", store=True, readonly=False,
+        precompute=True,
+        help="Tax rate of the price, in percent (FTaxRate). Taken from the "
+             "purchase taxes of the product when the entry is created or its "
+             "product changes.",
     )
     sn_up_price = fields.Float(
         string="Price Ceiling", digits="Product Price",
+        compute="_compute_sn_price_band", store=True, readonly=False,
+        precompute=True,
         help="Highest price accepted for this material (FUpPrice). The account "
              "requires it: left at 0, the entry is sent with the tax included price, "
-             "which is the band the account itself keeps.",
+             "which is the band the account itself keeps. Defaults to the tax "
+             "included price.",
     )
     sn_down_price = fields.Float(
         string="Price Floor", digits="Product Price",
+        compute="_compute_sn_price_band", store=True, readonly=False,
+        precompute=True,
         help="Lowest price accepted for this material (FDownPrice). The account "
              "requires it: left at 0, the entry is sent with 81 % of the tax included "
-             "price, which is the band the account itself keeps.",
+             "price, which is the band the account itself keeps. Defaults to 81 % "
+             "of the tax included price.",
     )
     sn_disabled = fields.Boolean(
         string="Entry Disabled",
@@ -131,6 +160,37 @@ class ProductSupplierinfo(models.Model):
         string="Approved At", copy=False, readonly=True,
         help="When the vendor price was approved for Kingdee.",
     )
+
+    def _sn_purchase_tax_rate(self):
+        """Purchase tax rate in percent of the product of the entry's company."""
+        self.ensure_one()
+        if not self.product_tmpl_id:
+            return 0.0
+        company = self.company_id or self.env.company
+        taxes = self.product_tmpl_id.with_company(company).supplier_taxes_id.filtered(
+            lambda tax: not tax.company_id or tax.company_id == company)
+        return _sn_percent_tax_rate(taxes)
+
+    @api.depends("product_tmpl_id", "company_id")
+    def _compute_sn_tax_rate(self):
+        for line in self:
+            line.sn_tax_rate = line._sn_purchase_tax_rate()
+
+    @api.depends("price", "sn_tax_price", "sn_tax_rate")
+    def _compute_sn_price_exclude_tax(self):
+        for line in self:
+            base = line.price or line.sn_tax_price
+            rate = line.sn_tax_rate or 0.0
+            line.sn_price_exclude_tax = (
+                round(base / (1.0 + rate / 100.0), 6) if rate else base)
+
+    @api.depends("price", "sn_tax_price")
+    def _compute_sn_price_band(self):
+        for line in self:
+            base = line.price or line.sn_tax_price
+            line.sn_up_price = base
+            line.sn_down_price = (
+                round(base * PRICE_BAND_FLOOR_RATIO, 6) if base else 0.0)
 
     @api.constrains("sn_price_list_id", "partner_id")
     def _check_sn_price_list_vendor(self):
