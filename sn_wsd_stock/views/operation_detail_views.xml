@@ -87,7 +87,7 @@
             <list string="Other Receipt Details" create="false" delete="false"
                   js_class="sn_wsd_merged_cells_list"
                   action="sn_action_open_document" type="object"
-                  default_order="sn_validation_date desc, sn_picking_date desc, picking_id, id">
+                  default_order="reference desc, id">
                 <field name="picking_id" column_invisible="1"/>
                 <field name="reference" string="Document No."/>
                 <field name="picking_type_id" string="Operation Type"
@@ -132,7 +132,7 @@
             <list string="Other Delivery Details" create="false" delete="false"
                   js_class="sn_wsd_merged_cells_list"
                   action="sn_action_open_document" type="object"
-                  default_order="sn_validation_date desc, sn_picking_date desc, picking_id, id">
+                  default_order="reference desc, id">
                 <field name="picking_id" column_invisible="1"/>
                 <field name="reference" string="Document No."/>
                 <field name="picking_type_id" string="Operation Type"
@@ -177,7 +177,7 @@
             <list string="Operation Details" create="false" delete="false"
                   js_class="sn_wsd_merged_cells_list"
                   action="sn_action_open_document" type="object"
-                  default_order="sn_validation_date desc, sn_picking_date desc, picking_id, id">
+                  default_order="reference desc, id">
                 <field name="picking_id" column_invisible="1"/>
                 <field name="reference" string="Document No."/>
                 <field name="picking_type_id" string="Operation Type"
@@ -226,7 +226,7 @@
             <list string="Inventory Operation Details" create="false"
                   delete="false" js_class="sn_wsd_merged_cells_list"
                   action="sn_action_open_document" type="object"
-                  default_order="date desc, id desc">
+                  default_order="reference desc, date desc, id desc">
                 <field name="sn_inventory_session" column_invisible="1"/>
                 <field name="reference" string="Document No."/>
                 <field name="date" string="Counting Date"
@@ -251,61 +251,15 @@
         </field>
     </record>
 
-    <record id="view_sn_wsd_mes_detail_list" model="ir.ui.view">
-        <field name="name">stock.move.fg.receipt.detail.list</field>
-        <field name="model">stock.move</field>
-        <field name="arch" type="xml">
-            <list string="Finished Goods Receipt Details" create="false" delete="false"
-                  js_class="sn_wsd_merged_cells_list"
-                  action="sn_action_open_document" type="object"
-                  default_order="sn_validation_date desc, sn_picking_date desc, picking_id, id">
-                <field name="picking_id" column_invisible="1"/>
-                <field name="reference" string="Document No."/>
-                <field name="picking_type_id" string="Operation Type"
-                       optional="hide"/>
-                <field name="sn_warehouse_id" string="Warehouse" optional="hide"/>
-                <field name="sn_production_id" string="Manufacturing Order"
-                       optional="show"/>
-                <field name="sn_workshop_id" string="Workshop"
-                       optional="show"/>
-                <field name="sn_picking_date" options="{'show_time': False}"/>
-                <field name="sn_validation_date" options="{'show_time': False}"/>
-                <field name="sn_picking_partner_id" string="Contact"
-                       optional="hide"/>
-                <field name="sn_picking_origin"/>
-                <field name="sn_picking_state" widget="badge"
-                       decoration-success="sn_picking_state == 'done'"
-                       decoration-info="sn_picking_state in ('confirmed', 'assigned')"
-                       decoration-warning="sn_picking_state == 'waiting'"
-                       decoration-danger="sn_picking_state == 'cancel'"/>
-                <field name="sn_picking_user_id" optional="hide"
-                       widget="many2one_avatar_user"/>
-                <field name="product_code"/>
-                <field name="product_name"/>
-                <field name="material_specification"/>
-                <field name="product_uom_qty"/>
-                <field name="quantity" sum="Total Quantity"/>
-                <field name="product_uom" groups="uom.group_uom"/>
-                <field name="sn_lot_names" optional="show"/>
-                <field name="sn_supplier_batch_no" optional="hide"/>
-                <field name="location_id" optional="hide"/>
-                <field name="location_dest_id" string="Destination Location"
-                       optional="hide"/>
-                <field name="state" optional="hide" widget="badge"/>
-                <field name="company_id" groups="base.group_multi_company"/>
-            </list>
-        </field>
-    </record>
-
     <!-- The material issue report: the document issuing the components of a
          manufacturing order, which is the pick components picking of the
          current flow. The material issue of the retired MES requisitions is
          listed as well, so the history of the databases stays in the report.
          It is the list the dot-matrix sheets are printed from: it carries the
          print count of the document and the two buttons handing the selection
-         to the print bridge, which the finished goods receipt report does not.
-         The columns differ, so the report keeps its own list instead of
-         sharing another one (see the note at the top of the file). -->
+         to the print bridge, which the other reports do not. The columns
+         differ, so the report keeps its own list instead of sharing another
+         one (see the note at the top of the file). -->
     <record id="view_sn_wsd_mes_issue_detail_list" model="ir.ui.view">
         <field name="name">stock.move.mes.issue.detail.list</field>
         <field name="model">stock.move</field>
@@ -313,7 +267,7 @@
             <list string="Material Issue Details" create="false" delete="false"
                   js_class="sn_wsd_merged_cells_list"
                   action="sn_action_open_document" type="object"
-                  default_order="sn_validation_date desc, sn_picking_date desc, picking_id, id">
+                  default_order="reference desc, id">
                 <header>
                     <button name="sn_action_print_mes_issue_prn"
                             type="object"
@@ -370,7 +324,7 @@
         <field name="arch" type="xml">
             <list string="Manufacturing Details" create="false" delete="false"
                   action="sn_action_open_document" type="object"
-                  default_order="date desc, id desc">
+                  default_order="sn_production_name desc, id desc">
                 <field name="sn_production_id" string="Manufacturing Order"/>
                 <field name="origin" string="Source Document"/>
                 <field name="date" string="Date" options="{'show_time': False}"/>
@@ -547,17 +501,6 @@
             'sn_merged_cells_fields': ['reference', 'picking_type_id', 'sn_warehouse_id', 'sn_picking_date', 'sn_validation_date', 'sn_picking_partner_id', 'sn_picking_origin', 'sn_picking_state', 'sn_picking_user_id']}</field>
     </record>
 
-    <record id="action_sn_wsd_mes_fg_receipt_detail" model="ir.actions.act_window">
-        <field name="name">Finished Goods Receipt Details</field>
-        <field name="res_model">stock.move</field>
-        <field name="view_mode">list</field>
-        <field name="view_id" ref="view_sn_wsd_mes_detail_list"/>
-        <field name="search_view_id" ref="view_sn_wsd_operation_detail_search"/>
-        <field name="domain">[('sn_operation_kind', '=', 'mes_fg_receipt')]</field>
-        <field name="context">{'create': False, 'sn_merged_cells_key': 'picking_id',
-            'sn_merged_cells_fields': ['reference', 'picking_type_id', 'sn_warehouse_id', 'sn_production_id', 'sn_workshop_id', 'sn_picking_date', 'sn_validation_date', 'sn_picking_partner_id', 'sn_picking_origin', 'sn_picking_state', 'sn_picking_user_id']}</field>
-    </record>
-
     <menuitem id="menu_sn_wsd_consignment_in_detail"
               name="Consignment Receipt Details"
               parent="menu_sn_wsd_stock_detail"
@@ -631,9 +574,4 @@
               parent="menu_sn_wsd_stock_detail"
               action="action_sn_wsd_sam_detail"
               sequence="71"/>
-    <menuitem id="menu_sn_wsd_mes_fg_receipt_detail"
-              name="Finished Goods Receipt Details"
-              parent="menu_sn_wsd_stock_detail"
-              action="action_sn_wsd_mes_fg_receipt_detail"
-              sequence="83"/>
 </odoo>
