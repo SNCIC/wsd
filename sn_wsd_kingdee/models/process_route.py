@@ -1012,13 +1012,14 @@ class MesRoute(models.Model):
                 highest = max(highest, int(match.group(1)))
         return highest
 
-    def _kingdee_save_mo_override(self):
+    def _kingdee_save_mo_override(self, activate=False):
         """Save an MO-specific route in Kingdee (create or update).
 
-        Override routes are outside the standard route console: one route belongs
-        to one manufacturing order. It is pushed as soon as the order forks it
-        and checked again before the order is sent, so the order always finds its
-        process route in Kingdee.
+        ``activate=False`` (creation) keeps the account route editable so the
+        user can adjust its operations in the designer and save the changes on
+        the next sync. ``activate=True`` (before the manufacturing order is
+        sent) submits and audits the route, which is what the account requires
+        for a production order to reference it.
         """
         self.ensure_one()
         if not self.is_mo_override:
@@ -1035,7 +1036,9 @@ class MesRoute(models.Model):
                 "%s has no number to identify it in Kingdee.") % route.display_name)
         header = route._kingdee_route_header(client, number)
         status = (header.get("FDocumentStatus") or "").strip()
-        if header and route._kingdee_route_content_matches(client, number, header):
+        matches = bool(header) and route._kingdee_route_content_matches(
+            client, number, header)
+        if matches and not activate:
             route._kingdee_mark_done(
                 route._kingdee_sync_state(header),
                 _("Kingdee already holds the same route content: status refreshed "
@@ -1043,46 +1046,57 @@ class MesRoute(models.Model):
                 number=number, master_id=header.get("FID"),
                 name=(header.get("FName") or "").strip() or None)
             return number
-        if status == "B":
-            raise UserError(_(
-                "%(route)s is submitted in Kingdee: withdraw it in Kingdee before "
-                "pushing.") % {"route": route.display_name})
-        if status == "C":
-            raise UserError(_(
-                "%(route)s is audited in Kingdee: un-audit it in Kingdee before "
-                "pushing.") % {"route": route.display_name})
-        material = route._kingdee_mo_material()
-        if not material:
-            raise UserError(_(
-                "The product of the manufacturing order of %s has no material code: "
-                "Kingdee cannot identify the material.") % route.display_name)
-        if not header:
-            erp_class = route._kingdee_material_class(client, material)
-            if erp_class is None:
+        if not matches:
+            if status == "B":
                 raise UserError(_(
-                    "The material %(material)s is not in the Kingdee account of "
-                    "%(company)s.") % {
-                        "material": material,
-                        "company": route.company_id.display_name})
-            if erp_class not in ("2", "3"):
+                    "%(route)s is submitted in Kingdee: withdraw it in Kingdee before "
+                    "pushing.") % {"route": route.display_name})
+            if status == "C":
                 raise UserError(_(
-                    "The material %s is not manufactured: Kingdee builds no route "
-                    "for a purchased item.") % material)
+                    "%(route)s is audited in Kingdee: un-audit it in Kingdee before "
+                    "pushing.") % {"route": route.display_name})
+            material = route._kingdee_mo_material()
+            if not material:
+                raise UserError(_(
+                    "The product of the manufacturing order of %s has no material "
+                    "code: Kingdee cannot identify the material.") % route.display_name)
+            if not header:
+                erp_class = route._kingdee_material_class(client, material)
+                if erp_class is None:
+                    raise UserError(_(
+                        "The material %(material)s is not in the Kingdee account of "
+                        "%(company)s.") % {
+                            "material": material,
+                            "company": route.company_id.display_name})
+                if erp_class not in ("2", "3"):
+                    raise UserError(_(
+                        "The material %s is not manufactured: Kingdee builds no route "
+                        "for a purchased item.") % material)
+            try:
+                with self.env.cr.savepoint():
+                    payload = route._kingdee_payload(
+                        client, number=number, header=header)
+                    route._kingdee_ensure_operations(client)
+                    client.save(ROUTE_FORM_ID, payload, res_record=route)
+                    saved = route._kingdee_route_header(client, number)
+                    if material and not (
+                            saved.get("FMATERIALID.FNumber") or "").strip():
+                        client.bill_action(
+                            "Delete", ROUTE_FORM_ID, numbers=[number], res_record=route)
+                        raise UserError(_(
+                            "Kingdee saved %s without its material and the route was "
+                            "removed again.") % number)
+                    if not activate:
+                        route._kingdee_route_submit(client, route, number)
+            except Exception as error:  # noqa: BLE001 - reported on the route
+                route._kingdee_mark_failed(error)
+                raise
+        if not activate:
+            route.with_context(sn_kingdee_syncing=True).write({"kingdee_dirty": False})
+            return number
         try:
             with self.env.cr.savepoint():
-                payload = route._kingdee_payload(client, number=number, header=header)
-                route._kingdee_ensure_operations(client)
-                client.save(ROUTE_FORM_ID, payload, res_record=route)
                 saved = route._kingdee_route_header(client, number)
-                if material and not (saved.get("FMATERIALID.FNumber") or "").strip():
-                    client.bill_action(
-                        "Delete", ROUTE_FORM_ID, numbers=[number], res_record=route)
-                    raise UserError(_(
-                        "Kingdee saved %s without its material and the route was "
-                        "removed again.") % number)
-                # Kingdee only lets a production order reference an audited route:
-                # approve the override route right away, the way the account does
-                # for the routes it runs.
                 status = (saved.get("FDocumentStatus") or "").strip()
                 if status in ("A", "D"):
                     client.bill_action(

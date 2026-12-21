@@ -386,7 +386,8 @@ class MrpProduction(models.Model):
         self.ensure_one()
         route = self.mes_route_id
         if route and route.is_mo_override:
-            route.with_company(self.company_id)._kingdee_save_mo_override()
+            route.with_company(self.company_id)._kingdee_save_mo_override(
+                activate=True)
 
     def _kingdee_prepare_existing_document(self, client, map_row, number, record_id=None):
         """Un-audit the order before saving an update of its fields."""
