@@ -84,6 +84,7 @@
             <field name="arch" type="xml">
                 <xpath expr="//sheet" position="inside">
                     <group string="Kingdee" name="kingdee">
+                        <field name="kingdee_stock_number"/>
                         <field name="kingdee_number" readonly="1"/>
                         <field name="kingdee_name"/>
                         <field name="kingdee_sync_state"/>

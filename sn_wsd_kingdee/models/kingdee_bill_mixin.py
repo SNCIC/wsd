@@ -366,12 +366,16 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
 
         The account mirrors a **warehouse** as an internal location carrying its
         Kingdee number (``sn_wsd_kingdee.models.stock_location``), while a document
-        points at a sub location. The number is therefore read on the location
-        itself and then on its parents.
+        points at a sub location. The push mapping is read on
+        ``kingdee_stock_number`` first: several Odoo locations can map to the same
+        Kingdee warehouse (a warehouse root, its line-side stores and their pending
+        areas). The unique master-data link ``kingdee_number`` is the fallback, then
+        the parents.
         """
         depth = 0
         while location and depth < 12:
-            number = (getattr(location, "kingdee_number", False) or "").strip()
+            number = (getattr(location, "kingdee_stock_number", False)
+                      or getattr(location, "kingdee_number", False) or "").strip()
             if number:
                 return number
             location = location.location_id

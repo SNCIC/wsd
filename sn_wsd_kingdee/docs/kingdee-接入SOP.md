@@ -466,10 +466,10 @@ Odoo 的取消随事务回滚 —— 宁可取消不了，也不要一边取消�
 - 金蝶下推按订单行与**订购数量**生成且忽略 `EntryIds`，会把订单整单未通知明细带到通知单；推送在审核前按 Odoo 通知单对齐：保存保留分录（`FEntity`）并传 `IsDeleteEntry="True"` 删除通知单未包含的多余分录，只对已有分录传 `FEntryID + FQty` 调减为通知单数量（保留金蝶价格）；金蝶订单剩余可通知数量不足时拒绝推送，回读时再校验分录集合、物料与数量一致。Odoo 若只选部分行或部分数量，不再需要在金蝶里手工调整。
 - 通知单的销售员取客户 `kingdee_salesman_number`（**BD_Saler**），销售部门取客户 `kingdee_sales_dept_number`（回退账套 `default_sales_dept_number`）：两者都是账套必录。
 - 出库单的源单号来自**出库行所属的通知单**（`sn.delivery.notice.line.move_id` → `notice.kingdee_number`），不再由出库单自己生成通知单。
-- 仓库按**出库行库位链**解析 `kingdee_number`；未维护编码时省略，由金蝶按物料默认仓库，正式使用前应把 Odoo 发货库位与 `BD_STOCK` 对齐（如 `板表成品仓一仓` → `05.02`）。
+- 仓库按**出库行库位链**解析 `kingdee_stock_number`（库位 Kingdee 页签的“Kingdee Warehouse Number”，优先于入站主数据关联的 `kingdee_number`）；未维护编码时省略，由金蝶按物料默认仓库，正式使用前应把 Odoo 发货库位与 `BD_STOCK` 对齐（如 `板表成品仓一仓` → `05.02`）。多个 Odoo 库位可映射到同一金蝶仓库（如仓库根、线边仓、待用区），因此映射字段不加唯一约束。
 - 通知单被取消时同步结掉金蝶副本（作废/删除/关闭）；通知单已有金蝶单号时重试只走提交/审核，不重复下推。
 
-**启用方式（2026-12-11）**：账套打开 `Push Delivery Notices`，并在 `Kingdee → Documents` 激活 `Sales Delivery Notice` 映射行。销售出库单的 `Sales Delivery` 映射行保持归档——两个系统的批号与库存尚未对齐（Odoo 批号 `20261130`，金蝶该物料库存挂在批号“1”），按 Odoo 批号推出库单会因该批次无库存被拒。待批号/库存对齐后，再激活该行并补库位 `kingdee_number`，出库单才会自动推送。
+**启用方式（2026-12-11）**：账套打开 `Push Delivery Notices`，并在 `Kingdee → Documents` 激活 `Sales Delivery Notice` 映射行。销售出库单的 `Sales Delivery` 映射行保持归档——两个系统的批号与库存尚未对齐（Odoo 批号 `20261130`，金蝶该物料库存挂在批号“1”），按 Odoo 批号推出库单会因该批次无库存被拒。待批号/库存对齐后，再激活该行并补库位 `kingdee_stock_number`，出库单才会自动推送。
 
 ## 6.6 单据编号规则（金蝶编码规则）
 

@@ -8378,3 +8378,13 @@ msgstr "已在 Odoo 重新打开：等待新的检验判定。"
 #, python-format
 msgid "The receipt %(receipt)s is not in Kingdee yet: push it before the inspection %(document)s."
 msgstr "收货单 %(receipt)s 尚未推送金蝶：请先推送收货单，再推送检验单 %(document)s。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_location__kingdee_stock_number
+msgid "Kingdee Warehouse Number"
+msgstr "金蝶仓库编码"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_stock_location__kingdee_stock_number
+msgid "BD_STOCK number the operations of this location are booked to in Kingdee. Several Odoo locations (a warehouse, its line-side stores and pending areas) can map to the same Kingdee warehouse; it is read before Kingdee Number."
+msgstr "本库位业务在金蝶记入的 BD_STOCK 仓库编码。多个 Odoo 库位（仓库、线边仓及待用区）可映射到同一个金蝶仓库；读取时优先于“金蝶编码”。"
