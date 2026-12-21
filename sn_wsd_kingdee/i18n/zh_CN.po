@@ -8388,3 +8388,115 @@ msgstr "金蝶仓库编码"
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_stock_location__kingdee_stock_number
 msgid "BD_STOCK number the operations of this location are booked to in Kingdee. Several Odoo locations (a warehouse, its line-side stores and pending areas) can map to the same Kingdee warehouse; it is read before Kingdee Number."
 msgstr "本库位业务在金蝶记入的 BD_STOCK 仓库编码。多个 Odoo 库位（仓库、线边仓及待用区）可映射到同一个金蝶仓库；读取时优先于“金蝶编码”。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/mrp_production.py:0
+#, python-format
+msgid "Kingdee returned nothing for production order %(number)s."
+msgstr "金蝶未返回生产订单 %(number)s 的数据。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/mrp_production.py:0
+#, python-format
+msgid "The Kingdee operation plan %(plan)s of %(number)s is finished or closed: it cannot be reversed automatically."
+msgstr "生产订单 %(number)s 的金蝶工序计划 %(plan)s 已完工或关闭：无法自动反执行。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/mrp_production.py:0
+#, python-format
+msgid "Kingdee refused to step the operation plan %(plan)s back from started."
+msgstr "金蝶拒绝将工序计划 %(plan)s 从开工反执行。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/mrp_production.py:0
+#, python-format
+msgid "Kingdee refused to step the operation plan %(plan)s back to plan-confirmed."
+msgstr "金蝶拒绝将工序计划 %(plan)s 反执行至计划确认。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/mrp_production.py:0
+#, python-format
+msgid "The Kingdee production order %(number)s is finished or closed (business status %(status)s): reverse it in Kingdee before updating or cancelling it."
+msgstr "金蝶生产订单 %(number)s 已完工或关闭（业务状态 %(status)s）：更新或取消前请先在金蝶反执行。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/mrp_production.py:0
+#, python-format
+msgid "Kingdee could not bring the production order %(number)s back to plan-confirmed (business status %(status)s)."
+msgstr "金蝶无法将生产订单 %(number)s 反执行至计划确认（业务状态 %(status)s）。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/mrp_production.py:0
+#, python-format
+msgid "Kingdee did not start the production order %(number)s (business status %(status)s %(error)s)."
+msgstr "金蝶未将生产订单 %(number)s 执行至开工（业务状态 %(status)s %(error)s）。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
+#, python-format
+msgid "%s is not a manufacturing order route."
+msgstr "%s 不是制造订单专属工艺路线。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
+#, python-format
+msgid "The Kingdee account of %s is not enabled."
+msgstr "%s 的金蝶账套未启用。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
+#, python-format
+msgid "%s has no number to identify it in Kingdee."
+msgstr "%s 没有可在金蝶标识的编号。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
+#, python-format
+msgid "%(route)s is submitted in Kingdee: withdraw it in Kingdee before pushing."
+msgstr "%(route)s 在金蝶已提交：推送前请先在金蝶撤回。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
+#, python-format
+msgid "%(route)s is audited in Kingdee: un-audit it in Kingdee before pushing."
+msgstr "%(route)s 在金蝶已审核：推送前请先在金蝶反审核。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
+#, python-format
+msgid "The product of the manufacturing order of %s has no material code: Kingdee cannot identify the material."
+msgstr "%s 所属制造订单的产品没有物料编码：金蝶无法识别物料。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
+#, python-format
+msgid "The material %(material)s is not in the Kingdee account of %(company)s."
+msgstr "物料 %(material)s 不在 %(company)s 的金蝶账套中。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
+#, python-format
+msgid "The material %s is not manufactured: Kingdee builds no route for a purchased item."
+msgstr "物料 %s 不是自制件：金蝶不为采购件创建工艺路线。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
+#, python-format
+msgid "Kingdee saved %s without its material and the route was removed again."
+msgstr "金蝶保存 %s 时未保留其物料，路线已再次删除。"
