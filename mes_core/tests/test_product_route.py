@@ -67,7 +67,11 @@ class TestProductRoute(TransactionCase):
             'bom_id': self.bom_a.id,
         })
         self.assertEqual(mo_a.mes_route_id, self.route_v1)
-        self.assertEqual(mo_a.mes_applicable_route_ids, self.route_v1)
+        # Product-matched routes are no longer exclusive: generic routes stay
+        # selectable, with product-matched ones ranked first.
+        self.assertIn(self.route_v1, mo_a.mes_applicable_route_ids)
+        self.assertIn(self.route_alt, mo_a.mes_applicable_route_ids)
+        self.assertEqual(mo_a.mes_applicable_route_ids._ids[0], self.route_v1.id)
 
         # Product B has no default route but exactly 1 applicable active route -> auto-fills
         self.route_alt.with_context(mes_skip_route_lock=True).write({

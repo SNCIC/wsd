@@ -176,12 +176,16 @@ class MrpProduction(models.Model):
             ]
             if mo.company_id:
                 base_domain.append(('company_id', 'in', [mo.company_id.id, False]))
+            generic_routes = route_model.search(base_domain)
             if mo.product_id:
-                product_routes = route_model.search(base_domain + [('product_ids', 'in', [mo.product_id.id])])
-                if product_routes:
-                    mo.mes_applicable_route_ids = product_routes
-                    continue
-            mo.mes_applicable_route_ids = route_model.search(base_domain)
+                # Product-matched routes stay selectable alongside generic ones;
+                # they are ranked first in the dropdown (see mes.route name_search).
+                product_routes = generic_routes.filtered(
+                    lambda r: mo.product_id in r.product_ids
+                )
+                mo.mes_applicable_route_ids = product_routes + (generic_routes - product_routes)
+            else:
+                mo.mes_applicable_route_ids = generic_routes
 
     @api.model
     def _get_default_mes_route(self, product, company=None):

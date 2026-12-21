@@ -76,11 +76,20 @@
                             <field name="date_start" readonly="is_structure_locked"/>
                             <field name="date_end" readonly="is_structure_locked"/>
                             <field name="mo_id" invisible="not is_mo_override"/>
-                            <field name="product_ids" widget="many2many_tags" invisible="is_mo_override"/>
+                            <field name="product_ids" invisible="1"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                     </group>
                     <notebook>
+                        <page string="适用产品" name="products">
+                            <field name="product_ids" readonly="is_structure_locked" invisible="is_mo_override">
+                                <list editable="bottom">
+                                    <field name="default_code" string="物料编码"/>
+                                    <field name="name" string="名称"/>
+                                    <field name="material_specification" string="规格型号"/>
+                                </list>
+                            </field>
+                        </page>
                         <page string="Process Nodes" name="nodes">
                             <field name="node_ids" readonly="is_structure_locked">
                                 <list editable="bottom">

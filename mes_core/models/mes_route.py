@@ -25,6 +25,23 @@ class MesRoute(models.Model):
         'Route code and version must be unique per company.',
     )
 
+    @api.model
+    def name_search(self, name='', args=None, operator='ilike', limit=100):
+        """Rank product-matched routes first when the caller passes the product
+        in the context (used by the MO route dropdown so dedicated routes sort
+        above generic ones)."""
+        product_id = self.env.context.get('mes_rank_product_id')
+        if not product_id:
+            return super().name_search(name, args, operator, limit=limit)
+        results = super().name_search(name, args, operator, limit=None)
+        matched_ids = set(
+            self.search(
+                [('id', 'in', [res[0] for res in results]), ('product_ids', 'in', [product_id])]
+            ).ids
+        )
+        ranked = sorted(results, key=lambda res: res[0] not in matched_ids)
+        return ranked[:limit] if limit else ranked
+
     name = fields.Char(string='Route Name', required=True, tracking=True)
     code = fields.Char(string='Route Code', required=True, index=True, tracking=True)
     version = fields.Char(string='Version', default='1.0', required=True, tracking=True)
@@ -170,6 +187,63 @@ class MesRoute(models.Model):
                 return candidate
             idx += 1
 
+    def _get_next_code(self):
+        """Next available route code for copy/new: bump the trailing number within
+        the same code prefix, keeping zero padding (GXLX001 -> GXLX002). Codes
+        without a trailing number get one appended (ABC -> ABC1)."""
+        self.ensure_one()
+        code = (self.code or '').strip()
+        match = re.search(r'^(.*?)(\d+)$', code)
+        prefix, width = (match.group(1), len(match.group(2))) if match else (code, 0)
+        return self._next_code_for_prefix(prefix, width, self.company_id)
+
+    @api.model
+    def _next_code_for_prefix(self, prefix, width, company):
+        prefix = prefix or ''
+        codes = self.sudo().search([
+            ('code', '=like', prefix + '%'),
+            ('company_id', '=', company.id if company else False),
+        ]).mapped('code')
+        pattern = re.compile(r'^%s(\d+)$' % re.escape(prefix))
+        max_num = 0
+        for existing in codes:
+            match = pattern.match((existing or '').strip())
+            if match:
+                max_num = max(max_num, int(match.group(1)))
+        candidate = str(max_num + 1)
+        if width:
+            candidate = candidate.zfill(width)
+        return prefix + candidate
+
+    @api.model
+    def _next_default_code(self, company):
+        """Auto code for manually created routes: follow the code prefix that
+        currently holds the highest trailing number in the company."""
+        codes = self.sudo().search([
+            ('company_id', '=', company.id if company else False),
+        ]).mapped('code')
+        best = None  # (number, prefix, width)
+        for existing in codes:
+            match = re.search(r'^(.*?)(\d+)$', (existing or '').strip())
+            if match:
+                num = int(match.group(2))
+                if best is None or num > best[0]:
+                    best = (num, match.group(1), len(match.group(2)))
+        if best is None:
+            return 'ROUTE1'
+        return self._next_code_for_prefix(best[1], best[2], company)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if not (vals.get('code') or '').strip():
+                company = (
+                    self.env['res.company'].browse(vals['company_id'])
+                    if vals.get('company_id') else self.env.company
+                )
+                vals['code'] = self._next_default_code(company)
+        return super().create(vals_list)
+
     def _clone_route_structure(self, route_vals=None):
         """Deep-clone this route, all its nodes (with source_node_id), and remapped DAG edges."""
         self.ensure_one()
@@ -213,7 +287,8 @@ class MesRoute(models.Model):
         new_routes = self.env['mes.route']
         for route in self:
             vals = dict(default)
-            vals.setdefault('version', route._get_next_version())
+            vals.setdefault('code', route._get_next_code())
+            vals.setdefault('version', '1.0')
             vals.setdefault('state', 'draft')
             vals.setdefault('is_mo_override', False)
             vals.setdefault('mo_id', False)
