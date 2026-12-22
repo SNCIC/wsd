@@ -563,7 +563,9 @@ msgstr "无法收货包装 %(pkg)s：单品 %(sns)s 未处于完成状态。"
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mes_package.py:0
-msgid "Cannot receive package %(pkg)s: units %(sns)s are missing a bound nameplate SN (external_sn)."
+msgid ""
+"Cannot receive package %(pkg)s: units %(sns)s are missing a bound nameplate "
+"SN (external_sn)."
 msgstr "无法收货包装 %(pkg)s：单品 %(sns)s 缺少已绑定的铭牌 SN（external_sn）。"
 
 #. module: mes_core
@@ -1018,9 +1020,9 @@ msgid "Document Type"
 msgstr "指导书类型"
 
 #. module: mes_core
+#. odoo-javascript
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_unit__state__done
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_search
-#. odoo-javascript
 #: code:addons/mes_core/static/src/scan_workbench/scan_workbench.xml:0
 msgid "Done"
 msgstr "已完成"
@@ -1685,8 +1687,8 @@ msgstr "是否复测过站"
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_pass_log__is_retest
 msgid ""
-"Same-node re-test uploaded after a PASS (whole-group retest until every unit "
-"passes). Traceability-only: excluded from work report aggregation, so it "
+"Same-node re-test uploaded after a PASS (whole-group retest until every unit"
+" passes). Traceability-only: excluded from work report aggregation, so it "
 "never counts toward MO output or piece-rate pay."
 msgstr "PASS 之后上传的同站复测（整组重测直到全部良品）。仅作追溯留痕：不进报工聚合，不计入 MO 产量，也不计件。"
 
@@ -1909,19 +1911,17 @@ msgstr "领料套数"
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mrp_production__mes_issued_sets_qty
 msgid ""
-"Product sets the raw materials actually issued to the shop floor can "
-"build: per component, the quantity already positioned for it (done "
-"supply picking moves plus the share locked from the lineside "
-"location's own stock under an mts_else_mto split rule) divided by "
-"the per-unit demand; the smallest component wins. Stays 0 until the "
-"warehouse validates a component picking or the component is reserved "
-"from lineside stock (two/three-step manufacturing). Pure quantity "
-"ratio, no unit conversion."
+"Product sets the raw materials actually issued to the shop floor can build: "
+"per component, the quantity already positioned for it (done supply picking "
+"moves plus the share locked from the lineside location's own stock under an "
+"mts_else_mto split rule) divided by the per-unit demand; the smallest "
+"component wins. Stays 0 until the warehouse validates a component picking or"
+" the component is reserved from lineside stock (two/three-step "
+"manufacturing). Pure quantity ratio, no unit conversion."
 msgstr ""
-"按已实际发到车间的原料折算的成品套数：对每个组件，其已就位数量（领料单已验证数量 "
-"+ mts_else_mto 拆分规则下从线边库自有库存锁定的份额）除以单台用量，取所有组件的最"
-"小值（短板）。仓库未验证领料单、且组件未从线边库存预留前保持为 0（两步/三步制造）。"
-"纯数量比值，不做单位换算。"
+"按已实际发到车间的原料折算的成品套数：对每个组件，其已就位数量（领料单已验证数量 + mts_else_mto "
+"拆分规则下从线边库自有库存锁定的份额）除以单台用量，取所有组件的最小值（短板）。仓库未验证领料单、且组件未从线边库存预留前保持为 "
+"0（两步/三步制造）。纯数量比值，不做单位换算。"
 
 #. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__stock_move__mes_supply_status__lineside
@@ -1937,8 +1937,8 @@ msgstr "可用数量（扣除预留）"
 #: model:ir.model.fields,help:mes_core.field_stock_move__mes_free_qty
 msgid ""
 "On-hand quantity minus what is already reserved for other documents, i.e. "
-"the quantity still available to use. Product level (all stock locations), "
-"in the product's unit of measure."
+"the quantity still available to use. Product level (all stock locations), in"
+" the product's unit of measure."
 msgstr "在手数量减去已为其他单据预留的数量，即可使用的剩余数量。产品维度（所有库存库位），按产品计量单位显示。"
 
 #. module: mes_core
@@ -1955,9 +1955,8 @@ msgid ""
 "picking just delivered into the lineside location, and never masks a gap "
 "left by a cancelled picking backorder."
 msgstr ""
-"组件需求中由线边库位自有库存满足的部分（预留锁定在本组件行上），即 mts_else_mto 规"
-"则无需生成主仓领料单即覆盖的数量。不会把主仓领料单刚调入线边库的库存重复计入，也不"
-"会掩盖领料欠单被取消留下的缺口。"
+"组件需求中由线边库位自有库存满足的部分（预留锁定在本组件行上），即 mts_else_mto "
+"规则无需生成主仓领料单即覆盖的数量。不会把主仓领料单刚调入线边库的库存重复计入，也不会掩盖领料欠单被取消留下的缺口。"
 
 #. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__stock_move__mes_supply_status__mixed
@@ -1983,11 +1982,9 @@ msgstr "缺口数量"
 #: model:ir.model.fields,help:mes_core.field_stock_move__mes_shortage_qty
 msgid ""
 "Uncovered portion of the component demand: demand minus warehouse supply "
-"minus lineside supply. Positive when the picking backorder was cancelled "
-"(or no rule covers the demand)."
-msgstr ""
-"组件需求中未被覆盖的部分：需求量 - 主仓领料 - 线边仓出料。领料欠单被取消（或无规则"
-"覆盖需求）时为正。"
+"minus lineside supply. Positive when the picking backorder was cancelled (or"
+" no rule covers the demand)."
+msgstr "组件需求中未被覆盖的部分：需求量 - 主仓领料 - 线边仓出料。领料欠单被取消（或无规则覆盖需求）时为正。"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_stock_move__mes_supply_status
@@ -1999,8 +1996,7 @@ msgstr "备料状态"
 msgid ""
 "How the component demand is being supplied:\n"
 "- Pending: draft/cancelled move, or no split context (one-step);\n"
-"- Shortage (Replenish): uncovered demand, a replacement picking is "
-"needed;\n"
+"- Shortage (Replenish): uncovered demand, a replacement picking is needed;\n"
 "- Mixed Supply: part lineside stock, part warehouse picking;\n"
 "- Warehouse Only / Lineside Only: single-source supply."
 msgstr ""
@@ -2024,12 +2020,12 @@ msgstr "主仓领料数量"
 #: model:ir.model.fields,help:mes_core.field_stock_move__mes_warehouse_supply_qty
 msgid ""
 "Quantity planned or already sent by the upstream warehouse picking moves "
-"(Pick Components) feeding this component move: sum of the uncancelled "
-"supply moves' demand, whether still waiting or already validated. Pure "
-"quantity ratio, no unit conversion."
+"(Pick Components) feeding this component move: sum of the uncancelled supply"
+" moves' demand, whether still waiting or already validated. Pure quantity "
+"ratio, no unit conversion."
 msgstr ""
-"供给本组件行的上游主仓领料移动（Pick Components 领料单）已计划或已发出的数量：所有"
-"未取消领料移动的需求量之和（含待发料与已发料完成）。纯数量口径，不做单位换算。"
+"供给本组件行的上游主仓领料移动（Pick Components "
+"领料单）已计划或已发出的数量：所有未取消领料移动的需求量之和（含待发料与已发料完成）。纯数量口径，不做单位换算。"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mrp_production__mes_output_qty
@@ -2038,12 +2034,17 @@ msgstr "产出数量"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mrp_production__mes_output_qty
-msgid "Finished output of the order: quantities of done MES units (passed output; scrapped, in-flight and panel units excluded) plus the throughput of the batch-report chain (smallest confirmed good qty along each reported chain, terminal nodes included). Reports on sn_pass / lot_pass nodes are pass-log aggregates and are already covered by the done units, so they never enter the chain part."
+msgid ""
+"Finished output of the order: quantities of done MES units (passed output; "
+"scrapped, in-flight and panel units excluded) plus the throughput of the "
+"batch-report chain (smallest confirmed good qty along each reported chain, "
+"terminal nodes included). Reports on sn_pass / lot_pass nodes are pass-log "
+"aggregates and are already covered by the done units, so they never enter "
+"the chain part."
 msgstr ""
-"订单的完工产出：完工 MES 单位的数量合计（合格产出；不含报废、在制与面板单位），加"
-"上报工链的产出（按每条已报链路取各节点已确认良品数的最小值，含终端节点）。"
-"sn_pass / lot_pass 节点上的报工是过站记录的聚合，其产出已计入完工单位，不重复进入"
-"报工链部分。"
+"订单的完工产出：完工 MES "
+"单位的数量合计（合格产出；不含报废、在制与面板单位），加上报工链的产出（按每条已报链路取各节点已确认良品数的最小值，含终端节点）。sn_pass / "
+"lot_pass 节点上的报工是过站记录的聚合，其产出已计入完工单位，不重复进入报工链部分。"
 
 #. module: mes_core
 #. odoo-javascript
@@ -2561,11 +2562,9 @@ msgstr "铭牌 SN %s 在 ERP 中已有在库库存。"
 #. odoo-python
 #: code:addons/mes_core/models/mes_erp_sync.py:0
 msgid ""
-"Nameplate SN %(ext)s (unit %(sn)s) already has on-hand inventory in ERP. "
-"It must be issued/consumed for rework before it can be received again."
-msgstr ""
-"铭牌 SN %(ext)s（单品 %(sn)s）在 ERP 中已有在库库存，"
-"返工再次收货前必须先领用/消耗该库存。"
+"Nameplate SN %(ext)s (unit %(sn)s) already has on-hand inventory in ERP. It "
+"must be issued/consumed for rework before it can be received again."
+msgstr "铭牌 SN %(ext)s（单品 %(sn)s）在 ERP 中已有在库库存，返工再次收货前必须先领用/消耗该库存。"
 
 #. module: mes_core
 #. odoo-python
@@ -2882,8 +2881,8 @@ msgstr "作业员"
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_erp_sync_batch__lot_name
 msgid ""
-"Optional lot/batch code for lot-tracked finished products. Defaults to "
-"batch reference if omitted."
+"Optional lot/batch code for lot-tracked finished products. Defaults to batch"
+" reference if omitted."
 msgstr "批次追踪成品可用的批号，留空时默认使用同步批次编号。"
 
 #. module: mes_core
@@ -3014,13 +3013,17 @@ msgstr "包装 %(box)s 已达到容量上限 %(cap)s。"
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mes_package.py:0
-msgid "Package %(pkg)s is assigned to %(pkg_mo)s, but its units belong to %(unit_mo)s."
+msgid ""
+"Package %(pkg)s is assigned to %(pkg_mo)s, but its units belong to "
+"%(unit_mo)s."
 msgstr "包装 %(pkg)s 已指派给 %(pkg_mo)s，但其单品属于 %(unit_mo)s。"
 
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mes_package.py:0
-msgid "Package %(pkg)s must belong to a single Manufacturing Order (found: %(mos)s)."
+msgid ""
+"Package %(pkg)s must belong to a single Manufacturing Order (found: "
+"%(mos)s)."
 msgstr "包装 %(pkg)s 必须属于同一张制造订单（实际：%(mos)s）。"
 
 #. module: mes_core
@@ -3285,10 +3288,12 @@ msgstr "计划结束时间"
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mrp_production__mes_planned_date_finished
 msgid ""
-"Manually maintained planned finish datetime. Native date_finished only shifts "
-"date_start by the BOM manufacturing lead time (quantity-blind) and becomes the "
-"actual finish once the MO is done, so it cannot serve as the planned finish."
-msgstr "手工维护的计划结束时间。原生结束时间仅由计划开始加 BOM 制造周期平移（不随数量变化），且完工后会被实际结束时间覆盖，无法承担计划结束语义。"
+"Manually maintained planned finish datetime. Native date_finished only "
+"shifts date_start by the BOM manufacturing lead time (quantity-blind) and "
+"becomes the actual finish once the MO is done, so it cannot serve as the "
+"planned finish."
+msgstr ""
+"手工维护的计划结束时间。原生结束时间仅由计划开始加 BOM 制造周期平移（不随数量变化），且完工后会被实际结束时间覆盖，无法承担计划结束语义。"
 
 #. module: mes_core
 #: model_terms:ir.ui.view,arch_db:mes_core.mrp_production_view_list_inherit_mes_core
@@ -3552,8 +3557,8 @@ msgstr "编号"
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_team_member__weight
 msgid ""
-"Share of the team piece-rate in percent (0 < weight <= 100). Members with "
-"a fixed weight keep their exact value; the others automatically share the "
+"Share of the team piece-rate in percent (0 < weight <= 100). Members with a "
+"fixed weight keep their exact value; the others automatically share the "
 "remaining percentage evenly."
 msgstr "班组成员的计件权重百分比（0 < 权重 <= 100）。固定权重的成员保持其设定值，其余成员自动平分剩余百分比。"
 
@@ -4254,9 +4259,11 @@ msgstr "序列号 %(sn)s 工序防呆错误：预期工序 [%(expected)s]，实�
 #: code:addons/mes_core/models/mes_unit.py:0
 msgid ""
 "Retest limit reached for SN %(sn)s at %(node)s: %(done)s tests already "
-"recorded, limit is %(limit)s. Pull it back via rework release or send it "
-"to repair."
-msgstr "序列号 %(sn)s 在 %(node)s 的重测次数已达上限：已记录 %(done)s 次测试，上限为 %(limit)s。请通过返工下发拉回，或送维修处理。"
+"recorded, limit is %(limit)s. Pull it back via rework release or send it to "
+"repair."
+msgstr ""
+"序列号 %(sn)s 在 %(node)s 的重测次数已达上限：已记录 %(done)s 次测试，上限为 "
+"%(limit)s。请通过返工下发拉回，或送维修处理。"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__is_structure_locked
@@ -4623,8 +4630,8 @@ msgstr "单品 %s 已同步至 ERP，不能变更铭牌绑定。"
 #. odoo-python
 #: code:addons/mes_core/models/mes_erp_sync.py:0
 msgid ""
-"Unit %s is missing a nameplate SN (external_sn) required for serial-"
-"tracked ERP receipt."
+"Unit %s is missing a nameplate SN (external_sn) required for serial-tracked "
+"ERP receipt."
 msgstr "单品 %s 缺少序列号追踪 ERP 收货所必需的铭牌 SN（external_sn）。"
 
 #. module: mes_core
@@ -4700,7 +4707,10 @@ msgstr "使用本单专属工艺"
 
 #. module: mes_core
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
-msgid "Upload the signed / controlled original (PDF or image) alongside the structured steps. The station board then offers a toggle between the step view and the original document."
+msgid ""
+"Upload the signed / controlled original (PDF or image) alongside the "
+"structured steps. The station board then offers a toggle between the step "
+"view and the original document."
 msgstr "在结构化步骤之外，同时挂上签核过的受控原件（PDF 或图片）。工位看板会多出一个「原件视图 / 步骤视图」切换按钮。"
 
 #. module: mes_core
@@ -5595,7 +5605,9 @@ msgid ""
 "FAIL re-scan after a misjudged FAIL and a PASS confirmation retest (whole-"
 "group retest until every unit passes). A FAIL beyond the limit blocks the "
 "unit as NG with a repair order; a PASS retest beyond the limit is rejected."
-msgstr "单件在本站允许的同站重测次数上限（0 = 禁止）。同时覆盖误判 FAIL 后的原地重扫与 PASS 后的复测确认（整组重测直到全部良品）。超限后再 FAIL 判定 NG 并生成维修工单；超限的 PASS 复测直接拒绝。"
+msgstr ""
+"单件在本站允许的同站重测次数上限（0 = 禁止）。同时覆盖误判 FAIL 后的原地重扫与 PASS 后的复测确认（整组重测直到全部良品）。超限后再 "
+"FAIL 判定 NG 并生成维修工单；超限的 PASS 复测直接拒绝。"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_generate_units_wizard__qty
@@ -5604,7 +5616,9 @@ msgstr "本次生成数量"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_generate_units_wizard__qty
-msgid "Supports partial batch generation (< MO qty) or spare SN generation (> MO qty)."
+msgid ""
+"Supports partial batch generation (< MO qty) or spare SN generation (> MO "
+"qty)."
 msgstr "支持分批生成（小于工单数量）或生成备品 SN（大于工单数量）。"
 
 #. module: mes_core
@@ -5624,7 +5638,8 @@ msgstr "每张流转卡数量"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_generate_units_wizard__lot_size
-msgid "Quantity per generated Lot / Flow Card when Unit Type is Lot / Flow Card."
+msgid ""
+"Quantity per generated Lot / Flow Card when Unit Type is Lot / Flow Card."
 msgstr "单元类型为“批次 / 流转卡”时，每张生成的流转卡承载的数量。"
 
 #. module: mes_core
@@ -5815,7 +5830,8 @@ msgstr "单元 %(sn)s 当前状态为 %(state)s，无法执行质量暂扣。"
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mes_unit.py:0
-msgid "Unit %(sn)s is on Quality Hold and cannot be processed. Reason: %(reason)s"
+msgid ""
+"Unit %(sn)s is on Quality Hold and cannot be processed. Reason: %(reason)s"
 msgstr "单元 %(sn)s 处于质量暂扣状态，无法过站作业。原因：%(reason)s"
 
 #. module: mes_core
@@ -5944,8 +5960,8 @@ msgid ""
 "prefix left empty, the start and end numbers are the complete SNs (e.g. "
 "126120000001-126120000012)."
 msgstr ""
-"自动模式续接已生成单元的顺序编号；号码范围模式生成指定的起止号码区间，数量与工单数量无关："
-"填前缀时 SN = 前缀 + 补零号码；前缀留空时，起始/结束号码就是完整 SN 本身（如 126120000001-126120000012）。"
+"自动模式续接已生成单元的顺序编号；号码范围模式生成指定的起止号码区间，数量与工单数量无关：填前缀时 SN = 前缀 + "
+"补零号码；前缀留空时，起始/结束号码就是完整 SN 本身（如 126120000001-126120000012）。"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_generate_units_wizard__sn_start
@@ -5967,8 +5983,8 @@ msgstr "结束号码"
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_generate_units_wizard__sn_end
 msgid ""
-"Last number of the SN range (inclusive). The generated unit count equals "
-"end - start + 1 and is not limited by the order quantity."
+"Last number of the SN range (inclusive). The generated unit count equals end"
+" - start + 1 and is not limited by the order quantity."
 msgstr "SN 号码范围的结束号码（含）。生成数量 = 结束 - 起始 + 1，不受工单数量限制。"
 
 #. module: mes_core
@@ -5978,7 +5994,8 @@ msgstr "SN 号码位数"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_generate_units_wizard__sn_padding
-msgid "Number of digits used to zero-pad each SN number, e.g. 5 renders 00001."
+msgid ""
+"Number of digits used to zero-pad each SN number, e.g. 5 renders 00001."
 msgstr "SN 号码的补零位数，例如 5 位渲染为 00001。"
 
 #. module: mes_core
@@ -6072,13 +6089,15 @@ msgstr "所报制造订单的工艺路线：工序下拉只提供该路线的工
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mes_work_report.py:0
-msgid "Manufacturing Order %s has no MES Route; assign one before reporting work."
+msgid ""
+"Manufacturing Order %s has no MES Route; assign one before reporting work."
 msgstr "制造订单 %s 未配置 MES 工艺路线，请先配置再报工。"
 
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mes_work_report.py:0
-msgid "Process node %(node)s does not belong to route %(route)s of order %(mo)s."
+msgid ""
+"Process node %(node)s does not belong to route %(route)s of order %(mo)s."
 msgstr "工序 %(node)s 不属于订单 %(mo)s 的工艺路线 %(route)s。"
 
 #. module: mes_core
@@ -6318,7 +6337,9 @@ msgstr "暂无工资数据"
 
 #. module: mes_core
 #: model_terms:ir.actions.act_window,help:mes_core.mes_wage_report_action_summary
-msgid "Confirm work reports with operator lines: their piece-rate data shows up here."
+msgid ""
+"Confirm work reports with operator lines: their piece-rate data shows up "
+"here."
 msgstr "确认带作业员行的报工单后，计件工资数据会显示在这里。"
 
 #. module: mes_core
@@ -6401,16 +6422,16 @@ msgstr "暂无工资调整"
 #. module: mes_core
 #: model_terms:ir.actions.act_window,help:mes_core.mes_wage_adjustment_action
 msgid ""
-"Redistribute wrongly allocated piece wages between people; the line "
-"amounts must add up to zero and only the current month can be adjusted."
+"Redistribute wrongly allocated piece wages between people; the line amounts "
+"must add up to zero and only the current month can be adjusted."
 msgstr "在人员之间重新分配分错的计件工资：各行金额合计必须为零，且只能调整当月工资。"
 
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mes_wage_adjustment.py:0
 msgid ""
-"Wage adjustments only apply to the current month: the adjustment date %s "
-"is outside %s / %s."
+"Wage adjustments only apply to the current month: the adjustment date %s is "
+"outside %s / %s."
 msgstr "工资调整仅限当月：调整日期 %s 不在 %s 年 %s 月。"
 
 #. module: mes_core
@@ -6423,8 +6444,8 @@ msgstr "调整单 %s 没有明细行：请至少添加一条人员金额。"
 #. odoo-python
 #: code:addons/mes_core/models/mes_wage_adjustment.py:0
 msgid ""
-"The line amounts of adjustment %s must add up to zero (current total: "
-"%s): what is taken from one person must be given to the others."
+"The line amounts of adjustment %s must add up to zero (current total: %s): "
+"what is taken from one person must be given to the others."
 msgstr "调整单 %s 的各行金额合计必须为零（当前合计：%s）：从一人扣回的必须分给其他人。"
 
 #. module: mes_core
@@ -6475,8 +6496,8 @@ msgstr "锁定该成员权重：编辑权重即锁定，清空权重即解锁（
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_work_report_line__weight_fixed
 msgid ""
-"Lock this operator weight: editing a weight locks it, clearing it unlocks it "
-"so the operator shares the remaining percentage again."
+"Lock this operator weight: editing a weight locks it, clearing it unlocks it"
+" so the operator shares the remaining percentage again."
 msgstr "锁定该作业员权重：编辑权重即锁定，清空权重即解锁（重新参与平分剩余百分比）。"
 
 #. module: mes_core
@@ -6536,7 +6557,9 @@ msgstr "原权重"
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mes_team.py:0
-msgid "The weight of %(employee)s in team %(team)s must be a percentage between 0 and 100."
+msgid ""
+"The weight of %(employee)s in team %(team)s must be a percentage between 0 "
+"and 100."
 msgstr "班组 %(team)s 中成员 %(employee)s 的权重必须是 0 到 100 之间的百分比。"
 
 #. module: mes_core
@@ -6547,8 +6570,8 @@ msgid ""
 "(current total: %(total)s). Lock the members whose share is decided and let "
 "the others split the remainder, or use the Equal Split button."
 msgstr ""
-"班组 %(team)s 在岗成员的权重合计必须为 100%%（当前合计：%(total)s）。"
-"请锁定份额已确定的成员、其余成员自动平分剩余权重，或点击“全部平分”按钮。"
+"班组 %(team)s 在岗成员的权重合计必须为 "
+"100%%（当前合计：%(total)s）。请锁定份额已确定的成员、其余成员自动平分剩余权重，或点击“全部平分”按钮。"
 
 #. module: mes_core
 #. odoo-python
@@ -6564,8 +6587,7 @@ msgid ""
 "Lock the operators whose share is decided and let the others split the "
 "remainder, or use the Equal Split button."
 msgstr ""
-"报工单 %s 的作业员权重合计必须为 100%%（当前合计：%s）。"
-"请锁定份额已确定的作业员、其余人自动平分剩余权重，或点击“全部平分”按钮。"
+"报工单 %s 的作业员权重合计必须为 100%%（当前合计：%s）。请锁定份额已确定的作业员、其余人自动平分剩余权重，或点击“全部平分”按钮。"
 
 #. module: mes_core
 #. odoo-python
@@ -6652,27 +6674,38 @@ msgstr "当前单价"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_node_rate__price
-msgid "Amount paid to the crew for one OK unit of this node. A rate is a version valid for a period: a change opens a new version instead of rewriting history, and work report lines store a price snapshot."
+msgid ""
+"Amount paid to the crew for one OK unit of this node. A rate is a version "
+"valid for a period: a change opens a new version instead of rewriting "
+"history, and work report lines store a price snapshot."
 msgstr "班组每完成一个合格品在该节点获得的金额。单价按有效期分版本：调价会新增版本而不是改写历史，报工明细行保存单价快照。"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_node_rate__date_start
-msgid "First business day this version prices. A work report resolves the version whose period contains its business date."
+msgid ""
+"First business day this version prices. A work report resolves the version "
+"whose period contains its business date."
 msgstr "该版本开始计价的第一个业务日。报工按其业务日期匹配所属期间的版本。"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_node_rate__date_end
-msgid "Last business day this version prices (inclusive). Leave it empty for a version that stays valid until a newer one starts."
+msgid ""
+"Last business day this version prices (inclusive). Leave it empty for a "
+"version that stays valid until a newer one starts."
 msgstr "该版本计价的最后一个业务日（含当天）。留空表示一直有效，直到有更新的版本开始。"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_node_rate__validity_state
-msgid "Where the version stands against today, independent of the business date a work report resolves."
+msgid ""
+"Where the version stands against today, independent of the business date a "
+"work report resolves."
 msgstr "该版本相对今天的状态，与报工解析时使用的业务日期无关。"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_node_rate__report_line_count
-msgid "Work report lines priced by this version. A used version keeps its price: open a new version to change it."
+msgid ""
+"Work report lines priced by this version. A used version keeps its price: "
+"open a new version to change it."
 msgstr "由该版本计价的报工明细行数量。已使用的版本保留原单价：如需调整请新增版本。"
 
 #. module: mes_core
@@ -6682,12 +6715,16 @@ msgstr "为该行计价的单价版本：已使用的版本保留其单价。"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_route_node__node_rate_ids
-msgid "History of the piece unit price of this node, one version per effective period."
+msgid ""
+"History of the piece unit price of this node, one version per effective "
+"period."
 msgstr "该节点计件单价的历史，每个有效期一个版本。"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_node_rate_change_wizard__price
-msgid "Price per OK unit from the effective date on. The current version is closed the day before, so the periods already paid keep their price."
+msgid ""
+"Price per OK unit from the effective date on. The current version is closed "
+"the day before, so the periods already paid keep their price."
 msgstr "从生效日期起的合格品单价。当前版本会提前一天截止，已支付期间保持原单价。"
 
 #. module: mes_core
@@ -6697,7 +6734,8 @@ msgstr "新单价开始适用的第一个业务日。"
 
 #. module: mes_core
 #: code:addons/mes_core/models/mes_node_rate.py:100
-msgid "A piece rate version already starts on this date for this process node."
+msgid ""
+"A piece rate version already starts on this date for this process node."
 msgstr "该工序节点在此日期已存在计件单价版本。"
 
 #. module: mes_core
@@ -6713,8 +6751,12 @@ msgstr "计件单价的失效日期不能早于生效日期。"
 #. module: mes_core
 #: code:addons/mes_core/models/mes_node_rate.py:125
 #, python-format
-msgid "The period %(start)s - %(end)s overlaps version %(other)s (%(other_start)s - %(other_end)s) of the same process node."
-msgstr "期间 %(start)s - %(end)s 与同一工序节点的版本 %(other)s（%(other_start)s - %(other_end)s）重叠。"
+msgid ""
+"The period %(start)s - %(end)s overlaps version %(other)s (%(other_start)s -"
+" %(other_end)s) of the same process node."
+msgstr ""
+"期间 %(start)s - %(end)s 与同一工序节点的版本 %(other)s（%(other_start)s - "
+"%(other_end)s）重叠。"
 
 #. module: mes_core
 #: code:addons/mes_core/models/mes_node_rate.py:129
@@ -6724,7 +6766,9 @@ msgstr "未结束"
 #. module: mes_core
 #: code:addons/mes_core/models/mes_node_rate.py:205
 #, python-format
-msgid "Piece rate %(rate)s already priced work reports: its price is frozen. Use \"Change Price\" to open a new version from a later date."
+msgid ""
+"Piece rate %(rate)s already priced work reports: its price is frozen. Use "
+"\"Change Price\" to open a new version from a later date."
 msgstr "计件单价 %(rate)s 已用于报工计价，单价已冻结。请使用“调价”从更晚的日期新增版本。"
 
 #. module: mes_core
@@ -6736,7 +6780,8 @@ msgstr "请选择新单价的生效日期。"
 #. module: mes_core
 #: code:addons/mes_core/models/mes_node_rate.py:341
 #, python-format
-msgid "The new price must start after %(start)s, the start of the current version."
+msgid ""
+"The new price must start after %(start)s, the start of the current version."
 msgstr "新单价必须晚于当前版本的生效日期 %(start)s。"
 
 #. module: mes_core
@@ -6755,10 +6800,12 @@ msgid "Current"
 msgstr "当前"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_route__date_start
 #. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_route__date_start
 #: model:ir.model.fields,help:mes_core.field_mes_route__date_start
-msgid "First day this route version is in force. An ERP keeps the same window on the route it holds (Kingdee: FEFFECTDATE)."
+msgid ""
+"First day this route version is in force. An ERP keeps the same window on "
+"the route it holds (Kingdee: FEFFECTDATE)."
 msgstr "该工艺路线版本生效的第一天。ERP 在它持有的路线上保留同一个有效期区间（金蝶：FEFFECTDATE）。"
 
 #. module: mes_core
@@ -6769,7 +6816,9 @@ msgstr "失效日期"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_route__date_end
-msgid "Last day this route version is in force. Empty keeps it open ended, which an ERP writes as its own open date (Kingdee: 9999-12-31)."
+msgid ""
+"Last day this route version is in force. Empty keeps it open ended, which an"
+" ERP writes as its own open date (Kingdee: 9999-12-31)."
 msgstr "该工艺路线版本生效的最后一天。留空表示长期有效，ERP 会写成它自己的长期日期（金蝶：9999-12-31）。"
 
 #. module: mes_core
@@ -6798,12 +6847,8 @@ msgstr "预绑定 SN"
 #: model:ir.model.fields,help:mes_core.field_mrp_production__mes_sn_mode
 msgid ""
 "How this order accepts serial numbers at its first station.\n"
-"\"Pre-Assigned SNs\" (set automatically when MES units are generated or SNs "
-"reserved for the order, e.g. laser printing) strictly rejects any scan whose "
-"SN is not already one of the order's units.\n"
-"\"Dynamic Claim / Auto Bind\" lets an unknown SN register itself on the order "
-"and lets a done unit from a previous (SMT) order be claimed under the same "
-"SN (one code through both orders)."
+"\"Pre-Assigned SNs\" (set automatically when MES units are generated or SNs reserved for the order, e.g. laser printing) strictly rejects any scan whose SN is not already one of the order's units.\n"
+"\"Dynamic Claim / Auto Bind\" lets an unknown SN register itself on the order and lets a done unit from a previous (SMT) order be claimed under the same SN (one code through both orders)."
 msgstr ""
 "该工单在起始工位接受序列号的方式。\n"
 "“预绑定 SN”（生成 MES 单元或为工单预留 SN（如镭雕领号）时自动切换）严格拒绝扫描不属于本工单的 SN。\n"
@@ -6818,13 +6863,12 @@ msgstr "来源制造订单"
 #: model:ir.model.fields,help:mes_core.field_mrp_production__mes_source_mo_ids
 msgid ""
 "Optional restriction of the upstream (SMT) orders whose done units may be "
-"claimed by this order at its first station. Several DIP orders may share "
-"the same SMT source (1 SMT -> N DIP); the final ownership is decided by "
-"which order claims the board first. Leave empty to accept any done source "
-"order."
+"claimed by this order at its first station. Several DIP orders may share the"
+" same SMT source (1 SMT -> N DIP); the final ownership is decided by which "
+"order claims the board first. Leave empty to accept any done source order."
 msgstr ""
-"可选：限定本工单起始工位可认领哪些上游（SMT）工单的完工单元。多张 DIP 工单可绑定同一张 SMT 工单"
-"（1 SMT → N DIP），最终归属由哪张工单先认领决定。留空表示接受任意已完工的来源工单。"
+"可选：限定本工单起始工位可认领哪些上游（SMT）工单的完工单元。多张 DIP 工单可绑定同一张 SMT 工单（1 SMT → N "
+"DIP），最终归属由哪张工单先认领决定。留空表示接受任意已完工的来源工单。"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mrp_production__mes_check_issued_lot
@@ -6839,8 +6883,7 @@ msgid ""
 "the number of units already claimed from that lot stays within the issued "
 "quantity (prevents cross-lot mixing and single-lot over-claiming)."
 msgstr ""
-"认领来源工单的完工单元时，校验其 ERP 批次在本工单的已领用批次内（支持多批次领料），"
-"且该批次已认领数量不超过领用数量（防跨批混料与单批超领）。"
+"认领来源工单的完工单元时，校验其 ERP 批次在本工单的已领用批次内（支持多批次领料），且该批次已认领数量不超过领用数量（防跨批混料与单批超领）。"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit__source_unit_id
@@ -6920,8 +6963,8 @@ msgstr "序列号 %(sn)s 尚未完成制造订单 %(mo)s（状态：%(state)s）
 #. odoo-python
 #: code:addons/mes_core/models/mes_unit.py:0
 msgid ""
-"Serial number %(sn)s is frozen and cannot be claimed by %(target)s. Unfreeze "
-"it first. (Freeze reason: %(reason)s)"
+"Serial number %(sn)s is frozen and cannot be claimed by %(target)s. Unfreeze"
+" it first. (Freeze reason: %(reason)s)"
 msgstr "序列号 %(sn)s 已冻结，不能被 %(target)s 认领。请先解除冻结。（冻结原因：%(reason)s）"
 
 #. module: mes_core
@@ -6936,8 +6979,8 @@ msgstr "序列号 %(sn)s 已被制造订单 %(mo)s 认领，不能再被 %(targe
 #. odoo-python
 #: code:addons/mes_core/models/mes_unit.py:0
 msgid ""
-"Serial number %(sn)s comes from manufacturing order %(source)s, which is "
-"not among the source orders allowed for %(target)s."
+"Serial number %(sn)s comes from manufacturing order %(source)s, which is not"
+" among the source orders allowed for %(target)s."
 msgstr "序列号 %(sn)s 来自制造订单 %(source)s，不在 %(target)s 允许的来源工单范围内。"
 
 #. module: mes_core
@@ -6955,9 +6998,7 @@ msgid ""
 "Serial number %(sn)s has no ERP lot yet (its manufacturing order is not "
 "synced to ERP); lot-checked claiming is impossible. Disable \"Check Issued "
 "Lot on Claim\" or sync the source order first."
-msgstr ""
-"序列号 %(sn)s 还没有 ERP 批次（其制造订单未同步 ERP），无法进行批次校验认领。"
-"请关闭“认领校验领用批次”或先同步来源工单。"
+msgstr "序列号 %(sn)s 还没有 ERP 批次（其制造订单未同步 ERP），无法进行批次校验认领。请关闭“认领校验领用批次”或先同步来源工单。"
 
 #. module: mes_core
 #. odoo-python
@@ -6975,8 +7016,8 @@ msgid ""
 "issued, %(claimed)s already claimed. Serial number %(sn)s cannot be claimed "
 "from this lot."
 msgstr ""
-"制造订单 %(target)s 的 ERP 批次 %(lot)s 已认领满：领用 %(issued)s、已认领 %(claimed)s。"
-"序列号 %(sn)s 无法再从该批次认领。"
+"制造订单 %(target)s 的 ERP 批次 %(lot)s 已认领满：领用 %(issued)s、已认领 %(claimed)s。序列号 "
+"%(sn)s 无法再从该批次认领。"
 
 #. module: mes_core
 #. odoo-python
@@ -7002,8 +7043,7 @@ msgid ""
 "node %(node)s is not one of its start nodes (%(starts)s): claim or register "
 "it at a start node first."
 msgstr ""
-"序列号 %(sn)s 未登记在制造订单 %(mo)s 上，且工序 %(node)s 不是起始工序（%(starts)s）："
-"请先在起始工序认领或登记。"
+"序列号 %(sn)s 未登记在制造订单 %(mo)s 上，且工序 %(node)s 不是起始工序（%(starts)s）：请先在起始工序认领或登记。"
 
 #. module: mes_core
 #. odoo-python
@@ -7025,8 +7065,8 @@ msgstr "序列号 %(sn)s 仍在制造订单 %(mo)s 上流转中，不能登记�
 #. odoo-python
 #: code:addons/mes_core/models/mes_unit.py:0
 msgid ""
-"Manufacturing order %(mo)s reached its planned quantity (%(count)s/%(planned)"
-"s): cannot register new serial number %(sn)s."
+"Manufacturing order %(mo)s reached its planned quantity "
+"(%(count)s/%(planned)s): cannot register new serial number %(sn)s."
 msgstr "制造订单 %(mo)s 已达计划数量（%(count)s/%(planned)s）：不能再登记新序列号 %(sn)s。"
 
 #. module: mes_core
@@ -7044,16 +7084,18 @@ msgstr "序列号 %s 不是认领生成的单元。"
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mes_unit.py:0
-msgid "Serial number %s is already synced to ERP; its claim can no longer be revoked."
+msgid ""
+"Serial number %s is already synced to ERP; its claim can no longer be "
+"revoked."
 msgstr "序列号 %s 已同步 ERP，认领关系无法撤销。"
 
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mes_unit.py:0
 msgid ""
-"Serial number %(sn)s already passed beyond the first station(s) of its "
-"route (%(nodes)s); revoking the claim is only allowed while it passed the "
-"first station at most."
+"Serial number %(sn)s already passed beyond the first station(s) of its route"
+" (%(nodes)s); revoking the claim is only allowed while it passed the first "
+"station at most."
 msgstr "序列号 %(sn)s 已通过首站之后的工序（%(nodes)s）：仅过首站时才允许撤销认领。"
 
 #. module: mes_core
@@ -7123,7 +7165,8 @@ msgstr "没有匹配 %s 的未完工制造订单。"
 #. odoo-javascript
 #: code:addons/mes_core/static/src/pda_workbench/pda_scan_app.js:0
 #: code:addons/mes_core/static/src/scan_workbench/scan_workbench.js:0
-msgid "Select manufacturing order and station, then scan a board or panel barcode."
+msgid ""
+"Select manufacturing order and station, then scan a board or panel barcode."
 msgstr "请先选择制造订单与工位，再扫描单板或拼板条码。"
 
 #. module: mes_core
@@ -7134,8 +7177,8 @@ msgid ""
 "history or bindings (%(detail)s). Cancel the order instead of deleting it: "
 "cancelled orders keep those units for traceability."
 msgstr ""
-"制造订单 %(mo)s 仍有 %(count)s 个带执行痕迹或绑定关系的 MES 单品（%(detail)s）。"
-"请改用取消而非删除：取消后的订单会保留这些单品以供追溯。"
+"制造订单 %(mo)s 仍有 %(count)s 个带执行痕迹或绑定关系的 MES "
+"单品（%(detail)s）。请改用取消而非删除：取消后的订单会保留这些单品以供追溯。"
 
 #. module: mes_core
 #. odoo-python
@@ -7174,14 +7217,21 @@ msgstr "同步领料单"
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mrp_production.py:0
-msgid "Sync Pick Components is only possible on a confirmed or in progress manufacturing order."
+msgid ""
+"Sync Pick Components is only possible on a confirmed or in progress "
+"manufacturing order."
 msgstr "只有已确认或进行中的生产单才能同步领料单。"
 
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mrp_production.py:0
-msgid "Component %(product)s on picking %(picking)s is already picked (%(quantity)s %(uom)s committed). Ask the warehouse to clear or return it before synchronizing."
-msgstr "领料单 %(picking)s 中的物料 %(product)s 已拣货（已占用 %(quantity)s %(uom)s），请先联系仓库清零或退料后再同步。"
+msgid ""
+"Component %(product)s on picking %(picking)s is already picked (%(quantity)s"
+" %(uom)s committed). Ask the warehouse to clear or return it before "
+"synchronizing."
+msgstr ""
+"领料单 %(picking)s 中的物料 %(product)s 已拣货（已占用 %(quantity)s "
+"%(uom)s），请先联系仓库清零或退料后再同步。"
 
 #. module: mes_core
 #. odoo-python
@@ -7198,7 +7248,8 @@ msgstr "调减 %(product)s：%(old)s %(uom)s -> %(new)s %(uom)s"
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mrp_production.py:0
-msgid "Sync Pick Components by %(user)s on manufacturing order %(mo)s: %(details)s."
+msgid ""
+"Sync Pick Components by %(user)s on manufacturing order %(mo)s: %(details)s."
 msgstr "生产单 %(mo)s 执行“同步领料单”（操作人 %(user)s）：%(details)s。"
 
 #. module: mes_core
@@ -7210,7 +7261,8 @@ msgstr "同步领料单（操作人 %(user)s）：<br/>%(items)s"
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mrp_production.py:0
-msgid "The order's pickings already match its components, nothing to synchronize."
+msgid ""
+"The order's pickings already match its components, nothing to synchronize."
 msgstr "当前领料单与组件需求一致，无需同步。"
 
 #. module: mes_core
@@ -7233,7 +7285,10 @@ msgstr "已同步 %(picking_count)s 张领料单：%(details)s。"
 
 #. module: mes_core
 #: model_terms:ir.ui.view,arch_db:mes_core.mrp_production_form_view
-msgid "Reconcile the unfinished Pick Components pickings with the current components of this order? Obsolete lines are cancelled, oversized lines are shrunk."
+msgid ""
+"Reconcile the unfinished Pick Components pickings with the current "
+"components of this order? Obsolete lines are cancelled, oversized lines are "
+"shrunk."
 msgstr "以本生产单当前组件为准，对账未完成的领料单？过时行将被取消，超量行将被调减。"
 
 #. module: mes_core
@@ -7245,8 +7300,8 @@ msgstr "存在未完成领料单"
 #: model:ir.model.fields,help:mes_core.field_mrp_production__mes_has_pending_supply_pickings
 msgid ""
 "True when at least one unfinished Pick Components transfer is attached to "
-"this order (two/three-step manufacturing). Drives the visibility of the "
-"Sync Pick Components button."
+"this order (two/three-step manufacturing). Drives the visibility of the Sync"
+" Pick Components button."
 msgstr "当本生产单仍挂有未完成的领料调拨（两/三步制造）时为真，用于控制“同步领料单”按钮的显示。"
 
 #. module: mes_core
@@ -7256,7 +7311,6 @@ msgstr "当本生产单仍挂有未完成的领料调拨（两/三步制造）�
 msgid "Pick Components"
 msgstr "领料"
 
-
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mrp_production.py:0
@@ -7265,7 +7319,6 @@ msgid ""
 " order."
 msgstr "只有已确认或进行中的生产单才能领料。"
 
-
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mrp_production.py:0
@@ -7273,12 +7326,10 @@ msgid ""
 "Component demand is fully covered by lineside stock, no transfer to create."
 msgstr "组件需求已全部由线边库存覆盖，无需创建领料单。"
 
-
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mrp_production__mes_pick_components_deferred
 msgid "Pick Components Deferred"
 msgstr "领料单延迟创建"
-
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mrp_production__mes_pick_components_deferred
@@ -7288,8 +7339,6 @@ msgid ""
 "button, which runs the native component procurement for the currently "
 "uncovered demand."
 msgstr "确认生产单时置位：组件补货（领料）调拨单不再自动创建，改由“领料”按钮按需创建；按钮会对当前未覆盖的需求执行原生组件补货流程。"
-
-
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report_line__wage_type
@@ -7329,8 +7378,8 @@ msgstr "已入库数量"
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_work_report__mo_qty_stocked
 msgid ""
-"Quantity of the reported order already posted to stock (ERP "
-"completion basis: picked qty of the order finished moves)."
+"Quantity of the reported order already posted to stock (ERP completion "
+"basis: picked qty of the order finished moves)."
 msgstr "该订单已过账入库的数量（ERP 完工口径：订单完工移动的已拣货数量）。"
 
 #. module: mes_core
@@ -7341,17 +7390,17 @@ msgstr "剩余可报数量"
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_work_report__remaining_report_qty
 msgid ""
-"Order qty minus the good + scrap qty already confirmed by all "
-"work reports of the order."
+"Order qty minus the good + scrap qty already confirmed by all work reports "
+"of the order."
 msgstr "订单数量减去本订单所有报工单已确认的良品+报废数量。"
 
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mes_work_report.py:0
 msgid ""
-"Good + scrap qty (%(total)s) exceeds the remaining reportable qty "
-"of order %(mo)s: total %(plan)s, already confirmed %(reported)s, "
-"remaining %(remaining)s."
+"Good + scrap qty (%(total)s) exceeds the remaining reportable qty of order "
+"%(mo)s: total %(plan)s, already confirmed %(reported)s, remaining "
+"%(remaining)s."
 msgstr ""
 "良品+报废数量（%(total)s）超过订单 %(mo)s 的剩余可报数量：总数量 %(plan)s，已确认 %(reported)s，剩余 "
 "%(remaining)s。"
@@ -7361,8 +7410,8 @@ msgstr ""
 #: code:addons/mes_core/models/mes_work_report.py:0
 msgid ""
 "Over-report prevented on order %(mo)s: good + scrap of this report "
-"(%(total)s) plus already confirmed %(reported)s exceeds the order "
-"quantity %(plan)s (remaining reportable qty: %(remaining)s)."
+"(%(total)s) plus already confirmed %(reported)s exceeds the order quantity "
+"%(plan)s (remaining reportable qty: %(remaining)s)."
 msgstr ""
 "已阻止订单 %(mo)s 超报：本单良品+报废（%(total)s）加上已确认数量 %(reported)s 超过订单数量 "
 "%(plan)s（剩余可报数量：%(remaining)s）。"
@@ -7372,7 +7421,9 @@ msgid "Apply"
 msgstr "应用"
 
 #. module: mes_core
-msgid "ERP lot this unit was received under when its order was manually posted to ERP (the SMT batch a DIP order consumes when claiming this unit)."
+msgid ""
+"ERP lot this unit was received under when its order was manually posted to "
+"ERP (the SMT batch a DIP order consumes when claiming this unit)."
 msgstr "该单品的制造订单手动过账到 ERP 时收货所在的 ERP 批次（DIP 工单领用该单品时消耗的 SMT 批次）。"
 
 #. module: mes_core
@@ -7380,23 +7431,43 @@ msgid "Expired"
 msgstr "已过期"
 
 #. module: mes_core
-msgid "How the component demand is being supplied:\n- Pending: draft/cancelled move, or no split context (one-step);\n- Shortage (Replenish): uncovered demand, a replacement picking is needed;\n- Mixed Supply: part lineside stock, part warehouse picking;\n- Warehouse Only / Lineside Only: single-source supply."
-msgstr "组件需求的供应方式：\n- 待处理：草稿/已取消的移动，或无拆分上下文（单步）；\n- 缺料（补料）：未覆盖的需求，需要重新补货拣货；\n- 混合供应：部分线边库存、部分仓库拣货；\n- 仅仓库 / 仅线边：单一来源供应。"
+msgid ""
+"How the component demand is being supplied:\n"
+"- Pending: draft/cancelled move, or no split context (one-step);\n"
+"- Shortage (Replenish): uncovered demand, a replacement picking is needed;\n"
+"- Mixed Supply: part lineside stock, part warehouse picking;\n"
+"- Warehouse Only / Lineside Only: single-source supply."
+msgstr ""
+"组件需求的供应方式：\n"
+"- 待处理：草稿/已取消的移动，或无拆分上下文（单步）；\n"
+"- 缺料（补料）：未覆盖的需求，需要重新补货拣货；\n"
+"- 混合供应：部分线边库存、部分仓库拣货；\n"
+"- 仅仓库 / 仅线边：单一来源供应。"
 
 #. module: mes_core
-msgid "How the crew / operator lines share the reported hours and piece quantities (defaulted from the production team)."
+msgid ""
+"How the crew / operator lines share the reported hours and piece quantities "
+"(defaulted from the production team)."
 msgstr "报工工时与计件数量在班组/操作员行之间的分配方式（默认取自生产班组）。"
 
 #. module: mes_core
-msgid "How this order accepts serial numbers at its first station.\n\"Pre-Assigned SNs\" (set automatically when MES units are generated or SNs reserved for the order, e.g. laser printing) strictly rejects any scan whose SN is not already one of the order's units.\n\"Dynamic Claim / Auto Bind\" lets an unknown SN register itself on the order and lets a done unit from a previous (SMT) order be claimed under the same SN (one code through both orders)."
-msgstr "该工单在首站如何接收序列号。\n\"预分配 SN\"（生成 MES 单品或为工单预留 SN 时自动设置，如激光打印）会严格拒绝任何不属于该工单单品的 SN 扫描。\n\"动态认领 / 自动绑定\"允许未知 SN 自行注册到工单，并允许以同一 SN 认领前一（SMT）工单的完工单品（一码贯通两张工单）。"
+msgid ""
+"How this order accepts serial numbers at its first station.\n"
+"\"Pre-Assigned SNs\" (set automatically when MES units are generated or SNs reserved for the order, e.g. laser printing) strictly rejects any scan whose SN is not already one of the order's units.\n"
+"\"Dynamic Claim / Auto Bind\" lets an unknown SN register itself on the order and lets a done unit from a previous (SMT) order be claimed under the same SN (one code through both orders)."
+msgstr ""
+"该工单在首站如何接收序列号。\n"
+"\"预分配 SN\"（生成 MES 单品或为工单预留 SN 时自动设置，如激光打印）会严格拒绝任何不属于该工单单品的 SN 扫描。\n"
+"\"动态认领 / 自动绑定\"允许未知 SN 自行注册到工单，并允许以同一 SN 认领前一（SMT）工单的完工单品（一码贯通两张工单）。"
 
 #. module: mes_core
 msgid "Operator"
 msgstr "操作员"
 
 #. module: mes_core
-msgid "Piece-rate unit price defaulted from the rate version of the process node in force on the report date."
+msgid ""
+"Piece-rate unit price defaulted from the rate version of the process node in"
+" force on the report date."
 msgstr "默认取报工日期当天生效的工序节点费率版本中的计件单价。"
 
 #. module: mes_core
@@ -7418,7 +7489,9 @@ msgstr "线边库位"
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mrp_lineside_issue_export.py:0
-msgid "No component is issued from the lineside location on this order: nothing to export."
+msgid ""
+"No component is issued from the lineside location on this order: nothing to "
+"export."
 msgstr "该订单没有从线边仓发出的物料，无可导出数据。"
 
 #. module: mes_core
@@ -7489,7 +7562,9 @@ msgstr "不良触发站"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_rework_release_wizard__trigger_node_id
-msgid "Station where the defect was detected; only units with a PASS log at this station are circled."
+msgid ""
+"Station where the defect was detected; only units with a PASS log at this "
+"station are circled."
 msgstr "检出不良的站点；仅圈选在该站有 PASS 过站日志的单品。"
 
 #. module: mes_core
@@ -7499,12 +7574,16 @@ msgstr "返工回线站"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_rework_release_wizard__return_node_id
-msgid "Upstream station the circled units are sent back to, to re-run the affected stations."
+msgid ""
+"Upstream station the circled units are sent back to, to re-run the affected "
+"stations."
 msgstr "圈选单品被送回以重过受影响工序的上游站点。"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_rework_release_wizard__route_id
-msgid "Route of the selected order: the trigger and return node dropdowns only offer the nodes of this route."
+msgid ""
+"Route of the selected order: the trigger and return node dropdowns only "
+"offer the nodes of this route."
 msgstr "所选订单的路线：触发站与回线站下拉仅提供该路线的工序节点。"
 
 #. module: mes_core
@@ -7554,18 +7633,27 @@ msgstr "下发单品"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_repair_order__released_unit_ids
-msgid "SN units circled by a rework release and sent back to the return node; voucher of the batch they belong to."
+msgid ""
+"SN units circled by a rework release and sent back to the return node; "
+"voucher of the batch they belong to."
 msgstr "被返工下发圈选并送回回线站的 SN 单品；所属批次以此凭证为准。"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_work_report__total_weight
-msgid "Sum of the operator weights. The weights are percentages, so confirming a report with operator lines requires a total of 100.000%."
+msgid ""
+"Sum of the operator weights. The weights are percentages, so confirming a "
+"report with operator lines requires a total of 100.000%."
 msgstr "操作员权重合计。权重为百分比，含操作员行的报工单确认前必须合计 100.000%。"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_work_report_line__piece_qty
-msgid "Quantity this operator actually did. The piece amount is computed from this quantity (qty x unit price x rate factor), not from a share of the report quantity: operators working on the same report each carry their own quantity."
-msgstr "该操作员实际完成的数量。计件金额按此数量计算（数量 × 单价 × 系数），而非按报工数量的份额分摊：同一张报工单上的多名操作员各记各自的数量。"
+msgid ""
+"Quantity this operator actually did. The piece amount is computed from this "
+"quantity (qty x unit price x rate factor), not from a share of the report "
+"quantity: operators working on the same report each carry their own "
+"quantity."
+msgstr ""
+"该操作员实际完成的数量。计件金额按此数量计算（数量 × 单价 × 系数），而非按报工数量的份额分摊：同一张报工单上的多名操作员各记各自的数量。"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_work_report_line__piece_amount
@@ -7574,7 +7662,10 @@ msgstr "计件金额 = 操作员数量 × 单价 × 系数。"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_work_report_line__piece_rate_factor
-msgid "Multiplier for piece-rate payroll. Rework reports pay the normal node price of the report date, so they keep the default 1.0; kept with 3 decimals so a rate such as 1.125 stays exact."
+msgid ""
+"Multiplier for piece-rate payroll. Rework reports pay the normal node price "
+"of the report date, so they keep the default 1.0; kept with 3 decimals so a "
+"rate such as 1.125 stays exact."
 msgstr "计件工资系数。返工报工按报工日节点的正常单价计酬，因此保持默认 1.0；保留 3 位小数以精确表达 1.125 这类系数。"
 
 #. module: mes_core
@@ -7612,13 +7703,16 @@ msgstr "仅 MES 管理员可以下发返工批次。"
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/wizard/mes_rework_release_wizard.py:0
-msgid "Manufacturing Order %s has no MES Route; assign one before releasing rework."
+msgid ""
+"Manufacturing Order %s has no MES Route; assign one before releasing rework."
 msgstr "生产订单 %s 未设置 MES 路线，请先分配路线再下发返工。"
 
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/wizard/mes_rework_release_wizard.py:0
-msgid "Return node %(ret)s is not upstream of trigger node %(trigger)s: the re-run would skip the defect station."
+msgid ""
+"Return node %(ret)s is not upstream of trigger node %(trigger)s: the re-run "
+"would skip the defect station."
 msgstr "回线站 %(ret)s 不在触发站 %(trigger)s 的上游：重过会跳过不良站点。"
 
 #. module: mes_core
@@ -7636,20 +7730,31 @@ msgstr "预览为空：没有单品匹配圈选条件。"
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/wizard/mes_rework_release_wizard.py:0
-msgid "The preview is stale: unit(s) %(units)s no longer match the circle criteria (state, panel, claim, ERP sync, packing, nameplate binding or a rework return changed since the preview). Preview again to refresh the circle."
-msgstr "预览已过期：单品 %(units)s 不再匹配圈选条件（预览后其状态、拼板、认领、ERP 同步、装箱、铭牌绑定或返工回线发生了变化）。请重新预览刷新圈选。"
+msgid ""
+"The preview is stale: unit(s) %(units)s no longer match the circle criteria "
+"(state, panel, claim, ERP sync, packing, nameplate binding or a rework "
+"return changed since the preview). Preview again to refresh the circle."
+msgstr ""
+"预览已过期：单品 %(units)s 不再匹配圈选条件（预览后其状态、拼板、认领、ERP "
+"同步、装箱、铭牌绑定或返工回线发生了变化）。请重新预览刷新圈选。"
 
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/wizard/mes_rework_release_wizard.py:0
-msgid "Unit(s) %(sns)s reached the maximum rework limit (%(limit)s) of %(node)s. They cannot return to the line and must be scrapped."
+msgid ""
+"Unit(s) %(sns)s reached the maximum rework limit (%(limit)s) of %(node)s. "
+"They cannot return to the line and must be scrapped."
 msgstr "单品 %(sns)s 已达 %(node)s 的最大返工次数上限（%(limit)s），不能再回线，必须报废。"
 
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/wizard/mes_rework_release_wizard.py:0
-msgid "Rework release: %(count)s on-line unit(s) of %(mo)s with a PASS log at %(trigger)s (window %(window)s) sent back to re-run from %(return_node)s."
-msgstr "返工下发：订单 %(mo)s 中在 %(trigger)s 站有 PASS 过站日志（时间窗 %(window)s）的 %(count)s 台在线单品，已送回 %(return_node)s 重新过站。"
+msgid ""
+"Rework release: %(count)s on-line unit(s) of %(mo)s with a PASS log at "
+"%(trigger)s (window %(window)s) sent back to re-run from %(return_node)s."
+msgstr ""
+"返工下发：订单 %(mo)s 中在 %(trigger)s 站有 PASS 过站日志（时间窗 %(window)s）的 %(count)s "
+"台在线单品，已送回 %(return_node)s 重新过站。"
 
 #. module: mes_core
 #. odoo-python
@@ -7660,7 +7765,8 @@ msgstr "返工已下发"
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/wizard/mes_rework_release_wizard.py:0
-msgid "%(count)s unit(s) sent back to re-run from %(node)s. Voucher: %(repair)s."
+msgid ""
+"%(count)s unit(s) sent back to re-run from %(node)s. Voucher: %(repair)s."
 msgstr "已将 %(count)s 台单品送回 %(node)s 重新过站。凭证：%(repair)s。"
 
 #. module: mes_core
@@ -7675,7 +7781,10 @@ msgstr "确认下发"
 
 #. module: mes_core
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_rework_release_wizard_view_form
-msgid "Circle the units of an order that passed the defect trigger station and send the whole batch back to an upstream return node to re-run the affected stations. A batch repair order is created as the voucher."
+msgid ""
+"Circle the units of an order that passed the defect trigger station and send"
+" the whole batch back to an upstream return node to re-run the affected "
+"stations. A batch repair order is created as the voucher."
 msgstr "圈选订单中已过不良触发站的单品，整批送回上游回线站重新过站受影响工序，并生成一张批量维修单作为凭证。"
 
 #. module: mes_core
@@ -7709,3 +7818,11 @@ msgstr "确认人"
 #: model:ir.model.fields,help:mes_core.field_mrp_production__mes_confirmed_by_id
 msgid "User who confirmed the manufacturing order."
 msgstr "确认该制造订单的用户。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mrp_production.py:0:0
+msgid ""
+"Please fill in the Planned Start before confirming or planning manufacturing"
+" order(s): %s."
+msgstr "请先填写计划开始时间，再确认或排产生产订单：%s。"

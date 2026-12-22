@@ -709,7 +709,6 @@ class SnMrpPlan(models.Model):
             'origin': self.name,
             'orderpoint_id': self.orderpoint_id.id or False,
             'reference_ids': [Command.set(self._sale_references().ids)],
-            'date_start': self.plan_start_date and fields.Datetime.to_datetime(self.plan_start_date),
             'date_deadline': self.plan_finish_date and fields.Datetime.to_datetime(self.plan_finish_date),
         })
         self.sudo().production_ids = [Command.link(production.id)]

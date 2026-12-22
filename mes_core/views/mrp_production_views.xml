@@ -34,6 +34,10 @@
             <xpath expr="//label[@name='scheduled_date']" position="attributes">
                 <attribute name="string">Planned Start</attribute>
             </xpath>
+            <xpath expr="//field[@name='date_start']" position="attributes">
+                <attribute name="required">state not in ('done', 'to_close', 'cancel')</attribute>
+                <attribute name="decoration-warning">state not in ('done', 'cancel') and date_start and date_start &lt; now</attribute>
+            </xpath>
             <!-- Manually maintained planned finish next to the planned start. -->
             <xpath expr="//div[@name='date_start']" position="after">
                 <field name="mes_planned_date_finished" readonly="state in ('done', 'cancel')"/>
