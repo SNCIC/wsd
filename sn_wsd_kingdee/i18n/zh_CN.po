@@ -10928,3 +10928,20 @@ msgid ""
 msgstr ""
 "金蝶将 %(document)s 的请购单转换成了 %(count)s 张采购订单，但没有任何一张包含"
 "本订单对应的请购分录。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/mrp_bom.py:0
+#, python-format
+msgid "These by-products of %(bom)s have no material code: %(items)s"
+msgstr "%(bom)s 的以下副产品没有物料编码：%(items)s"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom_byproduct__kingdee_coby_data
+msgid "Kingdee By-product Data"
+msgstr "金蝶副产品数据"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_mrp_bom_byproduct__kingdee_coby_data
+msgid "Kingdee-only values of the by-product (co-product type, output process, dates, remark) kept so a push sends them back unchanged."
+msgstr "副产品的金蝶专有值（联副产品类型、产出工序、日期、备注），保留以便推送时原样回传。"

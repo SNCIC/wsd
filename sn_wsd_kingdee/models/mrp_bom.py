@@ -57,12 +57,16 @@ bill and its lines when ``sn_wsd_bom`` provides them: an imported bill keeps
 the remarks the account holds, and a remark typed here is sent back with the
 bill.
 
-**Co-products and by-products are read from the bill.** The account keeps them
-in the ``FEntryBOMCOBY`` sub-entry (material, quantity, unit and cost weight).
-Importing a bill mirrors them onto the ``mrp.bom.byproduct`` lines of the bill,
-so the by-products of the account are visible with the BoM here.
+**Co-products and by-products are read from and sent to the bill.** The account
+keeps them in the ``FEntryBOMCOBY`` sub-entry (material, quantity, unit and cost
+weight, plus output process, dates and remark). Importing a bill mirrors them
+onto the ``mrp.bom.byproduct`` lines of the bill, and pushing a bill sends them
+back. The Kingdee-only fields of a by-product are kept on its
+``kingdee_coby_data`` so a pushed bill keeps the process, dates and remark the
+account holds; a by-product created here leaves them to the account defaults.
 """
 
+import json
 import logging
 import re
 
@@ -433,7 +437,8 @@ class MrpBom(models.Model):
         A bill is one object, so ``form_id`` is not needed.
         """
         return ("code", "product_tmpl_id", "product_qty", "product_uom_id",
-                "bom_line_ids", "version", "type", "kingdee_bom_use", "remark")
+                "bom_line_ids", "byproduct_ids", "version", "type",
+                "kingdee_bom_use", "remark")
 
     # ------------------------------------------------------------------
     # Archived bills: disabling the version in the account
@@ -489,6 +494,15 @@ class MrpBom(models.Model):
             raise UserError(_(
                 "These components of %(bom)s have no material code: %(items)s",
             ) % {"bom": self.display_name, "items": ", ".join(missing[:5])})
+        missing_byproducts = [
+            byproduct.product_id.default_code or byproduct.product_id.display_name
+            for byproduct in self.byproduct_ids
+            if not (byproduct.product_id.default_code or "").strip()]
+        if missing_byproducts:
+            raise UserError(_(
+                "These by-products of %(bom)s have no material code: %(items)s",
+            ) % {"bom": self.display_name,
+                 "items": ", ".join(missing_byproducts[:5])})
 
     def _kingdee_component_unit(self, line, client):
         """Kingdee unit of a component: the unit of its Odoo unit of measure."""
@@ -539,12 +553,56 @@ class MrpBom(models.Model):
                 remark)
 
     @api.model
+    def _kingdee_byproduct_extras_key(self, data):
+        """Canonical text of the Kingdee-only values of a by-product row."""
+        return json.dumps(data or {}, sort_keys=True, ensure_ascii=False)
+
+    @api.model
+    def _kingdee_byproduct_extras(self, row):
+        """Kingdee-only values of one ``FEntryBOMCOBY`` row, kept for the push."""
+        extras = {}
+        coby_type = str(row.get("FCOBYTYPE") or "").strip()
+        if coby_type:
+            extras["FCOBYTYPE"] = coby_type
+        raw = row.get("FISBACKFLUSH")
+        if raw not in (None, ""):
+            extras["FISBACKFLUSH"] = str(raw).strip().lower() in ("true", "1", "yes")
+        for key in ("FOutPutOptQueue", "FPPROCESSID"):
+            raw = row.get(key)
+            if raw in (None, ""):
+                continue
+            try:
+                extras[key] = int(float(raw))
+            except (TypeError, ValueError):
+                continue
+        for out_key, row_key in (
+                ("FTASKIDCOBY", "FTASKIDCOBY.FNumber"),
+                ("FBOMIDCoby", "FBOMIDCoby.FNumber"),
+                ("FBaseUnitIdCoby", "FBaseUnitIdCoby.FNumber")):
+            text = str(row.get(row_key) or "").strip()
+            if text:
+                extras[out_key] = text
+        for key in ("FEFFECTDATECOBY", "FEXPIREDATECOBY", "FNOTECOBY"):
+            text = str(row.get(key) or "").strip()
+            if text:
+                extras[key] = text
+        raw = row.get("FBaseQtyCoby")
+        if raw not in (None, ""):
+            try:
+                extras["FBaseQtyCoby"] = float(raw)
+            except (TypeError, ValueError):
+                pass
+        return extras
+
+    @api.model
     def _kingdee_byproduct_key(self, byproduct):
         """What the account says about one co-product / by-product row."""
         return ((byproduct.product_id.default_code or "").strip(),
-                round(byproduct.product_qty or 0.0, 6),
+                round(byproduct.product_qty or 0.0, 8),
                 byproduct.product_uom_id.id,
-                round(byproduct.cost_share or 0.0, 4))
+                round(byproduct.cost_share or 0.0, 4),
+                self._kingdee_byproduct_extras_key(
+                    byproduct.kingdee_coby_data))
 
     def _kingdee_line_fraction_values(self, numerator, denominator):
         """Line values carrying the usage pair, when ``sn_wsd_bom`` is installed."""
@@ -578,6 +636,8 @@ class MrpBom(models.Model):
                           or BOM_DEFAULTS["bom_bill_type"]},
             "FTreeEntity": [self._kingdee_component(line, client)
                             for line in self.bom_line_ids],
+            "FEntryBOMCOBY": [self._kingdee_byproduct_line(byproduct, client)
+                              for byproduct in self.byproduct_ids],
         }
         master_id = (self.kingdee_master_id or "").strip()
         if master_id.isdigit():
@@ -617,6 +677,42 @@ class MrpBom(models.Model):
         if "remark" in line._fields:
             component["FMEMO"] = line.remark or ""
         return component
+
+    def _kingdee_byproduct_unit(self, byproduct, client):
+        """Kingdee unit of a by-product: the unit of its Odoo unit of measure."""
+        unit = (byproduct.product_uom_id.kingdee_number or "").strip()
+        return unit or client.get_setting("unit_number")
+
+    def _kingdee_byproduct_line(self, byproduct, client):
+        """One row of the co-product / by-product list (``FEntryBOMCOBY``).
+
+        The values the bill here holds are sent as they are; the Kingdee-only
+        columns (output process, dates, remark, co-product type) are sent back
+        from the data read with the bill so a push keeps what the account holds.
+        """
+        data = (byproduct.kingdee_coby_data
+                if isinstance(byproduct.kingdee_coby_data, dict) else {})
+        entry = {
+            "FCOBYTYPE": str(data.get("FCOBYTYPE") or "2"),
+            "FMATERIALIDCOBY": {
+                "FNumber": (byproduct.product_id.default_code or "").strip()},
+            "FQTYCOBY": byproduct.product_qty or 0.0,
+            "FUNITIDCOBY": {
+                "FNumber": self._kingdee_byproduct_unit(byproduct, client)},
+            "FCOSTRATECOBY": byproduct.cost_share or 0.0,
+        }
+        for key in ("FISBACKFLUSH", "FOutPutOptQueue", "FPPROCESSID",
+                    "FEFFECTDATECOBY", "FEXPIREDATECOBY", "FNOTECOBY",
+                    "FBaseQtyCoby"):
+            value = data.get(key)
+            if value not in (None, ""):
+                entry[key] = value
+        for key in ("FTASKIDCOBY", "FBOMIDCoby", "FBaseUnitIdCoby"):
+            value = data.get(key)
+            text = str(value).strip() if value not in (None, "") else ""
+            if text:
+                entry[key] = {"FNumber": text}
+        return entry
 
     # ------------------------------------------------------------------
     # Adoption of a bill the account already holds
@@ -723,8 +819,11 @@ class MrpBom(models.Model):
         cobys = {}
         for row in client.iter_bill_query(
                 BOM_FORM_ID,
-                "FNumber,FMATERIALIDCOBY.FNumber,FQTYCOBY,FCOSTRATECOBY,"
-                "FUNITIDCOBY.FNumber",
+                "FNumber,FCOBYTYPE,FMATERIALIDCOBY.FNumber,FQTYCOBY,"
+                "FCOSTRATECOBY,FUNITIDCOBY.FNumber,FISBACKFLUSH,"
+                "FOutPutOptQueue,FPPROCESSID,FTASKIDCOBY.FNumber,"
+                "FEFFECTDATECOBY,FEXPIREDATECOBY,FNOTECOBY,"
+                "FBOMIDCoby.FNumber,FBaseQtyCoby,FBaseUnitIdCoby.FNumber",
                 filter_string=byproduct_filter):
             number = str(row.get("FNumber") or "").strip()
             material_code = str(row.get("FMATERIALIDCOBY.FNumber") or "").strip()
@@ -736,6 +835,7 @@ class MrpBom(models.Model):
                 "quantity": float(row.get("FQTYCOBY") or 0.0),
                 "cost_share": float(row.get("FCOSTRATECOBY") or 0.0),
                 "unit": str(row.get("FUNITIDCOBY.FNumber") or "").strip(),
+                "extras": self._kingdee_byproduct_extras(row),
                 "sequence": (len(cobys_of_bom) + 1) * 10,
             })
 
@@ -838,15 +938,18 @@ class MrpBom(models.Model):
             quantity = float(coby.get("quantity") or 0.0)
             cost_share = float(coby.get("cost_share") or 0.0)
             byproduct_target.append(((coby["code"] or "").strip(),
-                                     round(quantity, 6),
+                                     round(quantity, 8),
                                      coby_unit.id,
-                                     round(cost_share, 4)))
+                                     round(cost_share, 4),
+                                     self._kingdee_byproduct_extras_key(
+                                         coby.get("extras"))))
             byproduct_lines.append(Command.create({
                 "product_id": material.id,
                 "product_qty": quantity,
                 "product_uom_id": coby_unit.id,
                 "cost_share": cost_share,
                 "sequence": coby.get("sequence", 10),
+                "kingdee_coby_data": coby.get("extras") or {},
             }))
         if not lines:
             raise UserError(_("the bill has no component in the account"))
@@ -976,8 +1079,43 @@ class MrpBom(models.Model):
         return boms.action_kingdee_save()
 
     def _kingdee_request_push(self):
-        """Send the bill again after one of its components changed."""
-        return self._kingdee_auto_push_after_write({"bom_line_ids": True})
+        """Send the bill again after one of its components or by-products changed."""
+        return self._kingdee_auto_push_after_write(
+            {"bom_line_ids": True, "byproduct_ids": True})
+
+
+class MrpBomByproduct(models.Model):
+    """A co-product / by-product of a bill: a change sends the whole bill.
+
+    The account receives the bill, by-products included, in a single Save, so a
+    by-product written on its own is what makes the parent bill the record to send.
+    """
+
+    _name = "mrp.bom.byproduct"
+    _inherit = ["mrp.bom.byproduct"]
+
+    kingdee_coby_data = fields.Json(
+        string="Kingdee By-product Data",
+        help="Kingdee-only values of the by-product (co-product type, output "
+             "process, dates, remark) kept so a push sends them back unchanged.",
+    )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        byproducts = super().create(vals_list)
+        byproducts.bom_id._kingdee_request_push()
+        return byproducts
+
+    def write(self, vals):
+        result = super().write(vals)
+        self.bom_id._kingdee_request_push()
+        return result
+
+    def unlink(self):
+        boms = self.bom_id
+        result = super().unlink()
+        boms.exists()._kingdee_request_push()
+        return result
 
 
 class MrpBomLine(models.Model):
