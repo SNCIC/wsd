@@ -60,7 +60,11 @@ msgstr "已排除 %s 行禁用行"
 
 #. module: sn_wsd_bom
 #. odoo-python
-#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__x_advance_issue model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__x_advance_issue model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_search model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_line_batch_update_form code:addons/sn_wsd_bom/models/bom_export.py:0
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__x_advance_issue
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__x_advance_issue
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_line_batch_update_form
+#: code:addons/sn_wsd_bom/models/bom_export.py:0
 msgid "Advance Issue"
 msgstr "提前发料"
 
@@ -75,13 +79,19 @@ msgid "Archived BOMs"
 msgstr "已归档 BOM"
 
 #. module: sn_wsd_bom
-#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_form model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_search
 msgid "BOM"
 msgstr "物料清单"
 
 #. module: sn_wsd_bom
 #. odoo-python
-#: model:ir.actions.act_window,name:sn_wsd_bom.action_sn_bom_detail model:ir.ui.menu,name:sn_wsd_bom.menu_sn_bom_detail model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_list model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_search code:addons/sn_wsd_bom/models/bom_export.py:0 code:addons/sn_wsd_bom/controllers/bom_export.py:0
+#: model:ir.actions.act_window,name:sn_wsd_bom.action_sn_bom_detail
+#: model:ir.ui.menu,name:sn_wsd_bom.menu_sn_bom_detail
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_search
+#: code:addons/sn_wsd_bom/models/bom_export.py:0
+#: code:addons/sn_wsd_bom/controllers/bom_export.py:0
 msgid "BOM Details"
 msgstr "BOM 明细"
 
@@ -96,7 +106,8 @@ msgid "BOM Excel Import Wizard"
 msgstr "BOM Excel 导入向导"
 
 #. module: sn_wsd_bom
-#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__categ_id model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_search
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__categ_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_search
 msgid "BOM Group"
 msgstr "BOM 分组"
 
@@ -149,7 +160,8 @@ msgid "BOMs Created"
 msgstr "新建 BOM"
 
 #. module: sn_wsd_bom
-#: model:ir.actions.act_window,name:sn_wsd_bom.action_sn_bom_line_batch_update model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_line_batch_update_form
+#: model:ir.actions.act_window,name:sn_wsd_bom.action_sn_bom_line_batch_update
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_line_batch_update_form
 msgid "Batch Update BOM Lines"
 msgstr "批量修改 BOM 明细行"
 
@@ -172,7 +184,10 @@ msgstr "受阻："
 
 #. module: sn_wsd_bom
 #. odoo-python
-#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__x_board_side model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__x_board_side model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_line_batch_update_form code:addons/sn_wsd_bom/models/bom_export.py:0
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__x_board_side
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__x_board_side
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_line_batch_update_form
+#: code:addons/sn_wsd_bom/models/bom_export.py:0
 msgid "Board Side"
 msgstr "面别"
 
@@ -211,6 +226,7 @@ msgstr "关闭"
 
 #. module: sn_wsd_bom
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_search
 msgid "Component"
 msgstr "组件"
 
@@ -221,25 +237,34 @@ msgid "Created %s BOM(s) with %s line(s); skipped %s existing BOM code(s)."
 msgstr "已创建 %s 个 BOM（%s 行）；跳过 %s 个已存在的 BOM 编码。"
 
 #. module: sn_wsd_bom
-#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_import_log__create_uid model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_import_wizard__create_uid model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_import_log__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_import_wizard__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__create_uid
 msgid "Created by"
 msgstr "创建人"
 
 #. module: sn_wsd_bom
-#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_import_wizard__create_date model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__create_date
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_import_wizard__create_date
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__create_date
 msgid "Created on"
 msgstr "创建日期"
 
 #. module: sn_wsd_bom
 #. odoo-python
-#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__bom_active model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_search code:addons/sn_wsd_bom/models/bom_export.py:0
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__bom_active
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_search
+#: code:addons/sn_wsd_bom/models/bom_export.py:0
 msgid "Data Status"
 msgstr "数据状态"
 
 #. module: sn_wsd_bom
 #. odoo-javascript
 #. odoo-python
-#: code:addons/sn_wsd_bom/static/src/components/bom_overview_table/mrp_bom_overview_table.xml:0 model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__qty_denominator model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__qty_denominator model_terms:ir.ui.view,arch_db:sn_wsd_bom.report_mrp_bom_inherit_sn_wsd_bom code:addons/sn_wsd_bom/models/bom_export.py:0
+#: code:addons/sn_wsd_bom/static/src/components/bom_overview_table/mrp_bom_overview_table.xml:0
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__qty_denominator
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__qty_denominator
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.report_mrp_bom_inherit_sn_wsd_bom
+#: code:addons/sn_wsd_bom/models/bom_export.py:0
 msgid "Denominator"
 msgstr "分母"
 
@@ -250,7 +275,10 @@ msgid "Detail"
 msgstr "详情"
 
 #. module: sn_wsd_bom
-#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__display_name model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_import_log__display_name model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_import_wizard__display_name model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__display_name
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__display_name
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_import_log__display_name
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_import_wizard__display_name
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__display_name
 msgid "Display Name"
 msgstr "显示名称"
 
@@ -296,13 +324,19 @@ msgid "Free-text remark of the component line."
 msgstr "组件明细行的备注。"
 
 #. module: sn_wsd_bom
-#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__id model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_import_log__id model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_import_wizard__id model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__id
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__id
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_import_log__id
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_import_wizard__id
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__id
 msgid "ID"
 msgstr "ID"
 
 #. module: sn_wsd_bom
 #. odoo-javascript
-#: code:addons/sn_wsd_bom/static/src/components/bom_overview_table/mrp_bom_overview_table.xml:0 model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__product_image_128 model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__product_image_1920 model_terms:ir.ui.view,arch_db:sn_wsd_bom.report_mrp_bom_inherit_sn_wsd_bom
+#: code:addons/sn_wsd_bom/static/src/components/bom_overview_table/mrp_bom_overview_table.xml:0
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__product_image_128
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__product_image_1920
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.report_mrp_bom_inherit_sn_wsd_bom
 msgid "Image"
 msgstr "图片"
 
@@ -312,7 +346,8 @@ msgid "Import"
 msgstr "导入"
 
 #. module: sn_wsd_bom
-#: model:ir.actions.server,name:sn_wsd_bom.action_bom_import_open model_terms:ir.ui.view,arch_db:sn_wsd_bom.sn_bom_import_wizard_form
+#: model:ir.actions.server,name:sn_wsd_bom.action_bom_import_open
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.sn_bom_import_wizard_form
 msgid "Import BOMs from Excel Template"
 msgstr "从 Excel 模板导入 BOM"
 
@@ -329,7 +364,9 @@ msgstr "导入结果"
 #. module: sn_wsd_bom
 #. odoo-python
 #: code:addons/sn_wsd_bom/wizard/bom_import_wizard.py:0
-msgid "Import blocked: %s BOM(s) have master-data gaps (%s). Fix the file or the master data, then preview again."
+msgid ""
+"Import blocked: %s BOM(s) have master-data gaps (%s). Fix the file or the "
+"master data, then preview again."
 msgstr "导入被阻止：%s 个 BOM 存在主数据缺口（%s）。请修正文件或主数据后重新预览。"
 
 #. module: sn_wsd_bom
@@ -339,19 +376,26 @@ msgid "Import finished"
 msgstr "导入完成"
 
 #. module: sn_wsd_bom
-#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_import_log__write_uid model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_import_wizard__write_uid model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_import_log__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_import_wizard__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__write_uid
 msgid "Last Updated by"
 msgstr "上一更新人"
 
 #. module: sn_wsd_bom
-#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_import_log__write_date model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_import_wizard__write_date model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__write_date
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_import_log__write_date
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_import_wizard__write_date
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__write_date
 msgid "Last Updated on"
 msgstr "上次更新日期"
 
 #. module: sn_wsd_bom
 #. odoo-javascript
 #. odoo-python
-#: code:addons/sn_wsd_bom/static/src/components/bom_overview_line/mrp_bom_overview_line.xml:0 code:addons/sn_wsd_bom/static/src/components/bom_overview_table/mrp_bom_overview_table.xml:0 model_terms:ir.ui.view,arch_db:sn_wsd_bom.report_mrp_bom_inherit_sn_wsd_bom code:addons/sn_wsd_bom/models/bom_export.py:0
+#: code:addons/sn_wsd_bom/static/src/components/bom_overview_line/mrp_bom_overview_line.xml:0
+#: code:addons/sn_wsd_bom/static/src/components/bom_overview_table/mrp_bom_overview_table.xml:0
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.report_mrp_bom_inherit_sn_wsd_bom
+#: code:addons/sn_wsd_bom/models/bom_export.py:0
 msgid "Level"
 msgstr "层级序号"
 
@@ -375,19 +419,27 @@ msgstr "新建行"
 #. module: sn_wsd_bom
 #. odoo-javascript
 #. odoo-python
-#: code:addons/sn_wsd_bom/static/src/components/bom_overview_table/mrp_bom_overview_table.xml:0 model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__product_code code:addons/sn_wsd_bom/models/bom_export.py:0
+#: code:addons/sn_wsd_bom/static/src/components/bom_overview_table/mrp_bom_overview_table.xml:0
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__product_code
+#: code:addons/sn_wsd_bom/models/bom_export.py:0
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_search
 msgid "Material Code"
 msgstr "物料编码"
 
 #. module: sn_wsd_bom
 #. odoo-javascript
 #. odoo-python
-#: code:addons/sn_wsd_bom/static/src/components/bom_overview_table/mrp_bom_overview_table.xml:0 code:addons/sn_wsd_bom/models/bom_export.py:0
+#: code:addons/sn_wsd_bom/static/src/components/bom_overview_table/mrp_bom_overview_table.xml:0
+#: code:addons/sn_wsd_bom/models/bom_export.py:0
 msgid "Product Name"
 msgstr "产品名称"
 
 #. module: sn_wsd_bom
-#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__product_name model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_mrp_bom_form_qty_fraction model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_mrp_bom_line_form_qty_fraction model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_list
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__product_name
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_mrp_bom_form_qty_fraction
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_mrp_bom_line_form_qty_fraction
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_list
 msgid "Material Name"
 msgstr "物料名称"
 
@@ -417,7 +469,8 @@ msgstr "新建"
 
 #. module: sn_wsd_bom
 #. odoo-python
-#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_list code:addons/sn_wsd_bom/models/bom_export.py:0
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_list
+#: code:addons/sn_wsd_bom/models/bom_export.py:0
 msgid "No."
 msgstr "项次"
 
@@ -436,7 +489,11 @@ msgstr "文件中未找到可导入的内容。"
 #. module: sn_wsd_bom
 #. odoo-javascript
 #. odoo-python
-#: code:addons/sn_wsd_bom/static/src/components/bom_overview_table/mrp_bom_overview_table.xml:0 model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__qty_numerator model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__qty_numerator model_terms:ir.ui.view,arch_db:sn_wsd_bom.report_mrp_bom_inherit_sn_wsd_bom code:addons/sn_wsd_bom/models/bom_export.py:0
+#: code:addons/sn_wsd_bom/static/src/components/bom_overview_table/mrp_bom_overview_table.xml:0
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__qty_numerator
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__qty_numerator
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.report_mrp_bom_inherit_sn_wsd_bom
+#: code:addons/sn_wsd_bom/models/bom_export.py:0
 msgid "Numerator"
 msgstr "分子"
 
@@ -447,19 +504,23 @@ msgstr "父项物料"
 
 #. module: sn_wsd_bom
 #. odoo-python
-#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__parent_product_code code:addons/sn_wsd_bom/models/bom_export.py:0
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__parent_product_code
+#: code:addons/sn_wsd_bom/models/bom_export.py:0
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_search
 msgid "Parent Product Code"
 msgstr "父项物料编码"
 
 #. module: sn_wsd_bom
 #. odoo-python
-#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__parent_product_name code:addons/sn_wsd_bom/models/bom_export.py:0
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__parent_product_name
+#: code:addons/sn_wsd_bom/models/bom_export.py:0
 msgid "Parent Product Name"
 msgstr "父项物料名称"
 
 #. module: sn_wsd_bom
 #. odoo-python
-#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__parent_material_specification code:addons/sn_wsd_bom/models/bom_export.py:0
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__parent_material_specification
+#: code:addons/sn_wsd_bom/models/bom_export.py:0
 msgid "Parent Specification"
 msgstr "父项规格型号"
 
@@ -476,13 +537,16 @@ msgstr "请先选择 Excel 模板文件。"
 
 #. module: sn_wsd_bom
 #. odoo-python
-#: code:addons/sn_wsd_bom/wizard/bom_import_wizard.py:0 code:addons/sn_wsd_bom/models/bom_export.py:0
+#: code:addons/sn_wsd_bom/wizard/bom_import_wizard.py:0
+#: code:addons/sn_wsd_bom/models/bom_export.py:0
 msgid "Product"
 msgstr "产品"
 
 #. module: sn_wsd_bom
 #: model:ir.model.fields,help:sn_wsd_bom.field_mrp_bom_line__categ_id
-msgid "Product category of the parent product, used as the BOM group of the details list."
+msgid ""
+"Product category of the parent product, used as the BOM group of the details"
+" list."
 msgstr "父项物料的产品分类，用作 BOM 明细列表的分组。"
 
 #. module: sn_wsd_bom
@@ -503,13 +567,17 @@ msgstr "就绪："
 
 #. module: sn_wsd_bom
 #. odoo-python
-#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_import_log__name code:addons/sn_wsd_bom/models/bom_export.py:0
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_import_log__name
+#: code:addons/sn_wsd_bom/models/bom_export.py:0
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_list
 msgid "Reference"
 msgstr "参考号"
 
 #. module: sn_wsd_bom
 #. odoo-python
-#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom__remark model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__remark code:addons/sn_wsd_bom/models/bom_export.py:0
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom__remark
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__remark
+#: code:addons/sn_wsd_bom/models/bom_export.py:0
 msgid "Remark"
 msgstr "备注"
 
@@ -537,7 +605,8 @@ msgid "Selected Lines"
 msgstr "已选行数"
 
 #. module: sn_wsd_bom
-#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__sequence model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_line_batch_update_form
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__sequence
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_line_batch_update_form
 msgid "Sequence"
 msgstr "项次"
 
@@ -567,7 +636,9 @@ msgstr "已跳过"
 #. module: sn_wsd_bom
 #. odoo-javascript
 #. odoo-python
-#: code:addons/sn_wsd_bom/static/src/components/bom_overview_table/mrp_bom_overview_table.xml:0 model_terms:ir.ui.view,arch_db:sn_wsd_bom.report_mrp_bom_inherit_sn_wsd_bom code:addons/sn_wsd_bom/models/bom_export.py:0
+#: code:addons/sn_wsd_bom/static/src/components/bom_overview_table/mrp_bom_overview_table.xml:0
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.report_mrp_bom_inherit_sn_wsd_bom
+#: code:addons/sn_wsd_bom/models/bom_export.py:0
 msgid "Specification"
 msgstr "规格型号"
 
@@ -578,7 +649,8 @@ msgstr "状态"
 
 #. module: sn_wsd_bom
 #. odoo-python
-#: code:addons/sn_wsd_bom/wizard/bom_import_wizard.py:0 code:addons/sn_wsd_bom/models/bom_export.py:0
+#: code:addons/sn_wsd_bom/wizard/bom_import_wizard.py:0
+#: code:addons/sn_wsd_bom/models/bom_export.py:0
 msgid "Status"
 msgstr "状态"
 
@@ -622,7 +694,8 @@ msgstr "损耗率不能为负数。"
 #. module: sn_wsd_bom
 #. odoo-python
 #: code:addons/sn_wsd_bom/wizard/bom_import_wizard.py:0
-msgid "There is nothing to import. Run Parse & Preview first and check the report."
+msgid ""
+"There is nothing to import. Run Parse & Preview first and check the report."
 msgstr "没有可导入的内容。请先运行「解析并预览」并查看报告。"
 
 #. module: sn_wsd_bom
@@ -645,7 +718,9 @@ msgstr "损耗率"
 
 #. module: sn_wsd_bom
 #. odoo-python
-#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__loss_rate model_terms:ir.ui.view,arch_db:sn_wsd_bom.report_mrp_bom_inherit_sn_wsd_bom code:addons/sn_wsd_bom/models/bom_export.py:0
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__loss_rate
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.report_mrp_bom_inherit_sn_wsd_bom
+#: code:addons/sn_wsd_bom/models/bom_export.py:0
 msgid "Loss Rate (%)"
 msgstr "损耗率(%)"
 
@@ -685,7 +760,8 @@ msgid "Upload the ERP tree BOM template exported to xlsx."
 msgstr "上传从 ERP 导出的树形 BOM 模板（xlsx）。"
 
 #. module: sn_wsd_bom
-#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_form model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_line_batch_update_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_line_batch_update_form
 msgid "Usage"
 msgstr "用量"
 
@@ -696,23 +772,31 @@ msgstr "校验预览"
 
 #. module: sn_wsd_bom
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__bom_version
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_list
 msgid "Version"
 msgstr "版本"
 
 #. module: sn_wsd_bom
 #: model:ir.model.fields,help:sn_wsd_bom.field_sn_bom_import_wizard__skip_existing
-msgid "When a BOM version code from the file already exists in the system it is reported and skipped instead of being re-created."
+msgid ""
+"When a BOM version code from the file already exists in the system it is "
+"reported and skipped instead of being re-created."
 msgstr "当文件中的 BOM 版本编码在系统中已存在时，将报告并跳过而不重建。"
 
 #. module: sn_wsd_bom
 #. odoo-python
-#: code:addons/sn_wsd_bom/wizard/bom_import_wizard.py:0 model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__workshop_id model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_search
+#: code:addons/sn_wsd_bom/wizard/bom_import_wizard.py:0
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__workshop_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_search
 msgid "Workshop"
 msgstr "车间"
 
 #. module: sn_wsd_bom
 #: model:ir.model.fields,help:sn_wsd_bom.field_mrp_bom_line__workshop_id
-msgid "Workshop executing this BOM. Manufacturing orders inherit it (stored, editable) and resolve their process routes per workshop + drawing number + board side."
+msgid ""
+"Workshop executing this BOM. Manufacturing orders inherit it (stored, "
+"editable) and resolve their process routes per workshop + drawing number + "
+"board side."
 msgstr "执行该 BOM 的车间。生产订单继承该字段（存储、可编辑），并按车间、图号与面别解析工艺路线。"
 
 #. module: sn_wsd_bom
@@ -800,8 +884,11 @@ msgid "workshop not found: %s"
 msgstr "未找到车间：%s"
 
 #. module: sn_wsd_bom
-#: model:ir.model.fields,help:sn_wsd_bom.field_mrp_bom_line__qty_numerator model:ir.model.fields,help:sn_wsd_bom.field_mrp_bom_line__qty_denominator
-msgid "The component quantity is the numerator divided by the denominator, as in the ERP bill of materials."
+#: model:ir.model.fields,help:sn_wsd_bom.field_mrp_bom_line__qty_numerator
+#: model:ir.model.fields,help:sn_wsd_bom.field_mrp_bom_line__qty_denominator
+msgid ""
+"The component quantity is the numerator divided by the denominator, as in "
+"the ERP bill of materials."
 msgstr "组件用量为分子除以分母，与 ERP 物料清单一致。"
 
 #. module: sn_wsd_bom
@@ -831,34 +918,44 @@ msgstr "双面板"
 
 #. module: sn_wsd_bom
 #: model:ir.model.fields,help:sn_wsd_bom.field_mrp_bom_line__x_board_side
-msgid "Which side of the board this component goes on. New lines default to the board type of the BOM product: single-board products default to Single, double-board products to Top (T)."
+msgid ""
+"Which side of the board this component goes on. New lines default to the "
+"board type of the BOM product: single-board products default to Single, "
+"double-board products to Top (T)."
 msgstr "该组件贴装在板的哪一面。新行默认取 BOM 产品的板面类型：单面板产品默认单面，双面板产品默认正面(T)。"
 
 #. module: sn_wsd_bom
 #: model:ir.model.fields,help:sn_wsd_bom.field_mrp_bom_line__x_advance_issue
-msgid "Pre-issued to the line side instead of being picked per manufacturing order."
+msgid ""
+"Pre-issued to the line side instead of being picked per manufacturing order."
 msgstr "提前发料到线边，而不是按工单逐单领料。"
 
 #. module: sn_wsd_bom
 #: model:ir.model.fields,help:sn_wsd_bom.field_product_template__x_board_side
-msgid "Single: one single-side process route. Double: one Top (T) and one Bottom (B) process route, scheduled independently per side. Defaults to Single; switch to Double for double-sided boards."
+msgid ""
+"Single: one single-side process route. Double: one Top (T) and one Bottom "
+"(B) process route, scheduled independently per side. Defaults to Single; "
+"switch to Double for double-sided boards."
 msgstr "单面：单一单面工艺路线。双面：Top(T) 与 Bottom(B) 两条工艺路线，按面分别排程。默认单面；双面板请切换为双面。"
 
 #. module: sn_wsd_bom
 #. odoo-python
-#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_list code:addons/sn_wsd_bom/models/bom_export.py:0
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_list
+#: code:addons/sn_wsd_bom/models/bom_export.py:0
 msgid "Component Material Code"
 msgstr "组件物料编码"
 
 #. module: sn_wsd_bom
 #. odoo-python
-#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_list code:addons/sn_wsd_bom/models/bom_export.py:0
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_list
+#: code:addons/sn_wsd_bom/models/bom_export.py:0
 msgid "Component Material Name"
 msgstr "组件物料名称"
 
 #. module: sn_wsd_bom
 #. odoo-python
-#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_list code:addons/sn_wsd_bom/models/bom_export.py:0
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_list
+#: code:addons/sn_wsd_bom/models/bom_export.py:0
 msgid "Component Specification"
 msgstr "组件规格型号"
 
@@ -868,7 +965,8 @@ msgid "Open the BOM"
 msgstr "打开 BOM"
 
 #. module: sn_wsd_bom
-#: model:ir.actions.act_window,name:sn_wsd_bom.action_sn_mrp_workshop model:ir.ui.menu,name:sn_wsd_bom.menu_sn_mrp_workshop
+#: model:ir.actions.act_window,name:sn_wsd_bom.action_sn_mrp_workshop
+#: model:ir.ui.menu,name:sn_wsd_bom.menu_sn_mrp_workshop
 msgid "Workshops"
 msgstr "车间"
 
@@ -893,6 +991,7 @@ msgstr "数量"
 #. module: sn_wsd_bom
 #. odoo-python
 #: code:addons/sn_wsd_bom/models/bom_export.py:0
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_search
 msgid "Unit"
 msgstr "单位"
 
@@ -916,7 +1015,8 @@ msgstr "采购日期"
 
 #. module: sn_wsd_bom
 #. odoo-python
-#: code:addons/sn_wsd_bom/models/bom_export.py:0 code:addons/sn_wsd_bom/controllers/bom_export.py:0
+#: code:addons/sn_wsd_bom/models/bom_export.py:0
+#: code:addons/sn_wsd_bom/controllers/bom_export.py:0
 msgid "BoM Overview"
 msgstr "物料清单（BOM）概述"
 
@@ -994,19 +1094,105 @@ msgstr "仓库"
 
 #. module: sn_wsd_bom
 #. odoo-javascript
-#: code:addons/sn_wsd_bom/static/src/components/bom_overview_control_panel/mrp_bom_overview_control_panel.xml:0 model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_list
+#: code:addons/sn_wsd_bom/static/src/components/bom_overview_control_panel/mrp_bom_overview_control_panel.xml:0
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_list
 msgid "Export Excel"
 msgstr "导出Excel"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom__parent_code
+msgid "Parent Code"
+msgstr "父项物料编码"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom__child_code
+msgid "Child Code"
+msgstr "子项物料编码"
+
+#. module: sn_wsd_bom
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_list
+msgid "Child Material Code"
+msgstr "子项物料编码"
+
+#. module: sn_wsd_bom
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_list
+msgid "Child Material Name"
+msgstr "子项物料名称"
+
+#. module: sn_wsd_bom
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_list
+msgid "Child Specification"
+msgstr "子项规格型号"
+
+#. module: sn_wsd_bom
+#: model:ir.actions.act_window,name:sn_wsd_bom.action_sn_plm_bom_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_search
+msgid "Bill of Materials"
+msgstr "物料清单"
+
+#. module: sn_wsd_bom
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_list
+msgid "New BOM"
+msgstr "新建物料清单"
+
+#. module: sn_wsd_bom
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_list
+msgid "BOM Overview"
+msgstr "物料清单总览"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_byproduct__material_specification
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_search
+msgid "Material Specification"
+msgstr "规格型号"
+
+#. module: sn_wsd_bom
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_search
+msgid "Manufacturing"
+msgstr "制造"
+
+#. module: sn_wsd_bom
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_search
+msgid "Kit"
+msgstr "套件"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__bom_type
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_search
+msgid "BoM Type"
+msgstr "物料清单（BOM）类型"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__bom_picking_type_id
+msgid "Operation Type"
+msgstr "作业类型"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__bom_product_id
+msgid "Product Variant"
+msgstr "产品变体"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__bom_remark
+msgid "BOM Remark"
+msgstr "物料清单备注"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__bom_product_qty
+msgid "BOM Quantity"
+msgstr "物料清单数量"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__bom_product_uom_id
+msgid "BOM Unit"
+msgstr "物料清单单位"
 
 #. module: sn_wsd_bom
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_byproduct__product_code
 msgid "Output Material Code"
 msgstr "产出物料编码"
-
-#. module: sn_wsd_bom
-#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_byproduct__material_specification
-msgid "Material Specification"
-msgstr "规格型号"
 
 #. module: sn_wsd_bom
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_byproduct__source_bom_line_id

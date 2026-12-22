@@ -198,6 +198,17 @@ class TestBomExport(TransactionCase):
         self.assertEqual(rows[0][header[self.env._('Loss Rate (%)')]], 5.0)
         self.assertEqual(rows[0][header[self.env._('Advance Issue')]],
                          self.env._('Yes'))
+        # Whole numbers must not use the optional-decimal format, which
+        # prints a trailing dot in Excel/WPS.
+        self.assertEqual(
+            sheet.cell(row=3, column=header[self.env._('Numerator')] + 1)
+            .number_format, '#,##0')
+        self.assertEqual(
+            sheet.cell(row=3, column=header[self.env._('Quantity')] + 1)
+            .number_format, '#,##0')
+        self.assertEqual(
+            sheet.cell(row=4, column=header[self.env._('Quantity')] + 1)
+            .number_format, '#,##0.######')
         self.assertEqual(rows[1][header[self.env._('Component Material Code')]],
                          'BOMEXP-CB')
         self.assertEqual(rows[1][header[self.env._('Numerator')]], 1.0)
@@ -251,6 +262,12 @@ class TestBomExport(TransactionCase):
         self.assertEqual(component_row[header[self.env._('Quantity')]], 2.0)
         self.assertEqual(
             component_row[header[self.env._('Loss Rate (%)')]], 5.0)
+        self.assertEqual(
+            sheet.cell(row=5, column=header[self.env._('Numerator')] + 1)
+            .number_format, '#,##0')
+        self.assertEqual(
+            sheet.cell(row=5, column=header[self.env._('Quantity')] + 1)
+            .number_format, '#,##0')
 
         # the sub-assembly and its component are unfolded below it
         sub_row = _row_values(sheet, 7, columns)

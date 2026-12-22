@@ -15,10 +15,20 @@ import { listView } from "@web/views/list/list_view";
 const MERGED_FIELD_NAMES = [
     "bom_code",
     "bom_version",
+    "bom_type",
+    "bom_picking_type_id",
+    "kingdee_sync_state",
+    "kingdee_forbidden",
+    "kingdee_number",
+    "bom_remark",
+    "bom_product_qty",
+    "bom_product_uom_id",
+    "bom_product_id",
     "parent_product_code",
     "parent_product_name",
     "bom_active",
     "parent_material_specification",
+    "company_id",
 ];
 
 /** Field the lines are grouped on: they are merged per BOM. */

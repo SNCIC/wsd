@@ -690,6 +690,7 @@ msgstr "在金蝶审核"
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_expense_item__kingdee_sync_state__audited
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_expense_payable__kingdee_sync_state__audited
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__purchase_request__kingdee_sync_state__audited
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom_line__kingdee_sync_state__audited
 msgid "Audited"
 msgstr "已审核"
 
@@ -1590,6 +1591,8 @@ msgstr "因存档禁用"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_expense_item__kingdee_forbidden
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_forbidden
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_request__kingdee_forbidden
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom_line__kingdee_forbidden
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route_node__kingdee_forbidden
 msgid "Disabled in Kingdee"
 msgstr "金蝶已禁用"
 
@@ -1821,6 +1824,7 @@ msgstr "明细备注"
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_expense_item__kingdee_sync_state__error
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_expense_payable__kingdee_sync_state__error
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__purchase_request__kingdee_sync_state__error
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom_line__kingdee_sync_state__error
 msgid "Error"
 msgstr "错误"
 
@@ -2789,6 +2793,7 @@ msgstr "金蝶名称"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_expense_item__kingdee_number
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_number
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_request__kingdee_number
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom_line__kingdee_number
 msgid "Kingdee Number"
 msgstr "金蝶编码"
 
@@ -2914,6 +2919,8 @@ msgstr "金蝶结算方式"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_expense_item__kingdee_sync_state
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_sync_state
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_request__kingdee_sync_state
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom_line__kingdee_sync_state
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route_node__kingdee_sync_state
 msgid "Kingdee Status"
 msgstr "金蝶状态"
 
@@ -4071,6 +4078,7 @@ msgstr "金蝶拒绝了 %(document)s 的发货通知单：%(message)s"
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_expense_item__kingdee_sync_state__not_synced
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_expense_payable__kingdee_sync_state__not_synced
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__purchase_request__kingdee_sync_state__not_synced
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom_line__kingdee_sync_state__not_synced
 msgid "Not Synchronized"
 msgstr "未同步"
 
@@ -5463,6 +5471,7 @@ msgstr "保存到金蝶"
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_expense_item__kingdee_sync_state__saved
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_expense_payable__kingdee_sync_state__saved
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__purchase_request__kingdee_sync_state__saved
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom_line__kingdee_sync_state__saved
 msgid "Saved"
 msgstr "已保存"
 
@@ -5795,6 +5804,7 @@ msgstr "保存客户或供应商后立即提交并审核，账套才能在其单
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_expense_item__kingdee_sync_state__submitted
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_expense_payable__kingdee_sync_state__submitted
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__purchase_request__kingdee_sync_state__submitted
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom_line__kingdee_sync_state__submitted
 msgid "Submitted"
 msgstr "已提交"
 
@@ -6355,6 +6365,7 @@ msgstr "至数量"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__kingdee_dirty
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route_node__kingdee_dirty
 msgid "To Send to Kingdee"
 msgstr "待回写金蝶"
 
@@ -7070,6 +7081,7 @@ msgstr "金蝶取消处理"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_search
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__purchase_request__kingdee_sync_state__cancelled
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom_line__kingdee_sync_state__cancelled
 msgid "Cancelled"
 msgstr "已取消"
 
@@ -7789,6 +7801,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__uom_uom__kingdee_sync_state__modified
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_expense_payable__kingdee_sync_state__modified
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__purchase_request__kingdee_sync_state__modified
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mrp_bom_line__kingdee_sync_state__modified
 msgid "Modified in Odoo"
 msgstr "已修改待同步"
 
@@ -10615,14 +10628,18 @@ msgstr "请先填写 %s 的计划开始时间，再推送金蝶。"
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/mrp_production.py:0
 #, python-format
-msgid "Kingdee did not confirm the production material list %(number)s after synchronizing the components (document status %(status)s)."
+msgid ""
+"Kingdee did not confirm the production material list %(number)s after "
+"synchronizing the components (document status %(status)s)."
 msgstr "同步组件后金蝶未确认生产用料清单 %(number)s（单据状态 %(status)s）。"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/mrp_production.py:0
 #, python-format
-msgid "The Kingdee material list %(number)s does not match the Odoo components after the update."
+msgid ""
+"The Kingdee material list %(number)s does not match the Odoo components "
+"after the update."
 msgstr "更新后金蝶用料清单 %(number)s 与 Odoo 组件不一致。"
 
 #. module: sn_wsd_kingdee
