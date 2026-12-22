@@ -1399,7 +1399,7 @@ class StockPicking(models.Model):
             or (base_entry.get("StockLocId") or {}).get("Id"))
         if stock_loc_id:
             entry["FStockLocId"] = int(stock_loc_id)
-        stock = warehouse or self._kd_ref_number(base_entry.get("StockId"))
+        stock = self._kd_ref_number(base_entry.get("StockId")) or warehouse
         if stock:
             entry["FStockId"] = self._kd_ref(stock)
         status_number = status or self._kd_ref_number(
@@ -1602,7 +1602,9 @@ class StockPicking(models.Model):
                         values["FKeeperId"] = self._kd_ref(keeper_id)
                     if lot:
                         values["FLot"] = self._kd_ref(lot)
-                    stock = warehouse or self._kd_ref_number(entry.get("StockId"))
+                    stock = (
+                        self._kd_ref_number(entry.get("StockId"))
+                        or warehouse)
                     if stock:
                         values["FStockId"] = self._kd_ref(stock)
                     if status:
@@ -1611,12 +1613,13 @@ class StockPicking(models.Model):
                     current_lot = (
                         self._kd_ref_number(entry.get("Lot"))
                         or str(entry.get("Lot_Text") or "").strip())
-                    current_stock = self._kd_ref_number(entry.get("StockId"))
+                    current_stock = self._kd_ref_number(
+                        entry.get("StockId"))
                     current_status = self._kd_ref_number(
                         entry.get("StockStatusId"))
                     if (abs(current_qty - quantity) > QTY_EPSILON
                             or (lot and current_lot != lot)
-                            or (warehouse and current_stock != warehouse)
+                            or (stock and current_stock != stock)
                             or (status and current_status != status)):
                         needs_save = True
                 else:
