@@ -2540,6 +2540,13 @@ class StockPicking(models.Model):
                 "The surplus transfer cannot be pushed to Kingdee, these values are "
                 "missing: %s.",
             ) % ", ".join(sorted(set(missing))))
+        dest_stock = self._kingdee_surplus_dest_stock_number()
+        if any(row.get("warehouse") == dest_stock for row in rows):
+            raise UserError(_(
+                "The workshop destination warehouse %(stock)s equals the source "
+                "warehouse: configure a different Kingdee workshop stock on the "
+                "workshop.",
+            ) % {"stock": dest_stock})
         return True
 
     def _kingdee_surplus_number_allocate(self, map_row):

@@ -8547,3 +8547,10 @@ msgstr "金蝶生产领料单包含 %(read)s 行，应为 %(expected)s 行。"
 #: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
 msgid "The Kingdee issue has no entries to fill."
 msgstr "金蝶生产领料单没有可填写分录。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "The workshop destination warehouse %(stock)s equals the source warehouse: configure a different Kingdee workshop stock on the workshop."
+msgstr "车间目标仓库 %(stock)s 与来源仓库相同：请在车间上配置不同的金蝶车间仓。"

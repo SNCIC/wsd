@@ -1163,9 +1163,12 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             entities = client.get_result(answer).get("ResponseStatus", {}).get("SuccessEntitys") or []
             data = {}
             if len(entities) == 1 and entities[0].get("Id"):
-                data = client.get_response_data(client.view(
-                    target_form, record_id=str(entities[0]["Id"]), res_record=self,
-                ))
+                try:
+                    data = client.get_response_data(client.view(
+                        target_form, record_id=str(entities[0]["Id"]), res_record=self,
+                    ))
+                except UserError:
+                    data = {}
                 if (data.get("Id") and data.get("BillNo")
                         and data.get("CancelStatus") != "B"):
                     return data
