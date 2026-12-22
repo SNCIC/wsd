@@ -997,3 +997,50 @@ msgstr "仓库"
 #: code:addons/sn_wsd_bom/static/src/components/bom_overview_control_panel/mrp_bom_overview_control_panel.xml:0 model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_list
 msgid "Export Excel"
 msgstr "导出Excel"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_byproduct__product_code
+msgid "Output Material Code"
+msgstr "产出物料编码"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_byproduct__material_specification
+msgid "Material Specification"
+msgstr "规格型号"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_byproduct__source_bom_line_id
+msgid "Source Component"
+msgstr "来源组件"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_byproduct__component_weight
+msgid "Component Unit Weight"
+msgstr "组件单重"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_byproduct__component_loss_rate
+msgid "Component Loss Rate (%)"
+msgstr "组件损耗率 (%)"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,help:sn_wsd_bom.field_mrp_bom_byproduct__source_bom_line_id
+msgid "Component whose unit weight and loss rate produce this waste by-product."
+msgstr "按单重和损耗率产出该废料的组件。"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,help:sn_wsd_bom.field_mrp_bom_byproduct__component_weight
+msgid "Weight of one source component unit (kg)."
+msgstr "单个来源组件的重量（千克）。"
+
+#. module: sn_wsd_bom
+#. odoo-python
+#: code:addons/sn_wsd_bom/models/mrp_bom_byproduct.py:0
+msgid "The loss rate of the source component must be below 100% to compute the waste quantity."
+msgstr "来源组件的损耗率必须小于 100% 才能计算废料数量。"
+
+#. module: sn_wsd_bom
+#. odoo-python
+#: code:addons/sn_wsd_bom/models/mrp_bom_byproduct.py:0
+msgid "The source component must belong to the same bill of materials."
+msgstr "来源组件必须属于同一物料清单。"

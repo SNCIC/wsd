@@ -17,3 +17,25 @@ class MrpBom(models.Model):
         string='Remark',
         help='Free-text remark of the bill of materials.',
     )
+
+    def copy(self, default=None):
+        """Keep the waste by-product linked to the copied source component.
+
+        The source component field is not copied by itself: the copied
+        by-products start without a source, then take the matching line of the
+        new bill. The records of the copied one2many keep the order of the
+        originals, the same way the standard copy maps operations.
+        """
+        new_boms = super().copy(default)
+        for old_bom, new_bom in zip(self, new_boms):
+            line_mapping = {
+                old_line.id: new_line.id
+                for old_line, new_line in zip(
+                    old_bom.bom_line_ids, new_bom.bom_line_ids)
+            }
+            for old_byproduct, new_byproduct in zip(
+                    old_bom.byproduct_ids, new_bom.byproduct_ids):
+                source = old_byproduct.source_bom_line_id
+                new_byproduct.source_bom_line_id = (
+                    line_mapping.get(source.id) if source else False)
+        return new_boms

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- By-products of a bill: the material code, name and specification
+         beside the quantity and unit, as on the Kingdee bill. A waste
+         by-product chooses the component whose unit weight and loss rate
+         produce it. -->
+    <record id="view_mrp_bom_form_byproduct_fields" model="ir.ui.view">
+        <field name="name">mrp.bom.form.byproduct.fields</field>
+        <field name="model">mrp.bom</field>
+        <field name="inherit_id" ref="mrp.mrp_bom_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='byproduct_ids']/list/field[@name='company_id']" position="after">
+                <field name="bom_id" column_invisible="True"/>
+            </xpath>
+            <xpath expr="//field[@name='byproduct_ids']/list/field[@name='product_id']" position="after">
+                <field name="product_code" optional="show"/>
+                <field name="product_name" optional="show"/>
+                <field name="material_specification" optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='byproduct_ids']/list/field[@name='product_uom_id']" position="after">
+                <field name="source_bom_line_id" optional="show"
+                       domain="[('bom_id', '=', bom_id)]"/>
+                <field name="component_weight" optional="hide"/>
+                <field name="component_loss_rate" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_mrp_bom_byproduct_form_fields" model="ir.ui.view">
+        <field name="name">mrp.bom.byproduct.form.fields</field>
+        <field name="model">mrp.bom.byproduct</field>
+        <field name="inherit_id" ref="mrp.mrp_bom_byproduct_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='company_id']" position="before">
+                <field name="bom_id" invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='product_id']" position="after">
+                <field name="product_code" readonly="1"/>
+                <field name="product_name" readonly="1"/>
+                <field name="material_specification" readonly="1"/>
+            </xpath>
+            <xpath expr="//field[@name='operation_id']" position="after">
+                <field name="source_bom_line_id" domain="[('bom_id', '=', bom_id)]"/>
+                <field name="component_weight"/>
+                <field name="component_loss_rate"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

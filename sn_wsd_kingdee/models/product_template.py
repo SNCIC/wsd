@@ -111,6 +111,8 @@ KINGDEE_MATERIAL_FIELDS = (
     "FBaseUnitId.FName",
     "FWorkShopId.FNumber",
     "FWorkShopId.FName",
+    "FGROSSWEIGHT",
+    "FNETWEIGHT",
 )
 
 # A material ``View`` answers the property names of the form while a query answers
@@ -136,6 +138,8 @@ KINGDEE_MATERIAL_VIEW_KEYS = {
     "FBaseUnitId.FName": "BaseUnitId.Name",
     "FWorkShopId.FNumber": "WorkShopId.Number",
     "FWorkShopId.FName": "WorkShopId.Name",
+    "FGROSSWEIGHT": "GROSSWEIGHT",
+    "FNETWEIGHT": "NETWEIGHT",
 }
 
 # Inbound field mapping (Kingdee field -> Odoo field). It holds the values the
@@ -610,6 +614,25 @@ class ProductTemplate(models.Model):
         })
         return master_id
 
+    @api.model
+    def _kingdee_material_weight(self, data):
+        """Weight of an imported material (kg), net weight first.
+
+        Odoo keeps one weight per product, the account keeps the net weight
+        and the gross weight separately (both equal the Odoo weight when pushed
+        from here, see ``_kingdee_payload``). Zero or empty leaves the Odoo
+        weight untouched, so a material without a weight in the account never
+        erases the value maintained here.
+        """
+        for key in ("FNETWEIGHT", "FGROSSWEIGHT"):
+            try:
+                weight = float(data.get(key) or 0.0)
+            except (TypeError, ValueError):
+                continue
+            if weight > 0.0:
+                return weight
+        return 0.0
+
     def _kingdee_import_extra_values(self, data, form_id=None):
         """How an imported material is managed, and which category it belongs to.
 
@@ -623,6 +646,9 @@ class ProductTemplate(models.Model):
             # A material read from the account of a company belongs to that company:
             # two accounts hold two independent catalogues.
             values["company_id"] = self.env.company.id
+        weight = self._kingdee_material_weight(data)
+        if weight:
+            values["weight"] = weight
         number = (data.get("FNumber") or "").strip()
         parts = number.split(".")
         if len(parts) == 4 and parts[3][:1].isdigit():
