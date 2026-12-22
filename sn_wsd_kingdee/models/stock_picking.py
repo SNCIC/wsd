@@ -901,6 +901,18 @@ class StockPicking(models.Model):
             row["FTaxPrice"] = tax_price
             row["FEntryTaxRate"] = tax_rate
             for save_key, view_key in (
+                    ("FReceiveQty", "ReceiveQty"),
+                    ("FCheckQty", "CheckQty"),
+                    ("FReceiveBaseQty", "ReceiveBaseQty"),
+                    ("FCheckBaseQty", "CheckBaseQty"),
+                    ("FCheckJoinQty", "CheckJoinQty"),
+                    ("FCheckJoinBaseQty", "CheckJoinBaseQty")):
+                if entry.get(view_key) is not None:
+                    row[save_key] = self._kd_float(entry.get(view_key))
+            existing_lot = self._kd_ref_number(entry.get("Lot"))
+            if existing_lot:
+                row["FLot"] = self._kd_ref(existing_lot)
+            for save_key, view_key in (
                     ("FUnitId", "UnitId"),
                     ("FPriceUnitId", "PriceUnitId"),
                     ("FStockUnitID", "StockUnitID"),
@@ -1073,7 +1085,177 @@ class StockPicking(models.Model):
             return []
         return [entry for entry in entries if isinstance(entry, dict)]
 
-    def _kingdee_stock_in_targets(self, receive_data):
+    def _kingdee_resolve_stock_in_lot(self, client, material, warehouse,
+                                      status, odoo_lot, cache):
+        """Kingdee batch holding the material, not the long Odoo lot name."""
+        if not material or not odoo_lot:
+            return ""
+        key = (material, warehouse, status, odoo_lot)
+        if key in cache:
+            return cache[key]
+        resolved = ""
+        if client and warehouse:
+            rows = list(client.iter_bill_query(
+                INVENTORY_FORM_ID, INVENTORY_QUERY_FIELDS,
+                filter_string=(
+                    "FMaterialId.FNumber = '%s' AND FStockId.FNumber = '%s'"
+                ) % (
+                    material.replace("'", "''"),
+                    warehouse.replace("'", "''"),
+                ),
+                page_size=200))
+            by_status = {}
+            any_status = {}
+            for row in rows:
+                lot = str(row.get("FLot.FNumber") or "").strip()
+                try:
+                    quantity = float(row.get("FBaseQty") or 0.0)
+                except (TypeError, ValueError):
+                    quantity = 0.0
+                if not lot or quantity <= 0:
+                    continue
+                row_status = str(row.get("FStockStatusId.FNumber") or "").strip()
+                any_status[lot] = any_status.get(lot, 0.0) + quantity
+                if not status or row_status == status:
+                    by_status[lot] = by_status.get(lot, 0.0) + quantity
+            candidates = by_status or any_status
+            if candidates:
+                if odoo_lot in candidates:
+                    resolved = odoo_lot
+                elif len(candidates) == 1:
+                    resolved = next(iter(candidates))
+                else:
+                    resolved = sorted(
+                        candidates.items(), key=lambda item: (-item[1], item[0])
+                    )[0][0]
+        if not resolved and client:
+            rows = list(client.iter_bill_query(
+                BATCH_FORM_ID, BATCH_QUERY_FIELDS,
+                filter_string="FMaterialID.FNumber = '%s'"
+                % material.replace("'", "''"),
+                page_size=200))
+            numbers = sorted({
+                str(row.get("FNumber") or "").strip()
+                for row in rows if row.get("FNumber")
+            })
+            if len(numbers) == 1:
+                resolved = numbers[0]
+            elif odoo_lot in numbers:
+                resolved = odoo_lot
+            elif "1" in numbers:
+                resolved = "1"
+            elif numbers:
+                resolved = odoo_lot
+        cache[key] = resolved
+        return resolved
+
+    def _kingdee_receive_entry_update_row(self, entry, lot=""):
+        """Full receive entry row preserved while changing its batch."""
+        original_qty = self._kd_float(
+            entry.get("ActReceiveQty"), entry.get("MustQty"))
+        row = {
+            "FEntryID": entry.get("Id"),
+            "FActReceiveQty": original_qty,
+            "FActlandQty": self._kd_float(
+                entry.get("ActlandQty"), original_qty),
+            "FMustQty": self._kd_float(entry.get("MustQty"), original_qty),
+            "FPriceUnitQty": self._kd_float(
+                entry.get("PriceUnitQty"), original_qty),
+            "FBaseUnitQty": self._kd_float(
+                entry.get("BaseUnitQty"), original_qty),
+            "FStockQty": self._kd_float(entry.get("StockQty"), original_qty),
+            "FStockBaseQty": self._kd_float(
+                entry.get("StockBaseQty"), original_qty),
+            "FPrice": self._kd_float(entry.get("Price")),
+            "FTaxPrice": self._kd_float(entry.get("TaxPrice")),
+            "FEntryTaxRate": self._kd_float(entry.get("TaxRate")),
+        }
+        material = self._kd_ref_number(entry.get("MaterialID"))
+        if material:
+            row["FMaterialId"] = self._kd_ref(material)
+        for save_key, view_key in (
+                ("FUnitId", "UnitId"),
+                ("FPriceUnitId", "PriceUnitId"),
+                ("FStockUnitID", "StockUnitID"),
+                ("FBaseUnitId", "BaseUnitId")):
+            number = self._kd_ref_number(entry.get(view_key))
+            if number:
+                row[save_key] = self._kd_ref(number)
+        owner_type = entry.get("OwnerTypeId") or ""
+        owner_id = self._kd_ref_number(entry.get("OwnerId"))
+        keeper_type = entry.get("KeeperTypeId") or ""
+        keeper_id = self._kd_ref_number(entry.get("KeeperId"))
+        if owner_type:
+            row["FOwnerTypeId"] = owner_type
+        if owner_id:
+            row["FOwnerId"] = self._kd_ref(owner_id)
+        if keeper_type:
+            row["FKeeperTypeId"] = keeper_type
+        if keeper_id:
+            row["FKeeperId"] = self._kd_ref(keeper_id)
+        stock = self._kd_ref_number(entry.get("StockID"))
+        if stock:
+            row["FStockID"] = self._kd_ref(stock)
+        status = self._kd_ref_number(entry.get("StockStatusId"))
+        if status:
+            row["FStockStatusId"] = self._kd_ref(status)
+        for save_key, view_key in (
+                ("FReceiveQty", "ReceiveQty"),
+                ("FCheckQty", "CheckQty"),
+                ("FReceiveBaseQty", "ReceiveBaseQty"),
+                ("FCheckBaseQty", "CheckBaseQty"),
+                ("FCheckJoinQty", "CheckJoinQty"),
+                ("FCheckJoinBaseQty", "CheckJoinBaseQty")):
+            if entry.get(view_key) is not None:
+                row[save_key] = self._kd_float(entry.get(view_key))
+        lot_number = (lot or "").strip() or self._kd_ref_number(
+            entry.get("Lot"))
+        if lot_number:
+            row["FLot"] = self._kd_ref(lot_number)
+        return row
+
+    def _kingdee_prepare_stock_in_lots(self, client, map_row,
+                                       receive_master_id, receive_number,
+                                       targets, receive_data):
+        """Write the Kingdee batch of the storage transfer on the receive entry.
+
+        Kingdee requires a batch on the receive entry before it converts it
+        into a purchase receipt for a batch managed material.
+        """
+        updates = {}
+        for target in targets:
+            entry = target["entry"]
+            lot = (target.get("kingdee_lot") or "").strip()
+            if not lot:
+                continue
+            current = self._kd_ref_number(entry.get("Lot"))
+            if current == lot:
+                continue
+            updates[str(entry.get("Id"))] = self._kingdee_receive_entry_update_row(
+                entry, lot)
+        if not updates:
+            return receive_data
+        status = str(receive_data.get("DocumentStatus") or "").strip()
+        if status in ("B", "C"):
+            client.bill_action(
+                "UnAudit", map_row.form_id,
+                numbers=[receive_number], res_record=self)
+        client.save(
+            map_row.form_id,
+            {"FID": receive_data.get("Id"),
+             "FDetailEntity": list(updates.values())},
+            res_record=self, IsDeleteEntry="False")
+        self._kingdee_submit_audit(client, map_row, receive_number)
+        data = client.get_response_data(client.view(
+            "PUR_ReceiveBill", record_id=str(receive_master_id), res_record=self))
+        if not data.get("Id") or data.get("CancelStatus") == "B":
+            raise UserError(_(
+                "The Kingdee receive notice %s is missing or voided after "
+                "setting its batches.",
+            ) % receive_number)
+        return data
+
+    def _kingdee_stock_in_targets(self, receive_data, client=None):
         """Desired purchase receipt lines, linked to receive notice entries."""
         self.ensure_one()
         entries = receive_data.get("PUR_ReceiveEntry") or []
@@ -1086,6 +1268,8 @@ class StockPicking(models.Model):
             ) % self.display_name)
         targets = []
         used = set()
+        cache = {}
+        warehouse = self._kd_stock_number(self.location_dest_id)
         for row in rows:
             material = self._kd_product_number(row["product"])
             candidates = [
@@ -1113,12 +1297,18 @@ class StockPicking(models.Model):
                 ]
                 chosen = (open_entries or candidates)[0]
                 used.add(str(chosen.get("Id")))
+            existing_lot = self._kd_ref_number(chosen.get("Lot"))
+            status = self._kd_stock_status(row["lot"])
+            kingdee_lot = existing_lot or self._kingdee_resolve_stock_in_lot(
+                client, material, warehouse, status,
+                self._kd_lot_number(row["lot"]), cache)
             targets.append({
                 "row": row,
                 "entry": chosen,
                 "receive_entry_id": str(chosen.get("Id")),
                 "material": material,
                 "quantity": row["quantity"],
+                "kingdee_lot": kingdee_lot,
             })
         return targets
 
@@ -1237,7 +1427,8 @@ class StockPicking(models.Model):
         for target in targets:
             key = (
                 target["material"],
-                self._kd_lot_number(target["row"]["lot"]),
+                target.get("kingdee_lot") or self._kd_lot_number(
+                    target["row"]["lot"]),
             )
             expected[key] = expected.get(key, 0.0) + target["quantity"]
         actual = {}
@@ -1306,7 +1497,8 @@ class StockPicking(models.Model):
             for index, target in enumerate(items):
                 row = target["row"]
                 quantity = target["quantity"]
-                lot = self._kd_lot_number(row["lot"])
+                lot = target.get("kingdee_lot") or self._kd_lot_number(
+                    row["lot"])
                 status = self._kd_stock_status(row["lot"])
                 if index < len(existing):
                     entry = existing[index]
@@ -1440,7 +1632,7 @@ class StockPicking(models.Model):
             ) % (receive_data.get("BillNo") or receive_number))
         receive_number = (
             receive_data.get("BillNo") or receive_number).strip()
-        targets = self._kingdee_stock_in_targets(receive_data)
+        targets = self._kingdee_stock_in_targets(receive_data, client)
         number = (self.kingdee_number or "").strip()
         master_id = (self.kingdee_master_id or "").strip()
         converted = not (number or master_id)
@@ -1469,6 +1661,9 @@ class StockPicking(models.Model):
                             "number": receive_number,
                             "open": open_qty,
                         })
+                receive_data = self._kingdee_prepare_stock_in_lots(
+                    client, map_row, receive_master_id, receive_number,
+                    targets, receive_data)
                 pushed = self._kingdee_push_down_stock_in(
                     client, receive_master_id, targets)
                 master_id = pushed["Id"]
