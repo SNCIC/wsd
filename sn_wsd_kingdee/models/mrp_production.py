@@ -556,27 +556,54 @@ class MrpProduction(models.Model):
         return requirements
 
     def _kingdee_ppbom_entry_values(self, entry, qty, material=None, unit=None):
-        """Save row of one production material list entry with the required quantity."""
+        """Save row of one production material list entry with the required quantity.
+
+        The entry fields that share a name with a header field carry a ``2``
+        suffix in the object metadata (``FMaterialID2``, ``FUnitID2``,
+        ``FTimeUnit2``, ``FNeedQty2``); an existing row is matched by its entry
+        id and names its material ``FMaterialID``. A new row also needs the
+        usage ratio fields, whose denominators must not be zero.
+        """
         entry = entry or {}
+        existing = bool(entry.get("Id"))
         material = material or (entry.get("MaterialID") or {}).get("Number") or ""
         unit = unit or (entry.get("UnitID") or {}).get("Number") or ""
         supply = entry.get("SupplyOrg") or {}
+
+        def ratio(field, default=1.0):
+            try:
+                value = float(entry.get(field) or 0.0)
+            except (TypeError, ValueError):
+                value = 0.0
+            return value or default
+
         row = {
-            "FMaterialID": self._kd_ref(material),
+            "FMaterialID" if existing else "FMaterialID2": self._kd_ref(material),
             "FMaterialType": entry.get("MaterialType") or "1",
-            "FUnitID": self._kd_ref(unit),
-            "FTimeUnit": entry.get("TimeUnit") or "1",
+            "FUnitID2": self._kd_ref(unit),
+            "FTimeUnit2": entry.get("TimeUnit") or "1",
             "FDosageType": entry.get("DosageType") or "2",
             "FIssueType": entry.get("IssueType") or "1",
             "FSupplyOrg": self._kd_ref(
                 supply.get("Number") or self._kd_org("create")),
             "FReserveType": entry.get("ReserveType") or "1",
             "FOverControlMode": entry.get("OverControlMode") or "3",
-            "FNeedQty": qty,
+            "FNumerator": ratio("Numerator"),
+            "FDenominator": ratio("Denominator"),
+            "FBOMNumerator": ratio("BOMNumerator"),
+            "FBOMDenominator": ratio("BOMDenominator"),
+            "FBaseNumerator": ratio("BaseNumerator"),
+            "FBASEDENOMINATOR": ratio("BaseDenominator"),
+            "FBaseBOMNumerator": ratio("BaseBOMNumerator"),
+            "FBASEBOMDENOMINATOR": ratio("BaseBomDenominator"),
+            "FNeedQty2": qty,
             "FMustQty": qty,
             "FStdQty": qty,
+            "FBaseNeedQty": qty,
+            "FBaseMustQty": qty,
+            "FBaseStdQty": qty,
         }
-        if entry.get("Id"):
+        if existing:
             row["FEntryID"] = entry["Id"]
         return row
 
