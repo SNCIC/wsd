@@ -949,7 +949,9 @@ class StockPicking(models.Model):
             if stock_status:
                 row["FStockStatusId"] = self._kd_ref(stock_status)
             save_entries.append(row)
-        header["FDetailEntity"] = save_entries
+        # Only the lines and the document id: sending the header fields again
+        # makes the account recompute and clear the changed line quantities.
+        header = {"FID": data.get("Id"), "FDetailEntity": save_entries}
         if not needs_save:
             for source_id, quantity in targets.items():
                 entry = matched[source_id]
