@@ -51,6 +51,7 @@ class MrpProduction(models.Model):
     _kingdee_change_watched_fields = (
         "product_id", "product_qty", "product_uom_id", "bom_id",
         "mes_route_id", "mes_order_type", "picking_type_id", "date_start",
+        "move_raw_ids",
     )
 
     kingdee_mo_entry_id = fields.Char(string="Kingdee Production Entry ID", readonly=True, copy=False)
@@ -92,10 +93,20 @@ class MrpProduction(models.Model):
                 changed._kingdee_mark_modified()
         return result
 
+    def _kingdee_bill_check_ready(self):
+        self.ensure_one()
+        if not self.date_start:
+            raise UserError(_(
+                "Please fill in the Planned Start of %s before pushing it to Kingdee."
+            ) % self.display_name)
+        return super()._kingdee_bill_check_ready()
+
     @staticmethod
     def _kingdee_watched_value(record, field):
         value = record[field]
-        return value.id if hasattr(value, "id") else value
+        if isinstance(value, models.BaseModel):
+            return tuple(value.ids)
+        return value
 
     def _kingdee_workshop_number(self):
         """Workshop written on the production order (``FWorkShopID``).
@@ -527,6 +538,170 @@ class MrpProduction(models.Model):
             MO_FORM, record_id=str(record_id), res_record=self))
         return updated, self._kingdee_mo_identity(updated)
 
+    def _kingdee_component_requirements(self):
+        """Material quantities the Odoo order consumes, keyed by Kingdee identity."""
+        self.ensure_one()
+        requirements = {}
+        for move in self.move_raw_ids:
+            if move.state == "cancel" or not move.product_id:
+                continue
+            material = (self._kd_product_number(move.product_id) or "").strip()
+            if not material:
+                continue
+            uom = (self._kd_uom_number(move.product_uom or move.product_id.uom_id)
+                   or "").strip()
+            key = (material, uom)
+            requirements[key] = (
+                requirements.get(key, 0.0) + float(move.product_uom_qty or 0.0))
+        return requirements
+
+    def _kingdee_ppbom_entry_values(self, entry, qty, material=None, unit=None):
+        """Save row of one production material list entry with the required quantity."""
+        entry = entry or {}
+        material = material or (entry.get("MaterialID") or {}).get("Number") or ""
+        unit = unit or (entry.get("UnitID") or {}).get("Number") or ""
+        supply = entry.get("SupplyOrg") or {}
+        row = {
+            "FMaterialID": self._kd_ref(material),
+            "FMaterialType": entry.get("MaterialType") or "1",
+            "FUnitID": self._kd_ref(unit),
+            "FTimeUnit": entry.get("TimeUnit") or "1",
+            "FDosageType": entry.get("DosageType") or "2",
+            "FIssueType": entry.get("IssueType") or "1",
+            "FSupplyOrg": self._kd_ref(
+                supply.get("Number") or self._kd_org("create")),
+            "FReserveType": entry.get("ReserveType") or "1",
+            "FOverControlMode": entry.get("OverControlMode") or "3",
+            "FNeedQty": qty,
+            "FMustQty": qty,
+            "FStdQty": qty,
+        }
+        if entry.get("Id"):
+            row["FEntryID"] = entry["Id"]
+        return row
+
+    def _kingdee_ppbom_status(self, client, doc_id):
+        data = client.get_response_data(client.view(
+            "PRD_PPBOM", record_id=str(doc_id), res_record=self))
+        return str(data.get("DocumentStatus") or "").strip()
+
+    def _kingdee_sync_material_list(self, client):
+        """Align the Kingdee production material list with the Odoo components.
+
+        The account generated its material list from its own BOM. A component
+        added, removed or resized on the Odoo order changes only the order, so
+        the list is edited directly: existing entries keep their identity, a
+        removed material leaves the Save rows (``IsDeleteEntry``) and a new one
+        is appended. The list is audited again because the material issue push
+        reads the audited one.
+        """
+        self.ensure_one()
+        if not self._kingdee_linked_mode() or not self.bom_id:
+            return False
+        if not self.kingdee_mo_entry_id:
+            return False
+        requirements = self._kingdee_component_requirements()
+        if not requirements:
+            return False
+        source = self._kingdee_manufacturing_query(
+            client, "PRD_PPBOM", "FID",
+            f"FMOEntryID = {int(self.kingdee_mo_entry_id)} "
+            "AND FDocumentStatus = 'C'",
+        )
+        if not source:
+            rows = list(client.iter_bill_query(
+                "PRD_PPBOM", "FID,FBillNo,FDocumentStatus",
+                filter_string="FMOEntryID = %s" % int(self.kingdee_mo_entry_id),
+                page_size=10))
+            if not rows:
+                raise UserError(_(
+                    "No audited Kingdee production material list was found."))
+            source = max(rows, key=lambda row: int(row.get("FID") or 0))
+        data = client.get_response_data(client.view(
+            "PRD_PPBOM", record_id=str(source["FID"]), res_record=self))
+        doc_id = data.get("Id") or source.get("FID")
+        bill_no = data.get("BillNo")
+        entries = list(data.get("PPBomEntry") or [])
+        save_entries = []
+        seen = set()
+        changed = len(entries) != len(requirements)
+        for entry in entries:
+            key = ((entry.get("MaterialID") or {}).get("Number") or "",
+                   (entry.get("UnitID") or {}).get("Number") or "")
+            if key in requirements and key not in seen:
+                seen.add(key)
+                qty = requirements[key]
+                if (abs(float(entry.get("NeedQty") or 0.0) - qty) > 1e-5
+                        or abs(float(entry.get("MustQty") or 0.0) - qty) > 1e-5):
+                    changed = True
+                save_entries.append(
+                    self._kingdee_ppbom_entry_values(entry, qty))
+            else:
+                changed = True
+        for key, qty in requirements.items():
+            if key in seen:
+                continue
+            changed = True
+            save_entries.append(self._kingdee_ppbom_entry_values(
+                {}, qty, material=key[0], unit=key[1]))
+        if not changed:
+            return False
+        audited = str(data.get("DocumentStatus") or "").strip() == "C"
+        try:
+            if audited:
+                client.bill_action(
+                    "UnAudit", "PRD_PPBOM", numbers=[bill_no], res_record=self)
+            client.save("PRD_PPBOM", {
+                "FID": int(doc_id),
+                "FEntity": save_entries,
+            }, res_record=self, IsDeleteEntry="True")
+            status = self._kingdee_ppbom_status(client, doc_id)
+            if status in ("A", "D"):
+                client.bill_action(
+                    "Submit", "PRD_PPBOM", numbers=[bill_no], res_record=self)
+                status = self._kingdee_ppbom_status(client, doc_id)
+            if status == "B":
+                client.bill_action(
+                    "Audit", "PRD_PPBOM", numbers=[bill_no], res_record=self)
+                status = self._kingdee_ppbom_status(client, doc_id)
+            if status != "C":
+                raise UserError(_(
+                    "Kingdee did not confirm the production material list %(number)s "
+                    "after synchronizing the components (document status %(status)s).",
+                ) % {"number": bill_no, "status": status})
+            after = client.get_response_data(client.view(
+                "PRD_PPBOM", record_id=str(doc_id), res_record=self))
+            after_rows = {}
+            for row in after.get("PPBomEntry") or []:
+                key = ((row.get("MaterialID") or {}).get("Number") or "",
+                       (row.get("UnitID") or {}).get("Number") or "")
+                after_rows[key] = (
+                    after_rows.get(key, 0.0) + float(row.get("MustQty") or 0.0))
+            if (set(after_rows) != set(requirements)
+                    or any(abs(after_rows[key] - requirements[key]) > 1e-5
+                           for key in requirements)):
+                raise UserError(_(
+                    "The Kingdee material list %(number)s does not match the Odoo "
+                    "components after the update.",
+                ) % {"number": bill_no})
+        except Exception:
+            if audited:
+                try:
+                    current = self._kingdee_ppbom_status(client, doc_id)
+                    if current in ("A", "D"):
+                        client.bill_action(
+                            "Submit", "PRD_PPBOM", numbers=[bill_no], res_record=self)
+                        current = self._kingdee_ppbom_status(client, doc_id)
+                    if current == "B":
+                        client.bill_action(
+                            "Audit", "PRD_PPBOM", numbers=[bill_no], res_record=self)
+                except Exception:  # noqa: BLE001
+                    _logger.warning(
+                        "Unable to restore the audit state of Kingdee material list %s",
+                        bill_no)
+            raise
+        return True
+
     def _kingdee_push_one(self):
         if not self._kingdee_linked_mode():
             result = super()._kingdee_push_one()
@@ -566,6 +741,7 @@ class MrpProduction(models.Model):
         if not self._kingdee_mo_matches(data, entry):
             raise UserError(_("The existing Kingdee production order does not match this manufacturing order."))
         result = self._kingdee_finish_manufacturing(client, mapping, data, self.product_qty)
+        self._kingdee_sync_material_list(client)
         _started, started_entry = self._kingdee_start_production(client)
         self.kingdee_mo_entry_id = str(started_entry["Id"])
         self.invalidate_recordset(["kingdee_change_seq"])
@@ -607,4 +783,56 @@ class MrpProduction(models.Model):
         """Push the order to Kingdee as soon as the plan releases it."""
         result = super().action_confirm()
         self.filtered(lambda mo: mo.state == "confirmed")._kingdee_auto_push()
+        return result
+
+
+class StockMove(models.Model):
+    """Component changes of an order mirror into its Kingdee material list."""
+
+    _inherit = "stock.move"
+
+    def _kingdee_mark_raw_component_change(self):
+        if self.env.context.get("sn_kingdee_syncing"):
+            return False
+        productions = self.mapped("raw_material_production_id").filtered(
+            lambda production: production.state not in ("draft", "cancel", "done"))
+        if productions:
+            productions._kingdee_mark_modified()
+        return True
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        moves = super().create(vals_list)
+        moves._kingdee_mark_raw_component_change()
+        return moves
+
+    def write(self, vals):
+        watched = [
+            field for field in ("product_id", "product_uom_qty", "product_uom")
+            if field in vals and field in self._fields
+        ]
+        before = {}
+        if (watched and not self.env.context.get("sn_kingdee_syncing")
+                and vals.get("state") not in ("done", "cancel")):
+            for move in self:
+                before[move.id] = tuple(
+                    move[field].id if isinstance(move[field], models.BaseModel)
+                    else move[field]
+                    for field in watched)
+        result = super().write(vals)
+        if before and not self.env.context.get("sn_kingdee_syncing"):
+            changed = self.filtered(lambda move: tuple(
+                move[field].id if isinstance(move[field], models.BaseModel)
+                else move[field]
+                for field in watched) != before[move.id])
+            if changed:
+                changed._kingdee_mark_raw_component_change()
+        return result
+
+    def unlink(self):
+        productions = self.mapped("raw_material_production_id").filtered(
+            lambda production: production.state not in ("draft", "cancel", "done"))
+        result = super().unlink()
+        if productions and not self.env.context.get("sn_kingdee_syncing"):
+            productions._kingdee_mark_modified()
         return result
