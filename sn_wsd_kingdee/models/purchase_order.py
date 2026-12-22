@@ -486,6 +486,24 @@ class PurchaseOrder(models.Model):
                 ) % spec["request_line"].display_name)
             if str(entry_id) not in [str(item) for item in entry_ids]:
                 entry_ids.append(entry_id)
+        purchase_date = self._kd_purchase_date(
+            self.date_approve or self.date_order or fields.Datetime.now())
+        today = self._kd_purchase_date(fields.Datetime.now())
+        supplier_number = self._kd_partner_number(self.partner_id, "supplier")
+        for request in requests:
+            delivery_dates = {}
+            for spec in specs:
+                request_line = spec["request_line"]
+                if request_line.request_id != request:
+                    continue
+                line = spec["line"]
+                planned = self._kd_purchase_date(
+                    line.date_planned or self.date_approve or self.date_order)
+                delivery_dates[request_line.id] = max(
+                    value for value in (planned, purchase_date, today) if value)
+            if delivery_dates:
+                request._kingdee_align_for_conversion(
+                    client, supplier_number, delivery_dates)
         data = {
             "Ids": ",".join(
                 str(request.kingdee_master_id) for request in requests),
