@@ -194,28 +194,18 @@ class MesWorkReport(models.Model):
         default=lambda self: self.env.company,
     )
     workshop_id = fields.Many2one(
-        'mrp.workcenter',
+        'stock.picking.type',
         string='Workshop',
-        compute='_compute_workshop_id',
+        related='mo_id.picking_type_id',
         store=True,
         readonly=True,
         index=True,
-        help='Workshop-level ancestor of the reporting work center: the '
-             'deepest parent of type Workshop up the hierarchy (Kingdee '
-             '"processing workshop"). Falls back to the work center itself '
-             'when the hierarchy has no workshop level.',
+        help='Production workshop of the report, taken from the operation '
+             'type of the manufacturing order. In this stack an operation '
+             'type manufactures for one workshop (the Kingdee FWorkShopId of '
+             'the material maps onto it, see stock.picking.type), so the '
+             'order type is the workshop of the Kingdee process report.',
     )
-
-    @api.depends('workcenter_id', 'workcenter_id.parent_id')
-    def _compute_workshop_id(self):
-        for rep in self:
-            workshop = self.env['mrp.workcenter']
-            node = rep.workcenter_id
-            while node:
-                if node.wc_type == 'workshop':
-                    workshop = node
-                node = node.parent_id
-            rep.workshop_id = workshop or rep.workcenter_id
 
     @api.model
     def _mes_strip_aggregated_flag(self, vals):

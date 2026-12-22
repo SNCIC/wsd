@@ -40,7 +40,7 @@ class MesWageReport(models.Model):
     team_id = fields.Many2one('mes.team', string='Production Team', readonly=True)
     node_id = fields.Many2one('mes.route.node', string='Process Node', readonly=True)
     workcenter_id = fields.Many2one('mrp.workcenter', string='Work Center', readonly=True)
-    workshop_id = fields.Many2one('mrp.workcenter', string='Workshop', readonly=True)
+    workshop_id = fields.Many2one('stock.picking.type', string='Workshop', readonly=True)
     mo_id = fields.Many2one('mrp.production', string='Manufacturing Order', readonly=True)
     mo_name = fields.Char(string='MO Reference', readonly=True)
     product_id = fields.Many2one('product.product', string='Product', readonly=True)

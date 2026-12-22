@@ -18,15 +18,16 @@ class TestMesWorkReportDetail(TransactionCase):
         cls.uniq = 'WRDT' + uuid4().hex[:6].upper()
         cls.emp1 = cls.env['hr.employee'].create({'name': 'Detail Op One'})
         cls.emp2 = cls.env['hr.employee'].create({'name': 'Detail Op Two'})
-        cls.workshop = cls.env['mrp.workcenter'].create({
+        # the workshop of a report is the operation type of its MO
+        cls.workshop = cls.env['stock.picking.type'].create({
             'name': 'Detail Workshop',
-            'wc_type': 'workshop',
+            'code': 'internal',
+            'sequence_code': cls.uniq,
         })
         cls.wc = cls.env['mrp.workcenter'].create({
             'name': 'Detail Station',
             'wc_type': 'station',
             'station_code': f'{cls.uniq}-ST',
-            'parent_id': cls.workshop.id,
         })
         cls.product = cls.env['product.product'].create({
             'name': 'Detail Product',
@@ -54,6 +55,7 @@ class TestMesWorkReportDetail(TransactionCase):
             'product_id': cls.product.id,
             'product_qty': 100.0,
             'date_start': datetime(2026, 12, 1, 8, 0, 0),
+            'picking_type_id': cls.workshop.id,
             'mes_route_id': cls.route.id,
         })
         cls.mo.action_confirm()
@@ -114,7 +116,7 @@ class TestMesWorkReportDetail(TransactionCase):
         self.assertAlmostEqual(sum(rows.mapped('piece_qty')), 10.0, places=4)
 
     def test_03_kingdee_columns_joined(self):
-        """Workshop ancestor, process number, order and unit columns."""
+        """Workshop (MO operation type), process number, order and unit columns."""
         rep = self._report()
         self.assertEqual(rep.workshop_id, self.workshop)
         self._flush()

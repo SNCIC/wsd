@@ -142,12 +142,12 @@ class TestMesWageReport(TransactionCase):
 
     def test_05_period_wage_type_company_workshop(self):
         """Kingdee wage-summary dimensions: YYYYMM period, wage category,
-        company and workshop ancestor for multi-company separation."""
+        company and workshop (the MO operation type) for multi-company
+        separation."""
         rep = self._report()
         self._flush()
         row = self.env['mes.wage.report'].search([('report_id', '=', rep.id)])
         self.assertEqual(row.period, '202612')
         self.assertEqual(row.wage_type, 'piece')
         self.assertEqual(row.company_id, rep.company_id)
-        # the fixture work center has no workshop parent: fallback to itself
-        self.assertEqual(row.workshop_id, self.wc)
+        self.assertEqual(row.workshop_id, self.mo.picking_type_id)

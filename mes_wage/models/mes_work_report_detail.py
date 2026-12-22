@@ -40,7 +40,7 @@ class MesWorkReportDetail(models.Model):
         ],
         string='Status', readonly=True)
     company_id = fields.Many2one('res.company', string='Company', readonly=True)
-    workshop_id = fields.Many2one('mrp.workcenter', string='Workshop', readonly=True)
+    workshop_id = fields.Many2one('stock.picking.type', string='Workshop', readonly=True)
     workcenter_id = fields.Many2one('mrp.workcenter', string='Work Center', readonly=True)
     team_id = fields.Many2one('mes.team', string='Production Team', readonly=True)
     node_id = fields.Many2one('mes.route.node', string='Process Node', readonly=True)
