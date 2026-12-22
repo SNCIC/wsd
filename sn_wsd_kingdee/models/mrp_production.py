@@ -275,7 +275,9 @@ class MrpProduction(models.Model):
             rework = self.mes_order_type == "rework"
             header.update(
                 FBillType=self._kd_ref("SCDD09_SYS" if rework else "SCDD05_SYS"),
-                FPPBOMType="1" if self.bom_id else "2",
+                # A rework order is kept on the main product only in the account
+                # even when it names a bill of materials: it forces FPPBOMType 2.
+                FPPBOMType="2" if rework else ("1" if self.bom_id else "2"),
                 FIsRework=rework,
             )
             workshop = self._kingdee_workshop_number()
@@ -587,7 +589,7 @@ class MrpProduction(models.Model):
             ("rework flag", bool(data.get("IsRework")), rework),
             ("cancelled", data.get("CancelStatus") == "B", False),
             ("bom expansion", str(data.get("PPBOMType")),
-             "1" if self.bom_id else "2"),
+             "2" if rework else ("1" if self.bom_id else "2")),
             ("organization", (data.get("PrdOrgId") or {}).get("Number"),
              self._kd_org("create")),
             ("workshop", header.get("Number") or "", workshop),
