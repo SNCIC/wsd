@@ -175,6 +175,11 @@ PY
 | `stock.picking`（`other_out_type_id`） | `other_out` | `STK_MisDelivery` | `QTCKD01_SYS` | `FQty` |
 | `stock.picking`（`int_type_id`） | `internal_transfer` | `STK_TransferDirect` | `ZJDB01_SYS` | `FQty` |
 | `mrp.production` | `production_order` | `PRD_MO` | `SCDD03_SYS` | `FQty` |
+| `mrp.production`（`subcontractor_id` 非空，委外 MO） | `subcontract_order` | `SUB_SUBREQORDER` | `WWDD01_SYS` | `FQty` |
+| `purchase.order`（委外采购单） | `subcontract_purchase_order` | `PUR_PurchaseOrder` | `CGDD02_SYS` | `FQty` |
+| `stock.picking`（`subcontracting_resupply_type_id` 委外发料） | `subcontract_issue` | `SUB_PickMtrl` | `WWLLD01_SYS` | `FActualQty` |
+| `stock.picking`（委外收货单） | `subcontract_receive_bill` | `PUR_ReceiveBill` | `SLD03_SYS` | `FActReceiveQty` |
+| `stock.picking`（委外上架单） | `subcontract_receipt` | `STK_InStock` | `RKD03_SYS` | `FRealQty` |
 | `stock.picking`（`picking_type_issue_id`） | `mes_issue` | `PRD_PickMtrl` | `SCLLD01_SYS` | `FActualQty` |
 | `stock.picking`（`picking_type_over_pick_id`） | `mes_over_pick` | `PRD_PickMtrl` | `SCLLD01_SYS` | `FActualQty` |
 | `stock.picking`（`picking_type_return_id`） | `mes_return` | `PRD_ReturnMtrl` | `SCTLD01_SYS` | `FQty` |
@@ -188,6 +193,8 @@ PY
 | 收货单校验完成 | `PUR_PurchaseOrder-PUR_ReceiveBill` | `PUR_ReceiveBill` | 从采购订单分录下推，按收货单数量对齐，删除多余分录 |
 | IQC 检验提交/让步接收 | `QM_PURReceive2Inspect` | `QM_InspectBill` | 从收料通知单分录下推，再写回结果/数量/使用决策/项目状态 |
 | 上架单校验完成 | `PUR_ReceiveBill-STK_InStock` | `STK_InStock` | 从收料通知单分录下推，按存储单数量与批次对齐 |
+
+**委外（subcontracting）链路**：委外 MO 推成金蝶 `SUB_SUBREQORDER`（委外订单，保存/审核后由金蝶生成 `SUB_PPBOM` 委外用料清单）；委外采购单确认后先确保委外 MO 已审核，再用 `SUB_SUBREQORDER` → `PUR_PurchaseOrder`（`PUR_SUBREQORDER-PurchaseOrder`）下推生成 `CGDD02_SYS` 标准委外订单；委外发料单校验完成后从 `SUB_PPBOM` 用 `SUB_PPBOM_Pick` 下推 `SUB_PickMtrl`；委外收货/上架继续沿用 `PUR_PurchaseOrder-PUR_ReceiveBill` 与 `PUR_ReceiveBill-STK_InStock` 下推，目标单据类型由金蝶按源单类型生成 `SLD03_SYS` 委外收料单、`RKD03_SYS` 委外入库单。采购申请行带 `sn_subcontractor_id` 的委外请购单只在 Odoo 内部审批，不推送金蝶 `PUR_Requisition`。
 
 `STK_InStock` 与 `QM_InspectBill` 没有 `FCloseStatus`，且这三张单据都没有 `BillClose`/`BillUnClose` 操作；
 `client.bill_state()` 已按表单跳过关闭字段，取消/重开仅走 `Cancel`/`UnCancel`，工作流拒绝时直接报错。

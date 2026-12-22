@@ -41,6 +41,73 @@
             <field name="note_field"></field>
         </record>
 
+        <record id="bill_map_subcontract_order" model="sn.wsd.kingdee.bill.map">
+            <field name="sequence">12</field>
+            <field name="name">Subcontract Order</field>
+            <field name="model_name">mrp.production</field>
+            <field name="kind">subcontract_order</field>
+            <field name="form_id">SUB_SUBREQORDER</field>
+            <field name="bill_type_number">WWDD01_SYS</field>
+            <field name="production_bom_type">1</field>
+            <field name="auto_push" eval="True"/>
+            <field name="auto_audit" eval="True"/>
+            <field name="auto_cancel" eval="True"/>
+            <field name="cancel_action">cancel</field>
+        </record>
+
+        <record id="bill_map_subcontract_purchase_order" model="sn.wsd.kingdee.bill.map">
+            <field name="sequence">13</field>
+            <field name="name">Subcontract Purchase Order</field>
+            <field name="model_name">purchase.order</field>
+            <field name="kind">subcontract_purchase_order</field>
+            <field name="form_id">PUR_PurchaseOrder</field>
+            <field name="bill_type_number">CGDD02_SYS</field>
+            <field name="business_type">CG</field>
+            <field name="note_field"></field>
+        </record>
+
+        <record id="bill_map_subcontract_issue" model="sn.wsd.kingdee.bill.map">
+            <field name="sequence">14</field>
+            <field name="name">Subcontract Material Issue</field>
+            <field name="model_name">stock.picking</field>
+            <field name="kind">subcontract_issue</field>
+            <field name="picking_type_field">subcontracting_resupply_type_id</field>
+            <field name="form_id">SUB_PickMtrl</field>
+            <field name="bill_type_number">WWLLD01_SYS</field>
+            <field name="auto_push" eval="True"/>
+            <field name="auto_audit" eval="True"/>
+            <field name="auto_cancel" eval="True"/>
+            <field name="cancel_action">cancel</field>
+        </record>
+
+        <record id="bill_map_subcontract_receive_bill" model="sn.wsd.kingdee.bill.map">
+            <field name="sequence">16</field>
+            <field name="name">Subcontract Receive Notice</field>
+            <field name="model_name">stock.picking</field>
+            <field name="kind">subcontract_receive_bill</field>
+            <field name="picking_type_field">in_type_id</field>
+            <field name="form_id">PUR_ReceiveBill</field>
+            <field name="bill_type_number">SLD03_SYS</field>
+            <field name="business_type">CG</field>
+            <field name="note_field">FNote</field>
+            <field name="auto_push" eval="True"/>
+            <field name="auto_audit" eval="True"/>
+            <field name="auto_cancel" eval="True"/>
+            <field name="cancel_action">cancel</field>
+        </record>
+
+        <record id="bill_map_subcontract_receipt" model="sn.wsd.kingdee.bill.map">
+            <field name="sequence">17</field>
+            <field name="name">Subcontract Receipt</field>
+            <field name="model_name">stock.picking</field>
+            <field name="kind">subcontract_receipt</field>
+            <field name="picking_type_field">store_type_id</field>
+            <field name="form_id">STK_InStock</field>
+            <field name="bill_type_number">RKD03_SYS</field>
+            <field name="business_type">CG</field>
+            <field name="note_field"></field>
+        </record>
+
         <record id="bill_map_receive_bill" model="sn.wsd.kingdee.bill.map">
             <field name="sequence">15</field>
             <field name="name">Receive Notice</field>

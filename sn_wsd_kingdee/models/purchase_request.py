@@ -57,6 +57,29 @@ class PurchaseRequest(models.Model):
              "mode is kept so a retry sends the same quantity again.",
     )
 
+    def _kingdee_is_subcontract_request(self):
+        """Whether the request carries a subcontracting request line.
+
+        Kingdee has no subcontracting requisition: an outsourcing order is
+        created directly from its BoM/subcontractor and later converted into the
+        standard subcontract purchase order. Planning keeps the request in Odoo
+        for approval, so it must never be pushed as a ``PUR_Requisition``.
+        """
+        self.ensure_one()
+        line_model = self.env["purchase.request.line"]
+        if "sn_subcontractor_id" not in line_model._fields:
+            return False
+        return any(line.sn_subcontractor_id for line in self.line_ids)
+
+    def _kingdee_bill_kind(self):
+        self.ensure_one()
+        if self._kingdee_is_subcontract_request():
+            raise UserError(_(
+                "Purchase request %s is a subcontracting request: it stays in "
+                "Odoo and is not pushed to Kingdee as a purchase requisition.",
+            ) % self.display_name)
+        return super()._kingdee_bill_kind()
+
     @api.model_create_multi
     def create(self, vals_list):
         """Number a new request the way the Kingdee account does."""
@@ -132,11 +155,14 @@ class PurchaseRequest(models.Model):
 
     def _kingdee_requester_employee(self):
         self.ensure_one()
-        user = self.requested_by or self.create_uid
-        employee = getattr(user, "employee_id", False)
-        if not employee:
-            employee = getattr(user, "employee_ids", False)[:1]
-        return employee or self.env["hr.employee"]
+        # An Odoo 19 employee is versioned (hr.employee inherits hr.version through
+        # version_id): reading user.employee_id and its department as the requesting
+        # operator fails with an ACL error when that operator is not an HR officer.
+        # The requester only supplies the applicant and department codes of the
+        # payload, so read them as superuser.
+        user = (self.requested_by or self.create_uid).sudo()
+        employee = user.employee_id or user.employee_ids[:1]
+        return employee.sudo() or self.env["hr.employee"].sudo()
 
     def _kingdee_quantity_in_base(self, line, quantity):
         """Convert a quantity of the request line to the material base unit."""
@@ -208,8 +234,12 @@ class PurchaseRequest(models.Model):
 
         entries = []
         backfill = self._kingdee_backfill_remaining_mode()
+        overrides = self.env.context.get("sn_kingdee_conversion_lines") or {}
         for line in self._kingdee_payload_lines():
             entry = {}
+            entry_id = int(getattr(line, "kingdee_entry_id", 0) or 0)
+            if entry_id:
+                entry["FEntryID"] = entry_id
             self._kd_put(entry, "FMaterialId", self._kd_ref(
                 self._kd_product_number(line.product_id)))
             requested_qty = line.product_qty
@@ -243,9 +273,14 @@ class PurchaseRequest(models.Model):
             entry["FREQSTOCKQTY"] = base_qty
             entry["FBaseReqQty"] = base_qty
             entry["FBaseUnitQty"] = base_approved
+            override = overrides.get(line.id) or {}
+            if override.get("supplier"):
+                self._kd_put(entry, "FSuggestSupplierId",
+                             self._kd_ref(override["supplier"]))
             required = line.date_required
+            arrival = override.get("arrival") or required
             self._kd_put(entry, "FSuggestPurDate", self._kd_date(required))
-            self._kd_put(entry, "FArrivalDate", self._kd_date(required))
+            self._kd_put(entry, "FArrivalDate", self._kd_date(arrival))
             line_note = (
                 line.name or getattr(line, "specifications", "") or "").strip()
             legacy_qty = (
@@ -352,6 +387,102 @@ class PurchaseRequest(models.Model):
                     _logger.warning(
                         "Kingdee could not re-close %s after a failed un-audit", number)
             raise
+        return True
+
+    def _kingdee_align_for_conversion(self, client, supplier_number, delivery_dates):
+        """Keep the requisition convertible by the account's validation.
+
+        ``PUR_Requisition-PUR_PurchaseOrder`` validates the purchase order it
+        builds before returning it: the supplier is mandatory and the delivery
+        date may not precede the order date. A requisition carries no supplier
+        (the buyer picks it on the order) and its arrival date is the request
+        date, which is often in the past by the time the order is confirmed, so
+        the conversion is refused with "supplier is required" and "delivery date
+        must be greater than or equal to purchase date". Before the conversion,
+        align the entries this order buys with the order's supplier and a
+        delivery date that satisfies the account, keeping every other entry of
+        the requisition as the account holds it.
+        """
+        self.ensure_one()
+        supplier_number = (supplier_number or "").strip()
+        delivery_dates = delivery_dates or {}
+        if not delivery_dates or not (self.kingdee_number or self.kingdee_master_id):
+            return False
+        data = client.get_response_data(client.view(
+            REQUISITION_FORM_ID,
+            number=self.kingdee_number or None,
+            record_id=self.kingdee_master_id or None,
+            res_record=self))
+        if not data:
+            return False
+        # A view is the only authority on entry ids: entries of a bill that was
+        # re-saved in the account can carry a new id, and naming a stale one in
+        # Save makes the account reject the payload as an empty entry list
+        # ("分录实体明细信息是必填项"). Keep the line ids current before naming
+        # them in the update.
+        self._kingdee_store_readback(data)
+        self.line_ids.invalidate_recordset(["kingdee_entry_id"])
+        entries = {
+            str(entry.get("Id")): entry
+            for entry in self._kingdee_readback_entries(data)}
+        overrides = {}
+        changed = False
+        for line in self._kingdee_request_lines():
+            entry = entries.get(str(line.kingdee_entry_id or "")) or {}
+            current_supplier = entry.get("SuggestSupplierId")
+            current_number = ""
+            if isinstance(current_supplier, dict):
+                current_number = str(current_supplier.get("Number") or "").strip()
+            current_arrival = fields.Date.to_date(
+                str(entry.get("ArrivalDate") or "")[:10]) or False
+            target_supplier = current_number
+            target_arrival = current_arrival
+            if line.id in delivery_dates:
+                target_supplier = supplier_number or current_number
+                target_arrival = fields.Date.to_date(delivery_dates[line.id])
+                if line.date_required and (
+                        not target_arrival or target_arrival < line.date_required):
+                    target_arrival = line.date_required
+            overrides[line.id] = {
+                "supplier": target_supplier,
+                "arrival": target_arrival,
+            }
+            if (target_supplier != current_number
+                    or target_arrival != current_arrival):
+                changed = True
+        if not changed:
+            return False
+        map_row = self._kingdee_bill_map()
+        number = self._kingdee_number()
+        self._kingdee_prepare_existing_document(client, map_row, number)
+        # Un-auditing can renumber the entries as well: read them again so the
+        # Save payload carries the ids the account holds right now.
+        fresh = client.get_response_data(client.view(
+            REQUISITION_FORM_ID,
+            number=number,
+            record_id=self.kingdee_master_id or None,
+            res_record=self))
+        if fresh:
+            self._kingdee_store_readback(fresh)
+            self.line_ids.invalidate_recordset(["kingdee_entry_id"])
+        model = self.with_context(
+            sn_kingdee_conversion_lines=overrides)._kingdee_bill_payload(client)
+        client.save(map_row.form_id, model, res_record=self)
+        state, message = self._kingdee_submit_audit(client, map_row, number)
+        refreshed = client.get_response_data(client.view(
+            REQUISITION_FORM_ID,
+            number=number,
+            record_id=self.kingdee_master_id or None,
+            res_record=self))
+        if refreshed:
+            self._kingdee_store_readback(refreshed)
+        self.with_context(sn_kingdee_syncing=True).write({
+            "kingdee_sync_state": state,
+            "kingdee_sync_message": message,
+            "kingdee_last_sync_at": fields.Datetime.now(),
+            "kingdee_push_attempts": 0,
+            "kingdee_next_retry_at": False,
+        })
         return True
 
     def _kingdee_is_cancelled(self):

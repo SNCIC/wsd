@@ -591,8 +591,11 @@ class SnMrpPlan(models.Model):
         )._prepare_subcontract_releases()
         groups = defaultdict(lambda: self.env['sn.mrp.plan'])
         for plan in plans:
-            groups[(plan.company_id.id, plan.planner_id.id or self.env.uid)] |= plan
-        for (company_id, user_id), group in groups.items():
+            groups[
+                (plan.company_id.id, plan.planner_id.id or self.env.uid,
+                 plan.release_type)
+            ] |= plan
+        for (company_id, user_id, _release_type), group in groups.items():
             request = self.env['purchase.request'].sudo().create({
                 'requested_by': user_id,
                 'company_id': company_id,

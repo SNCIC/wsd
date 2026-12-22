@@ -2,7 +2,7 @@
 
 {
     'name': 'SN WSD Base',
-    'version': '19.0.1.3.0',
+    'version': '19.0.1.3.1',
     'summary': 'Hierarchical search panels and product image viewer',
     'category': 'Inventory/Inventory',
     'depends': ['product', 'stock', 'sale'],
@@ -14,6 +14,7 @@
     'assets': {
         'web.assets_backend': [
             'sn_wsd_base/static/src/js/quantity_field_defaults.js',
+            'sn_wsd_base/static/src/js/date_year_always.js',
             'sn_wsd_base/static/src/js/image_field_remove_confirm.js',
             'sn_wsd_base/static/src/js/image_viewer/image_viewer_field.xml',
             'sn_wsd_base/static/src/js/image_viewer/image_viewer_dialog.xml',
