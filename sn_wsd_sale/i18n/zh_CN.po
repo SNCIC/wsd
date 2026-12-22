@@ -1,4 +1,4 @@
-﻿#
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
@@ -13,15 +13,12 @@ msgstr ""
 
 #. module: sn_wsd_sale
 #. odoo-python
-#: model:ir.model.fields,field_description:sn_wsd_sale.field_sale_order_line__product_code
-#: model_terms:ir.ui.view,arch_db:sn_wsd_sale.report_sale_order_prn_document
 #: code:addons/sn_wsd_sale/report/sale_order_prn.py:0
 msgid "Product Code"
 msgstr "产品编码"
 
 #. module: sn_wsd_sale
 #. odoo-python
-#: model:ir.model.fields,field_description:sn_wsd_sale.field_sale_order_line__product_name
 #: model_terms:ir.ui.view,arch_db:sn_wsd_sale.report_sale_order_prn_document
 #: code:addons/sn_wsd_sale/report/sale_order_prn.py:0
 msgid "Product Name"
@@ -38,14 +35,10 @@ msgid "Note"
 msgstr "备注"
 
 #. module: sn_wsd_sale
-#: model:ir.model.fields,field_description:sale.field_sale_order__name
-#: model:ir.model.fields,field_description:sale.field_sale_order_line__order_id
-#: model:ir.model.fields,field_description:sale.field_sale_report__name
 msgid "Order Reference"
 msgstr "订单编号"
 
 #. module: sn_wsd_sale
-#: model_terms:ir.ui.view,arch_db:sale.sale_order_tree
 msgid "Number"
 msgstr "订单编号"
 
@@ -104,6 +97,7 @@ msgstr "客户"
 
 #. module: sn_wsd_sale
 #: model_terms:ir.ui.view,arch_db:sn_wsd_sale.view_sn_sale_detail_search
+#: model:ir.model,name:sn_wsd_sale.model_product_template
 msgid "Product"
 msgstr "产品"
 
@@ -142,7 +136,6 @@ msgstr "资产号"
 #. module: sn_wsd_sale
 #. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_sale.field_sale_order_line__sn_delivery_date
-#: model_terms:ir.ui.view,arch_db:sn_wsd_sale.report_sale_order_prn_document
 #: code:addons/sn_wsd_sale/report/sale_order_prn.py:0
 msgid "Delivery Date"
 msgstr "交货日期"
@@ -175,8 +168,8 @@ msgstr "销售订单（针式）预览"
 
 #. module: sn_wsd_sale
 #. odoo-python
-#: model_terms:ir.ui.view,arch_db:sn_wsd_sale.report_sale_order_prn_document
 #: code:addons/sn_wsd_sale/report/sale_order_prn.py:0
+#: model:ir.model,name:sn_wsd_sale.model_sale_order
 msgid "Sales Order"
 msgstr "销售订单"
 
@@ -219,6 +212,10 @@ msgstr "序号"
 #. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_sale.report_sale_order_prn_document
 #: code:addons/sn_wsd_sale/report/sale_order_prn.py:0
+#: model:ir.model.fields,field_description:sn_wsd_sale.field_sale_order_line__material_code_id
+#: model:ir.model.fields,field_description:sn_wsd_sale.field_sale_order_line__product_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_sale.view_sale_order_form_line_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_sale.view_sale_order_line_tree_material_code
 msgid "Material Code"
 msgstr "物料编码"
 
@@ -271,7 +268,6 @@ msgstr "制单人："
 
 #. module: sn_wsd_sale
 #. odoo-python
-#: model_terms:ir.ui.view,arch_db:sn_wsd_sale.report_sale_order_prn_document
 #: code:addons/sn_wsd_sale/report/sale_order_prn.py:0
 msgid "Salesperson:"
 msgstr "业务员："
@@ -346,7 +342,6 @@ msgstr "批量打印销售出库单（ESC/P）"
 msgid "Delivery Remark"
 msgstr "出库备注"
 
-
 #. module: sn_wsd_sale
 #. odoo-python
 #: code:addons/sn_wsd_sale/report/sale_order_prn.py:0
@@ -411,74 +406,83 @@ msgstr "我司在3日内给予回复。逾期我司不承担任何运输造成�
 #. module: sn_wsd_sale
 #. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_sale.field_sale_order__sn_prn_reviewer_id
+#: model:ir.model.fields,field_description:sn_wsd_sale.field_stock_picking__sn_prn_reviewer_id
 msgid "Sheet Approved By"
 msgstr "审核人"
 
 #. module: sn_wsd_sale
 #. odoo-python
 #: model:ir.model.fields,help:sn_wsd_sale.field_sale_order__sn_prn_reviewer_id
+#: model:ir.model.fields,help:sn_wsd_sale.field_stock_picking__sn_prn_reviewer_id
 msgid "Name printed on the approval line of the dot-matrix sheet."
 msgstr "打印在点阵单据审核栏的人名。"
 
 #. module: sn_wsd_sale
 #. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_sale.field_sale_order__sn_prn_note
+#: model:ir.model.fields,field_description:sn_wsd_sale.field_stock_picking__sn_prn_note
 msgid "Print Remark"
 msgstr "打印备注"
 
 #. module: sn_wsd_sale
 #. odoo-python
 #: model:ir.model.fields,help:sn_wsd_sale.field_sale_order__sn_prn_note
+#: model:ir.model.fields,help:sn_wsd_sale.field_stock_picking__sn_prn_note
 msgid "Remark printed on the dot-matrix sheet of this document."
 msgstr "打印在本单据点阵表单上的备注。"
 
 #. module: sn_wsd_sale
 #. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_sale.field_sale_order__sn_prn_print_count
+#: model:ir.model.fields,field_description:sn_wsd_sale.field_stock_picking__sn_prn_print_count
 msgid "Print Count"
 msgstr "打印次数"
 
 #. module: sn_wsd_sale
 #. odoo-python
 #: model:ir.model.fields,help:sn_wsd_sale.field_sale_order__sn_prn_print_count
-msgid "Number of times the dot-matrix sheet of this document has been printed."
+#: model:ir.model.fields,help:sn_wsd_sale.field_stock_picking__sn_prn_print_count
+msgid ""
+"Number of times the dot-matrix sheet of this document has been printed."
 msgstr "本单据点阵表单已打印的次数。"
 
 #. module: sn_wsd_sale
 #. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_sale.field_sale_order__sn_prn_keeper_id
+#: model:ir.model.fields,field_description:sn_wsd_sale.field_stock_picking__sn_prn_keeper_id
 msgid "Warehouse Keeper"
 msgstr "仓管员"
 
 #. module: sn_wsd_sale
 #. odoo-python
 #: model:ir.model.fields,help:sn_wsd_sale.field_sale_order__sn_prn_keeper_id
+#: model:ir.model.fields,help:sn_wsd_sale.field_stock_picking__sn_prn_keeper_id
 msgid "Name printed on the keeper line of the dot-matrix sheet."
 msgstr "打印在点阵单据仓管员栏的人名。"
 
 #. module: sn_wsd_sale
 #. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_sale.field_sale_order__sn_prn_inspector_id
+#: model:ir.model.fields,field_description:sn_wsd_sale.field_stock_picking__sn_prn_inspector_id
 msgid "Inspected By"
 msgstr "检验人"
 
 #. module: sn_wsd_sale
 #. odoo-python
 #: model:ir.model.fields,help:sn_wsd_sale.field_sale_order__sn_prn_inspector_id
+#: model:ir.model.fields,help:sn_wsd_sale.field_stock_picking__sn_prn_inspector_id
 msgid ""
 "Name printed on the inspection line of the dot-matrix sheet. Kept on the "
 "document rather than read from the quality control, because a sheet is also "
 "printed for the transfers that no inspection covers."
-msgstr ""
-"打印在点阵单据检验栏的人名。保存在单据上而不是取自质检记录，因为无检验覆盖的调拨也要打印单据。"
+msgstr "打印在点阵单据检验栏的人名。保存在单据上而不是取自质检记录，因为无检验覆盖的调拨也要打印单据。"
 
 #. module: sn_wsd_sale
 #. odoo-python
 #: code:addons/sn_wsd_sale/models/sale_order.py:0
 #, python-format
 msgid ""
-"Quotation %(order)s cannot be saved: the following lines have a zero unit "
-"price.\n"
+"Quotation %(order)s cannot be saved: the following lines have a zero unit price.\n"
 "%(lines)s"
 msgstr ""
 "报价单 %(order)s 无法保存：以下行单价为 0。\n"
@@ -489,8 +493,7 @@ msgstr ""
 #: code:addons/sn_wsd_sale/models/sale_order.py:0
 #, python-format
 msgid ""
-"Quotation %(order)s cannot be confirmed: the following lines have a zero "
-"unit price.\n"
+"Quotation %(order)s cannot be confirmed: the following lines have a zero unit price.\n"
 "%(lines)s"
 msgstr ""
 "报价单 %(order)s 无法确认：以下行单价为 0。\n"
@@ -511,6 +514,8 @@ msgstr "规格型号"
 #. module: sn_wsd_sale
 #. odoo-python
 #: code:addons/sn_wsd_sale/controllers/sales_delivery_prn.py:0
+#: code:addons/sn_wsd_sale/models/sale_order.py:0
+#: code:addons/sn_wsd_sale/models/stock_picking_prn.py:0
 msgid "Print"
 msgstr "打印"
 
@@ -528,3 +533,125 @@ msgstr "销售出库单（预览）"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_sale.view_sale_order_form_prn_buttons
 msgid "Print Order Sheet"
 msgstr "打印订单"
+
+#. module: sn_wsd_sale
+#: model:ir.actions.report,print_report_name:sn_wsd_sale.action_report_sale_order_prn
+#: model:ir.actions.report,print_report_name:sn_wsd_sale.action_report_sale_order_prn_preview
+msgid "'Sale Order - %s' % (object.name)"
+msgstr "'销售订单 - %s' % (object.name)"
+
+#. module: sn_wsd_sale
+#: model:ir.model.fields,help:sn_wsd_sale.field_sale_order__sn_asset_number
+msgid "Asset number the customer assigned to the ordered equipment."
+msgstr "客户为订购设备分配的资产编号。"
+
+#. module: sn_wsd_sale
+#: model:ir.model.fields,help:sn_wsd_sale.field_sale_order_line__order_date
+msgid ""
+"Creation date of draft/sent orders,\n"
+"Confirmation date of confirmed orders."
+msgstr ""
+"草稿/已发送订单的创建日期，\n"
+"已确认订单的确认日期。"
+
+#. module: sn_wsd_sale
+#: model:ir.model.fields,help:sn_wsd_sale.field_sale_order_line__sn_delivery_date
+msgid ""
+"Date printed in the delivery date column of the dot-matrix order sheet. Left"
+" empty, the order commitment date is printed."
+msgstr "打印在针式订单发货日期列的日期。留空则打印订单承诺日期。"
+
+#. module: sn_wsd_sale
+#: model:ir.model.fields,field_description:sn_wsd_sale.field_product_product__display_name
+#: model:ir.model.fields,field_description:sn_wsd_sale.field_product_template__display_name
+#: model:ir.model.fields,field_description:sn_wsd_sale.field_sale_order__display_name
+#: model:ir.model.fields,field_description:sn_wsd_sale.field_sale_order_line__display_name
+#: model:ir.model.fields,field_description:sn_wsd_sale.field_stock_move__display_name
+#: model:ir.model.fields,field_description:sn_wsd_sale.field_stock_picking__display_name
+msgid "Display Name"
+msgstr "显示名称"
+
+#. module: sn_wsd_sale
+#: model:ir.model.fields,field_description:sn_wsd_sale.field_product_product__id
+#: model:ir.model.fields,field_description:sn_wsd_sale.field_product_template__id
+#: model:ir.model.fields,field_description:sn_wsd_sale.field_sale_order__id
+#: model:ir.model.fields,field_description:sn_wsd_sale.field_sale_order_line__id
+#: model:ir.model.fields,field_description:sn_wsd_sale.field_stock_move__id
+#: model:ir.model.fields,field_description:sn_wsd_sale.field_stock_picking__id
+msgid "ID"
+msgstr "ID"
+
+#. module: sn_wsd_sale
+#: model:ir.model.fields,help:sn_wsd_sale.field_sale_order__sn_summary
+msgid ""
+"Line printed under the customer block of the dot-matrix order sheet, e.g. "
+"the subject of the order."
+msgstr "打印在针式订单客户区块下的行，例如订单主题。"
+
+#. module: sn_wsd_sale
+#: model:ir.model.fields,field_description:sn_wsd_sale.field_sale_order_line__product_name
+#: model_terms:ir.ui.view,arch_db:sn_wsd_sale.view_sale_order_form_line_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_sale.view_sale_order_line_tree_material_code
+msgid "Material Name"
+msgstr "物料名称"
+
+#. module: sn_wsd_sale
+#: model:ir.model.fields,help:sn_wsd_sale.field_sale_order__sn_supply_order_number
+msgid "Number of the supply order the customer issued for this order."
+msgstr "客户为此订单发出的供应订单编号。"
+
+#. module: sn_wsd_sale
+#: model:ir.model,name:sn_wsd_sale.model_product_product
+msgid "Product Variant"
+msgstr "产品变体"
+
+#. module: sn_wsd_sale
+#: model:ir.model.fields,help:sn_wsd_sale.field_sale_order_line__note
+msgid ""
+"Remark written on the line, printed in the remark column of the dot-matrix "
+"order sheet."
+msgstr "行备注，打印在针式订单的备注栏中。"
+
+#. module: sn_wsd_sale
+#: model:ir.model,name:sn_wsd_sale.model_sale_order_line
+msgid "Sales Order Line"
+msgstr "销售订单行项目"
+
+#. module: sn_wsd_sale
+#: model:ir.model.fields,help:sn_wsd_sale.field_sale_order_line__material_code_id
+msgid ""
+"Select the material by its code: the line product is set to the picked "
+"material, the same way the product field does."
+msgstr "按物料编码选择物料：行产品将设置为所选物料，与产品字段的行为一致。"
+
+#. module: sn_wsd_sale
+#: model:ir.model,name:sn_wsd_sale.model_stock_move
+msgid "Stock Move"
+msgstr "库存移动"
+
+#. module: sn_wsd_sale
+#: model:ir.model.fields,help:sn_wsd_sale.field_stock_move__sn_sale_order_summary
+msgid ""
+"Summary of the sales order the move belongs to, printed on the delivery "
+"detail report. Left empty on a transfer that does not come from a sales "
+"order."
+msgstr "所属销售订单的摘要，打印在发货明细报告中。非销售订单产生的调拨单此字段留空。"
+
+#. module: sn_wsd_sale
+#: model:ir.model.fields,help:sn_wsd_sale.field_sale_order_line__order_summary
+msgid ""
+"Summary of the sales order, printed on every line of the order detail report"
+" and of the delivery detail report."
+msgstr "销售订单摘要，打印在订单明细报告和发货明细报告的每一行中。"
+
+#. module: sn_wsd_sale
+#: model:ir.model.fields,help:sn_wsd_sale.field_stock_picking__sn_prn_sales_delivery
+msgid ""
+"The transfer delivers the goods of a sale order: it is printed on the sales "
+"delivery sheet."
+msgstr "该调拨用于交付销售订单的货物：它打印在销售发货单上。"
+
+#. module: sn_wsd_sale
+#: model:ir.model,name:sn_wsd_sale.model_stock_picking
+msgid "Transfer"
+msgstr "调拨单"

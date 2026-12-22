@@ -29,12 +29,10 @@ msgid "%(name)s Sequence vendor return"
 msgstr "%(name)s 退回供应商序列"
 
 #. module: sn_wsd_stock
-#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_lot_reel_split_form
 msgid "<span class=\"o_stat_text\">Conversion Moves</span>"
 msgstr "<span class=\"o_stat_text\">转换移动</span>"
 
 #. module: sn_wsd_stock
-#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_production_lot_form_reel_split
 msgid "<span class=\"o_stat_text\">Source Lot</span>"
 msgstr "<span class=\"o_stat_text\">来源批次</span>"
 
@@ -57,7 +55,6 @@ msgid "A reel lot and its source lot must use the same product."
 msgstr "料盘批次与其来源批次必须使用相同的物料。"
 
 #. module: sn_wsd_stock
-#: model:ir.model.constraint,message:sn_wsd_stock.constraint_sn_lot_reel_split_line_lot_unique
 msgid "A reel lot can only belong to one split line."
 msgstr "一个料盘批次只能属于一条拆分明细。"
 
@@ -74,31 +71,26 @@ msgid "A supplier reference code is required to generate material labels."
 msgstr "生成物料标签前必须填写供应商参考编号。"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__message_needaction
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_hold__message_needaction
 msgid "Action Needed"
 msgstr "需要采取行动"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__activity_ids
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_hold__activity_ids
 msgid "Activities"
 msgstr "活动"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__activity_exception_decoration
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_hold__activity_exception_decoration
 msgid "Activity Exception Decoration"
 msgstr "活动异常修饰"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__activity_state
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_hold__activity_state
 msgid "Activity State"
 msgstr "活动状态"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__activity_type_icon
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_hold__activity_type_icon
 msgid "Activity Type Icon"
 msgstr "活动类型图标"
@@ -120,7 +112,6 @@ msgid ""
 msgstr "仅可为已实际出料、非电子料盘的批次跟踪明细打印领料标签。"
 
 #. module: sn_wsd_stock
-#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_lot_reel_split_wizard_form
 msgid "Apply Reel Split"
 msgstr "应用料盘拆分"
 
@@ -131,13 +122,11 @@ msgid "Arrival Batch"
 msgstr "到货批次"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__message_attachment_count
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_hold__message_attachment_count
 msgid "Attachment Count"
 msgstr "附件数量"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard__available_source_lot_ids
 msgid "Available Source Lot"
 msgstr "可用来源批次"
 
@@ -148,7 +137,6 @@ msgid "Batch"
 msgstr "批次"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_picking__can_generate_reel_lots
 msgid "Can Generate Reel Lots"
 msgstr "可生成料盘批次"
 
@@ -171,15 +159,12 @@ msgid "Can Print Material Labels"
 msgstr "可打印物料标签"
 
 #. module: sn_wsd_stock
-#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_lot_reel_split_wizard_form
-#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_incoming_material_label_wizard_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_meter_sn_register_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_stock_reverse_validation_form
 msgid "Cancel"
 msgstr "取消"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_lot__child_lot_count
 msgid "Child Lot Count"
 msgstr "子批次数量"
 
@@ -190,10 +175,6 @@ msgid "Clear the Picked status before generating reel lots."
 msgstr "生成料盘批次前请先取消“已捡货”状态。"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__company_id
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_line__company_id
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard__company_id
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard_line__company_id
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_other_operation_type__company_id
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_meter_sn_register__company_id
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_line_side_stock__company_id
@@ -202,22 +183,16 @@ msgid "Company"
 msgstr "公司"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields.selection,name:sn_wsd_stock.selection__stock_move__reel_split_role__consume
 msgid "Consume Source Lot"
 msgstr "消耗来源批次"
 
 #. module: sn_wsd_stock
 #. odoo-python
 #: code:addons/sn_wsd_stock/models/lot_reel_split.py:0
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__conversion_move_ids
 msgid "Conversion Moves"
 msgstr "转换移动"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__create_uid
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_line__create_uid
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard__create_uid
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard_line__create_uid
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_stock_reverse_validation__create_uid
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_meter_sn_register__create_uid
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_hold__create_uid
@@ -226,10 +201,6 @@ msgid "Created by"
 msgstr "创建者"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__create_date
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_line__create_date
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard__create_date
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard_line__create_date
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_stock_reverse_validation__create_date
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_meter_sn_register__create_date
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_hold__create_date
@@ -238,18 +209,14 @@ msgid "Created on"
 msgstr "创建时间"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard__default_location_dest_id
 msgid "Default Destination"
 msgstr "默认目的位置"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,help:sn_wsd_stock.field_sn_lot_reel_split_wizard__product_uom_id
 msgid "Default unit of measure used for all stock operations."
 msgstr "用于所有库存作业的默认计量单位。"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_line__location_dest_id
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard_line__location_dest_id
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_mes_issue_detail_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_qc_step_detail_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_consignment_in_list
@@ -265,14 +232,9 @@ msgid "Destination Location"
 msgstr "目的位置"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__display_name
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_line__display_name
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard__display_name
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard_line__display_name
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_lot__display_name
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_move__display_name
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_picking__display_name
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_traceability_report__display_name
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_mrp_production__display_name
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_mrp_unbuild__display_name
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_product_category__display_name
@@ -327,25 +289,21 @@ msgid "Every reel quantity must be greater than zero."
 msgstr "每个料盘的数量必须大于零。"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__message_follower_ids
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_hold__message_follower_ids
 msgid "Followers"
 msgstr "关注者"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__message_partner_ids
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_hold__message_partner_ids
 msgid "Followers (Partners)"
 msgstr "关注者(业务伙伴)"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,help:sn_wsd_stock.field_sn_lot_reel_split__activity_type_icon
 #: model:ir.model.fields,help:sn_wsd_stock.field_sn_wsd_stock_hold__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
 msgstr "Font Awesome 图标，例如 fa-tasks"
 
 #. module: sn_wsd_stock
-#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_incoming_material_label_wizard_form
 msgid "Generate and Print"
 msgstr "生成并打印"
 
@@ -353,7 +311,6 @@ msgstr "生成并打印"
 #. odoo-python
 #: code:addons/sn_wsd_stock/models/incoming_material_label.py:0
 #: code:addons/sn_wsd_stock/wizard/incoming_material_label_wizard.py:0
-#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_incoming_material_label_wizard_form
 msgid "Generate and Print Material Labels"
 msgstr "生成并打印物料标签"
 
@@ -377,7 +334,6 @@ msgid ""
 msgstr "请先在移动明细中生成内部批次，再打印物料标签。"
 
 #. module: sn_wsd_stock
-#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_lot_reel_split_wizard_form
 msgid "Generate Lines"
 msgstr "生成明细"
 
@@ -389,7 +345,6 @@ msgid ""
 msgstr "追踪产品验证前请先生成物料标签：%(products)s"
 
 #. module: sn_wsd_stock
-#: model:ir.model,name:sn_wsd_stock.model_sn_lot_reel_split_wizard_line
 msgid "Generate Reel Lot Line"
 msgstr "生成料盘批次明细"
 
@@ -397,9 +352,6 @@ msgstr "生成料盘批次明细"
 #. odoo-python
 #: code:addons/sn_wsd_stock/models/stock_picking.py:0
 #: code:addons/sn_wsd_stock/wizard/lot_reel_split_wizard.py:0
-#: model:ir.model,name:sn_wsd_stock.model_sn_lot_reel_split_wizard
-#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_lot_reel_split_wizard_form
-#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_picking_form_reel_split
 msgid "Generate Reel Lots"
 msgstr "生成料盘批次"
 
@@ -416,32 +368,24 @@ msgid "Generated %(count)s reel lots from source lot %(lot)s."
 msgstr "已从来源批次 %(lot)s 生成 %(count)s 个料盘批次。"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__has_message
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_hold__has_message
 msgid "Has Message"
 msgstr "有消息"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__activity_exception_icon
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_hold__activity_exception_icon
 msgid "Icon"
 msgstr "图标"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,help:sn_wsd_stock.field_sn_lot_reel_split__activity_exception_icon
 #: model:ir.model.fields,help:sn_wsd_stock.field_sn_wsd_stock_hold__activity_exception_icon
 msgid "Icon to indicate an exception activity."
 msgstr "用于指示异常活动的图标。"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__id
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_line__id
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard__id
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard_line__id
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_lot__id
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_move__id
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_picking__id
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_traceability_report__id
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_mrp_production__id
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_mrp_unbuild__id
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_product_category__id
@@ -467,14 +411,11 @@ msgid "ID"
 msgstr "ID"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,help:sn_wsd_stock.field_sn_lot_reel_split__message_needaction
 #: model:ir.model.fields,help:sn_wsd_stock.field_sn_wsd_stock_hold__message_needaction
 msgid "If checked, new messages require your attention."
 msgstr "如果勾选，新消息需要您的关注。"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,help:sn_wsd_stock.field_sn_lot_reel_split__message_has_error
-#: model:ir.model.fields,help:sn_wsd_stock.field_sn_lot_reel_split__message_has_sms_error
 #: model:ir.model.fields,help:sn_wsd_stock.field_sn_wsd_stock_hold__message_has_error
 #: model:ir.model.fields,help:sn_wsd_stock.field_sn_wsd_stock_hold__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
@@ -520,7 +461,6 @@ msgid ""
 msgstr "已打印或已消耗的内部批次不能撤销：%s"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__message_is_follower
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_hold__message_is_follower
 msgid "Is Follower"
 msgstr "是关注者"
@@ -531,7 +471,6 @@ msgid "Issue Material Label"
 msgstr "领料标签"
 
 #. module: sn_wsd_stock
-#: model_terms:ir.actions.report,name:sn_wsd_stock.action_report_issue_material_label_zpl
 #: model:ir.actions.report,name:sn_wsd_stock.action_report_issue_material_label_zpl
 msgid "Issue Material Labels (ZPL)"
 msgstr "领料标签（ZPL）"
@@ -548,10 +487,6 @@ msgid "Label quantities must be greater than zero."
 msgstr "标签数量必须大于零。"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__write_uid
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_line__write_uid
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard__write_uid
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard_line__write_uid
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_stock_reverse_validation__write_uid
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_meter_sn_register__write_uid
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_hold__write_uid
@@ -560,10 +495,6 @@ msgid "Last Updated by"
 msgstr "最后更新人"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__write_date
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_line__write_date
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard__write_date
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard_line__write_date
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_stock_reverse_validation__write_date
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_meter_sn_register__write_date
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_hold__write_date
@@ -586,12 +517,10 @@ msgid ""
 msgstr "打印在物料标签上的库位：取作业目标位置的最后一段路径（领料为线边，收货为货架）。"
 
 #. module: sn_wsd_stock
-#: model:ir.model,name:sn_wsd_stock.model_sn_lot_reel_split
 msgid "Lot Reel Split"
 msgstr "批次料盘拆分"
 
 #. module: sn_wsd_stock
-#: model:ir.model,name:sn_wsd_stock.model_sn_lot_reel_split_line
 msgid "Lot Reel Split Line"
 msgstr "批次料盘拆分明细"
 
@@ -605,7 +534,6 @@ msgstr "批次/序列号"
 #: model:sn.label.element,fixed_text:sn_wsd_stock.label_element_incoming_title_material_code
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_picking_form_material_code
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_move_tree_material_code
-#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_stock_move_operations_material_code
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_mrp_production_form_move_material_code
 #: code:addons/sn_wsd_stock/report/mes_issue_prn.py:0
 #: code:addons/sn_wsd_stock/report/other_operation_prn.py:0
@@ -651,7 +579,6 @@ msgid "Material labels can only be printed for active receipts."
 msgstr "只有有效的入库单才能打印物料标签。"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_incoming_material_label_wizard__line_ids
 msgid "Material Lines"
 msgstr "物料明细"
 
@@ -678,37 +605,31 @@ msgid "Material SN Suffix"
 msgstr "物料 SN 后缀"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__message_has_error
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_hold__message_has_error
 msgid "Message Delivery error"
 msgstr "消息发送错误"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__message_ids
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_hold__message_ids
 msgid "Messages"
 msgstr "消息"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__my_activity_date_deadline
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_hold__my_activity_date_deadline
 msgid "My Activity Deadline"
 msgstr "我的活动截止时间"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__activity_date_deadline
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_hold__activity_date_deadline
 msgid "Next Activity Deadline"
 msgstr "下一活动截止时间"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__activity_summary
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_hold__activity_summary
 msgid "Next Activity Summary"
 msgstr "下一活动摘要"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__activity_type_id
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_hold__activity_type_id
 msgid "Next Activity Type"
 msgstr "下一活动类型"
@@ -725,7 +646,6 @@ msgid "No Weekend Exclusion"
 msgstr "不排除周末"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_warehouse__sn_unstored_return_type_id
 msgid "Not Stored Return Type"
 msgstr "未入库退货作业类型"
 
@@ -776,36 +696,30 @@ msgid ""
 msgstr "无可打印内容：本单据没有已实际出料、非电子料盘的批次跟踪明细。"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__message_needaction_counter
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_hold__message_needaction_counter
 msgid "Number of Actions"
 msgstr "操作数量"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__message_has_error_counter
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_hold__message_has_error_counter
 msgid "Number of errors"
 msgstr "错误数量"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,help:sn_wsd_stock.field_sn_lot_reel_split__message_needaction_counter
 #: model:ir.model.fields,help:sn_wsd_stock.field_sn_wsd_stock_hold__message_needaction_counter
 msgid "Number of messages requiring action"
 msgstr "需要采取行动的消息数量"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,help:sn_wsd_stock.field_sn_lot_reel_split__message_has_error_counter
 #: model:ir.model.fields,help:sn_wsd_stock.field_sn_wsd_stock_hold__message_has_error_counter
 msgid "Number of messages with delivery error"
 msgstr "发送错误的消息数量"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_incoming_material_label_wizard_line__official_batch_no
 msgid "Official Batch"
 msgstr "官方批次"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_incoming_material_label_wizard_line__existing_lot_id
 msgid "Official Lot"
 msgstr "官方批次"
 
@@ -816,13 +730,11 @@ msgid "Only products tracked by lots can be split into reel lots."
 msgstr "只有按批次追溯的物料才能拆分为料盘批次。"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_incoming_material_label_wizard_line__move_line_id
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_meter_sn_register__move_id
 msgid "Operation Line"
 msgstr "操作明细"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,help:sn_wsd_stock.field_stock_warehouse__sn_unstored_return_type_id
 msgid ""
 "Operation type used to return goods to the vendor before they are stored, "
 "i.e. before the internal batches are generated."
@@ -842,7 +754,6 @@ msgid "Print Issue Material Labels"
 msgstr "打印领料标签"
 
 #. module: sn_wsd_stock
-#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_picking_form_reel_split
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_picking_form_finished_labels
 msgid "Print Material Labels"
 msgstr "打印物料标签"
@@ -853,14 +764,10 @@ msgid "Print Material Labels"
 msgstr "打印物料标签"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields.selection,name:sn_wsd_stock.selection__stock_move__reel_split_role__produce
 msgid "Produce Reel Lot"
 msgstr "产出料盘批次"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__product_id
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard__product_id
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_incoming_material_label_wizard_line__product_id
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_meter_sn_register__product_id
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_line_side_stock_search
 #: model:ir.model,name:sn_wsd_stock.model_product_template
@@ -885,14 +792,10 @@ msgid "Product %(product)s must have an internal reference."
 msgstr "物料 %(product)s 必须填写内部参考号。"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard__source_move_id
 msgid "Product Move"
 msgstr "物料移动"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_line__quantity
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard_line__quantity
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_incoming_material_label_wizard_line__quantity
 msgid "Quantity"
 msgstr "数量"
 
@@ -903,7 +806,6 @@ msgid "Quantity Label"
 msgstr "数量"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_incoming_material_label_wizard_line__quantity_per_label
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_move_line__quantity_per_label
 msgid "Quantity per Label"
 msgstr "每张标签数量"
@@ -916,23 +818,18 @@ msgid "Quantity per label cannot exceed the total quantity."
 msgstr "每张标签数量不能超过总数量。"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__quantity_per_reel
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard__quantity_per_reel
 msgid "Quantity per Reel"
 msgstr "每盘数量"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard__split_quantity
 msgid "Quantity to Split"
 msgstr "待拆分数量"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__rating_ids
 msgid "Ratings"
 msgstr "点评"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_incoming_material_label_wizard__picking_id
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_meter_sn_register__picking_id
 #: model:ir.model.fields.selection,name:sn_wsd_stock.selection__stock_move__sn_operation_kind__receipt
 #: model:ir.model.fields.selection,name:sn_wsd_stock.selection__stock_move__sn_reception_step__receipt
@@ -940,9 +837,6 @@ msgid "Receipt"
 msgstr "入库单"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_line__lot_id
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard_line__lot_name
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_lot__is_reel_lot
 msgid "Reel Lot"
 msgstr "料盘批次"
 
@@ -961,16 +855,10 @@ msgid "Reel lot names must be unique."
 msgstr "料盘批次名称必须唯一。"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard__lot_prefix
 msgid "Reel Lot Prefix"
 msgstr "料盘批前缀"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__line_ids
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard__line_ids
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_lot__child_lot_ids
-#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_lot_reel_split_form
-#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_production_lot_form_reel_split
 msgid "Reel Lots"
 msgstr "料盘批次"
 
@@ -983,43 +871,32 @@ msgid ""
 msgstr "只有在针对按批次追溯物料的有效入库/上架调拨单上，才能生成料盘批次。"
 
 #. module: sn_wsd_stock
-#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_lot_reel_split_wizard_form
 msgid "Reel Rule"
 msgstr "料盘规则"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_lot__reel_sequence
 msgid "Reel Sequence"
 msgstr "料盘序号"
 
 #. module: sn_wsd_stock
 #. odoo-python
 #: code:addons/sn_wsd_stock/wizard/lot_reel_split_wizard.py:0
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_line__split_id
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_move__reel_split_id
 msgid "Reel Split"
 msgstr "料盘拆分"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_picking__reel_split_count
 msgid "Reel Split Count"
 msgstr "料盘拆分数量"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_lot__reel_split_line_id
 msgid "Reel Split Line"
 msgstr "料盘拆分明细"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_move__reel_split_role
 msgid "Reel Split Role"
 msgstr "料盘拆分角色"
 
 #. module: sn_wsd_stock
-#: model:ir.actions.act_window,name:sn_wsd_stock.action_lot_reel_split
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_picking__reel_split_ids
-#: model:ir.ui.menu,name:sn_wsd_stock.menu_lot_reel_split
-#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_picking_form_reel_split
 msgid "Reel Splits"
 msgstr "料盘拆分"
 
@@ -1049,18 +926,14 @@ msgid "reel_split_id"
 msgstr "reel_split_id"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__name
 msgid "Reference"
 msgstr "参考单号"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_line__is_remainder
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard_line__is_remainder
 msgid "Remainder Reel"
 msgstr "尾数盘"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__activity_user_id
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_hold__activity_user_id
 msgid "Responsible User"
 msgstr "责任用户"
@@ -1081,30 +954,24 @@ msgid "Saturday Off"
 msgstr "周六休息"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_line__sequence
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard_line__sequence
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_other_operation_type__sequence
 msgid "Sequence"
 msgstr "序号"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard__sequence_padding
 msgid "Sequence Digits"
 msgstr "序号位数"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__message_has_sms_error
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_hold__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr "短信发送错误"
 
 #. module: sn_wsd_stock
-#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_lot_reel_split_wizard_form
 msgid "Source"
 msgstr "来源"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__source_location_id
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_consignment_in_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_other_delivery_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_other_receipt_list
@@ -1114,9 +981,6 @@ msgstr "来源位置"
 #. module: sn_wsd_stock
 #. odoo-python
 #: code:addons/sn_wsd_stock/models/stock_lot.py:0
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__source_lot_id
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard__source_lot_id
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_lot__parent_lot_id
 msgid "Source Lot"
 msgstr "来源批次"
 
@@ -1147,17 +1011,14 @@ msgid "Specification"
 msgstr "规格型号"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__user_id
 msgid "Split By"
 msgstr "拆分人"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__date
 msgid "Split Date"
 msgstr "拆分日期"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__quantity
 msgid "Split Quantity"
 msgstr "拆分数量"
 
@@ -1168,12 +1029,10 @@ msgid "Split quantity and quantity per reel must be greater than zero."
 msgstr "拆分数量和每盘数量必须大于零。"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard__sequence_start
 msgid "Starting Sequence"
 msgstr "起始序号"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,help:sn_wsd_stock.field_sn_lot_reel_split__activity_state
 #: model:ir.model.fields,help:sn_wsd_stock.field_sn_wsd_stock_hold__activity_state
 msgid ""
 "Status based on activities\n"
@@ -1192,18 +1051,14 @@ msgid "Stock Move"
 msgstr "库存移动"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard__picking_location_dest_id
 msgid "Storage Destination"
 msgstr "入库目的位置"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__source_move_id
 msgid "Storage Move"
 msgstr "入库移动"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__picking_id
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard__picking_id
 msgid "Storage Transfer"
 msgstr "入库调拨"
 
@@ -1213,8 +1068,6 @@ msgid "Sunday Off"
 msgstr "周日休息"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_lot__supplier_name
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_incoming_material_label_wizard__partner_id
 msgid "Supplier"
 msgstr "供应商"
 
@@ -1222,15 +1075,12 @@ msgstr "供应商"
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_move_line__supplier_batch_no
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_lot__supplier_batch_no
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_quant__supplier_batch_no
-#: model_terms:ir.ui.view,arch_db:stock.view_production_lot_form
-#: model_terms:ir.ui.view,arch_db:stock.view_stock_quant_tree_editable
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_move__sn_supplier_batch_no
 msgid "Supplier Batch"
 msgstr "供应商批次"
 
 #. module: sn_wsd_stock
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_lot__supplier_code
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_incoming_material_label_wizard__supplier_code
 msgid "Supplier Code"
 msgstr "供应商编码"
 
@@ -1241,7 +1091,6 @@ msgid "Supplier Label"
 msgstr "供应商"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,help:sn_wsd_stock.field_stock_lot__parent_lot_id
 msgid "Supplier or source lot from which this reel lot was generated."
 msgstr "生成此料盘批次供应商批次或来源批次。"
 
@@ -1293,7 +1142,6 @@ msgid ""
 msgstr "作业明细已带批次，且该批次不是由物料标签流程生成的：%s"
 
 #. module: sn_wsd_stock
-#: model:ir.model.constraint,message:sn_wsd_stock.constraint_sn_lot_reel_split_quantity_per_reel_positive
 msgid "The quantity per reel must be greater than zero."
 msgstr "每盘数量必须大于零。"
 
@@ -1306,12 +1154,10 @@ msgid ""
 msgstr "料盘批前缀必须以完整的来源批次号开头，后跟一个连字符。"
 
 #. module: sn_wsd_stock
-#: model:ir.model.constraint,message:sn_wsd_stock.constraint_sn_lot_reel_split_line_quantity_positive
 msgid "The reel quantity must be greater than zero."
 msgstr "料盘数量必须大于零。"
 
 #. module: sn_wsd_stock
-#: model:ir.model.constraint,message:sn_wsd_stock.constraint_sn_lot_reel_split_line_split_sequence_unique
 msgid "The reel sequence must be unique within a split."
 msgstr "料盘序号在同一拆分单中必须唯一。"
 
@@ -1342,7 +1188,6 @@ msgid "The source lot is not reserved on the selected product move."
 msgstr "来源批次未在选定的物料移动上预留。"
 
 #. module: sn_wsd_stock
-#: model:ir.model.constraint,message:sn_wsd_stock.constraint_sn_lot_reel_split_quantity_positive
 msgid "The split quantity must be greater than zero."
 msgstr "拆分数量必须大于零。"
 
@@ -1426,7 +1271,6 @@ msgid "This transfer is not an active receipt storage transfer."
 msgstr "此调拨单不是有效的收货入库调拨单。"
 
 #. module: sn_wsd_stock
-#: model:ir.model,name:sn_wsd_stock.model_stock_traceability_report
 msgid "Traceability Report"
 msgstr "追溯报表"
 
@@ -1437,28 +1281,23 @@ msgid "Transfer"
 msgstr "调拨"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,help:sn_wsd_stock.field_sn_lot_reel_split__activity_exception_decoration
 #: model:ir.model.fields,help:sn_wsd_stock.field_sn_wsd_stock_hold__activity_exception_decoration
 msgid "Type of the exception activity on record."
 msgstr "记录中异常活动的类型。"
 
 #. module: sn_wsd_stock
 #. odoo-python
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__product_uom_id
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard__product_uom_id
 #: code:addons/sn_wsd_stock/report/mes_issue_prn.py:0
 #: code:addons/sn_wsd_stock/report/other_operation_prn.py:0
 msgid "Unit"
 msgstr "单位"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,help:sn_wsd_stock.field_sn_lot_reel_split__website_message_ids
 #: model:ir.model.fields,help:sn_wsd_stock.field_sn_wsd_stock_hold__website_message_ids
 msgid "Website communication history"
 msgstr "网站沟通历史"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split__website_message_ids
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_hold__website_message_ids
 msgid "Website Messages"
 msgstr "网站消息"
@@ -1474,7 +1313,6 @@ msgid "Weekend Policy"
 msgstr "周末休息策略"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_lot_reel_split_wizard_line__wizard_id
 msgid "Wizard"
 msgstr "向导"
 
@@ -1769,16 +1607,12 @@ msgid "Inventory Gain Details"
 msgstr "盘盈明细"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_warehouse__sn_inventory_gain_type_id
 msgid "Inventory Gain Type"
 msgstr "盘盈作业类型"
 
 #. module: sn_wsd_stock
 #. odoo-python
 #: code:addons/sn_wsd_stock/models/stock_warehouse.py:0
-#: model:ir.actions.act_window,name:sn_wsd_stock.action_sn_wsd_inventory_gain
-#: model:ir.ui.menu,name:sn_wsd_stock.menu_sn_wsd_inventory_gain
-#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_inventory_gain_list
 msgid "Inventory Gains"
 msgstr "盘盈单"
 
@@ -1795,16 +1629,12 @@ msgid "Inventory Loss Details"
 msgstr "盘亏明细"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_warehouse__sn_inventory_loss_type_id
 msgid "Inventory Loss Type"
 msgstr "盘亏作业类型"
 
 #. module: sn_wsd_stock
 #. odoo-python
 #: code:addons/sn_wsd_stock/models/stock_warehouse.py:0
-#: model:ir.actions.act_window,name:sn_wsd_stock.action_sn_wsd_inventory_loss
-#: model:ir.ui.menu,name:sn_wsd_stock.menu_sn_wsd_inventory_loss
-#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_inventory_loss_list
 msgid "Inventory Losses"
 msgstr "盘亏单"
 
@@ -1819,7 +1649,6 @@ msgid "Inventory Operation Details"
 msgstr "盘点作业明细"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,help:sn_wsd_stock.field_stock_warehouse__sn_inventory_gain_type_id
 msgid ""
 "Operation type of the inventory gains: goods entering the stock from the "
 "inventory gain location, whose valuation account books the gain of the "
@@ -1827,7 +1656,6 @@ msgid ""
 msgstr "盘盈作业类型：物料从盘盈虚拟库位进入库存，该库位的存货计价科目即为盘盈收益科目。"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,help:sn_wsd_stock.field_stock_warehouse__sn_inventory_loss_type_id
 msgid ""
 "Operation type of the inventory losses: goods leaving the stock on the "
 "inventory loss location, whose valuation account books the loss of the "
@@ -1835,19 +1663,16 @@ msgid ""
 msgstr "盘亏作业类型：物料从库存出到盘亏虚拟库位，该库位的存货计价科目即为盘亏损失科目。"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,help:sn_wsd_stock.field_stock_picking__sn_inventory_operation
 msgid ""
 "Inventory loss or inventory gain the transfer was created from, empty on the"
 " receipts, the deliveries and the other transfers."
 msgstr "单据所属的盘亏或盘盈，收货、发货及其他调拨为空。"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_picking__sn_inventory_location_id
 msgid "Valuation Location"
 msgstr "记账库位"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,help:sn_wsd_stock.field_stock_picking__sn_inventory_location_id
 msgid ""
 "Virtual location the difference of the inventory operation goes through, "
 "read from the operation type. Its valuation account is the one booking the "
@@ -2070,8 +1895,6 @@ msgid "Print Material Issue"
 msgstr "打印生产领料单"
 
 #. module: sn_wsd_stock
-#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_mes_issue_detail_list
-#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_stock_picking_form_mes_material_prn
 msgid "Print Material Issue (Detail)"
 msgstr "打印生产领料单（详细）"
 
@@ -2185,8 +2008,6 @@ msgstr "历史盘盈/盘亏菜单创建的调拨单所属的盘点作业。实�
 
 #. module: sn_wsd_stock
 #: model:ir.model,name:sn_wsd_stock.model_sn_wsd_stock_hold
-#: model:ir.sequence,name:sn_wsd_stock.seq_sn_wsd_stock_hold
-#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_stock_hold_form
 msgid "Stock Quality Hold"
 msgstr "库存质量封存"
 
@@ -2481,7 +2302,6 @@ msgid "No quality hold"
 msgstr "暂无封存单"
 
 #. module: sn_wsd_stock
-#: model_terms:ir.actions.act_window,help:sn_wsd_stock.action_sn_wsd_stock_hold
 msgid ""
 "A hold seals a batch or disables a material that carries a quality risk: the"
 " goods stay in stock and traceable, but no delivery or production flow can "
@@ -2624,7 +2444,6 @@ msgid ""
 msgstr "勾选后该物料不参与车间领用：待用物料不能从线边划归，领料时改为从仓库补料。"
 
 #. module: sn_wsd_stock
-#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_line_side_stock_list
 #: model_terms:ir.actions.act_window,help:sn_wsd_stock.action_sn_wsd_line_side_stock
 msgid "No line-side stock yet"
 msgstr "暂无线边库存"
@@ -2678,7 +2497,6 @@ msgstr "库存状态"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_picking_tree_workshop
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_picking_search_workshop
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_operation_detail_search
-#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_mes_detail_list
 msgid "Workshop"
 msgstr "车间"
 
@@ -2747,13 +2565,11 @@ msgstr "物料超拣"
 
 #. module: sn_wsd_stock
 #. odoo-python
-#: model:ir.actions.server,name:sn_wsd_stock.action_print_mes_issue_prn
 msgid "Print Material Issues (ESC/P)"
 msgstr "批量打印生产领料单（ESC/P）"
 
 #. module: sn_wsd_stock
 #. odoo-python
-#: model:ir.actions.server,name:sn_wsd_stock.action_print_mes_issue_detail_prn
 msgid "Print Material Issues (Detail, ESC/P)"
 msgstr "批量打印生产领料单（详细，ESC/P）"
 
@@ -2887,12 +2703,10 @@ msgid "Total Reserved"
 msgstr "预留合计"
 
 #. module: sn_wsd_stock
-#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_mes_detail_list
 msgid "Finished Goods Receipt Details"
 msgstr "完工入库明细"
 
 #. module: sn_wsd_stock
-#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_mes_detail_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_mes_issue_detail_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_operation_detail_search
 #: model:ir.model,name:sn_wsd_stock.model_mrp_production

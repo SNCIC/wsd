@@ -461,7 +461,6 @@ msgstr "产品名称"
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__product_name
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_mrp_bom_form_qty_fraction
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_mrp_bom_line_form_qty_fraction
-#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_list
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_byproduct__product_name
 msgid "Material Name"
@@ -685,7 +684,6 @@ msgid "Status"
 msgstr "状态"
 
 #. module: sn_wsd_bom
-#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_list
 msgid "Subs."
 msgstr "替代料"
 
@@ -827,7 +825,6 @@ msgid "Workshop"
 msgstr "车间"
 
 #. module: sn_wsd_bom
-#: model:ir.model.fields,help:sn_wsd_bom.field_mrp_bom_line__workshop_id
 msgid ""
 "Workshop executing this BOM. Manufacturing orders inherit it (stored, "
 "editable) and resolve their process routes per workshop + drawing number + "
