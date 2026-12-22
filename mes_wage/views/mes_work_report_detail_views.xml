@@ -25,7 +25,6 @@
                 <field name="node_id" string="Operation Description"/>
                 <field name="qty_good"/>
                 <field name="employee_id" widget="many2one_avatar_user"/>
-                <field name="piece_qty" sum="Total"/>
                 <field name="piece_unit_price" optional="show"/>
                 <field name="product_uom_id" optional="show"/>
                 <field name="team_id" string="Production Team" optional="show"/>

@@ -111,9 +111,8 @@ class TestMesWorkReportDetail(TransactionCase):
             set(rows.mapped('employee_id').ids),
             {self.emp1.id, self.emp2.id},
         )
-        # report-level qty repeats on every operator row, line qty adds up
+        # report-level qty repeats on every operator row
         self.assertTrue(all(r.qty_good == 10.0 for r in rows))
-        self.assertAlmostEqual(sum(rows.mapped('piece_qty')), 10.0, places=4)
 
     def test_03_kingdee_columns_joined(self):
         """Workshop (MO operation type), process number, order and unit columns."""

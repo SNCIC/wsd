@@ -58,7 +58,6 @@ class MesWorkReportDetail(models.Model):
     qty_ng = fields.Float(string='NG Qty', readonly=True, digits='Product Unit')
     qty_scrap = fields.Float(string='Scrap Qty', readonly=True, digits='Product Unit')
     employee_id = fields.Many2one('hr.employee', string='Operator', readonly=True)
-    piece_qty = fields.Float(string='Completed Qty', readonly=True, digits='Product Unit')
     piece_unit_price = fields.Float(string='Unit Price', readonly=True, digits='Product Price')
     piece_rate_factor = fields.Float(string='Piece Rate Factor', readonly=True, digits=(16, 3))
     piece_amount = fields.Float(string='Piece Amount', readonly=True, digits='Product Price')
@@ -97,7 +96,6 @@ class MesWorkReportDetail(models.Model):
                     r.qty_ng                               AS qty_ng,
                     r.qty_scrap                            AS qty_scrap,
                     l.employee_id                          AS employee_id,
-                    l.piece_qty                            AS piece_qty,
                     l.piece_unit_price                     AS piece_unit_price,
                     l.piece_rate_factor                    AS piece_rate_factor,
                     l.piece_amount                         AS piece_amount,
