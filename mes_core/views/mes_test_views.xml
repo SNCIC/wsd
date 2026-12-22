@@ -9,6 +9,7 @@
                 <field name="unit_id"/>
                 <field name="mo_id"/>
                 <field name="node_id"/>
+                <field name="pass_log_id" optional="hide"/>
                 <field name="equipment_code"/>
                 <field name="channel_no"/>
                 <field name="duration_sec"/>
@@ -16,6 +17,43 @@
                        decoration-success="result == 'pass'"
                        decoration-danger="result == 'fail'"/>
             </list>
+        </field>
+    </record>
+
+    <record id="mes_test_record_view_search" model="ir.ui.view">
+        <field name="name">mes.test.record.search</field>
+        <field name="model">mes.test.record</field>
+        <field name="arch" type="xml">
+            <search string="Test Records">
+                <field name="unit_id" string="SN"/>
+                <field name="mo_id"/>
+                <field name="node_id"/>
+                <field name="pass_log_id" string="Pass Log"/>
+                <field name="equipment_code"/>
+                <field name="channel_no"/>
+                <filter string="PASS" name="result_pass" domain="[('result', '=', 'pass')]"/>
+                <filter string="FAIL" name="result_fail" domain="[('result', '=', 'fail')]"/>
+                <separator/>
+                <filter string="Today" name="start_time_today"
+                        domain="[('start_time', '&gt;=', 'today'), ('start_time', '&lt;', 'today +1d')]"/>
+                <filter string="Last 7 Days" name="start_time_last_7d"
+                        domain="[('start_time', '&gt;=', 'today -7d')]"/>
+                <filter string="This Week" name="start_time_this_week"
+                        domain="[('start_time', '&gt;=', '=week_start')]"/>
+                <group>
+                    <filter string="Pass Log" name="group_pass_log" context="{'group_by': 'pass_log_id'}"/>
+                    <filter string="Test Node" name="group_node" context="{'group_by': 'node_id'}"/>
+                    <filter string="Manufacturing Order" name="group_mo" context="{'group_by': 'mo_id'}"/>
+                    <filter string="Unit" name="group_unit" context="{'group_by': 'unit_id'}"/>
+                    <filter string="Equipment" name="group_equipment" context="{'group_by': 'equipment_code'}"/>
+                    <filter string="Channel" name="group_channel" context="{'group_by': 'channel_no'}"/>
+                    <filter string="Result" name="group_result" context="{'group_by': 'result'}"/>
+                    <separator/>
+                    <filter string="Start Day" name="group_start_day" context="{'group_by': 'start_time:day'}"/>
+                    <filter string="Start Week" name="group_start_week" context="{'group_by': 'start_time:week'}"/>
+                    <filter string="Start Month" name="group_start_month" context="{'group_by': 'start_time:month'}"/>
+                </group>
+            </search>
         </field>
     </record>
 
@@ -72,5 +110,6 @@
         <field name="name">Test Records</field>
         <field name="res_model">mes.test.record</field>
         <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="mes_test_record_view_search"/>
     </record>
 </odoo>

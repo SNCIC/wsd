@@ -616,8 +616,8 @@ class StockPicking(models.Model):
         if line and line.product_qty:
             quantity = line.product_qty
             return (
-                round(line.price_subtotal / quantity, 6),
-                round(line.price_total / quantity, 6),
+                round(line.price_subtotal / quantity, 8),
+                round(line.price_total / quantity, 8),
                 round(sum(line.tax_ids.mapped("amount")), 2),
             )
         price = round(row.get("price") or 0.0, 6)
@@ -867,6 +867,14 @@ class StockPicking(models.Model):
             self._kd_product_number(row["product"]): row
             for row in self._kingdee_receive_rows()
         }
+        materials = {
+            self._kd_ref_number(entry.get("MaterialID"))
+            for entry in matched.values()
+        }
+        batch_managed = self._kingdee_linked_issue_batch_flags(
+            client, materials)
+        lot_cache = {}
+        needs_save = len(entries) != len(targets)
         for source_id, quantity in targets.items():
             entry = matched[source_id]
             original_qty = self._kd_float(
@@ -892,16 +900,19 @@ class StockPicking(models.Model):
             if material:
                 row["FMaterialId"] = self._kd_ref(material)
             odoo_row = rows_by_material.get(material)
-            if odoo_row:
+            price = self._kd_float(entry.get("Price"))
+            tax_price = self._kd_float(entry.get("TaxPrice"))
+            tax_rate = self._kd_float(entry.get("TaxRate"))
+            if not price and odoo_row:
                 price, tax_price, tax_rate = self._kingdee_receive_price_values(
                     odoo_row)
-            else:
-                price = self._kd_float(entry.get("Price"))
-                tax_price = self._kd_float(entry.get("TaxPrice"))
-                tax_rate = self._kd_float(entry.get("TaxRate"))
             row["FPrice"] = price
             row["FTaxPrice"] = tax_price
             row["FEntryTaxRate"] = tax_rate
+            row["FAmount"] = round(price * quantity, 2)
+            row["FAllAmount"] = round(tax_price * quantity, 2)
+            row["FEntryTaxAmount"] = round(
+                row["FAllAmount"] - row["FAmount"], 2)
             for save_key, view_key in (
                     ("FReceiveQty", "ReceiveQty"),
                     ("FCheckQty", "CheckQty"),
@@ -909,11 +920,21 @@ class StockPicking(models.Model):
                     ("FCheckBaseQty", "CheckBaseQty"),
                     ("FCheckJoinQty", "CheckJoinQty"),
                     ("FCheckJoinBaseQty", "CheckJoinBaseQty")):
-                if entry.get(view_key) is not None:
-                    row[save_key] = self._kd_float(entry.get(view_key))
+                value = self._kd_float(entry.get(view_key))
+                if value > 0:
+                    row[save_key] = value
             existing_lot = self._kd_ref_number(entry.get("Lot"))
-            if existing_lot:
-                row["FLot"] = self._kd_ref(existing_lot)
+            row_lot = existing_lot
+            if not row_lot and material and batch_managed.get(material):
+                row_lot = self._kingdee_resolve_stock_in_lot(
+                    client, material,
+                    self._kd_ref_number(entry.get("StockID")) or warehouse,
+                    self._kd_ref_number(entry.get("StockStatusId")) or stock_status,
+                    "", lot_cache)
+            if row_lot:
+                row["FLot"] = self._kd_ref(row_lot)
+                if row_lot != existing_lot:
+                    needs_save = True
             for save_key, view_key in (
                     ("FUnitId", "UnitId"),
                     ("FPriceUnitId", "PriceUnitId"),
@@ -932,8 +953,9 @@ class StockPicking(models.Model):
             if stock_status:
                 row["FStockStatusId"] = self._kd_ref(stock_status)
             save_entries.append(row)
-        header["FDetailEntity"] = save_entries
-        needs_save = len(entries) != len(targets)
+        # Only the lines and the document id: sending the header fields again
+        # makes the account recompute and clear the changed line quantities.
+        header = {"FID": data.get("Id"), "FDetailEntity": save_entries}
         if not needs_save:
             for source_id, quantity in targets.items():
                 entry = matched[source_id]
@@ -955,8 +977,14 @@ class StockPicking(models.Model):
             if status in ("B", "C"):
                 client.bill_action(
                     "UnAudit", map_row.form_id, numbers=[number], res_record=self)
+            # First update the kept lines without deleting the converted ones:
+            # the account validates a line whose quantity changes only on an
+            # update that is not combined with deleting other lines.
             client.save(
-                map_row.form_id, header, res_record=self, IsDeleteEntry="True")
+                map_row.form_id, header, res_record=self, IsDeleteEntry="False")
+            if len(entries) != len(targets):
+                client.save(
+                    map_row.form_id, header, res_record=self, IsDeleteEntry="True")
             data = self._kingdee_view_receive_bill(client, master_id, number)
             entries = data.get("PUR_ReceiveEntry") or []
             if not isinstance(entries, list):
@@ -1090,7 +1118,7 @@ class StockPicking(models.Model):
     def _kingdee_resolve_stock_in_lot(self, client, material, warehouse,
                                       status, odoo_lot, cache):
         """Kingdee batch holding the material, not the long Odoo lot name."""
-        if not material or not odoo_lot:
+        if not material:
             return ""
         key = (material, warehouse, status, odoo_lot)
         if key in cache:
@@ -1122,7 +1150,7 @@ class StockPicking(models.Model):
                     by_status[lot] = by_status.get(lot, 0.0) + quantity
             candidates = by_status or any_status
             if candidates:
-                if odoo_lot in candidates:
+                if odoo_lot and odoo_lot in candidates:
                     resolved = odoo_lot
                 elif len(candidates) == 1:
                     resolved = next(iter(candidates))
@@ -1142,12 +1170,12 @@ class StockPicking(models.Model):
             })
             if len(numbers) == 1:
                 resolved = numbers[0]
-            elif odoo_lot in numbers:
+            elif odoo_lot and odoo_lot in numbers:
                 resolved = odoo_lot
             elif "1" in numbers:
                 resolved = "1"
             elif numbers:
-                resolved = odoo_lot
+                resolved = numbers[0]
         cache[key] = resolved
         return resolved
 
@@ -1208,8 +1236,9 @@ class StockPicking(models.Model):
                 ("FCheckBaseQty", "CheckBaseQty"),
                 ("FCheckJoinQty", "CheckJoinQty"),
                 ("FCheckJoinBaseQty", "CheckJoinBaseQty")):
-            if entry.get(view_key) is not None:
-                row[save_key] = self._kd_float(entry.get(view_key))
+            value = self._kd_float(entry.get(view_key))
+            if value > 0:
+                row[save_key] = value
         lot_number = (lot or "").strip() or self._kd_ref_number(
             entry.get("Lot"))
         if lot_number:
@@ -1272,6 +1301,10 @@ class StockPicking(models.Model):
         used = set()
         cache = {}
         warehouse = self._kd_stock_number(self.location_dest_id)
+        batch_managed = (
+            self._kingdee_linked_issue_batch_flags(
+                client, {self._kd_product_number(row["product"]) for row in rows})
+            if client is not None else {})
         for row in rows:
             material = self._kd_product_number(row["product"])
             candidates = [
@@ -1301,9 +1334,14 @@ class StockPicking(models.Model):
                 used.add(str(chosen.get("Id")))
             existing_lot = self._kd_ref_number(chosen.get("Lot"))
             status = self._kd_stock_status(row["lot"])
-            kingdee_lot = existing_lot or self._kingdee_resolve_stock_in_lot(
-                client, material, warehouse, status,
-                self._kd_lot_number(row["lot"]), cache)
+            if existing_lot:
+                kingdee_lot = existing_lot
+            elif client is None or batch_managed.get(material):
+                kingdee_lot = self._kingdee_resolve_stock_in_lot(
+                    client, material, warehouse, status,
+                    self._kd_lot_number(row["lot"]), cache)
+            else:
+                kingdee_lot = ""
             targets.append({
                 "row": row,
                 "entry": chosen,
@@ -1357,8 +1395,15 @@ class StockPicking(models.Model):
             "FMaterialId": self._kd_ref(target["material"]),
             "FRealQty": target["quantity"],
             "FMustQty": target["quantity"],
+            "FPriceUnitQty": target["quantity"],
+            "FBaseUnitQty": target["quantity"],
         }
-        stock = warehouse or self._kd_ref_number(base_entry.get("StockId"))
+        stock_loc_id = (
+            base_entry.get("StockLocId_Id")
+            or (base_entry.get("StockLocId") or {}).get("Id"))
+        if stock_loc_id:
+            entry["FStockLocId"] = int(stock_loc_id)
+        stock = self._kd_ref_number(base_entry.get("StockId")) or warehouse
         if stock:
             entry["FStockId"] = self._kd_ref(stock)
         status_number = status or self._kd_ref_number(
@@ -1429,8 +1474,8 @@ class StockPicking(models.Model):
         for target in targets:
             key = (
                 target["material"],
-                target.get("kingdee_lot") or self._kd_lot_number(
-                    target["row"]["lot"]),
+                target["kingdee_lot"] if "kingdee_lot" in target
+                else self._kd_lot_number(target["row"]["lot"]),
             )
             expected[key] = expected.get(key, 0.0) + target["quantity"]
         actual = {}
@@ -1499,8 +1544,9 @@ class StockPicking(models.Model):
             for index, target in enumerate(items):
                 row = target["row"]
                 quantity = target["quantity"]
-                lot = target.get("kingdee_lot") or self._kd_lot_number(
-                    row["lot"])
+                lot = (
+                    target["kingdee_lot"] if "kingdee_lot" in target
+                    else self._kd_lot_number(row["lot"]))
                 status = self._kd_stock_status(row["lot"])
                 if index < len(existing):
                     entry = existing[index]
@@ -1508,7 +1554,22 @@ class StockPicking(models.Model):
                         "FEntryID": entry.get("Id"),
                         "FRealQty": quantity,
                         "FMustQty": quantity,
+                        "FPriceUnitQty": quantity,
+                        "FBaseUnitQty": quantity,
                     }
+                    stock_loc_id = (
+                        entry.get("StockLocId_Id")
+                        or (entry.get("StockLocId") or {}).get("Id"))
+                    if stock_loc_id:
+                        values["FStockLocId"] = int(stock_loc_id)
+                    if entry.get("Price") is not None:
+                        values["FPrice"] = self._kd_float(entry.get("Price"))
+                    if entry.get("TaxPrice") is not None:
+                        values["FTaxPrice"] = self._kd_float(
+                            entry.get("TaxPrice"))
+                    if entry.get("TaxRate") is not None:
+                        values["FEntryTaxRate"] = self._kd_float(
+                            entry.get("TaxRate"))
                     material = (
                         self._kd_ref_number(entry.get("MaterialId"))
                         or target["material"])
@@ -1545,7 +1606,9 @@ class StockPicking(models.Model):
                         values["FKeeperId"] = self._kd_ref(keeper_id)
                     if lot:
                         values["FLot"] = self._kd_ref(lot)
-                    stock = warehouse or self._kd_ref_number(entry.get("StockId"))
+                    stock = (
+                        self._kd_ref_number(entry.get("StockId"))
+                        or warehouse)
                     if stock:
                         values["FStockId"] = self._kd_ref(stock)
                     if status:
@@ -1554,12 +1617,13 @@ class StockPicking(models.Model):
                     current_lot = (
                         self._kd_ref_number(entry.get("Lot"))
                         or str(entry.get("Lot_Text") or "").strip())
-                    current_stock = self._kd_ref_number(entry.get("StockId"))
+                    current_stock = self._kd_ref_number(
+                        entry.get("StockId"))
                     current_status = self._kd_ref_number(
                         entry.get("StockStatusId"))
                     if (abs(current_qty - quantity) > QTY_EPSILON
                             or (lot and current_lot != lot)
-                            or (warehouse and current_stock != warehouse)
+                            or (stock and current_stock != stock)
                             or (status and current_status != status)):
                         needs_save = True
                 else:
@@ -1573,13 +1637,12 @@ class StockPicking(models.Model):
             if status in ("B", "C"):
                 client.bill_action(
                     "UnAudit", map_row.form_id, numbers=[number], res_record=self)
-            header = {
-                "FID": data.get("Id"),
-                "FDate": self._kd_date(self.date_done or self.scheduled_date),
-                "FInStockEntry": save_entries,
-            }
+            header = {"FID": data.get("Id"), "FInStockEntry": save_entries}
             client.save(
-                map_row.form_id, header, res_record=self, IsDeleteEntry="True")
+                map_row.form_id, header, res_record=self, IsDeleteEntry="False")
+            if len(entries) != len(targets):
+                client.save(
+                    map_row.form_id, header, res_record=self, IsDeleteEntry="True")
             data = self._kingdee_view_stock_in(client, master_id, number)
             entries = self._kingdee_stock_in_entries(data)
         self._kingdee_verify_stock_in_entries(entries, targets, number)
