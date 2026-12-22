@@ -1891,6 +1891,22 @@ class MesRouteNode(models.Model):
 
     _inherit = "mes.route.node"
 
+    kingdee_sync_state = fields.Selection(
+        related="route_id.kingdee_sync_state",
+        string="Kingdee Status",
+        readonly=True,
+    )
+    kingdee_dirty = fields.Boolean(
+        related="route_id.kingdee_dirty",
+        string="To Send to Kingdee",
+        readonly=True,
+    )
+    kingdee_forbidden = fields.Boolean(
+        related="route_id.kingdee_forbidden",
+        string="Disabled in Kingdee",
+        readonly=True,
+    )
+
     def write(self, vals):
         result = super().write(vals)
         if (not self.env.context.get("sn_kingdee_syncing")

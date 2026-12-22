@@ -176,6 +176,18 @@
         </field>
     </record>
 
+    <record id="view_mes_route_detail_list_kingdee" model="ir.ui.view">
+        <field name="name">mes.route.node.route.detail.list.inherit.sn.wsd.kingdee</field>
+        <field name="model">mes.route.node</field>
+        <field name="inherit_id" ref="mes_core.view_mes_route_detail_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/field[@name='route_state']" position="after">
+                <field name="kingdee_sync_state" optional="show"/>
+                <field name="kingdee_dirty" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
     <record id="view_mes_route_search_kingdee" model="ir.ui.view">
         <field name="name">mes.route.search.inherit.sn.wsd.kingdee</field>
         <field name="model">mes.route</field>

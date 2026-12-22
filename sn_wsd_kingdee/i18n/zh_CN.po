@@ -1592,6 +1592,7 @@ msgstr "因存档禁用"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_forbidden
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_request__kingdee_forbidden
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom_line__kingdee_forbidden
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route_node__kingdee_forbidden
 msgid "Disabled in Kingdee"
 msgstr "金蝶已禁用"
 
@@ -2919,6 +2920,7 @@ msgstr "金蝶结算方式"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_sync_state
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_request__kingdee_sync_state
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom_line__kingdee_sync_state
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route_node__kingdee_sync_state
 msgid "Kingdee Status"
 msgstr "金蝶状态"
 
@@ -6363,6 +6365,7 @@ msgstr "至数量"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__kingdee_dirty
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route_node__kingdee_dirty
 msgid "To Send to Kingdee"
 msgstr "待回写金蝶"
 

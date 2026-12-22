@@ -2125,15 +2125,12 @@ msgid "MES Route v%s"
 msgstr "MES 工艺路线 v%s"
 
 #. module: mes_core
-#: model:ir.actions.act_window,name:mes_core.mes_route_action
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_route_view_list
+#: model:ir.actions.act_window,name:mes_core.action_mes_route_detail
+#: model:ir.ui.menu,name:mes_core.mes_core_menu_route
+#: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_list
 msgid "MES Routes"
 msgstr "MES 工艺路线"
-
-#. module: mes_core
-#: model:ir.ui.menu,name:mes_core.mes_core_menu_route
-msgid "MES Routes (DAG)"
-msgstr "MES 工艺路线（DAG）"
 
 #. module: mes_core
 #: model_terms:ir.ui.view,arch_db:mes_core.product_normal_form_view_inherit_mes_core
@@ -3979,6 +3976,7 @@ msgstr "已封箱"
 
 #. module: mes_core
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_route_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_search
 msgid "Search MES Routes"
 msgstr "搜索 MES 工艺路线"
 
@@ -4805,6 +4803,7 @@ msgstr "离开维修节点时，动态返回至触发不良的原测试节点。
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__workcenter_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_wage_report__workcenter_id
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_wage_report_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_list
 msgid "Work Center"
 msgstr "工作中心"
 
@@ -7502,18 +7501,21 @@ msgstr "导出线边仓发料清单"
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mrp_lineside_issue_export.py:0
+#: model:ir.model.fields,field_description:mes_core.field_mes_route_node__material_code
 msgid "Material Code"
 msgstr "物料编码"
 
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mrp_lineside_issue_export.py:0
+#: model:ir.model.fields,field_description:mes_core.field_mes_route_node__material_name
 msgid "Material Name"
 msgstr "物料名称"
 
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mrp_lineside_issue_export.py:0
+#: model:ir.model.fields,field_description:mes_core.field_mes_route_node__material_specification
 msgid "Material Specification"
 msgstr "规格型号"
 
@@ -7788,18 +7790,6 @@ msgid ""
 msgstr "圈选订单中已过不良触发站的单品，整批送回上游回线站重新过站受影响工序，并生成一张批量维修单作为凭证。"
 
 #. module: mes_core
-#: model:ir.actions.act_window,name:mes_core.action_mes_route_detail
-#: model:ir.ui.menu,name:mes_core.mes_core_menu_route_detail
-#: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_list
-msgid "MES Route Details"
-msgstr "MES 工艺路线明细"
-
-#. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_search
-msgid "Search MES Route Details"
-msgstr "搜索 MES 工艺路线明细"
-
-#. module: mes_core
 #: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_list
 msgid "Open the Route"
 msgstr "打开工艺路线"
@@ -7826,3 +7816,29 @@ msgid ""
 "Please fill in the Planned Start before confirming or planning manufacturing"
 " order(s): %s."
 msgstr "请先填写计划开始时间，再确认或排产生产订单：%s。"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_list
+msgid "Process No."
+msgstr "工序号"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_list
+msgid "Process Name"
+msgstr "工序名称"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_list
+msgid "Process Unit Price"
+msgstr "工序工价"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_list
+msgid "New Route"
+msgstr "新建工艺路线"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_list
+#: model:ir.actions.act_window,name:mes_core.mes_route_action
+msgid "All Routes"
+msgstr "全部工艺路线"
