@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="sn_wsd_bom.BomOverviewComponent" t-inherit="mrp.BomOverviewComponent" t-inherit-mode="extension">
+        <xpath expr="//BomOverviewControlPanel" position="attributes">
+            <attribute name="exportXlsx.bind">onClickExportXlsx</attribute>
+        </xpath>
+    </t>
+
+</templates>

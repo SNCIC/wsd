@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="sn_wsd_bom.BomOverviewControlPanel" t-inherit="mrp.BomOverviewControlPanel" t-inherit-mode="extension">
+        <xpath expr="//button[text()='Print']" position="after">
+            <button t-on-click="() => this.props.exportXlsx()" type="button"
+                    class="btn btn-secondary">Export Excel</button>
+        </xpath>
+    </t>
+
+</templates>
