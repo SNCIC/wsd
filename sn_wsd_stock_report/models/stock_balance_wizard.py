@@ -72,6 +72,9 @@ class SnWsdStockBalanceWizard(models.TransientModel):
         }
         if self.location_ids:
             params['location_ids'] = ','.join(str(lid) for lid in self.location_ids.ids)
+        company_ids = self.env.companies.ids
+        if company_ids:
+            params['allowed_company_ids'] = ','.join(str(cid) for cid in company_ids)
         url = '%s?%s' % (EXPORT_URL, urlencode(params))
         return {'type': 'ir.actions.act_url', 'url': url, 'target': 'self'}
 

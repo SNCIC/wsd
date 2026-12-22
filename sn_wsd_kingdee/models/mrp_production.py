@@ -50,7 +50,8 @@ class MrpProduction(models.Model):
     # an order the account already holds means its copy is out of date.
     _kingdee_change_watched_fields = (
         "product_id", "product_qty", "product_uom_id", "bom_id",
-        "mes_route_id", "picking_type_id", "date_start",
+        "mes_route_id", "mes_order_type", "picking_type_id", "date_start",
+        "move_raw_ids",
     )
 
     kingdee_mo_entry_id = fields.Char(string="Kingdee Production Entry ID", readonly=True, copy=False)
@@ -92,10 +93,20 @@ class MrpProduction(models.Model):
                 changed._kingdee_mark_modified()
         return result
 
+    def _kingdee_bill_check_ready(self):
+        self.ensure_one()
+        if not self.date_start:
+            raise UserError(_(
+                "Please fill in the Planned Start of %s before pushing it to Kingdee."
+            ) % self.display_name)
+        return super()._kingdee_bill_check_ready()
+
     @staticmethod
     def _kingdee_watched_value(record, field):
         value = record[field]
-        return value.id if hasattr(value, "id") else value
+        if isinstance(value, models.BaseModel):
+            return tuple(value.ids)
+        return value
 
     def _kingdee_workshop_number(self):
         """Workshop written on the production order (``FWorkShopID``).
@@ -127,13 +138,38 @@ class MrpProduction(models.Model):
         self.ensure_one()
         return getattr(self, "product_uom_id", False) or getattr(self, "product_uom", False)
 
+    def _kd_mo_local_datetime(self, value):
+        """Format an Odoo datetime in the manufacturing order's local timezone.
+
+        Odoo stores datetimes in UTC while the operators plan in their own
+        timezone: formatting the raw UTC value sent a document date late in the
+        evening as the previous day in Kingdee (MO26120339). Background pushes
+        run as the superuser without a timezone, so the creator's timezone is
+        the fallback before the company's and ``Asia/Shanghai``.
+        """
+        if not value:
+            return ""
+        tz_name = (
+            self.env.context.get("tz")
+            or (self.create_uid.partner_id.tz if self.create_uid else False)
+            or (self.company_id.partner_id.tz if self.company_id else False)
+            or "Asia/Shanghai"
+        )
+        local_value = fields.Datetime.context_timestamp(
+            self.with_context(tz=tz_name), value)
+        return local_value.strftime("%Y-%m-%d %H:%M:%S")
+
+    def _kd_mo_date(self, value):
+        """Local calendar date of a manufacturing order datetime."""
+        return self._kd_mo_local_datetime(value)[:10]
+
     def _kingdee_bill_qty_amount(self):
         self.ensure_one()
         return self.product_qty or 0.0, 0.0
 
     def _kingdee_bill_parts(self, kind, map_row, account):
         header = {"FBillNo": self._kingdee_number()}
-        self._kd_put(header, "FDate", self._kd_date(self.date_start))
+        self._kd_put(header, "FDate", self._kd_mo_date(self.date_start))
         self._kd_put(header, "FBillType", self._kd_ref(map_row.bill_type_number))
         self._kd_put(header, "FPrdOrgId", self._kd_ref(self._kd_org("create")))
         self._kd_put(header, "FOwnerTypeId", self._kd_owner_type(account))
@@ -149,9 +185,9 @@ class MrpProduction(models.Model):
         self._kd_put(entry, "FBaseUnitId", self._kd_ref(
             self._kd_uom_number(self.product_id.uom_id)))
         entry["FProductType"] = "1"
-        self._kd_put(entry, "FPlanStartDate", self._kd_datetime(self.date_start))
-        self._kd_put(entry, "FPlanFinishDate",
-                     self._kd_datetime(self.date_finished or self.date_deadline))
+        self._kd_put(entry, "FPlanStartDate", self._kd_mo_local_datetime(self.date_start))
+        self._kd_put(entry, "FPlanFinishDate", self._kd_mo_local_datetime(
+            self.date_finished or self.date_deadline))
         self._kd_put(entry, "FStockInOrgId", self._kd_ref(self._kd_org("create")))
         entry["FCreateType"] = "1"
         entry["FReqType"] = "2"
@@ -159,14 +195,20 @@ class MrpProduction(models.Model):
         entry["FFirstInspectStatus"] = "B"
         entry["FFirstQCControlType"] = "0"
         if account.linked_manufacturing:
-            header.update(FBillType=self._kd_ref("SCDD05_SYS"), FPPBOMType="1")
+            rework = self.mes_order_type == "rework"
+            header.update(
+                FBillType=self._kd_ref("SCDD09_SYS" if rework else "SCDD05_SYS"),
+                FPPBOMType="1" if self.bom_id else "2",
+                FIsRework=rework,
+            )
             workshop = self._kingdee_workshop_number()
             header["FWorkShopID0"] = self._kd_ref(workshop)
             entry.update(
-                FBomId=self._kd_ref(self.bom_id.kingdee_number),
                 FRoutingId=self._kd_ref(self.mes_route_id._kingdee_number()),
                 FWorkShopID=self._kd_ref(workshop),
             )
+            if self.bom_id:
+                entry["FBomId"] = self._kd_ref(self.bom_id.kingdee_number)
         header["FTreeEntity"] = [entry]
         return header
 
@@ -176,10 +218,11 @@ class MrpProduction(models.Model):
         ]
         if self._kingdee_linked_mode():
             checks.extend([
-                (_("bill of materials"), self.bom_id.kingdee_number),
                 (_("process route"), self.mes_route_id and self.mes_route_id._kingdee_number()),
                 (_("workshop"), self._kingdee_workshop_number()),
             ])
+            if self.mes_order_type != "rework" or self.bom_id:
+                checks.append((_("bill of materials"), self.bom_id.kingdee_number))
         return checks
 
     def _kingdee_is_cancelled(self):
@@ -376,6 +419,25 @@ class MrpProduction(models.Model):
             status = str(after_entry.get("Status") or "")
             if status in ("4", "5", "6", "7"):
                 return after, after_entry
+        if self.mes_order_type == "rework" and "必须存在工序计划" in last_error:
+            after, after_entry = self._kingdee_view_document(
+                client, record_id=data.get("Id"), number=number)
+            status = str(after_entry.get("Status") or "")
+            if status not in ("4", "5", "6", "7"):
+                message = _(
+                    "Pushed to Kingdee: %(number)s, document status %(document)s. "
+                    "The Kingdee rework order has business status %(status)s and no "
+                    "operation plan yet: generate and audit its operation plan in "
+                    "Kingdee, then push again to start it.",
+                ) % {
+                    "number": number,
+                    "document": after.get("DocumentStatus") or data.get("DocumentStatus") or "",
+                    "status": status,
+                }
+                self.with_context(sn_kingdee_syncing=True).write({
+                    "kingdee_sync_message": message,
+                })
+                return after, after_entry
         raise UserError(_(
             "Kingdee did not start the production order %(number)s (business "
             "status %(status)s %(error)s).",
@@ -417,11 +479,10 @@ class MrpProduction(models.Model):
                 "UnAudit", MO_FORM, numbers=[number], res_record=self)
         return True
 
-    @api.model
     def _kingdee_mo_same_datetime(self, value, expected):
         """Compare a Kingdee read-back datetime with an Odoo datetime."""
         text = str(value or "").replace("T", " ").strip()[:19]
-        expected_text = fields.Datetime.to_string(expected)[:19] if expected else ""
+        expected_text = self._kd_mo_local_datetime(expected)
         return text == expected_text
 
     def _kingdee_mo_matches(self, data, entry):
@@ -430,18 +491,23 @@ class MrpProduction(models.Model):
         workshop = self._kingdee_workshop_number()
         header = data.get("WorkShopID") if isinstance(data.get("WorkShopID"), dict) else {}
         item = entry.get("WorkShopID") if isinstance(entry.get("WorkShopID"), dict) else {}
+        rework = self.mes_order_type == "rework"
+        bom_number = (self.bom_id.kingdee_number or "") if self.bom_id else ""
         return (
-            (data.get("BillType") or {}).get("Number") == "SCDD05_SYS"
+            (data.get("BillType") or {}).get("Number")
+            == ("SCDD09_SYS" if rework else "SCDD05_SYS")
+            and bool(data.get("IsRework")) == rework
             and data.get("CancelStatus") != "B"
-            and str(data.get("PPBOMType")) == "1"
+            and str(data.get("PPBOMType")) == ("1" if self.bom_id else "2")
             and (data.get("PrdOrgId") or {}).get("Number") == self._kd_org("create")
             and (header.get("Number") or "") == workshop
-            and (data.get("Date") or "")[:10] == self._kd_date(self.date_start)
+            and (data.get("Date") or "")[:10] == self._kd_mo_date(self.date_start)
             and self._kingdee_mo_same_datetime(
                 entry.get("PlanStartDate"), self.date_start)
             and (entry.get("MaterialId") or {}).get("Number")
             == self._kd_product_number(self.product_id)
-            and (entry.get("BomId") or {}).get("Number") == self.bom_id.kingdee_number
+            and (not self.bom_id
+                 or ((entry.get("BomId") or {}).get("Number") or "") == bom_number)
             and (entry.get("RoutingId") or {}).get("Number")
             == self.mes_route_id._kingdee_number()
             and (item.get("Number") or "") == workshop
@@ -471,6 +537,197 @@ class MrpProduction(models.Model):
         updated = client.get_response_data(client.view(
             MO_FORM, record_id=str(record_id), res_record=self))
         return updated, self._kingdee_mo_identity(updated)
+
+    def _kingdee_component_requirements(self):
+        """Material quantities the Odoo order consumes, keyed by Kingdee identity."""
+        self.ensure_one()
+        requirements = {}
+        for move in self.move_raw_ids:
+            if move.state == "cancel" or not move.product_id:
+                continue
+            material = (self._kd_product_number(move.product_id) or "").strip()
+            if not material:
+                continue
+            uom = (self._kd_uom_number(move.product_uom or move.product_id.uom_id)
+                   or "").strip()
+            key = (material, uom)
+            requirements[key] = (
+                requirements.get(key, 0.0) + float(move.product_uom_qty or 0.0))
+        return requirements
+
+    def _kingdee_ppbom_entry_values(self, entry, qty, material=None, unit=None):
+        """Save row of one production material list entry with the required quantity.
+
+        The entry fields that share a name with a header field carry a ``2``
+        suffix in the object metadata (``FMaterialID2``, ``FUnitID2``,
+        ``FTimeUnit2``, ``FNeedQty2``); an existing row is matched by its entry
+        id and names its material ``FMaterialID``. A new row also needs the
+        usage ratio fields, whose denominators must not be zero.
+        """
+        entry = entry or {}
+        existing = bool(entry.get("Id"))
+        material = material or (entry.get("MaterialID") or {}).get("Number") or ""
+        unit = unit or (entry.get("UnitID") or {}).get("Number") or ""
+        supply = entry.get("SupplyOrg") or {}
+
+        def ratio(field, default=1.0):
+            try:
+                value = float(entry.get(field) or 0.0)
+            except (TypeError, ValueError):
+                value = 0.0
+            return value or default
+
+        row = {
+            "FMaterialID" if existing else "FMaterialID2": self._kd_ref(material),
+            "FMaterialType": entry.get("MaterialType") or "1",
+            "FUnitID2": self._kd_ref(unit),
+            "FTimeUnit2": entry.get("TimeUnit") or "1",
+            "FDosageType": entry.get("DosageType") or "2",
+            "FIssueType": entry.get("IssueType") or "1",
+            "FSupplyOrg": self._kd_ref(
+                supply.get("Number") or self._kd_org("create")),
+            "FReserveType": entry.get("ReserveType") or "1",
+            "FOverControlMode": entry.get("OverControlMode") or "3",
+            "FNumerator": ratio("Numerator"),
+            "FDenominator": ratio("Denominator"),
+            "FBOMNumerator": ratio("BOMNumerator"),
+            "FBOMDenominator": ratio("BOMDenominator"),
+            "FBaseNumerator": ratio("BaseNumerator"),
+            "FBASEDENOMINATOR": ratio("BaseDenominator"),
+            "FBaseBOMNumerator": ratio("BaseBOMNumerator"),
+            "FBASEBOMDENOMINATOR": ratio("BaseBomDenominator"),
+            "FNeedQty2": qty,
+            "FMustQty": qty,
+            "FStdQty": qty,
+            "FBaseNeedQty": qty,
+            "FBaseMustQty": qty,
+            "FBaseStdQty": qty,
+        }
+        if existing:
+            row["FEntryID"] = entry["Id"]
+        return row
+
+    def _kingdee_ppbom_status(self, client, doc_id):
+        data = client.get_response_data(client.view(
+            "PRD_PPBOM", record_id=str(doc_id), res_record=self))
+        return str(data.get("DocumentStatus") or "").strip()
+
+    def _kingdee_sync_material_list(self, client):
+        """Align the Kingdee production material list with the Odoo components.
+
+        The account generated its material list from its own BOM. A component
+        added, removed or resized on the Odoo order changes only the order, so
+        the list is edited directly: existing entries keep their identity, a
+        removed material leaves the Save rows (``IsDeleteEntry``) and a new one
+        is appended. The list is audited again because the material issue push
+        reads the audited one.
+        """
+        self.ensure_one()
+        if not self._kingdee_linked_mode() or not self.bom_id:
+            return False
+        if not self.kingdee_mo_entry_id:
+            return False
+        requirements = self._kingdee_component_requirements()
+        if not requirements:
+            return False
+        source = self._kingdee_manufacturing_query(
+            client, "PRD_PPBOM", "FID",
+            f"FMOEntryID = {int(self.kingdee_mo_entry_id)} "
+            "AND FDocumentStatus = 'C'",
+        )
+        if not source:
+            rows = list(client.iter_bill_query(
+                "PRD_PPBOM", "FID,FBillNo,FDocumentStatus",
+                filter_string="FMOEntryID = %s" % int(self.kingdee_mo_entry_id),
+                page_size=10))
+            if not rows:
+                raise UserError(_(
+                    "No audited Kingdee production material list was found."))
+            source = max(rows, key=lambda row: int(row.get("FID") or 0))
+        data = client.get_response_data(client.view(
+            "PRD_PPBOM", record_id=str(source["FID"]), res_record=self))
+        doc_id = data.get("Id") or source.get("FID")
+        bill_no = data.get("BillNo")
+        entries = list(data.get("PPBomEntry") or [])
+        save_entries = []
+        seen = set()
+        changed = len(entries) != len(requirements)
+        for entry in entries:
+            key = ((entry.get("MaterialID") or {}).get("Number") or "",
+                   (entry.get("UnitID") or {}).get("Number") or "")
+            if key in requirements and key not in seen:
+                seen.add(key)
+                qty = requirements[key]
+                if (abs(float(entry.get("NeedQty") or 0.0) - qty) > 1e-5
+                        or abs(float(entry.get("MustQty") or 0.0) - qty) > 1e-5):
+                    changed = True
+                save_entries.append(
+                    self._kingdee_ppbom_entry_values(entry, qty))
+            else:
+                changed = True
+        for key, qty in requirements.items():
+            if key in seen:
+                continue
+            changed = True
+            save_entries.append(self._kingdee_ppbom_entry_values(
+                {}, qty, material=key[0], unit=key[1]))
+        if not changed:
+            return False
+        audited = str(data.get("DocumentStatus") or "").strip() == "C"
+        try:
+            if audited:
+                client.bill_action(
+                    "UnAudit", "PRD_PPBOM", numbers=[bill_no], res_record=self)
+            client.save("PRD_PPBOM", {
+                "FID": int(doc_id),
+                "FEntity": save_entries,
+            }, res_record=self, IsDeleteEntry="True")
+            status = self._kingdee_ppbom_status(client, doc_id)
+            if status in ("A", "D"):
+                client.bill_action(
+                    "Submit", "PRD_PPBOM", numbers=[bill_no], res_record=self)
+                status = self._kingdee_ppbom_status(client, doc_id)
+            if status == "B":
+                client.bill_action(
+                    "Audit", "PRD_PPBOM", numbers=[bill_no], res_record=self)
+                status = self._kingdee_ppbom_status(client, doc_id)
+            if status != "C":
+                raise UserError(_(
+                    "Kingdee did not confirm the production material list %(number)s "
+                    "after synchronizing the components (document status %(status)s).",
+                ) % {"number": bill_no, "status": status})
+            after = client.get_response_data(client.view(
+                "PRD_PPBOM", record_id=str(doc_id), res_record=self))
+            after_rows = {}
+            for row in after.get("PPBomEntry") or []:
+                key = ((row.get("MaterialID") or {}).get("Number") or "",
+                       (row.get("UnitID") or {}).get("Number") or "")
+                after_rows[key] = (
+                    after_rows.get(key, 0.0) + float(row.get("MustQty") or 0.0))
+            if (set(after_rows) != set(requirements)
+                    or any(abs(after_rows[key] - requirements[key]) > 1e-5
+                           for key in requirements)):
+                raise UserError(_(
+                    "The Kingdee material list %(number)s does not match the Odoo "
+                    "components after the update.",
+                ) % {"number": bill_no})
+        except Exception:
+            if audited:
+                try:
+                    current = self._kingdee_ppbom_status(client, doc_id)
+                    if current in ("A", "D"):
+                        client.bill_action(
+                            "Submit", "PRD_PPBOM", numbers=[bill_no], res_record=self)
+                        current = self._kingdee_ppbom_status(client, doc_id)
+                    if current == "B":
+                        client.bill_action(
+                            "Audit", "PRD_PPBOM", numbers=[bill_no], res_record=self)
+                except Exception:  # noqa: BLE001
+                    _logger.warning(
+                        "Unable to restore the audit state of Kingdee material list %s",
+                        bill_no)
+            raise
+        return True
 
     def _kingdee_push_one(self):
         if not self._kingdee_linked_mode():
@@ -511,6 +768,7 @@ class MrpProduction(models.Model):
         if not self._kingdee_mo_matches(data, entry):
             raise UserError(_("The existing Kingdee production order does not match this manufacturing order."))
         result = self._kingdee_finish_manufacturing(client, mapping, data, self.product_qty)
+        self._kingdee_sync_material_list(client)
         _started, started_entry = self._kingdee_start_production(client)
         self.kingdee_mo_entry_id = str(started_entry["Id"])
         self.invalidate_recordset(["kingdee_change_seq"])
@@ -531,6 +789,11 @@ class MrpProduction(models.Model):
         self._kingdee_unwind_business_status(client, number)
         return super()._kingdee_void_bill(client, map_row, number, status)
 
+    def _kingdee_unsubmit(self, client, map_row, number, status):
+        """Step a released order back before Kingdee un-audits or deletes it."""
+        self._kingdee_unwind_business_status(client, number)
+        return super()._kingdee_unsubmit(client, map_row, number, status)
+
     def action_customize_mes_route(self):
         """Push the MO-specific route as soon as the order forks it."""
         result = super().action_customize_mes_route()
@@ -547,4 +810,56 @@ class MrpProduction(models.Model):
         """Push the order to Kingdee as soon as the plan releases it."""
         result = super().action_confirm()
         self.filtered(lambda mo: mo.state == "confirmed")._kingdee_auto_push()
+        return result
+
+
+class StockMove(models.Model):
+    """Component changes of an order mirror into its Kingdee material list."""
+
+    _inherit = "stock.move"
+
+    def _kingdee_mark_raw_component_change(self):
+        if self.env.context.get("sn_kingdee_syncing"):
+            return False
+        productions = self.mapped("raw_material_production_id").filtered(
+            lambda production: production.state not in ("draft", "cancel", "done"))
+        if productions:
+            productions._kingdee_mark_modified()
+        return True
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        moves = super().create(vals_list)
+        moves._kingdee_mark_raw_component_change()
+        return moves
+
+    def write(self, vals):
+        watched = [
+            field for field in ("product_id", "product_uom_qty", "product_uom")
+            if field in vals and field in self._fields
+        ]
+        before = {}
+        if (watched and not self.env.context.get("sn_kingdee_syncing")
+                and vals.get("state") not in ("done", "cancel")):
+            for move in self:
+                before[move.id] = tuple(
+                    move[field].id if isinstance(move[field], models.BaseModel)
+                    else move[field]
+                    for field in watched)
+        result = super().write(vals)
+        if before and not self.env.context.get("sn_kingdee_syncing"):
+            changed = self.filtered(lambda move: tuple(
+                move[field].id if isinstance(move[field], models.BaseModel)
+                else move[field]
+                for field in watched) != before[move.id])
+            if changed:
+                changed._kingdee_mark_raw_component_change()
+        return result
+
+    def unlink(self):
+        productions = self.mapped("raw_material_production_id").filtered(
+            lambda production: production.state not in ("draft", "cancel", "done"))
+        result = super().unlink()
+        if productions and not self.env.context.get("sn_kingdee_syncing"):
+            productions._kingdee_mark_modified()
         return result

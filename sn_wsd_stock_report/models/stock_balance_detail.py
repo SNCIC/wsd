@@ -30,6 +30,7 @@ class SnWsdStockBalanceDetail(models.Model):
     _rec_name = 'default_code'
     _order = 'date desc, id desc'
 
+    company_id = fields.Many2one('res.company', string='Company', readonly=True)
     warehouse_id = fields.Many2one('stock.warehouse', string='仓库', readonly=True)
     report_location_id = fields.Many2one(
         'stock.location', string='库位', readonly=True,
@@ -66,6 +67,7 @@ class SnWsdStockBalanceDetail(models.Model):
                            line.picking_id,
                            line.location_id,
                            line.location_dest_id,
+                           line.company_id AS move_company_id,
                            source.sn_report_location_id AS source_report_location_id,
                            destination.sn_report_location_id AS destination_report_location_id,
                            (line.date AT TIME ZONE 'UTC' AT TIME ZONE '{BUSINESS_TIMEZONE}')::date AS local_date,
@@ -98,6 +100,8 @@ class SnWsdStockBalanceDetail(models.Model):
                        -- 且流水只增不减（已完成的流水不会被删），id 也就不会随行数漂移——
                        -- 点行打开单据时不会拿到别的流水。库存流水 id < 1073741823 即可。
                        leg.move_line_id * 2 + CASE leg.direction WHEN 'out' THEN 1 ELSE 0 END AS id,
+                       COALESCE(warehouse.company_id, report_location.company_id,
+                                leg.move_company_id) AS company_id,
                        report_location.warehouse_id,
                        leg.report_location_id,
                        leg.product_id,
@@ -117,6 +121,7 @@ class SnWsdStockBalanceDetail(models.Model):
                        leg.quantity
                 FROM leg
                 JOIN stock_location report_location ON report_location.id = leg.report_location_id
+                LEFT JOIN stock_warehouse warehouse ON warehouse.id = report_location.warehouse_id
                 JOIN product_product product ON product.id = leg.product_id
                 JOIN product_template template ON template.id = product.product_tmpl_id
             )

@@ -11,6 +11,11 @@ from odoo.tools import float_compare
 class MrpProduction(models.Model):
     _inherit = 'mrp.production'
 
+    # Planned start is a planner decision: no automatic "now" default when a
+    # new order is opened, and drafts created by procurement/planning may stay
+    # blank until the planner fills it. The form view keeps it required.
+    date_start = fields.Datetime(default=None, required=False)
+
     mes_order_type = fields.Selection(
         selection=[
             ('production', 'Production Order'),
@@ -250,6 +255,33 @@ class MrpProduction(models.Model):
                 if default_route:
                     vals['mes_route_id'] = default_route.id
         return super().create(vals_list)
+
+    def _get_move_raw_values(self, product, product_uom_qty, product_uom,
+                             operation_id=False, bom_line=False):
+        """Keep component moves creatable while the planned start is blank.
+
+        Native raw moves copy the MO planned start as their scheduled date,
+        but ``stock.move.date`` is required and defaults to now. When the
+        planner has not filled the planned start yet, let the move keep its
+        own default; saving date_start later updates the raw moves through
+        the native write propagation.
+        """
+        vals = super()._get_move_raw_values(
+            product, product_uom_qty, product_uom,
+            operation_id=operation_id, bom_line=bom_line)
+        if not self.date_start:
+            vals.pop('date', None)
+            vals.pop('date_deadline', None)
+        return vals
+
+    def _mes_check_planned_start(self):
+        """Block confirmation/planning until every order has a planned start."""
+        missing = self.filtered(lambda mo: not mo.date_start)
+        if missing:
+            raise UserError(_(
+                'Please fill in the Planned Start before confirming or planning manufacturing order(s): %s.',
+                ', '.join(missing.mapped('display_name')),
+            ))
 
     @api.depends(
         'product_qty',
@@ -598,6 +630,7 @@ class MrpProduction(models.Model):
         override) and the Pick Components button re-runs them on demand.
         """
         draft_orders = self.filtered(lambda mo: mo.state == 'draft')
+        draft_orders._mes_check_planned_start()
         draft_orders.mes_pick_components_deferred = True
         result = super().action_confirm()
         confirmed = draft_orders.filtered(
@@ -605,6 +638,38 @@ class MrpProduction(models.Model):
         if confirmed:
             confirmed.write({'mes_confirmed_by_id': self.env.user.id})
         return result
+
+    def _plan_workorders(self, replan=False):
+        """Plan workorders while keeping the manually entered planned start."""
+        self.ensure_one()
+        self._mes_check_planned_start()
+        if not self.workorder_ids:
+            self.is_planned = True
+            return
+        self._link_workorders_and_moves()
+        final_workorders = self.workorder_ids.filtered(
+            lambda wo: not wo.needed_by_workorder_ids)
+        for workorder in final_workorders:
+            workorder._plan_workorder(replan)
+        workorders = self.workorder_ids.filtered(
+            lambda w: w.state not in ['done', 'cancel'])
+        if not workorders:
+            return
+        self.with_context(force_date=True).write({
+            'date_finished': max(
+                (workorder.leave_id.date_to for workorder in workorders
+                 if workorder.leave_id),
+                default=None),
+        })
+
+    def action_plan_with_components_availability(self):
+        """Plan from component availability without touching planned start."""
+        orders = self.filtered(lambda p: p.state in ('draft', 'confirmed'))
+        orders._mes_check_planned_start()
+        for production in orders:
+            if production.state == 'draft':
+                production.action_confirm()
+        orders.filtered(lambda p: p.state == 'confirmed').button_plan()
 
     def action_cancel(self):
         """Cancel the order, then release its unused pre-assigned SN resources."""

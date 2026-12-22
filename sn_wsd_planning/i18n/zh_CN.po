@@ -2007,6 +2007,12 @@ msgid "Exceptions"
 msgstr "异常"
 
 #. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_compute_wizard__included_location_ids
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_run__included_location_ids
+msgid "Included Locations"
+msgstr "参与运算库位"
+
+#. module: sn_wsd_planning
 #: model:ir.model,name:sn_wsd_planning.model_mrp_excess_return
 msgid "Excess Material Return"
 msgstr "超料退料单"
@@ -2980,6 +2986,11 @@ msgstr "上料数量"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_mrp_feeder_scan_wizard__loaded_qty
 msgid "Loaded Quantity"
 msgstr "上料数量"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_run__included_location_ids
+msgid "Locations whose stock participated in this calculation."
+msgstr "本次运算参与库存计算的库位。"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_mrp_bom_line__loss_rate
@@ -5108,6 +5119,13 @@ msgid "Planner"
 msgstr "计划员"
 
 #. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_res_company__sn_planning_included_location_ids
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_res_config_settings__sn_planning_included_location_ids
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.res_config_settings_view_form_planning
+msgid "Planning Included Locations"
+msgstr "计划运算参与库位"
+
+#. module: sn_wsd_planning
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_wsd_process_route_form
 msgid "PLM"
 msgstr "产品生命周期管理"
@@ -7212,6 +7230,12 @@ msgstr "文件编号在其清单内必须唯一。"
 #: model:ir.model.constraint,message:sn_wsd_planning.constraint_sn_mrp_team_member_sn_mrp_team_member_unique
 msgid "The employee is already a member of this team."
 msgstr "该员工已经是该团队的成员。"
+
+#. module: sn_wsd_planning
+#. odoo-python
+#: code:addons/sn_wsd_planning/wizard/mrp_compute_wizard.py:0
+msgid "The included locations must be internal locations of %(company)s."
+msgstr "参与运算的库位必须是 %(company)s 的内部库位。"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields,help:sn_wsd_planning.field_sn_wsd_serial_binding__bound_serial_identity_id
@@ -10836,6 +10860,11 @@ msgid "Select the stock build orders"
 msgstr "选择备货订单"
 
 #. module: sn_wsd_planning
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_compute_wizard_form
+msgid "Select locations to include"
+msgstr "选择要参与运算的库位"
+
+#. module: sn_wsd_planning
 #. odoo-python
 #: code:addons/sn_wsd_planning/wizard/mrp_compute_wizard.py:0
 msgid "Select the stock build orders to calculate."
@@ -10929,6 +10958,31 @@ msgid ""
 msgstr "该产品的备货订单：不产生库存移动的需求单据。"
 
 #. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_res_config_settings__sn_planning_included_location_ids
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.res_config_settings_view_form_planning
+msgid ""
+"Only stock of the selected locations and of all their sub-locations "
+"participates in replenishment calculations. Leave empty to include all "
+"planning locations."
+msgstr "仅所选库位及其所有子库位的库存参与补货运算，留空表示包含所有计划库位。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_res_company__sn_planning_included_location_ids
+msgid ""
+"Only stock of the selected locations and of all their sub-locations "
+"participates in the replenishment calculation of the company. Leave empty to "
+"include all planning locations."
+msgstr "仅所选库位及其所有子库位的库存参与公司的补货运算，留空表示包含所有计划库位。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_compute_wizard__included_location_ids
+msgid ""
+"Only stock of the selected locations and of all their sub-locations "
+"participates in this calculation. Leave empty to include all planning "
+"locations."
+msgstr "仅所选库位及其所有子库位的库存参与本次运算，留空表示包含所有计划库位。"
+
+#. module: sn_wsd_planning
 #: model:ir.model.fields,help:sn_wsd_planning.field_sn_stock_build_line__location_id
 #: model:ir.model.fields,help:sn_wsd_planning.field_sn_stock_build_order__location_id
 msgid ""
@@ -11011,3 +11065,24 @@ msgid ""
 "Product %(product)s has no vendor price for the subcontractor %(subcontractor)s: "
 "add it to the vendor pricelist."
 msgstr "物料 %(product)s 未维护委外供应商 %(subcontractor)s 的供应商价格，请在供应商价格表中添加该供应商。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_mrp_plan__release_type__subcontract_requisition
+msgid "Subcontract Requisition"
+msgstr "委外请购单"
+
+#. module: sn_wsd_planning
+#. odoo-python
+#: code:addons/sn_wsd_planning/models/purchase_request.py:0
+msgid ""
+"The supplier of the request for quotation must be the subcontractor of the "
+"selected purchase request lines."
+msgstr "询价单的供应商必须是所选请购单行的委外供应商。"
+
+#. module: sn_wsd_planning
+#. odoo-python
+#: code:addons/sn_wsd_planning/models/purchase_request.py:0
+msgid ""
+"Purchase order %(order)s belongs to %(partner)s, not to the subcontractor "
+"%(subcontractor)s."
+msgstr "采购订单 %(order)s 属于 %(partner)s，不是委外供应商 %(subcontractor)s。"

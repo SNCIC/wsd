@@ -187,6 +187,7 @@
             <field name="form_id">PRD_MO</field>
             <field name="bill_type_number">SCDD03_SYS</field>
             <field name="production_bom_type">2</field>
+            <field name="cancel_action">delete</field>
             <field name="note_field">FDescription</field>
         </record>
 

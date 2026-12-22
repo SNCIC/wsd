@@ -44,6 +44,9 @@ class HrEmployee(models.Model):
     # No Odoo field mirrors the employee number: it is stored on kingdee_number, and an
     # employee Odoo already has is adopted through the name.
     _kingdee_number_field = None
+    # The account owns its staff list: the record is mirrored here, so deleting the
+    # employee in Odoo must not delete them in Kingdee.
+    _kingdee_inbound_only = True
 
     # The synchronization fields of an employee live on ``hr.employee`` only, and the
     # note at the top of ``addons/hr/models/hr_employee.py`` says what that implies: a

@@ -1125,41 +1125,63 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
 
     def _kingdee_convert_manufacturing(self, client, source_form, source_id, entry_ids,
                                        rule, target_form):
-        """Recover a conversion independently of the document savepoint."""
+        """Recover a conversion independently of the document savepoint.
+
+        A stale conversion marker whose target document was deleted or voided in
+        the account is cleared once and the conversion is run again, so a retry
+        after cleaning an interrupted document does not stay pointed at the
+        missing copy.
+        """
         account = self._kd_account()
         domain = [
             ("res_model", "=", self._name), ("res_id", "=", self.id),
             ("account_id", "=", account.id), ("form_id", "=", source_form),
         ]
         marker_name = "Push:%s" % rule
-        with self.env.registry.cursor() as cr:
-            env = client.env(cr=cr, su=True)
-            logs = env["sn.wsd.kingdee.sync.log"]
-            marker = logs.search(domain + [("api_name", "=", marker_name)], limit=1)
-            pending = not marker
+        for attempt in (0, 1):
+            marker_id = False
+            with self.env.registry.cursor() as cr:
+                env = client.env(cr=cr, su=True)
+                logs = env["sn.wsd.kingdee.sync.log"]
+                marker = logs.search(domain + [("api_name", "=", marker_name)], limit=1)
+                pending = not marker
+                if pending:
+                    client._create_log(
+                        env, marker_name, source_form, "out", False, None, None,
+                        {"source_id": source_id, "entry_ids": list(entry_ids)}, 0, self,
+                    )
+                    answer = {}
+                else:
+                    marker_id = marker.id
+                    log = logs.search(domain + [
+                        ("id", ">", marker.id), ("api_name", "=", "Push"),
+                        ("state", "=", "success"),
+                    ], limit=1)
+                    answer = json.loads(log.response_payload) if log and log.response_payload else {}
             if pending:
-                client._create_log(
-                    env, marker_name, source_form, "out", False, None, None,
-                    {"source_id": source_id, "entry_ids": list(entry_ids)}, 0, self,
-                )
-                answer = {}
-            else:
-                log = logs.search(domain + [
-                    ("id", ">", marker.id), ("api_name", "=", "Push"),
-                    ("state", "=", "success"),
-                ], limit=1)
-                answer = json.loads(log.response_payload) if log and log.response_payload else {}
-        if pending:
-            answer = client.push(source_form, source_id, entry_ids, rule, target_form, self)
-        entities = client.get_result(answer).get("ResponseStatus", {}).get("SuccessEntitys") or []
-        if len(entities) != 1 or not entities[0].get("Id"):
-            raise UserError(_("Check the Kingdee conversion log and reconcile the target document before retrying."))
-        data = client.get_response_data(client.view(
-            target_form, record_id=str(entities[0]["Id"]), res_record=self,
-        ))
-        if not data.get("Id") or not data.get("BillNo") or data.get("CancelStatus") == "B":
+                answer = client.push(source_form, source_id, entry_ids, rule, target_form, self)
+            entities = client.get_result(answer).get("ResponseStatus", {}).get("SuccessEntitys") or []
+            data = {}
+            if len(entities) == 1 and entities[0].get("Id"):
+                try:
+                    data = client.get_response_data(client.view(
+                        target_form, record_id=str(entities[0]["Id"]), res_record=self,
+                    ))
+                except UserError:
+                    data = {}
+                if (data.get("Id") and data.get("BillNo")
+                        and data.get("CancelStatus") != "B"):
+                    return data
+            if attempt == 0 and not pending and marker_id:
+                with self.env.registry.cursor() as cr:
+                    env = self.env(cr=cr, su=True)
+                    logs = env["sn.wsd.kingdee.sync.log"]
+                    logs.search(domain + [("id", ">=", marker_id)]).unlink()
+                continue
+            if len(entities) != 1 or not entities[0].get("Id"):
+                raise UserError(_("Check the Kingdee conversion log and reconcile the target document before retrying."))
             raise UserError(_("The linked Kingdee document is missing or voided."))
-        return data
+        raise UserError(_("Check the Kingdee conversion log and reconcile the target document before retrying."))
 
     def _kingdee_manufacturing_query(self, client, form, keys, filter_string):
         response = client.execute_bill_query(form, keys, filter_string=filter_string, limit=2)

@@ -20,7 +20,7 @@
                        decoration-warning="state == 'partial'"
                        decoration-muted="state == 'closed'"/>
                 <field name="release_type"
-                       decoration-info="release_type == 'purchase_requisition'"
+                       decoration-info="release_type in ('purchase_requisition', 'subcontract_requisition')"
                        decoration-warning="release_type in ('production', 'subcontract')"/>
                 <field name="demand_type" optional="hide" readonly="1"/>
                 <field name="product_id" readonly="1"/>
@@ -82,7 +82,7 @@
                 <filter name="filter_production" string="Production"
                         domain="[('release_type', 'in', ['production'])]"/>
                 <filter name="filter_subcontract" string="Subcontract"
-                        domain="[('release_type', '=', 'subcontract')]"/>
+                        domain="[('release_type', 'in', ['subcontract', 'subcontract_requisition'])]"/>
                 <group>
                     <filter name="group_run" string="Run" context="{'group_by': 'run_id'}"/>
                     <filter name="group_product" string="Product" context="{'group_by': 'product_id'}"/>
@@ -294,6 +294,9 @@
                         </group>
                         <group>
                             <field name="plan_count"/>
+                            <field name="included_location_ids"
+                                   widget="many2many_tags"
+                                   invisible="not included_location_ids"/>
                             <field name="note"/>
                         </group>
                     </group>

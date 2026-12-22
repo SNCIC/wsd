@@ -223,10 +223,17 @@ class SnReplenishmentDemand(models.Model):
 
     @api.model
     def _refresh_company_demands(self, company):
-        context = dict(self.env.context, allowed_company_ids=[company.id])
+        Orderpoint = self.env['stock.warehouse.orderpoint']
+        included = Orderpoint._sn_included_subtree_for_company(company)
+        context = dict(
+            self.env.context,
+            allowed_company_ids=[company.id],
+            sn_planning_included_location_ids=included.ids,
+        )
         env = self.env(context=context, su=True)
         Demands = env['sn.replenishment.demand']
         Orderpoint = env['stock.warehouse.orderpoint']
+        stores_by_location = Orderpoint._orderpoint_workshop_stores()
         # The replenishment report only creates the rules of the products that
         # must be reordered; build them first so the split covers the same
         # shortages as the aggregated page. The quantity to order is computed
@@ -241,6 +248,9 @@ class SnReplenishmentDemand(models.Model):
             ('company_id', '=', company.id),
             ('product_qty', '>', 0),
         ])
+        build_lines = build_lines.filtered(
+            lambda line: Orderpoint._sn_location_has_included(
+                line.location_id or line.order_id.location_id, included))
         lines_by_orderpoint = {}
         for line in build_lines:
             if line.open_qty <= 0:
@@ -253,7 +263,12 @@ class SnReplenishmentDemand(models.Model):
             ('company_id', '=', company.id),
             ('qty_to_order', '>', 0),
             '|', ('snoozed_until', '=', False), ('snoozed_until', '<=', today),
-        ])
+        ]).filtered(
+            lambda orderpoint: Orderpoint._sn_planning_scope_included(
+                orderpoint.location_id,
+                stores_by_location.get(
+                    orderpoint.location_id.id, env['stock.location']),
+                included))
         orderpoint_ids = list(dict.fromkeys(
             orderpoints.ids + list(lines_by_orderpoint)))
         vals_list = []

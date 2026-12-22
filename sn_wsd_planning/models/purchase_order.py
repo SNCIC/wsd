@@ -16,11 +16,18 @@ class PurchaseOrder(models.Model):
         The official subcontracting flow creates the manufacturing order when
         the purchase receipt move is confirmed. The plan order only knows the
         purchase order it released, so the generated subcontracting MO is
-        linked back to the plan orders of that purchase order here.
+        linked back to the plan orders of that purchase order here. A plan
+        order released to a purchase request follows the purchase order its
+        request was converted into, through the same allocation link.
         """
         Plan = self.env['sn.mrp.plan'].sudo()
         for order in self:
             plans = Plan.search([('purchase_order_ids', 'in', order.ids)])
+            if not plans:
+                plans = Plan.search([
+                    ('purchase_request_ids.line_ids.purchase_lines.order_id',
+                     'in', order.ids),
+                ])
             if not plans:
                 continue
             pickings = order.order_line.move_ids.picking_id

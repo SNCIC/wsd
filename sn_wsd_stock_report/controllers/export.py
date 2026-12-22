@@ -79,9 +79,16 @@ class StockBalanceExport(http.Controller):
 
     @http.route('/sn_wsd_stock_report/export/xlsx', type='http', auth='user')
     def export_balance_xlsx(self, date_from=None, date_to=None, domain=None,
-                            location_ids=None, **kwargs):
+                            location_ids=None, allowed_company_ids=None, **kwargs):
         if not request.env.user.has_group('stock.group_stock_user'):
             raise Forbidden()
+
+        company_ids = _parse_ids(allowed_company_ids)
+        if company_ids:
+            user_company_ids = set(request.env.user._get_company_ids())
+            company_ids = [cid for cid in company_ids if cid in user_company_ids]
+            if company_ids:
+                request.update_context(allowed_company_ids=company_ids)
 
         range_model = request.env['sn.wsd.stock.balance.range']
         period = range_model._current(request.env)

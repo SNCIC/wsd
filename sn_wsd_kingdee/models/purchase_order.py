@@ -136,7 +136,13 @@ class PurchaseOrder(models.Model):
         self.ensure_one()
         grouped = {}
         order = []
-        allocations = line.purchase_request_allocation_ids.filtered(
+        allocations = line.purchase_request_allocation_ids
+        move_allocations = self.env["purchase.request.allocation"].sudo().search([
+            ("stock_move_id.purchase_line_id", "=", line.id),
+            ("purchase_request_line_id", "!=", False),
+        ])
+        allocations |= move_allocations
+        allocations = allocations.filtered(
             lambda allocation: allocation.purchase_request_line_id)
         for allocation in allocations.sorted("id"):
             request_line = allocation.purchase_request_line_id

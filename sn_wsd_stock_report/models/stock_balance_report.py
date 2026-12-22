@@ -36,6 +36,7 @@ class SnWsdStockBalanceReport(models.Model):
     _rec_name = 'default_code'
     _order = 'default_code, warehouse_id'
 
+    company_id = fields.Many2one('res.company', string='Company', readonly=True)
     warehouse_id = fields.Many2one('stock.warehouse', string='仓库', readonly=True)
     location_id = fields.Many2one('stock.location', string='库位', readonly=True)
     product_id = fields.Many2one('product.product', string='物料', readonly=True)
@@ -94,6 +95,7 @@ class SnWsdStockBalanceReport(models.Model):
                 summary AS (
                     -- 按明细的方向归集：期内收入 / 期内发出 / 期初（区间开始日之前的净流入）
                     SELECT detail.product_id,
+                           detail.company_id,
                            detail.warehouse_id,
                            detail.report_location_id,
                            sum(CASE WHEN detail.date < param.date_from
@@ -112,8 +114,8 @@ class SnWsdStockBalanceReport(models.Model):
                                     THEN detail.quantity ELSE 0 END) AS qty_out
                     FROM sn_wsd_stock_balance_detail detail
                     CROSS JOIN param
-                    GROUP BY detail.product_id, detail.warehouse_id, detail.report_location_id,
-                             param.date_from, param.date_to
+                    GROUP BY detail.product_id, detail.company_id, detail.warehouse_id,
+                             detail.report_location_id, param.date_from, param.date_to
                 )
                 SELECT
                        -- 行 id 用「物料 × 报表库位」编出来，不用 row_number()：
@@ -121,6 +123,7 @@ class SnWsdStockBalanceReport(models.Model):
                        -- 行号一漂移，用户点开的就是另一颗物料的明细。库位 id < 100000、
                        -- 物料 id < 21474（超出会整数溢出报错，不会静默串行）即可。
                        summary.product_id * 100000 + summary.report_location_id AS id,
+                       summary.company_id,
                        summary.warehouse_id,
                        summary.report_location_id AS location_id,
                        summary.product_id,
@@ -196,6 +199,9 @@ class SnWsdStockBalanceReport(models.Model):
         domain = self.env.context.get('active_domain')
         if domain:
             params['domain'] = json.dumps(domain)
+        company_ids = self.env.companies.ids
+        if company_ids:
+            params['allowed_company_ids'] = ','.join(str(cid) for cid in company_ids)
         url = EXPORT_URL
         if params:
             url = '%s?%s' % (url, urlencode(params))
