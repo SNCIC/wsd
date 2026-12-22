@@ -444,6 +444,10 @@ PY
 - 取消/重开：这三张单据没有 `BillClose` 操作，`STK_InStock` 与 `QM_InspectBill` 也没有 `FCloseStatus`；
   取消走 `Cancel`/`UnCancel`，工作流拒绝时直接报错，不再尝试关闭。
 - 一步仓（`reception_steps='one_step'`）没有独立的质检/上架单，收货单仍按原逻辑直接保存为 `STK_InStock`。
+
+### 10.1）委外（Subcontracting）同步
+
+委外 MO（`subcontractor_id` 非空）推为金蝶委外订单 `SUB_SUBREQORDER`（`WWDD01_SYS`）；委外采购单确认后从该委外订单下推生成标准委外订单 `PUR_PurchaseOrder`（`CGDD02_SYS`，规则 `PUR_SUBREQORDER-PurchaseOrder`）；委外发料单（`subcontracting_resupply_type_id`）校验完成后从 `SUB_PPBOM` 下推 `SUB_PickMtrl`（`WWLLD01_SYS`，规则 `SUB_PPBOM_Pick`）；委外收货/入库沿用采购收货下推规则，由金蝶按源单类型生成 `SLD03_SYS` 委外收料单与 `RKD03_SYS` 委外入库单。带 `sn_subcontractor_id` 的委外请购单只留在 Odoo 审批，不推 `PUR_Requisition`。
 - 文档修改后按项目规范同步更新了 `docs/kingdee-接入SOP.md` 的已接单据表。
 
 ## 已知边界

@@ -64,7 +64,7 @@
                             <field name="return_type_number"
                                    invisible="kind != 'sale_return'"/>
                             <field name="production_bom_type"
-                                   invisible="kind != 'production_order'"/>
+                                   invisible="kind not in ['production_order', 'subcontract_order']"/>
                         </group>
                     </group>
                     <group>

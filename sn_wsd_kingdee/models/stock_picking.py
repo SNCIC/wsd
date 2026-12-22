@@ -47,6 +47,7 @@ KIND_BY_WAREHOUSE_FIELD = (
     # picking of the current flow: the components leave the stock for the
     # workshop store before the order consumes them.
     ("pbm_type_id", "mes_issue"),
+    ("subcontracting_resupply_type_id", "subcontract_issue"),
     ("store_type_id", "receipt"),
     ("in_type_id", "receive_bill"),
     ("int_type_id", "internal_transfer"),
@@ -84,6 +85,7 @@ STOCK_FLEX_DIMENSIONS = (
     "FF100002", "FF100003", "FF100009", "FF100010",
     "FF100011", "FF100012", "FF100013", "FF100014",
 )
+SUBCONTRACT_PICK_CONVERSION_RULE = "SUB_PPBOM_Pick"
 
 
 class StockPicking(models.Model):
@@ -192,15 +194,45 @@ class StockPicking(models.Model):
                     break
         if not kind or kind == "receipt_step":
             return False
-        if kind == "receive_bill" and (
-                not warehouse or warehouse.reception_steps == "one_step"):
-            # A one step reception has no separate storage transfer: its receipt
-            # books the stock directly as the purchase receipt of the account.
-            kind = "receipt"
+        if kind == "receive_bill":
+            subcontract = self._kingdee_is_subcontract_receipt()
+            if subcontract:
+                kind = "subcontract_receive_bill"
+            if not warehouse or warehouse.reception_steps == "one_step":
+                # A one step reception has no separate storage transfer: its receipt
+                # books the stock directly as the purchase receipt of the account.
+                kind = "subcontract_receipt" if subcontract else "receipt"
+        elif kind == "receipt" and self._kingdee_is_subcontract_receipt():
+            kind = "subcontract_receipt"
         # A delivery of a return is the sales return.
         if kind == "delivery" and self.return_id:
             return "sale_return"
         return kind
+
+    def _kingdee_is_subcontract_receipt(self):
+        """Whether this receipt (or its upstream receipt) is a subcontract receipt."""
+        self.ensure_one()
+        moves = self.move_ids
+        if any(getattr(move, "is_subcontract", False) for move in moves):
+            return True
+        visited = self.env["stock.move"]
+        pending = moves
+        while pending:
+            origins = pending.move_orig_ids - visited
+            if not origins:
+                break
+            if any(getattr(move, "is_subcontract", False) for move in origins):
+                return True
+            visited |= origins
+            pending = origins
+        warehouse = self.picking_type_id.warehouse_id
+        if warehouse and self.picking_type_id == warehouse.store_type_id:
+            receipt = self._kingdee_reception_receipt_picking()
+            if receipt and any(
+                    getattr(move, "is_subcontract", False)
+                    for move in receipt.move_ids):
+                return True
+        return False
 
     def _kingdee_reception_steps(self):
         """Reception steps of the warehouse of the transfer."""
@@ -372,7 +404,11 @@ class StockPicking(models.Model):
     # Payload parts
     # ------------------------------------------------------------------
     def _kingdee_bill_parts(self, kind, map_row, account):
-        builder = getattr(self, "_kingdee_parts_%s" % kind, None)
+        base_kind = {
+            "subcontract_receive_bill": "receive_bill",
+            "subcontract_receipt": "receipt",
+        }.get(kind, kind)
+        builder = getattr(self, "_kingdee_parts_%s" % base_kind, None)
         if not builder:
             raise UserError(_("The document kind %s is not implemented.") % kind)
         return builder(map_row, account)
@@ -2243,7 +2279,8 @@ class StockPicking(models.Model):
         if kind in ("other_in", "other_out"):
             checks.append((_("other operation type"),
                            self._kingdee_other_operation_code()))
-        if kind in ("receipt", "vendor_return", "receive_bill"):
+        if kind in ("receipt", "vendor_return", "receive_bill",
+                    "subcontract_receive_bill", "subcontract_receipt"):
             checks.append((_("supplier"), self.partner_id and self._kd_partner_number(
                 self.partner_id, "supplier")))
         if kind == "delivery":
@@ -2490,13 +2527,319 @@ class StockPicking(models.Model):
                 return self._kingdee_push_linked_issue()
             if kind == "mes_over_pick":
                 raise UserError(_("This transfer is outside the linked manufacturing workflow."))
-        if kind == "receive_bill":
+        if kind == "subcontract_issue":
+            return self._kingdee_push_subcontract_issue()
+        if kind in ("receive_bill", "subcontract_receive_bill"):
             return self._kingdee_push_receive_bill()
-        if kind == "receipt" and self._kingdee_reception_steps() != "one_step":
+        if kind in ("receipt", "subcontract_receipt") \
+                and self._kingdee_reception_steps() != "one_step":
             return self._kingdee_push_receipt()
         if kind in ("other_in", "other_out"):
             self.lock_for_update(allow_referencing=True)
         return super()._kingdee_push_one()
+
+    # ------------------------------------------------------------------
+    # Subcontract material issue: convert the Kingdee SUB_PPBOM into SUB_PickMtrl
+    # ------------------------------------------------------------------
+    def _kingdee_subcontract_production(self):
+        self.ensure_one()
+        if "subcontractor_id" not in self.env["mrp.production"]._fields:
+            raise UserError(_(
+                "Subcontracting is not installed: this transfer cannot be pushed "
+                "as a Kingdee subcontract material issue."))
+        moves = self.move_ids
+        productions = (
+            moves.mapped("raw_material_production_id")
+            | moves.mapped("production_id")
+            | moves.mapped("move_dest_ids.raw_material_production_id")
+        ).filtered(lambda production: production.subcontractor_id)
+        if not productions and self.origin:
+            productions = self.env["mrp.production"].search([
+                ("name", "=", (self.origin or "").strip()),
+                ("subcontractor_id", "!=", False),
+            ])
+        if len(productions) != 1:
+            raise UserError(_(
+                "%(document)s must link to exactly one subcontracting "
+                "manufacturing order (found %(count)s).",
+            ) % {"document": self.display_name, "count": len(productions)})
+        return productions[:1]
+
+    def _kingdee_subcontract_ppbom(self, client, production):
+        number = (production.kingdee_number or "").strip()
+        if not number:
+            raise UserError(_(
+                "The subcontracting manufacturing order %s is not in Kingdee yet: "
+                "push it before its material issue.",) % production.display_name)
+        rows = list(client.iter_bill_query(
+            "SUB_PPBOM",
+            "FID,FBillNo,FDocumentStatus,FSubReqBillNO,FSubReqEntrySeq",
+            filter_string="FSubReqBillNO = '%s'" % number.replace("'", "''"),
+            page_size=50,
+        ))
+        rows = [row for row in rows if row.get("FID")]
+        if not rows:
+            raise UserError(_(
+                "Kingdee has no subcontract material list for order %s: push the "
+                "subcontract order first.",) % number)
+        chosen = next(
+            (row for row in rows
+             if str(row.get("FDocumentStatus") or row.get("DocumentStatus") or "").strip() == "C"),
+            None)
+        if not chosen:
+            raise UserError(_(
+                "Kingdee has no audited subcontract material list for order %s.",
+            ) % number)
+        data = client.get_response_data(client.view(
+            "SUB_PPBOM", record_id=str(chosen["FID"]), res_record=self))
+        entries = data.get("PPBomEntry") or data.get("FPPBomEntry") or []
+        if not isinstance(entries, list) or not entries:
+            raise UserError(_(
+                "The Kingdee subcontract material list of order %s has no entries.",
+            ) % number)
+        return chosen, data, [entry for entry in entries if isinstance(entry, dict)]
+
+    def _kingdee_ppbom_entry_key(self, entry):
+        material = entry.get("MaterialID") or entry.get("MaterialId")
+        unit = entry.get("UnitID") or entry.get("UnitId")
+        return (
+            self._kd_ref_number(material),
+            self._kd_ref_number(unit),
+        )
+
+    def _kingdee_push_subcontract_issue(self):
+        """Convert the linked subcontract material list into SUB_PickMtrl."""
+        self.ensure_one()
+        if self._kingdee_is_cancelled():
+            raise UserError(_(
+                "%s is cancelled: a cancelled transfer is not pushed to Kingdee.",
+            ) % self.display_name)
+        map_row = self._kingdee_bill_map()
+        self._kingdee_bill_check_ready()
+        client = self.env[CLIENT_MODEL].with_company(
+            self.company_id or self.env.company)
+        production = self._kingdee_subcontract_production()
+        if (production.kingdee_sync_state != "audited"
+                or not (production.kingdee_master_id or "").strip()):
+            try:
+                production._kingdee_push_one()
+            except UserError as error:
+                raise UserError(_(
+                    "Subcontracting manufacturing order %(mo)s could not be "
+                    "synchronized to Kingdee: %(error)s",
+                ) % {"mo": production.display_name, "error": error}) from error
+        chosen, ppbom_data, ppbom_entries = self._kingdee_subcontract_ppbom(
+            client, production)
+        entries_by_key = {}
+        by_material = {}
+        for entry in ppbom_entries:
+            key = self._kingdee_ppbom_entry_key(entry)
+            entries_by_key.setdefault(key, []).append(entry)
+            by_material.setdefault(key[0], []).append(entry)
+        wanted = {}
+        move_rows = self._kingdee_move_lines()
+        materials = {
+            self._kd_product_number(row["product"]) for row in move_rows
+        }
+        batch_managed = self._kingdee_linked_issue_batch_flags(client, materials)
+        resolved_lots, _resolved_locations = self._kingdee_linked_issue_stock(
+            client, batch_managed)
+        line_lots = {}
+        for line in self.move_line_ids.filtered(lambda line: line.quantity > 0):
+            key = (line.product_id.id, line.lot_id.id)
+            line_lots.setdefault(key, resolved_lots.get(line.id) or "")
+        for row in move_rows:
+            material = self._kd_product_number(row["product"])
+            unit = self._kd_uom_number(row["uom"])
+            managed = batch_managed.get(material, True)
+            kingdee_lot = line_lots.get(
+                (row["product"].id, row["lot"].id), "") if managed else ""
+            if managed and not kingdee_lot:
+                raise UserError(_(
+                    "The Kingdee material %(material)s is batch managed but the "
+                    "batch of %(product)s could not be resolved in the account: "
+                    "check the Kingdee stock of %(warehouse)s.",
+                ) % {
+                    "material": material,
+                    "product": row["product"].display_name,
+                    "warehouse": self._kd_stock_number(row["location"]),
+                })
+            row_warehouse = self._kd_stock_number(row["location"])
+            if not row_warehouse:
+                raise UserError(_(
+                    "The source location of %(product)s in %(document)s has no "
+                    "Kingdee warehouse number.",
+                ) % {
+                    "product": row["product"].display_name,
+                    "document": self.display_name,
+                })
+            matches = entries_by_key.get((material, unit)) or by_material.get(material) or []
+            if not matches:
+                raise UserError(_(
+                    "The Kingdee subcontract material list of order %(order)s has no "
+                    "entry for %(product)s.",
+                ) % {"order": production.kingdee_number or production.display_name,
+                     "product": row["product"].display_name})
+            remaining = row["quantity"]
+            for entry in sorted(matches, key=lambda item: (
+                    item.get("Seq") or 0, item.get("Id") or 0)):
+                if remaining <= QTY_EPSILON:
+                    break
+                allowance = max(
+                    self._kd_float(entry.get("MustQty"), entry.get("NeedQty"))
+                    - self._kd_float(entry.get("PickedQty"))
+                    - self._kd_float(entry.get("RePickedQty")), 0.0)
+                if allowance <= QTY_EPSILON:
+                    continue
+                take = min(remaining, allowance)
+                entry_id = str(entry.get("Id") or "")
+                if not entry_id:
+                    continue
+                info = wanted.get(entry_id)
+                if not info:
+                    info = wanted[entry_id] = {
+                        "entry": entry,
+                        "entry_id": entry_id,
+                        "quantity": 0.0,
+                        "warehouse": row_warehouse,
+                        "status": self._kd_stock_status(row["lot"]),
+                        "lot": kingdee_lot,
+                        "lots": set(),
+                        "warehouses": set(),
+                        "note": row["note"],
+                        "product": row["product"],
+                        "uom": row["uom"],
+                    }
+                info["quantity"] += take
+                if kingdee_lot:
+                    info["lots"].add(kingdee_lot)
+                if row_warehouse:
+                    info["warehouses"].add(row_warehouse)
+                remaining -= take
+            if remaining > QTY_EPSILON:
+                raise UserError(_(
+                    "%(document)s asks more than the open quantity of the Kingdee "
+                    "subcontract material list of order %(order)s for %(product)s.",
+                ) % {"document": self.display_name,
+                     "order": production.kingdee_number or production.display_name,
+                     "product": row["product"].display_name})
+        if not wanted:
+            raise UserError(_("%s has no quantity to push to Kingdee.") % self.display_name)
+        for info in wanted.values():
+            if len(info["lots"]) > 1 or len(info["warehouses"]) > 1:
+                raise UserError(_(
+                    "%(document)s mixes several batches or source warehouses on one "
+                    "subcontract material list entry (%(product)s): split the "
+                    "transfer before pushing.",
+                ) % {"document": self.display_name,
+                     "product": info["product"].display_name})
+        target_id = (self.kingdee_master_id or "").strip()
+        number = (self.kingdee_number or "").strip()
+        if not target_id:
+            target_id = str(chosen["FID"])
+            # The material issue is always converted from the subcontract material
+            # list, never saved on its own: the conversion writes the source links.
+            target = self._kingdee_convert_manufacturing(
+                client, "SUB_PPBOM", target_id,
+                sorted(wanted.keys(), key=lambda value: int(value)),
+                SUBCONTRACT_PICK_CONVERSION_RULE, map_row.form_id)
+            target_id = str(target["Id"])
+            number = str(target.get("BillNo") or number)
+            self.with_context(sn_kingdee_syncing=True).write({
+                "kingdee_number": number,
+                "kingdee_master_id": target_id,
+                "name": number,
+            })
+        data = client.get_response_data(client.view(
+            map_row.form_id, record_id=target_id, res_record=self))
+        target_entries = data.get("Entity") or data.get("FEntity") or []
+        if not isinstance(target_entries, list):
+            target_entries = []
+        by_source = {}
+        for entry in target_entries:
+            if not isinstance(entry, dict):
+                continue
+            source_id = ""
+            for link in entry.get("FEntity_Link") or entry.get("Entity_Link") or []:
+                if isinstance(link, dict):
+                    source = link.get("SId") or link.get("FSId") or link.get("SId_Id")
+                    if source not in (None, "", 0):
+                        source_id = str(source)
+                        break
+            if not source_id:
+                source = entry.get("PPbomEntryId") or entry.get("FPPbomEntryId")
+                if source not in (None, "", 0):
+                    source_id = str(source)
+            if source_id:
+                by_source.setdefault(source_id, entry)
+        save_entries = []
+        for entry_id, info in wanted.items():
+            entry = by_source.get(str(entry_id))
+            if entry is None:
+                raise UserError(_(
+                    "%(document)s: the Kingdee material issue has no line for "
+                    "subcontract material list entry %(entry)s.",
+                ) % {"document": self.display_name, "entry": entry_id})
+            quantity = info["quantity"]
+            values = {
+                "FEntryID": entry.get("Id"),
+                "FAppQty": quantity,
+                "FActualQty": quantity,
+                "FBaseAppQty": quantity,
+                "FBaseActualQty": quantity,
+                "FStockAppQty": quantity,
+                "FStockActualQty": quantity,
+            }
+            if info.get("warehouse"):
+                values["FStockId"] = self._kd_ref(info["warehouse"])
+            if info.get("status"):
+                values["FStockStatusId"] = self._kd_ref(info["status"])
+            if info.get("lot"):
+                values["FLot"] = self._kd_ref(info["lot"])
+            save_entries.append(values)
+        if save_entries:
+            status = str(data.get("DocumentStatus") or "").strip()
+            if status in ("B", "C"):
+                client.bill_action(
+                    "UnAudit", map_row.form_id, numbers=[number], res_record=self)
+            client.save(map_row.form_id, {
+                "FID": data.get("Id"),
+                "FDate": self._kd_date(self.date_done or self.scheduled_date),
+                "FDescription": self._kd_note_text(),
+                "FEntity": save_entries,
+            }, res_record=self, IsDeleteEntry="False")
+        data = client.get_response_data(client.view(
+            map_row.form_id, record_id=target_id, res_record=self))
+        if map_row.auto_audit and str(data.get("DocumentStatus") or "").strip() != "C":
+            self._kingdee_submit_audit(client, map_row, number)
+            data = client.get_response_data(client.view(
+                map_row.form_id, record_id=target_id, res_record=self))
+        if str(data.get("DocumentStatus") or "").strip() != "C" or data.get("CancelStatus") == "B":
+            raise UserError(_(
+                "Kingdee did not confirm the subcontract material issue %s after "
+                "synchronization.",) % (number or target_id))
+        total = sum(info["quantity"] for info in wanted.values())
+        now = fields.Datetime.now()
+        values = {
+            "kingdee_number": number or data.get("BillNo") or target_id,
+            "kingdee_master_id": target_id,
+            "kingdee_sync_state": "audited",
+            "kingdee_pushed_at": now,
+            "kingdee_last_sync_at": now,
+            "kingdee_verified_at": now,
+            "kingdee_pushed_qty": total,
+            "kingdee_push_attempts": 0,
+            "kingdee_next_retry_at": False,
+            "kingdee_sync_message": _(
+                "Read back from Kingdee: %(number)s, status C.",
+            ) % {"number": number or target_id},
+        }
+        if "name" in self._fields and (self.name or "").strip() != values["kingdee_number"]:
+            values["name"] = values["kingdee_number"]
+        self.with_context(
+            sn_kingdee_syncing=True, sn_kingdee_skip_numbering=True,
+        ).write(values)
+        return values
 
     # ------------------------------------------------------------------
     # Linked material issue: split into PRD_PickMtrl + STK_TransferDirect

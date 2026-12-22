@@ -64,6 +64,11 @@ BILL_KINDS = [
     ("other_out", "Other Delivery · STK_MisDelivery"),
     ("internal_transfer", "Direct Transfer · STK_TransferDirect"),
     ("production_order", "Production Order · PRD_MO"),
+    ("subcontract_order", "Subcontract Order · SUB_SUBREQORDER"),
+    ("subcontract_purchase_order", "Subcontract Purchase Order · PUR_PurchaseOrder"),
+    ("subcontract_issue", "Subcontract Material Issue · SUB_PickMtrl"),
+    ("subcontract_receive_bill", "Subcontract Receive Notice · PUR_ReceiveBill"),
+    ("subcontract_receipt", "Subcontract Receipt · STK_InStock"),
     ("operation_report", "Operation Report"),
     ("mes_issue", "Material Issue · PRD_PickMtrl"),
     ("mes_over_pick", "Material Over-pick · PRD_PickMtrl"),
@@ -144,6 +149,32 @@ BILL_KIND_DEFAULTS = {
     "production_order": {
         "model_name": "mrp.production", "form_id": "PRD_MO",
         "bill_type_number": "SCDD03_SYS", "auto_audit": True,
+    },
+    "subcontract_order": {
+        "model_name": "mrp.production", "form_id": "SUB_SUBREQORDER",
+        "bill_type_number": "WWDD01_SYS", "production_bom_type": "1",
+        "auto_audit": True,
+    },
+    "subcontract_purchase_order": {
+        "model_name": "purchase.order", "form_id": "PUR_PurchaseOrder",
+        "bill_type_number": "CGDD02_SYS", "business_type": "CG",
+        "auto_audit": True,
+    },
+    "subcontract_issue": {
+        "model_name": "stock.picking",
+        "picking_type_field": "subcontracting_resupply_type_id",
+        "form_id": "SUB_PickMtrl", "bill_type_number": "WWLLD01_SYS",
+        "auto_audit": True,
+    },
+    "subcontract_receive_bill": {
+        "model_name": "stock.picking", "picking_type_field": "in_type_id",
+        "form_id": "PUR_ReceiveBill", "bill_type_number": "SLD03_SYS",
+        "business_type": "CG", "note_field": "FNote", "auto_audit": True,
+    },
+    "subcontract_receipt": {
+        "model_name": "stock.picking", "picking_type_field": "store_type_id",
+        "form_id": "STK_InStock", "bill_type_number": "RKD03_SYS",
+        "business_type": "CG", "auto_audit": True,
     },
     "mes_issue": {
         "model_name": "stock.picking", "picking_type_field": "pbm_type_id",

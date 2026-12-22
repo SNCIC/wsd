@@ -35,6 +35,7 @@ import logging
 _logger = logging.getLogger(__name__)
 
 MO_FORM = "PRD_MO"
+SUB_SUBREQORDER_FORM = "SUB_SUBREQORDER"
 PLAN_FORM = "SFC_OperationPlanning"
 
 
@@ -51,7 +52,7 @@ class MrpProduction(models.Model):
     _kingdee_change_watched_fields = (
         "product_id", "product_qty", "product_uom_id", "bom_id",
         "mes_route_id", "mes_order_type", "picking_type_id", "date_start",
-        "move_raw_ids",
+        "subcontractor_id", "move_raw_ids",
     )
 
     kingdee_mo_entry_id = fields.Char(string="Kingdee Production Entry ID", readonly=True, copy=False)
@@ -66,8 +67,11 @@ class MrpProduction(models.Model):
             company = (
                 self.env["res.company"].browse(vals.get("company_id"))
                 if vals.get("company_id") else self.env.company)
+            form_id, bill_type = (
+                (SUB_SUBREQORDER_FORM, "WWDD01_SYS")
+                if vals.get("subcontractor_id") else (MO_FORM, "SCDD03_SYS"))
             number = rule_model._sn_allocate_number(
-                company, MO_FORM, "SCDD03_SYS",
+                company, form_id, bill_type,
                 document_date=vals.get("date_start"),
                 create_date=fields.Datetime.now())
             if number:
@@ -167,7 +171,80 @@ class MrpProduction(models.Model):
         self.ensure_one()
         return self.product_qty or 0.0, 0.0
 
+    def _kingdee_is_subcontract_mo(self):
+        return "subcontractor_id" in self._fields and bool(self.subcontractor_id)
+
+    def _kingdee_bill_kind(self):
+        self.ensure_one()
+        if self._kingdee_is_subcontract_mo():
+            return "subcontract_order"
+        return super()._kingdee_bill_kind()
+
+    def _kingdee_subcontract_stock_number(self):
+        """Kingdee warehouse receiving the finished product of the subcontract order."""
+        self.ensure_one()
+        warehouse = self.picking_type_id.warehouse_id or self.env["stock.warehouse"].search(
+            [("company_id", "=", self.company_id.id)], limit=1)
+        locations = self.env["stock.location"]
+        if warehouse:
+            locations |= warehouse.lot_stock_id
+        for move in self.move_finished_ids:
+            if move.location_dest_id.usage == "internal":
+                locations |= move.location_dest_id
+        for location in locations:
+            number = self._kd_stock_number(location)
+            if number:
+                return number
+        return self._kd_stock_number(self.location_dest_id)
+
+    def _kingdee_parts_subcontract_order(self, map_row, account):
+        """``SUB_SUBREQORDER``: the outsourcing order behind a subcontract MO."""
+        self.ensure_one()
+        org = self._kd_org("create")
+        header = {"FBillNo": self._kingdee_number()}
+        self._kd_put(header, "FDATE", self._kd_mo_date(self.date_start))
+        self._kd_put(header, "FBillType", self._kd_ref(map_row.bill_type_number))
+        self._kd_put(header, "FSubOrgId", self._kd_ref(org))
+        header["FOwnerTypeId"] = self._kd_owner_type(account)
+        self._kd_put(header, "FOwnerId", self._kd_ref(org))
+        header["FPPBOMType"] = (map_row.production_bom_type or "1").strip()
+        self._kd_put(header, "FDescription", self._kd_note_text())
+        entry = {}
+        self._kd_put(entry, "FMaterialId",
+                     self._kd_ref(self._kd_product_number(self.product_id)))
+        entry["FProductType"] = "1"
+        entry["FQty"] = self.product_qty or 0.0
+        uom = self._kingdee_product_uom()
+        self._kd_put(entry, "FUnitID", self._kd_ref(self._kd_uom_number(uom)))
+        self._kd_put(entry, "FBaseUnitId", self._kd_ref(
+            self._kd_uom_number(self.product_id.uom_id)))
+        self._kd_put(entry, "FPlanStartDate",
+                     self._kd_mo_local_datetime(self.date_start))
+        self._kd_put(entry, "FPlanFinishDate", self._kd_mo_local_datetime(
+            self.date_finished or self.date_deadline or self.date_start))
+        self._kd_put(entry, "FBomId",
+                     self._kd_ref(self.bom_id.kingdee_number))
+        self._kd_put(entry, "FSupplierId", self._kd_ref(
+            self._kd_partner_number(self.subcontractor_id, "supplier")))
+        entry["FStatus"] = "1"
+        self._kd_put(entry, "FRequestOrgId", self._kd_ref(org))
+        self._kd_put(entry, "FStockInOrgId", self._kd_ref(org))
+        self._kd_put(entry, "FPurorgId", self._kd_ref(org))
+        self._kd_put(entry, "FSettleOrgId", self._kd_ref(org))
+        self._kd_put(entry, "FStockID",
+                     self._kd_ref(self._kingdee_subcontract_stock_number()))
+        entry["FStockInLimitH"] = self.product_qty or 0.0
+        entry["FStockInLimitL"] = self.product_qty or 0.0
+        entry["FYieldRate"] = 100.0
+        entry["FCostRate"] = 100.0
+        entry["FCreateType"] = "1"
+        entry["FScheduleStatus"] = "1"
+        header["FTreeEntity"] = [entry]
+        return header
+
     def _kingdee_bill_parts(self, kind, map_row, account):
+        if kind == "subcontract_order":
+            return self._kingdee_parts_subcontract_order(map_row, account)
         header = {"FBillNo": self._kingdee_number()}
         self._kd_put(header, "FDate", self._kd_mo_date(self.date_start))
         self._kd_put(header, "FBillType", self._kd_ref(map_row.bill_type_number))
@@ -216,6 +293,17 @@ class MrpProduction(models.Model):
         checks = [
             (_("product"), self._kd_product_number(self.product_id)),
         ]
+        if self._kingdee_is_subcontract_mo():
+            checks.extend([
+                (_("bill of materials"),
+                 self.bom_id and (self.bom_id.kingdee_number or "").strip()),
+                (_("subcontractor"), self._kd_partner_number(
+                    self.subcontractor_id, "supplier")),
+                (_("stock location"), self._kingdee_subcontract_stock_number()),
+                (_("unit of measure"),
+                 self._kd_uom_number(self._kingdee_product_uom())),
+            ])
+            return checks
         if self._kingdee_linked_mode():
             checks.extend([
                 (_("process route"), self.mes_route_id and self.mes_route_id._kingdee_number()),
@@ -730,6 +818,9 @@ class MrpProduction(models.Model):
         return True
 
     def _kingdee_push_one(self):
+        self.ensure_one()
+        if self._kingdee_is_subcontract_mo():
+            return super()._kingdee_push_one()
         if not self._kingdee_linked_mode():
             result = super()._kingdee_push_one()
             if (self.kingdee_master_id or "").strip():
@@ -784,12 +875,29 @@ class MrpProduction(models.Model):
         self._kingdee_auto_cancel()
         return result
 
+    def _kingdee_store_readback(self, data):
+        result = super()._kingdee_store_readback(data)
+        if self._kingdee_is_subcontract_mo():
+            entries = [
+                entry for entry in data.get("TreeEntity") or []
+                if isinstance(entry, dict) and str(entry.get("ProductType")) == "1"
+            ]
+            if entries and entries[0].get("Id") and not self.kingdee_mo_entry_id:
+                self.with_context(sn_kingdee_syncing=True).write({
+                    "kingdee_mo_entry_id": str(entries[0]["Id"]),
+                })
+        return result
+
     def _kingdee_void_bill(self, client, map_row, number, status):
+        if self._kingdee_is_subcontract_mo():
+            return super()._kingdee_void_bill(client, map_row, number, status)
         """Step a released order back before Kingdee voids its copy."""
         self._kingdee_unwind_business_status(client, number)
         return super()._kingdee_void_bill(client, map_row, number, status)
 
     def _kingdee_unsubmit(self, client, map_row, number, status):
+        if self._kingdee_is_subcontract_mo():
+            return super()._kingdee_unsubmit(client, map_row, number, status)
         """Step a released order back before Kingdee un-audits or deletes it."""
         self._kingdee_unwind_business_status(client, number)
         return super()._kingdee_unsubmit(client, map_row, number, status)

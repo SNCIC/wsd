@@ -57,6 +57,29 @@ class PurchaseRequest(models.Model):
              "mode is kept so a retry sends the same quantity again.",
     )
 
+    def _kingdee_is_subcontract_request(self):
+        """Whether the request carries a subcontracting request line.
+
+        Kingdee has no subcontracting requisition: an outsourcing order is
+        created directly from its BoM/subcontractor and later converted into the
+        standard subcontract purchase order. Planning keeps the request in Odoo
+        for approval, so it must never be pushed as a ``PUR_Requisition``.
+        """
+        self.ensure_one()
+        line_model = self.env["purchase.request.line"]
+        if "sn_subcontractor_id" not in line_model._fields:
+            return False
+        return any(line.sn_subcontractor_id for line in self.line_ids)
+
+    def _kingdee_bill_kind(self):
+        self.ensure_one()
+        if self._kingdee_is_subcontract_request():
+            raise UserError(_(
+                "Purchase request %s is a subcontracting request: it stays in "
+                "Odoo and is not pushed to Kingdee as a purchase requisition.",
+            ) % self.display_name)
+        return super()._kingdee_bill_kind()
+
     @api.model_create_multi
     def create(self, vals_list):
         """Number a new request the way the Kingdee account does."""

@@ -10624,3 +10624,275 @@ msgstr "同步组件后金蝶未确认生产用料清单 %(number)s（单据状�
 #, python-format
 msgid "The Kingdee material list %(number)s does not match the Odoo components after the update."
 msgstr "更新后金蝶用料清单 %(number)s 与 Odoo 组件不一致。"
+
+#. module: sn_wsd_kingdee
+#: model:sn.wsd.kingdee.bill.map,name:sn_wsd_kingdee.bill_map_subcontract_order
+msgid "Subcontract Order"
+msgstr "委外订单"
+
+#. module: sn_wsd_kingdee
+#: model:sn.wsd.kingdee.bill.map,name:sn_wsd_kingdee.bill_map_subcontract_purchase_order
+msgid "Subcontract Purchase Order"
+msgstr "标准委外订单"
+
+#. module: sn_wsd_kingdee
+#: model:sn.wsd.kingdee.bill.map,name:sn_wsd_kingdee.bill_map_subcontract_issue
+msgid "Subcontract Material Issue"
+msgstr "委外领料单"
+
+#. module: sn_wsd_kingdee
+#: model:sn.wsd.kingdee.bill.map,name:sn_wsd_kingdee.bill_map_subcontract_receive_bill
+msgid "Subcontract Receive Notice"
+msgstr "委外收料单"
+
+#. module: sn_wsd_kingdee
+#: model:sn.wsd.kingdee.bill.map,name:sn_wsd_kingdee.bill_map_subcontract_receipt
+msgid "Subcontract Receipt"
+msgstr "委外入库单"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_map__kind__subcontract_order
+msgid "Subcontract Order · SUB_SUBREQORDER"
+msgstr "委外订单 · SUB_SUBREQORDER"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_map__kind__subcontract_purchase_order
+msgid "Subcontract Purchase Order · PUR_PurchaseOrder"
+msgstr "标准委外订单 · PUR_PurchaseOrder"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_map__kind__subcontract_issue
+msgid "Subcontract Material Issue · SUB_PickMtrl"
+msgstr "委外领料单 · SUB_PickMtrl"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_map__kind__subcontract_receive_bill
+msgid "Subcontract Receive Notice · PUR_ReceiveBill"
+msgstr "委外收料单 · PUR_ReceiveBill"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_map__kind__subcontract_receipt
+msgid "Subcontract Receipt · STK_InStock"
+msgstr "委外入库单 · STK_InStock"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_request.py:0
+msgid ""
+"Purchase request %s is a subcontracting request: it stays in Odoo and is not"
+" pushed to Kingdee as a purchase requisition."
+msgstr "请购单 %s 是委外请购单：只在 Odoo 内审批，不推送到金蝶采购申请。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+msgid ""
+"Confirm purchase order %s before pushing its standard subcontract order to "
+"Kingdee."
+msgstr "请先确认采购订单 %s，再将其标准委外订单推送到金蝶。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+msgid ""
+"Purchase order %(order)s must have exactly one subcontracting manufacturing "
+"order to be pushed to Kingdee (found %(count)s). Split the order per product"
+" before pushing."
+msgstr "采购订单 %(order)s 必须且只能对应一张委外生产单才能推送到金蝶（实际找到 %(count)s 张）。请按产品拆单后再推送。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+msgid ""
+"Purchase order %(order)s has %(count)s product lines: a standard subcontract"
+" order comes from one subcontracting manufacturing order. Split the order "
+"per product before pushing."
+msgstr "采购订单 %(order)s 有 %(count)s 行产品：标准委外订单由一张委外生产单下推生成。请按产品拆单后再推送。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+msgid ""
+"Purchase order %(order)s buys %(product)s but the linked subcontracting "
+"manufacturing order %(mo)s makes %(mo_product)s."
+msgstr "采购订单 %(order)s 采购的是 %(product)s，但关联的委外生产单 %(mo)s 生产的是 %(mo_product)s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+msgid ""
+"Purchase order %(order)s quantity %(qty)s must match the linked "
+"subcontracting manufacturing order %(mo)s quantity %(mo_qty)s."
+msgstr "采购订单 %(order)s 的数量 %(qty)s 必须与关联的委外生产单 %(mo)s 的数量 %(mo_qty)s 一致。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+msgid ""
+"Subcontracting manufacturing order %s is not confirmed: confirm the purchase"
+" order so Odoo creates its subcontracting manufacturing order before "
+"pushing."
+msgstr "委外生产单 %s 尚未确认：请先确认采购订单，让 Odoo 创建委外生产单后再推送。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+msgid ""
+"Subcontracting manufacturing order %(mo)s could not be synchronized to "
+"Kingdee as a subcontract order: %(error)s"
+msgstr "委外生产单 %(mo)s 无法作为委外订单同步到金蝶：%(error)s"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+msgid "Kingdee did not return a unique main entry for subcontract order %s."
+msgstr "金蝶未返回委外订单 %s 的唯一主产品分录。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+msgid ""
+"Kingdee returned %(read)s purchase order lines for %(document)s, expected "
+"%(expected)s."
+msgstr "金蝶返回的采购订单 %(document)s 明细行数为 %(read)s，预期 %(expected)s 行。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+msgid "The converted Kingdee purchase order line has no entry id for %s."
+msgstr "转换得到的金蝶采购订单 %s 明细行缺少分录内码。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+msgid ""
+"Kingdee refused the conversion of the subcontract order %(order)s into a "
+"purchase order: %(message)s"
+msgstr "金蝶拒绝将委外订单 %(order)s 下推为采购订单：%(message)s"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+msgid ""
+"Kingdee returned %(count)s purchase orders from the conversion of "
+"subcontract order %(order)s: it must create one."
+msgstr "金蝶将委外订单 %(order)s 下推后返回了 %(count)s 张采购订单：必须只生成一张。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+msgid ""
+"Kingdee converted subcontract order %s without returning the purchase order "
+"number and internal id."
+msgstr "金蝶下推委外订单 %s 后未返回采购订单编号和内码。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+msgid ""
+"Kingdee does not hold the purchase order %s converted from the subcontract "
+"order."
+msgstr "金蝶中找不到由委外订单下推生成的采购订单 %s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid ""
+"Subcontracting is not installed: this transfer cannot be pushed as a Kingdee"
+" subcontract material issue."
+msgstr "未安装委外模块：该调拨不能作为金蝶委外领料单推送。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid ""
+"%(document)s must link to exactly one subcontracting manufacturing order "
+"(found %(count)s)."
+msgstr "调拨 %(document)s 必须且只能关联一张委外生产单（实际找到 %(count)s 张）。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid ""
+"The subcontracting manufacturing order %s is not in Kingdee yet: push it "
+"before its material issue."
+msgstr "委外生产单 %s 尚未同步到金蝶：请先推送该委外生产单，再推送委外领料单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid ""
+"Kingdee has no subcontract material list for order %s: push the subcontract "
+"order first."
+msgstr "金蝶中还没有委外订单 %s 的委外用料清单：请先推送委外订单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "Kingdee has no audited subcontract material list for order %s."
+msgstr "金蝶中委外订单 %s 没有已审核的委外用料清单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "The Kingdee subcontract material list of order %s has no entries."
+msgstr "金蝶中委外订单 %s 的委外用料清单没有明细。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid ""
+"Subcontracting manufacturing order %(mo)s could not be synchronized to "
+"Kingdee: %(error)s"
+msgstr "委外生产单 %(mo)s 无法同步到金蝶：%(error)s"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid ""
+"The Kingdee subcontract material list of order %(order)s has no entry for "
+"%(product)s."
+msgstr "金蝶中委外订单 %(order)s 的委外用料清单没有物料 %(product)s 的明细。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid ""
+"The Kingdee material %(material)s is batch managed but the batch of "
+"%(product)s could not be resolved in the account: check the Kingdee stock of"
+" %(warehouse)s."
+msgstr ""
+"金蝶物料 %(material)s 启用了批号管理，但无法解析物料 %(product)s 在仓库 %(warehouse)s 的批号：请检查金蝶库存。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid ""
+"The source location of %(product)s in %(document)s has no Kingdee warehouse "
+"number."
+msgstr "调拨 %(document)s 中物料 %(product)s 的源库位没有对应的金蝶仓库编码。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid ""
+"%(document)s asks more than the open quantity of the Kingdee subcontract "
+"material list of order %(order)s for %(product)s."
+msgstr ""
+"调拨 %(document)s 申请的数量超过了金蝶中委外订单 %(order)s 的委外用料清单里物料 %(product)s 的未领数量。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid ""
+"%(document)s mixes several batches or source warehouses on one subcontract "
+"material list entry (%(product)s): split the transfer before pushing."
+msgstr "调拨 %(document)s 在同一委外用料清单明细（%(product)s）上混用了多个批号或源仓库：请拆单后再推送。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid ""
+"Kingdee did not confirm the subcontract material issue %s after "
+"synchronization."
+msgstr "同步后金蝶未确认委外领料单 %s。"
