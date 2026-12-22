@@ -14597,3 +14597,8 @@ msgstr "已同步至 ERP"
 #: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_list:0
 msgid "Line Total"
 msgstr "总价"
+
+#. module: sn_odoo19_translations
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_pivot:0
+msgid "Work Report Pivot"
+msgstr "报工透视"

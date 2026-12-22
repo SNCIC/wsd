@@ -93,10 +93,25 @@
         </field>
     </record>
 
+    <record id="mes_work_report_detail_view_pivot" model="ir.ui.view">
+        <field name="name">mes.work.report.detail.pivot</field>
+        <field name="model">mes.work.report.detail</field>
+        <field name="arch" type="xml">
+            <!-- qty_good is report-level and repeats per operator line: only
+                 the true line-level amount is a safe measure here. -->
+            <pivot string="Work Report Pivot">
+                <field name="workshop_name" type="row"/>
+                <field name="employee_id" type="row"/>
+                <field name="start_time" type="column" interval="month"/>
+                <field name="piece_amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
     <record id="mes_work_report_detail_action" model="ir.actions.act_window">
         <field name="name">Work Report Details</field>
         <field name="res_model">mes.work.report.detail</field>
-        <field name="view_mode">list</field>
+        <field name="view_mode">list,pivot</field>
         <field name="search_view_id" ref="mes_work_report_detail_view_search"/>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No work report lines yet</p>
