@@ -1613,3 +1613,13 @@ class MesPassLog(models.Model):
         required=True,
         default=lambda self: self.env.company,
     )
+
+    @api.depends('unit_id.sn', 'node_id.name', 'pass_time')
+    def _compute_display_name(self):
+        for log in self:
+            pass_time = fields.Datetime.context_timestamp(log, log.pass_time) if log.pass_time else False
+            log.display_name = ' @ '.join(filter(None, [
+                log.unit_id.sn,
+                log.node_id.name,
+                pass_time.strftime('%Y-%m-%d %H:%M') if pass_time else '',
+            ]))
