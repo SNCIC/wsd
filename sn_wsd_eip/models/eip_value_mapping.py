@@ -216,12 +216,16 @@ class EipValueMapping(models.Model):
         self.ensure_one()
         number, err = self._eip_call_transform(
             self.sample_value or '', '', '', self.source_key, 1, {})
-        message = ('result = %s' % number) if err is None and number is not None             else ('skipped (None)' if err is None and number is None
-                  else 'error: %s' % err)
+        if err is None and number is not None:
+            message = _('Result: %s', number)
+        elif err is None:
+            message = _('Skipped: the transform returned nothing.')
+        else:
+            message = _('Error: %s', err)
         return {
             'type': 'ir.actions.client',
             'tag': 'display_notification',
-            'params': {'message': 'Trial: %s' % message, 'sticky': False},
+            'params': {'message': _('Trial: %s', message), 'sticky': False},
         }
 
     _mapping_uniq = models.Constraint(

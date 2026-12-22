@@ -1204,7 +1204,7 @@ class StockPicking(models.Model):
                 "Pushed to Kingdee: %(number)s (%(state)s).",
             ) % {
                 "number": values["kingdee_number"],
-                "state": values["kingdee_sync_state"],
+                "state": self._kingdee_state_label(values["kingdee_sync_state"]),
             })
             return values
         except Exception as err:
@@ -1924,7 +1924,7 @@ class StockPicking(models.Model):
                 "Pushed to Kingdee: %(number)s (%(state)s).",
             ) % {
                 "number": values["kingdee_number"],
-                "state": values["kingdee_sync_state"],
+                "state": self._kingdee_state_label(values["kingdee_sync_state"]),
             })
             return values
         except Exception as err:

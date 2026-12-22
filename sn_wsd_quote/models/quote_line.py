@@ -1,4 +1,4 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
 from odoo.addons.sn_wsd_cost.models.product_template import PRICE_SOURCE_SELECTION
@@ -176,7 +176,7 @@ class SnWsdQuoteLine(models.Model):
         for line in self:
             if line.line_type == 'material' and not line.product_id:
                 raise ValidationError(
-                    'A material line requires a material.')
+                    _('A material line requires a material.'))
             if line.line_type == 'operation' and not line.operation_id:
                 raise ValidationError(
-                    'An operation line requires an operation.')
+                    _('An operation line requires an operation.'))

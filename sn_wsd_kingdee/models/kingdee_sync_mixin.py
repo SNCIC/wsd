@@ -182,6 +182,13 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
     # ------------------------------------------------------------------
     # Which Kingdee object a call applies to
     # ------------------------------------------------------------------
+    def _kingdee_state_label(self, state):
+        """Label of a Kingdee status in the language of the environment, for
+        the chatter: the stored key (``audited``) is not meant to be read."""
+        selection = dict(self._fields["kingdee_sync_state"]._description_selection(self.env)) \
+            if "kingdee_sync_state" in self._fields else {}
+        return selection.get(state, state or "")
+
     @classmethod
     def _kingdee_form(cls, form_id=None):
         """Kingdee object a call applies to: the given one, else the model's own.
