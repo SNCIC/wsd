@@ -14592,3 +14592,8 @@ msgstr "计件系数"
 #: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__synced_to_erp:0
 msgid "Synced to ERP"
 msgstr "已同步至 ERP"
+
+#. module: sn_odoo19_translations
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_list:0
+msgid "Line Total"
+msgstr "总价"
