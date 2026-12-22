@@ -50,7 +50,7 @@ class MrpProduction(models.Model):
     # an order the account already holds means its copy is out of date.
     _kingdee_change_watched_fields = (
         "product_id", "product_qty", "product_uom_id", "bom_id",
-        "mes_route_id", "picking_type_id", "date_start",
+        "mes_route_id", "mes_order_type", "picking_type_id", "date_start",
     )
 
     kingdee_mo_entry_id = fields.Char(string="Kingdee Production Entry ID", readonly=True, copy=False)
@@ -159,14 +159,20 @@ class MrpProduction(models.Model):
         entry["FFirstInspectStatus"] = "B"
         entry["FFirstQCControlType"] = "0"
         if account.linked_manufacturing:
-            header.update(FBillType=self._kd_ref("SCDD05_SYS"), FPPBOMType="1")
+            rework = self.mes_order_type == "rework"
+            header.update(
+                FBillType=self._kd_ref("SCDD09_SYS" if rework else "SCDD05_SYS"),
+                FPPBOMType="1" if self.bom_id else "2",
+                FIsRework=rework,
+            )
             workshop = self._kingdee_workshop_number()
             header["FWorkShopID0"] = self._kd_ref(workshop)
             entry.update(
-                FBomId=self._kd_ref(self.bom_id.kingdee_number),
                 FRoutingId=self._kd_ref(self.mes_route_id._kingdee_number()),
                 FWorkShopID=self._kd_ref(workshop),
             )
+            if self.bom_id:
+                entry["FBomId"] = self._kd_ref(self.bom_id.kingdee_number)
         header["FTreeEntity"] = [entry]
         return header
 
@@ -176,10 +182,11 @@ class MrpProduction(models.Model):
         ]
         if self._kingdee_linked_mode():
             checks.extend([
-                (_("bill of materials"), self.bom_id.kingdee_number),
                 (_("process route"), self.mes_route_id and self.mes_route_id._kingdee_number()),
                 (_("workshop"), self._kingdee_workshop_number()),
             ])
+            if self.mes_order_type != "rework" or self.bom_id:
+                checks.append((_("bill of materials"), self.bom_id.kingdee_number))
         return checks
 
     def _kingdee_is_cancelled(self):
@@ -430,10 +437,14 @@ class MrpProduction(models.Model):
         workshop = self._kingdee_workshop_number()
         header = data.get("WorkShopID") if isinstance(data.get("WorkShopID"), dict) else {}
         item = entry.get("WorkShopID") if isinstance(entry.get("WorkShopID"), dict) else {}
+        rework = self.mes_order_type == "rework"
+        bom_number = (self.bom_id.kingdee_number or "") if self.bom_id else ""
         return (
-            (data.get("BillType") or {}).get("Number") == "SCDD05_SYS"
+            (data.get("BillType") or {}).get("Number")
+            == ("SCDD09_SYS" if rework else "SCDD05_SYS")
+            and bool(data.get("IsRework")) == rework
             and data.get("CancelStatus") != "B"
-            and str(data.get("PPBOMType")) == "1"
+            and str(data.get("PPBOMType")) == ("1" if self.bom_id else "2")
             and (data.get("PrdOrgId") or {}).get("Number") == self._kd_org("create")
             and (header.get("Number") or "") == workshop
             and (data.get("Date") or "")[:10] == self._kd_date(self.date_start)
@@ -441,7 +452,7 @@ class MrpProduction(models.Model):
                 entry.get("PlanStartDate"), self.date_start)
             and (entry.get("MaterialId") or {}).get("Number")
             == self._kd_product_number(self.product_id)
-            and (entry.get("BomId") or {}).get("Number") == self.bom_id.kingdee_number
+            and ((entry.get("BomId") or {}).get("Number") or "") == bom_number
             and (entry.get("RoutingId") or {}).get("Number")
             == self.mes_route_id._kingdee_number()
             and (item.get("Number") or "") == workshop
@@ -530,6 +541,11 @@ class MrpProduction(models.Model):
         """Step a released order back before Kingdee voids its copy."""
         self._kingdee_unwind_business_status(client, number)
         return super()._kingdee_void_bill(client, map_row, number, status)
+
+    def _kingdee_unsubmit(self, client, map_row, number, status):
+        """Step a released order back before Kingdee un-audits or deletes it."""
+        self._kingdee_unwind_business_status(client, number)
+        return super()._kingdee_unsubmit(client, map_row, number, status)
 
     def action_customize_mes_route(self):
         """Push the MO-specific route as soon as the order forks it."""
