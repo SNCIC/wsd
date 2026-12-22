@@ -127,13 +127,38 @@ class MrpProduction(models.Model):
         self.ensure_one()
         return getattr(self, "product_uom_id", False) or getattr(self, "product_uom", False)
 
+    def _kd_mo_local_datetime(self, value):
+        """Format an Odoo datetime in the manufacturing order's local timezone.
+
+        Odoo stores datetimes in UTC while the operators plan in their own
+        timezone: formatting the raw UTC value sent a document date late in the
+        evening as the previous day in Kingdee (MO26120339). Background pushes
+        run as the superuser without a timezone, so the creator's timezone is
+        the fallback before the company's and ``Asia/Shanghai``.
+        """
+        if not value:
+            return ""
+        tz_name = (
+            self.env.context.get("tz")
+            or (self.create_uid.partner_id.tz if self.create_uid else False)
+            or (self.company_id.partner_id.tz if self.company_id else False)
+            or "Asia/Shanghai"
+        )
+        local_value = fields.Datetime.context_timestamp(
+            self.with_context(tz=tz_name), value)
+        return local_value.strftime("%Y-%m-%d %H:%M:%S")
+
+    def _kd_mo_date(self, value):
+        """Local calendar date of a manufacturing order datetime."""
+        return self._kd_mo_local_datetime(value)[:10]
+
     def _kingdee_bill_qty_amount(self):
         self.ensure_one()
         return self.product_qty or 0.0, 0.0
 
     def _kingdee_bill_parts(self, kind, map_row, account):
         header = {"FBillNo": self._kingdee_number()}
-        self._kd_put(header, "FDate", self._kd_date(self.date_start))
+        self._kd_put(header, "FDate", self._kd_mo_date(self.date_start))
         self._kd_put(header, "FBillType", self._kd_ref(map_row.bill_type_number))
         self._kd_put(header, "FPrdOrgId", self._kd_ref(self._kd_org("create")))
         self._kd_put(header, "FOwnerTypeId", self._kd_owner_type(account))
@@ -149,9 +174,9 @@ class MrpProduction(models.Model):
         self._kd_put(entry, "FBaseUnitId", self._kd_ref(
             self._kd_uom_number(self.product_id.uom_id)))
         entry["FProductType"] = "1"
-        self._kd_put(entry, "FPlanStartDate", self._kd_datetime(self.date_start))
-        self._kd_put(entry, "FPlanFinishDate",
-                     self._kd_datetime(self.date_finished or self.date_deadline))
+        self._kd_put(entry, "FPlanStartDate", self._kd_mo_local_datetime(self.date_start))
+        self._kd_put(entry, "FPlanFinishDate", self._kd_mo_local_datetime(
+            self.date_finished or self.date_deadline))
         self._kd_put(entry, "FStockInOrgId", self._kd_ref(self._kd_org("create")))
         entry["FCreateType"] = "1"
         entry["FReqType"] = "2"
@@ -443,11 +468,10 @@ class MrpProduction(models.Model):
                 "UnAudit", MO_FORM, numbers=[number], res_record=self)
         return True
 
-    @api.model
     def _kingdee_mo_same_datetime(self, value, expected):
         """Compare a Kingdee read-back datetime with an Odoo datetime."""
         text = str(value or "").replace("T", " ").strip()[:19]
-        expected_text = fields.Datetime.to_string(expected)[:19] if expected else ""
+        expected_text = self._kd_mo_local_datetime(expected)
         return text == expected_text
 
     def _kingdee_mo_matches(self, data, entry):
@@ -466,7 +490,7 @@ class MrpProduction(models.Model):
             and str(data.get("PPBOMType")) == ("1" if self.bom_id else "2")
             and (data.get("PrdOrgId") or {}).get("Number") == self._kd_org("create")
             and (header.get("Number") or "") == workshop
-            and (data.get("Date") or "")[:10] == self._kd_date(self.date_start)
+            and (data.get("Date") or "")[:10] == self._kd_mo_date(self.date_start)
             and self._kingdee_mo_same_datetime(
                 entry.get("PlanStartDate"), self.date_start)
             and (entry.get("MaterialId") or {}).get("Number")
