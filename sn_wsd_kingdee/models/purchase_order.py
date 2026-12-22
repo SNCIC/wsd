@@ -218,9 +218,13 @@ class PurchaseOrder(models.Model):
     def _kingdee_order_specs(self, require_entries=True):
         """One entry spec per purchase request line this order buys.
 
-        The line quantity is converted to the purchase order unit. The Kingdee
-        target entry of the request line is read from ``kingdee_entries`` on the
-        order line when ``require_entries`` is set.
+        The line quantity is converted to the purchase order unit. The ordered
+        quantity is authoritative: when the current request allocations no
+        longer add up to it (the buyer changed the line quantity, or the request
+        was edited), the ordered quantity is distributed over the linked request
+        lines in proportion to their requested quantities instead of refusing
+        the push. The Kingdee target entry of the request line is read from
+        ``kingdee_entries`` on the order line when ``require_entries`` is set.
         """
         self.ensure_one()
         specs = []
@@ -242,7 +246,15 @@ class PurchaseOrder(models.Model):
                             and mapping.get("request_line_id")):
                         entries[int(mapping["request_line_id"])] = mapping
             po_uom = line.product_uom_id or line.product_id.uom_id
+            def convert_qty(quantity, request_line):
+                request_uom = (
+                    request_line.product_uom_id or request_line.product_id.uom_id)
+                return (request_uom._compute_quantity(quantity, po_uom)
+                        if request_uom and po_uom and request_uom != po_uom
+                        else quantity)
             total = 0.0
+            line_specs = []
+            weights = []
             for request_line, qty_request in pairs:
                 if request_line.id in seen:
                     raise UserError(_(
@@ -252,11 +264,7 @@ class PurchaseOrder(models.Model):
                     ) % {"line": request_line.display_name,
                          "document": self.display_name})
                 seen[request_line.id] = line
-                request_uom = (
-                    request_line.product_uom_id or request_line.product_id.uom_id)
-                qty = (request_uom._compute_quantity(qty_request, po_uom)
-                       if request_uom and po_uom and request_uom != po_uom
-                       else qty_request)
+                qty = convert_qty(qty_request, request_line)
                 total += qty
                 spec = {
                     "line": line,
@@ -287,15 +295,27 @@ class PurchaseOrder(models.Model):
                              "request": request_line.display_name})
                     spec["entry_id"] = int(mapping["entry_id"])
                 specs.append(spec)
+                line_specs.append(spec)
+                requested = request_line.product_qty or qty_request
+                weights.append(max(convert_qty(requested, request_line), 0.0))
             if (po_uom and float_compare(
                     total, line.product_qty,
                     precision_rounding=po_uom.rounding) != 0):
-                raise UserError(_(
-                    "%(document)s line %(line)s: the ordered quantity %(qty)s does "
-                    "not match the quantity allocated to purchase requests "
-                    "%(allocated)s.",
-                ) % {"document": self.display_name, "line": line.display_name,
-                     "qty": line.product_qty, "allocated": total})
+                total_weight = sum(weights)
+                if total_weight <= 0:
+                    weights = [spec["qty"] for spec in line_specs]
+                    total_weight = sum(weights)
+                if total_weight <= 0:
+                    weights = [1.0] * len(line_specs)
+                    total_weight = float(len(line_specs))
+                remaining = line.product_qty
+                for index, (spec, weight) in enumerate(zip(line_specs, weights)):
+                    if index == len(line_specs) - 1:
+                        qty = remaining
+                    else:
+                        qty = line.product_qty * weight / total_weight
+                        remaining -= qty
+                    spec["qty"] = qty
         return specs
 
     def _kingdee_bill_qty_amount(self):
@@ -564,6 +584,7 @@ class PurchaseOrder(models.Model):
                     continue
                 if bill_no not in candidates:
                     candidates.append(bill_no)
+        best = None
         for bill_no in candidates:
             data = client.get_response_data(client.view(
                 "PUR_PurchaseOrder", number=bill_no, res_record=self))
@@ -573,19 +594,8 @@ class PurchaseOrder(models.Model):
             if str(data.get("CancelStatus") or data.get("FCancelStatus")
                    or "").strip() == "B":
                 continue
-            sources = set()
-            for entry in self._kingdee_readback_entries(data):
-                links = entry.get("FPOOrderEntry_Link") or []
-                if not isinstance(links, list):
-                    continue
-                for link in links:
-                    if not isinstance(link, dict):
-                        continue
-                    source_id = link.get("SId")
-                    if source_id in (None, "", 0):
-                        continue
-                    sources.add(str(source_id))
-            if sources != needed:
+            sources = self._kingdee_target_order_sources(data)
+            if not needed.issubset(sources):
                 continue
             taken = self.search_count([
                 ("id", "!=", self.id),
@@ -593,8 +603,36 @@ class PurchaseOrder(models.Model):
             ])
             if taken:
                 continue
+            extra = len(sources - needed)
+            if best is None or extra < best[0]:
+                best = (extra, data, bill_no, master_id)
+        if best:
+            _extra, data, bill_no, master_id = best
             return {"data": data, "number": bill_no, "master_id": master_id}
         return {}
+
+    @staticmethod
+    def _kingdee_target_order_sources(data):
+        """Requisition entry ids the target order was converted from."""
+        sources = set()
+        for entry in (data or {}).get("POOrderEntry") or []:
+            if not isinstance(entry, dict):
+                continue
+            for link in entry.get("FPOOrderEntry_Link") or []:
+                if not isinstance(link, dict):
+                    continue
+                source_id = link.get("SId")
+                if source_id in (None, "", 0):
+                    continue
+                sources.add(str(source_id))
+        return sources
+
+    def _kingdee_target_order_data(self, client, number=None, record_id=None):
+        return client.get_response_data(client.view(
+            "PUR_PurchaseOrder",
+            number=number or None,
+            record_id=str(record_id or "") or None,
+            res_record=self))
 
     def _kingdee_prepare_document_number(self, kingdee_number):
         """Release a number from a cancelled local copy before adopting it.
@@ -717,31 +755,69 @@ class PurchaseOrder(models.Model):
                 "message": status.get("Message") or status.get("Errors")
                 or _("no status"),
             })
-        if len(entities) != 1 or not isinstance(entities[0], dict):
-            raise UserError(_(
-                "Kingdee returned %(count)s purchase orders from the conversion "
-                "of %(document)s: the conversion must create one purchase order.",
-            ) % {"count": len(entities), "document": self.display_name})
-        entity = entities[0]
-        target_id = str(entity.get("Id") or "").strip()
-        number = str(entity.get("Number") or "").strip()
-        if not target_id or not number:
+        targets = []
+        for entity in entities:
+            if not isinstance(entity, dict):
+                continue
+            entity_id = str(entity.get("Id") or "").strip()
+            entity_number = str(entity.get("Number") or "").strip()
+            if entity_id and entity_number:
+                targets.append((entity_id, entity_number))
+        if not targets:
             raise UserError(_(
                 "Kingdee converted %s without returning the purchase order "
-                "number and internal id.",
+                "numbers and internal ids.",
             ) % self.display_name)
+        required = {
+            str(spec["source_entry_id"]) for spec in specs
+            if spec.get("source_entry_id")}
+        chosen = None
+        others = []
+        for entity_id, entity_number in targets:
+            data = self._kingdee_target_order_data(
+                client, number=entity_number, record_id=entity_id)
+            if (not data.get("Id")
+                    or str(data.get("CancelStatus") or data.get("FCancelStatus")
+                           or "").strip() == "B"):
+                others.append((entity_id, entity_number))
+                continue
+            sources = self._kingdee_target_order_sources(data)
+            if not required or not required.issubset(sources):
+                others.append((entity_id, entity_number))
+                continue
+            extra = len(sources - required)
+            if chosen is None or extra < chosen["extra"]:
+                if chosen:
+                    others.append((chosen["id"], chosen["number"]))
+                chosen = {
+                    "id": entity_id, "number": entity_number,
+                    "data": data, "extra": extra,
+                }
+            else:
+                others.append((entity_id, entity_number))
+        if not chosen:
+            raise UserError(_(
+                "Kingdee converted the purchase requests of %(document)s into "
+                "%(count)s purchase orders, none carrying the request entries "
+                "of this order.",
+            ) % {"document": self.display_name, "count": len(targets)})
+        for entity_id, entity_number in others:
+            try:
+                client.bill_action(
+                    "Delete", "PUR_PurchaseOrder", numbers=[entity_number],
+                    res_record=self)
+            except Exception as error:  # noqa: BLE001 - keep the chosen order
+                _logger.warning(
+                    "Kingdee could not remove the extra converted order %s of "
+                    "%s: %s", entity_number, self.display_name, error)
+        target_id = chosen["id"]
+        number = chosen["number"]
         self.with_context(sn_kingdee_syncing=True).write({
             "kingdee_master_id": target_id,
             "kingdee_number": number,
             "kingdee_push_down": True,
         })
-        try:
-            return self._kingdee_read_target_order(client, record_id=target_id)
-        except Exception as error:
-            error.kingdee_notice_number = number
-            error.kingdee_master_id = target_id
-            error.kingdee_push_down = True
-            raise
+        return chosen["data"]
 
     def _kingdee_read_target_order(self, client, record_id=None):
         """Read the Kingdee purchase order this order is converted into."""

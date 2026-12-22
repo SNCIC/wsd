@@ -10917,3 +10917,14 @@ msgid ""
 "The existing Kingdee production order does not match this manufacturing "
 "order: %s."
 msgstr "金蝶已有生产订单与本制造订单不一致：%s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+#, python-format
+msgid ""
+"Kingdee converted the purchase requests of %(document)s into %(count)s "
+"purchase orders, none carrying the request entries of this order."
+msgstr ""
+"金蝶将 %(document)s 的请购单转换成了 %(count)s 张采购订单，但没有任何一张包含"
+"本订单对应的请购分录。"
