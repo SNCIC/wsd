@@ -79,6 +79,11 @@ INVENTORY_QUERY_FIELDS = (
 BATCH_FORM_ID = "BD_BatchMainFile"
 BATCH_QUERY_FIELDS = "FNumber,FMaterialID.FNumber"
 MATERIAL_BATCH_QUERY_FIELDS = "FNumber,FIsBatchManage"
+STOCK_FLEX_FORM_ID = "BD_FLEXVALUESDETAIL"
+STOCK_FLEX_DIMENSIONS = (
+    "FF100002", "FF100003", "FF100009", "FF100010",
+    "FF100011", "FF100012", "FF100013", "FF100014",
+)
 
 
 class StockPicking(models.Model):
@@ -2514,6 +2519,53 @@ class StockPicking(models.Model):
         repicked_qty = float(entry.get("RePickedQty") or 0.0)
         return max(0.0, must_qty - picked_qty - repicked_qty)
 
+    def _kingdee_stock_location_refs(self, client, flex_ids, dimensions=None):
+        """Value of the Kingdee stock location dimension for each flex id.
+
+        A warehouse that enables stock location dimensions (02.04 for example
+        requires the 板表铭牌 bin) needs the bin written on the stock document:
+        the converted production picking otherwise keeps the default bin, which
+        holds no stock, and its audit fails with "更新库存出现异常情况". The
+        inventory query returns the internal id of the bin, and the flex value
+        master (``BD_FLEXVALUESDETAIL``) turns it into the dimension values the
+        Save payload expects (``{"FStockLocId__FF100009": {"FNumber": "Y-4"}}``).
+        """
+        self.ensure_one()
+        ids = sorted({
+            int(value) for value in flex_ids
+            if str(value or "").strip().isdigit() and int(value)
+        })
+        if not ids:
+            return {}
+        dims = list(dimensions or STOCK_FLEX_DIMENSIONS)
+        keys = "FID," + ",".join("%s.FNumber" % dim for dim in dims)
+        refs = {}
+        for row in client.iter_bill_query(
+                STOCK_FLEX_FORM_ID, keys,
+                filter_string="FID in (%s)" % ",".join(str(value) for value in ids),
+                page_size=500):
+            flex_id = row.get("FID")
+            try:
+                flex_id = int(flex_id)
+            except (TypeError, ValueError):
+                continue
+            parts = {}
+            for dim in dims:
+                number = str(row.get("%s.FNumber" % dim) or "").strip()
+                if number:
+                    parts[dim] = {"FNumber": number}
+            if parts:
+                refs[flex_id] = parts
+        return refs
+
+    @staticmethod
+    def _kingdee_stock_location_value(field_name, parts):
+        """Save value of a dynamic location field (``FStockLocId`` style)."""
+        return {
+            "%s__%s" % (field_name, dim): value
+            for dim, value in (parts or {}).items()
+        }
+
     @staticmethod
     def _kingdee_dict_number(value):
         """Number of a reference returned by the account (``{"Number": ...}``)."""
@@ -2633,7 +2685,7 @@ class StockPicking(models.Model):
         })
         return number
 
-    def _kingdee_surplus_payload(self, map_row, account, number, rows):
+    def _kingdee_surplus_payload(self, map_row, account, number, rows, stock_locations=None):
         """``STK_TransferDirect`` moving the over-issued lines to the workshop store."""
         self.ensure_one()
         header = {
@@ -2675,6 +2727,11 @@ class StockPicking(models.Model):
                 self._kd_uom_number(row["product"].uom_id)))
             self._kd_put(entry, "FSrcStockId", self._kd_ref(row["warehouse"]))
             self._kd_put(entry, "FDestStockId", self._kd_ref(dest_stock))
+            stock_loc_id = row.get("stock_loc_id")
+            parts = (stock_locations or {}).get(int(stock_loc_id)) if stock_loc_id else None
+            if parts:
+                entry["FSrcStockLocId"] = self._kingdee_stock_location_value(
+                    "FSrcStockLocId", parts)
             lot = row["kingdee_lot"] if "kingdee_lot" in row else self._kd_lot_number(row["lot"])
             self._kd_put(entry, "FLot", self._kd_ref(lot))
             self._kd_put(entry, "FDestLot", self._kd_ref(lot))
@@ -2740,6 +2797,7 @@ class StockPicking(models.Model):
                 row["kingdee_lot"] if "kingdee_lot" in row else self._kd_lot_number(row["lot"]),
                 row["warehouse"],
                 row["status"],
+                int(row.get("stock_loc_id") or 0),
             )
             expected[key] = expected.get(key, 0.0) + row["quantity"]
         actual = {}
@@ -2751,11 +2809,14 @@ class StockPicking(models.Model):
                     "The Kingdee surplus transfer destination warehouse is "
                     "%(read)s instead of %(expected)s.",
                 ) % {"read": dest or "-", "expected": dest_expected})
+            src_loc = entry.get("SrcStockLocId") or {}
+            src_loc_id = int((src_loc.get("Id") or 0) if isinstance(src_loc, dict) else 0)
             key = (
                 self._kingdee_dict_number(entry.get("MaterialId")),
                 self._kingdee_dict_number(entry.get("Lot")),
                 self._kingdee_dict_number(entry.get("SrcStockId")),
                 self._kingdee_dict_number(entry.get("SrcStockStatusId")),
+                src_loc_id,
             )
             actual[key] = actual.get(key, 0.0) + float(entry.get("Qty") or 0.0)
         if set(expected) != set(actual) or any(
@@ -2772,6 +2833,8 @@ class StockPicking(models.Model):
             client, map_row.form_id, "FID", f"FBillNo = '{escaped}'",
         )
         options = self._kingdee_surplus_save_options(map_row)
+        stock_locations = self._kingdee_stock_location_refs(
+            client, [row.get("stock_loc_id") for row in rows])
         record_id = existing.get("FID") if existing else False
         if record_id:
             data = client.get_response_data(client.view(
@@ -2783,7 +2846,8 @@ class StockPicking(models.Model):
                 raise UserError(_("The Kingdee surplus transfer %s is voided.") % number)
             status = str(data.get("DocumentStatus") or "")
             if status in ("A", "D", "Z"):
-                payload = self._kingdee_surplus_payload(map_row, account, number, rows)
+                payload = self._kingdee_surplus_payload(
+                    map_row, account, number, rows, stock_locations)
                 payload["FID"] = int(record_id)
                 answer = client.save(map_row.form_id, payload, res_record=self, **options)
                 saved_id, _message = self._kingdee_save_result(answer, number)
@@ -2797,7 +2861,8 @@ class StockPicking(models.Model):
                     "state %(status)s.",
                 ) % {"number": number, "status": status or "-"})
         else:
-            payload = self._kingdee_surplus_payload(map_row, account, number, rows)
+            payload = self._kingdee_surplus_payload(
+                map_row, account, number, rows, stock_locations)
             answer = client.save(map_row.form_id, payload, res_record=self, **options)
             saved_id, _message = self._kingdee_save_result(answer, number)
             if not saved_id:
@@ -2873,8 +2938,8 @@ class StockPicking(models.Model):
             flags[number] = managed
         return flags
 
-    def _kingdee_linked_issue_lot_numbers(self, client, batch_managed=None):
-        """Kingdee batch number sent for every line of a linked material issue.
+    def _kingdee_linked_issue_stock(self, client, batch_managed=None):
+        """Kingdee batch and stock-location id for each line of a linked issue.
 
         The account does not subdivide its stock by the fine batches Odoo keeps:
         the stock of a material sits on a placeholder batch (``1`` or ``2``) or
@@ -2889,36 +2954,37 @@ class StockPicking(models.Model):
         A material whose Kingdee master does not enable batch management gets an
         empty batch: the account does not know batches for it, and a line grouped
         only by different Odoo lots is one Kingdee line.
+        The same stock row also gives the stock location (flex id) when the
+        warehouse enables stock locations (02.04 requires a bin); the line then
+        carries that bin instead of the converted default.
         """
         self.ensure_one()
         batch_managed = batch_managed or {}
         lines = self.move_line_ids.filtered(lambda line: line.quantity > 0)
-        resolved = {line.id: "" for line in lines}
+        resolved_lots = {line.id: "" for line in lines}
+        resolved_locations = {line.id: False for line in lines}
         base = {}
-        managed_lines = self.env["stock.move.line"]
         materials, warehouses = set(), set()
         for line in lines:
             material = self._kd_product_number(line.product_id)
-            if not batch_managed.get(material, True):
-                continue
-            managed_lines |= line
             warehouse = self._kd_stock_number(line.location_id)
+            managed = batch_managed.get(material, True)
             base[line.id] = (
                 material, warehouse, self._kd_stock_status(line.lot_id),
-                self._kd_lot_number(line.lot_id),
+                self._kd_lot_number(line.lot_id), managed,
             )
             if warehouse:
                 materials.add(material)
                 warehouses.add(warehouse)
-        if not managed_lines or not materials or not warehouses:
-            return resolved
+        if not materials or not warehouses:
+            return resolved_lots, resolved_locations
 
         def _in_clause(values):
             return ",".join("'%s'" % value.replace("'", "''") for value in sorted(values))
 
         inventory = {}
         for row in client.iter_bill_query(
-                INVENTORY_FORM_ID, INVENTORY_QUERY_FIELDS,
+                INVENTORY_FORM_ID, INVENTORY_QUERY_FIELDS + ",FStockLocId",
                 filter_string="FMaterialId.FNumber in (%s) AND FStockId.FNumber in (%s)" % (
                     _in_clause(materials), _in_clause(warehouses)),
                 page_size=2000):
@@ -2930,38 +2996,41 @@ class StockPicking(models.Model):
                 quantity = float(row.get("FBaseQty") or 0.0)
             except (TypeError, ValueError):
                 quantity = 0.0
-            if not material or not warehouse or not lot or quantity <= 0:
+            flex = row.get("FStockLocId")
+            try:
+                flex_id = int(flex) if str(flex or "").strip().isdigit() else False
+            except (TypeError, ValueError):
+                flex_id = False
+            if not material or not warehouse or quantity <= 0:
                 continue
-            by_status = inventory.setdefault((material, warehouse), {}).setdefault(lot, {})
-            by_status[status] = by_status.get(status, 0.0) + quantity
-
-        def _choose(material, warehouse, status, odoo_lot):
-            lots = inventory.get((material, warehouse)) or {}
-            if not lots:
-                return ""
-            matching = {
-                lot: quantities.get(status, 0.0)
-                for lot, quantities in lots.items() if quantities.get(status, 0.0) > 0
-            }
-            candidates = matching or {
-                lot: sum(quantities.values())
-                for lot, quantities in lots.items() if sum(quantities.values()) > 0
-            }
-            if not candidates:
-                return ""
-            if odoo_lot and odoo_lot in candidates:
-                return odoo_lot
-            if len(candidates) == 1:
-                return next(iter(candidates))
-            return sorted(candidates.items(), key=lambda item: (-item[1], item[0]))[0][0]
+            inventory.setdefault((material, warehouse), []).append({
+                "lot": lot, "status": status, "quantity": quantity, "flex": flex_id,
+            })
 
         missing = set()
-        for line in managed_lines:
-            material, warehouse, status, odoo_lot = base[line.id]
-            lot = _choose(material, warehouse, status, odoo_lot) if warehouse else ""
-            resolved[line.id] = lot
-            if not lot and material:
-                missing.add(material)
+        for line in lines:
+            material, warehouse, status, odoo_lot, managed = base[line.id]
+            rows = inventory.get((material, warehouse)) or []
+            preferred = [row for row in rows if row["status"] == status] or rows
+            if managed:
+                matching = [
+                    row for row in preferred
+                    if odoo_lot and row["lot"] == odoo_lot
+                ]
+                candidates = matching or [row for row in preferred if row["lot"]]
+                candidates.sort(
+                    key=lambda row: (-row["quantity"], row["lot"], row["flex"] or 0))
+                if candidates:
+                    resolved_lots[line.id] = candidates[0]["lot"]
+                    resolved_locations[line.id] = candidates[0]["flex"]
+                elif material:
+                    missing.add(material)
+            else:
+                candidates = [row for row in preferred if row["quantity"] > 0]
+                candidates.sort(
+                    key=lambda row: (-row["quantity"], row["flex"] or 0, row["lot"]))
+                if candidates:
+                    resolved_locations[line.id] = candidates[0]["flex"]
         if missing:
             unique_batches = {}
             for row in client.iter_bill_query(
@@ -2972,13 +3041,23 @@ class StockPicking(models.Model):
                 number = str(row.get("FNumber") or "").strip()
                 if material and number:
                     unique_batches.setdefault(material, set()).add(number)
-            for line in managed_lines:
-                if not resolved[line.id]:
-                    batches = unique_batches.get(base[line.id][0]) or set()
-                    resolved[line.id] = (
-                        next(iter(batches)) if len(batches) == 1 else base[line.id][3]
-                    )
-        return resolved
+            for line in lines:
+                material, _warehouse, _status, odoo_lot, managed = base[line.id]
+                if managed and not resolved_lots[line.id]:
+                    batches = unique_batches.get(material) or set()
+                    resolved_lots[line.id] = (
+                        next(iter(batches)) if len(batches) == 1 else odoo_lot)
+        flex_ids = [value for value in resolved_locations.values() if value]
+        if flex_ids:
+            refs = self._kingdee_stock_location_refs(client, flex_ids)
+            for line_id, flex_id in list(resolved_locations.items()):
+                if flex_id and not refs.get(int(flex_id)):
+                    resolved_locations[line_id] = False
+        return resolved_lots, resolved_locations
+
+    def _kingdee_linked_issue_lot_numbers(self, client, batch_managed=None):
+        """Kingdee batch number sent for every line of a linked material issue."""
+        return self._kingdee_linked_issue_stock(client, batch_managed)[0]
 
     def _kingdee_split_linked_issue(self, wanted, bom_rows):
         """Split the completed Odoo lines into Kingdee material issue and surplus.
@@ -3011,6 +3090,7 @@ class StockPicking(models.Model):
                     "product": info["product"],
                     "lot": info["lot"],
                     "kingdee_lot": kingdee_lot,
+                    "stock_loc_id": info.get("stock_loc_id"),
                     "uom": info["uom"],
                     "warehouse": warehouse,
                     "status": status,
@@ -3022,8 +3102,8 @@ class StockPicking(models.Model):
                     surplus_rows.append(dict(common, quantity=surplus_qty))
         return pick_rows, surplus_rows
 
-    def _kingdee_linked_issue_new_entry(self, row, mo_number, account):
-        """``PRD_PickMtrl`` entry added for an additional batch or warehouse."""
+    def _kingdee_linked_issue_new_entry(self, row, mo_number, account, stock_locations=None):
+        """``PRD_PickMtrl`` entry added for an additional batch, warehouse or bin."""
         self.ensure_one()
         owner = self._kd_owner(account)
         owner_type = self._kd_owner_type(account)
@@ -3048,6 +3128,11 @@ class StockPicking(models.Model):
         }
         if row.get("kingdee_lot"):
             entry["FLot"] = self._kd_ref(row["kingdee_lot"])
+        stock_loc_id = row.get("stock_loc_id")
+        parts = (stock_locations or {}).get(int(stock_loc_id)) if stock_loc_id else None
+        if parts:
+            entry["FStockLocId"] = self._kingdee_stock_location_value(
+                "FStockLocId", parts)
         return entry
 
     def _kingdee_linked_issue_save_entries(self, client, mapping, target, pick_rows, mo, account):
@@ -3067,17 +3152,32 @@ class StockPicking(models.Model):
         used = set()
         mo_number = self._kd_mo_number(mo)
         save_entries = []
+        dimensions = set()
+        for entry in existing:
+            location = entry.get("StockLocId") or {}
+            for key, value in location.items():
+                if isinstance(value, dict) or value is None:
+                    if key.startswith("F") and key[1:].isdigit():
+                        dimensions.add("F" + key)
+        stock_locations = self._kingdee_stock_location_refs(
+            client, [row.get("stock_loc_id") for row in pick_rows],
+            dimensions=sorted(dimensions) if dimensions else None)
 
         def _identity(entry):
+            location = entry.get("StockLocId") or {}
             return (
                 self._kingdee_dict_number(entry.get("StockId")),
                 self._kingdee_dict_number(entry.get("StockStatusId")),
                 self._kingdee_dict_number(entry.get("Lot")),
+                int(location.get("Id") or 0) if isinstance(location, dict) else 0,
             )
 
         for row in pick_rows:
             entry_id = str(row["entry_id"])
-            identity = (row["warehouse"], row["status"], row.get("kingdee_lot") or "")
+            identity = (
+                row["warehouse"], row["status"], row.get("kingdee_lot") or "",
+                int(row.get("stock_loc_id") or 0),
+            )
             candidates = [
                 entry for entry in by_entry.get(entry_id, [])
                 if entry.get("Id") not in used
@@ -3085,8 +3185,8 @@ class StockPicking(models.Model):
             matching = [entry for entry in candidates if _identity(entry) == identity]
             base = matching[0] if matching else (candidates[0] if candidates else None)
             if base is None:
-                save_entries.append(
-                    self._kingdee_linked_issue_new_entry(row, mo_number, account))
+                save_entries.append(self._kingdee_linked_issue_new_entry(
+                    row, mo_number, account, stock_locations))
                 continue
             used.add(base.get("Id"))
             payload = {
@@ -3098,6 +3198,11 @@ class StockPicking(models.Model):
             }
             if row.get("kingdee_lot"):
                 payload["FLot"] = self._kd_ref(row["kingdee_lot"])
+            stock_loc_id = row.get("stock_loc_id")
+            parts = (stock_locations or {}).get(int(stock_loc_id)) if stock_loc_id else None
+            if parts:
+                payload["FStockLocId"] = self._kingdee_stock_location_value(
+                    "FStockLocId", parts)
             save_entries.append(payload)
         if not save_entries:
             raise UserError(_("The Kingdee issue has no entries to fill."))
@@ -3118,15 +3223,18 @@ class StockPicking(models.Model):
             key = (
                 str(row["entry_id"]), row["warehouse"], row["status"],
                 row.get("kingdee_lot") or "",
+                int(row.get("stock_loc_id") or 0),
             )
             expected[key] = expected.get(key, 0.0) + row["quantity"]
         actual = {}
         for entry in entries:
+            location = entry.get("StockLocId") or {}
             key = (
                 str(entry.get("PPBomEntryId")),
                 self._kingdee_dict_number(entry.get("StockId")),
                 self._kingdee_dict_number(entry.get("StockStatusId")),
                 self._kingdee_dict_number(entry.get("Lot")),
+                int(location.get("Id") or 0) if isinstance(location, dict) else 0,
             )
             actual[key] = actual.get(key, 0.0) + float(entry.get("ActualQty") or 0.0)
         if set(expected) != set(actual) or any(
@@ -3164,7 +3272,8 @@ class StockPicking(models.Model):
             for line in lines if line.product_id
         }
         batch_managed = self._kingdee_linked_issue_batch_flags(client, materials)
-        kingdee_lots = self._kingdee_linked_issue_lot_numbers(client, batch_managed)
+        kingdee_lots, stock_locations = self._kingdee_linked_issue_stock(
+            client, batch_managed)
         entries_by_key = {}
         for row in bom.get("PPBomEntry", []):
             key = (
@@ -3191,6 +3300,7 @@ class StockPicking(models.Model):
             if managed and not kingdee_lot:
                 missing_batches.add(material)
                 continue
+            stock_loc_id = stock_locations.get(line.id) or False
             identity = (warehouse, kingdee_lot, self._kd_stock_status(line.lot_id))
             note = (getattr(line.move_id, "reference", "") or line.move_id.origin
                     or self._kd_note_text())
@@ -3221,7 +3331,7 @@ class StockPicking(models.Model):
                     allocated_by_entry[entry_id] = (
                         allocated_by_entry.get(entry_id, 0.0) + remaining)
             for entry_id, entry_row, quantity in allocations:
-                key = (entry_id, identity)
+                key = (entry_id, identity, stock_loc_id)
                 info = wanted.get(key)
                 if not info:
                     wanted[key] = {
@@ -3232,6 +3342,7 @@ class StockPicking(models.Model):
                         "product": line.product_id,
                         "lot": line.lot_id,
                         "kingdee_lot": kingdee_lot,
+                        "stock_loc_id": stock_loc_id,
                         "uom": line.product_uom_id or line.product_id.uom_id,
                         "note": note,
                     }
