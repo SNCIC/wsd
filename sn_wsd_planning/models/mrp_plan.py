@@ -101,6 +101,7 @@ RELEASE_TYPE_SUPPLY_TYPE = {
     'purchase_order': 'purchase',
     'production': 'manufacture',
     'subcontract': 'subcontract',
+    'subcontract_requisition': 'subcontract',
 }
 
 
@@ -317,6 +318,7 @@ class SnMrpPlan(models.Model):
             ('purchase_order', 'Purchase Order'),
             ('production', 'Production Order'),
             ('subcontract', 'Subcontract Order'),
+            ('subcontract_requisition', 'Subcontract Requisition'),
             ('intercompany', 'Intercompany Demand'),
         ],
         string='Release Type',
@@ -582,7 +584,11 @@ class SnMrpPlan(models.Model):
 
     def _release_purchase_requisitions(self):
         """One request per company and planner, one line per material."""
-        plans = self.filtered(lambda plan: plan.release_type == 'purchase_requisition')
+        plans = self.filtered(lambda plan: plan.release_type in (
+            'purchase_requisition', 'subcontract_requisition'))
+        plans.filtered(
+            lambda plan: plan.release_type == 'subcontract_requisition',
+        )._prepare_subcontract_releases()
         groups = defaultdict(lambda: self.env['sn.mrp.plan'])
         for plan in plans:
             groups[(plan.company_id.id, plan.planner_id.id or self.env.uid)] |= plan
@@ -596,6 +602,39 @@ class SnMrpPlan(models.Model):
                 ],
             })
             group.sudo().purchase_request_ids = [Command.link(request.id)]
+
+    def _prepare_subcontract_releases(self):
+        """Make the subcontractor of every plan valid before any request."""
+        for plan in self:
+            plan._prepare_subcontract_release()
+
+    def _prepare_subcontract_release(self):
+        """Check the subcontractor and its vendor price before release."""
+        self.ensure_one()
+        subcontractor = self._get_subcontractor()
+        self.bom_id._sn_ensure_subcontractor(subcontractor)
+        product = self.product_id.with_company(self.company_id)
+        seller = product._select_seller(
+            partner_id=subcontractor, quantity=self._release_qty())
+        if not seller:
+            seller = product.seller_ids.filtered(
+                lambda item: item.partner_id == subcontractor
+                and (not item.company_id or item.company_id == self.company_id)
+                and (not item.partner_id.company_id
+                     or item.partner_id.company_id == self.company_id))[:1]
+        if not seller:
+            raise UserError(_(
+                'Product %(product)s has no vendor price for the subcontractor '
+                '%(subcontractor)s: add it to the vendor pricelist.',
+                product=self.product_id.display_name,
+                subcontractor=subcontractor.display_name))
+        return subcontractor
+
+    def _requisition_subcontractor(self):
+        self.ensure_one()
+        if self.release_type != 'subcontract_requisition':
+            return self.env['res.partner']
+        return self._get_subcontractor()
 
     def _release_purchase_orders(self):
         """One request for quotation per company and vendor, one line per material."""
@@ -615,16 +654,25 @@ class SnMrpPlan(models.Model):
             group.sudo().purchase_order_ids = [Command.link(order.id)]
 
     def _merged_purchase_line_vals(self, order=False):
-        """Merge the plans of the same product into one purchasing line."""
+        """Merge the plans of the same product into one purchasing line.
+
+        A purchase requisition of a subcontracting plan also keeps the
+        subcontractor: two plans of the same material for different
+        subcontractors must stay on separate request lines.
+        """
         merged = {}
         for plan in self:
             date = plan.plan_finish_date or plan.demand_date or fields.Date.today()
-            values = merged.get(plan.product_id.id)
+            subcontractor = self.env['res.partner'] if order else \
+                plan._requisition_subcontractor()
+            key = (plan.product_id.id, subcontractor.id or 0)
+            values = merged.get(key)
             if not values:
-                merged[plan.product_id.id] = {
+                merged[key] = {
                     'plan': plan,
                     'qty': plan._release_qty(),
                     'date': date,
+                    'subcontractor': subcontractor,
                 }
             else:
                 values['qty'] += plan._release_qty()
@@ -632,7 +680,8 @@ class SnMrpPlan(models.Model):
                     values['date'] = date
         return [
             values['plan']._purchase_line_vals(
-                order=order, qty=values['qty'], date=values['date'])
+                order=order, qty=values['qty'], date=values['date'],
+                subcontractor=values['subcontractor'])
             for values in merged.values()
         ]
 
@@ -684,23 +733,7 @@ class SnMrpPlan(models.Model):
         manufacturing order itself.
         """
         self.ensure_one()
-        subcontractor = self._get_subcontractor()
-        self.bom_id._sn_ensure_subcontractor(subcontractor)
-        product = self.product_id.with_company(self.company_id)
-        seller = product._select_seller(
-            partner_id=subcontractor, quantity=self._release_qty())
-        if not seller:
-            seller = product.seller_ids.filtered(
-                lambda item: item.partner_id == subcontractor
-                and (not item.company_id or item.company_id == self.company_id)
-                and (not item.partner_id.company_id
-                     or item.partner_id.company_id == self.company_id))[:1]
-        if not seller:
-            raise UserError(_(
-                'Product %(product)s has no vendor price for the subcontractor '
-                '%(subcontractor)s: add it to the vendor pricelist.',
-                product=self.product_id.display_name,
-                subcontractor=subcontractor.display_name))
+        subcontractor = self._prepare_subcontract_release()
         order = self.env['purchase.order'].sudo().create({
             'partner_id': subcontractor.id,
             'company_id': self.company_id.id,
@@ -792,11 +825,12 @@ class SnMrpPlan(models.Model):
             raise UserError(_('Company %(company)s has no partner.', company=buyer.name))
         return agreement, buyer
 
-    def _purchase_line_vals(self, order=False, qty=None, date=None, supplier=False):
+    def _purchase_line_vals(self, order=False, qty=None, date=None, supplier=False,
+                            subcontractor=False):
         self.ensure_one()
         quantity = qty if qty is not None else self._release_qty()
         date = date or self.plan_finish_date or self.demand_date or fields.Date.today()
-        supplier = supplier or self._get_supplier()
+        supplier = supplier or subcontractor or self._get_supplier()
         seller = self.product_id.with_company(self.company_id)._select_seller(
             partner_id=supplier, quantity=quantity)
         vals = {
@@ -812,6 +846,8 @@ class SnMrpPlan(models.Model):
             })
         else:
             vals['date_required'] = date
+            if subcontractor:
+                vals['sn_subcontractor_id'] = subcontractor.id
         return vals
 
     def _get_supplier(self):

@@ -517,7 +517,7 @@ class SnMrpComputeWizard(models.TransientModel):
         subcontract = self.env['mrp.bom']._sn_subcontract_bom_for(
             product, self.company_id)
         if subcontract:
-            return 'subcontract', 'subcontract', subcontract
+            return 'subcontract', self._subcontract_release(product), subcontract
         boms = product.bom_ids.filtered(
             lambda bom: bom.active and (
                 not bom.company_id or bom.company_id == self.company_id))
@@ -536,6 +536,15 @@ class SnMrpComputeWizard(models.TransientModel):
         # planner selects one on the plan order before releasing it.
         subcontractor = bom.subcontractor_ids[:1]
         return subcontractor.id if subcontractor else False
+
+    def _subcontract_release(self, product):
+        company = product.company_id or self.company_id or self.env.company
+        if 'purchase_request' in product._fields and (
+            product.with_company(company).purchase_request
+            or company.sn_replenishment_purchase_request
+        ):
+            return 'subcontract_requisition'
+        return 'subcontract'
 
     def _purchase_release(self, product):
         company = product.company_id or self.company_id or self.env.company

@@ -11065,3 +11065,24 @@ msgid ""
 "Product %(product)s has no vendor price for the subcontractor %(subcontractor)s: "
 "add it to the vendor pricelist."
 msgstr "物料 %(product)s 未维护委外供应商 %(subcontractor)s 的供应商价格，请在供应商价格表中添加该供应商。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_mrp_plan__release_type__subcontract_requisition
+msgid "Subcontract Requisition"
+msgstr "委外请购单"
+
+#. module: sn_wsd_planning
+#. odoo-python
+#: code:addons/sn_wsd_planning/models/purchase_request.py:0
+msgid ""
+"The supplier of the request for quotation must be the subcontractor of the "
+"selected purchase request lines."
+msgstr "询价单的供应商必须是所选请购单行的委外供应商。"
+
+#. module: sn_wsd_planning
+#. odoo-python
+#: code:addons/sn_wsd_planning/models/purchase_request.py:0
+msgid ""
+"Purchase order %(order)s belongs to %(partner)s, not to the subcontractor "
+"%(subcontractor)s."
+msgstr "采购订单 %(order)s 属于 %(partner)s，不是委外供应商 %(subcontractor)s。"
