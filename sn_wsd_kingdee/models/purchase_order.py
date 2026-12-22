@@ -676,7 +676,7 @@ class PurchaseOrder(models.Model):
                     value for value in (planned, purchase_date, today) if value)
             if delivery_dates:
                 request._kingdee_align_for_conversion(
-                    client, supplier_number, delivery_dates)
+                    client, supplier_number, delivery_dates, floor_date=today)
         existing = self._kingdee_find_converted_order(client, specs)
         if existing:
             self.with_context(sn_kingdee_syncing=True).write({

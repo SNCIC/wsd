@@ -10908,3 +10908,12 @@ msgid ""
 msgstr ""
 "金蝶将采购订单号 %(number)s 分配给了 %(document)s，但本公司另一张采购订单已占用该单号："
 "%(orders)s。请先释放该单号后再推送。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/mrp_production.py:0
+#, python-format
+msgid ""
+"The existing Kingdee production order does not match this manufacturing "
+"order: %s."
+msgstr "金蝶已有生产订单与本制造订单不一致：%s。"

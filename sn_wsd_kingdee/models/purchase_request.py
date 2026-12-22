@@ -389,7 +389,8 @@ class PurchaseRequest(models.Model):
             raise
         return True
 
-    def _kingdee_align_for_conversion(self, client, supplier_number, delivery_dates):
+    def _kingdee_align_for_conversion(self, client, supplier_number, delivery_dates,
+                                      floor_date=None):
         """Keep the requisition convertible by the account's validation.
 
         ``PUR_Requisition-PUR_PurchaseOrder`` validates the purchase order it
@@ -398,10 +399,14 @@ class PurchaseRequest(models.Model):
         (the buyer picks it on the order) and its arrival date is the request
         date, which is often in the past by the time the order is confirmed, so
         the conversion is refused with "supplier is required" and "delivery date
-        must be greater than or equal to purchase date". Before the conversion,
-        align the entries this order buys with the order's supplier and a
-        delivery date that satisfies the account, keeping every other entry of
-        the requisition as the account holds it.
+        must be greater than or equal to purchase date".
+
+        One requisition can be split over several purchase orders. The account
+        refuses to un-audit a requisition once any conversion exists, so every
+        entry must be made convertible on the first conversion: the entries of
+        this order take its supplier and planned delivery date, the other entries
+        keep a supplier of their own (their preferred vendor) and a future
+        arrival date. The lines carry the entries this order buys.
         """
         self.ensure_one()
         supplier_number = (supplier_number or "").strip()
@@ -425,6 +430,8 @@ class PurchaseRequest(models.Model):
         entries = {
             str(entry.get("Id")): entry
             for entry in self._kingdee_readback_entries(data)}
+        floor = fields.Date.to_date(floor_date) if floor_date else (
+            fields.Date.context_today(self))
         overrides = {}
         changed = False
         for line in self._kingdee_request_lines():
@@ -435,14 +442,23 @@ class PurchaseRequest(models.Model):
                 current_number = str(current_supplier.get("Number") or "").strip()
             current_arrival = fields.Date.to_date(
                 str(entry.get("ArrivalDate") or "")[:10]) or False
+            preferred = self._kd_partner_number(
+                line.supplier_id, "supplier") if line.supplier_id else ""
             target_supplier = current_number
             target_arrival = current_arrival
             if line.id in delivery_dates:
-                target_supplier = supplier_number or current_number
+                target_supplier = supplier_number or current_number or preferred
                 target_arrival = fields.Date.to_date(delivery_dates[line.id])
-                if line.date_required and (
-                        not target_arrival or target_arrival < line.date_required):
-                    target_arrival = line.date_required
+            else:
+                if not target_supplier:
+                    target_supplier = preferred
+                if not target_arrival:
+                    target_arrival = line.date_required or floor
+            if floor and (not target_arrival or target_arrival < floor):
+                target_arrival = floor
+            if line.date_required and (
+                    not target_arrival or target_arrival < line.date_required):
+                target_arrival = line.date_required
             overrides[line.id] = {
                 "supplier": target_supplier,
                 "arrival": target_arrival,
@@ -454,6 +470,15 @@ class PurchaseRequest(models.Model):
             return False
         map_row = self._kingdee_bill_map()
         number = self._kingdee_number()
+        if self._kingdee_requisition_has_downstream(client, number):
+            # The account refuses the un-audit of a requisition with downstream
+            # documents. A late split order cannot rewrite the source anymore:
+            # keep the existing copy and let the conversion use its current
+            # values; the target order is aligned again when it is saved.
+            _logger.info(
+                "Kingdee requisition %s has downstream documents; skipping the "
+                "conversion alignment of %s", number, self.display_name)
+            return False
         self._kingdee_prepare_existing_document(client, map_row, number)
         # Un-auditing can renumber the entries as well: read them again so the
         # Save payload carries the ids the account holds right now.
@@ -484,6 +509,25 @@ class PurchaseRequest(models.Model):
             "kingdee_next_retry_at": False,
         })
         return True
+
+    def _kingdee_requisition_has_downstream(self, client, number):
+        """Whether the account already converted this requisition."""
+        self.ensure_one()
+        number = (number or "").strip()
+        if not number:
+            return False
+        escaped = number.replace("'", "''")
+        rows = client.iter_bill_query(
+            "PUR_PurchaseOrder",
+            "FBillNo,FSrcBillNo,FCancelStatus,FCloseStatus",
+            filter_string="FSrcBillNo = '%s'" % escaped,
+            page_size=50,
+        )
+        for row in rows:
+            if str(row.get("FCancelStatus") or "A").strip() == "B":
+                continue
+            return True
+        return False
 
     def _kingdee_is_cancelled(self):
         return self.state == "rejected"

@@ -287,7 +287,7 @@ class SnPurchasePriceList(models.Model):
                 "pushing its price list.",
                 vendor=self.partner_id.display_name,
             ))
-        if not (self.currency_id.kingdee_number or "").strip():
+        if not (self._kd_currency_number(self.currency_id) or "").strip():
             raise UserError(_(
                 "%s has no Kingdee number: synchronize the currencies first.",
                 self.currency_id.display_name,
@@ -380,7 +380,7 @@ class SnPurchasePriceList(models.Model):
             "FName": self.name,
             "FSupplierID": {
                 "FNumber": (self.partner_id.kingdee_supplier_number or "").strip()},
-            "FCurrencyID": {"FNumber": (self.currency_id.kingdee_number or "").strip()},
+            "FCurrencyID": {"FNumber": self._kd_currency_number(self.currency_id)},
             "FPriceType": self.price_type,
             "FPriceObject": self.price_object,
             "FIsIncludedTax": self.is_included_tax,

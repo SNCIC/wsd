@@ -156,6 +156,14 @@ class StockPicking(models.Model):
                 kind = proxy._kingdee_picking_kind()
                 if not kind:
                     continue
+                # A transfer converted from an upstream Kingdee document takes the
+                # number the account generates for it (SOUT..., CGSL..., ...). Taking
+                # a number from that same series here consumed a serial the account
+                # assigns to another converted transfer and made the write-back fail
+                # with a unique name conflict on the picking. Keep the Odoo sequence
+                # until the conversion returns the account number.
+                if proxy._kingdee_number_from_conversion():
+                    continue
                 bill_map_model = self.env["sn.wsd.kingdee.bill.map"].sudo()
                 map_domain = [
                     ("kind", "=", kind),
@@ -242,6 +250,24 @@ class StockPicking(models.Model):
 
     def _kingdee_bill_kind(self):
         return self._kingdee_picking_kind()
+
+    def _kingdee_number_from_conversion(self):
+        """Whether the account assigns the number when this transfer is converted.
+
+        Material issues, receive notices, three-step purchase receipts and
+        subcontract issues are created in the account by a conversion (Push), so
+        the account owns their number. The other kinds are saved directly with the
+        Odoo number as ``FBillNo`` and keep the numbering rule allocation.
+        """
+        self.ensure_one()
+        kind = self._kingdee_picking_kind()
+        if kind in ("receive_bill", "subcontract_receive_bill", "subcontract_issue"):
+            return True
+        if kind in ("receipt", "subcontract_receipt"):
+            return self._kingdee_reception_steps() != "one_step"
+        if kind == "mes_issue":
+            return self._kingdee_linked_mode()
+        return False
 
     def _kingdee_other_operation_code(self):
         """Code of the other operation type of the transfer, if it has one."""
