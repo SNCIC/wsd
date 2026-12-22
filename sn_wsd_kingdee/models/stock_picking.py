@@ -612,11 +612,14 @@ class StockPicking(models.Model):
         """``PUR_ReceiveBill``: goods announced by the supplier for the receipt."""
         header = self._kd_header_common(map_row, account)
         header["FBusinessType"] = (map_row.business_type or "CG").strip()
-        header["FPricePoint"] = "1"
         org = self._kd_org("create")
         self._kd_put(header, "FPurOrgId", self._kd_ref(org))
-        self._kd_put(header, "FSettleOrgId", self._kd_ref(org))
-        self._kd_put(header, "FSettleCurrId", self._kd_ref(self._kd_currency_number()))
+        # The finance fields live on the FinanceEntity sub-head of the account.
+        finance = {"FPricePoint": "1"}
+        self._kd_put(finance, "FSettleOrgId", self._kd_ref(org))
+        self._kd_put(finance, "FSettleCurrId", self._kd_ref(
+            self._kd_currency_number()))
+        header["FinanceEntity"] = finance
         supplier = (
             self._kd_partner_number(self.partner_id, "supplier")
             if self.partner_id else "")
@@ -819,17 +822,20 @@ class StockPicking(models.Model):
             or "KCZT02_SYS")
         keeper_type = account.keeper_type if account else "BD_KeeperOrg"
         order = self._kingdee_source_purchase_order()
+        # The finance fields live on the FinanceEntity sub-head of the account;
+        # sending them on the header is refused by the account.
+        finance = {"FPricePoint": "1"}
+        self._kd_put(finance, "FSettleOrgId", self._kd_ref(org))
+        self._kd_put(finance, "FSettleCurrId", self._kd_ref(
+            self._kd_currency_number(order.currency_id)))
         header = {
             "FID": data.get("Id"),
             "FDate": self._kd_date(self.date_done or self.scheduled_date),
             "FStockOrgId": self._kd_ref(org),
             "FPurOrgId": self._kd_ref(org),
-            "FSettleOrgId": self._kd_ref(org),
             "FBusinessType": (map_row.business_type or "CG").strip(),
-            "FPricePoint": "1",
-            "FSettleCurrId": self._kd_ref(
-                self._kd_currency_number(order.currency_id)),
             "FOwnerTypeIdHead": owner_type,
+            "FinanceEntity": finance,
         }
         if owner_number:
             header["FOwnerIdHead"] = self._kd_ref(owner_number)
