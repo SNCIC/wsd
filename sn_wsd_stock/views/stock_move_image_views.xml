@@ -57,4 +57,23 @@
             </xpath>
         </field>
     </record>
+
+    <!-- Manufacturing order: components and by-products. -->
+    <record id="view_mrp_production_form_product_image" model="ir.ui.view">
+        <field name="name">mrp.production.form.product.image</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='move_raw_ids']//list/field[@name='material_code_id']" position="before">
+                <field name="product_image_128" widget="image_viewer"
+                       options="{'size': [40, 40], 'img_class': 'object-fit-contain', 'viewer_image': 'product_image_1920'}"
+                       optional="show" readonly="1"/>
+            </xpath>
+            <xpath expr="//field[@name='move_byproduct_ids']//list/field[@name='material_code_id']" position="before">
+                <field name="product_image_128" widget="image_viewer"
+                       options="{'size': [40, 40], 'img_class': 'object-fit-contain', 'viewer_image': 'product_image_1920'}"
+                       optional="show" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
 </odoo>
