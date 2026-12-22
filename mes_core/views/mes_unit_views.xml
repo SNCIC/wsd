@@ -212,6 +212,48 @@
         </field>
     </record>
 
+    <record id="mes_pass_log_view_search" model="ir.ui.view">
+        <field name="name">mes.pass.log.search</field>
+        <field name="model">mes.pass.log</field>
+        <field name="arch" type="xml">
+            <search string="Pass Logs">
+                <field name="unit_id" string="SN"/>
+                <field name="mo_id"/>
+                <field name="node_id"/>
+                <field name="workcenter_id"/>
+                <field name="operator_id"/>
+                <field name="note"/>
+                <filter string="PASS" name="result_pass" domain="[('result', '=', 'pass')]"/>
+                <filter string="FAIL / NG" name="result_fail" domain="[('result', '=', 'fail')]"/>
+                <separator/>
+                <filter string="Rework Pass" name="is_rework" domain="[('is_rework', '=', True)]"/>
+                <filter string="Confirmation Retest" name="is_retest" domain="[('is_retest', '=', True)]"/>
+                <filter string="Not Reported" name="not_reported" domain="[('reported', '=', False)]"/>
+                <separator/>
+                <filter string="Today" name="pass_time_today"
+                        domain="[('pass_time', '&gt;=', 'today'), ('pass_time', '&lt;', 'today +1d')]"/>
+                <filter string="Last 7 Days" name="pass_time_last_7d"
+                        domain="[('pass_time', '&gt;=', 'today -7d')]"/>
+                <filter string="This Week" name="pass_time_this_week"
+                        domain="[('pass_time', '&gt;=', '=week_start')]"/>
+                <group>
+                    <filter string="Process Node" name="group_node" context="{'group_by': 'node_id'}"/>
+                    <filter string="Work Center" name="group_workcenter" context="{'group_by': 'workcenter_id'}"/>
+                    <filter string="Manufacturing Order" name="group_mo" context="{'group_by': 'mo_id'}"/>
+                    <filter string="Unit" name="group_unit" context="{'group_by': 'unit_id'}"/>
+                    <filter string="Result" name="group_result" context="{'group_by': 'result'}"/>
+                    <filter string="Operator" name="group_operator" context="{'group_by': 'operator_id'}"/>
+                    <filter string="Rework Pass" name="group_is_rework" context="{'group_by': 'is_rework'}"/>
+                    <filter string="Confirmation Retest" name="group_is_retest" context="{'group_by': 'is_retest'}"/>
+                    <separator/>
+                    <filter string="Pass Day" name="group_pass_day" context="{'group_by': 'pass_time:day'}"/>
+                    <filter string="Pass Week" name="group_pass_week" context="{'group_by': 'pass_time:week'}"/>
+                    <filter string="Pass Month" name="group_pass_month" context="{'group_by': 'pass_time:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
     <record id="mes_unit_view_search" model="ir.ui.view">
         <field name="name">mes.unit.search</field>
         <field name="model">mes.unit</field>
@@ -253,5 +295,6 @@
         <field name="name">Station Pass Logs</field>
         <field name="res_model">mes.pass.log</field>
         <field name="view_mode">list</field>
+        <field name="search_view_id" ref="mes_pass_log_view_search"/>
     </record>
 </odoo>

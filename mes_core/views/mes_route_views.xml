@@ -82,7 +82,7 @@
                     </group>
                     <notebook>
                         <page string="适用产品" name="products">
-                            <field name="product_ids" readonly="is_structure_locked" invisible="is_mo_override">
+                            <field name="product_ids" invisible="is_mo_override">
                                 <list editable="bottom">
                                     <field name="default_code" string="物料编码"/>
                                     <field name="name" string="名称"/>
