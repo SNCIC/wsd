@@ -574,6 +574,7 @@ msgstr "标记完成"
 #: model:ir.model.fields,field_description:sn_wsd_toll.field_sn_toll_loss_line__product_id
 #: model:ir.model.fields,field_description:sn_wsd_toll.field_sn_toll_material_line__product_id
 #: model_terms:ir.ui.view,arch_db:sn_wsd_toll.portal_my_toll_order_detail
+#: model_terms:ir.ui.view,arch_db:sn_wsd_toll.view_sn_toll_order_search
 msgid "Material"
 msgstr "物料"
 
@@ -734,17 +735,9 @@ msgid ""
 msgstr "在向客户结算损耗之前允许的理论用量偏差百分比。"
 
 #. module: sn_wsd_toll
-#: model:ir.model.fields,field_description:sn_wsd_toll.field_sn_toll_order__piece_rate_id
 #: model:ir.model.fields.selection,name:sn_wsd_toll.selection__sn_toll_order__pricing_method__piece_rate
 msgid "Piece Rate"
 msgstr "计件单价"
-
-#. module: sn_wsd_toll
-#: model:ir.model.fields,help:sn_wsd_toll.field_sn_toll_order__pricing_method
-msgid ""
-"Piece Rate reuses the processing price configured on a piece rate record; "
-"Fixed Price lets the processing fee be typed on the order."
-msgstr "计件单价复用计件单价记录上的加工价格；固定单价则直接在单据上填写加工费。"
 
 #. module: sn_wsd_toll
 #: model:ir.model.fields,field_description:sn_wsd_toll.field_sn_toll_order__pricing_method
@@ -772,14 +765,6 @@ msgstr "单位加工费"
 #: code:addons/sn_wsd_toll/models/toll_order.py:0
 msgid "Processing fee - %(order)s - %(product)s"
 msgstr "加工费 - %(order)s - %(product)s"
-
-#. module: sn_wsd_toll
-#: model:ir.model.fields,help:sn_wsd_toll.field_sn_toll_order__fee_unit
-msgid ""
-"Processing fee invoiced to the customer for one finished unit. Taken from "
-"the piece rate when the order is priced on a piece rate, and snapshotted so "
-"later rate changes do not rewrite the order."
-msgstr "每个成品向客户收取的加工费。按计件计价时取自计件单价，并做快照，后续单价调整不会改写单据。"
 
 #. module: sn_wsd_toll
 #: model_terms:ir.ui.view,arch_db:sn_wsd_toll.portal_my_toll_order_detail
@@ -1063,14 +1048,6 @@ msgid "The allowed loss percentage must be between 0 and 100."
 msgstr "允许损耗率必须在 0 到 100 之间。"
 
 #. module: sn_wsd_toll
-#: model:ir.model.fields,help:sn_wsd_toll.field_sale_order__sn_is_toll
-msgid ""
-"The order processes material supplied by the customer: the sold price is the"
-" processing fee, the finished goods stay the property of the customer and "
-"the supplied material is received through consignment receipts."
-msgstr "本单加工客户提供的物料：销售价格为加工费，成品归客户所有，客供料通过受托入库单收货。"
-
-#. module: sn_wsd_toll
 #: model:ir.model.fields,help:sn_wsd_toll.field_res_partner__sn_is_toll_customer
 #: model:ir.model.fields,help:sn_wsd_toll.field_res_users__sn_is_toll_customer
 msgid ""
@@ -1137,7 +1114,6 @@ msgstr "客供品货主"
 #: model:ir.ui.menu,name:sn_wsd_toll.menu_sn_toll_root
 #: model_terms:ir.ui.view,arch_db:sn_wsd_toll.portal_my_home_toll
 #: model_terms:ir.ui.view,arch_db:sn_wsd_toll.view_mrp_production_search_toll
-#: model_terms:ir.ui.view,arch_db:sn_wsd_toll.view_order_form_toll
 msgid "Toll Manufacturing"
 msgstr "受托加工"
 
@@ -1324,12 +1300,6 @@ msgid "Website communication history"
 msgstr "网站沟通记录"
 
 #. module: sn_wsd_toll
-#. odoo-python
-#: code:addons/sn_wsd_toll/models/toll_order.py:0
-msgid "sn_toll_order_id"
-msgstr "受托加工订单"
-
-#. module: sn_wsd_toll
 #: model:ir.model.fields.selection,name:sn_wsd_toll.selection__sale_order__sn_order_type__consignment
 msgid "Consignment Sales Order"
 msgstr "寄售销售订单"
@@ -1366,16 +1336,16 @@ msgstr "与单据类型同步的技术标记：用于驱动受托加工订单的
 #. odoo-python
 #: code:addons/sn_wsd_toll/models/toll_order.py:0
 msgid ""
-"Enter the quantity supplied by the customer for the material %(material)s "
-"of toll manufacturing order '%(order)s'."
+"Enter the quantity supplied by the customer for the material %(material)s of"
+" toll manufacturing order '%(order)s'."
 msgstr "请填写受托加工订单 '%(order)s' 中物料 %(material)s 的客供数量。"
 
 #. module: sn_wsd_toll
 #. odoo-python
 #: code:addons/sn_wsd_toll/models/toll_order.py:0
 msgid ""
-"Enter the quantity supplied by the customer for the material %(material)s "
-"of toll manufacturing order '%(order)s' before receiving it."
+"Enter the quantity supplied by the customer for the material %(material)s of"
+" toll manufacturing order '%(order)s' before receiving it."
 msgstr "收货前请填写受托加工订单 '%(order)s' 中物料 %(material)s 的客供数量。"
 
 #. module: sn_wsd_toll
@@ -1387,22 +1357,89 @@ msgstr "按物料清单填充"
 #. odoo-python
 #: code:addons/sn_wsd_toll/models/toll_order.py:0
 msgid ""
-"Select the bill of materials of toll manufacturing order '%s' "
-"before filling its supplied material."
+"Select the bill of materials of toll manufacturing order '%s' before filling"
+" its supplied material."
 msgstr "填充客供料前请先选择受托加工订单 '%s' 的物料清单。"
 
 #. module: sn_wsd_toll
 #. odoo-python
 #: code:addons/sn_wsd_toll/models/toll_order.py:0
 msgid ""
-"The supplied material of toll manufacturing order '%s' "
-"already covers the bill of materials."
+"The supplied material of toll manufacturing order '%s' already covers the "
+"bill of materials."
 msgstr "受托加工订单 '%s' 的客供料已覆盖物料清单。"
 
 #. module: sn_wsd_toll
 #. odoo-python
 #: code:addons/sn_wsd_toll/models/toll_order.py:0
-msgid ""
-"The supplied quantity of material '%s' cannot be "
-"negative."
+msgid "The supplied quantity of material '%s' cannot be negative."
 msgstr "物料 '%s' 的客供数量不能为负数。"
+
+#. module: sn_wsd_toll
+#: model:ir.model.fields,field_description:sn_wsd_toll.field_sn_toll_order__route_id
+msgid "MES Route"
+msgstr "MES 工艺路线"
+
+#. module: sn_wsd_toll
+#: model:ir.model.fields,help:sn_wsd_toll.field_sn_toll_order__route_id
+msgid ""
+"MES route the piece-rate processing fee is read from: the fee per unit is "
+"the sum of the piece unit prices of its process nodes. Defaults to the "
+"default route of the finished product."
+msgstr "读取计件加工费的 MES 工艺路线：单件费用为其工艺节点计件单价之和。默认为成品的默认工艺路线。"
+
+#. module: sn_wsd_toll
+#: model:ir.model.fields,field_description:sn_wsd_toll.field_sn_toll_loss_line__material_code_id
+#: model:ir.model.fields,field_description:sn_wsd_toll.field_sn_toll_loss_line__product_code
+#: model:ir.model.fields,field_description:sn_wsd_toll.field_sn_toll_material_line__material_code_id
+#: model:ir.model.fields,field_description:sn_wsd_toll.field_sn_toll_material_line__product_code
+#: model:ir.model.fields,field_description:sn_wsd_toll.field_sn_toll_order__material_code_id
+#: model:ir.model.fields,field_description:sn_wsd_toll.field_sn_toll_order__product_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_toll.view_sn_toll_loss_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_toll.view_sn_toll_order_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_toll.view_sn_toll_order_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_toll.view_sn_toll_order_search
+msgid "Material Code"
+msgstr "物料代码"
+
+#. module: sn_wsd_toll
+#: model:ir.model.fields,field_description:sn_wsd_toll.field_sn_toll_loss_line__product_name
+#: model:ir.model.fields,field_description:sn_wsd_toll.field_sn_toll_material_line__product_name
+#: model:ir.model.fields,field_description:sn_wsd_toll.field_sn_toll_order__product_name
+#: model_terms:ir.ui.view,arch_db:sn_wsd_toll.view_sn_toll_loss_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_toll.view_sn_toll_order_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_toll.view_sn_toll_order_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_toll.view_sn_toll_order_search
+msgid "Material Name"
+msgstr "物料名称"
+
+#. module: sn_wsd_toll
+#: model:ir.model.fields,help:sn_wsd_toll.field_sn_toll_order__pricing_method
+msgid ""
+"Piece Rate adds up the piece unit prices of the process nodes of the MES "
+"route of the product (its default route, or the route chosen on the order); "
+"Fixed Price lets the processing fee be typed on the order."
+msgstr "计件工资累加产品 MES 工艺路线（默认路线或订单上选择的路线）中各工艺节点的计件单价；固定价格允许在订单上输入加工费。"
+
+#. module: sn_wsd_toll
+#: model:ir.model.fields,help:sn_wsd_toll.field_sn_toll_order__fee_unit
+msgid ""
+"Processing fee invoiced to the customer for one finished unit. Taken from "
+"the piece unit prices of the route nodes when the order is priced on a piece"
+" rate, and snapshotted so later route changes do not rewrite the order."
+msgstr "向客户收取的单个成品加工费。按计件计价时取工艺路线各节点计件单价之和，并留存快照，之后修改工艺路线不会改写订单。"
+
+#. module: sn_wsd_toll
+#: model:ir.model.fields,help:sn_wsd_toll.field_sn_toll_loss_line__material_code_id
+#: model:ir.model.fields,help:sn_wsd_toll.field_sn_toll_material_line__material_code_id
+msgid ""
+"Select the material by its code: the line product is set to the picked "
+"material, the same way the product field does."
+msgstr "按物料编码选择物料：行产品将设置为所选物料，与产品字段的行为一致。"
+
+#. module: sn_wsd_toll
+#: model:ir.model.fields,help:sn_wsd_toll.field_sn_toll_order__material_code_id
+msgid ""
+"Select the material by its code: the product is set to the picked material, "
+"the same way the product field does."
+msgstr "按物料编码选择物料：产品将设置为所选物料，与产品字段的行为一致。"

@@ -19,11 +19,49 @@ msgid "Allow Partial Split"
 msgstr "允许部分拆分"
 
 #. module: mrp_production_split_partial
-#: model_terms:ir.ui.view,arch_db:mrp_production_split_partial.view_mrp_production_split_form_partial
-msgid "Partial split: the remaining quantity will be kept on a new backorder manufacturing order."
-msgstr "部分拆分：剩余数量将自动保留为一张后续制造订单。"
+#: model:ir.model.fields,field_description:mrp_production_split_partial.field_mrp_production__display_name
+#: model:ir.model.fields,field_description:mrp_production_split_partial.field_mrp_production_split__display_name
+msgid "Display Name"
+msgstr "显示名称"
+
+#. module: mrp_production_split_partial
+#: model:ir.model.fields,field_description:mrp_production_split_partial.field_mrp_production__id
+#: model:ir.model.fields,field_description:mrp_production_split_partial.field_mrp_production_split__id
+msgid "ID"
+msgstr "ID"
+
+#. module: mrp_production_split_partial
+#: model:ir.model.fields,help:mrp_production_split_partial.field_mrp_production_split__allow_partial
+msgid ""
+"If enabled, the total of the split details may be smaller than the quantity "
+"to produce. The remaining quantity is automatically kept on a new backorder "
+"manufacturing order."
+msgstr "如果启用，拆分后的明细总数可能小于计划生产数量。剩余数量将自动保留在新的补货生产订单中。"
+
+#. module: mrp_production_split_partial
+#: model:ir.model,name:mrp_production_split_partial.model_mrp_production
+msgid "Manufacturing Order"
+msgstr "制造订单"
 
 #. module: mrp_production_split_partial
 #: model_terms:ir.ui.view,arch_db:mrp_production_split_partial.view_mrp_production_split_form_partial
-msgid "The total of the split details must be greater than zero and smaller than or equal to the quantity to produce."
-msgstr "拆分明细总和必须大于零且小于等于待生产数量。"
+msgid ""
+"Partial split: the remaining quantity will be kept on a new\n"
+"                        backorder manufacturing order."
+msgstr ""
+"部分拆分：剩余数量将保留在新的\n"
+"                        补单制造订单中。"
+
+#. module: mrp_production_split_partial
+#: model_terms:ir.ui.view,arch_db:mrp_production_split_partial.view_mrp_production_split_form_partial
+msgid ""
+"The total of the split details must be greater than zero and\n"
+"                        smaller than or equal to the quantity to produce."
+msgstr ""
+"拆分明细的合计必须大于零，\n"
+"                        且不超过计划生产数量。"
+
+#. module: mrp_production_split_partial
+#: model:ir.model,name:mrp_production_split_partial.model_mrp_production_split
+msgid "Wizard to Split a Production"
+msgstr "拆分生产向导"

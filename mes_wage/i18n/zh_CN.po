@@ -14,266 +14,389 @@ msgid "Fix Wages"
 msgstr "修正工资"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment__date
 msgid "Adjustment Date"
 msgstr "调整日期"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment__line_ids
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_adjustment_view_form
 msgid "Adjustment Lines"
 msgstr "调整明细行"
 
 #. module: mes_wage
-msgid "After applying, redistribute the worked hours across the lines with the report allocation mode (overrides the hours typed in this wizard)."
+#: model:ir.model.fields,help:mes_wage.field_mes_work_report_wage_fix_wizard__reallocate
+msgid ""
+"After applying, redistribute the worked hours across the lines with the "
+"report allocation mode (overrides the hours typed in this wizard)."
 msgstr "应用后，按报工分配模式在各行之间重新分配工时（覆盖在此向导中输入的工时）。"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment_line__amount
 msgid "Amount"
 msgstr "金额"
 
 #. module: mes_wage
+#: model:ir.model.fields,help:mes_wage.field_mes_wage_adjustment__quick_amount
 msgid "Amount wrongly allocated to the overpaid employee."
 msgstr "误分配给多发工资员工的金额。"
 
 #. module: mes_wage
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_wage_fix_wizard_view_form
 msgid "Apply Correction"
 msgstr "应用调整"
 
 #. module: mes_wage
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_adjustment_view_form
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_wage_fix_wizard_view_form
 msgid "Cancel"
 msgstr "取消"
 
 #. module: mes_wage
+#: model:ir.model.fields.selection,name:mes_wage.selection__mes_wage_adjustment__state__cancelled
+#: model:ir.model.fields.selection,name:mes_wage.selection__mes_wage_report__state__cancelled
+#: model:ir.model.fields.selection,name:mes_wage.selection__mes_work_report_detail__state__cancelled
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_adjustment_view_search
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_search
 msgid "Cancelled"
 msgstr "已取消"
 
 #. module: mes_wage
 #: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment__company_id
 #: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment_line__company_id
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_report__company_id
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__company_id
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_report_view_search
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_search
 msgid "Company"
 msgstr "公司"
 
 #. module: mes_wage
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_adjustment_view_form
 msgid "Confirm"
 msgstr "确认"
 
 #. module: mes_wage
+#: model:ir.model.fields.selection,name:mes_wage.selection__mes_wage_adjustment__state__confirmed
+#: model:ir.model.fields.selection,name:mes_wage.selection__mes_wage_report__state__confirmed
+#: model:ir.model.fields.selection,name:mes_wage.selection__mes_work_report_detail__state__confirmed
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_adjustment_view_search
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_search
 msgid "Confirmed"
 msgstr "已确认"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_report__date
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_report_view_search
 msgid "Date"
 msgstr "日期"
 
 #. module: mes_wage
+#: model:ir.model.fields.selection,name:mes_wage.selection__mes_wage_report__shift__day
+#: model:ir.model.fields.selection,name:mes_wage.selection__mes_work_report_detail__shift__day
 msgid "Day Shift"
 msgstr "白班"
 
 #. module: mes_wage
+#: model:ir.model.fields.selection,name:mes_wage.selection__mes_wage_adjustment__state__draft
+#: model:ir.model.fields.selection,name:mes_wage.selection__mes_wage_report__state__draft
+#: model:ir.model.fields.selection,name:mes_wage.selection__mes_work_report_detail__state__draft
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_adjustment_view_search
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_search
 msgid "Draft"
 msgstr "草稿"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment_line__employee_id
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_report__employee_id
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard_line__employee_id
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_report_view_search
 msgid "Employee"
 msgstr "员工"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_report__employee_barcode
 msgid "Employee Badge"
 msgstr "员工工号"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment__quick_amount
 msgid "Excess Amount"
 msgstr "超发金额"
 
 #. module: mes_wage
-msgid "Fill every line with the current piece unit price of the report's process node (for cases where the node price was maintained wrong after reporting)."
+#: model:ir.model.fields,help:mes_wage.field_mes_work_report_wage_fix_wizard__refresh_node_price
+msgid ""
+"Fill every line with the current piece unit price of the report's process "
+"node (for cases where the node price was maintained wrong after reporting)."
 msgstr "以报工工序节点当前的计件单价填充所有行（适用于报工后节点价格维护错误的情况）。"
 
 #. module: mes_wage
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_adjustment_view_form
 msgid "Generate Lines"
 msgstr "生成明细行"
 
 #. module: mes_wage
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_report_view_search
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_search
 msgid "Last Month"
 msgstr "上月"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_report__mo_name
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__mo_name
 msgid "MO Reference"
 msgstr "工单参考"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_report__mo_id
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__mo_id
 msgid "Manufacturing Order"
 msgstr "制造订单"
 
 #. module: mes_wage
+#: model:ir.model.fields.selection,name:mes_wage.selection__mes_wage_report__shift__mid
+#: model:ir.model.fields.selection,name:mes_wage.selection__mes_work_report_detail__shift__mid
 msgid "Mid Shift"
 msgstr "中班"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_report__month
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_adjustment_view_search
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_report_view_search
 msgid "Month"
 msgstr "月份"
 
 #. module: mes_wage
-msgid "Must fall within the current month: wages from closed months can no longer be adjusted."
+#: model:ir.model.fields,help:mes_wage.field_mes_wage_adjustment__date
+msgid ""
+"Must fall within the current month: wages from closed months can no longer "
+"be adjusted."
 msgstr "必须在本月内：已结账月份的工资不能再调整。"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard_line__piece_amount_new
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_wage_fix_wizard_view_form
 msgid "New Amount"
 msgstr "新金额"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard_line__piece_unit_price
 msgid "New Unit Price"
 msgstr "新单价"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard_line__weight
 msgid "New Weight (%)"
 msgstr "新权重 (%)"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard_line__work_hours
 msgid "New Work Hours"
 msgstr "新工时"
 
 #. module: mes_wage
+#: model:ir.model.fields.selection,name:mes_wage.selection__mes_wage_report__shift__night
+#: model:ir.model.fields.selection,name:mes_wage.selection__mes_work_report_detail__shift__night
 msgid "Night Shift"
 msgstr "夜班"
 
 #. module: mes_wage
+#: model:ir.model.fields.selection,name:mes_wage.selection__mes_wage_report__report_type__normal
 msgid "Normal"
 msgstr "正常"
 
 #. module: mes_wage
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_report_view_search
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_search
 msgid "Not Synced to ERP"
 msgstr "未同步到 ERP"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment_line__note
 msgid "Note"
 msgstr "备注"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard_line__piece_amount_old
 msgid "Old Amount"
 msgstr "原金额"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard_line__piece_unit_price_old
 msgid "Old Unit Price"
 msgstr "原单价"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard_line__weight_old
 msgid "Old Weight"
 msgstr "原权重"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard_line__work_hours_old
 msgid "Old Work Hours"
 msgstr "原工时"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard__line_ids
 msgid "Operator Lines"
 msgstr "操作员明细行"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment__quick_employee_id
 msgid "Overpaid Employee"
 msgstr "超发员工"
 
 #. module: mes_wage
+#: model:ir.model.fields,help:mes_wage.field_mes_wage_adjustment__quick_target_ids
 msgid "People sharing the clawed-back amount equally."
 msgstr "均分追回金额的人员。"
 
 #. module: mes_wage
+#: model:ir.model.fields,help:mes_wage.field_mes_wage_adjustment__quick_employee_id
 msgid "Person whose excess wage is clawed back."
 msgstr "被追回超发工资的人员。"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_report__piece_amount
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__piece_amount
 msgid "Piece Amount"
 msgstr "计件金额"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_report__piece_qty
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard_line__piece_qty
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_wage_fix_wizard_view_form
 msgid "Piece Qty"
 msgstr "计件数量"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_report__piece_rate_factor
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__piece_rate_factor
 msgid "Piece Rate Factor"
 msgstr "计件系数"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_report__node_id
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__node_id
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_report_view_search
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_search
 msgid "Process Node"
 msgstr "工序节点"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_report__product_id
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_report_view_search
 msgid "Product"
 msgstr "产品"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_report__team_id
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__team_id
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_report_view_search
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_list
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_search
 msgid "Production Team"
 msgstr "生产班组"
 
 #. module: mes_wage
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_adjustment_view_form
 msgid "Quick Fill: Claw Back & Redistribute"
 msgstr "快捷填充：追回并重新分配"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard__reallocate
 msgid "Re-run Allocation"
 msgstr "重新分配"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment__note
 msgid "Reason"
 msgstr "原因"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment__quick_target_ids
 msgid "Redistribute To"
 msgstr "再分配给"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment__name
 msgid "Reference"
 msgstr "参考"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard__refresh_node_price
 msgid "Refresh Unit Price from Node"
 msgstr "从节点刷新单价"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__line_id
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard_line__line_id
 msgid "Report Line"
 msgstr "报工明细行"
 
 #. module: mes_wage
 #: model:ir.model.fields,field_description:mes_wage.field_mes_wage_report__report_type
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__report_type
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_search
 msgid "Report Type"
 msgstr "报工类型"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_report__report_name
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__name
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard__report_name
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_search
 msgid "Report Reference"
 msgstr "报工参考"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard__report_state
 msgid "Report State"
 msgstr "报工状态"
 
 #. module: mes_wage
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_wage_fix_wizard_view_form
 msgid "Reported Amount"
 msgstr "报工金额"
 
 #. module: mes_wage
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_wage_fix_wizard_view_form
 msgid "Reported Hours"
 msgstr "报工工时"
 
 #. module: mes_wage
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_wage_fix_wizard_view_form
 msgid "Reported Price"
 msgstr "报工单价"
 
 #. module: mes_wage
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_wage_fix_wizard_view_form
 msgid "Reported Weight (%)"
 msgstr "报工权重 (%)"
 
 #. module: mes_wage
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_adjustment_view_form
 msgid "Reset to Draft"
 msgstr "重置为草稿"
 
 #. module: mes_wage
+#: model:ir.model.fields.selection,name:mes_wage.selection__mes_wage_report__report_type__rework
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_report_view_search
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_search
 msgid "Rework"
 msgstr "返工"
 
 #. module: mes_wage
-msgid "Signed amount: negative for the clawed-back person, positive for the people receiving the redistribution."
+#: model:ir.model.fields,help:mes_wage.field_mes_wage_adjustment_line__amount
+msgid ""
+"Signed amount: negative for the clawed-back person, positive for the people "
+"receiving the redistribution."
 msgstr "带符号金额：被追回人员为负，接收再分配的人员为正。"
 
 #. module: mes_wage
 #: model:ir.model.fields,field_description:mes_wage.field_mes_wage_report__shift
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__shift
 msgid "Shift"
 msgstr "班次"
 
@@ -283,85 +406,646 @@ msgid "State"
 msgstr "状态"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment__state
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__state
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_adjustment_view_search
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_search
 msgid "Status"
 msgstr "状态"
 
 #. module: mes_wage
+#: model:ir.model.fields,help:mes_wage.field_mes_wage_adjustment__total_amount
 msgid "Sum of the line amounts; must be zero before confirmation."
 msgstr "明细行金额合计；确认前必须为零。"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_report__synced_to_erp
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__synced_to_erp
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard__report_synced
 msgid "Synced to ERP"
 msgstr "已同步到 ERP"
 
 #. module: mes_wage
-msgid "Team"
-msgstr "班组"
-
-#. module: mes_wage
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_report_view_search
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_search
 msgid "This Month"
 msgstr "本月"
 
 #. module: mes_wage
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_report_view_search
 msgid "This Year"
 msgstr "本年"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment__total_amount
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_adjustment_view_list
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_report_view_list
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_list
 msgid "Total"
 msgstr "合计"
 
 #. module: mes_wage
+#: code:addons/mes_wage/wizard/mes_work_report_wage_fix_wizard.py:0
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_report__piece_unit_price
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__piece_unit_price
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_wage_fix_wizard_view_form
 msgid "Unit Price"
 msgstr "单价"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment_line__adjustment_id
+#: model:ir.model.fields.selection,name:mes_wage.selection__mes_wage_report__report_type__adjustment
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_adjustment_view_form
 msgid "Wage Adjustment"
 msgstr "工资调整"
 
 #. module: mes_wage
 #: model:ir.actions.act_window,name:mes_wage.mes_wage_adjustment_action
 #: model:ir.ui.menu,name:mes_wage.menu_wage_adjustment
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_adjustment_view_list
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_adjustment_view_search
 msgid "Wage Adjustments"
 msgstr "工资调整"
 
 #. module: mes_wage
 #: model:ir.actions.act_window,name:mes_wage.mes_wage_report_action_summary
 #: model:ir.ui.menu,name:mes_wage.menu_wage_summary
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_report_view_list
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_report_view_search
 msgid "Wage Summary"
 msgstr "工资汇总"
 
 #. module: mes_wage
+#: code:addons/mes_wage/models/mes_work_report.py:0
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_wage_fix_wizard_view_form
 msgid "Wage Correction"
 msgstr "工资更正"
 
 #. module: mes_wage
-msgid "Wage Detail"
-msgstr "工资明细"
-
-#. module: mes_wage
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_report_view_pivot
 msgid "Wage Pivot"
 msgstr "工资透视"
 
 #. module: mes_wage
+#: code:addons/mes_wage/wizard/mes_work_report_wage_fix_wizard.py:0
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_wage_fix_wizard_view_form
 msgid "Weight (%)"
 msgstr "权重 (%)"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard_line__wizard_id
 msgid "Wizard"
 msgstr "向导"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_report__workcenter_id
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__workcenter_id
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_report_view_search
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_search
 msgid "Work Center"
 msgstr "工作中心"
 
 #. module: mes_wage
+#: code:addons/mes_wage/wizard/mes_work_report_wage_fix_wizard.py:0
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_report__work_hours
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_wage_fix_wizard_view_form
 msgid "Work Hours"
 msgstr "工时"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_report__report_id
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__report_id
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard__report_id
 msgid "Work Report"
 msgstr "报工单"
 
 #. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_report__year
 msgid "Year"
 msgstr "年份"
+
+#. module: mes_wage
+#. odoo-python
+#: code:addons/mes_wage/wizard/mes_work_report_wage_fix_wizard.py:0
+msgid "%(employee)s (%(old_amount)s → %(new_amount)s): %(changes)s"
+msgstr "%(employee)s（%(old_amount)s → %(new_amount)s）：%(changes)s"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment__message_needaction
+msgid "Action Needed"
+msgstr "需要处理"
+
+#. module: mes_wage
+#. odoo-python
+#: code:addons/mes_wage/models/mes_wage_adjustment.py:0
+msgid "Adjustment %s has no lines: add at least one employee amount."
+msgstr "调整单 %s 没有明细行：请至少添加一条人员金额。"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__is_aggregated_from_pass
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_search
+msgid "Aggregated from Pass Logs"
+msgstr "由过站日志汇总生成"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment__message_attachment_count
+msgid "Attachment Count"
+msgstr "附件数量"
+
+#. module: mes_wage
+#: model_terms:ir.actions.act_window,help:mes_wage.mes_wage_report_action_summary
+msgid ""
+"Confirm work reports with operator lines: their piece-rate data shows up "
+"here."
+msgstr "确认带作业员行的报工单后，计件工资数据会显示在这里。"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment__create_uid
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment_line__create_uid
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard__create_uid
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard_line__create_uid
+msgid "Created by"
+msgstr "创建人"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment__create_date
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment_line__create_date
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard__create_date
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard_line__create_date
+msgid "Created on"
+msgstr "创建时间"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__create_date
+msgid "Creation Date"
+msgstr "创建日期"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment__display_name
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment_line__display_name
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_report__display_name
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report__display_name
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__display_name
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard__display_name
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard_line__display_name
+msgid "Display Name"
+msgstr "显示名称"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__start_time
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_search
+msgid "Document Date"
+msgstr "单据日期"
+
+#. module: mes_wage
+#: model_terms:ir.actions.act_window,help:mes_wage.mes_work_report_detail_action
+msgid ""
+"Every operator line of every work report shows up here, flat, with the "
+"report header repeated (Kingdee-style process report list)."
+msgstr "每张报工单的每条操作工明细行都会平铺显示在这里，单据头信息逐行重复（金蝶式工序汇报列表）。"
+
+#. module: mes_wage
+#. odoo-python
+#: code:addons/mes_wage/models/mes_wage_adjustment.py:0
+msgid "Excess claw-back"
+msgstr "误分冲回"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment__message_follower_ids
+msgid "Followers"
+msgstr "关注者"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "关注者（合作伙伴）"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__qty_good
+msgid "Good Qty"
+msgstr "良品数量"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment__has_message
+msgid "Has Message"
+msgstr "有消息"
+
+#. module: mes_wage
+#: model:ir.model.fields.selection,name:mes_wage.selection__mes_wage_report__wage_type__hourly
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_report_view_search
+msgid "Hourly"
+msgstr "计时"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment__id
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment_line__id
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_report__id
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report__id
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__id
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard__id
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard_line__id
+msgid "ID"
+msgstr "ID"
+
+#. module: mes_wage
+#: model:ir.model.fields,help:mes_wage.field_mes_wage_adjustment__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "如果勾选，表示有新消息需要您处理。"
+
+#. module: mes_wage
+#: model:ir.model.fields,help:mes_wage.field_mes_wage_adjustment__message_has_error
+#: model:ir.model.fields,help:mes_wage.field_mes_wage_adjustment__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "如果勾选，表示部分消息发送失败。"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment__message_is_follower
+msgid "Is Follower"
+msgstr "是关注者"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment__write_uid
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment_line__write_uid
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard__write_uid
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard_line__write_uid
+msgid "Last Updated by"
+msgstr "最后更新人"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment__write_date
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment_line__write_date
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard__write_date
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard_line__write_date
+msgid "Last Updated on"
+msgstr "最后更新时间"
+
+#. module: mes_wage
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_list
+msgid "Line Total"
+msgstr "总价"
+
+#. module: mes_wage
+#: model:ir.model,name:mes_wage.model_mes_wage_report
+msgid "MES Piece Wage Report"
+msgstr "MES 计件工资报表"
+
+#. module: mes_wage
+#: model:ir.model,name:mes_wage.model_mes_work_report
+msgid "MES Shopfloor Work Report (Normal / Rework)"
+msgstr "MES 车间报工单（正常 / 返工）"
+
+#. module: mes_wage
+#: model:ir.model,name:mes_wage.model_mes_wage_adjustment
+msgid "MES Wage Adjustment"
+msgstr "MES 工资调整单"
+
+#. module: mes_wage
+#: model:ir.model,name:mes_wage.model_mes_wage_adjustment_line
+msgid "MES Wage Adjustment Line"
+msgstr "MES 工资调整行"
+
+#. module: mes_wage
+#: model:ir.model,name:mes_wage.model_mes_work_report_detail
+msgid "MES Work Report Detail (Flat)"
+msgstr "MES 报工单明细（平铺）"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__material_code
+msgid "Material Code"
+msgstr "物料代码"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__material_specification
+msgid "Material Specification"
+msgstr "规格型号"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment__message_has_error
+msgid "Message Delivery error"
+msgstr "消息发送错误"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment__message_ids
+msgid "Messages"
+msgstr "消息"
+
+#. module: mes_wage
+#: model:ir.model.fields,help:mes_wage.field_mes_work_report_wage_fix_wizard_line__piece_rate_factor
+msgid ""
+"Multiplier for piece-rate payroll. Rework reports pay the normal node price "
+"of the report date, so they keep the default 1.0; kept with 3 decimals so a "
+"rate such as 1.125 stays exact."
+msgstr "计件工资系数。返工报工按报工日节点的正常单价计酬，因此保持默认 1.0；保留 3 位小数以精确表达 1.125 这类系数。"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__qty_ng
+msgid "NG Qty"
+msgstr "不良数量"
+
+#. module: mes_wage
+#. odoo-python
+#: code:addons/mes_wage/models/mes_wage_adjustment.py:0
+msgid "New"
+msgstr "新建"
+
+#. module: mes_wage
+#: model_terms:ir.actions.act_window,help:mes_wage.mes_wage_adjustment_action
+msgid "No wage adjustment yet"
+msgstr "暂无工资调整"
+
+#. module: mes_wage
+#: model_terms:ir.actions.act_window,help:mes_wage.mes_wage_report_action_summary
+msgid "No wage data yet"
+msgstr "暂无工资数据"
+
+#. module: mes_wage
+#: model_terms:ir.actions.act_window,help:mes_wage.mes_work_report_detail_action
+msgid "No work report lines yet"
+msgstr "还没有报工明细"
+
+#. module: mes_wage
+#: model:ir.model.fields.selection,name:mes_wage.selection__mes_work_report_detail__report_type__normal
+msgid "Normal Production"
+msgstr "正常生产"
+
+#. module: mes_wage
+#. odoo-python
+#: code:addons/mes_wage/wizard/mes_work_report_wage_fix_wizard.py:0
+msgid "Nothing to correct: no wage field was changed."
+msgstr "无需修正：没有任何工资字段被修改。"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment__message_needaction_counter
+msgid "Number of Actions"
+msgstr "待处理数"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment__message_has_error_counter
+msgid "Number of errors"
+msgstr "错误数量"
+
+#. module: mes_wage
+#: model:ir.model.fields,help:mes_wage.field_mes_wage_adjustment__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "需要处理的消息数"
+
+#. module: mes_wage
+#: model:ir.model.fields,help:mes_wage.field_mes_wage_adjustment__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "发送失败的消息数"
+
+#. module: mes_wage
+#. odoo-python
+#: code:addons/mes_wage/wizard/mes_work_report_wage_fix_wizard.py:0
+msgid "Only MES managers can correct reported wages."
+msgstr "只有 MES 经理才能修正已报工资。"
+
+#. module: mes_wage
+#. odoo-python
+#: code:addons/mes_wage/models/mes_wage_adjustment.py:0
+msgid "Only draft adjustments can be quick-filled."
+msgstr "只有草稿状态的调整单才能快捷填充。"
+
+#. module: mes_wage
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_list
+msgid "Operation Description"
+msgstr "工序说明"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__employee_id
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_report_view_list
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_search
+msgid "Operator"
+msgstr "操作员"
+
+#. module: mes_wage
+#. odoo-python
+#: code:addons/mes_wage/models/mes_wage_adjustment.py:0
+msgid "Pick at least one employee to redistribute the excess to."
+msgstr "请至少选择一名分得该金额的员工。"
+
+#. module: mes_wage
+#: model:ir.model.fields.selection,name:mes_wage.selection__mes_wage_report__wage_type__piece
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_report_view_search
+msgid "Piece Rate"
+msgstr "计件"
+
+#. module: mes_wage
+#: model:ir.model.fields,help:mes_wage.field_mes_work_report_wage_fix_wizard_line__piece_amount_old
+msgid "Piece amount = operator qty x unit price x rate factor."
+msgstr "计件金额 = 操作员数量 × 单价 × 系数。"
+
+#. module: mes_wage
+#: model:ir.model.fields,help:mes_wage.field_mes_work_report_wage_fix_wizard_line__piece_unit_price_old
+msgid ""
+"Piece-rate unit price defaulted from the rate version of the process node in"
+" force on the report date."
+msgstr "默认取报工日期当天生效的工序节点费率版本中的计件单价。"
+
+#. module: mes_wage
+#: model:ir.model.fields,help:mes_wage.field_mes_wage_report__workshop_name
+#: model:ir.model.fields,help:mes_wage.field_mes_work_report_detail__workshop_name
+msgid ""
+"Plain name of the workshop (the MO operation type), without the warehouse "
+"prefix Odoo puts in picking-type display names."
+msgstr "车间的纯名称（MO 作业类型），不包含 Odoo 在拣货类型显示名称中添加的仓库前缀。"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__node_sequence
+msgid "Process No."
+msgstr "工序号"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__product_uom_id
+msgid "Process Unit"
+msgstr "工序单位"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__workshop_name
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_search
+msgid "Processing Workshop"
+msgstr "加工车间"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_report__workshop_name
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_report_view_search
+msgid "Production Workshop"
+msgstr "生产车间"
+
+#. module: mes_wage
+#: model:ir.model.fields,help:mes_wage.field_mes_work_report_wage_fix_wizard_line__piece_qty
+msgid ""
+"Quantity this operator actually did. The piece amount is computed from this "
+"quantity (qty x unit price x rate factor), not from a share of the report "
+"quantity: operators working on the same report each carry their own "
+"quantity."
+msgstr ""
+"该操作员实际完成的数量。计件金额按此数量计算（数量 × 单价 × 系数），而非按报工数量的份额分摊：同一张报工单上的多名操作员各记各自的数量。"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard_line__piece_rate_factor
+msgid "Rate Factor"
+msgstr "费率因子"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment__rating_ids
+msgid "Ratings"
+msgstr "点评"
+
+#. module: mes_wage
+#: model_terms:ir.actions.act_window,help:mes_wage.mes_wage_adjustment_action
+msgid ""
+"Redistribute wrongly allocated piece wages between people; the line amounts "
+"must add up to zero and only the current month can be adjusted."
+msgstr "在人员之间重新分配分错的计件工资：各行金额合计必须为零，且只能调整当月工资。"
+
+#. module: mes_wage
+#. odoo-python
+#: code:addons/mes_wage/models/mes_wage_adjustment.py:0
+msgid "Redistributed share"
+msgstr "补分份额"
+
+#. module: mes_wage
+#. odoo-python
+#: code:addons/mes_wage/wizard/mes_work_report_wage_fix_wizard.py:0
+msgid ""
+"Report %s is still a draft: edit the operator lines directly instead of "
+"using the wage correction wizard."
+msgstr "报工单 %s 还是草稿：请直接编辑作业员行，无需使用工资修正向导。"
+
+#. module: mes_wage
+#. odoo-python
+#: code:addons/mes_wage/models/mes_work_report.py:0
+#: code:addons/mes_wage/wizard/mes_work_report_wage_fix_wizard.py:0
+msgid "Report %s is still a draft: edit the operator lines directly."
+msgstr "报工单 %s 还是草稿：请直接编辑作业员行。"
+
+#. module: mes_wage
+#: model:ir.model.fields.selection,name:mes_wage.selection__mes_work_report_detail__report_type__rework
+msgid "Rework / Secondary Report"
+msgstr "返工 / 二次报工"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "短信发送错误"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__qty_scrap
+msgid "Scrap Qty"
+msgstr "报废数量"
+
+#. module: mes_wage
+#. odoo-python
+#: code:addons/mes_wage/models/mes_wage_adjustment.py:0
+msgid "Set the overpaid employee and a positive excess amount first."
+msgstr "请先选择误分人员并填写正数的多分金额。"
+
+#. module: mes_wage
+#: model:ir.model.fields,help:mes_wage.field_mes_work_report_wage_fix_wizard_line__weight_old
+msgid ""
+"Share of the report piece-rate in percent (0 < weight <= 100). Lines with a "
+"fixed weight keep their exact value; the others automatically share the "
+"remaining percentage evenly."
+msgstr "报工单计件权重的百分比（0 < 权重 <= 100）。固定权重的行保持其设定值，其余行自动平分剩余百分比。"
+
+#. module: mes_wage
+#. odoo-python
+#: code:addons/mes_wage/models/mes_wage_adjustment.py:0
+msgid ""
+"The line amounts of adjustment %s must add up to zero (current total: %s): "
+"what is taken from one person must be given to the others."
+msgstr "调整单 %s 的各行金额合计必须为零（当前合计：%s）：从一人扣回的必须分给其他人。"
+
+#. module: mes_wage
+#. odoo-python
+#: code:addons/mes_wage/wizard/mes_work_report_wage_fix_wizard.py:0
+msgid "The operator weights must add up to 100%% (current total: %s)."
+msgstr "作业员权重合计必须为 100%%（当前合计：%s）。"
+
+#. module: mes_wage
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_search
+msgid "This Week"
+msgstr "本周"
+
+#. module: mes_wage
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_search
+msgid "Today"
+msgstr "今天"
+
+#. module: mes_wage
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_search
+msgid "Two Weeks"
+msgstr "近两周"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_report__period
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_report_view_search
+msgid "Wage Period"
+msgstr "期间"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_report__wage_type
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_report_view_search
+msgid "Wage Type"
+msgstr "工资类型"
+
+#. module: mes_wage
+#. odoo-python
+#: code:addons/mes_wage/models/mes_wage_adjustment.py:0
+msgid ""
+"Wage adjustments only apply to the current month: the adjustment date %s is "
+"outside %s / %s."
+msgstr "工资调整仅限当月：调整日期 %s 不在 %s 年 %s 月。"
+
+#. module: mes_wage
+#. odoo-python
+#: code:addons/mes_wage/wizard/mes_work_report_wage_fix_wizard.py:0
+msgid "Wage correction by %(user)s on report %(report)s:"
+msgstr "%(user)s 对报工单 %(report)s 的工资修正："
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment__website_message_ids
+msgid "Website Messages"
+msgstr "网站消息"
+
+#. module: mes_wage
+#: model:ir.model.fields,help:mes_wage.field_mes_wage_adjustment__website_message_ids
+msgid "Website communication history"
+msgstr "网站沟通记录"
+
+#. module: mes_wage
+#: model:ir.actions.act_window,name:mes_wage.mes_work_report_detail_action
+#: model:ir.ui.menu,name:mes_wage.menu_work_report_detail
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_list
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_search
+msgid "Work Report Details"
+msgstr "报工单明细"
+
+#. module: mes_wage
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_pivot
+msgid "Work Report Pivot"
+msgstr "报工透视"
+
+#. module: mes_wage
+#: model:ir.model,name:mes_wage.model_mes_work_report_wage_fix_wizard
+msgid "Work Report Wage Correction Wizard"
+msgstr "报工单工资调整向导"
+
+#. module: mes_wage
+#: model:ir.model,name:mes_wage.model_mes_work_report_wage_fix_wizard_line
+msgid "Work Report Wage Correction Wizard Line"
+msgstr "报工单工资调整向导行"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_report__workshop_id
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__workshop_id
+msgid "Workshop"
+msgstr "车间"
+
+#. module: mes_wage
+#: model:ir.model.fields,help:mes_wage.field_mes_wage_report__period
+msgid ""
+"Year-month of the wage line (e.g. 202612), the Kingdee wage-summary document"
+" date."
+msgstr "工资行的年月（例如 202612），即金蝶工资汇总表日期。"

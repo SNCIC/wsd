@@ -422,6 +422,11 @@ msgstr "物料"
 
 #. module: sn_wsd_quote
 #: model:ir.model.fields,field_description:sn_wsd_quote.field_sn_wsd_quote_line__product_code
+#: model:ir.model.fields,field_description:sn_wsd_quote.field_sn_wsd_quote__material_code_id
+#: model:ir.model.fields,field_description:sn_wsd_quote.field_sn_wsd_quote__product_code
+#: model:ir.model.fields,field_description:sn_wsd_quote.field_sn_wsd_quote_line__material_code_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_quote.view_sn_wsd_quote_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_quote.view_sn_wsd_quote_list
 msgid "Material Code"
 msgstr "物料编码"
 
@@ -493,7 +498,6 @@ msgid "One-off costs"
 msgstr "一次性费用"
 
 #. module: sn_wsd_quote
-#: model:ir.model.fields,field_description:sn_wsd_quote.field_sn_wsd_quote_line__operation_id
 #: model:ir.model.fields.selection,name:sn_wsd_quote.selection__sn_wsd_quote_line__line_type__operation
 #: model_terms:ir.ui.view,arch_db:sn_wsd_quote.report_sn_quote_document
 msgid "Operation"
@@ -575,11 +579,6 @@ msgstr "工艺路线"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_quote.report_sn_quote_document
 msgid "Product"
 msgstr "产品"
-
-#. module: sn_wsd_quote
-#: model:ir.model.fields,field_description:sn_wsd_quote.field_sn_wsd_quote__product_code
-msgid "Product Code"
-msgstr "产品编码"
 
 #. module: sn_wsd_quote
 #: model:ir.model.fields.selection,name:sn_wsd_quote.selection__sn_wsd_quote_line__price_source__purchase
@@ -813,3 +812,58 @@ msgstr "网站沟通记录"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_quote.view_sn_wsd_quote_search
 msgid "Won"
 msgstr "成交"
+
+#. module: sn_wsd_quote
+#. odoo-python
+#: code:addons/sn_wsd_quote/models/quote_line.py:0
+msgid "A material line requires a material."
+msgstr "物料行需要指定物料。"
+
+#. module: sn_wsd_quote
+#. odoo-python
+#: code:addons/sn_wsd_quote/models/quote_line.py:0
+msgid "An operation line requires an operation."
+msgstr "作业行需要指定作业。"
+
+#. module: sn_wsd_quote
+#: model:ir.model.fields,help:sn_wsd_quote.field_sn_wsd_quote_generate__route_id
+msgid ""
+"MES route the operation costs are read from. Defaults to the default route "
+"of the quoted product."
+msgstr "读取作业成本的 MES 工艺路线。默认为报价产品的默认工艺路线。"
+
+#. module: sn_wsd_quote
+#: model:ir.model.fields,field_description:sn_wsd_quote.field_sn_wsd_quote__product_name
+#: model:ir.model.fields,field_description:sn_wsd_quote.field_sn_wsd_quote_line__product_name
+#: model_terms:ir.ui.view,arch_db:sn_wsd_quote.view_sn_wsd_quote_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_quote.view_sn_wsd_quote_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_quote.view_sn_wsd_quote_search
+msgid "Material Name"
+msgstr "物料名称"
+
+#. module: sn_wsd_quote
+#: model:ir.model.fields,field_description:sn_wsd_quote.field_sn_wsd_quote_line__operation_id
+msgid "Process Node"
+msgstr "工序节点"
+
+#. module: sn_wsd_quote
+#: model:ir.model.fields,help:sn_wsd_quote.field_sn_wsd_quote_line__material_code_id
+msgid ""
+"Select the material by its code: the line product is set to the picked "
+"material, the same way the product field does."
+msgstr "按物料编码选择物料：行产品将设置为所选物料，与产品字段的行为一致。"
+
+#. module: sn_wsd_quote
+#: model:ir.model.fields,help:sn_wsd_quote.field_sn_wsd_quote__material_code_id
+msgid ""
+"Select the material by its code: the product is set to the picked material, "
+"the same way the product field does."
+msgstr "按物料编码选择物料：产品将设置为所选物料，与产品字段的行为一致。"
+
+#. module: sn_wsd_quote
+#: model:ir.model.fields,help:sn_wsd_quote.field_sn_wsd_quote__material_specification
+#: model:ir.model.fields,help:sn_wsd_quote.field_sn_wsd_quote_line__material_specification
+msgid ""
+"Unified material specification / 规格型号 (Kingdee FSpecification), shown beside"
+" the material code wherever a product is used."
+msgstr "统一物料规格 / 规格型号（对应金蝶 FSpecification），在所有引用产品处与物料编码一同显示。"

@@ -2818,10 +2818,6 @@ msgid "Quarterly"
 msgstr "每季度"
 
 #. module: mes_eam
-msgid "Ratings"
-msgstr "点评"
-
-#. module: mes_eam
 #: model_terms:ir.actions.act_window,help:mes_eam.action_aging_data
 msgid ""
 "Records appear automatically when aging-room devices push\n"
@@ -3691,21 +3687,13 @@ msgid "e.g. SMT Mounter 1M Points PM"
 msgstr "例如：SMT 贴片机百万点保养"
 
 #. module: mes_eam
-#: code:addons/mes_eam/models/eam_location.py:0
-msgid "eam_location_id"
-msgstr ""
-
-#. module: mes_eam
-#: code:addons/mes_eam/models/maintenance_request.py:0
-msgid "eam_request_id"
-msgstr "维保申请 ID"
-
-#. module: mes_eam
-#: code:addons/mes_eam/models/maintenance_equipment.py:0
-msgid "equipment_id"
-msgstr "设备 ID"
-
-#. module: mes_eam
 #: model_terms:ir.ui.view,arch_db:mes_eam.maintenance_equipment_view_form_inherit_mes_eam
 msgid "x"
 msgstr "x"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__rating_ids
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__rating_ids
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__rating_ids
+msgid "Ratings"
+msgstr "评分"

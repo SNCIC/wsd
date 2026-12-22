@@ -40,13 +40,6 @@ msgstr "请购单已批准"
 #. module: purchase_request
 #. odoo-python
 #: code:addons/purchase_request/models/purchase_request.py:0
-msgid ""
-"Purchase Request %(name)s has been approved and is ready for purchasing."
-msgstr "请购单 %(name)s 已批准，可以开始采购。"
-
-#. module: purchase_request
-#. odoo-python
-#: code:addons/purchase_request/models/purchase_request.py:0
 msgid "Purchase Request Approval Required"
 msgstr "请购单待审批"
 
@@ -555,23 +548,6 @@ msgstr "进行中"
 #: model:ir.model.fields.selection,name:purchase_request.selection__purchase_request__state__in_progress
 msgid "In progress"
 msgstr "进行中"
-
-#. module: purchase_request
-msgid "Default Purchase Request Approver"
-msgstr "默认请购审批人"
-
-#. module: purchase_request
-msgid "Default approver automatically assigned to new purchase requests."
-msgstr "自动分配给新请购单的默认审批人。"
-
-#. module: purchase_request
-msgid "Purchase Request Default Approver"
-msgstr "请购单默认审批人"
-
-#. module: purchase_request
-msgid ""
-"Automatically assign this user as the approver of new purchase requests."
-msgstr "自动将此用户指定为新请购单的审批人。"
 
 #. module: purchase_request
 #: model:ir.model.fields,field_description:purchase_request.field_purchase_request__is_editable
@@ -1527,128 +1503,3 @@ msgstr "已提交审批后不能更改申请人。"
 #: model:ir.model.fields,field_description:purchase_request.field_purchase_request_line__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr "短信发送错误"
-
-#~ msgid "Items"
-#~ msgstr "明细"
-
-#~ msgid "Group By"
-#~ msgstr "分组"
-
-#~ msgid "Group By..."
-#~ msgstr "分组..."
-
-#~ msgid "Is editable"
-#~ msgstr "可编辑"
-
-#~ msgid "Procurement Group"
-#~ msgstr "补货组"
-
-#~ msgid "Purchase Request %s has already been completed"
-#~ msgstr "请购单 %s 已完成"
-
-#~ msgid ""
-#~ "You can't request an approval for a purchase request which is empty. (%s)"
-#~ msgstr "您不能为空的请购单执行准批操作。（%s）"
-
-#~ msgid ""
-#~ "You cannot create a single purchase order from purchase requests that have "
-#~ "different procurement group."
-#~ msgstr "您不能从含有不同补货组的请购单中创建单个采购订单。"
-
-#~ msgid "Purchase Request %s is not approved"
-#~ msgstr "请购单 %s 未获批准"
-
-#~ msgid "Service confirmation for Request %s"
-#~ msgstr "请购单 %s 服务确认"
-
-#, python-format
-#~ msgid "Receipt confirmation for Request %s"
-#~ msgstr "请购单 %s  收货确认"
-
-#~ msgid "Last Modified on"
-#~ msgstr "最近修改时间"
-
-#~ msgid "Main Attachment"
-#~ msgstr "主附件"
-
-#~ msgid "Number of messages which requires an action"
-#~ msgstr "需要采取措施的消息计数"
-
-#~ msgid "<strong>Analytic Account</strong>"
-#~ msgstr "<strong>分析账户</strong>"
-
-#~ msgid "Analytic Account"
-#~ msgstr "分析账户"
-
-#~ msgid "Merge on PO lines with equal Scheduled Date"
-#~ msgstr "合并到计划日期相同的采购明细中"
-
-#~ msgid "Number of unread messages"
-#~ msgstr "未读消息计数"
-
-#~ msgid "Product Template"
-#~ msgstr "产品"
-
-#~ msgid "Unread Messages Counter"
-#~ msgstr "未读消息计数器"
-
-#~ msgid "<li><b>%s</b>: Ordered quantity %s %s, Planned date %s</li>"
-#~ msgstr "<li><b>%s</b>：下单数量 %s %s, 计划日期 %s</li>"
-
-#~ msgid "<li><b>%s</b>: Received quantity %s %s</li>"
-#~ msgstr "<li><b>%s</b>：收货数量 %s %s</li>"
-
-#~ msgid "<li><b>%s</b>: Transferred quantity %s %s</li>"
-#~ msgstr "<li><b>%s</b>：调拨数量 %s %s</li>"
-
-#~ msgid "Details"
-#~ msgstr "明细"
-
-#~ msgid "Followers (Channels)"
-#~ msgstr "关注者(频道)"
-
-#~ msgid "Order confirmation %s for your Request %s"
-#~ msgstr "确认订单 %s 根据您的请购单 %s"
-
-#~ msgid "Receipt confirmation %s for your Request %s"
-#~ msgstr "收货确认 %s 根据您的请购单 %s"
-
-#~ msgid ""
-#~ "The following requested items from Purchase Request %s have now been "
-#~ "confirmed in Purchase Order %s:"
-#~ msgstr "请购单 %s 的下列请购明细已在采购订单 %s 中确认："
-
-#~ msgid ""
-#~ "The following requested items from Purchase Request %s have now been "
-#~ "received in %s using Picking %s:"
-#~ msgstr "请购单 %s 的下列请购明细已在 %s 中确认收货，作业 %s："
-
-#~ msgid ""
-#~ "The following requested items from Purchase Request %s have now been "
-#~ "received in Incoming Shipment %s:"
-#~ msgstr "请购单 %s 的下列请购明细已在入库单 %s 中确认收货："
-
-#~ msgid ""
-#~ "The following requested items from Purchase Request %s requested by %s have "
-#~ "now been received in %s:"
-#~ msgstr "请购单 %s 中请购人 %s 的下列请购明细已在 %s 中确认收货："
-
-#~ msgid ""
-#~ "The following requested services from Purchase Request %s requested by %s "
-#~ "have now been received:"
-#~ msgstr "请购单 %s 中请购人 %s 的下列服务已确认收货："
-
-#~ msgid "Transfer"
-#~ msgstr "移交"
-
-#~ msgid "Purchase requests"
-#~ msgstr "采购请求"
-
-#~ msgid "Product Unit of Measure"
-#~ msgstr "计量单位"
-
-#~ msgid "Purchase Request lines"
-#~ msgstr "请购明细"
-
-#~ msgid "Quantity in RFQ or PO"
-#~ msgstr "待采购数量"

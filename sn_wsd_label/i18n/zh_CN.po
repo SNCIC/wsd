@@ -675,18 +675,6 @@ msgstr "标签设计器"
 #. module: sn_wsd_label
 #. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_designer/label_designer.js:0
-msgid "Drag to move · corner to resize"
-msgstr "拖动移动 · 拉角调整大小"
-
-#. module: sn_wsd_label
-#. odoo-javascript
-#: code:addons/sn_wsd_label/static/src/label_designer/label_designer.js:0
-msgid "Unsaved moves are kept by the form; press Save to refresh the preview."
-msgstr "未保存的移动会保留在表单里；点“保存”后预览图刷新。"
-
-#. module: sn_wsd_label
-#. odoo-javascript
-#: code:addons/sn_wsd_label/static/src/label_designer/label_designer.js:0
 msgid "Label preview"
 msgstr "标签预览"
 
@@ -920,22 +908,6 @@ msgid "Rotation"
 msgstr "旋转角度"
 
 #. module: sn_wsd_label
-msgid "0°"
-msgstr "0°"
-
-#. module: sn_wsd_label
-msgid "90°"
-msgstr "90°"
-
-#. module: sn_wsd_label
-msgid "180°"
-msgstr "180°"
-
-#. module: sn_wsd_label
-msgid "270°"
-msgstr "270°"
-
-#. module: sn_wsd_label
 #: model:ir.model,name:sn_wsd_label.model_sn_label_doc_print
 msgid "Document Label Print Service"
 msgstr "单据标签打印服务"
@@ -989,18 +961,6 @@ msgstr "已打印"
 #: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
 msgid "Select All"
 msgstr "全选"
-
-#. module: sn_wsd_label
-#. odoo-javascript
-#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
-msgid "Reprint by Lot Barcode"
-msgstr "扫批次码重打"
-
-#. module: sn_wsd_label
-#. odoo-javascript
-#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
-msgid "Scan or type a lot number"
-msgstr "扫描或输入批次号"
 
 #. module: sn_wsd_label
 #. odoo-javascript
@@ -1072,18 +1032,6 @@ msgstr "请至少勾选一个批次。"
 #: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
 msgid "Printed %s label(s)."
 msgstr "已完成打印 %s 张标签。"
-
-#. module: sn_wsd_label
-#. odoo-javascript
-#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
-msgid "No lot found for %s."
-msgstr "未找到批次 %s。"
-
-#. module: sn_wsd_label
-#. odoo-javascript
-#: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
-msgid "Reprinted %s."
-msgstr "已重打 %s。"
 
 #. module: sn_wsd_label
 #. odoo-javascript

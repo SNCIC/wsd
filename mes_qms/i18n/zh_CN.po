@@ -226,10 +226,6 @@ msgid "Active"
 msgstr "启用"
 
 #. module: mes_qms
-msgid "Affected Packages"
-msgstr "受影响的包装箱"
-
-#. module: mes_qms
 #: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__name
 msgid "Alert Reference"
 msgstr "预警编号"
@@ -364,18 +360,6 @@ msgid "Batch Report Yield Below Threshold"
 msgstr "批量报工良率低于阈值"
 
 #. module: mes_qms
-msgid "Before Inbound (FQC Only)"
-msgstr "入库前（仅 FQC）"
-
-#. module: mes_qms
-msgid "Before Shipment (OQC Only)"
-msgstr "出货前（仅 OQC）"
-
-#. module: mes_qms
-msgid "Both (FQC Before Inbound + OQC Before Shipment)"
-msgstr "双重管控（入库前 FQC + 出货前 OQC）"
-
-#. module: mes_qms
 #: model_terms:ir.ui.view,arch_db:mes_qms.report_qms_inspection_document
 msgid "CR"
 msgstr "CR"
@@ -408,20 +392,6 @@ msgstr "取消"
 #: model:ir.model.fields.selection,name:mes_qms.selection__qms_ncr__state__cancelled
 msgid "Cancelled"
 msgstr "已取消"
-
-#. module: mes_qms
-#. odoo-python
-#: code:addons/mes_qms/models/qms_extensions.py:0
-msgid ""
-"Cannot create an FQC inspection for a draft or cancelled Manufacturing "
-"Order."
-msgstr "草稿或已取消的制造订单无法创建 FQC 检验单。"
-
-#. module: mes_qms
-#. odoo-python
-#: code:addons/mes_qms/models/qms_extensions.py:0
-msgid "Cannot expand packages on a %s delivery."
-msgstr "无法在状态为 %s 的出货单上展开包装箱。"
 
 #. module: mes_qms
 #: model:ir.model.fields,field_description:mes_qms.field_qms_check_item_library__category
@@ -479,10 +449,6 @@ msgid "Comma-separated numeric measurements (e.g. 0.12, -0.05, 0.08)."
 msgstr "以英文逗号分隔的数值测量结果（例如 0.12, -0.05, 0.08）。"
 
 #. module: mes_qms
-msgid "Companies"
-msgstr "公司"
-
-#. module: mes_qms
 #: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__company_id
 #: model:ir.model.fields,field_description:mes_qms.field_qms_aql_plan__company_id
 #: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__company_id
@@ -490,11 +456,6 @@ msgstr "公司"
 #: model:ir.model.fields,field_description:mes_qms.field_qms_spec__company_id
 msgid "Company"
 msgstr "公司"
-
-#. module: mes_qms
-msgid ""
-"Company-wide default for finished goods quality control timing (FQC/OQC)."
-msgstr "公司级默认的成品质量管控节点（FQC/OQC）。"
 
 #. module: mes_qms
 #: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection__state__done
@@ -525,21 +486,9 @@ msgid "Consecutive NG Limit Exceeded"
 msgstr "超出连续不良上限"
 
 #. module: mes_qms
-msgid "Contact"
-msgstr "联系人"
-
-#. module: mes_qms
 #: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__action_taken
 msgid "Containment / Corrective Action"
 msgstr "围堵 / 纠正措施"
-
-#. module: mes_qms
-msgid "Create FQC"
-msgstr "创建 FQC"
-
-#. module: mes_qms
-msgid "Create IQC"
-msgstr "创建 IQC"
 
 #. module: mes_qms
 #: model_terms:ir.ui.view,arch_db:mes_qms.stock_picking_view_form_qms
@@ -602,17 +551,9 @@ msgid "Customer / Supplier"
 msgstr "客户 / 供应商"
 
 #. module: mes_qms
-msgid "Customer FG Quality Gate Mode"
-msgstr "客户成品质量门禁模式"
-
-#. module: mes_qms
 #: model_terms:ir.ui.view,arch_db:mes_qms.report_qms_inspection_document
 msgid "Date:"
 msgstr "日期："
-
-#. module: mes_qms
-msgid "Default FG Quality Gate Mode"
-msgstr "默认成品质量门禁模式"
 
 #. module: mes_qms
 #: model:ir.model.fields,field_description:mes_qms.field_qms_aql_plan__default_strictness
@@ -653,14 +594,6 @@ msgid "Delivery %(pick)s is blocked by OQC gate (status: %(state)s)."
 msgstr "出货单 %(pick)s 被 OQC 门禁拦截（状态：%(state)s）。"
 
 #. module: mes_qms
-#. odoo-python
-#: code:addons/mes_qms/models/qms_extensions.py:0
-msgid ""
-"Delivery %(pick)s requires OQC approval before shipment (mode: %(mode)s, "
-"status: %(state)s)."
-msgstr "出货单 %(pick)s 出货前需通过 OQC 审批（模式：%(mode)s，状态：%(state)s）。"
-
-#. module: mes_qms
 #: model:ir.model.fields,field_description:mes_qms.field_mes_repair_line__designator
 msgid "Designator"
 msgstr "位号"
@@ -699,10 +632,6 @@ msgid "Electrical / Functional"
 msgstr "电气 / 功能"
 
 #. module: mes_qms
-msgid "Enforce First Article Inspection hard lock on this work center."
-msgstr "在此工作中心强制启用首件检验（FAI）硬锁定。"
-
-#. module: mes_qms
 #: model_terms:ir.ui.view,arch_db:mes_qms.report_qms_inspection_document
 msgid "Evidence"
 msgstr "证据"
@@ -717,14 +646,6 @@ msgstr "已附证据"
 #: model_terms:ir.ui.view,arch_db:mes_qms.qms_ncr_view_form
 msgid "Execute Disposition"
 msgstr "执行处置"
-
-#. module: mes_qms
-msgid "Exempt"
-msgstr "免检"
-
-#. module: mes_qms
-msgid "Expand Packages"
-msgstr "展开包装箱"
 
 #. module: mes_qms
 #: model:ir.model.fields.selection,name:mes_qms.selection__qms_inspection__stage__fai
@@ -805,16 +726,6 @@ msgstr "FQC（入库前终检）"
 
 #. module: mes_qms
 #. odoo-python
-#: code:addons/mes_qms/models/qms_extensions.py:0
-msgid "FQC Inspection"
-msgstr "FQC 检验单"
-
-#. module: mes_qms
-msgid "FQC Passed"
-msgstr "FQC 已通过"
-
-#. module: mes_qms
-#. odoo-python
 #: code:addons/mes_qms/models/qms_report.py:0
 msgid "Final Quality Inspection Report (FQC)"
 msgstr "最终检验报告（FQC）"
@@ -888,12 +799,6 @@ msgstr "有消息"
 #: model:ir.model.fields,help:mes_qms.field_qms_spec__partner_id
 msgid "Highest priority match: specific customer (FQC/OQC) or supplier (IQC)."
 msgstr "最高优先级匹配：指定客户（FQC/OQC）或供应商（IQC）。"
-
-#. module: mes_qms
-msgid ""
-"Overrides company default for shipments to this customer. Leave empty to "
-"inherit."
-msgstr "覆盖发往此客户出货的公司默认设置。留空则继承默认设置。"
 
 #. module: mes_qms
 #: model:ir.model.fields,field_description:mes_qms.field_mes_repair_line__id
@@ -1011,10 +916,6 @@ msgstr "录入类型"
 #: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__inspected_at
 msgid "Inspected At"
 msgstr "检验时间"
-
-#. module: mes_qms
-msgid "Inspected Packages"
-msgstr "已检包装箱"
 
 #. module: mes_qms
 #: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__unit_ids
@@ -1278,18 +1179,6 @@ msgid "MES Batch Repair Defect Line"
 msgstr "MES 批次返修不良明细行"
 
 #. module: mes_qms
-msgid "MES Package (Box / Pallet)"
-msgstr "MES 包装（箱 / 栈板）"
-
-#. module: mes_qms
-msgid "MES Packages"
-msgstr "MES 包装"
-
-#. module: mes_qms
-msgid "MES QMS"
-msgstr "MES 品质管理"
-
-#. module: mes_qms
 #: model:ir.model,name:mes_qms.model_mes_repair_order
 msgid "MES Repair Order (Single SN / Batch Dual Mode)"
 msgstr "MES 维修单（单件 SN / 批次双模式）"
@@ -1330,10 +1219,6 @@ msgstr "MRB / 不合格品评审（NCR）"
 #: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__mrb_approver_ids
 msgid "MRB Approvers"
 msgstr "MRB 审批人"
-
-#. module: mes_qms
-msgid "MRB Concession Tag"
-msgstr "MRB 特采标识"
 
 #. module: mes_qms
 #: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__disposition
@@ -1393,11 +1278,6 @@ msgstr "物料名称"
 #: model:ir.model.fields,field_description:mes_qms.field_qms_spec__material_specification
 msgid "Material Specification"
 msgstr "规格型号"
-
-#. module: mes_qms
-msgid ""
-"Maximum number of first-article units allowed to pass before FAI sign-off."
-msgstr "在 FAI 签核通过前允许过站的最大首件数量。"
 
 #. module: mes_qms
 #: model_terms:ir.ui.view,arch_db:mes_qms.report_qms_inspection_document
@@ -1497,10 +1377,6 @@ msgstr "不合格品报告（MRB）"
 #: model_terms:ir.ui.view,arch_db:mes_qms.qms_ncr_view_list
 msgid "Non-Conformance Reports (MRB)"
 msgstr "不合格品报告（MRB）"
-
-#. module: mes_qms
-msgid "None (Exempt)"
-msgstr "无（免检）"
 
 #. module: mes_qms
 #: model:ir.model.fields.selection,name:mes_qms.selection__qms_aql_plan__default_strictness__normal
@@ -1641,56 +1517,6 @@ msgid "PASS"
 msgstr "通过（PASS）"
 
 #. module: mes_qms
-#. odoo-python
-#: code:addons/mes_qms/models/qms_extensions.py:0
-msgid "Package %(box)s requires FQC approval before inbound (mode: %(mode)s)."
-msgstr "包装箱 %(box)s 入库前需通过 FQC 审批（模式：%(mode)s）。"
-
-#. module: mes_qms
-#. odoo-python
-#: code:addons/mes_qms/models/qms_extensions.py:0
-msgid "Package %s failed quality inspection and cannot be put away."
-msgstr "包装箱 %s 品质检验不合格，无法上架入库。"
-
-#. module: mes_qms
-#. odoo-python
-#: code:addons/mes_qms/models/qms_extensions.py:0
-msgid "Package %s has no bound units yet."
-msgstr "包装箱 %s 尚未绑定任何产品单元。"
-
-#. module: mes_qms
-#. odoo-python
-#: code:addons/mes_qms/models/qms_extensions.py:0
-msgid "Package / Pallet %s does not exist."
-msgstr "包装箱 / 栈板 %s 不存在。"
-
-#. module: mes_qms
-#. odoo-python
-#: code:addons/mes_qms/models/qms_extensions.py:0
-msgid "Package code is required."
-msgstr "包装箱编码不能为空。"
-
-#. module: mes_qms
-#. odoo-python
-#: code:addons/mes_qms/models/qms_extensions.py:0
-msgid "Package expansion is only supported on outgoing deliveries."
-msgstr "仅出货单支持展开包装箱。"
-
-#. module: mes_qms
-msgid "Trigger FQC"
-msgstr "触发 FQC"
-
-#. module: mes_qms
-msgid ""
-"Automatically create an FQC inspection order (based on MO planned qty) when "
-"good output is recorded at this node."
-msgstr "该工序记录合格产出时，自动创建 FQC 检验单（按制造订单计划数量计算 AQL）。"
-
-#. module: mes_qms
-msgid "Packages & Units"
-msgstr "包装箱与产品"
-
-#. module: mes_qms
 #: model:ir.model.fields.selection,name:mes_qms.selection__qms_check_item_library__category__packaging
 msgid "Packaging / 3-Code"
 msgstr "包装 / 三码核对"
@@ -1712,14 +1538,6 @@ msgid "Pending"
 msgstr "待处理"
 
 #. module: mes_qms
-msgid "Pending FQC"
-msgstr "待 FQC"
-
-#. module: mes_qms
-msgid "Pending OQC"
-msgstr "待 OQC"
-
-#. module: mes_qms
 #. odoo-python
 #: code:addons/mes_qms/models/qms_report.py:0
 msgid "Photo / attachment evidence"
@@ -1739,20 +1557,6 @@ msgstr "方案编码"
 #: model:ir.model.fields,field_description:mes_qms.field_qms_aql_plan__name
 msgid "Plan Name"
 msgstr "方案名称"
-
-#. module: mes_qms
-#. odoo-python
-#: code:addons/mes_qms/models/qms_extensions.py:0
-msgid ""
-"Please add delivery move lines or attach MES Packages before creating an OQC"
-" inspection."
-msgstr "创建 OQC 检验前，请先添加出货明细行或关联 MES 包装箱。"
-
-#. module: mes_qms
-#. odoo-python
-#: code:addons/mes_qms/models/qms_extensions.py:0
-msgid "Please attach at least one MES Package before expanding."
-msgstr "展开包装箱前，请至少关联一个 MES 包装箱。"
 
 #. module: mes_qms
 #. odoo-python
@@ -1798,17 +1602,9 @@ msgid "Product Code"
 msgstr "产品编码"
 
 #. module: mes_qms
-msgid "QC Failed (Frozen)"
-msgstr "质检不合格（已冻结）"
-
-#. module: mes_qms
 #: model_terms:ir.ui.view,arch_db:mes_qms.report_qms_inspection_request_document
 msgid "QC Inspector:"
 msgstr "质检员："
-
-#. module: mes_qms
-msgid "QC Passed"
-msgstr "质检合格"
 
 #. module: mes_qms
 #: model:ir.ui.menu,name:mes_qms.mes_qms_menu_config
@@ -1897,21 +1693,9 @@ msgid "Quality Inspections"
 msgstr "质量检验"
 
 #. module: mes_qms
-msgid "Quality Inspector"
-msgstr "质检员"
-
-#. module: mes_qms
 #: model:ir.model.fields,field_description:mes_qms.field_mrp_workcenter__quality_lock_reason
 msgid "Quality Lock Reason"
 msgstr "质量锁定原因"
-
-#. module: mes_qms
-msgid "Quality Manager"
-msgstr "质量经理"
-
-#. module: mes_qms
-msgid "Quality Status"
-msgstr "质量状态"
 
 #. module: mes_qms
 #. odoo-python
@@ -1983,10 +1767,6 @@ msgstr "已维修数量"
 #: model:ir.model.fields.selection,name:mes_qms.selection__qms_andon_alert__trigger_rule__same_designator
 msgid "Repeated Same Designator Defect"
 msgstr "同位号重复不良"
-
-#. module: mes_qms
-msgid "Require FAI"
-msgstr "需要首件检验 (FAI)"
 
 #. module: mes_qms
 #: model:ir.model.fields,field_description:mes_qms.field_qms_check_item_library__is_required
@@ -2126,38 +1906,9 @@ msgid "Sequence"
 msgstr "序号"
 
 #. module: mes_qms
-#. odoo-python
-#: code:addons/mes_qms/models/qms_extensions.py:0
-msgid ""
-"Shipment blocked: package %(box)s has not passed FQC (state: %(state)s)."
-msgstr "出货受阻：包装箱 %(box)s 未通过 FQC 检验（状态：%(state)s）。"
-
-#. module: mes_qms
-#. odoo-python
-#: code:addons/mes_qms/models/qms_extensions.py:0
-msgid ""
-"Shipment blocked: package %(box)s requires OQC approval before delivery "
-"(state: %(state)s)."
-msgstr "出货受阻：包装箱 %(box)s 需先通过 OQC 审批方可发货（状态：%(state)s）。"
-
-#. module: mes_qms
-#. odoo-python
-#: code:addons/mes_qms/models/qms_extensions.py:0
-msgid "Shipment blocked: package %s failed quality inspection."
-msgstr "出货受阻：包装箱 %s 质量检验不合格。"
-
-#. module: mes_qms
 #: model:ir.model.fields.selection,name:mes_qms.selection__qms_andon_alert__trigger_rule__low_fpy
 msgid "Sliding Window FPY Below Threshold"
 msgstr "滑动窗口直通率低于阈值"
-
-#. module: mes_qms
-#. odoo-python
-#: code:addons/mes_qms/models/qms_extensions.py:0
-msgid ""
-"SN %(sn)s in package %(pkg)s has no matching ERP Lot/Serial. Please sync the"
-" package to ERP inventory first."
-msgstr "包装箱 %(pkg)s 中的序列号 %(sn)s 在 ERP 中没有对应的批次/序列号。请先将该包装箱同步至 ERP 库存。"
 
 #. module: mes_qms
 #: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__inspection_id
@@ -2291,12 +2042,6 @@ msgstr "待检"
 #: model:ir.model,name:mes_qms.model_stock_picking
 msgid "Transfer"
 msgstr "调拨"
-
-#. module: mes_qms
-#. odoo-python
-#: code:addons/mes_qms/models/qms_extensions.py:0
-msgid "Transfer %(pick)s has no sealed MES Package pending FQC to inspect."
-msgstr "调拨单 %(pick)s 上没有待 FQC 检验的已封箱包装箱。"
 
 #. module: mes_qms
 #. odoo-python
@@ -2470,14 +2215,6 @@ msgid "Units"
 msgstr "件"
 
 #. module: mes_qms
-msgid "MES Route Process Node"
-msgstr "MES 工艺路线节点"
-
-#. module: mes_qms
-msgid "Ratings"
-msgstr "评分"
-
-#. module: mes_qms
 #: model:ir.model.fields,field_description:mes_qms.field_qms_spec__auto_trigger
 msgid "Auto Create Inspection"
 msgstr "自动创建检验单"
@@ -2539,3 +2276,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:mes_qms.mrp_workcenter_view_form_qms_fai
 msgid "Trigger FAI"
 msgstr "触发首件检验"
+
+#. module: mes_qms
+#: model:ir.model.fields,field_description:mes_qms.field_qms_spec__rating_ids
+#: model:ir.model.fields,field_description:mes_qms.field_qms_inspection__rating_ids
+#: model:ir.model.fields,field_description:mes_qms.field_qms_ncr__rating_ids
+#: model:ir.model.fields,field_description:mes_qms.field_qms_andon_alert__rating_ids
+msgid "Ratings"
+msgstr "评分"

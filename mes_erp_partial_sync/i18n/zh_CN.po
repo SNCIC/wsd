@@ -22,9 +22,8 @@ msgid "Manual Receipt"
 msgstr "手工开入库单"
 
 #. module: mes_erp_partial_sync
-#: model_terms:ir.ui.view,arch_db:mes_erp_partial_sync.mes_manual_receipt_wizard_view_form
-#: model:ir.model,name:mes_erp_partial_sync.model_mes_manual_receipt_wizard
 #. odoo-python
+#: model_terms:ir.ui.view,arch_db:mes_erp_partial_sync.mes_manual_receipt_wizard_view_form
 #: code:addons/mes_erp_partial_sync/models/mrp_production.py:0
 msgid "Manual Finished Goods Receipt"
 msgstr "手工开成品入库单"
@@ -51,6 +50,7 @@ msgstr "留空则按序列自动生成"
 
 #. module: mes_erp_partial_sync
 #: model:ir.model.fields,field_description:mes_erp_partial_sync.field_mes_manual_receipt_wizard__mo_id
+#: model:ir.model,name:mes_erp_partial_sync.model_mrp_production
 msgid "Manufacturing Order"
 msgstr "制造单"
 
@@ -91,7 +91,9 @@ msgstr "批次号"
 
 #. module: mes_erp_partial_sync
 #: model:ir.model.fields,help:mes_erp_partial_sync.field_mes_manual_receipt_wizard__lot_name
-msgid "Optional lot/batch code for lot-tracked products. Leave empty to auto-generate from mes.finished.lot sequence."
+msgid ""
+"Optional lot/batch code for lot-tracked products. Leave empty to auto-"
+"generate from mes.finished.lot sequence."
 msgstr "批次追踪产品的可选批次号；留空将自动按成品批次序列生成。"
 
 #. module: mes_erp_partial_sync
@@ -101,7 +103,9 @@ msgstr "箱号 / 托盘号（快捷带出）"
 
 #. module: mes_erp_partial_sync
 #: model:ir.model.fields,help:mes_erp_partial_sync.field_mes_manual_receipt_wizard__package_ids
-msgid "Optional: select or scan boxes/pallets to automatically populate all bound MES units."
+msgid ""
+"Optional: select or scan boxes/pallets to automatically populate all bound "
+"MES units."
 msgstr "可选：选择或扫描箱号/托盘号，自动展开并带出绑定的所有 MES 单件。"
 
 #. module: mes_erp_partial_sync
@@ -112,7 +116,9 @@ msgstr "本次入库单件（SN）"
 #. module: mes_erp_partial_sync
 #. odoo-python
 #: code:addons/mes_erp_partial_sync/models/mrp_production.py:0
-msgid "Manual receipt is only available on confirmed or in-progress manufacturing orders."
+msgid ""
+"Manual receipt is only available on confirmed or in-progress manufacturing "
+"orders."
 msgstr "仅已确认或进行中的制造单支持手工开入库单。"
 
 #. module: mes_erp_partial_sync
@@ -142,7 +148,9 @@ msgstr "单件 %s 已入库到 ERP，不能重复入库。"
 #. module: mes_erp_partial_sync
 #. odoo-python
 #: code:addons/mes_erp_partial_sync/models/mrp_production.py:0
-msgid "Serial-tracked product %s requires selecting at least one MES unit to receive."
+msgid ""
+"Serial-tracked product %s requires selecting at least one MES unit to "
+"receive."
 msgstr "序列号追踪产品 %s 至少需要选择一个 MES 单件进行入库。"
 
 #. module: mes_erp_partial_sync
@@ -185,7 +193,9 @@ msgstr "请至少选择一个 MES 单件进行入库。"
 #. module: mes_erp_partial_sync
 #. odoo-python
 #: code:addons/mes_erp_partial_sync/wizard/mes_manual_receipt_wizard.py:0
-msgid "Receipt quantity (%(qty)s) exceeds MES available unreceipted quantity (%(avail)s)."
+msgid ""
+"Receipt quantity (%(qty)s) exceeds MES available unreceipted quantity "
+"(%(avail)s)."
 msgstr "本次入库数量（%(qty)s）超过了 MES 当前可开入库单数量（%(avail)s）。"
 
 #. module: mes_erp_partial_sync
@@ -221,10 +231,13 @@ msgstr "包装/托盘 %s 内的单件必须属于同一张制造单。"
 #. module: mes_erp_partial_sync
 #. odoo-python
 #: code:addons/mes_erp_partial_sync/models/mes_package.py:0
-msgid "Package %(pkg)s is assigned to %(pkg_mo)s, but its units belong to %(unit_mo)s."
+msgid ""
+"Package %(pkg)s is assigned to %(pkg_mo)s, but its units belong to "
+"%(unit_mo)s."
 msgstr "包装/托盘 %(pkg)s 归属制造单 %(pkg_mo)s，但其内部单件归属 %(unit_mo)s。"
 
 #. module: mes_erp_partial_sync
+#: model_terms:ir.ui.view,arch_db:mes_erp_partial_sync.mes_package_view_form_manual_receipt
 msgid "Receive Pallet to ERP"
 msgstr "收货托盘到 ERP"
 
@@ -236,6 +249,81 @@ msgstr "生产批次号"
 #. module: mes_erp_partial_sync
 #: model:ir.model.fields,help:mes_erp_partial_sync.field_stock_lot__mes_production_batch
 msgid ""
-"Production batch code shared by every lot received the same day "
-"(one production batch per product per day)."
+"Production batch code shared by every lot received the same day (one "
+"production batch per product per day)."
 msgstr "当天收到的各批次共用的生产批次号（同一产品每天一个生产批次）。"
+
+#. module: mes_erp_partial_sync
+#: model:ir.model.fields,field_description:mes_erp_partial_sync.field_mes_manual_receipt_wizard__create_uid
+msgid "Created by"
+msgstr "创建人"
+
+#. module: mes_erp_partial_sync
+#: model:ir.model.fields,field_description:mes_erp_partial_sync.field_mes_manual_receipt_wizard__create_date
+msgid "Created on"
+msgstr "创建时间"
+
+#. module: mes_erp_partial_sync
+#: model:ir.model.fields,field_description:mes_erp_partial_sync.field_ir_sequence__display_name
+#: model:ir.model.fields,field_description:mes_erp_partial_sync.field_mes_manual_receipt_wizard__display_name
+#: model:ir.model.fields,field_description:mes_erp_partial_sync.field_mes_package__display_name
+#: model:ir.model.fields,field_description:mes_erp_partial_sync.field_mrp_production__display_name
+#: model:ir.model.fields,field_description:mes_erp_partial_sync.field_stock_lot__display_name
+#: model:ir.model.fields,field_description:mes_erp_partial_sync.field_stock_move__display_name
+msgid "Display Name"
+msgstr "显示名称"
+
+#. module: mes_erp_partial_sync
+#: model:ir.model.fields,help:mes_erp_partial_sync.field_mes_manual_receipt_wizard__tracking
+msgid "Ensure the traceability of a storable product in your warehouse."
+msgstr "确保仓库中可储存产品的可追溯性。"
+
+#. module: mes_erp_partial_sync
+#: model:ir.model.fields,field_description:mes_erp_partial_sync.field_ir_sequence__id
+#: model:ir.model.fields,field_description:mes_erp_partial_sync.field_mes_manual_receipt_wizard__id
+#: model:ir.model.fields,field_description:mes_erp_partial_sync.field_mes_package__id
+#: model:ir.model.fields,field_description:mes_erp_partial_sync.field_mrp_production__id
+#: model:ir.model.fields,field_description:mes_erp_partial_sync.field_stock_lot__id
+#: model:ir.model.fields,field_description:mes_erp_partial_sync.field_stock_move__id
+msgid "ID"
+msgstr "ID"
+
+#. module: mes_erp_partial_sync
+#: model:ir.model.fields,field_description:mes_erp_partial_sync.field_mes_manual_receipt_wizard__write_uid
+msgid "Last Updated by"
+msgstr "最后更新人"
+
+#. module: mes_erp_partial_sync
+#: model:ir.model.fields,field_description:mes_erp_partial_sync.field_mes_manual_receipt_wizard__write_date
+msgid "Last Updated on"
+msgstr "最后更新时间"
+
+#. module: mes_erp_partial_sync
+#: model:ir.model,name:mes_erp_partial_sync.model_stock_lot
+msgid "Lot/Serial"
+msgstr "批次/序列号"
+
+#. module: mes_erp_partial_sync
+#: model:ir.model,name:mes_erp_partial_sync.model_mes_package
+msgid "MES Package (Box / Pallet)"
+msgstr "MES 包装（箱 / 栈板）"
+
+#. module: mes_erp_partial_sync
+#: model:ir.model,name:mes_erp_partial_sync.model_ir_sequence
+msgid "Sequence"
+msgstr "序号"
+
+#. module: mes_erp_partial_sync
+#: model:ir.model,name:mes_erp_partial_sync.model_stock_move
+msgid "Stock Move"
+msgstr "库存移动"
+
+#. module: mes_erp_partial_sync
+#: model:ir.model.fields,field_description:mes_erp_partial_sync.field_mes_manual_receipt_wizard__tracking
+msgid "Tracking"
+msgstr "追踪"
+
+#. module: mes_erp_partial_sync
+#: model:ir.model.fields,field_description:mes_erp_partial_sync.field_mes_manual_receipt_wizard__product_uom_id
+msgid "Unit"
+msgstr "单品"

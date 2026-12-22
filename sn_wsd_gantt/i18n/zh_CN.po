@@ -102,13 +102,6 @@ msgid "Display Name"
 msgstr "显示名称"
 
 #. module: sn_wsd_gantt
-#: model_terms:ir.actions.act_window,help:sn_wsd_gantt.mrp_production_gantt_action
-msgid ""
-"Drag the pills to adjust the planned start and end dates of your "
-"manufacturing orders."
-msgstr "拖动甘特条即可调整制造订单的计划开始与结束日期。"
-
-#. module: sn_wsd_gantt
 #. odoo-javascript
 #: code:addons/sn_wsd_gantt/static/src/gantt_renderer.js:0
 msgid "Edit"
@@ -227,8 +220,8 @@ msgstr "甘特视图字段不足！"
 #. odoo-python
 #: code:addons/sn_wsd_gantt/models/ir_ui_view.py:0
 msgid ""
-"Invalid attributes (%(invalid_attributes)s) in gantt view. Attributes must be"
-" in (%(valid_attributes)s)"
+"Invalid attributes (%(invalid_attributes)s) in gantt view. Attributes must "
+"be in (%(valid_attributes)s)"
 msgstr "甘特视图存在无效属性（%(invalid_attributes)s），属性必须在（%(valid_attributes)s）之内"
 
 #. module: sn_wsd_gantt
@@ -261,17 +254,11 @@ msgid "MES Route"
 msgstr "MES 工艺路线"
 
 #. module: sn_wsd_gantt
-#: model:ir.ui.menu,name:sn_wsd_gantt.menu_mrp_production_gantt
-msgid "MO Scheduling (Gantt)"
-msgstr "制造订单排程（甘特）"
-
-#. module: sn_wsd_gantt
 #: model:ir.model,name:sn_wsd_gantt.model_mrp_production
 msgid "Manufacturing Order"
 msgstr "制造订单"
 
 #. module: sn_wsd_gantt
-#: model:ir.actions.act_window,name:sn_wsd_gantt.mrp_production_gantt_action
 #: model_terms:ir.ui.view,arch_db:sn_wsd_gantt.mrp_production_gantt_view
 msgid "Manufacturing Schedule"
 msgstr "制造排程"
@@ -293,11 +280,6 @@ msgstr "名称"
 #: code:addons/sn_wsd_gantt/static/src/gantt_controller.xml:0
 msgid "New"
 msgstr "新建"
-
-#. module: sn_wsd_gantt
-#: model_terms:ir.actions.act_window,help:sn_wsd_gantt.mrp_production_gantt_action
-msgid "No manufacturing order to schedule"
-msgstr "暂无可排程的制造订单"
 
 #. module: sn_wsd_gantt
 #. odoo-javascript

@@ -119,22 +119,9 @@ msgid ""
 msgstr "供应商分组只支持一层子分组：%s 已位于 %s 之下。"
 
 #. module: sn_wsd_partner
-msgid ""
-"A group carries the number that prefixes the supplier code of the suppliers "
-"numbered in it."
-msgstr "分组的编号会作为该分组下供应商编码的前置部分。"
-
-#. module: sn_wsd_partner
 #: model_terms:ir.actions.act_window,help:sn_wsd_partner.action_sn_wsd_supplier_group
 msgid "Create your first supplier group"
 msgstr "创建第一个供应商分组"
-
-#. module: sn_wsd_partner
-msgid ""
-"A supplier is numbered with the full number of its group followed by a "
-"serial, and every group counts its own: the fees group issues 10.xxx, its "
-"other-fees sub-group 10.002.xxx."
-msgstr "供应商编码用其分组的完整编号加流水号组成，各分组各自计数：费用组为 10.xxx，其下的其他费用子分组为 10.002.xxx。"
 
 #. module: sn_wsd_partner
 #: model:ir.model.fields,field_description:sn_wsd_partner.field_res_partner__sn_can_edit_supplier_finance

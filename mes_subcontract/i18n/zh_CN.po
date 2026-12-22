@@ -535,7 +535,6 @@ msgstr "行类型"
 
 #. module: mes_subcontract
 #: model:ir.actions.act_window,name:mes_subcontract.mes_subcon_backflush_action
-#: model:ir.ui.menu,name:mes_subcontract.mes_subcontract_menu_backflush
 msgid "Loss Backflush Orders"
 msgstr "损耗倒冲单"
 
@@ -687,8 +686,8 @@ msgstr "可选启用：在 MES 委外商料盘台账中自动追踪已发出的�
 #: model:ir.model.fields,help:mes_subcontract.field_res_partner__mes_subcon_iqc_required
 #: model:ir.model.fields,help:mes_subcontract.field_res_users__mes_subcon_iqc_required
 msgid ""
-"Opt-in: automatically trigger IQC inspection and block putaway on subcontract"
-" receipts."
+"Opt-in: automatically trigger IQC inspection and block putaway on "
+"subcontract receipts."
 msgstr "可选启用：委外收货时自动触发 IQC 检验并拦截入库。"
 
 #. module: mes_subcontract
@@ -980,7 +979,6 @@ msgstr "委外损耗倒冲明细行"
 
 #. module: mes_subcontract
 #: model:ir.actions.act_window,name:mes_subcontract.mes_subcon_statement_action
-#: model:ir.ui.menu,name:mes_subcontract.mes_subcontract_menu_statement
 msgid "Subcontract Statements"
 msgstr "委外对账单"
 
@@ -996,11 +994,6 @@ msgstr "委外收货单 %(pick)s 被 IQC 门禁拦截（状态：%(state)s）。
 #: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__product_id
 msgid "Subcontracted Product"
 msgstr "委外加工产品"
-
-#. module: mes_subcontract
-#: model:ir.ui.menu,name:mes_subcontract.mes_subcontract_menu_root
-msgid "Subcontracting"
-msgstr "委外加工"
 
 #. module: mes_subcontract
 #: model:ir.model,name:mes_subcontract.model_mes_subcon_statement
@@ -1039,7 +1032,6 @@ msgstr "委外商库位"
 
 #. module: mes_subcontract
 #: model:ir.actions.act_window,name:mes_subcontract.mes_subcon_reel_action
-#: model:ir.ui.menu,name:mes_subcontract.mes_subcontract_menu_reel
 #: model_terms:ir.ui.view,arch_db:mes_subcontract.mes_subcon_reel_view_form
 msgid "Subcontractor Reel Ledger"
 msgstr "委外商料盘台账"
@@ -1169,18 +1161,13 @@ msgid "Transfer"
 msgstr "调拨"
 
 #. module: mes_subcontract
-#: model_terms:ir.ui.view,arch_db:mes_subcontract.stock_picking_view_form_mes_subcontract
-msgid "Trigger Subcon IQC"
-msgstr "触发委外 IQC"
-
-#. module: mes_subcontract
 #: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_backflush__material_specification
 #: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_backflush_line__material_specification
 #: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_reel__material_specification
 #: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_statement_line__material_specification
 msgid ""
-"Unified material specification / 规格型号 (Kingdee FSpecification), shown beside "
-"the material code wherever a product is used."
+"Unified material specification / 规格型号 (Kingdee FSpecification), shown beside"
+" the material code wherever a product is used."
 msgstr "统一物料规格 / 规格型号（对应金蝶 FSpecification），在所有引用产品处与物料编码一同显示。"
 
 #. module: mes_subcontract
@@ -1217,3 +1204,10 @@ msgstr "网站消息"
 #: model:ir.model.fields,help:mes_subcontract.field_mes_subcon_statement__website_message_ids
 msgid "Website communication history"
 msgstr "网站沟通记录"
+
+#. module: mes_subcontract
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_backflush__rating_ids
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_reel__rating_ids
+#: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__rating_ids
+msgid "Ratings"
+msgstr "点评"

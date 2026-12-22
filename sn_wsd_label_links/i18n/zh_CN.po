@@ -14,14 +14,13 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #. module: sn_wsd_label_links
-#: model_terms:ir.ui.view,arch_db:sn_wsd_label_links.view_sn_tooling_form_print_label
-#: model_terms:ir.ui.view,arch_db:sn_wsd_label_links.view_sn_tooling_list_print_label
-#: model_terms:ir.ui.view,arch_db:sn_wsd_label_links.view_sn_consumable_info_form_print_label
-#: model_terms:ir.ui.view,arch_db:sn_wsd_label_links.view_sn_consumable_info_list_print_label
-#: model_terms:ir.ui.view,arch_db:sn_wsd_label_links.view_equipment_form_print_label
-#: model_terms:ir.ui.view,arch_db:sn_wsd_label_links.view_equipment_list_print_label
-#: model_terms:ir.ui.view,arch_db:sn_wsd_label_links.view_sn_wsd_meter_pack_record_form_print_label
-#: model_terms:ir.ui.view,arch_db:sn_wsd_label_links.view_sn_wsd_meter_pack_record_list_print_label
+#: model_terms:ir.ui.view,arch_db:sn_wsd_label_links.view_maintenance_equipment_form_print_label
+#: model_terms:ir.ui.view,arch_db:sn_wsd_label_links.view_maintenance_equipment_list_print_label
+#: model_terms:ir.ui.view,arch_db:sn_wsd_label_links.view_mes_package_form_print_label
+#: model_terms:ir.ui.view,arch_db:sn_wsd_label_links.view_mes_package_list_print_label
+#: model_terms:ir.ui.view,arch_db:sn_wsd_label_links.view_mes_tooling_form_print_label
+#: model_terms:ir.ui.view,arch_db:sn_wsd_label_links.view_mes_tooling_list_print_label
+#: model_terms:ir.ui.view,arch_db:sn_wsd_label_links.view_stock_lot_list_print_label
 msgid "Print Label"
 msgstr "打印标签"
 
@@ -34,3 +33,23 @@ msgstr "标签打印"
 #: model:ir.ui.menu,name:sn_wsd_label_links.menu_workshop_fn_label_reprint
 msgid "Find & Reprint"
 msgstr "无码查盘补打"
+
+#. module: sn_wsd_label_links
+#: model:sn.label.template,name:sn_wsd_label_links.label_template_carton
+msgid "Carton Label"
+msgstr "纸箱标签"
+
+#. module: sn_wsd_label_links
+#: model:sn.label.template,name:sn_wsd_label_links.label_template_equipment_nameplate
+msgid "Equipment Nameplate"
+msgstr "设备铭牌"
+
+#. module: sn_wsd_label_links
+#: model:sn.label.template,name:sn_wsd_label_links.label_template_pallet
+msgid "Pallet Label"
+msgstr "托盘标签"
+
+#. module: sn_wsd_label_links
+#: model:sn.label.template,name:sn_wsd_label_links.label_template_tooling_sn
+msgid "Tooling SN Label"
+msgstr "工装SN标签"

@@ -29,14 +29,6 @@ msgstr "已生成 %(created)s 条入库记录。"
 
 #. module: sn_wsd_eip
 #. odoo-python
-#: code:addons/sn_wsd_eip/models/eip_pack_capture.py:0
-msgid ""
-"%(created)s packing-storage rows created; %(skipped)s binding(s) skipped (no"
-" production order or no mapped spec family)."
-msgstr "已生成 %(created)s 条入库记录；跳过 %(skipped)s 条绑定（无生产订单或产品未映射规范族）。"
-
-#. module: sn_wsd_eip
-#. odoo-python
 #: code:addons/sn_wsd_eip/models/eip_value_mapping.py:0
 msgid "%(field)s does not belong to interface %(code)s."
 msgstr "%(field)s 不属于接口 %(code)s。"
@@ -323,6 +315,8 @@ msgstr "全部记录"
 #. module: sn_wsd_eip
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__allowable_error
 #: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_value_mapping__eip_field__allowable_error
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix__field_name__allowable_error
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix_wizard__field_name__allowable_error
 msgid "Allowable Error"
 msgstr "允许误差"
 
@@ -335,13 +329,6 @@ msgstr "锚点"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_eip.view_eip_clean_fix_wizard_form
 msgid "Apply and Re-clean"
 msgstr "应用并生成"
-
-#. module: sn_wsd_eip
-#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_clean_fix__field_name
-msgid ""
-"Archive-type column the correction supplies; measured values and the "
-"conclusion are never correctable."
-msgstr "修正针对的档案类字段；测量值与结论永不可修。"
 
 #. module: sn_wsd_eip
 #: model_terms:ir.ui.view,arch_db:sn_wsd_eip.view_eip_config_form
@@ -445,6 +432,7 @@ msgstr "基本误差详情（电能表）"
 #. module: sn_wsd_eip
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_clean_fix__basis
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_clean_fix_wizard__basis
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_inline_fix_wizard__basis
 msgid "Basis"
 msgstr "依据"
 
@@ -613,6 +601,10 @@ msgstr "电流实测值"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_eip.view_eip_clean_fix_wizard_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_eip.view_eip_clean_order_wizard_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_eip.view_eip_pack_capture_wizard_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_eip.view_eip_inline_fix_wizard_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_eip.view_eip_pass_record_detail_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_eip.view_eip_pass_record_point_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_eip.view_eip_reserve_wizard_form
 msgid "Cancel"
 msgstr "取消"
 
@@ -679,6 +671,8 @@ msgstr "检测时长（秒）"
 #: code:addons/sn_wsd_eip/static/src/js/work_order_overview.js:0
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__check_time
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_raw_record__check_time
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix__field_name__check_time
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix_wizard__field_name__check_time
 msgid "Check Time"
 msgstr "检验时间"
 
@@ -890,6 +884,8 @@ msgstr "已完成"
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pack_record__conclusion
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__conclusion
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_raw_record__conclusion
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix__field_name__conclusion
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix_wizard__field_name__conclusion
 msgid "Conclusion"
 msgstr "检测结论"
 
@@ -1026,6 +1022,8 @@ msgstr "创建生产订单"
 
 #. module: sn_wsd_eip
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__create_time
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix__field_name__create_time
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix_wizard__field_name__create_time
 msgid "Create Time"
 msgstr "创建时间"
 
@@ -1108,6 +1106,8 @@ msgstr "创建"
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_supply_note_line__create_uid
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_value_mapping__create_uid
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_work_order__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_inline_fix_wizard__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_reserve_wizard__create_uid
 msgid "Created by"
 msgstr "创建人"
 
@@ -1160,6 +1160,8 @@ msgstr "创建人"
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_supply_note_line__create_date
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_value_mapping__create_date
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_work_order__create_date
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_inline_fix_wizard__create_date
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_reserve_wizard__create_date
 msgid "Created on"
 msgstr "创建时间"
 
@@ -1364,6 +1366,9 @@ msgstr "明细行"
 
 #. module: sn_wsd_eip
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__lines_count
+#: code:addons/sn_wsd_eip/models/eip_gap_backfill.py:0
+#: model_terms:ir.ui.view,arch_db:sn_wsd_eip.view_eip_pass_record_detail_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_eip.view_eip_pass_record_ledger_form
 msgid "Detail Lines"
 msgstr "明细行"
 
@@ -1415,6 +1420,8 @@ msgstr "种类"
 
 #. module: sn_wsd_eip
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__device_no
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix__field_name__device_no
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix_wizard__field_name__device_no
 msgid "Device No"
 msgstr "设备编码"
 
@@ -1518,9 +1525,10 @@ msgstr "停用的接口不会被调用。"
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_value_mixin__display_name
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_work_order__display_name
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_mes_test_record__display_name
-#: model:ir.model.fields,field_description:sn_wsd_eip.field_mes_test_item__display_name
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_mes_code_binding_log__display_name
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_mes_pass_log__display_name
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_inline_fix_wizard__display_name
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_reserve_wizard__display_name
 msgid "Display Name"
 msgstr "显示名称"
 
@@ -1995,11 +2003,6 @@ msgid "EIP Value Mappings"
 msgstr "EIP 取值映射"
 
 #. module: sn_wsd_eip
-#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_pass_record__work_order_no
-msgid "EIP WORK_ORDER_CODE: MES order name snapshot."
-msgstr "EIP WORK_ORDER_CODE：制令单号记录。"
-
-#. module: sn_wsd_eip
 #: model:ir.model,name:sn_wsd_eip.model_sn_wsd_eip_work_order
 msgid "EIP Work Order"
 msgstr "EIP 生产工单"
@@ -2138,6 +2141,8 @@ msgstr "误差类型"
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__error_value
 #: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_rule__field_name__error_value
 #: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_value_mapping__eip_field__error_value
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix__field_name__error_value
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix_wizard__field_name__error_value
 msgid "Error Value"
 msgstr "误差值"
 
@@ -2199,12 +2204,6 @@ msgid "Field"
 msgstr "字段"
 
 #. module: sn_wsd_eip
-#. odoo-python
-#: code:addons/sn_wsd_eip/models/eip_clean_fix.py:0
-msgid "Field %s is not correctable: only archive-type fields are."
-msgstr "字段 %s 不可修正：仅档案类字段可修。"
-
-#. module: sn_wsd_eip
 #: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_raw_report__test_code
 msgid "File serial number: a UUID generated for each report."
 msgstr "文件流水号：每份报告自动生成的 UUID。"
@@ -2216,12 +2215,6 @@ msgid ""
 "Fill at least one condition for a targeted pull, or use the incremental "
 "mode."
 msgstr "定向拉取至少要填一个条件，或改用增量拉取。"
-
-#. module: sn_wsd_eip
-#. odoo-javascript
-#: code:addons/sn_wsd_eip/static/src/js/work_order_overview.js:0
-msgid "Filter by SN..."
-msgstr "按 SN 筛选…"
 
 #. module: sn_wsd_eip
 #: model:ir.actions.act_window,name:sn_wsd_eip.action_eip_finished_inventory
@@ -2481,9 +2474,10 @@ msgstr "被推单据的可读键（单号）。"
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_value_mixin__id
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_work_order__id
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_mes_test_record__id
-#: model:ir.model.fields,field_description:sn_wsd_eip.field_mes_test_item__id
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_mes_code_binding_log__id
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_mes_pass_log__id
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_inline_fix_wizard__id
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_reserve_wizard__id
 msgid "ID"
 msgstr "ID"
 
@@ -2711,14 +2705,6 @@ msgid "Key of the production schedule this order belongs to."
 msgstr "该生产订单所属排产计划的编码。"
 
 #. module: sn_wsd_eip
-#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_work_order__wo_no
-msgid ""
-"Key the platform joins the collected production data by. Bring it out with "
-"the MES order picker (the MES order number), or type it; the pre-push "
-"required check refuses an empty number."
-msgstr "平台用它关联采集的生产数据。选制令单带出（制令单号），或手填；推送前的必填校验会拦下空号。"
-
-#. module: sn_wsd_eip
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_clean_issue__kind
 msgid "Kind"
 msgstr "类别"
@@ -2896,6 +2882,8 @@ msgstr "平台更新时间"
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_supply_note_line__write_uid
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_value_mapping__write_uid
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_work_order__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_inline_fix_wizard__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_reserve_wizard__write_uid
 msgid "Last Updated by"
 msgstr "最后更新人"
 
@@ -2948,6 +2936,8 @@ msgstr "最后更新人"
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_supply_note_line__write_date
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_value_mapping__write_date
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_work_order__write_date
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_inline_fix_wizard__write_date
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_reserve_wizard__write_date
 msgid "Last Updated on"
 msgstr "最后更新时间"
 
@@ -2960,6 +2950,8 @@ msgstr "最近一次清洗时间；同时作为报文 UPLOAD_TIME（可被抓取
 
 #. module: sn_wsd_eip
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_raw_record__leakage_current
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix__field_name__leakage_current
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix_wizard__field_name__leakage_current
 msgid "Leakage Current"
 msgstr "漏电流"
 
@@ -3038,46 +3030,6 @@ msgid "MEASURED_VALUE"
 msgstr "实测值"
 
 #. module: sn_wsd_eip
-#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__mo_id
-msgid "MES Order"
-msgstr "制令单"
-
-#. module: sn_wsd_eip
-#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_work_order__mo_ids
-msgid "Linked MES Orders"
-msgstr "关联制令单"
-
-#. module: sn_wsd_eip
-#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_work_order__mo_id
-msgid "Main MES Order"
-msgstr "主制令单"
-
-#. module: sn_wsd_eip
-#. odoo-python
-#: code:addons/sn_wsd_eip/models/eip_work_order.py:0
-msgid ""
-"MES order %(order)s is already linked to work order %(work)s: one MES order "
-"can only belong to one work order."
-msgstr "制令单 %(order)s 已挂在工单 %(work)s：一张制令单只能属于一张工单。"
-
-#. module: sn_wsd_eip
-#. odoo-python
-#: code:addons/sn_wsd_eip/models/eip_work_order.py:0
-msgid ""
-"The main MES order %(order)s must also be one of the linked MES orders."
-msgstr "主制令单 %(order)s 必须同时在关联制令单列表中。"
-
-#. module: sn_wsd_eip
-#: model:ir.model,name:sn_wsd_eip.model_mes_test_record
-msgid "MES Test Result"
-msgstr "MES测试结果"
-
-#. module: sn_wsd_eip
-#: model:ir.model,name:sn_wsd_eip.model_mes_test_item
-msgid "MES Test Result Detail Item"
-msgstr "MES测试结果明细项"
-
-#. module: sn_wsd_eip
 #: model_terms:ir.ui.view,arch_db:sn_wsd_eip.view_eip_clean_order_wizard_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_eip.view_eip_pack_capture_wizard_form
 msgid "MES work order number"
@@ -3100,14 +3052,6 @@ msgid ""
 "                by the 1012..1018 / 2011..2014 interfaces and served\n"
 "                records are frozen forever."
 msgstr "直接录入或 Excel 导入；网关通过 1012~1018 / 2011~2014 接口采集，已交付的记录永久冻结。"
-
-#. module: sn_wsd_eip
-#: model_terms:ir.actions.act_window,help:sn_wsd_eip.action_eip_pack_record
-msgid ""
-"Manual entry or Excel import; the gateway fetches these\n"
-"                by the 1090 / 2090 interfaces and served records are\n"
-"                frozen forever."
-msgstr "直接录入或 Excel 导入；网关通过 1090 / 2090 接口采集，已交付的记录永久冻结。"
 
 #. module: sn_wsd_eip
 #: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_raw_report__test_file_type__2
@@ -3148,15 +3092,6 @@ msgid ""
 msgstr ""
 "把 EIP 数值字段映射到来源：按项目名取测试明细项，或设备温区包的\n"
 "                温区名。映射待现场名称确定后维护，数值随后自动补采。"
-
-#. module: sn_wsd_eip
-#: model_terms:ir.actions.act_window,help:sn_wsd_eip.action_eip_operation_mapping
-msgid ""
-"Map an operation to its EIP interface code (1001..1011);\n"
-"                station passes on mapped operations are collected."
-msgstr ""
-"把工序映射到 EIP 接口编码（1001..1011）；\n"
-"                配码工序的过站将被采集。"
 
 #. module: sn_wsd_eip
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_value_mapping__match_up_limit
@@ -3600,15 +3535,6 @@ msgid "None"
 msgstr "空"
 
 #. module: sn_wsd_eip
-#. odoo-python
-#: code:addons/sn_wsd_eip/models/eip_pack_capture.py:0
-msgid ""
-"None of the %(count)s nameplate bindings of work order \"%(number)s\" can be"
-" captured: they are already collected or their machines have no production "
-"order or no mapped spec family."
-msgstr "工单\"%(number)s\"的 %(count)s 条铭牌绑定都无法采集：已采集过，或整机没有生产订单、产品未映射规范族。"
-
-#. module: sn_wsd_eip
 #: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_entity_id__entity_status__0
 msgid "Not Produced"
 msgstr "未生产"
@@ -3645,14 +3571,6 @@ msgstr "备注"
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_ship_record__number
 msgid "Number"
 msgstr "数量"
-
-#. module: sn_wsd_eip
-#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_work_order__ipo_no
-msgid ""
-"Number of the production order this work order belongs to. Bring it out with"
-" the MES order picker, or type it; the pre-push required check refuses an "
-"empty number."
-msgstr "该生产工单所属生产订单的单号。"
 
 #. module: sn_wsd_eip
 #. odoo-javascript
@@ -3700,11 +3618,6 @@ msgstr "每个原材料批次检验一条记录"
 #: model_terms:ir.actions.act_window,help:sn_wsd_eip.action_eip_ship_record
 msgid "One record per shipment batch"
 msgstr "每批发货一条记录"
-
-#. module: sn_wsd_eip
-#: model_terms:ir.actions.act_window,help:sn_wsd_eip.action_eip_pack_record
-msgid "One record per stored unit"
-msgstr "每个台/只一条记录"
 
 #. module: sn_wsd_eip
 #: model_terms:ir.actions.act_window,help:sn_wsd_eip.action_eip_collect_outbox
@@ -3791,8 +3704,6 @@ msgstr "更新时发送的 operatetype 请求头字面量。"
 #. module: sn_wsd_eip
 #. odoo-javascript
 #: code:addons/sn_wsd_eip/static/src/js/work_order_overview.js:0
-#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_operation_mapping__node_id
-#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__node_id
 msgid "Operation"
 msgstr "工序"
 
@@ -3803,19 +3714,6 @@ msgstr "工序"
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_push_preview__operatetype
 msgid "Operation Type"
 msgstr "操作类型"
-
-#. module: sn_wsd_eip
-#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_value_mapping__node_ids
-msgid "Operations"
-msgstr "工序"
-
-#. module: sn_wsd_eip
-#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_value_mapping__node_ids
-msgid ""
-"Operations mapped to this interface code (from the EIP operation code "
-"mapping) -- shown beside the code so the target station is visible while "
-"maintaining value keys."
-msgstr "按编码反查工序映射得到的工序——维护取值键时直接看到目标工位。"
 
 #. module: sn_wsd_eip
 #: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_value_mapping__transform_code
@@ -3892,6 +3790,8 @@ msgstr "采集记录"
 #. module: sn_wsd_eip
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__pcb_code
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_collect_outbox__pcb_code
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix__field_name__pcb_code
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix_wizard__field_name__pcb_code
 msgid "PCB Code"
 msgstr "电路板编号"
 
@@ -4022,11 +3922,6 @@ msgid "Pass Data Collection"
 msgstr "过站数采配置"
 
 #. module: sn_wsd_eip
-#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__pass_log_id
-msgid "Pass History"
-msgstr "过站历史"
-
-#. module: sn_wsd_eip
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_interface__path
 msgid "Path"
 msgstr "路径"
@@ -4098,22 +3993,6 @@ msgstr "选择工单后自动带入：单号、品类、路线、实物ID 与批
 #: model_terms:ir.ui.view,arch_db:sn_wsd_eip.view_eip_process_work_form
 msgid "Pick a work order to fill the report"
 msgstr "选择工单，自动带入报工信息"
-
-#. module: sn_wsd_eip
-#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_work_order__mo_id
-msgid ""
-"Picks the main MES order; its number becomes the work order number and its "
-"manufacturing order the production order number. The numbers are copies, the"
-" ledger stays usable without the MES order."
-msgstr "选择主制令单；其单号成为工单号，其制造订单号成为生产订单号。单号是拷贝，不选制令单也能用。"
-
-#. module: sn_wsd_eip
-#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_work_order__mo_ids
-msgid ""
-"Every MES order whose collected production data is reported under this work "
-"order, the main one included. One MES order can only be linked to one work "
-"order."
-msgstr "挂在本工单下的所有制令单（含主单），其采集数据都上报本工单号。一张制令单只能挂一张工单。"
 
 #. module: sn_wsd_eip
 #: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_finished_inventory__subclass_id
@@ -4819,14 +4698,6 @@ msgid "Qualified Units"
 msgstr "合格台数"
 
 #. module: sn_wsd_eip
-#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_collect_outbox__state
-msgid ""
-"Qualified: waiting for the gateway to fetch it. Delivered: fetched, frozen "
-"forever. Superseded: replaced by a newer snapshot of the same source (re-"
-"cleansing), never delivered."
-msgstr "待抓取：等待网关取走。已交付：已取走，永久冻结。被替代：同源行重新生成后由新记录替代，未交付过。"
-
-#. module: sn_wsd_eip
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_production_order__amount
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_supply_note_line__amount
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_work_order__amount
@@ -4978,6 +4849,8 @@ msgstr "按工单生成"
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__real_error
 #: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_rule__field_name__real_error
 #: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_value_mapping__eip_field__real_error
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix__field_name__real_error
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix_wizard__field_name__real_error
 msgid "Real Error"
 msgstr "实际误差"
 
@@ -5081,13 +4954,6 @@ msgstr "报告文件"
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_raw_report__test_file_type
 msgid "Report Type"
 msgstr "报告类型"
-
-#. module: sn_wsd_eip
-#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_pass_record__equipment_id
-msgid ""
-"Report device (M_DEVICE_SN) when known, else the equipment maintained on the"
-" work center."
-msgstr "有报文时取报文设备（M_DEVICE_SN），否则取工位上维护的台账设备。"
 
 #. module: sn_wsd_eip
 #. odoo-javascript
@@ -5228,11 +5094,6 @@ msgid "Returned Rows"
 msgstr "返回条数"
 
 #. module: sn_wsd_eip
-#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__node_id
-msgid "Route Operation"
-msgstr "工序实例"
-
-#. module: sn_wsd_eip
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pull_log__row_count
 msgid "Rows"
 msgstr "行数"
@@ -5248,11 +5109,6 @@ msgstr "SN"
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__sn_name
 msgid "SN (snapshot)"
 msgstr "SN（快照）"
-
-#. module: sn_wsd_eip
-#: model:ir.model,name:sn_wsd_eip.model_mes_pass_log
-msgid "SN Operation History"
-msgstr "SN 操作历史"
 
 #. module: sn_wsd_eip
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_collect_outbox__payload_software_version
@@ -5373,11 +5229,6 @@ msgstr "已按 %s 发送；EIP 状态码 %s。"
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record_line__sequence
 msgid "Sequence"
 msgstr "序号"
-
-#. module: sn_wsd_eip
-#: model:ir.model,name:sn_wsd_eip.model_mes_code_binding_log
-msgid "Serial Identity Binding"
-msgstr "SN 真身绑定"
 
 #. module: sn_wsd_eip
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pack_record__test_code
@@ -5666,12 +5517,6 @@ msgid "Successful Pushes"
 msgstr "成功推送次数"
 
 #. module: sn_wsd_eip
-#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_collect_outbox__state__superseded
-#: model_terms:ir.ui.view,arch_db:sn_wsd_eip.view_eip_collect_outbox_search
-msgid "Superseded"
-msgstr "被替代"
-
-#. module: sn_wsd_eip
 #: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_finished_inventory_line__data_source__0
 msgid "Supplier"
 msgstr "供应商"
@@ -5802,14 +5647,11 @@ msgstr "测试明细项"
 #. module: sn_wsd_eip
 #: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_value_mapping__source_kind
 msgid ""
-"Test Detail Item: match mes.test.item by item name (device payload "
-"items). Device Zone Packet: match reflow/wave zone names in the nearest "
-"packet. Detail Translation: per-line translation of the 1007/2006 "
-"expansion (name + matched upper limit -> type code, test name and washed "
-"value)."
-msgstr ""
-"测试明细：按项目名匹配 "
-"mes.test.item（设备报文明细项）。设备温区包：在就近的回流焊/波峰焊包里按温区名匹配。"
+"Test Detail Item: match mes.test.item by item name (device payload items). "
+"Device Zone Packet: match reflow/wave zone names in the nearest packet. "
+"Detail Translation: per-line translation of the 1007/2006 expansion (name + "
+"matched upper limit -> type code, test name and washed value)."
+msgstr "测试明细：按项目名匹配 mes.test.item（设备报文明细项）。设备温区包：在就近的回流焊/波峰焊包里按温区名匹配。"
 
 #. module: sn_wsd_eip
 #: model_terms:ir.ui.view,arch_db:sn_wsd_eip.view_eip_value_mapping_search
@@ -5818,6 +5660,8 @@ msgstr "测试明细项"
 
 #. module: sn_wsd_eip
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__test_name
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix__field_name__test_name
+#: model:ir.model.fields.selection,name:sn_wsd_eip.selection__sn_wsd_eip_clean_fix_wizard__field_name__test_name
 msgid "Test Name"
 msgstr "试验名称"
 
@@ -5943,11 +5787,6 @@ msgid "The model %s is not pushed to EIP."
 msgstr "模型 %s 不是推送到 EIP 的单据。"
 
 #. module: sn_wsd_eip
-#: model:ir.model.constraint,message:sn_wsd_eip.constraint_sn_wsd_eip_operation_mapping_operation_uniq
-msgid "The operation already has this EIP code mapping for this spec family."
-msgstr "该工序在此规范族下已有编码映射。"
-
-#. module: sn_wsd_eip
 #: model:ir.model.constraint,message:sn_wsd_eip.constraint_sn_wsd_eip_process_code_code_uniq
 msgid "The process code must be unique."
 msgstr "工序编码必须唯一。"
@@ -5997,11 +5836,6 @@ msgid "The sale order number must be unique per company."
 msgstr "同一公司内销售订单号必须唯一。"
 
 #. module: sn_wsd_eip
-#: model:ir.model.constraint,message:sn_wsd_eip.constraint_sn_wsd_eip_pack_record_binding_uniq
-msgid "The same nameplate binding can only be collected once."
-msgstr "同一个铭牌绑定只能采集一次。"
-
-#. module: sn_wsd_eip
 #: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_clean_issue__message
 msgid "The same reason text the clean note carries for this problem."
 msgstr "与清洗备注中该问题相同的说明文本。"
@@ -6038,13 +5872,6 @@ msgid ""
 "                literals are maintained here so header casing can be\n"
 "                adjusted during joint testing without a code change."
 msgstr "规范 11 个接口已预置；操作类型字面量在这里维护，联调时改请求头大小写无需改代码。"
-
-#. module: sn_wsd_eip
-#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_pass_record__pass_log_id
-msgid ""
-"The station-pass ledger row this collection row was born from; unique anchor"
-" (clear-pass keeps the row, drops the anchor)."
-msgstr "本数采行来源的过站台账行；唯一锚点（清除过站保留本行、锚点置空）。"
 
 #. module: sn_wsd_eip
 #: model:ir.model.constraint,message:sn_wsd_eip.constraint_sn_wsd_eip_subclass_code_uniq
@@ -6091,7 +5918,7 @@ msgid "This interface value already has a limit rule for the type."
 msgstr "该接口字段已有上下限规则。"
 
 #. module: sn_wsd_eip
-#: model:ir.model.constraint,message:sn_wsd_eip.constraint_sn_wsd_eip_pass_record_history_uniq
+#: model:ir.model.constraint,message:sn_wsd_eip.constraint_sn_wsd_eip_pass_record_pass_log_uniq
 msgid "This station-pass row is already collected for this interface."
 msgstr "该过站历史行已采集。"
 
@@ -6178,6 +6005,7 @@ msgstr "超过 50000 字符时截断保存。"
 #. module: sn_wsd_eip
 #. odoo-python
 #: code:addons/sn_wsd_eip/models/eip_work_order_overview.py:0
+#: code:addons/sn_wsd_eip/models/eip_gap_backfill.py:0
 msgid "Type a work order number."
 msgstr "请输入工单号。"
 
@@ -6530,6 +6358,7 @@ msgstr "工单数据总览"
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_collect_outbox__work_order_no
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pack_capture_wizard__work_order_no
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__work_order_no
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_reserve_wizard__work_order_no
 msgid "Work Order No"
 msgstr "工单编号"
 
@@ -6588,12 +6417,6 @@ msgid ""
 msgstr "网关本次请求的 amount（0 = 未通过校验即被拒）。"
 
 #. module: sn_wsd_eip
-#. odoo-python
-#: code:addons/sn_wsd_eip/models/eip_pull.py:0
-msgid "config_id"
-msgstr "对接配置"
-
-#. module: sn_wsd_eip
 #: model_terms:ir.ui.view,arch_db:sn_wsd_eip.view_eip_value_mapping_form
 msgid "def transform(value, low, up, name, seq, detail): return ..."
 msgstr "def transform(value, low, up, name, seq, detail): return ..."
@@ -6602,19 +6425,6 @@ msgstr "def transform(value, low, up, name, seq, detail): return ..."
 #: model_terms:ir.ui.view,arch_db:sn_wsd_eip.view_eip_config_form
 msgid "https://host:port"
 msgstr "https://host:port"
-
-#. module: sn_wsd_eip
-#. odoo-python
-#: code:addons/sn_wsd_eip/models/eip_pack_capture.py:0
-#: code:addons/sn_wsd_eip/models/eip_purchase_order.py:0
-msgid "id"
-msgstr "ID"
-
-#. module: sn_wsd_eip
-#. odoo-python
-#: code:addons/sn_wsd_eip/models/eip_push.py:0
-msgid "model_name"
-msgstr "单据模型"
 
 #. module: sn_wsd_eip
 #: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_call_log_mixin__operatetype
@@ -6731,6 +6541,16 @@ msgstr "所选工序的该工单已交付快照将被重新入队。"
 
 #. module: sn_wsd_eip
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_reserve_wizard__info_type_code
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_collect_interface__code
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_collect_log__code
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_collect_outbox__info_type_code
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pack_record__info_type_code
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__info_type_code
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_raw_record__info_type_code
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_ship_record__info_type_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_eip.view_eip_value_mapping_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_eip.view_eip_value_mapping_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_eip.view_eip_value_mapping_search
 msgid "Info Type Code"
 msgstr "工序编码"
 
@@ -6826,6 +6646,7 @@ msgstr "预热区"
 
 #. module: sn_wsd_eip
 #: model_terms:ir.ui.view,arch_db:sn_wsd_eip.view_eip_inline_fix_wizard_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_eip.view_eip_pass_record_ledger_form
 msgid "Repair order / re-test sheet / issued list"
 msgstr "返修单 / 复测单 / 下发清单"
 
@@ -6881,12 +6702,7 @@ msgstr "在台账表单上填写的修改依据（返修单、复测单、发料
 #. module: sn_wsd_eip
 #. odoo-python
 #: code:addons/sn_wsd_eip/models/eip_clean_fix.py:0
-msgid "Collection Ledger (Inline Correction)"
-msgstr "数采台账（行内修正）"
-
-#. module: sn_wsd_eip
-#. odoo-python
-#: code:addons/sn_wsd_eip/models/eip_clean_fix.py:0
+#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_clean_fix__field_name
 msgid ""
 "Business column the correction supplies; row identity, work-order numbers "
 "and detail lines are never correctable."
@@ -6895,6 +6711,7 @@ msgstr "修正提供的业务字段；行身份、工单号与明细行不可修
 #. module: sn_wsd_eip
 #. odoo-python
 #: code:addons/sn_wsd_eip/models/eip_clean_fix.py:0
+#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_inline_fix_wizard__basis
 msgid ""
 "Where the corrected values come from; every cell edited in this mode records"
 " it (repair order, re-test sheet...)."
@@ -6960,12 +6777,6 @@ msgid "Generate Skeleton Rows"
 msgstr "生成补录行"
 
 #. module: sn_wsd_eip
-#. odoo-python
-#: code:addons/sn_wsd_eip/models/eip_gap_backfill.py:0
-msgid "Invalid gap item (missing order, operation or SNs) for interface %s."
-msgstr "接口 %s 的缺口项无效（缺少制令单、工序或 SN）。"
-
-#. module: sn_wsd_eip
 #. odoo-javascript
 #: code:addons/sn_wsd_eip/static/src/js/work_order_overview.js:0
 msgid "Manual"
@@ -7014,6 +6825,7 @@ msgstr "请先勾选至少一个缺口。"
 
 #. module: sn_wsd_eip
 #: model_terms:ir.ui.view,arch_db:sn_wsd_eip.view_eip_pass_record_detail_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_eip.view_eip_pass_record_point_form
 msgid "Save & Close"
 msgstr "保存并关闭"
 
@@ -7025,8 +6837,273 @@ msgstr "已选"
 
 #. module: sn_wsd_eip
 #. odoo-python
+#: code:addons/sn_wsd_eip/models/eip_pack_capture.py:0
+msgid ""
+"%(created)s packing-storage rows created; %(skipped)s binding(s) skipped (no"
+" mapped spec family)."
+msgstr "已创建 %(created)s 条包装存储行；跳过 %(skipped)s 个绑定（无映射规格族）。"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__aging_in_time
+msgid "Aging Check-In"
+msgstr "老化签到"
+
+#. module: sn_wsd_eip
+#: model_terms:ir.ui.view,arch_db:sn_wsd_eip.view_eip_pass_record_point_form
+msgid "Aging Points"
+msgstr "老化点"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_pass_record__work_order_no
+msgid "EIP WORK_ORDER_CODE: MO name snapshot."
+msgstr "EIP WORK_ORDER_CODE：MO 名称快照。"
+
+#. module: sn_wsd_eip
+#. odoo-python
+#: code:addons/sn_wsd_eip/models/eip_value_mapping.py:0
+msgid "Error: %s"
+msgstr "错误: %s"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_work_order__mo_ids
+msgid ""
+"Every MO whose collected production data is reported under this work order, "
+"the main one included. One MO can only be linked to one work order."
+msgstr "所有在此工单下汇报生产数据的制造订单，包括主订单。一个制造订单只能关联一个工单。"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__has_detail_lines
+msgid "Has Detail Lines"
+msgstr "包含明细行"
+
+#. module: sn_wsd_eip
+#. odoo-python
+#: code:addons/sn_wsd_eip/models/eip_gap_backfill.py:0
+msgid "Invalid gap item (unknown interface or SNs) for interface %s."
+msgstr "接口 %s 的无效缺口项（未知接口或SN）。"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_work_order__wo_no
+msgid ""
+"Key the platform joins the collected production data by. Bring it out with "
+"the MO picker (the MO number), or type it; the pre-push required check "
+"refuses an empty number."
+msgstr "平台用于关联收集的生产数据的关键字段。可通过MO选择器（MO编号）带出，或手动输入；推送前的必填检查将拒绝空编号。"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_work_order__mo_ids
+msgid "Linked Manufacturing Orders"
+msgstr "关联生产订单"
+
+#. module: sn_wsd_eip
+#: model:ir.model,name:sn_wsd_eip.model_mes_code_binding_log
+msgid "MES 3-Code Binding & Unbinding Audit Log"
+msgstr "三码合一绑定与解绑审计日志"
+
+#. module: sn_wsd_eip
+#: model:ir.model,name:sn_wsd_eip.model_mes_test_record
+msgid "MES Equipment Test Record"
+msgstr "MES 设备测试记录"
+
+#. module: sn_wsd_eip
+#: model:ir.model,name:sn_wsd_eip.model_mes_pass_log
+msgid "MES Station Pass Log (Append-Only)"
+msgstr "MES 工位过站日志（仅追加）"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_work_order__mo_id
+msgid "Main Manufacturing Order"
+msgstr "主制造订单"
+
+#. module: sn_wsd_eip
+#. odoo-python
+#: code:addons/sn_wsd_eip/models/eip_work_order.py:0
+msgid ""
+"Manufacturing order %(order)s is already linked to work order %(work)s: one "
+"manufacturing order can only belong to one work order."
+msgstr "制造订单 %(order)s 已关联到工单 %(work)s：一个制造订单只能属于一个工单。"
+
+#. module: sn_wsd_eip
+#: model_terms:ir.actions.act_window,help:sn_wsd_eip.action_eip_operation_mapping
+msgid ""
+"Map a process node to its EIP interface code (1001..1011);\n"
+"                station passes on mapped nodes are collected."
+msgstr ""
+"将工艺节点映射到其 EIP 接口代码 (1001..1011)；\n"
+"                收集已映射节点上的工位通过记录。"
+
+#. module: sn_wsd_eip
+#. odoo-python
+#: code:addons/sn_wsd_eip/models/eip_work_order_overview.py:0
+msgid "Missing required value: %s"
+msgstr "缺少必填值：%s"
+
+#. module: sn_wsd_eip
+#. odoo-javascript
 #: code:addons/sn_wsd_eip/static/src/js/work_order_overview.js:0
 msgid ""
-"Degraded basis: no ledger link, compared against the collected interfaces "
-"only."
-msgstr "口径降级：未挂工单台账，仅按已采编码比对。"
+"No ledger link or unmapped product: nothing to compare against. Link the "
+"work order in the ledger first."
+msgstr "无台账链接或产品未映射：无对比对象。请先在台账中链接工单。"
+
+#. module: sn_wsd_eip
+#. odoo-python
+#: code:addons/sn_wsd_eip/models/eip_pack_capture.py:0
+msgid ""
+"None of the %(count)s nameplate bindings of work order \"%(number)s\" can be"
+" captured: they are already collected or their machines have no mapped spec "
+"family."
+msgstr "工单 \"%(number)s\" 的 %(count)s 个铭牌绑定均无法采集：它们已被采集或其机器未映射规格族。"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_work_order__ipo_no
+msgid ""
+"Number of the production order this work order belongs to. Bring it out with"
+" the production order picker, or type it; the pre-push required check "
+"refuses an empty number."
+msgstr "该工单所属生产订单的编号。通过生产订单选择器带出或手动输入；推送前的必填检查将拒绝空编号。"
+
+#. module: sn_wsd_eip
+#. odoo-python
+#: code:addons/sn_wsd_eip/models/eip_work_order_overview.py:0
+msgid "Out of limits: %s"
+msgstr "超出限值：%s"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_collect_outbox__pcb_code
+msgid ""
+"PCB_CODE of the payload (the SN); empty for aging rows (1011/2010), which "
+"fall back to the source SN."
+msgstr "负载的 PCB_CODE（即 SN）；老化行（1011/2010）为空，回退至源 SN。"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__pass_log_id
+msgid "Pass Log"
+msgstr "过站日志"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_work_order__mo_id
+msgid ""
+"Picks the main manufacturing order; its number becomes the work order "
+"number. The numbers are copies, the ledger stays usable without the MO."
+msgstr "选择主制造订单；其编号将成为工单编号。编号为副本，即使没有制造订单，台账仍可使用。"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_operation_mapping__node_id
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__node_id
+msgid "Process Node"
+msgstr "工序节点"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_value_mapping__node_ids
+msgid "Process Nodes"
+msgstr "工序节点"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_collect_outbox__state
+msgid ""
+"Qualified: waiting for the gateway to fetch it. Delivered: fetched, frozen "
+"forever. Re-cleansing of an undelivered row deletes its stale snapshots "
+"outright."
+msgstr "合格：等待网关获取。已交付：已获取，永久冻结。重新清洗未交付的行将直接删除其过期快照。"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_pass_record__equipment_id
+msgid ""
+"Report device (M_DEVICE_SN) when known, else the equipment bound to the work"
+" center."
+msgstr "已知时上报设备 (M_DEVICE_SN)，否则上报绑定至工作中心的设备。"
+
+#. module: sn_wsd_eip
+#. odoo-python
+#: code:addons/sn_wsd_eip/models/eip_value_mapping.py:0
+msgid "Result: %s"
+msgstr "结果：%s"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_operation_mapping__node_id
+msgid ""
+"Route node whose station passes are collected. Capture follows node clones "
+"too (route new versions / MO override forks carry the same route code + node"
+" code), so a mapping kept on the standard node keeps feeding the forked "
+"ones."
+msgstr ""
+"收集工位通过的工艺路线节点。采集也跟随节点克隆（工艺路线新版本 / 生产订单覆盖分支具有相同的工艺路线代码 + "
+"节点代码），因此保留在标准节点上的映射会继续为分支节点提供数据。"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_value_mapping__node_ids
+msgid ""
+"Route nodes mapped to this interface code (from the EIP operation code "
+"mapping) -- shown beside the code so the target station is visible while "
+"maintaining value keys."
+msgstr "映射到此接口代码的工艺路线节点（来自 EIP 作业代码映射）——显示在代码旁，以便在维护值键时可见目标工位。"
+
+#. module: sn_wsd_eip
+#. odoo-python
+#: code:addons/sn_wsd_eip/models/eip_value_mapping.py:0
+msgid "Skipped: the transform returned nothing."
+msgstr "已跳过：转换未返回任何内容。"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_pass_record__aging_in_time
+msgid ""
+"Snapshot of the unit aging check-in time taken at pass time: bucket-3 "
+"rebuilds the aging window from it after the kernel clears the live check-in "
+"stamp."
+msgstr "单元老化签到时间的快照（在通过时获取）：内核清除实时签到标记后，bucket-3 将基于此重建老化窗口。"
+
+#. module: sn_wsd_eip
+#. odoo-python
+#: code:addons/sn_wsd_eip/models/eip_work_order.py:0
+msgid ""
+"The main manufacturing order %(order)s must also be one of the linked "
+"manufacturing orders."
+msgstr "主生产订单 %(order)s 也必须是关联生产订单之一。"
+
+#. module: sn_wsd_eip
+#: model:ir.model.constraint,message:sn_wsd_eip.constraint_sn_wsd_eip_operation_mapping_operation_uniq
+msgid ""
+"The process node already has this EIP code mapping for this spec family."
+msgstr "该工艺节点已为此规格族存在此 EIP 代码映射。"
+
+#. module: sn_wsd_eip
+#: model:ir.model.constraint,message:sn_wsd_eip.constraint_sn_wsd_eip_pack_record_binding_uniq
+msgid "The same nameplate binding event can only be collected once."
+msgstr "同一铭牌绑定事件只能采集一次。"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_pass_record__pass_log_id
+msgid ""
+"The station-pass ledger row this collection row was born from; unique anchor"
+" (dropping the pass log keeps the row, drops the anchor)."
+msgstr "此采集行所源自的工位过站台账行；唯一锚点（删除过站日志保留行，删除锚点）。"
+
+#. module: sn_wsd_eip
+#. odoo-python
+#: code:addons/sn_wsd_eip/models/eip_gap_backfill.py:0
+msgid ""
+"This work order has no ledger link: generate the ledger first (it anchors "
+"the skeleton rows)."
+msgstr "此工单没有台账链接：请先生成台账（它锚定骨架行）。"
+
+#. module: sn_wsd_eip
+#. odoo-python
+#: code:addons/sn_wsd_eip/models/eip_value_mapping.py:0
+msgid "Trial: %s"
+msgstr "试算：%s"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_pass_record__is_manual_import
+msgid ""
+"True on skeleton rows born from the gap backfill: no pass anchor, human-"
+"entered values; the value extraction buckets and the backfill cron skip "
+"these rows."
+msgstr "对于由间隙回填生成的骨架行为真：无通过锚点，值为人工录入；值提取桶和回填定时任务将跳过这些行。"
+
+#. module: sn_wsd_eip
+#: model:ir.model.fields,help:sn_wsd_eip.field_sn_wsd_eip_pass_record__has_detail_lines
+msgid ""
+"True when the row carries detail lines (device report snapshot or the pre-"
+"built field table): the form shows the Detail Lines page for it."
+msgstr "当行包含明细行（设备报告快照或预构建字段表）时为真：表单将为其显示明细行页面。"

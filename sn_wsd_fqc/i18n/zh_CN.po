@@ -57,6 +57,7 @@ msgstr "检定信息"
 #. module: sn_wsd_fqc
 #. odoo-python
 #: code:addons/sn_wsd_fqc/models/qms_inspection.py:0
+#: model_terms:ir.ui.view,arch_db:sn_wsd_fqc.qms_inspection_view_form_fqc
 msgid "SN"
 msgstr "资产号"
 
@@ -69,20 +70,8 @@ msgstr "结论"
 #. module: sn_wsd_fqc
 #. odoo-python
 #: code:addons/sn_wsd_fqc/models/qms_inspection.py:0
-msgid "Unit Match"
-msgstr "在制件匹配"
-
-#. module: sn_wsd_fqc
-#. odoo-python
-#: code:addons/sn_wsd_fqc/models/qms_inspection.py:0
 msgid "Check Items"
 msgstr "检测项"
-
-#. module: sn_wsd_fqc
-#. odoo-python
-#: code:addons/sn_wsd_fqc/models/qms_inspection.py:0
-msgid "Matched"
-msgstr "已匹配"
 
 #. module: sn_wsd_fqc
 #. odoo-python
@@ -125,3 +114,158 @@ msgstr "检验单 %s 已关结，不能移除其中的在制件（SN）。"
 #: code:addons/sn_wsd_fqc/models/qms_inspection.py:0
 msgid "see the PDF report for the full sheet"
 msgstr "完整明细见打印报表（FQC Verification Record）"
+
+#. module: sn_wsd_fqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_fqc.report_fqc_verification_document
+msgid "&amp;nbsp;&amp;nbsp;"
+msgstr "&amp;nbsp;&amp;nbsp;"
+
+#. module: sn_wsd_fqc
+#: model:ir.actions.report,print_report_name:sn_wsd_fqc.action_report_fqc_verification
+msgid "'FQC Verification Record - %s' % (object.code)"
+msgstr "'FQC 验证记录 - %s' % (object.code)"
+
+#. module: sn_wsd_fqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_fqc.qms_inspection_view_form_fqc
+msgid "<span class=\"text-danger\">不合格 SN：</span>"
+msgstr "<span class=\"text-danger\">不合格 SN：</span>"
+
+#. module: sn_wsd_fqc
+#: model:ir.model.fields,field_description:sn_wsd_fqc.field_qms_inspection__display_name
+msgid "Display Name"
+msgstr "显示名称"
+
+#. module: sn_wsd_fqc
+#: model:ir.actions.report,name:sn_wsd_fqc.action_report_fqc_verification
+msgid "FQC Verification Record"
+msgstr "FQC验证记录"
+
+#. module: sn_wsd_fqc
+#: model:ir.model.fields,field_description:sn_wsd_fqc.field_qms_inspection__id
+msgid "ID"
+msgstr "ID"
+
+#. module: sn_wsd_fqc
+#. odoo-python
+#: code:addons/sn_wsd_fqc/models/qms_inspection.py:0
+msgid "Inspection %s is already closed."
+msgstr "检验单 %s 已关闭。"
+
+#. module: sn_wsd_fqc
+#: model:ir.model.fields,help:sn_wsd_fqc.field_qms_inspection__sn_fqc_unmatched
+msgid "Meters whose SN did not match any tracked unit."
+msgstr "SN 未匹配到任何在制单元的电能表。"
+
+#. module: sn_wsd_fqc
+#: model:ir.model.fields,help:sn_wsd_fqc.field_qms_inspection__sn_fqc_data
+msgid ""
+"Parsed verification record: header info + per-meter check items. Archive-"
+"only, rendered on the form tab and the report."
+msgstr "解析后的验证记录：表头信息 + 每米检查项。仅用于归档，显示在表单选项卡和报表中。"
+
+#. module: sn_wsd_fqc
+#: model:ir.model,name:sn_wsd_fqc.model_qms_inspection
+msgid "QMS Unified Quality Inspection Order"
+msgstr "QMS 统一质量检验单"
+
+#. module: sn_wsd_fqc
+#: model:ir.model.fields,field_description:sn_wsd_fqc.field_qms_inspection__sn_fqc_fail_sns
+msgid "Sn Fqc Fail Sns"
+msgstr "SN FQC 失败 SN"
+
+#. module: sn_wsd_fqc
+#: model:ir.model.fields,field_description:sn_wsd_fqc.field_qms_inspection__sn_fqc_has_data
+msgid "Sn Fqc Has Data"
+msgstr "SN FQC 有数据"
+
+#. module: sn_wsd_fqc
+#: model:ir.model.fields,field_description:sn_wsd_fqc.field_qms_inspection__sn_fqc_result_html
+msgid "Sn Fqc Result Html"
+msgstr "SN FQC 结果 HTML"
+
+#. module: sn_wsd_fqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_fqc.qms_inspection_view_form_fqc
+msgid "Units"
+msgstr "单元数"
+
+#. module: sn_wsd_fqc
+#: model:ir.model.fields,help:sn_wsd_fqc.field_qms_inspection__sn_fqc_file
+msgid "Verification bench export (.xlsx, one row per meter)."
+msgstr "验证台导出（.xlsx，每表一行）。"
+
+#. module: sn_wsd_fqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_fqc.report_fqc_verification_document
+msgid ""
+"。\n"
+"                    检验单："
+msgstr ""
+"。\n"
+"                    检验单："
+
+#. module: sn_wsd_fqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_fqc.qms_inspection_view_form_fqc
+msgid "上传并解析"
+msgstr "上传并解析"
+
+#. module: sn_wsd_fqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_fqc.qms_inspection_view_form_fqc
+msgid "上传检定记录"
+msgstr "上传检定记录"
+
+#. module: sn_wsd_fqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_fqc.report_fqc_verification_document
+msgid "受检"
+msgstr "受检"
+
+#. module: sn_wsd_fqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_fqc.report_fqc_verification_document
+msgid "台：合格"
+msgstr "台：合格"
+
+#. module: sn_wsd_fqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_fqc.qms_inspection_view_form_fqc
+msgid "检定记录"
+msgstr "检定记录"
+
+#. module: sn_wsd_fqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_fqc.report_fqc_verification_document
+msgid "电能表检定记录"
+msgstr "电能表检定记录"
+
+#. module: sn_wsd_fqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_fqc.qms_inspection_view_form_fqc
+msgid "解析统计"
+msgstr "解析统计"
+
+#. module: sn_wsd_fqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_fqc.qms_inspection_view_form_fqc
+msgid "铭牌码"
+msgstr "铭牌码"
+
+#. module: sn_wsd_fqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_fqc.report_fqc_verification_document
+msgid ""
+"，\n"
+"                    未匹配"
+msgstr ""
+"，\n"
+"                    未匹配"
+
+#. module: sn_wsd_fqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_fqc.report_fqc_verification_document
+msgid "，不合格"
+msgstr "，不合格"
+
+#. module: sn_wsd_fqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_fqc.report_fqc_verification_document
+msgid ""
+"；\n"
+"                    检验日期："
+msgstr ""
+"；\n"
+"                    检验日期："
+
+#. module: sn_wsd_fqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_fqc.report_fqc_verification_document
+msgid "；检验员："
+msgstr "；检验员："

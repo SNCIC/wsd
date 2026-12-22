@@ -909,3 +909,9 @@ msgstr "用户"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_ding.res_config_settings_view_form_dingding_user
 msgid "xxxx"
 msgstr "xxxx"
+
+#. module: sn_wsd_ding
+#. odoo-python
+#: code:addons/sn_wsd_ding/models/dingding_approval_config.py:0
+msgid "DingTalk component ID is missing for field: %s"
+msgstr "字段缺少钉钉组件 ID：%s"
