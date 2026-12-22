@@ -276,10 +276,10 @@ def get_bom_overview_columns(env, report_data, mode='overview'):
     columns = [
         {'name': 'level', 'label': env._('BOM Level'), 'width': 12,
          'type': 'text'},
-        {'name': 'product_name', 'label': env._('Product Name'),
-         'width': 34, 'type': 'text'},
         {'name': 'product_code', 'label': env._('Material Code'),
          'width': 20, 'type': 'text'},
+        {'name': 'product_name', 'label': env._('Product Name'),
+         'width': 34, 'type': 'text'},
     ]
     if report_data.get('has_specifications'):
         columns.append({
