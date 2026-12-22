@@ -914,7 +914,7 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             return False
         return bool(self._kingdee_auto_push_target(form_id))
 
-    def _kingdee_defer_save(self, force=False, form_id=None):
+    def _kingdee_defer_save(self, force=False, form_id=None, require_auto_push=True):
         """Save the records to Kingdee once the current transaction commits.
 
         Same rule as a document push: the account must never be able to roll back a
@@ -930,10 +930,18 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         ``form_id`` names the object to push for a model that carries two of them
         (a partner is a customer and a vendor): the payload, the state and the
         number field all follow it.
+
+        ``require_auto_push`` is the console switch of the object. A model may set
+        it to ``False`` for a change that must reach a record the account already
+        holds (the material specification): only a configured account is needed
+        then, not an enabled automatic push target.
         """
-        if not self._kingdee_auto_push_enabled(form_id):
-            # The integration is not configured, or the object is kept on manual
-            # runs: a business write must never fail on the account's account.
+        if require_auto_push:
+            if not self._kingdee_auto_push_enabled(form_id):
+                # The integration is not configured, or the object is kept on manual
+                # runs: a business write must never fail on the account's account.
+                return False
+        elif not self.env[CLIENT_MODEL].is_enabled():
             return False
         records = self
         state_field = self._kingdee_field("state", form_id)
@@ -1234,7 +1242,7 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
                 "before synchronizing records."
             ))
         self._kingdee_ensure_numbering()
-        number = self._kingdee_number()
+        number = self._kingdee_save_target_number()
         if not number:
             raise UserError(_(
                 "%s has no Kingdee number and none could be derived from its Odoo "
@@ -1246,6 +1254,16 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
     def _kingdee_ensure_numbering(self):
         """Hook aligning the record number with a Kingdee numbering rule."""
         return False
+
+    def _kingdee_save_target_number(self):
+        """Number (FNumber/FBillNo) the next Save sends for this record.
+
+        Defaults to the number the record is known by in Kingdee. A model whose
+        own data owns that number overrides this hook so an edited code is sent
+        as the new number (a material takes its internal reference).
+        """
+        self.ensure_one()
+        return self._kingdee_number()
 
     def action_kingdee_save(self):
         """Create or update the record in Kingdee."""

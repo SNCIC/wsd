@@ -10,8 +10,7 @@
                     <page string="Kingdee" name="kingdee">
                         <group>
                             <group string="Material">
-                                <field name="kingdee_number"
-                                       placeholder="Defaults to the internal reference"/>
+                                <field name="kingdee_number" readonly="1"/>
                                 <field name="kingdee_name"/>
                                 <label for="kingdee_material_group"/>
                                 <div class="o_row">
