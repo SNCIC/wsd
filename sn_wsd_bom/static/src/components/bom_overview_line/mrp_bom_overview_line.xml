@@ -3,15 +3,12 @@
 
     <t t-name="sn_wsd_bom.BomOverviewLine" t-inherit="mrp.BomOverviewLine" t-inherit-mode="extension">
         <!-- The product cell only shows the name: the material code gets its
-             own column, right after it. -->
+             own column, right before it (after the image). -->
         <xpath expr="//td[@name='td_mrp_bom']/div/a" position="attributes">
             <attribute name="t-esc">data.product_name or data.name</attribute>
         </xpath>
 
         <xpath expr="//td[@name='td_mrp_bom']" position="after">
-            <td class="text-nowrap">
-                <span t-esc="data.product_code or ''"/>
-            </td>
             <td t-if="showSpecification">
                 <span t-esc="data.material_specification"/>
             </td>
@@ -45,6 +42,14 @@
                 <img t-if="data.product_image_url" t-att-src="data.product_image_url"
                      t-att-alt="data.product_name or data.name or ''"
                      class="img-fluid" style="max-height: 32px; max-width: 32px;"/>
+            </td>
+        </xpath>
+
+        <!-- Material code column, left of the product name. Inserted after
+             the image cell, so it lands between the image and the name. -->
+        <xpath expr="//td[@name='td_mrp_bom_image']" position="after">
+            <td name="td_mrp_bom_code" class="text-nowrap">
+                <span t-esc="data.product_code or ''"/>
             </td>
         </xpath>
     </t>

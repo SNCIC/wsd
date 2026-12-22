@@ -3,7 +3,6 @@
 
     <t t-name="sn_wsd_bom.BomOverviewSpecialLine" t-inherit="mrp.BomOverviewSpecialLine" t-inherit-mode="extension">
         <xpath expr="//td[@name='td_mrp_bom']" position="after">
-            <td/>
             <td t-if="showSpecification"/>
         </xpath>
 
@@ -19,6 +18,7 @@
         <xpath expr="//td[@name='td_mrp_bom']" position="before">
             <td name="td_mrp_bom_seq_special"/>
             <td name="td_mrp_bom_image_special"/>
+            <td name="td_mrp_bom_code_special"/>
         </xpath>
     </t>
 
