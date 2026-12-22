@@ -909,6 +909,10 @@ class StockPicking(models.Model):
             row["FPrice"] = price
             row["FTaxPrice"] = tax_price
             row["FEntryTaxRate"] = tax_rate
+            row["FAmount"] = round(price * quantity, 2)
+            row["FAllAmount"] = round(tax_price * quantity, 2)
+            row["FEntryTaxAmount"] = round(
+                row["FAllAmount"] - row["FAmount"], 2)
             for save_key, view_key in (
                     ("FReceiveQty", "ReceiveQty"),
                     ("FCheckQty", "CheckQty"),
