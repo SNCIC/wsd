@@ -29,6 +29,7 @@ return, ``FActualQty`` material issue) and is centralised in
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+from .kingdee_client import MATERIAL_FORM_ID
 from .kingdee_sync_mixin import CLIENT_MODEL, KINGDEE_SYNC_STATES
 
 # Quantity tolerance below which a Kingdee quantity difference is floating noise.
@@ -77,6 +78,7 @@ INVENTORY_QUERY_FIELDS = (
 )
 BATCH_FORM_ID = "BD_BatchMainFile"
 BATCH_QUERY_FIELDS = "FNumber,FMaterialID.FNumber"
+MATERIAL_BATCH_QUERY_FIELDS = "FNumber,FIsBatchManage"
 
 
 class StockPicking(models.Model):
@@ -2603,7 +2605,7 @@ class StockPicking(models.Model):
                 self._kd_uom_number(row["product"].uom_id)))
             self._kd_put(entry, "FSrcStockId", self._kd_ref(row["warehouse"]))
             self._kd_put(entry, "FDestStockId", self._kd_ref(dest_stock))
-            lot = row.get("kingdee_lot") or self._kd_lot_number(row["lot"])
+            lot = row["kingdee_lot"] if "kingdee_lot" in row else self._kd_lot_number(row["lot"])
             self._kd_put(entry, "FLot", self._kd_ref(lot))
             self._kd_put(entry, "FDestLot", self._kd_ref(lot))
             self._kd_put(entry, "FSrcStockStatusId", self._kd_ref(row["status"]))
@@ -2665,7 +2667,7 @@ class StockPicking(models.Model):
         for row in rows:
             key = (
                 self._kd_product_number(row["product"]),
-                row.get("kingdee_lot") or self._kd_lot_number(row["lot"]),
+                row["kingdee_lot"] if "kingdee_lot" in row else self._kd_lot_number(row["lot"]),
                 row["warehouse"],
                 row["status"],
             )
@@ -2767,7 +2769,41 @@ class StockPicking(models.Model):
         ) % {"number": values["kingdee_surplus_number"], "status": status})
         return values
 
-    def _kingdee_linked_issue_lot_numbers(self, client):
+    def _kingdee_linked_issue_batch_flags(self, client, materials):
+        """Whether each material of the transfer is batch managed in Kingdee.
+
+        Odoo traces every material by lot while Kingdee only enables batch
+        management on some materials: sending ``FLot`` for a material whose
+        Kingdee master does not manage batches is refused by Save
+        ("没有启用批号管理，不允许录入批号"). The flag comes from the account's own
+        material master, so the payload follows the account and never the other
+        way around.
+        """
+        self.ensure_one()
+        numbers = sorted({number for number in materials if number})
+        if not numbers:
+            return {}
+
+        def _in_clause(values):
+            return ",".join("'%s'" % value.replace("'", "''") for value in values)
+
+        flags = {}
+        for row in client.iter_bill_query(
+                MATERIAL_FORM_ID, MATERIAL_BATCH_QUERY_FIELDS,
+                filter_string="FNumber in (%s)" % _in_clause(numbers),
+                page_size=1000):
+            number = str(row.get("FNumber") or "").strip()
+            if not number:
+                continue
+            raw = row.get("FIsBatchManage")
+            if isinstance(raw, str):
+                managed = raw.strip().lower() in ("true", "1", "b", "yes")
+            else:
+                managed = bool(raw)
+            flags[number] = managed
+        return flags
+
+    def _kingdee_linked_issue_lot_numbers(self, client, batch_managed=None):
         """Kingdee batch number sent for every line of a linked material issue.
 
         The account does not subdivide its stock by the fine batches Odoo keeps:
@@ -2780,15 +2816,22 @@ class StockPicking(models.Model):
         otherwise the batch carrying the stock of the material in that warehouse
         (the largest one when several do), falling back to the unique batch of
         the material and finally to the Odoo lot name.
-        The Odoo lot stays the identity that groups lines and splits a material
-        entry into separate transfers per batch.
+        A material whose Kingdee master does not enable batch management gets an
+        empty batch: the account does not know batches for it, and a line grouped
+        only by different Odoo lots is one Kingdee line.
         """
         self.ensure_one()
+        batch_managed = batch_managed or {}
         lines = self.move_line_ids.filtered(lambda line: line.quantity > 0)
+        resolved = {line.id: "" for line in lines}
         base = {}
+        managed_lines = self.env["stock.move.line"]
         materials, warehouses = set(), set()
         for line in lines:
             material = self._kd_product_number(line.product_id)
+            if not batch_managed.get(material, True):
+                continue
+            managed_lines |= line
             warehouse = self._kd_stock_number(line.location_id)
             base[line.id] = (
                 material, warehouse, self._kd_stock_status(line.lot_id),
@@ -2797,8 +2840,8 @@ class StockPicking(models.Model):
             if warehouse:
                 materials.add(material)
                 warehouses.add(warehouse)
-        if not materials or not warehouses:
-            return {line.id: base[line.id][3] for line in lines}
+        if not managed_lines or not materials or not warehouses:
+            return resolved
 
         def _in_clause(values):
             return ",".join("'%s'" % value.replace("'", "''") for value in sorted(values))
@@ -2842,9 +2885,8 @@ class StockPicking(models.Model):
                 return next(iter(candidates))
             return sorted(candidates.items(), key=lambda item: (-item[1], item[0]))[0][0]
 
-        resolved = {}
         missing = set()
-        for line in lines:
+        for line in managed_lines:
             material, warehouse, status, odoo_lot = base[line.id]
             lot = _choose(material, warehouse, status, odoo_lot) if warehouse else ""
             resolved[line.id] = lot
@@ -2860,7 +2902,7 @@ class StockPicking(models.Model):
                 number = str(row.get("FNumber") or "").strip()
                 if material and number:
                     unique_batches.setdefault(material, set()).add(number)
-            for line in lines:
+            for line in managed_lines:
                 if not resolved[line.id]:
                     batches = unique_batches.get(base[line.id][0]) or set()
                     resolved[line.id] = (
@@ -2871,36 +2913,157 @@ class StockPicking(models.Model):
     def _kingdee_split_linked_issue(self, wanted, bom_rows):
         """Split the completed Odoo lines into Kingdee material issue and surplus.
 
-        The material issue takes at most the quantity the production material list
-        still allows (``NoPickedQty``); every quantity above it is returned as the
-        lines of the direct transfer to the workshop store.
+        ``wanted`` holds one entry per (material list line, warehouse, batch,
+        stock status): a material list line may therefore receive several rows
+        when the transfer covers several batches or warehouses. The material
+        issue takes at most the quantity the production material list still
+        allows (``NoPickedQty``), allocated over the rows of the line in order;
+        every quantity above it is returned as the lines of the direct transfer
+        to the workshop store.
         """
-        pick_wanted = {}
+        pick_rows = []
         surplus_rows = []
-        for entry_id, info in wanted.items():
-            entry_row = bom_rows.get(entry_id) or info["entry"]
-            allowance = self._kingdee_ppbom_entry_allowance(entry_row)
-            quantity = info["quantity"]
-            pick_qty = min(quantity, allowance)
-            surplus_qty = quantity - pick_qty
-            if pick_qty > QTY_EPSILON:
-                warehouse, _odoo_lot, status = info["identity"]
-                pick_wanted[entry_id] = (
-                    (warehouse, info["kingdee_lot"], status), pick_qty,
-                )
-            if surplus_qty > QTY_EPSILON:
-                warehouse, _odoo_lot, status = info["identity"]
-                surplus_rows.append({
+        by_entry = {}
+        for info in wanted.values():
+            by_entry.setdefault(info["entry_id"], []).append(info)
+        for entry_id, items in by_entry.items():
+            entry_row = bom_rows.get(entry_id) or items[0]["entry"]
+            remaining = self._kingdee_ppbom_entry_allowance(entry_row)
+            for info in items:
+                quantity = info["quantity"]
+                pick_qty = min(quantity, remaining) if remaining > QTY_EPSILON else 0.0
+                remaining = max(0.0, remaining - pick_qty)
+                surplus_qty = quantity - pick_qty
+                warehouse, kingdee_lot, status = info["identity"]
+                common = {
+                    "entry_id": entry_id,
+                    "entry": info["entry"],
                     "product": info["product"],
                     "lot": info["lot"],
-                    "kingdee_lot": info["kingdee_lot"],
+                    "kingdee_lot": kingdee_lot,
                     "uom": info["uom"],
-                    "quantity": surplus_qty,
                     "warehouse": warehouse,
                     "status": status,
                     "note": info["note"],
-                })
-        return pick_wanted, surplus_rows
+                }
+                if pick_qty > QTY_EPSILON:
+                    pick_rows.append(dict(common, quantity=pick_qty))
+                if surplus_qty > QTY_EPSILON:
+                    surplus_rows.append(dict(common, quantity=surplus_qty))
+        return pick_rows, surplus_rows
+
+    def _kingdee_linked_issue_new_entry(self, row, mo_number, account):
+        """``PRD_PickMtrl`` entry added for an additional batch or warehouse."""
+        self.ensure_one()
+        owner = self._kd_owner(account)
+        owner_type = self._kd_owner_type(account)
+        entry_id = row["entry_id"]
+        entry = {
+            "FMaterialId": self._kd_ref(self._kd_product_number(row["product"])),
+            "FStockId": self._kd_ref(row["warehouse"]),
+            "FStockStatusId": self._kd_ref(row["status"]),
+            "FMoBillNo": mo_number,
+            "FPPBomEntryId": int(entry_id) if str(entry_id).isdigit() else entry_id,
+            "FOwnerTypeId": owner_type,
+            "FAppQty": row["quantity"],
+            "FActualQty": row["quantity"],
+            "FUnitID": self._kd_ref(self._kd_uom_number(row["uom"])),
+            "FBaseUnitId": self._kd_ref(self._kd_uom_number(row["product"].uom_id)),
+            "FStockUnitId": self._kd_ref(self._kd_uom_number(row["uom"])),
+            "FKeeperTypeId": self._kd_owner_type(account, keeper=True),
+            "FKeeperId": owner,
+            "FOwnerId": owner,
+            "FParentOwnerTypeId": owner_type,
+            "FParentOwnerId": owner,
+        }
+        if row.get("kingdee_lot"):
+            entry["FLot"] = self._kd_ref(row["kingdee_lot"])
+        return entry
+
+    def _kingdee_linked_issue_save_entries(self, client, mapping, target, pick_rows, mo, account):
+        """Align the converted picking with the rows of this transfer.
+
+        Existing entries are reused by their ``FEntryID`` (exact batch/warehouse
+        match first); an additional batch or warehouse of the same material list
+        line becomes a new entry. ``IsDeleteEntry`` removes the entries of the
+        material list lines this transfer does not cover (a transfer may only
+        cover the components supplied by the warehouse).
+        """
+        self.ensure_one()
+        existing = list(target.get("Entity") or [])
+        by_entry = {}
+        for entry in existing:
+            by_entry.setdefault(str(entry.get("PPBomEntryId")), []).append(entry)
+        used = set()
+        mo_number = self._kd_mo_number(mo)
+        save_entries = []
+
+        def _identity(entry):
+            return (
+                self._kingdee_dict_number(entry.get("StockId")),
+                self._kingdee_dict_number(entry.get("StockStatusId")),
+                self._kingdee_dict_number(entry.get("Lot")),
+            )
+
+        for row in pick_rows:
+            entry_id = str(row["entry_id"])
+            identity = (row["warehouse"], row["status"], row.get("kingdee_lot") or "")
+            candidates = [
+                entry for entry in by_entry.get(entry_id, [])
+                if entry.get("Id") not in used
+            ]
+            matching = [entry for entry in candidates if _identity(entry) == identity]
+            base = matching[0] if matching else (candidates[0] if candidates else None)
+            if base is None:
+                save_entries.append(
+                    self._kingdee_linked_issue_new_entry(row, mo_number, account))
+                continue
+            used.add(base.get("Id"))
+            payload = {
+                "FEntryID": base.get("Id"),
+                "FAppQty": row["quantity"],
+                "FActualQty": row["quantity"],
+                "FStockId": self._kd_ref(row["warehouse"]),
+                "FStockStatusId": self._kd_ref(row["status"]),
+            }
+            if row.get("kingdee_lot"):
+                payload["FLot"] = self._kd_ref(row["kingdee_lot"])
+            save_entries.append(payload)
+        if not save_entries:
+            raise UserError(_("The Kingdee issue has no entries to fill."))
+        client.save(mapping.form_id, {
+            "FID": target["Id"], "FDate": self._kd_date(self.date_done),
+            "FEntity": save_entries, "FDescription": self._kd_note_text(),
+        }, res_record=self, IsDeleteEntry="True")
+
+    def _kingdee_verify_linked_issue_entries(self, target, pick_rows):
+        """Check the converted picking lines against the rows sent."""
+        entries = list(target.get("Entity") or [])
+        if len(entries) != len(pick_rows):
+            raise UserError(_(
+                "The Kingdee issue holds %(read)s lines instead of %(expected)s.",
+            ) % {"read": len(entries), "expected": len(pick_rows)})
+        expected = {}
+        for row in pick_rows:
+            key = (
+                str(row["entry_id"]), row["warehouse"], row["status"],
+                row.get("kingdee_lot") or "",
+            )
+            expected[key] = expected.get(key, 0.0) + row["quantity"]
+        actual = {}
+        for entry in entries:
+            key = (
+                str(entry.get("PPBomEntryId")),
+                self._kingdee_dict_number(entry.get("StockId")),
+                self._kingdee_dict_number(entry.get("StockStatusId")),
+                self._kingdee_dict_number(entry.get("Lot")),
+            )
+            actual[key] = actual.get(key, 0.0) + float(entry.get("ActualQty") or 0.0)
+        if set(expected) != set(actual) or any(
+                abs(expected[key] - actual[key]) > 1e-6 for key in expected):
+            raise UserError(_(
+                "The Kingdee issue quantities, warehouses or batches do not match "
+                "the transfer."))
 
     def _kingdee_push_linked_issue(self):
         self.lock_for_update(allow_referencing=True)
@@ -2923,91 +3086,123 @@ class StockPicking(models.Model):
         if str(bom.get("MoId")) != mo.kingdee_master_id:
             raise UserError(_("The Kingdee material list belongs to another production order."))
         bom_rows = {str(row.get("Id")): row for row in bom.get("PPBomEntry", [])}
-        kingdee_lots = self._kingdee_linked_issue_lot_numbers(client)
+        lines = self.move_line_ids.filtered(lambda move_line: move_line.quantity > 0)
+        if not lines:
+            raise UserError(_("The transfer has no completed quantities to push."))
+        materials = {
+            self._kd_product_number(line.product_id)
+            for line in lines if line.product_id
+        }
+        batch_managed = self._kingdee_linked_issue_batch_flags(client, materials)
+        kingdee_lots = self._kingdee_linked_issue_lot_numbers(client, batch_managed)
+        entries_by_key = {}
+        for row in bom.get("PPBomEntry", []):
+            key = (
+                (row.get("MaterialID") or {}).get("Number"),
+                (row.get("UnitID") or {}).get("Number"),
+            )
+            entries_by_key.setdefault(key, []).append(row)
+        allocated_by_entry = {}
         wanted = {}
-        for line in self.move_line_ids.filtered(lambda move_line: move_line.quantity > 0):
+        missing_batches = set()
+        for line in lines:
             material = self._kd_product_number(line.product_id)
             unit = self._kd_uom_number(line.product_uom_id)
-            matches = [row for row in bom.get("PPBomEntry", [])
-                       if (row.get("MaterialID") or {}).get("Number") == material
-                       and (row.get("UnitID") or {}).get("Number") == unit]
-            if len(matches) != 1:
-                raise UserError(_("The Kingdee material list has no unique entry for %s.", material))
-            entry_id = str(matches[0]["Id"])
+            matches = entries_by_key.get((material, unit)) or []
+            if not matches:
+                raise UserError(_("The Kingdee material list has no entry for %s.", material))
             warehouse = self._kd_stock_number(line.location_id)
-            lot = self._kd_lot_number(line.lot_id)
-            identity = (warehouse, lot, self._kd_stock_status(line.lot_id))
-            kingdee_lot = kingdee_lots.get(line.id) or lot
-            info = wanted.get(entry_id)
-            if not warehouse or (info and info["identity"] != identity):
-                raise UserError(_("Use separate transfers for different batches or warehouses of the same material entry."))
-            if not info:
-                note = (getattr(line.move_id, "reference", "") or line.move_id.origin
-                        or self._kd_note_text())
-                wanted[entry_id] = {
-                    "identity": identity,
-                    "quantity": line.quantity,
-                    "entry": matches[0],
-                    "product": line.product_id,
-                    "lot": line.lot_id,
-                    "kingdee_lot": kingdee_lot,
-                    "uom": line.product_uom_id or line.product_id.uom_id,
-                    "note": note,
-                }
+            if not warehouse:
+                raise UserError(_(
+                    "The source location of %s has no Kingdee warehouse number.", material))
+            managed = batch_managed.get(material, True)
+            odoo_lot = self._kd_lot_number(line.lot_id)
+            kingdee_lot = kingdee_lots.get(line.id) or "" if managed else ""
+            if managed and not kingdee_lot:
+                missing_batches.add(material)
+                continue
+            identity = (warehouse, kingdee_lot, self._kd_stock_status(line.lot_id))
+            note = (getattr(line.move_id, "reference", "") or line.move_id.origin
+                    or self._kd_note_text())
+            if len(matches) == 1:
+                allocations = [(str(matches[0]["Id"]), matches[0], line.quantity)]
             else:
-                info["quantity"] += line.quantity
+                ordered = sorted(matches, key=lambda row: int(row.get("Id") or 0))
+                remaining = line.quantity
+                allocations = []
+                for entry_row in ordered:
+                    entry_id = str(entry_row["Id"])
+                    allowance = self._kingdee_ppbom_entry_allowance(entry_row)
+                    used = allocated_by_entry.get(entry_id, 0.0)
+                    available = max(0.0, allowance - used)
+                    if available <= QTY_EPSILON:
+                        continue
+                    take = min(remaining, available)
+                    if take > QTY_EPSILON:
+                        allocations.append((entry_id, entry_row, take))
+                        allocated_by_entry[entry_id] = used + take
+                        remaining -= take
+                    if remaining <= QTY_EPSILON:
+                        break
+                if remaining > QTY_EPSILON:
+                    last_row = ordered[-1]
+                    entry_id = str(last_row["Id"])
+                    allocations.append((entry_id, last_row, remaining))
+                    allocated_by_entry[entry_id] = (
+                        allocated_by_entry.get(entry_id, 0.0) + remaining)
+            for entry_id, entry_row, quantity in allocations:
+                key = (entry_id, identity)
+                info = wanted.get(key)
+                if not info:
+                    wanted[key] = {
+                        "entry_id": entry_id,
+                        "entry": entry_row,
+                        "identity": identity,
+                        "quantity": quantity,
+                        "product": line.product_id,
+                        "lot": line.lot_id,
+                        "kingdee_lot": kingdee_lot,
+                        "uom": line.product_uom_id or line.product_id.uom_id,
+                        "note": note,
+                    }
+                else:
+                    info["quantity"] += quantity
+        if missing_batches:
+            raise UserError(_(
+                "These Kingdee materials are batch managed but the transfer has no "
+                "batch for them: %s.",
+            ) % ", ".join(sorted(missing_batches)))
         if not wanted:
             raise UserError(_("The transfer has no completed quantities to push."))
-        pick_wanted, surplus_rows = self._kingdee_split_linked_issue(wanted, bom_rows)
+        pick_rows, surplus_rows = self._kingdee_split_linked_issue(wanted, bom_rows)
         surplus_map = self._kingdee_surplus_mapping() if surplus_rows \
             else self.env["sn.wsd.kingdee.bill.map"]
         if surplus_rows:
             self._kingdee_surplus_check_ready(surplus_rows, surplus_map)
 
+        account = self._kd_account()
         pick_total = 0.0
         pick_values = {}
-        if pick_wanted:
+        if pick_rows:
             if self.kingdee_master_id:
                 target = client.get_response_data(client.view(
                     mapping.form_id, record_id=self.kingdee_master_id, res_record=self,
                 ))
             else:
+                source_entry_ids = list(dict.fromkeys(
+                    row["entry_id"] for row in pick_rows))
                 target = self._kingdee_convert_manufacturing(
-                    client, "PRD_PPBOM", source_id, list(pick_wanted),
+                    client, "PRD_PPBOM", source_id, source_entry_ids,
                     "PRD_PPBOM2PICKMTRL_NORMAL", mapping.form_id,
                 )
-            entries = {str(row.get("PPBomEntryId")): row for row in target.get("Entity", [])}
-            if set(entries) != set(pick_wanted) or len(entries) != len(target.get("Entity", [])):
-                raise UserError(_("The Kingdee issue entries do not match the selected material entries."))
             if target.get("DocumentStatus") in ("A", "D", "Z"):
-                updates = []
-                for entry_id, ((warehouse, lot, status), quantity) in pick_wanted.items():
-                    row = entries[entry_id]
-                    stock = row.get("StockId") or {}
-                    if row.get("StockLocId_Id") and stock.get("Number") != warehouse:
-                        raise UserError(_("The Kingdee stock location does not match the transfer warehouse."))
-                    updates.append({
-                        "FEntryID": row["Id"], "FAppQty": quantity, "FActualQty": quantity,
-                        "FStockId": self._kd_ref(warehouse), "FStockStatusId": self._kd_ref(status),
-                        "FLot": self._kd_ref(lot) or {"FNumber": ""},
-                    })
-                client.save(mapping.form_id, {
-                    "FID": target["Id"], "FDate": self._kd_date(self.date_done), "FEntity": updates,
-                    "FDescription": self._kd_note_text(),
-                }, res_record=self, IsDeleteEntry="False")
+                self._kingdee_linked_issue_save_entries(
+                    client, mapping, target, pick_rows, mo, account)
                 target = client.get_response_data(client.view(
                     mapping.form_id, record_id=str(target["Id"]), res_record=self,
                 ))
-            entries = {str(row.get("PPBomEntryId")): row for row in target.get("Entity", [])}
-            if set(entries) != set(pick_wanted) or any(
-                abs(entries[key].get("ActualQty", 0) - quantity) > 1e-6
-                or (entries[key].get("StockId") or {}).get("Number") != warehouse
-                or (entries[key].get("StockStatusId") or {}).get("Number") != status
-                or ((entries[key].get("Lot") or {}).get("Number") or "") != lot
-                for key, ((warehouse, lot, status), quantity) in pick_wanted.items()
-            ):
-                raise UserError(_("The Kingdee issue quantities, warehouses or batches do not match the transfer."))
-            pick_total = sum(quantity for _, quantity in pick_wanted.values())
+            self._kingdee_verify_linked_issue_entries(target, pick_rows)
+            pick_total = sum(row["quantity"] for row in pick_rows)
             pick_values = self._kingdee_finish_manufacturing(
                 client, mapping, target, pick_total,
             )
@@ -3015,7 +3210,6 @@ class StockPicking(models.Model):
         surplus_total = 0.0
         surplus_values = {}
         if surplus_rows:
-            account = self._kd_account()
             number = self._kingdee_surplus_number_allocate(surplus_map)
             surplus_values = self._kingdee_push_surplus_transfer(
                 client, surplus_map, account, number, surplus_rows,
@@ -3024,7 +3218,7 @@ class StockPicking(models.Model):
 
         total = pick_total + surplus_total
         now = fields.Datetime.now()
-        if pick_wanted:
+        if pick_rows:
             if surplus_rows:
                 message = _(
                     "Read back from Kingdee: %(pick)s (material issue), "
