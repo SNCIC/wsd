@@ -24,8 +24,6 @@
                 <field name="node_sequence" optional="show"/>
                 <field name="node_id" string="Operation Description"/>
                 <field name="qty_good"/>
-                <field name="location_dest_id" optional="show"/>
-                <field name="employee_barcode" optional="show"/>
                 <field name="employee_id" widget="many2one_avatar_user"/>
                 <field name="piece_qty" sum="Total"/>
                 <field name="piece_unit_price" optional="show"/>

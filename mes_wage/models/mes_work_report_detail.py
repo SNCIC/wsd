@@ -53,14 +53,11 @@ class MesWorkReportDetail(models.Model):
     mo_name = fields.Char(string='MO Reference', readonly=True)
     material_code = fields.Char(string='Material Code', readonly=True)
     material_specification = fields.Char(string='Material Specification', readonly=True)
-    location_dest_id = fields.Many2one(
-        'stock.location', string='Finished Goods Location', readonly=True)
     product_uom_id = fields.Many2one('uom.uom', string='Process Unit', readonly=True)
     qty_good = fields.Float(string='Good Qty', readonly=True, digits='Product Unit')
     qty_ng = fields.Float(string='NG Qty', readonly=True, digits='Product Unit')
     qty_scrap = fields.Float(string='Scrap Qty', readonly=True, digits='Product Unit')
     employee_id = fields.Many2one('hr.employee', string='Operator', readonly=True)
-    employee_barcode = fields.Char(string='Operator Badge', readonly=True)
     piece_qty = fields.Float(string='Completed Qty', readonly=True, digits='Product Unit')
     piece_unit_price = fields.Float(string='Unit Price', readonly=True, digits='Product Price')
     piece_rate_factor = fields.Float(string='Piece Rate Factor', readonly=True, digits=(16, 3))
@@ -95,13 +92,11 @@ class MesWorkReportDetail(models.Model):
                     mo.name                                AS mo_name,
                     pt.default_code                        AS material_code,
                     pt.material_specification              AS material_specification,
-                    mo.location_dest_id                    AS location_dest_id,
                     mo.product_uom_id                      AS product_uom_id,
                     r.qty_good                             AS qty_good,
                     r.qty_ng                               AS qty_ng,
                     r.qty_scrap                            AS qty_scrap,
                     l.employee_id                          AS employee_id,
-                    e.barcode                              AS employee_barcode,
                     l.piece_qty                            AS piece_qty,
                     l.piece_unit_price                     AS piece_unit_price,
                     l.piece_rate_factor                    AS piece_rate_factor,

@@ -2,7 +2,7 @@
 
 {
     'name': 'MES Wage',
-    'version': '19.0.1.3.0',
+    'version': '19.0.1.4.0',
     'category': 'Supply Chain/Manufacturing',
     'summary': 'Piece-Rate Wage Domain: Wage Detail SQL Report, Person-Level Wage Adjustments & Post-Confirmation Wage Correction Wizard',
     'depends': ['mes_core', 'mes_team'],
