@@ -616,7 +616,7 @@ class StockPicking(models.Model):
             return (
                 round(line.price_subtotal / quantity, 6),
                 round(line.price_total / quantity, 6),
-                round(sum(line.taxes_id.mapped("amount")), 2),
+                round(sum(line.tax_ids.mapped("amount")), 2),
             )
         price = round(row.get("price") or 0.0, 6)
         return price, price, 0.0
