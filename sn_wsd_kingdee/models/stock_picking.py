@@ -846,11 +846,22 @@ class StockPicking(models.Model):
         save_entries = []
         for source_id, quantity in targets.items():
             entry = matched[source_id]
+            original_qty = self._kd_float(
+                entry.get("ActReceiveQty"), entry.get("MustQty"))
+            def _scaled(view_key):
+                original = self._kd_float(entry.get(view_key))
+                if original and original_qty:
+                    return round(quantity * original / original_qty, 6)
+                return quantity
             row = {
                 "FEntryID": entry.get("Id"),
                 "FActReceiveQty": quantity,
                 "FActlandQty": quantity,
                 "FMustQty": quantity,
+                "FPriceUnitQty": _scaled("PriceUnitQty"),
+                "FBaseUnitQty": _scaled("BaseUnitQty"),
+                "FStockQty": _scaled("StockQty"),
+                "FStockBaseQty": _scaled("StockBaseQty"),
                 "FOwnerTypeId": owner_type,
                 "FKeeperTypeId": keeper_type,
             }
