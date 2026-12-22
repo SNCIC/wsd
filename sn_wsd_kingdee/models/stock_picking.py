@@ -608,6 +608,19 @@ class StockPicking(models.Model):
             raise UserError(_("%s has no quantity to push.") % self.display_name)
         return targets
 
+    def _kingdee_receive_price_values(self, row):
+        """``(price, tax_price, tax_rate)`` of a receipt line from its PO line."""
+        line = row.get("purchase_line")
+        if line and line.product_qty:
+            quantity = line.product_qty
+            return (
+                round(line.price_subtotal / quantity, 6),
+                round(line.price_total / quantity, 6),
+                round(sum(line.taxes_id.mapped("amount")), 2),
+            )
+        price = round(row.get("price") or 0.0, 6)
+        return price, price, 0.0
+
     def _kingdee_parts_receive_bill(self, map_row, account):
         """``PUR_ReceiveBill``: goods announced by the supplier for the receipt."""
         header = self._kd_header_common(map_row, account)
@@ -642,6 +655,10 @@ class StockPicking(models.Model):
                 uom_key="FUnitId")
             entry["FActlandQty"] = row["quantity"]
             entry["FMustQty"] = row["quantity"]
+            price, tax_price, tax_rate = self._kingdee_receive_price_values(row)
+            entry["FPrice"] = price
+            entry["FTaxPrice"] = tax_price
+            entry["FEntryTaxRate"] = tax_rate
             self._kd_put(entry, "FPriceUnitId", self._kd_ref(
                 self._kd_uom_number(row["uom"])))
             self._kd_put(entry, "FStockUnitID", self._kd_ref(
@@ -844,6 +861,10 @@ class StockPicking(models.Model):
         if (map_row.note_field or "") == "FNote":
             header["FNote"] = self._kd_note_text()
         save_entries = []
+        rows_by_material = {
+            self._kd_product_number(row["product"]): row
+            for row in self._kingdee_receive_rows()
+        }
         for source_id, quantity in targets.items():
             entry = matched[source_id]
             original_qty = self._kd_float(
@@ -868,6 +889,17 @@ class StockPicking(models.Model):
             material = self._kd_ref_number(entry.get("MaterialID"))
             if material:
                 row["FMaterialId"] = self._kd_ref(material)
+            odoo_row = rows_by_material.get(material)
+            if odoo_row:
+                price, tax_price, tax_rate = self._kingdee_receive_price_values(
+                    odoo_row)
+            else:
+                price = self._kd_float(entry.get("Price"))
+                tax_price = self._kd_float(entry.get("TaxPrice"))
+                tax_rate = self._kd_float(entry.get("TaxRate"))
+            row["FPrice"] = price
+            row["FTaxPrice"] = tax_price
+            row["FEntryTaxRate"] = tax_rate
             for save_key, view_key in (
                     ("FUnitId", "UnitId"),
                     ("FPriceUnitId", "PriceUnitId"),
