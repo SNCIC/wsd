@@ -8520,3 +8520,30 @@ msgstr "金蝶未审核工艺路线 %(number)s。"
 #: code:addons/sn_wsd_kingdee/models/process_route.py:0
 msgid "Saved and audited in Kingdee."
 msgstr "已保存并审核到金蝶。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "The source location of %s has no Kingdee warehouse number."
+msgstr "物料 %s 的来源库位没有金蝶仓库编码。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "These Kingdee materials are batch managed but the transfer has no batch for them: %s."
+msgstr "以下金蝶物料启用了批号管理，但调拨单没有为其提供批号：%s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "The Kingdee issue holds %(read)s lines instead of %(expected)s."
+msgstr "金蝶生产领料单包含 %(read)s 行，应为 %(expected)s 行。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "The Kingdee issue has no entries to fill."
+msgstr "金蝶生产领料单没有可填写分录。"
