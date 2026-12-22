@@ -113,23 +113,25 @@ class MrpProduction(models.Model):
         return super()._are_finished_serials_already_produced(
             remaining_lots, excluded_sml=excluded_sml)
 
-    def _mes_get_or_create_finished_lot(self, lot_code, production_batch=False):
+    def _mes_get_or_create_finished_lot(self, lot_code, production_batch=False, product=False):
         """Fetch or create a finished-product stock.lot for this MO.
 
         When ``production_batch`` is given, it is stamped on the lot so that
         all lots received the same day share one production batch code.
+        ``product`` overrides the lot's product (used for byproducts).
         """
         self.ensure_one()
+        product = product or self.product_id
         StockLot = self.env['stock.lot']
         lot = StockLot.search([
             ('name', '=', lot_code),
-            ('product_id', '=', self.product_id.id),
+            ('product_id', '=', product.id),
             ('company_id', '=', self.company_id.id),
         ], limit=1)
         if not lot:
             vals = {
                 'name': lot_code,
-                'product_id': self.product_id.id,
+                'product_id': product.id,
                 'company_id': self.company_id.id,
             }
             if production_batch:
@@ -167,6 +169,77 @@ class MrpProduction(models.Model):
             'mes.production.batch', today,
         )
         return batch or f"{today.strftime('%Y%m%d')}-1"
+
+    def _mes_fill_byproduct_lots(self):
+        """Assign lots to tracked byproduct output right before it posts.
+
+        MES receipts only lot the main-product move (see
+        ``_mes_post_manual_receipt``); byproduct moves get their quantities
+        filled by ``button_mark_done`` itself and a serial/lot-tracked
+        byproduct would then die on the standard "You need to supply a
+        Lot/Serial Number" check. Serial byproducts get one lot per unit,
+        lot byproducts a single lot stamped with the day's production batch.
+        Lines already carrying a lot (typed in manually) are left untouched.
+        """
+        for production in self:
+            for move in production.move_byproduct_ids.filtered(
+                lambda m: m.state not in ('done', 'cancel')
+                and m.product_id.tracking in ('serial', 'lot')
+            ):
+                lines = move.move_line_ids.filtered(
+                    lambda ml: ml.quantity and not ml.lot_id
+                )
+                if not lines:
+                    continue
+                product = move.product_id
+                fallback = f"{production.name}-{product.default_code or product.id}"
+                if product.tracking == 'lot':
+                    code = (
+                        self.env['ir.sequence'].next_by_code('mes.finished.lot')
+                        or fallback
+                    )
+                    lot = production._mes_get_or_create_finished_lot(
+                        code,
+                        production._mes_get_or_create_production_batch(),
+                        product=product,
+                    )
+                    lines.write({'lot_id': lot.id})
+                    continue
+                # Serial: one quantity-1 line per unit, each with its own lot.
+                total = product.uom_id.round(sum(lines.mapped('quantity')))
+                units_todo = int(total + 0.001)
+                if units_todo <= 0:
+                    continue
+                lots = self.env['stock.lot']
+                for index in range(units_todo):
+                    code = (
+                        self.env['ir.sequence'].next_by_code('mes.finished.lot')
+                        or f"{fallback}-{index + 1}"
+                    )
+                    lots |= production._mes_get_or_create_finished_lot(code, product=product)
+                first = lines[0]
+                first.write({'quantity': 1.0, 'lot_id': lots[0].id})
+                # Drop leftover lines here rather than zeroing them for
+                # _action_done to clean up: other _action_done overrides may
+                # map over the original line recordset after the core unlink.
+                (lines - first).unlink()
+                self.env['stock.move.line'].create([{
+                    'move_id': move.id,
+                    'product_id': product.id,
+                    'product_uom_id': move.product_uom.id,
+                    'company_id': move.company_id.id,
+                    'location_id': first.location_id.id,
+                    'location_dest_id': first.location_dest_id.id,
+                    'quantity': 1.0,
+                    'lot_id': lot.id,
+                    'picked': True,
+                } for lot in lots[1:]])
+
+    def _post_inventory(self, cancel_backorder=False):
+        # Byproduct move lines only exist at this point (button_finish just
+        # created them) and are still lot-less; lot them before posting.
+        self._mes_fill_byproduct_lots()
+        return super()._post_inventory(cancel_backorder=cancel_backorder)
 
     def _mes_post_manual_receipt(
         self,
