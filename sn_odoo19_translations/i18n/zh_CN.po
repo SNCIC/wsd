@@ -14420,11 +14420,15 @@ msgstr "不良数量"
 
 #. module: sn_odoo19_translations
 #: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_list:0
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__workshop_name:0
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_search:0
 msgid "Processing Workshop"
 msgstr "加工车间"
 
 #. module: sn_odoo19_translations
 #: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_report_view_list:0
+#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_report__workshop_name:0
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_report_view_search:0
 msgid "Production Workshop"
 msgstr "生产车间"
 

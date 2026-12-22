@@ -18,7 +18,7 @@
                        decoration-info="state == 'draft'"
                        decoration-success="state == 'confirmed'"
                        decoration-muted="state == 'cancelled'"/>
-                <field name="workshop_id" string="Processing Workshop" optional="show"/>
+                <field name="workshop_name" optional="show"/>
                 <field name="mo_id"/>
                 <field name="create_date" optional="show"/>
                 <field name="node_sequence" optional="show"/>
@@ -56,7 +56,7 @@
                 <field name="mo_id"/>
                 <field name="node_id"/>
                 <field name="workcenter_id"/>
-                <field name="workshop_id"/>
+                <field name="workshop_name"/>
                 <field name="team_id"/>
                 <field name="employee_id"/>
                 <filter string="Today" name="date_today"
@@ -83,7 +83,7 @@
                 <group>
                     <filter string="Report Reference" name="group_name" context="{'group_by': 'name'}"/>
                     <filter string="Document Date" name="group_date" context="{'group_by': 'start_time:day'}"/>
-                    <filter string="Workshop" name="group_workshop" context="{'group_by': 'workshop_id'}"/>
+                    <filter string="Processing Workshop" name="group_workshop" context="{'group_by': 'workshop_name'}"/>
                     <filter string="Work Center" name="group_workcenter" context="{'group_by': 'workcenter_id'}"/>
                     <filter string="Production Team" name="group_team" context="{'group_by': 'team_id'}"/>
                     <filter string="Process Node" name="group_node" context="{'group_by': 'node_id'}"/>

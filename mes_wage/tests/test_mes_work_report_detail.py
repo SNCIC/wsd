@@ -125,6 +125,7 @@ class TestMesWorkReportDetail(TransactionCase):
         self.assertEqual(len(row), 1)
         self.assertEqual(row.name, rep.name)
         self.assertEqual(row.workshop_id, self.workshop)
+        self.assertEqual(row.workshop_name, self.workshop.name)
         self.assertEqual(row.workcenter_id, self.wc)
         self.assertEqual(row.node_sequence, 10)
         self.assertEqual(row.mo_id, self.mo)

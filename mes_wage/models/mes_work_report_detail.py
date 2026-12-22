@@ -41,6 +41,10 @@ class MesWorkReportDetail(models.Model):
         string='Status', readonly=True)
     company_id = fields.Many2one('res.company', string='Company', readonly=True)
     workshop_id = fields.Many2one('stock.picking.type', string='Workshop', readonly=True)
+    workshop_name = fields.Char(
+        string='Processing Workshop', readonly=True,
+        help='Plain name of the workshop (the MO operation type), without the '
+             'warehouse prefix Odoo puts in picking-type display names.')
     workcenter_id = fields.Many2one('mrp.workcenter', string='Work Center', readonly=True)
     team_id = fields.Many2one('mes.team', string='Production Team', readonly=True)
     node_id = fields.Many2one('mes.route.node', string='Process Node', readonly=True)
@@ -82,6 +86,7 @@ class MesWorkReportDetail(models.Model):
                     r.state                                AS state,
                     r.company_id                           AS company_id,
                     r.workshop_id                          AS workshop_id,
+                    coalesce(pk.name->>'zh_CN', pk.name->>'en_US') AS workshop_name,
                     r.workcenter_id                        AS workcenter_id,
                     r.team_id                              AS team_id,
                     r.node_id                              AS node_id,
@@ -109,6 +114,7 @@ class MesWorkReportDetail(models.Model):
                 LEFT JOIN hr_employee e ON e.id = l.employee_id
                 LEFT JOIN mrp_production mo ON mo.id = r.mo_id
                 LEFT JOIN mes_route_node n ON n.id = r.node_id
+                LEFT JOIN stock_picking_type pk ON pk.id = r.workshop_id
                 LEFT JOIN product_product pp ON pp.id = mo.product_id
                 LEFT JOIN product_template pt ON pt.id = pp.product_tmpl_id
             )

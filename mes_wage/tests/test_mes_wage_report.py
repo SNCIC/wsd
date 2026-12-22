@@ -151,3 +151,4 @@ class TestMesWageReport(TransactionCase):
         self.assertEqual(row.wage_type, 'piece')
         self.assertEqual(row.company_id, rep.company_id)
         self.assertEqual(row.workshop_id, self.mo.picking_type_id)
+        self.assertEqual(row.workshop_name, self.mo.picking_type_id.name)

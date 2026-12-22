@@ -41,6 +41,10 @@ class MesWageReport(models.Model):
     node_id = fields.Many2one('mes.route.node', string='Process Node', readonly=True)
     workcenter_id = fields.Many2one('mrp.workcenter', string='Work Center', readonly=True)
     workshop_id = fields.Many2one('stock.picking.type', string='Workshop', readonly=True)
+    workshop_name = fields.Char(
+        string='Production Workshop', readonly=True,
+        help='Plain name of the workshop (the MO operation type), without the '
+             'warehouse prefix Odoo puts in picking-type display names.')
     mo_id = fields.Many2one('mrp.production', string='Manufacturing Order', readonly=True)
     mo_name = fields.Char(string='MO Reference', readonly=True)
     product_id = fields.Many2one('product.product', string='Product', readonly=True)
@@ -88,6 +92,7 @@ class MesWageReport(models.Model):
                     r.node_id                              AS node_id,
                     r.workcenter_id                        AS workcenter_id,
                     r.workshop_id                          AS workshop_id,
+                    coalesce(pt.name->>'zh_CN', pt.name->>'en_US') AS workshop_name,
                     r.mo_id                                AS mo_id,
                     mo.name                                AS mo_name,
                     mo.product_id                          AS product_id,
@@ -104,6 +109,7 @@ class MesWageReport(models.Model):
                 JOIN mes_work_report r ON r.id = l.report_id
                 LEFT JOIN hr_employee e ON e.id = l.employee_id
                 LEFT JOIN mrp_production mo ON mo.id = r.mo_id
+                LEFT JOIN stock_picking_type pt ON pt.id = r.workshop_id
                 WHERE {WAGE_REPORT_WHERE}
                 UNION ALL
                 SELECT
@@ -122,6 +128,7 @@ class MesWageReport(models.Model):
                     NULL::int4                             AS node_id,
                     NULL::int4                             AS workcenter_id,
                     NULL::int4                             AS workshop_id,
+                    NULL::varchar                          AS workshop_name,
                     NULL::int4                             AS mo_id,
                     NULL::varchar                          AS mo_name,
                     NULL::int4                             AS product_id,
