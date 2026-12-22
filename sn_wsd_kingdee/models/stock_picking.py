@@ -616,8 +616,8 @@ class StockPicking(models.Model):
         if line and line.product_qty:
             quantity = line.product_qty
             return (
-                round(line.price_subtotal / quantity, 6),
-                round(line.price_total / quantity, 6),
+                round(line.price_subtotal / quantity, 8),
+                round(line.price_total / quantity, 8),
                 round(sum(line.tax_ids.mapped("amount")), 2),
             )
         price = round(row.get("price") or 0.0, 6)
@@ -900,13 +900,12 @@ class StockPicking(models.Model):
             if material:
                 row["FMaterialId"] = self._kd_ref(material)
             odoo_row = rows_by_material.get(material)
-            if odoo_row:
+            price = self._kd_float(entry.get("Price"))
+            tax_price = self._kd_float(entry.get("TaxPrice"))
+            tax_rate = self._kd_float(entry.get("TaxRate"))
+            if not price and odoo_row:
                 price, tax_price, tax_rate = self._kingdee_receive_price_values(
                     odoo_row)
-            else:
-                price = self._kd_float(entry.get("Price"))
-                tax_price = self._kd_float(entry.get("TaxPrice"))
-                tax_rate = self._kd_float(entry.get("TaxRate"))
             row["FPrice"] = price
             row["FTaxPrice"] = tax_price
             row["FEntryTaxRate"] = tax_rate
