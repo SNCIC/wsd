@@ -972,8 +972,14 @@ class StockPicking(models.Model):
             if status in ("B", "C"):
                 client.bill_action(
                     "UnAudit", map_row.form_id, numbers=[number], res_record=self)
+            # First update the kept lines without deleting the converted ones:
+            # the account validates a line whose quantity changes only on an
+            # update that is not combined with deleting other lines.
             client.save(
-                map_row.form_id, header, res_record=self, IsDeleteEntry="True")
+                map_row.form_id, header, res_record=self, IsDeleteEntry="False")
+            if len(entries) != len(targets):
+                client.save(
+                    map_row.form_id, header, res_record=self, IsDeleteEntry="True")
             data = self._kingdee_view_receive_bill(client, master_id, number)
             entries = data.get("PUR_ReceiveEntry") or []
             if not isinstance(entries, list):
