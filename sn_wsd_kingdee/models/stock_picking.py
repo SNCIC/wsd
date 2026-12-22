@@ -1096,7 +1096,7 @@ class StockPicking(models.Model):
         if key in cache:
             return cache[key]
         resolved = ""
-        if client and warehouse:
+        if client is not None and warehouse:
             rows = list(client.iter_bill_query(
                 INVENTORY_FORM_ID, INVENTORY_QUERY_FIELDS,
                 filter_string=(
@@ -1130,7 +1130,7 @@ class StockPicking(models.Model):
                     resolved = sorted(
                         candidates.items(), key=lambda item: (-item[1], item[0])
                     )[0][0]
-        if not resolved and client:
+        if not resolved and client is not None:
             rows = list(client.iter_bill_query(
                 BATCH_FORM_ID, BATCH_QUERY_FIELDS,
                 filter_string="FMaterialID.FNumber = '%s'"
@@ -3117,7 +3117,7 @@ class StockPicking(models.Model):
                     "The source location of %s has no Kingdee warehouse number.", material))
             managed = batch_managed.get(material, True)
             odoo_lot = self._kd_lot_number(line.lot_id)
-            kingdee_lot = kingdee_lots.get(line.id) or "" if managed else ""
+            kingdee_lot = (kingdee_lots.get(line.id) or "") if managed else ""
             if managed and not kingdee_lot:
                 missing_batches.add(material)
                 continue
