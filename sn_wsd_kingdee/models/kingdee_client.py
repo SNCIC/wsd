@@ -1164,18 +1164,30 @@ class SnWsdKingdeeClient(models.AbstractModel):
         record_id = str(record_id or "").strip()
         if not text and not record_id.isdigit():
             return {}
-        keys = "FID,FBillNo,FDocumentStatus,FCancelStatus"
-        # These forms have no whole-document close state: the account refuses the
-        # whole query when an unknown field is asked.
-        if form_id not in ("STK_MISCELLANEOUS", "STK_MisDelivery",
-                           "AP_Payable", "AP_OtherPayable",
-                           "STK_InStock", "QM_InspectBill", "PRD_MO"):
-            keys += ",FCloseStatus"
+        base_keys = "FID,FBillNo,FDocumentStatus,FCancelStatus"
+        keys = base_keys
+        # Only order-like documents carry a whole-document close state; reading
+        # FCloseStatus on a stock or production document is refused by the account
+        # (unknown field) and would fail every status read. An unknown object still
+        # falls back to the four common fields when the account rejects the column.
+        if form_id not in (
+                "STK_MISCELLANEOUS", "STK_MisDelivery", "AP_Payable", "AP_OtherPayable",
+                "STK_InStock", "QM_InspectBill", "PRD_MO", "PRD_PickMtrl",
+                "PRD_ReturnMtrl", "PRD_INSTOCK", "STK_TransferDirect", "PUR_MRB",
+                "SAL_OUTSTOCK", "SAL_RETURNSTOCK", "SAL_DELIVERYNOTICE",
+                "SFC_OperationReport", "PUR_PriceCategory", "PUR_PAT"):
+            keys = base_keys + ",FCloseStatus"
         if record_id.isdigit():
             filter_string = "FID = %s" % record_id
         else:
             filter_string = "FBillNo = '%s'" % text.replace("'", "''")
-        payload = self.bill_query(form_id, keys, filter_string=filter_string, limit=1)
+        try:
+            payload = self.bill_query(form_id, keys, filter_string=filter_string, limit=1)
+        except UserError as error:
+            if keys == base_keys or "FCloseStatus" not in str(error):
+                raise
+            keys = base_keys
+            payload = self.bill_query(form_id, keys, filter_string=filter_string, limit=1)
         rows = self.query_rows(payload, keys)
         if not rows:
             return {}
