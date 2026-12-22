@@ -28,6 +28,7 @@
                        decoration-info="state == 'draft'"
                        decoration-success="state == 'confirmed'"
                        decoration-muted="state == 'cancelled'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
             </list>
         </field>
     </record>
@@ -104,9 +105,58 @@
         </field>
     </record>
 
+    <record id="mes_work_report_view_search" model="ir.ui.view">
+        <field name="name">mes.work.report.search</field>
+        <field name="model">mes.work.report</field>
+        <field name="arch" type="xml">
+            <search string="Shopfloor Work Reports">
+                <field name="name" string="Report Reference"
+                       filter_domain="['|', '|', ('name', 'ilike', self), ('mo_id', 'ilike', self), ('material_code', 'ilike', self)]"/>
+                <field name="mo_id"/>
+                <field name="node_id"/>
+                <field name="workcenter_id"/>
+                <field name="workshop_id"/>
+                <field name="line_ids" string="Operator"
+                       filter_domain="[('line_ids.employee_id', 'ilike', self)]"/>
+                <filter string="Today" name="date_today"
+                        domain="[('start_time', '&gt;=', context_today().strftime('%Y-%m-%d 00:00:00'))]"/>
+                <filter string="This Week" name="date_week"
+                        domain="[('start_time', '&gt;=', (context_today() - relativedelta(days=7)).strftime('%Y-%m-%d 00:00:00'))]"/>
+                <filter string="Two Weeks" name="date_two_weeks"
+                        domain="[('start_time', '&gt;=', (context_today() - relativedelta(days=14)).strftime('%Y-%m-%d 00:00:00'))]"/>
+                <filter string="This Month" name="month_current"
+                        domain="[('start_time', '&gt;=', context_today().strftime('%Y-%m-01 00:00:00'))]"/>
+                <filter string="Last Month" name="month_previous"
+                        domain="[('start_time', '&gt;=', (context_today() - relativedelta(months=1)).strftime('%Y-%m-01 00:00:00')),
+                                ('start_time', '&lt;', context_today().strftime('%Y-%m-01 00:00:00'))]"/>
+                <separator/>
+                <filter string="Draft" name="state_draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Confirmed" name="state_confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter string="Cancelled" name="state_cancelled" domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <filter string="Rework" name="type_rework" domain="[('report_type', '=', 'rework')]"/>
+                <filter string="Aggregated from Pass Logs" name="from_pass"
+                        domain="[('is_aggregated_from_pass', '=', True)]"/>
+                <filter string="Not Synced to ERP" name="not_synced"
+                        domain="[('synced_to_erp', '=', False)]"/>
+                <group>
+                    <filter string="Report Date" name="group_date" context="{'group_by': 'start_time:day'}"/>
+                    <filter string="Workshop" name="group_workshop" context="{'group_by': 'workshop_id'}"/>
+                    <filter string="Work Center" name="group_workcenter" context="{'group_by': 'workcenter_id'}"/>
+                    <filter string="Process Node" name="group_node" context="{'group_by': 'node_id'}"/>
+                    <filter string="Report Type" name="group_type" context="{'group_by': 'report_type'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Shift" name="group_shift" context="{'group_by': 'shift'}"/>
+                    <filter string="Company" name="group_company" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
     <record id="mes_work_report_action" model="ir.actions.act_window">
         <field name="name">Work Reports</field>
         <field name="res_model">mes.work.report</field>
         <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="mes_work_report_view_search"/>
     </record>
 </odoo>

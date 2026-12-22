@@ -144,6 +144,7 @@ class TestMesCore(TransactionCase):
             'product_id': self.pcba_product.id,
             'product_qty': qty,
             'bom_id': self.bom.id,
+            'date_start': datetime(2026, 12, 1, 8, 0, 0),
             'mes_route_id': (route or self.route).id,
         })
         mo.action_confirm()

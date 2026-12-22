@@ -63,6 +63,7 @@ class TestMesWorkReportWageFixWizard(TransactionCase):
         cls.mo = cls.env['mrp.production'].create({
             'product_id': cls.product.id,
             'product_qty': 30.0,
+            'date_start': datetime(2026, 12, 1, 8, 0, 0),
             'mes_route_id': cls.route.id,
         })
         cls.mo.action_confirm()

@@ -48,6 +48,7 @@ class TestMesWageReport(TransactionCase):
         cls.mo = cls.env['mrp.production'].create({
             'product_id': cls.product.id,
             'product_qty': 100.0,
+            'date_start': datetime(2026, 12, 1, 8, 0, 0),
             'mes_route_id': cls.route.id,
         })
         cls.mo.action_confirm()
@@ -138,3 +139,15 @@ class TestMesWageReport(TransactionCase):
             ('report_id', '=', rep.id)])
         self.assertEqual(len(rows), 1)
         self.assertTrue(rows.synced_to_erp)
+
+    def test_05_period_wage_type_company_workshop(self):
+        """Kingdee wage-summary dimensions: YYYYMM period, wage category,
+        company and workshop ancestor for multi-company separation."""
+        rep = self._report()
+        self._flush()
+        row = self.env['mes.wage.report'].search([('report_id', '=', rep.id)])
+        self.assertEqual(row.period, '202612')
+        self.assertEqual(row.wage_type, 'piece')
+        self.assertEqual(row.company_id, rep.company_id)
+        # the fixture work center has no workshop parent: fallback to itself
+        self.assertEqual(row.workshop_id, self.wc)
