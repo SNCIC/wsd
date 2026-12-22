@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Product picture on the lines of the stock documents, the same column
+         as on the BOM components: a thumbnail left of the material code, opening
+         the full image in the viewer. -->
+    <record id="view_picking_form_product_image" model="ir.ui.view">
+        <field name="name">stock.picking.form.product.image</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='move_ids']//list/field[@name='product_code']" position="before">
+                <field name="product_image_128" widget="image_viewer"
+                       options="{'size': [40, 40], 'img_class': 'object-fit-contain', 'viewer_image': 'product_image_1920'}"
+                       optional="show" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Detailed operations: the picture goes left of the material code. -->
+    <record id="view_stock_move_line_detailed_operation_tree_product_image" model="ir.ui.view">
+        <field name="name">stock.move.line.detailed.operation.tree.product.image</field>
+        <field name="model">stock.move.line</field>
+        <field name="inherit_id" ref="stock.view_stock_move_line_detailed_operation_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='material_code_id']" position="before">
+                <field name="product_image_128" widget="image_viewer"
+                       options="{'size': [40, 40], 'img_class': 'object-fit-contain', 'viewer_image': 'product_image_1920'}"
+                       optional="show" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Moves Analysis (stock.move list). -->
+    <record id="view_move_tree_product_image" model="ir.ui.view">
+        <field name="name">stock.move.list.product.image</field>
+        <field name="model">stock.move</field>
+        <field name="inherit_id" ref="stock.view_move_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_code']" position="before">
+                <field name="product_image_128" widget="image_viewer"
+                       options="{'size': [40, 40], 'img_class': 'object-fit-contain', 'viewer_image': 'product_image_1920'}"
+                       optional="show" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Moves History (stock.move.line list). -->
+    <record id="view_move_line_tree_product_image" model="ir.ui.view">
+        <field name="name">stock.move.line.list.product.image</field>
+        <field name="model">stock.move.line</field>
+        <field name="inherit_id" ref="stock.view_move_line_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_id']" position="before">
+                <field name="product_image_128" widget="image_viewer"
+                       options="{'size': [40, 40], 'img_class': 'object-fit-contain', 'viewer_image': 'product_image_1920'}"
+                       optional="show" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
