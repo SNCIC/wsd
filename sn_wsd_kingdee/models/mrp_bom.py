@@ -1017,6 +1017,14 @@ class MrpBomLine(models.Model):
     x_line_no = fields.Integer(
         string="Line No.", compute="_compute_x_line_no", store=True,
         help="Position of the component in the list, in the order the account returns it.")
+    # Kingdee columns of the parent bill on the component lines, so the flat
+    # PLM Bill of Materials list keeps the fields of the BOM list.
+    kingdee_sync_state = fields.Selection(
+        related="bom_id.kingdee_sync_state", store=True, readonly=True)
+    kingdee_forbidden = fields.Boolean(
+        related="bom_id.kingdee_forbidden", store=True, readonly=True)
+    kingdee_number = fields.Char(
+        related="bom_id.kingdee_number", store=True, readonly=True)
 
     @api.depends("bom_id", "sequence")
     def _compute_x_line_no(self):

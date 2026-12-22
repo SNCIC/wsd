@@ -48,6 +48,19 @@
         <field name="model">mrp.bom</field>
         <field name="inherit_id" ref="mrp.mrp_bom_tree_view"/>
         <field name="arch" type="xml">
+            <!-- Parent and child codes, as the ERP bill of materials list
+                 reads. The parent code is the value of the material code
+                 column, so that column stays in the selector but is hidden by
+                 default. -->
+            <xpath expr="//list/field[@name='product_code']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <xpath expr="//list/field[@name='product_code']" position="after">
+                <field name="parent_code" optional="show"/>
+            </xpath>
+            <xpath expr="//list/field[@name='material_specification']" position="after">
+                <field name="child_code" optional="show"/>
+            </xpath>
             <xpath expr="//list/field[@name='product_uom_id']" position="after">
                 <field name="remark" optional="show"/>
             </xpath>

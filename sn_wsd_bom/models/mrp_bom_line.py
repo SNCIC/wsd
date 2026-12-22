@@ -111,6 +111,47 @@ class MrpBomLine(models.Model):
         index=True,
         readonly=True,
     )
+    # The remaining header columns of the Bill of Materials list, carried on
+    # the component lines so the flat list keeps the fields of the BOM list.
+    bom_type = fields.Selection(
+        related='bom_id.type',
+        store=True,
+        readonly=True,
+        string='BoM Type',
+    )
+    bom_picking_type_id = fields.Many2one(
+        'stock.picking.type',
+        related='bom_id.picking_type_id',
+        store=True,
+        readonly=True,
+        string='Operation Type',
+    )
+    bom_product_id = fields.Many2one(
+        'product.product',
+        related='bom_id.product_id',
+        store=True,
+        readonly=True,
+        string='Product Variant',
+    )
+    bom_remark = fields.Char(
+        related='bom_id.remark',
+        store=True,
+        readonly=True,
+        string='BOM Remark',
+    )
+    bom_product_qty = fields.Float(
+        related='bom_id.product_qty',
+        store=True,
+        readonly=True,
+        string='BOM Quantity',
+    )
+    bom_product_uom_id = fields.Many2one(
+        'uom.uom',
+        related='bom_id.product_uom_id',
+        store=True,
+        readonly=True,
+        string='BOM Unit',
+    )
 
     # ------------------------------------------------------------------
     # ERP usage fraction (numerator / denominator)
@@ -312,6 +353,24 @@ class MrpBomLine(models.Model):
             "view_mode": "form",
             "target": "current",
         }
+
+    def action_new_bom(self):
+        """Open a new bill of materials from the flat list."""
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Bill of Materials"),
+            "res_model": "mrp.bom",
+            "view_mode": "form",
+            "views": [(False, "form")],
+            "target": "current",
+        }
+
+    def action_open_bom_list(self):
+        """Open the BOM header list, with its kanban and form views."""
+        action = self.env["ir.actions.actions"]._for_xml_id(
+            "sn_wsd_plm.mrp_bom_action_kanban")
+        action["target"] = "current"
+        return action
 
     def action_export_xlsx(self):
         """Download the BOM detail rows matching the current search."""
