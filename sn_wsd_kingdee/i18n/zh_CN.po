@@ -8440,6 +8440,13 @@ msgstr "金蝶未将生产订单 %(number)s 执行至开工（业务状态 %(sta
 
 #. module: sn_wsd_kingdee
 #. odoo-python
+#: code:addons/sn_wsd_kingdee/models/mrp_production.py:0
+#, python-format
+msgid "Pushed to Kingdee: %(number)s, document status %(document)s. The Kingdee rework order has business status %(status)s and no operation plan yet: generate and audit its operation plan in Kingdee, then push again to start it."
+msgstr "已推送金蝶：%(number)s，单据状态 %(document)s。金蝶返工生产订单业务状态为 %(status)s，尚无工序计划：请先在金蝶生成并审核其工序计划，再次推送即可执行至开工。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
 #: code:addons/sn_wsd_kingdee/models/process_route.py:0
 #, python-format
 msgid "%s is not a manufacturing order route."

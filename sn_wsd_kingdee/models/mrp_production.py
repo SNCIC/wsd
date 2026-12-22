@@ -383,6 +383,25 @@ class MrpProduction(models.Model):
             status = str(after_entry.get("Status") or "")
             if status in ("4", "5", "6", "7"):
                 return after, after_entry
+        if self.mes_order_type == "rework" and "必须存在工序计划" in last_error:
+            after, after_entry = self._kingdee_view_document(
+                client, record_id=data.get("Id"), number=number)
+            status = str(after_entry.get("Status") or "")
+            if status not in ("4", "5", "6", "7"):
+                message = _(
+                    "Pushed to Kingdee: %(number)s, document status %(document)s. "
+                    "The Kingdee rework order has business status %(status)s and no "
+                    "operation plan yet: generate and audit its operation plan in "
+                    "Kingdee, then push again to start it.",
+                ) % {
+                    "number": number,
+                    "document": after.get("DocumentStatus") or data.get("DocumentStatus") or "",
+                    "status": status,
+                }
+                self.with_context(sn_kingdee_syncing=True).write({
+                    "kingdee_sync_message": message,
+                })
+                return after, after_entry
         raise UserError(_(
             "Kingdee did not start the production order %(number)s (business "
             "status %(status)s %(error)s).",
