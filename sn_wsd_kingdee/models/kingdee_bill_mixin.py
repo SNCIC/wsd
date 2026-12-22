@@ -1069,6 +1069,10 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             ).strip(),
         }
 
+    def _kingdee_prepare_document_number(self, kingdee_number):
+        """Hook run before the account's number replaces the Odoo name."""
+        return True
+
     def _kingdee_finish_push(self, client, map_row, kingdee_number, values, change_seq):
         """Write the result of a push, verify it and notify the document."""
         self.ensure_one()
@@ -1078,6 +1082,7 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
                 and (self.name or "").strip() != kingdee_number):
             # A document whose number the account generated (or renumbered) keeps
             # the same number here, so both systems show one document number.
+            self._kingdee_prepare_document_number(kingdee_number)
             self.with_context(sn_kingdee_skip_numbering=True,
                               tracking_disable=True).write({"name": kingdee_number})
             self.invalidate_recordset(["name"])

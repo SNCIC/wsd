@@ -123,7 +123,8 @@ class TestKingdeeDocumentNumbering(TransactionCase):
                 "CGTJ0835")
 
     def test_document_creates_follow_the_kingdee_rule(self):
-        """Purchase order, sales order, price list and adjustment take the rule."""
+        """Sales order, price list and adjustment take the rule; a purchase order
+        keeps the Odoo sequence because the account conversion numbers it."""
         numbers = {
             "PUR_PurchaseOrder": ["CGDD26120042"],
             "SAL_SaleOrder": ["XSDD26120010"],
@@ -136,7 +137,8 @@ class TestKingdeeDocumentNumbering(TransactionCase):
                 "partner_id": self.vendor.id,
                 "date_order": "2026-12-19 08:00:00",
             })
-            self.assertEqual(purchase.name, "CGDD26120043")
+            self.assertTrue(purchase.name.startswith("P"))
+            self.assertNotEqual(purchase.name, "CGDD26120043")
             sale = self.env["sale.order"].create({
                 "partner_id": self.customer.id,
                 "date_order": "2026-12-19 08:00:00",

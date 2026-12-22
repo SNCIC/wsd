@@ -425,15 +425,16 @@ class PurchaseOrder(models.Model):
                     ', '.join(locked.mapped('display_name')),
                 ))
             cancelled = changing.filtered(lambda order: order.state == 'cancel')
-            if cancelled:
+            if cancelled and not self.env.context.get('sn_purchase_release_number'):
                 raise UserError(_(
                     "Set %s back to draft before changing its number.",
                     ', '.join(cancelled.mapped('display_name')),
                 ))
             confirmed = changing.filtered(
                 lambda order: order.state not in ('draft', 'sent'))
-            if confirmed and not self.env.su \
-                    and not self.env.user.has_group('purchase.group_purchase_manager'):
+            if (confirmed and not self.env.context.get('sn_purchase_release_number')
+                    and not self.env.su
+                    and not self.env.user.has_group('purchase.group_purchase_manager')):
                 raise AccessError(_(
                     "Only purchase managers can change the number of a "
                     "confirmed order."))

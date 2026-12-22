@@ -91,20 +91,15 @@ class PurchaseOrder(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        """Number a new order the way the Kingdee account does."""
-        rule_model = self.env["sn.wsd.kingdee.number.rule"].sudo()
-        for vals in vals_list:
-            if vals.get("name") and vals.get("name") not in (_("New"), "/"):
-                continue
-            company = (
-                self.env["res.company"].browse(vals.get("company_id"))
-                if vals.get("company_id") else self.env.company)
-            number = rule_model._sn_allocate_number(
-                company, "PUR_PurchaseOrder", "CGDD01_SYS",
-                document_date=vals.get("date_approve") or vals.get("date_order"),
-                create_date=fields.Datetime.now())
-            if number:
-                vals["name"] = number
+        """Keep the Odoo sequence until the conversion assigns the Kingdee number.
+
+        The account numbers a purchase order when the purchase requisition is
+        converted (Push). Allocating a number from the Kingdee rule here consumed
+        a serial the account later gave to a converted order: the cancelled RFQ
+        CGDD26120057 held the number the conversion of P00384 returned. The Odoo
+        sequence numbers new orders until ``_kingdee_finish_push`` adopts the
+        account's number.
+        """
         return super().create(vals_list)
 
     # ------------------------------------------------------------------
@@ -530,6 +525,119 @@ class PurchaseOrder(models.Model):
                 ) % {"request": request.display_name,
                      "lines": ", ".join(missing)})
 
+    def _kingdee_find_converted_order(self, client, specs):
+        """A purchase order the account already converted from these requests.
+
+        A push that created the target order but lost the write-back (an Odoo
+        error after the conversion, a rolled-back transaction) leaves the account
+        holding the converted order without its link in Odoo. Converting again
+        would create a second purchase order, so look for the order linked to
+        exactly the requisition entries this order buys before calling Push.
+        """
+        self.ensure_one()
+        requests = self.env["purchase.request"].browse(list(dict.fromkeys(
+            spec["request_line"].request_id.id for spec in specs)))
+        numbers = [
+            (request.kingdee_number or "").strip() for request in requests
+            if (request.kingdee_number or "").strip()]
+        needed = {
+            str(spec["request_line"].kingdee_entry_id)
+            for spec in specs
+            if getattr(spec["request_line"], "kingdee_entry_id", 0)}
+        if not numbers or not needed:
+            return {}
+        candidates = []
+        for number in dict.fromkeys(numbers):
+            escaped = number.replace("'", "''")
+            rows = client.iter_bill_query(
+                "PUR_PurchaseOrder",
+                "FBillNo,FSrcBillNo,FCancelStatus,FCloseStatus,FDocumentStatus",
+                filter_string="FSrcBillNo = '%s'" % escaped,
+                page_size=500)
+            for row in rows:
+                bill_no = str(row.get("FBillNo") or "").strip()
+                if not bill_no:
+                    continue
+                if str(row.get("FCancelStatus") or "A").strip() == "B":
+                    continue
+                if str(row.get("FCloseStatus") or "A").strip() == "B":
+                    continue
+                if bill_no not in candidates:
+                    candidates.append(bill_no)
+        for bill_no in candidates:
+            data = client.get_response_data(client.view(
+                "PUR_PurchaseOrder", number=bill_no, res_record=self))
+            master_id = str(data.get("Id") or "").strip()
+            if not data or not master_id:
+                continue
+            if str(data.get("CancelStatus") or data.get("FCancelStatus")
+                   or "").strip() == "B":
+                continue
+            sources = set()
+            for entry in self._kingdee_readback_entries(data):
+                links = entry.get("FPOOrderEntry_Link") or []
+                if not isinstance(links, list):
+                    continue
+                for link in links:
+                    if not isinstance(link, dict):
+                        continue
+                    source_id = link.get("SId")
+                    if source_id in (None, "", 0):
+                        continue
+                    sources.add(str(source_id))
+            if sources != needed:
+                continue
+            taken = self.search_count([
+                ("id", "!=", self.id),
+                ("kingdee_master_id", "=", master_id),
+            ])
+            if taken:
+                continue
+            return {"data": data, "number": bill_no, "master_id": master_id}
+        return {}
+
+    def _kingdee_prepare_document_number(self, kingdee_number):
+        """Release a number from a cancelled local copy before adopting it.
+
+        The conversion numbers the order in the account, and that number may
+        still sit on an Odoo-only order cancelled before it reached the account.
+        Such an order holds no account identity and no downstream document, so
+        it releases the exact number to the audited order.
+        """
+        self.ensure_one()
+        number = (kingdee_number or "").strip()
+        if not number or (self.name or "").strip() == number:
+            return True
+        blockers = self.search([
+            ("id", "!=", self.id),
+            ("name", "=", number),
+            ("company_id", "=", self.company_id.id),
+        ])
+        if not blockers:
+            return True
+        unreleased = blockers.filtered(
+            lambda order: order.state != "cancel"
+            or (order.kingdee_master_id or "").strip()
+            or (order.kingdee_number or "").strip()
+            or order.kingdee_push_down)
+        if unreleased:
+            raise UserError(_(
+                "Kingdee assigned the purchase order number %(number)s to "
+                "%(document)s, but another purchase order of this company "
+                "already uses it: %(orders)s. Release the number before pushing "
+                "again.",
+            ) % {
+                "number": number,
+                "document": self.display_name,
+                "orders": ", ".join(unreleased.mapped("display_name")),
+            })
+        for order in blockers:
+            order.with_context(
+                sn_purchase_release_number=True,
+                sn_kingdee_skip_numbering=True,
+            ).write({"name": "%s-C%s" % (number, order.id)})
+        return True
+
     def _kingdee_push_down_requisitions(self, client):
         """Convert the linked requisitions into this purchase order."""
         self.ensure_one()
@@ -569,6 +677,14 @@ class PurchaseOrder(models.Model):
             if delivery_dates:
                 request._kingdee_align_for_conversion(
                     client, supplier_number, delivery_dates)
+        existing = self._kingdee_find_converted_order(client, specs)
+        if existing:
+            self.with_context(sn_kingdee_syncing=True).write({
+                "kingdee_master_id": existing["master_id"],
+                "kingdee_number": existing["number"],
+                "kingdee_push_down": True,
+            })
+            return existing["data"]
         data = {
             "Ids": ",".join(
                 str(request.kingdee_master_id) for request in requests),

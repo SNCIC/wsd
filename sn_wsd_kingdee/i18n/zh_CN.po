@@ -10896,3 +10896,15 @@ msgid ""
 "Kingdee did not confirm the subcontract material issue %s after "
 "synchronization."
 msgstr "同步后金蝶未确认委外领料单 %s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+#, python-format
+msgid ""
+"Kingdee assigned the purchase order number %(number)s to %(document)s, but "
+"another purchase order of this company already uses it: %(orders)s. Release "
+"the number before pushing again."
+msgstr ""
+"金蝶将采购订单号 %(number)s 分配给了 %(document)s，但本公司另一张采购订单已占用该单号："
+"%(orders)s。请先释放该单号后再推送。"
