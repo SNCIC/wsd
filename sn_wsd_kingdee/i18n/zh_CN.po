@@ -5631,6 +5631,11 @@ msgid "Specification"
 msgstr "规格型号"
 
 #. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_template__kingdee_specification_pending
+msgid "Specification Waiting for Kingdee"
+msgstr "规格型号待同步金蝶"
+
+#. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_product_supplierinfo__sn_material_specification
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__sn_material_specification
 msgid ""
@@ -6686,6 +6691,14 @@ msgstr "明细指向物料还是物料分组（FPriceObject）。"
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__is_price_exclude_tax
 msgid "Whether the tax is added outside the price (FIsPriceExcludeTax)."
 msgstr "税额是否在价格之外另计（FIsPriceExcludeTax）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_template__kingdee_specification_pending
+msgid ""
+"Whether the material specification was changed in Odoo and has not been "
+"sent to Kingdee yet. An inbound read keeps the local specification while "
+"this flag is set."
+msgstr "物料的规格型号已在 Odoo 修改但尚未发送到金蝶。该标记置位时，从金蝶回读不会覆盖本地规格型号。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_target__implemented
@@ -10962,3 +10975,30 @@ msgstr "金蝶副产品数据"
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_mrp_bom_byproduct__kingdee_coby_data
 msgid "Kingdee-only values of the by-product (co-product type, output process, dates, remark) kept so a push sends them back unchanged."
 msgstr "副产品的金蝶专有值（联副产品类型、产出工序、日期、备注），保留以便推送时原样回传。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/product_template.py:0
+#, python-format
+msgid "The material code %(number)s is already used by %(product)s."
+msgstr "物料编码 %(number)s 已被 %(product)s 使用。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/product_template.py:0
+#, python-format
+msgid "The material code %(number)s already exists in Kingdee: enter another material code."
+msgstr "物料编码 %(number)s 在金蝶中已存在：请换一个物料编码。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/product_template.py:0
+#, python-format
+msgid "The Kingdee material %(number)s is submitted or audited (status %(status)s): un-audit it before changing its code."
+msgstr "金蝶物料 %(number)s 已提交或已审核（状态 %(status)s）：请先反审核再修改编码。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/product_template.py:0
+msgid "Material code changed in Odoo: waiting to update Kingdee."
+msgstr "物料编码已在 Odoo 修改：等待更新到金蝶。"
