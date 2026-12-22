@@ -452,7 +452,8 @@ class MrpProduction(models.Model):
                 entry.get("PlanStartDate"), self.date_start)
             and (entry.get("MaterialId") or {}).get("Number")
             == self._kd_product_number(self.product_id)
-            and ((entry.get("BomId") or {}).get("Number") or "") == bom_number
+            and (not self.bom_id
+                 or ((entry.get("BomId") or {}).get("Number") or "") == bom_number)
             and (entry.get("RoutingId") or {}).get("Number")
             == self.mes_route_id._kingdee_number()
             and (item.get("Number") or "") == workshop
