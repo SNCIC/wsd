@@ -1,4 +1,7 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
+
+from .stock_move import SN_PRINT_MAX_DOCUMENTS
 
 # Item rows of the other receipt and the other delivery sheets: a band of the
 # 135 mm form carries six materials, the same count as ITEM_ROWS of
@@ -22,10 +25,10 @@ class StockPicking(models.Model):
 
     The material issue sheet is printed from the material issue document of a
     manufacturing order, which is the pick components picking of the current
-    flow (see ``StockPicking._sn_is_material_issue``): the short sheet lists
-    the materials and the quantity issued, the detailed one adds the order the
-    material is issued for, the quantity asked for and the code of the
-    material it replaces.
+    flow (see ``StockPicking._sn_is_material_issue``): the detailed sheet lists
+    the materials with the quantity asked for next to the quantity issued, the
+    order the material is issued for and the product line. The short sheet is
+    kept for the print bridge and the legacy routes.
     """
 
     _name = 'stock.picking'
@@ -109,13 +112,6 @@ class StockPicking(models.Model):
     def action_print_other_delivery_prn(self):
         """Download the ESC/P stream of the other delivery for the bridge."""
         return self._sn_prn_action('/sn_wsd_stock/other_delivery/prn')
-
-    @api.depends('picking_type_id',
-                 'picking_type_id.warehouse_id.pbm_type_id',
-                 'picking_type_id.sequence_code')
-    def _compute_sn_prn_mes_issue(self):
-        for picking in self:
-            picking.sn_prn_mes_issue = picking._sn_is_material_issue()
 
     @api.depends('picking_type_id',
                  'picking_type_id.warehouse_id.pbm_type_id',
@@ -241,3 +237,29 @@ class StockPicking(models.Model):
     def action_print_mes_issue_detail_prn(self):
         """Download the ESC/P stream of the detailed material issue sheet."""
         return self._sn_prn_action('/sn_wsd_stock/mes_issue_detail/prn')
+
+    def _sn_get_mes_issue_prn_pickings(self):
+        """Material issue documents of a selection for the print bridge.
+
+        The transfer list holds every operation type: the selection is
+        reduced to the material issue documents that are not cancelled, as the
+        print button is hidden on a cancelled transfer. A print job takes at
+        most ``SN_PRINT_MAX_DOCUMENTS`` documents, the limit of the print
+        controllers of ``sn_wsd_prn``.
+        """
+        pickings = self.filtered(
+            lambda picking: picking.sn_prn_mes_issue
+            and picking.state != 'cancel')
+        if not pickings:
+            raise UserError(_('Select at least one material issue document.'))
+        if len(pickings) > SN_PRINT_MAX_DOCUMENTS:
+            raise UserError(_(
+                'One print job takes at most %(limit)s documents: the '
+                'selection holds %(count)s. Split the selection.',
+                limit=SN_PRINT_MAX_DOCUMENTS, count=len(pickings)))
+        return pickings
+
+    def sn_action_print_mes_issue_detail_prn(self):
+        """Download the detailed sheets of the selected issue documents."""
+        pickings = self._sn_get_mes_issue_prn_pickings()
+        return pickings.action_print_mes_issue_detail_prn()

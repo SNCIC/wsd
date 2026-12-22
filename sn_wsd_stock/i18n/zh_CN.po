@@ -1858,6 +1858,12 @@ msgstr "打印生产领料单（详细）"
 
 #. module: sn_wsd_stock
 #. odoo-python
+#: code:addons/sn_wsd_stock/models/stock_picking_prn.py:0
+msgid "Select at least one material issue document."
+msgstr "请至少选择一张生产领料单。"
+
+#. module: sn_wsd_stock
+#. odoo-python
 #: code:addons/sn_wsd_stock/models/stock_move.py:0
 msgid "Select the lines of at least one material issue document."
 msgstr "请至少选择一张领料单的明细行。"
@@ -2513,6 +2519,7 @@ msgstr "批量打印生产领料单（详细，ESC/P）"
 #. module: sn_wsd_stock
 #. odoo-python
 #: code:addons/sn_wsd_stock/report/mes_issue_prn.py:0
+#: model:ir.actions.server,name:sn_wsd_stock.action_print_production_material_issue_prn
 msgid "Production Material Issue"
 msgstr "生产领料单"
 
