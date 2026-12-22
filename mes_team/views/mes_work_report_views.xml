@@ -20,7 +20,7 @@
                 <field name="team_id"/>
             </field>
             <filter name="group_workcenter" position="after">
-                <filter string="Team" name="group_team" context="{'group_by': 'team_id'}"/>
+                <filter string="Production Team" name="group_team" context="{'group_by': 'team_id'}"/>
             </filter>
         </field>
     </record>

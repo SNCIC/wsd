@@ -6553,6 +6553,7 @@ msgstr "制造明细"
 #. module: sn_wsd_stock
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_production_process_document_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_manufacture_detail_list
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__mo_id:0
 msgid "Manufacturing Order"
 msgstr "制造订单"
 
@@ -13695,6 +13696,7 @@ msgstr "向导"
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_search:0
 #: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_search:0
 #: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_report_view_search:0
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__workcenter_id:0
 msgid "Work Center"
 msgstr "工作中心"
 
@@ -13707,6 +13709,7 @@ msgstr "工序单产出数量"
 #. module: sn_wsd_workorder
 #. odoo-javascript
 #: code:addons/sn_wsd_workorder/static/src/js/shop_floor.js:0
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__report_id:0
 msgid "Work Report"
 msgstr "报工"
 
@@ -14321,6 +14324,7 @@ msgstr "单据日期"
 #. module: sn_odoo19_translations
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_search:0
 #: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_search:0
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__shift:0
 msgid "Shift"
 msgstr "班次"
 
@@ -14339,6 +14343,7 @@ msgstr "本年"
 #. module: sn_odoo19_translations
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_search:0
 #: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_search:0
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__is_aggregated_from_pass:0
 msgid "Aggregated from Pass Logs"
 msgstr "由过站日志汇总生成"
 
@@ -14429,6 +14434,7 @@ msgstr "生产车间"
 #: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_list:0
 #: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_search:0
 #: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_report_view_search:0
+#: model_terms:ir.ui.view,arch_db:mes_team.mes_work_report_view_search_team:0
 msgid "Production Team"
 msgstr "生产班组"
 
@@ -14468,6 +14474,7 @@ msgstr "加工时长"
 
 #. module: sn_odoo19_translations
 #: model:ir.model.fields,field_description:mes_wage.field_mes_wage_report__piece_amount:0
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__piece_amount:0
 msgid "Piece Amount"
 msgstr "金额"
 
@@ -14570,3 +14577,13 @@ msgstr "工资汇总"
 #: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_report_view_pivot:0
 msgid "Wage Pivot"
 msgstr "工资透视"
+
+#. module: sn_odoo19_translations
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__piece_rate_factor:0
+msgid "Piece Rate Factor"
+msgstr "计件系数"
+
+#. module: sn_odoo19_translations
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__synced_to_erp:0
+msgid "Synced to ERP"
+msgstr "已同步至 ERP"
