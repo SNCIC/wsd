@@ -198,6 +198,15 @@ class MesWorkReport(models.Model):
              'the material maps onto it, see stock.picking.type), so the '
              'order type is the workshop of the Kingdee process report.',
     )
+    workshop_name = fields.Char(
+        string='Workshop',
+        related='workshop_id.name',
+        store=True,
+        readonly=True,
+        help='Plain name of the workshop (no warehouse prefix), so the '
+             'report lists and the workshop grouping read like the Kingdee '
+             'process report.',
+    )
 
     @api.model
     def _mes_strip_aggregated_flag(self, vals):

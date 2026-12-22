@@ -13738,6 +13738,7 @@ msgstr "第 2 周工作时间"
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_search:0
 #: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_search:0
 #: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_report_view_search:0
+#: model:ir.model.fields,field_description:mes_core.field_mes_work_report__workshop_name:0
 msgid "Workshop"
 msgstr "车间"
 

@@ -13,6 +13,7 @@
                 <field name="material_specification" optional="show"/>
                 <field name="node_id"/>
                 <field name="workcenter_id"/>
+                <field name="workshop_name" optional="show"/>
                 <field name="report_type" widget="badge"
                        decoration-info="report_type == 'normal'"
                        decoration-warning="report_type == 'rework'"/>
@@ -55,6 +56,7 @@
                             <field name="route_id" readonly="1"/>
                             <field name="node_id" domain="[('route_id', '=', route_id)]"/>
                             <field name="workcenter_id"/>
+                            <field name="workshop_name" readonly="1"/>
                             <field name="report_type"/>
                             <field name="origin_report_id" invisible="report_type != 'rework'"/>
                             <field name="pending_ng_pool" invisible="report_type != 'rework'"/>
@@ -139,7 +141,7 @@
                         domain="[('synced_to_erp', '=', False)]"/>
                 <group>
                     <filter string="Report Date" name="group_date" context="{'group_by': 'start_time:day'}"/>
-                    <filter string="Workshop" name="group_workshop" context="{'group_by': 'workshop_id'}"/>
+                    <filter string="Workshop" name="group_workshop" context="{'group_by': 'workshop_name'}"/>
                     <filter string="Work Center" name="group_workcenter" context="{'group_by': 'workcenter_id'}"/>
                     <filter string="Process Node" name="group_node" context="{'group_by': 'node_id'}"/>
                     <filter string="Report Type" name="group_type" context="{'group_by': 'report_type'}"/>
