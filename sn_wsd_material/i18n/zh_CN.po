@@ -1,4 +1,4 @@
-﻿# Translation of Odoo Server.
+# Translation of Odoo Server.
 # This file contains the translation of the following modules:
 # 	* sn_wsd_material
 #
@@ -34,7 +34,6 @@ msgstr "规格型号"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_mrp_bom_list_material_specification
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_mrp_bom_search_material_specification
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_product_product_easy_form_material_code
-#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_product_product_form_material_code
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_product_product_list_material_code
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_product_template_list_material_code
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_product_template_list_min_packaging
@@ -43,8 +42,13 @@ msgstr "规格型号"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_quant_tree_simple_material_specification
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_quant_list_material_specification
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_scrap_list_material_code
-#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_move_line_operation_tree_material_specification
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_move_line_detailed_operation_tree_material_specification
+#: model:ir.model.fields,field_description:sn_wsd_material.field_stock_move__material_code_id
+#: model:ir.model.fields,field_description:sn_wsd_material.field_stock_move_line__material_code_id
+#: model:ir.model.fields,field_description:sn_wsd_material.field_stock_quant__material_code_id
+#: model:ir.model.fields,field_description:sn_wsd_material.field_stock_quant__product_code
+#: model:ir.model.fields,field_description:sn_wsd_material.field_stock_scrap__material_code_id
+#: model:ir.model.fields,field_description:sn_wsd_material.field_stock_scrap__product_code
 msgid "Material Code"
 msgstr "物料编码"
 
@@ -62,6 +66,8 @@ msgstr "物料编码"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_move_line_operation_tree_material_specification
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_move_line_detailed_operation_tree_material_specification
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_product_template_list_min_packaging
+#: model:ir.model.fields,field_description:sn_wsd_material.field_stock_quant__product_name
+#: model:ir.model.fields,field_description:sn_wsd_material.field_stock_scrap__product_name
 msgid "Material Name"
 msgstr "物料名称"
 
@@ -72,7 +78,10 @@ msgstr "损耗率(%)"
 
 #. module: sn_wsd_material
 #: model:ir.model.fields,help:sn_wsd_material.field_mrp_bom_line__loss_rate
-msgid "Material loss of this component, as a percentage of the standard quantity. Production consumes the standard quantity multiplied by 1 + loss rate / 100, as in the ERP bill of materials."
+msgid ""
+"Material loss of this component, as a percentage of the standard quantity. "
+"Production consumes the standard quantity multiplied by 1 + loss rate / 100,"
+" as in the ERP bill of materials."
 msgstr "组件的物料损耗，以标准用量的百分比表示。生产按标准用量×(1+损耗率/100)发料，与 ERP 物料清单一致。"
 
 #. module: sn_wsd_material
@@ -83,6 +92,7 @@ msgstr "品牌"
 
 #. module: sn_wsd_material
 #: model:ir.model.fields,help:sn_wsd_material.field_product_template__brand_id
+#: model:ir.model.fields,help:sn_wsd_material.field_product_product__brand_id
 msgid "Brand of the material, printed on the purchase contract."
 msgstr "物料的品牌，打印在采购合同上。"
 
@@ -100,7 +110,11 @@ msgstr "最小包装"
 
 #. module: sn_wsd_material
 #: model:ir.model.fields,help:sn_wsd_material.field_product_template__sn_min_packaging_uom_id
-msgid "Delivery packaging of the material. The replenishment rule rounds the quantity to order up to a whole multiple of it."
+#: model:ir.model.fields,help:sn_wsd_material.field_product_product__sn_min_packaging_uom_id
+#: model:ir.model.fields,help:sn_wsd_material.field_stock_warehouse_orderpoint__sn_min_packaging_uom_id
+msgid ""
+"Delivery packaging of the material. The replenishment rule rounds the "
+"quantity to order up to a whole multiple of it."
 msgstr "物料的最小包装。补货规则把建议补货数量向上取整到整包倍数。"
 
 #. module: sn_wsd_material
@@ -110,7 +124,9 @@ msgstr "包装单位"
 
 #. module: sn_wsd_material
 #: model:ir.model.fields,help:sn_wsd_material.field_uom_uom__sn_is_packaging_uom
-msgid "Units of this kind are delivery packagings, e.g. a reel of 5K pieces. They can be selected as the minimum packaging of a material."
+msgid ""
+"Units of this kind are delivery packagings, e.g. a reel of 5K pieces. They "
+"can be selected as the minimum packaging of a material."
 msgstr "此类单位是交货包装，例如 5K 只的卷盘。可以被选为物料的最小包装。"
 
 #. module: sn_wsd_material
@@ -121,13 +137,15 @@ msgstr "最小包装"
 
 #. module: sn_wsd_material
 #: model:ir.ui.menu,name:sn_wsd_material.menu_sn_wsd_brand
+#: model:ir.actions.act_window,name:sn_wsd_material.action_sn_wsd_brand
 msgid "Brands"
 msgstr "品牌"
 
 #. module: sn_wsd_material
 #. odoo-python
 #: code:addons/sn_wsd_material/models/product.py:0
-msgid "The minimum packaging of %(product)s cannot be its own unit of measure."
+msgid ""
+"The minimum packaging of %(product)s cannot be its own unit of measure."
 msgstr "%(product)s 的最小包装不能是其自身的基本单位。"
 
 #. module: sn_wsd_material
@@ -144,9 +162,6 @@ msgstr "已设最小包装"
 #. module: sn_wsd_material
 #: model:ir.model.fields,field_description:sn_wsd_material.field_product_product__mnemonic_code
 #: model:ir.model.fields,field_description:sn_wsd_material.field_product_template__mnemonic_code
-#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_product_product_list_material_code
-#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_product_template_list_material_code
-#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_product_template_only_form_mnemonic_code
 msgid "Mnemonic Code"
 msgstr "助记码"
 
@@ -154,3 +169,264 @@ msgstr "助记码"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_product_template_search_material_specification
 msgid "Without Minimum Packaging"
 msgstr "未设最小包装"
+
+#. module: sn_wsd_material
+#: model:uom.uom,name:sn_wsd_material.uom_pack_1_5k
+msgid "1.5K"
+msgstr "1.5K"
+
+#. module: sn_wsd_material
+#: model:uom.uom,name:sn_wsd_material.uom_pack_10k
+msgid "10K"
+msgstr "10K"
+
+#. module: sn_wsd_material
+#: model:uom.uom,name:sn_wsd_material.uom_pack_1k
+msgid "1K"
+msgstr "1K"
+
+#. module: sn_wsd_material
+#: model:uom.uom,name:sn_wsd_material.uom_pack_2_5k
+msgid "2.5K"
+msgstr "2.5K"
+
+#. module: sn_wsd_material
+#: model:uom.uom,name:sn_wsd_material.uom_pack_2k
+msgid "2K"
+msgstr "2K"
+
+#. module: sn_wsd_material
+#: model:uom.uom,name:sn_wsd_material.uom_pack_3k
+msgid "3K"
+msgstr "3K"
+
+#. module: sn_wsd_material
+#: model:uom.uom,name:sn_wsd_material.uom_pack_4k
+msgid "4K"
+msgstr "4K"
+
+#. module: sn_wsd_material
+#: model:uom.uom,name:sn_wsd_material.uom_pack_5k
+msgid "5K"
+msgstr "5K"
+
+#. module: sn_wsd_material
+#: model:ir.model.fields.selection,name:sn_wsd_material.selection__product_template__abc_class__a
+msgid "A"
+msgstr "A"
+
+#. module: sn_wsd_material
+#: model:ir.model.fields,field_description:sn_wsd_material.field_product_product__abc_class
+#: model:ir.model.fields,field_description:sn_wsd_material.field_product_template__abc_class
+msgid "ABC Class"
+msgstr "ABC 分类"
+
+#. module: sn_wsd_material
+#: model:ir.model.fields,field_description:sn_wsd_material.field_sn_wsd_brand__active
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_sn_wsd_brand_search
+msgid "Active"
+msgstr "启用"
+
+#. module: sn_wsd_material
+#: model:ir.model.fields.selection,name:sn_wsd_material.selection__product_template__abc_class__b
+msgid "B"
+msgstr "B"
+
+#. module: sn_wsd_material
+#: model:ir.model,name:sn_wsd_material.model_mrp_bom
+msgid "Bill of Material"
+msgstr "物料清单"
+
+#. module: sn_wsd_material
+#: model:ir.model,name:sn_wsd_material.model_mrp_bom_line
+msgid "Bill of Material Line"
+msgstr "物料清单明细行"
+
+#. module: sn_wsd_material
+#: model:ir.model.constraint,message:sn_wsd_material.constraint_sn_wsd_brand_name_uniq
+msgid "Brand name already exists!"
+msgstr "品牌名称已存在！"
+
+#. module: sn_wsd_material
+#: model:ir.model.fields.selection,name:sn_wsd_material.selection__product_template__abc_class__c
+msgid "C"
+msgstr "C"
+
+#. module: sn_wsd_material
+#: model:ir.model.fields,field_description:sn_wsd_material.field_sn_wsd_brand__create_uid
+msgid "Created by"
+msgstr "创建人"
+
+#. module: sn_wsd_material
+#: model:ir.model.fields,field_description:sn_wsd_material.field_sn_wsd_brand__create_date
+msgid "Created on"
+msgstr "创建时间"
+
+#. module: sn_wsd_material
+#: model:ir.model.fields,field_description:sn_wsd_material.field_mrp_bom__display_name
+#: model:ir.model.fields,field_description:sn_wsd_material.field_mrp_bom_line__display_name
+#: model:ir.model.fields,field_description:sn_wsd_material.field_product_product__display_name
+#: model:ir.model.fields,field_description:sn_wsd_material.field_product_template__display_name
+#: model:ir.model.fields,field_description:sn_wsd_material.field_purchase_order_line__display_name
+#: model:ir.model.fields,field_description:sn_wsd_material.field_purchase_request_line__display_name
+#: model:ir.model.fields,field_description:sn_wsd_material.field_sale_order_line__display_name
+#: model:ir.model.fields,field_description:sn_wsd_material.field_sn_wsd_brand__display_name
+#: model:ir.model.fields,field_description:sn_wsd_material.field_stock_move__display_name
+#: model:ir.model.fields,field_description:sn_wsd_material.field_stock_move_line__display_name
+#: model:ir.model.fields,field_description:sn_wsd_material.field_stock_quant__display_name
+#: model:ir.model.fields,field_description:sn_wsd_material.field_stock_scrap__display_name
+#: model:ir.model.fields,field_description:sn_wsd_material.field_stock_warehouse_orderpoint__display_name
+#: model:ir.model.fields,field_description:sn_wsd_material.field_uom_uom__display_name
+msgid "Display Name"
+msgstr "显示名称"
+
+#. module: sn_wsd_material
+#: model:ir.model.fields,field_description:sn_wsd_material.field_mrp_bom__id
+#: model:ir.model.fields,field_description:sn_wsd_material.field_mrp_bom_line__id
+#: model:ir.model.fields,field_description:sn_wsd_material.field_product_product__id
+#: model:ir.model.fields,field_description:sn_wsd_material.field_product_template__id
+#: model:ir.model.fields,field_description:sn_wsd_material.field_purchase_order_line__id
+#: model:ir.model.fields,field_description:sn_wsd_material.field_purchase_request_line__id
+#: model:ir.model.fields,field_description:sn_wsd_material.field_sale_order_line__id
+#: model:ir.model.fields,field_description:sn_wsd_material.field_sn_wsd_brand__id
+#: model:ir.model.fields,field_description:sn_wsd_material.field_stock_move__id
+#: model:ir.model.fields,field_description:sn_wsd_material.field_stock_move_line__id
+#: model:ir.model.fields,field_description:sn_wsd_material.field_stock_quant__id
+#: model:ir.model.fields,field_description:sn_wsd_material.field_stock_scrap__id
+#: model:ir.model.fields,field_description:sn_wsd_material.field_stock_warehouse_orderpoint__id
+#: model:ir.model.fields,field_description:sn_wsd_material.field_uom_uom__id
+msgid "ID"
+msgstr "ID"
+
+#. module: sn_wsd_material
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_sn_wsd_brand_search
+msgid "Inactive"
+msgstr "未激活"
+
+#. module: sn_wsd_material
+#: model:ir.model.fields,field_description:sn_wsd_material.field_sn_wsd_brand__write_uid
+msgid "Last Updated by"
+msgstr "最后更新人"
+
+#. module: sn_wsd_material
+#: model:ir.model.fields,field_description:sn_wsd_material.field_sn_wsd_brand__write_date
+msgid "Last Updated on"
+msgstr "最后更新时间"
+
+#. module: sn_wsd_material
+#: model:ir.model,name:sn_wsd_material.model_stock_warehouse_orderpoint
+msgid "Minimum Inventory Rule"
+msgstr "最小库存规则"
+
+#. module: sn_wsd_material
+#: model:ir.model,name:sn_wsd_material.model_product_template
+msgid "Product"
+msgstr "产品"
+
+#. module: sn_wsd_material
+#: model:ir.model,name:sn_wsd_material.model_sn_wsd_brand
+msgid "Product Brand"
+msgstr "品牌"
+
+#. module: sn_wsd_material
+#: model:ir.model,name:sn_wsd_material.model_stock_move_line
+msgid "Product Moves (Stock Move Line)"
+msgstr "产品移动(库存移动明细)"
+
+#. module: sn_wsd_material
+#: model:ir.model,name:sn_wsd_material.model_uom_uom
+msgid "Product Unit of Measure"
+msgstr "计量单位"
+
+#. module: sn_wsd_material
+#: model:ir.model,name:sn_wsd_material.model_product_product
+msgid "Product Variant"
+msgstr "产品变体"
+
+#. module: sn_wsd_material
+#: model:ir.model,name:sn_wsd_material.model_purchase_order_line
+msgid "Purchase Order Line"
+msgstr "采购订单明细"
+
+#. module: sn_wsd_material
+#: model:ir.model,name:sn_wsd_material.model_purchase_request_line
+msgid "Purchase Request Line"
+msgstr "请购明细"
+
+#. module: sn_wsd_material
+#: model:ir.model,name:sn_wsd_material.model_stock_quant
+msgid "Quants"
+msgstr "库存量"
+
+#. module: sn_wsd_material
+#: model:ir.model,name:sn_wsd_material.model_sale_order_line
+msgid "Sales Order Line"
+msgstr "销售订单行项目"
+
+#. module: sn_wsd_material
+#: model:ir.model,name:sn_wsd_material.model_stock_scrap
+msgid "Scrap"
+msgstr "报废"
+
+#. module: sn_wsd_material
+#: model:ir.model.fields,help:sn_wsd_material.field_stock_move_line__material_code_id
+msgid ""
+"Select the material by its code: the line product is set to the picked "
+"material, the same way the product field does."
+msgstr "按物料编码选择物料：行产品将设置为所选物料，与产品字段的行为一致。"
+
+#. module: sn_wsd_material
+#: model:ir.model.fields,help:sn_wsd_material.field_stock_move__material_code_id
+msgid ""
+"Select the material by its code: the move product is set to the picked "
+"material, the same way the product field does."
+msgstr "按物料编码选择物料：移动产品将设置为所选物料，与产品字段的行为一致。"
+
+#. module: sn_wsd_material
+#: model:ir.model.fields,help:sn_wsd_material.field_stock_quant__material_code_id
+msgid ""
+"Select the material by its code: the quant product is set to the picked "
+"material, the same way the product field does."
+msgstr "按物料编码选择物料：库存数量产品将设置为所选物料，与产品字段的行为一致。"
+
+#. module: sn_wsd_material
+#: model:ir.model.fields,help:sn_wsd_material.field_stock_scrap__material_code_id
+msgid ""
+"Select the material by its code: the scrap product is set to the picked "
+"material, the same way the product field does."
+msgstr "按物料编码选择物料：报废产品设置为所选物料，与产品字段的行为一致。"
+
+#. module: sn_wsd_material
+#: model:ir.model.fields,field_description:sn_wsd_material.field_sn_wsd_brand__sequence
+msgid "Sequence"
+msgstr "序号"
+
+#. module: sn_wsd_material
+#: model:ir.model.fields,help:sn_wsd_material.field_product_product__mnemonic_code
+#: model:ir.model.fields,help:sn_wsd_material.field_product_template__mnemonic_code
+msgid "Short code used to recognise the material at a glance."
+msgstr "用于快速识别物料的短代码。"
+
+#. module: sn_wsd_material
+#: model:ir.model,name:sn_wsd_material.model_stock_move
+msgid "Stock Move"
+msgstr "库存移动"
+
+#. module: sn_wsd_material
+#: model:ir.model.constraint,message:sn_wsd_material.constraint_mrp_bom_line_loss_rate_not_negative
+msgid "The loss rate of a component must not be negative."
+msgstr "组件损耗率不能为负数。"
+
+#. module: sn_wsd_material
+#: model:ir.model.fields,help:sn_wsd_material.field_mrp_bom__material_specification
+#: model:ir.model.fields,help:sn_wsd_material.field_mrp_bom_line__material_specification
+#: model:ir.model.fields,help:sn_wsd_material.field_purchase_order_line__material_specification
+#: model:ir.model.fields,help:sn_wsd_material.field_purchase_request_line__material_specification
+#: model:ir.model.fields,help:sn_wsd_material.field_sale_order_line__material_specification
+#: model:ir.model.fields,help:sn_wsd_material.field_stock_move__material_specification
+#: model:ir.model.fields,help:sn_wsd_material.field_stock_move_line__material_specification
+#: model:ir.model.fields,help:sn_wsd_material.field_stock_quant__material_specification
+msgid ""
+"Unified material specification / 规格型号 (Kingdee FSpecification), shown beside"
+" the material code wherever a product is used."
+msgstr "统一物料规格 / 规格型号（对应金蝶 FSpecification），在所有引用产品处与物料编码一同显示。"

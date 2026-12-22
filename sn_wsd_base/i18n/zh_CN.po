@@ -37,6 +37,7 @@ msgstr "删除图片"
 #. module: sn_wsd_base
 #. odoo-javascript
 #: code:addons/sn_wsd_base/static/src/js/image_viewer/image_viewer_dialog.js:0
+#: code:addons/sn_wsd_base/static/src/js/image_viewer/image_viewer_dialog.xml:0
 msgid "Download"
 msgstr "下载"
 
@@ -54,6 +55,8 @@ msgstr "图片"
 
 #. module: sn_wsd_base
 #: model_terms:ir.ui.view,arch_db:sn_wsd_base.view_product_template_list_image
+#: code:addons/sn_wsd_base/static/src/js/image_viewer/image_viewer_dialog.js:0
+#: code:addons/sn_wsd_base/static/src/js/image_viewer/image_viewer_field.js:0
 msgid "Image"
 msgstr "图片"
 
@@ -64,25 +67,27 @@ msgid "Image Viewer"
 msgstr "图片查看器"
 
 #. module: sn_wsd_base
-#: model_terms:ir.ui.view,arch_db:sn_wsd_base.stock_location_search_view_hierarchical
 msgid "Locations"
 msgstr "位置"
 
 #. module: sn_wsd_base
 #. odoo-javascript
 #: code:addons/sn_wsd_base/static/src/js/image_viewer/image_viewer_dialog.js:0
+#: code:addons/sn_wsd_base/static/src/js/image_viewer/image_viewer_dialog.xml:0
 msgid "Reset"
 msgstr "还原"
 
 #. module: sn_wsd_base
 #. odoo-javascript
 #: code:addons/sn_wsd_base/static/src/js/image_viewer/image_viewer_dialog.js:0
+#: code:addons/sn_wsd_base/static/src/js/image_viewer/image_viewer_dialog.xml:0
 msgid "Rotate left"
 msgstr "向左旋转"
 
 #. module: sn_wsd_base
 #. odoo-javascript
 #: code:addons/sn_wsd_base/static/src/js/image_viewer/image_viewer_dialog.js:0
+#: code:addons/sn_wsd_base/static/src/js/image_viewer/image_viewer_dialog.xml:0
 msgid "Rotate right"
 msgstr "向右旋转"
 
@@ -103,9 +108,7 @@ msgid ""
 "Store or shelf the location belongs to: the direct child of the warehouse "
 "stock area that contains it (the location itself when it is such a direct "
 "child)."
-msgstr ""
-"该库位所属的仓或货架：仓库库存位置下直接包含它的那一层位置（本身即该层位置时"
-"取自身）。"
+msgstr "该库位所属的仓或货架：仓库库存位置下直接包含它的那一层位置（本身即该层位置时取自身）。"
 
 #. module: sn_wsd_base
 #. odoo-javascript
@@ -121,11 +124,40 @@ msgstr "仓库"
 #. module: sn_wsd_base
 #. odoo-javascript
 #: code:addons/sn_wsd_base/static/src/js/image_viewer/image_viewer_dialog.js:0
+#: code:addons/sn_wsd_base/static/src/js/image_viewer/image_viewer_dialog.xml:0
 msgid "Zoom in"
 msgstr "放大"
 
 #. module: sn_wsd_base
 #. odoo-javascript
 #: code:addons/sn_wsd_base/static/src/js/image_viewer/image_viewer_dialog.js:0
+#: code:addons/sn_wsd_base/static/src/js/image_viewer/image_viewer_dialog.xml:0
 msgid "Zoom out"
 msgstr "缩小"
+
+#. module: sn_wsd_base
+#. odoo-javascript
+#: code:addons/sn_wsd_base/static/src/js/image_field_remove_confirm.js:0
+msgid "Delete"
+msgstr "删除"
+
+#. module: sn_wsd_base
+#: model:ir.model.fields,field_description:sn_wsd_base.field_stock_location__display_name
+msgid "Display Name"
+msgstr "显示名称"
+
+#. module: sn_wsd_base
+#: model:ir.model.fields,field_description:sn_wsd_base.field_stock_location__id
+msgid "ID"
+msgstr "ID"
+
+#. module: sn_wsd_base
+#: model:ir.model,name:sn_wsd_base.model_stock_location
+msgid "Inventory Locations"
+msgstr "库存位置"
+
+#. module: sn_wsd_base
+#. odoo-javascript
+#: code:addons/sn_wsd_base/static/src/js/image_viewer/image_viewer_dialog.xml:0
+msgid "Zoom"
+msgstr "缩放"

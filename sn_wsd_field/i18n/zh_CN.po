@@ -49,3 +49,18 @@ msgstr "字段 %s（类型 %s）不能打印到标签上：%s。"
 msgid ""
 "Only many2one hops are allowed in label field path %s (field %s is a %s)."
 msgstr "标签字段路径 %s 只允许经过多对一字段（字段 %s 是 %s 类型）。"
+
+#. module: sn_wsd_field
+#: model:ir.model.fields,field_description:sn_wsd_field.field_sn_field_reader__display_name
+msgid "Display Name"
+msgstr "显示名称"
+
+#. module: sn_wsd_field
+#: model:ir.model,name:sn_wsd_field.model_sn_field_reader
+msgid "Field Path Reader"
+msgstr "字段路径读取器"
+
+#. module: sn_wsd_field
+#: model:ir.model.fields,field_description:sn_wsd_field.field_sn_field_reader__id
+msgid "ID"
+msgstr "ID"

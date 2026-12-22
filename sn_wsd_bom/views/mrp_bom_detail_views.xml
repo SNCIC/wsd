@@ -118,6 +118,44 @@
         </field>
     </record>
 
+    <record id="view_sn_bom_detail_search" model="ir.ui.view">
+        <field name="name">mrp.bom.line.sn.bom.detail.search</field>
+        <field name="model">mrp.bom.line</field>
+        <field name="arch" type="xml">
+            <search string="BOM Details">
+                <field name="bom_code"/>
+                <field name="parent_product_code"/>
+                <field name="parent_product_name"/>
+                <field name="product_code" string="Component Material Code"/>
+                <field name="product_id"/>
+                <field name="parent_material_specification"/>
+                <field name="material_specification" string="Component Specification"/>
+                <field name="categ_id"/>
+                <separator/>
+                <filter name="bom_active" string="Production Ready"
+                        domain="[('bom_active', '=', True)]"/>
+                <filter name="bom_archived" string="Archived BOMs"
+                        domain="[('bom_active', '=', False)]"/>
+                <filter name="advance_issue" string="Advance Issue"
+                        domain="[('x_advance_issue', '=', True)]"/>
+                <group>
+                    <filter name="group_bom" string="BOM"
+                            context="{'group_by': 'bom_id'}"/>
+                    <filter name="group_categ" string="BOM Group"
+                            context="{'group_by': 'categ_id'}"/>
+                    <filter name="group_workshop" string="Workshop"
+                            context="{'group_by': 'workshop_id'}"/>
+                    <filter name="group_active" string="Data Status"
+                            context="{'group_by': 'bom_active'}"/>
+                </group>
+                <searchpanel view_types="list">
+                    <field name="categ_id" string="BOM Group"
+                           icon="fa-th-list" enable_counters="1" limit="0"/>
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+
     <record id="view_sn_plm_bom_search" model="ir.ui.view">
         <field name="name">mrp.bom.line.sn.plm.bom.search</field>
         <field name="model">mrp.bom.line</field>
@@ -199,44 +237,6 @@
                     </group>
                 </sheet>
             </form>
-        </field>
-    </record>
-
-    <record id="view_sn_bom_detail_search" model="ir.ui.view">
-        <field name="name">mrp.bom.line.sn.bom.detail.search</field>
-        <field name="model">mrp.bom.line</field>
-        <field name="arch" type="xml">
-            <search string="BOM Details">
-                <field name="bom_code"/>
-                <field name="parent_product_code"/>
-                <field name="parent_product_name"/>
-                <field name="product_code" string="Component Material Code"/>
-                <field name="product_id"/>
-                <field name="parent_material_specification"/>
-                <field name="material_specification" string="Component Specification"/>
-                <field name="categ_id"/>
-                <separator/>
-                <filter name="bom_active" string="Production Ready"
-                        domain="[('bom_active', '=', True)]"/>
-                <filter name="bom_archived" string="Archived BOMs"
-                        domain="[('bom_active', '=', False)]"/>
-                <filter name="advance_issue" string="Advance Issue"
-                        domain="[('x_advance_issue', '=', True)]"/>
-                <group>
-                    <filter name="group_bom" string="BOM"
-                            context="{'group_by': 'bom_id'}"/>
-                    <filter name="group_categ" string="BOM Group"
-                            context="{'group_by': 'categ_id'}"/>
-                    <filter name="group_workshop" string="Workshop"
-                            context="{'group_by': 'workshop_id'}"/>
-                    <filter name="group_active" string="Data Status"
-                            context="{'group_by': 'bom_active'}"/>
-                </group>
-                <searchpanel view_types="list">
-                    <field name="categ_id" string="BOM Group"
-                           icon="fa-th-list" enable_counters="1" limit="0"/>
-                </searchpanel>
-            </search>
         </field>
     </record>
 

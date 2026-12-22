@@ -1,4 +1,4 @@
-﻿# Translation of Odoo Server.
+# Translation of Odoo Server.
 # This file contains the translation of the following modules:
 # * sn_wsd_plm
 #
@@ -1233,7 +1233,6 @@ msgid "New revision quantity"
 msgstr "新修订数量"
 
 #. module: sn_wsd_plm
-#: model:ir.model.fields,field_description:sn_wsd_plm.field_mrp_eco__activity_calendar_event_id
 msgid "Next Activity Calendar Event"
 msgstr "下一活动日历事件"
 
@@ -1517,8 +1516,6 @@ msgid "Quantity"
 msgstr "数量"
 
 #. module: sn_wsd_plm
-#: model:ir.model.fields,field_description:sn_wsd_plm.field_mrp_eco__rating_ids
-#: model:ir.model.fields,field_description:sn_wsd_plm.field_mrp_eco_type__rating_ids
 msgid "Ratings"
 msgstr "评分"
 
@@ -1698,7 +1695,6 @@ msgid "Successfully Rebased!"
 msgstr "变基成功！"
 
 #. module: sn_wsd_plm
-#: model_terms:ir.ui.view,arch_db:sn_wsd_plm.mrp_eco_view_form
 msgid ""
 "System will automatically resolved the conflict(s) and apply changes. Do you"
 " agree"
@@ -1850,7 +1846,7 @@ msgstr "用户"
 #. module: sn_wsd_plm
 #: model_terms:ir.ui.view,arch_db:sn_wsd_plm.mrp_eco_view_form
 msgid "V"
-msgstr ""
+msgstr "V"
 
 #. module: sn_wsd_plm
 #: model:mrp.eco.stage,name:sn_wsd_plm.ecostage_bom_update_validated
@@ -1976,6 +1972,34 @@ msgstr "res_model"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_plm.mrp_eco_kanban
 msgid "text-danger"
 msgstr "text-danger"
+
+#. module: sn_wsd_plm
+#: model:ir.model.fields,field_description:sn_wsd_plm.field_mrp_eco__material_code_id
+#: model:ir.model.fields,field_description:sn_wsd_plm.field_mrp_eco__product_code
+msgid "Material Code"
+msgstr "物料代码"
+
+#. module: sn_wsd_plm
+#: model:ir.model.fields,field_description:sn_wsd_plm.field_mrp_eco__product_name
+#: model_terms:ir.ui.view,arch_db:sn_wsd_plm.mrp_eco_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_plm.mrp_eco_view_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_plm.mrp_eco_view_tree
+msgid "Material Name"
+msgstr "物料名称"
+
+#. module: sn_wsd_plm
+#: model:ir.model.fields,help:sn_wsd_plm.field_mrp_eco__material_code_id
+msgid ""
+"Select the material by its code: the product is set to the picked material, "
+"the same way the product field does."
+msgstr "按物料编码选择物料：产品将设置为所选物料，与产品字段的行为一致。"
+
+#. module: sn_wsd_plm
+#: model_terms:ir.ui.view,arch_db:sn_wsd_plm.mrp_eco_view_form
+msgid ""
+"System will automatically resolved the conflict(s) and apply changes. Do you"
+" agree?"
+msgstr "系统将自动解决冲突并应用更改。您同意吗？"
 
 #~ msgid "# ECOs in progress"
 #~ msgstr "# 进行中 ECOs "

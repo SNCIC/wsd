@@ -54,5 +54,35 @@ msgid ""
 "Name printed on the inspection line of the dot-matrix sheet. Kept on the "
 "document rather than read from the quality control, because a sheet is also "
 "printed for the transfers that no inspection covers."
-msgstr ""
-"打印在点阵单据检验栏的人名。保存在单据上而不是取自质检记录，因为无检验覆盖的调拨也要打印单据。"
+msgstr "打印在点阵单据检验栏的人名。保存在单据上而不是取自质检记录，因为无检验覆盖的调拨也要打印单据。"
+
+#. module: sn_wsd_prn
+#: model:ir.model.fields,field_description:sn_wsd_prn.field_sn_prn_mixin__display_name
+msgid "Display Name"
+msgstr "显示名称"
+
+#. module: sn_wsd_prn
+#: model:ir.model,name:sn_wsd_prn.model_sn_prn_mixin
+msgid "Dot-Matrix Sheet Support"
+msgstr "针式单据支持"
+
+#. module: sn_wsd_prn
+#: model:ir.model.fields,field_description:sn_wsd_prn.field_sn_prn_mixin__id
+msgid "ID"
+msgstr "ID"
+
+#. module: sn_wsd_prn
+#: model:ir.model.fields,help:sn_wsd_prn.field_sn_prn_mixin__sn_prn_reviewer_id
+msgid "Name printed on the approval line of the dot-matrix sheet."
+msgstr "打印在点阵单据审核栏的人名。"
+
+#. module: sn_wsd_prn
+#: model:ir.model.fields,help:sn_wsd_prn.field_sn_prn_mixin__sn_prn_print_count
+msgid ""
+"Number of times the dot-matrix sheet of this document has been printed."
+msgstr "本单据点阵表单已打印的次数。"
+
+#. module: sn_wsd_prn
+#: model:ir.model.fields,help:sn_wsd_prn.field_sn_prn_mixin__sn_prn_note
+msgid "Remark printed on the dot-matrix sheet of this document."
+msgstr "打印在本单据点阵表单上的备注。"

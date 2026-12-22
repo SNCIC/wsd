@@ -21,3 +21,4 @@ from . import sn_wsd_stock_other_operation_type
 from . import stock_warehouse
 from . import sn_mrp_workshop
 from . import line_side_stock
+from . import stock_move_image

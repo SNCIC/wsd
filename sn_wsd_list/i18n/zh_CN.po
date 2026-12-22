@@ -118,3 +118,15 @@ msgstr "本年"
 #: code:addons/sn_wsd_list/static/src/js/column_filter_panel.js:0
 msgid "Today"
 msgstr "今天"
+
+#. module: sn_wsd_list
+#. odoo-javascript
+#: code:addons/sn_wsd_list/static/src/js/column_filter_utils.js:0
+msgid "No"
+msgstr "否"
+
+#. module: sn_wsd_list
+#. odoo-javascript
+#: code:addons/sn_wsd_list/static/src/js/column_filter_utils.js:0
+msgid "Yes"
+msgstr "是"

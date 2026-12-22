@@ -29,6 +29,7 @@ msgstr "标签模板的宽和高必须是正整数。"
 #. module: sn_wsd_label
 #. odoo-python
 #: code:addons/sn_wsd_label/models/label_template.py:0
+#: model:ir.model.constraint,message:sn_wsd_label.constraint_sn_label_template_sn_label_template_name_unique
 msgid "The label template name must be unique per company."
 msgstr "每个公司的标签模板名称必须唯一。"
 
@@ -53,8 +54,7 @@ msgstr "元素的坐标和尺寸不能为负数。"
 #. module: sn_wsd_label
 #. odoo-python
 #: code:addons/sn_wsd_label/models/label_template.py:0
-msgid ""
-"Text, QR code and barcode elements need a positive width and height."
+msgid "Text, QR code and barcode elements need a positive width and height."
 msgstr "文本、二维码和一维码元素的宽和高必须为正数。"
 
 #. module: sn_wsd_label
@@ -80,6 +80,7 @@ msgstr "模型"
 
 #. module: sn_wsd_label
 #: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__model_name
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_element__template_model_name
 msgid "Model Name"
 msgstr "模型名称"
 
@@ -120,7 +121,6 @@ msgstr "预览"
 
 #. module: sn_wsd_label
 #: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__element_ids
-#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_element__element_type
 msgid "Elements"
 msgstr "元素"
 
@@ -140,17 +140,18 @@ msgid "Fixed Text"
 msgstr "固定文本"
 
 #. module: sn_wsd_label
-#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_element__field_path
 msgid "Field"
 msgstr "字段"
 
 #. module: sn_wsd_label
 #: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_element__x
+#: code:addons/sn_wsd_label/static/src/label_designer/label_designer.xml:0
 msgid "X"
 msgstr "X 坐标"
 
 #. module: sn_wsd_label
 #: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_element__y
+#: code:addons/sn_wsd_label/static/src/label_designer/label_designer.xml:0
 msgid "Y"
 msgstr "Y 坐标"
 
@@ -223,8 +224,8 @@ msgstr "作为元素值渲染的记录字段，点号跨多对一（如 template
 #. module: sn_wsd_label
 #: model:ir.model.fields,help:sn_wsd_label.field_sn_label_element__rendering
 msgid ""
-"Native uses the printer QR command; bitmap rasterizes server-side "
-"(Chinese text is always bitmap)."
+"Native uses the printer QR command; bitmap rasterizes server-side (Chinese "
+"text is always bitmap)."
 msgstr "原生=用打印机二维码指令；位图=服务端栅格化（中文文本恒为位图）。"
 
 #. module: sn_wsd_label
@@ -306,6 +307,7 @@ msgstr "标签中心"
 #: model:ir.ui.menu,name:sn_wsd_label.menu_label_templates
 #: model_terms:ir.ui.view,arch_db:sn_wsd_label.view_sn_label_template_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_label.view_sn_label_template_search
+#: model:ir.actions.act_window,name:sn_wsd_label.action_sn_label_template
 msgid "Label Templates"
 msgstr "标签模板"
 
@@ -321,6 +323,7 @@ msgstr "钢网SN标签"
 
 #. module: sn_wsd_label
 #: model_terms:ir.ui.view,arch_db:sn_wsd_label.view_sn_label_template_form
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__element_ids
 msgid "Elements"
 msgstr "元素"
 
@@ -359,8 +362,7 @@ msgstr "向导的记录 ID 必须是整数的 JSON 数组。"
 #. odoo-python
 #: code:addons/sn_wsd_label/models/label_print_wizard.py:0
 msgid ""
-"The label template %s targets model %s and cannot print records of model "
-"%s."
+"The label template %s targets model %s and cannot print records of model %s."
 msgstr "标签模板 %s 面向模型 %s，无法打印模型 %s 的记录。"
 
 #. module: sn_wsd_label
@@ -408,9 +410,11 @@ msgid "Label Print Wizard"
 msgstr "标签打印向导"
 
 #. module: sn_wsd_label
-#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_print_log__template_id
 #. odoo-javascript
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_print_log__template_id
 #: code:addons/sn_wsd_label/static/src/label_print_screen/label_print_screen.js:0
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_element__template_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_label.view_sn_label_print_log_search
 msgid "Template"
 msgstr "模板"
 
@@ -431,11 +435,12 @@ msgid "Record IDs"
 msgstr "记录 ID"
 
 #. module: sn_wsd_label
+#. odoo-javascript
 #: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_print_log__copies
 #: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_print_wizard__copies
-#. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
 #: code:addons/sn_wsd_label/static/src/label_print_screen/label_print_screen.js:0
+#: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
 msgid "Copies"
 msgstr "份数"
 
@@ -446,16 +451,23 @@ msgstr "打印人"
 
 #. module: sn_wsd_label
 #: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_print_log__company_id
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__company_id
 msgid "Company"
 msgstr "公司"
 
 #. module: sn_wsd_label
 #: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_print_wizard__template_id
+#: code:addons/sn_wsd_label/models/label_template.py:0
+#: model:ir.model,name:sn_wsd_label.model_sn_label_template
+#: model_terms:ir.ui.view,arch_db:sn_wsd_label.view_sn_label_template_form
 msgid "Label Template"
 msgstr "标签模板"
 
 #. module: sn_wsd_label
 #: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_print_wizard__preview_png
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__preview_image
+#: model_terms:ir.ui.view,arch_db:sn_wsd_label.view_sn_label_print_wizard_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_label.view_sn_label_template_form
 msgid "Preview"
 msgstr "预览"
 
@@ -477,11 +489,11 @@ msgid ""
 msgstr "确认打印时渲染出的 ZPL，由 qweb-text 报表壳输出。"
 
 #. module: sn_wsd_label
+#. odoo-javascript
 #: model:ir.ui.menu,name:sn_wsd_label.menu_label_print_logs
 #: model:ir.actions.act_window,name:sn_wsd_label.action_sn_label_print_log
 #: model_terms:ir.ui.view,arch_db:sn_wsd_label.view_sn_label_print_log_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_label.view_sn_label_print_log_search
-#. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
 msgid "Print Logs"
 msgstr "打印日志"
@@ -498,10 +510,11 @@ msgid "Label ZPL"
 msgstr "标签 ZPL"
 
 #. module: sn_wsd_label
-#: model_terms:ir.ui.view,arch_db:sn_wsd_label.view_sn_label_print_wizard_form
 #. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:sn_wsd_label.view_sn_label_print_wizard_form
 #: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
 #: code:addons/sn_wsd_label/static/src/label_print_screen/label_print_screen.js:0
+#: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
 msgid "Print"
 msgstr "打印"
 
@@ -522,6 +535,7 @@ msgstr "今天"
 
 #. module: sn_wsd_label
 #: model_terms:ir.ui.view,arch_db:sn_wsd_label.view_sn_label_print_log_search
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__model_id
 msgid "Model"
 msgstr "模型"
 
@@ -536,9 +550,9 @@ msgid "Printed on"
 msgstr "打印时间"
 
 #. module: sn_wsd_label
+#. odoo-javascript
 #: model:ir.actions.client,name:sn_wsd_label.action_label_print_screen
 #: model:ir.ui.menu,name:sn_wsd_label.menu_label_print_screen
-#. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_print_screen/label_print_screen.js:0
 msgid "Label Print"
 msgstr "标签打印"
@@ -553,6 +567,7 @@ msgstr "扫描或输入 SN"
 #. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
 #: code:addons/sn_wsd_label/static/src/label_print_screen/label_print_screen.js:0
+#: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
 msgid "Find"
 msgstr "查找"
 
@@ -560,6 +575,7 @@ msgstr "查找"
 #. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
 #: code:addons/sn_wsd_label/static/src/label_print_screen/label_print_screen.js:0
+#: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
 msgid "Clear"
 msgstr "清除"
 
@@ -590,6 +606,7 @@ msgstr "请先扫描或输入 SN 定位记录。"
 #. module: sn_wsd_label
 #. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_print_screen/label_print_screen.js:0
+#: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
 msgid "Printing..."
 msgstr "正在打印中"
 
@@ -597,6 +614,7 @@ msgstr "正在打印中"
 #. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
 #: code:addons/sn_wsd_label/static/src/label_print_screen/label_print_screen.js:0
+#: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
 msgid "Print failed."
 msgstr "打印失败。"
 
@@ -650,6 +668,7 @@ msgstr "复制模板"
 #. module: sn_wsd_label
 #. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_designer/label_designer.js:0
+#: model:res.groups,name:sn_wsd_label.group_designer
 msgid "Label Designer"
 msgstr "标签设计器"
 
@@ -662,8 +681,7 @@ msgstr "拖动移动 · 拉角调整大小"
 #. module: sn_wsd_label
 #. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_designer/label_designer.js:0
-msgid ""
-"Unsaved moves are kept by the form; press Save to refresh the preview."
+msgid "Unsaved moves are kept by the form; press Save to refresh the preview."
 msgstr "未保存的移动会保留在表单里；点“保存”后预览图刷新。"
 
 #. module: sn_wsd_label
@@ -675,30 +693,35 @@ msgstr "标签预览"
 #. module: sn_wsd_label
 #. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_designer/label_designer.js:0
+#: model:ir.model.fields.selection,name:sn_wsd_label.selection__sn_label_element__element_type__text
 msgid "Text"
 msgstr "文本"
 
 #. module: sn_wsd_label
 #. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_designer/label_designer.js:0
+#: model:ir.model.fields.selection,name:sn_wsd_label.selection__sn_label_element__element_type__qrcode
 msgid "QR Code"
 msgstr "二维码"
 
 #. module: sn_wsd_label
 #. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_designer/label_designer.js:0
+#: model:ir.model.fields.selection,name:sn_wsd_label.selection__sn_label_element__element_type__barcode
 msgid "Barcode"
 msgstr "一维码"
 
 #. module: sn_wsd_label
 #. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_designer/label_designer.js:0
+#: model:ir.model.fields.selection,name:sn_wsd_label.selection__sn_label_element__element_type__box
 msgid "Box"
 msgstr "框线"
 
 #. module: sn_wsd_label
 #. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_designer/label_designer.js:0
+#: model:ir.model.fields.selection,name:sn_wsd_label.selection__sn_label_element__element_type__line
 msgid "Line"
 msgstr "直线"
 
@@ -783,78 +806,92 @@ msgstr "未选中元素"
 #. module: sn_wsd_label
 #. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_designer/label_designer.js:0
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_element__content
 msgid "Content"
 msgstr "内容"
 
 #. module: sn_wsd_label
 #. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_designer/label_designer.js:0
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_element__fixed_text
+#: model:ir.model.fields.selection,name:sn_wsd_label.selection__sn_label_element__content__fixed
 msgid "Fixed Text"
 msgstr "固定文本"
 
 #. module: sn_wsd_label
 #. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_designer/label_designer.js:0
+#: model:ir.model.fields.selection,name:sn_wsd_label.selection__sn_label_element__content__field
 msgid "Field"
 msgstr "字段"
 
 #. module: sn_wsd_label
 #. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_designer/label_designer.js:0
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_element__font_size
 msgid "Font Size"
 msgstr "字号"
 
 #. module: sn_wsd_label
 #. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_designer/label_designer.js:0
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_element__max_lines
 msgid "Max Lines"
 msgstr "最大行数"
 
 #. module: sn_wsd_label
 #. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_designer/label_designer.js:0
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_element__align
 msgid "Align"
 msgstr "对齐"
 
 #. module: sn_wsd_label
 #. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_designer/label_designer.js:0
+#: model:ir.model.fields.selection,name:sn_wsd_label.selection__sn_label_element__align__left
 msgid "Left"
 msgstr "左对齐"
 
 #. module: sn_wsd_label
 #. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_designer/label_designer.js:0
+#: model:ir.model.fields.selection,name:sn_wsd_label.selection__sn_label_element__align__center
 msgid "Center"
 msgstr "居中"
 
 #. module: sn_wsd_label
 #. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_designer/label_designer.js:0
+#: model:ir.model.fields.selection,name:sn_wsd_label.selection__sn_label_element__align__right
 msgid "Right"
 msgstr "右对齐"
 
 #. module: sn_wsd_label
 #. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_designer/label_designer.js:0
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_element__rendering
 msgid "Rendering"
 msgstr "渲染方式"
 
 #. module: sn_wsd_label
 #. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_designer/label_designer.js:0
+#: model:ir.model.fields.selection,name:sn_wsd_label.selection__sn_label_element__rendering__native
 msgid "Native"
 msgstr "原生"
 
 #. module: sn_wsd_label
 #. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_designer/label_designer.js:0
+#: model:ir.model.fields.selection,name:sn_wsd_label.selection__sn_label_element__rendering__bitmap
 msgid "Bitmap"
 msgstr "位图"
 
 #. module: sn_wsd_label
 #. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_designer/label_designer.js:0
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_element__thickness
 msgid "Thickness"
 msgstr "线宽"
 
@@ -883,22 +920,18 @@ msgid "Rotation"
 msgstr "旋转角度"
 
 #. module: sn_wsd_label
-#: model:ir.model.fields.selection,name:sn_wsd_label.selection__sn_label_element__rotation__0
 msgid "0°"
 msgstr "0°"
 
 #. module: sn_wsd_label
-#: model:ir.model.fields.selection,name:sn_wsd_label.selection__sn_label_element__rotation__90
 msgid "90°"
 msgstr "90°"
 
 #. module: sn_wsd_label
-#: model:ir.model.fields.selection,name:sn_wsd_label.selection__sn_label_element__rotation__180
 msgid "180°"
 msgstr "180°"
 
 #. module: sn_wsd_label
-#: model:ir.model.fields.selection,name:sn_wsd_label.selection__sn_label_element__rotation__270
 msgid "270°"
 msgstr "270°"
 
@@ -908,9 +941,9 @@ msgid "Document Label Print Service"
 msgstr "单据标签打印服务"
 
 #. module: sn_wsd_label
+#. odoo-javascript
 #: model:ir.actions.client,name:sn_wsd_label.action_label_doc_screen
 #: model:ir.ui.menu,name:sn_wsd_label.menu_label_doc_screen
-#. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
 msgid "Document Labels"
 msgstr "单据标签打印"
@@ -970,9 +1003,9 @@ msgid "Scan or type a lot number"
 msgstr "扫描或输入批次号"
 
 #. module: sn_wsd_label
+#. odoo-javascript
 #: model:ir.model.fields.selection,name:sn_wsd_label.selection__sn_label_print_log__print_type__reprint
 #: model_terms:ir.ui.view,arch_db:sn_wsd_label.view_sn_label_print_log_list
-#. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
 #: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
 msgid "Reprint"
@@ -1005,6 +1038,7 @@ msgstr "该单据没有数量大于 0 的批次明细。"
 #. module: sn_wsd_label
 #. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
+#: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
 msgid "No active label template found for lots."
 msgstr "未找到可用的物料批次标签模板。"
 
@@ -1023,6 +1057,7 @@ msgstr "正在打印 %s/%s"
 #. module: sn_wsd_label
 #. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_doc_screen/label_doc_screen.js:0
+#: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
 msgid "Printed %s."
 msgstr "已打印 %s。"
 
@@ -1126,22 +1161,22 @@ msgid "Channel"
 msgstr "打印通道"
 
 #. module: sn_wsd_label
-#: model:ir.model.fields.selection,name:sn_wsd_label.selection__sn_label_print_log__print_type__initial
 #. odoo-javascript
+#: model:ir.model.fields.selection,name:sn_wsd_label.selection__sn_label_print_log__print_type__initial
 #: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
 msgid "Initial Print"
 msgstr "首打"
 
 #. module: sn_wsd_label
-#: model:ir.model.fields.selection,name:sn_wsd_label.selection__sn_label_print_log__channel__pc
 #. odoo-javascript
+#: model:ir.model.fields.selection,name:sn_wsd_label.selection__sn_label_print_log__channel__pc
 #: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
 msgid "PC (ZPL)"
 msgstr "PC (ZPL)"
 
 #. module: sn_wsd_label
-#: model:ir.model.fields.selection,name:sn_wsd_label.selection__sn_label_print_log__channel__pda
 #. odoo-javascript
+#: model:ir.model.fields.selection,name:sn_wsd_label.selection__sn_label_print_log__channel__pda
 #: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
 msgid "PDA (CPCL)"
 msgstr "PDA (蓝牙)"
@@ -1188,8 +1223,8 @@ msgid "Product Code"
 msgstr "料号"
 
 #. module: sn_wsd_label
-#: model:sn.label.element,fixed_text:sn_wsd_label.label_element_reprint_title_qty
 #. odoo-javascript
+#: model:sn.label.element,fixed_text:sn_wsd_label.label_element_reprint_title_qty
 #: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
 msgid "On Hand"
 msgstr "在手数"
@@ -1210,9 +1245,9 @@ msgid "Material SN"
 msgstr "物料SN"
 
 #. module: sn_wsd_label
+#. odoo-javascript
 #: model:ir.actions.client,name:sn_wsd_label.action_label_reprint_screen
 #: model:ir.ui.menu,name:sn_wsd_label.menu_label_reprint_screen
-#. odoo-javascript
 #: code:addons/sn_wsd_label/static/src/label_reprint_screen/label_reprint_screen.js:0
 msgid "Find & Reprint"
 msgstr "无码查盘补打"
@@ -1319,3 +1354,339 @@ msgstr "请先选择一盘物料批次。"
 msgid "Lot %s has zero on-hand quantity and cannot be reprinted."
 msgstr "批次 %s 当前在手数为 0，禁止补打。"
 
+#. module: sn_wsd_label
+#: model:ir.actions.report,print_report_name:sn_wsd_label.action_report_label_zpl
+msgid "'Label ZPL'"
+msgstr "'标签 ZPL'"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__message_needaction
+msgid "Action Needed"
+msgstr "需要处理"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__activity_ids
+msgid "Activities"
+msgstr "活动"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "活动异常标识"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__activity_state
+msgid "Activity State"
+msgstr "活动状态"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "活动类型图标"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__message_attachment_count
+msgid "Attachment Count"
+msgstr "附件数量"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_element__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_print_log__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_print_wizard__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__create_uid
+msgid "Created by"
+msgstr "创建人"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_element__create_date
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_print_log__create_date
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_print_wizard__create_date
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__create_date
+msgid "Created on"
+msgstr "创建时间"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_designer/label_designer.xml:0
+msgid "Del :"
+msgstr "删除："
+
+#. module: sn_wsd_label
+#: model:res.groups,comment:sn_wsd_label.group_designer
+msgid "Design and maintain label templates."
+msgstr "设计并维护标签模板。"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_doc_print__display_name
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_element__display_name
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_lot_print__display_name
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_pda_service__display_name
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_print_log__display_name
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_print_wizard__display_name
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_reader__display_name
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_renderer__display_name
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__display_name
+#: model:ir.model.fields,field_description:sn_wsd_label.field_stock_lot__display_name
+msgid "Display Name"
+msgstr "显示名称"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_element__element_type
+msgid "Element Type"
+msgstr "元素类型"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_element__field_path
+msgid "Field Path"
+msgstr "字段路径"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__message_follower_ids
+msgid "Followers"
+msgstr "关注者"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "关注者（合作伙伴）"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,help:sn_wsd_label.field_sn_label_template__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Font Awesome 图标，例如 fa-tasks"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_designer/label_designer.xml:0
+#: model_terms:ir.ui.view,arch_db:sn_wsd_label.view_sn_label_template_list
+msgid "H"
+msgstr "H"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__has_message
+msgid "Has Message"
+msgstr "有消息"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,help:sn_wsd_label.field_sn_label_print_log__res_display_name
+msgid ""
+"Human-readable snapshot of the printed record (e.g. the material SN), taken "
+"when the line is written so the log stays readable even after the record is "
+"gone."
+msgstr "打印记录（如物料 SN）的可读快照，在写入行时获取，以便记录删除后日志仍可读。"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_doc_print__id
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_element__id
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_lot_print__id
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_pda_service__id
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_print_log__id
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_print_wizard__id
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_reader__id
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_renderer__id
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__id
+#: model:ir.model.fields,field_description:sn_wsd_label.field_stock_lot__id
+msgid "ID"
+msgstr "ID"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__activity_exception_icon
+msgid "Icon"
+msgstr "图标"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,help:sn_wsd_label.field_sn_label_template__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "用于标识异常活动的图标。"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,help:sn_wsd_label.field_sn_label_template__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "如果勾选，表示有新消息需要您处理。"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,help:sn_wsd_label.field_sn_label_template__message_has_error
+#: model:ir.model.fields,help:sn_wsd_label.field_sn_label_template__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "如果勾选，表示部分消息发送失败。"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,help:sn_wsd_label.field_sn_label_print_log__print_type
+msgid ""
+"Initial Print for the first line ever written about a record (whatever the "
+"channel); every later line is a Reprint."
+msgstr "首次打印针对记录中写入的第一行（无论渠道）；后续所有行均为重印。"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__message_is_follower
+msgid "Is Follower"
+msgstr "是关注者"
+
+#. module: sn_wsd_label
+#: model:ir.model,name:sn_wsd_label.model_sn_label_element
+msgid "Label Element"
+msgstr "标签元素"
+
+#. module: sn_wsd_label
+#: model:ir.model,name:sn_wsd_label.model_sn_label_reader
+msgid "Label Field Reader"
+msgstr "标签字段读取器"
+
+#. module: sn_wsd_label
+#: model:ir.model,name:sn_wsd_label.model_sn_label_pda_service
+msgid "Label PDA Print Service"
+msgstr "标签 PDA 打印服务"
+
+#. module: sn_wsd_label
+#: model:ir.model,name:sn_wsd_label.model_sn_label_renderer
+msgid "Label Rendering Engine"
+msgstr "标签渲染引擎"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_element__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_print_log__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_print_wizard__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__write_uid
+msgid "Last Updated by"
+msgstr "最后更新人"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_element__write_date
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_print_log__write_date
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_print_wizard__write_date
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__write_date
+msgid "Last Updated on"
+msgstr "最后更新时间"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,help:sn_wsd_label.field_stock_lot__label_current_location
+msgid ""
+"Locations currently holding a positive on-hand quantity of this lot "
+"(internal locations, plus company transit), as shown on reprint label faces."
+msgstr "当前持有该批次正库存数量的库位（内部库位及公司中转库位），如重印标签面所示。"
+
+#. module: sn_wsd_label
+#: model:ir.model,name:sn_wsd_label.model_stock_lot
+msgid "Lot/Serial"
+msgstr "批次/序列号"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__message_has_error
+msgid "Message Delivery error"
+msgstr "消息发送错误"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__message_ids
+msgid "Messages"
+msgstr "消息"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,help:sn_wsd_label.field_sn_label_element__template_model_name
+msgid "Model of the parent template, feeding the field path picker."
+msgstr "父模板的模型，用于字段路径选择器。"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "我的活动截止日期"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "下一活动截止日期"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__activity_summary
+msgid "Next Activity Summary"
+msgstr "下一活动摘要"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__activity_type_id
+msgid "Next Activity Type"
+msgstr "下一活动类型"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__message_needaction_counter
+msgid "Number of Actions"
+msgstr "待处理数"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__message_has_error_counter
+msgid "Number of errors"
+msgstr "错误数量"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,help:sn_wsd_label.field_sn_label_template__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "需要处理的消息数"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,help:sn_wsd_label.field_sn_label_template__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "发送失败的消息数"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,help:sn_wsd_label.field_sn_label_template__domain
+msgid "Optional filter restricting which records the template applies to."
+msgstr "可选过滤器，限定模板适用的记录范围。"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,help:sn_wsd_label.field_sn_label_print_log__channel
+msgid "Print channel that produced this line."
+msgstr "生成此行的打印通道。"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__activity_user_id
+msgid "Responsible User"
+msgstr "负责人"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "短信发送错误"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,help:sn_wsd_label.field_sn_label_template__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"基于活动的状态\n"
+"已逾期：已超过截止日期\n"
+"今天：活动日期为今天\n"
+"已计划：未来活动。"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,help:sn_wsd_label.field_sn_label_element__rotation
+msgid "Text rotation for this element (box/line/QR ignore rotation)."
+msgstr "此元素的文本旋转角度（框/线/二维码忽略旋转）。"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,help:sn_wsd_label.field_sn_label_template__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "记录中的异常活动类型。"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_designer/label_designer.xml:0
+#: model_terms:ir.ui.view,arch_db:sn_wsd_label.view_sn_label_template_list
+msgid "W"
+msgstr "W"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__website_message_ids
+msgid "Website Messages"
+msgstr "网站消息"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,help:sn_wsd_label.field_sn_label_template__website_message_ids
+msgid "Website communication history"
+msgstr "网站沟通记录"
+
+#. module: sn_wsd_label
+#. odoo-javascript
+#: code:addons/sn_wsd_label/static/src/label_designer/label_designer.xml:0
+msgid "dpi)"
+msgstr "dpi)"

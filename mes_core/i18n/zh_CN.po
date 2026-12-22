@@ -103,7 +103,6 @@ msgstr ""
 "mes_route_is_override\">工单专属工艺</span>"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
 msgid ""
 "<strong>Controlled Document:</strong>\n"
 "                        This ESOP is"
@@ -152,12 +151,11 @@ msgstr "从外箱拆出单品必须填写原因。"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_code_binding_log__action
+#: model:ir.model.fields,field_description:mes_core.field_mes_unit_hold_wizard__action_type
 msgid "Action"
 msgstr "操作类型"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__message_needaction
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__message_needaction
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__message_needaction
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__message_needaction
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__message_needaction
@@ -165,7 +163,6 @@ msgid "Action Needed"
 msgstr "需要处理"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_route_view_form
 msgid "Activate"
 msgstr "启用"
@@ -173,22 +170,17 @@ msgstr "启用"
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_defect_code__active
 #: model:ir.model.fields,field_description:mes_core.field_mes_operation_template__active
-#: model:ir.model.fields,field_description:mes_core.field_mes_team__active
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_esop__state__active
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_route__state__active
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_search
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_route_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_search
 msgid "Active"
 msgstr "启用"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_product_product__mes_esop_count
-#: model:ir.model.fields,field_description:mes_core.field_product_template__mes_esop_count
 msgid "Active ESOP Count"
 msgstr "生效 ESOP 数量"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_team__active_member_count
 msgid "Active Members"
 msgstr "在岗人数"
 
@@ -205,8 +197,6 @@ msgid "Added standard operation"
 msgstr "已添加标准工序"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__attachment_ids
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
 msgid "Additional Attachments"
 msgstr "补充附件"
 
@@ -217,6 +207,7 @@ msgstr "管理员"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__is_aggregated_from_pass
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_search
 msgid "Aggregated from Pass Logs"
 msgstr "由过站日志汇总生成"
 
@@ -252,7 +243,6 @@ msgid ""
 msgstr "在 %(company)s 中，该产品与工序已存在版本 %(ver)s 的 ESOP。"
 
 #. module: mes_core
-#: model:ir.model.constraint,message:mes_core.constraint_mes_team_member_team_employee_uniq
 msgid "An employee can only appear once in the same production team."
 msgstr "同一员工在同一生产班组中只能出现一次。"
 
@@ -286,13 +276,10 @@ msgid "Assembled Components"
 msgstr "已装配元器件"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_team__workcenter_ids
 msgid "Assigned Work Centers"
 msgstr "常驻工作中心"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__message_attachment_count
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__message_attachment_count
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__message_attachment_count
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__message_attachment_count
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__message_attachment_count
@@ -300,7 +287,6 @@ msgid "Attachment Count"
 msgstr "附件数量"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__auto_validate_store
 msgid "Auto-Validate 3-Step Store Picking"
 msgstr "自动验证三步入库调拨"
 
@@ -316,7 +302,6 @@ msgid "Auto layout applied"
 msgstr "已应用自动排版"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_work_report__oee_availability
 msgid "Availability (%)"
 msgstr "时间稼动率 (%)"
 
@@ -345,7 +330,6 @@ msgid "Batch Gate Policy"
 msgstr "批量报工管控策略"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__lot_name
 msgid "Batch Lot Name"
 msgstr "批次批号"
 
@@ -367,7 +351,6 @@ msgid "Batch Quantity Report"
 msgstr "批量数量报工"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__name
 msgid "Batch Reference"
 msgstr "批次参考号"
 
@@ -382,12 +365,10 @@ msgid "Batch Report"
 msgstr "批量报工"
 
 #. module: mes_core
-#: model:ir.ui.menu,name:mes_core.mes_core_menu_batch_report_workbench
 msgid "Batch Report Console"
 msgstr "批量报工控制台"
 
 #. module: mes_core
-#: model:ir.actions.client,name:mes_core.mes_batch_report_workbench_action
 msgid "Batch Report Workbench"
 msgstr "批量报工工作台"
 
@@ -430,16 +411,16 @@ msgstr "仅可在草稿状态的同步批次上采集单品。"
 
 #. module: mes_core
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_generate_units_wizard_view_form
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_wage_fix_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_form
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_wage_adjustment_view_form
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_node_rate_change_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_rework_release_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_hold_wizard_view_form
 msgid "Cancel"
 msgstr "取消"
 
 #. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_work_report__state__cancelled
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_wage_report__state__cancelled
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_wage_adjustment__state__cancelled
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_search
 msgid "Cancelled"
 msgstr "已取消"
 
@@ -639,29 +620,23 @@ msgid "Child Work Centers"
 msgstr "下级工作中心"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_erp_sync_batch_view_form
 msgid "Collect Unsynced Units"
 msgstr "采集未同步单品"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_code_binding_log__company_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_defect_code__company_id
-#: model:ir.model.fields,field_description:mes_core.field_mes_downtime_log__company_id
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__company_id
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__company_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_operation_template__company_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_package__company_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__company_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__company_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__company_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_node__company_id
-#: model:ir.model.fields,field_description:mes_core.field_mes_team__company_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_test_record__company_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit__company_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__company_id
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop_step__company_id
-#: model:ir.model.fields,field_description:mes_core.field_mes_wage_adjustment__company_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_node_rate__company_id
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_search
 msgid "Company"
 msgstr "公司"
 
@@ -671,7 +646,6 @@ msgid "Complete & Return"
 msgstr "完成并返回"
 
 #. module: mes_core
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_erp_sync_batch__sync_mode__complete_mo
 msgid "Complete MO & Post Inventory"
 msgstr "完工制造订单并库存过账"
 
@@ -714,7 +688,7 @@ msgstr "配置"
 
 #. module: mes_core
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_form
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_wage_adjustment_view_form
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_hold_wizard_view_form
 msgid "Confirm"
 msgstr "确认"
 
@@ -725,8 +699,7 @@ msgstr "确认三步入库"
 
 #. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_work_report__state__confirmed
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_wage_report__state__confirmed
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_wage_adjustment__state__confirmed
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_search
 msgid "Confirmed"
 msgstr "已确认"
 
@@ -758,9 +731,6 @@ msgstr "已基于标准工艺路线 <b>%(src_route)s</b> 派生本单专属工�
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_code_binding_log__create_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_defect_code__create_uid
-#: model:ir.model.fields,field_description:mes_core.field_mes_downtime_log__create_uid
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__create_uid
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__create_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_operation_template__create_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_package__create_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__create_uid
@@ -768,14 +738,18 @@ msgstr "已基于标准工艺路线 <b>%(src_route)s</b> 派生本单专属工�
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__create_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_edge__create_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_node__create_uid
-#: model:ir.model.fields,field_description:mes_core.field_mes_team__create_uid
-#: model:ir.model.fields,field_description:mes_core.field_mes_team_member__create_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_test_item__create_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_test_record__create_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit__create_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit_component__create_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__create_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report_line__create_uid
+#: model:ir.model.fields,field_description:mes_core.field_mes_generate_units_wizard__create_uid
+#: model:ir.model.fields,field_description:mes_core.field_mes_node_rate__create_uid
+#: model:ir.model.fields,field_description:mes_core.field_mes_node_rate_change_wizard__create_uid
+#: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_line__create_uid
+#: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_wizard__create_uid
+#: model:ir.model.fields,field_description:mes_core.field_mes_unit_hold_wizard__create_uid
 msgid "Created by"
 msgstr "创建人"
 
@@ -788,9 +762,6 @@ msgstr "已创建工序节点并连线"
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_code_binding_log__create_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_defect_code__create_date
-#: model:ir.model.fields,field_description:mes_core.field_mes_downtime_log__create_date
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__create_date
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__create_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_operation_template__create_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_package__create_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__create_date
@@ -798,14 +769,18 @@ msgstr "已创建工序节点并连线"
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__create_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_edge__create_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_node__create_date
-#: model:ir.model.fields,field_description:mes_core.field_mes_team__create_date
-#: model:ir.model.fields,field_description:mes_core.field_mes_team_member__create_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_test_item__create_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_test_record__create_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit__create_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit_component__create_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__create_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report_line__create_date
+#: model:ir.model.fields,field_description:mes_core.field_mes_generate_units_wizard__create_date
+#: model:ir.model.fields,field_description:mes_core.field_mes_node_rate__create_date
+#: model:ir.model.fields,field_description:mes_core.field_mes_node_rate_change_wizard__create_date
+#: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_line__create_date
+#: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_wizard__create_date
+#: model:ir.model.fields,field_description:mes_core.field_mes_unit_hold_wizard__create_date
 msgid "Created on"
 msgstr "创建时间"
 
@@ -828,7 +803,6 @@ msgid "Current Node"
 msgstr "当前工序节点"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mrp_workcenter__current_team_id
 msgid "Current On-Duty Team"
 msgstr "当前在岗班组"
 
@@ -872,14 +846,11 @@ msgid "DIP / Wave Solder"
 msgstr "DIP 插件 / 波峰焊"
 
 #. module: mes_core
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_team__shift__day
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_work_report__shift__day
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_wage_report__shift__day
 msgid "Day Shift"
 msgstr "白班"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_team__default_allocation_mode
 msgid "Default Allocation Mode"
 msgstr "默认分摊方式"
 
@@ -890,7 +861,6 @@ msgid "Default MES Route"
 msgstr "默认工艺路线"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_team__shift
 msgid "Default Shift"
 msgstr "默认班次"
 
@@ -903,6 +873,7 @@ msgstr "默认追踪模式"
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_operation_template__workcenter_ids
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_node__workcenter_ids
+#: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_search
 msgid "Default Work Centers"
 msgstr "默认工作中心"
 
@@ -955,7 +926,6 @@ msgid "Delete Selected (%s)"
 msgstr "删除选中（%s）"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
 msgid "Describe what changed in this revision..."
 msgstr "描述本版本的变更内容..."
 
@@ -977,9 +947,6 @@ msgstr "有向边（DAG）"
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_code_binding_log__display_name
 #: model:ir.model.fields,field_description:mes_core.field_mes_defect_code__display_name
-#: model:ir.model.fields,field_description:mes_core.field_mes_downtime_log__display_name
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__display_name
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__display_name
 #: model:ir.model.fields,field_description:mes_core.field_mes_operation_template__display_name
 #: model:ir.model.fields,field_description:mes_core.field_mes_package__display_name
 #: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__display_name
@@ -987,8 +954,6 @@ msgstr "有向边（DAG）"
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__display_name
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_edge__display_name
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_node__display_name
-#: model:ir.model.fields,field_description:mes_core.field_mes_team__display_name
-#: model:ir.model.fields,field_description:mes_core.field_mes_team_member__display_name
 #: model:ir.model.fields,field_description:mes_core.field_mes_test_item__display_name
 #: model:ir.model.fields,field_description:mes_core.field_mes_test_record__display_name
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit__display_name
@@ -999,7 +964,15 @@ msgstr "有向边（DAG）"
 #: model:ir.model.fields,field_description:mes_core.field_mrp_workcenter__display_name
 #: model:ir.model.fields,field_description:mes_core.field_product_product__display_name
 #: model:ir.model.fields,field_description:mes_core.field_product_template__display_name
-#: model:ir.model.fields,field_description:mes_core.field_mes_node_rate__display_label
+#: model:ir.model.fields,field_description:mes_core.field_mes_generate_units_wizard__display_name
+#: model:ir.model.fields,field_description:mes_core.field_mes_node_rate__display_name
+#: model:ir.model.fields,field_description:mes_core.field_mes_node_rate_change_wizard__display_name
+#: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_line__display_name
+#: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_wizard__display_name
+#: model:ir.model.fields,field_description:mes_core.field_mes_unit_hold_wizard__display_name
+#: model:ir.model.fields,field_description:mes_core.field_stock_forecasted_product_product__display_name
+#: model:ir.model.fields,field_description:mes_core.field_stock_move__display_name
+#: model:ir.model.fields,field_description:mes_core.field_stock_rule__display_name
 msgid "Display Name"
 msgstr "显示名称"
 
@@ -1010,12 +983,10 @@ msgid "Disposition must be either \"release\" or \"void\"."
 msgstr "处置方式只能是 \"release\"（释放）或 \"void\"（作废）。"
 
 #. module: mes_core
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_esop__doc_type__file
 msgid "Document / PDF / Image"
 msgstr "文档 / PDF / 图片"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__doc_type
 msgid "Document Type"
 msgstr "指导书类型"
 
@@ -1024,29 +995,23 @@ msgstr "指导书类型"
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_unit__state__done
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_search
 #: code:addons/mes_core/static/src/scan_workbench/scan_workbench.xml:0
+#: code:addons/mes_core/static/src/pda_workbench/pda_scan_app.xml:0
 msgid "Done"
 msgstr "已完成"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_work_report__downtime_minutes
 msgid "Downtime (min)"
 msgstr "停机时长（分钟）"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_work_report__downtime_ids
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_downtime_log_view_list
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_form
 msgid "Downtime Logs"
 msgstr "停机记录"
 
 #. module: mes_core
-#: model:ir.actions.act_window,name:mes_core.mes_downtime_log_action
-#: model:ir.ui.menu,name:mes_core.mes_core_menu_downtime
 msgid "Downtime Logs (OEE)"
 msgstr "停机记录（OEE）"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_downtime_log__reason_code
 msgid "Downtime Reason"
 msgstr "停机原因"
 
@@ -1057,14 +1022,11 @@ msgid "Downtime end time cannot be earlier than start time."
 msgstr "停机结束时间不能早于开始时间。"
 
 #. module: mes_core
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_erp_sync_batch__state__draft
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_esop__state__draft
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_route__state__draft
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_work_report__state__draft
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_search
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_route_view_search
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_wage_report__state__draft
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_wage_adjustment__state__draft
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_search
 msgid "Draft"
 msgstr "草稿"
 
@@ -1076,7 +1038,6 @@ msgid "Duplicate scan ignored within 2s debounce window."
 msgstr "2 秒防抖窗口内的重复扫描已忽略。"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_downtime_log__duration_min
 msgid "Duration (min)"
 msgstr "持续时长（分钟）"
 
@@ -1091,7 +1052,6 @@ msgid "Dynamic Return to Trigger Node"
 msgstr "动态返回触发不良节点"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__lot_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit__erp_lot_id
 msgid "ERP Lot / Batch"
 msgstr "ERP 批次 / 批号"
@@ -1102,18 +1062,10 @@ msgid "ERP Stock Package"
 msgstr "ERP 库存包装"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_unit__sync_batch_id
-#: model:ir.model.fields,field_description:mes_core.field_mes_work_report__sync_batch_id
-#: model:ir.model.fields,field_description:mes_core.field_mes_package__sync_batch_id
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_erp_sync_batch_view_form
 msgid "ERP Sync Batch"
 msgstr "ERP 同步批次"
 
 #. module: mes_core
-#: model:ir.actions.act_window,name:mes_core.mes_erp_sync_batch_action
-#: model:ir.model.fields,field_description:mes_core.field_mrp_production__mes_sync_batch_ids
-#: model:ir.ui.menu,name:mes_core.mes_core_menu_erp_sync
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_erp_sync_batch_view_list
 msgid "ERP Sync Batches"
 msgstr "ERP 同步批次"
 
@@ -1136,12 +1088,10 @@ msgid ""
 msgstr "ESOP %s 生效前必须至少包含一项有效内容（结构化步骤、SOP 文件、附件、富文本作业说明或外部链接）。"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__code
 msgid "ESOP Code"
 msgstr "ESOP 编号"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__name
 msgid "ESOP Title"
 msgstr "ESOP 标题"
 
@@ -1152,8 +1102,6 @@ msgid "ESOP v%s"
 msgstr "ESOP v%s"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.product_normal_form_view_inherit_mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.product_template_form_view_inherit_mes_core
 msgid "ESOPs"
 msgstr "ESOP"
 
@@ -1194,36 +1142,28 @@ msgid "Edge updated"
 msgstr "已保存连线"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__effective_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_node__route_date_start
+#: model:ir.model.fields,field_description:mes_core.field_mes_route__date_start
 msgid "Effective Date"
-msgstr "生效时间"
+msgstr "生效日期"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_team_member__employee_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report_line__employee_id
-#: model:ir.model.fields,field_description:mes_core.field_mes_work_report_wage_fix_wizard_line__employee_id
-#: model:ir.model.fields,field_description:mes_core.field_mes_wage_report__employee_id
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_wage_report_view_search
-#: model:ir.model.fields,field_description:mes_core.field_mes_wage_adjustment_line__employee_id
 msgid "Employee"
 msgstr "员工"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_downtime_log__end_time
 #: model:ir.model.fields,field_description:mes_core.field_mes_test_record__end_time
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__end_time
 msgid "End Time"
 msgstr "结束时间"
 
 #. module: mes_core
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_team__default_allocation_mode__equal
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_work_report__allocation_mode__equal
 msgid "Equal Split by Headcount"
 msgstr "按人数均分"
 
 #. module: mes_core
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_downtime_log__reason_code__equipment_fault
 msgid "Equipment Breakdown"
 msgstr "设备故障"
 
@@ -1233,7 +1173,6 @@ msgid "Equipment Code"
 msgstr "设备编码"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__error_message
 msgid "Error Message"
 msgstr "错误信息"
 
@@ -1260,12 +1199,10 @@ msgid "Exit Workbench"
 msgstr "退出工作台"
 
 #. module: mes_core
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_esop__doc_type__url
 msgid "External Controlled URL"
 msgstr "外部受控链接"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__external_url
 msgid "External Document URL"
 msgstr "外部文档链接"
 
@@ -1284,11 +1221,13 @@ msgstr "外部铭牌序列号不能为空。"
 #. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_test_item__item_result__fail
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_test_record__result__fail
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_test_record_view_search
 msgid "FAIL"
 msgstr "不良（FAIL）"
 
 #. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_pass_log__result__fail
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search
 msgid "FAIL / NG"
 msgstr "不良（FAIL / NG）"
 
@@ -1298,7 +1237,6 @@ msgid "FCT / Electrical Test"
 msgstr "FCT / 电性能测试"
 
 #. module: mes_core
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_erp_sync_batch__state__failed
 msgid "Failed"
 msgstr "失败"
 
@@ -1350,7 +1288,6 @@ msgid "Fault Designator"
 msgstr "故障位号"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__file_name
 msgid "File Name"
 msgstr "文件名称"
 
@@ -1366,13 +1303,10 @@ msgid "Finished Goods"
 msgstr "成品"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_work_report__lot_id
 msgid "Finished Lot / Batch"
 msgstr "成品批次 / 批号"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__message_follower_ids
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__message_follower_ids
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__message_follower_ids
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__message_follower_ids
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__message_follower_ids
@@ -1380,8 +1314,6 @@ msgid "Followers"
 msgstr "关注者"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__message_partner_ids
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__message_partner_ids
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__message_partner_ids
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__message_partner_ids
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__message_partner_ids
@@ -1497,7 +1429,6 @@ msgid "Good Qty (Optional)"
 msgstr "良品数量（可选）"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__qty_done
 msgid "Good Qty to Post"
 msgstr "待过账良品数量"
 
@@ -1508,8 +1439,6 @@ msgid "Good, NG, and Scrap quantities cannot be negative."
 msgstr "良品、不良与报废数量不能为负数。"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__has_message
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__has_message
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__has_message
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__has_message
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__has_message
@@ -1525,9 +1454,6 @@ msgstr "首页"
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_code_binding_log__id
 #: model:ir.model.fields,field_description:mes_core.field_mes_defect_code__id
-#: model:ir.model.fields,field_description:mes_core.field_mes_downtime_log__id
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__id
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__id
 #: model:ir.model.fields,field_description:mes_core.field_mes_operation_template__id
 #: model:ir.model.fields,field_description:mes_core.field_mes_package__id
 #: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__id
@@ -1535,8 +1461,6 @@ msgstr "首页"
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__id
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_edge__id
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_node__id
-#: model:ir.model.fields,field_description:mes_core.field_mes_team__id
-#: model:ir.model.fields,field_description:mes_core.field_mes_team_member__id
 #: model:ir.model.fields,field_description:mes_core.field_mes_test_item__id
 #: model:ir.model.fields,field_description:mes_core.field_mes_test_record__id
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit__id
@@ -1547,12 +1471,19 @@ msgstr "首页"
 #: model:ir.model.fields,field_description:mes_core.field_mrp_workcenter__id
 #: model:ir.model.fields,field_description:mes_core.field_product_product__id
 #: model:ir.model.fields,field_description:mes_core.field_product_template__id
+#: model:ir.model.fields,field_description:mes_core.field_mes_generate_units_wizard__id
+#: model:ir.model.fields,field_description:mes_core.field_mes_node_rate__id
+#: model:ir.model.fields,field_description:mes_core.field_mes_node_rate_change_wizard__id
+#: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_line__id
+#: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_wizard__id
+#: model:ir.model.fields,field_description:mes_core.field_mes_unit_hold_wizard__id
+#: model:ir.model.fields,field_description:mes_core.field_stock_forecasted_product_product__id
+#: model:ir.model.fields,field_description:mes_core.field_stock_move__id
+#: model:ir.model.fields,field_description:mes_core.field_stock_rule__id
 msgid "ID"
 msgstr "ID"
 
 #. module: mes_core
-#: model:ir.model.fields,help:mes_core.field_mes_erp_sync_batch__message_needaction
-#: model:ir.model.fields,help:mes_core.field_mes_esop__message_needaction
 #: model:ir.model.fields,help:mes_core.field_mes_repair_order__message_needaction
 #: model:ir.model.fields,help:mes_core.field_mes_route__message_needaction
 #: model:ir.model.fields,help:mes_core.field_mes_work_report__message_needaction
@@ -1567,10 +1498,6 @@ msgid ""
 msgstr "勾选后，拼板通过此节点时将执行分板，各子板 PCBA 独立流转。"
 
 #. module: mes_core
-#: model:ir.model.fields,help:mes_core.field_mes_erp_sync_batch__message_has_error
-#: model:ir.model.fields,help:mes_core.field_mes_erp_sync_batch__message_has_sms_error
-#: model:ir.model.fields,help:mes_core.field_mes_esop__message_has_error
-#: model:ir.model.fields,help:mes_core.field_mes_esop__message_has_sms_error
 #: model:ir.model.fields,help:mes_core.field_mes_repair_order__message_has_error
 #: model:ir.model.fields,help:mes_core.field_mes_repair_order__message_has_sms_error
 #: model:ir.model.fields,help:mes_core.field_mes_route__message_has_error
@@ -1581,7 +1508,6 @@ msgid "If checked, some messages have a delivery error."
 msgstr "如果勾选，表示部分消息发送失败。"
 
 #. module: mes_core
-#: model:ir.model.fields,help:mes_core.field_mes_work_report__team_id
 msgid ""
 "If reported by a crew/team, select the team to auto-allocate hours and piece"
 " quantities."
@@ -1600,12 +1526,10 @@ msgid "In Repair"
 msgstr "维修中"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_erp_sync_batch_view_form
 msgid "Included Terminal Reports"
 msgstr "包含的末道报工单"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_erp_sync_batch_view_form
 msgid "Included Units"
 msgstr "包含单品"
 
@@ -1666,8 +1590,6 @@ msgid "Invalid string field in test item at index %s."
 msgstr "索引 %s 处测试项的字符串字段无效。"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__message_is_follower
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__message_is_follower
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__message_is_follower
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__message_is_follower
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__message_is_follower
@@ -1717,9 +1639,6 @@ msgstr "批次"
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_code_binding_log__write_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_defect_code__write_uid
-#: model:ir.model.fields,field_description:mes_core.field_mes_downtime_log__write_uid
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__write_uid
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__write_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_operation_template__write_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_package__write_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__write_uid
@@ -1727,23 +1646,24 @@ msgstr "批次"
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__write_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_edge__write_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_node__write_uid
-#: model:ir.model.fields,field_description:mes_core.field_mes_team__write_uid
-#: model:ir.model.fields,field_description:mes_core.field_mes_team_member__write_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_test_item__write_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_test_record__write_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit__write_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit_component__write_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__write_uid
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report_line__write_uid
+#: model:ir.model.fields,field_description:mes_core.field_mes_generate_units_wizard__write_uid
+#: model:ir.model.fields,field_description:mes_core.field_mes_node_rate__write_uid
+#: model:ir.model.fields,field_description:mes_core.field_mes_node_rate_change_wizard__write_uid
+#: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_line__write_uid
+#: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_wizard__write_uid
+#: model:ir.model.fields,field_description:mes_core.field_mes_unit_hold_wizard__write_uid
 msgid "Last Updated by"
 msgstr "最后更新人"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_code_binding_log__write_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_defect_code__write_date
-#: model:ir.model.fields,field_description:mes_core.field_mes_downtime_log__write_date
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__write_date
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__write_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_operation_template__write_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_package__write_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__write_date
@@ -1751,14 +1671,18 @@ msgstr "最后更新人"
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__write_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_edge__write_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_node__write_date
-#: model:ir.model.fields,field_description:mes_core.field_mes_team__write_date
-#: model:ir.model.fields,field_description:mes_core.field_mes_team_member__write_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_test_item__write_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_test_record__write_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit__write_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit_component__write_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__write_date
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report_line__write_date
+#: model:ir.model.fields,field_description:mes_core.field_mes_generate_units_wizard__write_date
+#: model:ir.model.fields,field_description:mes_core.field_mes_node_rate__write_date
+#: model:ir.model.fields,field_description:mes_core.field_mes_node_rate_change_wizard__write_date
+#: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_line__write_date
+#: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_wizard__write_date
+#: model:ir.model.fields,field_description:mes_core.field_mes_unit_hold_wizard__write_date
 msgid "Last Updated on"
 msgstr "最后更新时间"
 
@@ -1774,17 +1698,14 @@ msgid "Leave empty to share across all companies."
 msgstr "留空表示所有公司共用。"
 
 #. module: mes_core
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_downtime_log__reason_code__changeover
 msgid "Line Changeover / Setup"
 msgstr "换线 / 调机"
 
 #. module: mes_core
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_team_member__role__qc
 msgid "Line QC"
 msgstr "产线品检"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_form
 msgid "Load Team & Allocate"
 msgstr "载入班组并分摊"
 
@@ -1889,7 +1810,6 @@ msgid "MES Done Units"
 msgstr "MES 已完工单品"
 
 #. module: mes_core
-#: model:ir.model,name:mes_core.model_mes_downtime_log
 msgid "MES Equipment Downtime Log (OEE)"
 msgstr "MES 设备停机日志（OEE）"
 
@@ -2074,17 +1994,14 @@ msgid "Production Order Type"
 msgstr "生产订单类型"
 
 #. module: mes_core
-#: model:ir.model,name:mes_core.model_mes_esop
 msgid "MES Product x Operation ESOP"
 msgstr "产品×工序 ESOP 作业指导书"
 
 #. module: mes_core
-#: model:ir.model,name:mes_core.model_mes_team
 msgid "MES Production Team / Crew"
 msgstr "MES 生产班组"
 
 #. module: mes_core
-#: model:ir.model,name:mes_core.model_mes_team_member
 msgid "MES Production Team Member"
 msgstr "MES 生产班组成员"
 
@@ -2099,6 +2016,8 @@ msgstr "MES 维修单（单件 SN / 批次双模式）"
 #: model:ir.model.fields,field_description:mes_core.field_mrp_production__mes_route_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__route_id
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_route_view_form
+#: code:addons/mes_core/models/mes_route.py:0
+#: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_search
 msgid "MES Route"
 msgstr "MES 工艺路线"
 
@@ -2213,7 +2132,6 @@ msgid "MES Workcenter Type"
 msgstr "MES 工作中心类型"
 
 #. module: mes_core
-#: model:ir.model,name:mes_core.model_mes_erp_sync_batch
 msgid "MES to ERP Asynchronous Summary Sync Batch"
 msgstr "MES 至 ERP 异步汇总同步批次"
 
@@ -2225,6 +2143,7 @@ msgstr "制造订单"
 
 #. module: mes_core
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_route_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_search
 msgid "MO Overrides"
 msgstr "工单专属副本"
 
@@ -2266,7 +2185,6 @@ msgid "Machine Hours"
 msgstr "机器工时"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__file_data
 msgid "Main SOP File"
 msgstr "主 SOP 文件"
 
@@ -2285,8 +2203,6 @@ msgstr "人工批量报工"
 #: code:addons/mes_core/static/src/batch_report_workbench/batch_report_workbench.xml:0
 #: model:ir.model,name:mes_core.model_mrp_production
 #: model:ir.model.fields,field_description:mes_core.field_mes_code_binding_log__mo_id
-#: model:ir.model.fields,field_description:mes_core.field_mes_downtime_log__mo_id
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__mo_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_package__mo_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__mo_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__mo_id
@@ -2297,7 +2213,6 @@ msgstr "人工批量报工"
 #: model:ir.model.fields,field_description:mes_core.field_mes_generate_units_wizard__mo_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_wizard__mo_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__mo_id
-#: model:ir.model.fields,field_description:mes_core.field_mes_wage_report__mo_id
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_search
 msgid "Manufacturing Order"
 msgstr "制造订单"
@@ -2324,6 +2239,7 @@ msgstr "制造订单 %s 已取消。"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_route__mo_id
+#: model:ir.model.fields,help:mes_core.field_mes_route_node__route_mo_id
 msgid "Manufacturing Order that exclusively owns this override route."
 msgstr "独占此工单专属工艺副本的制造订单。"
 
@@ -2343,13 +2259,10 @@ msgid "Material Name"
 msgstr "物料名称"
 
 #. module: mes_core
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_downtime_log__reason_code__material_shortage
 msgid "Material Shortage"
 msgstr "缺料"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__material_specification
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__material_specification
 #: model:ir.model.fields,field_description:mes_core.field_mes_package__material_specification
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__material_specification
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit__material_specification
@@ -2388,8 +2301,6 @@ msgid "Merged"
 msgstr "已合并"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__message_has_error
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__message_has_error
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__message_has_error
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__message_has_error
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__message_has_error
@@ -2397,8 +2308,6 @@ msgid "Message Delivery error"
 msgstr "消息发送错误"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__message_ids
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__message_ids
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__message_ids
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__message_ids
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__message_ids
@@ -2406,9 +2315,7 @@ msgid "Messages"
 msgstr "消息"
 
 #. module: mes_core
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_team__shift__mid
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_work_report__shift__mid
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_wage_report__shift__mid
 msgid "Mid Shift"
 msgstr "中班"
 
@@ -2453,7 +2360,6 @@ msgid "Molding"
 msgstr "注塑"
 
 #. module: mes_core
-#: model:ir.model.fields,help:mes_core.field_mes_work_report_line__piece_rate_factor
 msgid ""
 "Multiplier for piece-rate payroll (e.g. 0.0 or 0.5 for rework reports)."
 msgstr "计件薪资系数（例如返工报工单可设为 0.0 或 0.5）。"
@@ -2589,7 +2495,6 @@ msgid "New Code / Value"
 msgstr "新码 / 新值"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_route_view_form
 msgid "New Version"
 msgstr "创建新版本"
@@ -2607,9 +2512,7 @@ msgid "Next Node"
 msgstr "下一工序节点"
 
 #. module: mes_core
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_team__shift__night
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_work_report__shift__night
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_wage_report__shift__night
 msgid "Night Shift"
 msgstr "夜班"
 
@@ -2651,6 +2554,7 @@ msgstr "节点名称"
 #: model:ir.model.fields,field_description:mes_core.field_mes_operation_template__node_type
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_node__node_type
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_operation_template_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_search
 msgid "Node Type"
 msgstr "节点类型"
 
@@ -2696,7 +2600,6 @@ msgstr "无"
 #. module: mes_core
 #. odoo-javascript
 #: code:addons/mes_core/static/src/batch_report_workbench/batch_report_workbench.xml:0
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_wage_report__report_type__normal
 msgid "Normal"
 msgstr "正常"
 
@@ -2725,7 +2628,6 @@ msgstr "常规铭牌绑定"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__note
-#: model:ir.model.fields,field_description:mes_core.field_mes_wage_adjustment_line__note
 msgid "Note"
 msgstr "备注"
 
@@ -2735,8 +2637,6 @@ msgid "Notes"
 msgstr "备注"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__message_needaction_counter
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__message_needaction_counter
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__message_needaction_counter
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__message_needaction_counter
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__message_needaction_counter
@@ -2744,8 +2644,6 @@ msgid "Number of Actions"
 msgstr "待处理数"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__message_has_error_counter
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__message_has_error_counter
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__message_has_error_counter
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__message_has_error_counter
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__message_has_error_counter
@@ -2753,8 +2651,6 @@ msgid "Number of errors"
 msgstr "错误数量"
 
 #. module: mes_core
-#: model:ir.model.fields,help:mes_core.field_mes_erp_sync_batch__message_needaction_counter
-#: model:ir.model.fields,help:mes_core.field_mes_esop__message_needaction_counter
 #: model:ir.model.fields,help:mes_core.field_mes_repair_order__message_needaction_counter
 #: model:ir.model.fields,help:mes_core.field_mes_route__message_needaction_counter
 #: model:ir.model.fields,help:mes_core.field_mes_work_report__message_needaction_counter
@@ -2762,8 +2658,6 @@ msgid "Number of messages requiring action"
 msgstr "需要处理的消息数"
 
 #. module: mes_core
-#: model:ir.model.fields,help:mes_core.field_mes_erp_sync_batch__message_has_error_counter
-#: model:ir.model.fields,help:mes_core.field_mes_esop__message_has_error_counter
 #: model:ir.model.fields,help:mes_core.field_mes_repair_order__message_has_error_counter
 #: model:ir.model.fields,help:mes_core.field_mes_route__message_has_error_counter
 #: model:ir.model.fields,help:mes_core.field_mes_work_report__message_has_error_counter
@@ -2771,11 +2665,9 @@ msgid "Number of messages with delivery error"
 msgstr "发送失败的消息数"
 
 #. module: mes_core
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_esop__state__obsolete
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_route__state__obsolete
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_search
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_route_view_form
+#: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_search
 msgid "Obsolete"
 msgstr "已作废"
 
@@ -2790,7 +2682,6 @@ msgid "Old Code Disposition"
 msgstr "旧码处置"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_team_member__active
 msgid "On Duty"
 msgstr "在岗"
 
@@ -2840,9 +2731,7 @@ msgid "Operation Name"
 msgstr "工序名称"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__operation_template_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_node__template_id
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_search
 msgid "Operation Template"
 msgstr "标准工序模板"
 
@@ -2852,7 +2741,6 @@ msgid "Operation Type"
 msgstr "作业类型"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
 msgid "Original SOP File (Optional)"
 msgstr "原始 SOP 文件（可选）"
 
@@ -2862,10 +2750,6 @@ msgid "Operation template code must be unique per company."
 msgstr "同一公司内标准工序模板编码必须唯一。"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_code_binding_log__operator_id
-#: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__operator_id
-#: model:ir.model.fields,field_description:mes_core.field_mes_unit_component__operator_id
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_team_member__role__operator
 #: model:res.groups,name:mes_core.mes_core_group_user
 msgid "User"
 msgstr "用户"
@@ -2876,7 +2760,6 @@ msgid "Operators"
 msgstr "作业员"
 
 #. module: mes_core
-#: model:ir.model.fields,help:mes_core.field_mes_erp_sync_batch__lot_name
 msgid ""
 "Optional lot/batch code for lot-tracked finished products. Defaults to batch"
 " reference if omitted."
@@ -2888,7 +2771,6 @@ msgid "Optional SN units physically scrapped during this batch operation."
 msgstr "在此批次作业中实际报废的可选序列号单品。"
 
 #. module: mes_core
-#: model:ir.model.fields,help:mes_core.field_mes_esop__product_id
 msgid ""
 "Optional specific variant. When set, takes priority over template-level "
 "ESOP; leave empty to apply to all variants."
@@ -2924,7 +2806,6 @@ msgstr "此版本或工单专属副本克隆自的原始标准工艺路线。"
 
 #. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_defect_code__category__other
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_downtime_log__reason_code__other
 msgid "Other"
 msgstr "其他"
 
@@ -2942,6 +2823,8 @@ msgstr "出边"
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_route_edge__condition_type__pass
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_test_item__item_result__pass
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_test_record__result__pass
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_test_record_view_search
 msgid "PASS"
 msgstr "通过（PASS）"
 
@@ -3165,12 +3048,12 @@ msgid "Parent Work Center"
 msgstr "上级工作中心"
 
 #. module: mes_core
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_erp_sync_batch__sync_mode__partial
 msgid "Partial Batch Progress"
 msgstr "部分批次进度"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_test_record__pass_log_id
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_test_record_view_search
 msgid "Pass Log"
 msgstr "过站日志"
 
@@ -3179,6 +3062,7 @@ msgstr "过站日志"
 #: model:ir.ui.menu,name:mes_core.mes_core_menu_pass_log
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_list
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_form
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search
 msgid "Pass Logs"
 msgstr "过站日志"
 
@@ -3194,21 +3078,16 @@ msgstr "待返工不良池"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report_line__piece_amount
-#: model:ir.model.fields,field_description:mes_core.field_mes_wage_report__piece_amount
 msgid "Piece Amount"
 msgstr "计件金额"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report_line__piece_qty
-#: model:ir.model.fields,field_description:mes_core.field_mes_work_report_wage_fix_wizard_line__piece_qty
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_wage_fix_wizard_view_form
-#: model:ir.model.fields,field_description:mes_core.field_mes_wage_report__piece_qty
 msgid "Piece Qty"
 msgstr "计件数量"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report_line__piece_rate_factor
-#: model:ir.model.fields,field_description:mes_core.field_mes_wage_report__piece_rate_factor
 msgid "Piece Rate Factor"
 msgstr "计件系数"
 
@@ -3218,12 +3097,10 @@ msgid "Piece Unit Price"
 msgstr "计件单价"
 
 #. module: mes_core
-#: model:ir.model.fields,help:mes_core.field_mes_work_report_line__piece_amount
 msgid "Piece amount = good qty x (weight / 100) x unit price."
 msgstr "计件金额 = 良品数量 × (权重 / 100) × 单价。"
 
 #. module: mes_core
-#: model:ir.model.fields,help:mes_core.field_mes_work_report_line__piece_unit_price
 msgid ""
 "Piece-rate unit price defaulted from the process node of the work report."
 msgstr "计件单价，默认取自报工单对应的工序节点。"
@@ -3322,9 +3199,11 @@ msgstr "优先级"
 #: model:ir.model.fields,field_description:mes_core.field_mes_code_binding_log__node_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__node_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__node_id
-#: model:ir.model.fields,field_description:mes_core.field_mes_wage_report__node_id
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_wage_report_view_search
 #: model:ir.model.fields,field_description:mes_core.field_mes_node_rate__node_id
+#: model:ir.model.fields,field_description:mes_core.field_mes_node_rate_change_wizard__node_id
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_node_rate_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_search
 msgid "Process Node"
 msgstr "工序节点"
 
@@ -3342,20 +3221,15 @@ msgstr "未找到工序节点。"
 
 #. module: mes_core
 #: model:ir.model,name:mes_core.model_product_template
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__product_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_package__product_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__product_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit__product_id
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_search
-#: model:ir.model.fields,field_description:mes_core.field_mes_wage_report__product_id
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_wage_report_view_search
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_search
 msgid "Product"
 msgstr "产品"
 
 #. module: mes_core
 #. odoo-javascript
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
 #: code:addons/mes_core/static/src/scan_workbench/scan_workbench.js:0
 #: code:addons/mes_core/static/src/esop_board/esop_board.js:0
 msgid "Product ESOP"
@@ -3364,20 +3238,15 @@ msgstr "产品 ESOP"
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/product_product.py:0
-#: model:ir.actions.act_window,name:mes_core.mes_esop_action
-#: model:ir.ui.menu,name:mes_core.mes_core_menu_esop
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_list
 msgid "Product ESOPs"
 msgstr "产品 ESOP"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__product_tmpl_id
 msgid "Product Template"
 msgstr "产品模板"
 
 #. module: mes_core
 #: model:ir.model,name:mes_core.model_product_product
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__product_id
 msgid "Product Variant"
 msgstr "产品变体"
 
@@ -3401,10 +3270,6 @@ msgid "Production Line"
 msgstr "产线"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__team_id
-#: model:ir.model.fields,field_description:mes_core.field_mes_work_report__team_id
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_team_view_form
-#: model:ir.model.fields,field_description:mes_core.field_mes_wage_report__team_id
 msgid "Production Team"
 msgstr "生产班组"
 
@@ -3415,9 +3280,6 @@ msgid "Production Team (班组)"
 msgstr "生产班组"
 
 #. module: mes_core
-#: model:ir.actions.act_window,name:mes_core.mes_team_action
-#: model:ir.ui.menu,name:mes_core.mes_core_menu_team
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_team_view_list
 msgid "Production Teams"
 msgstr "生产班组"
 
@@ -3433,7 +3295,6 @@ msgstr "备货生产"
 
 #. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__mrp_production__mes_order_type__rework
-#: model_terms:ir.ui.view,arch_db:mes_core.mrp_production_view_search_inherit_mes_core
 msgid "Rework Order"
 msgstr "返工订单"
 
@@ -3448,20 +3309,17 @@ msgid "Reserved / Consumed"
 msgstr "已预留/已消耗"
 
 #. module: mes_core
-#: model:ir.model.fields,help:mes_core.field_mrp_workcenter__current_team_id
 msgid ""
 "Production team currently operating this line or station (tagged on pass "
 "logs and reports)."
 msgstr "当前在该产线或工位在岗作业的生产班组（将自动记录于过站流水与报工单）。"
 
 #. module: mes_core
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_team__default_allocation_mode__weight
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_work_report__allocation_mode__weight
 msgid "Proportional by Member Weight"
 msgstr "按成员权重比例分摊"
 
 #. module: mes_core
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_team__default_allocation_mode__hours
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_work_report__allocation_mode__hours
 msgid "Proportional by Worked Hours"
 msgstr "按实际出勤工时分摊"
@@ -3472,7 +3330,6 @@ msgid "Quality / Repair"
 msgstr "品质与维修"
 
 #. module: mes_core
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_downtime_log__reason_code__quality_hold
 msgid "Quality Hold / Andon Stop"
 msgstr "品质冻结 / 安灯停线"
 
@@ -3541,7 +3398,6 @@ msgid "Recent Work Reports"
 msgstr "最近报工记录"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_package_view_form
 msgid "Receive Pallet to ERP"
 msgstr "栈板收货至 ERP"
 
@@ -3552,7 +3408,6 @@ msgid "Ref"
 msgstr "编号"
 
 #. module: mes_core
-#: model:ir.model.fields,help:mes_core.field_mes_team_member__weight
 msgid ""
 "Share of the team piece-rate in percent (0 < weight <= 100). Members with a "
 "fixed weight keep their exact value; the others automatically share the "
@@ -3570,7 +3425,6 @@ msgid "Remaining un-reworked NG quantity on this MO and process node."
 msgstr "该制造订单及工序节点上剩余未返工的不良数量。"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_downtime_log__note
 msgid "Remarks"
 msgstr "备注"
 
@@ -3658,8 +3512,7 @@ msgstr "更换物料批次 / 料盘"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__name
-#: model:ir.model.fields,field_description:mes_core.field_mes_work_report_wage_fix_wizard__report_name
-#: model:ir.model.fields,field_description:mes_core.field_mes_wage_report__report_name
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_search
 msgid "Report Reference"
 msgstr "报工单号"
 
@@ -3667,6 +3520,7 @@ msgstr "报工单号"
 #. odoo-javascript
 #: code:addons/mes_core/static/src/batch_report_workbench/batch_report_workbench.xml:0
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__report_type
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_search
 msgid "Report Type"
 msgstr "报工类型"
 
@@ -3688,7 +3542,6 @@ msgstr "报工、OEE 与维修"
 #. module: mes_core
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_route_view_form
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_form
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_wage_adjustment_view_form
 msgid "Reset to Draft"
 msgstr "重置为草稿"
 
@@ -3698,6 +3551,8 @@ msgstr "重置为草稿"
 #: code:addons/mes_core/static/src/scan_workbench/scan_workbench.xml:0
 #: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__result
 #: model:ir.model.fields,field_description:mes_core.field_mes_test_item__item_result
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_test_record_view_search
 msgid "Result"
 msgstr "结果"
 
@@ -3715,8 +3570,7 @@ msgstr "返回复测节点"
 #. module: mes_core
 #. odoo-javascript
 #: code:addons/mes_core/static/src/batch_report_workbench/batch_report_workbench.xml:0
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_wage_report__report_type__rework
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_wage_report_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_search
 msgid "Rework"
 msgstr "返工"
 
@@ -3745,12 +3599,10 @@ msgid ""
 msgstr "工序节点 %(node)s 禁止返工超报：返工良品与报废之和（%(total)s）超出待返工不良池数量（%(pool)s）。"
 
 #. module: mes_core
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_esop__doc_type__html
 msgid "Rich Text Instructions"
 msgstr "图文作业指导"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_team_member__role
 msgid "Role"
 msgstr "岗位角色"
 
@@ -3764,6 +3616,7 @@ msgstr "根本原因分析"
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_edge__route_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_node__route_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_node_rate__route_id
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_node_rate_view_search
 msgid "Route"
 msgstr "工艺路线"
 
@@ -3805,8 +3658,6 @@ msgid "Route code and version must be unique per company."
 msgstr "每家公司的工艺路线编码与版本组合必须唯一。"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__message_has_sms_error
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__message_has_sms_error
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__message_has_sms_error
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__message_has_sms_error
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__message_has_sms_error
@@ -3826,6 +3677,8 @@ msgstr "SMT"
 #: code:addons/mes_core/static/src/pda_workbench/pda_scan_app.xml:0
 #: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
 #: code:addons/mes_core/static/src/scan_workbench/scan_workbench.xml:0
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_test_record_view_search
 msgid "SN"
 msgstr "序列号（SN）"
 
@@ -3862,7 +3715,6 @@ msgid "SN 过站模式 (sn_pass)"
 msgstr "SN 过站模式 (sn_pass)"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
 msgid "SOP Content"
 msgstr "SOP 内容"
 
@@ -3950,7 +3802,6 @@ msgid "Scrapped"
 msgstr "已报废"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__qty_scrapped
 msgid "Scrapped Qty"
 msgstr "已报废数量"
 
@@ -3986,7 +3837,6 @@ msgid "Search Operation Templates"
 msgstr "搜索标准工序模板"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_search
 msgid "Search Product ESOPs"
 msgstr "搜索产品 ESOP"
 
@@ -4015,7 +3865,6 @@ msgstr "请选择工位并扫描单板或拼板条码。"
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_operation_template__sequence
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_node__sequence
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop_step__sequence
 msgid "Sequence"
 msgstr "序号"
 
@@ -4038,17 +3887,16 @@ msgid "Serial number is required."
 msgstr "序列号为必填项。"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_team_view_list
 msgid "Set On Duty"
 msgstr "设为在岗"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_team_view_form
 msgid "Set On Duty on Assigned Lines"
 msgstr "一键设为所辖产线在岗班组"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__shift
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_search
 msgid "Shift"
 msgstr "班次"
 
@@ -4067,11 +3915,11 @@ msgstr "车间报工单"
 
 #. module: mes_core
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_list
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_search
 msgid "Shopfloor Work Reports"
 msgstr "车间报工单"
 
 #. module: mes_core
-#: model:ir.ui.menu,name:mes_core.mes_core_menu_workbench
 msgid "Shopfloor Workbenches"
 msgstr "车间工作台"
 
@@ -4093,12 +3941,10 @@ msgid "Sound"
 msgstr "提示音"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__source_esop_id
 msgid "Source ESOP"
 msgstr "升版来源"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__package_id
 msgid "Source Pallet / Package"
 msgstr "来源栈板 / 包装"
 
@@ -4162,6 +4008,7 @@ msgstr "标准工序模板库"
 
 #. module: mes_core
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_route_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_search
 msgid "Standard Routes"
 msgstr "标准工艺路线"
 
@@ -4178,6 +4025,7 @@ msgstr "该工作中心可执行的标准工序模板。"
 #. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_operation_template__node_type__start
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_route_node__node_type__start
+#: model:ir.model.fields,field_description:mes_core.field_mrp_production__date_start
 msgid "Start"
 msgstr "开始"
 
@@ -4187,7 +4035,6 @@ msgid "Start Repair"
 msgstr "开始维修"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_downtime_log__start_time
 #: model:ir.model.fields,field_description:mes_core.field_mes_test_record__start_time
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__start_time
 msgid "Start Time"
@@ -4229,18 +4076,15 @@ msgstr "工位校验已拒绝此次扫描。"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_line__state
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__state
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__state
 #: model:ir.model.fields,field_description:mes_core.field_mes_package__state
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__state
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__state
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_node__route_state
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit__state
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__state
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_search
-#: model:ir.model.fields,field_description:mes_core.field_mes_wage_adjustment__state
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_wage_adjustment_view_search
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_search
 msgid "Status"
 msgstr "状态"
 
@@ -4287,7 +4131,6 @@ msgid "Supported Operations"
 msgstr "支持工序"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__sync_mode
 msgid "Sync Mode"
 msgstr "同步模式"
 
@@ -4298,22 +4141,18 @@ msgid "Sync batch %s has no completed or scrapped units to post."
 msgstr "同步批次 %s 没有可过账的完工或报废单品。"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_erp_sync_batch_view_form
 msgid "Sync to ERP"
 msgstr "同步至 ERP"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__synced_at
 msgid "Synced At"
 msgstr "同步时间"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__work_report_ids
 msgid "Synced Terminal Reports"
 msgstr "已同步的末道报工单"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__unit_ids
 msgid "Synced Units"
 msgstr "已同步单品"
 
@@ -4321,9 +4160,6 @@ msgstr "已同步单品"
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit__synced_to_erp
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__synced_to_erp
 #: model:ir.model.fields,field_description:mes_core.field_mes_package__synced_to_erp
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_erp_sync_batch__state__synced
-#: model:ir.model.fields,field_description:mes_core.field_mes_work_report_wage_fix_wizard__report_synced
-#: model:ir.model.fields,field_description:mes_core.field_mes_wage_report__synced_to_erp
 msgid "Synced to ERP"
 msgstr "已同步至 ERP"
 
@@ -4337,8 +4173,6 @@ msgstr "目标批次 %(sn)s 必须处于新建或进行中状态才能合并（�
 #. module: mes_core
 #. odoo-javascript
 #: code:addons/mes_core/static/src/batch_report_workbench/batch_report_workbench.xml:0
-#: model:ir.model.fields,field_description:mes_core.field_mes_team_member__team_id
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_wage_report_view_search
 msgid "Team"
 msgstr "班组"
 
@@ -4354,34 +4188,26 @@ msgid "Team / Operator Allocation"
 msgstr "班组 / 作业员分配"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_team__code
 msgid "Team Code"
 msgstr "班组编码"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_team__leader_id
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_team_member__role__leader
 msgid "Team Leader"
 msgstr "班长"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_team__member_ids
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_team_view_form
 msgid "Team Members"
 msgstr "班组成员"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_team__name
 msgid "Team Name"
 msgstr "班组名称"
 
 #. module: mes_core
-#: model:ir.model.constraint,message:mes_core.constraint_mes_team_code_company_uniq
 msgid "Team code must be unique per company."
 msgstr "同一公司内班组编码必须唯一。"
 
 #. module: mes_core
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_team_member__role__tech
 msgid "Technician"
 msgstr "技术员"
 
@@ -4393,6 +4219,7 @@ msgstr "测试项目"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_test_record__node_id
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_test_record_view_search
 msgid "Test Node"
 msgstr "测试节点"
 
@@ -4408,6 +4235,7 @@ msgstr "测试记录"
 #: model:ir.ui.menu,name:mes_core.mes_core_menu_test_record
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_test_record_view_list
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_form
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_test_record_view_search
 msgid "Test Records"
 msgstr "测试记录"
 
@@ -4469,13 +4297,11 @@ msgid "Toggle Beep Sound"
 msgstr "切换蜂鸣提示音"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__total_labor_hours
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__labor_hours
 msgid "Total Labor Hours"
 msgstr "总人工工时"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__total_machine_hours
 msgid "Total Machine Hours"
 msgstr "总机器工时"
 
@@ -4488,6 +4314,7 @@ msgstr "追踪单品（SN / 拼板）"
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_operation_template__track_mode
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_node__track_mode
+#: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_search
 msgid "Tracking Mode"
 msgstr "追踪模式"
 
@@ -4504,6 +4331,7 @@ msgstr "为真时表示整个工艺路线结构无法直接编辑。"
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_route__is_mo_override
 #: model:ir.model.fields,help:mes_core.field_mrp_production__mes_route_is_override
+#: model:ir.model.fields,help:mes_core.field_mes_route_node__route_is_mo_override
 msgid ""
 "True when this route is a private Copy-on-Write fork dedicated to a single "
 "Manufacturing Order."
@@ -4526,8 +4354,6 @@ msgid "Unfreeze"
 msgstr "解冻"
 
 #. module: mes_core
-#: model:ir.model.fields,help:mes_core.field_mes_erp_sync_batch__material_specification
-#: model:ir.model.fields,help:mes_core.field_mes_esop__material_specification
 #: model:ir.model.fields,help:mes_core.field_mes_package__material_specification
 #: model:ir.model.fields,help:mes_core.field_mes_repair_order__material_specification
 #: model:ir.model.fields,help:mes_core.field_mes_unit__material_specification
@@ -4535,6 +4361,7 @@ msgstr "解冻"
 #: model:ir.model.fields,help:mes_core.field_mrp_production__material_specification
 #: model:ir.model.fields,help:mes_core.field_product_product__material_specification
 #: model:ir.model.fields,help:mes_core.field_product_template__material_specification
+#: model:ir.model.fields,help:mes_core.field_mes_work_report__material_specification
 msgid ""
 "Unified material specification / 规格型号 (Kingdee FSpecification), shown beside"
 " the material code wherever a product is used."
@@ -4659,9 +4486,6 @@ msgstr "单品（内部序列号）"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report_line__piece_unit_price
-#: model:ir.model.fields,field_description:mes_core.field_mes_work_report_wage_fix_wizard_line__piece_unit_price
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_wage_fix_wizard_view_form
-#: model:ir.model.fields,field_description:mes_core.field_mes_wage_report__piece_unit_price
 msgid "Unit Price"
 msgstr "单价"
 
@@ -4704,7 +4528,6 @@ msgid "Using MO Override Route"
 msgstr "使用本单专属工艺"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
 msgid ""
 "Upload the signed / controlled original (PDF or image) alongside the "
 "structured steps. The station board then offers a toggle between the step "
@@ -4712,15 +4535,12 @@ msgid ""
 msgstr "在结构化步骤之外，同时挂上签核过的受控原件（PDF 或图片）。工位看板会多出一个「原件视图 / 步骤视图」切换按钮。"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__version
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__version
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_node__route_version
 msgid "Version"
 msgstr "版本"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__change_note
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
 msgid "Version Change Notes"
 msgstr "版本变更说明"
 
@@ -4755,8 +4575,6 @@ msgstr ""
 " %(node)s。"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__website_message_ids
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__website_message_ids
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__website_message_ids
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__website_message_ids
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__website_message_ids
@@ -4764,8 +4582,6 @@ msgid "Website Messages"
 msgstr "网站消息"
 
 #. module: mes_core
-#: model:ir.model.fields,help:mes_core.field_mes_erp_sync_batch__website_message_ids
-#: model:ir.model.fields,help:mes_core.field_mes_esop__website_message_ids
 #: model:ir.model.fields,help:mes_core.field_mes_repair_order__website_message_ids
 #: model:ir.model.fields,help:mes_core.field_mes_route__website_message_ids
 #: model:ir.model.fields,help:mes_core.field_mes_work_report__website_message_ids
@@ -4773,14 +4589,11 @@ msgid "Website communication history"
 msgstr "网站沟通记录"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_team_member__weight
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report_line__weight
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_wage_fix_wizard_view_form
 msgid "Weight (%)"
 msgstr "权重 (%)"
 
 #. module: mes_core
-#: model:ir.model.fields,help:mes_core.field_mes_erp_sync_batch__auto_validate_store
 msgid ""
 "When enabled for 3-step manufacturing, automatically validates the "
 "downstream Store Finished Product picking."
@@ -4798,12 +4611,11 @@ msgstr "离开维修节点时，动态返回至触发不良的原测试节点。
 #: code:addons/mes_core/static/src/batch_report_workbench/batch_report_workbench.xml:0
 #: model:ir.model,name:mes_core.model_mrp_workcenter
 #: model:ir.model.fields,field_description:mes_core.field_mes_code_binding_log__workcenter_id
-#: model:ir.model.fields,field_description:mes_core.field_mes_downtime_log__workcenter_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__workcenter_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__workcenter_id
-#: model:ir.model.fields,field_description:mes_core.field_mes_wage_report__workcenter_id
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_wage_report_view_search
 #: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_list
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_search
 msgid "Work Center"
 msgstr "工作中心"
 
@@ -4816,29 +4628,21 @@ msgstr "工作中心 / 工位"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report_line__work_hours
-#: model:ir.model.fields,field_description:mes_core.field_mes_work_report_wage_fix_wizard_line__work_hours
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_wage_fix_wizard_view_form
-#: model:ir.model.fields,field_description:mes_core.field_mes_wage_report__work_hours
 msgid "Work Hours"
 msgstr "工时"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
 msgid "Work Instructions & Key Parameters"
 msgstr "作业指导与关键参数"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__instruction_html
 msgid "Work Instructions & Parameters"
 msgstr "作业要点与关键工艺参数"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_downtime_log__report_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__work_report_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report_line__report_id
 #: model_terms:ir.ui.view,arch_db:mes_core.mrp_production_form_view
-#: model:ir.model.fields,field_description:mes_core.field_mes_work_report_wage_fix_wizard__report_id
-#: model:ir.model.fields,field_description:mes_core.field_mes_wage_report__report_id
 msgid "Work Report"
 msgstr "报工单"
 
@@ -4861,6 +4665,9 @@ msgstr "未找到工作中心。"
 
 #. module: mes_core
 #: model:ir.model.fields.selection,name:mes_core.selection__mrp_workcenter__wc_type__workshop
+#: model:ir.model.fields,field_description:mes_core.field_mes_work_report__workshop_id
+#: model:ir.model.fields,field_description:mes_core.field_mes_work_report__workshop_name
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_search
 msgid "Workshop"
 msgstr "车间"
 
@@ -4888,7 +4695,6 @@ msgid "You cannot create recursive work center hierarchies."
 msgstr "不能创建循环嵌套的工作中心层级。"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
 msgid ""
 "and its core content (including structured steps) is locked.\n"
 "                        Use <b>New Version</b> to create an editable draft revision."
@@ -4914,7 +4720,6 @@ msgid "e.g. Quality hold pending investigation"
 msgstr "如：质量暂扣待调查"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
 msgid "https://dms.example.com/esop/..."
 msgstr "https://dms.example.com/esop/..."
 
@@ -5444,144 +5249,94 @@ msgid "Full Lot"
 msgstr "整批"
 
 #. module: mes_core
-#: model:ir.model,name:mes_core.model_mes_esop_step
 msgid "MES ESOP Structured Step"
 msgstr "MES ESOP 结构化步骤"
 
 #. module: mes_core
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_esop__doc_type__steps
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__step_ids
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_search
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
 msgid "Structured Steps"
 msgstr "结构化步骤"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop_step__esop_id
 msgid "ESOP"
 msgstr "ESOP"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop_step__title
 msgid "Step Title"
 msgstr "步骤标题"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop_step__instruction
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_step_view_list
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_step_view_form
 msgid "Operation Instruction"
 msgstr "操作说明"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop_step__image_1920
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_step_view_list
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_step_view_form
 msgid "Illustration"
 msgstr "示意图"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop_step__key_params
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_step_view_list
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_step_view_form
 msgid "Key Process Parameters"
 msgstr "关键工艺参数"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop_step__caution_note
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_step_view_list
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_step_view_form
 msgid "Quality Caution (Poka-yoke)"
 msgstr "品质防呆警示"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop_step__std_seconds
 msgid "Standard Time (Seconds)"
 msgstr "标准工时（秒）"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop_step__is_critical
 msgid "Critical Step"
 msgstr "关键工序"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop_step__esop_state
 msgid "ESOP Status"
 msgstr "ESOP 状态"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__step_count
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_list
 msgid "Steps"
 msgstr "步骤数"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_esop__is_pdf
 msgid "Is PDF Document"
 msgstr "PDF 文档"
 
 #. module: mes_core
-#: model:ir.actions.client,name:mes_core.mes_esop_board_action
-#: model:ir.ui.menu,name:mes_core.mes_core_menu_esop_board
 msgid "Station ESOP Display"
 msgstr "工位 ESOP 电子看板"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_search
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_list
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
 msgid "Document / PDF"
 msgstr "文档 / PDF"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_step_view_list
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_step_view_form
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_search
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_list
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
 msgid "ESOP Steps"
 msgstr "ESOP 步骤"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_search
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_list
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
 msgid "Preview Board"
 msgstr "预览看板"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_search
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_list
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
 msgid "Step title..."
 msgstr "步骤标题..."
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_step_view_list
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_step_view_form
 msgid "e.g. Load PCB panel onto SMT conveyor"
 msgstr "例如：将 PCB 拼板装载上料轨道"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_step_view_list
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_step_view_form
 msgid ""
 "Detailed operating points shown next to the illustration on the station "
 "display..."
 msgstr "详细操作要点，显示在工位屏幕示意图旁..."
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_step_view_list
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_step_view_form
 msgid ""
 "Red banner shown on the station display, e.g. polarity reversal will burn "
 "the meter IC!"
 msgstr "工位屏幕上的红色警示横幅，例如：极性接反会烧毁计量芯片！"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_search
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_list
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_esop_view_form
 msgid ""
 "Drag the handle to reorder steps. Use the external-link button on a row to "
 "open the full step form with illustration, parameters and caution note."
@@ -5694,7 +5449,6 @@ msgid "Generate"
 msgstr "生成"
 
 #. module: mes_core
-#: model:ir.actions.server,name:mes_core.ir_cron_mes_erp_auto_sync_ir_actions_server
 msgid "MES: Auto Sync Completed Units to ERP"
 msgstr "MES：自动同步完工单元至 ERP"
 
@@ -6100,78 +5854,63 @@ msgid ""
 msgstr "工序 %(node)s 不属于订单 %(mo)s 的工艺路线 %(route)s。"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_work_report_wage_fix_wizard__report_state
 msgid "Report State"
 msgstr "报工单状态"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_work_report_wage_fix_wizard__refresh_node_price
 msgid "Refresh Unit Price from Node"
 msgstr "按工序节点刷新单价"
 
 #. module: mes_core
-#: model:ir.model.fields,help:mes_core.field_mes_work_report_wage_fix_wizard__refresh_node_price
 msgid ""
 "Fill every line with the current piece unit price of the report's process "
 "node (for cases where the node price was maintained wrong after reporting)."
 msgstr "把每行单价填为报工工序节点的当前计件单价（适用于报工后才发现节点单价维护错误的场景）。"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_work_report_wage_fix_wizard__reallocate
 msgid "Re-run Allocation"
 msgstr "重跑分摊"
 
 #. module: mes_core
-#: model:ir.model.fields,help:mes_core.field_mes_work_report_wage_fix_wizard__reallocate
 msgid ""
 "After applying, redistribute the worked hours across the lines with the "
 "report allocation mode (overrides the hours typed in this wizard)."
 msgstr "应用后按报工单的分摊模式重新分配各人工时（会覆盖在向导中填写的工时）。"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_work_report_wage_fix_wizard__line_ids
 msgid "Operator Lines"
 msgstr "作业员行"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_line__wizard_id
-#: model:ir.model.fields,field_description:mes_core.field_mes_work_report_wage_fix_wizard_line__wizard_id
 msgid "Wizard"
 msgstr "向导"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_work_report_wage_fix_wizard_line__line_id
 msgid "Report Line"
 msgstr "报工行"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_work_report_wage_fix_wizard_line__piece_unit_price_old
 msgid "Old Unit Price"
 msgstr "原单价"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_work_report_wage_fix_wizard_line__piece_unit_price
 msgid "New Unit Price"
 msgstr "新单价"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_work_report_wage_fix_wizard_line__work_hours_old
 msgid "Old Work Hours"
 msgstr "原工时"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_work_report_wage_fix_wizard_line__work_hours
 msgid "New Work Hours"
 msgstr "新工时"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_work_report_wage_fix_wizard_line__piece_amount_old
 msgid "Old Amount"
 msgstr "原金额"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_work_report_wage_fix_wizard_line__piece_amount_new
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_wage_fix_wizard_view_form
 msgid "New Amount"
 msgstr "新金额"
 
@@ -6206,7 +5945,6 @@ msgstr "无需修正：没有任何工资字段被修改。"
 #. odoo-python
 #: code:addons/mes_core/models/mes_work_report.py:0
 #: code:addons/mes_core/wizard/mes_work_report_wage_fix_wizard.py:0
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_wage_fix_wizard_view_form
 msgid "Wage Correction"
 msgstr "工资修正"
 
@@ -6223,203 +5961,157 @@ msgid "%(employee)s (%(old_amount)s → %(new_amount)s): %(changes)s"
 msgstr "%(employee)s（%(old_amount)s → %(new_amount)s）：%(changes)s"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_form
 msgid "Fix Wages"
 msgstr "修正工资"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_wage_fix_wizard_view_form
 msgid "Apply Correction"
 msgstr "应用修正"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_wage_fix_wizard_view_form
 msgid "Reported Price"
 msgstr "已报单价"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_wage_fix_wizard_view_form
 msgid "Reported Weight (%)"
 msgstr "已报权重 (%)"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_wage_fix_wizard_view_form
 msgid "Reported Hours"
 msgstr "已报工时"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_wage_fix_wizard_view_form
 msgid "Reported Amount"
 msgstr "已报金额"
 
 #. module: mes_core
-#: model:ir.model,name:mes_core.model_mes_wage_report
 msgid "MES Piece Wage Report"
 msgstr "MES 计件工资报表"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_wage_report__date
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_wage_report_view_search
 msgid "Date"
 msgstr "报工日期"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_wage_report__year
 msgid "Year"
 msgstr "年"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_wage_report__month
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_wage_report_view_search
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_wage_adjustment_view_search
 msgid "Month"
 msgstr "月"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_wage_report__employee_barcode
 msgid "Employee Badge"
 msgstr "员工工号"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_wage_report__mo_name
 msgid "MO Reference"
 msgstr "制造订单号"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_wage_report_view_list
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_wage_report_view_search
 msgid "Wage Detail"
 msgstr "工资明细"
 
 #. module: mes_core
-#: model:ir.actions.act_window,name:mes_core.mes_wage_report_action_summary
-#: model:ir.ui.menu,name:mes_core.mes_core_menu_wage_summary
 msgid "Wage Summary"
 msgstr "工资汇总"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_wage_report_view_pivot
 msgid "Wage Pivot"
 msgstr "工资透视"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_wage_report_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_search
 msgid "This Month"
 msgstr "本月"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_wage_report_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_search
 msgid "Last Month"
 msgstr "上月"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_wage_report_view_search
 msgid "This Year"
 msgstr "本年"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_wage_report_view_search
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_search
 msgid "Not Synced to ERP"
 msgstr "未同步至 ERP"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_wage_report_view_list
-#: model:ir.model.fields,field_description:mes_core.field_mes_wage_adjustment__total_amount
 msgid "Total"
 msgstr "合计"
 
 #. module: mes_core
-#: model_terms:ir.actions.act_window,help:mes_core.mes_wage_report_action_summary
 msgid "No wage data yet"
 msgstr "暂无工资数据"
 
 #. module: mes_core
-#: model_terms:ir.actions.act_window,help:mes_core.mes_wage_report_action_summary
 msgid ""
 "Confirm work reports with operator lines: their piece-rate data shows up "
 "here."
 msgstr "确认带作业员行的报工单后，计件工资数据会显示在这里。"
 
 #. module: mes_core
-#: model:ir.model,name:mes_core.model_mes_wage_adjustment
 msgid "MES Wage Adjustment"
 msgstr "MES 工资调整单"
 
 #. module: mes_core
-#: model:ir.model,name:mes_core.model_mes_wage_adjustment_line
-#: model:ir.model.fields,field_description:mes_core.field_mes_wage_adjustment_line__adjustment_id
-#: model:ir.model.fields.selection,name:mes_core.selection__mes_wage_report__report_type__adjustment
 msgid "Wage Adjustment"
 msgstr "工资调整"
 
 #. module: mes_core
-#: model:ir.actions.act_window,name:mes_core.mes_wage_adjustment_action
-#: model:ir.ui.menu,name:mes_core.mes_core_menu_wage_adjustment
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_wage_adjustment_view_list
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_wage_adjustment_view_search
 msgid "Wage Adjustments"
 msgstr "工资调整"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_wage_adjustment__name
 msgid "Reference"
 msgstr "单号"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_wage_adjustment__date
 msgid "Adjustment Date"
 msgstr "调整日期"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_wage_adjustment__note
 #: model:ir.model.fields,field_description:mes_core.field_mes_node_rate_change_wizard__note
 msgid "Reason"
 msgstr "调整原因"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_wage_adjustment__line_ids
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_wage_adjustment_view_form
 msgid "Adjustment Lines"
 msgstr "调整明细行"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_wage_adjustment__quick_employee_id
 msgid "Overpaid Employee"
 msgstr "误分人员"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_wage_adjustment__quick_amount
 msgid "Excess Amount"
 msgstr "多分金额"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_wage_adjustment__quick_target_ids
 msgid "Redistribute To"
 msgstr "分给"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_wage_adjustment_line__amount
 msgid "Amount"
 msgstr "金额"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_wage_adjustment_view_form
 msgid "Quick Fill: Claw Back &amp; Redistribute"
 msgstr "快捷填充：红冲并平分"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_wage_adjustment_view_form
 msgid "Generate Lines"
 msgstr "生成调整行"
 
 #. module: mes_core
-#: model_terms:ir.actions.act_window,help:mes_core.mes_wage_adjustment_action
 msgid "No wage adjustment yet"
 msgstr "暂无工资调整"
 
 #. module: mes_core
-#: model_terms:ir.actions.act_window,help:mes_core.mes_wage_adjustment_action
 msgid ""
 "Redistribute wrongly allocated piece wages between people; the line amounts "
 "must add up to zero and only the current month can be adjusted."
@@ -6478,15 +6170,11 @@ msgid "Redistributed share"
 msgstr "补分份额"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_team_member__weight_fixed
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report_line__weight_fixed
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_team_view_form
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_form
 msgid "Fixed Weight"
 msgstr "固定权重"
 
 #. module: mes_core
-#: model:ir.model.fields,help:mes_core.field_mes_team_member__weight_fixed
 msgid ""
 "Lock this member weight: editing a weight locks it, clearing it unlocks it "
 "so the member shares the remaining percentage again."
@@ -6500,22 +6188,17 @@ msgid ""
 msgstr "锁定该作业员权重：编辑权重即锁定，清空权重即解锁（重新参与平分剩余百分比）。"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_team__total_weight
 #: model:ir.model.fields,field_description:mes_core.field_mes_work_report__total_weight
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_team_view_form
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_form
 msgid "Total Weight (%)"
 msgstr "总权重 (%)"
 
 #. module: mes_core
-#: model:ir.model.fields,help:mes_core.field_mes_team__total_weight
 msgid ""
 "Sum of the weights of the active members. The team is the template for work "
 "report lines, so a valid team always totals 100.00%."
 msgstr "在岗成员权重合计。班组是报工明细行的模板，有效的班组必须合计 100.00%。"
 
 #. module: mes_core
-#: model:ir.model.fields,help:mes_core.field_mes_work_report__total_weight
 msgid ""
 "Sum of the operator weights. The weights are percentages, so confirming a "
 "report with operator lines requires a total of 100.00%."
@@ -6530,7 +6213,6 @@ msgid ""
 msgstr "报工单计件权重的百分比（0 < 权重 <= 100）。固定权重的行保持其设定值，其余行自动平分剩余百分比。"
 
 #. module: mes_core
-#: model:ir.model.fields,help:mes_core.field_mes_work_report_line__piece_qty
 msgid ""
 "Piece quantity = good quantity of the report: every operator line carries "
 "the full good qty and the weight percentage allocates the piece amount (no "
@@ -6538,18 +6220,14 @@ msgid ""
 msgstr "计件数量 = 报工单良品数量：每行作业员都携带全部良品数量，由权重百分比分配计件金额（不再按人拆分数量）。"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_team_view_form
-#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_form
 msgid "Equal Split"
 msgstr "全部平分"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_work_report_wage_fix_wizard_line__weight
 msgid "New Weight (%)"
 msgstr "新权重 (%)"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_work_report_wage_fix_wizard_line__weight_old
 msgid "Old Weight"
 msgstr "原权重"
 
@@ -6611,6 +6289,7 @@ msgstr "单价"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_node_rate__date_start
+#: model:ir.model.fields,field_description:mes_core.field_mes_node_rate_change_wizard__date_start
 msgid "Effective From"
 msgstr "生效日期"
 
@@ -6643,6 +6322,7 @@ msgstr "计件单价版本"
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_node__node_rate_ids
 #: model:ir.ui.menu,name:mes_core.mes_core_menu_node_rate
 #: model:ir.actions.act_window,name:mes_core.mes_node_rate_action
+#: code:addons/mes_core/models/mes_node_rate.py:0
 msgid "Piece Rate Versions"
 msgstr "计件单价版本"
 
@@ -6673,6 +6353,7 @@ msgstr "当前单价"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_node_rate__price
+#: model:ir.model.fields,help:mes_core.field_mes_node_rate_change_wizard__current_price
 msgid ""
 "Amount paid to the crew for one OK unit of this node. A rate is a version "
 "valid for a period: a change opens a new version instead of rewriting "
@@ -6733,22 +6414,28 @@ msgstr "新单价开始适用的第一个业务日。"
 
 #. module: mes_core
 #: code:addons/mes_core/models/mes_node_rate.py:100
+#: model:ir.model.constraint,message:mes_core.constraint_mes_node_rate_node_rate_start_uniq
 msgid ""
 "A piece rate version already starts on this date for this process node."
 msgstr "该工序节点在此日期已存在计件单价版本。"
 
 #. module: mes_core
 #: code:addons/mes_core/models/mes_node_rate.py:105
+#: code:addons/mes_core/models/mes_node_rate.py:0
+#: code:addons/mes_core/wizard/mes_node_rate_change_wizard.py:0
+#: model:ir.model.constraint,message:mes_core.constraint_mes_node_rate_price_positive
 msgid "The piece rate price must be greater than zero."
 msgstr "计件单价必须大于零。"
 
 #. module: mes_core
 #: code:addons/mes_core/models/mes_node_rate.py:109
+#: model:ir.model.constraint,message:mes_core.constraint_mes_node_rate_period_valid
 msgid "The end date of the piece rate cannot be before its start date."
 msgstr "计件单价的失效日期不能早于生效日期。"
 
 #. module: mes_core
 #: code:addons/mes_core/models/mes_node_rate.py:125
+#: code:addons/mes_core/models/mes_node_rate.py:0
 #, python-format
 msgid ""
 "The period %(start)s - %(end)s overlaps version %(other)s (%(other_start)s -"
@@ -6759,11 +6446,13 @@ msgstr ""
 
 #. module: mes_core
 #: code:addons/mes_core/models/mes_node_rate.py:129
+#: code:addons/mes_core/models/mes_node_rate.py:0
 msgid "open"
 msgstr "未结束"
 
 #. module: mes_core
 #: code:addons/mes_core/models/mes_node_rate.py:205
+#: code:addons/mes_core/models/mes_node_rate.py:0
 #, python-format
 msgid ""
 "Piece rate %(rate)s already priced work reports: its price is frozen. Use "
@@ -6773,11 +6462,14 @@ msgstr "计件单价 %(rate)s 已用于报工计价，单价已冻结。请使�
 #. module: mes_core
 #: code:addons/mes_core/models/mes_node_rate.py:338
 #: code:addons/mes_core/wizard/mes_node_rate_change_wizard.py:61
+#: code:addons/mes_core/models/mes_node_rate.py:0
+#: code:addons/mes_core/wizard/mes_node_rate_change_wizard.py:0
 msgid "Select the date the new price starts on."
 msgstr "请选择新单价的生效日期。"
 
 #. module: mes_core
 #: code:addons/mes_core/models/mes_node_rate.py:341
+#: code:addons/mes_core/models/mes_node_rate.py:0
 #, python-format
 msgid ""
 "The new price must start after %(start)s, the start of the current version."
@@ -6785,23 +6477,27 @@ msgstr "新单价必须晚于当前版本的生效日期 %(start)s。"
 
 #. module: mes_core
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_node_rate_view_list
+#: code:addons/mes_core/models/mes_node_rate.py:0
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_node_rate_view_form
 msgid "Change Price"
 msgstr "调价"
 
 #. module: mes_core
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_node_rate_view_search
+#: model:ir.model.fields.selection,name:mes_core.selection__mes_node_rate__validity_state__future
 msgid "Scheduled"
 msgstr "未生效"
 
 #. module: mes_core
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_node_rate_view_search
+#: model:ir.model.fields.selection,name:mes_core.selection__mes_node_rate__validity_state__current
 msgid "Current"
 msgstr "当前"
 
 #. module: mes_core
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_route__date_start
 #: model:ir.model.fields,help:mes_core.field_mes_route__date_start
+#: model:ir.model.fields,help:mes_core.field_mes_route_node__route_date_start
 msgid ""
 "First day this route version is in force. An ERP keeps the same window on "
 "the route it holds (Kingdee: FEFFECTDATE)."
@@ -6815,6 +6511,7 @@ msgstr "失效日期"
 
 #. module: mes_core
 #: model:ir.model.fields,help:mes_core.field_mes_route__date_end
+#: model:ir.model.fields,help:mes_core.field_mes_route_node__route_date_end
 msgid ""
 "Last day this route version is in force. Empty keeps it open ended, which an"
 " ERP writes as its own open date (Kingdee: 9999-12-31)."
@@ -6903,7 +6600,6 @@ msgid "Downstream Claimed Units"
 msgstr "下游认领单元"
 
 #. module: mes_core
-#: model:ir.model.fields,help:mes_core.field_mes_unit__erp_lot_id
 msgid ""
 "ERP lot this unit was posted under when its order synced to ERP (the SMT "
 "batch a DIP order consumes when claiming this unit)."
@@ -6929,6 +6625,7 @@ msgstr "撤销该跨工单认领并删除认领单元（含首站过站日志）
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mes_unit.py:0
+#: model:ir.model.constraint,message:mes_core.constraint_mes_unit_sn_mo_uniq
 msgid "The same serial number can only exist once per manufacturing order."
 msgstr "同一序列号在同一制造订单内只能存在一条记录。"
 
@@ -7370,12 +7067,10 @@ msgid "Planned quantity of the reported manufacturing order."
 msgstr "所报制造订单的计划数量。"
 
 #. module: mes_core
-#: model:ir.model.fields,field_description:mes_core.field_mes_work_report__mo_qty_stocked
 msgid "Stocked-in Qty"
 msgstr "已入库数量"
 
 #. module: mes_core
-#: model:ir.model.fields,help:mes_core.field_mes_work_report__mo_qty_stocked
 msgid ""
 "Quantity of the reported order already posted to stock (ERP completion "
 "basis: picked qty of the order finished moves)."
@@ -7416,20 +7111,24 @@ msgstr ""
 "%(plan)s（剩余可报数量：%(remaining)s）。"
 
 #. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_node_rate_change_wizard_view_form
 msgid "Apply"
 msgstr "应用"
 
 #. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_unit__erp_lot_id
 msgid ""
 "ERP lot this unit was received under when its order was manually posted to "
 "ERP (the SMT batch a DIP order consumes when claiming this unit)."
 msgstr "该单品的制造订单手动过账到 ERP 时收货所在的 ERP 批次（DIP 工单领用该单品时消耗的 SMT 批次）。"
 
 #. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__mes_node_rate__validity_state__expired
 msgid "Expired"
 msgstr "已过期"
 
 #. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_stock_move__mes_supply_status
 msgid ""
 "How the component demand is being supplied:\n"
 "- Pending: draft/cancelled move, or no split context (one-step);\n"
@@ -7444,12 +7143,14 @@ msgstr ""
 "- 仅仓库 / 仅线边：单一来源供应。"
 
 #. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_work_report__allocation_mode
 msgid ""
 "How the crew / operator lines share the reported hours and piece quantities "
 "(defaulted from the production team)."
 msgstr "报工工时与计件数量在班组/操作员行之间的分配方式（默认取自生产班组）。"
 
 #. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mrp_production__mes_sn_mode
 msgid ""
 "How this order accepts serial numbers at its first station.\n"
 "\"Pre-Assigned SNs\" (set automatically when MES units are generated or SNs reserved for the order, e.g. laser printing) strictly rejects any scan whose SN is not already one of the order's units.\n"
@@ -7460,16 +7161,23 @@ msgstr ""
 "\"动态认领 / 自动绑定\"允许未知 SN 自行注册到工单，并允许以同一 SN 认领前一（SMT）工单的完工单品（一码贯通两张工单）。"
 
 #. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_code_binding_log__operator_id
+#: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__operator_id
+#: model:ir.model.fields,field_description:mes_core.field_mes_unit_component__operator_id
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_search
 msgid "Operator"
 msgstr "操作员"
 
 #. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_work_report_line__piece_unit_price
 msgid ""
 "Piece-rate unit price defaulted from the rate version of the process node in"
 " force on the report date."
 msgstr "默认取报工日期当天生效的工序节点费率版本中的计件单价。"
 
 #. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_node_rate_change_wizard_view_form
 msgid "Why does the price change?"
 msgstr "为什么价格会变化？"
 
@@ -7488,6 +7196,7 @@ msgstr "线边库位"
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mrp_lineside_issue_export.py:0
+#: code:addons/mes_core/models/mrp_production.py:0
 msgid ""
 "No component is issued from the lineside location on this order: nothing to "
 "export."
@@ -7502,6 +7211,7 @@ msgstr "导出线边仓发料清单"
 #. odoo-python
 #: code:addons/mes_core/models/mrp_lineside_issue_export.py:0
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_node__material_code
+#: model:ir.model.fields,field_description:mes_core.field_mes_work_report__material_code
 msgid "Material Code"
 msgstr "物料编码"
 
@@ -7509,6 +7219,7 @@ msgstr "物料编码"
 #. odoo-python
 #: code:addons/mes_core/models/mrp_lineside_issue_export.py:0
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_node__material_name
+#: model:ir.model.fields,field_description:mes_core.field_mes_work_report__material_name
 msgid "Material Name"
 msgstr "物料名称"
 
@@ -7516,30 +7227,66 @@ msgstr "物料名称"
 #. odoo-python
 #: code:addons/mes_core/models/mrp_lineside_issue_export.py:0
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_node__material_specification
+#: model:ir.model.fields,field_description:mes_core.field_mes_package__material_specification
+#: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__material_specification
+#: model:ir.model.fields,field_description:mes_core.field_mes_unit__material_specification
+#: model:ir.model.fields,field_description:mes_core.field_mes_unit_component__material_specification
+#: model:ir.model.fields,field_description:mes_core.field_mes_work_report__material_specification
+#: model:ir.model.fields,field_description:mes_core.field_mrp_production__material_specification
+#: model:ir.model.fields,field_description:mes_core.field_product_product__material_specification
+#: model:ir.model.fields,field_description:mes_core.field_product_template__material_specification
 msgid "Material Specification"
 msgstr "规格型号"
 
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mrp_lineside_issue_export.py:0
+#: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__unit_id
+#: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_line__unit_id
+#: model:ir.model.fields,field_description:mes_core.field_mes_test_item__uom
+#: model:ir.model.fields,field_description:mes_core.field_mes_test_record__unit_id
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_test_record_view_search
 msgid "Unit"
 msgstr "单位"
 
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mrp_lineside_issue_export.py:0
+#: code:addons/mes_core/static/src/batch_report_workbench/batch_report_workbench.xml:0
+#: model:ir.model,name:mes_core.model_mrp_production
+#: model:ir.model.fields,field_description:mes_core.field_mes_code_binding_log__mo_id
+#: model:ir.model.fields,field_description:mes_core.field_mes_generate_units_wizard__mo_id
+#: model:ir.model.fields,field_description:mes_core.field_mes_package__mo_id
+#: model:ir.model.fields,field_description:mes_core.field_mes_pass_log__mo_id
+#: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__mo_id
+#: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_wizard__mo_id
+#: model:ir.model.fields,field_description:mes_core.field_mes_route__mo_id
+#: model:ir.model.fields,field_description:mes_core.field_mes_route_node__route_mo_id
+#: model:ir.model.fields,field_description:mes_core.field_mes_test_record__mo_id
+#: model:ir.model.fields,field_description:mes_core.field_mes_unit__mo_id
+#: model:ir.model.fields,field_description:mes_core.field_mes_work_report__mo_id
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_test_record_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_search
 msgid "Manufacturing Order"
 msgstr "制造订单"
 
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mrp_lineside_issue_export.py:0
+#: model:ir.model,name:mes_core.model_product_template
+#: model:ir.model.fields,field_description:mes_core.field_mes_package__product_id
+#: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__product_id
+#: model:ir.model.fields,field_description:mes_core.field_mes_unit__product_id
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_search
 msgid "Product"
 msgstr "产品"
 
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mrp_lineside_issue_export.py:0
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_form
 msgid "Total"
 msgstr "合计"
 
@@ -7630,6 +7377,7 @@ msgstr "该单品在不良触发站最近一次 PASS 过站时间。"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__released_unit_ids
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_repair_order_view_form
 msgid "Released Units"
 msgstr "下发单品"
 
@@ -7795,7 +7543,6 @@ msgid "Open the Route"
 msgstr "打开工艺路线"
 
 #. module: mes_core
-#: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_list
 msgid "No."
 msgstr "项次"
 
@@ -7812,6 +7559,7 @@ msgstr "确认该制造订单的用户。"
 #. module: mes_core
 #. odoo-python
 #: code:addons/mes_core/models/mrp_production.py:0:0
+#: code:addons/mes_core/models/mrp_production.py:0
 msgid ""
 "Please fill in the Planned Start before confirming or planning manufacturing"
 " order(s): %s."
@@ -7842,3 +7590,252 @@ msgstr "新建工艺路线"
 #: model:ir.actions.act_window,name:mes_core.mes_route_action
 msgid "All Routes"
 msgstr "全部工艺路线"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_route.py:0
+msgid ""
+"Cannot change the operation of node %(node)s because it already has pass "
+"logs, work reports, repair orders, or active units on Manufacturing Order "
+"%(mo)s. The node cannot be deleted and its operation cannot be changed, but "
+"other configuration items (piece rate, track mode, gate policy, work "
+"centers, ...) remain editable."
+msgstr ""
+"无法更改节点 %(node)s 的作业，因为制造订单 %(mo)s "
+"中该节点已有通过日志、报工单、维修单或活跃单元。该节点无法删除且作业无法更改，但其他配置项（计件工资、跟踪模式、门禁策略、工作中心、...）仍可编辑。"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_test_record_view_search
+msgid "Channel"
+msgstr "渠道"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mrp_production__mes_removed_bom_line_ids
+msgid ""
+"Components the planner deleted from this draft order. The component list "
+"recompute skips them until the bill of materials changes."
+msgstr "计划员从此草稿订单中删除的组件。在物料清单变更之前，组件列表重算将跳过这些组件。"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search
+msgid "Confirmation Retest"
+msgstr "确认复测"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_work_report.py:0
+msgid ""
+"Confirmed good + scrap qty (%(reported)s) of order %(mo)s exceeds the order "
+"quantity %(plan)s."
+msgstr "订单 %(mo)s 的已确认合格+报废数量 (%(reported)s) 超过了订单数量 %(plan)s。"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mrp_production__date_start
+msgid ""
+"Date you plan to start production or date you actually started production."
+msgstr "计划或实际开始生产的日期。"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_node_rate__display_label
+msgid "Display Label"
+msgstr "显示标签"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_test_record_view_search
+msgid "Equipment"
+msgstr "设备"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_test_record_view_search
+msgid "Last 7 Days"
+msgstr "最近 7 天"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_stock_move__mes_supply_production_id
+msgid ""
+"Manufacturing order whose component demand this warehouse supply move (Pick "
+"Components) covers. Copied from the raw material move through the "
+"procurement values so pickings are split per order instead of being merged "
+"per production group: after a split, MO0001 and MO0001-001 each get their "
+"own Pick Components transfer."
+msgstr ""
+"该仓库供应移动（拣选组件）所覆盖组件需求的生产订单。通过采购值从原材料移动中复制，以便按订单拆分拣货而非按生产组合并：拆分后，MO0001 和 "
+"MO0001-001 各自拥有独立的拣选组件转移。"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/wizard/mes_rework_release_wizard.py:0
+msgid "Node %(node)s does not belong to route %(route)s of order %(mo)s."
+msgstr "节点 %(node)s 不属于订单 %(mo)s 的工艺路线 %(route)s。"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search
+msgid "Not Reported"
+msgstr "未报工"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search
+msgid "Pass Day"
+msgstr "过站时间（日）"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search
+msgid "Pass Month"
+msgstr "过站时间（月）"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search
+msgid "Pass Week"
+msgstr "过站时间（周）"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_work_report__workshop_name
+msgid ""
+"Plain name of the workshop (no warehouse prefix), so the report lists and "
+"the workshop grouping read like the Kingdee process report."
+msgstr "车间的纯名称（无仓库前缀），以便报告列表和车间分组与金蝶工艺报告一致。"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_work_report__workshop_id
+msgid ""
+"Production workshop of the report, taken from the operation type of the "
+"manufacturing order. In this stack an operation type manufactures for one "
+"workshop (the Kingdee FWorkShopId of the material maps onto it, see "
+"stock.picking.type), so the order type is the workshop of the Kingdee "
+"process report."
+msgstr ""
+"报告的生产车间，取自制造订单的作业类型。在此架构中，一种作业类型对应一个车间（物料的 Kingdee FWorkShopId 映射到该车间，参见 "
+"stock.picking.type），因此订单类型即为金蝶工艺报告中的车间。"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mrp_production__mes_removed_bom_line_ids
+msgid "Removed BOM Components"
+msgstr "已移除的BOM组件"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_search
+msgid "Report Date"
+msgstr "单据日期"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/models/mes_work_report.py:0
+msgid ""
+"Reports aggregated from pass logs cannot be reset to draft (a hand edit "
+"would keep the aggregation exemptions). Cancel the report instead: "
+"cancelling releases its pass logs so the aggregation can be run again."
+msgstr "从合格日志聚合生成的报表无法重置为草稿（手动编辑将保留聚合豁免）。请改为取消报表：取消操作将释放其合格日志，以便重新运行聚合。"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search
+msgid "Rework Pass"
+msgstr "返工过站"
+
+#. module: mes_core
+#: model:ir.model,name:mes_core.model_mes_rework_release_line
+msgid "Rework Release Preview Line"
+msgstr "返工放行预览行"
+
+#. module: mes_core
+#: model:ir.model,name:mes_core.model_mes_rework_release_wizard
+msgid "Rework Release Wizard"
+msgstr "返工放行向导"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_test_record_view_search
+msgid "Start Day"
+msgstr "开始时间（日）"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_test_record_view_search
+msgid "Start Month"
+msgstr "开始时间（月）"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_test_record_view_search
+msgid "Start Week"
+msgstr "开始时间（周）"
+
+#. module: mes_core
+#: model:ir.model,name:mes_core.model_stock_move
+msgid "Stock Move"
+msgstr "库存移动"
+
+#. module: mes_core
+#: model:ir.model,name:mes_core.model_stock_forecasted_product_product
+msgid "Stock Replenishment Report"
+msgstr "库存补货报表"
+
+#. module: mes_core
+#: model:ir.model,name:mes_core.model_stock_rule
+msgid "Stock Rule"
+msgstr "库存规则"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_stock_move__mes_supply_production_id
+msgid "Supply Manufacturing Order"
+msgstr "备料对应制造订单"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_test_record_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_search
+msgid "This Week"
+msgstr "本周"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_test_record_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_search
+msgid "Today"
+msgstr "今天"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_search
+msgid "Two Weeks"
+msgstr "近两周"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/wizard/mes_rework_release_wizard.py:0
+msgid "any"
+msgstr "任意"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
+msgid "个，默认继承模板，按需覆盖；只影响各工作台默认选中，不拦过站）"
+msgstr "个，默认继承模板，按需覆盖；只影响各工作台默认选中，不拦过站）"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_route_view_form
+msgid "名称"
+msgstr "名称"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
+msgid "已锁定：已过站节点不可删除/改工序（配置项仍可改），或路线已锁定"
+msgstr "已锁定：已过站节点不可删除/改工序（配置项仍可改），或路线已锁定"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_route_view_form
+msgid "物料编码"
+msgstr "物料编码"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_route_view_form
+msgid "规格型号"
+msgstr "规格型号"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_route_view_form
+msgid "适用产品"
+msgstr "适用产品"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
+msgid "🚦 该节点已过站：不能删除、不能改工序（编码/名称/类型），其他配置项仍可修改。"
+msgstr "🚦 该节点已过站：不能删除、不能改工序（编码/名称/类型），其他配置项仍可修改。"
