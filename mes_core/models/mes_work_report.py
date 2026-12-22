@@ -132,14 +132,6 @@ class MesWorkReport(models.Model):
         digits='Product Unit',
         help='Planned quantity of the reported manufacturing order.',
     )
-    mo_qty_stocked = fields.Float(
-        string='Stocked-in Qty',
-        related='mo_id.qty_produced',
-        readonly=True,
-        digits='Product Unit',
-        help='Quantity of the reported order already posted to stock (ERP '
-             'completion basis: picked qty of the order finished moves).',
-    )
     remaining_report_qty = fields.Float(
         string='Remaining Reportable Qty',
         compute='_compute_remaining_report_qty',
@@ -192,6 +184,28 @@ class MesWorkReport(models.Model):
         string='Company',
         required=True,
         default=lambda self: self.env.company,
+    )
+    workshop_id = fields.Many2one(
+        'stock.picking.type',
+        string='Workshop',
+        related='mo_id.picking_type_id',
+        store=True,
+        readonly=True,
+        index=True,
+        help='Production workshop of the report, taken from the operation '
+             'type of the manufacturing order. In this stack an operation '
+             'type manufactures for one workshop (the Kingdee FWorkShopId of '
+             'the material maps onto it, see stock.picking.type), so the '
+             'order type is the workshop of the Kingdee process report.',
+    )
+    workshop_name = fields.Char(
+        string='Workshop',
+        related='workshop_id.name',
+        store=True,
+        readonly=True,
+        help='Plain name of the workshop (no warehouse prefix), so the '
+             'report lists and the workshop grouping read like the Kingdee '
+             'process report.',
     )
 
     @api.model

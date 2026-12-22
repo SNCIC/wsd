@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <menuitem id="menu_work_report_detail"
+              name="Work Report Details"
+              parent="mes_core.mes_core_menu_operations"
+              action="mes_work_report_detail_action"
+              sequence="15"
+              groups="mes_core.mes_core_group_manager"/>
+
     <menuitem id="menu_wage_summary"
               name="Wage Summary"
               parent="mes_core.mes_core_menu_operations"

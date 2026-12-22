@@ -27,11 +27,24 @@ class MesWageReport(models.Model):
     date = fields.Date(string='Date', readonly=True)
     year = fields.Integer(string='Year', readonly=True)
     month = fields.Integer(string='Month', readonly=True)
+    period = fields.Char(string='Wage Period', readonly=True, help='Year-month of the wage line (e.g. 202612), the Kingdee wage-summary document date.')
+    company_id = fields.Many2one('res.company', string='Company', readonly=True)
+    wage_type = fields.Selection(
+        [
+            ('piece', 'Piece Rate'),
+            ('hourly', 'Hourly'),
+        ],
+        string='Wage Type', readonly=True)
     employee_id = fields.Many2one('hr.employee', string='Employee', readonly=True)
     employee_barcode = fields.Char(string='Employee Badge', readonly=True)
     team_id = fields.Many2one('mes.team', string='Production Team', readonly=True)
     node_id = fields.Many2one('mes.route.node', string='Process Node', readonly=True)
     workcenter_id = fields.Many2one('mrp.workcenter', string='Work Center', readonly=True)
+    workshop_id = fields.Many2one('stock.picking.type', string='Workshop', readonly=True)
+    workshop_name = fields.Char(
+        string='Production Workshop', readonly=True,
+        help='Plain name of the workshop (the MO operation type), without the '
+             'warehouse prefix Odoo puts in picking-type display names.')
     mo_id = fields.Many2one('mrp.production', string='Manufacturing Order', readonly=True)
     mo_name = fields.Char(string='MO Reference', readonly=True)
     product_id = fields.Many2one('product.product', string='Product', readonly=True)
@@ -70,11 +83,16 @@ class MesWageReport(models.Model):
                     (r.start_time AT TIME ZONE 'UTC')::date AS date,
                     EXTRACT(YEAR FROM r.start_time AT TIME ZONE 'UTC')  AS year,
                     EXTRACT(MONTH FROM r.start_time AT TIME ZONE 'UTC') AS month,
+                    to_char((r.start_time AT TIME ZONE 'UTC')::date, 'YYYYMM') AS period,
+                    r.company_id                           AS company_id,
+                    l.wage_type                            AS wage_type,
                     l.employee_id                          AS employee_id,
                     e.barcode                              AS employee_barcode,
                     r.team_id                              AS team_id,
                     r.node_id                              AS node_id,
                     r.workcenter_id                        AS workcenter_id,
+                    r.workshop_id                          AS workshop_id,
+                    coalesce(pt.name->>'zh_CN', pt.name->>'en_US') AS workshop_name,
                     r.mo_id                                AS mo_id,
                     mo.name                                AS mo_name,
                     mo.product_id                          AS product_id,
@@ -91,6 +109,7 @@ class MesWageReport(models.Model):
                 JOIN mes_work_report r ON r.id = l.report_id
                 LEFT JOIN hr_employee e ON e.id = l.employee_id
                 LEFT JOIN mrp_production mo ON mo.id = r.mo_id
+                LEFT JOIN stock_picking_type pt ON pt.id = r.workshop_id
                 WHERE {WAGE_REPORT_WHERE}
                 UNION ALL
                 SELECT
@@ -100,11 +119,16 @@ class MesWageReport(models.Model):
                     a.date                                 AS date,
                     EXTRACT(YEAR FROM a.date)              AS year,
                     EXTRACT(MONTH FROM a.date)             AS month,
+                    to_char(a.date, 'YYYYMM')              AS period,
+                    a.company_id                           AS company_id,
+                    NULL::varchar                          AS wage_type,
                     al.employee_id                         AS employee_id,
                     e.barcode                              AS employee_barcode,
                     NULL::int4                             AS team_id,
                     NULL::int4                             AS node_id,
                     NULL::int4                             AS workcenter_id,
+                    NULL::int4                             AS workshop_id,
+                    NULL::varchar                          AS workshop_name,
                     NULL::int4                             AS mo_id,
                     NULL::varchar                          AS mo_name,
                     NULL::int4                             AS product_id,

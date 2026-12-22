@@ -4,24 +4,33 @@
         <field name="name">mes.wage.report.list</field>
         <field name="model">mes.wage.report</field>
         <field name="arch" type="xml">
-            <list string="Wage Detail">
-                <field name="date"/>
-                <field name="employee_id"/>
+            <!-- Kingdee piece-rate wage summary column order: period,
+                 wage category, reported qty, hours, amount, workshop,
+                 operator; footer sums on the line-level measures. -->
+            <list string="Wage Summary">
+                <field name="period"/>
+                <field name="wage_type" widget="badge"
+                       decoration-info="wage_type == 'piece'"
+                       decoration-warning="wage_type == 'hourly'"/>
+                <field name="piece_qty" sum="Total"/>
+                <field name="work_hours" sum="Total"/>
+                <field name="piece_amount" sum="Total"/>
+                <field name="workshop_name" optional="show"/>
+                <field name="employee_id" string="Operator"/>
                 <field name="employee_barcode" optional="hide"/>
-                <field name="team_id" optional="show"/>
-                <field name="node_id"/>
-                <field name="workcenter_id" optional="show"/>
+                <field name="team_id" optional="hide"/>
+                <field name="node_id" optional="hide"/>
+                <field name="workcenter_id" optional="hide"/>
                 <field name="mo_name" optional="hide"/>
                 <field name="product_id" optional="hide"/>
                 <field name="report_name" optional="hide"/>
                 <field name="report_type" optional="hide"/>
+                <field name="date" optional="hide"/>
                 <field name="shift" optional="hide"/>
+                <field name="piece_unit_price" optional="hide"/>
+                <field name="piece_rate_factor" optional="hide"/>
                 <field name="synced_to_erp" optional="hide"/>
-                <field name="piece_qty" sum="Total"/>
-                <field name="piece_unit_price"/>
-                <field name="piece_rate_factor"/>
-                <field name="work_hours" sum="Total"/>
-                <field name="piece_amount" sum="Total"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
             </list>
         </field>
     </record>
@@ -30,10 +39,11 @@
         <field name="name">mes.wage.report.search</field>
         <field name="model">mes.wage.report</field>
         <field name="arch" type="xml">
-            <search string="Wage Detail">
+            <search string="Wage Summary">
                 <field name="employee_id"/>
                 <field name="node_id"/>
                 <field name="workcenter_id"/>
+                <field name="workshop_name"/>
                 <field name="team_id"/>
                 <field name="mo_id"/>
                 <field name="report_id"/>
@@ -47,16 +57,25 @@
                 <filter string="Rework" name="type_rework"
                         domain="[('report_type', '=', 'rework')]"/>
                 <separator/>
+                <filter string="Piece Rate" name="wage_piece"
+                        domain="[('wage_type', '=', 'piece')]"/>
+                <filter string="Hourly" name="wage_hourly"
+                        domain="[('wage_type', '=', 'hourly')]"/>
+                <separator/>
                 <filter string="Not Synced to ERP" name="not_synced"
                         domain="[('synced_to_erp', '=', False)]"/>
                 <group>
+                    <filter string="Wage Period" name="group_period" context="{'group_by': 'period'}"/>
+                    <filter string="Production Workshop" name="group_workshop" context="{'group_by': 'workshop_name'}"/>
                     <filter string="Employee" name="group_employee" context="{'group_by': 'employee_id'}"/>
+                    <filter string="Wage Type" name="group_wage_type" context="{'group_by': 'wage_type'}"/>
                     <filter string="Month" name="group_month" context="{'group_by': 'month'}"/>
                     <filter string="Date" name="group_date" context="{'group_by': 'date:day'}"/>
-                    <filter string="Team" name="group_team" context="{'group_by': 'team_id'}"/>
+                    <filter string="Production Team" name="group_team" context="{'group_by': 'team_id'}"/>
                     <filter string="Process Node" name="group_node" context="{'group_by': 'node_id'}"/>
                     <filter string="Work Center" name="group_workcenter" context="{'group_by': 'workcenter_id'}"/>
                     <filter string="Product" name="group_product" context="{'group_by': 'product_id'}"/>
+                    <filter string="Company" name="group_company" context="{'group_by': 'company_id'}"/>
                 </group>
             </search>
         </field>
@@ -68,7 +87,7 @@
         <field name="arch" type="xml">
             <pivot string="Wage Pivot">
                 <field name="employee_id" type="row"/>
-                <field name="month" type="column"/>
+                <field name="period" type="column"/>
                 <field name="piece_amount" type="measure"/>
                 <field name="work_hours" type="measure"/>
                 <field name="piece_qty" type="measure"/>
@@ -81,7 +100,7 @@
         <field name="res_model">mes.wage.report</field>
         <field name="view_mode">list,pivot</field>
         <field name="search_view_id" ref="mes_wage_report_view_search"/>
-        <field name="context">{'search_default_group_employee': 1, 'search_default_month_current': 1}</field>
+        <field name="context">{'search_default_group_period': 1, 'search_default_group_workshop': 1, 'search_default_group_employee': 1, 'search_default_month_current': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No wage data yet</p>
             <p>Confirm work reports with operator lines: their piece-rate data shows up here.</p>

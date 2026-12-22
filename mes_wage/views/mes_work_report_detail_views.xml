@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mes_work_report_detail_view_list" model="ir.ui.view">
+        <field name="name">mes.work.report.detail.list</field>
+        <field name="model">mes.work.report.detail</field>
+        <field name="arch" type="xml">
+            <!-- Kingdee process-report-list column order: one row per
+                 operator, report header repeated; footer sums only on the
+                 true line-level quantities (qty_good is report-level and
+                 would double-count multi-operator reports). -->
+            <list string="Work Report Details" create="0" edit="0" delete="0">
+                <field name="start_time"/>
+                <field name="workshop_name" optional="show"/>
+                <field name="mo_id"/>
+                <field name="create_date" optional="show"/>
+                <field name="node_sequence" optional="show"/>
+                <field name="node_id" string="Operation Description"/>
+                <field name="qty_good"/>
+                <field name="employee_id" widget="many2one_avatar_user"/>
+                <field name="piece_unit_price" optional="show"/>
+                <field name="piece_amount" string="Line Total" sum="Total"/>
+                <field name="product_uom_id" optional="show"/>
+                <field name="team_id" string="Production Team" optional="show"/>
+                <field name="workcenter_id" optional="show"/>
+                <field name="report_type" widget="badge"
+                       decoration-info="report_type == 'normal'"
+                       decoration-warning="report_type == 'rework'"/>
+                <field name="name"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'confirmed'"
+                       decoration-muted="state == 'cancelled'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="material_code" optional="hide"/>
+                <field name="material_specification" optional="hide"/>
+                <field name="qty_ng" optional="hide"/>
+                <field name="qty_scrap" optional="hide"/>
+                <field name="piece_rate_factor" optional="hide"/>
+                <field name="shift" optional="hide"/>
+                <field name="synced_to_erp" optional="hide"/>
+                <field name="is_aggregated_from_pass" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mes_work_report_detail_view_search" model="ir.ui.view">
+        <field name="name">mes.work.report.detail.search</field>
+        <field name="model">mes.work.report.detail</field>
+        <field name="arch" type="xml">
+            <search string="Work Report Details">
+                <field name="name" string="Report Reference"
+                       filter_domain="['|', '|', ('name', 'ilike', self), ('mo_name', 'ilike', self), ('material_code', 'ilike', self)]"/>
+                <field name="mo_id"/>
+                <field name="node_id"/>
+                <field name="workcenter_id"/>
+                <field name="workshop_name"/>
+                <field name="team_id"/>
+                <field name="employee_id"/>
+                <filter string="Today" name="date_today"
+                        domain="[('start_time', '&gt;=', context_today().strftime('%Y-%m-%d 00:00:00'))]"/>
+                <filter string="This Week" name="date_week"
+                        domain="[('start_time', '&gt;=', (context_today() - relativedelta(days=7)).strftime('%Y-%m-%d 00:00:00'))]"/>
+                <filter string="Two Weeks" name="date_two_weeks"
+                        domain="[('start_time', '&gt;=', (context_today() - relativedelta(days=14)).strftime('%Y-%m-%d 00:00:00'))]"/>
+                <filter string="This Month" name="month_current"
+                        domain="[('start_time', '&gt;=', context_today().strftime('%Y-%m-01 00:00:00'))]"/>
+                <filter string="Last Month" name="month_previous"
+                        domain="[('start_time', '&gt;=', (context_today() - relativedelta(months=1)).strftime('%Y-%m-01 00:00:00')),
+                                ('start_time', '&lt;', context_today().strftime('%Y-%m-01 00:00:00'))]"/>
+                <separator/>
+                <filter string="Draft" name="state_draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Confirmed" name="state_confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter string="Cancelled" name="state_cancelled" domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <filter string="Rework" name="type_rework" domain="[('report_type', '=', 'rework')]"/>
+                <filter string="Aggregated from Pass Logs" name="from_pass"
+                        domain="[('is_aggregated_from_pass', '=', True)]"/>
+                <filter string="Not Synced to ERP" name="not_synced"
+                        domain="[('synced_to_erp', '=', False)]"/>
+                <group>
+                    <filter string="Report Reference" name="group_name" context="{'group_by': 'name'}"/>
+                    <filter string="Document Date" name="group_date" context="{'group_by': 'start_time:day'}"/>
+                    <filter string="Processing Workshop" name="group_workshop" context="{'group_by': 'workshop_name'}"/>
+                    <filter string="Work Center" name="group_workcenter" context="{'group_by': 'workcenter_id'}"/>
+                    <filter string="Production Team" name="group_team" context="{'group_by': 'team_id'}"/>
+                    <filter string="Process Node" name="group_node" context="{'group_by': 'node_id'}"/>
+                    <filter string="Operator" name="group_employee" context="{'group_by': 'employee_id'}"/>
+                    <filter string="Report Type" name="group_type" context="{'group_by': 'report_type'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Company" name="group_company" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="mes_work_report_detail_view_pivot" model="ir.ui.view">
+        <field name="name">mes.work.report.detail.pivot</field>
+        <field name="model">mes.work.report.detail</field>
+        <field name="arch" type="xml">
+            <!-- qty_good is report-level and repeats per operator line: only
+                 the true line-level amount is a safe measure here. -->
+            <pivot string="Work Report Pivot">
+                <field name="workshop_name" type="row"/>
+                <field name="employee_id" type="row"/>
+                <field name="start_time" type="column" interval="month"/>
+                <field name="piece_amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="mes_work_report_detail_action" model="ir.actions.act_window">
+        <field name="name">Work Report Details</field>
+        <field name="res_model">mes.work.report.detail</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="search_view_id" ref="mes_work_report_detail_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No work report lines yet</p>
+            <p>Every operator line of every work report shows up here, flat, with the report header repeated (Kingdee-style process report list).</p>
+        </field>
+    </record>
+</odoo>
