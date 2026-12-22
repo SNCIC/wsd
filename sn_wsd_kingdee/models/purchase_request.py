@@ -415,6 +415,13 @@ class PurchaseRequest(models.Model):
             res_record=self))
         if not data:
             return False
+        # A view is the only authority on entry ids: entries of a bill that was
+        # re-saved in the account can carry a new id, and naming a stale one in
+        # Save makes the account reject the payload as an empty entry list
+        # ("分录实体明细信息是必填项"). Keep the line ids current before naming
+        # them in the update.
+        self._kingdee_store_readback(data)
+        self.line_ids.invalidate_recordset(["kingdee_entry_id"])
         entries = {
             str(entry.get("Id")): entry
             for entry in self._kingdee_readback_entries(data)}
@@ -448,6 +455,16 @@ class PurchaseRequest(models.Model):
         map_row = self._kingdee_bill_map()
         number = self._kingdee_number()
         self._kingdee_prepare_existing_document(client, map_row, number)
+        # Un-auditing can renumber the entries as well: read them again so the
+        # Save payload carries the ids the account holds right now.
+        fresh = client.get_response_data(client.view(
+            REQUISITION_FORM_ID,
+            number=number,
+            record_id=self.kingdee_master_id or None,
+            res_record=self))
+        if fresh:
+            self._kingdee_store_readback(fresh)
+            self.line_ids.invalidate_recordset(["kingdee_entry_id"])
         model = self.with_context(
             sn_kingdee_conversion_lines=overrides)._kingdee_bill_payload(client)
         client.save(map_row.form_id, model, res_record=self)
