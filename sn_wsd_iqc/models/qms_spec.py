@@ -121,7 +121,8 @@ class QmsSpec(models.Model):
         The scope widens from the single product/category of the generic SIP to
         the multi-product and multi-category lists the incoming schemes always
         had. Priority follows the same order: partner, product, product
-        template, category, process node.
+        template, category. A spec bound to a category also covers the
+        materials of all its child categories.
         """
         company = company or self.env.company
         if not product:
@@ -138,7 +139,6 @@ class QmsSpec(models.Model):
         product_tmpl = product.product_tmpl_id
         categ = product.categ_id
         partner_id = partner.id if partner else False
-        node_id = node.id if node else False
         best_spec = self.browse()
         best_score = -1
         for spec in candidates:
@@ -146,10 +146,16 @@ class QmsSpec(models.Model):
                 continue
             if spec.product_id and spec.product_id.id != product.id:
                 continue
-            if spec.categ_id and spec.categ_id.id != categ.id:
-                continue
-            if spec.node_id and spec.node_id.id != node_id:
-                continue
+            if spec.categ_id:
+                prod_categ = categ
+                matched = False
+                while prod_categ:
+                    if spec.categ_id.id == prod_categ.id:
+                        matched = True
+                        break
+                    prod_categ = prod_categ.parent_id
+                if not matched:
+                    continue
             if spec.sn_iqc_product_tmpl_ids and product_tmpl not in spec.sn_iqc_product_tmpl_ids:
                 continue
             if spec.sn_iqc_product_categ_ids and categ not in spec.sn_iqc_product_categ_ids:
@@ -165,8 +171,6 @@ class QmsSpec(models.Model):
                 score += 20
             if spec.categ_id:
                 score += 10
-            if spec.node_id:
-                score += 1
             if score > best_score:
                 best_score = score
                 best_spec = spec
