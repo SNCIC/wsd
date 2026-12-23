@@ -218,6 +218,8 @@ msgstr "允许的下一工艺节点"
 #: model:ir.model.fields,field_description:mes_core.field_mrp_production__mes_applicable_route_ids
 #: model:ir.model.fields,field_description:mes_core.field_product_product__mes_route_ids
 #: model:ir.model.fields,field_description:mes_core.field_product_template__mes_route_ids
+#: model_terms:ir.ui.view,arch_db:mes_core.product_normal_form_view_inherit_mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.product_template_form_view_inherit_mes_core
 msgid "Applicable MES Routes"
 msgstr "适用工艺路线"
 
