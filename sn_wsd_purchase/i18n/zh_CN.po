@@ -2173,3 +2173,42 @@ msgid ""
 msgstr ""
 "（盖章）\n"
 "                            <br/><br/>日期："
+
+#. module: sn_wsd_purchase
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_order_line__sn_weight_price
+msgid "Price per kg"
+msgstr "每公斤单价"
+
+#. module: sn_wsd_purchase
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_order_line__sn_weight_pricing
+msgid "Priced by Weight"
+msgstr "按重量计价"
+
+#. module: sn_wsd_purchase
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_order_line__sn_weight_price_tax_included
+msgid "Tax Included Price per kg"
+msgstr "每公斤含税单价"
+
+#. module: sn_wsd_purchase
+#: model:ir.model.fields,help:sn_wsd_purchase.field_purchase_order_line__sn_weight_pricing
+msgid ""
+"The vendor quotes a price per kilogram. Enter the total weight and the price"
+" per kilogram; the unit price of the line is computed from them."
+msgstr "供应商按公斤报价。填写总重量和每公斤单价，本行单价据此自动折算。"
+
+#. module: sn_wsd_purchase
+#: model:ir.model.fields,help:sn_wsd_purchase.field_purchase_order_line__sn_weight
+msgid ""
+"Total weight of the ordered quantity, in kilograms. Update it with the "
+"weight actually delivered before the vendor bill is created."
+msgstr "订购数量的总重量（公斤）。生成供应商账单前，请改为实际交货重量。"
+
+#. module: sn_wsd_purchase
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_order_line__sn_weight_price_tax_excluded
+msgid "Untaxed Price per kg"
+msgstr "每公斤不含税单价"
+
+#. module: sn_wsd_purchase
+#: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_order_line__sn_weight
+msgid "Weight (kg)"
+msgstr "重量(kg)"
