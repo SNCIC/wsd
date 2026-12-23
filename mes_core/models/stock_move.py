@@ -20,6 +20,11 @@ class StockMove(models.Model):
     """
     _inherit = 'stock.move'
 
+    # Native field without index: the supply lookup of the manufacturing order
+    # list (_mes_warehouse_supply_map) and mrp's picking count search the
+    # moves by production group, which scanned the whole move table.
+    production_group_id = fields.Many2one(index='btree_not_null')
+
     mes_supply_production_id = fields.Many2one(
         'mrp.production',
         string='Supply Manufacturing Order',
