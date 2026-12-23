@@ -434,10 +434,9 @@ class MaintenanceEquipment(models.Model):
                 continue
             if eq.eam_state == 'cal_expired':
                 raise UserError(_(
-                    'Equipment %(name)s is locked due to expired calibration (due %(due)s). '
-                    'Complete recalibration before operating.',
+                    '设备 %(name)s 校准已过期（到期日 %(due)s）已被锁定，请先完成校准后再操作。',
                     name=eq.name,
-                    due=eq.next_calibration_date or _('N/A'),
+                    due=eq.next_calibration_date or _('未知'),
                 ))
             if (
                 eq.is_metrology
@@ -448,7 +447,7 @@ class MaintenanceEquipment(models.Model):
                 # State persistence is handled by action_check_calibration_status / cron;
                 # a write here would be rolled back by the UserError anyway.
                 raise UserError(_(
-                    'Metrology instrument %(name)s calibration expired on %(due)s and is now locked.',
+                    '计量器具 %(name)s 校准已于 %(due)s 过期，现已锁定。',
                     name=eq.name,
                     due=eq.next_calibration_date,
                 ))
@@ -460,15 +459,15 @@ class MaintenanceEquipment(models.Model):
             if not eq.active:
                 continue
             if eq.eam_state == 'scrapped':
-                raise UserError(_('Equipment %s is scrapped and cannot be used.', eq.name))
+                raise UserError(_('设备 %s 已报废，不能使用。', eq.name))
             if eq.eam_state == 'repair':
-                raise UserError(_('Equipment %s is currently under breakdown repair.', eq.name))
+                raise UserError(_('设备 %s 正在故障维修中。', eq.name))
             if eq.eam_state == 'pm':
-                raise UserError(_('Equipment %s is currently under preventive maintenance.', eq.name))
+                raise UserError(_('设备 %s 正在预防性维护保养中。', eq.name))
             eq._check_metrology_guard(check_date=today)
             if eq.pm_overdue_locked:
                 raise UserError(_(
-                    'Equipment %s is locked due to overdue preventive maintenance (PM).',
+                    '设备 %s 保养（PM）已逾期，已被锁定。',
                     eq.name,
                 ))
             if eq.require_daily_check:
@@ -482,10 +481,9 @@ class MaintenanceEquipment(models.Model):
                 passed_check = self.env['eam.daily.check'].search(domain, limit=1)
                 if not passed_check:
                     raise UserError(_(
-                        'Daily check required: equipment %(name)s has not passed the %(shift)s shift '
-                        'daily check for %(date)s.',
+                        '设备 %(name)s 尚未完成 %(date)s %(shift)s 班的点检，请先完成点检后再过站。',
                         name=eq.name,
-                        shift=shift or _('current'),
+                        shift={'day': _('白班'), 'night': _('夜班'), 'mid': _('中班')}.get(shift, shift or _('当前')),
                         date=today,
                     ))
 

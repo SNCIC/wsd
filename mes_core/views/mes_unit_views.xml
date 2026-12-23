@@ -240,7 +240,7 @@
                     <filter string="Process Node" name="group_node" context="{'group_by': 'node_id'}"/>
                     <filter string="Work Center" name="group_workcenter" context="{'group_by': 'workcenter_id'}"/>
                     <filter string="Manufacturing Order" name="group_mo" context="{'group_by': 'mo_id'}"/>
-                    <filter string="Unit" name="group_unit" context="{'group_by': 'unit_id'}"/>
+                    <filter string="Tracked Unit" name="group_unit" context="{'group_by': 'unit_id'}"/>
                     <filter string="Result" name="group_result" context="{'group_by': 'result'}"/>
                     <filter string="Operator" name="group_operator" context="{'group_by': 'operator_id'}"/>
                     <filter string="Rework Pass" name="group_is_rework" context="{'group_by': 'is_rework'}"/>

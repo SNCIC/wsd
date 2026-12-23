@@ -6554,6 +6554,7 @@ msgstr "制造明细"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_mrp.view_production_process_document_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_manufacture_detail_list
 #: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__mo_id:0
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search:0
 msgid "Manufacturing Order"
 msgstr "制造订单"
 
@@ -8079,6 +8080,7 @@ msgstr "工序数量"
 #: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_search:0
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_search:0
 #: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_report_view_list:0
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search:0
 msgid "Operator"
 msgstr "操作员"
 
@@ -9708,6 +9710,7 @@ msgstr "责任用户"
 #: model:ir.model.fields,field_description:sn_wsd_code_rule.field_sn_code_rule_preview__result
 #: model:ir.model.fields,field_description:sn_wsd_quality.field_sn_wsd_quality_inspection_sample_value__result
 #: model:ir.model.fields,field_description:sn_wsd_quality.field_sn_wsd_quality_inspection_sample__result
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search:0
 msgid "Result"
 msgstr "结果"
 
@@ -12242,6 +12245,7 @@ msgstr "要试用 API，请在此填入您的 API 密钥"
 #: code:addons/sn_wsd_gantt/static/src/gantt_renderer_controls.xml:0
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_search:0
 #: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_search:0
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search:0
 msgid "Today"
 msgstr "今天"
 
@@ -13697,6 +13701,7 @@ msgstr "向导"
 #: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_search:0
 #: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_report_view_search:0
 #: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__workcenter_id:0
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search:0
 msgid "Work Center"
 msgstr "工作中心"
 
@@ -14308,6 +14313,7 @@ msgstr "上月"
 #. module: sn_odoo19_translations
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_search:0
 #: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_search:0
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search:0
 msgid "This Week"
 msgstr "本周"
 
@@ -14495,6 +14501,7 @@ msgstr "计件单价"
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_search:0
 #: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_search:0
 #: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_report_view_search:0
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search:0
 msgid "Process Node"
 msgstr "工序节点"
 
@@ -14602,3 +14609,53 @@ msgstr "总价"
 #: model_terms:ir.ui.view,arch_db:mes_wage.mes_work_report_detail_view_pivot:0
 msgid "Work Report Pivot"
 msgstr "报工透视"
+
+#. module: sn_odoo19_translations
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search:0
+msgid "PASS"
+msgstr "通过"
+
+#. module: sn_odoo19_translations
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search:0
+msgid "FAIL / NG"
+msgstr "不良 / NG"
+
+#. module: sn_odoo19_translations
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search:0
+msgid "Rework Pass"
+msgstr "返工过站"
+
+#. module: sn_odoo19_translations
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search:0
+msgid "Confirmation Retest"
+msgstr "复测确认"
+
+#. module: sn_odoo19_translations
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search:0
+msgid "Not Reported"
+msgstr "未汇总报工"
+
+#. module: sn_odoo19_translations
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search:0
+msgid "Last 7 Days"
+msgstr "近 7 天"
+
+#. module: sn_odoo19_translations
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search:0
+msgid "Pass Day"
+msgstr "过站日"
+
+#. module: sn_odoo19_translations
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search:0
+msgid "Pass Week"
+msgstr "过站周"
+
+#. module: sn_odoo19_translations
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search:0
+msgid "Pass Month"
+msgstr "过站月"
+
+#. module: sn_odoo19_translations
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search:0
+msgid "Tracked Unit"
+msgstr "单品"

@@ -137,7 +137,9 @@ class StockMoveLine(models.Model):
         # the linked request quantities and state, so perform this internal
         # synchronisation in a superuser environment instead of leaking the
         # purchase request read through the stock validation transaction.
-        purchase_request_lines = self.sudo().mapped(
+        # exists(): the core _action_done unlinks zero-quantity lines from
+        # this very recordset, keep them out of the synchronisation below.
+        purchase_request_lines = self.exists().sudo().mapped(
             "move_id.purchase_request_allocation_ids.purchase_request_line_id"
         )
         purchase_request_lines._compute_qty()

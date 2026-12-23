@@ -1,0 +1,61 @@
+.o_list_table {
+    thead th[data-name] {
+        cursor: grab;
+    }
+
+    thead th.o_column_dragging {
+        opacity: 0.4;
+        cursor: grabbing;
+    }
+
+    thead th.o_column_drop_before {
+        box-shadow: inset 2px 0 0 0 #714b67;
+    }
+
+    thead th.o_column_drop_after {
+        box-shadow: inset -2px 0 0 0 #714b67;
+    }
+}
+
+.o_list_layout_menu_entries {
+    .o_list_layout_menu_title {
+        padding: 0.25rem 0.75rem 0.125rem;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--o-text-muted, #6c757d);
+    }
+
+    .o_list_layout_item {
+        .fa-check {
+            color: var(--o-primary, #714b67);
+        }
+
+        .o_list_layout_badge {
+            font-size: 0.625rem;
+            font-weight: 500;
+        }
+
+        .o_list_layout_item_actions {
+            .fa {
+                opacity: 0.45;
+                transition: opacity 100ms ease;
+            }
+
+            .fa:hover {
+                opacity: 1;
+            }
+
+            .fa-trash-o:hover {
+                color: #a24a44;
+            }
+        }
+    }
+
+    .o_list_layout_save_row {
+        .o_list_layout_name_input {
+            padding: 0.25rem 0.5rem;
+            background-color: #fff;
+        }
+    }
+}
