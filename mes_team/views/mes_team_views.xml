@@ -7,6 +7,7 @@
             <list string="Production Teams">
                 <field name="code"/>
                 <field name="name"/>
+                <field name="department_id" optional="show"/>
                 <field name="leader_id"/>
                 <field name="shift"/>
                 <field name="default_allocation_mode"/>
@@ -31,6 +32,7 @@
                         <group>
                             <field name="code"/>
                             <field name="name"/>
+                            <field name="department_id"/>
                             <field name="leader_id"/>
                             <field name="shift"/>
                         </group>

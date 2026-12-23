@@ -38,6 +38,7 @@ class MesTeam(models.Model):
 
     code = fields.Char(string='Team Code', required=True, index=True)
     name = fields.Char(string='Team Name', required=True)
+    department_id = fields.Many2one('hr.department', string='Department', check_company=True)
     leader_id = fields.Many2one('hr.employee', string='Team Leader', check_company=True)
     shift = fields.Selection(
         [
