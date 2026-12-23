@@ -111,6 +111,13 @@
         <field name="model_id" ref="model_sn_production_shortage"/>
         <field name="state">code</field>
         <field name="code">action = model.action_open_report()</field>
+        <!-- The rows are read-only for everybody: without groups the server
+             action would ask write access on the model. -->
+        <field name="group_ids" eval="[Command.set([
+            ref('stock.group_stock_user'),
+            ref('mrp.group_mrp_user'),
+            ref('sn_wsd_planning.group_sn_planning_user'),
+        ])]"/>
     </record>
 
     <menuitem id="menu_sn_production_shortage"
