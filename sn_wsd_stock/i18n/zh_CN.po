@@ -1150,6 +1150,7 @@ msgstr "批量打印其他出库单（ESC/P）"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_stock_hold_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_stock_hold_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_stock_move_operations_material_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_line_side_stock_form
 msgid "Material Name"
 msgstr "物料名称"
 
@@ -1718,6 +1719,7 @@ msgstr "空闲数量"
 #: model:ir.ui.menu,name:sn_wsd_stock.menu_sn_wsd_line_side_stock
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_line_side_stock_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_location_form_sn_line_side
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_line_side_stock_form
 msgid "Line-side Stock"
 msgstr "线边库存"
 
@@ -1772,6 +1774,7 @@ msgstr "线边被标记为待用的物料存放的内部库位。车间不会领
 
 #. module: sn_wsd_stock
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_line_side_stock__reserved_quantity
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_line_side_stock_form
 msgid "Reserved"
 msgstr "已占用"
 
@@ -1933,6 +1936,7 @@ msgstr "现有合计"
 
 #. module: sn_wsd_stock
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_line_side_stock_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_line_side_stock_form
 msgid "Total Reserved"
 msgstr "预留合计"
 
@@ -2636,6 +2640,7 @@ msgstr "退货明细"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_other_delivery_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_other_receipt_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_reception_detail_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_line_side_stock_form
 msgid "Scheduled Date"
 msgstr "安排的日期"
 
@@ -2807,11 +2812,6 @@ msgid ""
 msgstr "单据上为该库位及其下级库位打印的仓库，如来料检验申请单、入库单。留空时取最近一个已设置的上级库位，再取该库位所属的系统仓库。"
 
 #. module: sn_wsd_stock
-#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_hold__rating_ids
-msgid "Ratings"
-msgstr "评分"
-
-#. module: sn_wsd_stock
 #. odoo-python
 #: code:addons/sn_wsd_stock/report/mes_issue_prn.py:0
 #: code:addons/sn_wsd_stock/report/other_operation_prn.py:0
@@ -2949,3 +2949,39 @@ msgstr "产品名称："
 #: code:addons/sn_wsd_stock/report/mes_issue_prn.py:0
 msgid "Product Specification:"
 msgstr "产品规格型号："
+
+#. module: sn_wsd_stock
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_line_side_stock_form
+msgid "Document"
+msgstr "单据"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,help:sn_wsd_stock.field_sn_wsd_line_side_stock__history_line_ids
+msgid ""
+"Done movements in or out of this location for this material and lot, newest "
+"first (last 200)."
+msgstr "该物料（及批次）在此库位已完成的出入库记录，最新在前（最近 200 条）。"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,help:sn_wsd_stock.field_sn_wsd_line_side_stock__reserved_line_ids
+msgid ""
+"Open operations holding part of this stock: the reserved quantity of the "
+"row, per order."
+msgstr "占用这部分库存的未完成单据：本行已占用数量按单据列出。"
+
+#. module: sn_wsd_stock
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_line_side_stock_form
+msgid "Quantity"
+msgstr "数量"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_line_side_stock__history_line_ids
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_line_side_stock_form
+msgid "Stock Movements"
+msgstr "出入库记录"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_line_side_stock__reserved_line_ids
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_line_side_stock_form
+msgid "Reserved By"
+msgstr "占用明细"

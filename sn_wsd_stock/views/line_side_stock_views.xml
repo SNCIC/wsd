@@ -28,6 +28,63 @@
         </field>
     </record>
 
+    <!-- Opened from a row of the board: who holds the reserved quantity and
+         the movements that brought the material in or took it out. -->
+    <record id="view_sn_wsd_line_side_stock_form" model="ir.ui.view">
+        <field name="name">sn.wsd.line.side.stock.form</field>
+        <field name="model">sn.wsd.line.side.stock</field>
+        <field name="arch" type="xml">
+            <form string="Line-side Stock" create="false" delete="false">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="workshop_id" readonly="1"/>
+                            <field name="location_id" readonly="1"/>
+                            <field name="product_code" readonly="1"/>
+                            <field name="product_id" string="Material Name" readonly="1"
+                                   context="{'display_default_code': False}"/>
+                            <field name="lot_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="status" readonly="1"/>
+                            <field name="on_hold"/>
+                            <field name="quantity" readonly="1"/>
+                            <field name="reserved_quantity" readonly="1"/>
+                            <field name="free_qty" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="reservations" string="Reserved By">
+                            <field name="reserved_line_ids" readonly="1" nolabel="1">
+                                <list>
+                                    <field name="reference" string="Document"/>
+                                    <field name="date" string="Scheduled Date"/>
+                                    <field name="location_dest_id"/>
+                                    <field name="quantity" string="Reserved" sum="Total Reserved"/>
+                                    <field name="product_uom_id" groups="uom.group_uom"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="history" string="Stock Movements">
+                            <field name="history_line_ids" readonly="1" nolabel="1">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="reference" string="Document"/>
+                                    <field name="location_id"/>
+                                    <field name="location_dest_id"/>
+                                    <field name="quantity" string="Quantity"/>
+                                    <field name="product_uom_id" groups="uom.group_uom"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
     <record id="view_sn_wsd_line_side_stock_search" model="ir.ui.view">
         <field name="name">sn.wsd.line.side.stock.search</field>
         <field name="model">sn.wsd.line.side.stock</field>
@@ -64,7 +121,7 @@
     <record id="action_sn_wsd_line_side_stock" model="ir.actions.act_window">
         <field name="name">Line-side Stock</field>
         <field name="res_model">sn.wsd.line.side.stock</field>
-        <field name="view_mode">list</field>
+        <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_sn_wsd_line_side_stock_search"/>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No line-side stock yet</p>

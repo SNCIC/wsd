@@ -69,6 +69,43 @@ class SnWsdLineSideStock(models.Model):
         'res.company', string='Company', readonly=True,
         default=lambda self: self.env.company,
     )
+    reserved_line_ids = fields.Many2many(
+        'stock.move.line', string='Reserved By',
+        compute='_compute_detail_line_ids',
+        help='Open operations holding part of this stock: the reserved '
+             'quantity of the row, per order.',
+    )
+    history_line_ids = fields.Many2many(
+        'stock.move.line', string='Stock Movements',
+        compute='_compute_detail_line_ids',
+        help='Done movements in or out of this location for this material and '
+             'lot, newest first (last 200).',
+    )
+
+    _DETAIL_HISTORY_LIMIT = 200
+
+    def _compute_detail_line_ids(self):
+        MoveLine = self.env['stock.move.line']
+        for row in self:
+            if not row.location_id or not row.product_id:
+                row.reserved_line_ids = MoveLine
+                row.history_line_ids = MoveLine
+                continue
+            lot_domain = [('lot_id', '=', row.lot_id.id or False)]
+            row.reserved_line_ids = MoveLine.search([
+                ('location_id', '=', row.location_id.id),
+                ('product_id', '=', row.product_id.id),
+                ('state', 'not in', ('done', 'cancel')),
+                ('quantity', '>', 0),
+            ] + lot_domain, order='date, id')
+            row.history_line_ids = MoveLine.search([
+                '|',
+                ('location_id', '=', row.location_id.id),
+                ('location_dest_id', '=', row.location_id.id),
+                ('product_id', '=', row.product_id.id),
+                ('state', '=', 'done'),
+            ] + lot_domain, order='date desc, id desc',
+                limit=self._DETAIL_HISTORY_LIMIT)
 
     @property
     def _table_query(self):
