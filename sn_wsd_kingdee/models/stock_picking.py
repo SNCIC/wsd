@@ -122,6 +122,65 @@ class StockPicking(models.Model):
     kingdee_surplus_message = fields.Text(
         string="Kingdee Surplus Transfer Message", copy=False, readonly=True,
     )
+    kingdee_split_links = fields.Json(
+        string="Kingdee Split Stock-in Links",
+        copy=False,
+        readonly=True,
+        help="Purchase receipts (STK_InStock) created by splitting this storage "
+             "transfer by receive notice: one entry per receipt with the receive "
+             "notice number and the resulting stock-in number.",
+    )
+    kingdee_split_message = fields.Text(
+        string="Kingdee Split Stock-in Summary",
+        compute="_compute_kingdee_split_message",
+    )
+
+    @api.depends("kingdee_split_links")
+    def _compute_kingdee_split_message(self):
+        for picking in self:
+            links = picking.kingdee_split_links
+            lines = []
+            if isinstance(links, list):
+                for link in links:
+                    if not isinstance(link, dict):
+                        continue
+                    lines.append(
+                        "%(receive)s -> %(stock_in)s: %(qty)s (%(state)s)" % {
+                            "receive": link.get("receipt_kingdee_number")
+                            or link.get("receipt_name") or "",
+                            "stock_in": link.get("stock_in_number") or "",
+                            "qty": link.get("quantity") or 0.0,
+                            "state": link.get("state") or "",
+                        })
+            picking.kingdee_split_message = "\n".join(lines) or False
+
+    def _kingdee_flag_push_failure(self, error):
+        number = getattr(error, "kingdee_notice_number", False)
+        master_id = getattr(error, "kingdee_master_id", False)
+        blocked_name = False
+        if number and "name" in self._fields:
+            blocked_name = bool(self.search_count([
+                ("name", "=", number),
+                ("company_id", "=", self.company_id.id),
+                ("id", "!=", self.id)]))
+            if blocked_name:
+                error.kingdee_notice_number = False
+        result = super()._kingdee_flag_push_failure(error)
+        if blocked_name:
+            vals = {"kingdee_number": number}
+            if master_id and "kingdee_master_id" in self._fields:
+                vals["kingdee_master_id"] = str(master_id)
+            self.with_context(
+                sn_kingdee_skip_numbering=True,
+                sn_kingdee_syncing=True,
+            ).write(vals)
+        links = getattr(error, "kingdee_split_links", None)
+        if links:
+            self.with_context(
+                sn_kingdee_skip_numbering=True,
+                sn_kingdee_syncing=True,
+            ).write({"kingdee_split_links": links})
+        return result
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -240,10 +299,10 @@ class StockPicking(models.Model):
             pending = origins
         warehouse = self.picking_type_id.warehouse_id
         if warehouse and self.picking_type_id == warehouse.store_type_id:
-            receipt = self._kingdee_reception_receipt_picking()
-            if receipt and any(
+            receipts = self._kingdee_reception_receipt_pickings()
+            if receipts and any(
                     getattr(move, "is_subcontract", False)
-                    for move in receipt.move_ids):
+                    for move in receipts.move_ids):
                 return True
         return False
 
@@ -1203,8 +1262,8 @@ class StockPicking(models.Model):
             raise
 
     # ---- purchase receipt (storage transfer of a reception) ---------------
-    def _kingdee_reception_receipt_picking(self):
-        """Receipt transfer the storage transfer belongs to."""
+    def _kingdee_reception_receipt_pickings(self):
+        """All receipt transfers upstream of this storage transfer."""
         self.ensure_one()
         warehouse = self.picking_type_id.warehouse_id
         if not warehouse or not warehouse.in_type_id:
@@ -1220,11 +1279,77 @@ class StockPicking(models.Model):
             receipts |= origins.picking_id.filtered(
                 lambda picking: picking.picking_type_id == warehouse.in_type_id)
             pending = origins
-        if len(receipts) > 1:
+        return receipts.sorted("id")
+
+    def _kingdee_reception_receipt_picking(self):
+        """First receipt transfer the storage transfer belongs to."""
+        return self._kingdee_reception_receipt_pickings()[:1]
+
+    def _kingdee_stock_in_rows_by_receipt(self, receipts):
+        """Done rows of the storage transfer attributed to each receipt.
+
+        A storage transfer can merge the quality output of several receipts.
+        Each receipt's done quantities are distributed over the storage picking
+        quantities per material, scaled when part of the receipt was not stored.
+        """
+        self.ensure_one()
+        receipts = receipts.sorted("id")
+        receipt_rows = {
+            receipt.id: receipt._kingdee_move_lines() for receipt in receipts
+        }
+        storage_qty = {}
+        for row in self._kingdee_move_lines():
+            material = self._kd_product_number(row["product"])
+            storage_qty[material] = storage_qty.get(material, 0.0) + row["quantity"]
+        rows_by_material = {}
+        for receipt in receipts:
+            for row in receipt_rows.get(receipt.id, []):
+                material = self._kd_product_number(row["product"])
+                rows_by_material.setdefault(material, []).append(
+                    (receipt.id, dict(row)))
+        unmatched = [
+            material for material, quantity in storage_qty.items()
+            if quantity > QTY_EPSILON and material not in rows_by_material
+        ]
+        if unmatched:
             raise UserError(_(
-                "%s links several receipts: use one storage transfer per receipt.",
-            ) % self.display_name)
-        return receipts[:1]
+                "%(document)s stores materials no upstream receipt holds: %(materials)s.",
+            ) % {
+                "document": self.display_name,
+                "materials": ", ".join(unmatched),
+            })
+        result = {receipt.id: [] for receipt in receipts}
+        for material, entries in rows_by_material.items():
+            target_total = storage_qty.get(material, 0.0)
+            if target_total <= QTY_EPSILON:
+                continue
+            source_total = sum(item["quantity"] for _rid, item in entries)
+            if target_total > source_total + QTY_EPSILON:
+                raise UserError(_(
+                    "%(document)s stores %(qty)s %(material)s but its upstream "
+                    "receipts hold only %(received)s.",
+                ) % {
+                    "document": self.display_name,
+                    "qty": target_total,
+                    "material": material,
+                    "received": source_total,
+                })
+            scale = target_total / source_total if source_total else 0.0
+            allocated = 0.0
+            last = None
+            for receipt_id, item in entries:
+                quantity = round(item["quantity"] * scale, 6)
+                if quantity <= QTY_EPSILON:
+                    continue
+                new_row = dict(item)
+                new_row["quantity"] = quantity
+                result[receipt_id].append(new_row)
+                allocated += quantity
+                last = (receipt_id, new_row)
+            if last and abs(target_total - allocated) > QTY_EPSILON:
+                last[1]["quantity"] = round(
+                    last[1]["quantity"] + target_total - allocated, 6)
+        return result
 
     def _kingdee_view_stock_in(self, client, master_id, number):
         if master_id:
@@ -1455,19 +1580,35 @@ class StockPicking(models.Model):
             ) % receive_number)
         return data
 
-    def _kingdee_stock_in_targets(self, receive_data, client=None):
-        """Desired purchase receipt lines, linked to receive notice entries."""
+    def _kingdee_stock_in_targets(self, receive_data, client=None, rows=None):
+        """Desired purchase receipt lines, linked to receive notice entries.
+
+        A row is split over the open entries of the same material, so one Odoo
+        receipt line can cover several Kingdee receive notice entries.
+        """
         self.ensure_one()
         entries = receive_data.get("PUR_ReceiveEntry") or []
         if not isinstance(entries, list):
             entries = []
-        rows = self._kingdee_move_lines()
+        rows = list(rows) if rows is not None else self._kingdee_move_lines()
         if not rows:
             raise UserError(_(
                 "%s has no completed quantities to push.",
             ) % self.display_name)
+        entries_by_material = {}
+        remaining = {}
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            material = self._kd_ref_number(entry.get("MaterialID"))
+            entries_by_material.setdefault(material, []).append(entry)
+            act_qty = self._kd_float(
+                entry.get("ActReceiveQty"), entry.get("MustQty"))
+            open_qty = act_qty - self._kd_float(entry.get("InStockQty"))
+            if open_qty <= QTY_EPSILON:
+                open_qty = act_qty
+            remaining[str(entry.get("Id"))] = open_qty
         targets = []
-        used = set()
         cache = {}
         warehouse = self._kd_stock_number(self.location_dest_id)
         batch_managed = (
@@ -1476,11 +1617,7 @@ class StockPicking(models.Model):
             if client is not None else {})
         for row in rows:
             material = self._kd_product_number(row["product"])
-            candidates = [
-                entry for entry in entries
-                if isinstance(entry, dict)
-                and self._kd_ref_number(entry.get("MaterialID")) == material
-            ]
+            candidates = entries_by_material.get(material, [])
             if not candidates:
                 raise UserError(_(
                     "%(document)s: the Kingdee receive notice has no line for "
@@ -1489,36 +1626,50 @@ class StockPicking(models.Model):
                     "document": self.display_name,
                     "product": row["product"].display_name,
                 })
-            chosen = next(
-                (entry for entry in candidates
-                 if str(entry.get("Id")) in used),
-                None)
-            if chosen is None:
-                open_entries = [
-                    entry for entry in candidates
-                    if self._kd_float(entry.get("ActReceiveQty"))
-                    - self._kd_float(entry.get("InStockQty")) > QTY_EPSILON
-                ]
-                chosen = (open_entries or candidates)[0]
-                used.add(str(chosen.get("Id")))
-            existing_lot = self._kd_ref_number(chosen.get("Lot"))
-            status = self._kd_stock_status(row["lot"])
-            if existing_lot:
-                kingdee_lot = existing_lot
-            elif client is None or batch_managed.get(material):
-                kingdee_lot = self._kingdee_resolve_stock_in_lot(
-                    client, material, warehouse, status,
-                    self._kd_lot_number(row["lot"]), cache)
-            else:
-                kingdee_lot = ""
-            targets.append({
-                "row": row,
-                "entry": chosen,
-                "receive_entry_id": str(chosen.get("Id")),
-                "material": material,
-                "quantity": row["quantity"],
-                "kingdee_lot": kingdee_lot,
-            })
+            qty_left = row["quantity"]
+            if qty_left <= QTY_EPSILON:
+                continue
+            for entry in candidates:
+                if qty_left <= QTY_EPSILON:
+                    break
+                entry_id = str(entry.get("Id"))
+                available = remaining.get(entry_id, 0.0)
+                if available <= QTY_EPSILON:
+                    continue
+                alloc_qty = min(qty_left, available)
+                if alloc_qty <= QTY_EPSILON:
+                    continue
+                target_row = dict(row)
+                target_row["quantity"] = alloc_qty
+                existing_lot = self._kd_ref_number(entry.get("Lot"))
+                status = self._kd_stock_status(row["lot"])
+                if existing_lot:
+                    kingdee_lot = existing_lot
+                elif client is None or batch_managed.get(material):
+                    kingdee_lot = self._kingdee_resolve_stock_in_lot(
+                        client, material, warehouse, status,
+                        self._kd_lot_number(row["lot"]), cache)
+                else:
+                    kingdee_lot = ""
+                targets.append({
+                    "row": target_row,
+                    "entry": entry,
+                    "receive_entry_id": entry_id,
+                    "material": material,
+                    "quantity": alloc_qty,
+                    "kingdee_lot": kingdee_lot,
+                })
+                remaining[entry_id] = available - alloc_qty
+                qty_left -= alloc_qty
+            if qty_left > QTY_EPSILON:
+                raise UserError(_(
+                    "%(document)s asks %(qty)s %(product)s but the Kingdee "
+                    "receive notice holds no open quantity for it.",
+                ) % {
+                    "document": self.display_name,
+                    "qty": row["quantity"],
+                    "product": row["product"].display_name,
+                })
         return targets
 
     def _kingdee_push_down_stock_in(self, client, receive_master_id, targets):
@@ -1817,23 +1968,9 @@ class StockPicking(models.Model):
         self._kingdee_verify_stock_in_entries(entries, targets, number)
         return data
 
-    def _kingdee_push_receipt(self):
-        """Convert the receive notice into a purchase receipt of the account."""
+    def _kingdee_receive_notice_data(self, client, receipt):
+        """Kingdee receive notice of one upstream Odoo receipt."""
         self.ensure_one()
-        if self._kingdee_is_cancelled():
-            raise UserError(_(
-                "%s is cancelled: a cancelled transfer is not pushed to Kingdee.",
-            ) % self.display_name)
-        map_row = self._kingdee_bill_map()
-        self._kingdee_bill_check_ready()
-        client = self.env[CLIENT_MODEL].with_company(
-            self.company_id or self.env.company)
-        receipt = self._kingdee_reception_receipt_picking()
-        if not receipt:
-            raise UserError(_(
-                "%s has no receipt: validate and push the receipt before its "
-                "storage transfer.",
-            ) % self.display_name)
         receive_master_id = (receipt.kingdee_master_id or "").strip()
         receive_number = (receipt.kingdee_number or "").strip()
         if not receive_master_id:
@@ -1866,10 +2003,37 @@ class StockPicking(models.Model):
             ) % (receive_data.get("BillNo") or receive_number))
         receive_number = (
             receive_data.get("BillNo") or receive_number).strip()
-        targets = self._kingdee_stock_in_targets(receive_data, client)
-        number = (self.kingdee_number or "").strip()
-        master_id = (self.kingdee_master_id or "").strip()
+        return receive_master_id, receive_number, receive_data
+
+    def _kingdee_push_stock_in_receipt(self, client, map_row, receipt, rows,
+                                       known=None):
+        """Convert one receive notice into its purchase receipt and align it."""
+        self.ensure_one()
+        known = known or {}
+        receive_master_id, receive_number, receive_data = (
+            self._kingdee_receive_notice_data(client, receipt))
+        targets = self._kingdee_stock_in_targets(
+            receive_data, client, rows=rows)
+        number = str(known.get("stock_in_number") or "").strip()
+        master_id = str(known.get("stock_in_master_id") or "").strip()
+        if number or master_id:
+            try:
+                self._kingdee_view_stock_in(client, master_id, number)
+            except Exception:  # noqa: BLE001 - a stale link is converted again
+                number = ""
+                master_id = ""
         converted = not (number or master_id)
+        quantity = sum(target["quantity"] for target in targets)
+        link = {
+            "receipt_id": receipt.id,
+            "receipt_name": receipt.name,
+            "receipt_kingdee_number": receive_number,
+            "receipt_kingdee_master_id": str(receive_master_id),
+            "stock_in_number": number or False,
+            "stock_in_master_id": master_id or False,
+            "quantity": quantity,
+            "state": "error",
+        }
         try:
             if converted:
                 by_entry = {}
@@ -1902,23 +2066,11 @@ class StockPicking(models.Model):
                     client, receive_master_id, targets)
                 master_id = pushed["Id"]
                 number = pushed["BillNo"]
-                write_vals = {
-                    "kingdee_number": number,
-                    "kingdee_master_id": master_id,
-                    "kingdee_sync_state": "saved",
-                    "kingdee_sync_message": _(
-                        "Converted from the receive notice %(notice)s: "
-                        "%(number)s.",
-                    ) % {"notice": receive_number, "number": number},
-                }
-                if not self.search_count([
-                        ("name", "=", number),
-                        ("company_id", "=", self.company_id.id),
-                        ("id", "!=", self.id)]):
-                    write_vals["name"] = number
-                self.with_context(
-                    sn_kingdee_syncing=True, sn_kingdee_skip_numbering=True,
-                ).write(write_vals)
+                link.update({
+                    "stock_in_number": number,
+                    "stock_in_master_id": master_id,
+                    "state": "saved",
+                })
             data = self._kingdee_apply_stock_in(
                 client, map_row, number, master_id, targets, receive_number)
             if map_row.auto_audit:
@@ -1928,41 +2080,180 @@ class StockPicking(models.Model):
                     data = self._kingdee_view_stock_in(
                         client, master_id, number)
             status = str(data.get("DocumentStatus") or "").strip()
-            now = fields.Datetime.now()
-            values = {
-                "kingdee_number": number,
-                "kingdee_master_id": master_id,
-                "kingdee_sync_state": {
-                    "C": "audited", "B": "submitted"}.get(status, "saved"),
-                "kingdee_pushed_at": now,
-                "kingdee_last_sync_at": now,
-                "kingdee_verified_at": now,
-                "kingdee_pushed_qty": sum(
-                    target["quantity"] for target in targets),
-                "kingdee_push_attempts": 0,
-                "kingdee_next_retry_at": False,
-                "kingdee_sync_message": _(
-                    "Read back from Kingdee: %(number)s, status %(status)s.",
-                ) % {
-                    "number": data.get("BillNo") or number,
-                    "status": status,
-                },
-            }
-            self.with_context(
-                sn_kingdee_syncing=True, sn_kingdee_skip_numbering=True,
-            ).write(values)
-            self._kingdee_post_message(_(
-                "Pushed to Kingdee: %(number)s (%(state)s).",
-            ) % {
-                "number": values["kingdee_number"],
-                "state": values["kingdee_sync_state"],
+            link.update({
+                "stock_in_number": data.get("BillNo") or number,
+                "stock_in_master_id": str(data.get("Id") or master_id),
+                "quantity": quantity,
+                "state": {"C": "audited", "B": "submitted"}.get(
+                    status, "saved"),
+                "document_status": status,
             })
-            return values
+            return link
         except Exception as err:
-            if converted and number and master_id:
-                err.kingdee_notice_number = number
-                err.kingdee_master_id = master_id
+            err.kingdee_stock_in_link = link
             raise
+
+    def _kingdee_push_receipt_split(self, client, map_row, receipts):
+        """Push a merged storage transfer once per upstream receipt."""
+        self.ensure_one()
+        rows_by_receipt = self._kingdee_stock_in_rows_by_receipt(receipts)
+        known = {}
+        stored_links = self.kingdee_split_links
+        if isinstance(stored_links, list):
+            for item in stored_links:
+                if not isinstance(item, dict):
+                    continue
+                try:
+                    receipt_id = int(item.get("receipt_id"))
+                except (TypeError, ValueError):
+                    continue
+                known[receipt_id] = item
+        stored_by_id = dict(known)
+        pushed = []
+        for receipt in receipts:
+            rows = rows_by_receipt.get(receipt.id) or []
+            if not rows:
+                continue
+            try:
+                link = self._kingdee_push_stock_in_receipt(
+                    client, map_row, receipt, rows, known.get(receipt.id))
+            except Exception as err:
+                partial = getattr(err, "kingdee_stock_in_link", None)
+                if partial:
+                    stored_by_id[receipt.id] = dict(partial)
+                failed_links = [
+                    dict(stored_by_id[rid]) for rid in sorted(stored_by_id)]
+                if failed_links:
+                    err.kingdee_split_links = failed_links
+                raise
+            stored_by_id[receipt.id] = dict(link)
+            pushed.append(dict(link))
+        if not pushed:
+            raise UserError(_(
+                "%s has no upstream receipt quantities to push.",
+            ) % self.display_name)
+        states = {link.get("state") for link in pushed}
+        if states == {"audited"}:
+            state = "audited"
+        elif states <= {"audited", "submitted"}:
+            state = "submitted"
+        else:
+            state = "saved"
+        now = fields.Datetime.now()
+        details = []
+        for link in pushed:
+            details.append(
+                "%(receive)s -> %(stock_in)s: %(qty)s (%(state)s)" % {
+                    "receive": link.get("receipt_kingdee_number")
+                    or link.get("receipt_name") or "",
+                    "stock_in": link.get("stock_in_number") or "",
+                    "qty": link.get("quantity") or 0.0,
+                    "state": link.get("state") or "",
+                })
+        values = {
+            "kingdee_number": False,
+            "kingdee_master_id": False,
+            "kingdee_split_links": pushed,
+            "kingdee_sync_state": state,
+            "kingdee_pushed_at": now,
+            "kingdee_last_sync_at": now,
+            "kingdee_verified_at": now,
+            "kingdee_pushed_qty": round(
+                sum(link.get("quantity") or 0.0 for link in pushed), 6),
+            "kingdee_push_attempts": 0,
+            "kingdee_next_retry_at": False,
+            "kingdee_sync_message": _(
+                "Split pushed to Kingdee by receive notice:\n%(details)s",
+            ) % {"details": "\n".join(details)},
+        }
+        self.with_context(
+            sn_kingdee_syncing=True, sn_kingdee_skip_numbering=True,
+        ).write(values)
+        self._kingdee_post_message(_(
+            "Pushed %(count)s stock-ins to Kingdee: %(details)s",
+        ) % {
+            "count": len(pushed),
+            "details": ", ".join(
+                "%s (%s)" % (link.get("stock_in_number"), link.get("state"))
+                for link in pushed),
+        })
+        return values
+
+    def _kingdee_push_receipt(self):
+        """Convert the receive notice(s) into purchase receipt(s) of the account."""
+        self.ensure_one()
+        if self._kingdee_is_cancelled():
+            raise UserError(_(
+                "%s is cancelled: a cancelled transfer is not pushed to Kingdee.",
+            ) % self.display_name)
+        map_row = self._kingdee_bill_map()
+        self._kingdee_bill_check_ready()
+        client = self.env[CLIENT_MODEL].with_company(
+            self.company_id or self.env.company)
+        receipts = self._kingdee_reception_receipt_pickings()
+        if not receipts:
+            raise UserError(_(
+                "%s has no receipt: validate and push the receipt before its "
+                "storage transfer.",
+            ) % self.display_name)
+        if len(receipts) > 1:
+            return self._kingdee_push_receipt_split(client, map_row, receipts)
+        receipt = receipts[:1]
+        rows = self._kingdee_move_lines()
+        known = {}
+        if self.kingdee_number or self.kingdee_master_id:
+            known = {
+                "stock_in_number": self.kingdee_number,
+                "stock_in_master_id": self.kingdee_master_id,
+            }
+        converted = not (self.kingdee_number or self.kingdee_master_id)
+        try:
+            link = self._kingdee_push_stock_in_receipt(
+                client, map_row, receipt, rows, known)
+        except Exception as err:
+            partial = getattr(err, "kingdee_stock_in_link", {}) or {}
+            if partial.get("stock_in_number") and partial.get(
+                    "stock_in_master_id"):
+                err.kingdee_notice_number = partial["stock_in_number"]
+                err.kingdee_master_id = partial["stock_in_master_id"]
+            raise
+        number = link["stock_in_number"]
+        master_id = link["stock_in_master_id"]
+        status = link.get("document_status") or ""
+        now = fields.Datetime.now()
+        values = {
+            "kingdee_number": number,
+            "kingdee_master_id": master_id,
+            "kingdee_split_links": False,
+            "kingdee_sync_state": link["state"],
+            "kingdee_pushed_at": now,
+            "kingdee_last_sync_at": now,
+            "kingdee_verified_at": now,
+            "kingdee_pushed_qty": link["quantity"],
+            "kingdee_push_attempts": 0,
+            "kingdee_next_retry_at": False,
+            "kingdee_sync_message": _(
+                "Read back from Kingdee: %(number)s, status %(status)s.",
+            ) % {
+                "number": number,
+                "status": status,
+            },
+        }
+        if converted and number and not self.search_count([
+                ("name", "=", number),
+                ("company_id", "=", self.company_id.id),
+                ("id", "!=", self.id)]):
+            values["name"] = number
+        self.with_context(
+            sn_kingdee_syncing=True, sn_kingdee_skip_numbering=True,
+        ).write(values)
+        self._kingdee_post_message(_(
+            "Pushed to Kingdee: %(number)s (%(state)s).",
+        ) % {
+            "number": values["kingdee_number"],
+            "state": values["kingdee_sync_state"],
+        })
+        return values
 
     # ---- vendor return ----------------------------------------------------
     def _kingdee_parts_vendor_return(self, map_row, account):
@@ -3989,11 +4280,9 @@ class StockPicking(models.Model):
                     receipts |= picking
                 elif kind in ("receipt", "subcontract_receipt"):
                     try:
-                        receipt = picking._kingdee_reception_receipt_picking()
+                        receipts |= picking._kingdee_reception_receipt_pickings()
                     except Exception:  # noqa: BLE001
-                        receipt = self.env["stock.picking"]
-                    if receipt:
-                        receipts |= receipt
+                        pass
             if move.origin_returned_move_id:
                 stack.append(move.origin_returned_move_id)
             stack.extend(move.move_orig_ids)
@@ -4007,11 +4296,9 @@ class StockPicking(models.Model):
                 receipts |= picking
             elif kind in ("receipt", "subcontract_receipt"):
                 try:
-                    receipt = picking._kingdee_reception_receipt_picking()
+                    receipts |= picking._kingdee_reception_receipt_pickings()
                 except Exception:  # noqa: BLE001
-                    receipt = self.env["stock.picking"]
-                if receipt:
-                    receipts |= receipt
+                    pass
         return receipts
 
     def _kingdee_resync_returned_receipts(self):
