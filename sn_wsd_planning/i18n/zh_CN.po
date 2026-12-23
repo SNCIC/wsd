@@ -852,6 +852,7 @@ msgstr "投放单据"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__purchase_request_ids
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__purchase_request_refs
 msgid "Purchase Requests"
 msgstr "请购单"
 
@@ -1950,3 +1951,21 @@ msgstr "未发数"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__available_qty
 msgid "Available Stock"
 msgstr "可用库存"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_production_shortage__purchase_request_refs
+msgid "Purchase requests with quantity not on a confirmed purchase order yet."
+msgstr "仍有数量未下到已确认采购订单的请购单。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_production_shortage__requested_qty
+msgid ""
+"Quantity of approved or in-progress purchase requests not on a confirmed "
+"purchase order yet, for this component and warehouse, shared by every order."
+" It is not counted as incoming."
+msgstr "该组件在该仓库已批准或进行中、尚未下到已确认采购订单的请购数量，由所有订单共用，不计入在途数。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__requested_qty
+msgid "Requested, Not Ordered"
+msgstr "请购未下单"

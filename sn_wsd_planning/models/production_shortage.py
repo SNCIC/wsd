@@ -134,6 +134,18 @@ class SnProductionShortage(models.Model):
         string='Purchase Orders',
         help="Confirmed purchase orders with quantity still to receive.",
     )
+    requested_qty = fields.Float(
+        string='Requested, Not Ordered',
+        digits='Product Unit',
+        help="Quantity of approved or in-progress purchase requests not on a "
+             "confirmed purchase order yet, for this component and warehouse, "
+             "shared by every order. It is not counted as incoming.",
+    )
+    purchase_request_refs = fields.Char(
+        string='Purchase Requests',
+        help="Purchase requests with quantity not on a confirmed purchase "
+             "order yet.",
+    )
     remaining_shortage_qty = fields.Float(
         string='Short After Arrival',
         digits='Product Unit',
@@ -231,8 +243,9 @@ class SnProductionShortage(models.Model):
             row['warehouse'] = production.warehouse_id or production.picking_type_id.warehouse_id
             groups[(row['warehouse'].id, row['product'].id)].append(row)
 
-        incoming = self._incoming_purchases(company, {
-            product_id for __, product_id in groups})
+        product_ids = {product_id for __, product_id in groups}
+        incoming = self._incoming_purchases(company, product_ids)
+        requested = self._requested_not_ordered(company, product_ids)
 
         values = []
         for (warehouse_id, product_id), rows in groups.items():
@@ -242,6 +255,7 @@ class SnProductionShortage(models.Model):
             on_hand = self._available_stock(company, warehouse, product)
             incoming_row = incoming.get((warehouse_id, product_id), {})
             incoming_qty = incoming_row.get('qty', 0.0)
+            requested_row = requested.get((warehouse_id, product_id), {})
             stock_left = max(on_hand, 0.0)
             incoming_left = incoming_qty
             rows.sort(key=lambda r: (
@@ -284,6 +298,8 @@ class SnProductionShortage(models.Model):
                     'incoming_qty': incoming_qty,
                     'incoming_date': incoming_row.get('date') or False,
                     'purchase_refs': incoming_row.get('refs') or False,
+                    'requested_qty': requested_row.get('qty', 0.0),
+                    'purchase_request_refs': requested_row.get('refs') or False,
                     'remaining_shortage_qty': remaining,
                     'shortage_status': status,
                 })
@@ -313,6 +329,44 @@ class SnProductionShortage(models.Model):
                 line.quantity, product.uom_id, rounding_method='HALF-UP')
             for line in move_lines)
         return max(on_hand - reserved, 0.0)
+
+    @api.model
+    def _requested_not_ordered(self, company, product_ids):
+        """Quantity of open purchase requests not on a confirmed purchase
+        order yet, per warehouse and product: ``{(warehouse_id, product_id):
+        {qty, refs}}``. A quotation not confirmed yet does not count as
+        ordered."""
+        if not product_ids:
+            return {}
+        lines = self.env['purchase.request.line'].sudo().search([
+            ('company_id', '=', company.id),
+            ('request_id.state', 'in', ('to_approve', 'approved', 'in_progress')),
+            ('cancelled', '=', False),
+            ('product_id', 'in', list(product_ids)),
+        ])
+        result = {}
+        for line in lines:
+            product = line.product_id
+            uom = line.product_uom_id or product.uom_id
+            ordered = sum(
+                po_line.product_uom_id._compute_quantity(
+                    po_line.product_qty, uom, rounding_method='HALF-UP')
+                if po_line.product_uom_id else po_line.product_qty
+                for po_line in line.purchase_lines
+                if po_line.order_id.state == 'purchase')
+            pending = uom._compute_quantity(
+                line.product_qty - ordered, product.uom_id, rounding_method='HALF-UP')
+            if float_compare(pending, 0.0, precision_rounding=product.uom_id.rounding) <= 0:
+                continue
+            warehouse = line.request_id.picking_type_id.warehouse_id
+            entry = result.setdefault((warehouse.id, product.id), {
+                'qty': 0.0, 'refs': []})
+            entry['qty'] += pending
+            if line.request_id.name not in entry['refs']:
+                entry['refs'].append(line.request_id.name)
+        for entry in result.values():
+            entry['refs'] = ', '.join(entry['refs'])
+        return result
 
     @api.model
     def _incoming_purchases(self, company, product_ids):
