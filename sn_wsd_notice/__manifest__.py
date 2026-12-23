@@ -1,6 +1,6 @@
 {
     'name': 'SN WSD Stock Notices',
-    'version': '19.0.1.13.1',
+    'version': '19.0.1.13.2',
     'summary': 'Sales delivery notices and internal transfer notices sent to '
                'the warehouse keeper, validated across their transfers and '
                'printed on one consolidated dot-matrix sheet, with the sales '

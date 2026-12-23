@@ -342,3 +342,53 @@ class TestNoticeFlow(TransactionCase):
 
         with self.assertRaises(UserError):
             order.action_sn_create_delivery_notice()
+
+    def test_cancelled_delivery_is_rebuilt_for_a_new_notice(self):
+        """A cancelled backorder delivery still leaves a demand to notice."""
+        order = self._create_order([(self.product_a, 10.0)])
+        sale_line = order.order_line
+        picking = order.picking_ids
+        move = picking.move_ids
+        move.quantity = 4.0
+        move.picked = True
+        picking.with_context(skip_backorder=True).button_validate()
+        self.assertEqual(picking.state, 'done')
+        self.assertEqual(sale_line.qty_delivered, 4.0)
+
+        backorder = self.env['stock.picking'].search([
+            ('backorder_id', '=', picking.id),
+        ])
+        self.assertEqual(len(backorder), 1)
+        backorder.action_cancel()
+        self.assertEqual(backorder.state, 'cancel')
+        cancelled_move = backorder.move_ids
+        self.assertEqual(cancelled_move.state, 'cancel')
+        self.assertEqual(sale_line.qty_delivered, 4.0)
+        self.assertEqual(sale_line.qty_to_deliver, 6.0)
+        # The remaining demand stays on the notice filter even without an
+        # open delivery move, so the order button can offer it again.
+        self.assertTrue(sale_line.sn_notice_pending)
+
+        action = order.action_sn_create_delivery_notice()
+        self.assertEqual(
+            action['context']['default_sale_line_ids'], sale_line.ids)
+        wizard_model = self.env['sn.delivery.notice.wizard'].with_context(
+            **action['context'])
+        wizard = wizard_model.create({
+            'keeper_user_id': self.keeper.id,
+            **wizard_model.default_get(['line_ids']),
+        })
+        self.assertEqual(len(wizard.line_ids), 1)
+        self.assertEqual(wizard.line_ids.quantity, 6.0)
+        rebuilt_move = wizard.line_ids.move_id
+        self.assertNotEqual(rebuilt_move, cancelled_move)
+        self.assertNotIn(rebuilt_move.state, ('done', 'cancel'))
+        self.assertTrue(sale_line.sn_notice_pending)
+
+        notice = self.env['sn.delivery.notice'].browse(
+            wizard.action_create()['res_id'])
+        notice.action_confirm()
+        notice.action_validate()
+        self.assertEqual(notice.state, 'validated')
+        self.assertEqual(sale_line.qty_delivered, 10.0)
+        self.assertFalse(sale_line.sn_notice_pending)

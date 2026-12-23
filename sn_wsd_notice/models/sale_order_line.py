@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools.float_utils import float_compare
 
 # States of a notice that count as sent to the warehouse: a draft notice is
 # still on the desk of the sales staff, only these reached the keeper.
@@ -62,7 +63,8 @@ class SaleOrderLine(models.Model):
                     notice_line.quantity, target_uom)
             line.sn_notice_qty = quantity
 
-    @api.depends('state', 'move_ids.state', 'move_ids.product_uom_qty',
+    @api.depends('state', 'product_uom_qty', 'qty_delivered', 'is_storable',
+                 'move_ids.state', 'move_ids.product_uom_qty',
                  'move_ids.picking_id',
                  'sn_notice_line_ids.notice_state', 'sn_notice_line_ids.move_id')
     def _compute_sn_notice_pending(self):
@@ -71,14 +73,27 @@ class SaleOrderLine(models.Model):
         The rule is the one of the notice wizard: a delivery move carried by a
         sent notice cannot be noticed twice. A short validation leaves the rest
         of the demand on a backorder move, which is not carried yet, so the line
-        goes back to the filter with the quantity still to send.
+        goes back to the filter with the quantity still to send. A line whose
+        delivery moves were all cancelled (the backorder delivery was cancelled
+        while out of stock, for instance) still has a quantity to deliver: it
+        stays pending so the notice wizard can rebuild its delivery move.
         """
         for line in self:
+            if line.state != 'sale' or not line.is_storable:
+                line.sn_notice_pending = False
+                continue
             claimed = line.sn_notice_line_ids.sudo().filtered(
                 lambda notice_line:
                 notice_line.notice_state in SN_NOTICE_SENT_STATES).move_id
-            moves = line.sudo()._sn_get_delivery_moves() - claimed
-            line.sn_notice_pending = bool(line.state == 'sale' and moves)
+            open_moves = line.sudo()._sn_get_delivery_moves()
+            if open_moves:
+                pending = bool(open_moves - claimed)
+            else:
+                rounding = line.product_uom_id.rounding or 0.01
+                pending = float_compare(
+                    line.qty_to_deliver, 0.0,
+                    precision_rounding=rounding) > 0
+            line.sn_notice_pending = pending
 
     def _sn_get_delivery_moves(self):
         """Delivery moves of the line still to ship."""
@@ -89,10 +104,48 @@ class SaleOrderLine(models.Model):
             and move.picking_id.picking_type_id.code == 'outgoing'
         ).sorted(lambda move: (move.picking_id.id, move.sequence, move.id))
 
+    def _sn_ensure_delivery_moves(self):
+        """Rebuild the delivery moves of the quantities left to deliver.
+
+        A confirmed order line keeps its demand when its delivery moves are
+        cancelled (the backorder delivery of short stock was cancelled, for
+        instance), but Odoo does not create a replacement move. Without one the
+        notice wizard has nothing to ship: the sale procurement rule is launched
+        again for the remaining quantity so the line can be noticed and shipped
+        once the stock is available.
+        """
+        if self.env.context.get('skip_procurement'):
+            return self.browse()
+        missing = self.browse()
+        for line in self:
+            if (line.state != 'sale' or line.display_type
+                    or not line.product_id or not line.is_storable
+                    or line.order_id.locked):
+                continue
+            rounding = line.product_uom_id.rounding or 0.01
+            if float_compare(line.qty_to_deliver, 0.0,
+                             precision_rounding=rounding) <= 0:
+                continue
+            if line.sudo()._sn_get_delivery_moves():
+                continue
+            if line.move_ids.filtered(
+                    lambda move: move.state not in ('done', 'cancel')):
+                continue
+            missing |= line
+        if missing:
+            missing._action_launch_stock_rule()
+            missing.invalidate_recordset(['move_ids', 'qty_delivered',
+                                          'qty_to_deliver'])
+            self.env.add_to_compute(
+                missing._fields['sn_notice_pending'], missing)
+            missing.flush_recordset(['sn_notice_pending'])
+        return missing
+
     def action_sn_create_delivery_notice(self):
         """Open the wizard creating a delivery notice from the selection."""
         if not self:
             raise UserError(_('Select at least one order line first.'))
+        self._sn_ensure_delivery_moves()
         return {
             'type': 'ir.actions.act_window',
             'name': _('Create Delivery Notice'),
