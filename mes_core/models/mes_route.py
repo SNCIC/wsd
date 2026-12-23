@@ -20,6 +20,8 @@ class MesRoute(models.Model):
     _order = 'code, version desc, id desc'
     _check_company_auto = True
 
+    _rec_names_search = ['code', 'name']
+
     _code_version_company_uniq = models.Constraint(
         'unique (code, version, company_id)',
         'Route code and version must be unique per company.',
@@ -41,6 +43,18 @@ class MesRoute(models.Model):
         )
         ranked = sorted(results, key=lambda res: res[0] not in matched_ids)
         return ranked[:limit] if limit else ranked
+
+    @api.depends('code', 'name', 'version')
+    def _compute_display_name(self):
+        # Several routes may share a name (one per product variant or version):
+        # show the code and the version so a route is told apart at a glance.
+        for route in self:
+            name = route.name or ''
+            if route.code:
+                name = f'[{route.code}] {name}'
+            if route.version:
+                name = f'{name} (v{route.version})'
+            route.display_name = name
 
     name = fields.Char(string='Route Name', required=True, tracking=True)
     code = fields.Char(string='Route Code', required=True, index=True, tracking=True)

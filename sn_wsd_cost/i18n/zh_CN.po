@@ -95,10 +95,6 @@ msgid ""
 msgstr "本行消耗数量的成本（含损耗），以公司本位币计。"
 
 #. module: sn_wsd_cost
-msgid "Cost of the quantity consumed by this line."
-msgstr "本行消耗数量的成本。"
-
-#. module: sn_wsd_cost
 #: model:ir.model.fields,field_description:sn_wsd_cost.field_mrp_bom__sn_currency_id
 msgid "Currency"
 msgstr "币别"
@@ -275,10 +271,3 @@ msgid ""
 "Where the unit price comes from: a purchase order, the vendor pricelist or "
 "the standard cost of the material."
 msgstr "单价的来源：采购订单、供应商价目表或物料标准成本。"
-
-#. module: sn_wsd_cost
-#. odoo-javascript
-#: code:addons/sn_wsd_cost/static/src/components/bom_overview_table/mrp_bom_overview_table.xml:0
-#: code:addons/sn_wsd_cost/static/src/components/bom_overview_line/mrp_bom_overview_line.xml:0
-msgid "Loss Rate (%)"
-msgstr "损耗率 (%)"

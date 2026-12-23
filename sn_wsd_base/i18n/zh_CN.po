@@ -67,10 +67,6 @@ msgid "Image Viewer"
 msgstr "图片查看器"
 
 #. module: sn_wsd_base
-msgid "Locations"
-msgstr "位置"
-
-#. module: sn_wsd_base
 #. odoo-javascript
 #: code:addons/sn_wsd_base/static/src/js/image_viewer/image_viewer_dialog.js:0
 #: code:addons/sn_wsd_base/static/src/js/image_viewer/image_viewer_dialog.xml:0

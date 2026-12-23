@@ -90,11 +90,21 @@ class StockPicking(models.Model):
                 'unit_price': self._sn_prn_number(price_incl, 4),
                 'tax_rate': tax_rate,
                 'amount': self._sn_prn_number(price_incl * quantity, 2),
-                'warehouse': (self.picking_type_id.warehouse_id.name
-                              or move.location_dest_id.display_name or ''),
+                'warehouse': self._sn_prn_move_warehouse(move),
                 'note': note,
             })
         return rows
+
+    def _sn_prn_move_warehouse(self, move):
+        """Warehouse printed on the line of a move: its owning warehouse when
+        the stock sheets module defines one (putaway and location setting),
+        else the warehouse of the operation type."""
+        if hasattr(move, '_sn_print_warehouse_name'):
+            name = move._sn_print_warehouse_name()
+            if name:
+                return name
+        return (self.picking_type_id.warehouse_id.name
+                or move.location_dest_id.display_name or '')
 
     def _sn_get_goods_receipt_prn_pages(self):
         """Split the item rows into the parts of the continuous form."""

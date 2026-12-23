@@ -150,7 +150,7 @@ class StockPicking(models.Model):
                             or link.get("receipt_name") or "",
                             "stock_in": link.get("stock_in_number") or "",
                             "qty": link.get("quantity") or 0.0,
-                            "state": link.get("state") or "",
+                            "state": picking._kingdee_state_label(link.get("state")),
                         })
             picking.kingdee_split_message = "\n".join(lines) or False
 
@@ -1254,7 +1254,7 @@ class StockPicking(models.Model):
                 "Pushed to Kingdee: %(number)s (%(state)s).",
             ) % {
                 "number": values["kingdee_number"],
-                "state": values["kingdee_sync_state"],
+                "state": self._kingdee_state_label(values["kingdee_sync_state"]),
             })
             return values
         except Exception as err:
@@ -2156,7 +2156,7 @@ class StockPicking(models.Model):
                     or link.get("receipt_name") or "",
                     "stock_in": link.get("stock_in_number") or "",
                     "qty": link.get("quantity") or 0.0,
-                    "state": link.get("state") or "",
+                    "state": self._kingdee_state_label(link.get("state")),
                 })
         values = {
             "kingdee_number": False,
@@ -2259,7 +2259,7 @@ class StockPicking(models.Model):
             "Pushed to Kingdee: %(number)s (%(state)s).",
         ) % {
             "number": values["kingdee_number"],
-            "state": values["kingdee_sync_state"],
+            "state": self._kingdee_state_label(values["kingdee_sync_state"]),
         })
         return values
 

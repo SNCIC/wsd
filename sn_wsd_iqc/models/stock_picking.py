@@ -392,9 +392,6 @@ class StockPicking(models.Model):
             lambda move: move.state != 'cancel' and move.product_id
         ).sorted(lambda move: (move.sequence, move.id))
         rows = []
-        warehouse_name = (
-            self.picking_type_id.warehouse_id.name or ''
-        )
         for index, move in enumerate(moves, start=1):
             product = move.product_id
             lot_names = []
@@ -416,7 +413,7 @@ class StockPicking(models.Model):
                     move.quantity or move.product_uom_qty),
                 'uom': move.product_uom.name or '',
                 'lot_name': self._sn_iqc_format_batches(lot_names),
-                'warehouse': warehouse_name,
+                'warehouse': move._sn_print_warehouse_name(),
                 'origin': self.origin or '',
                 'waived': self._qms_is_move_inspection_waived(move),
             })

@@ -66,18 +66,10 @@ msgid "Checked Samples"
 msgstr "已检样本"
 
 #. module: sn_wsd_iqc
-msgid "Completion Date"
-msgstr "完成日期"
-
-#. module: sn_wsd_iqc
 #: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__qms_inspection__result__concession
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.qms_inspection_view_form_sn_iqc
 msgid "Concession"
 msgstr "让步接收"
-
-#. module: sn_wsd_iqc
-msgid "Conclusion"
-msgstr "结论"
 
 #. module: sn_wsd_iqc
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection_line__sn_iqc_decimal_places
@@ -87,17 +79,9 @@ msgid "Decimal Places"
 msgstr "小数位"
 
 #. module: sn_wsd_iqc
-msgid "Defect Description"
-msgstr "不良描述"
-
-#. module: sn_wsd_iqc
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection__sn_iqc_sample_defect_qty
 msgid "Defect Samples"
 msgstr "不良样本"
-
-#. module: sn_wsd_iqc
-msgid "Document No."
-msgstr "单据编号"
 
 #. module: sn_wsd_iqc
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection_line__sn_iqc_expected_value
@@ -223,10 +207,6 @@ msgstr "外购（外协）件检验记录"
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection__sn_iqc_report_file
 msgid "Inspection Report"
 msgstr "检验报告"
-
-#. module: sn_wsd_iqc
-msgid "Inspection Spec (IQC)"
-msgstr "来料检验规范"
 
 #. module: sn_wsd_iqc
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
@@ -375,12 +355,6 @@ msgid "Qualified Rate (%)"
 msgstr "合格率（%）"
 
 #. module: sn_wsd_iqc
-#. odoo-python
-#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
-msgid "Qty Received"
-msgstr "收货数量"
-
-#. module: sn_wsd_iqc
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection_line__sn_iqc_inspect_qty
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_stock_move__sn_iqc_inspect_qty
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_stock_move_line__sn_iqc_inspect_qty
@@ -486,23 +460,9 @@ msgid "Sampling Standard"
 msgstr "抽样标准"
 
 #. module: sn_wsd_iqc
-msgid "Scheduled Date"
-msgstr "计划日期"
-
-#. module: sn_wsd_iqc
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.qms_inspection_view_form_sn_iqc
 msgid "Set All Pass"
 msgstr "全部合格"
-
-#. module: sn_wsd_iqc
-#. odoo-python
-#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
-msgid "Source Document"
-msgstr "来源单据"
-
-#. module: sn_wsd_iqc
-msgid "Source Document / PO"
-msgstr "来源单据/采购订单"
 
 #. module: sn_wsd_iqc
 #. odoo-python
@@ -510,14 +470,6 @@ msgstr "来源单据/采购订单"
 #: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
 msgid "Specification"
 msgstr "规格型号"
-
-#. module: sn_wsd_iqc
-msgid "Supplier"
-msgstr "供应商"
-
-#. module: sn_wsd_iqc
-msgid "Supplier Name"
-msgstr "供应商名称"
 
 #. module: sn_wsd_iqc
 #. odoo-python
@@ -628,22 +580,6 @@ msgstr "生效"
 #: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__qms_spec__sn_iqc_state__obsolete
 msgid "Obsolete"
 msgstr "作废"
-
-#. module: sn_wsd_iqc
-msgid "Prepared by:"
-msgstr "制单："
-
-#. module: sn_wsd_iqc
-msgid "Reviewed by:"
-msgstr "审核："
-
-#. module: sn_wsd_iqc
-msgid "Supplier:"
-msgstr "供应商："
-
-#. module: sn_wsd_iqc
-msgid "Document No.:"
-msgstr "单据编号："
 
 #. module: sn_wsd_iqc
 #. odoo-python
@@ -962,13 +898,6 @@ msgid "FAIL"
 msgstr "不合格"
 
 #. module: sn_wsd_iqc
-#. odoo-python
-#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
-#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
-msgid "WAIVED"
-msgstr "免检"
-
-#. module: sn_wsd_iqc
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
 msgid "Qualified Rate"
 msgstr "合格率"
@@ -984,25 +913,9 @@ msgid "Sampling Inspection"
 msgstr "抽检"
 
 #. module: sn_wsd_iqc
-msgid "Scheduled Date:"
-msgstr "计划日期："
-
-#. module: sn_wsd_iqc
-msgid "Completion Date:"
-msgstr "完成日期："
-
-#. module: sn_wsd_iqc
-msgid "IQC Status:"
-msgstr "IQC 状态："
-
-#. module: sn_wsd_iqc
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "PO"
 msgstr "采购订单"
-
-#. module: sn_wsd_iqc
-msgid "Waived"
-msgstr "免检"
 
 #. module: sn_wsd_iqc
 #: model:ir.actions.report,name:sn_wsd_iqc.action_report_sn_iqc_record
@@ -1145,10 +1058,6 @@ msgstr "公差（±）"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
 msgid "(Supplier Name)"
 msgstr "（供应商名称）"
-
-#. module: sn_wsd_iqc
-msgid "Source Document / PO:"
-msgstr "来源单据/采购订单："
 
 #. module: sn_wsd_iqc
 #. odoo-python
@@ -2043,3 +1952,8 @@ msgstr "网站沟通记录"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_inspection_request_document
 msgid "✓ Waived"
 msgstr "✓ 已免检"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sampling_standard__rating_ids
+msgid "Ratings"
+msgstr "评分"

@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sn_production_shortage_list" model="ir.ui.view">
+        <field name="name">sn.production.shortage.list</field>
+        <field name="model">sn.production.shortage</field>
+        <field name="arch" type="xml">
+            <list string="Production Material Shortage" create="0" edit="0" delete="0"
+                  decoration-danger="shortage_status == 'short'"
+                  decoration-warning="shortage_status == 'incoming'"
+                  decoration-muted="shortage_status == 'ready'">
+                <header>
+                    <button name="action_refresh" type="object" string="Refresh"
+                            class="btn-primary" display="always"/>
+                </header>
+                <field name="company_id" column_invisible="True"/>
+                <field name="production_id" widget="many2one" readonly="1"/>
+                <field name="production_state" optional="hide"/>
+                <field name="date_start"/>
+                <field name="finished_product_id" optional="show"/>
+                <field name="production_qty" optional="hide"/>
+                <field name="warehouse_id" optional="hide" groups="stock.group_stock_multi_warehouses"/>
+                <field name="default_code"/>
+                <field name="product_id"/>
+                <field name="material_specification" optional="show"/>
+                <field name="product_uom_id" optional="show"/>
+                <field name="required_qty" sum="Total"/>
+                <field name="issued_qty" sum="Total"/>
+                <field name="unissued_qty" sum="Total"/>
+                <field name="available_qty"/>
+                <field name="allocated_qty" optional="hide" sum="Total"/>
+                <field name="shortage_qty" sum="Total" decoration-bf="shortage_qty &gt; 0"/>
+                <field name="incoming_qty" optional="show"/>
+                <field name="incoming_date" optional="show"/>
+                <field name="purchase_refs" optional="show"/>
+                <field name="requested_qty" optional="show"/>
+                <field name="purchase_request_refs" optional="show"/>
+                <field name="remaining_shortage_qty" sum="Total" decoration-bf="remaining_shortage_qty &gt; 0"/>
+                <field name="shortage_status" widget="badge"
+                       decoration-danger="shortage_status == 'short'"
+                       decoration-warning="shortage_status == 'incoming'"
+                       decoration-success="shortage_status == 'ready'"/>
+                <button name="action_open_production" type="object" icon="fa-external-link"
+                        title="Open Manufacturing Order"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_sn_production_shortage_pivot" model="ir.ui.view">
+        <field name="name">sn.production.shortage.pivot</field>
+        <field name="model">sn.production.shortage</field>
+        <field name="arch" type="xml">
+            <pivot string="Production Material Shortage">
+                <field name="product_id" type="row"/>
+                <field name="shortage_qty" type="measure"/>
+                <field name="remaining_shortage_qty" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_sn_production_shortage_search" model="ir.ui.view">
+        <field name="name">sn.production.shortage.search</field>
+        <field name="model">sn.production.shortage</field>
+        <field name="arch" type="xml">
+            <search string="Production Material Shortage">
+                <field name="production_id"/>
+                <field name="product_id"/>
+                <field name="finished_product_id"/>
+                <field name="material_specification"/>
+                <field name="purchase_refs"/>
+                <field name="purchase_request_refs"/>
+                <filter name="filter_shortage" string="Shortage"
+                        domain="[('shortage_status', 'in', ('incoming', 'short'))]"/>
+                <filter name="filter_short" string="Short After Arrival"
+                        domain="[('shortage_status', '=', 'short')]"/>
+                <filter name="filter_incoming" string="Covered by Incoming"
+                        domain="[('shortage_status', '=', 'incoming')]"/>
+                <filter name="filter_to_issue" string="To Issue"
+                        domain="[('unissued_qty', '&gt;', 0)]"/>
+                <separator/>
+                <filter name="filter_date_start" string="Planned Start" date="date_start"/>
+                <group>
+                    <filter name="group_production" string="Manufacturing Order"
+                            context="{'group_by': 'production_id'}"/>
+                    <filter name="group_product" string="Component"
+                            context="{'group_by': 'product_id'}"/>
+                    <filter name="group_status" string="Material Status"
+                            context="{'group_by': 'shortage_status'}"/>
+                    <filter name="group_warehouse" string="Warehouse"
+                            context="{'group_by': 'warehouse_id'}"/>
+                    <filter name="group_date_start" string="Planned Start"
+                            context="{'group_by': 'date_start:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_sn_production_shortage" model="ir.actions.act_window">
+        <field name="name">Production Material Shortage</field>
+        <field name="res_model">sn.production.shortage</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="search_view_id" ref="view_sn_production_shortage_search"/>
+        <field name="context">{'search_default_filter_shortage': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No material shortage</p>
+            <p>Every component of the open manufacturing orders is issued or covered by the stock on hand.</p>
+        </field>
+    </record>
+
+    <record id="action_sn_production_shortage_open" model="ir.actions.server">
+        <field name="name">Production Material Shortage</field>
+        <field name="model_id" ref="model_sn_production_shortage"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_report()</field>
+    </record>
+
+    <menuitem id="menu_sn_production_shortage"
+              name="Production Material Shortage"
+              parent="menu_sn_planning_root"
+              action="action_sn_production_shortage_open"
+              sequence="6"/>
+</odoo>

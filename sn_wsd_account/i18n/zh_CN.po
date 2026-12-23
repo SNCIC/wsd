@@ -21,82 +21,10 @@ msgstr "费用发票"
 
 #. module: sn_wsd_account
 #. odoo-python
-#: code:addons/sn_wsd_account/report/vendor_bill_prn.py:0
-msgid "Expense Code"
-msgstr "费用项目编码"
-
-#. module: sn_wsd_account
-#. odoo-python
-#: code:addons/sn_wsd_account/report/vendor_bill_prn.py:0
-msgid "Expense Name"
-msgstr "费用项目名称"
-
-#. module: sn_wsd_account
-#. odoo-python
-#: code:addons/sn_wsd_account/report/vendor_bill_prn.py:0
-msgid "Unit"
-msgstr "单位"
-
-#. module: sn_wsd_account
-#. odoo-python
-#: code:addons/sn_wsd_account/report/vendor_bill_prn.py:0
-msgid "Quantity"
-msgstr "数量"
-
-#. module: sn_wsd_account
-#. odoo-python
-#: code:addons/sn_wsd_account/report/vendor_bill_prn.py:0
-msgid "Unit Price"
-msgstr "含税单价"
-
-#. module: sn_wsd_account
-#. odoo-python
-#: code:addons/sn_wsd_account/report/vendor_bill_prn.py:0
-msgid "Tax %"
-msgstr "税率(%)"
-
-#. module: sn_wsd_account
-#. odoo-python
-#: code:addons/sn_wsd_account/report/vendor_bill_prn.py:0
-msgid "Amount"
-msgstr "金额"
-
-#. module: sn_wsd_account
-#. odoo-python
-#: code:addons/sn_wsd_account/report/vendor_bill_prn.py:0
-msgid "Remark"
-msgstr "备注"
-
-#. module: sn_wsd_account
-#. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_account.field_account_move_line__sn_prn_department_id
 #: code:addons/sn_wsd_account/report/vendor_bill_prn.py:0
 msgid "Used By"
 msgstr "使用部门"
-
-#. module: sn_wsd_account
-#. odoo-python
-#: code:addons/sn_wsd_account/report/vendor_bill_prn.py:0
-msgid "Vendor:"
-msgstr "供应商："
-
-#. module: sn_wsd_account
-#. odoo-python
-#: code:addons/sn_wsd_account/report/vendor_bill_prn.py:0
-msgid "Invoice Date:"
-msgstr "开单日期："
-
-#. module: sn_wsd_account
-#. odoo-python
-#: code:addons/sn_wsd_account/report/vendor_bill_prn.py:0
-msgid "Bill No.:"
-msgstr "单号："
-
-#. module: sn_wsd_account
-#. odoo-python
-#: code:addons/sn_wsd_account/report/vendor_bill_prn.py:0
-msgid "Printed:"
-msgstr "打印次数："
 
 #. module: sn_wsd_account
 #. odoo-python
@@ -143,7 +71,8 @@ msgstr "打印次数"
 #. module: sn_wsd_account
 #. odoo-python
 #: model:ir.model.fields,help:sn_wsd_account.field_account_move__sn_prn_print_count
-msgid "Number of times the dot-matrix sheet of this document has been printed."
+msgid ""
+"Number of times the dot-matrix sheet of this document has been printed."
 msgstr "本单据点阵表单已打印的次数。"
 
 #. module: sn_wsd_account
@@ -171,5 +100,38 @@ msgid ""
 "Name printed on the inspection line of the dot-matrix sheet. Kept on the "
 "document rather than read from the quality control, because a sheet is also "
 "printed for the transfers that no inspection covers."
-msgstr ""
-"打印在点阵单据检验栏的人名。保存在单据上而不是取自质检记录，因为无检验覆盖的调拨也要打印单据。"
+msgstr "打印在点阵单据检验栏的人名。保存在单据上而不是取自质检记录，因为无检验覆盖的调拨也要打印单据。"
+
+#. module: sn_wsd_account
+#: model:ir.model.fields,help:sn_wsd_account.field_account_move_line__sn_prn_department_id
+msgid ""
+"Department printed in the department column of the expense invoice sheet."
+msgstr "费用发票单部门列中打印的部门。"
+
+#. module: sn_wsd_account
+#: model:ir.model.fields,field_description:sn_wsd_account.field_account_move__display_name
+#: model:ir.model.fields,field_description:sn_wsd_account.field_account_move_line__display_name
+msgid "Display Name"
+msgstr "显示名称"
+
+#. module: sn_wsd_account
+#: model:ir.model.fields,field_description:sn_wsd_account.field_account_move__id
+#: model:ir.model.fields,field_description:sn_wsd_account.field_account_move_line__id
+msgid "ID"
+msgstr "ID"
+
+#. module: sn_wsd_account
+#: model:ir.model,name:sn_wsd_account.model_account_move
+msgid "Journal Entry"
+msgstr "日记账分录"
+
+#. module: sn_wsd_account
+#: model:ir.model,name:sn_wsd_account.model_account_move_line
+msgid "Journal Item"
+msgstr "日记账项目"
+
+#. module: sn_wsd_account
+#: model:ir.model.fields,help:sn_wsd_account.field_account_bank_statement_line__sn_prn_is_expense_invoice
+#: model:ir.model.fields,help:sn_wsd_account.field_account_move__sn_prn_is_expense_invoice
+msgid "The bill is a vendor invoice printed on the expense sheet."
+msgstr "该单据是打印在费用单上的供应商发票。"

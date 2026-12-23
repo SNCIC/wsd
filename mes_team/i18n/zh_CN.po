@@ -13,156 +13,341 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #. module: mes_team
+#: model:ir.model.fields,field_description:mes_team.field_mes_team__active_member_count
 msgid "Active Members"
 msgstr "生效成员"
 
 #. module: mes_team
+#: model:ir.model.fields,field_description:mes_team.field_mes_team__workcenter_ids
 msgid "Assigned Work Centers"
 msgstr "指定工作中心"
 
 #. module: mes_team
+#: model:ir.model.fields,field_description:mes_team.field_mes_team__company_id
 msgid "Company"
 msgstr "公司"
 
 #. module: mes_team
+#: model:ir.model.fields,field_description:mes_team.field_mrp_workcenter__current_team_id
 msgid "Current On-Duty Team"
 msgstr "当前值班班组"
 
 #. module: mes_team
+#: model:ir.model.fields.selection,name:mes_team.selection__mes_team__shift__day
 msgid "Day Shift"
 msgstr "白班"
 
 #. module: mes_team
+#: model:ir.model.fields,field_description:mes_team.field_mes_team__default_allocation_mode
 msgid "Default Allocation Mode"
 msgstr "默认分配模式"
 
 #. module: mes_team
+#: model:ir.model.fields,field_description:mes_team.field_mes_team__shift
 msgid "Default Shift"
 msgstr "默认班次"
 
 #. module: mes_team
+#: model:ir.model.fields,field_description:mes_team.field_mes_team_member__employee_id
 msgid "Employee"
 msgstr "员工"
 
 #. module: mes_team
+#: model_terms:ir.ui.view,arch_db:mes_team.mes_team_view_form
+#: model_terms:ir.ui.view,arch_db:mes_team.mes_work_report_view_form_team
 msgid "Equal Split"
 msgstr "均分"
 
 #. module: mes_team
+#: model:ir.model.fields.selection,name:mes_team.selection__mes_team__default_allocation_mode__equal
 msgid "Equal Split by Headcount"
 msgstr "按人头均分"
 
 #. module: mes_team
+#: model:ir.model.fields,field_description:mes_team.field_mes_team_member__weight_fixed
 msgid "Fixed Weight"
 msgstr "固定权重"
 
 #. module: mes_team
-msgid "If reported by a crew/team, select the team to auto-allocate hours and piece quantities."
+#: model:ir.model.fields,help:mes_team.field_mes_work_report__team_id
+msgid ""
+"If reported by a crew/team, select the team to auto-allocate hours and piece"
+" quantities."
 msgstr "如按班组/团队报工，请选择班组以自动分配工时与计件数量。"
 
 #. module: mes_team
+#: model:ir.model.fields.selection,name:mes_team.selection__mes_team_member__role__qc
 msgid "Line QC"
 msgstr "产线质检"
 
 #. module: mes_team
+#: model_terms:ir.ui.view,arch_db:mes_team.mes_work_report_view_form_team
 msgid "Load Team & Allocate"
 msgstr "载入班组并分配"
 
 #. module: mes_team
-msgid "Lock this member weight: editing a weight locks it, clearing it unlocks it so the member shares the remaining percentage again."
+#: model:ir.model.fields,help:mes_team.field_mes_team_member__weight_fixed
+msgid ""
+"Lock this member weight: editing a weight locks it, clearing it unlocks it "
+"so the member shares the remaining percentage again."
 msgstr "锁定该成员权重：编辑权重即锁定，清空即解锁，该成员将重新参与剩余百分比的分摊。"
 
 #. module: mes_team
+#: model:ir.model.fields.selection,name:mes_team.selection__mes_team__shift__mid
 msgid "Mid Shift"
 msgstr "中班"
 
 #. module: mes_team
+#: model:ir.model.fields.selection,name:mes_team.selection__mes_team__shift__night
 msgid "Night Shift"
 msgstr "夜班"
 
 #. module: mes_team
+#: model:ir.model.fields,field_description:mes_team.field_mes_team_member__active
 msgid "On Duty"
 msgstr "值班中"
 
 #. module: mes_team
+#: model:ir.model.fields.selection,name:mes_team.selection__mes_team_member__role__operator
 msgid "Operator"
 msgstr "操作员"
 
 #. module: mes_team
+#: model:ir.model.fields,field_description:mes_team.field_mes_pass_log__team_id
+#: model:ir.model.fields,field_description:mes_team.field_mes_work_report__team_id
+#: model_terms:ir.ui.view,arch_db:mes_team.mes_team_view_form
+#: model_terms:ir.ui.view,arch_db:mes_team.mes_work_report_view_search_team
 msgid "Production Team"
 msgstr "生产班组"
 
 #. module: mes_team
 #: model:ir.actions.act_window,name:mes_team.mes_team_action
 #: model:ir.ui.menu,name:mes_team.mes_core_menu_team
+#: model_terms:ir.ui.view,arch_db:mes_team.mes_team_view_list
 msgid "Production Teams"
 msgstr "生产班组"
 
 #. module: mes_team
-msgid "Production team currently operating this line or station (tagged on pass logs and reports)."
+#: model:ir.model.fields,help:mes_team.field_mrp_workcenter__current_team_id
+msgid ""
+"Production team currently operating this line or station (tagged on pass "
+"logs and reports)."
 msgstr "当前在该产线或工位作业的生产班组（记录在过站日志与报工单上）。"
 
 #. module: mes_team
+#: model:ir.model.fields.selection,name:mes_team.selection__mes_team__default_allocation_mode__weight
 msgid "Proportional by Member Weight"
 msgstr "按成员权重比例"
 
 #. module: mes_team
+#: model:ir.model.fields.selection,name:mes_team.selection__mes_team__default_allocation_mode__hours
 msgid "Proportional by Worked Hours"
 msgstr "按工作时长比例"
 
 #. module: mes_team
+#: model:ir.model.fields,field_description:mes_team.field_mes_team_member__role
 msgid "Role"
 msgstr "角色"
 
 #. module: mes_team
+#: model_terms:ir.ui.view,arch_db:mes_team.mes_team_view_list
 msgid "Set On Duty"
 msgstr "设为值班"
 
 #. module: mes_team
+#: model_terms:ir.ui.view,arch_db:mes_team.mes_team_view_form
 msgid "Set On Duty on Assigned Lines"
 msgstr "在指定产线设为值班"
 
 #. module: mes_team
-msgid "Share of the team piece-rate in percent (0 < weight <= 100). Members with a fixed weight keep their exact value; the others automatically share the remaining percentage evenly."
+#: model:ir.model.fields,help:mes_team.field_mes_team_member__weight
+msgid ""
+"Share of the team piece-rate in percent (0 < weight <= 100). Members with a "
+"fixed weight keep their exact value; the others automatically share the "
+"remaining percentage evenly."
 msgstr "团队计件分成百分比 (0 < 权重 <= 100)。固定权重的成员保持其确切值，其余成员自动均分剩余百分比。"
 
 #. module: mes_team
-msgid "Sum of the weights of the active members. The team is the template for work report lines, so a valid team always totals 100.00%."
-msgstr "生效成员权重之和。班组是报工行的模板，因此有效班组的权重合计始终为 100.00%。"
-
-#. module: mes_team
+#: model:ir.model.fields,field_description:mes_team.field_mes_team_member__team_id
 msgid "Team"
 msgstr "班组"
 
 #. module: mes_team
+#: model:ir.model.fields,field_description:mes_team.field_mes_team__code
 msgid "Team Code"
 msgstr "班组编码"
 
 #. module: mes_team
+#: model:ir.model.fields,field_description:mes_team.field_mes_team__leader_id
+#: model:ir.model.fields.selection,name:mes_team.selection__mes_team_member__role__leader
 msgid "Team Leader"
 msgstr "班组长"
 
 #. module: mes_team
+#: model:ir.model.fields,field_description:mes_team.field_mes_team__member_ids
+#: model_terms:ir.ui.view,arch_db:mes_team.mes_team_view_form
 msgid "Team Members"
 msgstr "班组成员"
 
 #. module: mes_team
+#: model:ir.model.fields,field_description:mes_team.field_mes_team__name
 msgid "Team Name"
 msgstr "班组名称"
 
 #. module: mes_team
+#: model:ir.model.fields.selection,name:mes_team.selection__mes_team_member__role__tech
 msgid "Technician"
 msgstr "技术员"
 
 #. module: mes_team
+#: model:ir.model.fields,field_description:mes_team.field_mes_team__total_weight
 msgid "Total Weight (%)"
 msgstr "权重合计 (%)"
 
 #. module: mes_team
+#: model:ir.model.fields,field_description:mes_team.field_mes_team_member__weight
 msgid "Weight (%)"
 msgstr "权重 (%)"
 
 #. module: mes_team
 #: model:ir.model.fields,help:mes_team.field_mes_team__total_weight
-msgid "Sum of the weights of the active members. The team is the template for work report lines, so a valid team always totals 100.000%."
+msgid ""
+"Sum of the weights of the active members. The team is the template for work "
+"report lines, so a valid team always totals 100.000%."
 msgstr "生效成员权重之和。班组是报工行的模板，因此有效班组的权重合计始终为 100.000%。"
+
+#. module: mes_team
+#: model:ir.model.fields,field_description:mes_team.field_mes_team__active
+msgid "Active"
+msgstr "启用"
+
+#. module: mes_team
+#: model:ir.model.constraint,message:mes_team.constraint_mes_team_member_team_employee_uniq
+msgid "An employee can only appear once in the same production team."
+msgstr "同一员工在同一生产班组中只能出现一次。"
+
+#. module: mes_team
+#: model:ir.model.fields,field_description:mes_team.field_mes_team__create_uid
+#: model:ir.model.fields,field_description:mes_team.field_mes_team_member__create_uid
+msgid "Created by"
+msgstr "创建人"
+
+#. module: mes_team
+#: model:ir.model.fields,field_description:mes_team.field_mes_team__create_date
+#: model:ir.model.fields,field_description:mes_team.field_mes_team_member__create_date
+msgid "Created on"
+msgstr "创建时间"
+
+#. module: mes_team
+#: model:ir.model.fields,field_description:mes_team.field_mes_pass_log__display_name
+#: model:ir.model.fields,field_description:mes_team.field_mes_team__display_name
+#: model:ir.model.fields,field_description:mes_team.field_mes_team_member__display_name
+#: model:ir.model.fields,field_description:mes_team.field_mes_unit__display_name
+#: model:ir.model.fields,field_description:mes_team.field_mes_work_report__display_name
+#: model:ir.model.fields,field_description:mes_team.field_mrp_workcenter__display_name
+msgid "Display Name"
+msgstr "显示名称"
+
+#. module: mes_team
+#: model:ir.model.fields,field_description:mes_team.field_mes_pass_log__id
+#: model:ir.model.fields,field_description:mes_team.field_mes_team__id
+#: model:ir.model.fields,field_description:mes_team.field_mes_team_member__id
+#: model:ir.model.fields,field_description:mes_team.field_mes_unit__id
+#: model:ir.model.fields,field_description:mes_team.field_mes_work_report__id
+#: model:ir.model.fields,field_description:mes_team.field_mrp_workcenter__id
+msgid "ID"
+msgstr "ID"
+
+#. module: mes_team
+#: model:ir.model.fields,field_description:mes_team.field_mes_team__write_uid
+#: model:ir.model.fields,field_description:mes_team.field_mes_team_member__write_uid
+msgid "Last Updated by"
+msgstr "最后更新人"
+
+#. module: mes_team
+#: model:ir.model.fields,field_description:mes_team.field_mes_team__write_date
+#: model:ir.model.fields,field_description:mes_team.field_mes_team_member__write_date
+msgid "Last Updated on"
+msgstr "最后更新时间"
+
+#. module: mes_team
+#: model:ir.model,name:mes_team.model_mes_team
+msgid "MES Production Team / Crew"
+msgstr "MES 生产班组"
+
+#. module: mes_team
+#: model:ir.model,name:mes_team.model_mes_team_member
+msgid "MES Production Team Member"
+msgstr "MES 生产班组成员"
+
+#. module: mes_team
+#: model:ir.model,name:mes_team.model_mes_work_report
+msgid "MES Shopfloor Work Report (Normal / Rework)"
+msgstr "MES 车间报工单（正常 / 返工）"
+
+#. module: mes_team
+#: model:ir.model,name:mes_team.model_mes_pass_log
+msgid "MES Station Pass Log (Append-Only)"
+msgstr "MES 工位过站日志（仅追加）"
+
+#. module: mes_team
+#: model:ir.model,name:mes_team.model_mes_unit
+msgid "MES Tracked Unit / Container (Panel / PCBA / FG / Lot)"
+msgstr "MES 追踪单品 / 容器（拼板 / PCBA / 成品 / 批次）"
+
+#. module: mes_team
+#. odoo-python
+#: code:addons/mes_team/models/mes_work_report.py:0
+msgid "Please select a Production Team first."
+msgstr "请先选择生产班组。"
+
+#. module: mes_team
+#. odoo-python
+#: code:addons/mes_team/models/mes_work_report.py:0
+msgid "Team %s has no active on-duty members."
+msgstr "班组 %s 当前没有在岗成员。"
+
+#. module: mes_team
+#: model:ir.model.constraint,message:mes_team.constraint_mes_team_code_company_uniq
+msgid "Team code must be unique per company."
+msgstr "同一公司内班组编码必须唯一。"
+
+#. module: mes_team
+#. odoo-python
+#: code:addons/mes_team/models/mes_work_report.py:0
+msgid ""
+"The operator weights of report %s must add up to 100%% (current total: %s). "
+"Lock the operators whose share is decided and let the others split the "
+"remainder, or use the Equal Split button."
+msgstr ""
+"报工单 %s 的作业员权重合计必须为 100%%（当前合计：%s）。请锁定份额已确定的作业员、其余人自动平分剩余权重，或点击“全部平分”按钮。"
+
+#. module: mes_team
+#. odoo-python
+#: code:addons/mes_team/models/mes_team.py:0
+msgid ""
+"The weight of %(employee)s in team %(team)s must be a percentage between 0 "
+"and 100."
+msgstr "班组 %(team)s 中成员 %(employee)s 的权重必须是 0 到 100 之间的百分比。"
+
+#. module: mes_team
+#. odoo-python
+#: code:addons/mes_team/models/mes_team.py:0
+msgid "The weight of %(employee)s must be a percentage between 0 and 100."
+msgstr "成员 %(employee)s 的权重必须是 0 到 100 之间的百分比。"
+
+#. module: mes_team
+#. odoo-python
+#: code:addons/mes_team/models/mes_team.py:0
+msgid ""
+"The weights of the active members of team %(team)s must add up to 100%% "
+"(current total: %(total)s). Lock the members whose share is decided and let "
+"the others split the remainder, or use the Equal Split button."
+msgstr ""
+"班组 %(team)s 在岗成员的权重合计必须为 "
+"100%%（当前合计：%(total)s）。请锁定份额已确定的成员、其余成员自动平分剩余权重，或点击“全部平分”按钮。"
+
+#. module: mes_team
+#: model:ir.model,name:mes_team.model_mrp_workcenter
+msgid "Work Center"
+msgstr "工作中心"

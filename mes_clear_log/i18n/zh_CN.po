@@ -38,10 +38,10 @@ msgid "Clear Pass Audit Logs"
 msgstr "清除过站审计日志"
 
 #. module: mes_clear_log
+#. odoo-javascript
 #: model:ir.actions.act_window,name:mes_clear_log.action_mes_unit_clear_pass_records
 #: model:ir.actions.act_window,name:mes_clear_log.action_mes_clear_pass_wizard
 #: model:ir.ui.menu,name:mes_clear_log.mes_clear_pass_menu
-#. odoo-javascript
 #: code:addons/mes_clear_log/static/src/pda_workbench/pda_clear_pass_app.js:0
 #: code:addons/mes_clear_log/wizard/mes_clear_pass_wizard.py:0
 msgid "Clear Pass Records"
@@ -63,6 +63,7 @@ msgstr "清除失败。"
 #. odoo-javascript
 #: code:addons/mes_clear_log/static/src/pda_workbench/pda_clear_pass_app.xml:0
 #: model:ir.model.fields.selection,name:mes_clear_log.selection__mes_clear_pass_wizard__state__confirm
+#: model_terms:ir.ui.view,arch_db:mes_clear_log.mes_clear_pass_wizard_view_form
 msgid "Confirm Clear"
 msgstr "确认清除"
 
@@ -73,8 +74,8 @@ msgid "CLEARED - %s"
 msgstr "已清除 - %s"
 
 #. module: mes_clear_log
-#: model:ir.model,name:mes_clear_log.model_mes_clear_pass_wizard
 #: code:addons/mes_clear_log/wizard/mes_clear_pass_wizard_views.xml:0
+#: model_terms:ir.ui.view,arch_db:mes_clear_log.mes_clear_pass_wizard_view_form
 msgid "Clear Station Pass Records"
 msgstr "清除过站记录"
 
@@ -96,7 +97,9 @@ msgstr "公司"
 #. module: mes_clear_log
 #. odoo-javascript
 #: code:addons/mes_clear_log/static/src/pda_workbench/pda_clear_pass_app.js:0
-msgid "Removed %(pass)s pass log(s), %(test)s test record(s), %(repair)s repair order(s). Unit reset to New."
+msgid ""
+"Removed %(pass)s pass log(s), %(test)s test record(s), %(repair)s repair "
+"order(s). Unit reset to New."
 msgstr "已删除 %(pass)s 条过站日志、%(test)s 条测试记录、%(repair)s 张维修单。单元已复位为新建。"
 
 #. module: mes_clear_log
@@ -120,7 +123,9 @@ msgstr "待预览"
 #. module: mes_clear_log
 #. odoo-javascript
 #: code:addons/mes_clear_log/static/src/pda_workbench/pda_clear_pass_app.js:0
-msgid "Scan a SN to preview the execution traces that will be removed, then tap Confirm Clear."
+msgid ""
+"Scan a SN to preview the execution traces that will be removed, then tap "
+"Confirm Clear."
 msgstr "扫描 SN 预览将删除的执行痕迹，然后点确认清除。"
 
 #. module: mes_clear_log
@@ -150,8 +155,12 @@ msgstr "可清除 - %s"
 #. module: mes_clear_log
 #. odoo-javascript
 #: code:addons/mes_clear_log/static/src/pda_workbench/pda_clear_pass_app.js:0
-msgid "State: %(state)s | MO: %(mo)s | will delete %(pass)s pass log(s), %(test)s test record(s), %(repair)s repair order(s)."
-msgstr "状态：%(state)s | 制造订单：%(mo)s | 将删除 %(pass)s 条过站日志、%(test)s 条测试记录、%(repair)s 张维修单。"
+msgid ""
+"State: %(state)s | MO: %(mo)s | will delete %(pass)s pass log(s), %(test)s "
+"test record(s), %(repair)s repair order(s)."
+msgstr ""
+"状态：%(state)s | 制造订单：%(mo)s | 将删除 %(pass)s 条过站日志、%(test)s 条测试记录、%(repair)s "
+"张维修单。"
 
 #. module: mes_clear_log
 #. odoo-javascript
@@ -168,12 +177,6 @@ msgstr "预览失败。"
 #. module: mes_clear_log
 #. odoo-javascript
 #: code:addons/mes_clear_log/static/src/pda_workbench/pda_clear_pass_app.xml:0
-msgid "Manager tool: clearing permanently deletes this SN's pass logs, test records and repair orders, resets it to state New, and unlocks its MO route nodes."
-msgstr "管理员工具：清除将永久删除该 SN 的过站日志、测试记录和维修单，将其复位为新建状态，并解锁其制造订单路线节点。"
-
-#. module: mes_clear_log
-#. odoo-javascript
-#: code:addons/mes_clear_log/static/src/pda_workbench/pda_clear_pass_app.xml:0
 msgid "Scan SN and press Enter to preview..."
 msgstr "扫描 SN 并按回车预览..."
 
@@ -183,42 +186,6 @@ msgstr "扫描 SN 并按回车预览..."
 #: model:ir.model.fields,field_description:mes_clear_log.field_mes_clear_pass_wizard__preview_html
 msgid "Preview"
 msgstr "预览"
-
-#. module: mes_clear_log
-#. odoo-javascript
-#: code:addons/mes_clear_log/static/src/pda_workbench/pda_clear_pass_app.xml:0
-msgid "State: "
-msgstr "状态："
-
-#. module: mes_clear_log
-#. odoo-javascript
-#: code:addons/mes_clear_log/static/src/pda_workbench/pda_clear_pass_app.xml:0
-msgid "MO: "
-msgstr "制造订单："
-
-#. module: mes_clear_log
-#. odoo-javascript
-#: code:addons/mes_clear_log/static/src/pda_workbench/pda_clear_pass_app.xml:0
-msgid "Pass logs: "
-msgstr "过站日志："
-
-#. module: mes_clear_log
-#. odoo-javascript
-#: code:addons/mes_clear_log/static/src/pda_workbench/pda_clear_pass_app.xml:0
-msgid "Test records: "
-msgstr "测试记录："
-
-#. module: mes_clear_log
-#. odoo-javascript
-#: code:addons/mes_clear_log/static/src/pda_workbench/pda_clear_pass_app.xml:0
-msgid "Repair orders: "
-msgstr "维修单："
-
-#. module: mes_clear_log
-#. odoo-javascript
-#: code:addons/mes_clear_log/static/src/pda_workbench/pda_clear_pass_app.xml:0
-msgid "This will permanently delete the previewed execution records. Continue?"
-msgstr "将永久删除预览中列出的执行记录，是否继续？"
 
 #. module: mes_clear_log
 #. odoo-javascript
@@ -253,31 +220,31 @@ msgstr "暂无清除记录"
 
 #. module: mes_clear_log
 #: code:addons/mes_clear_log/wizard/mes_clear_pass_wizard_views.xml:0
-msgid "This permanently deletes the selected units' pass logs, test records and repair orders, resets them to state New at no node, and unlocks their MO-override route nodes. One audit entry is written per unit."
-msgstr "此操作将永久删除所选单元的过站日志、测试记录和维修单，将其复位为不挂任何节点的新建状态，并解锁其制造订单私有路线节点。每个单元写一条审计记录。"
-
-#. module: mes_clear_log
-#: code:addons/mes_clear_log/wizard/mes_clear_pass_wizard_views.xml:0
+#: model_terms:ir.ui.view,arch_db:mes_clear_log.mes_clear_pass_wizard_view_form
 msgid "Paste or scan SNs here, one per line (commas also accepted)..."
 msgstr "在此粘贴或扫描 SN，每行一个（也接受逗号分隔）..."
 
 #. module: mes_clear_log
 #: code:addons/mes_clear_log/wizard/mes_clear_pass_wizard_views.xml:0
+#: model_terms:ir.ui.view,arch_db:mes_clear_log.mes_clear_pass_wizard_view_form
 msgid "Validate"
 msgstr "校验"
 
 #. module: mes_clear_log
 #: code:addons/mes_clear_log/wizard/mes_clear_pass_wizard_views.xml:0
+#: model_terms:ir.ui.view,arch_db:mes_clear_log.mes_clear_pass_wizard_view_form
 msgid "This will permanently delete the listed execution records. Continue?"
 msgstr "将永久删除列表中的执行记录，是否继续？"
 
 #. module: mes_clear_log
 #: code:addons/mes_clear_log/wizard/mes_clear_pass_wizard_views.xml:0
+#: model_terms:ir.ui.view,arch_db:mes_clear_log.mes_clear_pass_wizard_view_form
 msgid "Back"
 msgstr "返回"
 
 #. module: mes_clear_log
 #: code:addons/mes_clear_log/wizard/mes_clear_pass_wizard_views.xml:0
+#: model_terms:ir.ui.view,arch_db:mes_clear_log.mes_clear_pass_wizard_view_form
 msgid "Cancel"
 msgstr "取消"
 
@@ -343,21 +310,25 @@ msgstr "MES 过站记录清除审计日志"
 
 #. module: mes_clear_log
 #: code:addons/mes_clear_log/views/mes_clear_log_views.xml:0
+#: model_terms:ir.ui.view,arch_db:mes_clear_log.mes_clear_log_view_list
 msgid "Total Units"
 msgstr "单元合计"
 
 #. module: mes_clear_log
 #: code:addons/mes_clear_log/views/mes_clear_log_views.xml:0
+#: model_terms:ir.ui.view,arch_db:mes_clear_log.mes_clear_log_view_list
 msgid "Total Pass Logs"
 msgstr "过站日志合计"
 
 #. module: mes_clear_log
 #: code:addons/mes_clear_log/views/mes_clear_log_views.xml:0
+#: model_terms:ir.ui.view,arch_db:mes_clear_log.mes_clear_log_view_list
 msgid "Total Test Records"
 msgstr "测试记录合计"
 
 #. module: mes_clear_log
 #: code:addons/mes_clear_log/views/mes_clear_log_views.xml:0
+#: model_terms:ir.ui.view,arch_db:mes_clear_log.mes_clear_log_view_list
 msgid "Total Repair Orders"
 msgstr "维修单合计"
 
@@ -464,3 +435,102 @@ msgstr "未找到"
 #: code:addons/mes_clear_log/wizard/mes_clear_pass_wizard.py:0
 msgid "Ready to clear"
 msgstr "可清除"
+
+#. module: mes_clear_log
+#: model:ir.model,name:mes_clear_log.model_mes_clear_pass_wizard
+msgid "Clear Station Pass Records Wizard"
+msgstr "清除工位过站记录向导"
+
+#. module: mes_clear_log
+#: model:ir.model.fields,field_description:mes_clear_log.field_mes_clear_log__create_uid
+#: model:ir.model.fields,field_description:mes_clear_log.field_mes_clear_pass_wizard__create_uid
+msgid "Created by"
+msgstr "创建人"
+
+#. module: mes_clear_log
+#: model:ir.model.fields,field_description:mes_clear_log.field_mes_clear_log__create_date
+#: model:ir.model.fields,field_description:mes_clear_log.field_mes_clear_pass_wizard__create_date
+msgid "Created on"
+msgstr "创建时间"
+
+#. module: mes_clear_log
+#: model:ir.model.fields,field_description:mes_clear_log.field_mes_clear_log__display_name
+#: model:ir.model.fields,field_description:mes_clear_log.field_mes_clear_pass_wizard__display_name
+#: model:ir.model.fields,field_description:mes_clear_log.field_mes_unit__display_name
+msgid "Display Name"
+msgstr "显示名称"
+
+#. module: mes_clear_log
+#: model:ir.model.fields,field_description:mes_clear_log.field_mes_clear_log__id
+#: model:ir.model.fields,field_description:mes_clear_log.field_mes_clear_pass_wizard__id
+#: model:ir.model.fields,field_description:mes_clear_log.field_mes_unit__id
+msgid "ID"
+msgstr "ID"
+
+#. module: mes_clear_log
+#: model:ir.model.fields,field_description:mes_clear_log.field_mes_clear_log__write_uid
+#: model:ir.model.fields,field_description:mes_clear_log.field_mes_clear_pass_wizard__write_uid
+msgid "Last Updated by"
+msgstr "最后更新人"
+
+#. module: mes_clear_log
+#: model:ir.model.fields,field_description:mes_clear_log.field_mes_clear_log__write_date
+#: model:ir.model.fields,field_description:mes_clear_log.field_mes_clear_pass_wizard__write_date
+msgid "Last Updated on"
+msgstr "最后更新时间"
+
+#. module: mes_clear_log
+#: model:ir.model,name:mes_clear_log.model_mes_unit
+msgid "MES Tracked Unit / Container (Panel / PCBA / FG / Lot)"
+msgstr "MES 追踪单品 / 容器（拼板 / PCBA / 成品 / 批次）"
+
+#. module: mes_clear_log
+#. odoo-javascript
+#: code:addons/mes_clear_log/static/src/pda_workbench/pda_clear_pass_app.xml:0
+msgid "MO:"
+msgstr "MO："
+
+#. module: mes_clear_log
+#. odoo-javascript
+#: code:addons/mes_clear_log/static/src/pda_workbench/pda_clear_pass_app.xml:0
+msgid ""
+"Manager tool: clearing permanently deletes this SN's pass logs, test records\n"
+"                        and repair orders, resets it to state New, and unlocks its MO route nodes."
+msgstr ""
+"管理工具：清除将永久删除该 SN 的通过日志、测试记录\n"
+"                        和维修单，将其重置为“新建”状态，并解锁其 MO 工艺路线节点。"
+
+#. module: mes_clear_log
+#. odoo-javascript
+#: code:addons/mes_clear_log/static/src/pda_workbench/pda_clear_pass_app.xml:0
+msgid "Pass logs:"
+msgstr "通过日志："
+
+#. module: mes_clear_log
+#. odoo-javascript
+#: code:addons/mes_clear_log/static/src/pda_workbench/pda_clear_pass_app.xml:0
+msgid "Repair orders:"
+msgstr "维修订单："
+
+#. module: mes_clear_log
+#. odoo-javascript
+#: code:addons/mes_clear_log/static/src/pda_workbench/pda_clear_pass_app.xml:0
+msgid "State:"
+msgstr "状态："
+
+#. module: mes_clear_log
+#. odoo-javascript
+#: code:addons/mes_clear_log/static/src/pda_workbench/pda_clear_pass_app.xml:0
+msgid "Test records:"
+msgstr "测试记录："
+
+#. module: mes_clear_log
+#: model_terms:ir.ui.view,arch_db:mes_clear_log.mes_clear_pass_wizard_view_form
+msgid ""
+"This permanently deletes the selected units' pass logs, test records\n"
+"                    and repair orders, resets them to state New at no node, and unlocks\n"
+"                    their MO-override route nodes. One audit entry is written per unit."
+msgstr ""
+"此操作将永久删除所选单元的过站记录、测试记录\n"
+"                    和维修单，将其重置为“新建”且不在任何节点，并解锁\n"
+"                    其制造订单覆盖的工艺路线节点。每个单元写入一条审计记录。"

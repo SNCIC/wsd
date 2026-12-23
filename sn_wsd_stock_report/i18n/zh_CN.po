@@ -1,0 +1,439 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-07-24 05:53+0000\n"
+"PO-Revision-Date: 2026-07-24 05:53+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,help:sn_wsd_stock_report.field_sn_wsd_stock_balance_report__min_packaging_qty
+msgid "Base units contained in one minimum packaging of the material."
+msgstr "物料最小包装单位中包含的基础单位数量。"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_detail__company_id
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_report__company_id
+msgid "Company"
+msgstr "公司"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_range__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_wizard__create_uid
+msgid "Created by"
+msgstr "创建人"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_range__create_date
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_wizard__create_date
+msgid "Created on"
+msgstr "创建时间"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_detail__display_name
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_range__display_name
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_report__display_name
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_wizard__display_name
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_stock_forecasted_product_product__display_name
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_stock_location__display_name
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_stock_quant__display_name
+msgid "Display Name"
+msgstr "显示名称"
+
+#. module: sn_wsd_stock_report
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock_report.view_sn_wsd_stock_balance_report_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock_report.view_sn_wsd_stock_balance_wizard_form
+msgid "Export Excel"
+msgstr "导出 Excel"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_detail__id
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_range__id
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_report__id
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_wizard__id
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_stock_forecasted_product_product__id
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_stock_location__id
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_stock_quant__id
+msgid "ID"
+msgstr "ID"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model,name:sn_wsd_stock_report.model_stock_location
+msgid "Inventory Locations"
+msgstr "库存位置"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_range__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_wizard__write_uid
+msgid "Last Updated by"
+msgstr "最后更新人"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_range__write_date
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_wizard__write_date
+msgid "Last Updated on"
+msgstr "最后更新时间"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,help:sn_wsd_stock_report.field_stock_location__sn_report_location_id
+msgid ""
+"Location the movements of this location are reported on in the stock in/out "
+"balance report: the store the location belongs to."
+msgstr "该库位的出入库动态在库存进出平衡报表中报告的库位：该库位所属的仓库。"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_report__min_packaging_qty
+msgid "Min Packaging Qty"
+msgstr "最小包装数"
+
+#. module: sn_wsd_stock_report
+#. odoo-python
+#: code:addons/sn_wsd_stock_report/controllers/export.py:0
+msgid "Period"
+msgstr "统计区间"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_report__putaway_location_id
+msgid "Putaway Location"
+msgstr "上架库位"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model,name:sn_wsd_stock_report.model_stock_quant
+msgid "Quants"
+msgstr "库存量"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_stock_location__sn_report_location_id
+msgid "Report Location"
+msgstr "报工位置"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model,name:sn_wsd_stock_report.model_sn_wsd_stock_balance_range
+msgid "Stock Balance Report Date Range"
+msgstr "收发存报表日期范围"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model,name:sn_wsd_stock_report.model_sn_wsd_stock_balance_wizard
+msgid "Stock Balance Report Wizard"
+msgstr "收发存报表向导"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model,name:sn_wsd_stock_report.model_sn_wsd_stock_balance_report
+msgid "Stock In/Out Balance Report"
+msgstr "收发存余额报表"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model,name:sn_wsd_stock_report.model_sn_wsd_stock_balance_detail
+msgid "Stock In/Out Balance Report Detail"
+msgstr "收发存余额报表明细"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model,name:sn_wsd_stock_report.model_stock_forecasted_product_product
+msgid "Stock Replenishment Report"
+msgstr "库存补货报表"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,help:sn_wsd_stock_report.field_sn_wsd_stock_balance_report__putaway_location_id
+msgid ""
+"Storage location the putaway rules of the product designate in the warehouse"
+" of the row: the rack the goods are stored in, while the location column "
+"keeps the store the movements are reported on."
+msgstr "该行物料的上架规则在本仓库指定的存放库位：货物实际存放的货架；库位列仍表示流水归集的仓。"
+
+#. module: sn_wsd_stock_report
+#. odoo-python
+#: code:addons/sn_wsd_stock_report/controllers/export.py:0
+msgid "Total"
+msgstr "合计"
+
+#. module: sn_wsd_stock_report
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock_report.view_sn_wsd_stock_balance_report_search
+msgid "仅有结存"
+msgstr "仅有结存"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_detail__warehouse_id
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_report__warehouse_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock_report.view_sn_wsd_stock_balance_detail_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock_report.view_sn_wsd_stock_balance_report_search
+msgid "仓库"
+msgstr "仓库"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_detail__uom_id
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_report__uom_id
+msgid "单位"
+msgstr "单位"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_detail__reference
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock_report.view_sn_wsd_stock_balance_detail_search
+msgid "单据"
+msgstr "单据"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields.selection,name:sn_wsd_stock_report.selection__sn_wsd_stock_balance_detail__direction__out
+msgid "发出"
+msgstr "发出"
+
+#. module: sn_wsd_stock_report
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock_report.view_sn_wsd_stock_balance_report_list
+msgid "发出合计"
+msgstr "发出合计"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_report__qty_out
+msgid "发出数量"
+msgstr "发出数量"
+
+#. module: sn_wsd_stock_report
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock_report.view_sn_wsd_stock_balance_wizard_form
+msgid "取消"
+msgstr "取消"
+
+#. module: sn_wsd_stock_report
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock_report.view_sn_wsd_stock_balance_detail_search
+msgid "只看发出"
+msgstr "只看发出"
+
+#. module: sn_wsd_stock_report
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock_report.view_sn_wsd_stock_balance_detail_search
+msgid "只看收入"
+msgstr "只看收入"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_detail__report_location_id
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_report__location_id
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_wizard__location_ids
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock_report.view_sn_wsd_stock_balance_detail_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock_report.view_sn_wsd_stock_balance_report_search
+msgid "库位"
+msgstr "库位"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_detail__move_line_id
+msgid "库存流水"
+msgstr "库存流水"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_detail__partner_id
+msgid "往来单位"
+msgstr "往来单位"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_range__date_to
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_wizard__date_to
+msgid "截止日期"
+msgstr "截止日期"
+
+#. module: sn_wsd_stock_report
+#: model_terms:ir.actions.act_window,help:sn_wsd_stock_report.action_sn_wsd_stock_balance_report
+msgid "所选区间内没有库存收发流水"
+msgstr "所选区间内没有库存收发流水"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_detail__lot_id
+msgid "批次/序列号"
+msgstr "批次/序列号"
+
+#. module: sn_wsd_stock_report
+#: model_terms:ir.actions.act_window,help:sn_wsd_stock_report.action_sn_wsd_stock_balance_report
+msgid ""
+"报表按「物料 × 库位」汇总各库位在指定区间内的期初、收入、发出与结存数量；\n"
+"               库位下的货位归集到所属库位，货位之间的移动不计收发。"
+msgstr ""
+"报表按「物料 × 库位」汇总各库位在指定区间内的期初、收入、发出与结存数量；\n"
+"               库位下的货位归集到所属库位，货位之间的移动不计收发。"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields.selection,name:sn_wsd_stock_report.selection__sn_wsd_stock_balance_detail__direction__in
+msgid "收入"
+msgstr "收入"
+
+#. module: sn_wsd_stock_report
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock_report.view_sn_wsd_stock_balance_report_list
+msgid "收入合计"
+msgstr "收入合计"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_report__qty_in
+msgid "收入数量"
+msgstr "收入数量"
+
+#. module: sn_wsd_stock_report
+#: model:ir.actions.act_window,name:sn_wsd_stock_report.action_sn_wsd_stock_balance_detail
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock_report.view_sn_wsd_stock_balance_detail_search
+msgid "收发明细"
+msgstr "收发明细"
+
+#. module: sn_wsd_stock_report
+#. odoo-python
+#: code:addons/sn_wsd_stock_report/models/stock_balance_report.py:0
+msgid "收发明细：%s %s（%s ~ %s）"
+msgstr "收发明细：%s %s（%s ~ %s）"
+
+#. module: sn_wsd_stock_report
+#: model:ir.actions.act_window,name:sn_wsd_stock_report.action_sn_wsd_stock_balance_report
+#: model:ir.actions.act_window,name:sn_wsd_stock_report.action_sn_wsd_stock_balance_wizard
+#: model:ir.ui.menu,name:sn_wsd_stock_report.menu_sn_wsd_stock_balance_report
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock_report.view_sn_wsd_stock_balance_report_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock_report.view_sn_wsd_stock_balance_wizard_form
+msgid "收发汇总表"
+msgstr "收发汇总表"
+
+#. module: sn_wsd_stock_report
+#. odoo-python
+#: code:addons/sn_wsd_stock_report/models/stock_balance_wizard.py:0
+msgid "收发汇总表（%s ~ %s）"
+msgstr "收发汇总表（%s ~ %s）"
+
+#. module: sn_wsd_stock_report
+#. odoo-python
+#: code:addons/sn_wsd_stock_report/models/stock_balance_wizard.py:0
+msgid "收发汇总表（%s ~ %s，%s）"
+msgstr "收发汇总表（%s ~ %s，%s）"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_detail__quantity
+msgid "数量"
+msgstr "数量"
+
+#. module: sn_wsd_stock_report
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock_report.view_sn_wsd_stock_balance_detail_list
+msgid "数量合计"
+msgstr "数量合计"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_detail__direction
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock_report.view_sn_wsd_stock_balance_detail_search
+msgid "方向"
+msgstr "方向"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_detail__date
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock_report.view_sn_wsd_stock_balance_detail_search
+msgid "日期"
+msgstr "日期"
+
+#. module: sn_wsd_stock_report
+#: model_terms:ir.actions.act_window,help:sn_wsd_stock_report.action_sn_wsd_stock_balance_detail
+msgid ""
+"明细与收发汇总表同源：跨库位的已完成流水在目标库位记收入、在来源库位记发出，\n"
+"               同一库位内部（含其下货位之间）的调拨不在此列出。"
+msgstr ""
+"明细与收发汇总表同源：跨库位的已完成流水在目标库位记收入、在来源库位记发出，\n"
+"               同一库位内部（含其下货位之间）的调拨不在此列出。"
+
+#. module: sn_wsd_stock_report
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock_report.view_sn_wsd_stock_balance_report_list
+msgid "期初合计"
+msgstr "期初合计"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_report__qty_initial
+msgid "期初数量"
+msgstr "期初数量"
+
+#. module: sn_wsd_stock_report
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock_report.view_sn_wsd_stock_balance_report_search
+msgid "期间有收发"
+msgstr "期间有收发"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_detail__location_id
+msgid "来源库位"
+msgstr "来源库位"
+
+#. module: sn_wsd_stock_report
+#: model_terms:ir.actions.act_window,help:sn_wsd_stock_report.action_sn_wsd_stock_balance_report
+msgid "点击任意一行可下钻查看该物料在该库位的收发明细。"
+msgstr "点击任意一行可下钻查看该物料在该库位的收发明细。"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_detail__product_id
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_report__product_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock_report.view_sn_wsd_stock_balance_detail_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock_report.view_sn_wsd_stock_balance_report_search
+msgid "物料"
+msgstr "物料"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_detail__product_name
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_report__product_name
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock_report.view_sn_wsd_stock_balance_detail_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock_report.view_sn_wsd_stock_balance_report_search
+msgid "物料名称"
+msgstr "物料名称"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_detail__default_code
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_report__default_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock_report.view_sn_wsd_stock_balance_detail_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock_report.view_sn_wsd_stock_balance_report_search
+msgid "物料编码"
+msgstr "物料编码"
+
+#. module: sn_wsd_stock_report
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock_report.view_sn_wsd_stock_balance_wizard_form
+msgid "生成报表"
+msgstr "生成报表"
+
+#. module: sn_wsd_stock_report
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock_report.view_sn_wsd_stock_balance_wizard_form
+msgid "留空表示全部库位"
+msgstr "留空表示全部库位"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,help:sn_wsd_stock_report.field_sn_wsd_stock_balance_wizard__location_ids
+msgid "留空表示全部库位；选择库位后按该库位及其下级库位统计。"
+msgstr "留空表示全部库位；选择库位后按该库位及其下级库位统计。"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_detail__location_dest_id
+msgid "目标库位"
+msgstr "目标库位"
+
+#. module: sn_wsd_stock_report
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock_report.view_sn_wsd_stock_balance_report_list
+msgid "结存合计"
+msgstr "结存合计"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_report__qty_balance
+msgid "结存数量"
+msgstr "结存数量"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_detail__material_specification
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_report__material_specification
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock_report.view_sn_wsd_stock_balance_report_search
+msgid "规格型号"
+msgstr "规格型号"
+
+#. module: sn_wsd_stock_report
+#: model_terms:ir.actions.act_window,help:sn_wsd_stock_report.action_sn_wsd_stock_balance_detail
+msgid "该物料在所选区间内没有跨越库位的收发流水"
+msgstr "该物料在所选区间内没有跨越库位的收发流水"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_detail__picking_id
+msgid "调拨单"
+msgstr "调拨单"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_range__date_from
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_sn_wsd_stock_balance_wizard__date_from
+msgid "起始日期"
+msgstr "起始日期"
+
+#. module: sn_wsd_stock_report
+#. odoo-python
+#: code:addons/sn_wsd_stock_report/models/stock_balance_wizard.py:0
+msgid "起始日期不能晚于截止日期。"
+msgstr "起始日期不能晚于截止日期。"

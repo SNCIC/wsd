@@ -684,10 +684,6 @@ msgid "Status"
 msgstr "状态"
 
 #. module: sn_wsd_bom
-msgid "Subs."
-msgstr "替代料"
-
-#. module: sn_wsd_bom
 #: model:ir.model.fields.selection,name:sn_wsd_bom.selection__sn_bom_import_log__state__success
 msgid "Success"
 msgstr "成功"
@@ -825,19 +821,6 @@ msgid "Workshop"
 msgstr "车间"
 
 #. module: sn_wsd_bom
-msgid ""
-"Workshop executing this BOM. Manufacturing orders inherit it (stored, "
-"editable) and resolve their process routes per workshop + drawing number + "
-"board side."
-msgstr "执行该 BOM 的车间。生产订单继承该字段（存储、可编辑），并按车间、图号与面别解析工艺路线。"
-
-#. module: sn_wsd_bom
-#. odoo-python
-#: code:addons/sn_wsd_bom/wizard/bom_import_wizard.py:0
-msgid "code"
-msgstr "编码"
-
-#. module: sn_wsd_bom
 #. odoo-python
 #: code:addons/sn_wsd_bom/wizard/bom_import_wizard.py:0
 msgid "line product not found: %s (row %s)"
@@ -896,12 +879,6 @@ msgstr "未找到物料：%s"
 #: code:addons/sn_wsd_bom/wizard/bom_import_wizard.py:0
 msgid "root row disabled"
 msgstr "根行已禁用"
-
-#. module: sn_wsd_bom
-#. odoo-python
-#: code:addons/sn_wsd_bom/wizard/bom_import_wizard.py:0
-msgid "uom"
-msgstr "单位"
 
 #. module: sn_wsd_bom
 #. odoo-python
@@ -1042,34 +1019,10 @@ msgstr "单位"
 #. module: sn_wsd_bom
 #. odoo-python
 #: code:addons/sn_wsd_bom/models/bom_export.py:0
-msgid "Latest Unit Price"
-msgstr "最新单价"
-
-#. module: sn_wsd_bom
-#. odoo-python
-#: code:addons/sn_wsd_bom/models/bom_export.py:0
-msgid "Cost Amount"
-msgstr "成本金额"
-
-#. module: sn_wsd_bom
-#. odoo-python
-#: code:addons/sn_wsd_bom/models/bom_export.py:0
-msgid "Purchase Date"
-msgstr "采购日期"
-
-#. module: sn_wsd_bom
-#. odoo-python
-#: code:addons/sn_wsd_bom/models/bom_export.py:0
 #: code:addons/sn_wsd_bom/controllers/bom_export.py:0
 #: code:addons/sn_wsd_bom/tests/test_bom_export.py:0
 msgid "BoM Overview"
 msgstr "物料清单（BOM）概述"
-
-#. module: sn_wsd_bom
-#. odoo-python
-#: code:addons/sn_wsd_bom/models/bom_export.py:0
-msgid "Unit Price"
-msgstr "单价"
 
 #. module: sn_wsd_bom
 #. odoo-python
@@ -1107,12 +1060,6 @@ msgstr "路线"
 #. module: sn_wsd_bom
 #. odoo-python
 #: code:addons/sn_wsd_bom/models/bom_export.py:0
-msgid "Cost"
-msgstr "成本"
-
-#. module: sn_wsd_bom
-#. odoo-python
-#: code:addons/sn_wsd_bom/models/bom_export.py:0
 msgid "Operations"
 msgstr "作业"
 
@@ -1127,12 +1074,6 @@ msgstr "副产品"
 #: code:addons/sn_wsd_bom/models/bom_export.py:0
 msgid "Minutes"
 msgstr "分钟"
-
-#. module: sn_wsd_bom
-#. odoo-python
-#: code:addons/sn_wsd_bom/models/bom_export.py:0
-msgid "Unit Cost"
-msgstr "单位成本"
 
 #. module: sn_wsd_bom
 #. odoo-python

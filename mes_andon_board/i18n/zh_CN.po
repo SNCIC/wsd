@@ -102,11 +102,6 @@ msgid "All lines running normally. No active quality alerts."
 msgstr "所有产线运行正常，当前无活跃质量告警。"
 
 #. module: mes_andon_board
-#: model:ir.ui.menu,name:mes_andon_board.mes_andon_board_menu_root
-msgid "Andon & IoT Board"
-msgstr "安灯与物联网看板"
-
-#. module: mes_andon_board
 #: model:ir.model.fields,field_description:mes_andon_board.field_mes_andon_push_log__alert_id
 msgid "Andon Alert"
 msgstr "安灯告警"

@@ -1149,7 +1149,8 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         if map_row.verify_readback:
             self._kingdee_verify_readback(client, map_row, kingdee_number)
         self._kingdee_post_message(_("Pushed to Kingdee: %(number)s (%(state)s).") % {
-            "number": kingdee_number, "state": values.get("kingdee_sync_state")})
+            "number": kingdee_number,
+            "state": self._kingdee_state_label(values.get("kingdee_sync_state"))})
         self.invalidate_recordset(["kingdee_change_seq"])
         if (self.kingdee_change_seq or 0) != change_seq:
             self._kingdee_mark_modified(_(

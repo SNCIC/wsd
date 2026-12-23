@@ -26,3 +26,82 @@ msgstr "邮件"
 #: code:addons/muk_web_chatter/static/src/chatter/chatter.xml:0
 msgid "Internal Message"
 msgstr "内部消息"
+
+#. module: muk_web_chatter
+#. odoo-javascript
+#: code:addons/muk_web_chatter/static/src/core/recipients_list/recipients_list.js:0
+msgid "%(recipientCount)s more"
+msgstr "还有 %(recipientCount)s 个"
+
+#. module: muk_web_chatter
+#: model:ir.model.fields.selection,name:muk_web_chatter.selection__res_users__chatter_position__bottom
+msgid "Bottom"
+msgstr "下边框"
+
+#. module: muk_web_chatter
+#: model:ir.model.fields,field_description:muk_web_chatter.field_res_users__chatter_position
+msgid "Chatter Position"
+msgstr "沟通栏位置"
+
+#. module: muk_web_chatter
+#: model:ir.model.fields,field_description:muk_web_chatter.field_ir_http__display_name
+#: model:ir.model.fields,field_description:muk_web_chatter.field_res_users__display_name
+msgid "Display Name"
+msgstr "显示名称"
+
+#. module: muk_web_chatter
+#: model:ir.model,name:muk_web_chatter.model_ir_http
+msgid "HTTP Routing"
+msgstr "HTTP 路由"
+
+#. module: muk_web_chatter
+#: model:ir.model.fields,field_description:muk_web_chatter.field_ir_http__id
+#: model:ir.model.fields,field_description:muk_web_chatter.field_res_users__id
+msgid "ID"
+msgstr "ID"
+
+#. module: muk_web_chatter
+#. odoo-javascript
+#: code:addons/muk_web_chatter/static/src/chatter/chatter.xml:0
+msgid "Note"
+msgstr "备注"
+
+#. module: muk_web_chatter
+#. odoo-javascript
+#: code:addons/muk_web_chatter/static/src/chatter/composer.js:0
+msgid "Send"
+msgstr "发送"
+
+#. module: muk_web_chatter
+#. odoo-javascript
+#: code:addons/muk_web_chatter/static/src/chatter/composer.js:0
+msgid "Send a message to internal followers..."
+msgstr "给内部关注者发送消息..."
+
+#. module: muk_web_chatter
+#. odoo-javascript
+#: code:addons/muk_web_chatter/static/src/core/recipients_list/recipients_list.xml:0
+msgid "Show all recipients"
+msgstr "显示全部收件人"
+
+#. module: muk_web_chatter
+#. odoo-javascript
+#: code:addons/muk_web_chatter/static/src/chatter/chatter.xml:0
+msgid "Show/Hide Notifications"
+msgstr "显示/隐藏通知"
+
+#. module: muk_web_chatter
+#: model:ir.model.fields.selection,name:muk_web_chatter.selection__res_users__chatter_position__side
+msgid "Side"
+msgstr "面别"
+
+#. module: muk_web_chatter
+#: model:ir.model,name:muk_web_chatter.model_res_users
+msgid "User"
+msgstr "用户"
+
+#. module: muk_web_chatter
+#. odoo-javascript
+#: code:addons/muk_web_chatter/static/src/core/recipients_list/recipients_list.js:0
+msgid "no email address"
+msgstr "无电子邮件地址"

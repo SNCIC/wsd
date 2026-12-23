@@ -1,4 +1,4 @@
-﻿# Translation of Odoo Server.
+# Translation of Odoo Server.
 # This file contains the translation of the following modules:
 # 	* sn_wsd_report
 #
@@ -16,538 +16,28 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: sn_wsd_report
-#. odoo-python
-#: code:addons/sn_wsd_report/wizard/workorder_terminal_wizard.py:0
-msgid ""
-"%s\n"
-"\n"
-"Error Code: %s"
-msgstr ""
-"%s\n"
-"\n"
-"错误代码: %s"
-
-#. module: sn_wsd_report
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_sn_wsd_workorder_terminal_wizard_form
-msgid ""
-"<span class=\"o_sn_wsd_terminal_footer_note\">Use serial mode for station "
-"flow, and quantity mode for counted output posting.</span>"
-msgstr ""
-"<span "
-"class=\"o_sn_wsd_terminal_footer_note\">工位流转使用序列号模式，计件产量过账使用数量模式。</span>"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__mrp_workorder_report__source_type__api
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_workorder_data_line__source_type__api
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_workorder_terminal_wizard__mode__api
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_mrp_workorder_report_search
-msgid "API"
-msgstr "API接口"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_aging_loss_report__actual_hours
-msgid "Actual Hours"
-msgstr "实际工时"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_test_history_report__test_type__aging
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_test_pass_rate_report__test_type__aging
-msgid "Aging"
-msgstr "老化"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_aging_loss_report__batch_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_scan_wizard__aging_batch_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__aging_batch_id
-msgid "Aging Batch"
-msgstr "老化批次"
-
-#. module: sn_wsd_report
-#: model:ir.actions.act_window,name:sn_wsd_report.action_sn_wsd_aging_loss_report
-#: model:ir.ui.menu,name:sn_wsd_report.menu_sn_wsd_aging_loss_report
-msgid "Aging Loss"
-msgstr "老化损耗"
-
-#. module: sn_wsd_report
-#: model:ir.model,name:sn_wsd_report.model_sn_wsd_aging_loss_report
-msgid "Aging Loss Report"
-msgstr "老化损耗报表"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-msgid "Aging Slot"
-msgstr "老化槽位"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_scan_wizard__aging_slot_no
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__aging_slot_no
-msgid "Aging Slot No"
-msgstr "老化槽位号"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_history_report__aging_temp_c
-msgid "Aging Temp C"
-msgstr "老化温度(℃)"
-
-#. module: sn_wsd_report
-#. odoo-python
-#: code:addons/sn_wsd_report/models/workorder_report.py:0
-msgid "All report lines must belong to the same company as the report."
-msgstr "所有报表行必须与报表属于同一个公司。"
-
-#. module: sn_wsd_report
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_sn_wsd_workorder_scan_wizard_form
-msgid "Apply"
-msgstr "应用"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__available_qty
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_sn_wsd_workorder_terminal_wizard_form
-msgid "Available Qty"
-msgstr "可用数量"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_station_efficiency_report__avg_cycle_time_sec
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_pass_rate_report__avg_cycle_time_sec
-msgid "Avg Cycle Time (sec)"
-msgstr "平均节拍(秒)"
-
-#. module: sn_wsd_report
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_sn_wsd_workorder_terminal_wizard_form
-msgid "Balance"
-msgstr "结存"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__report_balance_qty
-msgid "Balance Qty"
-msgstr "结存数量"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_history_report__basic_error
-msgid "Basic Error"
-msgstr "基本误差"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_aging_loss_report__batch_name
-msgid "Batch"
-msgstr "批次"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_workorder_data_line__value_type__boolean
-msgid "Boolean"
-msgstr "布尔值"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_test_history_report__test_type__calibration
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_test_pass_rate_report__test_type__calibration
-msgid "Calibration"
-msgstr "校表/校准"
-
-#. module: sn_wsd_report
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_mrp_workorder_report_form
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_sn_wsd_workorder_scan_wizard_form
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_sn_wsd_workorder_terminal_wizard_form
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_workorder_report_correction_wizard_form
-msgid "Cancel"
-msgstr "取消"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__mrp_workorder_report__state__cancelled
-msgid "Cancelled"
-msgstr "已取消"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_scan_wizard__carton_no
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__carton_no
-msgid "Carton No"
-msgstr "箱号"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_repair_closure_report__closure_rate
-msgid "Closure Rate (%)"
-msgstr "闭环率(%)"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__code
-msgid "Code"
-msgstr "代码"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__company_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report_line__company_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_aging_loss_report__company_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_operation_daily_report__company_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_production_progress_report__company_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_repair_closure_report__company_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_detail_report__company_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_summary_report__company_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_station_efficiency_report__company_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_history_report__company_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_pass_rate_report__company_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__company_id
-msgid "Company"
-msgstr "公司"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__mrp_workorder_report__report_type__complete
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_workorder_scan_wizard__mode__complete
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_workorder_terminal_wizard__report_type__complete
-msgid "Complete"
-msgstr "完工"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__create_uid
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report_line__create_uid
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__create_uid
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_scan_wizard__create_uid
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__create_uid
-msgid "Created by"
-msgstr "创建人"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__create_date
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report_line__create_date
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__create_date
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_scan_wizard__create_date
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__create_date
-msgid "Created on"
-msgstr "创建时间"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-msgid "Cumulative Output"
-msgstr "累计产量"
-
-#. module: sn_wsd_report
-#. odoo-python
-#: code:addons/sn_wsd_report/models/mrp_workorder_report_bridge.py:0
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_operation_daily_report__qty_out
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_production_progress_report__qty_output_total
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_station_efficiency_report__output_qty
-msgid "Cumulative Output Qty"
-msgstr "累计产出数量"
-
-#. module: sn_wsd_report
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_sn_wsd_workorder_terminal_wizard_form
-msgid "Current Output"
-msgstr "当前产出"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-msgid "Current Output:"
-msgstr "当前产出:"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_summary_report__state
-msgid "Current State"
-msgstr "当前状态"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_summary_report__current_workorder_id
-msgid "Current Workorder"
-msgstr "当前工单"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_history_report__cycle_time_sec
-msgid "Cycle Time (sec)"
-msgstr "测试节拍(秒)"
-
-#. module: sn_wsd_report
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_sn_wsd_workorder_data_line_search
-msgid "Data Code"
-msgstr "数据项代码"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_workorder_data_line__value_type__date
-msgid "Date"
-msgstr "日期"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_workorder_data_line__value_type__datetime
-msgid "Datetime"
-msgstr "日期时间"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_workorder_data_line__value_type__float
-msgid "Decimal"
-msgstr "小数"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_repair_closure_report__defect_code_id
-msgid "Defect Code"
-msgstr "不良代码/缺陷代码"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__definition_id
-msgid "Definition"
-msgstr "定义"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__device_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report_line__device_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__device_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__device_id
-msgid "Device"
-msgstr "台位/设备"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workcenter__id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder__id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report_line__id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_aging_loss_report__id
 #: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_mes_dashboard_service__id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_operation_daily_report__id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_production_progress_report__id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_repair_closure_report__id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_detail_report__id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_summary_report__id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_station_efficiency_report__id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_history_report__id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_pass_rate_report__id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_scan_wizard__id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__id
+#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_production__id
+#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_ai_dashboard_service__id
+#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_assembly_line_3d_screen_service__id
+#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_order_flow_dashboard_service__id
+#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_warehouse_3d_screen_service__id
+#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_warehouse_dashboard_service__id
+#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workshop_screen_service__id
 msgid "ID"
 msgstr "ID"
 
 #. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workcenter__display_name
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder__display_name
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__display_name
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report_line__display_name
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_aging_loss_report__display_name
 #: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_mes_dashboard_service__display_name
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_operation_daily_report__display_name
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_production_progress_report__display_name
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_repair_closure_report__display_name
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_detail_report__display_name
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_summary_report__display_name
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_station_efficiency_report__display_name
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_history_report__display_name
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_pass_rate_report__display_name
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__display_name
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_scan_wizard__display_name
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__display_name
+#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_production__display_name
+#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_ai_dashboard_service__display_name
+#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_assembly_line_3d_screen_service__display_name
+#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_order_flow_dashboard_service__display_name
+#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_warehouse_3d_screen_service__display_name
+#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_warehouse_dashboard_service__display_name
+#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workshop_screen_service__display_name
 msgid "Display Name"
 msgstr "显示名称"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_production_progress_report__done_workorder_count
-msgid "Done Workorders"
-msgstr "已完工工单数"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__mrp_workorder_report__state__draft
-msgid "Draft"
-msgstr "草稿"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_station_efficiency_report__efficiency_rate
-msgid "Efficiency Rate (%)"
-msgstr "效率型/达成率(%)"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__employee_id
-msgid "Employee"
-msgstr "员工/操作工"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_aging_loss_report__equipment_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_detail_report__equipment_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_history_report__equipment_id
-msgid "Equipment"
-msgstr "设备/工装"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_detail_report__event_source
-msgid "Event Source"
-msgstr "事件来源"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__event_time
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_detail_report__event_time
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__event_time
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__event_time
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_mrp_workorder_report_search
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_sn_wsd_workorder_data_line_search
-msgid "Event Time"
-msgstr "事件时间"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_detail_report__event_type
-msgid "Event Type"
-msgstr "事件类型"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_operation_daily_report__workcenter_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_station_efficiency_report__workcenter_id
-msgid "Execution Work Center"
-msgstr "执行工作中心/工位"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__external_event_id
-msgid "External Event"
-msgstr "外部事件"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__external_event_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__external_event_id
-msgid "External Event ID"
-msgstr "外部事件ID"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_test_history_report__result__fail
-msgid "Fail"
-msgstr "不合格"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_pass_rate_report__fail_count
-msgid "Fail Count"
-msgstr "不合格数"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_aging_loss_report__fail_qty
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_production_progress_report__qty_fail
-msgid "Fail Qty"
-msgstr "不合格数量"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_summary_report__final_result
-msgid "Final Result"
-msgstr "最终结果"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_test_history_report__test_type__final_test
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_test_pass_rate_report__test_type__final_test
-msgid "Final Test"
-msgstr "终检/完检"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report_line__firmware_version
-msgid "Firmware Version"
-msgstr "固件版本"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_test_history_report__result__hold
-msgid "Hold"
-msgstr "拦截/挂起"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_pass_rate_report__hold_count
-msgid "Hold Count"
-msgstr "拦截数"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_aging_loss_report__hold_qty
-msgid "Hold Qty"
-msgstr "拦截数量"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-msgid "Input"
-msgstr "投入"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__qty_in
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_operation_daily_report__qty_in
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__qty_in
-msgid "Input Qty"
-msgstr "投入数量"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_test_history_report__test_type__inspection
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_test_pass_rate_report__test_type__inspection
-msgid "Inspection"
-msgstr "检验"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_workorder_data_line__value_type__integer
-msgid "Integer"
-msgstr "整数"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_workorder_data_line__value_type__json
-msgid "JSON"
-msgstr "JSON"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__label
-msgid "Label"
-msgstr "标签"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__write_uid
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report_line__write_uid
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__write_uid
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_scan_wizard__write_uid
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__write_uid
-msgid "Last Updated by"
-msgstr "最后更新人"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__write_date
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report_line__write_date
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__write_date
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_scan_wizard__write_date
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__write_date
-msgid "Last Updated on"
-msgstr "最后更新时间"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_summary_report__latest_event_type
-msgid "Latest Event"
-msgstr "最新事件"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_summary_report__latest_event_time
-msgid "Latest Event Time"
-msgstr "最新事件时间"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_summary_report__latest_workcenter_code
-msgid "Latest Work Center"
-msgstr "最新工作中心/工位"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_aging_loss_report__load_qty
-msgid "Load Qty"
-msgstr "上架数量/落位数量"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_aging_loss_report__loss_qty
-msgid "Loss Qty"
-msgstr "损耗数量"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_aging_loss_report__loss_rate
-msgid "Loss Rate (%)"
-msgstr "损耗率(%)"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__loss_reason_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__loss_reason_id
-msgid "Loss Reason"
-msgstr "损耗原因"
-
-#. module: sn_wsd_report
-#: model:ir.ui.menu,name:sn_wsd_report.menu_sn_wsd_mes_analysis
-msgid "MES Analysis"
-msgstr "MES报表分析"
 
 #. module: sn_wsd_report
 #. odoo-python
@@ -564,649 +54,16 @@ msgid "MES Dashboard Service"
 msgstr "MES看板服务"
 
 #. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_operation_daily_report__mes_workcenter_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_detail_report__mes_workcenter_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_station_efficiency_report__mes_workcenter_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_history_report__mes_workcenter_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_pass_rate_report__mes_workcenter_id
-msgid "MES Work Center"
-msgstr "MES工作中心"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__mrp_workorder_report__source_type__machine
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_workorder_data_line__source_type__machine
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_workorder_terminal_wizard__mode__machine
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_mrp_workorder_report_search
-msgid "Machine"
-msgstr "机台设备"
-
-#. module: sn_wsd_report
-#. odoo-python
-#: code:addons/sn_wsd_report/models/workorder_report.py:0
-msgid "Machine and API reports must provide an external event ID."
-msgstr "设备和API接口上报必须提供外部事件ID。"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__mrp_workorder_report__source_type__manual
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_workorder_data_line__source_type__manual
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_workorder_terminal_wizard__mode__manual
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_mrp_workorder_report_search
-msgid "Manual"
-msgstr "手工采集"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__production_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report_line__production_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_aging_loss_report__production_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_operation_daily_report__production_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_production_progress_report__production_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_repair_closure_report__production_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_detail_report__production_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_summary_report__production_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_history_report__production_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_pass_rate_report__production_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__production_id
+#: model:ir.model,name:sn_wsd_report.model_mrp_production
 msgid "Manufacturing Order"
 msgstr "生产订单"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_production_progress_report__production_name
-msgid "Manufacturing Reference"
-msgstr "生产单号"
-
-#. module: sn_wsd_report
-#: model:ir.model,name:sn_wsd_report.model_mrp_workorder_report
-msgid "Manufacturing Workorder Report"
-msgstr "生产工单报表"
-
-#. module: sn_wsd_report
-#: model:ir.model,name:sn_wsd_report.model_mrp_workorder_report_line
-msgid "Manufacturing Workorder Report Line"
-msgstr "生产工单报表明细"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report_line__serial_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_detail_report__serial_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_summary_report__serial_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_history_report__serial_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__meter_serial_id
-msgid "Meter Serial"
-msgstr "表号/序列号"
-
-#. module: sn_wsd_report
-#. odoo-python
-#: code:addons/sn_wsd_report/models/workorder_report.py:0
-msgid "Missing required operation data: %s"
-msgstr "缺失必要的工序数据：%s"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_scan_wizard__mode
-msgid "Mode"
-msgstr "模式"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__mrp_workorder_report_line__result__ng
-msgid "NG"
-msgstr "不合格 (NG)"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__qty_ng
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_operation_daily_report__qty_ng
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__qty_ng
-msgid "NG Qty"
-msgstr "不合格数量"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_operation_daily_report__ng_rate
-msgid "NG Rate (%)"
-msgstr "不合格率 (%)"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report_line__ng_reason_id
-msgid "NG Reason"
-msgstr "不合格原因"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__name
-msgid "Name"
-msgstr "名称"
-
-#. module: sn_wsd_report
-#. odoo-python
-#: code:addons/sn_wsd_report/models/workorder_report.py:0
-msgid "New"
-msgstr "新建"
-
-#. module: sn_wsd_report
-#. odoo-python
-#: code:addons/sn_wsd_report/wizard/meter_workorder_scan_wizard.py:0
-#: code:addons/sn_wsd_report/wizard/workorder_terminal_wizard.py:0
-msgid "No active work order is available for this work center."
-msgstr "该工作中心当前没有进行中的工单。"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_detail_report__note
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_scan_wizard__note
-msgid "Note"
-msgstr "备注"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__mrp_workorder_report_line__result__ok
-msgid "OK"
-msgstr "合格 (OK)"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__qty_ok
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__qty_ok
-msgid "OK Qty"
-msgstr "合格数量"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_repair_closure_report__open_count
-msgid "Open Count"
-msgstr "未结案数量"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-msgid "Open Reports"
-msgstr "打开报表"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_production_progress_report__open_workorder_count
-msgid "Open Workorders"
-msgstr "未结案工单数"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__operation_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_operation_daily_report__operation_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__operation_id
-msgid "Operation"
-msgstr "工序"
-
-#. module: sn_wsd_report
-#: model:ir.actions.act_window,name:sn_wsd_report.action_sn_wsd_operation_daily_report
-#: model:ir.ui.menu,name:sn_wsd_report.menu_sn_wsd_operation_daily_report
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_sn_wsd_operation_daily_report_pivot
-msgid "Operation Daily"
-msgstr "工序日报"
-
-#. module: sn_wsd_report
-#: model:ir.model,name:sn_wsd_report.model_sn_wsd_operation_daily_report
-msgid "Operation Daily Report"
-msgstr "工序日报表"
-
-#. module: sn_wsd_report
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_mrp_workorder_report_form
-msgid "Operation Data"
-msgstr "工序数据"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__data_line_ids
-msgid "Operation Data Lines"
-msgstr "工序数据明细"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_operation_daily_report__operation_type
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__operation_type
-msgid "Operation Type"
-msgstr "工序类型"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__operator_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report_line__operator_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_history_report__operator_code
-msgid "Operator"
-msgstr "操作员"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__operator_code
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__operator_code
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_scan_wizard__operator_code
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__operator_code
-msgid "Operator Code"
-msgstr "操作员代码"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_production_progress_report__product_qty
-msgid "Order Qty"
-msgstr "订单数量"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-msgid "Output"
-msgstr "产出"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__qty_out
-msgid "Output Qty"
-msgstr "产出数量"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_scan_wizard__override_route
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__override_route
-msgid "Override Route Check"
-msgstr "跳过工艺路线校验"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__mrp_workorder_report__source_type__pda
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_workorder_data_line__source_type__pda
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_workorder_terminal_wizard__mode__pda
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_mrp_workorder_report_search
-msgid "PDA"
-msgstr "PDA掌上终端"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_summary_report__pack_date
-msgid "Pack Date"
-msgstr "包装日期"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_test_history_report__test_type__packaging
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_test_pass_rate_report__test_type__packaging
-msgid "Packaging"
-msgstr "包装"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_scan_wizard__pallet_no
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__pallet_no
-msgid "Pallet No"
-msgstr "栈板号/托盘号"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_test_history_report__result__pass
-msgid "Pass"
-msgstr "合格"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_pass_rate_report__pass_count
-msgid "Pass Count"
-msgstr "合格次数"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_aging_loss_report__pass_qty
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_operation_daily_report__qty_ok
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_production_progress_report__qty_pass
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_station_efficiency_report__pass_qty
-msgid "Pass Qty"
-msgstr "合格数量"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_operation_daily_report__pass_rate
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_production_progress_report__pass_rate
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_pass_rate_report__pass_rate
-msgid "Pass Rate (%)"
-msgstr "合格率 (%)"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__payload
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__payload
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_mrp_workorder_report_form
-msgid "Payload"
-msgstr "有效载荷/数据报文"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__payload_json
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__payload_json
-msgid "Payload JSON"
-msgstr "JSON数据报文"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_history_report__phase_error
-msgid "Phase Error"
-msgstr "相位误差"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_station_efficiency_report__theoretical_cycle_time_min
-msgid "Planned Cycle Time (min)"
-msgstr "理论标准节拍 (分钟)"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_aging_loss_report__planned_hours
-msgid "Planned Hours"
-msgstr "计划工时"
-
-#. module: sn_wsd_report
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_mrp_workorder_report_form
-msgid "Post"
-msgstr "过账/提交"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__mrp_workorder_report__state__posted
-msgid "Posted"
-msgstr "已过账/已提交"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_sn_wsd_workorder_terminal_wizard_form
-msgid "Previous Output"
-msgstr "前工序产出"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__previous_output_qty
-msgid "Previous Output Qty"
-msgstr "前工序产出数量"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_production_progress_report__route_id
-msgid "Process Route"
-msgstr "工艺路线"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_operation_daily_report__product_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_production_progress_report__product_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_summary_report__product_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_history_report__product_id
-msgid "Product"
-msgstr "产品"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__production_id
-msgid "Production"
-msgstr "生产"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_summary_report__production_date
-msgid "Production Date"
-msgstr "生产日期"
-
-#. module: sn_wsd_report
-#: model:ir.actions.act_window,name:sn_wsd_report.action_sn_wsd_production_progress_report
-#: model:ir.ui.menu,name:sn_wsd_report.menu_sn_wsd_production_progress_report
-msgid "Production Progress"
-msgstr "生产进度"
-
-#. module: sn_wsd_report
-#: model:ir.model,name:sn_wsd_report.model_sn_wsd_production_progress_report
-msgid "Production Progress Report"
-msgstr "生产进度报表"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_test_history_report__test_type__programming
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_test_pass_rate_report__test_type__programming
-msgid "Programming"
-msgstr "程序烧录/编程"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_production_progress_report__progress_rate
-msgid "Progress Rate (%)"
-msgstr "进度率 (%)"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_summary_report__quality_issue_count
-msgid "Quality Issue Count"
-msgstr "质量问题件数"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_detail_report__quantity
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_mrp_workorder_report_form
-msgid "Quantity"
-msgstr "数量"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-msgid "Quantity Mode"
-msgstr "按数量报工模式"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_repair_closure_report__repair_mode__qty
-msgid "Quantity Repair"
-msgstr "批量维修"
-
-#. module: sn_wsd_report
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_sn_wsd_workorder_terminal_wizard_form
-msgid ""
-"Quantity mode: output is posted by totals and aggregated into workorder "
-"report summary."
-msgstr "数量模式：按总数提交产出，并汇总到工单报表摘要中。"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-msgid "Recent Reports"
-msgstr "最近报表"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_detail_report__reference_name
-msgid "Reference"
-msgstr "关联单号"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#. odoo-python
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__remark
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__remark
-msgid "Remark"
-msgstr "备注"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__mrp_workorder_report_line__result__repair
-msgid "Repair"
-msgstr "维修"
-
-#. module: sn_wsd_report
-#: model:ir.actions.act_window,name:sn_wsd_report.action_sn_wsd_repair_closure_report
-#: model:ir.ui.menu,name:sn_wsd_report.menu_sn_wsd_repair_closure_report
-msgid "Repair Closure"
-msgstr "维修结案"
-
-#. module: sn_wsd_report
-#: model:ir.model,name:sn_wsd_report.model_sn_wsd_repair_closure_report
-msgid "Repair Closure Report"
-msgstr "维修结案报表"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_repair_closure_report__repair_mode
-msgid "Repair Mode"
-msgstr "维修模式"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_repair_closure_report__closed_ok_count
-msgid "Repair OK Count"
-msgstr "维修合格结案数"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_summary_report__repair_order_count
-msgid "Repair Order Count"
-msgstr "维修单数量"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__qty_repair
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_operation_daily_report__qty_repair
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_repair_closure_report__repair_qty_total
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__qty_repair
-msgid "Repair Qty"
-msgstr "维修数量"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_repair_closure_report__scrapped_count
-msgid "Repair Scrap Count"
-msgstr "维修报废数量"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__report_id
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_mrp_workorder_form_sn_wsd_report
-msgid "Report"
-msgstr "报表/报告"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__report_batch_no
-msgid "Report Batch No."
-msgstr "报工批次号"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder__workorder_report_count
-msgid "Report Count"
-msgstr "报工记录数"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_operation_daily_report__report_date
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_repair_closure_report__report_date
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_station_efficiency_report__report_date
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_pass_rate_report__report_date
-msgid "Report Date"
-msgstr "报告日期"
-
-#. module: sn_wsd_report
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_sn_wsd_workorder_terminal_wizard_form
-msgid "Report Entry"
-msgstr "报工输入"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder__workorder_report_qty_in_total
-msgid "Report Input Qty"
-msgstr "累计报工投入数量"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__report_line_id
-msgid "Report Line"
-msgstr "报表明细行"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder__workorder_report_qty_ng_total
-msgid "Report NG Qty"
-msgstr "累计报工不合格数"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder__workorder_report_qty_ok_total
-msgid "Report OK Qty"
-msgstr "累计报工合格数"
-
-#. module: sn_wsd_report
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_mrp_workorder_form_sn_wsd_report
-msgid "Report Records"
-msgstr "报工记录"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__name
-msgid "Report Reference"
-msgstr "报工单号"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder__workorder_report_qty_repair_total
-msgid "Report Repair Qty"
-msgstr "累计报工维修数"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder__workorder_report_qty_rework_total
-msgid "Report Rework Qty"
-msgstr "累计报工返工数"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder__workorder_report_qty_scrap_total
-msgid "Report Scrap Qty"
-msgstr "累计报工报废数"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__report_type
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__report_type
-msgid "Report Type"
-msgstr "报工类型"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_repair_closure_report__reported_count
-msgid "Reported Count"
-msgstr "已报工次数"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__report_output_qty
-msgid "Reported Output Qty"
-msgstr "已报地产出数量"
-
-#. module: sn_wsd_report
-#. odoo-python
-#: code:addons/sn_wsd_report/models/workorder_report.py:0
-msgid "Reported quantities cannot be negative."
-msgstr "报工数量不能为负数。"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report_line__result
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_detail_report__result
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_history_report__result
-msgid "Result"
-msgstr "判定结果"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__qty_rework
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_operation_daily_report__qty_rework
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_production_progress_report__qty_rework
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__qty_rework
-msgid "Rework Qty"
-msgstr "返工数量"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-msgid "Rework/Repair"
-msgstr "返工/维修"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__route_operation_id
-msgid "Route Operation"
-msgstr "工艺路线工序"
 
 #. module: sn_wsd_report
 #. odoo-javascript
 #: code:addons/sn_wsd_report/static/src/xml/mes_big_screen_action.xml:0
 #: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report_line__serial_no
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__serial_no
 msgid "SN"
 msgstr "条码/序列号"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-msgid "SN / Barcode"
-msgstr "表号/条码"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__line_ids
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_mrp_workorder_report_form
-msgid "SN Lines"
-msgstr "条码明细"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_repair_closure_report__repair_mode__sn
-msgid "SN Pass Repair"
-msgstr "单表维修合格"
-
-#. module: sn_wsd_report
-#: model:ir.actions.act_window,name:sn_wsd_report.action_sn_wsd_test_history_report
-#: model:ir.ui.menu,name:sn_wsd_report.menu_sn_wsd_test_history_report
-msgid "SN Test History"
-msgstr "序列号测试历史"
 
 #. module: sn_wsd_report
 #. odoo-javascript
@@ -1215,514 +72,9 @@ msgid "SN 流转"
 msgstr "序列号流转"
 
 #. module: sn_wsd_report
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_mrp_workcenter_form_sn_wsd_report
-msgid "Scan"
-msgstr "扫描"
-
-#. module: sn_wsd_report
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_sn_wsd_workorder_scan_wizard_form
-msgid "Scan Meter Serial"
-msgstr "扫描电表序列号"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__mrp_workorder_report_line__result__scrap
-msgid "Scrap"
-msgstr "报废"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__qty_scrap
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_operation_daily_report__qty_scrap
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_production_progress_report__qty_scrap
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__qty_scrap
-msgid "Scrap Qty"
-msgstr "报废数量"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_scan_wizard__seal_no
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__seal_no
-msgid "Seal No"
-msgstr "铅封号"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_workorder_data_line__value_type__selection
-msgid "Selection"
-msgstr "下拉选项"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__is_serial_flow
-msgid "Serial Flow"
-msgstr "按序列号流转"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-msgid "Serial Mode"
-msgstr "序列号模式"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_detail_report__serial_no
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_summary_report__serial_no
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_history_report__serial_no
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__serial_no
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_scan_wizard__serial_no
-msgid "Serial No"
-msgstr "序列号"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__serial_lot_id
-msgid "Serial Number"
-msgstr "序列号/批次"
-
-#. module: sn_wsd_report
-#: model:ir.actions.act_window,name:sn_wsd_report.action_sn_wsd_serial_trace_detail_report
-#: model:ir.ui.menu,name:sn_wsd_report.menu_sn_wsd_serial_trace_detail_report
-msgid "Serial Trace Detail"
-msgstr "序列号追溯明细"
-
-#. module: sn_wsd_report
-#: model:ir.model,name:sn_wsd_report.model_sn_wsd_serial_trace_detail_report
-msgid "Serial Trace Detail Report"
-msgstr "序列号追溯明细报表"
-
-#. module: sn_wsd_report
-#: model:ir.actions.act_window,name:sn_wsd_report.action_sn_wsd_serial_trace_summary_report
-#: model:ir.ui.menu,name:sn_wsd_report.menu_sn_wsd_serial_trace_summary_report
-msgid "Serial Trace Summary"
-msgstr "序列号追溯汇总"
-
-#. module: sn_wsd_report
-#: model:ir.model,name:sn_wsd_report.model_sn_wsd_serial_trace_summary_report
-msgid "Serial Trace Summary Report"
-msgstr "序列号追溯汇总报表"
-
-#. module: sn_wsd_report
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_sn_wsd_workorder_terminal_wizard_form
-msgid ""
-"Serial mode: the terminal will continue the meter flow, including "
-"traceability, station travel, aging, and packing actions."
-msgstr "序列号模式：工位终端将继续电表流转过程，包括追溯、工位过站、老化和装箱操作。"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-msgid "Source"
-msgstr "数据源"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__source_type
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__source_type
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__mode
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_mrp_workorder_report_search
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_sn_wsd_workorder_data_line_search
-msgid "Source Type"
-msgstr "来源类型"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_repair_closure_report__workorder_id
-msgid "Source Workorder"
-msgstr "源工单"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__mrp_workorder_report__report_type__start
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_workorder_scan_wizard__mode__start
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_workorder_terminal_wizard__report_type__start
-msgid "Start"
-msgstr "开工/开始"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_aging_loss_report__start_date
-msgid "Start Date"
-msgstr "开始日期"
-
-#. module: sn_wsd_report
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_sn_wsd_workorder_terminal_wizard_form
-msgid "Station Control"
-msgstr "工位控制"
-
-#. module: sn_wsd_report
-#: model:ir.actions.act_window,name:sn_wsd_report.action_sn_wsd_station_efficiency_report
-#: model:ir.ui.menu,name:sn_wsd_report.menu_sn_wsd_station_efficiency_report
-msgid "Station Efficiency"
-msgstr "工位效率"
-
-#. module: sn_wsd_report
-#: model:ir.model,name:sn_wsd_report.model_sn_wsd_station_efficiency_report
-msgid "Station Efficiency Report"
-msgstr "工位效率报表"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__state
-msgid "Status"
-msgstr "状态"
-
-#. module: sn_wsd_report
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_sn_wsd_workorder_terminal_wizard_form
-msgid "Submit"
-msgstr "提交"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-msgid "Submit Quantity Report"
-msgstr "提交数量报工"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-msgid "Submit Serial Report"
-msgstr "提交条码报工"
-
-#. module: sn_wsd_report
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_mrp_workorder_form_sn_wsd_report
-msgid "Sync Qty From Serials"
-msgstr "从序列号同步数量"
-
-#. module: sn_wsd_report
-#: model:ir.model,name:sn_wsd_report.model_sn_wsd_test_history_report
-msgid "Test History Report"
-msgstr "测试历史报表"
-
-#. module: sn_wsd_report
-#: model:ir.model,name:sn_wsd_report.model_sn_wsd_test_pass_rate_report
-msgid "Test Pass Rate Report"
-msgstr "测试合格率报表"
-
-#. module: sn_wsd_report
-#: model:ir.actions.act_window,name:sn_wsd_report.action_sn_wsd_test_pass_rate_report
-#: model:ir.ui.menu,name:sn_wsd_report.menu_sn_wsd_test_pass_rate_report
-msgid "Test Pass Rates"
-msgstr "测试合格率"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__test_result_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__test_result_id
-msgid "Test Result"
-msgstr "测试结果"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_summary_report__test_result_count
-msgid "Test Result Count"
-msgstr "测试结果计数"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report_line__test_time
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_history_report__test_time
-msgid "Test Time"
-msgstr "测试时间"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_history_report__test_type
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_pass_rate_report__test_type
-msgid "Test Type"
-msgstr "测试类型"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report_line__test_value
-msgid "Test Value"
-msgstr "测试值"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report_line__test_value_json
-msgid "Test Value JSON"
-msgstr "测试值 JSON"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_history_report__tester_channel
-msgid "Tester Channel"
-msgstr "测试台通道/表位"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields.selection,name:sn_wsd_report.selection__sn_wsd_workorder_data_line__value_type__char
-msgid "Text"
-msgstr "文本"
-
-#. module: sn_wsd_report
-#: model:ir.model.constraint,message:sn_wsd_report.constraint_mrp_workorder_report_report_event_company_unique
-msgid "The external event ID must be unique per company."
-msgstr "每个公司的外部事件 ID 必须唯一。"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-msgid "The latest submission is highlighted automatically."
-msgstr "最新提交的内容已自动高亮显示。"
-
-#. module: sn_wsd_report
-#. odoo-python
-#: code:addons/sn_wsd_report/models/workorder_report.py:0
-msgid "The output quantity cannot be greater than the input quantity."
-msgstr "产出数量不能大于投入数量。"
-
-#. module: sn_wsd_report
-#. odoo-python
-#: code:addons/sn_wsd_report/models/workorder_report.py:0
-msgid "The same SN cannot appear twice in one report."
-msgstr "同一报告中不能重复出现相同的序列号(SN)。"
-
-#. module: sn_wsd_report
-#. odoo-python
-#: code:addons/sn_wsd_report/models/workorder_report.py:0
-msgid ""
-"The selected work order must belong to the selected manufacturing order."
-msgstr "所选工单必须属于所选的制造订单(生产制令)。"
-
-#. module: sn_wsd_report
-#. odoo-python
-#: code:addons/sn_wsd_report/models/workorder_data_line.py:0
-msgid "The value is above the configured maximum."
-msgstr "该数值超过了配置的最大值。"
-
-#. module: sn_wsd_report
-#. odoo-python
-#: code:addons/sn_wsd_report/models/workorder_data_line.py:0
-msgid "The value is below the configured minimum."
-msgstr "该数值低于配置的最小值。"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-msgid "Time"
-msgstr "时间"
-
-#. module: sn_wsd_report
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_sn_wsd_aging_loss_report_list
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_sn_wsd_operation_daily_report_list
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_sn_wsd_production_progress_report_list
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_sn_wsd_repair_closure_report_list
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_sn_wsd_serial_trace_detail_report_list
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_sn_wsd_station_efficiency_report_list
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_sn_wsd_test_pass_rate_report_list
-msgid "Total"
-msgstr "合计"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_pass_rate_report__total_count
-msgid "Total Count"
-msgstr "总计数"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_station_efficiency_report__total_cycle_time_sec
-msgid "Total Cycle Time (sec)"
-msgstr "总周期时间 (秒)"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_history_report__travel_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__travel_id
-msgid "Travel"
-msgstr "流转/轨迹"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_summary_report__travel_count
-msgid "Travel Count"
-msgstr "流转工位计数"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__travel_id
-msgid "Travel Event"
-msgstr "流转事件"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_station_efficiency_report__travel_event_count
-msgid "Travel Event Count"
-msgstr "流转事件计数"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-msgid "Type"
-msgstr "类型"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-msgid ""
-"Use barcode-driven reporting for station flow, aging, packing, and repair "
-"routing."
-msgstr "对于工位流转、老化、装箱和维修路由，请使用条码驱动型报工。"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-msgid ""
-"Use quantity-based reporting for manual counts, machine callbacks, and non-"
-"serial posting."
-msgstr "对于人工计数、机器回传以及非非序列号过账，请使用数量驱动型报工。"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__value_boolean
-msgid "Value Boolean"
-msgstr "布尔值"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__value_char
-msgid "Value Char"
-msgstr "字符值"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__value_date
-msgid "Value Date"
-msgstr "日期值"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__value_datetime
-msgid "Value Datetime"
-msgstr "日期时间值"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__value_display
-msgid "Value Display"
-msgstr "显示值"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__value_float
-msgid "Value Float"
-msgstr "浮点值"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__value_integer
-msgid "Value Integer"
-msgstr "整数值"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__value_json
-msgid "Value Json"
-msgstr "JSON值"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__value_type
-msgid "Value Type"
-msgstr "数值类型"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_summary_report__verification_date
-msgid "Verification Date"
-msgstr "检定/校表日期"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_history_report__verification_fail_count
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_pass_rate_report__verification_fail_count
-msgid "Verification Fail Count"
-msgstr "检定不合格计数"
-
-#. module: sn_wsd_report
-#: model:ir.model,name:sn_wsd_report.model_mrp_workcenter
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__workcenter_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__workcenter_id
-msgid "Work Center"
-msgstr "工作中心"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_operation_daily_report__workcenter_code
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_detail_report__workcenter_code
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_station_efficiency_report__workcenter_code
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_history_report__workcenter_code
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_pass_rate_report__workcenter_code
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__station_code
-msgid "Work Center Code"
-msgstr "工作中心编码"
-
-#. module: sn_wsd_report
-#: model:ir.model,name:sn_wsd_report.model_mrp_workorder
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__workorder_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report_line__workorder_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__workorder_id
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_mrp_workorder_report_search
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_sn_wsd_workorder_data_line_search
-msgid "Work Order"
-msgstr "工单"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__workcenter_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_scan_wizard__workcenter_id
-msgid "Workcenter"
-msgstr "工作中心"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_aging_loss_report__workorder_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_operation_daily_report__workorder_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_serial_trace_detail_report__workorder_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_station_efficiency_report__workorder_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_history_report__workorder_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_test_pass_rate_report__workorder_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_data_line__workorder_id
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_scan_wizard__workorder_id
-msgid "Workorder"
-msgstr "工单"
-
-#. module: sn_wsd_report
-#: model:ir.model,name:sn_wsd_report.model_sn_wsd_workorder_data_line
-msgid "Workorder Data Line"
-msgstr "工单数据明细行"
-
-#. module: sn_wsd_report
-#: model:ir.actions.act_window,name:sn_wsd_report.action_sn_wsd_workorder_data_line
-#: model:ir.ui.menu,name:sn_wsd_report.menu_sn_wsd_workorder_data_line
-msgid "Workorder Data Lines"
-msgstr "工单数据明细行"
-
-#. module: sn_wsd_report
-#: model:ir.model,name:sn_wsd_report.model_sn_wsd_workorder_scan_wizard
-msgid "Workorder Meter Scan Wizard"
-msgstr "工单电表扫描向导"
-
-#. module: sn_wsd_report
-#. odoo-python
-#: code:addons/sn_wsd_report/wizard/workorder_terminal_wizard.py:0
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report_line__report_id
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_mrp_workorder_report_form
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report_correction_wizard__report_id
-msgid "Workorder Report"
-msgstr "工单报表/报工记录"
-
-#. module: sn_wsd_report
-#. odoo-python
-#: code:addons/sn_wsd_report/models/mrp_workorder_report_bridge.py:0
-#: model:ir.actions.act_window,name:sn_wsd_report.action_mrp_workorder_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder__workorder_report_ids
-#: model:ir.ui.menu,name:sn_wsd_report.menu_mrp_workorder_report
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_mrp_workorder_form_sn_wsd_report
-msgid "Workorder Reports"
-msgstr "工单报表/报工记录"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
-msgid "Workorder Terminal"
-msgstr "工单终端"
-
-#. module: sn_wsd_report
-#: model:ir.model,name:sn_wsd_report.model_sn_wsd_workorder_terminal_wizard
-msgid "Workorder Terminal Wizard"
-msgstr "工单终端向导"
-
-#. module: sn_wsd_report
-#. odoo-python
-#: code:addons/sn_wsd_report/wizard/workorder_terminal_wizard.py:0
-msgid "error"
-msgstr "错误"
-
-#. module: sn_wsd_report
-#. odoo-python
-#: code:addons/sn_wsd_report/models/mrp_workorder_report_bridge.py:0
-msgid "workorder_id"
-msgstr "workorder_id"
-
-#. module: sn_wsd_report
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_sn_wsd_workorder_terminal_wizard_form
-msgid "{\"key\": \"value\"}"
-msgstr "{\"key\": \"value\"}"
-
-#. module: sn_wsd_report
 #. odoo-javascript
 #: code:addons/sn_wsd_report/static/src/xml/mes_big_screen_action.xml:0
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
 msgid "不良"
 msgstr "不良"
 
@@ -1783,6 +135,8 @@ msgstr "订单进度 / 良品"
 #. module: sn_wsd_report
 #. odoo-javascript
 #: code:addons/sn_wsd_report/static/src/xml/mes_big_screen_action.xml:0
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
 msgid "工位"
 msgstr "工位"
 
@@ -1795,6 +149,7 @@ msgstr "工序能耗指标"
 #. module: sn_wsd_report
 #. odoo-javascript
 #: code:addons/sn_wsd_report/static/src/xml/mes_big_screen_action.xml:0
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
 msgid "已完成"
 msgstr "已完成"
 
@@ -1809,12 +164,6 @@ msgstr "异常工位"
 #: code:addons/sn_wsd_report/static/src/xml/mes_big_screen_action.xml:0
 msgid "当月生产指标"
 msgstr "当月生产指标"
-
-#. module: sn_wsd_report
-#. odoo-javascript
-#: code:addons/sn_wsd_report/static/src/xml/mes_big_screen_action.xml:0
-msgid "截止时间"
-msgstr "截止时间"
 
 #. module: sn_wsd_report
 #. odoo-javascript
@@ -1837,6 +186,8 @@ msgstr "时段生产趋势"
 #. module: sn_wsd_report
 #. odoo-javascript
 #: code:addons/sn_wsd_report/static/src/xml/mes_big_screen_action.xml:0
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
 msgid "时间"
 msgstr "时间"
 
@@ -1873,12 +224,17 @@ msgstr "生产记录B"
 #. module: sn_wsd_report
 #. odoo-javascript
 #: code:addons/sn_wsd_report/static/src/xml/mes_big_screen_action.xml:0
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
 msgid "结果"
 msgstr "结果"
 
 #. module: sn_wsd_report
 #. odoo-javascript
 #: code:addons/sn_wsd_report/static/src/xml/mes_big_screen_action.xml:0
+#: code:addons/sn_wsd_report/static/src/xml/assembly_line_3d_screen_action.xml:0
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_3d_screen_action.xml:0
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
 msgid "自动刷新"
 msgstr "自动刷新"
 
@@ -1899,150 +255,6 @@ msgstr "合格率 / 异常"
 #: code:addons/sn_wsd_report/static/src/xml/mes_big_screen_action.xml:0
 msgid "车间日产量"
 msgstr "车间日产量"
-
-#. module: sn_wsd_report
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_mrp_workorder_report_form:0
-msgid "Correct Report"
-msgstr "纠正报工"
-
-#. module: sn_wsd_report
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_workorder_report_correction_wizard_form
-msgid "Correct Workorder Report"
-msgstr "纠正工单报工"
-
-#. module: sn_wsd_report
-#: code:addons/sn_wsd_report/wizard/workorder_report_correction_wizard.py:0
-msgid "Corrected Workorder Report"
-msgstr "已纠正的工单报工"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__correction_reason
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report_correction_wizard__reason
-msgid "Correction Reason"
-msgstr "纠正原因"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__correction_user_id:0
-msgid "Corrected By"
-msgstr "纠正人"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__correction_time:0
-msgid "Corrected On"
-msgstr "纠正时间"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__correction_of_id:0
-msgid "Corrected Report"
-msgstr "被纠正的报工"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__correction_ids:0
-msgid "Correction Reports"
-msgstr "纠正报工记录"
-
-#. module: sn_wsd_report
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_workorder_report_correction_wizard_form
-msgid "Corrected Quantities"
-msgstr "纠正后数量"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report_correction_wizard__qty_ok
-msgid "Correct OK Quantity"
-msgstr "纠正后合格数量"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report_correction_wizard__qty_ng
-msgid "Correct NG Quantity"
-msgstr "纠正后不良数量"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report_correction_wizard__qty_scrap
-msgid "Correct Scrap Quantity"
-msgstr "纠正后报废数量"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report_correction_wizard__qty_repair
-msgid "Correct Repair Quantity"
-msgstr "纠正后维修数量"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report_correction_wizard__qty_rework
-msgid "Correct Rework Quantity"
-msgstr "纠正后返工数量"
-
-#. module: sn_wsd_report
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_workorder_report_correction_wizard_form
-msgid "Confirm Correction"
-msgstr "确认纠正"
-
-#. module: sn_wsd_report
-#: model:res.groups,name:sn_wsd_report.group_sn_wsd_report_correction_manager:0
-msgid "Workorder Report Correction Manager"
-msgstr "工单报工纠正管理员"
-
-#. module: sn_wsd_report
-#: code:addons/sn_wsd_report/models/workorder_report.py:0
-msgid "Only posted reports can be corrected."
-msgstr "只有已提交的报工才能进行纠正。"
-
-#. module: sn_wsd_report
-#: code:addons/sn_wsd_report/models/workorder_report.py:0
-msgid ""
-"A completed or cancelled work order cannot be corrected from this screen."
-msgstr "已完成或已取消的工单不能在此页面纠正。"
-
-#. module: sn_wsd_report
-#: code:addons/sn_wsd_report/wizard/workorder_report_correction_wizard.py:0
-msgid ""
-"Serial-number reports must be corrected through the serial or quality flow."
-msgstr "包含序列号的报工必须通过序列号或质量流程纠正。"
-
-#. module: sn_wsd_report
-#: code:addons/sn_wsd_report/wizard/workorder_report_correction_wizard.py:0
-msgid "Machine and API reports require an external correction event."
-msgstr "机台和 API 报工必须通过外部纠正事件处理。"
-
-#. module: sn_wsd_report
-#: code:addons/sn_wsd_report/wizard/workorder_report_correction_wizard.py:0
-msgid "Corrected output cannot exceed the original input quantity."
-msgstr "纠正后的产出数量不能超过原投入数量。"
-
-#. module: sn_wsd_report
-#: code:addons/sn_wsd_report/wizard/workorder_report_correction_wizard.py:0
-msgid "Corrected quantities cannot be negative."
-msgstr "纠正后的数量不能为负数。"
-
-#. module: sn_wsd_report
-#: code:addons/sn_wsd_report/models/workorder_report.py:0
-#: code:addons/sn_wsd_report/wizard/workorder_report_correction_wizard.py:0
-msgid "Only Manufacturing Managers can correct reports."
-msgstr "只有制造管理者可以纠正报工。"
-
-#. module: sn_wsd_report
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__manufacturing_batch_id
-msgid "Manufacturing Batch"
-msgstr "制造批次"
-
-#. module: sn_wsd_report
-#. odoo-python
-#: code:addons/sn_wsd_report/models/mrp_workorder_report_bridge.py:0
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_sn_wsd_workorder_terminal_wizard_form
-msgid "Terminal Report"
-msgstr "终端报表"
-
-#. module: sn_wsd_report
-#. odoo-python
-#: code:addons/sn_wsd_report/models/workorder_report.py:0
-msgid ""
-"The selected manufacturing order must belong to the selected manufacturing "
-"batch."
-msgstr "所选制造订单必须属于所选制造批次。"
-
-#. module: sn_wsd_report
-#: model:ir.model,name:sn_wsd_report.model_mrp_workorder_report_correction_wizard
-msgid "Workorder Report Correction Wizard"
-msgstr "工单报表修正向导"
 
 #. module: sn_wsd_report
 #: model:ir.actions.client,name:sn_wsd_report.action_sn_wsd_warehouse_screen_client
@@ -2081,43 +293,11 @@ msgid "Inventory"
 msgstr "盘点"
 
 #. module: sn_wsd_report
-#. odoo-python
-#: code:addons/sn_wsd_report/models/warehouse_dashboard.py:0
-msgid "Draft"
-msgstr "草稿"
-
-#. module: sn_wsd_report
-#. odoo-python
-#: code:addons/sn_wsd_report/models/warehouse_dashboard.py:0
-msgid "Waiting"
-msgstr "等待"
-
-#. module: sn_wsd_report
-#. odoo-python
-#: code:addons/sn_wsd_report/models/warehouse_dashboard.py:0
-msgid "Waiting Availability"
-msgstr "待分配"
-
-#. module: sn_wsd_report
-#. odoo-python
-#: code:addons/sn_wsd_report/models/warehouse_dashboard.py:0
-msgid "Ready"
-msgstr "就绪"
-
-#. module: sn_wsd_report
-#. odoo-python
-#: code:addons/sn_wsd_report/models/warehouse_dashboard.py:0
-msgid "Done"
-msgstr "完成"
-
-#. module: sn_wsd_report
-#. odoo-python
-#: code:addons/sn_wsd_report/models/warehouse_dashboard.py:0
-msgid "Cancelled"
-msgstr "已取消"
-
-#. module: sn_wsd_report
 #: model:ir.ui.menu,name:sn_wsd_report.menu_sn_wsd_warehouse_screen_mrp
+#: code:addons/sn_wsd_report/models/warehouse_dashboard.py:0
+#: model:ir.actions.client,name:sn_wsd_report.action_sn_wsd_warehouse_screen_client
+#: model:ir.actions.server,name:sn_wsd_report.action_sn_wsd_warehouse_screen_server
+#: model:ir.ui.menu,name:sn_wsd_report.menu_sn_wsd_warehouse_screen
 msgid "Warehouse Stock Board"
 msgstr "仓库库存看板"
 
@@ -2127,11 +307,11 @@ msgid "Multi-Dimension Dashboard Service"
 msgstr "中南多维度看板服务"
 
 #. module: sn_wsd_report
-
 #. module: sn_wsd_report
 #: model:ir.actions.client,name:sn_wsd_report.action_sn_wsd_ai_screen_client
 #: model:ir.actions.server,name:sn_wsd_report.action_sn_wsd_ai_screen_server
 #: model:ir.ui.menu,name:sn_wsd_report.menu_sn_wsd_ai_screen
+#: code:addons/sn_wsd_report/models/ai_dashboard.py:0
 msgid "Multi-Dimension Board"
 msgstr "中南多维度看板"
 
@@ -2153,6 +333,7 @@ msgstr "订单全流程看板服务"
 #: model:ir.actions.client,name:sn_wsd_report.action_sn_wsd_workshop_screen_client
 #: model:ir.actions.server,name:sn_wsd_report.action_sn_wsd_workshop_screen_server
 #: model:ir.ui.menu,name:sn_wsd_report.menu_sn_wsd_workshop_screen
+#: code:addons/sn_wsd_report/models/workshop_screen.py:0
 msgid "Workshop Display Board"
 msgstr "车间展示大屏"
 
@@ -2190,42 +371,6 @@ msgid "Assembly Line 3D Screen Data Service"
 msgstr "整机自动线看板数据服务"
 
 #. module: sn_wsd_report
-#. odoo-python
-#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
-msgid "Completion Date"
-msgstr "完工日期"
-
-#. module: sn_wsd_report
-#. odoo-python
-#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
-msgid "Document Date:"
-msgstr "制单日期："
-
-#. module: sn_wsd_report
-#. odoo-python
-#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
-msgid "Document No.:"
-msgstr "编号："
-
-#. module: sn_wsd_report
-#. odoo-python
-#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
-msgid "Issued By:"
-msgstr "下达人："
-
-#. module: sn_wsd_report
-#. odoo-python
-#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
-msgid "Material Code"
-msgstr "物料代码"
-
-#. module: sn_wsd_report
-#. odoo-python
-#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
-msgid "Prepared By:"
-msgstr "制单人："
-
-#. module: sn_wsd_report
 #: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_mrp_production_form_prn
 msgid "Preview Task Order"
 msgstr "预览生产任务单"
@@ -2249,48 +394,1497 @@ msgstr "批量打印生产任务单（ESC/P）"
 #. module: sn_wsd_report
 #. odoo-python
 #: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
-msgid "Printed At:"
-msgstr "单据打印日期："
-
-#. module: sn_wsd_report
-#. odoo-python
-#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
-msgid "Production Qty"
-msgstr "生产数量"
-
-#. module: sn_wsd_report
-#. odoo-python
-#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
 #: model:ir.actions.report,name:sn_wsd_report.action_report_mrp_production_task_order
 msgid "Production Task Order"
 msgstr "生产任务单"
 
 #. module: sn_wsd_report
 #. odoo-python
-#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
-msgid "Product Name"
-msgstr "产品名称"
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "%s / %s 件"
+msgstr "%s / %s 件"
 
 #. module: sn_wsd_report
 #. odoo-python
-#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
-msgid "Specification"
-msgstr "规格型号"
+#: code:addons/sn_wsd_report/models/order_flow_dashboard.py:0
+msgid "%s / %s 笔"
+msgstr "%s / %s 笔"
 
 #. module: sn_wsd_report
 #. odoo-python
-#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
-msgid "Unit"
-msgstr "单位"
+#: code:addons/sn_wsd_report/models/order_flow_dashboard.py:0
+msgid "%s · %s"
+msgstr "%s · %s"
 
 #. module: sn_wsd_report
 #. odoo-python
-#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
-msgid "Work Start Date"
-msgstr "开工日期"
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "%s 件"
+msgstr "%s 件"
 
 #. module: sn_wsd_report
 #. odoo-python
-#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
-msgid "Workshop:"
-msgstr "生产车间："
+#: code:addons/sn_wsd_report/models/order_flow_dashboard.py:0
+msgid "%s 台"
+msgstr "%s 台"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/order_flow_dashboard.py:0
+msgid "%s 台 / ¥%s"
+msgstr "%s 台 / ¥%s"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "%s 托 · %s 件"
+msgstr "%s 托 · %s 件"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "%s 行"
+msgstr "%s 行"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/order_flow_dashboard.py:0
+msgid "%s 道工序 · 在制 %s"
+msgstr "%s 道工序 · 在制 %s"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "%s%%"
+msgstr "%s%%"
+
+#. module: sn_wsd_report
+#: model:ir.actions.report,print_report_name:sn_wsd_report.action_report_mrp_production_task_order
+msgid "'Production Task Order - %s' % (object.name)"
+msgstr "'生产任务单 - %s' % (object.name)"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "8 天累计（件）"
+msgstr "8 天累计（件）"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_3d_screen_action.xml:0
+msgid "FlowDock"
+msgstr "FlowDock"
+
+#. module: sn_wsd_report
+#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_production__sn_prn_inspector_id
+msgid "Inspected By"
+msgstr "检验人"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/assembly_line_3d_screen_action.xml:0
+msgid "LineOps"
+msgstr "LineOps"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/assembly_line_3d_screen_action.xml:0
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_3d_screen_action.xml:0
+msgid "Live"
+msgstr "实时"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/order_flow_dashboard.py:0
+msgid "NG %s"
+msgstr "NG %s"
+
+#. module: sn_wsd_report
+#: model:ir.model.fields,help:sn_wsd_report.field_mrp_production__sn_prn_reviewer_id
+msgid "Name printed on the approval line of the dot-matrix sheet."
+msgstr "打印在点阵单据审核栏的人名。"
+
+#. module: sn_wsd_report
+#: model:ir.model.fields,help:sn_wsd_report.field_mrp_production__sn_prn_inspector_id
+msgid ""
+"Name printed on the inspection line of the dot-matrix sheet. Kept on the "
+"document rather than read from the quality control, because a sheet is also "
+"printed for the transfers that no inspection covers."
+msgstr "打印在点阵单据检验栏的人名。保存在单据上而不是取自质检记录，因为无检验覆盖的调拨也要打印单据。"
+
+#. module: sn_wsd_report
+#: model:ir.model.fields,help:sn_wsd_report.field_mrp_production__sn_prn_keeper_id
+msgid "Name printed on the keeper line of the dot-matrix sheet."
+msgstr "打印在点阵单据仓管员栏的人名。"
+
+#. module: sn_wsd_report
+#: model:ir.model.fields,help:sn_wsd_report.field_mrp_production__sn_prn_print_count
+msgid ""
+"Number of times the dot-matrix sheet of this document has been printed."
+msgstr "本单据点阵表单已打印的次数。"
+
+#. module: sn_wsd_report
+#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_production__sn_prn_print_count
+msgid "Print Count"
+msgstr "打印次数"
+
+#. module: sn_wsd_report
+#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_production__sn_prn_note
+msgid "Print Remark"
+msgstr "打印备注"
+
+#. module: sn_wsd_report
+#: model:ir.model.fields,help:sn_wsd_report.field_mrp_production__sn_prn_note
+msgid "Remark printed on the dot-matrix sheet of this document."
+msgstr "打印在本单据点阵表单上的备注。"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+msgid "SN 实时追踪"
+msgstr "SN 实时追踪"
+
+#. module: sn_wsd_report
+#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_production__sn_prn_reviewer_id
+msgid "Sheet Approved By"
+msgstr "审核人"
+
+#. module: sn_wsd_report
+#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_production__sn_prn_keeper_id
+msgid "Warehouse Keeper"
+msgstr "仓管员"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/assembly_line_3d_screen_action.xml:0
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_3d_screen_action.xml:0
+msgid "s"
+msgstr "秒"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/ai_screen_action.xml:0
+msgid "· 产量 / 工时 / 设备效率"
+msgstr "· 产量 / 工时 / 设备效率"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+msgid "下单时间"
+msgstr "下单时间"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/assembly_line_3d_screen_action.xml:0
+msgid "个工区 ·"
+msgstr "个工区 ·"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/assembly_line_3d_screen_action.xml:0
+msgid ""
+"个表位 ·\n"
+"                                在测"
+msgstr ""
+"个表位 ·\n"
+"                                在测"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/ai_screen_action.xml:0
+msgid "中南多维度看板"
+msgstr "中南多维度看板"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "亏损"
+msgstr "亏损"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "交付进度"
+msgstr "交付进度"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+msgid "产品"
+msgstr "产品"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+msgid "产线"
+msgstr "产线"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/ai_screen_action.xml:0
+msgid "产量对比"
+msgstr "产量对比"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "今日出库 %s 单"
+msgstr "今日出库 %s 单"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "今日完成"
+msgstr "今日完成"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/ai_screen_action.xml:0
+msgid "今日累计产量"
+msgstr "今日累计产量"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "仓库"
+msgstr "仓库"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_3d_screen_action.xml:0
+msgid "仓库3D运输看板"
+msgstr "仓库3D运输看板"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "仓库库存可视化看板"
+msgstr "仓库库存可视化看板"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "仓库未完成调拨单"
+msgstr "仓库未完成调拨单"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "仓库管理"
+msgstr "仓库管理"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "件"
+msgstr "件"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid ""
+"件\n"
+"                                                · 不良"
+msgstr ""
+"件\n"
+"                                                · 不良"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "任务：%s"
+msgstr "任务：%s"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "任务：库内补货"
+msgstr "任务：库内补货"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "任务：月台 01 装车"
+msgstr "任务：月台 01 装车"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_3d_screen_action.xml:0
+msgid "优先级"
+msgstr "优先级"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+msgid "全流程轨迹"
+msgstr "全流程轨迹"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "全部仓库"
+msgstr "全部仓库"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "全部类别"
+msgstr "全部类别"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "共"
+msgstr "共"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "共 %s 台可用"
+msgstr "共 %s 台可用"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "内部库位结存量"
+msgstr "内部库位结存量"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/assembly_line_3d_screen_action.xml:0
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_3d_screen_action.xml:0
+msgid "刷新"
+msgstr "刷新"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "刷新于"
+msgstr "刷新于"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "单"
+msgstr "单"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/ai_screen_action.xml:0
+msgid "单位 h"
+msgstr "单位 h"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "单号"
+msgstr "单号"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "单据 %s"
+msgstr "单据 %s"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_3d_screen_action.xml:0
+msgid "单据拣选、包装与发运备货"
+msgstr "单据拣选、包装与发运备货"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_3d_screen_action.xml:0
+msgid "单据类型"
+msgstr "单据类型"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/order_flow_dashboard.py:0
+msgid "发料中"
+msgstr "发料中"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "发运货车 · 月台 01"
+msgstr "发运货车 · 月台 01"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/assembly_line_3d_screen_action.xml:0
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+msgid "台"
+msgstr "台"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+msgid "各工序产出"
+msgstr "各工序产出"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "合计"
+msgstr "合计"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "商品行"
+msgstr "商品行"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "在产任务"
+msgstr "在产任务"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "在产任务合计"
+msgstr "在产任务合计"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+msgid "在产订单"
+msgstr "在产订单"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+msgid "在制"
+msgstr "在制"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+msgid "在制台数"
+msgstr "在制台数"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "在制数量"
+msgstr "在制数量"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "在库品项 %s"
+msgstr "在库品项 %s"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "在库托盘"
+msgstr "在库托盘"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/assembly_line_3d_screen_action.xml:0
+msgid "在测"
+msgstr "在测"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/assembly_line_3d_screen_action.xml:0
+msgid "在线产品"
+msgstr "在线产品"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "备货中"
+msgstr "备货中"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "备货完成率"
+msgstr "备货完成率"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_3d_screen_action.xml:0
+msgid "备货进度"
+msgstr "备货进度"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/assembly_line_3d_screen_action.xml:0
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_3d_screen_action.xml:0
+msgid "复位视角"
+msgstr "复位视角"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/order_flow_dashboard.py:0
+msgid "完工入库 %s"
+msgstr "完工入库 %s"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "实时"
+msgstr "实时"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/ai_screen_action.xml:0
+msgid "实时动态"
+msgstr "实时动态"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "实际"
+msgstr "实际"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_3d_screen_action.xml:0
+msgid "客户"
+msgstr "客户"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "客户 %s"
+msgstr "客户 %s"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "就绪"
+msgstr "就绪"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "工位数"
+msgstr "工位数"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/assembly_line_3d_screen_action.xml:0
+msgid "工区实时"
+msgstr "工区实时"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/assembly_line_3d_screen_action.xml:0
+msgid "工单"
+msgstr "工单"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+msgid "工序"
+msgstr "工序"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+msgid "工序产出分布"
+msgstr "工序产出分布"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+msgid "工序流转"
+msgstr "工序流转"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+msgid "工序流转明细"
+msgstr "工序流转明细"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/ai_screen_action.xml:0
+msgid "工时分布"
+msgstr "工时分布"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/assembly_line_3d_screen_action.xml:0
+msgid "工艺流向 · 装配 → 耐压 → 初调 → 复检1 → 复检2 → 参数设置 → 包装"
+msgstr "工艺流向 · 装配 → 耐压 → 初调 → 复检1 → 复检2 → 参数设置 → 包装"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "已产出"
+msgstr "已产出"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "已产出 / 订单量"
+msgstr "已产出 / 订单量"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "已分派"
+msgstr "已分派"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "已发运"
+msgstr "已发运"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+msgid "序列号"
+msgstr "序列号"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+msgid "序列号追踪"
+msgstr "序列号追踪"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "库位利用率 %s%%"
+msgstr "库位利用率 %s%%"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "库位数 %s"
+msgstr "库位数 %s"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "库存操作流水"
+msgstr "库存操作流水"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "开始日期"
+msgstr "开始日期"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/assembly_line_3d_screen_action.xml:0
+msgid "异常"
+msgstr "异常"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "张"
+msgstr "张"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid ""
+"张\n"
+"                                                · 抽检"
+msgstr ""
+"张\n"
+"                                                · 抽检"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_3d_screen_action.xml:0
+msgid "当前任务"
+msgstr "当前任务"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "当前库存总量"
+msgstr "当前库存总量"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "当前操作状态"
+msgstr "当前操作状态"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/ai_screen_action.xml:0
+msgid "当前视角："
+msgstr "当前视角："
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+msgid "当前订单产出"
+msgstr "当前订单产出"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "当前车间暂无生产任务"
+msgstr "当前车间暂无生产任务"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "当天领料信息"
+msgstr "当天领料信息"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "当日一次通过率"
+msgstr "当日一次通过率"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "当日车间过站数量"
+msgstr "当日车间过站数量"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "当日领料总量"
+msgstr "当日领料总量"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/order_flow_dashboard.py:0
+msgid "待上线"
+msgstr "待上线"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_3d_screen_action.xml:0
+msgid "待办任务（"
+msgstr "待办任务（"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/order_flow_dashboard.py:0
+msgid "待发货"
+msgstr "待发货"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "待处理单据"
+msgstr "待处理单据"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/order_flow_dashboard.py:0
+msgid "待完工"
+msgstr "待完工"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "待应用盘点盈余"
+msgstr "待应用盘点盈余"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "待应用盘点短缺"
+msgstr "待应用盘点短缺"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/order_flow_dashboard.py:0
+msgid "待排产"
+msgstr "待排产"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/assembly_line_3d_screen_action.xml:0
+msgid "待机"
+msgstr "待机"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "待派单"
+msgstr "待派单"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/order_flow_dashboard.py:0
+msgid "待领料"
+msgstr "待领料"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+msgid "总进度"
+msgstr "总进度"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/mes_big_screen_action.xml:0
+msgid "截止"
+msgstr "截止"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "托盘/数量"
+msgstr "托盘/数量"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "抽检量 / 不良量"
+msgstr "抽检量 / 不良量"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "拣货库位"
+msgstr "拣货库位"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "按产出工序计数"
+msgstr "按产出工序计数"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "排队中"
+msgstr "排队中"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/assembly_line_3d_screen_action.xml:0
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_3d_screen_action.xml:0
+msgid "数据加载中…"
+msgstr "数据加载中…"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "数据日期"
+msgstr "数据日期"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "数量"
+msgstr "数量"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/assembly_line_3d_screen_action.xml:0
+msgid "整机自动线看板"
+msgstr "整机自动线看板"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "日产出趋势"
+msgstr "日产出趋势"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/ai_screen_action.xml:0
+msgid "明细"
+msgstr "明细"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/assembly_line_3d_screen_action.xml:0
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_3d_screen_action.xml:0
+msgid "暂停刷新"
+msgstr "暂停刷新"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "暂无单据"
+msgstr "暂无单据"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "暂无已确认销售订单"
+msgstr "暂无已确认销售订单"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_3d_screen_action.xml:0
+msgid "暂无待办任务"
+msgstr "暂无待办任务"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "暂无拣货任务"
+msgstr "暂无拣货任务"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "暂无操作动态"
+msgstr "暂无操作动态"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "暂无盘亏记录"
+msgstr "暂无盘亏记录"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "暂无盘盈记录"
+msgstr "暂无盘盈记录"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "暂无领料记录"
+msgstr "暂无领料记录"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "最新"
+msgstr "最新"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "最新动态"
+msgstr "最新动态"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/ai_screen_action.xml:0
+msgid "最近 8 条"
+msgstr "最近 8 条"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "月台 01"
+msgstr "月台 01"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "有库存的库位行数"
+msgstr "有库存的库位行数"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/assembly_line_3d_screen_action.xml:0
+msgid "机型"
+msgstr "机型"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/ai_screen_action.xml:0
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "条"
+msgstr "条"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "查询"
+msgstr "查询"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+msgid "检测结果"
+msgstr "检测结果"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "检验单"
+msgstr "检验单"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "活跃叉车"
+msgstr "活跃叉车"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "物料 / 规格"
+msgstr "物料 / 规格"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "物料类别"
+msgstr "物料类别"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "物料编码"
+msgstr "物料编码"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "状态"
+msgstr "状态"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/assembly_line_3d_screen_action.xml:0
+msgid "瓶颈"
+msgstr "瓶颈"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "生产任务"
+msgstr "生产任务"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+msgid "生产制令"
+msgstr "生产制令"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "生产线"
+msgstr "生产线"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/ai_screen_action.xml:0
+msgid "生产趋势分析"
+msgstr "生产趋势分析"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "盈余"
+msgstr "盈余"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "盘亏信息"
+msgstr "盘亏信息"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "盘亏总数"
+msgstr "盘亏总数"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "盘盈信息"
+msgstr "盘盈信息"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "盘盈总数"
+msgstr "盘盈总数"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/ai_screen_action.xml:0
+msgid "目标达成率"
+msgstr "目标达成率"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_3d_screen_action.xml:0
+msgid "目的地"
+msgstr "目的地"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "目的地：%s"
+msgstr "目的地：%s"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+msgid "直通率"
+msgstr "直通率"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/order_flow_dashboard.py:0
+msgid "直通率 %s%%"
+msgstr "直通率 %s%%"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "空闲中"
+msgstr "空闲中"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "等待"
+msgstr "等待"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "类型"
+msgstr "类型"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+msgid "累计发货"
+msgstr "累计发货"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "经办人"
+msgstr "经办人"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "结束日期"
+msgstr "结束日期"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/ai_screen_action.xml:0
+msgid "维度"
+msgstr "维度"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+msgid "自动"
+msgstr "自动"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "蓝组"
+msgstr "蓝组"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "蓝组 · 电量 78%"
+msgstr "蓝组 · 电量 78%"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "蓝组 · 电量 91%"
+msgstr "蓝组 · 电量 91%"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/assembly_line_3d_screen_action.xml:0
+msgid "表位"
+msgstr "表位"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "装车中"
+msgstr "装车中"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/ai_screen_action.xml:0
+msgid "计划 vs 实际"
+msgstr "计划 vs 实际"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "计划数量"
+msgstr "计划数量"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+msgid "计划日期"
+msgstr "计划日期"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_3d_screen_action.xml:0
+msgid "订单"
+msgstr "订单"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+msgid "订单全流程 · 接单到发货"
+msgstr "订单全流程 · 接单到发货"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+msgid "订单全流程大屏"
+msgstr "订单全流程大屏"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "订单完成进度"
+msgstr "订单完成进度"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+msgid "订单档案"
+msgstr "订单档案"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/assembly_line_3d_screen_action.xml:0
+msgid "设备台"
+msgstr "设备台"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "设备点检完成情况"
+msgstr "设备点检完成情况"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "负责班组"
+msgstr "负责班组"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "账面"
+msgstr "账面"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "账面 < 实际"
+msgstr "账面 < 实际"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "账面 > 实际"
+msgstr "账面 > 实际"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "货架 %s"
+msgstr "货架 %s"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+msgid "质量检测"
+msgstr "质量检测"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "趋势线 / 通过·不良"
+msgstr "趋势线 / 通过·不良"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "车间"
+msgstr "车间"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "车间实时指标"
+msgstr "车间实时指标"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "车间生产展示大屏"
+msgstr "车间生产展示大屏"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "运单：%s"
+msgstr "运单：%s"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/assembly_line_3d_screen_action.xml:0
+msgid "运行"
+msgstr "运行"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/ai_screen_action.xml:0
+msgid "近 12 小时"
+msgstr "近 12 小时"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "近 8 天 TOP5 不良"
+msgstr "近 8 天 TOP5 不良"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "近 8 天产量走势"
+msgstr "近 8 天产量走势"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "近 8 天无不良记录"
+msgstr "近 8 天无不良记录"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "近 8 天无点检任务"
+msgstr "近 8 天无点检任务"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "近 8 天质量抽检"
+msgstr "近 8 天质量抽检"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "进度"
+msgstr "进度"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "进度 %s%%"
+msgstr "进度 %s%%"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "进行中"
+msgstr "进行中"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "速度 2.8 km/h"
+msgstr "速度 2.8 km/h"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "速度 3.2 km/h"
+msgstr "速度 3.2 km/h"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "重置"
+msgstr "重置"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+msgid "金额"
+msgstr "金额"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+msgid "销售订单"
+msgstr "销售订单"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/order_flow_screen_action.xml:0
+msgid "销售订单档案"
+msgstr "销售订单档案"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "预计发车"
+msgstr "预计发车"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "预计发车：%s"
+msgstr "预计发车：%s"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/order_flow_dashboard.py:0
+msgid "领料 %s 单"
+msgstr "领料 %s 单"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "领料单号"
+msgstr "领料单号"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/warehouse_screen_action.xml:0
+msgid "领用人"
+msgstr "领用人"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
+msgid "黄组 · 电量 64%"
+msgstr "黄组 · 电量 64%"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
+msgid "（最近生产日）"
+msgstr "（最近生产日）"

@@ -71,13 +71,6 @@ msgstr "%(document)s 无法推送金蝶，缺少以下值：%(missing)s。"
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/purchase_price_adjust.py:0
 msgid ""
-"%(document)s cannot be pushed, these materials have no Kingdee number: "
-"%(materials)s."
-msgstr "%(document)s 无法推送，以下物料没有金蝶编码：%(materials)s。"
-
-#. module: sn_wsd_kingdee
-#: code:addons/sn_wsd_kingdee/models/purchase_price_adjust.py:0
-msgid ""
 "%(document)s cannot be pushed, these price lists are not in Kingdee yet: "
 "%(lists)s."
 msgstr "%(document)s 无法推送，以下价目表尚未同步到金蝶：%(lists)s。"
@@ -312,15 +305,6 @@ msgstr "%s 由金蝶导入，其禁用状态不在本系统操作。"
 #: code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0
 msgid "%s is imported from Kingdee: its lifecycle is not driven from here."
 msgstr "%s 由金蝶导入，其状态流转不在本系统操作。"
-
-#. module: sn_wsd_kingdee
-#. odoo-python
-#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
-msgid ""
-"%s is not a transfer this integration pushes to Kingdee: its operation type "
-"is neither a storage step, a vendor return, another operation, a direct "
-"transfer nor a production transfer."
-msgstr "%s 不是本集成推送到金蝶的作业单：其作业类型既不是入库上架、采购退料、其他出入库、直接调拨，也不是生产类单据。"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
@@ -1449,10 +1433,6 @@ msgid "Defaults to the group of the category"
 msgstr "留空则取产品分类对应的物料分组"
 
 #. module: sn_wsd_kingdee
-msgid "Defaults to the internal reference"
-msgstr "留空则取内部参考"
-
-#. module: sn_wsd_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_partner_form_kingdee
 msgid "Defaults to the reference"
 msgstr "留空则取参考"
@@ -2107,13 +2087,6 @@ msgid ""
 msgstr "单次同步最多处理的记录数。0 表示使用同步自身的上限。"
 
 #. module: sn_wsd_kingdee
-msgid ""
-"Highest price accepted for this material (FUpPrice). The account requires "
-"it: left at 0, the entry is sent with the tax included price, which is the "
-"band the account itself keeps."
-msgstr "该物料允许的最高价格（FUpPrice）。金蝶要求必填：留 0 时按含税单价发送，也就是账套自己的惯例。"
-
-#. module: sn_wsd_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_operation_template_form_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_route_form_kingdee
@@ -2255,18 +2228,6 @@ msgid ""
 msgstr ""
 "从金蝶导入工序单价：%(companies)s 家公司、%(routes)s 条有单价的路线、匹配 %(matched)s 条、无路线 "
 "%(missing)s 条、计价行 %(lines)s 行；更新 %(updated)s 条、未变 %(unchanged)s 条。"
-
-#. module: sn_wsd_kingdee
-#: code:addons/sn_wsd_kingdee/models/process_route.py:0
-msgid ""
-"Import process routes from Kingdee: %(read)s read, %(created)s created, "
-"%(updated)s updated, %(skipped)s skipped, %(failed)s failed; %(bindings)s "
-"material bindings and %(prices)s prices written, %(operations)s operations "
-"created."
-msgstr ""
-"从金蝶导入工艺路线：读取 %(read)s 条、新建 %(created)s 条、更新 %(updated)s 条、跳过 %(skipped)s "
-"条、失败 %(failed)s 条；写入物料绑定 %(bindings)s 条、单价 %(prices)s 条，新建工序 %(operations)s "
-"条。"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
@@ -3540,13 +3501,6 @@ msgid ""
 msgstr "价格适用数量段的下限（FFROMQTY），取自供应商价格。"
 
 #. module: sn_wsd_kingdee
-msgid ""
-"Lowest price accepted for this material (FDownPrice). The account requires "
-"it: left at 0, the entry is sent with 81 % of the tax included price, which "
-"is the band the account itself keeps."
-msgstr "该物料允许的最低价格（FDownPrice）。金蝶要求必填：留 0 时按含税单价的 81% 发送，也就是账套自己的惯例。"
-
-#. module: sn_wsd_kingdee
 #: model:ir.model,name:sn_wsd_kingdee.model_mes_route
 msgid "MES Manufacturing Route (DAG)"
 msgstr "MES 制造工艺路线（DAG）"
@@ -3966,43 +3920,6 @@ msgid "No push report yet"
 msgstr "尚无推送日报"
 
 #. module: sn_wsd_kingdee
-msgid "Delivery Notice Bill Type"
-msgstr "发货通知单类型"
-
-#. module: sn_wsd_kingdee
-msgid ""
-"Bill type of the delivery notice a sales delivery is created from, e.g. "
-"FHTZD01_SYS for the standard one. The notice is pushed before the outbound, "
-"which names it as its source. Only the delivery uses this value."
-msgstr "销售出库单所依据的发货通知单的单据类型，标准为 FHTZD01_SYS。通知单先推送，出库单以它为源单；仅出库单使用该值。"
-
-#. module: sn_wsd_kingdee
-msgid "Notice Number"
-msgstr "通知单号"
-
-#. module: sn_wsd_kingdee
-msgid ""
-"Number of the delivery notice this delivery created in Kingdee before its "
-"outbound."
-msgstr "该出库单在金蝶先生成的发货通知单号。"
-
-#. module: sn_wsd_kingdee
-msgid "Notice Status"
-msgstr "通知单状态"
-
-#. module: sn_wsd_kingdee
-msgid "Notice Pushed At"
-msgstr "通知单推送时间"
-
-#. module: sn_wsd_kingdee
-msgid "Notice Message"
-msgstr "通知单消息"
-
-#. module: sn_wsd_kingdee
-msgid "Push Delivery Notice"
-msgstr "推送发货通知单"
-
-#. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__auto_push_delivery_notice
 msgid "Push Delivery Notices"
 msgstr "自动推送发货通知单"
@@ -4021,36 +3938,6 @@ msgstr "销售发货通知单“发送给仓库”时自动保存、提交并审
 #: code:addons/sn_wsd_kingdee/models/sn_delivery_notice.py:0
 msgid "Submitted to Kingdee."
 msgstr "已提交金蝶。"
-
-#. module: sn_wsd_kingdee
-#. odoo-python
-#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
-msgid "Delivery notice %s saved and audited in Kingdee."
-msgstr "发货通知单 %s 已保存并审核到金蝶。"
-
-#. module: sn_wsd_kingdee
-#. odoo-python
-#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
-msgid "%s cannot be pushed: its customer carries no Kingdee number."
-msgstr "%s 无法推送：其客户没有金蝶编码。"
-
-#. module: sn_wsd_kingdee
-#. odoo-python
-#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
-msgid "%s cannot be pushed: its customer carries no Kingdee salesman."
-msgstr "%s 无法推送：其客户没有金蝶销售员。"
-
-#. module: sn_wsd_kingdee
-#. odoo-python
-#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
-msgid "%s has no number to identify its delivery notice."
-msgstr "%s 没有可用于标识发货通知单的编号。"
-
-#. module: sn_wsd_kingdee
-#. odoo-python
-#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
-msgid "Kingdee refused the delivery notice of %(document)s: %(message)s"
-msgstr "金蝶拒绝了 %(document)s 的发货通知单：%(message)s"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__account_payment_term__kingdee_sync_state__not_synced
@@ -4654,16 +4541,6 @@ msgstr ""
 " 条、计价行 %(lines)s 行；待更新 %(updated)s 条、未变 %(unchanged)s 条。"
 
 #. module: sn_wsd_kingdee
-#: code:addons/sn_wsd_kingdee/models/process_route.py:0
-msgid ""
-"Preview process routes: %(read)s read, %(created)s to create, %(updated)s to"
-" update, %(skipped)s skipped, %(failed)s failed; %(bindings)s material "
-"bindings and %(prices)s prices would be written."
-msgstr ""
-"预览工艺路线：读取 %(read)s 条、待新建 %(created)s 条、待更新 %(updated)s 条、跳过 %(skipped)s 条、失败"
-" %(failed)s 条；将写入物料绑定 %(bindings)s 条、单价 %(prices)s 条。"
-
-#. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/purchase_price_adjust.py:0
 msgid "Preview push to Kingdee: %s adjustment(s) to send."
 msgstr "预览推送金蝶：待发送 %s 张调价单。"
@@ -5165,6 +5042,9 @@ msgid "RDP, SCS... Narrows the mapping to one other operation type."
 msgstr "RDP、SCS 等，将该映射限定到一种其他出入库类型。"
 
 #. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__rating_ids
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__rating_ids
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__rating_ids
 msgid "Ratings"
 msgstr "评价"
 
@@ -5966,10 +5846,6 @@ msgid "Tax rate before the change (FBeforeTaxRate)."
 msgstr "调价前的税率（FBeforeTaxRate）。"
 
 #. module: sn_wsd_kingdee
-msgid "Tax rate of the price, in percent (FTaxRate)."
-msgstr "价格的税率，百分比（FTaxRate）。"
-
-#. module: sn_wsd_kingdee
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_adjust__reason__tjyy03_sys
 msgid "Temporary Price Inquiry"
 msgstr "临时询价"
@@ -6430,12 +6306,6 @@ msgid ""
 msgstr "含税单价，按账套保存方式（FTaxPrice）。它与单价相同，因为本库的税额已包含在价格中。"
 
 #. module: sn_wsd_kingdee
-msgid ""
-"Unit price without its tax, as the account keeps it (FPrice). Kept beside "
-"the price, which holds the tax included figure the purchase flow reads."
-msgstr "不含税单价（金蝶 FPrice）。与单价并列保存：单价存的是采购流程读取的含税价。"
-
-#. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/uom_uom.py:0
 #: model:sn.wsd.kingdee.sync.target,name:sn_wsd_kingdee.sync_target_unit_in
@@ -6735,10 +6605,6 @@ msgstr ""
 "家公司。"
 
 #. module: sn_wsd_kingdee
-msgid "Workshops"
-msgstr "车间"
-
-#. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/process_route.py:0
 msgid "a material route needs exactly one product"
 msgstr "物料路线需要且只需要一个产品"
@@ -7024,12 +6890,6 @@ msgstr "本公司"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
-#: code:addons/sn_wsd_kingdee/models/kingdee_client.py:0
-msgid "this form id does not exist in the account"
-msgstr "该表单标识在当前账套中不存在"
-
-#. module: sn_wsd_kingdee
-#. odoo-python
 #: code:addons/sn_wsd_kingdee/models/mrp_bom.py:0
 msgid "unknown component %(code)s"
 msgstr "子项物料 %(code)s 在 Odoo 中不存在"
@@ -7248,12 +7108,6 @@ msgstr "金蝶未返回由 %s 下推生成的通知单号。"
 #. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/sn_delivery_notice.py:0
-msgid "The Kingdee order had less left than the notice asked: %s."
-msgstr "金蝶订单剩余数量少于通知单数量：%s。"
-
-#. module: sn_wsd_kingdee
-#. odoo-python
-#: code:addons/sn_wsd_kingdee/models/sn_delivery_notice.py:0
 msgid "Converted from the sales orders: %(number)s."
 msgstr "已由销售订单下推生成：%(number)s。"
 
@@ -7382,13 +7236,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
 #, python-format
-msgid "Enable the Kingdee account before reversing a synchronized transfer."
-msgstr "请启用金蝶账套后再对已同步调拨单反验证。"
-
-#. module: sn_wsd_kingdee
-#. odoo-python
-#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
-#, python-format
 msgid "The Kingdee document %s is missing, voided or closed."
 msgstr "金蝶单据 %s 不存在、已作废或已关闭。"
 
@@ -7500,13 +7347,6 @@ msgstr "金蝶未返回生产订单内码。"
 
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/mrp_production.py:0
-msgid ""
-"The existing Kingdee production order does not match this manufacturing "
-"order."
-msgstr "金蝶已有生产订单与当前制造订单不符。"
-
-#. module: sn_wsd_kingdee
-#: code:addons/sn_wsd_kingdee/models/mrp_production.py:0
 msgid "bill of materials"
 msgstr "物料清单"
 
@@ -7548,31 +7388,8 @@ msgstr "该金蝶用料清单属于另一张生产订单。"
 
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
-#, python-format
-msgid "The Kingdee material list has no unique entry for %s."
-msgstr "金蝶用料清单中没有与 %s 唯一对应的分录。"
-
-#. module: sn_wsd_kingdee
-#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
-msgid ""
-"Use separate transfers for different batches or warehouses of the same "
-"material entry."
-msgstr "同一用料分录对应不同批次或仓库时，请分别调拨。"
-
-#. module: sn_wsd_kingdee
-#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
 msgid "The transfer has no completed quantities to push."
 msgstr "调拨中没有可推送的实发数量。"
-
-#. module: sn_wsd_kingdee
-#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
-msgid "The Kingdee issue entries do not match the selected material entries."
-msgstr "金蝶领料分录与所选用料分录不符。"
-
-#. module: sn_wsd_kingdee
-#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
-msgid "The Kingdee stock location does not match the transfer warehouse."
-msgstr "金蝶仓位与调拨仓库不符。"
 
 #. module: sn_wsd_kingdee
 #: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
@@ -7911,27 +7728,6 @@ msgid "Expense Payable"
 msgstr "费用应付单"
 
 #. module: sn_wsd_kingdee
-msgid "Kingdee Payable Type"
-msgstr "金蝶应付类型"
-
-#. module: sn_wsd_kingdee
-msgid ""
-"Expense Payable pushes this vendor bill to Kingdee as a 费用应付单 (AP_Payable, "
-"bill type YFD02_SYS). Do Not Push leaves it out, as for historical bills and"
-" bills created from purchase orders or receipts."
-msgstr ""
-"费用应付单：将本供应商账单作为金蝶费用应付单（AP_Payable，单据类型 "
-"YFD02_SYS）推送。不推送则跳过（历史账单及由采购订单或收货生成的账单）。"
-
-#. module: sn_wsd_kingdee
-msgid "Do Not Push"
-msgstr "不推送"
-
-#. module: sn_wsd_kingdee
-msgid "Vendor Bill"
-msgstr "供应商账单"
-
-#. module: sn_wsd_kingdee
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_bill_map__kind__expense_payable
 msgid "Expense Payable · AP_Payable"
 msgstr "费用应付单 · AP_Payable"
@@ -7962,21 +7758,9 @@ msgid "Settlement Method"
 msgstr "结算方式"
 
 #. module: sn_wsd_kingdee
-msgid ""
-"Settlement method sent in the finance block (FSettleTypeID). Empty: the "
-"settlement method of the supplier is used."
-msgstr "发往财务块的结算方式（FSettleTypeID）。留空时使用供应商的结算方式。"
-
-#. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__invoice_status
 msgid "Invoice Status"
 msgstr "发票状态"
-
-#. module: sn_wsd_kingdee
-msgid ""
-"Invoice status of the expense payable (F_QNBG_Combo). Empty leaves the field"
-" empty in Kingdee."
-msgstr "费用应付单的发票状态（F_QNBG_Combo）。留空则金蝶侧保持为空。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_expense_payable__invoice_status__0
@@ -7999,17 +7783,9 @@ msgid "Invoice Number"
 msgstr "发票号码"
 
 #. module: sn_wsd_kingdee
-msgid "Invoice number stored on the payable (F_QNBG_Text)."
-msgstr "记在应付单上的发票号码（F_QNBG_Text）。"
-
-#. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__is_tax_included
 msgid "Enter Price Tax Included"
 msgstr "按含税单价录入"
-
-#. module: sn_wsd_kingdee
-msgid "FISTAX: the unit price is entered tax included."
-msgstr "按含税单价录入（FISTAX）。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__is_price_excluded_tax
@@ -8017,17 +7793,9 @@ msgid "Price Excludes Tax"
 msgstr "价外税"
 
 #. module: sn_wsd_kingdee
-msgid "FISPRICEEXCLUDETAX: the price is booked outside the tax."
-msgstr "价外税（FISPRICEEXCLUDETAX）：价款不含税。"
-
-#. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__is_tax_in_costs
 msgid "Tax Included in Cost"
 msgstr "税额计入成本"
-
-#. module: sn_wsd_kingdee
-msgid "FISTAXINCOST: the tax is capitalised in the cost."
-msgstr "税额计入成本（FISTAXINCOST）：税额资本化计入成本。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__generate_plan_by_cost_item
@@ -8035,18 +7803,9 @@ msgid "Generate Plan by Expense Item"
 msgstr "按费用项目生成计划"
 
 #. module: sn_wsd_kingdee
-msgid ""
-"FIsGeneratePlanByCostItem: the payment plan is generated per expense item."
-msgstr "按费用项目生成付款计划（FIsGeneratePlanByCostItem）。"
-
-#. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__purchaser_id
 msgid "Purchaser"
 msgstr "采购员"
-
-#. module: sn_wsd_kingdee
-msgid "Optional buyer (FPURCHASERID). Empty in the account's payable bills."
-msgstr "可选采购员（FPURCHASERID）。账套的应付单样本为空。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__purchase_department_id
@@ -8054,38 +7813,10 @@ msgid "Purchase Department"
 msgstr "采购部门"
 
 #. module: sn_wsd_kingdee
-msgid ""
-"Optional purchase department (FPURCHASEDEPTID). Empty in the account's "
-"payable bills."
-msgstr "可选采购部门（FPURCHASEDEPTID）。账套的应付单样本为空。"
-
-#. module: sn_wsd_kingdee
-msgid "Kingdee Remark"
-msgstr "金蝶备注"
-
-#. module: sn_wsd_kingdee
-msgid ""
-"Free text sent as the header remark (FAP_Remark). When empty the bill's "
-"internal note (narration) is sent instead."
-msgstr "作为表头备注（FAP_Remark）发送的自由文本。留空时发送账单的内部备注（narration）。"
-
-#. module: sn_wsd_kingdee
-msgid "Payment Schedule"
-msgstr "付款计划"
-
-#. module: sn_wsd_kingdee
-msgid "Read-only preview of the payment plan sent to Kingdee."
-msgstr "发送到金蝶的付款计划只读预览。"
-
-#. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__cost_item_id
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_plan__cost_item_id
 msgid "Expense Item"
 msgstr "费用项目"
-
-#. module: sn_wsd_kingdee
-msgid "Expense item of the line (FCOSTID)."
-msgstr "明细行的费用项目（FCOSTID）。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__cost_department_id
@@ -8104,21 +7835,9 @@ msgid "Include in Purchase Cost"
 msgstr "计入采购成本"
 
 #. module: sn_wsd_kingdee
-msgid "FINCLUDECOST of the line."
-msgstr "明细行的计入采购成本（FINCLUDECOST）。"
-
-#. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_line__tax_price
 msgid "Price with Tax"
 msgstr "含税单价"
-
-#. module: sn_wsd_kingdee
-msgid "Tax included unit price of the line, as sent to Kingdee."
-msgstr "发送到金蝶的明细行含税单价。"
-
-#. module: sn_wsd_kingdee
-msgid "Percentage tax rate of the line, as sent to Kingdee."
-msgstr "发送到金蝶的明细行税率百分比。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.actions.act_window,name:sn_wsd_kingdee.action_sn_purchase_expense_payable
@@ -8129,17 +7848,6 @@ msgid "Expense Payables"
 msgstr "费用应付单"
 
 #. module: sn_wsd_kingdee
-msgid "Create an expense payable bill"
-msgstr "新建费用应付单"
-
-#. module: sn_wsd_kingdee
-msgid ""
-"A bill posted here is pushed to Kingdee as an expense payable\n"
-"                (AP_Payable, bill type YFD02_SYS). Each line names an expense item\n"
-"                and the department the expense is charged to."
-msgstr "在此过账的账单将作为费用应付单推送到金蝶（AP_Payable，单据类型 YFD02_SYS）。每条明细需选择费用项目与费用承担部门。"
-
-#. module: sn_wsd_kingdee
 #: model:ir.actions.server,name:sn_wsd_kingdee.action_server_kingdee_expense_payable_push
 msgid "Kingdee: Push Expense Payables"
 msgstr "金蝶：推送费用应付单"
@@ -8147,39 +7855,9 @@ msgstr "金蝶：推送费用应付单"
 #. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/account_move.py:0
-msgid ""
-"%(document)s is not an expense payable for Kingdee. Use a vendor bill or "
-"vendor credit note, set Kingdee Payable Type to Expense Payable, and remove "
-"its purchase order or receipt lines."
-msgstr ""
-"%(document)s 不是金蝶费用应付单：请使用供应商账单或供应商红字账单，将“金蝶应付类型”设为“费用应付单”，并移除其采购订单或收货行。"
-
-#. module: sn_wsd_kingdee
-#. odoo-python
-#: code:addons/sn_wsd_kingdee/models/account_move.py:0
-msgid "%s must be posted before it is pushed to Kingdee."
-msgstr "%s 必须先过账才能推送到金蝶。"
-
-#. module: sn_wsd_kingdee
-#. odoo-python
-#: code:addons/sn_wsd_kingdee/models/account_move.py:0
-msgid "%s has no bill number to identify it in Kingdee."
-msgstr "%s 没有可在金蝶标识的单据编号。"
-
-#. module: sn_wsd_kingdee
-#. odoo-python
-#: code:addons/sn_wsd_kingdee/models/account_move.py:0
 #: code:addons/sn_wsd_kingdee/models/expense_payable.py:0
 msgid "%s has no lines to push to Kingdee."
 msgstr "%s 没有可推送到金蝶的明细行。"
-
-#. module: sn_wsd_kingdee
-#. odoo-python
-#: code:addons/sn_wsd_kingdee/models/account_move.py:0
-msgid ""
-"%(document)s cannot be pushed to Kingdee: these lines have no expense item: "
-"%(lines)s."
-msgstr "%(document)s 无法推送到金蝶：以下明细行没有费用项目：%(lines)s。"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
@@ -8202,18 +7880,6 @@ msgstr "%(document)s 无法推送到金蝶：以下明细行没有数量：%(lin
 #. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/account_move.py:0
-msgid "%(document)s line %(line)s has no Kingdee expense item."
-msgstr "%(document)s 第 %(line)s 行没有金蝶费用项目。"
-
-#. module: sn_wsd_kingdee
-#. odoo-python
-#: code:addons/sn_wsd_kingdee/models/account_move.py:0
-msgid "Posted again in Odoo: it will be sent again to Kingdee."
-msgstr "在 Odoo 重新过账：将再次推送到金蝶。"
-
-#. module: sn_wsd_kingdee
-#. odoo-python
-#: code:addons/sn_wsd_kingdee/models/account_move.py:0
 #: code:addons/sn_wsd_kingdee/models/expense_payable.py:0
 msgid "supplier Kingdee number"
 msgstr "供应商金蝶编码"
@@ -8224,12 +7890,6 @@ msgstr "供应商金蝶编码"
 #: code:addons/sn_wsd_kingdee/models/expense_payable.py:0
 msgid "currency Kingdee number"
 msgstr "币别金蝶编码"
-
-#. module: sn_wsd_kingdee
-#. odoo-python
-#: code:addons/sn_wsd_kingdee/models/account_move.py:0
-msgid "bill date"
-msgstr "单据日期"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
@@ -8264,14 +7924,6 @@ msgstr ""
 "条，按账套对齐名称 %(renamed)s 个。"
 
 #. module: sn_wsd_kingdee
-msgid "Journal Entry"
-msgstr "日记账分录"
-
-#. module: sn_wsd_kingdee
-msgid "Journal Item"
-msgstr "日记账项目"
-
-#. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/process_route.py:0
 msgid ""
@@ -8283,10 +7935,6 @@ msgstr "金蝶已持有相同的路线内容：已刷新状态，未保存。"
 #: model:ir.model,name:sn_wsd_kingdee.model_mes_work_report
 msgid "MES Shopfloor Work Report (Normal / Rework)"
 msgstr "MES 车间报工单（正常 / 返工）"
-
-#. module: sn_wsd_kingdee
-msgid "Posted"
-msgstr "已过账"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
@@ -8306,19 +7954,9 @@ msgid "Purchase Order Line"
 msgstr "采购订单行"
 
 #. module: sn_wsd_kingdee
-msgid "Remark sent in the Kingdee header"
-msgstr "随金蝶表头发送的备注"
-
-#. module: sn_wsd_kingdee
 #: model:ir.model,name:sn_wsd_kingdee.model_sale_order_line
 msgid "Sales Order Line"
 msgstr "销售订单明细"
-
-#. module: sn_wsd_kingdee
-#. odoo-python
-#: code:addons/sn_wsd_kingdee/models/expense_payable.py:0
-msgid "%(document)s cannot be confirmed: these lines have no cost department."
-msgstr "%(document)s 无法确认：以下明细行没有费用承担部门。"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
@@ -9197,10 +8835,6 @@ msgid "e.g. Purchase Order Numbering"
 msgstr "例如：采购订单编号规则"
 
 #. module: sn_wsd_kingdee
-msgid "Numbering Rule"
-msgstr "编号规则"
-
-#. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/expense_payable.py:0
 msgid ""
@@ -9543,24 +9177,6 @@ msgstr "金蝶拒绝将 %(document)s 的请购单转换为采购订单：%(messa
 #: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
 #, python-format
 msgid ""
-"Kingdee returned %(count)s purchase orders from the conversion of "
-"%(document)s: the conversion must create one purchase order."
-msgstr "金蝶将 %(document)s 转换后返回了 %(count)s 张采购订单：必须只生成一张采购订单。"
-
-#. module: sn_wsd_kingdee
-#. odoo-python
-#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
-#, python-format
-msgid ""
-"Kingdee converted %s without returning the purchase order number and "
-"internal id."
-msgstr "金蝶转换 %s 后未返回采购订单编号与内码。"
-
-#. module: sn_wsd_kingdee
-#. odoo-python
-#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
-#, python-format
-msgid ""
 "Kingdee does not hold the purchase order %s created from the purchase "
 "requests."
 msgstr "金蝶不存在由请购单转换生成的采购订单 %s。"
@@ -9596,15 +9212,6 @@ msgid ""
 "%(document)s line %(line)s cannot be pushed to Kingdee: it has no purchase "
 "request allocation. Create the order from the purchase request."
 msgstr "%(document)s 第 %(line)s 行无法推送到金蝶：该行没有请购单分配。请从请购单创建此订单。"
-
-#. module: sn_wsd_kingdee
-#. odoo-python
-#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
-#, python-format
-msgid ""
-"%(document)s line %(line)s: the ordered quantity %(qty)s does not match the "
-"quantity allocated to purchase requests %(allocated)s."
-msgstr "%(document)s 第 %(line)s 行：订购数量 %(qty)s 与请购单分配数量 %(allocated)s 不一致。"
 
 #. module: sn_wsd_kingdee
 #. odoo-python

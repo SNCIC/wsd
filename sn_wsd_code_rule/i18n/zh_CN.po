@@ -161,12 +161,6 @@ msgid ""
 msgstr "规则 %(rule)s 的查表段未找到符合域名 %(domain)s 的 %(model)s 记录。"
 
 #. module: sn_wsd_code_rule
-msgid ""
-"Lookup segments configure their domain and sequence segments their reset "
-"dimensions in the segment form below the list."
-msgstr "查表段的查表条件和序列段的重置维度在列表下方的段表单中配置。"
-
-#. module: sn_wsd_code_rule
 #: model:ir.model.fields.selection,name:sn_wsd_code_rule.selection__sn_code_rule_segment__period__none
 msgid "No Reset"
 msgstr "不重置"
