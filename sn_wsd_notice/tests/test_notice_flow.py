@@ -434,3 +434,54 @@ class TestNoticeFlow(TransactionCase):
         self.assertEqual(notice.state, 'validated')
         self.assertEqual(picking.state, 'done')
         self.assertEqual(sale_line.qty_delivered, 3.0)
+
+    def test_notice_groups_an_already_delivered_line(self):
+        """A completed delivery may be recorded on the same notice."""
+        order = self._create_order([
+            (self.product_a, 3.0),
+            (self.product_b, 2.0),
+        ])
+        line_a = order.order_line.filtered(
+            lambda line: line.product_id == self.product_a)
+        line_b = order.order_line - line_a
+        action = line_a.action_sn_create_delivery_notice()
+        wizard_model = self.env['sn.delivery.notice.wizard'].with_context(
+            **action['context'])
+        wizard = wizard_model.create({
+            'keeper_user_id': self.keeper.id,
+            **wizard_model.default_get(['line_ids']),
+        })
+        first_notice = self.env['sn.delivery.notice'].browse(
+            wizard.action_create()['res_id'])
+        first_notice.action_confirm()
+        first_notice.action_validate()
+        move_a = first_notice.line_ids.move_id
+        self.assertEqual(move_a.state, 'done')
+        move_b = line_b._sn_get_delivery_moves()
+        self.assertEqual(len(move_b), 1)
+
+        # One notice records the completed delivery and the one left to ship.
+        notice = self.env['sn.delivery.notice'].create({
+            'partner_id': self.partner.id,
+            'company_id': self.company.id,
+            'warehouse_id': self.warehouse.id,
+            'keeper_user_id': self.keeper.id,
+            'line_ids': [
+                Command.create({
+                    'sale_line_id': line_a.id,
+                    'move_id': move_a.id,
+                    'quantity': 3.0,
+                }),
+                Command.create({
+                    'sale_line_id': line_b.id,
+                    'move_id': move_b.id,
+                    'quantity': 2.0,
+                }),
+            ],
+        })
+        notice.action_confirm()
+        self.assertEqual(notice.state, 'confirmed')
+        notice.action_validate()
+        self.assertEqual(notice.state, 'validated')
+        self.assertEqual(line_a.qty_delivered, 3.0)
+        self.assertEqual(line_b.qty_delivered, 2.0)
