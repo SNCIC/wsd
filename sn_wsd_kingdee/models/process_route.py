@@ -828,10 +828,11 @@ class MesRoute(models.Model):
 
         Three rules keep the push harmless for the route the account runs:
 
-        * a version whose operations, order and prices already match the account
-          is not sent at all: a new version is usually a copy of the live one, and
-          un-auditing an audited route for nothing would be a change to the
-          account made by a button that has nothing to say;
+        * a version whose header (name and effective window), operations, order
+          and prices already match the account is not sent at all: a new version
+          is usually a copy of the live one, and un-auditing an audited route
+          for nothing would be a change to the account made by a button that has
+          nothing to say;
         * only an audited bill (``C``) is un-audited before the save; ``D``
           (re-audited) and ``A`` are editable and the account refuses to un-audit
           them ("the data is not submitted or audited");
@@ -843,11 +844,12 @@ class MesRoute(models.Model):
         number = self._kingdee_save_number(client)
         header = self._kingdee_route_header(client, number) if number else {}
         entries = self._kingdee_route_entries(client, number) if header else []
-        if header and self._kingdee_route_matches(entries):
+        if header and self._kingdee_route_header_matches(header) \
+                and self._kingdee_route_matches(entries):
             self._kingdee_mark_done(
                 self._kingdee_sync_state(header),
-                _("Kingdee already holds these operations and prices: nothing was "
-                  "sent."),
+                _("Kingdee already holds the same route content: status "
+                  "refreshed without saving."),
                 number=number)
             return None
         audited = (header.get("FDocumentStatus") or "").strip() == "C"
