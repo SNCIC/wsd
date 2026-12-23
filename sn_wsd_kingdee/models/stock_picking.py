@@ -1898,11 +1898,8 @@ class StockPicking(models.Model):
                     if entry.get("TaxRate") is not None:
                         values["FEntryTaxRate"] = self._kd_float(
                             entry.get("TaxRate"))
-                    material = (
-                        self._kd_ref_number(entry.get("MaterialId"))
-                        or target["material"])
-                    if material:
-                        values["FMaterialId"] = self._kd_ref(material)
+                    # Do not resend FMaterialId on an existing entry: Kingdee
+                    # re-resolves the line and clears its quantities and bin.
                     for save_key, view_key in (
                             ("FUnitID", "UnitID"),
                             ("FBaseUnitID", "BaseUnitID"),
