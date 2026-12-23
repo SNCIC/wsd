@@ -1484,6 +1484,8 @@ class StockPicking(models.Model):
         if keeper_id:
             row["FKeeperId"] = self._kd_ref(keeper_id)
         stock = self._kd_ref_number(entry.get("StockID"))
+        if not stock:
+            stock = self._kd_stock_number(self.location_dest_id)
         if stock:
             row["FStockID"] = self._kd_ref(stock)
         status = self._kd_ref_number(entry.get("StockStatusId"))
@@ -1554,7 +1556,10 @@ class StockPicking(models.Model):
             needs_qualified = desired_qty > 0 and (
                 current_receive + QTY_EPSILON < desired_qty
                 or current_check + QTY_EPSILON < desired_qty)
-            if not lot_changed and not needs_qualified:
+            entry_stock = self._kd_ref_number(entry.get("StockID"))
+            target_stock = self._kd_stock_number(self.location_dest_id)
+            needs_stock = bool(target_stock) and not entry_stock
+            if not lot_changed and not needs_qualified and not needs_stock:
                 continue
             updates[entry_id] = self._kingdee_receive_entry_update_row(
                 entry,
@@ -1565,14 +1570,15 @@ class StockPicking(models.Model):
         status = str(receive_data.get("DocumentStatus") or "").strip()
         if status in ("B", "C"):
             client.bill_action(
-                "UnAudit", map_row.form_id,
+                "UnAudit", "PUR_ReceiveBill",
                 ids=str(receive_master_id), res_record=self)
         client.save(
-            map_row.form_id,
+            "PUR_ReceiveBill",
             {"FID": receive_data.get("Id"),
              "FDetailEntity": list(updates.values())},
             res_record=self, IsDeleteEntry="False")
-        self._kingdee_submit_audit(client, map_row, receive_number)
+        self._kingdee_submit_audit(
+            client, map_row, receive_number, form_id="PUR_ReceiveBill")
         data = client.get_response_data(client.view(
             "PUR_ReceiveBill", record_id=str(receive_master_id), res_record=self))
         if not data.get("Id") or data.get("CancelStatus") == "B":
