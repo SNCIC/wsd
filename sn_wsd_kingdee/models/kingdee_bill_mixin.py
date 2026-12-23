@@ -347,14 +347,6 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
                 continue
         return 0.0
 
-    def _kd_currency_number(self, currency=None):
-        currency = currency or self.company_id.currency_id or self.env.company.currency_id
-        number = (getattr(currency, "kingdee_number", False) or "").strip()
-        if number:
-            return number
-        account = self._kd_account()
-        return (account.default_currency_number if account else "") or "PRE001"
-
     def _kd_uom_number(self, uom):
         number = (getattr(uom, "kingdee_number", False) or "").strip()
         if number:

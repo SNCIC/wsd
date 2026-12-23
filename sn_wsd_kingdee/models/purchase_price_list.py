@@ -30,7 +30,7 @@ Directions:
 
 import logging
 
-from odoo import _, api, fields, models
+from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
 from .kingdee_client import PRICE_LIST_FORM_ID
@@ -197,6 +197,41 @@ class SnPurchasePriceList(models.Model):
         compute="_compute_sn_all_entries_approved",
         help="Whether every entry of the list is approved for Kingdee.",
     )
+    sn_approval_requested = fields.Boolean(
+        string="Approval Requested", copy=False, readonly=True,
+        help="Whether the pending entries were submitted to a Purchase Manager "
+             "for approval.",
+    )
+    sn_approval_requested_by = fields.Many2one(
+        "res.users", string="Approval Requested By", copy=False, readonly=True,
+        help="User who submitted the pending entries for approval.",
+    )
+    sn_approval_requested_at = fields.Datetime(
+        string="Approval Requested At", copy=False, readonly=True,
+        help="When the pending entries were submitted for approval.",
+    )
+    sn_approval_state = fields.Selection(
+        [
+            ("empty", "No Entries"),
+            ("to_submit", "To Submit"),
+            ("submitted", "Submitted for Approval"),
+            ("approved", "Approved for Kingdee"),
+        ],
+        string="Approval Status", compute="_compute_sn_approval_state",
+        help="Where the list stands before it can be synchronized with Kingdee.",
+    )
+
+    @api.depends("line_ids", "line_ids.sn_approved", "sn_approval_requested")
+    def _compute_sn_approval_state(self):
+        for price_list in self:
+            if not price_list.line_ids:
+                price_list.sn_approval_state = "empty"
+            elif price_list._sn_all_entries_approved():
+                price_list.sn_approval_state = "approved"
+            elif price_list.sn_approval_requested:
+                price_list.sn_approval_state = "submitted"
+            else:
+                price_list.sn_approval_state = "to_submit"
 
     @api.depends("line_ids", "line_ids.sn_approved")
     def _compute_sn_all_entries_approved(self):
@@ -211,6 +246,93 @@ class SnPurchasePriceList(models.Model):
     def _compute_line_count(self):
         for price_list in self:
             price_list.line_count = len(price_list.line_ids)
+
+    def _sn_notify_approval_requested(self):
+        """Notify the Purchase Managers and leave an activity on the list."""
+        self.ensure_one()
+        pending_count = len(self.line_ids.filtered(lambda line: not line.sn_approved))
+        group = self.env.ref(
+            "purchase.group_purchase_manager", raise_if_not_found=False)
+        managers = group.sudo().all_user_ids.filtered(
+            lambda user: user.active and not user.share and user.id != SUPERUSER_ID
+            and (not user.company_ids or self.company_id in user.company_ids)
+        ) if group else self.env["res.users"].browse()
+        self.message_post(
+            body=_("%(user)s submitted %(count)s entry(ies) of this price list for "
+                   "approval.") % {
+                "user": self.env.user.name, "count": pending_count},
+            partner_ids=managers.mapped("partner_id").ids,
+            message_type="comment",
+            subtype_xmlid="mail.mt_note",
+        )
+        activity_type = self.env.ref(
+            "mail.mail_activity_data_todo", raise_if_not_found=False)
+        if not activity_type or not managers:
+            return
+        Activity = self.env["mail.activity"].sudo()
+        already = Activity.search([
+            ("res_model", "=", self._name),
+            ("res_id", "=", self.id),
+            ("activity_type_id", "=", activity_type.id),
+            ("user_id", "in", managers.ids),
+        ]).mapped("user_id")
+        values = [{
+            "res_model_id": self.env["ir.model"]._get_id(self._name),
+            "res_id": self.id,
+            "activity_type_id": activity_type.id,
+            "summary": _("Approve purchase price list"),
+            "user_id": user.id,
+            "date_deadline": fields.Date.context_today(self),
+        } for user in managers - already]
+        if values:
+            Activity.create(values)
+
+    def _sn_clear_approval_request(self):
+        """Close the pending approval requests and their activities."""
+        requested = self.filtered(lambda price_list: price_list.sn_approval_requested)
+        if not requested:
+            return
+        requested.write({
+            "sn_approval_requested": False,
+            "sn_approval_requested_by": False,
+            "sn_approval_requested_at": False,
+        })
+        activity_type = self.env.ref(
+            "mail.mail_activity_data_todo", raise_if_not_found=False)
+        if activity_type:
+            self.env["mail.activity"].sudo().search([
+                ("res_model", "=", self._name),
+                ("res_id", "in", requested.ids),
+                ("activity_type_id", "=", activity_type.id),
+            ]).unlink()
+
+    def action_sn_submit_approval(self):
+        """Submit the pending entries to the Purchase Managers for approval.
+
+        The buyer prepares the prices and submits the list; the Purchase Managers
+        receive the request in their activities and their inbox, and approving it
+        (``action_sn_approve``) is what saves the list to the account.
+        """
+        submitted = self.browse()
+        for price_list in self:
+            if not price_list.line_ids:
+                raise UserError(_(
+                    "%s has no entry to submit for approval.", price_list.display_name))
+            if price_list._sn_all_entries_approved() or price_list.sn_approval_requested:
+                continue
+            price_list.write({
+                "sn_approval_requested": True,
+                "sn_approval_requested_by": self.env.user.id,
+                "sn_approval_requested_at": fields.Datetime.now(),
+            })
+            price_list._sn_notify_approval_requested()
+            submitted |= price_list
+        if not submitted:
+            return self._kingdee_notify(_("Purchase Price List"), _(
+                "There is no pending entry to submit for approval."))
+        return self._kingdee_notify(_("Purchase Price List"), _(
+            "%(count)s price list(s) submitted for approval.") % {
+            "count": len(submitted)})
 
     def action_sn_approve(self):
         """Approve the pending entries, then push the list to Kingdee.
@@ -231,6 +353,12 @@ class SnPurchasePriceList(models.Model):
                 "sn_approved_by": self.env.user.id,
                 "sn_approved_at": fields.Datetime.now(),
             })
+            price_list._sn_clear_approval_request()
+            price_list.message_post(
+                body=_("%s approved the entries for Kingdee synchronization.") % (
+                    self.env.user.name),
+                message_type="comment", subtype_xmlid="mail.mt_note",
+            )
         if not self.env[CLIENT_MODEL].is_enabled():
             return self._kingdee_notify(_("Kingdee"), _(
                 "The entries were approved. The Kingdee integration is not configured, "
@@ -725,7 +853,8 @@ class SnPurchasePriceList(models.Model):
         the supplier must stay saved even if the price list is refused next.
         """
         for price_list in self:
-            price_list.partner_id._kingdee_prepare_supplier_link()
+            price_list.partner_id.with_company(
+                price_list.company_id)._kingdee_prepare_supplier_link()
         return True
 
     def _kingdee_pull_check_exists(self, client, number):

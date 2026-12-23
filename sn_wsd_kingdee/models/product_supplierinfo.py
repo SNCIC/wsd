@@ -236,6 +236,27 @@ class ProductSupplierinfo(models.Model):
         self.ensure_one()
         return bool(self.sn_price_list_id)
 
+    def _sn_reset_price_list_approval_request(self):
+        """A changed entry sends its list back to the submission step."""
+        price_lists = self.mapped("sn_price_list_id").sudo().filtered(
+            lambda price_list: price_list.sn_approval_requested)
+        if price_lists:
+            price_lists.write({
+                "sn_approval_requested": False,
+                "sn_approval_requested_by": False,
+                "sn_approval_requested_at": False,
+            })
+
+    def action_sn_submit_approval(self):
+        """Submit the price lists of these entries for approval.
+
+        The standard Vendor Pricelists screen offers the same next step as the
+        price list form: a price added or changed there is filed under the list of
+        its supplier, and the buyer submits it to the Purchase Managers instead of
+        leaving it silently out of Kingdee.
+        """
+        return self.mapped("sn_price_list_id").action_sn_submit_approval()
+
     # ------------------------------------------------------------------
     # Defaults taken from the price list
     # ------------------------------------------------------------------
@@ -360,6 +381,8 @@ class ProductSupplierinfo(models.Model):
             approved_lists |= line.sn_price_list_id
         price_lists = approved_lists.filtered(
             lambda price_list: price_list._sn_all_entries_approved())
+        if price_lists:
+            price_lists._sn_clear_approval_request()
         if price_lists and self.env["sn.wsd.kingdee.client"].is_enabled():
             return price_lists.action_kingdee_save()
         return True
@@ -372,6 +395,7 @@ class ProductSupplierinfo(models.Model):
             self._sn_price_list_defaults(values)
             self._sn_attach_price_list(values)
         records = super().create(vals_list)
+        records.filtered(lambda line: not line.sn_approved)._sn_reset_price_list_approval_request()
         records._sn_defer_price_list_push()
         return records
 
@@ -392,12 +416,21 @@ class ProductSupplierinfo(models.Model):
                 "sn_approved_by": False,
                 "sn_approved_at": False,
             })
+        reset_approval = (
+            "sn_approved" in values and not values["sn_approved"]
+            and not self.env.context.get("sn_approval_write")
+            and not self.env.context.get("sn_kingdee_syncing")
+        )
         result = super().write(values)
+        if reset_approval:
+            self._sn_reset_price_list_approval_request()
         self._sn_defer_price_list_push()
         return result
 
     def unlink(self):
         price_lists = self.mapped("sn_price_list_id")
+        if not self.env.context.get("sn_kingdee_syncing"):
+            self._sn_reset_price_list_approval_request()
         result = super().unlink()
         # After the removal, so the payload the account receives no longer holds the
         # rows that were deleted.

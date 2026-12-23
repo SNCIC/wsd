@@ -10925,3 +10925,125 @@ msgstr "%(document)s 的领料单尚未进入金蝶：请先推送再做生产�
 #: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
 msgid "The Kingdee material issue %(number)s has no line for the material %(material)s."
 msgstr "金蝶领料单 %(number)s 中没有物料 %(material)s 的明细行。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
+#, python-format
+msgid "%(user)s submitted %(count)s entry(ies) of this price list for approval."
+msgstr "%(user)s 已提交该价目表的 %(count)s 条明细等待采购经理审核。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
+msgid "Approve purchase price list"
+msgstr "审核采购价目表"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
+#, python-format
+msgid "%s has no entry to submit for approval."
+msgstr "%s 没有可提交审核的明细。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
+msgid "There is no pending entry to submit for approval."
+msgstr "没有待提交审核的明细。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
+#, python-format
+msgid "%(count)s price list(s) submitted for approval."
+msgstr "已提交 %(count)s 张价目表等待审核。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
+#, python-format
+msgid "%s approved the entries for Kingdee synchronization."
+msgstr "%s 已审核通过明细，可同步到金蝶。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__sn_approval_requested
+msgid "Approval Requested"
+msgstr "已提交审核"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__sn_approval_requested
+msgid "Whether the pending entries were submitted to a Purchase Manager for approval."
+msgstr "待审核的明细是否已提交采购经理审核。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__sn_approval_requested_by
+msgid "Approval Requested By"
+msgstr "提交审核人"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__sn_approval_requested_by
+msgid "User who submitted the pending entries for approval."
+msgstr "提交待审核明细的用户。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__sn_approval_requested_at
+msgid "Approval Requested At"
+msgstr "提交审核时间"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__sn_approval_requested_at
+msgid "When the pending entries were submitted for approval."
+msgstr "待审核明细的提交时间。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__sn_approval_state
+msgid "Approval Status"
+msgstr "审核状态"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__sn_approval_state
+msgid "Where the list stands before it can be synchronized with Kingdee."
+msgstr "价目表在同步金蝶前的审核进度。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_list__sn_approval_state__empty
+msgid "No Entries"
+msgstr "无明细"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_list__sn_approval_state__to_submit
+msgid "To Submit"
+msgstr "待提交审核"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_list__sn_approval_state__submitted
+msgid "Submitted for Approval"
+msgstr "已提交待审核"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_list__sn_approval_state__approved
+msgid "Approved for Kingdee"
+msgstr "已审核可同步"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_product_supplierinfo_tree_specification
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_product_supplierinfo_form_approval
+msgid "Submit for Approval"
+msgstr "提交审核"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_search
+msgid "Waiting for Approval"
+msgstr "待审核"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_form
+msgid "The entries of this price list are not approved yet. Submit the list for approval; a Purchase Manager must approve it before it is synchronized with Kingdee."
+msgstr "该价目表的明细尚未审核。请提交采购经理审核；审核通过后才会同步到金蝶。"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_form
+msgid "This price list is submitted for approval. A Purchase Manager must approve it before it is synchronized with Kingdee."
+msgstr "该价目表已提交审核，采购经理审核通过后才会同步到金蝶。"
