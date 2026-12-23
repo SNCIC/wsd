@@ -41,6 +41,14 @@ class StockWarehouse(models.Model):
              "without a purchase order and going through the quality control "
              "and storage operations of the reception.",
     )
+    sn_production_return_type_id = fields.Many2one(
+        'stock.picking.type',
+        string='Production Return Type',
+        copy=False,
+        check_company=True,
+        help="Operation type of the production returns: unused components "
+             "sent back from the workshop store to the stock.",
+    )
     sn_outsourcing_issue_type_id = fields.Many2one(
         'stock.picking.type',
         string='Outsourcing Issue Type',
@@ -120,6 +128,25 @@ class StockWarehouse(models.Model):
             warehouse.write(values)
         return self.sn_unstored_return_type_id
 
+    def _ensure_production_return_type(self):
+        """Return the production return operation, creating it when missing."""
+        self.ensure_one()
+        if self.sn_production_return_type_id:
+            return self.sn_production_return_type_id
+        existing = self.env['stock.picking.type'].with_context(
+            active_test=False).sudo().search([
+                ('sequence_code', '=', 'PRT'),
+                ('warehouse_id', '=', self.id),
+            ], limit=1)
+        if existing:
+            self.sudo().sn_production_return_type_id = existing.id
+            return existing
+        warehouse = self.sudo()
+        values = warehouse._create_or_update_sequences_and_picking_types()
+        if values:
+            warehouse.write(values)
+        return self.sn_production_return_type_id
+
     def _get_consignment_in_create_values(self):
         """Values of the consignment receipt operation.
 
@@ -182,6 +209,12 @@ class StockWarehouse(models.Model):
                 if self.reception_steps != 'one_step'
                 else self.lot_stock_id).id,
         }
+        values['sn_production_return_type_id'] = {
+            'active': self.active,
+            'default_location_src_id': (
+                self.pbm_loc_id or self.lot_stock_id).id,
+            'default_location_dest_id': self.lot_stock_id.id,
+        }
         adjustment_location = self._get_inventory_adjustment_location()
         values['other_in_type_id'] = {
             'active': self.active,
@@ -233,7 +266,32 @@ class StockWarehouse(models.Model):
             self._get_consignment_in_create_values(),
             sequence=max_sequence + 3,
         )
-        return values, max_sequence + 4
+        values['sn_production_return_type_id'] = dict(
+            self._get_production_return_create_values(),
+            sequence=max_sequence + 4,
+        )
+        return values, max_sequence + 5
+
+    def _get_production_return_create_values(self):
+        """Values of the production return operation.
+
+        Unused components leave the workshop store (the destination of the
+        pick components transfer) and come back to the warehouse stock, so the
+        operation moves between two internal locations. The source location is
+        the pre-production one by default; the document overrides it with the
+        store the material actually came from.
+        """
+        self.ensure_one()
+        source = self.pbm_loc_id or self.lot_stock_id
+        return {
+            'name': _('Production Returns'),
+            'code': 'internal',
+            'sequence_code': 'PRT',
+            'barcode': self.code.replace(" ", "").upper() + 'PRT',
+            'default_location_src_id': source.id,
+            'default_location_dest_id': self.lot_stock_id.id,
+            'company_id': self.company_id.id,
+        }
 
     def _get_other_operation_create_values(self, kind):
         """Values of the other receipt and other delivery operations.
@@ -299,6 +357,13 @@ class StockWarehouse(models.Model):
             'name': _('%(name)s Sequence consignment receipts', name=name),
             'prefix': code + '/' + (
                 self.sn_consignment_in_type_id.sequence_code or 'CIN') + '/',
+            'padding': 5,
+            'company_id': self.company_id.id,
+        }
+        values['sn_production_return_type_id'] = {
+            'name': _('%(name)s Sequence production returns', name=name),
+            'prefix': code + '/' + (
+                self.sn_production_return_type_id.sequence_code or 'PRT') + '/',
             'padding': 5,
             'company_id': self.company_id.id,
         }

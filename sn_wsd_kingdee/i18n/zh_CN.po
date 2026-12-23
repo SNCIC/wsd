@@ -10901,3 +10901,27 @@ msgstr ""
 #, python-format
 msgid "Kingdee attachment upload failed: %(details)s"
 msgstr "金蝶附件上传失败：%(details)s"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "receiving warehouse"
+msgstr "收料仓库"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "%(document)s has no material issue pushed to Kingdee: push the material issue of the manufacturing order before its production return."
+msgstr "%(document)s 没有已推送到金蝶的领料单：请先推送该制造订单的领料单，再做生产退料单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "The material issue of %(document)s is not in Kingdee: push it before the production return."
+msgstr "%(document)s 的领料单尚未进入金蝶：请先推送再做生产退料单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "The Kingdee material issue %(number)s has no line for the material %(material)s."
+msgstr "金蝶领料单 %(number)s 中没有物料 %(material)s 的明细行。"

@@ -190,7 +190,8 @@ BILL_KIND_DEFAULTS = {
         "auto_audit": True,
     },
     "mes_return": {
-        "model_name": "stock.picking", "picking_type_field": "",
+        "model_name": "stock.picking",
+        "picking_type_field": "sn_production_return_type_id",
         "form_id": "PRD_ReturnMtrl", "bill_type_number": "SCTLD01_SYS",
         "auto_audit": True,
     },

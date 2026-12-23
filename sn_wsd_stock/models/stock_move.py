@@ -397,6 +397,7 @@ class StockMove(models.Model):
         'picking_type_id.warehouse_id.sn_consignment_in_type_id',
         'picking_type_id.warehouse_id.sn_outsourcing_issue_type_id',
         'picking_type_id.warehouse_id.sn_unstored_return_type_id',
+        'picking_type_id.warehouse_id.sn_production_return_type_id',
         'picking_type_id.warehouse_id.manu_type_id',
         'picking_type_id.warehouse_id.pbm_type_id',
         'picking_type_id.warehouse_id.sam_type_id',
@@ -468,6 +469,7 @@ class StockMove(models.Model):
             (warehouse.other_in_type_id, 'other_in'),
             (warehouse.other_out_type_id, 'other_out'),
             (warehouse.sn_unstored_return_type_id, 'vendor_return'),
+            (warehouse.sn_production_return_type_id, 'mes_return'),
             (warehouse.pick_type_id, 'pick'),
             (warehouse.pack_type_id, 'pack'),
             (warehouse.out_type_id, 'delivery'),
@@ -578,7 +580,8 @@ class StockMove(models.Model):
         return pickings.action_print_mes_issue_detail_prn()
 
     @api.depends('production_id', 'raw_material_production_id',
-                 'created_production_id', 'picking_id.origin')
+                 'created_production_id', 'picking_id.origin',
+                 'picking_id.sn_return_production_id')
     def _compute_sn_production_id(self):
         """Manufacturing order the move belongs to.
 
@@ -592,7 +595,8 @@ class StockMove(models.Model):
         unresolved = self.browse()
         for move in self:
             production = (
-                move.production_id
+                move.picking_id.sn_return_production_id
+                or move.production_id
                 or move.raw_material_production_id
                 or move.created_production_id)
             move.sn_production_id = production

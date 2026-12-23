@@ -2949,3 +2949,145 @@ msgstr "产品名称："
 #: code:addons/sn_wsd_stock/report/mes_issue_prn.py:0
 msgid "Product Specification:"
 msgstr "产品规格型号："
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: model:ir.actions.act_window,name:sn_wsd_stock.action_sn_wsd_production_return
+#: model:ir.ui.menu,name:sn_wsd_stock.menu_sn_wsd_production_return
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_production_return_list
+#: code:addons/sn_wsd_stock/models/stock_warehouse.py:0
+msgid "Production Returns"
+msgstr "生产退料单"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_picking__sn_production_return
+msgid "Production Return"
+msgstr "生产退料单"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_picking__sn_return_production_id
+msgid "Return Manufacturing Order"
+msgstr "退料制造订单"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_picking__sn_return_type
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_production_return_list
+msgid "Return Type"
+msgstr "退料类型"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields.selection,name:sn_wsd_stock.selection__stock_picking__sn_return_type__1
+msgid "Good Material Return"
+msgstr "良品退料"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields.selection,name:sn_wsd_stock.selection__stock_picking__sn_return_type__2
+msgid "Incoming Defect Return"
+msgstr "来料不良退料"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_picking__sn_return_employee_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_production_return_list
+msgid "Returner"
+msgstr "退料人"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_warehouse__sn_production_return_type_id
+msgid "Production Return Type"
+msgstr "生产退料单作业类型"
+
+#. module: sn_wsd_stock
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_picking_form_production_return
+msgid "Load MO Components"
+msgstr "加载制造订单组件"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,help:sn_wsd_stock.field_stock_picking__sn_return_production_id
+msgid "Manufacturing order whose components are returned."
+msgstr "退回组件的制造订单。"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,help:sn_wsd_stock.field_stock_picking__sn_return_type
+msgid "Return type written on the Kingdee production return lines: good material or material returned for an incoming defect."
+msgstr "写入金蝶生产退料单明细的退料类型：良品退料或来料不良退料。"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,help:sn_wsd_stock.field_stock_picking__sn_return_employee_id
+msgid "Employee handing the components back to the warehouse."
+msgstr "将组件退回仓库的员工。"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,help:sn_wsd_stock.field_stock_picking__sn_production_return
+msgid "The transfer is a production return: components sent back from the workshop store to the warehouse stock."
+msgstr "该调拨为生产退料单：组件从车间库位退回仓库库存。"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,help:sn_wsd_stock.field_stock_warehouse__sn_production_return_type_id
+msgid "Operation type of the production returns: unused components sent back from the workshop store to the stock."
+msgstr "生产退料单的作业类型：未使用组件从车间库位退回库存。"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/models/stock_warehouse.py:0
+msgid "%(name)s Sequence production returns"
+msgstr "%(name)s 生产退料单序列"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/models/production_return.py:0
+msgid "The manufacturing order %(order)s belongs to another company than the transfer %(document)s."
+msgstr "制造订单 %(order)s 与调拨单 %(document)s 不属于同一公司。"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/models/production_return.py:0
+msgid "Select the manufacturing order of the production return %s before validating it."
+msgstr "验证前请为生产退料单 %s 选择制造订单。"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/models/production_return.py:0
+msgid "Select the returner of the production return %s before validating it."
+msgstr "验证前请为生产退料单 %s 选择退料人。"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/models/production_return.py:0
+msgid "Select the manufacturing order before loading its components."
+msgstr "请先选择制造订单再加载其组件。"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/models/production_return.py:0
+msgid "The components can only be loaded on an open production return."
+msgstr "只能在未完成的生产退料单上加载组件。"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/models/production_return.py:0
+msgid "The production return %s already holds completed movements."
+msgstr "生产退料单 %s 已存在已完成的库存移动。"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/models/production_return.py:0
+msgid "The manufacturing order %s has no pick components operation."
+msgstr "制造订单 %s 没有拣取组件作业类型。"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/models/production_return.py:0
+msgid "The manufacturing order %s has no completed material issue to return from."
+msgstr "制造订单 %s 没有已完成的领料单可供退料。"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/models/production_return.py:0
+msgid "No component of the manufacturing order %s is left on the workshop side to return."
+msgstr "制造订单 %s 没有仍留在车间侧可退回的组件。"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/models/production_return.py:0
+msgid "%s is not a production return."
+msgstr "%s 不是生产退料单。"

@@ -77,6 +77,9 @@ class StockPicking(models.Model):
         'move_ids.move_orig_ids.production_id.bom_id.x_workshop_id',
         'move_ids.move_orig_ids.raw_material_production_id.bom_id.x_workshop_id',
         'move_ids.move_orig_ids.created_production_id.bom_id.x_workshop_id',
+        'sn_return_production_id',
+        'sn_return_production_id.bom_id.x_workshop_id',
+        'sn_return_production_id.picking_type_id.name',
     )
     def _compute_sn_workshop_id(self):
         """Workshop of the manufacturing orders behind the transfers.
@@ -131,6 +134,10 @@ class StockPicking(models.Model):
             if move.production_group_id:
                 group_ids[move.picking_id.id].add(
                     move.production_group_id.id)
+        for picking in self:
+            if picking.sn_return_production_id:
+                production_ids[picking.id].add(
+                    picking.sn_return_production_id.id)
         group_productions = {}
         if any(group_ids.values()):
             all_groups = set()
@@ -380,7 +387,8 @@ class StockPicking(models.Model):
             return res
         other_operation = self.env.context.get('sn_other_operation_default')
         consignment = self.env.context.get('sn_consignment_in_default')
-        if not other_operation and not consignment:
+        production_return = self.env.context.get('sn_production_return_default')
+        if not other_operation and not consignment and not production_return:
             return res
         warehouse = self.env['stock.warehouse'].search(
             [('company_id', '=', self.env.company.id)], limit=1)
@@ -388,6 +396,8 @@ class StockPicking(models.Model):
             return res
         if consignment:
             picking_type = warehouse._ensure_consignment_in_type()
+        elif production_return:
+            picking_type = warehouse._ensure_production_return_type()
         elif other_operation == 'other_in':
             picking_type = warehouse.other_in_type_id
         else:

@@ -47,6 +47,7 @@ KIND_BY_WAREHOUSE_FIELD = (
     ("other_in_type_id", "other_in"),
     ("other_out_type_id", "other_out"),
     ("sn_unstored_return_type_id", "vendor_return"),
+    ("sn_production_return_type_id", "mes_return"),
     # The material issue of a manufacturing order is the native pick components
     # picking of the current flow: the components leave the stock for the
     # workshop store before the order consumes them.
@@ -519,7 +520,8 @@ class StockPicking(models.Model):
     def _kd_document_employee(self):
         """Employee who handled the transfer, read on the document itself."""
         self.ensure_one()
-        for field_name in ("sn_receive_employee_id", "sn_issue_employee_id"):
+        for field_name in ("sn_receive_employee_id", "sn_issue_employee_id",
+                           "sn_return_employee_id"):
             employee = getattr(self, field_name, False)
             if employee:
                 return employee
@@ -2311,6 +2313,7 @@ class StockPicking(models.Model):
         owner_type = self._kd_owner_type(account)
         employee = self._kd_document_employee()
         self._kd_put(header, "FOwnerTypeIdHead", owner_type)
+        self._kd_put(header, "FOwnerIdHead", owner)
         self._kd_put(header, "FStockDirect", "GENERAL")
         self._kd_put(header, "FDEPTID", self._kd_ref(
             self._kd_department_number(getattr(self, "sn_receive_department_id", False))))
@@ -2340,6 +2343,8 @@ class StockPicking(models.Model):
             self._kd_put(entry, "FOWNERID", owner)
             self._kd_put(entry, "FKEEPERTYPEID", self._kd_owner_type(account, keeper=True))
             self._kd_put(entry, "FKEEPERID", owner)
+            self._kd_put(entry, "FBaseUnitId", self._kd_ref(
+                self._kd_uom_number(row["product"].uom_id)))
             self._kd_put(entry, "FEntryNote", row["note"] or self._kd_note_text())
             entries.append(entry)
         self._kd_put(header, "FEntity", entries)
@@ -2353,6 +2358,7 @@ class StockPicking(models.Model):
         owner_type = self._kd_owner_type(account)
         employee = self._kd_document_employee()
         self._kd_put(header, "FOwnerTypeIdHead", owner_type)
+        self._kd_put(header, "FOwnerIdHead", owner)
         self._kd_put(header, "FStockDirect", "GENERAL")
         self._kd_put(header, "FDeptId", self._kd_ref(
             self._kd_department_number(getattr(self, "sn_issue_department_id", False))))
@@ -2475,10 +2481,12 @@ class StockPicking(models.Model):
         (``raw_material_production_id``), the moves of a finished goods receipt
         the order they close (``production_id``). A three-step store finished
         product picking generated from the manufacturing work order carries the
-        order names in its origin string instead of the move relation.
+        order names in its origin string instead of the move relation. A
+        production return also names its order on the picking itself.
         """
         self.ensure_one()
-        productions = self.move_ids.mapped("raw_material_production_id") \
+        productions = self.sn_return_production_id \
+            | self.move_ids.mapped("raw_material_production_id") \
             | self.move_ids.mapped("production_id")
         if self._kingdee_picking_kind() in ("mes_issue", "mes_over_pick"):
             productions |= self.move_ids.mapped("mes_supply_production_id")
@@ -2562,41 +2570,332 @@ class StockPicking(models.Model):
         """The over-pick is a material issue of the same object."""
         return self._kingdee_parts_mes_issue(map_row, account)
 
+    def _kd_return_employee(self, employee=None):
+        """Employee returning the components: the returner of the document."""
+        self.ensure_one()
+        return getattr(self, "sn_return_employee_id", False) or employee
+
+    def _sn_is_production_return(self):
+        """Whether the transfer is a production return of its warehouse."""
+        self.ensure_one()
+        picking_type = self.picking_type_id
+        warehouse = picking_type.warehouse_id
+        return bool(
+            warehouse
+            and warehouse.sn_production_return_type_id
+            and picking_type == warehouse.sn_production_return_type_id)
+
     def _kingdee_parts_mes_return(self, map_row, account):
-        """``PRD_ReturnMtrl``: unused components sent back to the stock."""
+        """``PRD_ReturnMtrl``: components sent back from a manufacturing order.
+
+        The account requires the production and receiving organizations, the
+        warehouse keeper (``FSTOCKERID``) and the returner (``FReturnerId``) on
+        the header, and the material, unit, return type, warehouse, stock
+        status, owner and keeper and the source bill type on every line. The
+        line names the production order by its Kingdee number
+        (``FMoBillNo``) and, when known, its internal id and entry
+        (``FMoId``, ``FMoEntryId``, ``FMoEntrySeq``). The material issue the
+        components came from is filled by ``_kingdee_fill_mes_return``.
+        """
+        self.ensure_one()
         production = self._kd_production()
         header = self._kd_production_header(map_row, account)
         header["FDescription"] = self._kd_note_text()
+        self._kd_put(header, "FStockOrgId", self._kd_ref(self._kd_org("create")))
+        owner = self._kd_owner(account)
+        owner_type = self._kd_owner_type(account)
+        self._kd_put(header, "FOwnerTypeId0", owner_type)
+        self._kd_put(header, "FOwnerId0", owner)
         employee = self._kd_document_employee()
         self._kd_put(header, "FSTOCKERID", self._kd_ref(
             self._kd_employee_number(employee, "stocker")))
-        self._kd_put(header, "FReturnerId", self._kd_ref(self._kd_employee_number(employee)))
+        self._kd_put(header, "FReturnerId", self._kd_ref(
+            self._kd_employee_number(self._kd_return_employee(employee))))
         mo_number = self._kd_mo_number(production)
-        owner = self._kd_owner(account)
-        owner_type = self._kd_owner_type(account)
+        mo_id = (production.kingdee_master_id or "").strip()
+        mo_entry_id = (production.kingdee_mo_entry_id or "").strip()
+        workshop = production._kingdee_workshop_number()
+        return_type = "1"
+        if "sn_return_type" in self._fields:
+            return_type = (self.sn_return_type or "1").strip()
+        warehouse = self._kd_stock_number(self.location_dest_id)
         entries = []
         for row in self._kingdee_move_lines():
-            entry = self._kingdee_entry(row, qty_key="FQty", material_key="FMaterialId",
-                                        uom_key="FUnitID")
-            self._kd_put(entry, "FStockId",
-                         self._kd_ref(self._kd_stock_number(self.location_dest_id)))
-            self._kd_put(entry, "FStockStatusId",
-                         self._kd_ref(self._kd_stock_status(row["lot"])))
+            quantity = row["quantity"]
+            base_qty = row["uom"]._compute_quantity(
+                quantity, row["product"].uom_id)
+            entry = self._kingdee_entry(
+                row, qty_key="FQty", material_key="FMaterialId",
+                uom_key="FUnitID")
+            entry["FQty"] = quantity
+            entry["FAppQty"] = quantity
+            entry["FBaseQty"] = base_qty
+            entry["FBaseAppQty"] = base_qty
+            entry["FStockQty"] = quantity
+            entry["FStockAppQty"] = quantity
+            self._kd_put(entry, "FStockUnitId", self._kd_ref(
+                self._kd_uom_number(row["uom"])))
             self._kd_put(entry, "FBaseUnitId", self._kd_ref(
                 self._kd_uom_number(row["product"].uom_id)))
-            # 1 良品退料: MES returns the components it did not consume.
-            entry["FReturnType"] = "1"
+            self._kd_put(entry, "FStockId", self._kd_ref(warehouse))
+            self._kd_put(entry, "FStockStatusId", self._kd_ref(
+                self._kd_stock_status(row["lot"])))
+            # 1 良品退料, 2 来料不良退料 (the two return types of the account).
+            entry["FReturnType"] = return_type
             entry["FSrcBillType"] = "PRD_PickMtrl"
             entry["FMoBillNo"] = mo_number
-            self._kd_put(entry, "FOwnerTypeId", owner_type)
+            if mo_id.isdigit():
+                entry["FMoId"] = int(mo_id)
+            if mo_entry_id.isdigit():
+                entry["FMoEntryId"] = int(mo_entry_id)
+            entry["FMoEntrySeq"] = 1
+            self._kd_put(entry, "FWorkShopId1", self._kd_ref(workshop))
+            entry["FOwnerTypeId"] = owner_type
             self._kd_put(entry, "FOwnerId", owner)
-            self._kd_put(entry, "FKeeperTypeId", self._kd_owner_type(account, keeper=True))
+            entry["FKeeperTypeId"] = self._kd_owner_type(account, keeper=True)
             self._kd_put(entry, "FKeeperId", owner)
-            self._kd_put(entry, "FParentOwnerTypeId", owner_type)
+            entry["FParentOwnerTypeId"] = owner_type
             self._kd_put(entry, "FParentOwnerId", owner)
             entries.append(entry)
         self._kd_put(header, "FEntity", entries)
         return header
+
+    def _kd_return_material_issues(self):
+        """Material issues the returned components came from.
+
+        A return created by the return wizard points at the issue moves
+        (``origin_returned_move_id``); a return created from the menu falls
+        back on the completed pick components transfers of its order. Only the
+        issues present in Kingdee can be the source of the production return.
+        """
+        self.ensure_one()
+        issues = self.env["stock.picking"]
+        for move in self.move_ids:
+            if move.origin_returned_move_id:
+                issues |= move.origin_returned_move_id.picking_id
+        issues = issues.filtered(
+            lambda picking: picking._kingdee_picking_kind() == "mes_issue")
+        if not issues:
+            production = self._kd_production()
+            warehouse = self.picking_type_id.warehouse_id
+            if production and warehouse and warehouse.pbm_type_id:
+                issues = production.picking_ids.filtered(
+                    lambda picking: picking.picking_type_id == warehouse.pbm_type_id
+                    and picking.state == "done")
+        return issues.filtered(
+            lambda picking: (picking.kingdee_number or picking.kingdee_master_id)
+        ).sorted("id", reverse=True)
+
+    def _kd_view_issue_data(self, client, issue):
+        """Read-back of a material issue of the account, empty when missing."""
+        self.ensure_one()
+        master_id = (issue.kingdee_master_id or "").strip()
+        number = (issue.kingdee_number or "").strip()
+        attempts = []
+        if master_id.isdigit():
+            attempts.append({"record_id": master_id})
+        if number:
+            attempts.append({"number": number})
+        for kwargs in attempts:
+            try:
+                data = client.get_response_data(client.view(
+                    "PRD_PickMtrl", res_record=self, **kwargs))
+            except UserError:
+                continue
+            if data and data.get("Id") and data.get("BillNo"):
+                return data
+        return {}
+
+    def _kingdee_fill_mes_return(self, client, payload, rows):
+        """Name the Kingdee material issues and their entries on the return.
+
+        A production return of the account is linked to the material issue
+        lines it gives back (``FSrcBillType`` = ``PRD_PickMtrl``,
+        ``FSrcBillNo``, ``FEntrySrcInterId``, ``FEntrySrcEnteryId``,
+        ``FEntrySrcEntrySeq``, ``FPPBomEntryId``). Each returned material is
+        matched to the issue entry of the same material and batch.
+        """
+        self.ensure_one()
+        entries = payload.get("FEntity")
+        if not isinstance(entries, list) or not entries or len(entries) != len(rows):
+            return payload
+        issues = self._kd_return_material_issues()
+        if not issues:
+            raise UserError(_(
+                "%(document)s has no material issue pushed to Kingdee: push the "
+                "material issue of the manufacturing order before its production "
+                "return.",
+            ) % {"document": self.display_name})
+        candidates = {}
+        fallback = None
+        for issue in issues:
+            master_id = (issue.kingdee_master_id or "").strip()
+            number = (issue.kingdee_number or "").strip()
+            if not fallback and number:
+                fallback = (issue, master_id, number)
+            data = self._kd_view_issue_data(client, issue)
+            if not data:
+                continue
+            for entry in data.get("Entity") or []:
+                if not isinstance(entry, dict):
+                    continue
+                material = self._kd_ref_number(
+                    entry.get("MaterialId") or entry.get("MaterialID"))
+                if not material:
+                    continue
+                lot = self._kd_ref_number(entry.get("Lot"))
+                candidates.setdefault(material, []).append(
+                    (issue, master_id, number, entry, lot))
+        if not fallback and candidates:
+            first = next(iter(candidates.values()))[0]
+            fallback = (first[0], first[1], first[2])
+        for row, entry in zip(rows, entries):
+            material = self._kd_product_number(row["product"])
+            odoo_lot = self._kd_lot_number(row.get("lot"))
+            matches = candidates.get(material) or []
+            chosen = None
+            if odoo_lot:
+                chosen = next(
+                    (item for item in matches if item[4] == odoo_lot), None)
+            if not chosen and matches:
+                chosen = matches[0]
+            source = chosen[:3] if chosen else fallback
+            if not source:
+                raise UserError(_(
+                    "The material issue of %(document)s is not in Kingdee: push "
+                    "it before the production return.",
+                ) % {"document": self.display_name})
+            issue, master_id, number = source
+            entry["FSrcBillType"] = "PRD_PickMtrl"
+            entry["FSrcBillNo"] = number
+            if master_id.isdigit():
+                entry["FEntrySrcInterId"] = int(master_id)
+            if chosen:
+                issue_entry = chosen[3]
+                entry_id = issue_entry.get("Id")
+                if entry_id not in (None, "", 0):
+                    entry["FEntrySrcEnteryId"] = int(entry_id)
+                seq = issue_entry.get("Seq")
+                if seq not in (None, "", 0):
+                    entry["FEntrySrcEntrySeq"] = int(seq)
+                ppbom_entry_id = issue_entry.get("PPBomEntryId")
+                if ppbom_entry_id not in (None, "", 0):
+                    entry["FPPBOMEntryId"] = int(ppbom_entry_id)
+                lot = chosen[4]
+                if lot:
+                    entry["FLot"] = self._kd_ref(lot)
+            else:
+                raise UserError(_(
+                    "The Kingdee material issue %(number)s has no line for the "
+                    "material %(material)s.",
+                ) % {"number": number, "material": material})
+        return payload
+
+    def _kingdee_enrich_inventory_entries(self, client, entries, rows,
+                                          warehouse):
+        """Resolve the Kingdee batch and bin of stock document lines.
+
+        The account holds its stock on its own batches (``1`` or ``2`` when
+        Odoo tracks finer lots) and requires the bin of a warehouse that
+        enables stock locations. The batch and bin are read from the account's
+        inventory for the material and warehouse of every line, preferring
+        the line's own batch when the account holds it. A material whose
+        Kingdee master does not manage batches carries no batch.
+        """
+        self.ensure_one()
+        if not entries or not warehouse or len(entries) != len(rows):
+            return entries
+        materials = {
+            self._kd_product_number(row["product"])
+            for row in rows if row.get("product")
+        }
+        materials.discard("")
+        if not materials:
+            return entries
+        batch_managed = self._kingdee_linked_issue_batch_flags(
+            client, materials)
+
+        def _in_clause(values):
+            return ",".join(
+                "'%s'" % value.replace("'", "''") for value in sorted(values))
+
+        inventory = {}
+        for row in client.iter_bill_query(
+                INVENTORY_FORM_ID, INVENTORY_QUERY_FIELDS + ",FStockLocId",
+                filter_string=(
+                    "FMaterialId.FNumber in (%s) AND FStockId.FNumber = '%s'"
+                ) % (
+                    _in_clause(materials),
+                    warehouse.replace("'", "''"),
+                ),
+                page_size=2000):
+            material = str(row.get("FMaterialId.FNumber") or "").strip()
+            lot = str(row.get("FLot.FNumber") or "").strip()
+            status = str(row.get("FStockStatusId.FNumber") or "").strip()
+            try:
+                quantity = float(row.get("FBaseQty") or 0.0)
+            except (TypeError, ValueError):
+                quantity = 0.0
+            flex_value = row.get("FStockLocId")
+            try:
+                flex = int(flex_value) if str(flex_value or "").strip().isdigit() else 0
+            except (TypeError, ValueError):
+                flex = 0
+            if not material or quantity <= 0:
+                continue
+            inventory.setdefault(material, []).append({
+                "lot": lot, "status": status, "quantity": quantity,
+                "flex": flex,
+            })
+        resolved = []
+        flex_ids = set()
+        for row in rows:
+            material = self._kd_product_number(row["product"])
+            managed = batch_managed.get(material, True)
+            odoo_lot = self._kd_lot_number(row.get("lot"))
+            status = self._kd_stock_status(row.get("lot"))
+            stock_rows = inventory.get(material) or []
+            preferred = [item for item in stock_rows
+                         if item["status"] == status] or stock_rows
+            chosen = None
+            if managed:
+                matching = [
+                    item for item in preferred
+                    if odoo_lot and item["lot"] == odoo_lot
+                ]
+                candidates = matching or [
+                    item for item in preferred if item["lot"]]
+                candidates.sort(
+                    key=lambda item: (-item["quantity"], item["lot"],
+                                      item["flex"] or 0))
+                if candidates:
+                    chosen = candidates[0]
+                lot = chosen["lot"] if chosen else ("" if not stock_rows else odoo_lot)
+                if not chosen and not stock_rows:
+                    lot = odoo_lot
+            else:
+                candidates = [item for item in preferred if item["lot"]]
+                candidates.sort(
+                    key=lambda item: (-item["quantity"], item["flex"] or 0,
+                                      item["lot"]))
+                if candidates:
+                    chosen = candidates[0]
+                lot = ""
+            flex = (chosen or {}).get("flex") or 0
+            if flex:
+                flex_ids.add(flex)
+            resolved.append((lot, flex))
+        refs = self._kingdee_stock_location_refs(
+            client, sorted(flex_ids)) if flex_ids else {}
+        for entry, (lot, flex) in zip(entries, resolved):
+            if lot:
+                entry["FLot"] = self._kd_ref(lot)
+            else:
+                entry.pop("FLot", None)
+            if flex and refs.get(int(flex)):
+                entry["FStockLocId"] = self._kingdee_stock_location_value(
+                    "FStockLocId", refs[int(flex)])
+        return entries
 
     def _kingdee_parts_mes_fg_receipt(self, map_row, account):
         """``PRD_INSTOCK``: finished goods entering the stock.
@@ -2614,8 +2913,21 @@ class StockPicking(models.Model):
 
     def _kingdee_enrich_bill_payload(self, client, payload):
         payload = super()._kingdee_enrich_bill_payload(client, payload)
-        if self._kingdee_bill_kind() == "mes_fg_receipt":
+        kind = self._kingdee_bill_kind()
+        if kind == "mes_fg_receipt":
             self._kingdee_fill_fg_receipt(client, payload)
+            return payload
+        if kind in ("other_in", "other_out", "mes_return") and client is not None:
+            rows = self._kingdee_move_lines()
+            entries = payload.get("FEntity")
+            if kind == "mes_return":
+                self._kingdee_fill_mes_return(client, payload, rows)
+            if kind == "other_out":
+                warehouse = self._kd_stock_number(self.location_id)
+            else:
+                warehouse = self._kd_stock_number(self.location_dest_id)
+            self._kingdee_enrich_inventory_entries(
+                client, entries, rows, warehouse)
         return payload
 
     def _kingdee_fg_receipt_mo_data(self, client, production, cache):
@@ -2985,17 +3297,41 @@ class StockPicking(models.Model):
         kind = self._kingdee_bill_kind()
         employee = self._kd_document_employee()
         checks = []
-        if kind in ("other_in", "other_out", "mes_return"):
+        if kind == "mes_return":
+            if self._sn_is_production_return():
+                production = self._kd_production()
+                checks.extend([
+                    (_("manufacturing order in Kingdee"),
+                     production and production.kingdee_number),
+                    (_("handling employee"), self._kd_employee_number(
+                        self._kd_return_employee(employee))),
+                    (_("warehouse keeper"), self._kd_employee_number(
+                        employee, "stocker")),
+                    (_("receiving warehouse"),
+                     self._kd_stock_number(self.location_dest_id)),
+                ])
+            else:
+                checks.extend([
+                    (_("department"), self._kd_department_number(
+                        getattr(self, "sn_issue_department_id", False)
+                        or getattr(self, "sn_receive_department_id", False))),
+                    (_("handling employee"),
+                     self._kd_employee_number(employee)),
+                    (_("warehouse keeper"),
+                     self._kd_employee_number(employee, "stocker")),
+                    (_("manufacturing order in Kingdee"),
+                     self._kd_production() and self._kd_production().kingdee_number),
+                ])
+        if kind in ("other_in", "other_out"):
             checks.extend([
                 (_("department"), self._kd_department_number(
                     getattr(self, "sn_issue_department_id", False)
                     or getattr(self, "sn_receive_department_id", False))),
                 (_("handling employee"), self._kd_employee_number(employee)),
                 (_("warehouse keeper"), self._kd_employee_number(employee, "stocker")),
+                (_("other operation type"),
+                 self._kingdee_other_operation_code()),
             ])
-        if kind in ("other_in", "other_out"):
-            checks.append((_("other operation type"),
-                           self._kingdee_other_operation_code()))
         if kind in ("receipt", "vendor_return", "receive_bill",
                     "subcontract_receive_bill", "subcontract_receipt"):
             checks.append((_("supplier"), self.partner_id and self._kd_partner_number(
@@ -3011,7 +3347,7 @@ class StockPicking(models.Model):
         if kind == "sale_return":
             checks.append((_("return type"),
                            self._kingdee_bill_map().return_type_number))
-        if kind in ("mes_issue", "mes_over_pick", "mes_return", "mes_fg_receipt"):
+        if kind in ("mes_issue", "mes_over_pick", "mes_fg_receipt"):
             production = self._kd_production()
             checks.append((_("manufacturing order in Kingdee"),
                            production and production.kingdee_number))

@@ -159,7 +159,7 @@
         <record id="number_rule_material_return" model="sn.wsd.kingdee.number.rule">
             <field name="name">Material Return Numbering</field>
             <field name="form_id">PRD_ReturnMtrl</field>
-            <field name="bill_type_number">SCTL01_SYS</field>
+            <field name="bill_type_number">SCTLD01_SYS</field>
             <field name="prefix">SCTL</field>
             <field name="date_format">%y%m</field>
             <field name="date_source">document</field>

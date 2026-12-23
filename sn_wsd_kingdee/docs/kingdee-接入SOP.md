@@ -183,9 +183,29 @@ PY
 | `stock.picking`（委外上架单） | `subcontract_receipt` | `STK_InStock` | `RKD03_SYS` | `FRealQty` |
 | `stock.picking`（`picking_type_issue_id`） | `mes_issue` | `PRD_PickMtrl` | `SCLLD01_SYS` | `FActualQty` |
 | `stock.picking`（`picking_type_over_pick_id`） | `mes_over_pick` | `PRD_PickMtrl` | `SCLLD01_SYS` | `FActualQty` |
-| `stock.picking`（`picking_type_return_id`） | `mes_return` | `PRD_ReturnMtrl` | `SCTLD01_SYS` | `FQty` |
+| `stock.picking`（`sn_production_return_type_id` 生产退料单） | `mes_return` | `PRD_ReturnMtrl` | `SCTLD01_SYS` | `FQty` |
 | `stock.picking`（`picking_type_receipt_id`） | `mes_fg_receipt` | `PRD_INSTOCK` | `SCRKD02_SYS`（直接入库订单；汇报入库订单按源单用 `SCRKD01_SYS`） | `FRealQty` |
 | `sn.purchase.expense.payable`（采购 → 订单 → Expense Payables） | `expense_payable` | `AP_Payable` | `YFD02_SYS` | 无单一数量字段：按明细行金额/单价/税率核对 |
+
+**生产退料单（`PRD_ReturnMtrl`）**：Odoo 侧是独立单据——仓库新增作业类型
+`sn_production_return_type_id`（序列码 `PRT`，内部调拨，默认源库位为预生产/线边库位、目标为库存库位），
+菜单「库存 → 作业 → 生产退料单」，字段 `sn_return_production_id`（制造订单）、`sn_return_type`
+（`1` 良品退料 / `2` 来料不良退料）、`sn_return_employee_id`（退料人）。可从领料单（拣取组件 `pbm_type_id`）
+的退货向导创建：向导把作业类型切到生产退料单，并带入订单与收发库位；也可在菜单新建后加载订单组件。
+金蝶侧必录：表头 `FPrdOrgId`、`FStockOrgId`、`FDate`、`FBillType`、`FSTOCKERID`（仓管员）、`FReturnerId`
+（退料人）；明细 `FMaterialId`、`FUnitID`、`FReturnType`、`FStockId`、`FStockStatusId`、`FOwnerTypeId`/
+`FOwnerId`、`FKeeperTypeId`/`FKeeperId`、`FParentOwnerTypeId`/`FParentOwnerId`、`FSrcBillType`。
+推送时明细写 `FSrcBillType=PRD_PickMtrl`、`FSrcBillNo` 取领料单金蝶号，并回填
+`FEntrySrcInterId` / `FEntrySrcEnteryId` / `FEntrySrcEntrySeq` / `FPPBOMEntryId`（按物料与批号匹配领料单明细），
+`FMoBillNo`/`FMoId`/`FMoEntryId`/`FMoEntrySeq` 指向生产订单，批号/仓位由库存查询解析。领料单必须先推送到
+金蝶，否则推送报错并停止。编号规则单据类型为 `SCTLD01_SYS`（升级 `19.0.10.82` 把旧规则里的
+`SCTL01_SYS` 改正）。
+
+**其他出入库（`STK_MISCELLANEOUS` / `STK_MisDelivery`）**：作业类型字段 `sn_issue_type_id` /
+`sn_receive_type_id` 决定业务类型（`F_QNBG_Combo` / `FBizType`）与虚拟库位；其他出库单的 Odoo 退货单
+自动转成其他入库单（其他入库单退货转为其他出库单）并沿用原作业类型，来源方向与单号按新单据推送。
+明细批号与仓位由 `STK_Inventory` 解析为金蝶批号/仓位（`FLot` / `FStockLocId`，非批号管理物料不写批号），
+表头补 `FOwnerIdHead`，明细补 `FBaseUnitId`。
 
 采购收货链路使用金蝶下推（`Push`）保留源单关联与数量回写：
 
@@ -506,7 +526,7 @@ Odoo 的取消随事务回滚 —— 宁可取消不了，也不要一边取消�
 | `STK_TransferDirect` / `ZJDB01_SYS` | `ZJDB` + `YYMM` + 4 位，按月 |
 | `PRD_MO` / `SCDD03_SYS` | `MO` + `YYMM` + 4 位，按月 |
 | `PRD_PickMtrl` / `SCLLD01_SYS` | `SOUT` + `YYMM` + 4 位，按月；领料与超领共用同一规则与计数器 |
-| `PRD_ReturnMtrl` / `SCTL01_SYS` | `SCTL` + `YYMM` + 4 位，按月 |
+| `PRD_ReturnMtrl` / `SCTLD01_SYS` | `SCTL` + `YYMM` + 4 位，按月 |
 | `PRD_INSTOCK` / `SCRKD01_SYS`、`SCRKD02_SYS` | `SCRK` + `YYMM` + 4 位，按月 |
 | `SFC_OperationReport` / `GXHB01_SYS` | `GXHB` + 创建日期 `YYMM` + 5 位，不重置 |
 | `AP_Payable` / `YFD02_SYS` | `AP` + 单据日期 `YYMM` + 5 位，不重置 |
