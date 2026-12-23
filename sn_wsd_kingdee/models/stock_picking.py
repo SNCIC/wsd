@@ -977,14 +977,15 @@ class StockPicking(models.Model):
                 ) % {"number": number, "entry": source_id})
 
     def _kingdee_apply_receive_bill(self, client, map_row, number, master_id,
-                                    targets, entries_by_id, _reopened=False):
+                                    targets, entries_by_id):
         """Align the converted receive notice with the Odoo receipt.
 
-        An audited notice is un-audited before its quantities change. The
-        account may renumber the entries when it reopens the bill, so the view
-        is read again and the alignment rebuilt after the un-audit; a stale
-        ``FEntryID`` made the account validate a blank line ("quantities must
-        be greater than zero").
+        The account accepts line quantity, batch and warehouse updates on an
+        audited notice without un-auditing it, and refuses to un-audit a notice
+        that already has a downstream inspection or stock-in.  The entry rows
+        therefore omit ``FMaterialId``: sending the material makes the account
+        re-resolve the line and clear its quantities, which fails with
+        "quantities must be greater than zero".
         """
         self.ensure_one()
         data = self._kingdee_view_receive_bill(client, master_id, number)
@@ -1099,8 +1100,6 @@ class StockPicking(models.Model):
                 "FKeeperTypeId": keeper_type,
             }
             material = self._kd_ref_number(entry.get("MaterialID"))
-            if material:
-                row["FMaterialId"] = self._kd_ref(material)
             odoo_row = rows_by_material.get(material)
             price = self._kd_float(entry.get("Price"))
             tax_price = self._kd_float(entry.get("TaxPrice"))
@@ -1171,13 +1170,6 @@ class StockPicking(models.Model):
                     needs_save = True
                     break
         if needs_save:
-            status = str(data.get("DocumentStatus") or "").strip()
-            if status in ("B", "C") and not _reopened:
-                client.bill_action(
-                    "UnAudit", map_row.form_id, numbers=[number], res_record=self)
-                return self._kingdee_apply_receive_bill(
-                    client, map_row, number, master_id, targets, entries_by_id,
-                    _reopened=True)
             # First update the kept lines without deleting the converted ones:
             # the account validates a line whose quantity changes only on an
             # update that is not combined with deleting other lines.
@@ -1470,9 +1462,6 @@ class StockPicking(models.Model):
             "FTaxPrice": self._kd_float(entry.get("TaxPrice")),
             "FEntryTaxRate": self._kd_float(entry.get("TaxRate")),
         }
-        material = self._kd_ref_number(entry.get("MaterialID"))
-        if material:
-            row["FMaterialId"] = self._kd_ref(material)
         for save_key, view_key in (
                 ("FUnitId", "UnitId"),
                 ("FPriceUnitId", "PriceUnitId"),
@@ -1577,20 +1566,21 @@ class StockPicking(models.Model):
                 desired_qty if needs_qualified else 0.0)
         if not updates:
             return receive_data
-        status = str(receive_data.get("DocumentStatus") or "").strip()
-        if status in ("B", "C"):
-            client.bill_action(
-                "UnAudit", "PUR_ReceiveBill",
-                ids=str(receive_master_id), res_record=self)
+        # The account accepts the quantity/batch/warehouse update on an audited
+        # notice.  It refuses to un-audit a notice that already has a downstream
+        # inspection or stock-in, so the save must not be preceded by UnAudit.
         client.save(
             "PUR_ReceiveBill",
             {"FID": receive_data.get("Id"),
              "FDetailEntity": list(updates.values())},
             res_record=self, IsDeleteEntry="False")
-        self._kingdee_submit_audit(
-            client, map_row, receive_number, form_id="PUR_ReceiveBill")
         data = client.get_response_data(client.view(
             "PUR_ReceiveBill", record_id=str(receive_master_id), res_record=self))
+        if str(data.get("DocumentStatus") or "").strip() != "C":
+            self._kingdee_submit_audit(
+                client, map_row, receive_number, form_id="PUR_ReceiveBill")
+            data = client.get_response_data(client.view(
+                "PUR_ReceiveBill", record_id=str(receive_master_id), res_record=self))
         if not data.get("Id") or data.get("CancelStatus") == "B":
             raise UserError(_(
                 "The Kingdee receive notice %s is missing or voided after "
