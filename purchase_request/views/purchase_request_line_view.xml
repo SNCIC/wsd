@@ -423,7 +423,7 @@
                                 domain="[('type_tax_use', '=', 'purchase')]"
                                 readonly="1"
                             />
-                            <field name="date_planned" widget="date" readonly="1" />
+                            <field name="date_planned" widget="datetime" options="{'show_time': false}" readonly="1" />
                             <field
                                 name="company_id"
                                 readonly="1"
@@ -463,7 +463,7 @@
                 <field name="product_qty" />
                 <field name="product_uom_id" groups="uom.group_uom" />
                 <field name="price_subtotal" widget="monetary" />
-                <field name="date_planned" widget="date" />
+                <field name="date_planned" widget="datetime" options="{'show_time': false}" />
                 <field name="purchase_request_lines" column_invisible="1" />
             </list>
         </field>
