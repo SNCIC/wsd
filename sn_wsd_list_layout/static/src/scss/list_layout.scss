@@ -1,0 +1,41 @@
+.o_list_table {
+    thead th[data-name] {
+        cursor: grab;
+    }
+
+    thead th.o_column_dragging {
+        opacity: 0.4;
+        cursor: grabbing;
+    }
+
+    thead th.o_column_drop_before {
+        box-shadow: inset 2px 0 0 0 #714b67;
+    }
+
+    thead th.o_column_drop_after {
+        box-shadow: inset -2px 0 0 0 #714b67;
+    }
+}
+
+.o_list_layout_menu_entries {
+    .o_list_layout_menu_title {
+        font-weight: bold;
+        padding: 0.25rem 0.75rem;
+    }
+
+    .o_list_layout_item {
+        .oi {
+            opacity: 0.6;
+        }
+
+        .oi-trash:hover {
+            opacity: 1;
+            color: #a24a44;
+        }
+
+        .oi-share-alt:hover,
+        .oi-lock:hover {
+            opacity: 1;
+        }
+    }
+}

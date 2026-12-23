@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Layouts: same semantics as ir.filters - administrators manage
+         everything, other users only see and edit their own layouts and
+         the ones shared with everyone. -->
+    <record id="sn_list_column_layout_admin_rule" model="ir.rule">
+        <field name="name">sn.list.column.layout: administrator</field>
+        <field name="model_id" ref="model_sn_list_column_layout"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[Command.link(ref('base.group_erp_manager'))]"/>
+    </record>
+
+    <record id="sn_list_column_layout_user_rule" model="ir.rule">
+        <field name="name">sn.list.column.layout: own or shared with everyone</field>
+        <field name="model_id" ref="model_sn_list_column_layout"/>
+        <field name="domain_force">[('user_ids', 'in', [False, user.id])]</field>
+        <field name="groups" eval="[Command.link(ref('base.group_user'))]"/>
+    </record>
+
+    <!-- Selections: strictly personal, one per user and view. -->
+    <record id="sn_list_column_layout_selection_rule" model="ir.rule">
+        <field name="name">sn.list.column.layout.selection: own only</field>
+        <field name="model_id" ref="model_sn_list_column_layout_selection"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+    </record>
+</odoo>
