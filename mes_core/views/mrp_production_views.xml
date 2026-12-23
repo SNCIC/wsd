@@ -191,6 +191,17 @@
                 <attribute name="optional">show</attribute>
                 <attribute name="widget">date</attribute>
             </field>
+            <!-- The native "Component Status" runs the forecast report over
+                 every open move of every component on each page load: with
+                 the open orders and pickings of the plant it is most of the
+                 time the list takes, and the web client reads hidden optional
+                 columns too. The list shows the stored reservation state
+                 instead; Component Status stays on the form. -->
+            <field name="components_availability_state" position="replace"/>
+            <field name="components_availability" position="replace"/>
+            <field name="reservation_state" position="attributes">
+                <attribute name="optional">show</attribute>
+            </field>
         </field>
     </record>
 

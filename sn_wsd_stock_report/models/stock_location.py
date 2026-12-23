@@ -55,3 +55,25 @@ class StockLocation(models.Model):
                 location.sn_report_location_id = (
                     parent.sn_report_location_id or location
                 )
+
+    # The valued locations of stock_account are cached on the product model
+    # (see ``product.product._with_valuation_context``): any change of the set
+    # of locations, their usage or their company must clear that cache.
+    _SN_VALUATION_FIELDS = {'usage', 'company_id', 'active', 'location_id'}
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        locations = super().create(vals_list)
+        self.env.registry.clear_cache()
+        return locations
+
+    def write(self, vals):
+        res = super().write(vals)
+        if self._SN_VALUATION_FIELDS & set(vals):
+            self.env.registry.clear_cache()
+        return res
+
+    def unlink(self):
+        res = super().unlink()
+        self.env.registry.clear_cache()
+        return res
