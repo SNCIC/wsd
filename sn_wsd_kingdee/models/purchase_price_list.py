@@ -84,6 +84,27 @@ PRICE_LIST_ENTRY_FIELDS = (
 
 PRICE_LIST_QUERY_FIELDS = PRICE_LIST_HEADER_FIELDS + PRICE_LIST_ENTRY_FIELDS
 
+# A ``View`` answers the property names of the form (``Number``, ``Name``,
+# ``DocumentStatus``, ``SupplierID.Number``) while a ``BillQuery`` row carries the
+# field keys (``FNumber``, ``FName``, ``FDocumentStatus``, ``FSupplierID.FNumber``).
+# The read-back is normalised through this table so the document status and the
+# header values keep the same shape the import reads; without it a refresh of a
+# price list ended in "saved" instead of "audited".
+PRICE_LIST_VIEW_KEYS = {
+    "FNumber": "Number",
+    "FName": "Name",
+    "FDescription": "NOTE",
+    "FSupplierID.FNumber": "SupplierID.Number",
+    "FCurrencyID.FNumber": "CurrencyID.Number",
+    "FPriceType": "PriceType",
+    "FPriceObject": "PriceObject",
+    "FIsIncludedTax": "IsIncludedTax",
+    "FIsPriceExcludeTax": "IsPriceExcludeTax",
+    "FDefPriceListId": "DefPriceListId",
+    "FDocumentStatus": "DocumentStatus",
+    "FForbidStatus": "ForbidStatus",
+}
+
 # Kind of price a price list holds (FPriceType).
 PRICE_TYPE_SELECTION = [
     ("2", "Purchase"),
@@ -139,6 +160,15 @@ class SnPurchasePriceList(models.Model):
         "FPriceType": "price_type",
         "FPriceObject": "price_object",
     }
+
+    @classmethod
+    def _kingdee_data_from_view(cls, data, form_id=None):
+        """Normalise a price list ``View`` answer to the query key shape."""
+        values = {}
+        for key in cls._kingdee_query_fields_for(form_id):
+            view_key = PRICE_LIST_VIEW_KEYS.get(key, key)
+            values[key] = cls._kingdee_text(cls._kingdee_nested_value(data, view_key))
+        return values
 
     name = fields.Char(
         string="Name", required=True, tracking=True,

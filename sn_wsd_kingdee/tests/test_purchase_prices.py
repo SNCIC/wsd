@@ -170,6 +170,25 @@ class TestPurchasePrices(TransactionCase):
         self.assertTrue(expected)
         self.assertEqual(payload["FCurrencyID"], {"FNumber": expected})
 
+    def test_price_list_readback_uses_the_view_property_names(self):
+        """A View answers the property names, not the BillQuery field keys."""
+        data = {
+            "Number": "CGJM001276",
+            "Name": [{"Key": 2052, "Value": "ZZ View List"}],
+            "DocumentStatus": "C",
+            "ForbidStatus": "A",
+            "SupplierID": {"Number": "01.495"},
+            "CurrencyID": {"Number": "PRE001"},
+            "PriceType": "2",
+            "PriceObject": "A",
+        }
+        flat = self.price_list._kingdee_data_from_view(data)
+        self.assertEqual(flat["FNumber"], "CGJM001276")
+        self.assertEqual(flat["FName"], "ZZ View List")
+        self.assertEqual(flat["FDocumentStatus"], "C")
+        self.assertEqual(flat["FSupplierID.FNumber"], "01.495")
+        self.assertEqual(self.price_list._kingdee_sync_state(flat), "audited")
+
     def test_a_buyer_submits_and_a_manager_approves_and_pushes(self):
         """A new list has a next step: submit for approval, then approve."""
         buyer = new_test_user(
