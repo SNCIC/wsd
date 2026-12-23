@@ -54,6 +54,7 @@ msgstr "已关闭"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_replenishment_demand_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_stock_build_order_search
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__company_id
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_planning_location_scheme__company_id
 msgid "Company"
 msgstr "公司"
 
@@ -87,6 +88,7 @@ msgstr "已确认"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_run__create_uid
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_replenishment_demand__create_uid
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_planning_location_scheme__create_uid
 msgid "Created by"
 msgstr "创建者"
 
@@ -99,6 +101,7 @@ msgstr "创建者"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_run__create_date
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_replenishment_demand__create_date
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__create_date
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_planning_location_scheme__create_date
 msgid "Created on"
 msgstr "创建时间"
 
@@ -140,6 +143,7 @@ msgstr "所有库存作业使用的默认计量单位。"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_stock_rule__display_name
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__display_name
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_planning_location_scheme__display_name
 msgid "Display Name"
 msgstr "显示名称"
 
@@ -156,12 +160,6 @@ msgstr "已完成"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_stock_build_order_search
 msgid "Draft"
 msgstr "草稿"
-
-#. module: sn_wsd_planning
-#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_compute_wizard__included_location_ids
-#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_run__included_location_ids
-msgid "Included Locations"
-msgstr "参与运算库位"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_mrp_plan_line__dosage_type__fixed
@@ -189,6 +187,7 @@ msgstr "固定"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_res_config_settings__id
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_stock_rule__id
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__id
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_planning_location_scheme__id
 msgid "ID"
 msgstr "ID"
 
@@ -201,6 +200,7 @@ msgstr "ID"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_run__write_uid
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_replenishment_demand__write_uid
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_planning_location_scheme__write_uid
 msgid "Last Updated by"
 msgstr "最后更新者"
 
@@ -213,13 +213,9 @@ msgstr "最后更新者"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_run__write_date
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_replenishment_demand__write_date
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__write_date
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_planning_location_scheme__write_date
 msgid "Last Updated on"
 msgstr "最后更新时间"
-
-#. module: sn_wsd_planning
-#: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_run__included_location_ids
-msgid "Locations whose stock participated in this calculation."
-msgstr "本次运算参与库存计算的库位。"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_mrp_plan__data_source__manual
@@ -239,6 +235,7 @@ msgstr "物料规格"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_run__note
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_order__note
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_stock_build_order_form
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_planning_location_scheme__note
 msgid "Note"
 msgstr "备注"
 
@@ -253,13 +250,6 @@ msgstr "计划日期"
 #: model:res.groups,name:sn_wsd_planning.group_sn_planning_user
 msgid "Planner"
 msgstr "计划员"
-
-#. module: sn_wsd_planning
-#: model:ir.model.fields,field_description:sn_wsd_planning.field_res_company__sn_planning_included_location_ids
-#: model:ir.model.fields,field_description:sn_wsd_planning.field_res_config_settings__sn_planning_included_location_ids
-#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.res_config_settings_view_form_planning
-msgid "Planning Included Locations"
-msgstr "计划运算参与库位"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_replenishment_demand__product_id
@@ -323,6 +313,7 @@ msgstr "重置为草稿"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_line__sequence
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan_line__sequence
 #: model:ir.model,name:sn_wsd_planning.model_ir_sequence
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_planning_location_scheme__sequence
 msgid "Sequence"
 msgstr "序号"
 
@@ -344,12 +335,6 @@ msgstr "库存移动"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_replenishment_demand__move_ids
 msgid "Stock Moves"
 msgstr "库存移动"
-
-#. module: sn_wsd_planning
-#. odoo-python
-#: code:addons/sn_wsd_planning/wizard/mrp_compute_wizard.py:0
-msgid "The included locations must be internal locations of %(company)s."
-msgstr "参与运算的库位必须是 %(company)s 的内部库位。"
 
 #. module: sn_wsd_planning
 #. odoo-python
@@ -1482,11 +1467,6 @@ msgid "Select the stock build orders"
 msgstr "选择备货订单"
 
 #. module: sn_wsd_planning
-#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_compute_wizard_form
-msgid "Select locations to include"
-msgstr "选择要参与运算的库位"
-
-#. module: sn_wsd_planning
 #. odoo-python
 #: code:addons/sn_wsd_planning/wizard/mrp_compute_wizard.py:0
 msgid "Select the stock build orders to calculate."
@@ -1578,31 +1558,6 @@ msgstr "备货订单 %(order)s：%(product)s 的数量必须大于 0。"
 msgid ""
 "Stock build order of the product: a demand document without a stock move."
 msgstr "该产品的备货订单：不产生库存移动的需求单据。"
-
-#. module: sn_wsd_planning
-#: model:ir.model.fields,help:sn_wsd_planning.field_res_config_settings__sn_planning_included_location_ids
-#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.res_config_settings_view_form_planning
-msgid ""
-"Only stock of the selected locations and of all their sub-locations "
-"participates in replenishment calculations. Leave empty to include all "
-"planning locations."
-msgstr "仅所选库位及其所有子库位的库存参与补货运算，留空表示包含所有计划库位。"
-
-#. module: sn_wsd_planning
-#: model:ir.model.fields,help:sn_wsd_planning.field_res_company__sn_planning_included_location_ids
-msgid ""
-"Only stock of the selected locations and of all their sub-locations "
-"participates in the replenishment calculation of the company. Leave empty to"
-" include all planning locations."
-msgstr "仅所选库位及其所有子库位的库存参与公司的补货运算，留空表示包含所有计划库位。"
-
-#. module: sn_wsd_planning
-#: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_compute_wizard__included_location_ids
-msgid ""
-"Only stock of the selected locations and of all their sub-locations "
-"participates in this calculation. Leave empty to include all planning "
-"locations."
-msgstr "仅所选库位及其所有子库位的库存参与本次运算，留空表示包含所有计划库位。"
 
 #. module: sn_wsd_planning
 #: model:ir.model.fields,help:sn_wsd_planning.field_sn_stock_build_line__location_id
@@ -1969,3 +1924,156 @@ msgstr "该组件在该仓库已批准或进行中、尚未下到已确认采购
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__requested_qty
 msgid "Requested, Not Ordered"
 msgstr "请购未下单"
+
+#. module: sn_wsd_planning
+#: model:ir.model.constraint,message:sn_wsd_planning.constraint_sn_planning_location_scheme_name_company_uniq
+msgid "A planning location scheme name must be unique per company."
+msgstr "同一公司下计划运算库位方案名称不能重复。"
+
+#. module: sn_wsd_planning
+#: model_terms:ir.actions.act_window,help:sn_wsd_planning.action_sn_planning_location_scheme
+msgid ""
+"A scheme lists the locations a replenishment calculation leaves out. Pick it"
+" when you run the calculation, or set it as the default in the inventory "
+"settings."
+msgstr "方案列出补货运算时要排除的库位。执行运算时选择方案，也可以在库存设置中设为默认方案。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_planning_location_scheme__active
+msgid "Active"
+msgstr "有效"
+
+#. module: sn_wsd_planning
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_planning_location_scheme_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_planning_location_scheme_search
+msgid "Archived"
+msgstr "已归档"
+
+#. module: sn_wsd_planning
+#: model_terms:ir.actions.act_window,help:sn_wsd_planning.action_sn_planning_location_scheme
+msgid "Create a planning location scheme"
+msgstr "新建计划运算库位方案"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_res_company__sn_planning_location_scheme_id
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_res_config_settings__sn_planning_location_scheme_id
+msgid "Default Planning Location Scheme"
+msgstr "默认计划运算库位方案"
+
+#. module: sn_wsd_planning
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.res_config_settings_view_form_planning
+msgid ""
+"Default scheme of the replenishment report and of a replenishment "
+"calculation: the stock of its excluded locations and their sub-locations is "
+"left out."
+msgstr "补货报表和补货运算默认使用的方案：其排除库位及下级库位的库存不参与运算。"
+
+#. module: sn_wsd_planning
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_compute_wizard_form
+msgid "Every planning location"
+msgstr "全部计划库位"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_run__excluded_location_ids
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_planning_location_scheme__excluded_location_ids
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_planning_location_scheme_form
+msgid "Excluded Locations"
+msgstr "排除库位"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_compute_wizard__location_scheme_id
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_run__location_scheme_id
+msgid "Location Scheme"
+msgstr "库位方案"
+
+#. module: sn_wsd_planning
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.res_config_settings_view_form_planning
+msgid "Location Schemes"
+msgstr "库位方案"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_run__location_scheme_id
+msgid "Location scheme the calculation ran with."
+msgstr "本次运算使用的库位方案。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_res_company__sn_planning_location_scheme_id
+#: model:ir.model.fields,help:sn_wsd_planning.field_res_config_settings__sn_planning_location_scheme_id
+msgid ""
+"Locations left out of the replenishment report and, by default, of a "
+"replenishment calculation. Without a scheme every planning location takes "
+"part."
+msgstr "补货报表以及默认情况下补货运算要排除的库位。不设方案时全部计划库位都参与。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_compute_wizard__location_scheme_id
+msgid ""
+"Locations left out of this calculation. Without a scheme every planning "
+"location takes part."
+msgstr "本次运算要排除的库位。不选方案时全部计划库位都参与。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_run__excluded_location_ids
+msgid ""
+"Locations whose stock was left out of this calculation, as the scheme listed"
+" them when it ran."
+msgstr "本次运算时方案中排除的库位，其库存未参与运算。"
+
+#. module: sn_wsd_planning
+#: model:ir.model,name:sn_wsd_planning.model_sn_planning_location_scheme
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.res_config_settings_view_form_planning
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_planning_location_scheme_form
+msgid "Planning Location Scheme"
+msgstr "计划运算库位方案"
+
+#. module: sn_wsd_planning
+#: model:ir.actions.act_window,name:sn_wsd_planning.action_sn_planning_location_scheme
+#: model:ir.ui.menu,name:sn_wsd_planning.menu_sn_planning_location_scheme
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_planning_location_scheme_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_planning_location_scheme_search
+msgid "Planning Location Schemes"
+msgstr "计划运算库位方案"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_planning_location_scheme__name
+msgid "Scheme Name"
+msgstr "方案名称"
+
+#. module: sn_wsd_planning
+#. odoo-python
+#: code:addons/sn_wsd_planning/wizard/mrp_compute_wizard.py:0
+msgid "The location scheme must belong to %(company)s."
+msgstr "库位方案必须属于%(company)s。"
+
+#. module: sn_wsd_planning
+#. odoo-python
+#: code:addons/sn_wsd_planning/models/planning_location_scheme.py:0
+msgid ""
+"The scheme %(scheme)s excludes every location: nothing is left to calculate "
+"with."
+msgstr "方案%(scheme)s排除了所有库位，没有可参与运算的库位。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_planning_location_scheme__excluded_location_ids
+msgid ""
+"The stock of these locations and of all their sub-locations does not take "
+"part in the calculation. Leave empty to calculate with every planning "
+"location."
+msgstr "这些库位及其全部下级库位的库存不参与运算。留空表示全部计划库位都参与运算。"
+
+#. module: sn_wsd_planning
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_planning_location_scheme_form
+msgid ""
+"The stock of these locations and of all their sub-locations is left out of "
+"the calculation."
+msgstr "这些库位及其全部下级库位的库存不参与运算。"
+
+#. module: sn_wsd_planning
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_planning_location_scheme_form
+msgid "When to use this scheme"
+msgstr "本方案的适用场景"
+
+#. module: sn_wsd_planning
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_planning_location_scheme_form
+msgid "e.g. Stock without line-side stores"
+msgstr "例如：不含线边库的库存"

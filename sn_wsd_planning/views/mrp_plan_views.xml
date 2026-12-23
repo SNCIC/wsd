@@ -294,9 +294,11 @@
                         </group>
                         <group>
                             <field name="plan_count"/>
-                            <field name="included_location_ids"
+                            <field name="location_scheme_id"
+                                   invisible="not location_scheme_id"/>
+                            <field name="excluded_location_ids"
                                    widget="many2many_tags"
-                                   invisible="not included_location_ids"/>
+                                   invisible="not excluded_location_ids"/>
                             <field name="note"/>
                         </group>
                     </group>

@@ -280,4 +280,40 @@
             </xpath>
         </field>
     </record>
+
+    <!-- Weight based pricing: quantity stays in pieces, the vendor quotes per kg. -->
+    <record id="purchase_order_form_weight_pricing" model="ir.ui.view">
+        <field name="name">purchase.order.form.weight.pricing</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_unit_tax_included']" position="before">
+                <field name="sn_weight_pricing" optional="show" widget="boolean_toggle" readonly="qty_invoiced != 0"/>
+                <field name="sn_weight" optional="show" readonly="not sn_weight_pricing or qty_invoiced != 0"/>
+                <field name="sn_weight_price_tax_included" optional="show" readonly="not sn_weight_pricing or qty_invoiced != 0"/>
+                <field name="sn_weight_price_tax_excluded" optional="hide" readonly="not sn_weight_pricing or qty_invoiced != 0"/>
+                <field name="sn_weight_price" column_invisible="True"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_unit_tax_included']" position="attributes">
+                <attribute name="readonly">qty_invoiced != 0 or sn_weight_pricing</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_unit_tax_excluded']" position="attributes">
+                <attribute name="readonly">qty_invoiced != 0 or sn_weight_pricing</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/form//field[@name='price_unit_tax_included']" position="before">
+                <field name="sn_weight_pricing" widget="boolean_toggle" readonly="qty_invoiced != 0"/>
+                <field name="sn_weight" invisible="not sn_weight_pricing" readonly="qty_invoiced != 0"/>
+                <field name="sn_weight_price_tax_included" invisible="not sn_weight_pricing" readonly="qty_invoiced != 0"/>
+                <field name="sn_weight_price_tax_excluded" invisible="not sn_weight_pricing" readonly="qty_invoiced != 0"/>
+                <field name="sn_weight_price" invisible="True"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/form//field[@name='price_unit_tax_included']" position="attributes">
+                <attribute name="readonly">qty_invoiced != 0 or sn_weight_pricing</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/form//field[@name='price_unit_tax_excluded']" position="attributes">
+                <attribute name="readonly">qty_invoiced != 0 or sn_weight_pricing</attribute>
+            </xpath>
+        </field>
+    </record>
 </odoo>

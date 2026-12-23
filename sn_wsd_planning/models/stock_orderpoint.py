@@ -173,9 +173,9 @@ class StockWarehouseOrderpoint(models.Model):
     def _sn_included_subtree_for_company(self, company):
         """Subtree of locations included in planning for the company.
 
-        An empty selection means every planning location participates. The
-        calculation wizard passes a per-run selection in the context; without
-        it the company setting applies.
+        An empty set means every planning location participates. The
+        calculation wizard passes the set of the scheme picked for the run in
+        the context; without it the default scheme of the company applies.
         """
         if 'sn_planning_included_location_ids' in self.env.context:
             included_ids = self.env.context.get(
@@ -186,8 +186,7 @@ class StockWarehouseOrderpoint(models.Model):
                 active_test=False).search([('id', 'in', list(included_ids))])
         if not company:
             return self.env['stock.location']
-        return self._sn_included_subtree(
-            company.sudo().sn_planning_included_location_ids)
+        return company.sudo().sn_planning_location_scheme_id._sn_included_subtree()
 
     @api.model
     def _sn_included_subtrees(self, companies):
@@ -552,7 +551,7 @@ class StockWarehouseOrderpoint(models.Model):
         'product_id.stock_move_ids.reference_ids',
         'product_id.stock_move_ids.raw_material_production_id',
         'company_id.horizon_days',
-        'company_id.sn_planning_included_location_ids',
+        'company_id.sn_planning_location_scheme_id.excluded_location_ids',
     )
     def _compute_sn_demand(self):
         defaults = {
@@ -1090,7 +1089,7 @@ class StockWarehouseOrderpoint(models.Model):
                 allowed_company_ids=[company_id]).create(orderpoint_values_list)
         return action
 
-    @api.depends('company_id.sn_planning_included_location_ids')
+    @api.depends('company_id.sn_planning_location_scheme_id.excluded_location_ids')
     @api.depends_context('sn_planning_included_location_ids')
     def _compute_qty(self):
         """Expose the same scope as the replenishment report on the report columns."""
@@ -1120,7 +1119,7 @@ class StockWarehouseOrderpoint(models.Model):
                 orderpoint.qty_on_hand += store_product.qty_available
                 orderpoint.qty_forecast += store_product.virtual_available
 
-    @api.depends('company_id.sn_planning_included_location_ids')
+    @api.depends('company_id.sn_planning_location_scheme_id.excluded_location_ids')
     def _compute_qty_to_order_computed(self):
         return super()._compute_qty_to_order_computed()
 

@@ -7107,3 +7107,9 @@ msgid ""
 "True when the row carries detail lines (device report snapshot or the pre-"
 "built field table): the form shows the Detail Lines page for it."
 msgstr "当行包含明细行（设备报告快照或预构建字段表）时为真：表单将为其显示明细行页面。"
+
+#. module: sn_wsd_eip
+#. odoo-python
+#: code:addons/sn_wsd_eip/models/eip_clean_fix.py:0
+msgid "Collection Ledger (Inline Correction)"
+msgstr "数采台账（行内修正）"

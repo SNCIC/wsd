@@ -158,6 +158,11 @@
         <field name="model">mrp.production</field>
         <field name="inherit_id" ref="mrp.mrp_production_tree_view"/>
         <field name="arch" type="xml">
+            <!-- Newest planned start first: the planners work from the orders
+                 they just scheduled. -->
+            <xpath expr="/list" position="attributes">
+                <attribute name="default_order">date_start desc, id desc</attribute>
+            </xpath>
             <field name="product_id" position="before">
                 <field name="mes_order_type" optional="show" decoration-info="mes_order_type == 'rework'"/>
             </field>

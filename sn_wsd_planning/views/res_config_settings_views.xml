@@ -6,11 +6,16 @@
         <field name="inherit_id" ref="stock.res_config_settings_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//block[@name='warehouse_setting_container']" position="inside">
-                <setting id="sn_planning_included_locations"
-                         string="Planning Included Locations"
-                         help="Only stock of the selected locations and of all their sub-locations participates in replenishment calculations. Leave empty to include all planning locations.">
-                    <field name="sn_planning_included_location_ids"
-                           widget="many2many_tags"/>
+                <setting id="sn_planning_location_scheme"
+                         string="Planning Location Scheme"
+                         help="Default scheme of the replenishment report and of a replenishment calculation: the stock of its excluded locations and their sub-locations is left out.">
+                    <field name="sn_planning_location_scheme_id"
+                           options="{'no_create': True}"/>
+                    <div class="mt8">
+                        <button name="sn_wsd_planning.action_sn_planning_location_scheme"
+                                type="action" string="Location Schemes"
+                                icon="oi-arrow-right" class="btn-link"/>
+                    </div>
                 </setting>
             </xpath>
         </field>

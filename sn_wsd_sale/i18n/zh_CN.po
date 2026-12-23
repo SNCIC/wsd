@@ -538,3 +538,57 @@ msgstr "该调拨用于交付销售订单的货物：它打印在销售发货单
 #: model:ir.model,name:sn_wsd_sale.model_stock_picking
 msgid "Transfer"
 msgstr "调拨单"
+
+#. module: sn_wsd_sale
+#. odoo-python
+#: code:addons/sn_wsd_sale/report/sale_order_prn.py:0
+msgid "Product Code"
+msgstr "产品编码"
+
+#. module: sn_wsd_sale
+#. odoo-python
+#: code:addons/sn_wsd_sale/report/sales_delivery_prn.py:0
+msgid "Remark:"
+msgstr "备注："
+
+#. module: sn_wsd_sale
+#. odoo-python
+#: code:addons/sn_wsd_sale/report/sales_delivery_prn.py:0
+msgid "Warehouse:"
+msgstr "仓管："
+
+#. module: sn_wsd_sale
+#. odoo-python
+#: code:addons/sn_wsd_sale/report/sales_delivery_prn.py:0
+msgid "Picked by:"
+msgstr "提货人："
+
+#. module: sn_wsd_sale
+#. odoo-python
+#: code:addons/sn_wsd_sale/report/sales_delivery_prn.py:0
+msgid "Date:"
+msgstr "日期："
+
+#. module: sn_wsd_sale
+#. odoo-python
+#: code:addons/sn_wsd_sale/report/sale_order_prn.py:0
+msgid "Total:"
+msgstr "合计："
+
+#. module: sn_wsd_sale
+#. odoo-python
+#: code:addons/sn_wsd_sale/report/sales_delivery_prn.py:0
+msgid "Delivery Note No.:"
+msgstr "单号："
+
+#. module: sn_wsd_sale
+#. odoo-python
+#: code:addons/sn_wsd_sale/report/sales_delivery_prn.py:0
+msgid "Approved by:"
+msgstr "审核："
+
+#. module: sn_wsd_sale
+#. odoo-python
+#: code:addons/sn_wsd_sale/report/sales_delivery_prn.py:0
+msgid "Specification Model"
+msgstr "规格型号"

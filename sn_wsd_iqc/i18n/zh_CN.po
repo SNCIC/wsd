@@ -1957,3 +1957,15 @@ msgstr "✓ 已免检"
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sampling_standard__rating_ids
 msgid "Ratings"
 msgstr "评分"
+
+#. module: sn_wsd_iqc
+#. odoo-python
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
+msgid "Qty Received"
+msgstr "收货数量"
+
+#. module: sn_wsd_iqc
+#. odoo-python
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
+msgid "Source Document"
+msgstr "来源单据"

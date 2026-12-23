@@ -23,18 +23,13 @@ class SnMrpComputeWizard(models.TransientModel):
         required=True,
         default=lambda self: self.env.company,
     )
-    included_location_ids = fields.Many2many(
-        comodel_name='stock.location',
-        relation='sn_mrp_compute_wizard_included_location_rel',
-        column1='wizard_id',
-        column2='location_id',
-        string='Included Locations',
-        domain="[('usage', 'in', ('internal', 'view')), "
-               "('company_id', 'in', [company_id, False])]",
-        default=lambda self: self._default_included_location_ids(),
-        help='Only stock of the selected locations and of all their sub-locations '
-             'participates in this calculation. Leave empty to include all '
-             'planning locations.',
+    location_scheme_id = fields.Many2one(
+        comodel_name='sn.planning.location.scheme',
+        string='Location Scheme',
+        domain="[('company_id', '=', company_id)]",
+        default=lambda self: self._default_location_scheme_id(),
+        help='Locations left out of this calculation. Without a scheme every '
+             'planning location takes part.',
     )
     sale_order_ids = fields.Many2many(
         comodel_name='sale.order',
@@ -62,11 +57,16 @@ class SnMrpComputeWizard(models.TransientModel):
     )
 
     @api.model
-    def _default_included_location_ids(self):
+    def _default_location_scheme_id(self):
         company_id = self.env.context.get('default_company_id')
         company = (self.env['res.company'].browse(company_id)
                    if company_id else self.env.company)
-        return company.sn_planning_included_location_ids
+        return company.sn_planning_location_scheme_id
+
+    @api.onchange('company_id')
+    def _onchange_company_id_location_scheme(self):
+        if self.location_scheme_id.company_id != self.company_id:
+            self.location_scheme_id = self.company_id.sn_planning_location_scheme_id
 
     def action_compute(self):
         self.ensure_one()
@@ -91,19 +91,12 @@ class SnMrpComputeWizard(models.TransientModel):
                 raise UserError(_(
                     'The selected stock build orders must belong to %(company)s.',
                     company=company.display_name))
-        included_locations = self.included_location_ids
-        invalid = included_locations.filtered(
-            lambda location: location.usage not in ('internal', 'view')
-            or (location.company_id and location.company_id != company))
-        if invalid:
+        scheme = self.location_scheme_id
+        if scheme and scheme.company_id != company:
             raise UserError(_(
-                'The included locations must be internal locations of %(company)s.',
+                'The location scheme must belong to %(company)s.',
                 company=company.display_name))
-        included_subtree = (
-            self.env['stock.location'].sudo().with_context(
-                active_test=False).search([
-                    ('id', 'child_of', included_locations.ids)])
-            if included_locations else self.env['stock.location'])
+        included_subtree = scheme._sn_included_subtree()
         env = self.env(context=dict(
             self.env.context,
             allowed_company_ids=[company.id],
@@ -121,7 +114,8 @@ class SnMrpComputeWizard(models.TransientModel):
             raise UserError(_('No shortage was found for the selected scope.'))
         run = env['sn.mrp.run'].create({
             'company_id': company.id,
-            'included_location_ids': [Command.set(included_locations.ids)],
+            'location_scheme_id': scheme.id,
+            'excluded_location_ids': [Command.set(scheme.excluded_location_ids.ids)],
         })
         groups = defaultdict(lambda: env['sn.replenishment.demand'])
         for row in rows:
@@ -140,16 +134,17 @@ class SnMrpComputeWizard(models.TransientModel):
                 'already planned, released or supplied.'))
         plans = env['sn.mrp.plan'].create(plan_vals)
         wizard._explode_children(run, plans)
-        wizard._restore_planning_stored_fields(company, included_locations)
+        wizard._restore_planning_stored_fields(company, scheme)
         action = env['ir.actions.actions']._for_xml_id(
             'sn_wsd_planning.action_sn_mrp_plan')
         action['domain'] = [('run_id', '=', run.id)]
         action['context'] = dict(self.env.context, create=False)
         return action
 
-    def _restore_planning_stored_fields(self, company, included_locations):
-        """Restore stored planning values when a run overrides the setting."""
-        if included_locations == company.sudo().sn_planning_included_location_ids:
+    def _restore_planning_stored_fields(self, company, scheme):
+        """Restore stored planning values when a run uses another scheme than
+        the default one of the company."""
+        if scheme == company.sudo().sn_planning_location_scheme_id:
             return
         context = {
             key: value for key, value in self.env.context.items()
@@ -211,9 +206,9 @@ class SnMrpComputeWizard(models.TransientModel):
                        production=False, sale_line=False, orderpoint=False,
                        demand_type='plan', parent=False, parent_line=False,
                        level=1, location=False, stock_build=False,
-                       stock_build_line=False):
+                       stock_build_line=False, cache=None):
         """Values of one plan order, shared by the demands and their components."""
-        supply_type, release_type, bom = self._supply(product, orderpoint)
+        supply_type, release_type, bom = self._supply(product, orderpoint, cache)
         plan_start = demand_date
         if bom and bom.produce_delay:
             plan_start = demand_date - relativedelta(days=bom.produce_delay)
@@ -273,39 +268,72 @@ class SnMrpComputeWizard(models.TransientModel):
         component, and a manufactured component is exploded the same way. The
         quantity already allocated in this run is kept so two parents sharing
         the same component do not consume the same stock twice.
+
+        Each level reads the stock, the planned supply and the replenishment
+        rules of all its components at once and creates its plan orders in
+        one batch: a run easily holds tens of thousands of plan orders, and
+        one query or one create per component made the calculation take
+        minutes. The components are still allocated one after the other, in
+        the same order, so the result does not change.
         """
+        Plan = self.env['sn.mrp.plan']
+        cache = self._explosion_cache()
         allocated = defaultdict(float)
         level = 1
         current = plans.filtered(self._is_explodable)
         while current and level < self._MAX_BOM_LEVEL:
-            requirements = self._component_requirements(current)
-            created = self.env['sn.mrp.plan']
-            for requirement in requirements.values():
-                product = self.env['product.product'].browse(requirement['product_id'])
-                available = self._available_qty(product, requirement['locations'])
-                available += self._open_supply(product, requirement['locations'], run)
-                free = max(available - allocated[product.id], 0.0)
+            requirements = list(self._component_requirements(current, cache).values())
+            products = self.env['product.product'].browse(
+                list(dict.fromkeys(req['product_id'] for req in requirements)))
+            available = self._available_qty_batch(requirements, cache)
+            open_supply = self._open_supply_batch(requirements, products, run, cache)
+            orderpoints = self._component_orderpoints(
+                products, [req['location'] for req in requirements])
+            child_vals = []
+            children_index = []
+            for index, requirement in enumerate(requirements):
+                product_id = requirement['product_id']
+                total = available[index] + open_supply[index]
+                free = max(total - allocated[product_id], 0.0)
                 net = max(requirement['qty'] - free, 0.0)
                 requirement['available'] = min(requirement['qty'], free)
                 if net <= 0:
-                    self._apply_requirement(requirement, self.env['sn.mrp.plan'])
+                    children_index.append(None)
                     continue
-                allocated[product.id] += net
-                child = self.env['sn.mrp.plan'].create(self._child_plan_vals(
-                    run, requirement, net, level + 1))
-                created |= child
-                self._apply_requirement(requirement, child)
+                allocated[product_id] += net
+                orderpoint = orderpoints.get(
+                    (product_id, requirement['location'].id),
+                    self.env['stock.warehouse.orderpoint'])
+                children_index.append(len(child_vals))
+                child_vals.append(self._child_plan_vals(
+                    run, requirement, net, level + 1,
+                    orderpoint=orderpoint, cache=cache))
+            created = Plan.create(child_vals) if child_vals else Plan
+            self._apply_requirements(
+                [(requirement, created[child] if child is not None else Plan)
+                 for requirement, child in zip(requirements, children_index)],
+                cache)
             current = created.filtered(self._is_explodable)
             level += 1
+
+    def _explosion_cache(self):
+        """Values read once per calculation instead of once per component."""
+        Orderpoint = self.env['stock.warehouse.orderpoint']
+        return {
+            'stores': Orderpoint._orderpoint_workshop_stores(),
+            'included': Orderpoint._sn_included_subtree_for_company(self.company_id),
+            'supply': {},
+        }
 
     def _is_explodable(self, plan):
         return bool(plan.bom_id) and plan.supply_type in ('manufacture', 'subcontract')
 
-    def _component_requirements(self, plans):
+    def _component_requirements(self, plans, cache=None):
         """Group the component needs of the plans by material and demand document."""
         Orderpoint = self.env['stock.warehouse.orderpoint']
-        stores_by_location = Orderpoint._orderpoint_workshop_stores()
-        included = Orderpoint._sn_included_subtree_for_company(self.company_id)
+        cache = cache or self._explosion_cache()
+        stores_by_location = cache['stores']
+        included = cache['included']
         requirements = {}
         for plan in plans:
             bom = plan.bom_id
@@ -324,12 +352,14 @@ class SnMrpComputeWizard(models.TransientModel):
             # type: the store of the workshop holds them, so its stock covers
             # the need when it is not part of the planned scope already.
             source = bom.picking_type_id.default_location_src_id
+            plan_lines = {}
+            for item in plan.line_ids:
+                plan_lines.setdefault(item.bom_line_id.id, item)
             for line in bom.bom_line_ids:
                 qty = line.product_qty * factor
                 if qty <= 0:
                     continue
-                plan_line = plan.line_ids.filtered(
-                    lambda item, bom_line=line: item.bom_line_id == bom_line)[:1]
+                plan_line = plan_lines.get(line.id)
                 if not plan_line:
                     continue
                 key = (line.product_id.id, plan.sale_order_id.id,
@@ -371,7 +401,8 @@ class SnMrpComputeWizard(models.TransientModel):
                 requirement['contributions'].append((plan, plan_line, qty))
         return requirements
 
-    def _child_plan_vals(self, run, requirement, qty, level):
+    def _child_plan_vals(self, run, requirement, qty, level, orderpoint=None,
+                         cache=None):
         product = self.env['product.product'].browse(requirement['product_id'])
         sale = requirement['sale_ids'][:1]
         production = requirement['production_ids'][:1] if len(
@@ -380,7 +411,8 @@ class SnMrpComputeWizard(models.TransientModel):
             requirement['sale_line_ids']) == 1 else self.env['sale.order.line']
         stock_build = requirement['stock_builds'][:1] if len(
             requirement['stock_builds']) == 1 else self.env['sn.stock.build.order']
-        orderpoint = self._component_orderpoint(product, requirement['location'])
+        if orderpoint is None:
+            orderpoint = self._component_orderpoint(product, requirement['location'])
         parent, parent_line, _qty = requirement['contributions'][0]
         return self._plan_vals_for(
             run,
@@ -398,7 +430,30 @@ class SnMrpComputeWizard(models.TransientModel):
             level=level,
             location=requirement['location'] or parent.location_id,
             stock_build=stock_build,
+            cache=cache,
         )
+
+    def _apply_requirements(self, pairs, cache=None):
+        """Write the component lines of the parents, grouped by identical values."""
+        Line = self.env['sn.mrp.plan.line']
+        groups = defaultdict(lambda: Line)
+        for requirement, child in pairs:
+            requirement['child'] = child
+            supply_type = child.supply_type if child else False
+            net = child.confirm_qty if child else 0.0
+            total = requirement['qty'] or 1.0
+            for _parent, line, qty in requirement['contributions']:
+                share = qty / total
+                values = (
+                    ('available_qty', requirement['available'] * share),
+                    ('must_qty', net * share),
+                    ('supply_type', supply_type or self._supply(
+                        line.product_id, False, cache)[0]),
+                    ('child_plan_id', child.id if child else False),
+                )
+                groups[values] |= line
+        for values, lines in groups.items():
+            lines.write(dict(values))
 
     def _apply_requirement(self, requirement, child):
         """Write the component lines of the parent with the net quantity."""
@@ -434,6 +489,120 @@ class SnMrpComputeWizard(models.TransientModel):
             ('location_id', '=', location.id),
             ('company_id', '=', self.company_id.id),
         ], limit=1)
+
+    def _component_orderpoints(self, products, locations):
+        """Replenishment rule of each component and location, read at once."""
+        location_ids = list({location.id for location in locations if location})
+        if not products or not location_ids:
+            return {}
+        rules = self.env['stock.warehouse.orderpoint'].search([
+            ('product_id', 'in', products.ids),
+            ('location_id', 'in', location_ids),
+            ('company_id', '=', self.company_id.id),
+        ])
+        result = {}
+        for rule in rules:
+            result.setdefault((rule.product_id.id, rule.location_id.id), rule)
+        return result
+
+    def _available_locations(self, locations, cache):
+        """Locations whose forecast covers a requirement, workshop stores included."""
+        Orderpoint = self.env['stock.warehouse.orderpoint']
+        stores_by_location = cache['stores']
+        included = cache['included']
+        seen = self.env['stock.location']
+        result = []
+        for location in locations:
+            if not location or location in seen or not Orderpoint._sn_location_has_included(
+                    location, included):
+                continue
+            seen |= location
+            result.append(location)
+            for store in stores_by_location.get(
+                    location.id, self.env['stock.location']):
+                if store in seen or not Orderpoint._sn_location_has_included(
+                        store, included):
+                    continue
+                seen |= store
+                result.append(store)
+        return result
+
+    def _available_qty_batch(self, requirements, cache):
+        """Forecast of the locations of each requirement, in the same order.
+
+        The forecast of all the components needed at one location is computed
+        in one go, then summed per requirement like ``_available_qty`` does.
+        """
+        Product = self.env['product.product']
+        scopes = [self._available_locations(req['locations'], cache)
+                  for req in requirements]
+        products_by_location = defaultdict(set)
+        for requirement, scope in zip(requirements, scopes):
+            for location in scope:
+                products_by_location[location].add(requirement['product_id'])
+        forecast = {}
+        for location, product_ids in products_by_location.items():
+            products = Product.browse(list(product_ids)).with_company(
+                self.company_id).with_context(
+                    sn_planning_included_location_ids=cache['included'].ids,
+                    location=location.id)
+            for product in products:
+                forecast[product.id, location.id] = product.virtual_available
+        return [
+            sum(forecast[requirement['product_id'], location.id] for location in scope)
+            for requirement, scope in zip(requirements, scopes)
+        ]
+
+    def _open_supply_batch(self, requirements, products, run, cache):
+        """Planned supply of each requirement, in the same order.
+
+        The open plan orders of other runs and the manufacturing orders they
+        released are read once for all the components, then counted per
+        requirement like ``_open_supply`` does.
+        """
+        Orderpoint = self.env['stock.warehouse.orderpoint']
+        included = cache['included']
+        plans_by_product = defaultdict(list)
+        for plan in self.env['sn.mrp.plan'].search([
+            ('product_id', 'in', products.ids),
+            ('run_id', '!=', run.id),
+            ('company_id', '=', self.company_id.id),
+            ('state', 'in', ('draft', 'confirmed', 'partial')),
+        ]):
+            if plan.location_id and not Orderpoint._sn_location_has_included(
+                    plan.location_id, included):
+                continue
+            plans_by_product[plan.product_id.id].append(
+                (plan.location_id, plan.remaining_qty))
+        productions_by_product = defaultdict(list)
+        for production in self.env['mrp.production'].search([
+            ('product_id', 'in', products.ids),
+            ('company_id', '=', self.company_id.id),
+            ('state', 'in', ('draft', 'confirmed', 'progress', 'to_close')),
+            ('origin', '=like', 'MRP%'),
+        ]):
+            destination = production.move_finished_ids[:1].location_dest_id
+            if destination and not Orderpoint._sn_location_has_included(
+                    destination, included):
+                continue
+            productions_by_product[production.product_id.id].append(
+                (destination, production.product_qty - production.qty_produced))
+        result = []
+        for requirement in requirements:
+            locations = requirement['locations']
+            total = 0.0
+            for location, qty in plans_by_product.get(requirement['product_id'], ()):
+                if location and locations and location not in locations:
+                    continue
+                total += qty
+            for destination, qty in productions_by_product.get(
+                    requirement['product_id'], ()):
+                if destination and self._location_in_scope(
+                        destination, locations, cache):
+                    continue
+                total += qty
+            result.append(total)
+        return result
 
     def _available_qty(self, product, locations):
         """Stock and pending moves of the locations the material can be taken from."""
@@ -499,10 +668,11 @@ class SnMrpComputeWizard(models.TransientModel):
             total += production.product_qty - production.qty_produced
         return total
 
-    def _location_in_scope(self, location, locations):
+    def _location_in_scope(self, location, locations, cache=None):
         """True when the location belongs to the planned scope of any location."""
         Orderpoint = self.env['stock.warehouse.orderpoint']
-        stores_by_location = Orderpoint._orderpoint_workshop_stores()
+        stores_by_location = (cache['stores'] if cache
+                              else Orderpoint._orderpoint_workshop_stores())
         for scope in locations:
             stores = stores_by_location.get(scope.id, self.env['stock.location'])
             if Orderpoint._sn_location_in_scope(location, scope, stores):
@@ -512,7 +682,15 @@ class SnMrpComputeWizard(models.TransientModel):
     # ------------------------------------------------------------------
     # Supply type of a material
     # ------------------------------------------------------------------
-    def _supply(self, product, orderpoint):
+    def _supply(self, product, orderpoint, cache=None):
+        if cache is None:
+            return self._supply_uncached(product, orderpoint)
+        key = (product.id, orderpoint.id if orderpoint else False)
+        if key not in cache['supply']:
+            cache['supply'][key] = self._supply_uncached(product, orderpoint)
+        return cache['supply'][key]
+
+    def _supply_uncached(self, product, orderpoint):
         actions = set(orderpoint.rule_ids.mapped('action')) if orderpoint else set()
         subcontract = self.env['mrp.bom']._sn_subcontract_bom_for(
             product, self.company_id)
