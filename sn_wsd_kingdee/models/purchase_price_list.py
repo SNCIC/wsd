@@ -126,6 +126,13 @@ class SnPurchasePriceList(models.Model):
     # The Kingdee number is the identity and is stored on kingdee_number itself:
     # nothing else on the record mirrors it.
     _kingdee_number_field = None
+    # Every company has its own Kingdee account and numbers its own list series, so
+    # the same number may exist once per company (as on res.partner and
+    # product.template) but never twice inside one company.
+    _kingdee_number_unique = models.Constraint(
+        "UNIQUE(company_id, kingdee_number)",
+        "The Kingdee number must be unique per company.",
+    )
     _kingdee_value_map = {
         "FName": "name",
         "FDescription": "note",
@@ -606,7 +613,9 @@ class SnPurchasePriceList(models.Model):
             values.pop("price_type")
         if not self._kingdee_can_store("price_object", values["price_object"]):
             values.pop("price_object")
-        price_list = self.search([("kingdee_number", "=", number)], limit=1)
+        price_list = self.search(
+            [("kingdee_number", "=", number)] + self._kingdee_company_domain(),
+            limit=1)
         if dry_run:
             return "updated" if price_list else "created"
         if price_list:
