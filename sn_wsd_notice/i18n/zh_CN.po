@@ -1561,6 +1561,8 @@ msgstr "交货单 %(picking)s 不能直接验证：销售出库必须通过发�
 msgid "Line %(product)s: the delivery is already done with %(delivered)s; the notice cannot carry %(quantity)s."
 msgstr "行 %(product)s：该交货已完成，已交数量为 %(delivered)s；通知单数量不能为 %(quantity)s。"
 
+#. module: sn_wsd_notice
+#. odoo-python
 #: code:addons/sn_wsd_notice/report/transfer_notice_prn.py:0
 msgid "Transfer Note No.:"
 msgstr "通知单号："
