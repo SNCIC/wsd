@@ -19,23 +19,43 @@
 
 .o_list_layout_menu_entries {
     .o_list_layout_menu_title {
-        font-weight: bold;
-        padding: 0.25rem 0.75rem;
+        padding: 0.25rem 0.75rem 0.125rem;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--o-text-muted, #6c757d);
     }
 
     .o_list_layout_item {
-        .oi {
-            opacity: 0.6;
+        .oi-check {
+            color: var(--o-primary, #714b67);
         }
 
-        .oi-trash:hover {
-            opacity: 1;
-            color: #a24a44;
+        .o_list_layout_badge {
+            font-size: 0.625rem;
+            font-weight: 500;
         }
 
-        .oi-share-alt:hover,
-        .oi-lock:hover {
-            opacity: 1;
+        .o_list_layout_item_actions {
+            .oi {
+                opacity: 0.45;
+                transition: opacity 100ms ease;
+            }
+
+            .oi:hover {
+                opacity: 1;
+            }
+
+            .oi-trash:hover {
+                color: #a24a44;
+            }
+        }
+    }
+
+    .o_list_layout_save_row {
+        .o_list_layout_name_input {
+            padding: 0.25rem 0.5rem;
+            background-color: #fff;
         }
     }
 }

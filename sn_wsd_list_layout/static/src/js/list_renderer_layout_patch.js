@@ -396,13 +396,13 @@ patch(ListRenderer.prototype, {
         for (const layout of this.layoutStore.getLayouts()) {
             wrapper.appendChild(this.makeLayoutItem(layout));
         }
-        wrapper.appendChild(this.makeMenuDivider());
-        wrapper.appendChild(this.makeLayoutSaveRow());
         const clear = this.makeMenuEntry(_t("Stop using a layout"), () =>
             this.clearListLayoutSelection()
         );
         clear.classList.add("o_list_layout_clear");
         wrapper.appendChild(clear);
+        wrapper.appendChild(this.makeMenuDivider());
+        wrapper.appendChild(this.makeLayoutSaveRow());
         return wrapper;
     },
 
@@ -413,12 +413,20 @@ patch(ListRenderer.prototype, {
         item.setAttribute("href", "#");
         item.className = "o-dropdown-item o_list_layout_item d-flex align-items-center gap-1";
         const selected = this.layoutStore.getSelectedId() === layout.id;
-        item.innerHTML =
-            `<i class="oi oi-fw ${selected ? "oi-check" : ""}"></i>` +
-            `<span class="text-truncate flex-grow-1">${layout.name}</span>` +
-            (layout.shared
-                ? `<span class="badge text-bg-light">${_t("Shared")}</span>`
-                : "");
+        const name = document.createElement("span");
+        name.className = "text-truncate flex-grow-1";
+        name.textContent = layout.name;
+        item.innerHTML = `<i class="oi oi-fw ${selected ? "oi-check" : ""}"></i>`;
+        item.appendChild(name);
+        if (layout.shared) {
+            const badge = document.createElement("span");
+            badge.className = "badge rounded-pill text-bg-light o_list_layout_badge";
+            badge.textContent = _t("Shared");
+            item.appendChild(badge);
+        }
+        const actions = document.createElement("span");
+        actions.className = "o_list_layout_item_actions d-flex gap-1";
+        item.appendChild(actions);
         item.addEventListener("click", (ev) => {
             ev.stopPropagation();
             ev.preventDefault();
@@ -438,7 +446,7 @@ patch(ListRenderer.prototype, {
                 this.shareListLayout(layout.id, !layout.shared);
                 this.refreshLayoutMenu();
             });
-            item.appendChild(share);
+            actions.appendChild(share);
             const del = document.createElement("i");
             del.className = "oi oi-fw oi-trash";
             del.setAttribute("title", _t("Delete this layout"));
@@ -447,21 +455,21 @@ patch(ListRenderer.prototype, {
                 ev.preventDefault();
                 this.removeListLayout(layout.id);
             });
-            item.appendChild(del);
+            actions.appendChild(del);
         }
         return item;
     },
 
     makeLayoutSaveRow() {
         const row = document.createElement("div");
-        row.className = "o_list_layout_save_row d-flex align-items-center gap-2 px-2 py-1";
+        row.className = "o_list_layout_save_row px-2 pb-2";
         const input = document.createElement("input");
         input.type = "text";
-        input.className = "o_input flex-grow-1";
+        input.className = "o_input o_list_layout_name_input w-100 mb-2";
         input.placeholder = _t("Layout name");
         const button = document.createElement("button");
         button.type = "button";
-        button.className = "btn btn-primary btn-sm";
+        button.className = "btn btn-primary w-100";
         button.textContent = _t("Save as new layout");
         button.addEventListener("click", (ev) => {
             ev.stopPropagation();
