@@ -770,6 +770,15 @@ class MesBatchWorkReportLine(models.TransientModel):
         required=True,
         domain="[('route_id', '=', wizard_id.route_id)]",
     )
+    piece_unit_price = fields.Float(
+        string='Process Unit Price',
+        digits='Product Price',
+        compute='_compute_piece_unit_price',
+        help='Piece-rate unit price of the process node: the rate version in '
+             'force on the wizard report date, or the node price when no '
+             'version exists. The created work reports price their operator '
+             'lines from the same source.',
+    )
     track_mode = fields.Selection(
         related='node_id.track_mode',
         string='Track Mode',
@@ -793,6 +802,22 @@ class MesBatchWorkReportLine(models.TransientModel):
         string='Employee Allocation',
     )
     employee_summary = fields.Char(string='Employees', compute='_compute_employee_summary')
+
+    @api.depends('node_id', 'wizard_id.start_time')
+    def _compute_piece_unit_price(self):
+        """Show the price the line will be paid at: the rate version in force
+        on the wizard report date (the same source the created work reports
+        price their operator lines from), falling back to the node price."""
+        for line in self:
+            if line.wizard_id and line.wizard_id.start_time:
+                date = fields.Date.context_today(
+                    line, line.wizard_id.start_time)
+            else:
+                date = fields.Date.context_today(line)
+            rate = self.env['mes.node.rate'].sudo()._rate_for(
+                line.node_id, date) if line.node_id else self.env['mes.node.rate']
+            line.piece_unit_price = rate.price if rate else (
+                line.node_id.piece_unit_price or 0.0)
 
     @api.depends('mo_id', 'node_id')
     def _compute_reported_qty(self):

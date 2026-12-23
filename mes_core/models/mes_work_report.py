@@ -66,6 +66,14 @@ class MesWorkReport(models.Model):
         index=True,
         check_company=True,
     )
+    piece_unit_price = fields.Float(
+        string='Process Unit Price',
+        digits='Product Price',
+        compute='_compute_piece_unit_price',
+        help='Piece-rate unit price of the reported process node: the rate '
+             'version in force on the report date, or the node price when no '
+             'version exists. Operator lines are priced from the same source.',
+    )
     allocation_mode = fields.Selection(
         [
             ('equal', 'Equal Split by Headcount'),
@@ -330,6 +338,16 @@ class MesWorkReport(models.Model):
             return self.env['mes.node.rate']
         return self.env['mes.node.rate'].sudo()._rate_for(
             self.node_id, self._piece_rate_date())
+
+    @api.depends('node_id', 'start_time')
+    def _compute_piece_unit_price(self):
+        """Header display of the process unit price: the same source the
+        operator lines default from (rate version in force on the report
+        date, falling back to the node price)."""
+        for rep in self:
+            rate = rep._piece_rate()
+            rep.piece_unit_price = rate.price if rate else (
+                rep.node_id.piece_unit_price or 0.0)
 
     @api.onchange('node_id')
     def _onchange_node_id(self):

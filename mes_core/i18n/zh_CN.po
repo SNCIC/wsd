@@ -3344,6 +3344,21 @@ msgid "Process node not found."
 msgstr "未找到工序节点。"
 
 #. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_work_report__piece_unit_price
+msgid "Process Unit Price"
+msgstr "工序单价"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_work_report__piece_unit_price
+msgid ""
+"Piece-rate unit price of the reported process node: the rate version in "
+"force on the report date, or the node price when no version exists. "
+"Operator lines are priced from the same source."
+msgstr ""
+"所报工序节点的计件单价：取报工日期生效的单价版本，无版本时取节点单价。"
+"作业员行的定价来源与此一致。"
+
+#. module: mes_core
 #: model:ir.model,name:mes_core.model_product_template
 #: model:ir.model.fields,field_description:mes_core.field_mes_erp_sync_batch__product_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_package__product_id

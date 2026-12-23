@@ -34,6 +34,7 @@
                                 <list editable="bottom" create="0" decoration-muted="not is_terminal">
                                     <field name="mo_id" readonly="1" force_save="1"/>
                                     <field name="node_id" readonly="1" force_save="1"/>
+                                    <field name="piece_unit_price" readonly="1"/>
                                     <field name="track_mode" optional="show"/>
                                     <field name="product_id" optional="hide"/>
                                     <field name="plan_qty" optional="hide"/>

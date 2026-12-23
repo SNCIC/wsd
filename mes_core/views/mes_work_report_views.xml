@@ -55,6 +55,7 @@
                             <field name="material_specification" readonly="1"/>
                             <field name="route_id" readonly="1"/>
                             <field name="node_id" domain="[('route_id', '=', route_id)]"/>
+                            <field name="piece_unit_price" readonly="1"/>
                             <field name="workcenter_id"/>
                             <field name="workshop_name" readonly="1"/>
                             <field name="report_type"/>
