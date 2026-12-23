@@ -249,10 +249,10 @@
         <field name="context">{'search_default_bom_active': 1}</field>
     </record>
 
-    <record id="action_sn_plm_bom_list" model="ir.actions.act_window">
-        <field name="name">Bill of Materials</field>
-        <field name="res_model">mrp.bom.line</field>
-        <field name="view_mode">list,form</field>
+    <!-- The action lives in sn_wsd_plm so upgrading that module cannot point
+         the menu back at the mrp.bom header list; here it gets the component
+         list and search views (one row per child component). -->
+    <record id="sn_wsd_plm.action_sn_plm_bom_list" model="ir.actions.act_window">
         <field name="view_id" ref="view_sn_plm_bom_list"/>
         <field name="search_view_id" ref="view_sn_plm_bom_search"/>
         <field name="context">{'search_default_bom_active': 1}</field>
@@ -260,7 +260,7 @@
 
     <!-- PLM -> Master Data -> Bill of Materials opens the flat list above. -->
     <record id="sn_wsd_plm.menu_sn_wsd_plm_boms" model="ir.ui.menu">
-        <field name="action" ref="action_sn_plm_bom_list"/>
+        <field name="action" ref="sn_wsd_plm.action_sn_plm_bom_list"/>
     </record>
 
     <menuitem id="menu_sn_bom_detail"

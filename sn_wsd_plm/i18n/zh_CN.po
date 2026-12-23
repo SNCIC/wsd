@@ -353,6 +353,7 @@ msgstr "物料清单行"
 #: model:ir.model.fields,field_description:sn_wsd_plm.field_mrp_eco__bom_id
 #: model:ir.ui.menu,name:sn_wsd_plm.menu_sn_wsd_plm_boms
 #: model_terms:ir.ui.view,arch_db:sn_wsd_plm.mrp_eco_search
+#: model:ir.actions.act_window,name:sn_wsd_plm.action_sn_plm_bom_list
 msgid "Bill of Materials"
 msgstr "物料清单"
 
