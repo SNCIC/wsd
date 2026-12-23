@@ -36,6 +36,7 @@ from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import UserError
 from psycopg2 import errors as psycopg_errors
 
+from .kingdee_attachment import ATTACHMENT_RETRY_DELAYS
 from .kingdee_client import MATERIAL_FORM_ID
 from .kingdee_sync_mixin import CLIENT_MODEL, KINGDEE_PENDING_STATES
 
@@ -709,6 +710,10 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         """Values this document kind cannot be accepted without (hook)."""
         return []
 
+    def _kingdee_bill_attachment_ids(self):
+        """Attachments of the document mirrored on the Kingdee bill (hook)."""
+        return self.env["ir.attachment"]
+
     def _kingdee_bill_entry_materials(self):
         """``(label, number, code)`` of every entry, for the material checks.
 
@@ -826,6 +831,34 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
                 kind="warning",
             )
         return self._kingdee_push_notification(summary)
+
+    def action_kingdee_sync_attachments(self):
+        """Upload the document attachments without saving the document again."""
+        if not self:
+            return False
+        synced = 0
+        failed = 0
+        errors = []
+        for record in self:
+            summary = record._kingdee_sync_attachments()
+            synced += summary["synced"]
+            failed += summary["failed"]
+            errors.extend(summary["errors"])
+        if failed:
+            details = "\n".join(errors[:5])
+            return self._kingdee_notify(
+                _("Kingdee"),
+                _("%(done)s attachment(s) uploaded, %(failed)s failed.\n%(details)s")
+                % {"done": synced, "failed": failed, "details": details},
+                kind="danger", sticky=True,
+            )
+        if not synced:
+            return self._kingdee_notify(
+                _("Kingdee"), _("No attachments to synchronize."))
+        return self._kingdee_notify(
+            _("Kingdee"),
+            _("%(count)s attachment(s) uploaded to Kingdee.") % {"count": synced},
+        )
 
     def _kingdee_can_take_number_as_name(self, number):
         """Whether the account number can replace ``name`` without a collision.
@@ -1161,6 +1194,9 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             self._kingdee_mark_modified(_(
                 "Changed in Odoo while it was being synchronized: it will be sent "
                 "again."))
+        self._kingdee_sync_attachments(
+            client=client, map_row=map_row, kingdee_number=kingdee_number,
+            master_id=values.get("kingdee_master_id"))
         return values
 
     def _kingdee_finish_push_detached(self, kingdee_number, values, change_seq):
@@ -1385,6 +1421,163 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
                               subtype_xmlid="mail.mt_note")
         except Exception:  # noqa: BLE001 - the trace must never fail the push
             _logger.debug("Unable to post the Kingdee message on %s", self.display_name)
+
+    def _kingdee_sync_attachments(self, client=None, map_row=None,
+                                  kingdee_number=None, master_id=None,
+                                  retry_only=False):
+        """Upload the document attachments to the Kingdee attachment panel.
+
+        The document push already succeeded: a file failure is recorded on
+        ``sn.wsd.kingdee.attachment`` and retried separately, it never rolls back
+        or un-audits the document. A file whose checksum is marked synced is
+        skipped because the account creates a second attachment under the same
+        name on every upload.
+        """
+        self.ensure_one()
+        summary = {"synced": 0, "failed": 0, "errors": []}
+        try:
+            if (self._kingdee_is_cancelled()
+                    or getattr(self, "kingdee_skip_push", False)):
+                return summary
+            master_id = str(
+                master_id or getattr(self, "kingdee_master_id", "") or "").strip()
+            number = str(kingdee_number or self._kingdee_number() or "").strip()
+            if not master_id or not number:
+                return summary
+            attachments = self._kingdee_bill_attachment_ids()
+            if not attachments:
+                return summary
+            map_row = map_row or self._kingdee_bill_map()
+            company = getattr(self, "company_id", False) or self.env.company
+            client = client or self.env[CLIENT_MODEL].with_company(company)
+            if not client.is_enabled():
+                return summary
+            ledger_model = self.env["sn.wsd.kingdee.attachment"].sudo()
+            now = fields.Datetime.now()
+            for attachment in attachments:
+                try:
+                    attachment.ensure_one()
+                    if attachment.type != "binary" or attachment.res_field:
+                        continue
+                    attachment = attachment.sudo()
+                    data = attachment.raw or b""
+                    if not data:
+                        continue
+                    checksum = attachment.checksum or ""
+                    ledger = ledger_model.search([
+                        ("res_model", "=", self._name),
+                        ("res_id", "=", self.id),
+                        ("attachment_id", "=", attachment.id),
+                        ("form_id", "=", map_row.form_id),
+                    ], limit=1)
+                    if (ledger and ledger.state == "synced"
+                            and ledger.checksum == checksum):
+                        continue
+                    if (retry_only and ledger and ledger.state == "error"
+                            and ledger.next_retry_at and ledger.next_retry_at > now):
+                        continue
+                    filename = (attachment.name or "").strip() or (
+                        "attachment-%s" % attachment.id)
+                    try:
+                        with self.env.cr.savepoint():
+                            file_id, attachment_id = client.upload_bill_attachment(
+                                map_row.form_id, master_id, number, filename, data,
+                                res_record=self)
+                            values = {
+                                "state": "synced",
+                                "checksum": checksum,
+                                "file_size": len(data),
+                                "kingdee_file_id": file_id or False,
+                                "kingdee_attachment_id": (
+                                    str(attachment_id) if attachment_id else False),
+                                "error_message": False,
+                                "attempts": 0,
+                                "next_retry_at": False,
+                                "synced_at": fields.Datetime.now(),
+                            }
+                            if ledger:
+                                ledger.write(values)
+                            else:
+                                values.update({
+                                    "res_model": self._name,
+                                    "res_id": self.id,
+                                    "attachment_id": attachment.id,
+                                    "form_id": map_row.form_id,
+                                    "company_id": company.id,
+                                })
+                                ledger = ledger_model.create(values)
+                    except Exception as err:  # noqa: BLE001
+                        _logger.warning(
+                            "Kingdee attachment upload failed for %s (%s): %s",
+                            self.display_name, filename, err)
+                        attempts = (ledger.attempts if ledger else 0) + 1
+                        delay = ATTACHMENT_RETRY_DELAYS[
+                            min(attempts, len(ATTACHMENT_RETRY_DELAYS)) - 1]
+                        values = {
+                            "state": "error",
+                            "checksum": checksum,
+                            "file_size": len(data),
+                            "error_message": str(err),
+                            "attempts": attempts,
+                            "next_retry_at": fields.Datetime.now() + timedelta(
+                                minutes=delay),
+                        }
+                        if ledger:
+                            ledger.write(values)
+                        else:
+                            values.update({
+                                "res_model": self._name,
+                                "res_id": self.id,
+                                "attachment_id": attachment.id,
+                                "form_id": map_row.form_id,
+                                "company_id": company.id,
+                            })
+                            ledger = ledger_model.create(values)
+                        summary["failed"] += 1
+                        summary["errors"].append("%s: %s" % (filename, err))
+                    else:
+                        summary["synced"] += 1
+                except Exception as err:  # noqa: BLE001
+                    _logger.exception(
+                        "Unable to read an attachment for Kingdee on %s",
+                        self.display_name)
+                    summary["failed"] += 1
+                    summary["errors"].append(str(err))
+        except Exception as err:  # noqa: BLE001 - never fail the document push
+            _logger.exception("Kingdee attachment sync failed for %s", self.display_name)
+            summary["failed"] += 1
+            summary["errors"].append(str(err))
+        if summary["failed"]:
+            self._kingdee_post_message(_(
+                "Kingdee attachment upload failed: %(details)s",
+            ) % {"details": "; ".join(summary["errors"][:5])}, error=True)
+        return summary
+
+    def _kingdee_defer_attachment_sync(self):
+        """Sync the document attachments once the business transaction commits."""
+        records = self.filtered(
+            lambda record: not record._kingdee_is_cancelled()
+            and not getattr(record, "kingdee_skip_push", False)
+            and str(getattr(record, "kingdee_master_id", "") or "").strip())
+        if not records:
+            return False
+        model_name = self._name
+        ids = records.ids
+        registry = self.env.registry
+
+        def _run():
+            try:
+                with registry.cursor() as cr:
+                    env = api.Environment(cr, SUPERUSER_ID, {})
+                    for record in env[model_name].browse(ids).exists():
+                        record._kingdee_sync_attachments()
+            except Exception:  # noqa: BLE001 - never break the caller
+                _logger.exception(
+                    "Deferred Kingdee attachment push failed for %s %s",
+                    model_name, ids)
+
+        self.env.cr.postcommit.add(_run)
+        return True
 
     def _kingdee_push_notification(self, summary):
         details = "\n".join(summary["details"])

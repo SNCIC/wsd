@@ -116,6 +116,7 @@ BILL_KIND_DEFAULTS = {
     "sale_order": {
         "model_name": "sale.order", "form_id": "SAL_SaleOrder",
         "bill_type_number": "XSDD01_SYS", "auto_audit": True,
+        "order_type_bill_types": {"consignment": "XSDD02_SYS"},
     },
     "delivery_notice": {
         "model_name": "sn.delivery.notice", "form_id": "SAL_DELIVERYNOTICE",
@@ -269,6 +270,12 @@ class SnWsdKingdeeBillMap(models.Model):
         string="Bill Type", required=True,
         help="Number of the BOS_BillType of this account, e.g. RKD01_SYS for a "
              "standard purchase receipt or CGDD01_SYS for a standard purchase order.",
+    )
+    order_type_bill_types = fields.Json(
+        string="Order Type Bill Types",
+        help="Mapping of the Odoo order type (sale.order.sn_order_type) to the "
+             "Kingdee bill type of this document, e.g. {\"consignment\": "
+             "\"XSDD02_SYS\"}. An order type not listed uses Bill Type.",
     )
     note_field = fields.Char(
         string="Note Field",

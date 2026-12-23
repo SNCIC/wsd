@@ -204,11 +204,34 @@ class SaleOrder(models.Model):
             self._kingdee_store_readback(data)
         return True
 
+    def _kingdee_bill_type_number(self, map_row):
+        """Kingdee bill type of this order, by the order type of the MES.
+
+        The account maps the MES order type to a bill type on its mapping row
+        (consignment -> consignment sales order, XSDD02_SYS); an order type
+        without an entry keeps the bill type of the row (standard sales order).
+        """
+        self.ensure_one()
+        order_type = (getattr(self, "sn_order_type", "") or "").strip()
+        mapping = map_row.order_type_bill_types or {}
+        if order_type and isinstance(mapping, dict):
+            number = str(mapping.get(order_type) or "").strip()
+            if number:
+                return number
+        return map_row.bill_type_number
+
+    def _kingdee_bill_attachment_ids(self):
+        """Contract PDFs of the order, mirrored on the Kingdee sales order."""
+        self.ensure_one()
+        return self.contract_attachment_ids.filtered(
+            lambda attachment: attachment.type == "binary" and not attachment.res_field)
+
     def _kingdee_bill_parts(self, kind, map_row, account):
         header = {"FBillNo": self._kingdee_number()}
         self._kd_put(header, "FDate", self._kd_date(self.date_order))
         self._kd_put(header, "FSaleOrgId", self._kd_ref(self._kd_org("create")))
-        self._kd_put(header, "FBillTypeID", self._kd_ref(map_row.bill_type_number))
+        self._kd_put(header, "FBillTypeID",
+                     self._kd_ref(self._kingdee_bill_type_number(map_row)))
         self._kd_put(header, "FCustId", self._kd_ref(
             self._kd_partner_number(self.partner_id, "customer")))
         self._kd_put(header, "FSalerId", self._kd_ref(self._kingdee_salesman_number()))
@@ -262,6 +285,13 @@ class SaleOrder(models.Model):
             (_("customer"), self.partner_id and self.partner_id.kingdee_number),
             (_("salesman"), self._kingdee_salesman_number()),
         ]
+
+    def write(self, vals):
+        result = super().write(vals)
+        if ("contract_attachment_ids" in vals
+                and not self.env.context.get("sn_kingdee_syncing")):
+            self._kingdee_defer_attachment_sync()
+        return result
 
     def _kingdee_is_existing_document(self):
         """Whether the account already holds a copy of this order."""

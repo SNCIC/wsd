@@ -55,6 +55,8 @@
                         <group string="Kingdee">
                             <field name="form_id"/>
                             <field name="bill_type_number"/>
+                            <field name="order_type_bill_types" widget="json"
+                                   invisible="kind != 'sale_order'"/>
                             <field name="note_field"/>
                             <field name="business_type"/>
                             <field name="transfer_biz_type"

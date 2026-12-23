@@ -10795,3 +10795,109 @@ msgstr "金蝶制造订单 %(order)s 没有物料 %(material)s 对应的分录�
 #: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
 msgid "Use separate transfers for manufacturing orders with different Kingdee receipt types."
 msgstr "金蝶入库单据类型不同的制造订单请使用单独的调拨单。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_attachment__attachment_id
+msgid "Attachment"
+msgstr "附件"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_attachment__attempts
+msgid "Attempts"
+msgstr "尝试次数"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_attachment__checksum
+msgid "Checksum"
+msgstr "校验和"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_attachment__file_size
+msgid "File Size"
+msgstr "文件大小"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_attachment__kingdee_attachment_id
+msgid "Kingdee Attachment ID"
+msgstr "金蝶附件 ID"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model,name:sn_wsd_kingdee.model_sn_wsd_kingdee_attachment
+msgid "Kingdee Document Attachment"
+msgstr "金蝶单据附件"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_attachment__kingdee_file_id
+msgid "Kingdee File ID"
+msgstr "金蝶文件 ID"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_attachment__res_id
+msgid "Related Record ID"
+msgstr "关联记录 ID"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_attachment__synced_at
+msgid "Synced At"
+msgstr "同步时间"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_map__order_type_bill_types
+msgid "Order Type Bill Types"
+msgstr "订单类型单据类型映射"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_map__order_type_bill_types
+msgid ""
+"Mapping of the Odoo order type (sale.order.sn_order_type) to the Kingdee "
+"bill type of this document, e.g. {\"consignment\": \"XSDD02_SYS\"}. An "
+"order type not listed uses Bill Type."
+msgstr ""
+"Odoo 订单类型（sale.order.sn_order_type）到该单据金蝶单据类型的映射，例如 "
+"{\"consignment\": \"XSDD02_SYS\"}。未列出的订单类型使用“单据类型”。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_attachment__state__synced
+msgid "Synced"
+msgstr "已同步"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sale_order_form_kingdee
+msgid "Sync Attachments"
+msgstr "同步附件"
+
+#. module: sn_wsd_kingdee
+#: model:ir.actions.server,name:sn_wsd_kingdee.action_server_kingdee_sale_order_sync_attachments
+msgid "Kingdee: Sync Sales Order Attachments"
+msgstr "金蝶：同步销售订单附件"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "No attachments to synchronize."
+msgstr "没有需要同步的附件。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+#, python-format
+msgid "%(count)s attachment(s) uploaded to Kingdee."
+msgstr "已上传 %(count)s 个附件到金蝶。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+#, python-format
+msgid ""
+"%(done)s attachment(s) uploaded, %(failed)s failed.\n"
+"%(details)s"
+msgstr ""
+"%(done)s 个附件上传成功，%(failed)s 个失败。\n"
+"%(details)s"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+#, python-format
+msgid "Kingdee attachment upload failed: %(details)s"
+msgstr "金蝶附件上传失败：%(details)s"

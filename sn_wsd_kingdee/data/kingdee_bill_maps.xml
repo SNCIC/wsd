@@ -170,6 +170,9 @@
             <field name="kind">sale_order</field>
             <field name="form_id">SAL_SaleOrder</field>
             <field name="bill_type_number">XSDD01_SYS</field>
+            <!-- Consignment orders are pushed as the account's consignment
+                 sales order type; standard and toll orders keep Bill Type. -->
+            <field name="order_type_bill_types" eval="{'consignment': 'XSDD02_SYS'}"/>
             <field name="note_field">FNote</field>
             <!-- The account controls the source of an order price and its
                  minimum price, and answers a Save violating either check with

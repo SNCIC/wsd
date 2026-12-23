@@ -8,6 +8,7 @@ from . import kingdee_option
 from . import kingdee_number_rule
 from . import expense_item
 from . import kingdee_bill_map
+from . import kingdee_attachment
 from . import kingdee_bill_mixin
 from . import kingdee_sync_target
 from . import kingdee_push_daily

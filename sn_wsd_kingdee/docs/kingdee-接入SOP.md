@@ -438,7 +438,7 @@ Odoo 的取消随事务回滚 —— 宁可取消不了，也不要一边取消�
 
 | 项 | 取值 / 来源 |
 | :--- | :--- |
-| 单据类型 | `XSDD01_SYS`（映射行 `sn.wsd.kingdee.bill.map` 的 kind=`sale_order`） |
+| 单据类型 | 基础值 `XSDD01_SYS`（映射行 `sn.wsd.kingdee.bill.map` 的 kind=`sale_order`）；订单类型映射字段 `order_type_bill_types` 覆盖：MES 订单类型 `consignment`（寄售销售订单）→ `XSDD02_SYS`（金蝶寄售销售订单），其余类型沿用基础值 |
 | 组织 | 表头 `FSaleOrgId`、分录 `FSettleOrgIds` 取账套 `Create Organization`（本账套 100） |
 | 客户 | `FCustId` = 客户 `kingdee_number`；必填检查要求非空，不再回退 ref / 名称 |
 | 销售员 | `FSalerId` = 客户 `kingdee_salesman_number`（**BD_Saler**，如 `XS1005_GW000002_1`）；用户级覆盖、账套默认依次兜底。**不能用员工 `kingdee_number`（BD_Empinfo，如 `XS1005`）**，两套目录对同一个人编号不同，金蝶会把员工号当成不存在的销售员 |
@@ -460,6 +460,10 @@ Odoo 的取消随事务回滚 —— 宁可取消不了，也不要一边取消�
 即忽略交互并放行这两项检查；价格以 Odoo 计算为准。S00243 的三行单价 15 低于当时生效价目表（如 `XSJMB0103`）的最低限价 16，触发了最低限价交互。映射行属于 `noupdate="1"` 数据，已有数据库需依赖 `migrations/19.0.10.34/post-migrate.py` 合并 `save_options`（或在界面修改映射行）。若账套还启用负库存（`STK_InvCheckResult`）交互，按同样方式把标识加到 `InterationFlags`（分号分隔）。
 
 **历史单不补推**：启用同步前已存在的单据勾选“不推送金蝶”（`kingdee_skip_push`），自动推送、控制台 `Push Pending` 与定时重试都会跳过，控制台的待推计数也不再包含它们；确需推送某一张时，在单据“金蝶”页签取消勾选即可。ZONE0 于 2026-12-10 启用，启用前已有的销售订单全部按此处理（金蝶已由销售员手工录入同内容的单，重复推送会产生双份）。
+
+**订单类型映射**：销售订单推送的 `FBillTypeID` 先读映射行 `order_type_bill_types`（JSON，键为 `sale.order.sn_order_type` 的取值），未命中时回退 `bill_type_number`。当前账套配置 `{"consignment": "XSDD02_SYS"}`：寄售销售订单推成金蝶寄售销售订单，标准与受托加工类型仍推标准销售订单 `XSDD01_SYS`。映射行属 `noupdate="1"` 数据，已有数据库由 `migrations/19.0.10.78/post-migrate.py` 补写该字段；可在 `Kingdee → Documents` 的 Sales Order 行调整。
+
+**合同附件推送**：销售订单“合同”页签的 `contract_attachment_ids`（合同 PDF，包括上传与生成的文件）在订单推送成功后调用金蝶 WebAPI `DynamicFormService.AttachmentUpload`，以单据头附件绑定到 `SAL_SaleOrder`（`FormId=SAL_SaleOrder`，`InterId=kingdee_master_id`，`BillNO=kingdee_number`；表头附件不带 `Entrykey`/`EntryinterId`）。大文件按 1 MiB 分块（首块不传 `FileId`，后续块携带首块返回的 `FileId`，最后一块 `IsLast=true`）。每个附件在 `sn.wsd.kingdee.attachment` 记录 `checksum`、`FileId` 与金蝶附件内码，已同步且内容未变化的文件不重复上传（该接口重复上传同名文件会生成多个附件）；上传失败只记台账并留言，不回滚订单推送，也不重新反审核订单。订单已推送后再上传/生成合同附件，由 `sale.order.write` 在事务提交后自动补推；也可在订单“金蝶”页签点击 `Sync Attachments`，或使用列表服务器动作 `Kingdee: Sync Sales Order Attachments`。定时重试任务 `Kingdee: retry document attachments` 默认关闭，按需在计划任务中启用。附件上传前需确认账套附件存储为文件服务器/云存储（该接口不支持数据库存储的附件），且测试确认已审核单据可上传附件。`XSDD26120157` 等历史已推送订单升级后点一次 `Sync Attachments` 即可补推已有合同附件。
 
 ### 6.5.1 发货通知单 + 销售出库单（一对）
 
