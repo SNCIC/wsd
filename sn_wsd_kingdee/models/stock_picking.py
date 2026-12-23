@@ -1007,13 +1007,6 @@ class StockPicking(models.Model):
             self._kd_product_number(row["product"]): row
             for row in self._kingdee_receive_rows()
         }
-        materials = {
-            self._kd_ref_number(entry.get("MaterialID"))
-            for entry in matched.values()
-        }
-        batch_managed = self._kingdee_linked_issue_batch_flags(
-            client, materials)
-        lot_cache = {}
         needs_save = len(entries) != len(targets)
         for source_id, quantity in targets.items():
             entry = matched[source_id]
@@ -1053,6 +1046,9 @@ class StockPicking(models.Model):
             row["FAllAmount"] = round(tax_price * quantity, 2)
             row["FEntryTaxAmount"] = round(
                 row["FAllAmount"] - row["FAmount"], 2)
+            existing_lot = self._kd_ref_number(entry.get("Lot"))
+            if existing_lot:
+                row["FLot"] = self._kd_ref(existing_lot)
             for save_key, view_key in (
                     ("FReceiveQty", "ReceiveQty"),
                     ("FCheckQty", "CheckQty"),
@@ -1062,19 +1058,12 @@ class StockPicking(models.Model):
                     ("FCheckJoinBaseQty", "CheckJoinBaseQty")):
                 value = self._kd_float(entry.get(view_key))
                 if value > 0:
-                    row[save_key] = value
-            existing_lot = self._kd_ref_number(entry.get("Lot"))
-            row_lot = existing_lot
-            if not row_lot and material and batch_managed.get(material):
-                row_lot = self._kingdee_resolve_stock_in_lot(
-                    client, material,
-                    self._kd_ref_number(entry.get("StockID")) or warehouse,
-                    self._kd_ref_number(entry.get("StockStatusId")) or stock_status,
-                    "", lot_cache)
-            if row_lot:
-                row["FLot"] = self._kd_ref(row_lot)
-                if row_lot != existing_lot:
-                    needs_save = True
+                    row[save_key] = _scaled(view_key)
+            if existing_lot and not row.get("FReceiveQty"):
+                row["FReceiveQty"] = quantity
+                row["FCheckQty"] = quantity
+                row["FReceiveBaseQty"] = row["FBaseUnitQty"]
+                row["FCheckBaseQty"] = row["FBaseUnitQty"]
             for save_key, view_key in (
                     ("FUnitId", "UnitId"),
                     ("FPriceUnitId", "PriceUnitId"),
@@ -1322,8 +1311,9 @@ class StockPicking(models.Model):
         cache[key] = resolved
         return resolved
 
-    def _kingdee_receive_entry_update_row(self, entry, lot=""):
-        """Full receive entry row preserved while changing its batch."""
+    def _kingdee_receive_entry_update_row(self, entry, lot="",
+                                          qualified_qty=0.0):
+        """Full receive entry row preserved while changing batch or quantity."""
         original_qty = self._kd_float(
             entry.get("ActReceiveQty"), entry.get("MustQty"))
         row = {
@@ -1372,6 +1362,8 @@ class StockPicking(models.Model):
         status = self._kd_ref_number(entry.get("StockStatusId"))
         if status:
             row["FStockStatusId"] = self._kd_ref(status)
+        base_original = self._kd_float(
+            entry.get("BaseUnitQty"), original_qty)
         for save_key, view_key in (
                 ("FReceiveQty", "ReceiveQty"),
                 ("FCheckQty", "CheckQty"),
@@ -1379,7 +1371,19 @@ class StockPicking(models.Model):
                 ("FCheckBaseQty", "CheckBaseQty"),
                 ("FCheckJoinQty", "CheckJoinQty"),
                 ("FCheckJoinBaseQty", "CheckJoinBaseQty")):
-            value = self._kd_float(entry.get(view_key))
+            if qualified_qty > 0 and save_key in (
+                    "FReceiveQty", "FCheckQty", "FReceiveBaseQty",
+                    "FCheckBaseQty"):
+                if save_key in ("FReceiveBaseQty", "FCheckBaseQty"):
+                    if original_qty:
+                        value = round(
+                            qualified_qty * base_original / original_qty, 6)
+                    else:
+                        value = qualified_qty
+                else:
+                    value = qualified_qty
+            else:
+                value = self._kd_float(entry.get(view_key))
             if value > 0:
                 row[save_key] = value
         lot_number = (lot or "").strip() or self._kd_ref_number(
@@ -1391,29 +1395,51 @@ class StockPicking(models.Model):
     def _kingdee_prepare_stock_in_lots(self, client, map_row,
                                        receive_master_id, receive_number,
                                        targets, receive_data):
-        """Write the Kingdee batch of the storage transfer on the receive entry.
+        """Qualify the receive entry and set its batch before stock-in.
 
-        Kingdee requires a batch on the receive entry before it converts it
-        into a purchase receipt for a batch managed material.
+        Kingdee requires the batch on the receive entry for a batch managed
+        material, and a qualified quantity above the linked stock-in quantity
+        for a material that needs incoming inspection.
         """
-        updates = {}
+        grouped = {}
         for target in targets:
-            entry = target["entry"]
+            entry_id = str(target["receive_entry_id"])
+            item = grouped.setdefault(entry_id, {
+                "entry": target["entry"],
+                "lot": "",
+                "qty": 0.0,
+            })
+            item["qty"] += target["quantity"]
             lot = (target.get("kingdee_lot") or "").strip()
-            if not lot:
+            if lot and not item["lot"]:
+                item["lot"] = lot
+        updates = {}
+        for entry_id, item in grouped.items():
+            entry = item["entry"]
+            lot = item["lot"]
+            current_lot = self._kd_ref_number(entry.get("Lot"))
+            lot_changed = bool(lot) and current_lot != lot
+            desired_qty = min(
+                self._kd_float(entry.get("ActReceiveQty"), item["qty"]),
+                item["qty"])
+            current_receive = self._kd_float(entry.get("ReceiveQty"))
+            current_check = self._kd_float(entry.get("CheckQty"))
+            needs_qualified = desired_qty > 0 and (
+                current_receive + QTY_EPSILON < desired_qty
+                or current_check + QTY_EPSILON < desired_qty)
+            if not lot_changed and not needs_qualified:
                 continue
-            current = self._kd_ref_number(entry.get("Lot"))
-            if current == lot:
-                continue
-            updates[str(entry.get("Id"))] = self._kingdee_receive_entry_update_row(
-                entry, lot)
+            updates[entry_id] = self._kingdee_receive_entry_update_row(
+                entry,
+                lot if lot_changed else (current_lot or lot),
+                desired_qty if needs_qualified else 0.0)
         if not updates:
             return receive_data
         status = str(receive_data.get("DocumentStatus") or "").strip()
         if status in ("B", "C"):
             client.bill_action(
                 "UnAudit", map_row.form_id,
-                numbers=[receive_number], res_record=self)
+                ids=str(receive_master_id), res_record=self)
         client.save(
             map_row.form_id,
             {"FID": receive_data.get("Id"),
@@ -1876,18 +1902,23 @@ class StockPicking(models.Model):
                     client, receive_master_id, targets)
                 master_id = pushed["Id"]
                 number = pushed["BillNo"]
-                self.with_context(
-                    sn_kingdee_syncing=True, sn_kingdee_skip_numbering=True,
-                ).write({
+                write_vals = {
                     "kingdee_number": number,
                     "kingdee_master_id": master_id,
                     "kingdee_sync_state": "saved",
-                    "name": number,
                     "kingdee_sync_message": _(
                         "Converted from the receive notice %(notice)s: "
                         "%(number)s.",
                     ) % {"notice": receive_number, "number": number},
-                })
+                }
+                if not self.search_count([
+                        ("name", "=", number),
+                        ("company_id", "=", self.company_id.id),
+                        ("id", "!=", self.id)]):
+                    write_vals["name"] = number
+                self.with_context(
+                    sn_kingdee_syncing=True, sn_kingdee_skip_numbering=True,
+                ).write(write_vals)
             data = self._kingdee_apply_stock_in(
                 client, map_row, number, master_id, targets, receive_number)
             if map_row.auto_audit:
