@@ -2701,6 +2701,63 @@ class StockPicking(models.Model):
                 resolved[line.id] = odoo_lot
         return resolved
 
+    def _kingdee_fg_receipt_location(self, client, warehouse_number, cache):
+        """Kingdee stock-location value of a finished goods receipt warehouse.
+
+        A warehouse that enables stock location dimensions requires the bin on
+        the receipt entry (``FStockLocId``). The warehouse default bin is used
+        when configured; otherwise the placeholder ``A000`` (or the first bin)
+        of every dimension of the warehouse, the bin the existing production
+        receipts carry.
+        """
+        self.ensure_one()
+        key = (warehouse_number or "").strip()
+        if not key:
+            return False
+        if key in cache:
+            return cache[key]
+        cache[key] = False
+        data = client.get_response_data(client.view(
+            "BD_STOCK", number=key, res_record=self))
+        if not data.get("Id"):
+            return False
+        default_id = data.get("F_QNBG_Flex_Id") or (
+            data.get("F_QNBG_Flex") or {}).get("Id")
+        try:
+            default_id = int(default_id or 0)
+        except (TypeError, ValueError):
+            default_id = 0
+        if default_id:
+            refs = self._kingdee_stock_location_refs(client, [default_id])
+            parts = refs.get(default_id)
+            if parts:
+                cache[key] = self._kingdee_stock_location_value("FStockLocId", parts)
+                return cache[key]
+        if not data.get("IsOpenLocation"):
+            return False
+        parts = {}
+        for item in data.get("StockFlexItem") or []:
+            flex = item.get("FlexId") or {}
+            try:
+                flex_id = int(flex.get("Id") or 0)
+            except (TypeError, ValueError):
+                flex_id = 0
+            if flex_id <= 0:
+                continue
+            numbers = []
+            for detail in item.get("StockFlexDetail") or []:
+                number = str(
+                    (detail.get("FlexEntryId") or {}).get("Number") or "").strip()
+                if number:
+                    numbers.append(number)
+            if not numbers:
+                continue
+            value = "A000" if "A000" in numbers else numbers[0]
+            parts["FF%06d" % flex_id] = {"FNumber": value}
+        if parts:
+            cache[key] = self._kingdee_stock_location_value("FStockLocId", parts)
+        return cache[key]
+
     def _kingdee_fill_fg_receipt(self, client, payload):
         """Build the ``PRD_INSTOCK`` entries from the linked production orders.
 
@@ -2730,6 +2787,10 @@ class StockPicking(models.Model):
         owner_type = self._kd_owner_type(account)
         keeper_type = self._kd_owner_type(account, keeper=True)
         production_cache = {}
+        warehouse_number = self._kd_stock_number(self.location_dest_id)
+        location_cache = {}
+        location_value = self._kingdee_fg_receipt_location(
+            client, warehouse_number, location_cache)
         entries = []
         bill_types = set()
         for row in self._kingdee_move_lines():
@@ -2812,10 +2873,11 @@ class StockPicking(models.Model):
                 self._kd_uom_number(row["product"].uom_id)))
             self._kd_put(entry, "FLot", self._kd_ref(
                 lots_by_key.get((row["product"].id, row["lot"].id)) or ""))
-            self._kd_put(entry, "FStockId", self._kd_ref(
-                self._kd_stock_number(self.location_dest_id)))
+            self._kd_put(entry, "FStockId", self._kd_ref(warehouse_number))
             self._kd_put(entry, "FStockStatusId", self._kd_ref(
                 self._kd_stock_status(row["lot"])))
+            if location_value:
+                entry["FStockLocId"] = dict(location_value)
             self._kd_put(entry, "FOwnerTypeId", owner_type)
             self._kd_put(entry, "FOwnerId", owner)
             self._kd_put(entry, "FKeeperTypeId", keeper_type)
@@ -4225,8 +4287,15 @@ class StockPicking(models.Model):
             save_entries.append(payload)
         if not save_entries:
             raise UserError(_("The Kingdee issue has no entries to fill."))
+        doc_date = self._kd_date(self.date_done)
+        target_date = str(target.get("Date") or "")[:10]
+        if target_date and doc_date and doc_date < target_date:
+            # A transfer completed before the Kingdee production order existed
+            # keeps the date of the converted copy: the account refuses a
+            # material issue dated before the order release date.
+            doc_date = target_date
         client.save(mapping.form_id, {
-            "FID": target["Id"], "FDate": self._kd_date(self.date_done),
+            "FID": target["Id"], "FDate": doc_date,
             "FEntity": save_entries, "FDescription": self._kd_note_text(),
         }, res_record=self, IsDeleteEntry="True")
 
