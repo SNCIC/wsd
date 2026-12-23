@@ -1177,12 +1177,13 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             return record._kingdee_finish_push(
                 client, map_row, kingdee_number, values, change_seq)
 
-    def _kingdee_submit_audit(self, client, map_row, number):
+    def _kingdee_submit_audit(self, client, map_row, number, form_id=None):
         """Submit then audit the document, tolerating an already reached state."""
         state = "saved"
+        form = form_id or map_row.form_id
         for api_name, target in (("Submit", "submitted"), ("Audit", "audited")):
             try:
-                client.bill_action(api_name, map_row.form_id, numbers=[number],
+                client.bill_action(api_name, form, numbers=[number],
                                    res_record=self)
             except UserError as err:
                 if not self._kingdee_is_benign_action_error(err):
