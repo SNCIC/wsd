@@ -1206,17 +1206,19 @@ class StockPicking(models.Model):
                     client, order, targets)
                 master_id = pushed["Id"]
                 number = pushed["BillNo"]
-                self.with_context(
-                    sn_kingdee_syncing=True, sn_kingdee_skip_numbering=True,
-                ).write({
+                converted_values = {
                     "kingdee_number": number,
                     "kingdee_master_id": master_id,
                     "kingdee_sync_state": "saved",
-                    "name": number,
                     "kingdee_sync_message": _(
                         "Converted from the purchase order: %(number)s.",
                     ) % {"number": number},
-                })
+                }
+                if self._kingdee_can_take_number_as_name(number):
+                    converted_values["name"] = number
+                self.with_context(
+                    sn_kingdee_syncing=True, sn_kingdee_skip_numbering=True,
+                ).write(converted_values)
             data = self._kingdee_apply_receive_bill(
                 client, map_row, number, master_id, targets, entries_by_id)
             if map_row.auto_audit:
@@ -3209,11 +3211,13 @@ class StockPicking(models.Model):
                 SUBCONTRACT_PICK_CONVERSION_RULE, map_row.form_id)
             target_id = str(target["Id"])
             number = str(target.get("BillNo") or number)
-            self.with_context(sn_kingdee_syncing=True).write({
+            converted_values = {
                 "kingdee_number": number,
                 "kingdee_master_id": target_id,
-                "name": number,
-            })
+            }
+            if self._kingdee_can_take_number_as_name(number):
+                converted_values["name"] = number
+            self.with_context(sn_kingdee_syncing=True).write(converted_values)
         data = client.get_response_data(client.view(
             map_row.form_id, record_id=target_id, res_record=self))
         target_entries = data.get("Entity") or data.get("FEntity") or []
@@ -3298,7 +3302,9 @@ class StockPicking(models.Model):
                 "Read back from Kingdee: %(number)s, status C.",
             ) % {"number": number or target_id},
         }
-        if "name" in self._fields and (self.name or "").strip() != values["kingdee_number"]:
+        if ("name" in self._fields
+                and (self.name or "").strip() != values["kingdee_number"]
+                and self._kingdee_can_take_number_as_name(values["kingdee_number"])):
             values["name"] = values["kingdee_number"]
         self.with_context(
             sn_kingdee_syncing=True, sn_kingdee_skip_numbering=True,

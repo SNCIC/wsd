@@ -808,6 +808,28 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             )
         return self._kingdee_push_notification(summary)
 
+    def _kingdee_can_take_number_as_name(self, number):
+        """Whether the account number can replace ``name`` without a collision.
+
+        Converted documents keep the number the account generated, but another
+        Odoo record of the same model and company may already hold that number
+        (for example a picking created before conversion numbering stopped
+        allocating numbers in the account's series). The unique name constraint
+        must not turn an already saved/audited Kingdee document into a push
+        error: keep the Odoo name in that case and record the account number in
+        its dedicated field instead.
+        """
+        self.ensure_one()
+        number = (number or "").strip()
+        if not number or "name" not in self._fields:
+            return False
+        if (self.name or "").strip() == number:
+            return True
+        domain = [("id", "!=", self.id), ("name", "=", number)]
+        if "company_id" in self._fields and self.company_id:
+            domain.append(("company_id", "=", self.company_id.id))
+        return not self.sudo().with_context(active_test=False).search_count(domain)
+
     def _kingdee_flag_push_failure(self, error):
         """Record a failed push on the document, with the identity it may carry.
 
@@ -823,7 +845,8 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         if number:
             number_vals["kingdee_number"] = number
             if (self._name != "sn.purchase.price.list"
-                    and "name" in self._fields):
+                    and "name" in self._fields
+                    and self._kingdee_can_take_number_as_name(number)):
                 number_vals["name"] = number
         if master_id and "kingdee_master_id" in self._fields:
             number_vals["kingdee_master_id"] = str(master_id)
@@ -1079,7 +1102,8 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         self.write(values)
         if (kingdee_number and self._name != "sn.purchase.price.list"
                 and "name" in self._fields
-                and (self.name or "").strip() != kingdee_number):
+                and (self.name or "").strip() != kingdee_number
+                and self._kingdee_can_take_number_as_name(kingdee_number)):
             # A document whose number the account generated (or renumbered) keeps
             # the same number here, so both systems show one document number.
             self._kingdee_prepare_document_number(kingdee_number)
@@ -1224,7 +1248,8 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
                                       number=number, status=status),
         }
         if ("name" in self._fields
-                and (self.name or "").strip() != number):
+                and (self.name or "").strip() != number
+                and self._kingdee_can_take_number_as_name(number)):
             values["name"] = number
         self.with_context(sn_kingdee_skip_numbering=True).write(values)
         return values
