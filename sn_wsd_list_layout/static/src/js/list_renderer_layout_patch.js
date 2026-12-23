@@ -416,7 +416,7 @@ patch(ListRenderer.prototype, {
         const name = document.createElement("span");
         name.className = "text-truncate flex-grow-1";
         name.textContent = layout.name || _t("My layout");
-        item.innerHTML = `<i class="oi oi-fw ${selected ? "oi-check" : ""}"></i>`;
+        item.innerHTML = `<i class="fa fa-fw ${selected ? "fa-check" : ""}"></i>`;
         item.appendChild(name);
         if (layout.shared) {
             const badge = document.createElement("span");
@@ -435,7 +435,7 @@ patch(ListRenderer.prototype, {
         });
         if (layout.manageable) {
             const share = document.createElement("i");
-            share.className = `oi oi-fw ${layout.shared ? "oi-lock" : "oi-share-alt"}`;
+            share.className = `fa fa-fw ${layout.shared ? "fa-lock" : "fa-share-alt"}`;
             share.setAttribute(
                 "title",
                 layout.shared ? _t("Make private") : _t("Share with everyone")
@@ -448,7 +448,7 @@ patch(ListRenderer.prototype, {
             });
             actions.appendChild(share);
             const del = document.createElement("i");
-            del.className = "oi oi-fw oi-trash";
+            del.className = "fa fa-fw fa-trash-o";
             del.setAttribute("title", _t("Delete this layout"));
             del.addEventListener("click", (ev) => {
                 ev.stopPropagation();

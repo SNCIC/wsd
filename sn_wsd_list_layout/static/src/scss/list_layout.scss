@@ -27,7 +27,7 @@
     }
 
     .o_list_layout_item {
-        .oi-check {
+        .fa-check {
             color: var(--o-primary, #714b67);
         }
 
@@ -37,16 +37,16 @@
         }
 
         .o_list_layout_item_actions {
-            .oi {
+            .fa {
                 opacity: 0.45;
                 transition: opacity 100ms ease;
             }
 
-            .oi:hover {
+            .fa:hover {
                 opacity: 1;
             }
 
-            .oi-trash:hover {
+            .fa-trash-o:hover {
                 color: #a24a44;
             }
         }
