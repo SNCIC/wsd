@@ -18,6 +18,7 @@ class MesRoute(models.Model):
     _description = 'MES Manufacturing Route (DAG)'
     _inherit = ['mail.thread']
     _order = 'code, version desc, id desc'
+    _rec_names_search = ['name', 'code']
     _check_company_auto = True
 
     _code_version_company_uniq = models.Constraint(
@@ -41,6 +42,14 @@ class MesRoute(models.Model):
         )
         ranked = sorted(results, key=lambda res: res[0] not in matched_ids)
         return ranked[:limit] if limit else ranked
+
+    @api.depends('code', 'name')
+    def _compute_display_name(self):
+        """Show the route as "[code] name" wherever it is referenced (product
+        default route, MO route dropdown, tags), the way products show
+        "[internal reference] name"."""
+        for route in self:
+            route.display_name = '[%s] %s' % (route.code, route.name) if route.code else route.name
 
     name = fields.Char(string='Route Name', required=True, tracking=True)
     code = fields.Char(string='Route Code', required=True, index=True, tracking=True)
@@ -84,6 +93,14 @@ class MesRoute(models.Model):
         'product_id',
         string='Applicable Products',
         check_company=True,
+    )
+    product_record_ids = fields.One2many(
+        'mes.route.product.record',
+        'route_id',
+        string='Drawing Number Records',
+        help='Append-only history of the products (drawing numbers) this route '
+             'was ever bound to. Removing a binding stamps the record as '
+             'unbound instead of deleting it.',
     )
     node_ids = fields.One2many('mes.route.node', 'route_id', string='Process Nodes', copy=True)
     edge_ids = fields.One2many('mes.route.edge', 'route_id', string='Directed Edges', copy=True)
@@ -242,7 +259,9 @@ class MesRoute(models.Model):
                     if vals.get('company_id') else self.env.company
                 )
                 vals['code'] = self._next_default_code(company)
-        return super().create(vals_list)
+        routes = super().create(vals_list)
+        routes._sync_product_records()
+        return routes
 
     def _clone_route_structure(self, route_vals=None):
         """Deep-clone this route, all its nodes (with source_node_id), and remapped DAG edges."""
@@ -356,7 +375,56 @@ class MesRoute(models.Model):
                     ])
                     if affected_products:
                         affected_products.write({'mes_default_route_id': False})
+            self._sync_product_records()
         return res
+
+    def _sync_product_records(self):
+        """Mirror the live ``product_ids`` binding into the append-only record table.
+
+        Every binding path funnels into the many2many, so this one sync covers
+        them all: route-side ``product_ids`` edits (this model's create/write,
+        version clones, activation migrations, the Kingdee import) and
+        product-side edits (``mes_default_route_id`` goes through
+        ``_sync_default_route_to_applicable``'s route write; ``mes_route_ids``
+        tags call this directly because many2many commands written on the
+        product never reach ``mes.route.write``). A product added to the route
+        gets a record — or its existing record re-armed with a refreshed
+        snapshot — and a product removed from the route only gets
+        ``unbound_on`` stamped: rows are never deleted here.
+        """
+        if not self:
+            return
+        Record = self.env['mes.route.product.record']
+        records = Record.search([('route_id', 'in', self.ids)])
+        by_route = {}
+        for record in records:
+            by_route.setdefault(record.route_id.id, {})[record.product_id.id] = record
+        now = fields.Datetime.now()
+        for route in self:
+            by_product = by_route.get(route.id, {})
+            current_ids = set(route.product_ids.ids)
+            for product in route.product_ids:
+                snapshot = {
+                    'product_code': product.default_code or '',
+                    'product_name': product.name or '',
+                    'material_specification': product.material_specification or '',
+                }
+                record = by_product.get(product.id)
+                if record:
+                    if record.unbound_on or any(
+                        record[name] != value for name, value in snapshot.items()
+                    ):
+                        record.write({**snapshot, 'unbound_on': False})
+                else:
+                    Record.create({
+                        'route_id': route.id,
+                        'product_id': product.id,
+                        'company_id': route.company_id.id,
+                        **snapshot,
+                    })
+            for product_id, record in by_product.items():
+                if product_id and product_id not in current_ids and not record.unbound_on:
+                    record.write({'unbound_on': now})
 
     def action_activate(self):
         for route in self:

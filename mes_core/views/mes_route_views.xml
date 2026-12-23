@@ -89,6 +89,17 @@
                                     <field name="material_specification" string="规格型号"/>
                                 </list>
                             </field>
+                            <separator string="图号记录"/>
+                            <field name="product_record_ids" readonly="1" invisible="is_mo_override"
+                                   help="Append-only history of the drawing numbers bound to this route; removing a binding stamps it unbound instead of deleting it.">
+                                <list create="false" delete="false">
+                                    <field name="product_code" string="图号"/>
+                                    <field name="product_name" string="名称"/>
+                                    <field name="material_specification" string="规格型号"/>
+                                    <field name="bound_on" string="绑定时间"/>
+                                    <field name="unbound_on" string="解绑时间"/>
+                                </list>
+                            </field>
                         </page>
                         <page string="Process Nodes" name="nodes">
                             <field name="node_ids" readonly="is_structure_locked">
