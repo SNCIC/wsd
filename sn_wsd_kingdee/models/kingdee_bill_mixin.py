@@ -58,7 +58,9 @@ BENIGN_ACTION_ERRORS = (
 # concurrent update of the source record); the push then adopts the existing copy
 # instead of reporting a duplicate number forever.
 DUPLICATE_NUMBER_ERRORS = (
-    "编码唯一", "已经被使用", "编码已存在", "already been used",
+    "编码唯一", "已经被使用", "编码已存在", "编码重复",
+    "编号已存在", "编号重复", "已经存在", "already been used",
+    "already exists", "duplicate",
 )
 
 # Quantity field of each document kind, read from the account metadata. They differ
@@ -216,6 +218,18 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             self, map_row.form_id, map_row.bill_type_number,
             document_date=self._kingdee_number_document_date(),
             target_field="name")
+
+    def _kingdee_force_next_rule_number(self, map_row):
+        """Allocate a fresh rule number after the account reported a collision."""
+        self.ensure_one()
+        if (self.kingdee_master_id or (self.kingdee_number or "").strip()
+                or self.kingdee_sync_state not in KINGDEE_PENDING_STATES):
+            return False
+        return self.env["sn.wsd.kingdee.number.rule"].sudo(
+        )._sn_ensure_document_number(
+            self, map_row.form_id, map_row.bill_type_number,
+            document_date=self._kingdee_number_document_date(),
+            target_field="name", force_new=True, force_sync=True)
 
     def _kingdee_is_cancelled(self):
         """Whether the business document is cancelled.
@@ -973,22 +987,40 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
 
         answer = None
         existing = {}
-        try:
-            answer = client.save(map_row.form_id, model, res_record=self, **options)
-        except UserError as err:
-            if not self._kingdee_is_duplicate_number_error(err):
-                raise
-            existing = self._kingdee_find_existing_document(client, map_row, number)
-            if not existing:
-                raise
-            if linked_before:
-                # The copy was meant to be updated, not created: retry the same
-                # payload carrying the internal id the account just confirmed.
-                retry_model = dict(model)
-                retry_model["FID"] = int(existing["master_id"])
+        number_attempts = 0
+        while True:
+            try:
                 answer = client.save(
-                    map_row.form_id, retry_model, res_record=self, **options)
-                existing = {}
+                    map_row.form_id, model, res_record=self, **options)
+                break
+            except UserError as err:
+                if not self._kingdee_is_duplicate_number_error(err):
+                    raise
+                if linked_before:
+                    existing = self._kingdee_find_existing_document(
+                        client, map_row, number)
+                    if not existing:
+                        raise
+                    # The copy was meant to be updated, not created: retry the
+                    # same payload carrying the internal id the account confirmed.
+                    retry_model = dict(model)
+                    retry_model["FID"] = int(existing["master_id"])
+                    answer = client.save(
+                        map_row.form_id, retry_model, res_record=self, **options)
+                    existing = {}
+                    break
+                if number_attempts >= 5:
+                    raise
+                new_number = self._kingdee_force_next_rule_number(map_row)
+                if not new_number:
+                    existing = self._kingdee_find_existing_document(
+                        client, map_row, number)
+                    if not existing:
+                        raise
+                    break
+                number_attempts += 1
+                number = new_number
+                model = self._kingdee_bill_payload(client)
 
         if existing:
             # A previous call created and audited the document, but Odoo lost the
@@ -1041,6 +1073,10 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
                 return self._kingdee_finish_push(
                     client, map_row, kingdee_number, values, change_seq)
         except Exception as err:  # noqa: BLE001
+            if not getattr(err, "kingdee_notice_number", False):
+                err.kingdee_notice_number = kingdee_number
+            if master_id and not getattr(err, "kingdee_master_id", False):
+                err.kingdee_master_id = str(master_id)
             if not self._kingdee_is_serialization_error(err):
                 raise
             _logger.warning(
@@ -1053,7 +1089,7 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
                 if not getattr(write_error, "kingdee_notice_number", False):
                     write_error.kingdee_notice_number = kingdee_number
                 if master_id and not getattr(write_error, "kingdee_master_id", False):
-                    write_error.kingdee_master_id = master_id
+                    write_error.kingdee_master_id = str(master_id)
                 raise
 
     def _kingdee_find_existing_document(self, client, map_row, number):
