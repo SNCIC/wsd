@@ -155,6 +155,7 @@ export class ListLayoutStore {
                 name: selected ? `${selected.name} (copy)` : "",
                 shared: false,
                 mine: true,
+                manageable: true,
                 isAuto: true,
                 order: selected?.order || null,
                 optional: selected?.optional || null,

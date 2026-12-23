@@ -70,7 +70,8 @@ class SnListColumnLayout(models.Model):
                     'name': layout.name,
                     'shared': not layout.user_ids,
                     'mine': self.env.user in layout.user_ids,
-                    'manageable': layout.create_uid == self.env.user,
+                    'manageable': layout.create_uid == self.env.user
+                    or self.env.user.has_group('base.group_erp_manager'),
                     'isAuto': layout.is_auto,
                     'order': layout.column_order
                     if layout.column_order is not None

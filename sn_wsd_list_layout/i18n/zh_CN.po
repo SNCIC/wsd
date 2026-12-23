@@ -39,6 +39,12 @@ msgstr "列布局"
 #. module: sn_wsd_list_layout
 #. odoo-javascript
 #: code:addons/sn_wsd_list_layout/static/src/js/list_renderer_layout_patch.js:0
+msgid "My layout"
+msgstr "我的布局"
+
+#. module: sn_wsd_list_layout
+#. odoo-javascript
+#: code:addons/sn_wsd_list_layout/static/src/js/list_renderer_layout_patch.js:0
 msgid "Make private"
 msgstr "转为私有"
 

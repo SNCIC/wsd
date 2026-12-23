@@ -415,7 +415,7 @@ patch(ListRenderer.prototype, {
         const selected = this.layoutStore.getSelectedId() === layout.id;
         const name = document.createElement("span");
         name.className = "text-truncate flex-grow-1";
-        name.textContent = layout.name;
+        name.textContent = layout.name || _t("My layout");
         item.innerHTML = `<i class="oi oi-fw ${selected ? "oi-check" : ""}"></i>`;
         item.appendChild(name);
         if (layout.shared) {
@@ -453,6 +453,11 @@ patch(ListRenderer.prototype, {
             del.addEventListener("click", (ev) => {
                 ev.stopPropagation();
                 ev.preventDefault();
+                if (layout.shared && !window.confirm(
+                    _t("This layout is shared: everyone using it will fall back to their default columns. Delete it anyway?")
+                )) {
+                    return;
+                }
                 this.removeListLayout(layout.id);
             });
             actions.appendChild(del);
@@ -548,7 +553,10 @@ patch(ListRenderer.prototype, {
     },
 
     async removeListLayout(layoutId) {
-        const wasSelected = this.layoutStore.getSelectedId() === layoutId;
+        // The effective layout may be the auto one, which has no
+        // selection row: compare against the applied layout.
+        const effective = this.layoutStore.getSelectedLayout();
+        const wasSelected = effective?.id === layoutId;
         await this.layoutStore.removeLayout(layoutId);
         this.closeLayoutMenu();
         if (wasSelected) {
