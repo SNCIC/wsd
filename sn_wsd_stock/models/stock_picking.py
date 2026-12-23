@@ -36,9 +36,16 @@ class StockPicking(models.Model):
     @api.depends(
         'origin',
         'company_id',
+        'move_ids.production_id',
+        'move_ids.raw_material_production_id',
+        'move_ids.created_production_id',
+        'move_ids.mes_supply_production_id',
+        'move_ids.production_group_id',
         'move_ids.production_id.bom_id.x_workshop_id',
         'move_ids.raw_material_production_id.bom_id.x_workshop_id',
         'move_ids.created_production_id.bom_id.x_workshop_id',
+        'move_ids.mes_supply_production_id.bom_id.x_workshop_id',
+        'move_ids.production_group_id.production_ids.bom_id.x_workshop_id',
         'move_ids.move_orig_ids.production_id.bom_id.x_workshop_id',
         'move_ids.move_orig_ids.raw_material_production_id.bom_id.x_workshop_id',
         'move_ids.move_orig_ids.created_production_id.bom_id.x_workshop_id',
@@ -47,11 +54,13 @@ class StockPicking(models.Model):
         """Workshop of the manufacturing orders behind the transfers.
 
         A finished goods receipt is linked to its order by the finished move
-        its push move comes from (``move_orig_ids``) and, for the merged
-        receipts and the historical documents, by the order names listed in
-        the origin. The workshop is the one of the order's bill of materials,
-        with the workshop name of the product as fallback for an order without
-        a bill.
+        its push move comes from (``move_orig_ids``); a pick components
+        picking is linked by the supply move of its components
+        (``mes_supply_production_id``) or, on the historical documents, by the
+        production group of its moves. The order names listed in the origin
+        are the last fallback. The workshop is the one of the order's bill of
+        materials, with the workshop name of the product as fallback for an
+        order without a bill.
         """
         productions = self._sn_linked_productions()
         empty = self.env['mrp.production']
@@ -61,12 +70,21 @@ class StockPicking(models.Model):
             picking.sn_workshop_id = workshops.sorted('id')[:1]
 
     def _sn_linked_productions(self):
-        """Map picking id to the manufacturing orders linked to its moves."""
+        """Map picking id to the manufacturing orders linked to its moves.
+
+        The native production links are read first, then the supply order of
+        the pick components moves and, when the picking carries none, the
+        orders of its production group. The order names of the origin are
+        only resolved for pickings still without an order: the partial split
+        leaves temporary order names on the moves it creates, so the origin
+        cannot be relied on when a real link exists.
+        """
         empty = self.env['mrp.production']
         result = {picking.id: empty for picking in self}
         if not self:
             return result
-        production_ids = {}
+        production_ids = {picking.id: set() for picking in self}
+        group_ids = {picking.id: set() for picking in self}
         moves = self.env['stock.move'].sudo().search([
             ('picking_id', 'in', self.ids),
         ])
@@ -75,9 +93,37 @@ class StockPicking(models.Model):
             'raw_material_production_id',
             'created_production_id',
         )
+        for move in moves:
+            linked = production_ids[move.picking_id.id]
+            for source in (move, move.move_orig_ids):
+                for field_name in production_fields:
+                    linked.update(source.mapped(field_name).ids)
+            if move.mes_supply_production_id:
+                linked.add(move.mes_supply_production_id.id)
+            if move.production_group_id:
+                group_ids[move.picking_id.id].add(
+                    move.production_group_id.id)
+        group_productions = {}
+        if any(group_ids.values()):
+            all_groups = set()
+            for picking_groups in group_ids.values():
+                all_groups.update(picking_groups)
+            for order in empty.sudo().search([
+                ('production_group_id', 'in', sorted(all_groups)),
+            ]):
+                group_productions.setdefault(
+                    order.production_group_id.id, set()).add(order.id)
+        for picking in self:
+            if production_ids[picking.id]:
+                continue
+            for group_id in group_ids[picking.id]:
+                production_ids[picking.id].update(
+                    group_productions.get(group_id, ()))
         origin_names = {}
         names = set()
         for picking in self:
+            if production_ids[picking.id]:
+                continue
             picking_names = [
                 name.strip()
                 for name in (picking.origin or '').replace(';', ',').split(',')
@@ -89,17 +135,12 @@ class StockPicking(models.Model):
         if names:
             orders = empty.sudo().search([('name', 'in', sorted(names))])
             orders_by_name = {order.name: order.id for order in orders}
-        for move in moves:
-            picking_ids = production_ids.setdefault(move.picking_id.id, set())
-            for source in (move, move.move_orig_ids):
-                for field_name in production_fields:
-                    picking_ids.update(source.mapped(field_name).ids)
         for picking in self:
-            production_ids.setdefault(picking.id, set()).update(
+            production_ids[picking.id].update(
                 order_id
                 for order_id in (
                     orders_by_name.get(name)
-                    for name in origin_names[picking.id])
+                    for name in origin_names.get(picking.id, ()))
                 if order_id)
         for picking in self:
             ids = production_ids.get(picking.id)
