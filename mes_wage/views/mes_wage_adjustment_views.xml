@@ -4,9 +4,10 @@
         <field name="name">mes.wage.adjustment.list</field>
         <field name="model">mes.wage.adjustment</field>
         <field name="arch" type="xml">
-            <list string="Wage Adjustments">
+                <list string="Wage Adjustments">
                 <field name="name"/>
                 <field name="date"/>
+                <field name="adjustment_type" optional="show"/>
                 <field name="state" widget="badge"
                        decoration-info="state == 'draft'"
                        decoration-success="state == 'confirmed'"
@@ -40,18 +41,22 @@
                             <field name="total_amount" readonly="1"/>
                         </group>
                         <group>
+                            <field name="adjustment_type" widget="radio" readonly="state != 'draft'"/>
                             <field name="note" readonly="state != 'draft'"/>
                         </group>
                     </group>
-                    <separator string="Quick Fill: Claw Back &amp; Redistribute"
-                               invisible="state != 'draft'"/>
+                    <separator string="Quick Fill" invisible="state != 'draft'"/>
                     <group name="quick_fill" invisible="state != 'draft'">
-                        <group>
+                        <group string="Claw Back &amp; Redistribute" invisible="adjustment_type != 'redistribute'">
                             <field name="quick_employee_id"/>
                             <field name="quick_amount"/>
-                        </group>
-                        <group>
                             <field name="quick_target_ids" widget="many2many_tags"/>
+                            <button name="action_quick_fill" string="Generate Lines" type="object"
+                                    class="btn-secondary"/>
+                        </group>
+                        <group string="Add Wage" invisible="adjustment_type != 'increase'">
+                            <field name="quick_add_target_ids" widget="many2many_tags"/>
+                            <field name="quick_add_amount"/>
                             <button name="action_quick_fill" string="Generate Lines" type="object"
                                     class="btn-secondary"/>
                         </group>
@@ -60,7 +65,7 @@
                     <field name="line_ids" readonly="state != 'draft'">
                         <list editable="bottom">
                             <field name="employee_id"/>
-                            <field name="amount"/>
+                            <field name="amount" decoration-danger="amount &lt; 0"/>
                             <field name="note"/>
                         </list>
                     </field>
@@ -76,6 +81,9 @@
         <field name="arch" type="xml">
             <search string="Wage Adjustments">
                 <field name="name"/>
+                <filter string="Redistribute" name="type_redistribute" domain="[('adjustment_type', '=', 'redistribute')]"/>
+                <filter string="Increase" name="type_increase" domain="[('adjustment_type', '=', 'increase')]"/>
+                <separator/>
                 <filter string="Draft" name="state_draft" domain="[('state', '=', 'draft')]"/>
                 <filter string="Confirmed" name="state_confirmed" domain="[('state', '=', 'confirmed')]"/>
                 <filter string="Cancelled" name="state_cancelled" domain="[('state', '=', 'cancelled')]"/>
@@ -94,7 +102,7 @@
         <field name="search_view_id" ref="mes_wage_adjustment_view_search"/>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No wage adjustment yet</p>
-            <p>Redistribute wrongly allocated piece wages between people; the line amounts must add up to zero and only the current month can be adjusted.</p>
+            <p>Redistribute wrongly allocated piece wages between people, or grant extra pay to them; redistribution must add up to zero, extra pay must be positive per person, and only the current month can be adjusted.</p>
         </field>
     </record>
 </odoo>
