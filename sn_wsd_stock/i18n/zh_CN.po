@@ -2794,6 +2794,19 @@ msgid "none"
 msgstr "无"
 
 #. module: sn_wsd_stock
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_location__sn_print_warehouse_id
+msgid "Owning Warehouse"
+msgstr "所属仓库"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,help:sn_wsd_stock.field_stock_location__sn_print_warehouse_id
+msgid ""
+"Warehouse printed for this location and its sub-locations on the documents, "
+"such as the inspection request and the goods receipt. Left empty, the first "
+"parent that has one applies, then the Odoo warehouse of the location."
+msgstr "单据上为该库位及其下级库位打印的仓库，如来料检验申请单、入库单。留空时取最近一个已设置的上级库位，再取该库位所属的系统仓库。"
+
+#. module: sn_wsd_stock
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_hold__rating_ids
 msgid "Ratings"
 msgstr "评分"

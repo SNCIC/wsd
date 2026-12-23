@@ -693,3 +693,75 @@ class StockMove(models.Model):
                 continue
             move.move_line_ids.mapped('lot_id')._sn_check_usable()
             move.product_id.product_tmpl_id._sn_check_usable()
+
+    def _sn_print_warehouse_name(self, depth=0):
+        """Warehouse a document prints for the destination of this move.
+
+        The move keeps the arrival location while the putaway rules store the
+        goods further down: the storage transfer that follows a two or three
+        step receipt is read first, then the destinations of the operation
+        lines, else the putaway strategy of the arrival location. Goods that
+        arrive outside the stock of the warehouse (an input area) take the
+        putaway of the warehouse stock. Without a putaway rule, the location
+        the material was last received into applies. Each destination prints
+        the owning
+        warehouse of its location (``stock.location._sn_print_warehouse_name``).
+        """
+        self.ensure_one()
+        # A two or three step receipt stores the goods with the next transfer:
+        # its destination is the one that tells the warehouse.
+        next_moves = self.move_dest_ids.filtered(
+            lambda move: move.state != 'cancel'
+            and move.picking_code == 'internal'
+            and move.location_id == self.location_dest_id)
+        if next_moves and depth < 3:
+            names = []
+            for move in next_moves:
+                for name in move._sn_print_warehouse_name(depth + 1).split('、'):
+                    if name and name not in names:
+                        names.append(name)
+            if names:
+                return '、'.join(names)
+        locations = self.move_line_ids.location_dest_id
+        if not locations and self.location_dest_id:
+            locations = self.location_dest_id._get_putaway_strategy(
+                self.product_id, quantity=self.product_qty)
+        # Goods received in an input or quality area, whose storage transfer
+        # does not exist yet, go to the stock of the warehouse: its putaway
+        # rules tell where.
+        stock = self.location_dest_id.warehouse_id.lot_stock_id
+        if stock and locations and not any(
+                location.parent_path.startswith(stock.parent_path)
+                for location in locations):
+            locations = stock._get_putaway_strategy(
+                self.product_id, quantity=self.product_qty)
+        # No putaway rule stores the material below the stock of the
+        # warehouse: the location of its last receipt tells where it is kept.
+        if stock and locations and all(location == stock for location in locations):
+            last = self._sn_last_received_location(stock)
+            if last:
+                locations = last
+        names = []
+        for location in locations or self.location_dest_id:
+            name = location._sn_print_warehouse_name()
+            if name and name not in names:
+                names.append(name)
+        return '、'.join(names)
+
+    def _sn_last_received_location(self, stock):
+        """Location below ``stock`` the product of this move was last stored
+        into by a done receipt or storage transfer, or an empty recordset."""
+        self.ensure_one()
+        lines = self.env['stock.move.line'].sudo().search([
+            ('product_id', '=', self.product_id.id),
+            ('state', '=', 'done'),
+            ('location_dest_id', 'child_of', stock.id),
+            ('location_dest_id', '!=', stock.id),
+            ('picking_code', 'in', ('incoming', 'internal')),
+        ], order='date desc, id desc', limit=20)
+        # Moves inside the stock (a transfer to a line-side store) are not a
+        # receipt: the goods have to come from outside it.
+        for line in lines:
+            if not line.location_id.parent_path.startswith(stock.parent_path):
+                return line.location_dest_id
+        return self.env['stock.location']
