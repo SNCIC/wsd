@@ -1,6 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo import Command
+from odoo import Command, fields
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
@@ -123,6 +123,8 @@ class TestMesBatchWorkReport(TransactionCase):
             'bom_id': bom.id,
             'mes_route_id': route.id,
             'picking_type_id': self.warehouse.manu_type_id.id,
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
         })
         mo.action_confirm()
         return mo
@@ -964,3 +966,134 @@ class TestMesBatchWorkReport(TransactionCase):
                 round(2.0 * self.node.piece_unit_price * 1.0, 2),
                 places=2,
             )
+
+    def _three_member_team(self):
+        employees = self.env['hr.employee'].create([
+            {'name': 'BR Weight Member 1'},
+            {'name': 'BR Weight Member 2'},
+            {'name': 'BR Weight Member 3'},
+        ])
+        return self.env['mes.team'].create({
+            'code': 'BR-TEAM-W3',
+            'name': 'Batch Weight Team',
+            'shift': 'day',
+            'default_allocation_mode': 'weight',
+            'member_ids': [
+                Command.create({'employee_id': employees[0].id, 'weight': 50.0, 'weight_fixed': True}),
+                Command.create({'employee_id': employees[1].id, 'weight': 30.0, 'weight_fixed': True}),
+                Command.create({'employee_id': employees[2].id, 'weight': 20.0, 'weight_fixed': True}),
+            ],
+        })
+
+    def test_22_split_by_weight_multiplies_amount_by_weight(self):
+        """Split-by-weight mode: the row quantity stays the full good qty and
+        the piece amount multiplies the operator weight (qty x price x
+        weight%, e.g. 1000 x 0.8 x 50%), on the wizard rows and on the report
+        lines the submit creates."""
+        team = self._three_member_team()
+        mo = self._create_mo(self.product, self.bom, self.route, 1000.0)
+
+        wizard = self.env['mes.batch.work.report.wizard'].create({
+            'mo_ids': [Command.set(mo.ids)],
+            'team_id': team.id,
+            'qty_calc_mode': 'weight',
+        })
+        wizard._onchange_mo_ids()
+
+        self.assertEqual(set(wizard.line_ids.mapped('qty_calc_mode')), {'weight'})
+        rows = wizard.employee_line_ids
+        self.assertEqual(len(rows), 3)
+        # the quantity is NOT split: every row still carries the full good qty
+        self.assertEqual(set(rows.mapped('qty')), {1000.0})
+        by_weight = {row.weight: row for row in rows}
+        self.assertAlmostEqual(by_weight[50.0].piece_amount, round(1000.0 * 10.0 * 0.5, 2))
+        self.assertAlmostEqual(by_weight[30.0].piece_amount, round(1000.0 * 10.0 * 0.3, 2))
+        self.assertAlmostEqual(by_weight[20.0].piece_amount, round(1000.0 * 10.0 * 0.2, 2))
+
+        wizard.action_submit()
+
+        report = self.env['mes.work.report'].search([('mo_id', '=', mo.id)], limit=1)
+        self.assertEqual(report.state, 'confirmed')
+        self.assertEqual(len(report.line_ids), 3)
+        self.assertEqual(set(report.line_ids.mapped('qty_calc_mode')), {'weight'})
+        rep_by_weight = {line.weight: line for line in report.line_ids}
+        for weight, share in ((50.0, 0.5), (30.0, 0.3), (20.0, 0.2)):
+            self.assertAlmostEqual(rep_by_weight[weight].piece_qty, 1000.0)
+            self.assertAlmostEqual(
+                rep_by_weight[weight].piece_amount,
+                round(1000.0 * 10.0 * share, 2),
+            )
+        # the crew total is the full qty x price, shared by weight
+        self.assertAlmostEqual(
+            sum(report.line_ids.mapped('piece_amount')), round(1000.0 * 10.0, 2))
+
+    def test_23_by_quantity_default_ignores_weight(self):
+        """Default mode: the weight stays a crew reference and does not enter
+        the amount (qty x price), for wizard rows and report lines alike."""
+        team = self._employee_team()
+        mo = self._create_mo(self.product, self.bom, self.route, 1000.0)
+
+        wizard = self.env['mes.batch.work.report.wizard'].create({
+            'mo_ids': [Command.set(mo.ids)],
+            'team_id': team.id,
+        })
+        wizard._onchange_mo_ids()
+
+        self.assertEqual(wizard.qty_calc_mode, 'qty')
+        self.assertEqual(set(wizard.line_ids.mapped('qty_calc_mode')), {'qty'})
+        self.assertEqual(set(wizard.employee_line_ids.mapped('qty')), {1000.0})
+        for row in wizard.employee_line_ids:
+            self.assertAlmostEqual(row.piece_amount, round(1000.0 * 10.0 * 1.0, 2))
+
+        wizard.action_submit()
+
+        report = self.env['mes.work.report'].search([('mo_id', '=', mo.id)], limit=1)
+        self.assertEqual(set(report.line_ids.mapped('qty_calc_mode')), {'qty'})
+        for line in report.line_ids:
+            self.assertAlmostEqual(line.piece_amount, round(1000.0 * 10.0 * 1.0, 2))
+
+    def test_24_mode_onchange_pushes_lines_and_recomputes_amounts(self):
+        """Switching the wizard calc mode pushes it to every order line: the
+        amounts follow through the related field (no row sync needed) and
+        switching back restores the by-quantity amounts."""
+        team = self._employee_team()
+        mo = self._create_mo(self.product, self.bom, self.route, 1000.0)
+
+        wizard = self.env['mes.batch.work.report.wizard'].create({
+            'mo_ids': [Command.set(mo.ids)],
+            'team_id': team.id,
+        })
+        wizard._onchange_mo_ids()
+        self.assertEqual(set(wizard.employee_line_ids.mapped('piece_amount')), {10000.0})
+
+        wizard.qty_calc_mode = 'weight'
+        wizard._onchange_qty_calc_mode()
+        self.assertEqual(set(wizard.line_ids.mapped('qty_calc_mode')), {'weight'})
+        self.assertEqual(set(wizard.employee_line_ids.mapped('piece_amount')), {5000.0})
+        # the quantity never moved
+        self.assertEqual(set(wizard.employee_line_ids.mapped('qty')), {1000.0})
+
+        wizard.qty_calc_mode = 'qty'
+        wizard._onchange_qty_calc_mode()
+        self.assertEqual(set(wizard.employee_line_ids.mapped('piece_amount')), {10000.0})
+
+    def test_25_weight_edit_updates_amount_in_weight_mode(self):
+        """In split-by-weight mode editing a weight reprices the amount on the
+        spot (the compute follows the weight); the row quantity is untouched."""
+        team = self._employee_team()
+        mo = self._create_mo(self.product, self.bom, self.route, 1000.0)
+
+        wizard = self.env['mes.batch.work.report.wizard'].create({
+            'mo_ids': [Command.set(mo.ids)],
+            'team_id': team.id,
+            'qty_calc_mode': 'weight',
+        })
+        wizard._onchange_mo_ids()
+
+        rows = wizard.employee_line_ids
+        rows[0].write({'weight': 60.0, 'weight_fixed': True})
+        rows[1].write({'weight': 40.0, 'weight_fixed': True})
+
+        self.assertAlmostEqual(rows[0].piece_amount, round(1000.0 * 10.0 * 0.6, 2))
+        self.assertAlmostEqual(rows[1].piece_amount, round(1000.0 * 10.0 * 0.4, 2))
+        self.assertEqual(set(rows.mapped('qty')), {1000.0})

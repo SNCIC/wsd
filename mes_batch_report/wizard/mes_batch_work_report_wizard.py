@@ -3,6 +3,7 @@
 from odoo import Command, _, api, fields, models
 from odoo.exceptions import UserError
 
+from odoo.addons.mes_core.models.mes_work_report import QTY_CALC_MODES
 from odoo.addons.mes_team.models.mes_team import (
     WEIGHT_TOLERANCE,
     WEIGHT_TOTAL,
@@ -76,6 +77,17 @@ class MesBatchWorkReportWizard(models.TransientModel):
         string='Allocation Mode',
         default='weight',
         required=True,
+    )
+    qty_calc_mode = fields.Selection(
+        QTY_CALC_MODES,
+        string='Qty Calc Mode',
+        default='qty',
+        required=True,
+        help='How the operator piece amount is derived from the reported good '
+             'quantity, for every order of this batch: by quantity (amount = '
+             'qty x unit price) or split by weight (amount = qty x unit price '
+             'x operator weight%). One mode per wizard: report orders needing '
+             'the other mode in a separate wizard.',
     )
     shift = fields.Selection(
         SHIFTS,
@@ -348,6 +360,7 @@ class MesBatchWorkReportWizard(models.TransientModel):
                 'qty_scrap': scrap,
                 'team_id': self.team_id.id if self.team_id else False,
                 'allocation_mode': self.allocation_mode,
+                'qty_calc_mode': self.qty_calc_mode,
                 'shift': self.shift,
             }
         # The default of a downstream line is also capped by the upstream
@@ -362,6 +375,7 @@ class MesBatchWorkReportWizard(models.TransientModel):
             'qty_good': remaining,
             'team_id': self.team_id.id if self.team_id else False,
             'allocation_mode': self.allocation_mode,
+            'qty_calc_mode': self.qty_calc_mode,
             'shift': self.shift,
         }
 
@@ -378,6 +392,7 @@ class MesBatchWorkReportWizard(models.TransientModel):
         for line in self.line_ids:
             line.team_id = self.team_id
             line.allocation_mode = self.allocation_mode
+            line.qty_calc_mode = self.qty_calc_mode
             line.shift = self.shift
 
     def _mes_rebuild_employees(self, lines=None):
@@ -606,6 +621,14 @@ class MesBatchWorkReportWizard(models.TransientModel):
         self._mes_apply_team_to_lines()
         self._mes_rebuild_employees()
 
+    @api.onchange('qty_calc_mode')
+    def _onchange_qty_calc_mode(self):
+        """One calc mode per wizard: push it to every order line. The employee
+        rows follow through their related field and their piece amount simply
+        recomputes (it depends on the line mode), so no row sync is needed."""
+        for line in self.line_ids:
+            line.qty_calc_mode = self.qty_calc_mode
+
     @api.onchange('line_ids.qty_good')
     def _onchange_line_qty_good(self):
         """Keep the employee quantities in step with their line: a row never
@@ -730,6 +753,7 @@ class MesBatchWorkReportWizard(models.TransientModel):
                         'report_id': report.id,
                         'employee_id': row.employee_id.id,
                         'wage_type': row.wage_type,
+                        'qty_calc_mode': line.qty_calc_mode,
                         'piece_qty': row.qty,
                         'weight': row.weight,
                         'weight_fixed': row.weight_fixed,
@@ -794,6 +818,13 @@ class MesBatchWorkReportLine(models.TransientModel):
     qty_scrap = fields.Float(string='Scrap Qty', default=0.0)
     team_id = fields.Many2one('mes.team', string='Team')
     allocation_mode = fields.Selection(ALLOCATION_MODES, string='Allocation Mode', default='weight')
+    qty_calc_mode = fields.Selection(
+        QTY_CALC_MODES,
+        string='Qty Calc Mode',
+        default='qty',
+        help='Carried from the wizard calc mode; the employee rows of this '
+             'line price their piece amount from it.',
+    )
     shift = fields.Selection(SHIFTS, string='Shift', default='day')
     is_terminal = fields.Boolean(string='Counts as Finished Goods', compute='_compute_is_terminal')
     employee_line_ids = fields.One2many(
@@ -1011,6 +1042,10 @@ class MesBatchWorkReportEmployee(models.TransientModel):
         default='piece',
         required=True,
     )
+    qty_calc_mode = fields.Selection(
+        related='line_id.qty_calc_mode',
+        string='Qty Calc Mode',
+    )
     piece_unit_price = fields.Float(
         string='Unit Price',
         digits='Product Price',
@@ -1091,11 +1126,13 @@ class MesBatchWorkReportEmployee(models.TransientModel):
                 vals['node_rate_id'] = rate.id
         return super().create(vals_list)
 
-    @api.depends('qty', 'piece_unit_price', 'piece_rate_factor')
+    @api.depends('qty', 'piece_unit_price', 'piece_rate_factor', 'weight',
+                 'line_id.qty_calc_mode')
     def _compute_piece_amount(self):
         for row in self:
+            factor = row.weight / 100.0 if row.qty_calc_mode == 'weight' else 1.0
             row.piece_amount = round(
-                row.qty * row.piece_unit_price * row.piece_rate_factor,
+                row.qty * row.piece_unit_price * row.piece_rate_factor * factor,
                 2,
             )
 
