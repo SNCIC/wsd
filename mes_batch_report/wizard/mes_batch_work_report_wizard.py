@@ -10,12 +10,6 @@ from odoo.addons.mes_team.models.mes_team import (
     equal_split_weights,
 )
 
-ALLOCATION_MODES = [
-    ('equal', 'Equal Split by Headcount'),
-    ('weight', 'Proportional by Member Weight'),
-    ('hours', 'Proportional by Worked Hours'),
-]
-
 SHIFTS = [
     ('day', 'Day Shift'),
     ('night', 'Night Shift'),
@@ -71,12 +65,6 @@ class MesBatchWorkReportWizard(models.TransientModel):
         help='Batch default: picking a team fills the team, allocation mode and '
              'shift of every order line, and rebuilds the employee allocation. '
              'Each line can still be changed afterwards.',
-    )
-    allocation_mode = fields.Selection(
-        ALLOCATION_MODES,
-        string='Allocation Mode',
-        default='weight',
-        required=True,
     )
     qty_calc_mode = fields.Selection(
         QTY_CALC_MODES,
@@ -359,7 +347,6 @@ class MesBatchWorkReportWizard(models.TransientModel):
                 'qty_ng': ng,
                 'qty_scrap': scrap,
                 'team_id': self.team_id.id if self.team_id else False,
-                'allocation_mode': self.allocation_mode,
                 'qty_calc_mode': self.qty_calc_mode,
                 'shift': self.shift,
             }
@@ -374,7 +361,6 @@ class MesBatchWorkReportWizard(models.TransientModel):
             'workcenter_id': node.workcenter_ids[:1].id,
             'qty_good': remaining,
             'team_id': self.team_id.id if self.team_id else False,
-            'allocation_mode': self.allocation_mode,
             'qty_calc_mode': self.qty_calc_mode,
             'shift': self.shift,
         }
@@ -391,7 +377,6 @@ class MesBatchWorkReportWizard(models.TransientModel):
     def _mes_apply_team_to_lines(self):
         for line in self.line_ids:
             line.team_id = self.team_id
-            line.allocation_mode = self.allocation_mode
             line.qty_calc_mode = self.qty_calc_mode
             line.shift = self.shift
 
@@ -590,7 +575,6 @@ class MesBatchWorkReportWizard(models.TransientModel):
                 self.team_id = first_wc.current_team_id
         if self.team_id:
             self.shift = self.team_id.shift
-            self.allocation_mode = self.team_id.default_allocation_mode
         self.line_ids = [
             Command.create(self._mes_line_vals(mo, node))
             for mo in mos
@@ -617,7 +601,6 @@ class MesBatchWorkReportWizard(models.TransientModel):
     def _onchange_team_id(self):
         if self.team_id:
             self.shift = self.team_id.shift
-            self.allocation_mode = self.team_id.default_allocation_mode
         self._mes_apply_team_to_lines()
         self._mes_rebuild_employees()
 
@@ -728,7 +711,6 @@ class MesBatchWorkReportWizard(models.TransientModel):
                     'node_id': line.node_id.id,
                     'workcenter_id': line.workcenter_id.id,
                     'team_id': line.team_id.id if line.team_id else False,
-                    'allocation_mode': line.allocation_mode,
                     'shift': line.shift,
                     'report_type': self.report_type,
                     'start_time': self.start_time,
@@ -817,7 +799,6 @@ class MesBatchWorkReportLine(models.TransientModel):
     qty_ng = fields.Float(string='NG Qty', default=0.0)
     qty_scrap = fields.Float(string='Scrap Qty', default=0.0)
     team_id = fields.Many2one('mes.team', string='Team')
-    allocation_mode = fields.Selection(ALLOCATION_MODES, string='Allocation Mode', default='weight')
     qty_calc_mode = fields.Selection(
         QTY_CALC_MODES,
         string='Qty Calc Mode',
@@ -939,7 +920,6 @@ class MesBatchWorkReportLine(models.TransientModel):
     @api.onchange('team_id')
     def _onchange_team_id(self):
         if self.team_id:
-            self.allocation_mode = self.team_id.default_allocation_mode
             self.shift = self.team_id.shift
         # Line-level onchange: the diff sent back to the web client only
         # covers the line's own fields (the wizard's employee_line_ids is

@@ -260,12 +260,10 @@ class TestMesBatchWorkReport(TransactionCase):
         wizard = self._wizard(mo1 | mo2, self.node)
         wizard.line_ids.filtered(lambda line: line.mo_id == mo1).write({
             'team_id': team_a.id,
-            'allocation_mode': 'weight',
             'shift': 'day',
         })
         wizard.line_ids.filtered(lambda line: line.mo_id == mo2).write({
             'team_id': team_b.id,
-            'allocation_mode': 'weight',
             'shift': 'night',
         })
         wizard.action_submit()
