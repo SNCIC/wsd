@@ -971,6 +971,16 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
                 summary["success"] += 1
         return summary
 
+    def _kingdee_adopt_duplicate_number(self):
+        """Whether a duplicate document number is this record's earlier copy.
+
+        A document whose push transaction rolled back after the account saved
+        it can find the same number in the account on the next attempt. Kinds
+        that generate transient documents may adopt that copy instead of
+        asking for a fresh number and creating a duplicate.
+        """
+        return False
+
     def _kingdee_prepare_existing_document(self, client, map_row, number):
         """Make a copy the account already holds editable before ``Save`` (hook).
 
@@ -1041,6 +1051,11 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
                     break
                 if number_attempts >= 5:
                     raise
+                if self._kingdee_adopt_duplicate_number():
+                    existing = self._kingdee_find_existing_document(
+                        client, map_row, number)
+                    if existing:
+                        break
                 new_number = self._kingdee_force_next_rule_number(map_row)
                 if not new_number:
                     existing = self._kingdee_find_existing_document(

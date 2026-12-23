@@ -688,6 +688,16 @@ class PurchaseRequest(models.Model):
                     (request.id, request.display_name, str(error)))
         return result
 
+    def _kingdee_is_generated_for_purchase_order(self):
+        """Whether the request was generated from a purchase order push."""
+        self.ensure_one()
+        return any(
+            line.sn_kingdee_generated_order_line_id for line in self.line_ids)
+
+    def _kingdee_adopt_duplicate_number(self):
+        """Adopt the requisition an earlier generated push already created."""
+        return self._kingdee_is_generated_for_purchase_order()
+
     def _kingdee_bill_check_ready(self):
         self.ensure_one()
         if self.state not in ("approved", "in_progress", "done"):
@@ -701,7 +711,8 @@ class PurchaseRequest(models.Model):
             ) % self.display_name)
         if (not (self.kingdee_master_id or "").strip()
                 and not (self.kingdee_number or "").strip()
-                and not self.env.context.get("sn_kingdee_allow_duplicate")):
+                and not self.env.context.get("sn_kingdee_allow_duplicate")
+                and not self._kingdee_is_generated_for_purchase_order()):
             client = self.env[CLIENT_MODEL].with_company(
                 self.company_id or self.env.company)
             exact, same = self._kingdee_find_existing_requisitions(client)
@@ -853,6 +864,14 @@ class PurchaseRequestLine(models.Model):
         help="Internal id of this line in the Kingdee purchase requisition. A "
              "purchase order names it as its source when the requisition is "
              "pushed down into it.",
+    )
+    sn_kingdee_generated_order_line_id = fields.Many2one(
+        comodel_name="purchase.order.line",
+        string="Generated from Purchase Order Line",
+        readonly=True, copy=False, index=True, ondelete="set null",
+        help="Purchase order line that caused this requisition line to be "
+             "created automatically because the order had no usable requisition "
+             "quantity in Kingdee.",
     )
 
     _kingdee_change_watched_fields = (

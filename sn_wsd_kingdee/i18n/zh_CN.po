@@ -11047,3 +11047,31 @@ msgstr "该价目表的明细尚未审核。请提交采购经理审核；审核
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_form
 msgid "This price list is submitted for approval. A Purchase Manager must approve it before it is synchronized with Kingdee."
 msgstr "该价目表已提交审核，采购经理审核通过后才会同步到金蝶。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_request_line__sn_kingdee_generated_order_line_id
+msgid "Generated from Purchase Order Line"
+msgstr "由采购订单行生成"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_purchase_request_line__sn_kingdee_generated_order_line_id
+msgid "Purchase order line that caused this requisition line to be created automatically because the order had no usable requisition quantity in Kingdee."
+msgstr "因采购订单在金蝶没有可用的请购数量，系统自动生成该请购行所对应的采购订单行。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+msgid "Automatically created for the Kingdee conversion of purchase order %s."
+msgstr "由采购订单 %s 自动生成，用于金蝶请购单下推转换。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+msgid "%(document)s lines have no purchase request to convert in Kingdee: %(lines)s."
+msgstr "%(document)s 以下明细没有可在金蝶转换的请购单：%(lines)s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+msgid "The supplementary purchase request of %s has no line for %s."
+msgstr "%s 的补请购单中没有 %s 对应的明细行。"

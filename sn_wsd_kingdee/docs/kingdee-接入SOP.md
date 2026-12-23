@@ -540,4 +540,12 @@ Odoo 的取消随事务回滚 —— 宁可取消不了，也不要一边取消�
 * 历史已同步到金蝶的单据不回改单号；尚未推送（或推送失败）的旧单在首次成功 Save 前会自动按新规则重新编号；旧 MES 领料/成品入库/超领/退料的 `sn.code.rule` 规则在升级 `19.0.10.44` 时归档，不再参与取号。
 * 修改规则前缀、位数或重置周期后，建议在规则表单点一次 **Sync Counters from Kingdee** 对齐现有金蝶最大号。
 
+## 采购订单补齐请购单与下推转换（19.0.10.85）
 
+采购订单推送金蝶前会在 `purchase_order.py` 的 `_kingdee_prepare_generated_requisitions()` 校验每个产品行的可转换数量：
+
+- 已同步来源请购单：读取金蝶 `PUR_Requisition` 的 `ReqEntry`，以 `RemainQty`（缺失时按 `ApproveQty - OrderQty`）判断该分录剩余可下推数量。
+- `kingdee_skip_push=True` 的历史请购单：只要已有金蝶单号/内码、已审核且对应分录剩余数量足够，仍可作为下推来源；不再一律拦截。
+- 无请购分配、来源请购分录剩余不足、或来源被排除且金蝶无可下推数量时：创建补请购单（状态 `in_progress`，`origin` 为采购订单号，请购行标记 `sn_kingdee_generated_order_line_id`），把它通过正常 `PUR_Requisition` 流程推送到金蝶，再把采购行的 `purchase_request_lines` 与 `purchase.request.allocation` 迁到补请购行，最后和原有可用请购分录一起下推生成采购订单。
+- 自动生成的请购单跳过“同日同物料已有请购单”的重复拦截；补请购单保存后若采购订单推送事务回滚，下次重试会重新生成补请购单，并通过 `FNote` 中的 `SNKG-*` 标记（或编号唯一兜底）认领金蝶已存在的补请购单，避免金蝶重复建单。
+- 已被金蝶请购单或采购订单占用的旧请购行保留历史，不修改旧请购单；采购行迁移后其 `purchased_qty` 自动按新的分配重新计算。
