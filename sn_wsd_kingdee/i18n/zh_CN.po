@@ -10704,3 +10704,67 @@ msgstr "金蝶物料 %(number)s 已提交或已审核（状态 %(status)s）：�
 #: code:addons/sn_wsd_kingdee/models/product_template.py:0
 msgid "Material code changed in Odoo: waiting to update Kingdee."
 msgstr "物料编码已在 Odoo 修改：等待更新到金蝶。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_split_links
+msgid "Kingdee Split Stock-in Links"
+msgstr "金蝶拆分入库关联"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_stock_picking__kingdee_split_links
+msgid ""
+"Purchase receipts (STK_InStock) created by splitting this storage transfer "
+"by receive notice: one entry per receipt with the receive notice number and "
+"the resulting stock-in number."
+msgstr "按收料通知单拆分本上架单后生成的采购入库单（STK_InStock）：每张收料通知单一条记录，包含收料通知单号及对应入库单号。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_split_message
+msgid "Kingdee Split Stock-in Summary"
+msgstr "金蝶拆分入库汇总"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "%s has no upstream receipt quantities to push."
+msgstr "%s 没有可推送的上游收料数量。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid ""
+"%(document)s stores materials no upstream receipt holds: %(materials)s."
+msgstr "%(document)s 存放的上游收料单均不包含的物料：%(materials)s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid ""
+"%(document)s stores %(qty)s %(material)s but its upstream receipts hold "
+"only %(received)s."
+msgstr "%(document)s 存放数量为 %(qty)s %(material)s，但上游收料单只有 %(received)s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid ""
+"%(document)s asks %(qty)s %(product)s but the Kingdee receive notice holds "
+"no open quantity for it."
+msgstr "%(document)s 需要 %(qty)s %(product)s，但金蝶收料通知单没有可用的未入库数量。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "Split pushed to Kingdee by receive notice:\n%(details)s"
+msgstr "已按收料通知单拆分推送金蝶：\n%(details)s"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "Pushed %(count)s stock-ins to Kingdee: %(details)s"
+msgstr "已向金蝶推入 %(count)s 张入库单：%(details)s"

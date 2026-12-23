@@ -224,7 +224,8 @@ class SnWsdKingdeeNumberRule(models.Model):
 
     @api.model
     def _sn_ensure_document_number(self, record, form_id, bill_type_number=None,
-                                   document_date=None, target_field="name"):
+                                   document_date=None, target_field="name",
+                                   force_new=False, force_sync=False):
         """Renumber a document not yet in Kingdee when its number is not a rule.
 
         Documents created before the numbering rules were configured still carry
@@ -232,6 +233,10 @@ class SnWsdKingdeeNumberRule(models.Model):
         the first time, its number is replaced by a Kingdee-rule number so the
         account never receives an Odoo-style document number. Documents already
         in the account are never touched here.
+
+        ``force_new`` allocates another number even when the current one already
+        matches the rule (used after the account reported a number collision),
+        and ``force_sync`` refreshes the counter from the account first.
         """
         if self.env.context.get("sn_kingdee_skip_numbering"):
             return False
@@ -246,12 +251,13 @@ class SnWsdKingdeeNumberRule(models.Model):
             return False
         create_date = record.create_date or fields.Datetime.now()
         current = getattr(record, target_field, False) or ""
-        if rule._sn_number_matches(
+        if not force_new and rule._sn_number_matches(
                 current, company, document_date=document_date,
                 create_date=create_date):
             return False
         number = rule._sn_next_number(
-            company, document_date=document_date, create_date=create_date)
+            company, document_date=document_date, create_date=create_date,
+            force_sync=force_sync)
         record.with_context(
             sn_kingdee_skip_numbering=True,
             tracking_disable=True,
@@ -296,7 +302,8 @@ class SnWsdKingdeeNumberRule(models.Model):
             else ""
         return date_part, period_key
 
-    def _sn_next_number(self, company, document_date=None, create_date=None):
+    def _sn_next_number(self, company, document_date=None, create_date=None,
+                        force_sync=False):
         """Allocate and return the next number of this rule for ``company``."""
         self.ensure_one()
         company = self._sn_company_target(company or self.env.company)
@@ -317,7 +324,7 @@ class SnWsdKingdeeNumberRule(models.Model):
             counter and counter.last_kingdee_sync
             and now - counter.last_kingdee_sync > KINGDEE_REFRESH_DELAY)
         need_sync = (
-            not counter or not counter.synced or stale
+            force_sync or not counter or not counter.synced or stale
             or not counter.last_kingdee_sync)
         kingdee_max = 0
         synced = bool(counter and counter.synced)
