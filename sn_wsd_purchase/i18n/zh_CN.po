@@ -2212,3 +2212,327 @@ msgstr "每公斤不含税单价"
 #: model:ir.model.fields,field_description:sn_wsd_purchase.field_purchase_order_line__sn_weight
 msgid "Weight (kg)"
 msgstr "重量(kg)"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/purchase_contract_docx.py:0
+msgid "Supplier:"
+msgstr "供方："
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/purchase_contract_document.py:0
+msgid "Address:"
+msgstr "地址："
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/purchase_contract_document.py:0
+msgid "Phone:"
+msgstr "电话："
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/purchase_contract_docx.py:0
+msgid "Bank:"
+msgstr "开户行："
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/purchase_contract_docx.py:0
+msgid "Signing Date:"
+msgstr "签订日期："
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/purchase_contract_docx.py:0
+msgid "Signing Location:"
+msgstr "签订地点："
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/purchase_contract_docx.py:0
+msgid "Contract No.:"
+msgstr "合同号："
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/goods_receipt_prn.py:0
+msgid "No."
+msgstr "序号"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/goods_receipt_prn.py:0
+msgid "Product Name"
+msgstr "产品名称"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/goods_receipt_prn.py:0
+msgid "Specification"
+msgstr "产品规格"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/goods_receipt_prn.py:0
+msgid "Unit"
+msgstr "单位"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/purchase_contract_document.py:0
+msgid "2. Technical Requirements"
+msgstr "二、技术要求"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/goods_receipt_prn.py:0
+msgid "Date:"
+msgstr "日期："
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/goods_receipt_prn.py:0
+msgid "Purchase Receipt"
+msgstr "外购入库单"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/vendor_return_prn.py:0
+msgid "Purchase Return"
+msgstr "外购退料单"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/goods_receipt_prn.py:0
+msgid "Vendor:"
+msgstr "供应商："
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/goods_receipt_prn.py:0
+msgid "Document Type:"
+msgstr "单据类型："
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/goods_receipt_prn.py:0
+msgid "Printed:"
+msgstr "打印次数："
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/goods_receipt_prn.py:0
+msgid "Approved by:"
+msgstr "审核："
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/goods_receipt_prn.py:0
+msgid "Prepared by:"
+msgstr "制单："
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/goods_receipt_prn.py:0
+msgid "Quantity"
+msgstr "数量"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/goods_receipt_prn.py:0
+msgid "Tax %"
+msgstr "税率"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/goods_receipt_prn.py:0
+msgid "Amount"
+msgstr "金额"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/goods_receipt_prn.py:0
+msgid "Warehouse"
+msgstr "仓库"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/goods_receipt_prn.py:0
+msgid "Remark"
+msgstr "备注"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/vendor_return_prn.py:0
+msgid "Returned Qty"
+msgstr "实退数量"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/goods_receipt_prn.py:0
+msgid "Total:"
+msgstr "合计："
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/purchase_contract_docx.py:0
+msgid "Purchase and Sales Contract"
+msgstr "购销合同"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/purchase_contract_docx.py:0
+msgid "Purchaser:"
+msgstr "需方："
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/purchase_contract_docx.py:0
+msgid "Account No.:"
+msgstr "账号："
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/purchase_contract_docx.py:0
+msgid "Other remarks:"
+msgstr "其它说明："
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/purchase_contract_docx.py:0
+msgid "Total Amount (incl. 13% VAT)"
+msgstr "合计金额（含13%增值税）"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/purchase_contract_docx.py:0
+msgid "(Seal)"
+msgstr "（盖章）"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/purchase_contract_docx.py:0
+msgid "Authorized Representative:"
+msgstr "委托代理人："
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/purchase_contract_docx.py:0
+msgid "Page %s of %s"
+msgstr "第%s页，共%s页"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/purchase_contract_document.py:0
+msgid "1. List of the Purchased Products"
+msgstr "一、采购产品的明细表"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/purchase_contract_document.py:0
+msgid "3. Delivery Date:"
+msgstr "三、交货日期："
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/purchase_contract_document.py:0
+msgid "The Supplier undertakes to deliver the products on"
+msgstr "供方承诺"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/purchase_contract_document.py:0
+msgid "Year"
+msgstr "年"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/purchase_contract_document.py:0
+msgid "Month"
+msgstr "月"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/purchase_contract_document.py:0
+msgid "Day"
+msgstr "日"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/purchase_contract_document.py:0
+msgid "4. Delivery and Assumption of Risk"
+msgstr "四、交货及风险承担"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/purchase_contract_document.py:0
+msgid "5. Inspection"
+msgstr "五、验收方式"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/purchase_contract_document.py:0
+msgid "6. Settlement and Payment"
+msgstr "六、结算与付款"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/purchase_contract_document.py:0
+msgid "3. Method of payment: bank transfer or acceptance bill;"
+msgstr "3、付款方式：银行汇款/承兑汇票；"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/purchase_contract_document.py:0
+msgid "7. Liability for Breach of Contract"
+msgstr "七、违约责任"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/purchase_contract_document.py:0
+msgid "8. Disputes Arising from the Performance"
+msgstr "八、执行本合同发生纠纷"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/purchase_contract_document.py:0
+msgid "9. Effectiveness of this Contract"
+msgstr "九、本合同自签订之日起生效"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/purchase_contract_document.py:0
+msgid "8. Liability for Breach of Contract:"
+msgstr "八、违约责任："
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/goods_receipt_prn.py:0
+msgid "Item Code"
+msgstr "产品编码"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/goods_receipt_prn.py:0
+msgid "Price"
+msgstr "单价"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/goods_receipt_prn.py:0
+msgid "Grand Total"
+msgstr "合计"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/goods_receipt_prn.py:0
+msgid "Page %(page)d/%(total)d"
+msgstr "页码 第%(page)d/%(total)d页"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/goods_receipt_prn.py:0
+msgid "Specification Model"
+msgstr "规格型号"

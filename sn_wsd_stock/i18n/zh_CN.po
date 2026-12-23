@@ -2810,3 +2810,142 @@ msgstr "单据上为该库位及其下级库位打印的仓库，如来料检验
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_hold__rating_ids
 msgid "Ratings"
 msgstr "评分"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/report/mes_issue_prn.py:0
+#: code:addons/sn_wsd_stock/report/other_operation_prn.py:0
+msgid "Unit"
+msgstr "单位"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/report/other_operation_prn.py:0
+msgid "Receipt Type:"
+msgstr "入库类型："
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/report/other_operation_prn.py:0
+msgid "Business Type:"
+msgstr "业务类型："
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/report/other_operation_prn.py:0
+msgid "Department:"
+msgstr "部门："
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/report/other_operation_prn.py:0
+msgid "Date:"
+msgstr "日期："
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/report/other_operation_prn.py:0
+msgid "Document No.:"
+msgstr "单据编号："
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/report/other_operation_prn.py:0
+msgid "No."
+msgstr "序号"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/report/other_operation_prn.py:0
+msgid "Received Quantity"
+msgstr "实收数量"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/report/other_operation_prn.py:0
+msgid "Remark"
+msgstr "备注"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/report/other_operation_prn.py:0
+msgid "Total:"
+msgstr "合计："
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/report/other_operation_prn.py:0
+msgid "Approved by:"
+msgstr "审核："
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/report/other_operation_prn.py:0
+msgid "Inspected by:"
+msgstr "检验："
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/report/other_operation_prn.py:0
+msgid "Warehouse Keeper:"
+msgstr "仓管员："
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/report/other_operation_prn.py:0
+msgid "Collected by:"
+msgstr "领料："
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/report/other_operation_prn.py:0
+msgid "Prepared by:"
+msgstr "制单："
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/report/other_operation_prn.py:0
+msgid "Page %(page)d / %(total)d"
+msgstr "第%(page)d/%(total)d页"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/report/mes_issue_prn.py:0
+msgid "Issued Qty"
+msgstr "实发数量"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/report/mes_issue_prn.py:0
+msgid "Demand Qty"
+msgstr "应发数量"
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/report/mes_issue_prn.py:0
+msgid "Source Warehouse:"
+msgstr "发料仓库："
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/report/mes_issue_prn.py:0
+msgid "Received by:"
+msgstr "领料："
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/report/mes_issue_prn.py:0
+msgid "Product Code:"
+msgstr "产品编码："
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/report/mes_issue_prn.py:0
+msgid "Product Name:"
+msgstr "产品名称："
+
+#. module: sn_wsd_stock
+#. odoo-python
+#: code:addons/sn_wsd_stock/report/mes_issue_prn.py:0
+msgid "Product Specification:"
+msgstr "产品规格型号："

@@ -1888,3 +1888,127 @@ msgstr "黄组 · 电量 64%"
 #: code:addons/sn_wsd_report/static/src/xml/workshop_screen_action.xml:0
 msgid "（最近生产日）"
 msgstr "（最近生产日）"
+
+#. module: sn_wsd_report
+#. odoo-javascript
+#. odoo-python
+#: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
+#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
+#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__remark
+#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__remark
+msgid "Remark"
+msgstr "备注"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_dashboard.py:0
+msgid "Draft"
+msgstr "草稿"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_dashboard.py:0
+msgid "Waiting"
+msgstr "等待"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_dashboard.py:0
+msgid "Waiting Availability"
+msgstr "待分配"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_dashboard.py:0
+msgid "Ready"
+msgstr "就绪"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_dashboard.py:0
+msgid "Done"
+msgstr "完成"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/models/warehouse_dashboard.py:0
+msgid "Cancelled"
+msgstr "已取消"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
+msgid "Completion Date"
+msgstr "完工日期"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
+msgid "Document Date:"
+msgstr "制单日期："
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
+msgid "Document No.:"
+msgstr "编号："
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
+msgid "Issued By:"
+msgstr "下达人："
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
+msgid "Material Code"
+msgstr "物料代码"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
+msgid "Prepared By:"
+msgstr "制单人："
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
+msgid "Printed At:"
+msgstr "单据打印日期："
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
+msgid "Production Qty"
+msgstr "生产数量"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
+msgid "Product Name"
+msgstr "产品名称"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
+msgid "Specification"
+msgstr "规格型号"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
+msgid "Unit"
+msgstr "单位"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
+msgid "Work Start Date"
+msgstr "开工日期"
+
+#. module: sn_wsd_report
+#. odoo-python
+#: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
+msgid "Workshop:"
+msgstr "生产车间："

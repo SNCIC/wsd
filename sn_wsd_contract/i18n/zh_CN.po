@@ -719,3 +719,9 @@ msgstr "条款措辞。留空时，合同仅打印标题，为手写条款留出
 #: model:ir.model.fields,help:sn_wsd_contract.field_sale_order__contract_template_id
 msgid "Wording used by the sales contract of this order."
 msgstr "此订单销售合同使用的措辞。"
+
+#. module: sn_wsd_contract
+#. odoo-python
+#: code:addons/sn_wsd_contract/report/sale_contract_docx.py:0
+msgid "Page %s of %s"
+msgstr "第 %s 页 / 共 %s 页"

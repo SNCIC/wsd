@@ -1548,3 +1548,190 @@ msgstr "订单行单价，含税，精度为价格精度（0.095）。货币舍�
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__rating_ids
 msgid "Ratings"
 msgstr "评分"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/transfer_notice_prn.py:0
+msgid "Transfer Note No.:"
+msgstr "通知单号："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/transfer_notice_prn.py:0
+msgid "Warehouse Keeper:"
+msgstr "仓管员："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/transfer_notice_prn.py:0
+msgid "Received by:"
+msgstr "领用人："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/transfer_notice_prn.py:0
+msgid "From:"
+msgstr "调出："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/transfer_notice_prn.py:0
+msgid "To:"
+msgstr "调入："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
+msgid "Sales Billing Sheet"
+msgstr "销售开单"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
+msgid "Specification Model"
+msgstr "规格型号"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
+msgid "Unit Price"
+msgstr "单价"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
+msgid "Amount"
+msgstr "金额"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
+msgid "Quantity Total:"
+msgstr "数量合计："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
+msgid "Amount Total:"
+msgstr "金额合计："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
+msgid "Customer:"
+msgstr "客户："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
+msgid "Business Date:"
+msgstr "业务日期："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
+msgid "Order No.:"
+msgstr "单号："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
+msgid "Summary:"
+msgstr "摘要："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
+msgid "No."
+msgstr "序号"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
+msgid "Issued by:"
+msgstr "开单人："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
+msgid "Customer Signature (Stamp):"
+msgstr "客户签字（盖章）："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/sales_sheet_prn.py:0
+msgid "Page %(page)d of %(total)d"
+msgstr "第%(page)d页，共%(total)d页"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/delivery_notice_prn.py:0
+msgid "Delivery Note No.:"
+msgstr "单号："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/delivery_notice_prn.py:0
+#: code:addons/sn_wsd_notice/report/transfer_notice_prn.py:0
+msgid "Total:"
+msgstr "合计："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/transfer_notice_prn.py:0
+msgid "Material Code"
+msgstr "物料编码"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/transfer_notice_prn.py:0
+msgid "Material Name"
+msgstr "物料名称"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/transfer_notice_prn.py:0
+msgid "Page"
+msgstr "页码"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/delivery_notice_prn.py:0
+msgid "Date:"
+msgstr "日期："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/delivery_notice_prn.py:0
+msgid "Remark:"
+msgstr "备注："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/delivery_notice_prn.py:0
+msgid "Prepared by:"
+msgstr "制单人："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/delivery_notice_prn.py:0
+msgid "Warehouse:"
+msgstr "仓管："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/delivery_notice_prn.py:0
+msgid "Picked by:"
+msgstr "提货人："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/delivery_notice_prn.py:0
+msgid "Approved by:"
+msgstr "审核："
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/report/delivery_notice_prn.py:0
+msgid "Sales Delivery"
+msgstr "销售出库单"
