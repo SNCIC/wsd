@@ -299,12 +299,10 @@ msgstr "工序单价"
 #. module: mes_batch_report
 #: model:ir.model.fields,help:mes_batch_report.field_mes_batch_work_report_line__piece_unit_price
 msgid ""
-"Piece-rate unit price of the process node: the rate version in force on "
-"the wizard report date, or the node price when no version exists. The "
-"created work reports price their operator lines from the same source."
-msgstr ""
-"工序节点的计件单价：取向导报工日期生效的单价版本，无版本时取节点单价。"
-"生成的报工单作业员行定价来源与此一致。"
+"Piece-rate unit price of the process node: the rate version in force on the "
+"wizard report date, or the node price when no version exists. The created "
+"work reports price their operator lines from the same source."
+msgstr "工序节点的计件单价：取向导报工日期生效的单价版本，无版本时取节点单价。生成的报工单作业员行定价来源与此一致。"
 
 #. module: mes_batch_report
 #: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__product_id
@@ -509,5 +507,30 @@ msgstr "数量"
 
 #. module: mes_batch_report
 #: model:ir.model.fields,help:mes_batch_report.field_mes_batch_work_report_employee__qty
-msgid "Quantity this operator actually did. It may go up to the good quantity its line reports this time, so the operator quantities of one process may add up to more than that quantity (e.g. 500 reported, 500 done by one operator and 300 by another)."
-msgstr "该操作员实际完成的数量。可以超过本行本次报工的良品数量，因此同一工序各操作员数量之和可能大于报工数量（例如报工 500，一人完成 500、另一人完成 300）。"
+msgid ""
+"Quantity this operator actually did. It may go up to the good quantity its "
+"line reports this time, so the operator quantities of one process may add up"
+" to more than that quantity (e.g. 500 reported, 500 done by one operator and"
+" 300 by another)."
+msgstr ""
+"该操作员实际完成的数量。可以超过本行本次报工的良品数量，因此同一工序各操作员数量之和可能大于报工数量（例如报工 500，一人完成 500、另一人完成 "
+"300）。"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_employee__qty_calc_mode
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__qty_calc_mode
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_wizard__qty_calc_mode
+msgid "Qty Calc Mode"
+msgstr "计算方式"
+
+#. module: mes_batch_report
+#: model:ir.model.fields.selection,name:mes_batch_report.selection__mes_batch_work_report_line__qty_calc_mode__qty
+#: model:ir.model.fields.selection,name:mes_batch_report.selection__mes_batch_work_report_wizard__qty_calc_mode__qty
+msgid "By Quantity"
+msgstr "按数量"
+
+#. module: mes_batch_report
+#: model:ir.model.fields.selection,name:mes_batch_report.selection__mes_batch_work_report_line__qty_calc_mode__weight
+#: model:ir.model.fields.selection,name:mes_batch_report.selection__mes_batch_work_report_wizard__qty_calc_mode__weight
+msgid "Split by Weight"
+msgstr "按权重分"

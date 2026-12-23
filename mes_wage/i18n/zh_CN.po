@@ -1140,3 +1140,8 @@ msgid ""
 "Year-month of the wage line (e.g. 202612), the Kingdee wage-summary document"
 " date."
 msgstr ""
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard_line__qty_calc_mode
+msgid "Qty Calc Mode"
+msgstr "计算方式"

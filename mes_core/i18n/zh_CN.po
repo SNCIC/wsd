@@ -3352,11 +3352,9 @@ msgstr "工序单价"
 #: model:ir.model.fields,help:mes_core.field_mes_work_report__piece_unit_price
 msgid ""
 "Piece-rate unit price of the reported process node: the rate version in "
-"force on the report date, or the node price when no version exists. "
-"Operator lines are priced from the same source."
-msgstr ""
-"所报工序节点的计件单价：取报工日期生效的单价版本，无版本时取节点单价。"
-"作业员行的定价来源与此一致。"
+"force on the report date, or the node price when no version exists. Operator"
+" lines are priced from the same source."
+msgstr "所报工序节点的计件单价：取报工日期生效的单价版本，无版本时取节点单价。作业员行的定价来源与此一致。"
 
 #. module: mes_core
 #: model:ir.model,name:mes_core.model_product_template
@@ -7841,3 +7839,18 @@ msgid ""
 "Please fill in the Planned Start before confirming or planning manufacturing"
 " order(s): %s."
 msgstr "请先填写计划开始时间，再确认或排产生产订单：%s。"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_work_report_line__qty_calc_mode
+msgid "Qty Calc Mode"
+msgstr "计算方式"
+
+#. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__mes_work_report_line__qty_calc_mode__qty
+msgid "By Quantity"
+msgstr "按数量"
+
+#. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__mes_work_report_line__qty_calc_mode__weight
+msgid "Split by Weight"
+msgstr "按权重分"
