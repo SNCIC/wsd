@@ -53,6 +53,7 @@ msgstr "已关闭"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_replenishment_demand_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_stock_build_order_search
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__company_id
 msgid "Company"
 msgstr "公司"
 
@@ -85,6 +86,7 @@ msgstr "已确认"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan_line__create_uid
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_run__create_uid
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_replenishment_demand__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__create_uid
 msgid "Created by"
 msgstr "创建者"
 
@@ -96,6 +98,7 @@ msgstr "创建者"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan_line__create_date
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_run__create_date
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_replenishment_demand__create_date
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__create_date
 msgid "Created on"
 msgstr "创建时间"
 
@@ -112,6 +115,7 @@ msgstr "客户"
 #: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_plan__product_uom_id
 #: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_plan_line__product_uom_id
 #: model:ir.model.fields,help:sn_wsd_planning.field_sn_replenishment_demand__product_uom_id
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_production_shortage__product_uom_id
 msgid "Default unit of measure used for all stock operations."
 msgstr "所有库存作业使用的默认计量单位。"
 
@@ -135,6 +139,7 @@ msgstr "所有库存作业使用的默认计量单位。"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_res_company__display_name
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_stock_rule__display_name
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__display_name
 msgid "Display Name"
 msgstr "显示名称"
 
@@ -183,6 +188,7 @@ msgstr "固定"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_res_company__id
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_res_config_settings__id
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_stock_rule__id
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__id
 msgid "ID"
 msgstr "ID"
 
@@ -194,6 +200,7 @@ msgstr "ID"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan_line__write_uid
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_run__write_uid
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_replenishment_demand__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__write_uid
 msgid "Last Updated by"
 msgstr "最后更新者"
 
@@ -205,6 +212,7 @@ msgstr "最后更新者"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan_line__write_date
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_run__write_date
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_replenishment_demand__write_date
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__write_date
 msgid "Last Updated on"
 msgstr "最后更新时间"
 
@@ -223,6 +231,7 @@ msgstr "手工"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_replenishment_demand__material_specification
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__material_specification
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_line__material_specification
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__material_specification
 msgid "Material Specification"
 msgstr "物料规格"
 
@@ -283,6 +292,7 @@ msgstr "生产"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__purchase_order_ids
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_stock_build_order_form
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__purchase_refs
 msgid "Purchase Orders"
 msgstr "采购订单"
 
@@ -348,6 +358,7 @@ msgstr "参与运算的库位必须是 %(company)s 的内部库位。"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan__product_uom_id
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_plan_line__product_uom_id
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_line__product_uom_id
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__product_uom_id
 msgid "Unit"
 msgstr "单位"
 
@@ -357,6 +368,8 @@ msgstr "单位"
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_replenishment_demand__warehouse_id
 #: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_stock_build_order__warehouse_id
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_stock_build_order_search
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__warehouse_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_production_shortage_search
 msgid "Warehouse"
 msgstr "仓库"
 
@@ -380,6 +393,7 @@ msgstr "生产任务单"
 #. odoo-python
 #: code:addons/sn_wsd_planning/report/mes_issue_prn.py:0
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_stock_build_order_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_production_shortage_list
 msgid "Total"
 msgstr "合计"
 
@@ -596,6 +610,7 @@ msgstr "按需求分行"
 
 #. module: sn_wsd_planning
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_replenishment_demand_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_production_shortage_list
 msgid "Refresh"
 msgstr "刷新"
 
@@ -1611,6 +1626,7 @@ msgstr "所选行没有关联备货订单。"
 #: model:ir.model.fields,help:sn_wsd_planning.field_sn_replenishment_demand__material_specification
 #: model:ir.model.fields,help:sn_wsd_planning.field_stock_warehouse_orderpoint__material_specification
 #: model:ir.model.fields,help:sn_wsd_planning.field_sn_stock_build_line__material_specification
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_production_shortage__material_specification
 msgid ""
 "Unified material specification / 规格型号 (Kingdee FSpecification), shown beside"
 " the material code wherever a product is used."
@@ -1717,3 +1733,220 @@ msgstr "请购明细下达采购订单"
 #: model:ir.model,name:sn_wsd_planning.model_stock_rule
 msgid "Stock Rule"
 msgstr "库存规则"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_production_shortage__production_state
+msgid ""
+" * Draft: The MO is not confirmed yet.\n"
+" * Confirmed: The MO is confirmed, the stock rules and the reordering of the components are trigerred.\n"
+" * In Progress: The production has started (on the MO or on the WO).\n"
+" * To Close: The production is done, the MO has to be closed.\n"
+" * Done: The MO is closed, the stock moves are posted. \n"
+" * Cancelled: The MO has been cancelled, can't be confirmed anymore."
+msgstr ""
+" * 草稿：制造订单（MO）尚未确认。\n"
+"* 已确认：制造订单已确认，触发库存规则和组件重新订购。\n"
+"* 进行中：生产已开始（制造订单或工单（WO））。\n"
+"* 待关闭：生产已完成，须关闭制造订单。\n"
+"* 已完成：制造订单已关闭，库存分录已过账。\n"
+"* 已取消：制造订单已取消，无法确认。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__product_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_production_shortage_search
+msgid "Component"
+msgstr "组件"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__default_code
+msgid "Component Code"
+msgstr "物料编码"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_production_shortage__required_qty
+msgid "Component quantity the order needs, in the unit of the product."
+msgstr "该生产订单所需的组件数量，按产品单位计。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_production_shortage__purchase_refs
+msgid "Confirmed purchase orders with quantity still to receive."
+msgstr "仍有未到货数量的已确认采购订单。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_production_shortage__shortage_status__incoming
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_production_shortage_search
+msgid "Covered by Incoming"
+msgstr "在途可补"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__allocated_qty
+#: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_production_shortage__shortage_status__ready
+msgid "Covered by Stock"
+msgstr "库存可满足"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__incoming_date
+msgid "Earliest Arrival"
+msgstr "最早到货"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_production_shortage__incoming_date
+msgid "Earliest expected arrival of the purchase quantity not received yet."
+msgstr "未到货采购数量的最早预计到货时间。"
+
+#. module: sn_wsd_planning
+#: model_terms:ir.actions.act_window,help:sn_wsd_planning.action_sn_production_shortage
+msgid ""
+"Every component of the open manufacturing orders is issued or covered by the"
+" stock on hand."
+msgstr "未完工生产订单的组件均已发料，或现有库存可以满足。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__finished_product_id
+msgid "Finished Product"
+msgstr "成品"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__incoming_qty
+msgid "Incoming"
+msgstr "在途数"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__issued_qty
+msgid "Issued"
+msgstr "已发数"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__production_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_production_shortage_search
+msgid "Manufacturing Order"
+msgstr "制造订单"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__shortage_status
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_production_shortage_search
+msgid "Material Status"
+msgstr "齐套状态"
+
+#. module: sn_wsd_planning
+#: model_terms:ir.actions.act_window,help:sn_wsd_planning.action_sn_production_shortage
+msgid "No material shortage"
+msgstr "没有欠料"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_production_shortage__available_qty
+msgid ""
+"On-hand stock of the component in the stock location of the warehouse, less "
+"what deliveries and other documents already reserved. It is shared by every "
+"order of the warehouse."
+msgstr "组件在仓库库存库位的现有量，扣除发货等其他单据已预留的数量，由该仓库所有订单共用。"
+
+#. module: sn_wsd_planning
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_production_shortage_list
+msgid "Open Manufacturing Order"
+msgstr "打开生产订单"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__production_qty
+msgid "Order Quantity"
+msgstr "订单数量"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__production_state
+msgid "Order Status"
+msgstr "订单状态"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_production_shortage__allocated_qty
+msgid ""
+"Part of the quantity to issue the on-hand stock covers, given to the orders "
+"in order of planned start."
+msgstr "未发数量中可由现有库存满足的部分，库存按计划开始时间先后分配给各订单。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__date_start
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_production_shortage_search
+msgid "Planned Start"
+msgstr "计划开始"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_production_shortage__date_start
+msgid ""
+"Planned start of the manufacturing order. The stock goes to the orders that "
+"start first."
+msgstr "生产订单的计划开始时间。库存优先分配给先开工的订单。"
+
+#. module: sn_wsd_planning
+#: model:ir.actions.act_window,name:sn_wsd_planning.action_sn_production_shortage
+#: model:ir.actions.server,name:sn_wsd_planning.action_sn_production_shortage_open
+#: model:ir.model,name:sn_wsd_planning.model_sn_production_shortage
+#: model:ir.ui.menu,name:sn_wsd_planning.menu_sn_production_shortage
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_production_shortage_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_production_shortage_pivot
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_production_shortage_search
+msgid "Production Material Shortage"
+msgstr "生产欠料明细"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_production_shortage__issued_qty
+msgid ""
+"Quantity already at the line for this order: consumed, or reserved on its "
+"component moves outside the stock location."
+msgstr "该订单已到线边的数量：已消耗，或在库存库位之外预留在其组件移动上的数量。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_production_shortage__incoming_qty
+msgid ""
+"Quantity of confirmed purchase orders not received yet, for this component "
+"and warehouse, shared by every order."
+msgstr "该组件在该仓库已确认采购订单的未到货数量，由所有订单共用。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_production_shortage__shortage_qty
+msgid "Quantity to issue that the on-hand stock does not cover."
+msgstr "现有库存无法满足的未发数量。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__required_qty
+msgid "Required"
+msgstr "需求数"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_production_shortage__unissued_qty
+msgid "Required minus issued."
+msgstr "需求数减已发数。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields.selection,name:sn_wsd_planning.selection__sn_production_shortage__shortage_status__short
+msgid "Short"
+msgstr "欠料"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__remaining_shortage_qty
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_production_shortage_search
+msgid "Short After Arrival"
+msgstr "到货后仍欠"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__shortage_qty
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_production_shortage_search
+msgid "Shortage"
+msgstr "欠料数"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_production_shortage__remaining_shortage_qty
+msgid ""
+"Shortage left once the incoming purchase quantity has arrived, given to the "
+"orders in order of planned start."
+msgstr "在途采购到货后仍欠的数量，到货按计划开始时间先后分配给各订单。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__unissued_qty
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_production_shortage_search
+msgid "To Issue"
+msgstr "未发数"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_production_shortage__available_qty
+msgid "Available Stock"
+msgstr "可用库存"
