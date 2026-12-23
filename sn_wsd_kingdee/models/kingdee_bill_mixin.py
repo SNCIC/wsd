@@ -652,6 +652,10 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         """Fields of the document, keyed by Kingdee name (implemented per model)."""
         raise NotImplementedError("_kingdee_bill_parts() must be implemented")
 
+    def _kingdee_enrich_bill_payload(self, client, payload):
+        """Complete a payload with values read from the account (hook)."""
+        return payload
+
     def _kingdee_payload(self, client):
         """``Save`` model of the document, for the shared save action."""
         return self._kingdee_bill_payload(client)
@@ -683,6 +687,7 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         map_row = self._kingdee_bill_map()
         account = self._kd_account()
         payload = dict(self._kingdee_bill_parts(kind, map_row, account) or {})
+        payload = self._kingdee_enrich_bill_payload(client, payload) or payload
         self._kd_put(payload, "FBillNo", self._kingdee_number())
         # Updating a document the account already holds requires its internal id:
         # Save with the number alone refuses a second bill ("编码唯一"). The id is

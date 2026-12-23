@@ -184,7 +184,7 @@ PY
 | `stock.picking`（`picking_type_issue_id`） | `mes_issue` | `PRD_PickMtrl` | `SCLLD01_SYS` | `FActualQty` |
 | `stock.picking`（`picking_type_over_pick_id`） | `mes_over_pick` | `PRD_PickMtrl` | `SCLLD01_SYS` | `FActualQty` |
 | `stock.picking`（`picking_type_return_id`） | `mes_return` | `PRD_ReturnMtrl` | `SCTLD01_SYS` | `FQty` |
-| `stock.picking`（`picking_type_receipt_id`） | `mes_fg_receipt` | `PRD_INSTOCK` | `SCRKD02_SYS` | `FRealQty` |
+| `stock.picking`（`picking_type_receipt_id`） | `mes_fg_receipt` | `PRD_INSTOCK` | `SCRKD02_SYS`（直接入库订单；汇报入库订单按源单用 `SCRKD01_SYS`） | `FRealQty` |
 | `sn.purchase.expense.payable`（采购 → 订单 → Expense Payables） | `expense_payable` | `AP_Payable` | `YFD02_SYS` | 无单一数量字段：按明细行金额/单价/税率核对 |
 
 采购收货链路使用金蝶下推（`Push`）保留源单关联与数量回写：
@@ -503,7 +503,7 @@ Odoo 的取消随事务回滚 —— 宁可取消不了，也不要一边取消�
 | `PRD_MO` / `SCDD03_SYS` | `MO` + `YYMM` + 4 位，按月 |
 | `PRD_PickMtrl` / `SCLLD01_SYS` | `SOUT` + `YYMM` + 4 位，按月；领料与超领共用同一规则与计数器 |
 | `PRD_ReturnMtrl` / `SCTL01_SYS` | `SCTL` + `YYMM` + 4 位，按月 |
-| `PRD_INSTOCK` / `SCRKD02_SYS` | `SCRK` + `YYMM` + 4 位，按月 |
+| `PRD_INSTOCK` / `SCRKD01_SYS`、`SCRKD02_SYS` | `SCRK` + `YYMM` + 4 位，按月 |
 | `SFC_OperationReport` / `GXHB01_SYS` | `GXHB` + 创建日期 `YYMM` + 5 位，不重置 |
 | `AP_Payable` / `YFD02_SYS` | `AP` + 单据日期 `YYMM` + 5 位，不重置 |
 | `PUR_PriceCategory`（`FNumber`） | `CGJM` + 6 位，不重置 |

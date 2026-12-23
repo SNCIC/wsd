@@ -196,6 +196,8 @@ BILL_KIND_DEFAULTS = {
     "mes_fg_receipt": {
         # Retired MES completion receipt: recognized on the sequence code of
         # the operation type, there is no warehouse field to name any more.
+        # The bill type is the fallback of a direct-in production order; an
+        # order booked by operation reports is received as SCRKD01_SYS.
         "model_name": "stock.picking", "picking_type_field": "",
         "form_id": "PRD_INSTOCK", "bill_type_number": "SCRKD02_SYS",
         "auto_audit": True,

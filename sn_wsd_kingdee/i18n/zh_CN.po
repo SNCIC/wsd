@@ -10768,3 +10768,30 @@ msgstr "已按收料通知单拆分推送金蝶：\n%(details)s"
 #, python-format
 msgid "Pushed %(count)s stock-ins to Kingdee: %(details)s"
 msgstr "已向金蝶推入 %(count)s 张入库单：%(details)s"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "The manufacturing order %s is not synchronized to Kingdee yet: push it before its finished goods receipt."
+msgstr "制造订单 %s 尚未同步到金蝶：请先推送制造订单，再推送成品入库单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "The Kingdee production order %s is missing."
+msgstr "金蝶中缺少制造订单 %s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "The Kingdee production order %(order)s has no entry for the product %(material)s."
+msgstr "金蝶制造订单 %(order)s 没有物料 %(material)s 对应的分录。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "Use separate transfers for manufacturing orders with different Kingdee receipt types."
+msgstr "金蝶入库单据类型不同的制造订单请使用单独的调拨单。"
