@@ -31,7 +31,39 @@ patch(SearchModel.prototype, {
 
     async load(config) {
         await super.load(config);
+        const state = config && config.state;
+        if (state && state.snColumnFilters) {
+            // Back from a form (breadcrumb): the search items and the query
+            // were restored with the column filter facets in them. Take the
+            // column filters back from the same state instead of registering
+            // them again from the session storage, which added one more facet
+            // each time the list was reopened.
+            this._importColumnFilters(state);
+            return;
+        }
         this._restoreColumnFilters();
+    },
+
+    exportState() {
+        const state = super.exportState(...arguments);
+        state.snColumnFilters = JSON.parse(JSON.stringify(this.columnFilters));
+        state.snColumnFilterItems = JSON.parse(JSON.stringify(this.columnFilterItems));
+        return state;
+    },
+
+    _importColumnFilters(state) {
+        this._columnFiltersRestored = true;
+        this._columnFiltersReady = true;
+        this.columnFilters = {};
+        this.columnFilterItems = {};
+        for (const [fieldName, item] of Object.entries(state.snColumnFilterItems || {})) {
+            const filter = state.snColumnFilters[fieldName];
+            if (!filter || !this.searchItems[item.searchItemId]) {
+                continue;
+            }
+            this.columnFilterItems[fieldName] = { ...item };
+            this.columnFilters[fieldName] = filter;
+        }
     },
 
     /**
