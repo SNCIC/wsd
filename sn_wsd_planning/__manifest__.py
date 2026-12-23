@@ -2,7 +2,7 @@
 
 {
     'name': 'Planning',
-    'version': '19.0.1.13.0',
+    'version': '19.0.1.14.0',
     'category': 'Inventory/Inventory',
     'summary': 'Replenishment demand, stock build orders, plan orders and their '
                'release to purchase, production, subcontracting and inter-company',
@@ -23,6 +23,7 @@
         'security/planning_company_rules.xml',
         'security/ir.model.access.csv',
         'data/mrp_plan_sequences.xml',
+        'views/planning_location_scheme_views.xml',
         'views/replenishment_demand_views.xml',
         'views/stock_orderpoint_views.xml',
         'views/stock_move_demand_views.xml',

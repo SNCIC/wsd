@@ -23,18 +23,13 @@ class SnMrpComputeWizard(models.TransientModel):
         required=True,
         default=lambda self: self.env.company,
     )
-    included_location_ids = fields.Many2many(
-        comodel_name='stock.location',
-        relation='sn_mrp_compute_wizard_included_location_rel',
-        column1='wizard_id',
-        column2='location_id',
-        string='Included Locations',
-        domain="[('usage', 'in', ('internal', 'view')), "
-               "('company_id', 'in', [company_id, False])]",
-        default=lambda self: self._default_included_location_ids(),
-        help='Only stock of the selected locations and of all their sub-locations '
-             'participates in this calculation. Leave empty to include all '
-             'planning locations.',
+    location_scheme_id = fields.Many2one(
+        comodel_name='sn.planning.location.scheme',
+        string='Location Scheme',
+        domain="[('company_id', '=', company_id)]",
+        default=lambda self: self._default_location_scheme_id(),
+        help='Locations left out of this calculation. Without a scheme every '
+             'planning location takes part.',
     )
     sale_order_ids = fields.Many2many(
         comodel_name='sale.order',
@@ -62,11 +57,16 @@ class SnMrpComputeWizard(models.TransientModel):
     )
 
     @api.model
-    def _default_included_location_ids(self):
+    def _default_location_scheme_id(self):
         company_id = self.env.context.get('default_company_id')
         company = (self.env['res.company'].browse(company_id)
                    if company_id else self.env.company)
-        return company.sn_planning_included_location_ids
+        return company.sn_planning_location_scheme_id
+
+    @api.onchange('company_id')
+    def _onchange_company_id_location_scheme(self):
+        if self.location_scheme_id.company_id != self.company_id:
+            self.location_scheme_id = self.company_id.sn_planning_location_scheme_id
 
     def action_compute(self):
         self.ensure_one()
@@ -91,19 +91,12 @@ class SnMrpComputeWizard(models.TransientModel):
                 raise UserError(_(
                     'The selected stock build orders must belong to %(company)s.',
                     company=company.display_name))
-        included_locations = self.included_location_ids
-        invalid = included_locations.filtered(
-            lambda location: location.usage not in ('internal', 'view')
-            or (location.company_id and location.company_id != company))
-        if invalid:
+        scheme = self.location_scheme_id
+        if scheme and scheme.company_id != company:
             raise UserError(_(
-                'The included locations must be internal locations of %(company)s.',
+                'The location scheme must belong to %(company)s.',
                 company=company.display_name))
-        included_subtree = (
-            self.env['stock.location'].sudo().with_context(
-                active_test=False).search([
-                    ('id', 'child_of', included_locations.ids)])
-            if included_locations else self.env['stock.location'])
+        included_subtree = scheme._sn_included_subtree()
         env = self.env(context=dict(
             self.env.context,
             allowed_company_ids=[company.id],
@@ -121,7 +114,8 @@ class SnMrpComputeWizard(models.TransientModel):
             raise UserError(_('No shortage was found for the selected scope.'))
         run = env['sn.mrp.run'].create({
             'company_id': company.id,
-            'included_location_ids': [Command.set(included_locations.ids)],
+            'location_scheme_id': scheme.id,
+            'excluded_location_ids': [Command.set(scheme.excluded_location_ids.ids)],
         })
         groups = defaultdict(lambda: env['sn.replenishment.demand'])
         for row in rows:
@@ -140,16 +134,17 @@ class SnMrpComputeWizard(models.TransientModel):
                 'already planned, released or supplied.'))
         plans = env['sn.mrp.plan'].create(plan_vals)
         wizard._explode_children(run, plans)
-        wizard._restore_planning_stored_fields(company, included_locations)
+        wizard._restore_planning_stored_fields(company, scheme)
         action = env['ir.actions.actions']._for_xml_id(
             'sn_wsd_planning.action_sn_mrp_plan')
         action['domain'] = [('run_id', '=', run.id)]
         action['context'] = dict(self.env.context, create=False)
         return action
 
-    def _restore_planning_stored_fields(self, company, included_locations):
-        """Restore stored planning values when a run overrides the setting."""
-        if included_locations == company.sudo().sn_planning_included_location_ids:
+    def _restore_planning_stored_fields(self, company, scheme):
+        """Restore stored planning values when a run uses another scheme than
+        the default one of the company."""
+        if scheme == company.sudo().sn_planning_location_scheme_id:
             return
         context = {
             key: value for key, value in self.env.context.items()

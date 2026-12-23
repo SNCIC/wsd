@@ -17,8 +17,9 @@
                            invisible="scope != 'stock_build'"
                            required="scope == 'stock_build'"
                            placeholder="Select the stock build orders"/>
-                    <field name="included_location_ids" widget="many2many_tags"
-                           placeholder="Select locations to include"/>
+                    <field name="location_scheme_id"
+                           placeholder="Every planning location"
+                           options="{'no_create': True}"/>
                 </group>
                 <footer>
                     <button name="action_compute" type="object" string="Run Calculation"
