@@ -1,6 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo import Command
+from odoo import Command, fields
 from odoo.tests import TransactionCase, tagged
 
 
@@ -78,6 +78,8 @@ class TestMesBatchSplitReceipt(TransactionCase):
             'bom_id': self.bom.id,
             'mes_route_id': self.route.id,
             'picking_type_id': self.warehouse.manu_type_id.id,
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
         })
 
     def _split(self, mo, amounts):
@@ -96,6 +98,12 @@ class TestMesBatchSplitReceipt(TransactionCase):
         # name renames so a same-transaction second split does not collide
         # with the pending temporary names.
         self.env.flush_all()
+        # The split child does not inherit the planned start (date_start is
+        # copy=False in core), and MO confirmation requires one: fill it in
+        # like the planner would before the shop floor reports on the child.
+        for production in res:
+            if not production.date_start:
+                production.date_start = fields.Datetime.now()
         return res
 
     def _report_and_receive(self, mo, qty):

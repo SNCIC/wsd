@@ -154,6 +154,8 @@ class TestMesCrossMoClaim(TransactionCase):
             'product_qty': qty,
             'bom_id': bom.id,
             'mes_route_id': route.id,
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
         })
         mo.action_confirm()
         return mo

@@ -84,6 +84,7 @@ class TestMrpProductionIssuedSets(TransactionCase):
             'product_id': self.finished.id,
             'bom_id': self.bom.id,
             'product_qty': qty,
+        'date_start': fields.Datetime.now(),
         })
         mo.action_confirm()
         mo.action_pick_components()

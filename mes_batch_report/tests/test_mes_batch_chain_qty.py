@@ -18,7 +18,7 @@ Agreed cases (plan 500, chain SMT -> DIP -> ASM, 'pass' edges):
 * G  rework top-up    - a rework report on the bottleneck lifts the cap.
 """
 
-from odoo import Command
+from odoo import Command, fields
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
@@ -100,6 +100,8 @@ class TestMesBatchChainQty(TransactionCase):
             'bom_id': self.bom.id,
             'mes_route_id': self.route.id,
             'picking_type_id': self.warehouse.manu_type_id.id,
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
         })
         mo.action_confirm()
         return mo

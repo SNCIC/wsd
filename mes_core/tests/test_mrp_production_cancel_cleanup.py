@@ -63,6 +63,8 @@ class TestMrpProductionCancelCleanup(TransactionCase):
             'product_id': self.product.id,
             'product_qty': qty,
             'mes_route_id': self.route.id,
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
         })
         mo.action_confirm()
         return mo
@@ -211,6 +213,8 @@ class TestMrpProductionCancelCleanup(TransactionCase):
             'product_id': self.product.id,
             'product_qty': 2.0,
             'mes_route_id': self.route.id,
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
         })
         mo.action_generate_mes_units(
             unit_type='pcba', prefix='DLT', sn_start=1, sn_end=2, sn_padding=3)

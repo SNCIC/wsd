@@ -98,6 +98,8 @@ class TestMesWorkReportRouteFilter(TransactionCase):
             'product_id': product.id,
             'product_qty': qty,
             'mes_route_id': route.id,
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
         })
         mo.action_confirm()
         return mo
@@ -134,6 +136,7 @@ class TestMesWorkReportRouteFilter(TransactionCase):
         mo = self.env['mrp.production'].create({
             'product_id': self.product_c.id,
             'product_qty': 5.0,
+            'date_start': fields.Datetime.now(),
         })
         mo.action_confirm()
         self.assertFalse(mo.mes_route_id)

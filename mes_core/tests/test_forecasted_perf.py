@@ -12,6 +12,7 @@ a reasonable time, guarding the batched ``_prepare_report_line`` fix.
 """
 import time
 
+from odoo import fields
 from odoo.tests import TransactionCase, tagged
 
 
@@ -50,6 +51,7 @@ class TestForecastedPerf(TransactionCase):
             'product_id': cls.product.id,
             'bom_id': bom.id,
             'product_qty': 100,
+            'date_start': fields.Datetime.now(),
         })
         cls.mo.action_confirm()
         # stock the components in the lineside location and reserve

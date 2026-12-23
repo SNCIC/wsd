@@ -36,6 +36,8 @@ class TestMesWorkReportCreateAndConfirm(TransactionCase):
         cls.mo = cls.env['mrp.production'].create({
             'product_id': cls.product.id, 'product_qty': 10.0,
             'bom_id': cls.bom.id, 'mes_route_id': cls.route.id,
+ # MO confirmation requires a planned start (mes_core)
+ 'date_start': fields.Datetime.now(),
         })
         cls.mo.action_confirm()
         cls.operator = cls.env['res.users'].create({

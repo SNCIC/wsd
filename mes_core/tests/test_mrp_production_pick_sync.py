@@ -81,6 +81,7 @@ class TestMrpProductionPickSync(TransactionCase):
             'product_id': finished.id,
             'bom_id': bom.id,
             'product_qty': demand,
+        'date_start': fields.Datetime.now(),
         })
         if confirm:
             mo.action_confirm()

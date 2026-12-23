@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo.exceptions import UserError
+from odoo import fields
 from odoo.tests import TransactionCase, tagged
 
 
@@ -58,6 +59,8 @@ class TestThreeCodeLifecycle(TransactionCase):
             'product_id': cls.product.id,
             'product_qty': 5.0,
             'mes_route_id': cls.route.id,
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
         })
         cls.unit1 = cls.env['mes.unit'].create({
             'sn': 'INT-3C-001',

@@ -50,6 +50,7 @@ class TestMrpProductionRemovedComponents(TransactionCase):
             'product_id': self.finished.id,
             'bom_id': self.bom.id,
             'product_qty': 1.0,
+        'date_start': fields.Datetime.now(),
         })
         self.assertEqual(len(mo.move_raw_ids), 2)
         return mo

@@ -8,7 +8,7 @@ The web client saves an existing transient wizard with the x2many diff
 computed from the onchange (NEW records). This test replays that write()
 payload and checks the resulting employee rows.
 """
-from odoo import Command
+from odoo import Command, fields
 from odoo.tests import TransactionCase, tagged
 
 
@@ -41,7 +41,8 @@ class TestWizardTeamRepro(TransactionCase):
         mo = env['mrp.production'].create({
             'product_id': product.id, 'product_qty': 5, 'bom_id': bom.id,
             'mes_route_id': route.id,
-            'picking_type_id': warehouse.manu_type_id.id})
+            'picking_type_id': warehouse.manu_type_id.id,
+            'date_start': fields.Datetime.now()})
         mo.action_confirm()
         employees = env['hr.employee'].create([
             {'name': 'Repro Emp 1'}, {'name': 'Repro Emp 2'}])
