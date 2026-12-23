@@ -348,10 +348,19 @@ class TestNoticeFlow(TransactionCase):
         order = self._create_order([(self.product_a, 10.0)])
         sale_line = order.order_line
         picking = order.picking_ids
-        move = picking.move_ids
-        move.quantity = 4.0
-        move.picked = True
-        picking.with_context(skip_backorder=True).button_validate()
+
+        action = sale_line.action_sn_create_delivery_notice()
+        wizard_model = self.env['sn.delivery.notice.wizard'].with_context(
+            **action['context'])
+        wizard = wizard_model.create({
+            'keeper_user_id': self.keeper.id,
+            **wizard_model.default_get(['line_ids']),
+        })
+        wizard.line_ids.quantity = 4.0
+        notice = self.env['sn.delivery.notice'].browse(
+            wizard.action_create()['res_id'])
+        notice.action_confirm()
+        notice.action_validate()
         self.assertEqual(picking.state, 'done')
         self.assertEqual(sale_line.qty_delivered, 4.0)
 
@@ -392,3 +401,36 @@ class TestNoticeFlow(TransactionCase):
         self.assertEqual(notice.state, 'validated')
         self.assertEqual(sale_line.qty_delivered, 10.0)
         self.assertFalse(sale_line.sn_notice_pending)
+
+    def test_sale_delivery_is_validated_only_from_its_notice(self):
+        """A sale delivery cannot be validated directly from Inventory."""
+        order = self._create_order([(self.product_a, 3.0)])
+        sale_line = order.order_line
+        picking = order.picking_ids
+        move = picking.move_ids
+        move.quantity = 3.0
+        move.picked = True
+
+        with self.assertRaises(UserError):
+            picking.with_context(skip_backorder=True).button_validate()
+        self.assertNotEqual(picking.state, 'done')
+
+        action = sale_line.action_sn_create_delivery_notice()
+        wizard_model = self.env['sn.delivery.notice.wizard'].with_context(
+            **action['context'])
+        wizard = wizard_model.create({
+            'keeper_user_id': self.keeper.id,
+            **wizard_model.default_get(['line_ids']),
+        })
+        notice = self.env['sn.delivery.notice'].browse(
+            wizard.action_create()['res_id'])
+        notice.action_confirm()
+        # Even with the notice sent, the delivery is validated through it only.
+        with self.assertRaises(UserError):
+            picking.with_context(skip_backorder=True).button_validate()
+        self.assertNotEqual(picking.state, 'done')
+
+        notice.action_validate()
+        self.assertEqual(notice.state, 'validated')
+        self.assertEqual(picking.state, 'done')
+        self.assertEqual(sale_line.qty_delivered, 3.0)

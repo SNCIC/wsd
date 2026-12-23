@@ -1548,3 +1548,9 @@ msgstr "订单行单价，含税，精度为价格精度（0.095）。货币舍�
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice__rating_ids
 msgid "Ratings"
 msgstr "评分"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/models/stock_picking.py:0
+msgid "The delivery %(picking)s cannot be validated directly: a sale delivery is validated from its delivery notice. Ask the sales staff to send the delivery notice first."
+msgstr "交货单 %(picking)s 不能直接验证：销售出库必须通过发货通知单验证。请先让销售员发送发货通知单。"
