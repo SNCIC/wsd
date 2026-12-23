@@ -38,12 +38,26 @@ class ProductProduct(models.Model):
     def create(self, vals_list):
         records = super().create(vals_list)
         records._sync_default_route_to_applicable()
+        records.mes_route_ids._sync_product_records()
         return records
 
     def write(self, vals):
+        old_routes = {}
+        if 'mes_route_ids' in vals:
+            for prod in self:
+                old_routes[prod.id] = prod.mes_route_ids
         res = super().write(vals)
         if 'mes_default_route_id' in vals and vals['mes_default_route_id']:
             self._sync_default_route_to_applicable()
+        if 'mes_route_ids' in vals:
+            # Many2many commands written on the product side update the
+            # relation table directly: mes.route.write never runs, so the
+            # drawing-number records of the routes that gained or lost this
+            # product are synced here.
+            affected = self.env['mes.route']
+            for prod in self:
+                affected |= prod.mes_route_ids | old_routes.get(prod.id, self.env['mes.route'])
+            affected._sync_product_records()
         return res
 
     def _sync_default_route_to_applicable(self):

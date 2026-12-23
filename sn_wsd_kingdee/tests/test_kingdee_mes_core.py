@@ -232,3 +232,31 @@ class TestKingdeeMesCore(TransactionCase):
         # The node of an operation is found on the template the import linked.
         self.assertEqual(Node._kingdee_price_node(route, "PRC000001"), nodes[0])
         self.assertFalse(Node._kingdee_price_node(route, "PRC000999"))
+
+    def test_material_columns_survive_unbind(self):
+        """The route keeps its drawing number after the binding is deleted
+        from the product: the console columns and the search fall back on
+        the persisted record."""
+        product = self.env["product.product"].create({
+            "name": "Kingdee Mirror Product",
+            "default_code": "DWG-KD-009",
+        })
+        rows = self._rows(
+            {},
+            {"FOperNumber": "20", "FProcessId.FNumber": "PRC000002",
+             "FProcessId.FName": "Reflow", "F_GYGX_Price": "0.08"},
+        )
+        route, _created = self._mirror(self._header(), rows, product)
+        self.assertEqual(route.kingdee_material_code, "DWG-KD-009")
+
+        # The route is deleted from the product: the record is stamped, kept,
+        # and still feeds the material columns and the search.
+        product.write({"mes_route_ids": [(3, route.id)],
+                       "mes_default_route_id": False})
+        self.assertNotIn(product, route.product_ids)
+        self.assertEqual(len(route.product_record_ids), 1)
+        self.assertTrue(route.product_record_ids.unbound_on)
+        self.assertEqual(route.kingdee_material_code, "DWG-KD-009")
+        self.assertEqual(
+            self.env["mes.route"].search(
+                [("kingdee_material_code", "=", "DWG-KD-009")]), route)

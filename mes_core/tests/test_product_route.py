@@ -125,3 +125,58 @@ class TestProductRoute(TransactionCase):
         })
         self.assertEqual(new_mo.mes_route_id, route_v2)
         self.assertEqual(self.bom_a.write_date, bom_write_date_before)
+
+    def test_03_route_display_name_shows_code_and_name(self):
+        self.assertEqual(
+            self.route_v1.display_name,
+            '[%s] %s' % (self.route_v1.code, self.route_v1.name),
+        )
+
+    def test_04_product_side_binding_creates_and_keeps_record(self):
+        # Binding the route on the product (applicable tags) records the drawing number
+        self.product_a.write({'default_code': 'DWG-TEST-A'})
+        self.product_a.write({'mes_route_ids': [(4, self.route_v1.id)]})
+        record = self.route_v1.product_record_ids
+        self.assertEqual(len(record), 1)
+        self.assertEqual(record.product_id, self.product_a)
+        self.assertEqual(record.product_code, 'DWG-TEST-A')
+        self.assertFalse(record.unbound_on)
+
+        # Deleting the route from the product only stamps the record unbound
+        self.product_a.write({'mes_route_ids': [(3, self.route_v1.id)]})
+        self.assertNotIn(self.product_a, self.route_v1.product_ids)
+        record.invalidate_recordset()
+        self.assertEqual(len(self.route_v1.product_record_ids), 1)
+        self.assertTrue(self.route_v1.product_record_ids.unbound_on)
+
+        # Re-binding re-arms the same record instead of creating a second one
+        self.product_a.write({'mes_route_ids': [(4, self.route_v1.id)]})
+        self.assertEqual(len(self.route_v1.product_record_ids), 1)
+        self.assertFalse(self.route_v1.product_record_ids.unbound_on)
+
+    def test_05_default_route_binding_creates_record(self):
+        self.product_a.write({'mes_default_route_id': self.route_v1.id})
+        self.assertEqual(len(self.route_v1.product_record_ids), 1)
+        self.assertEqual(
+            self.route_v1.product_record_ids.product_id, self.product_a)
+
+        # Clearing only the default keeps the binding (and the record) live
+        self.product_a.write({'mes_default_route_id': False})
+        self.assertIn(self.product_a, self.route_v1.product_ids)
+        self.assertFalse(self.route_v1.product_record_ids.unbound_on)
+
+    def test_06_route_side_removal_stamps_record_and_clears_default(self):
+        self.product_a.write({'mes_default_route_id': self.route_v1.id})
+        self.route_v1.write({'product_ids': [(3, self.product_a.id)]})
+        self.assertFalse(self.product_a.mes_default_route_id)
+        self.assertEqual(len(self.route_v1.product_record_ids), 1)
+        self.assertTrue(self.route_v1.product_record_ids.unbound_on)
+
+    def test_07_new_version_carries_records(self):
+        self.product_a.write({'mes_default_route_id': self.route_v1.id})
+        action = self.route_v1.action_create_new_version()
+        route_v2 = self.env['mes.route'].browse(action['res_id'])
+        self.assertIn(self.product_a, route_v2.product_ids)
+        self.assertEqual(len(route_v2.product_record_ids), 1)
+        self.assertEqual(route_v2.product_record_ids.product_id, self.product_a)
+        self.assertFalse(route_v2.product_record_ids.unbound_on)

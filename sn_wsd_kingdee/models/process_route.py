@@ -142,7 +142,10 @@ class MesRoute(models.Model):
         search="_search_kingdee_material_spec")
 
     @api.depends("product_ids.default_code", "product_ids.name",
-                 "product_ids.material_specification")
+                 "product_ids.material_specification",
+                 "product_record_ids.product_code",
+                 "product_record_ids.product_name",
+                 "product_record_ids.material_specification")
     def _compute_kingdee_material(self):
         for route in self:
             products = route.product_ids
@@ -153,6 +156,19 @@ class MesRoute(models.Model):
                 route.kingdee_material_name = product.name or ""
                 route.kingdee_material_spec = getattr(
                     product, "material_specification", "") or ""
+            elif not products:
+                # The binding was removed from the product: fall back on the
+                # latest persisted drawing-number record so the material of
+                # the route stays visible after the unbind.
+                record = route.product_record_ids[:1]
+                if record:
+                    route.kingdee_material_code = record.product_code or ""
+                    route.kingdee_material_name = record.product_name or ""
+                    route.kingdee_material_spec = record.material_specification or ""
+                else:
+                    route.kingdee_material_code = False
+                    route.kingdee_material_name = False
+                    route.kingdee_material_spec = False
             else:
                 route.kingdee_material_code = False
                 route.kingdee_material_name = False
@@ -160,15 +176,21 @@ class MesRoute(models.Model):
 
     @api.model
     def _search_kingdee_material_code(self, operator, value):
-        return [("product_ids.default_code", operator, value)]
+        return ["|",
+                ("product_ids.default_code", operator, value),
+                ("product_record_ids.product_code", operator, value)]
 
     @api.model
     def _search_kingdee_material_name(self, operator, value):
-        return [("product_ids.name", operator, value)]
+        return ["|",
+                ("product_ids.name", operator, value),
+                ("product_record_ids.product_name", operator, value)]
 
     @api.model
     def _search_kingdee_material_spec(self, operator, value):
-        return [("product_ids.material_specification", operator, value)]
+        return ["|",
+                ("product_ids.material_specification", operator, value),
+                ("product_record_ids.material_specification", operator, value)]
 
     x_flow_text = fields.Char(
         string="Flow", compute="_compute_x_flow_text",
