@@ -266,8 +266,9 @@ class EamDailyCheckLine(models.Model):
             ('fail', 'Fail'),
         ],
         string='Result',
-        default='pending',
+        default='pass',
         required=True,
+        help='Defaults to Pass: operators only mark the items that fail.',
     )
     note = fields.Char(string='Note')
 
