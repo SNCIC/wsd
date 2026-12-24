@@ -3168,3 +3168,20 @@ msgid ""
 "override. Whole-reel issue and return quantities apply only to lot-tracked "
 "products."
 msgstr "综合产品类别「料盘物料」和本物料电子料盘设置计算的实际结果。领料与退料按整盘数量出入仅对启用批次跟踪的物料生效。"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_mrp_workcenter__return_location_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.mrp_workcenter_view_sn_return_location
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.mrp_workcenter_tree_view_sn_return_location
+msgid "Return Line-side Location"
+msgstr "退料线边库位"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,help:sn_wsd_stock.field_mrp_workcenter__return_location_id
+msgid ""
+"Default destination location under warehouse stock for leftover "
+"production returns (e.g. WH/Stock/SMT-LINE). Inherited upward "
+"through parent work centers when left empty."
+msgstr ""
+"生产余料退库在仓库库存下的默认目的库位（如 WH/Stock/SMT-LINE）。"
+"留空时逐级向上继承父工作中心的配置。"

@@ -154,26 +154,24 @@ class TestMesEam(TransactionCase):
             'shift': 'day',
         })
         self.assertEqual(len(check_fail.line_ids), 2)
-        # Missing mandatory item should raise UserError on submit
-        with self.assertRaises(UserError):
-            check_fail.action_submit()
+        # Lines come in as Pass by default: operators only mark failures
+        self.assertEqual(check_fail.line_ids.mapped('result'), ['pass', 'pass'])
 
         check_fail.line_ids[0].measured_val = 0.2  # Out of [0.5, 0.7] -> fail
-        check_fail.line_ids[1].result = 'pass'
         check_fail.action_submit()
         self.assertEqual(check_fail.state, 'failed')
         self.assertEqual(smt_eq.eam_state, 'daily_check_pending')
         with self.assertRaises(UserError):
             unit1.action_pass(self.node_smt, self.wc_smt, result='pass')
 
-        # 3. Passed daily check unblocks station
+        # 3. Passed daily check unblocks station (pass/fail line kept its Pass default)
         check_pass = self.env['eam.daily.check'].create({
             'equipment_id': smt_eq.id,
             'check_date': self.today,
             'shift': 'day',
         })
+        self.assertEqual(check_pass.line_ids[1].result, 'pass')
         check_pass.line_ids[0].measured_val = 0.6
-        check_pass.line_ids[1].result = 'pass'
         check_pass.action_submit()
         self.assertEqual(check_pass.state, 'passed')
         self.assertEqual(smt_eq.eam_state, 'running')

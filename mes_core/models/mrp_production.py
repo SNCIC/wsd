@@ -1179,17 +1179,27 @@ class MrpProduction(models.Model):
             return self._mes_open_supply_pickings(pending)
         self.mes_pick_components_deferred = False
         moves = self.move_raw_ids.filtered(lambda m: m.state not in ('done', 'cancel'))
-        # Reserved quantities count as already covered from lineside stock:
-        # pass them as the old demand so only the uncovered gap is replenished.
-        # Clamp at the demand: a move can carry reservations above its current
-        # demand (qty edited down after assignment without unreserve); passing
-        # the raw reservation would make the procurement quantity NEGATIVE,
-        # which Odoo treats as a refund and creates a reversed picking
-        # (lineside -> warehouse instead of warehouse -> lineside).
-        reserved_qties = {
-            move.id: min(move.quantity, move.product_uom_qty)
-            for move in moves
-        }
+        moves._adjust_procure_method()
+        # Reserved quantities count as already covered from lineside stock under
+        # mts_else_mto: pass them as the old demand so only the uncovered gap is
+        # replenished. Clamp at the demand to avoid negative procurement qty.
+        # Under pure MTO (make_to_order), NEVER deduct or consume leftover stock
+        # sitting in Pre-Production: release any stray reservation on unlinked
+        # MTO moves and pass 0.0 so the full demand triggers a warehouse picking.
+        reserved_qties = {}
+        for move in moves:
+            is_mto = (
+                move.rule_id.procure_method == 'make_to_order'
+                or move.procure_method == 'make_to_order'
+            )
+            if is_mto:
+                if move.quantity > 0 and not move.move_orig_ids.filtered(
+                    lambda m: m.state != 'cancel'
+                ):
+                    move._do_unreserve()
+                reserved_qties[move.id] = 0.0
+            else:
+                reserved_qties[move.id] = min(move.quantity, move.product_uom_qty)
         moves._run_procurement(reserved_qties)
         self.invalidate_recordset()
         created = self._mes_pending_supply_pickings()
@@ -1443,3 +1453,16 @@ class MrpProduction(models.Model):
             'url': '/mes_core/lineside_issue/%s/lineside_issue.xlsx' % self.id,
             'target': 'self',
         }
+
+    # ------------------------------------------------------------------
+    # Leftover component return hook (extended by sn_wsd_stock)
+    # ------------------------------------------------------------------
+
+    def _mes_create_leftover_return_pickings(self, reports=None):
+        """Return production return pickings created for leftover components.
+
+        Base hook returning an empty recordset; inventory modules override this
+        to generate draft/ready production return documents once an order
+        completes with unused issued material.
+        """
+        return self.env['stock.picking']

@@ -29,6 +29,7 @@
         'views/other_operation_views.xml',
         'views/other_operation_reversal_views.xml',
         'views/production_return_views.xml',
+        'views/mrp_workcenter_views.xml',
         'views/stock_picking_prn_views.xml',
         'views/consignment_views.xml',
         'views/inventory_operation_views.xml',
