@@ -379,6 +379,7 @@ msgstr "生产任务单"
 #: code:addons/sn_wsd_planning/report/mes_issue_prn.py:0
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_stock_build_order_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_production_shortage_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sale_order_line_planning_select_list
 msgid "Total"
 msgstr "合计"
 
@@ -1452,17 +1453,6 @@ msgstr "要运算的销售订单，运算范围为选定销售订单时使用。
 
 #. module: sn_wsd_planning
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_compute_wizard_form
-msgid "Select the sales orders"
-msgstr "选择销售订单"
-
-#. module: sn_wsd_planning
-#. odoo-python
-#: code:addons/sn_wsd_planning/wizard/mrp_compute_wizard.py:0
-msgid "Select the sales orders to calculate."
-msgstr "请选择要运算的销售订单。"
-
-#. module: sn_wsd_planning
-#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_compute_wizard_form
 msgid "Select the stock build orders"
 msgstr "选择备货订单"
 
@@ -2077,3 +2067,23 @@ msgstr "本方案的适用场景"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_planning_location_scheme_form
 msgid "e.g. Stock without line-side stores"
 msgstr "例如：不含线边库的库存"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_compute_wizard__sale_line_ids
+#: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sale_order_line_planning_select_list
+msgid "Sales Order Lines"
+msgstr "销售订单明细"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_compute_wizard__sale_line_ids
+msgid ""
+"Sales order lines to calculate, when the scope is a selection of sales "
+"orders: only the shortages of the selected lines, and of the manufacturing "
+"orders made for them, are calculated."
+msgstr "运算范围为选定销售订单时要运算的明细行：只运算勾选行的缺口，以及为这些行生产的制造订单的缺口。"
+
+#. module: sn_wsd_planning
+#. odoo-python
+#: code:addons/sn_wsd_planning/wizard/mrp_compute_wizard.py:0
+msgid "Select the sales order lines to calculate."
+msgstr "请选择要运算的销售订单明细行。"

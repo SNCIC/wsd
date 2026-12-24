@@ -37,6 +37,18 @@ class SnMrpComputeWizard(models.TransientModel):
         domain="[('state', '=', 'sale'), ('company_id', '=', company_id)]",
         help='Sales orders to calculate, when the scope is a selection of them.',
     )
+    sale_line_ids = fields.Many2many(
+        comodel_name='sale.order.line',
+        relation='sn_mrp_compute_wizard_sale_line_rel',
+        column1='wizard_id',
+        column2='line_id',
+        string='Sales Order Lines',
+        domain="[('order_id.state', '=', 'sale'), ('company_id', '=', company_id), "
+               "('display_type', '=', False)]",
+        help='Sales order lines to calculate, when the scope is a selection '
+             'of sales orders: only the shortages of the selected lines, and '
+             'of the manufacturing orders made for them, are calculated.',
+    )
     scope = fields.Selection(
         selection=[
             ('all', 'Every Shortage of the Company'),
@@ -76,9 +88,9 @@ class SnMrpComputeWizard(models.TransientModel):
                 'You are not allowed to calculate plan orders for %(company)s.',
                 company=company.display_name))
         if self.scope == 'sale':
-            if not self.sale_order_ids:
-                raise UserError(_('Select the sales orders to calculate.'))
-            if self.sale_order_ids.filtered(
+            if not self.sale_line_ids and not self.sale_order_ids:
+                raise UserError(_('Select the sales order lines to calculate.'))
+            if (self.sale_order_ids | self.sale_line_ids.order_id).filtered(
                     lambda sale: sale.company_id != company):
                 raise UserError(_(
                     'The selected sales orders must belong to %(company)s.',
@@ -106,10 +118,13 @@ class SnMrpComputeWizard(models.TransientModel):
         Demands._refresh_demands(company)
         domain = [('company_id', '=', company.id)]
         if self.scope == 'sale':
-            domain.append(('sale_order_id', 'in', self.sale_order_ids.ids))
+            domain.append(('sale_order_id', 'in',
+                           (self.sale_order_ids | self.sale_line_ids.order_id).ids))
         elif self.scope == 'stock_build':
             domain.append(('stock_build_id', 'in', self.stock_build_ids.ids))
         rows = Demands.search(domain)
+        if self.scope == 'sale' and self.sale_line_ids:
+            rows = wizard._sn_filter_rows_by_sale_lines(rows, self.sale_line_ids)
         if not rows:
             raise UserError(_('No shortage was found for the selected scope.'))
         run = env['sn.mrp.run'].create({
@@ -162,6 +177,51 @@ class SnMrpComputeWizard(models.TransientModel):
     # ------------------------------------------------------------------
     # Plan orders of the demand documents
     # ------------------------------------------------------------------
+    def _sn_filter_rows_by_sale_lines(self, rows, sale_lines):
+        """Keep the shortages of the selected sales order lines.
+
+        A row of a sales order line is kept when its line is selected. A row
+        without a line (the components of a manufacturing order, or a move
+        of the order without a line) is kept when the order it serves was
+        made for a selected line: the plan order the manufacturing order was
+        released from names that line; without such a plan, the product of
+        the manufacturing order, or of the row, must be the product of a
+        selected line of the same sales order.
+        """
+        selected_ids = set(sale_lines.ids)
+        products_by_sale = defaultdict(set)
+        for line in sale_lines:
+            products_by_sale[line.order_id.id].add(line.product_id.id)
+        productions = rows.filtered(
+            lambda row: not row.sale_line_id).production_id
+        plan_line_by_name = {}
+        origins = [name for name in productions.mapped('origin') if name]
+        if origins:
+            plans = self.env['sn.mrp.plan'].sudo().search([
+                ('name', 'in', origins),
+                ('company_id', '=', self.company_id.id),
+                ('sale_line_id', '!=', False),
+            ])
+            plan_line_by_name = {
+                plan.name: plan.sale_line_id.id for plan in plans}
+        kept = self.env['sn.replenishment.demand']
+        for row in rows:
+            if row.sale_line_id:
+                if row.sale_line_id.id in selected_ids:
+                    kept |= row
+                continue
+            production = row.production_id
+            plan_line_id = plan_line_by_name.get(production.origin) if (
+                production and production.origin) else None
+            if plan_line_id:
+                if plan_line_id in selected_ids:
+                    kept |= row
+                continue
+            product = production.product_id if production else row.product_id
+            if product.id in products_by_sale.get(row.sale_order_id.id, ()):
+                kept |= row
+        return kept
+
     def _plan_vals(self, run, product_id, sale_id, production_id,
                    stock_build_line_id, group):
         product = self.env['product.product'].browse(product_id)

@@ -176,17 +176,34 @@ class StockWarehouseOrderpoint(models.Model):
         An empty set means every planning location participates. The
         calculation wizard passes the set of the scheme picked for the run in
         the context; without it the default scheme of the company applies.
+
+        An exclusion scheme includes nearly every location of the company,
+        tens of thousands with the pick-to-light bins, and the planning code
+        asks for the set once per replenishment rule: the set is built once
+        per transaction and reused (the cursor cache is cleared on commit and
+        rollback).
         """
+        Location = self.env['stock.location'].sudo().with_context(
+            active_test=False)
+        cache = self.env.cr.cache.setdefault('sn_planning_included', {})
         if 'sn_planning_included_location_ids' in self.env.context:
             included_ids = self.env.context.get(
                 'sn_planning_included_location_ids') or []
             if not included_ids:
                 return self.env['stock.location']
-            return self.env['stock.location'].sudo().with_context(
-                active_test=False).search([('id', 'in', list(included_ids))])
+            key = ('context', tuple(included_ids))
+            if key not in cache:
+                cache[key] = Location.search([('id', 'in', list(key[1]))])._ids
+            return Location.browse(cache[key])
         if not company:
             return self.env['stock.location']
-        return company.sudo().sn_planning_location_scheme_id._sn_included_subtree()
+        scheme = company.sudo().sn_planning_location_scheme_id
+        if not scheme or not scheme.excluded_location_ids:
+            return self.env['stock.location']
+        key = ('scheme', scheme.id, str(scheme.write_date))
+        if key not in cache:
+            cache[key] = scheme._sn_included_subtree()._ids
+        return Location.browse(cache[key])
 
     @api.model
     def _sn_included_subtrees(self, companies):
@@ -195,6 +212,33 @@ class StockWarehouseOrderpoint(models.Model):
             company.id: self._sn_included_subtree_for_company(company)
             for company in companies
         }
+
+    @api.model
+    def _sn_scope_sets(self, included_subtree):
+        """Membership sets of an included subtree, built once per set.
+
+        The first set holds the included location ids, the second the ids of
+        the included locations and of all their parents: a location reaches
+        an included location (itself or one of its sub-locations) exactly
+        when its id is in the second set. A recordset tests membership one
+        record at a time, far too slow on tens of thousands of locations.
+        """
+        ids = included_subtree._ids
+        cache = self.env.cr.cache.setdefault('sn_planning_scope_sets', {})
+        entry = cache.get(id(ids))
+        if entry is None or entry[0] is not ids:
+            members = frozenset(ids)
+            reach = set(members)
+            if ids:
+                self.env.cr.execute(
+                    'SELECT parent_path FROM stock_location WHERE id = ANY(%s)',
+                    [list(members)])
+                for (path,) in self.env.cr.fetchall():
+                    reach.update(
+                        int(part) for part in (path or '').split('/') if part)
+            entry = (ids, members, frozenset(reach))
+            cache[id(ids)] = entry
+        return entry[1], entry[2]
 
     @api.model
     def _sn_location_included(self, location, included_subtree):
@@ -206,7 +250,8 @@ class StockWarehouseOrderpoint(models.Model):
             return False
         if not included_subtree:
             return True
-        return location in included_subtree
+        members, _reach = self._sn_scope_sets(included_subtree)
+        return location.id in members
 
     @api.model
     def _sn_location_has_included(self, location, included_subtree):
@@ -215,12 +260,8 @@ class StockWarehouseOrderpoint(models.Model):
             return False
         if not included_subtree:
             return True
-        if location in included_subtree:
-            return True
-        path = location.parent_path or ''
-        return bool(path) and any(
-            (included.parent_path or '').startswith(path)
-            for included in included_subtree)
+        _members, reach = self._sn_scope_sets(included_subtree)
+        return location.id in reach
 
     @api.model
     def _sn_planning_scope_included(self, planning, stores, included_subtree):

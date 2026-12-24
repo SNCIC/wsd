@@ -63,6 +63,12 @@
             </xpath>
             <xpath expr="//list/field[@name='product_uom_id']" position="after">
                 <field name="remark" optional="show"/>
+                <field name="archive_state" widget="badge" optional="show"
+                       decoration-success="archive_state == 'active'"
+                       decoration-danger="archive_state == 'archived'"/>
+            </xpath>
+            <xpath expr="//list" position="attributes">
+                <attribute name="decoration-muted">not active</attribute>
             </xpath>
         </field>
     </record>
