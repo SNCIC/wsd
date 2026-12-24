@@ -116,23 +116,33 @@ class StockPicking(models.Model):
             return result
         production_ids = {picking.id: set() for picking in self}
         group_ids = {picking.id: set() for picking in self}
+        # In a form the pickings are new records (NewId) while their moves
+        # point to the saved picking: key the moves by the saved id.
+        picking_keys = {}
+        for picking in self:
+            saved_id = picking._origin.id or picking.id
+            if isinstance(saved_id, int):
+                picking_keys[saved_id] = picking.id
         moves = self.env['stock.move'].sudo().search([
-            ('picking_id', 'in', self.ids),
-        ])
+            ('picking_id', 'in', list(picking_keys)),
+        ]) if picking_keys else self.env['stock.move']
         production_fields = (
             'production_id',
             'raw_material_production_id',
             'created_production_id',
         )
         for move in moves:
-            linked = production_ids[move.picking_id.id]
+            picking_key = picking_keys.get(move.picking_id.id)
+            if picking_key is None:
+                continue
+            linked = production_ids[picking_key]
             for source in (move, move.move_orig_ids):
                 for field_name in production_fields:
                     linked.update(source.mapped(field_name).ids)
             if move.mes_supply_production_id:
                 linked.add(move.mes_supply_production_id.id)
             if move.production_group_id:
-                group_ids[move.picking_id.id].add(
+                group_ids[picking_key].add(
                     move.production_group_id.id)
         for picking in self:
             if picking.sn_return_production_id:
