@@ -1432,6 +1432,36 @@ class PurchaseOrder(models.Model):
                     "kingdee_entries": mapping,
                 })
 
+    def _kingdee_subcontract_purchase_order(self, client, production):
+        """Purchase order the account already generated from the subcontract one.
+
+        The business flow of the account pushes the audited subcontract order to
+        its standard subcontract purchase order by itself: the material entry then
+        carries ``PurOrderNo`` and ``PurOrderId`` and the account refuses another
+        Push because the purchase order field is not empty. The linked order is
+        read from the entry instead.
+        """
+        data = client.get_response_data(client.view(
+            "SUB_SUBREQORDER",
+            record_id=str(production.kingdee_master_id),
+            res_record=self))
+        entries = [
+            entry for entry in data.get("TreeEntity") or []
+            if isinstance(entry, dict) and str(entry.get("ProductType")) == "1"
+        ]
+        entry_id = (production.kingdee_mo_entry_id or "").strip()
+        if entry_id:
+            entries = [
+                entry for entry in entries
+                if str(entry.get("Id") or "").strip() == entry_id
+            ] or entries
+        for entry in entries:
+            order_id = str(entry.get("PurOrderId") or "").strip()
+            order_no = (entry.get("PurOrderNo") or "").strip()
+            if order_id and order_no:
+                return order_id, order_no
+        return "", ""
+
     def _kingdee_push_subcontract_order(self):
         """Convert the Kingdee subcontract order into this standard subcontract PO."""
         self.ensure_one()
@@ -1447,46 +1477,59 @@ class PurchaseOrder(models.Model):
         target_number = (self.kingdee_number or "").strip()
         try:
             if not target_id:
+                target_id, target_number = self._kingdee_subcontract_purchase_order(
+                    client, production)
+            if not target_id:
                 order_entry_id = (production.kingdee_mo_entry_id or "").strip()
-                answer = client.push(
-                    "SUB_SUBREQORDER",
-                    (production.kingdee_master_id or "").strip(),
-                    [order_entry_id],
-                    SUBCONTRACT_PURCHASE_CONVERSION_RULE,
-                    "PUR_PurchaseOrder",
-                    self,
-                )
-                result = client.get_result(answer)
-                status = result.get("ResponseStatus")
-                if not isinstance(status, dict):
-                    status = {}
-                entities = status.get("SuccessEntitys") or []
-                if not status.get("IsSuccess") or not entities:
-                    raise UserError(_(
-                        "Kingdee refused the conversion of the subcontract order "
-                        "%(order)s into a purchase order: %(message)s",
-                    ) % {
-                        "order": production.kingdee_number or production.display_name,
-                        "message": status.get("Message") or status.get("Errors")
-                        or _("no status"),
-                    })
-                if len(entities) != 1 or not isinstance(entities[0], dict):
-                    raise UserError(_(
-                        "Kingdee returned %(count)s purchase orders from the "
-                        "conversion of subcontract order %(order)s: it must create "
-                        "one.",
-                    ) % {
-                        "count": len(entities),
-                        "order": production.kingdee_number or production.display_name,
-                    })
-                entity = entities[0]
-                target_id = str(entity.get("Id") or "").strip()
-                target_number = str(entity.get("Number") or "").strip()
-                if not target_id or not target_number:
-                    raise UserError(_(
-                        "Kingdee converted subcontract order %s without returning "
-                        "the purchase order number and internal id.",
-                    ) % (production.kingdee_number or production.display_name))
+                try:
+                    answer = client.push(
+                        "SUB_SUBREQORDER",
+                        (production.kingdee_master_id or "").strip(),
+                        [order_entry_id],
+                        SUBCONTRACT_PURCHASE_CONVERSION_RULE,
+                        "PUR_PurchaseOrder",
+                        self,
+                    )
+                except UserError:
+                    target_id, target_number = self._kingdee_subcontract_purchase_order(
+                        client, production)
+                    if not target_id or not target_number:
+                        raise
+                else:
+                    result = client.get_result(answer)
+                    status = result.get("ResponseStatus")
+                    if not isinstance(status, dict):
+                        status = {}
+                    entities = status.get("SuccessEntitys") or []
+                    if not status.get("IsSuccess") or not entities:
+                        raise UserError(_(
+                            "Kingdee refused the conversion of the subcontract order "
+                            "%(order)s into a purchase order: %(message)s",
+                        ) % {
+                            "order": production.kingdee_number or production.display_name,
+                            "message": status.get("Message") or status.get("Errors")
+                            or _("no status"),
+                        })
+                    if len(entities) != 1 or not isinstance(entities[0], dict):
+                        raise UserError(_(
+                            "Kingdee returned %(count)s purchase orders from the "
+                            "conversion of subcontract order %(order)s: it must create "
+                            "one.",
+                        ) % {
+                            "count": len(entities),
+                            "order": production.kingdee_number or production.display_name,
+                        })
+                    entity = entities[0]
+                    target_id = str(entity.get("Id") or "").strip()
+                    target_number = str(entity.get("Number") or "").strip()
+                    if not target_id or not target_number:
+                        raise UserError(_(
+                            "Kingdee converted subcontract order %s without returning "
+                            "the purchase order number and internal id.",
+                        ) % (production.kingdee_number or production.display_name))
+            if ((self.kingdee_master_id or "").strip() != target_id
+                    or (self.kingdee_number or "").strip() != target_number
+                    or not self.kingdee_push_down):
                 self.with_context(sn_kingdee_syncing=True).write({
                     "kingdee_master_id": target_id,
                     "kingdee_number": target_number,
