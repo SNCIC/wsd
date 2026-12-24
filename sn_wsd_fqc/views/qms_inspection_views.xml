@@ -23,11 +23,14 @@
             <page name="notes" position="before">
                 <page string="检定记录" name="sn_fqc_record" invisible="stage != 'fqc'">
                     <group>
-                        <group string="上传检定记录" invisible="state not in ('draft', 'in_progress')">
-                            <field name="sn_fqc_file" filename="sn_fqc_filename"/>
+                        <group string="检定记录文件"
+                               invisible="state not in ('draft', 'in_progress') and not sn_fqc_file">
+                            <field name="sn_fqc_file" filename="sn_fqc_filename"
+                                   readonly="state in ('done', 'cancelled')"/>
                             <field name="sn_fqc_filename" invisible="1"/>
                             <button name="action_upload_and_parse" string="上传并解析" type="object"
-                                    class="btn-primary"/>
+                                    class="btn-primary"
+                                    invisible="state not in ('draft', 'in_progress')"/>
                         </group>
                         <group string="解析统计" invisible="not sn_fqc_has_data">
                             <field name="sn_fqc_total"/>
