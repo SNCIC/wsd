@@ -200,8 +200,6 @@
         <field name="arch" type="xml">
             <form string="BOM Line" create="false" duplicate="false">
                 <sheet>
-                    <widget name="web_ribbon" title="Archived"
-                            bg_color="text-bg-danger" invisible="bom_active"/>
                     <group>
                         <group string="BOM">
                             <field name="bom_id" readonly="1"/>

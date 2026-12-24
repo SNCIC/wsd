@@ -1,6 +1,6 @@
 {
     'name': 'SN WSD BOM',
-    'version': '19.0.2.6.0',
+    'version': '19.0.2.5.0',
     'summary': 'BOM Excel import/export, flat BOM detail list and line batch update',
     'description': 'Import tree-structured ERP BOM Excel exports into mrp.bom through a '
                    'wizard, export the BOM details list and the BOM overview as Excel '
