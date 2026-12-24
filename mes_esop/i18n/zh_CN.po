@@ -15,251 +15,909 @@ msgid "Station ESOP Display"
 msgstr "工位 ESOP 电子看板"
 
 #. module: mes_esop
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_view_form
 msgid "Activate"
 msgstr "激活"
 
 #. module: mes_esop
+#: model:ir.model.fields.selection,name:mes_esop.selection__mes_esop__state__active
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_view_search
 msgid "Active"
 msgstr "生效"
 
 #. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_product_product__mes_esop_count
+#: model:ir.model.fields,field_description:mes_esop.field_product_template__mes_esop_count
 msgid "Active ESOP Count"
 msgstr "生效 ESOP 数量"
 
 #. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__attachment_ids
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_view_form
 msgid "Additional Attachments"
 msgstr "附加附件"
 
 #. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__company_id
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop_step__company_id
 msgid "Company"
 msgstr "公司"
 
 #. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop_step__is_critical
 msgid "Critical Step"
 msgstr "关键步骤"
 
 #. module: mes_esop
+#: model:ir.model.fields,help:mes_esop.field_mes_esop_step__is_critical
 msgid "Critical quality control steps are highlighted on the board."
 msgstr "关键质量控制步骤在看板上高亮显示。"
 
 #. module: mes_esop
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_view_form
 msgid "Describe what changed in this revision..."
 msgstr "描述本次修订的变更内容..."
 
 #. module: mes_esop
-msgid "Detailed operating points shown next to the illustration on the station display..."
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_step_view_form
+msgid ""
+"Detailed operating points shown next to the illustration on the station "
+"display..."
 msgstr "在工位显示屏上图示旁展示的详细操作要点..."
 
 #. module: mes_esop
-msgid "Displayed as a prominent red banner on shopfloor terminals for mistake-proofing."
+#: model:ir.model.fields,help:mes_esop.field_mes_esop_step__caution_note
+msgid ""
+"Displayed as a prominent red banner on shopfloor terminals for mistake-"
+"proofing."
 msgstr "在车间终端上以醒目的红色横幅显示，用于防错。"
 
 #. module: mes_esop
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_view_search
 msgid "Document / PDF"
 msgstr "文档 / PDF"
 
 #. module: mes_esop
+#: model:ir.model.fields.selection,name:mes_esop.selection__mes_esop__doc_type__file
 msgid "Document / PDF / Image"
 msgstr "文档 / PDF / 图片"
 
 #. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__doc_type
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_view_search
 msgid "Document Type"
 msgstr "文档类型"
 
 #. module: mes_esop
+#: model:ir.model.fields.selection,name:mes_esop.selection__mes_esop__state__draft
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_view_search
 msgid "Draft"
 msgstr "草稿"
 
 #. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop_step__esop_id
 msgid "ESOP"
 msgstr "ESOP"
 
 #. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__code
 msgid "ESOP Code"
 msgstr "ESOP 编码"
 
 #. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop_step__esop_state
 msgid "ESOP Status"
 msgstr "ESOP 状态"
 
 #. module: mes_esop
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_step_view_form
 msgid "ESOP Step"
 msgstr "ESOP 步骤"
 
 #. module: mes_esop
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_step_view_list
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_view_form
 msgid "ESOP Steps"
 msgstr "ESOP 步骤"
 
 #. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__name
 msgid "ESOP Title"
 msgstr "ESOP 标题"
 
 #. module: mes_esop
+#: model_terms:ir.ui.view,arch_db:mes_esop.product_normal_form_view_inherit_mes_esop
+#: model_terms:ir.ui.view,arch_db:mes_esop.product_template_form_view_inherit_mes_esop
 msgid "ESOPs"
 msgstr "ESOP"
 
 #. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__effective_date
 msgid "Effective Date"
 msgstr "生效日期"
 
 #. module: mes_esop
-msgid "Execution order inside the ESOP. Drag the handle in the steps list to reorder."
+#: model:ir.model.fields,help:mes_esop.field_mes_esop_step__sequence
+msgid ""
+"Execution order inside the ESOP. Drag the handle in the steps list to "
+"reorder."
 msgstr "ESOP 内的执行顺序。在步骤列表中拖动手柄可重新排序。"
 
 #. module: mes_esop
+#: model:ir.model.fields.selection,name:mes_esop.selection__mes_esop__doc_type__url
 msgid "External Controlled URL"
 msgstr "外部受控 URL"
 
 #. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__external_url
 msgid "External Document URL"
 msgstr "外部文档 URL"
 
 #. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__file_name
 msgid "File Name"
 msgstr "文件名"
 
 #. module: mes_esop
+#: model:ir.model.fields,help:mes_esop.field_mes_esop_step__image_1920
 msgid "High-resolution step illustration shown on shopfloor terminals."
 msgstr "在车间终端上显示的高清步骤图示。"
 
 #. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop_step__image_1920
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_step_view_form
 msgid "Illustration"
 msgstr "图示"
 
 #. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__is_pdf
 msgid "Is PDF Document"
 msgstr "是 PDF 文档"
 
 #. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop_step__key_params
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_step_view_form
 msgid "Key Process Parameters"
 msgstr "关键工艺参数"
 
 #. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__file_data
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_view_form
 msgid "Main SOP File"
 msgstr "主 SOP 文件"
 
 #. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__material_specification
 msgid "Material Specification"
 msgstr "物料规格"
 
 #. module: mes_esop
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_view_form
 msgid "New Version"
 msgstr "新版本"
 
 #. module: mes_esop
+#: model:ir.model.fields.selection,name:mes_esop.selection__mes_esop__state__obsolete
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_view_form
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_view_search
 msgid "Obsolete"
 msgstr "已作废"
 
 #. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop_step__instruction
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_step_view_form
 msgid "Operation Instruction"
 msgstr "作业指导"
 
 #. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__operation_template_id
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_view_search
 msgid "Operation Template"
 msgstr "工序模板"
 
 #. module: mes_esop
-msgid "Optional specific variant. When set, takes priority over template-level ESOP; leave empty to apply to all variants."
+#: model:ir.model.fields,help:mes_esop.field_mes_esop__product_id
+msgid ""
+"Optional specific variant. When set, takes priority over template-level "
+"ESOP; leave empty to apply to all variants."
 msgstr "可选的具体变体。设置后优先于模板级 ESOP；留空则应用于所有变体。"
 
 #. module: mes_esop
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_view_form
 msgid "Original SOP File (Optional)"
 msgstr "原始 SOP 文件（可选）"
 
 #. module: mes_esop
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_view_form
 msgid "Preview Board"
 msgstr "预览看板"
 
 #. module: mes_esop
+#: model:ir.model,name:mes_esop.model_product_template
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_view_search
 msgid "Product"
 msgstr "产品"
 
 #. module: mes_esop
+#: code:addons/mes_esop/static/src/esop_board/esop_board.js:0
+#: code:addons/mes_esop/static/src/scan_workbench/scan_workbench_esop_panel.js:0
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_view_form
 msgid "Product ESOP"
 msgstr "产品 ESOP"
 
 #. module: mes_esop
 #: model:ir.actions.act_window,name:mes_esop.mes_esop_action
 #: model:ir.ui.menu,name:mes_esop.mes_esop_menu
+#: code:addons/mes_esop/models/product_product.py:0
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_view_list
 msgid "Product ESOPs"
 msgstr "产品 ESOP"
 
 #. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__product_tmpl_id
 msgid "Product Template"
 msgstr "产品模板"
 
 #. module: mes_esop
+#: model:ir.model,name:mes_esop.model_product_product
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__product_id
 msgid "Product Variant"
 msgstr "产品变体"
 
 #. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop_step__caution_note
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_step_view_form
 msgid "Quality Caution (Poka-yoke)"
 msgstr "质量警示（防错）"
 
 #. module: mes_esop
-msgid "Red banner shown on the station display, e.g. polarity reversal will burn the meter IC!"
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_step_view_form
+msgid ""
+"Red banner shown on the station display, e.g. polarity reversal will burn "
+"the meter IC!"
 msgstr "在工位显示屏上显示的红色横幅，例如：极性接反会烧毁仪表 IC！"
 
 #. module: mes_esop
+#: model:ir.model.fields.selection,name:mes_esop.selection__mes_esop__doc_type__html
 msgid "Rich Text Instructions"
 msgstr "富文本作业指导"
 
 #. module: mes_esop
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_view_form
 msgid "SOP Content"
 msgstr "SOP 内容"
 
 #. module: mes_esop
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_view_search
 msgid "Search Product ESOPs"
 msgstr "搜索产品 ESOP"
 
 #. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop_step__sequence
 msgid "Sequence"
 msgstr "序号"
 
 #. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__source_esop_id
 msgid "Source ESOP"
 msgstr "源 ESOP"
 
 #. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop_step__std_seconds
 msgid "Standard Time (Seconds)"
 msgstr "标准工时（秒）"
 
 #. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__state
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_view_search
 msgid "Status"
 msgstr "状态"
 
 #. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop_step__title
 msgid "Step Title"
 msgstr "步骤标题"
 
 #. module: mes_esop
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_view_form
 msgid "Step title..."
 msgstr "步骤标题..."
 
 #. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__step_count
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_view_list
 msgid "Steps"
 msgstr "步骤"
 
 #. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__step_ids
+#: model:ir.model.fields.selection,name:mes_esop.selection__mes_esop__doc_type__steps
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_view_form
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_view_search
 msgid "Structured Steps"
 msgstr "结构化步骤"
 
 #. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__version
 msgid "Version"
 msgstr "版本"
 
 #. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__change_note
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_view_form
 msgid "Version Change Notes"
 msgstr "版本变更说明"
 
 #. module: mes_esop
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_view_form
 msgid "Work Instructions & Key Parameters"
 msgstr "作业指导与关键参数"
 
 #. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__instruction_html
 msgid "Work Instructions & Parameters"
 msgstr "作业指导与参数"
 
 #. module: mes_esop
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_step_view_form
 msgid "e.g. Load PCB panel onto SMT conveyor"
 msgstr "例如：将 PCB 板放入 SMT 传送带"
+
+#. module: mes_esop
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_view_form
+msgid ""
+"<strong>Controlled Document:</strong>\n"
+"                        This ESOP is"
+msgstr ""
+"<strong>受控文档：</strong>\n"
+"                        此 ESOP 当前状态为"
+
+#. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__message_needaction
+msgid "Action Needed"
+msgstr "需要处理"
+
+#. module: mes_esop
+#. odoo-python
+#: code:addons/mes_esop/models/mes_esop.py:0
+msgid ""
+"An ESOP with version %(ver)s already exists for this product and operation "
+"in %(company)s."
+msgstr "在 %(company)s 中，该产品与工序已存在版本 %(ver)s 的 ESOP。"
+
+#. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__message_attachment_count
+msgid "Attachment Count"
+msgstr "附件数量"
+
+#. module: mes_esop
+#. odoo-python
+#: code:addons/mes_esop/models/mes_esop.py:0
+msgid ""
+"Cannot add steps to ESOP %(name)s (v%(ver)s) because it is %(state)s. "
+"Structured steps are locked controlled content: use \"New Version\" on the "
+"ESOP to create an editable draft revision."
+msgstr ""
+"无法向 ESOP %(name)s（v%(ver)s）添加步骤，其当前为 %(state)s 状态。结构化步骤属于受控锁定内容：请在该 ESOP "
+"上使用“新版本”创建可编辑的草稿修订版。"
+
+#. module: mes_esop
+#. odoo-python
+#: code:addons/mes_esop/models/mes_esop.py:0
+msgid ""
+"Cannot move steps to ESOP %(name)s (v%(ver)s) because it is %(state)s. "
+"Structured steps are locked controlled content: use \"New Version\" on the "
+"ESOP to create an editable draft revision."
+msgstr ""
+"无法将步骤移动到 ESOP %(name)s（v%(ver)s），其当前为 %(state)s 状态。结构化步骤属于受控锁定内容：请在该 ESOP "
+"上使用“新版本”创建可编辑的草稿修订版。"
+
+#. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__create_uid
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop_step__create_uid
+msgid "Created by"
+msgstr "创建人"
+
+#. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__create_date
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop_step__create_date
+msgid "Created on"
+msgstr "创建时间"
+
+#. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__display_name
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop_step__display_name
+#: model:ir.model.fields,field_description:mes_esop.field_product_product__display_name
+#: model:ir.model.fields,field_description:mes_esop.field_product_template__display_name
+msgid "Display Name"
+msgstr "显示名称"
+
+#. module: mes_esop
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_view_form
+msgid ""
+"Drag the handle to reorder steps. Use the external-link button on a row to "
+"open the full step form with illustration, parameters and caution note."
+msgstr "拖动手柄调整步骤顺序；点击行内外链按钮可打开含示意图、参数与警示的完整步骤表单。"
+
+#. module: mes_esop
+#. odoo-python
+#: code:addons/mes_esop/models/mes_esop.py:0
+msgid ""
+"ESOP %(name)s (v%(ver)s) is %(state)s and its core content cannot be "
+"modified directly. Please use \"New Version\" to create an editable draft "
+"revision."
+msgstr ""
+"ESOP %(name)s（v%(ver)s）当前状态为 %(state)s，核心内容不能直接修改。请使用“新版本”创建可编辑的草稿修订版。"
+
+#. module: mes_esop
+#. odoo-python
+#: code:addons/mes_esop/models/mes_esop.py:0
+msgid ""
+"ESOP %s must have at least one valid content (structured steps, SOP file, "
+"attachment, rich text instructions, or external URL) before activation."
+msgstr "ESOP %s 生效前必须至少包含一项有效内容（结构化步骤、SOP 文件、附件、富文本作业说明或外部链接）。"
+
+#. module: mes_esop
+#. odoo-python
+#: code:addons/mes_esop/models/mes_esop.py:0
+msgid "ESOP Board Preview"
+msgstr "ESOP 看板预览"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/esop_board/esop_board.xml:0
+msgid "ESOP PDF"
+msgstr "ESOP PDF"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/esop_board/esop_board.xml:0
+msgid "ESOP document"
+msgstr "ESOP文档"
+
+#. module: mes_esop
+#. odoo-python
+#: code:addons/mes_esop/models/mes_esop.py:0
+msgid "ESOP record not found."
+msgstr "未找到 ESOP 记录。"
+
+#. module: mes_esop
+#. odoo-python
+#: code:addons/mes_esop/models/mes_esop.py:0
+msgid ""
+"ESOP step \"%(step)s\" belongs to ESOP %(name)s (v%(ver)s) which is "
+"%(state)s. Structured steps are locked controlled content: use \"New "
+"Version\" on the ESOP to create an editable draft revision."
+msgstr ""
+"步骤“%(step)s”所属 ESOP %(name)s（v%(ver)s）当前为 %(state)s 状态。结构化步骤属于受控锁定内容：请在该 "
+"ESOP 上使用“新版本”创建可编辑的草稿修订版。"
+
+#. module: mes_esop
+#. odoo-python
+#: code:addons/mes_esop/models/mes_esop.py:0
+msgid "ESOP v%s"
+msgstr "ESOP v%s"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/scan_workbench/scan_workbench_esop_panel.xml:0
+msgid "Expand SOP to fullscreen"
+msgstr "SOP全屏显示"
+
+#. module: mes_esop
+#. odoo-python
+#: code:addons/mes_esop/models/mes_esop.py:0
+msgid "External Document URL must be a valid http:// or https:// URL."
+msgstr "外部文档链接必须是合法的 http:// 或 https:// 网址。"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/esop_board/esop_board.xml:0
+msgid "External ESOP document"
+msgstr "外部ESOP文档"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/scan_workbench/scan_workbench_esop_panel.xml:0
+msgid "External SOP document"
+msgstr "外部SOP文档"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/esop_board/esop_board.js:0
+msgid "Failed to load ESOP preview data."
+msgstr "加载 ESOP 预览数据失败。"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/esop_board/esop_board.js:0
+msgid "Failed to load station ESOP board data."
+msgstr "加载工位 ESOP 电子看板数据失败。"
+
+#. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__message_follower_ids
+msgid "Followers"
+msgstr "关注者"
+
+#. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "关注者（合作伙伴）"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/esop_board/esop_board.js:0
+#: code:addons/mes_esop/static/src/scan_workbench/scan_workbench_esop_panel.js:0
+msgid "General Rule"
+msgstr "通用通则"
+
+#. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__has_message
+msgid "Has Message"
+msgstr "有消息"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/scan_workbench/scan_workbench_esop_panel.xml:0
+msgid "Hide SOP Panel"
+msgstr "隐藏SOP面板"
+
+#. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__id
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop_step__id
+#: model:ir.model.fields,field_description:mes_esop.field_product_product__id
+#: model:ir.model.fields,field_description:mes_esop.field_product_template__id
+msgid "ID"
+msgstr "ID"
+
+#. module: mes_esop
+#: model:ir.model.fields,help:mes_esop.field_mes_esop__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "如果勾选，表示有新消息需要您处理。"
+
+#. module: mes_esop
+#: model:ir.model.fields,help:mes_esop.field_mes_esop__message_has_error
+#: model:ir.model.fields,help:mes_esop.field_mes_esop__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "如果勾选，表示部分消息发送失败。"
+
+#. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__message_is_follower
+msgid "Is Follower"
+msgstr "是关注者"
+
+#. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__write_uid
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop_step__write_uid
+msgid "Last Updated by"
+msgstr "最后更新人"
+
+#. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__write_date
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop_step__write_date
+msgid "Last Updated on"
+msgstr "最后更新时间"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/scan_workbench/scan_workbench_esop_panel.xml:0
+msgid "Loading ESOP..."
+msgstr "正在加载 ESOP..."
+
+#. module: mes_esop
+#: model:ir.model,name:mes_esop.model_mes_esop_step
+msgid "MES ESOP Structured Step"
+msgstr "MES ESOP 结构化步骤"
+
+#. module: mes_esop
+#: model:ir.model,name:mes_esop.model_mes_esop
+msgid "MES Product x Operation ESOP"
+msgstr "产品×工序 ESOP 作业指导书"
+
+#. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__message_has_error
+msgid "Message Delivery error"
+msgstr "消息发送错误"
+
+#. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__message_ids
+msgid "Messages"
+msgstr "消息"
+
+#. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__message_needaction_counter
+msgid "Number of Actions"
+msgstr "待处理数"
+
+#. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__message_has_error_counter
+msgid "Number of errors"
+msgstr "错误数量"
+
+#. module: mes_esop
+#: model:ir.model.fields,help:mes_esop.field_mes_esop__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "需要处理的消息数"
+
+#. module: mes_esop
+#: model:ir.model.fields,help:mes_esop.field_mes_esop__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "发送失败的消息数"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/esop_board/esop_board.js:0
+#: code:addons/mes_esop/static/src/scan_workbench/scan_workbench_esop_panel.js:0
+msgid "Preview"
+msgstr "预览"
+
+#. module: mes_esop
+#. odoo-python
+#: code:addons/mes_esop/models/mes_esop.py:0
+msgid ""
+"Product variant %(variant)s does not belong to product template %(tmpl)s."
+msgstr "产品变体 %(variant)s 不属于产品模板 %(tmpl)s。"
+
+#. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__rating_ids
+msgid "Ratings"
+msgstr "点评"
+
+#. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "短信发送错误"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/scan_workbench/scan_workbench_esop_panel.xml:0
+msgid "SOP PDF preview"
+msgstr "SOP PDF 预览"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/scan_workbench/scan_workbench_esop_panel.xml:0
+msgid "SOP image"
+msgstr "SOP 图片"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/esop_board/esop_board.xml:0
+#: code:addons/mes_esop/static/src/scan_workbench/scan_workbench_esop_panel.xml:0
+msgid "STEP"
+msgstr "步骤"
+
+#. module: mes_esop
+#: model:ir.model.fields,help:mes_esop.field_mes_esop_step__key_params
+msgid ""
+"Separator-separated parameters, e.g. \"炉温:245±5℃ | 链速:85cm/min\". Rendered "
+"as badges on the board."
+msgstr ""
+"Separator-separated parameters, e.g. \"炉温:245±5℃ | 链速:85cm/min\". Rendered "
+"as badges on the board."
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/esop_board/esop_board.xml:0
+#: code:addons/mes_esop/static/src/scan_workbench/scan_workbench_esop_panel.xml:0
+msgid "Step illustration"
+msgstr "步骤说明"
+
+#. module: mes_esop
+#: model:ir.model.fields,help:mes_esop.field_mes_esop__material_specification
+msgid ""
+"Unified material specification / 规格型号 (Kingdee FSpecification), shown beside"
+" the material code wherever a product is used."
+msgstr "统一物料规格 / 规格型号（对应金蝶 FSpecification），在所有引用产品处与物料编码一同显示。"
+
+#. module: mes_esop
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_view_form
+msgid ""
+"Upload the signed / controlled original (PDF or image) alongside the "
+"structured steps. The station board then offers a toggle between the step "
+"view and the original document."
+msgstr "在结构化步骤之外，同时挂上签核过的受控原件（PDF 或图片）。工位看板会多出一个「原件视图 / 步骤视图」切换按钮。"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/esop_board/esop_board.js:0
+#: code:addons/mes_esop/static/src/scan_workbench/scan_workbench_esop_panel.js:0
+msgid "Variant ESOP"
+msgstr "变体 ESOP"
+
+#. module: mes_esop
+#: model:ir.model.fields,field_description:mes_esop.field_mes_esop__website_message_ids
+msgid "Website Messages"
+msgstr "网站消息"
+
+#. module: mes_esop
+#: model:ir.model.fields,help:mes_esop.field_mes_esop__website_message_ids
+msgid "Website communication history"
+msgstr "网站沟通记录"
+
+#. module: mes_esop
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_view_form
+msgid ""
+"and its core content (including structured steps) is locked.\n"
+"                        Use <b>New Version</b> to create an editable draft revision."
+msgstr ""
+"，核心内容（含结构化步骤）已锁定。\n"
+"                        请使用 <b>新版本</b> 创建可编辑的草稿修订版。"
+
+#. module: mes_esop
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_view_form
+msgid "https://dms.example.com/esop/..."
+msgstr "https://dms.example.com/esop/..."
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/scan_workbench/scan_workbench_esop_panel.xml:0
+msgid "s"
+msgstr "秒"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/esop_board/esop_board.xml:0
+#: code:addons/mes_esop/static/src/scan_workbench/scan_workbench_esop_panel.xml:0
+msgid "v"
+msgstr "v"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/esop_board/esop_board.xml:0
+msgid "· 15s 自动刷新"
+msgstr "· 15s 自动刷新"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/esop_board/esop_board.xml:0
+#: code:addons/mes_esop/static/src/scan_workbench/scan_workbench_esop_panel.xml:0
+msgid "上一步"
+msgstr "上一步"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/esop_board/esop_board.xml:0
+#: code:addons/mes_esop/static/src/scan_workbench/scan_workbench_esop_panel.xml:0
+msgid "下一步"
+msgstr "下一步"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/scan_workbench/scan_workbench_esop_panel.xml:0
+msgid "产品专属作业要点"
+msgstr "产品专属作业要点"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/esop_board/esop_board.xml:0
+#: code:addons/mes_esop/static/src/scan_workbench/scan_workbench_esop_panel.xml:0
+msgid "关键工序"
+msgstr "关键工序"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/esop_board/esop_board.xml:0
+#: code:addons/mes_esop/static/src/scan_workbench/scan_workbench_esop_panel.xml:0
+msgid "品质防呆警示"
+msgstr "品质防呆警示"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/esop_board/esop_board.xml:0
+msgid "工位"
+msgstr "工位"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/esop_board/esop_board.xml:0
+msgid "工序通用通则"
+msgstr "工序通用通则"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/esop_board/esop_board.xml:0
+msgid "工艺操作要点"
+msgstr "工艺操作要点"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/scan_workbench/scan_workbench_esop_panel.xml:0
+msgid "当前产品与工序暂未配置生效的 ESOP 或通用作业通则。"
+msgstr "当前产品与工序暂未配置生效的 ESOP 或通用作业通则。"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/esop_board/esop_board.xml:0
+msgid "当前工位未解析到生效 ESOP"
+msgstr "当前工位未解析到生效 ESOP"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/scan_workbench/scan_workbench_esop_panel.xml:0
+msgid "打开/下载 SOP 文件 ("
+msgstr "打开/下载 SOP 文件 ("
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/esop_board/esop_board.xml:0
+msgid "打开外部受控文档"
+msgstr "打开外部受控文档"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/scan_workbench/scan_workbench_esop_panel.xml:0
+msgid "打开外部受控文档链接"
+msgstr "打开外部受控文档链接"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/esop_board/esop_board.xml:0
+msgid "最后刷新"
+msgstr "最后刷新"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/scan_workbench/scan_workbench_esop_panel.xml:0
+msgid "标准工序通用作业通则"
+msgstr "标准工序通用作业通则"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/esop_board/esop_board.xml:0
+msgid "浏览器全屏"
+msgstr "浏览器全屏"
+
+#. module: mes_esop
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_step_view_form
+#: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_view_form
+msgid "炉温:245±5℃ | 链速:85cm/min"
+msgstr "炉温:245±5℃ | 链速:85cm/min"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/scan_workbench/scan_workbench_esop_panel.xml:0
+msgid "生效中"
+msgstr "生效中"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/esop_board/esop_board.xml:0
+msgid "示意图未配置"
+msgstr "示意图未配置"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/esop_board/esop_board.xml:0
+msgid "自动轮播（每 10 秒切下一步）"
+msgstr "自动轮播（每 10 秒切下一步）"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/esop_board/esop_board.xml:0
+msgid "请为该工位绑定工单，或配置产品 × 工序的生效 ESOP"
+msgstr "请为该工位绑定工单，或配置产品 × 工序的生效 ESOP"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/esop_board/esop_board.xml:0
+msgid "轮播 10s/步 ·"
+msgstr "轮播 10s/步 ·"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/esop_board/esop_board.xml:0
+msgid "退出"
+msgstr "退出"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/esop_board/esop_board.xml:0
+msgid "退出看板"
+msgstr "退出看板"
+
+#. module: mes_esop
+#. odoo-javascript
+#: code:addons/mes_esop/static/src/esop_board/esop_board.xml:0
+msgid "预览模式"
+msgstr "预览模式"

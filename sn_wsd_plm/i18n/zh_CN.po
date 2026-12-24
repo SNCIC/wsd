@@ -1,4 +1,4 @@
-﻿# Translation of Odoo Server.
+# Translation of Odoo Server.
 # This file contains the translation of the following modules:
 # * sn_wsd_plm
 #
@@ -353,6 +353,7 @@ msgstr "物料清单行"
 #: model:ir.model.fields,field_description:sn_wsd_plm.field_mrp_eco__bom_id
 #: model:ir.ui.menu,name:sn_wsd_plm.menu_sn_wsd_plm_boms
 #: model_terms:ir.ui.view,arch_db:sn_wsd_plm.mrp_eco_search
+#: model:ir.actions.act_window,name:sn_wsd_plm.action_sn_plm_bom_list
 msgid "Bill of Materials"
 msgstr "物料清单"
 
@@ -1233,11 +1234,6 @@ msgid "New revision quantity"
 msgstr "新修订数量"
 
 #. module: sn_wsd_plm
-#: model:ir.model.fields,field_description:sn_wsd_plm.field_mrp_eco__activity_calendar_event_id
-msgid "Next Activity Calendar Event"
-msgstr "下一活动日历事件"
-
-#. module: sn_wsd_plm
 #: model:ir.model.fields,field_description:sn_wsd_plm.field_mrp_eco__activity_date_deadline
 msgid "Next Activity Deadline"
 msgstr "下一活动截止日期"
@@ -1517,12 +1513,6 @@ msgid "Quantity"
 msgstr "数量"
 
 #. module: sn_wsd_plm
-#: model:ir.model.fields,field_description:sn_wsd_plm.field_mrp_eco__rating_ids
-#: model:ir.model.fields,field_description:sn_wsd_plm.field_mrp_eco_type__rating_ids
-msgid "Ratings"
-msgstr "评分"
-
-#. module: sn_wsd_plm
 #. odoo-python
 #: code:addons/sn_wsd_plm/models/mrp_eco.py:0
 #: model:mrp.eco.stage,legend_done:sn_wsd_plm.ecostage_bom_update_effective
@@ -1698,13 +1688,6 @@ msgid "Successfully Rebased!"
 msgstr "变基成功！"
 
 #. module: sn_wsd_plm
-#: model_terms:ir.ui.view,arch_db:sn_wsd_plm.mrp_eco_view_form
-msgid ""
-"System will automatically resolved the conflict(s) and apply changes. Do you"
-" agree"
-msgstr "系统将自动处理冲突并应用更改。是否同意？"
-
-#. module: sn_wsd_plm
 #: model:ir.model.fields,field_description:sn_wsd_plm.field_mrp_eco_tag__name
 msgid "Tag Name"
 msgstr "标签名称"
@@ -1850,7 +1833,7 @@ msgstr "用户"
 #. module: sn_wsd_plm
 #: model_terms:ir.ui.view,arch_db:sn_wsd_plm.mrp_eco_view_form
 msgid "V"
-msgstr ""
+msgstr "V"
 
 #. module: sn_wsd_plm
 #: model:mrp.eco.stage,name:sn_wsd_plm.ecostage_bom_update_validated
@@ -1961,101 +1944,40 @@ msgid "e.g. mycompany.com"
 msgstr "e.g. mycompany.com"
 
 #. module: sn_wsd_plm
-#. odoo-python
-#: code:addons/sn_wsd_plm/models/mrp_eco.py:0
-msgid "product"
-msgstr "产品"
-
-#. module: sn_wsd_plm
-#. odoo-python
-#: code:addons/sn_wsd_plm/models/mrp_eco.py:0
-msgid "res_model"
-msgstr "res_model"
-
-#. module: sn_wsd_plm
 #: model_terms:ir.ui.view,arch_db:sn_wsd_plm.mrp_eco_kanban
 msgid "text-danger"
 msgstr "text-danger"
 
-#~ msgid "# ECOs in progress"
-#~ msgstr "# 进行中 ECOs "
+#. module: sn_wsd_plm
+#: model:ir.model.fields,field_description:sn_wsd_plm.field_mrp_eco__material_code_id
+#: model:ir.model.fields,field_description:sn_wsd_plm.field_mrp_eco__product_code
+msgid "Material Code"
+msgstr "物料代码"
 
-#~ msgid "<span>Revision</span><br/>"
-#~ msgstr "<span>修订版</span><br/>"
+#. module: sn_wsd_plm
+#: model:ir.model.fields,field_description:sn_wsd_plm.field_mrp_eco__product_name
+#: model_terms:ir.ui.view,arch_db:sn_wsd_plm.mrp_eco_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_plm.mrp_eco_view_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_plm.mrp_eco_view_tree
+msgid "Material Name"
+msgstr "物料名称"
 
-#~ msgid "Alias domain"
-#~ msgstr "域名别名"
+#. module: sn_wsd_plm
+#: model:ir.model.fields,help:sn_wsd_plm.field_mrp_eco__material_code_id
+msgid ""
+"Select the material by its code: the product is set to the picked material, "
+"the same way the product field does."
+msgstr "按物料编码选择物料：产品将设置为所选物料，与产品字段的行为一致。"
 
-#~ msgid "All"
-#~ msgstr "全部"
+#. module: sn_wsd_plm
+#: model_terms:ir.ui.view,arch_db:sn_wsd_plm.mrp_eco_view_form
+msgid ""
+"System will automatically resolved the conflict(s) and apply changes. Do you"
+" agree?"
+msgstr "系统将自动解决冲突并应用更改。您同意吗？"
 
-#~ msgid "BoM Changes"
-#~ msgstr "BOM变更"
-
-#~ msgid "Duration"
-#~ msgstr "时长"
-
-#~ msgid "ECO details"
-#~ msgstr "ECO 详情"
-
-#~ msgid "Filters"
-#~ msgstr "筛选器"
-
-#~ msgid "Group by..."
-#~ msgstr "分组方式...…"
-
-#~ msgid "Helps you manage your product's lifecycles."
-#~ msgstr "协助管理产品生命周期."
-
-#~ msgid "In #{kanban_getcolorname(record.color.raw_value)}"
-#~ msgstr "在 #{kanban_getcolorname(record.color.raw_value)}"
-
-#~ msgid "New Product Introduction"
-#~ msgstr "新的产品介绍"
-
-#~ msgid "New manual duration"
-#~ msgstr "新手动时长"
-
-#~ msgid "New or Previous Operation"
-#~ msgstr "新的或以前的操作"
-
-#~ msgid "Number of messages which requires an action"
-#~ msgstr "需要采取动作消息数量"
-
-#~ msgid "Old manual duration"
-#~ msgstr "旧手动时长"
-
-#~ msgid "Operation not supported"
-#~ msgstr "不支持该作业"
-
-#~ msgid "Owner"
-#~ msgstr "所有者"
-
-#~ msgid "Previous Eco Bom Changes"
-#~ msgstr "前一个 Eco Bom变化"
-
-#~ msgid "Production Document"
-#~ msgstr "生产文档"
-
-#~ msgid "Production Order"
-#~ msgstr "生产订单"
-
-#~ msgid "Show all records which has next action date is before today"
-#~ msgstr "显示所有的在今天之前的下一个动作日期的记录"
-
-#~ msgid ""
-#~ "The owner of records created upon receiving emails on this alias. If this "
-#~ "field is not set the system will attempt to find the right owner based on "
-#~ "the sender (From) address, or will use the Administrator account if no "
-#~ "system user is found for that address."
-#~ msgstr ""
-#~ "基于此别名接收到的邮件，创建记录的所有人。若此字段没有设置，系统将试图根据发送者(From)地址来查找正确的所有者，如果对于那个地址没有系统用户被找到，将使用系统管理员账户。"
-
-#~ msgid "Unit of Measure"
-#~ msgstr "计量单位"
-
-#~ msgid "Update BoM"
-#~ msgstr "更新BoM"
-
-#~ msgid "oe_kanban_text_red"
-#~ msgstr "oe_kanban_text_red"
+#. module: sn_wsd_plm
+#: model:ir.model.fields,field_description:sn_wsd_plm.field_mrp_eco_type__rating_ids
+#: model:ir.model.fields,field_description:sn_wsd_plm.field_mrp_eco__rating_ids
+msgid "Ratings"
+msgstr "评分"

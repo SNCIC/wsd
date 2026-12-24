@@ -256,7 +256,7 @@
          current flow. The material issue of the retired MES requisitions is
          listed as well, so the history of the databases stays in the report.
          It is the list the dot-matrix sheets are printed from: it carries the
-         print count of the document and the two buttons handing the selection
+         print count of the document and the print button handing the selection
          to the print bridge, which the other reports do not. The columns
          differ, so the report keeps its own list instead of sharing another
          one (see the note at the top of the file). -->
@@ -269,14 +269,9 @@
                   action="sn_action_open_document" type="object"
                   default_order="reference desc, id">
                 <header>
-                    <button name="sn_action_print_mes_issue_prn"
-                            type="object"
-                            string="Print Material Issue"
-                            class="btn-secondary"
-                            groups="stock.group_stock_user"/>
                     <button name="sn_action_print_mes_issue_detail_prn"
                             type="object"
-                            string="Print Material Issue (Detail)"
+                            string="Print Material Issue"
                             class="btn-secondary"
                             groups="stock.group_stock_user"/>
                 </header>

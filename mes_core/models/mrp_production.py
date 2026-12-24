@@ -879,6 +879,8 @@ class MrpProduction(models.Model):
             'is_mo_override': True,
             'mo_id': self.id,
             'source_route_id': src_route.id,
+            'date_start': src_route.date_start,
+            'date_end': src_route.date_end,
         })
         self._remap_mo_records_to_cloned_nodes(new_route, node_map)
         self.with_context(mes_allow_route_fork=True).write({'mes_route_id': new_route.id})

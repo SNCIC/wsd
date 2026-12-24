@@ -100,7 +100,15 @@ def _write_cell(sheet, row, col, column, value, formats, env):
         if value is None or value is False:
             sheet.write_blank(row, col, None, formats['number'])
         else:
-            sheet.write_number(row, col, float(value), formats['number'])
+            number = float(value)
+            if number.is_integer():
+                # An optional-decimal format like #,##0.###### prints a
+                # trailing dot on whole numbers in Excel/WPS.
+                sheet.write_number(
+                    row, col, int(number), formats['integer'])
+            else:
+                sheet.write_number(
+                    row, col, number, formats['number'])
     elif kind == 'date':
         date_value = fields.Date.to_date(value) if value else False
         if date_value:
@@ -268,10 +276,10 @@ def get_bom_overview_columns(env, report_data, mode='overview'):
     columns = [
         {'name': 'level', 'label': env._('BOM Level'), 'width': 12,
          'type': 'text'},
-        {'name': 'product_name', 'label': env._('Product Name'),
-         'width': 34, 'type': 'text'},
         {'name': 'product_code', 'label': env._('Material Code'),
          'width': 20, 'type': 'text'},
+        {'name': 'product_name', 'label': env._('Product Name'),
+         'width': 34, 'type': 'text'},
     ]
     if report_data.get('has_specifications'):
         columns.append({

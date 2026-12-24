@@ -116,6 +116,7 @@ BILL_KIND_DEFAULTS = {
     "sale_order": {
         "model_name": "sale.order", "form_id": "SAL_SaleOrder",
         "bill_type_number": "XSDD01_SYS", "auto_audit": True,
+        "order_type_bill_types": {"consignment": "XSDD02_SYS"},
     },
     "delivery_notice": {
         "model_name": "sn.delivery.notice", "form_id": "SAL_DELIVERYNOTICE",
@@ -189,13 +190,16 @@ BILL_KIND_DEFAULTS = {
         "auto_audit": True,
     },
     "mes_return": {
-        "model_name": "stock.picking", "picking_type_field": "",
+        "model_name": "stock.picking",
+        "picking_type_field": "sn_production_return_type_id",
         "form_id": "PRD_ReturnMtrl", "bill_type_number": "SCTLD01_SYS",
         "auto_audit": True,
     },
     "mes_fg_receipt": {
         # Retired MES completion receipt: recognized on the sequence code of
         # the operation type, there is no warehouse field to name any more.
+        # The bill type is the fallback of a direct-in production order; an
+        # order booked by operation reports is received as SCRKD01_SYS.
         "model_name": "stock.picking", "picking_type_field": "",
         "form_id": "PRD_INSTOCK", "bill_type_number": "SCRKD02_SYS",
         "auto_audit": True,
@@ -267,6 +271,12 @@ class SnWsdKingdeeBillMap(models.Model):
         string="Bill Type", required=True,
         help="Number of the BOS_BillType of this account, e.g. RKD01_SYS for a "
              "standard purchase receipt or CGDD01_SYS for a standard purchase order.",
+    )
+    order_type_bill_types = fields.Json(
+        string="Order Type Bill Types",
+        help="Mapping of the Odoo order type (sale.order.sn_order_type) to the "
+             "Kingdee bill type of this document, e.g. {\"consignment\": "
+             "\"XSDD02_SYS\"}. An order type not listed uses Bill Type.",
     )
     note_field = fields.Char(
         string="Note Field",

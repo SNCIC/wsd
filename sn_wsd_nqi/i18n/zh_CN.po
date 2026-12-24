@@ -36,18 +36,6 @@ msgstr "未知的 NQI 模型。"
 
 #. module: sn_wsd_nqi
 #. odoo-python
-#: code:addons/sn_wsd_nqi/models/*.py:0
-msgid "Column %s does not exist on %s."
-msgstr "列 %s 在 %s 上不存在。"
-
-#. module: sn_wsd_nqi
-#. odoo-python
-#: code:addons/sn_wsd_nqi/models/*.py:0
-msgid "NQI push transport is not configured yet."
-msgstr "NQI 推送传输尚未配置。"
-
-#. module: sn_wsd_nqi
-#. odoo-python
 #: code:addons/sn_wsd_nqi/models/nqi_checkup.py:0
 msgid "%d rows missing columns"
 msgstr "%d 行缺少必填列"
@@ -988,7 +976,6 @@ msgstr "尝试自动补"
 
 #. module: sn_wsd_nqi
 #: model:ir.actions.server,name:sn_wsd_nqi.action_nqi_ops_backfill
-#: model:ir.ui.menu,name:sn_wsd_nqi.menu_nqi_ops_backfill
 msgid "Backfill History"
 msgstr "重取历史过站数据"
 
@@ -1065,11 +1052,6 @@ msgstr "产品"
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_plan__sale_order_line_id
 msgid "Sales Order Line"
 msgstr "销售订单行"
-
-#. module: sn_wsd_nqi
-#: model:ir.model,name:sn_wsd_nqi.model_sn_wsd_meter_component_binding
-msgid "Meter Component Binding Event"
-msgstr "电能表元器件绑定事件"
 
 #. module: sn_wsd_nqi
 #: model:ir.model,name:sn_wsd_nqi.model_sn_wsd_nqi_batch_fill
@@ -1501,16 +1483,6 @@ msgid "NQI Generation Worker"
 msgstr "NQI 单号生成执行器"
 
 #. module: sn_wsd_nqi
-#: model:ir.model,name:sn_wsd_nqi.model_sn_wsd_serial_binding
-msgid "Serial Identity Binding"
-msgstr "SN 真身绑定"
-
-#. module: sn_wsd_nqi
-#: model:ir.model,name:sn_wsd_nqi.model_sn_wsd_serial_operation_history
-msgid "SN Operation History"
-msgstr "SN 操作历史"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.constraint,message:sn_wsd_nqi.constraint_sn_wsd_nqi_code_code_uniq
 msgid "A code id must be unique inside its code type."
 msgstr "代码编号在其代码类型内必须唯一。"
@@ -1534,11 +1506,6 @@ msgstr "每家公司只能有一条 NQI 对接配置。"
 #: model:ir.model.constraint,message:sn_wsd_nqi.constraint_sn_wsd_nqi_field_mapping_mapping_uniq
 msgid "A source key maps once per target column per company."
 msgstr "同一来源键在同一公司下只能映射到一个目标列。"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.constraint,message:sn_wsd_nqi.constraint_sn_wsd_nqi_fit_component_bind_component_binding_uniq
-msgid "One mirror row per component binding event."
-msgstr "每个元器件绑定事件只能有一条镜像行。"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.constraint,message:sn_wsd_nqi.constraint_sn_wsd_nqi_fit_meter_info_natural_key_uniq
@@ -1580,7 +1547,7 @@ msgid "Natural key must be unique per company."
 msgstr "自然键在公司内必须唯一。"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.constraint,message:sn_wsd_nqi.constraint_sn_wsd_nqi_fit_meter_info_output_history_uniq
+#: model:ir.model.constraint,message:sn_wsd_nqi.constraint_sn_wsd_nqi_fit_meter_info_output_pass_uniq
 msgid "One mirror row per output pass event."
 msgstr "每个产出过站事件只能有一条镜像行。"
 
@@ -1591,15 +1558,9 @@ msgid "One mirror row per station pass event."
 msgstr "每个过站事件只能有一条镜像行。"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.constraint,message:sn_wsd_nqi.constraint_sn_wsd_nqi_fit_pcb_serial_bind_binding_uniq
-msgid "One mirror row per serial binding event."
-msgstr "每个 SN 绑定事件只能有一条镜像行。"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_product_product__display_name
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_product_template__display_name
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sale_order_line__display_name
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_meter_component_binding__display_name
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_batch_fill__display_name
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_birth_queue__display_name
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_checkup__display_name
@@ -1687,8 +1648,10 @@ msgstr "每个 SN 绑定事件只能有一条镜像行。"
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_standard__display_name
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_variation__display_name
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_worker__display_name
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_serial_binding__display_name
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_serial_operation_history__display_name
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_mes_code_binding_log__display_name
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_mes_pass_log__display_name
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_mes_unit_component__display_name
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_dictionary_mixin__display_name
 msgid "Display Name"
 msgstr "显示名称"
 
@@ -1696,7 +1659,6 @@ msgstr "显示名称"
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_product_product__id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_product_template__id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sale_order_line__id
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_meter_component_binding__id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_batch_fill__id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_birth_queue__id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_checkup__id
@@ -1784,8 +1746,10 @@ msgstr "显示名称"
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_standard__id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_variation__id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_worker__id
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_serial_binding__id
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_serial_operation_history__id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_mes_code_binding_log__id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_mes_pass_log__id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_mes_unit_component__id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_dictionary_mixin__id
 msgid "ID"
 msgstr "ID"
 
@@ -2583,18 +2547,8 @@ msgid "Designed Out Put"
 msgstr "年计划产量"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_achievement__designed_out_put
-msgid "Designed out put"
-msgstr "年计划产量"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_achievement__finish_counts
 msgid "Finish Counts"
-msgstr "业绩"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_achievement__finish_counts
-msgid "Finish counts"
 msgstr "业绩"
 
 #. module: sn_wsd_nqi
@@ -2798,16 +2752,6 @@ msgstr "有消息"
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_achievement__is_advanced
 msgid "Is Advanced"
 msgstr "是否符合国际标准或先进技术"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_achievement__is_advanced
-msgid "Is advanced"
-msgstr "是否符合国际标准或先进技术"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_achievement__make_year
-msgid "Make year"
-msgstr "年份"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_achievement__make_year
@@ -3546,18 +3490,8 @@ msgid "Out Put"
 msgstr "产量"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_achievement__out_put
-msgid "Out put"
-msgstr "产量"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_achievement__out_put_value
 msgid "Out Put Value"
-msgstr "产值"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_achievement__out_put_value
-msgid "Out put value"
 msgstr "产值"
 
 #. module: sn_wsd_nqi
@@ -3811,18 +3745,8 @@ msgid "Bidding Company"
 msgstr "所属省公司"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_as_agreement__bidding_company
-msgid "Bidding company"
-msgstr "所属省公司"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_as_agreement__create_company
 msgid "Create Company"
-msgstr "开具单位"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_as_agreement__create_company
-msgid "Create company"
 msgstr "开具单位"
 
 #. module: sn_wsd_nqi
@@ -3831,18 +3755,7 @@ msgid "Create Year"
 msgstr "开具年度"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_as_agreement__create_year
-msgid "Create year"
-msgstr "开具年度"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_as_agreement__enterprise_type
-msgid "Enterprise type"
-msgstr "企业类型"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_as_agreement__enterprise_type
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_as_agreement__enterprise_type_id
 msgid "Enterprise Type"
 msgstr "企业类型"
 
@@ -3870,18 +3783,8 @@ msgid "After Sale Servicer Num"
 msgstr "售后服务机构人数"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_as_mgt__after_sale_servicer_num
-msgid "After sale servicer num"
-msgstr "售后服务机构人数"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_as_mgt__in_province_response_time
 msgid "In Province Response Time"
-msgstr "承诺售后服务响应时间（省内）"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_as_mgt__in_province_response_time
-msgid "In province response time"
 msgstr "承诺售后服务响应时间（省内）"
 
 #. module: sn_wsd_nqi
@@ -3890,18 +3793,8 @@ msgid "Out Province Response Time"
 msgstr "承诺售后服务响应时间（省外）"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_as_mgt__out_province_response_time
-msgid "Out province response time"
-msgstr "承诺售后服务响应时间（省外）"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_capacity__create_count_one_year
 msgid "Create Count One Year"
-msgstr "年生产能力"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_capacity__create_count_one_year
-msgid "Create count one year"
 msgstr "年生产能力"
 
 #. module: sn_wsd_nqi
@@ -3914,11 +3807,6 @@ msgstr "产品型号"
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_device__buy_date
 msgid "Buy Date"
-msgstr "购置日期"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_device__buy_date
-msgid "Buy date"
 msgstr "购置日期"
 
 #. module: sn_wsd_nqi
@@ -3939,18 +3827,8 @@ msgid "Device Make Code"
 msgstr "设备出厂编号"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_device__device_make_code
-msgid "Device make code"
-msgstr "设备出厂编号"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_device__device_maker
 msgid "Device Maker"
-msgstr "设备制造商"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_device__device_maker
-msgid "Device maker"
 msgstr "设备制造商"
 
 #. module: sn_wsd_nqi
@@ -3959,28 +3837,13 @@ msgid "Device Name"
 msgstr "设备名称"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_device__device_name
-msgid "Device name"
-msgstr "设备名称"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_device__device_status
 msgid "Device Status"
 msgstr "设备状态"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_device__device_status
-msgid "Device status"
-msgstr "设备状态"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_device__device_type
 msgid "Device Type"
-msgstr "设备型号"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_device__device_type
-msgid "Device type"
 msgstr "设备型号"
 
 #. module: sn_wsd_nqi
@@ -3991,11 +3854,6 @@ msgstr "设备台账"
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_device__property_right_type
 msgid "Property Right Type"
-msgstr "产权类型"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_device__property_right_type
-msgid "Property right type"
 msgstr "产权类型"
 
 #. module: sn_wsd_nqi
@@ -4012,23 +3870,12 @@ msgid "Test Num"
 msgstr "检定次数"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_device__test_num
-msgid "Test num"
-msgstr "检定次数"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_device__test_valid_date
 msgid "Test Valid Date"
 msgstr "检定有效期"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_device__test_valid_date
-msgid "Test valid date"
-msgstr "检定有效期"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_device__type
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_device__type_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_plan_detail__type
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pub_file__type
 msgid "Type"
@@ -4042,11 +3889,6 @@ msgstr "类型（字典）"
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_device__used_years
 msgid "Used Years"
-msgstr "使用年限"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_device__used_years
-msgid "Used years"
 msgstr "使用年限"
 
 #. module: sn_wsd_nqi
@@ -4066,18 +3908,8 @@ msgid "Post Type"
 msgstr "岗位类型"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_person__post_type
-msgid "Post type"
-msgstr "岗位类型"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_qi__improvement_project
 msgid "Improvement Project"
-msgstr "质量改进项目编号"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_qi__improvement_project
-msgid "Improvement project"
 msgstr "质量改进项目编号"
 
 #. module: sn_wsd_nqi
@@ -4086,18 +3918,8 @@ msgid "Train Count"
 msgstr "累计培训次数"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_qi__train_count
-msgid "Train count"
-msgstr "累计培训次数"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_qi__trainees_count
 msgid "Trainees Count"
-msgstr "累计培训人数"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_qi__trainees_count
-msgid "Trainees count"
 msgstr "累计培训人数"
 
 #. module: sn_wsd_nqi
@@ -4106,18 +3928,8 @@ msgid "Budget Amt"
 msgstr "年度总预算"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_rb__budget_amt
-msgid "Budget amt"
-msgstr "年度总预算"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_rb__equipment_amt
 msgid "Equipment Amt"
-msgstr "生产检验设备投入费用"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_rb__equipment_amt
-msgid "Equipment amt"
 msgstr "生产检验设备投入费用"
 
 #. module: sn_wsd_nqi
@@ -4126,18 +3938,8 @@ msgid "Rd Amt"
 msgstr "研发资金"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_rb__rd_amt
-msgid "Rd amt"
-msgstr "研发资金"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_rb__revenue_amt
 msgid "Revenue Amt"
-msgstr "总收入"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_rb__revenue_amt
-msgid "Revenue amt"
 msgstr "总收入"
 
 #. module: sn_wsd_nqi
@@ -4146,18 +3948,8 @@ msgid "Designer Num"
 msgstr "设计研发人数"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_staff__designer_num
-msgid "Designer num"
-msgstr "设计研发人数"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_staff__manager_num
 msgid "Manager Num"
-msgstr "管理人员人数"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_staff__manager_num
-msgid "Manager num"
 msgstr "管理人员人数"
 
 #. module: sn_wsd_nqi
@@ -4166,18 +3958,8 @@ msgid "Mechanic Num"
 msgstr "技术工人人数"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_staff__mechanic_num
-msgid "Mechanic num"
-msgstr "技术工人人数"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_staff__metrologist_num
 msgid "Metrologist Num"
-msgstr "计量师数量"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_staff__metrologist_num
-msgid "Metrologist num"
 msgstr "计量师数量"
 
 #. module: sn_wsd_nqi
@@ -4186,18 +3968,8 @@ msgid "Middle Designer Num"
 msgstr "设计研发中级职称人数"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_staff__middle_designer_num
-msgid "Middle designer num"
-msgstr "设计研发中级职称人数"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_staff__middle_manager_num
 msgid "Middle Manager Num"
-msgstr "管理人员中级职称人数"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_staff__middle_manager_num
-msgid "Middle manager num"
 msgstr "管理人员中级职称人数"
 
 #. module: sn_wsd_nqi
@@ -4206,18 +3978,8 @@ msgid "Middle Skilled Worker Num"
 msgstr "技术工人中级职工人数"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_staff__middle_skilled_worker_num
-msgid "Middle skilled worker num"
-msgstr "技术工人中级职工人数"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_staff__senior_designer_num
 msgid "Senior Designer Num"
-msgstr "设计研发高级职称人数"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_staff__senior_designer_num
-msgid "Senior designer num"
 msgstr "设计研发高级职称人数"
 
 #. module: sn_wsd_nqi
@@ -4226,18 +3988,8 @@ msgid "Senior Manager Num"
 msgstr "管理人员高级职称人数"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_staff__senior_manager_num
-msgid "Senior manager num"
-msgstr "管理人员高级职称人数"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_staff__senior_skilled_worker_num
 msgid "Senior Skilled Worker Num"
-msgstr "技术工人高级职称人数"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_staff__senior_skilled_worker_num
-msgid "Senior skilled worker num"
 msgstr "技术工人高级职称人数"
 
 #. module: sn_wsd_nqi
@@ -4246,18 +3998,8 @@ msgid "Testing Personnel Num"
 msgstr "检测人员数量"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_staff__testing_personnel_num
-msgid "Testing personnel num"
-msgstr "检测人员数量"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_staff__total_num
 msgid "Total Num"
-msgstr "总人数"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_staff__total_num
-msgid "Total num"
 msgstr "总人数"
 
 #. module: sn_wsd_nqi
@@ -4266,18 +4008,8 @@ msgid "Setting Members"
 msgstr "参与人员"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_standard_setting__setting_members
-msgid "Setting members"
-msgstr "参与人员"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_standard_setting__standard_code
 msgid "Standard Code"
-msgstr "标准编号"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_standard_setting__standard_code
-msgid "Standard code"
 msgstr "标准编号"
 
 #. module: sn_wsd_nqi
@@ -4286,18 +4018,8 @@ msgid "Standard Level"
 msgstr "参与制定标准等级"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_standard_setting__standard_level
-msgid "Standard level"
-msgstr "参与制定标准等级"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_standard_setting__standard_name
 msgid "Standard Name"
-msgstr "标准名称"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_standard_setting__standard_name
-msgid "Standard name"
 msgstr "标准名称"
 
 #. module: sn_wsd_nqi
@@ -4308,11 +4030,6 @@ msgstr "得分"
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_supplier_score__supplie_enterprise_code
 msgid "Supplie Enterprise Code"
-msgstr "供应商编号"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_et_supplier_score__supplie_enterprise_code
-msgid "Supplie enterprise code"
 msgstr "供应商编号"
 
 #. module: sn_wsd_nqi
@@ -4344,11 +4061,6 @@ msgstr "来源类型"
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_field_mapping__transform
 msgid "Transform"
 msgstr "转换规则"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_component_bind__component_binding_id
-msgid "Component Binding Event"
-msgstr "元器件绑定事件"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_component_bind__component_code
@@ -4413,21 +4125,11 @@ msgid "Assets Code"
 msgstr "资产号"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_meter_info__assets_code
-msgid "Assets code"
-msgstr "资产号"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_meter_info__barcode
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_sp_box_bind__barcode
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_sp_spot_check__barcode
 msgid "Barcode"
 msgstr "铭牌条码"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_meter_info__conc_code
-msgid "Conc code"
-msgstr "检测结论"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_meter_info__conc_code
@@ -4442,7 +4144,6 @@ msgstr "检测结论"
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_hutchison_combina__conc_code
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_intuit__conc_code
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_parameter__conc_code
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_parameter__conc_code_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_rfid__conc_code
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_single__conc_code
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_starting__conc_code
@@ -4471,39 +4172,14 @@ msgid "Make Plan No"
 msgstr "计划单号"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_meter_info__make_plan_no
-msgid "Make plan no"
-msgstr "计划单号"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_meter_info__meter_no
 msgid "Meter No"
 msgstr "局编号"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_meter_info__meter_no
-msgid "Meter no"
-msgstr "局编号"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_meter_info__operation_history_id
-msgid "Output Pass History"
-msgstr "产出过站历史"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_meter_info__out_factory_supply
 msgid "Out Factory Supply"
 msgstr "出厂供货批次号"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_meter_info__out_factory_supply
-msgid "Out factory supply"
-msgstr "出厂供货批次号"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_meter_info__serial_identity_id
-msgid "SN Identity"
-msgstr "SN 真身"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_meter_info__serial_no
@@ -4594,12 +4270,6 @@ msgid "Make Plan Code"
 msgstr "计划单号"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_meter_mounting__operation_history_id
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_pcb_mounting__operation_history_id
-msgid "Pass History"
-msgstr "过站历史"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_meter_mounting__operator_code
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_pcb_mounting__operator_code
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_mounting__operator_code
@@ -4641,46 +4311,20 @@ msgstr "序号"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_meter_mounting__procedure_code
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_meter_mounting__procedure_code_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_pcb_mounting__procedure_code
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_pcb_mounting__procedure_code_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_env_temp_hum__procedure_code
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_env_temp_hum__procedure_code_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_procedure__procedure_code
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_procedure__procedure_code_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_unqualified__procedure_code
 msgid "Procedure Code"
 msgstr "工序编号"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_pcb_mounting__detect_date
-msgid "Detect date"
-msgstr "生产时间"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_pcb_mounting__make_plan_code
-msgid "Make plan code"
-msgstr "计划单号"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_pcb_mounting__para_index
-msgid "Para index"
-msgstr "序号"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_pcb_mounting__pcb_code
-msgid "Pcb code"
-msgstr "PCB板号"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_pcb_mounting__procedure_code_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_meter_mounting__procedure_code_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_env_temp_hum__procedure_code_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_procedure__procedure_code_id
 msgid "Procedure Code (Dictionary)"
 msgstr "工序编号（字典）"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_pcb_serial_bind__binding_id
-msgid "Serial Binding"
-msgstr "SN 绑定"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_aoi__cause
@@ -4735,36 +4379,35 @@ msgstr "误差平均值"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_basicerr__both_way_power_flag
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_basicerr__both_way_power_flag_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_const__both_way_power_flag
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_const__both_way_power_flag_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_creeping__both_way_power_flag
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_creeping__both_way_power_flag_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_demandvalue__both_way_power_flag
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_demandvalue__both_way_power_flag_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_hutchison_combina__both_way_power_flag
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_hutchison_combina__both_way_power_flag_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_starting__both_way_power_flag
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_starting__both_way_power_flag_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_consist__both_way_power_flag
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_consist__both_way_power_flag_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_demand__both_way_power_flag
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_demand__both_way_power_flag_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_error__both_way_power_flag
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_error__both_way_power_flag_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_fee__both_way_power_flag
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_fee__both_way_power_flag_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_max_demandvalue__both_way_power_flag
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_max_demandvalue__both_way_power_flag_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_power_measure__both_way_power_flag
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_power_measure__both_way_power_flag_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_variation__both_way_power_flag
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_variation__both_way_power_flag_id
 msgid "Both Way Power Flag"
 msgstr "功率方向"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_basicerr__both_way_power_flag_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_const__both_way_power_flag_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_creeping__both_way_power_flag_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_demandvalue__both_way_power_flag_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_hutchison_combina__both_way_power_flag_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_starting__both_way_power_flag_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_consist__both_way_power_flag_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_demand__both_way_power_flag_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_error__both_way_power_flag_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_fee__both_way_power_flag_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_max_demandvalue__both_way_power_flag_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_power_measure__both_way_power_flag_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_variation__both_way_power_flag_id
 msgid "Both Way Power Flag (Dictionary)"
 msgstr "功率方向"
 
@@ -4849,29 +4492,27 @@ msgstr "误差采样序号"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_basicerr__freq
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_basicerr__freq_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_demand__freq
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_demand__freq_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_max_demand_err__freq
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_max_demand_err__freq_id
 msgid "Freq"
 msgstr "频率（单位Hz）"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_basicerr__freq_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_demand__freq_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_max_demand_err__freq_id
 msgid "Freq (Dictionary)"
 msgstr "频率（单位Hz）"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_basicerr__iabc
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_basicerr__iabc_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_variation__iabc
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_variation__iabc_id
 msgid "Iabc"
 msgstr "电流相别"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_basicerr__iabc_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_variation__iabc_id
 msgid "Iabc (Dictionary)"
 msgstr "电流相别"
 
@@ -4886,113 +4527,110 @@ msgstr "化整误差"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_basicerr__load_current
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_basicerr__load_current_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_const__load_current
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_const__load_current_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_creeping__load_current
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_creeping__load_current_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_demandvalue__load_current
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_demandvalue__load_current_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_esam_read__load_current
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_esam_read__load_current_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_hutchison_combina__load_current
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_hutchison_combina__load_current_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_starting__load_current
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_starting__load_current_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_consist__load_current
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_consist__load_current_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_demand__load_current
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_demand__load_current_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_eq__load_current
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_eq__load_current_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_error__load_current
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_error__load_current_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_event_record__load_current
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_event_record__load_current_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_fee__load_current
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_fee__load_current_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_max_demand_err__load_current
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_max_demand_err__load_current_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_max_demandvalue__load_current
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_max_demandvalue__load_current_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_overload__load_current
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_overload__load_current_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_power_measure__load_current
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_power_measure__load_current_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_variation__load_current
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_variation__load_current_id
 msgid "Load Current"
 msgstr "电流负载"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_basicerr__load_current_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_const__load_current_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_creeping__load_current_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_demandvalue__load_current_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_esam_read__load_current_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_hutchison_combina__load_current_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_starting__load_current_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_consist__load_current_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_demand__load_current_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_eq__load_current_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_error__load_current_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_event_record__load_current_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_fee__load_current_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_max_demand_err__load_current_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_max_demandvalue__load_current_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_overload__load_current_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_power_measure__load_current_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_variation__load_current_id
 msgid "Load Current (Dictionary)"
 msgstr "电流负载"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_basicerr__load_voltage
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_basicerr__load_voltage_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_creeping__load_voltage
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_creeping__load_voltage_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_dayerr__load_voltage
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_esam_read__load_voltage
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_esam_read__load_voltage_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_starting__load_voltage
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_starting__load_voltage_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_consist__load_voltage
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_consist__load_voltage_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_error__load_voltage
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_error__load_voltage_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_max_demand_err__load_voltage
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_max_demand_err__load_voltage_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_overload__load_voltage
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_overload__load_voltage_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_variation__load_voltage
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_variation__load_voltage_id
 msgid "Load Voltage"
 msgstr "电压"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_basicerr__load_voltage_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_creeping__load_voltage_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_esam_read__load_voltage_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_starting__load_voltage_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_consist__load_voltage_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_error__load_voltage_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_max_demand_err__load_voltage_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_overload__load_voltage_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_variation__load_voltage_id
 msgid "Load Voltage (Dictionary)"
 msgstr "电压"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_basicerr__pf
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_basicerr__pf_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_const__pf
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_const__pf_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_demandvalue__pf
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_demandvalue__pf_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_esam_read__pf
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_esam_read__pf_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_hutchison_combina__pf
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_hutchison_combina__pf_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_consist__pf
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_consist__pf_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_demand__pf
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_demand__pf_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_eq__pf
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_eq__pf_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_error__pf
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_error__pf_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_event_record__pf
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_event_record__pf_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_fee__pf
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_fee__pf_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_max_demand_err__pf
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_max_demand_err__pf_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_overload__pf
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_overload__pf_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_power_measure__pf
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_power_measure__pf_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_variation__pf
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_variation__pf_id
 msgid "Pf"
 msgstr "功率因数"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_basicerr__pf_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_const__pf_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_demandvalue__pf_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_esam_read__pf_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_hutchison_combina__pf_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_consist__pf_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_demand__pf_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_eq__pf_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_error__pf_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_event_record__pf_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_fee__pf_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_max_demand_err__pf_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_overload__pf_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_power_measure__pf_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_variation__pf_id
 msgid "Pf (Dictionary)"
 msgstr "功率因数"
 
@@ -5015,17 +4653,16 @@ msgstr "常数误差"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_const__control_method
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_const__control_method_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_demandvalue__control_method
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_demandvalue__control_method_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_hutchison_combina__control_method
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_hutchison_combina__control_method_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_demand__control_method
 msgid "Control Method"
 msgstr "控制方式"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_const__control_method_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_demandvalue__control_method_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_hutchison_combina__control_method_id
 msgid "Control Method (Dictionary)"
 msgstr "控制方式"
 
@@ -5067,7 +4704,6 @@ msgstr "合格脉冲数"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_const__read_type_code
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_const__read_type_code_id
 msgid "Read Type Code"
 msgstr "示数类型"
 
@@ -5094,7 +4730,6 @@ msgstr "起始度数"
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_const__volt
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_ts__volt
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_ts__volt_id
 msgid "Volt"
 msgstr "电压"
 
@@ -5205,15 +4840,14 @@ msgstr "示值组合误差"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_demandvalue__voltage
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_demandvalue__voltage_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_hutchison_combina__voltage
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_demand__voltage
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_demand__voltage_id
 msgid "Voltage"
 msgstr "电压"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_demandvalue__voltage_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_demand__voltage_id
 msgid "Voltage (Dictionary)"
 msgstr "电压"
 
@@ -5311,7 +4945,6 @@ msgstr "检测结论"
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_mt_parameter__test_type
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_test_result__test_type
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_test_report__test_type
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_test_report__test_type_id
 msgid "Test Type"
 msgstr "检测类型"
 
@@ -5389,11 +5022,6 @@ msgstr "测试耐压值"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_arrive_batch__arrived_batch_no
-msgid "Arrived batch no"
-msgstr "元器件到货批次号"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_arrive_batch__arrived_batch_no
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_test_result__arrived_batch_no
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_unqualified__arrived_batch_no
 msgid "Arrived Batch No"
@@ -5405,18 +5033,8 @@ msgid "Arrived Date"
 msgstr "到货时间"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_arrive_batch__arrived_date
-msgid "Arrived date"
-msgstr "到货时间"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_arrive_batch__component_num
 msgid "Component Num"
-msgstr "数量"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_arrive_batch__component_num
-msgid "Component num"
 msgstr "数量"
 
 #. module: sn_wsd_nqi
@@ -5477,18 +5095,8 @@ msgid "New Module Type"
 msgstr "变更后模块类型"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_bidding_change__new_module_type
-msgid "New module type"
-msgstr "变更后模块类型"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_bidding_change__new_product_code
 msgid "New Product Code"
-msgstr "变更后研发方案编号"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_bidding_change__new_product_code
-msgid "New product code"
 msgstr "变更后研发方案编号"
 
 #. module: sn_wsd_nqi
@@ -5497,18 +5105,8 @@ msgid "New Product Hard Code"
 msgstr "变更后研发方案硬件版本号"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_bidding_change__new_product_hard_code
-msgid "New product hard code"
-msgstr "变更后研发方案硬件版本号"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_bidding_change__new_product_soft_code
 msgid "New Product Soft Code"
-msgstr "变更后研发方案软件版本号"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_bidding_change__new_product_soft_code
-msgid "New product soft code"
 msgstr "变更后研发方案软件版本号"
 
 #. module: sn_wsd_nqi
@@ -5523,11 +5121,6 @@ msgstr "产品详细信息编号"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_bidding_info__bidding_batch
-msgid "Bidding batch"
-msgstr "中标批次"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_bidding_info__bidding_batch
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_purchase_plan__bidding_batch
 msgid "Bidding Batch"
 msgstr "中标批次"
@@ -5538,25 +5131,14 @@ msgid "Bidding Count"
 msgstr "中标数量"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_bidding_info__bidding_count
-msgid "Bidding count"
-msgstr "中标数量"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_bidding_info__bidding_party_a
-msgid "Bidding party a"
-msgstr "合同甲方单位"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_bidding_info__bidding_party_a
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_bidding_info__bidding_party_a_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_process__bidding_party_a
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_process__bidding_party_a_id
 msgid "Bidding Party A"
 msgstr "合同甲方单位"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_bidding_info__bidding_party_a_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_process__bidding_party_a_id
 msgid "Bidding Party A (Dictionary)"
 msgstr "合同甲方单位（字典）"
 
@@ -5566,18 +5148,8 @@ msgid "Bidding Position"
 msgstr "招标单位"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_bidding_info__bidding_position
-msgid "Bidding position"
-msgstr "招标单位"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_bidding_info__bidding_time
 msgid "Bidding Time"
-msgstr "中标时间"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_bidding_info__bidding_time
-msgid "Bidding time"
 msgstr "中标时间"
 
 #. module: sn_wsd_nqi
@@ -5605,34 +5177,14 @@ msgid "Internal Control Code"
 msgstr "中标内控订单编号"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_bidding_info__internal_control_code
-msgid "Internal control code"
-msgstr "中标内控订单编号"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_bidding_info__uaser_nature
 msgid "Uaser Nature"
-msgstr "用户性质"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_bidding_info__uaser_nature
-msgid "Uaser nature"
 msgstr "用户性质"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_purchase_plan__arrived_time
 msgid "Arrived Time"
 msgstr "到货时间"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_purchase_plan__arrived_time
-msgid "Arrived time"
-msgstr "到货时间"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_purchase_plan__purchase_code
-msgid "Purchase code"
-msgstr "采购编号"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_purchase_plan__purchase_id
@@ -5645,35 +5197,10 @@ msgid "Purchase Num"
 msgstr "采购数量"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_purchase_plan__purchase_num
-msgid "Purchase num"
-msgstr "采购数量"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_test_result__device_code
-msgid "Device code"
-msgstr "设备编号"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_test_result__make_batch_no
-msgid "Make batch no"
-msgstr "元器件生产批次号"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_test_result__operator_code
-msgid "Operator code"
-msgstr "操作员工号"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_test_result__test_count
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_project__test_count
 msgid "Test Count"
 msgstr "测试次数"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_test_result__test_date
-msgid "Test date"
-msgstr "检验日期"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_test_result__test_record_code
@@ -5681,30 +5208,10 @@ msgid "Test Record Code"
 msgstr "检测报告编号"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_test_result__test_record_code
-msgid "Test record code"
-msgstr "检测报告编号"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_test_result__test_result
-msgid "Test result"
-msgstr "检验结果"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_unqualified__create_time
-msgid "Create time"
-msgstr "问题发生时间"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_unqualified__create_time
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_unqualified__create_time
 msgid "Create Time"
 msgstr "问题发生时间"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_unqualified__in_control_code
-msgid "In control code"
-msgstr "内部控制编号"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_unqualified__in_control_code
@@ -5721,11 +5228,6 @@ msgstr "制定对策"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_unqualified__unpass_analysis
-msgid "Unpass analysis"
-msgstr "不合格原因分析"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_unqualified__unpass_analysis
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_unqualified__unpass_analysis
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_sp_recall__unpass_analysis
 msgid "Unpass Analysis"
@@ -5735,16 +5237,6 @@ msgstr "不合格原因分析"
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_unqualified__valid_result
 msgid "Valid Result"
 msgstr "验证结果"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_unqualified__valid_result
-msgid "Valid result"
-msgstr "验证结果"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_unqualified__valid_time
-msgid "Valid time"
-msgstr "对策验证时间"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pr_unqualified__valid_time
@@ -5768,11 +5260,6 @@ msgid "Read Date"
 msgstr "采样时间"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_env_temp_hum__read_date
-msgid "Read date"
-msgstr "采样时间"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_env_temp_hum__temperature
 msgid "Temperature"
 msgstr "温度"
@@ -5789,19 +5276,9 @@ msgid "Finish Time"
 msgstr "完工时间"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_plan__finish_time
-msgid "Finish time"
-msgstr "完工时间"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_plan__sale_order_id
 msgid "Sales Order"
 msgstr "销售订单"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_plan__start_time
-msgid "Start time"
-msgstr "开始时间"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_plan_detail__count
@@ -5814,33 +5291,13 @@ msgid "Finish Serial No"
 msgstr "结束厂内编号"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_plan_detail__finish_serial_no
-msgid "Finish serial no"
-msgstr "结束厂内编号"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_plan_detail__start_serial_no
 msgid "Start Serial No"
 msgstr "起始厂内编号"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_plan_detail__start_serial_no
-msgid "Start serial no"
-msgstr "起始厂内编号"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_procedure__procedure_code
-msgid "Procedure code"
-msgstr "生产工序号"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_procedure__procedure_name
 msgid "Procedure Name"
-msgstr "工序名称"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_procedure__procedure_name
-msgid "Procedure name"
 msgstr "工序名称"
 
 #. module: sn_wsd_nqi
@@ -5849,28 +5306,12 @@ msgid "Excepiton Handle"
 msgstr "异常情况处理"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_process__excepiton_handle
-msgid "Excepiton handle"
-msgstr "异常情况处理"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_process__finish_num
 msgid "Finish Num"
 msgstr "完成数量"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_process__finish_num
-msgid "Finish num"
-msgstr "完成数量"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_process__meter_producing_process_code
-msgid "Meter producing process code"
-msgstr "工序Code"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_process__meter_producing_process_code
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_process__meter_producing_process_code_id
 msgid "Meter Producing Process Code"
 msgstr "工序Code"
 
@@ -5885,18 +5326,8 @@ msgid "Plan Num"
 msgstr "计划数量"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_process__plan_num
-msgid "Plan num"
-msgstr "计划数量"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_unqualified__fault_phenomena
 msgid "Fault Phenomena"
-msgstr "故障现象"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_unqualified__fault_phenomena
-msgid "Fault phenomena"
 msgstr "故障现象"
 
 #. module: sn_wsd_nqi
@@ -5908,16 +5339,6 @@ msgstr "故障位号"
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_unqualified__repair_operator_code
 msgid "Repair Operator Code"
 msgstr "维修员"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_unqualified__repair_operator_code
-msgid "Repair operator code"
-msgstr "维修员"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pt_unqualified__serial_no
-msgid "Serial no"
-msgstr "厂内编号"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pub_file__attachment_id
@@ -5935,18 +5356,8 @@ msgid "Download Url"
 msgstr "下载地址"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pub_file__download_url
-msgid "Download url"
-msgstr "下载地址"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pub_file__file_data
 msgid "File Data"
-msgstr "附件文件"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pub_file__file_data
-msgid "File data"
 msgstr "附件文件"
 
 #. module: sn_wsd_nqi
@@ -5955,18 +5366,8 @@ msgid "File Idx"
 msgstr "附件序号"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pub_file__file_idx
-msgid "File idx"
-msgstr "附件序号"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pub_file__file_name
 msgid "File Name"
-msgstr "附件名称"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_pub_file__file_name
-msgid "File name"
 msgstr "附件名称"
 
 #. module: sn_wsd_nqi
@@ -6011,33 +5412,13 @@ msgid "Row IDs"
 msgstr "行 ID"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_component_change__business_contract_code
-msgid "Business contract code"
-msgstr "商务合同编号"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_component_change__change_reason
 msgid "Change Reason"
 msgstr "更换理由"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_component_change__change_reason
-msgid "Change reason"
-msgstr "更换理由"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_component_change__change_record_code
-msgid "Change record code"
-msgstr "变更记录编号"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_component_change__new_component_code
 msgid "New Component Code"
-msgstr "新元器件编号"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_component_change__new_component_code
-msgid "New component code"
 msgstr "新元器件编号"
 
 #. module: sn_wsd_nqi
@@ -6046,18 +5427,8 @@ msgid "New Component Position"
 msgstr "新元器件位号"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_component_change__new_component_position
-msgid "New component position"
-msgstr "新元器件位号"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_component_change__old_component_code
 msgid "Old Component Code"
-msgstr "旧元器件编号"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_component_change__old_component_code
-msgid "Old component code"
 msgstr "旧元器件编号"
 
 #. module: sn_wsd_nqi
@@ -6066,28 +5437,8 @@ msgid "Old Component Position"
 msgstr "旧元器件位号"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_component_change__old_component_position
-msgid "Old component position"
-msgstr "旧元器件位号"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_component_change__plan_code
-msgid "Plan code"
-msgstr "计划单号"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_component_change__supplier_enterprise_code
-msgid "Supplier enterprise code"
-msgstr "供应商企编号"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_component_change__witness_material
 msgid "Witness Material"
-msgstr "见证材料"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_component_change__witness_material
-msgid "Witness material"
 msgstr "见证材料"
 
 #. module: sn_wsd_nqi
@@ -6101,23 +5452,8 @@ msgid "Comment Project No"
 msgstr "元器件清单编号"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_component_list__comment_project_no
-msgid "Comment project no"
-msgstr "元器件清单编号"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_component_list__component_code
-msgid "Component code"
-msgstr "元器件编号"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_component_list__component_position
 msgid "Component Position"
-msgstr "元器件位号"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_component_list__component_position
-msgid "Component position"
 msgstr "元器件位号"
 
 #. module: sn_wsd_nqi
@@ -6126,38 +5462,13 @@ msgid "Act Pwr Accuracy Grade"
 msgstr "有功准确度等级"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_detail__act_pwr_accuracy_grade
-msgid "Act pwr accuracy grade"
-msgstr "有功准确度等级"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_detail__active_power_constant
 msgid "Active Power Constant"
 msgstr "有功常数"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_detail__active_power_constant
-msgid "Active power constant"
-msgstr "有功常数"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_detail__development_project_no
-msgid "Development project no"
-msgstr "研发方案编号"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_detail__file_url
-msgid "File url"
-msgstr "附件"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_detail__lcd_decimal_digits
 msgid "Lcd Decimal Digits"
-msgstr "计度器(LCD)小数位数"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_detail__lcd_decimal_digits
-msgid "Lcd decimal digits"
 msgstr "计度器(LCD)小数位数"
 
 #. module: sn_wsd_nqi
@@ -6166,18 +5477,8 @@ msgid "Lcd Integer Digits"
 msgstr "计度器(LCD)整数位数"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_detail__lcd_integer_digits
-msgid "Lcd integer digits"
-msgstr "计度器(LCD)整数位数"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_detail__local_comm_type
 msgid "Local Comm Type"
-msgstr "本地通讯方式"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_detail__local_comm_type
-msgid "Local comm type"
 msgstr "本地通讯方式"
 
 #. module: sn_wsd_nqi
@@ -6186,24 +5487,9 @@ msgid "Max Current"
 msgstr "最大电流"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_detail__max_current
-msgid "Max current"
-msgstr "最大电流"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_detail__min_current
 msgid "Min Current"
 msgstr "最小电流"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_detail__min_current
-msgid "Min current"
-msgstr "最小电流"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_detail__product_detail_code
-msgid "Product detail code"
-msgstr "产品详细信息编号"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_detail__product_detail_name
@@ -6211,18 +5497,7 @@ msgid "Product Detail Name"
 msgstr "产品详细信息名称"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_detail__product_detail_name
-msgid "Product detail name"
-msgstr "产品详细信息名称"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_detail__product_spec
-msgid "Product spec"
-msgstr "产品规格"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_detail__product_spec
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_detail__product_spec_id
 msgid "Product Spec"
 msgstr "产品规格"
 
@@ -6233,12 +5508,6 @@ msgstr "产品规格（字典）"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_detail__rate_control_type
-msgid "Rate control type"
-msgstr "费控方式"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_detail__rate_control_type
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_detail__rate_control_type_id
 msgid "Rate Control Type"
 msgstr "费控方式"
 
@@ -6253,18 +5522,8 @@ msgid "Rated Current"
 msgstr "额定电流"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_detail__rated_current
-msgid "Rated current"
-msgstr "额定电流"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_detail__rated_voltage
 msgid "Rated Voltage"
-msgstr "额定电压"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_detail__rated_voltage
-msgid "Rated voltage"
 msgstr "额定电压"
 
 #. module: sn_wsd_nqi
@@ -6275,12 +5534,6 @@ msgstr "备注"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_detail__remote_comm_type
-msgid "Remote comm type"
-msgstr "远程通讯方式"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_detail__remote_comm_type
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_detail__remote_comm_type_id
 msgid "Remote Comm Type"
 msgstr "远程通讯方式"
 
@@ -6295,28 +5548,12 @@ msgid "Technology Rules"
 msgstr "工艺规程"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_detail__technology_rules
-msgid "Technology rules"
-msgstr "工艺规程"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_detail__turn_current
 msgid "Turn Current"
 msgstr "转折电流"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_detail__turn_current
-msgid "Turn current"
-msgstr "转折电流"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_info__product_categid
-msgid "Product categid"
-msgstr "产品类别"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_info__product_categid
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_info__product_categid_id
 msgid "Product Categid"
 msgstr "产品类别"
 
@@ -6326,24 +5563,9 @@ msgid "Product Categid (Dictionary)"
 msgstr "产品类别（字典）"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_info__product_code
-msgid "Product code"
-msgstr "产品编码"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_info__product_design_basis
 msgid "Product Design Basis"
 msgstr "产品设计依据"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_info__product_design_basis
-msgid "Product design basis"
-msgstr "产品设计依据"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_info__product_name
-msgid "Product name"
-msgstr "产品名称"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_info__product_name
@@ -6352,18 +5574,8 @@ msgid "Product Name"
 msgstr "产品名称"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_info__product_type
-msgid "Product type"
-msgstr "产品型号"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_test_report__report_date
 msgid "Report Date"
-msgstr "报告出具日期"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_test_report__report_date
-msgid "Report date"
 msgstr "报告出具日期"
 
 #. module: sn_wsd_nqi
@@ -6372,34 +5584,14 @@ msgid "Report Valid Date"
 msgstr "报告有效截止日期"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_test_report__report_valid_date
-msgid "Report valid date"
-msgstr "报告有效截止日期"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_test_report__test_organization
 msgid "Test Organization"
-msgstr "检测机构名称"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_test_report__test_organization
-msgid "Test organization"
 msgstr "检测机构名称"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_test_report__test_report_code
 msgid "Test Report Code"
 msgstr "检测报告编号"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_test_report__test_report_code
-msgid "Test report code"
-msgstr "检测报告编号"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_test_report__test_type
-msgid "Test type"
-msgstr "检测类型"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_test_report__test_type_id
@@ -6412,18 +5604,8 @@ msgid "Witness Material Url"
 msgstr "见证材料附件"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_product_test_report__witness_material_url
-msgid "Witness material url"
-msgstr "见证材料附件"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_project__change_count
 msgid "Change Count"
-msgstr "变更次数"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_project__change_count
-msgid "Change count"
 msgstr "变更次数"
 
 #. module: sn_wsd_nqi
@@ -6432,18 +5614,8 @@ msgid "File Path"
 msgstr "附件文件地址"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_project__file_path
-msgid "File path"
-msgstr "附件文件地址"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_project__files_count
 msgid "Files Count"
-msgstr "文档数量"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_project__files_count
-msgid "Files count"
 msgstr "文档数量"
 
 #. module: sn_wsd_nqi
@@ -6452,18 +5624,8 @@ msgid "Product Design Function Basis"
 msgstr "产品设计功能依据"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_project__product_design_function_basis
-msgid "Product design function basis"
-msgstr "产品设计功能依据"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_project__review_count
 msgid "Review Count"
-msgstr "评审次数"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_project__review_count
-msgid "Review count"
 msgstr "评审次数"
 
 #. module: sn_wsd_nqi
@@ -6472,53 +5634,13 @@ msgid "Sources Demand"
 msgstr "需求来源"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_project__sources_demand
-msgid "Sources demand"
-msgstr "需求来源"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_project__test_count
-msgid "Test count"
-msgstr "测试次数"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_project_change__change_content
-msgid "Change content"
-msgstr "变更内容"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_project_change__change_result
-msgid "Change result"
-msgstr "变更结论"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_project_change__change_scheme
 msgid "Change Scheme"
 msgstr "修改方案"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_project_change__change_scheme
-msgid "Change scheme"
-msgstr "修改方案"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_project_change__change_time
-msgid "Change time"
-msgstr "变更时间"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_project_change__change_type
-msgid "Change type"
-msgstr "变更类型"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_project_change__new_hardware_version
 msgid "New Hardware Version"
-msgstr "新硬件版本号"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_project_change__new_hardware_version
-msgid "New hardware version"
 msgstr "新硬件版本号"
 
 #. module: sn_wsd_nqi
@@ -6527,18 +5649,8 @@ msgid "New Software Version"
 msgstr "新软件版本号"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_project_change__new_software_version
-msgid "New software version"
-msgstr "新软件版本号"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_project_change__old_hardware_version
 msgid "Old Hardware Version"
-msgstr "原硬件版本号"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_project_change__old_hardware_version
-msgid "Old hardware version"
 msgstr "原硬件版本号"
 
 #. module: sn_wsd_nqi
@@ -6547,33 +5659,8 @@ msgid "Old Software Version"
 msgstr "原软件版本号"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_project_change__old_software_version
-msgid "Old software version"
-msgstr "原软件版本号"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_project_detail__hardware_version
-msgid "Hardware version"
-msgstr "硬件版本号"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_project_detail__module_type
-msgid "Module type"
-msgstr "模块类型"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_rd_project_detail__software_version
-msgid "Software version"
-msgstr "软件版本号"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_sp_box_bind__box_code
 msgid "Box Code"
-msgstr "箱编号"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_sp_box_bind__box_code
-msgid "Box code"
 msgstr "箱编号"
 
 #. module: sn_wsd_nqi
@@ -6599,18 +5686,8 @@ msgid "Supply Batch No"
 msgstr "供货批次号"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_sp_spot_check__test_project
-msgid "Test project"
-msgstr "检测项目"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_sp_spot_check__test_unit
 msgid "Test Unit"
-msgstr "操作员工号"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_sp_spot_check__test_unit
-msgid "Test unit"
 msgstr "操作员工号"
 
 #. module: sn_wsd_nqi
@@ -6619,24 +5696,9 @@ msgid "End Number Code"
 msgstr "结束局编号"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_sp_supply_batch__end_number_code
-msgid "End number code"
-msgstr "结束局编号"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_sp_supply_batch__finish_barcode
-msgid "Finish barcode"
-msgstr "结束铭牌条码"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_sp_supply_batch__picking_id
 msgid "Delivery"
 msgstr "出库单"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_sp_supply_batch__start_barcode
-msgid "Start barcode"
-msgstr "开始铭牌条码"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_sp_supply_batch__start_number_code
@@ -6644,39 +5706,14 @@ msgid "Start Number Code"
 msgstr "开始局编号"
 
 #. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_sp_supply_batch__start_number_code
-msgid "Start number code"
-msgstr "开始局编号"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_sp_supply_batch__supply_batch_no
-msgid "Supply batch no"
-msgstr "供货批次号"
-
-#. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_sp_supply_batch__supply_date
 msgid "Supply Date"
-msgstr "供货时间"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_sp_supply_batch__supply_date
-msgid "Supply date"
 msgstr "供货时间"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_sp_supply_batch__supply_num
 msgid "Supply Num"
 msgstr "供货数量"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_sp_supply_batch__supply_num
-msgid "Supply num"
-msgstr "供货数量"
-
-#. module: sn_wsd_nqi
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_sp_supply_test__person_code
-msgid "Person code"
-msgstr "检定人员编号"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_consist__all_avg_error
@@ -6782,16 +5819,15 @@ msgstr "恢复等待时间"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_fee__cur_phase_code
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_fee__cur_phase_code_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_max_demandvalue__cur_phase_code
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_max_demandvalue__cur_phase_code_id
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_power_measure__cur_phase_code
-#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_power_measure__cur_phase_code_id
 msgid "Cur Phase Code"
 msgstr "电流相别"
 
 #. module: sn_wsd_nqi
 #: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_fee__cur_phase_code_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_max_demandvalue__cur_phase_code_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_tt_power_measure__cur_phase_code_id
 msgid "Cur Phase Code (Dictionary)"
 msgstr "电流相别"
 
@@ -8111,11 +7147,6 @@ msgid "R&D"
 msgstr "研发业务"
 
 #. module: sn_wsd_nqi
-#: model:ir.ui.menu,name:sn_wsd_nqi.menu_nqi_rd
-msgid "R&amp;D"
-msgstr "研发业务"
-
-#. module: sn_wsd_nqi
 #: model:ir.ui.menu,name:sn_wsd_nqi.menu_nqi_root
 msgid "NQI Information"
 msgstr "NQI 信息"
@@ -8904,3 +7935,51 @@ msgstr "重推"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_nqi.view_nqi_push_log_list
 msgid "Time"
 msgstr "时间"
+
+#. module: sn_wsd_nqi
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_component_bind__component_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_pcb_serial_bind__component_id
+msgid "Component Assembly Event"
+msgstr "组件组装事件"
+
+#. module: sn_wsd_nqi
+#: model:ir.model,name:sn_wsd_nqi.model_mes_code_binding_log
+msgid "MES 3-Code Binding & Unbinding Audit Log"
+msgstr "三码合一绑定与解绑审计日志"
+
+#. module: sn_wsd_nqi
+#: model:ir.model,name:sn_wsd_nqi.model_mes_pass_log
+msgid "MES Station Pass Log (Append-Only)"
+msgstr "MES 工位过站日志（仅追加）"
+
+#. module: sn_wsd_nqi
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_meter_info__unit_id
+msgid "MES Unit"
+msgstr "MES 单品"
+
+#. module: sn_wsd_nqi
+#: model:ir.model,name:sn_wsd_nqi.model_mes_unit_component
+msgid "MES Unit As-Built Component"
+msgstr "MES 单品装机关键件"
+
+#. module: sn_wsd_nqi
+#: model:ir.model,name:sn_wsd_nqi.model_sn_wsd_nqi_dictionary_mixin
+msgid "NQI Dictionary Import Upsert"
+msgstr "NQI 字典导入更新"
+
+#. module: sn_wsd_nqi
+#: model:ir.model.constraint,message:sn_wsd_nqi.constraint_sn_wsd_nqi_fit_component_bind_component_binding_uniq
+#: model:ir.model.constraint,message:sn_wsd_nqi.constraint_sn_wsd_nqi_fit_pcb_serial_bind_component_uniq
+msgid "One mirror row per component assembly event."
+msgstr "每个组件装配事件对应一行镜像记录。"
+
+#. module: sn_wsd_nqi
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_meter_info__pass_log_id
+msgid "Output Pass Log"
+msgstr "产出过站记录"
+
+#. module: sn_wsd_nqi
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_meter_mounting__pass_log_id
+#: model:ir.model.fields,field_description:sn_wsd_nqi.field_sn_wsd_nqi_fit_pcb_mounting__pass_log_id
+msgid "Pass Log"
+msgstr "过站日志"

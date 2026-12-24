@@ -1145,3 +1145,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard_line__qty_calc_mode
 msgid "Qty Calc Mode"
 msgstr "计算方式"
+
+#. module: mes_wage
+#: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_adjustment_view_form
+msgid "Quick Fill: Claw Back & Redistribute"
+msgstr "快捷填充：追回并重新分配"
+
+#. module: mes_wage
+#: model:ir.model.fields,help:mes_wage.field_mes_wage_adjustment__total_amount
+msgid "Sum of the line amounts; must be zero before confirmation."
+msgstr "明细行金额合计；确认前必须为零。"

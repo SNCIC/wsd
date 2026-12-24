@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 
+import base64
 import json
 import logging
 import os
@@ -133,6 +134,10 @@ CREDENTIAL_CHECK_FIELD = "FNumber"
 
 # Kingdee caps a single query at 2000 rows.
 MAX_BILL_QUERY_PAGE_SIZE = 2000
+
+# An AttachmentUpload call carries base64 content: 1 MiB leaves room for the JSON
+# wrapper and matches the chunking the account documents for large attachments.
+ATTACHMENT_CHUNK_SIZE = 1024 * 1024
 
 # The Kingdee WebAPI SDK ships as a local wheel inside this module (it is not
 # published on PyPI):
@@ -932,6 +937,63 @@ class SnWsdKingdeeClient(models.AbstractModel):
             request_payload=request_payload, duration_ms=elapsed(), res_record=res_record,
         )
         return file_id
+
+    def upload_bill_attachment(self, form_id, inter_id, bill_no, filename, data,
+                               res_record=None, chunk_size=ATTACHMENT_CHUNK_SIZE):
+        """Upload a bill header attachment and bind it to a Kingdee document.
+
+        The new ``AttachmentUpload`` service joins the file and the bill in one
+        call (the older file service ``upload_file`` only returns a file id for
+        a field such as the material picture). The response carries the file id
+        used by a later download or chunk and the attachment internal id.
+
+        A file larger than the chunk size is sent in several parts: the first
+        part carries no ``FileId``, the following parts reuse the id returned by
+        the first part, and only the last part sets ``IsLast``. The account is
+        not idempotent here: uploading the same content twice creates two
+        attachments under the same name, so callers keep a ledger of what was
+        sent (``sn.wsd.kingdee.attachment``).
+        """
+        if not data:
+            return "", None
+        data = bytes(data)
+        filename = (filename or "attachment").replace("/", "-").replace("\\", "-")
+        chunk_size = max(int(chunk_size or ATTACHMENT_CHUNK_SIZE), 1)
+        file_id = ""
+        attachment_id = None
+        result = {}
+        for start in range(0, len(data), chunk_size):
+            chunk = data[start:start + chunk_size]
+            payload = {
+                "FileName": filename,
+                "FormId": form_id,
+                "InterId": str(inter_id),
+                "BillNO": bill_no,
+                "AliasFileName": filename,
+                "IsLast": start + len(chunk) >= len(data),
+                "SendByte": base64.b64encode(chunk).decode("ascii"),
+            }
+            if file_id:
+                payload["FileId"] = file_id
+            answer = self._call(
+                "AttachmentUpload",
+                lambda payload=payload: self._get_sdk().AttachmentUpload(payload),
+                form_id=form_id, res_record=res_record,
+                request_payload={
+                    "FileName": filename,
+                    "FormId": form_id,
+                    "InterId": str(inter_id),
+                    "BillNO": bill_no,
+                    "IsLast": payload["IsLast"],
+                    "FileSize": len(chunk),
+                },
+            )
+            result = self.get_result(answer)
+            file_id = (result.get("FileId") or file_id or "").strip()
+            entities = ((result.get("ResponseStatus") or {}).get("SuccessEntitys") or [])
+            if entities and isinstance(entities[0], dict):
+                attachment_id = entities[0].get("Id") or attachment_id
+        return file_id, attachment_id
 
     def execute_bill_query(self, form_id, field_keys, filter_string="", order_string="",
                            top_row_count=0, start_row=0, limit=MAX_BILL_QUERY_PAGE_SIZE,

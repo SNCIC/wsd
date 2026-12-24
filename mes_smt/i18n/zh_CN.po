@@ -48,6 +48,7 @@ msgstr "操作"
 #. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_smt_program__message_needaction
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling__message_needaction
+#: model:ir.model.fields,field_description:mes_smt.field_mes_feeder__message_needaction
 msgid "Action Needed"
 msgstr "需要处理"
 
@@ -120,6 +121,7 @@ msgstr "必须至少提供一个单品才能绑定到载具 %s。"
 #. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_smt_program__message_attachment_count
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling__message_attachment_count
+#: model:ir.model.fields,field_description:mes_smt.field_mes_feeder__message_attachment_count
 msgid "Attachment Count"
 msgstr "附件数量"
 
@@ -188,6 +190,7 @@ msgstr "物料清单"
 
 #. module: mes_smt
 #: model:ir.model.fields.selection,name:mes_smt.selection__mes_tooling__mount_side__both
+#: model:ir.model.fields.selection,name:mes_smt.selection__mes_tooling_mount_wizard__mount_side__both
 msgid "Both / N/A"
 msgstr "双面 / 不适用"
 
@@ -314,6 +317,11 @@ msgstr "公司"
 #: model:ir.model.fields,field_description:mes_smt.field_mes_station_feed__create_uid
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling__create_uid
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_log__create_uid
+#: model:ir.model.fields,field_description:mes_smt.field_mes_carrier_bind_wizard__create_uid
+#: model:ir.model.fields,field_description:mes_smt.field_mes_feeder__create_uid
+#: model:ir.model.fields,field_description:mes_smt.field_mes_paste_open_wizard__create_uid
+#: model:ir.model.fields,field_description:mes_smt.field_mes_smt_slot_import_wizard__create_uid
+#: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_mount_wizard__create_uid
 msgid "Created by"
 msgstr "创建人"
 
@@ -327,6 +335,11 @@ msgstr "创建人"
 #: model:ir.model.fields,field_description:mes_smt.field_mes_station_feed__create_date
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling__create_date
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_log__create_date
+#: model:ir.model.fields,field_description:mes_smt.field_mes_carrier_bind_wizard__create_date
+#: model:ir.model.fields,field_description:mes_smt.field_mes_feeder__create_date
+#: model:ir.model.fields,field_description:mes_smt.field_mes_paste_open_wizard__create_date
+#: model:ir.model.fields,field_description:mes_smt.field_mes_smt_slot_import_wizard__create_date
+#: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_mount_wizard__create_date
 msgid "Created on"
 msgstr "创建时间"
 
@@ -390,6 +403,12 @@ msgstr "位号"
 #: model:ir.model.fields,field_description:mes_smt.field_mrp_workcenter__display_name
 #: model:ir.model.fields,field_description:mes_smt.field_product_template__display_name
 #: model:ir.model.fields,field_description:mes_smt.field_stock_lot__display_name
+#: model:ir.model.fields,field_description:mes_smt.field_mes_carrier_bind_wizard__display_name
+#: model:ir.model.fields,field_description:mes_smt.field_mes_feeder__display_name
+#: model:ir.model.fields,field_description:mes_smt.field_mes_paste_open_wizard__display_name
+#: model:ir.model.fields,field_description:mes_smt.field_mes_smt_slot_import_wizard__display_name
+#: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_mount_wizard__display_name
+#: model:ir.model.fields,field_description:mes_smt.field_mes_unit__display_name
 msgid "Display Name"
 msgstr "显示名称"
 
@@ -514,18 +533,21 @@ msgstr "车间寿命已超期（已锁定）"
 #. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_smt_program__message_follower_ids
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling__message_follower_ids
+#: model:ir.model.fields,field_description:mes_smt.field_mes_feeder__message_follower_ids
 msgid "Followers"
 msgstr "关注者"
 
 #. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_smt_program__message_partner_ids
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling__message_partner_ids
+#: model:ir.model.fields,field_description:mes_smt.field_mes_feeder__message_partner_ids
 msgid "Followers (Partners)"
 msgstr "关注者（合作伙伴）"
 
 #. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_smt_program__has_message
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling__has_message
+#: model:ir.model.fields,field_description:mes_smt.field_mes_feeder__has_message
 msgid "Has Message"
 msgstr "有消息"
 
@@ -549,6 +571,12 @@ msgstr "湿度 (%RH)"
 #: model:ir.model.fields,field_description:mes_smt.field_mrp_workcenter__id
 #: model:ir.model.fields,field_description:mes_smt.field_product_template__id
 #: model:ir.model.fields,field_description:mes_smt.field_stock_lot__id
+#: model:ir.model.fields,field_description:mes_smt.field_mes_carrier_bind_wizard__id
+#: model:ir.model.fields,field_description:mes_smt.field_mes_feeder__id
+#: model:ir.model.fields,field_description:mes_smt.field_mes_paste_open_wizard__id
+#: model:ir.model.fields,field_description:mes_smt.field_mes_smt_slot_import_wizard__id
+#: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_mount_wizard__id
+#: model:ir.model.fields,field_description:mes_smt.field_mes_unit__id
 msgid "ID"
 msgstr "ID"
 
@@ -561,6 +589,7 @@ msgstr "SMD 元器件的 IPC/JEDEC J-STD-033 湿敏等级。"
 #. module: mes_smt
 #: model:ir.model.fields,help:mes_smt.field_mes_smt_program__message_needaction
 #: model:ir.model.fields,help:mes_smt.field_mes_tooling__message_needaction
+#: model:ir.model.fields,help:mes_smt.field_mes_feeder__message_needaction
 msgid "If checked, new messages require your attention."
 msgstr "如果勾选，表示有新消息需要您处理。"
 
@@ -569,6 +598,8 @@ msgstr "如果勾选，表示有新消息需要您处理。"
 #: model:ir.model.fields,help:mes_smt.field_mes_smt_program__message_has_sms_error
 #: model:ir.model.fields,help:mes_smt.field_mes_tooling__message_has_error
 #: model:ir.model.fields,help:mes_smt.field_mes_tooling__message_has_sms_error
+#: model:ir.model.fields,help:mes_smt.field_mes_feeder__message_has_error
+#: model:ir.model.fields,help:mes_smt.field_mes_feeder__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "如果勾选，表示部分消息发送失败。"
 
@@ -618,13 +649,14 @@ msgstr "锡膏 %(lot)s 搅拌时间不足：已搅拌 %(elapsed).1f 分钟，最
 #. odoo-python
 #: code:addons/mes_smt/models/stock_lot.py:0
 msgid ""
-"Insufficient thawing time for paste %(lot)s: %(elapsed).2fh elapsed, minimum "
-"%(min)sh required."
+"Insufficient thawing time for paste %(lot)s: %(elapsed).2fh elapsed, minimum"
+" %(min)sh required."
 msgstr "锡膏 %(lot)s 回温时间不足：已回温 %(elapsed).2f 小时，最少需要 %(min)s 小时。"
 
 #. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_smt_program__message_is_follower
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling__message_is_follower
+#: model:ir.model.fields,field_description:mes_smt.field_mes_feeder__message_is_follower
 msgid "Is Follower"
 msgstr "是关注者"
 
@@ -668,6 +700,11 @@ msgstr "已上料 - 站位 %(slot)s / %(lot)s"
 #: model:ir.model.fields,field_description:mes_smt.field_mes_station_feed__write_uid
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling__write_uid
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_log__write_uid
+#: model:ir.model.fields,field_description:mes_smt.field_mes_carrier_bind_wizard__write_uid
+#: model:ir.model.fields,field_description:mes_smt.field_mes_feeder__write_uid
+#: model:ir.model.fields,field_description:mes_smt.field_mes_paste_open_wizard__write_uid
+#: model:ir.model.fields,field_description:mes_smt.field_mes_smt_slot_import_wizard__write_uid
+#: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_mount_wizard__write_uid
 msgid "Last Updated by"
 msgstr "最后更新人"
 
@@ -681,6 +718,11 @@ msgstr "最后更新人"
 #: model:ir.model.fields,field_description:mes_smt.field_mes_station_feed__write_date
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling__write_date
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_log__write_date
+#: model:ir.model.fields,field_description:mes_smt.field_mes_carrier_bind_wizard__write_date
+#: model:ir.model.fields,field_description:mes_smt.field_mes_feeder__write_date
+#: model:ir.model.fields,field_description:mes_smt.field_mes_paste_open_wizard__write_date
+#: model:ir.model.fields,field_description:mes_smt.field_mes_smt_slot_import_wizard__write_date
+#: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_mount_wizard__write_date
 msgid "Last Updated on"
 msgstr "最后更新时间"
 
@@ -841,8 +883,8 @@ msgstr "MSD 状态"
 #. odoo-python
 #: code:addons/mes_smt/models/stock_lot.py:0
 msgid ""
-"MSD lot %(lot)s (MSL-%(msl)s) cannot be used in state \"%(state)s\". Must be "
-"unpacked/exposed with valid floor life."
+"MSD lot %(lot)s (MSL-%(msl)s) cannot be used in state \"%(state)s\". Must be"
+" unpacked/exposed with valid floor life."
 msgstr ""
 "MSD 批次 %(lot)s (MSL-%(msl)s) 处于“%(state)s”状态，无法使用。必须处于已拆封/暴露且车间寿命有效的状态。"
 
@@ -850,8 +892,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/mes_smt/models/stock_lot.py:0
 msgid ""
-"MSD lot %(lot)s (MSL-%(msl)s) floor life has expired and is locked. Baking is"
-" required."
+"MSD lot %(lot)s (MSL-%(msl)s) floor life has expired and is locked. Baking "
+"is required."
 msgstr "MSD 批次 %(lot)s (MSL-%(msl)s) 车间寿命已超期并被锁定，需要进行烘烤。"
 
 #. module: mes_smt
@@ -864,8 +906,8 @@ msgstr "MSD 批次 %(lot)s 无法从 %(state)s 状态开始烘烤。"
 #. odoo-python
 #: code:addons/mes_smt/models/stock_lot.py:0
 msgid ""
-"MSD lot %(lot)s has reached max bake count (%(count)s/%(max)s). Evaluate for "
-"scrap."
+"MSD lot %(lot)s has reached max bake count (%(count)s/%(max)s). Evaluate for"
+" scrap."
 msgstr "MSD 批次 %(lot)s 已达到最大烘烤次数 (%(count)s/%(max)s)，请评估是否报废。"
 
 #. module: mes_smt
@@ -1102,7 +1144,8 @@ msgstr "最长回温时长（小时）"
 #. module: mes_smt
 #: model:ir.model.fields,help:mes_smt.field_mes_msl_rule__max_bake_count
 msgid ""
-"Maximum baking cycles allowed before mandatory scrap review (oxidation risk)."
+"Maximum baking cycles allowed before mandatory scrap review (oxidation "
+"risk)."
 msgstr "触发强制报废评审前允许的最大烘烤次数（存在氧化风险）。"
 
 #. module: mes_smt
@@ -1113,18 +1156,21 @@ msgstr "最大生命周期印刷次数或过炉次数；0 表示无限制。"
 #. module: mes_smt
 #: model:ir.model.fields,help:mes_smt.field_mes_tooling__capacity
 msgid ""
-"Maximum number of boards/units that can be bound to a Type B carrier at once."
+"Maximum number of boards/units that can be bound to a Type B carrier at "
+"once."
 msgstr "B 类载具单次可同时绑定的最大单板/单品数量。"
 
 #. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_smt_program__message_has_error
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling__message_has_error
+#: model:ir.model.fields,field_description:mes_smt.field_mes_feeder__message_has_error
 msgid "Message Delivery error"
 msgstr "消息发送错误"
 
 #. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_smt_program__message_ids
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling__message_ids
+#: model:ir.model.fields,field_description:mes_smt.field_mes_feeder__message_ids
 msgid "Messages"
 msgstr "消息"
 
@@ -1253,24 +1299,28 @@ msgstr "备注"
 #. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_smt_program__message_needaction_counter
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling__message_needaction_counter
+#: model:ir.model.fields,field_description:mes_smt.field_mes_feeder__message_needaction_counter
 msgid "Number of Actions"
 msgstr "待处理数"
 
 #. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_smt_program__message_has_error_counter
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling__message_has_error_counter
+#: model:ir.model.fields,field_description:mes_smt.field_mes_feeder__message_has_error_counter
 msgid "Number of errors"
 msgstr "错误数量"
 
 #. module: mes_smt
 #: model:ir.model.fields,help:mes_smt.field_mes_smt_program__message_needaction_counter
 #: model:ir.model.fields,help:mes_smt.field_mes_tooling__message_needaction_counter
+#: model:ir.model.fields,help:mes_smt.field_mes_feeder__message_needaction_counter
 msgid "Number of messages requiring action"
 msgstr "需要处理的消息数"
 
 #. module: mes_smt
 #: model:ir.model.fields,help:mes_smt.field_mes_smt_program__message_has_error_counter
 #: model:ir.model.fields,help:mes_smt.field_mes_tooling__message_has_error_counter
+#: model:ir.model.fields,help:mes_smt.field_mes_feeder__message_has_error_counter
 msgid "Number of messages with delivery error"
 msgstr "发送失败的消息数"
 
@@ -1356,8 +1406,8 @@ msgstr "锡膏 %(lot)s 超出最大回温次数 (%(count)s/%(max)s)。"
 #. odoo-python
 #: code:addons/mes_smt/models/stock_lot.py:0
 msgid ""
-"Paste %(lot)s exceeded maximum thaw time (%(elapsed).2fh > %(max)sh) and has "
-"been locked/scrapped."
+"Paste %(lot)s exceeded maximum thaw time (%(elapsed).2fh > %(max)sh) and has"
+" been locked/scrapped."
 msgstr "锡膏 %(lot)s 超出最长回温时间 (%(elapsed).2f 小时 > %(max)s 小时)，已被锁定/报废。"
 
 #. module: mes_smt
@@ -1511,11 +1561,11 @@ msgstr "规则名称"
 #. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_smt_program__message_has_sms_error
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling__message_has_sms_error
+#: model:ir.model.fields,field_description:mes_smt.field_mes_feeder__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr "短信发送错误"
 
 #. module: mes_smt
-#: model:ir.ui.menu,name:mes_smt.mes_smt_menu_root
 #: model_terms:ir.ui.view,arch_db:mes_smt.product_template_form_view_inherit_mes_smt
 msgid "SMT & Material Control"
 msgstr "SMT 与物料管控"
@@ -1530,6 +1580,7 @@ msgstr "SMT / DIP 上料"
 #: model:ir.model.fields.selection,name:mes_smt.selection__mes_smt_program__mount_side__bot
 #: model:ir.model.fields.selection,name:mes_smt.selection__mes_tooling__mount_side__bot
 #: model:ir.model.fields.selection,name:mes_smt.selection__mrp_bom_line__mount_side__bot
+#: model:ir.model.fields.selection,name:mes_smt.selection__mes_tooling_mount_wizard__mount_side__bot
 msgid "SMT BOT (B-Side)"
 msgstr "SMT 反面 (B面)"
 
@@ -1579,13 +1630,15 @@ msgstr "SMT 料盘上料"
 #: model:ir.model.fields.selection,name:mes_smt.selection__mes_smt_program__mount_side__top
 #: model:ir.model.fields.selection,name:mes_smt.selection__mes_tooling__mount_side__top
 #: model:ir.model.fields.selection,name:mes_smt.selection__mrp_bom_line__mount_side__top
+#: model:ir.model.fields.selection,name:mes_smt.selection__mes_tooling_mount_wizard__mount_side__top
 msgid "SMT TOP (A-Side)"
 msgstr "SMT 正面 (A面)"
 
 #. module: mes_smt
 #. odoo-python
 #: code:addons/mes_smt/models/mes_smt_program.py:0
-msgid "SMT program %(prog)s (%(side)s) is missing BOM components: %(missing)s."
+msgid ""
+"SMT program %(prog)s (%(side)s) is missing BOM components: %(missing)s."
 msgstr "SMT 程序 %(prog)s (%(side)s) 缺少 BOM 元器件：%(missing)s。"
 
 #. module: mes_smt
@@ -1754,7 +1807,8 @@ msgstr "锡膏 %(lot)s 已超过开封有效期（失效时间：%(exp)s），�
 #. module: mes_smt
 #. odoo-python
 #: code:addons/mes_smt/models/stock_lot.py:0
-msgid "Solder paste %(lot)s is not in valid in_use state (current: %(state)s)."
+msgid ""
+"Solder paste %(lot)s is not in valid in_use state (current: %(state)s)."
 msgstr "锡膏 %(lot)s 未处于有效的使用中 (in_use) 状态（当前状态：%(state)s）。"
 
 #. module: mes_smt
@@ -1803,14 +1857,15 @@ msgstr "钢网"
 #. odoo-python
 #: code:addons/mes_smt/models/mes_tooling.py:0
 msgid ""
-"Stencil %(code)s requires exactly 5 tension inspection points before mounting"
-" (got %(cnt)s)."
+"Stencil %(code)s requires exactly 5 tension inspection points before "
+"mounting (got %(cnt)s)."
 msgstr "钢网 %(code)s 装机前必须测量恰好 5 个张力检测点（当前为 %(cnt)s 个）。"
 
 #. module: mes_smt
 #. odoo-python
 #: code:addons/mes_smt/models/mes_tooling.py:0
-msgid "Stencil %(code)s tension out of spec [%(min)s, %(max)s] N/cm: %(vals)s."
+msgid ""
+"Stencil %(code)s tension out of spec [%(min)s, %(max)s] N/cm: %(vals)s."
 msgstr "钢网 %(code)s 张力超出规格范围 [%(min)s, %(max)s] N/cm：%(vals)s。"
 
 #. module: mes_smt
@@ -1995,8 +2050,8 @@ msgstr "解绑时间"
 #: model:ir.model.fields,help:mes_smt.field_mrp_bom_line__material_specification
 #: model:ir.model.fields,help:mes_smt.field_stock_lot__material_specification
 msgid ""
-"Unified material specification / 规格型号 (Kingdee FSpecification), shown beside "
-"the material code wherever a product is used."
+"Unified material specification / 规格型号 (Kingdee FSpecification), shown beside"
+" the material code wherever a product is used."
 msgstr "统一物料规格 / 规格型号（对应金蝶 FSpecification），在所有引用产品处与物料编码一同显示。"
 
 #. module: mes_smt
@@ -2103,26 +2158,27 @@ msgstr "波峰焊过炉治具"
 #. module: mes_smt
 #: model:ir.model.fields,field_description:mes_smt.field_mes_smt_program__website_message_ids
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling__website_message_ids
+#: model:ir.model.fields,field_description:mes_smt.field_mes_feeder__website_message_ids
 msgid "Website Messages"
 msgstr "网站消息"
 
 #. module: mes_smt
 #: model:ir.model.fields,help:mes_smt.field_mes_smt_program__website_message_ids
 #: model:ir.model.fields,help:mes_smt.field_mes_tooling__website_message_ids
+#: model:ir.model.fields,help:mes_smt.field_mes_feeder__website_message_ids
 msgid "Website communication history"
 msgstr "网站沟通记录"
 
 #. module: mes_smt
 #: model:ir.model.fields,help:mes_smt.field_mrp_bom_line__is_key_component
 msgid ""
-"When checked, operators must scan and bind this component at DIP or assembly "
-"stations."
+"When checked, operators must scan and bind this component at DIP or assembly"
+" stations."
 msgstr "勾选后，操作员在 DIP 或组装工位必须扫码并绑定此元器件。"
 
 #. module: mes_smt
 #: model:ir.model,name:mes_smt.model_mrp_workcenter
 #: model:ir.model.fields,field_description:mes_smt.field_mes_paste_log__workcenter_id
-#: model:ir.model.fields,field_description:mes_smt.field_mes_paste_open_wizard__workcenter_id
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_log__workcenter_id
 #: model:ir.model.fields,field_description:mes_smt.field_mes_tooling_mount_wizard__workcenter_id
 #: model_terms:ir.ui.view,arch_db:mes_smt.mes_feeder_view_search
@@ -2344,12 +2400,15 @@ msgstr "绑定单元"
 
 #. module: mes_smt
 #: model:ir.model.fields,help:mes_smt.field_mes_carrier_bind_wizard__sn_input
-msgid "Scan or type one or more unit SNs (separated by newline, comma or space)."
+msgid ""
+"Scan or type one or more unit SNs (separated by newline, comma or space)."
 msgstr "扫描或输入一个或多个单元 SN（换行、逗号或空格分隔）。"
 
 #. module: mes_smt
 #: model:ir.model.fields,help:mes_smt.field_mes_carrier_bind_wizard__slot_no
-msgid "Optional first slot number; leave empty to auto-number from current occupancy."
+msgid ""
+"Optional first slot number; leave empty to auto-number from current "
+"occupancy."
 msgstr "可选起始槽位号；留空则按当前占用自动编号。"
 
 #. module: mes_smt
@@ -2370,8 +2429,7 @@ msgid ""
 "%(mo)s. Please unload it from %(wc)s before transferring it to another "
 "station."
 msgstr ""
-"料盘 %(reel)s 已在机台 %(wc)s（站位 %(slot)s、工单 %(mo)s）上料在用。请先在 "
-"%(wc)s 下料，再转挂到其他机台。"
+"料盘 %(reel)s 已在机台 %(wc)s（站位 %(slot)s、工单 %(mo)s）上料在用。请先在 %(wc)s 下料，再转挂到其他机台。"
 
 #. module: mes_smt
 #. odoo-python
@@ -2394,7 +2452,9 @@ msgstr "批次“%s”未配置为锡膏。"
 #. module: mes_smt
 #. odoo-python
 #: code:addons/mes_smt/models/mes_paste_log.py:0
-msgid "Manufacturing Order and Work Center are required to open and load solder paste."
+msgid ""
+"Manufacturing Order and Work Center are required to open and load solder "
+"paste."
 msgstr "开封并上料锡膏前必须选择制造订单和工作中心。"
 
 #. module: mes_smt
@@ -2408,6 +2468,7 @@ msgstr "不支持的锡膏操作：%s"
 #: code:addons/mes_smt/models/mes_paste_log.py:0
 msgid "Scrapped from PDA"
 msgstr "PDA 端报废"
+
 #. module: mes_smt
 #: model:ir.ui.menu,name:mes_smt.mes_smt_menu_material_trace
 #: model:ir.actions.act_window,name:mes_smt.mes_material_trace_action
@@ -2415,6 +2476,7 @@ msgstr "PDA 端报废"
 #: model_terms:ir.ui.view,arch_db:mes_smt.mes_material_trace_view_list
 msgid "Material Reverse Traceability"
 msgstr "物料反向追溯"
+
 #. module: mes_smt
 #: model_terms:ir.ui.view,arch_db:mes_smt.mes_unit_view_form_inherit_smt_feeds
 msgid "View Station Feeds"
@@ -2513,7 +2575,9 @@ msgstr "未知锡膏批次 - %s"
 #. module: mes_smt
 #. odoo-javascript
 #: code:addons/mes_smt/static/src/pda_paste/pda_paste_app.js:0
-msgid "Lot is not in the active solder paste list (it may be exhausted or scrapped)."
+msgid ""
+"Lot is not in the active solder paste list (it may be exhausted or "
+"scrapped)."
 msgstr "该批次不在当前锡膏列表中（可能已耗尽或已报废）。"
 
 #. module: mes_smt
@@ -2710,16 +2774,13 @@ msgstr "SMT 飞达校验模式"
 msgid ""
 "Controls feeder barcode validation during SMT reel loading:\n"
 "- No Check: feeder barcode is optional and stored for traceability only.\n"
-"- Basic: feeder barcode is required and cannot be active on two slots "
-"simultaneously.\n"
-"- Strict: feeder must exist in MES Feeder Master, be available, within "
-"maintenance due date, and match the slot feeder type."
+"- Basic: feeder barcode is required and cannot be active on two slots simultaneously.\n"
+"- Strict: feeder must exist in MES Feeder Master, be available, within maintenance due date, and match the slot feeder type."
 msgstr ""
 "控制 SMT 料盘上料时的飞达条码校验：\n"
 "- 不校验：飞达条码选填，仅作追溯记录保存。\n"
 "- 基础：飞达条码必填，且同一飞达不得同时在两个站位活跃占用。\n"
-"- 严格：飞达必须存在于 MES 飞达台账、状态可用、未超保养到期日，且与站位飞达"
-"规格一致。"
+"- 严格：飞达必须存在于 MES 飞达台账、状态可用、未超保养到期日，且与站位飞达规格一致。"
 
 #. module: mes_smt
 #: model:ir.model.fields.selection,name:mes_smt.selection__mrp_workcenter__smt_feeder_check_mode__none
@@ -2909,13 +2970,17 @@ msgstr "不支持的文件编码。请将 CSV 重新另存为 UTF-8 或 GB18030�
 #. module: mes_smt
 #. odoo-python
 #: code:addons/mes_smt/models/mes_smt_slot_import.py:0
-msgid "Unsupported file type \"%(ext)s\". Please upload an .xlsx or .csv slot table."
+msgid ""
+"Unsupported file type \"%(ext)s\". Please upload an .xlsx or .csv slot "
+"table."
 msgstr "不支持的文件类型“%(ext)s”。请上传 .xlsx 或 .csv 站位表文件。"
 
 #. module: mes_smt
 #. odoo-python
 #: code:addons/mes_smt/models/mes_smt_slot_import.py:0
-msgid "No header row found. The first %(limit)s rows must contain a header with at least a slot column and a product column (e.g. Slot No. / Part Number)."
+msgid ""
+"No header row found. The first %(limit)s rows must contain a header with at "
+"least a slot column and a product column (e.g. Slot No. / Part Number)."
 msgstr "未找到表头行。前 %(limit)s 行内必须出现包含站位列和料号列的表头（如：站位号 / 料号）。"
 
 #. module: mes_smt
@@ -3041,7 +3106,9 @@ msgstr "将导入 %s 个站位"
 #. module: mes_smt
 #. odoo-python
 #: code:addons/mes_smt/models/mes_smt_slot_import.py:0
-msgid "Import blocked: %s problem(s) found in the file (%s). Run Parse & Preview for the full report."
+msgid ""
+"Import blocked: %s problem(s) found in the file (%s). Run Parse & Preview "
+"for the full report."
 msgstr "导入已阻止：文件存在 %s 个问题（%s）。请执行“解析预览”查看完整报告。"
 
 #. module: mes_smt
@@ -3053,13 +3120,17 @@ msgstr "第 %s 行：%s"
 #. module: mes_smt
 #. odoo-python
 #: code:addons/mes_smt/models/mes_smt_slot_import.py:0
-msgid "Feeder slots can only be imported while the SMT program is in Draft state (program %s is currently \"%s\"). Reset it to Draft first."
+msgid ""
+"Feeder slots can only be imported while the SMT program is in Draft state "
+"(program %s is currently \"%s\"). Reset it to Draft first."
 msgstr "只有草稿状态的 SMT 程序才能导入站位（程序 %s 当前为“%s”）。请先重置为草稿。"
 
 #. module: mes_smt
 #. odoo-python
 #: code:addons/mes_smt/models/mes_smt_slot_import.py:0
-msgid "Feeder slots imported from %(file)s (%(mode)s): %(created)s created, %(updated)s updated."
+msgid ""
+"Feeder slots imported from %(file)s (%(mode)s): %(created)s created, "
+"%(updated)s updated."
 msgstr "已从 %(file)s 导入飞达站位（%(mode)s）：新增 %(created)s 条，更新 %(updated)s 条。"
 
 #. module: mes_smt
@@ -3094,7 +3165,9 @@ msgstr "导入模式"
 
 #. module: mes_smt
 #: model:ir.model.fields,help:mes_smt.field_mes_smt_slot_import_wizard__import_mode
-msgid "Replace clears the program slots first. Merge updates slots whose number already exists and creates the others."
+msgid ""
+"Replace clears the program slots first. Merge updates slots whose number "
+"already exists and creates the others."
 msgstr "整表替换：先清空程序现有站位再导入；按站位号合并：同号站位更新、缺号站位新增。"
 
 #. module: mes_smt
@@ -3148,7 +3221,47 @@ msgstr "导入站位"
 msgid "Download Template"
 msgstr "下载模板"
 
+#. module: mes_smt
+#: model:ir.model.fields,help:mes_smt.field_mrp_workcenter__smt_feeder_check_mode
+msgid ""
+"Controls feeder barcode validation during SMT reel loading:\n"
+"- No Check: feeder barcode is optional and stored for traceability only.\n"
+"- Basic: feeder barcode is required and cannot be active on two slots simultaneously.\n"
+"- Strict: feeder must exist in MES Feeder Master, be available, within maintenance due date, and match the slot feeder type."
+msgstr ""
+"控制 SMT 上料时的飞达条码校验：\n"
+"- 不校验：飞达条码为可选项，仅存储用于追溯。\n"
+"- 基本校验：飞达条码必填，且不能同时在两个槽位上启用。\n"
+"- 严格校验：飞达必须存在于 MES 飞达主数据中、可用、在保养到期日内，且与槽位飞达类型匹配。"
 
 #. module: mes_smt
-msgid "Controls feeder barcode validation during SMT reel loading:\n- No Check: feeder barcode is optional and stored for traceability only.\n- Basic: feeder barcode is required and cannot be active on two slots simultaneously.\n- Strict: feeder must exist in MES Feeder Master, be available, within maintenance due date, and match the slot feeder type."
-msgstr "控制 SMT 上料时的飞达条码校验：\n- 不校验：飞达条码为可选项，仅存储用于追溯。\n- 基本校验：飞达条码必填，且不能同时在两个槽位上启用。\n- 严格校验：飞达必须存在于 MES 飞达主数据中、可用、在保养到期日内，且与槽位飞达类型匹配。"
+#. odoo-python
+#: code:addons/mes_smt/models/mes_smt_slot_import.py:0
+msgid "CSV"
+msgstr "CSV"
+
+#. module: mes_smt
+#: model:ir.model,name:mes_smt.model_mes_unit
+msgid "MES Tracked Unit / Container (Panel / PCBA / FG / Lot)"
+msgstr "MES 追踪单品 / 容器（拼板 / PCBA / 成品 / 批次）"
+
+#. module: mes_smt
+#: model:ir.model.fields,field_description:mes_smt.field_mes_feeder__rating_ids
+#: model:ir.model.fields,field_description:mes_smt.field_mes_smt_program__rating_ids
+#: model:ir.model.fields,field_description:mes_smt.field_mes_tooling__rating_ids
+msgid "Ratings"
+msgstr "点评"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_station_feed.py:0
+msgid ""
+"SMT program %(prog)s is bound to %(prog_wc)s and cannot be used on %(wc)s."
+msgstr "SMT程序 %(prog)s 已绑定至 %(prog_wc)s，无法在 %(wc)s 上使用。"
+
+#. module: mes_smt
+#. odoo-python
+#: code:addons/mes_smt/models/mes_station_feed.py:0
+msgid ""
+"SMT program %(prog)s is bound to line %(line)s and cannot be used on %(wc)s."
+msgstr "SMT程序 %(prog)s 已绑定至产线 %(line)s，无法在 %(wc)s 上使用。"

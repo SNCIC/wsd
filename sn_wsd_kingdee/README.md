@@ -58,7 +58,9 @@
   价目表对象、含税标记），明细**直接落在 `product.supplierinfo`**——它本来就是 Odoo 唯一的供应商价格存储，
   `_select_seller()` 取价只读它。一条明细 = 物料 + 计价单位 + 数量段 + 生效/失效日期 + 单价/含税单价/税率，
   与金蝶「同一物料多条按日期分段的历史价」同构，所以采购订单选供应商后**自动带出行单价**，无需任何取价代码。
-  入站把账套 1435 张价目表读进来，出站按编号 `Save` → `Submit` → `Audit`（同编号即更新，重试幂等）
+  入站把账套 1435 张价目表读进来，出站按编号 `Save` → `Submit` → `Audit`（同编号即更新，重试幂等）。
+  新增/改价明细须先由采购员「提交审核」、采购经理「审核」，审核通过即自动推送金蝶
+  （见 `docs/基础资料同步清单.md` §8.4）
 - **采购调价表**（`PUR_PAT`）：`sn.purchase.price.adjust` 复刻金蝶的三段生命周期——
   草稿 → **生效** → 推送（`Save` → `Submit` → `Audit` → **`Effectitve`**）。生效时按调价类型写价目表：
   `A` 新增价格（新价格从明细日期起，原价格当日失效）、`B` 修改现行价格、`D` 删除（失效日期收到调价日），
@@ -229,11 +231,11 @@ systemctl start odoo19
 
 进入 `库存/销售 → 产品`，打开某个产品：
 
-1. 在“Kingdee”页签填写 `Kingdee Number`（留空则取产品的内部参考 `default_code`）；
-   `Kingdee Unit` 留空则取 `设置 → Kingdee → Material Defaults` 里配置的物料计量单位
+1. 物料编码以产品的内部参考（`default_code`）为准，金蝶 `FNumber` 跟着它走；`Kingdee Number` 为只读回显的金蝶当前编码，`Kingdee Unit` 留空则取 `设置 → Kingdee → Material Defaults` 里配置的物料计量单位
 2. 点击 **Save to Kingdee** → 状态变为 `Saved`
 3. 需要走审批流时依次点 **Submit** → **Audit**；需要退回时点 **Un-audit**
 4. 点击 **Refresh from Kingdee** 可按物料编码回读金蝶侧的编码/名称/内码
+5. 复制产品时自动续编的编码不会立即推送；把内部参考改成自定义编码保存后，带金蝶内码更新原物料编码。修改已对接物料的编码时会先校验编码不与 Odoo/金蝶重复，已提交或已审核的物料需先反审核
 
 批量操作：在“产品”列表勾选多行 → `动作` 菜单 → `Kingdee: Save Materials / Audit Materials / Refresh Materials`。
 
@@ -460,6 +462,8 @@ PY
   分类挂在各公司的目录根下。物料导入遇到 Odoo 还没有的分组时，也按同样的规则建分类再挂产品，
   所以新增分组不会再落在根节点上
 - **推送字段为最小集** （`FCreateOrgId` / `FUseOrgId` / `FNumber` / `FName` / 计量单位 7 项 / 可选 `FMaterialGroup`）。计量单位取 `Material Unit`（默认 `001`），可用物料的 `Kingdee Unit` 覆盖；**账套版**元数据里 `BD_MATERIAL` 另有 35 个「必录」字段（`FErpClsID` 物料属性、`FCategoryID` 物料类别、`FStandHourUnitId` 工时单位、`FInvPtyId` 辅助属性等；**平台版多标了 `FMaterialGroup`**，账套版并未标它必录），WebAPI 会给出默认值，如需按管控口径推送请在 `product.template._kingdee_prepare_save()` 中补齐。**账套里已存在的物料只发本记录自己的值**：空的分类 / 分组 / 物料属性 / 单位不再回落到设置里的默认值（那会改掉账套里真实物料的分类、分组与单位，账套对已审核物料的单位会直接拒绝），默认值只用于**新建**物料；推送前若物料还没有金蝶内码，会先用 `View` 读回内码再 Save，不再每次都当作新建而报“已存在相同编码”
+- **规格型号（`material_specification` ↔ `BD_MATERIAL.FSpecification`）**：MES 修改或清空规格型号后，对账套中已有的物料（已同步状态或带金蝶内码）会在提交后自动 Save，不依赖 Materials 行的「自动推送」开关；清空时发送 `FSpecification: ""` 覆盖金蝶旧值（新建/未同步物料仍跳过空值）。物料进入待推送状态时会置 `kingdee_specification_pending` 并标记 `Modified in Odoo`；从金蝶刷新、批量导入与定时拉取不会用旧值覆盖尚未推送的本地规格型号
+- **物料编码（`default_code` ↔ `BD_MATERIAL.FNumber`）**：内部参考是物料编码的来源；已对接物料修改编码后，按金蝶内码 `FMATERIALID` 将新 `FNumber` 写回原物料（不新建）。复制产品不会把自动续编的编码立即推送，等用户改好编码保存后再推送；修改编码会校验 Odoo 同公司与其他物料的重复及金蝶已存在同编码，金蝶侧状态为已提交/已审核时提示先反审核。升级不批量修正历史不一致编码
 - 金蝶报表类接口（科目余额表、库存报表等）需要**先在金蝶中保存查询方案**，把方案 ID 放进请求参数
 - 金蝶 SDK 内部使用 `verify=False` 并关闭了 `InsecureRequestWarning`，即不校验服务端证书
 - SDK 实例按凭据缓存复用会话（含 Cookie），非线程安全，多线程下共用同一实例存在竞态；如需更高并发请自行在客户端层加锁

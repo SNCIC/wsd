@@ -36,6 +36,29 @@ class StockLocation(models.Model):
         help='Store this hold area belongs to.',
     )
 
+    sn_print_warehouse_id = fields.Many2one(
+        'stock.location',
+        string='Owning Warehouse',
+        check_company=True,
+        domain="[('usage', 'in', ('internal', 'view'))]",
+        help='Warehouse printed for this location and its sub-locations on the '
+             'documents, such as the inspection request and the goods receipt. '
+             'Left empty, the first parent that has one applies, then the '
+             'Odoo warehouse of the location.',
+    )
+
+    def _sn_print_warehouse_name(self):
+        """Name of the warehouse a document prints for this location: the
+        owning warehouse of the location or of its nearest parent that has
+        one, else the Odoo warehouse of the location."""
+        self.ensure_one()
+        location = self
+        while location:
+            if location.sn_print_warehouse_id:
+                return location.sn_print_warehouse_id.name or ''
+            location = location.location_id
+        return self.warehouse_id.name or self.name or ''
+
     def _ensure_line_side_hold_area(self):
         """Create (or find) the hold area of a line-side store and link both."""
         self.ensure_one()

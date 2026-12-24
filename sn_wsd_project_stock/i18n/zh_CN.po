@@ -1,0 +1,78 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-07-24 05:53+0000\n"
+"PO-Revision-Date: 2026-07-24 05:53+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: sn_wsd_project_stock
+#: model:ir.model.fields,help:sn_wsd_project_stock.field_project_project__sn_issue_department_id
+msgid "Department the goods of an other delivery are issued for by default."
+msgstr "其他出库默认的领用部门。"
+
+#. module: sn_wsd_project_stock
+#: model:ir.model.fields,field_description:sn_wsd_project_stock.field_project_project__display_name
+#: model:ir.model.fields,field_description:sn_wsd_project_stock.field_stock_picking__display_name
+msgid "Display Name"
+msgstr "显示名称"
+
+#. module: sn_wsd_project_stock
+#: model:ir.model.fields,help:sn_wsd_project_stock.field_project_project__sn_issue_employee_id
+msgid ""
+"Employee taking the goods of an other delivery out of the stock by default, "
+"filtered on the issuing department."
+msgstr "其他出库默认的领料员工，按领用部门筛选。"
+
+#. module: sn_wsd_project_stock
+#: model:ir.model.fields,field_description:sn_wsd_project_stock.field_project_project__id
+#: model:ir.model.fields,field_description:sn_wsd_project_stock.field_stock_picking__id
+msgid "ID"
+msgstr "ID"
+
+#. module: sn_wsd_project_stock
+#: model_terms:ir.ui.view,arch_db:sn_wsd_project_stock.edit_project_sn_issue_defaults
+msgid "Issue Defaults"
+msgstr "领料默认"
+
+#. module: sn_wsd_project_stock
+#: model:ir.model.fields,field_description:sn_wsd_project_stock.field_project_project__sn_issue_department_id
+msgid "Issuing Department"
+msgstr "领料部门"
+
+#. module: sn_wsd_project_stock
+#: model:ir.model.fields,field_description:sn_wsd_project_stock.field_project_project__sn_issue_employee_id
+msgid "Issuing Employee"
+msgstr "领料人"
+
+#. module: sn_wsd_project_stock
+#: model:ir.model,name:sn_wsd_project_stock.model_project_project
+msgid "Project"
+msgstr "项目"
+
+#. module: sn_wsd_project_stock
+#. odoo-python
+#: code:addons/sn_wsd_project_stock/models/project_project.py:0
+msgid ""
+"The issuing department %(department)s does not belong to the company of the "
+"project %(project)s."
+msgstr "签发部门 %(department)s 不属于项目 %(project)s 的公司。"
+
+#. module: sn_wsd_project_stock
+#. odoo-python
+#: code:addons/sn_wsd_project_stock/models/project_project.py:0
+msgid ""
+"The issuing employee %(employee)s does not belong to the department "
+"%(department)s of the project %(project)s."
+msgstr "签发员工 %(employee)s 不属于项目 %(project)s 的部门 %(department)s。"
+
+#. module: sn_wsd_project_stock
+#: model:ir.model,name:sn_wsd_project_stock.model_stock_picking
+msgid "Transfer"
+msgstr "调拨单"

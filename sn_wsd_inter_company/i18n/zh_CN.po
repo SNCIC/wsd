@@ -57,11 +57,6 @@ msgid ""
 msgstr "%(target)s 已被对方公司修改，%(source)s 的变更未应用。"
 
 #. module: sn_wsd_inter_company
-#: model:ir.model.constraint,message:sn_wsd_inter_company.constraint_sn_intercompany_product_map_product_map_uniq
-msgid "A product mapping already exists for this agreement and direction."
-msgstr "该协议与此方向下已存在相同的产品映射。"
-
-#. module: sn_wsd_inter_company
 #: model:ir.model,name:sn_wsd_inter_company.model_account_move_send
 msgid "Account Move Send"
 msgstr "发票发送"
@@ -85,7 +80,6 @@ msgid "Active"
 msgstr "启用"
 
 #. module: sn_wsd_inter_company
-#: model:ir.model.fields,field_description:sn_wsd_inter_company.field_sn_intercompany_product_map__agreement_id
 #: model:ir.model.fields,field_description:sn_wsd_inter_company.field_sn_intercompany_sync_issue__agreement_id
 #: model:ir.model.fields,field_description:sn_wsd_inter_company.field_sn_intercompany_sync_log__agreement_id
 #: model_terms:ir.ui.view,arch_db:sn_wsd_inter_company.view_order_form_intercompany
@@ -155,11 +149,6 @@ msgid "Automation"
 msgstr "自动化"
 
 #. module: sn_wsd_inter_company
-#: model:ir.model.fields.selection,name:sn_wsd_inter_company.selection__sn_intercompany_product_map__direction__both
-msgid "Both Directions"
-msgstr "双向"
-
-#. module: sn_wsd_inter_company
 #. odoo-python
 #: code:addons/sn_wsd_inter_company/models/purchase_order.py:0
 #: code:addons/sn_wsd_inter_company/models/sale_order.py:0
@@ -218,6 +207,7 @@ msgstr "协议的商务条款"
 #. module: sn_wsd_inter_company
 #: model:ir.model,name:sn_wsd_inter_company.model_res_company
 #: model_terms:ir.ui.view,arch_db:sn_wsd_inter_company.view_sn_intercompany_agreement_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_inter_company.view_sn_intercompany_product_map_form
 msgid "Companies"
 msgstr "公司"
 
@@ -440,7 +430,6 @@ msgid "Detail"
 msgstr "详情"
 
 #. module: sn_wsd_inter_company
-#: model:ir.model.fields,field_description:sn_wsd_inter_company.field_sn_intercompany_product_map__direction
 #: model:ir.model.fields,field_description:sn_wsd_inter_company.field_sn_intercompany_sync_issue__direction
 #: model:ir.model.fields,field_description:sn_wsd_inter_company.field_sn_intercompany_sync_log__direction
 msgid "Direction"
@@ -462,6 +451,7 @@ msgstr "方向"
 #: model:ir.model.fields,field_description:sn_wsd_inter_company.field_sn_intercompany_sync_log__display_name
 #: model:ir.model.fields,field_description:sn_wsd_inter_company.field_sn_intercompany_sync_mixin__display_name
 #: model:ir.model.fields,field_description:sn_wsd_inter_company.field_stock_picking__display_name
+#: model:ir.model.fields,field_description:sn_wsd_inter_company.field_product_template__display_name
 msgid "Display Name"
 msgstr "显示名称"
 
@@ -606,6 +596,7 @@ msgstr "有消息"
 #: model:ir.model.fields,field_description:sn_wsd_inter_company.field_sn_intercompany_sync_log__id
 #: model:ir.model.fields,field_description:sn_wsd_inter_company.field_sn_intercompany_sync_mixin__id
 #: model:ir.model.fields,field_description:sn_wsd_inter_company.field_stock_picking__id
+#: model:ir.model.fields,field_description:sn_wsd_inter_company.field_product_template__id
 msgid "ID"
 msgstr "ID"
 
@@ -779,11 +770,6 @@ msgid ""
 msgstr "维护交易协议、产品映射与同步异常。"
 
 #. module: sn_wsd_inter_company
-#: model_terms:ir.ui.view,arch_db:sn_wsd_inter_company.view_sn_intercompany_product_map_form
-msgid "Mapping"
-msgstr "映射"
-
-#. module: sn_wsd_inter_company
 #: model_terms:ir.ui.view,arch_db:sn_wsd_inter_company.view_sn_intercompany_sync_issue_form
 msgid "Mark as Handled"
 msgstr "标记为已处理"
@@ -916,29 +902,17 @@ msgid "Price Policy"
 msgstr "价格策略"
 
 #. module: sn_wsd_inter_company
-#: model_terms:ir.ui.view,arch_db:sn_wsd_inter_company.view_sn_intercompany_agreement_form
-msgid "Prices"
-msgstr "价格"
-
-#. module: sn_wsd_inter_company
 #: model:ir.model.fields,field_description:sn_wsd_inter_company.field_sn_intercompany_agreement__product_map_count
 msgid "Product Map Count"
 msgstr "产品映射数量"
 
 #. module: sn_wsd_inter_company
 #: model:ir.actions.act_window,name:sn_wsd_inter_company.action_sn_intercompany_product_map
-#: model:ir.model.fields,field_description:sn_wsd_inter_company.field_sn_intercompany_agreement__product_map_ids
 #: model:ir.ui.menu,name:sn_wsd_inter_company.menu_sn_intercompany_product_map
 #: model_terms:ir.ui.view,arch_db:sn_wsd_inter_company.view_sn_intercompany_agreement_form
+#: code:addons/sn_wsd_inter_company/models/intercompany_agreement.py:0
 msgid "Product Mapping"
 msgstr "产品映射"
-
-#. module: sn_wsd_inter_company
-#: model:ir.model.fields,help:sn_wsd_inter_company.field_sn_intercompany_product_map__target_product_tmpl_id
-msgid ""
-"Product used on the documents of the other company. Leave empty to copy the "
-"source product as a text line."
-msgstr "对方公司单据上使用的产品；留空则把源产品复制为文本行。"
 
 #. module: sn_wsd_inter_company
 #: model_terms:ir.ui.view,arch_db:sn_wsd_inter_company.view_sn_intercompany_product_map_form
@@ -979,13 +953,6 @@ msgstr "生成此销售订单所依据的对方公司采购订单。"
 #: code:addons/sn_wsd_inter_company/models/intercompany_agreement.py:0
 msgid "Quantities differ from %(source)s."
 msgstr "数量与 %(source)s 不一致。"
-
-#. module: sn_wsd_inter_company
-#: model:ir.model.fields,help:sn_wsd_inter_company.field_sn_intercompany_product_map__uom_ratio
-msgid ""
-"Quantity of the source line is multiplied by this ratio before it is written"
-" on the target line."
-msgstr "写入目标行前，源行数量乘以该比例。"
 
 #. module: sn_wsd_inter_company
 #: model:ir.model.fields,field_description:sn_wsd_inter_company.field_sn_intercompany_agreement__rating_ids
@@ -1545,6 +1512,7 @@ msgstr "交易链"
 #: model:ir.model.fields,field_description:sn_wsd_inter_company.field_sale_order__intercompany_direction
 #: model:ir.model.fields,field_description:sn_wsd_inter_company.field_sn_intercompany_sync_mixin__intercompany_direction
 #: model:ir.model.fields,field_description:sn_wsd_inter_company.field_stock_picking__intercompany_direction
+#: model:ir.model.fields,field_description:sn_wsd_inter_company.field_sn_intercompany_product_map__direction
 msgid "Trade Direction"
 msgstr "交易方向"
 
@@ -1695,25 +1663,9 @@ msgid ""
 msgstr "当其他公司的发货单校验后，本公司对应的收货单会按相同数量和批次/序列号自动填写。"
 
 #. module: sn_wsd_inter_company
-#. odoo-python
-#: code:addons/sn_wsd_inter_company/models/intercompany_agreement.py:0
-msgid "agreement_id"
-msgstr "协议"
-
-#. module: sn_wsd_inter_company
 #: model_terms:ir.ui.view,arch_db:sn_wsd_inter_company.view_sn_intercompany_agreement_form
 msgid "e.g. A - B trade agreement"
 msgstr "例如：A - B 交易协议"
-
-#. module: sn_wsd_inter_company
-#. odoo-python
-#: code:addons/sn_wsd_inter_company/models/intercompany_agreement.py:0
-msgid ""
-"%(source)s to %(target)s: %(total)s products | direct %(direct)s, mapped "
-"%(mapped)s, matched by code %(code)s, creatable %(creatable)s, text %(text)s"
-msgstr ""
-"%(source)s 到 %(target)s：共 %(total)s 个物料 | 本司已有 %(direct)s、已对照 "
-"%(mapped)s、按编码匹配 %(code)s、可新建 %(creatable)s、仅文字 %(text)s"
 
 #. module: sn_wsd_inter_company
 #: model:ir.model.constraint,message:sn_wsd_inter_company.constraint_sn_intercompany_product_map_product_map_uniq
@@ -2001,8 +1953,9 @@ msgstr "物料的助记码就是同一物料在另一套目录里的编码，双
 
 #. module: sn_wsd_inter_company
 #: model_terms:ir.ui.view,arch_db:sn_wsd_inter_company.view_purchase_order_form_intercompany
-msgid "Create the sales order of the vendor company when it is missing, for"
-" example after the vendor was linked to that company."
+msgid ""
+"Create the sales order of the vendor company when it is missing, for example"
+" after the vendor was linked to that company."
 msgstr "供应商公司缺少销售订单时生成，例如在把该供应商关联到该公司之后。"
 
 #. module: sn_wsd_inter_company
@@ -2021,12 +1974,12 @@ msgstr "跨公司单据"
 #: code:addons/sn_wsd_inter_company/models/purchase_order.py:0
 msgid ""
 "No counterpart company is linked to the vendor %(partner)s. It carries the "
-"name of %(company)s but is a separate contact: merge the two partners, or set "
-"this one as the partner of the company, then press \"Generate Inter-Company "
-"Document\"."
+"name of %(company)s but is a separate contact: merge the two partners, or "
+"set this one as the partner of the company, then press \"Generate Inter-"
+"Company Document\"."
 msgstr ""
-"供应商 %(partner)s 未关联任何对应公司。它与 %(company)s 同名，但属于另一条联系人记录："
-"请合并这两个伙伴，或把它设为该公司的伙伴，然后点击“生成跨公司单据”。"
+"供应商 %(partner)s 未关联任何对应公司。它与 %(company)s "
+"同名，但属于另一条联系人记录：请合并这两个伙伴，或把它设为该公司的伙伴，然后点击“生成跨公司单据”。"
 
 #. module: sn_wsd_inter_company
 #. odoo-python

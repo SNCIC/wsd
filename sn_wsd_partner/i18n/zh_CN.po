@@ -32,10 +32,11 @@ msgstr "编码"
 #: model:ir.model.fields,help:sn_wsd_partner.field_sn_wsd_supplier_group__code
 msgid ""
 "Number of the group as the account shows it: two digits for a top-level "
-"group (01, 99) and the parent number plus a serial for a sub-group "
-"(10.001). It is also the prefix of the supplier code, and each group counts "
-"its own serial on top of it."
-msgstr "分组的编号，与账套一致：顶层分组为两位（01、99），子分组为父编号加流水（10.001）。它同时是供应商编码的前置部分，每个分组各自在此之上计数。"
+"group (01, 99) and the parent number plus a serial for a sub-group (10.001)."
+" It is also the prefix of the supplier code, and each group counts its own "
+"serial on top of it."
+msgstr ""
+"分组的编号，与账套一致：顶层分组为两位（01、99），子分组为父编号加流水（10.001）。它同时是供应商编码的前置部分，每个分组各自在此之上计数。"
 
 #. module: sn_wsd_partner
 #: model_terms:ir.ui.view,arch_db:sn_wsd_partner.view_sn_wsd_supplier_group_form
@@ -71,17 +72,22 @@ msgstr "选择分组后自动生成编码"
 
 #. module: sn_wsd_partner
 #: model:ir.model.fields,field_description:sn_wsd_partner.field_sn_wsd_supplier_group__child_ids
+#: model_terms:ir.ui.view,arch_db:sn_wsd_partner.view_sn_wsd_supplier_group_form
 msgid "Sub-groups"
 msgstr "子分组"
 
 #. module: sn_wsd_partner
 #: model:ir.model.fields,field_description:sn_wsd_partner.field_res_partner__supplier_categ_id
 #: model_terms:ir.ui.view,arch_db:sn_wsd_partner.view_sn_wsd_supplier_group_form
+#: model:ir.model,name:sn_wsd_partner.model_sn_wsd_supplier_group
+#: model:ir.model.fields,field_description:sn_wsd_partner.field_res_users__supplier_categ_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_partner.view_res_partner_filter_supplier_code
 msgid "Supplier Group"
 msgstr "供应商分组"
 
 #. module: sn_wsd_partner
 #: model:ir.model.fields,help:sn_wsd_partner.field_res_partner__supplier_categ_id
+#: model:ir.model.fields,help:sn_wsd_partner.field_res_users__supplier_categ_id
 msgid ""
 "Group the contact is a supplier of. Its code prefixes the supplier code "
 "generated when the reference is left empty."
@@ -106,18 +112,11 @@ msgid "The group code must be unique."
 msgstr "分组编码必须唯一。"
 
 #. module: sn_wsd_partner
-#: model:ir.model.constraint,message:sn_wsd_partner.constraint_sn_wsd_supplier_group_check_parent_depth
+#: code:addons/sn_wsd_partner/models/sn_wsd_supplier_group.py:0
 msgid ""
-"Supplier groups support one level of sub-groups only: %s already sits "
-"under %s."
+"Supplier groups support one level of sub-groups only: %s already sits under "
+"%s."
 msgstr "供应商分组只支持一层子分组：%s 已位于 %s 之下。"
-
-#. module: sn_wsd_partner
-#: model_terms:ir.actions.act_window,help:sn_wsd_partner.action_sn_wsd_supplier_group
-msgid ""
-"A group carries the number that prefixes the supplier code of the suppliers "
-"numbered in it."
-msgstr "分组的编号会作为该分组下供应商编码的前置部分。"
 
 #. module: sn_wsd_partner
 #: model_terms:ir.actions.act_window,help:sn_wsd_partner.action_sn_wsd_supplier_group
@@ -125,21 +124,15 @@ msgid "Create your first supplier group"
 msgstr "创建第一个供应商分组"
 
 #. module: sn_wsd_partner
-#: model_terms:ir.ui.view,arch_db:sn_wsd_partner.view_sn_wsd_supplier_group_form
-msgid ""
-"A supplier is numbered with the full number of its group followed by a "
-"serial, and every group counts its own: the fees group issues 10.xxx, its "
-"other-fees sub-group 10.002.xxx."
-msgstr "供应商编码用其分组的完整编号加流水号组成，各分组各自计数：费用组为 10.xxx，其下的其他费用子分组为 10.002.xxx。"
-
-#. module: sn_wsd_partner
 #: model:ir.model.fields,field_description:sn_wsd_partner.field_res_partner__sn_can_edit_supplier_finance
+#: model:ir.model.fields,field_description:sn_wsd_partner.field_res_users__sn_can_edit_supplier_finance
 msgid "Can Edit Supplier Finance"
 msgstr "可维护供应商财务信息"
 
 #. module: sn_wsd_partner
 #: model:ir.actions.act_window,name:sn_wsd_partner.action_sn_partner_bank_accounts
 #: model_terms:ir.ui.view,arch_db:sn_wsd_partner.view_partner_form_supplier_finance_rights
+#: model:ir.model,name:sn_wsd_partner.model_res_partner_bank
 msgid "Bank Accounts"
 msgstr "银行账号"
 
@@ -151,58 +144,73 @@ msgstr "供应商财务信息维护"
 #. module: sn_wsd_partner
 #. odoo-python
 #: code:addons/sn_wsd_partner/models/0.py:0
-msgid "You are not allowed to change the payment terms or the bank accounts of a vendor. Ask a purchase manager or an accountant."
+#: code:addons/sn_wsd_partner/models/res_partner.py:0
+msgid ""
+"You are not allowed to change the payment terms or the bank accounts of a "
+"vendor. Ask a purchase manager or an accountant."
 msgstr "您无权修改供应商的付款条件或银行账号，请联系采购经理或财务人员。"
 
 #. module: sn_wsd_partner
 #. odoo-python
 #: code:addons/sn_wsd_partner/models/0.py:0
-msgid "You are not allowed to change the bank accounts of a vendor. Ask a purchase manager or an accountant."
+#: code:addons/sn_wsd_partner/models/res_partner_bank.py:0
+msgid ""
+"You are not allowed to change the bank accounts of a vendor. Ask a purchase "
+"manager or an accountant."
 msgstr "您无权修改供应商的银行账号，请联系采购经理或财务人员。"
 
 #. module: sn_wsd_partner
 #: model:ir.model.fields,field_description:sn_wsd_partner.field_res_partner__sn_delivery_code
+#: model:ir.model.fields,field_description:sn_wsd_partner.field_res_users__sn_delivery_code
 msgid "Delivery Code"
 msgstr "发货代号"
 
 #. module: sn_wsd_partner
 #: model:ir.model.fields,field_description:sn_wsd_partner.field_res_partner__sn_delivery_address
+#: model:ir.model.fields,field_description:sn_wsd_partner.field_res_users__sn_delivery_address
 msgid "Delivery Address"
 msgstr "发货地址"
 
 #. module: sn_wsd_partner
 #: model:ir.model.fields,field_description:sn_wsd_partner.field_res_partner__sn_invoice_title
+#: model:ir.model.fields,field_description:sn_wsd_partner.field_res_users__sn_invoice_title
 msgid "Invoice Title"
 msgstr "发票抬头"
 
 #. module: sn_wsd_partner
 #: model:ir.model.fields,field_description:sn_wsd_partner.field_res_partner__sn_invoice_phone
+#: model:ir.model.fields,field_description:sn_wsd_partner.field_res_users__sn_invoice_phone
 msgid "Invoice Phone"
 msgstr "开票联系电话"
 
 #. module: sn_wsd_partner
 #: model:ir.model.fields,field_description:sn_wsd_partner.field_res_partner__sn_invoice_address
+#: model:ir.model.fields,field_description:sn_wsd_partner.field_res_users__sn_invoice_address
 msgid "Invoice Address"
 msgstr "开票通讯地址"
 
 #. module: sn_wsd_partner
 #: model:ir.model.fields,field_description:sn_wsd_partner.field_res_partner__sn_invoice_bank_name
+#: model:ir.model.fields,field_description:sn_wsd_partner.field_res_users__sn_invoice_bank_name
 msgid "Invoice Bank"
 msgstr "开户银行"
 
 #. module: sn_wsd_partner
 #: model:ir.model.fields,field_description:sn_wsd_partner.field_res_partner__sn_rec_condition_number
+#: model:ir.model.fields,field_description:sn_wsd_partner.field_res_users__sn_rec_condition_number
 msgid "Receivable Condition Code"
 msgstr "收款条件编码"
 
 #. module: sn_wsd_partner
 #: model:ir.model.fields,field_description:sn_wsd_partner.field_res_partner__sn_rec_condition_name
 #: model_terms:ir.ui.view,arch_db:sn_wsd_partner.view_partner_form_customer_profile
+#: model:ir.model.fields,field_description:sn_wsd_partner.field_res_users__sn_rec_condition_name
 msgid "Receivable Condition"
 msgstr "收款条件"
 
 #. module: sn_wsd_partner
 #: model:ir.model.fields,field_description:sn_wsd_partner.field_res_partner__sn_settlement_currency_id
+#: model:ir.model.fields,field_description:sn_wsd_partner.field_res_users__sn_settlement_currency_id
 msgid "Settlement Currency"
 msgstr "结算币别"
 
@@ -230,3 +238,149 @@ msgstr "销售"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_partner.view_partner_form_customer_profile
 msgid "Kingdee condition number"
 msgstr "金蝶收款条件编码"
+
+#. module: sn_wsd_partner
+#: model_terms:ir.actions.act_window,help:sn_wsd_partner.action_sn_wsd_supplier_group
+msgid ""
+"A group carries the number that prefixes the supplier code of the\n"
+"               suppliers numbered in it."
+msgstr ""
+"组别携带前缀编号，用于该组内编号的供应商代码。\n"
+"               "
+
+#. module: sn_wsd_partner
+#: model_terms:ir.ui.view,arch_db:sn_wsd_partner.view_sn_wsd_supplier_group_form
+msgid ""
+"A supplier is numbered with the full number of its group\n"
+"                        followed by a serial, and every group counts its own:\n"
+"                        the fees group issues 10.xxx, its other-fees sub-group\n"
+"                        10.002.xxx."
+msgstr ""
+"供应商编号为其分组的完整编号加流水号，\n"
+"                        每个分组单独计数：\n"
+"                        费用组编出 10.xxx，其下其他费用子组编出\n"
+"                        10.002.xxx。"
+
+#. module: sn_wsd_partner
+#: model:ir.model.fields,help:sn_wsd_partner.field_res_partner__sn_invoice_address
+#: model:ir.model.fields,help:sn_wsd_partner.field_res_users__sn_invoice_address
+msgid "Address printed on the invoice (Kingdee FINVOICEADDRESS)."
+msgstr "发票上打印的地址（金蝶 FINVOICEADDRESS）。"
+
+#. module: sn_wsd_partner
+#: model:ir.model.fields,help:sn_wsd_partner.field_res_partner__sn_invoice_bank_name
+#: model:ir.model.fields,help:sn_wsd_partner.field_res_users__sn_invoice_bank_name
+msgid ""
+"Bank the customer asks on its invoices, as free text (Kingdee "
+"FINVOICEBANKNAME). The account number is stored as a bank account of the "
+"contact."
+msgstr "客户在发票上要求的银行，作为自由文本（金蝶 FINVOICEBANKNAME）。账号存储为联系人的银行账户。"
+
+#. module: sn_wsd_partner
+#: model:ir.model.fields,help:sn_wsd_partner.field_res_partner__sn_delivery_code
+#: model:ir.model.fields,help:sn_wsd_partner.field_res_users__sn_delivery_code
+msgid ""
+"Code the customer uses to identify its delivery site (Kingdee F_QNBG_Text of"
+" BD_Customer). Printed on the delivery documents."
+msgstr "客户用于识别其收货地点的代码（BD_Customer 的金蝶 F_QNBG_Text）。打印在发货单据上。"
+
+#. module: sn_wsd_partner
+#: model:ir.model,name:sn_wsd_partner.model_res_partner
+msgid "Contact"
+msgstr "联系人"
+
+#. module: sn_wsd_partner
+#: model:ir.model.fields,field_description:sn_wsd_partner.field_sn_wsd_supplier_group__create_uid
+msgid "Created by"
+msgstr "创建人"
+
+#. module: sn_wsd_partner
+#: model:ir.model.fields,field_description:sn_wsd_partner.field_sn_wsd_supplier_group__create_date
+msgid "Created on"
+msgstr "创建时间"
+
+#. module: sn_wsd_partner
+#: model:ir.model.fields,help:sn_wsd_partner.field_res_partner__sn_settlement_currency_id
+#: model:ir.model.fields,help:sn_wsd_partner.field_res_users__sn_settlement_currency_id
+msgid ""
+"Currency the account settles this customer in (Kingdee FTRADINGCURRID). The "
+"currency of the pricelist still drives the sale orders; this field keeps the"
+" account value."
+msgstr "该账户结算此客户的币种（金蝶 FTRADINGCURRID）。价格表的币种仍决定销售订单；此字段保留账户值。"
+
+#. module: sn_wsd_partner
+#: model:ir.model.fields,field_description:sn_wsd_partner.field_res_partner__display_name
+#: model:ir.model.fields,field_description:sn_wsd_partner.field_res_partner_bank__display_name
+#: model:ir.model.fields,field_description:sn_wsd_partner.field_sn_supplier_code_seed__display_name
+msgid "Display Name"
+msgstr "显示名称"
+
+#. module: sn_wsd_partner
+#: model:ir.model.fields,field_description:sn_wsd_partner.field_res_partner__id
+#: model:ir.model.fields,field_description:sn_wsd_partner.field_res_partner_bank__id
+#: model:ir.model.fields,field_description:sn_wsd_partner.field_sn_supplier_code_seed__id
+#: model:ir.model.fields,field_description:sn_wsd_partner.field_sn_wsd_supplier_group__id
+msgid "ID"
+msgstr "ID"
+
+#. module: sn_wsd_partner
+#: model:ir.model.fields,field_description:sn_wsd_partner.field_sn_wsd_supplier_group__write_uid
+msgid "Last Updated by"
+msgstr "最后更新人"
+
+#. module: sn_wsd_partner
+#: model:ir.model.fields,field_description:sn_wsd_partner.field_sn_wsd_supplier_group__write_date
+msgid "Last Updated on"
+msgstr "最后更新时间"
+
+#. module: sn_wsd_partner
+#: model:ir.model.fields,help:sn_wsd_partner.field_res_partner__sn_rec_condition_name
+#: model:ir.model.fields,help:sn_wsd_partner.field_res_users__sn_rec_condition_name
+msgid ""
+"Name the account gives to the receivable condition above, so the screen "
+"shows the code and what it stands for."
+msgstr "账户为上述应收条件赋予的名称，以便屏幕显示代码及其含义。"
+
+#. module: sn_wsd_partner
+#: model:ir.model.fields,help:sn_wsd_partner.field_res_partner__sn_invoice_title
+#: model:ir.model.fields,help:sn_wsd_partner.field_res_users__sn_invoice_title
+msgid ""
+"Name the customer asks on its invoices (Kingdee FINVOICETITLE). It often "
+"differs from the customer name, e.g. when the invoice goes to a group "
+"company or a project."
+msgstr "客户在发票上要求的名称（金蝶 FINVOICETITLE）。通常与客户名称不同，例如当发票开给集团公司或项目时。"
+
+#. module: sn_wsd_partner
+#: model:ir.model.fields,help:sn_wsd_partner.field_res_partner__sn_rec_condition_number
+#: model:ir.model.fields,help:sn_wsd_partner.field_res_users__sn_rec_condition_number
+msgid ""
+"Number (FNumber) of the Kingdee receivable condition (BD_RecCondition) of "
+"this customer. Kept even when no Odoo payment term carries that number yet."
+msgstr "该客户的金蝶应收条件 (BD_RecCondition) 编号 (FNumber)。即使 Odoo 付款条件尚未包含该编号，也予以保留。"
+
+#. module: sn_wsd_partner
+#: model:ir.model.fields,help:sn_wsd_partner.field_res_partner__sn_invoice_phone
+#: model:ir.model.fields,help:sn_wsd_partner.field_res_users__sn_invoice_phone
+msgid "Phone printed on the invoice (Kingdee FINVOICETEL)."
+msgstr "发票上打印的电话（金蝶 FINVOICETEL）。"
+
+#. module: sn_wsd_partner
+#: model:ir.model.fields,help:sn_wsd_partner.field_res_partner__sn_delivery_address
+#: model:ir.model.fields,help:sn_wsd_partner.field_res_users__sn_delivery_address
+msgid ""
+"Site the goods are sent to when it differs from the invoice address (Kingdee"
+" F_QNBG_Remark of BD_Customer)."
+msgstr "当发货地点与发票地址不同时，货物发送到的地点（金蝶 BD_Customer 的 F_QNBG_Remark）。"
+
+#. module: sn_wsd_partner
+#: model:ir.model,name:sn_wsd_partner.model_sn_supplier_code_seed
+msgid "Supplier Code Rule Seeder"
+msgstr "供应商编码规则初始化"
+
+#. module: sn_wsd_partner
+#: model:ir.model.fields,help:sn_wsd_partner.field_res_partner__sn_can_edit_supplier_finance
+#: model:ir.model.fields,help:sn_wsd_partner.field_res_users__sn_can_edit_supplier_finance
+msgid ""
+"Technical field telling the form whether the user may change the vendor "
+"payment terms and the vendor bank accounts."
+msgstr "技术字段，指示表单用户是否可以更改供应商付款条款和供应商银行账户。"

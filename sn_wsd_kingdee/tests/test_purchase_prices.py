@@ -12,7 +12,9 @@ for 采购调价表). Whether the account accepts that payload is answered by
 from unittest.mock import patch
 
 from odoo import fields
+from odoo.exceptions import AccessError
 from odoo.tests import TransactionCase, tagged
+from odoo.tests.common import new_test_user
 
 LIST_FORM_ID = "PUR_PriceCategory"
 ADJUST_FORM_ID = "PUR_PAT"
@@ -156,6 +158,105 @@ class TestPurchasePrices(TransactionCase):
         self.assertEqual(sorted(second.sn_price_list_id.line_ids.ids),
                          sorted([entry.id, second.id]))
 
+    def test_price_list_payload_resolves_the_company_currency_number(self):
+        """The price list reads the currency number like the documents do."""
+        self.currency.kingdee_number = False
+        try:
+            expected = self.price_list._kd_currency_number(self.currency)
+            payload = self.price_list._kingdee_payload(
+                self.env["sn.wsd.kingdee.client"])
+        finally:
+            self.currency.kingdee_number = "PRE001"
+        self.assertTrue(expected)
+        self.assertEqual(payload["FCurrencyID"], {"FNumber": expected})
+
+    def test_price_list_readback_uses_the_view_property_names(self):
+        """A View answers the property names, not the BillQuery field keys."""
+        data = {
+            "Number": "CGJM001276",
+            "Name": [{"Key": 2052, "Value": "ZZ View List"}],
+            "DocumentStatus": "C",
+            "ForbidStatus": "A",
+            "SupplierID": {"Number": "01.495"},
+            "CurrencyID": {"Number": "PRE001"},
+            "PriceType": "2",
+            "PriceObject": "A",
+        }
+        flat = self.price_list._kingdee_data_from_view(data)
+        self.assertEqual(flat["FNumber"], "CGJM001276")
+        self.assertEqual(flat["FName"], "ZZ View List")
+        self.assertEqual(flat["FDocumentStatus"], "C")
+        self.assertEqual(flat["FSupplierID.FNumber"], "01.495")
+        self.assertEqual(self.price_list._kingdee_sync_state(flat), "audited")
+
+    def test_a_buyer_submits_and_a_manager_approves_and_pushes(self):
+        """A new list has a next step: submit for approval, then approve."""
+        buyer = new_test_user(
+            self.env, login="zz_price_buyer",
+            groups="base.group_user,purchase.group_purchase_user",
+        ).with_company(self.company)
+        price_list = self.env["sn.purchase.price.list"].with_user(buyer).create({
+            "name": "ZZ Approval List",
+            "partner_id": self.supplier.id,
+            "currency_id": self.currency.id,
+            "line_ids": [(0, 0, {
+                "product_tmpl_id": self.product.id,
+                "product_uom_id": self.uom.id,
+                "price": 10.0,
+                "sn_tax_price": 10.0,
+                "sn_price_exclude_tax": 8.849558,
+                "sn_tax_rate": 13.0,
+                "date_start": "2026-01-01",
+                "date_end": "2100-01-01",
+            })],
+        })
+        self.assertEqual(price_list.sn_approval_state, "to_submit")
+        self.assertFalse(price_list.sn_approval_requested)
+        price_list.with_user(buyer).action_sn_submit_approval()
+        price_list.invalidate_recordset()
+        self.assertTrue(price_list.sn_approval_requested)
+        self.assertEqual(price_list.sn_approval_requested_by, buyer)
+        self.assertEqual(price_list.sn_approval_state, "submitted")
+        with self.assertRaises(AccessError):
+            price_list.with_user(buyer).action_sn_approve()
+        admin = self.env.ref("base.user_admin")
+        calls = []
+        patches = self._stub_client(calls)
+        with patches[0], patches[1], patches[2], patches[3], patches[4]:
+            price_list.with_user(admin).action_sn_approve()
+        self.assertEqual([call[0] for call in calls],
+                         ["save", "Submit", "Audit"])
+        self.assertEqual(price_list.kingdee_sync_state, "audited")
+        self.assertTrue(price_list.sn_all_entries_approved)
+        self.assertFalse(price_list.sn_approval_requested)
+        self.assertEqual(price_list.sn_approval_state, "approved")
+        self.assertTrue(price_list.line_ids.sn_approved)
+
+    def test_changing_an_entry_withdraws_the_approval_request(self):
+        """An edit after submission needs a new approval, not a stale one."""
+        buyer = new_test_user(
+            self.env, login="zz_price_buyer_edit",
+            groups="base.group_user,purchase.group_purchase_user",
+        ).with_company(self.company)
+        price_list = self.env["sn.purchase.price.list"].with_user(buyer).create({
+            "name": "ZZ Approval Edit",
+            "partner_id": self.supplier.id,
+            "currency_id": self.currency.id,
+            "line_ids": [(0, 0, {
+                "product_tmpl_id": self.product.id,
+                "product_uom_id": self.uom.id,
+                "price": 10.0,
+                "date_start": "2026-01-01",
+            })],
+        })
+        price_list.with_user(buyer).action_sn_submit_approval()
+        self.assertTrue(price_list.sn_approval_requested)
+        price_list.line_ids.with_user(buyer).write({"price": 11.0})
+        price_list.invalidate_recordset()
+        self.assertFalse(price_list.sn_approval_requested)
+        self.assertFalse(price_list.line_ids.sn_approved)
+        self.assertEqual(price_list.sn_approval_state, "to_submit")
+
     def test_payload_carries_the_internal_id_for_an_update(self):
         """Without the id the account takes a re-save as a new list ("编码唯一")."""
         self.price_list.kingdee_master_id = "861888"
@@ -190,10 +291,11 @@ class TestPurchasePrices(TransactionCase):
 
     def test_entry_autofills_tax_and_price_band(self):
         """A new entry derives its tax rate, tax excluded price and price band."""
+        country = self.env["res.country"].search([], limit=1)
         tax_group = self.env["account.tax.group"].create({
             "name": "ZZ Tax Group",
+            "country_id": country.id,
         })
-        country = self.env["res.country"].search([], limit=1)
         purchase_tax = self.env["account.tax"].create({
             "name": "ZZ Purchase 13%",
             "amount": 13.0,

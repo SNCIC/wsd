@@ -49,12 +49,12 @@ msgstr "%s：设备编码不存在"
 #. module: mes_eam
 #: model:ir.actions.report,print_report_name:mes_eam.action_report_eam_calibration_certificate
 msgid "'Calibration-%s' % (object.name or object.id)"
-msgstr ""
+msgstr "'校准-%s' % (object.name or object.id)"
 
 #. module: mes_eam
 #: model:ir.actions.report,print_report_name:mes_eam.action_report_eam_repair_order
 msgid "'Repair-%s' % (object.name or object.id)"
-msgstr ""
+msgstr "'维修-%s' % (object.name or object.id)"
 
 #. module: mes_eam
 #: model_terms:ir.ui.view,arch_db:mes_eam.report_eam_calibration_certificate
@@ -128,7 +128,9 @@ msgstr "<strong>班组</strong>"
 
 #. module: mes_eam
 #: code:addons/mes_eam/models/eam_knowledge.py:0
-msgid "A fault case requires the fault phenomenon, the fault cause and the solution."
+msgid ""
+"A fault case requires the fault phenomenon, the fault cause and the "
+"solution."
 msgstr "故障案例必须填写故障现象、故障原因和处理方法。"
 
 #. module: mes_eam
@@ -223,12 +225,16 @@ msgstr "FAQ 必须填写答案。"
 
 #. module: mes_eam
 #: model:ir.model.fields,help:mes_eam.field_eam_cal_plan__is_certified
-msgid "Anchor the cycle on the last certified calibration, otherwise on the last internal one."
+msgid ""
+"Anchor the cycle on the last certified calibration, otherwise on the last "
+"internal one."
 msgstr "周期以最近一次外部（有证）校准为起点，否则以最近一次内部校准为起点。"
 
 #. module: mes_eam
 #: model:ir.model.fields,help:mes_eam.field_eam_cal_plan__initial_cal_date
-msgid "Anchor used while the equipment carries no calibration date of this kind yet."
+msgid ""
+"Anchor used while the equipment carries no calibration date of this kind "
+"yet."
 msgstr "设备尚无该类校准日期时使用的起算日期。"
 
 #. module: mes_eam
@@ -305,7 +311,9 @@ msgstr "自动触发预防性维护（%s）。"
 
 #. module: mes_eam
 #: model:ir.model.fields,help:mes_eam.field_maintenance_request__auto_create_downtime
-msgid "Automatically open a mes.downtime.log when a corrective breakdown request is created."
+msgid ""
+"Automatically open a mes.downtime.log when a corrective breakdown request is"
+" created."
 msgstr "创建故障报修请求时自动生成 mes.downtime.log 停机记录。"
 
 #. module: mes_eam
@@ -321,7 +329,9 @@ msgstr "可用率 (%)"
 
 #. module: mes_eam
 #: model:ir.model.fields,help:mes_eam.field_maintenance_equipment__cal_lock_on_expire
-msgid "Block passing and test uploads on the bound station once calibration is overdue."
+msgid ""
+"Block passing and test uploads on the bound station once calibration is "
+"overdue."
 msgstr "一旦校准超期，拦截绑定工位的过站及测试数据上传。"
 
 #. module: mes_eam
@@ -356,8 +366,12 @@ msgstr "CSV 文件"
 
 #. module: mes_eam
 #: model_terms:ir.ui.view,arch_db:mes_eam.eam_oee_import_wizard_view_form
-msgid "CSV columns: equipment_code, date, shift, planned_time,\n                    downtime_hours, actual_output, qualified_qty, design_capacity."
-msgstr "CSV 列：equipment_code、date、shift、planned_time、downtime_hours、actual_output、qualified_qty、design_capacity。"
+msgid ""
+"CSV columns: equipment_code, date, shift, planned_time,\n"
+"                    downtime_hours, actual_output, qualified_qty, design_capacity."
+msgstr ""
+"CSV "
+"列：equipment_code、date、shift、planned_time、downtime_hours、actual_output、qualified_qty、design_capacity。"
 
 #. module: mes_eam
 #: model_terms:ir.ui.view,arch_db:mes_eam.eam_pm_plan_view_search
@@ -666,7 +680,10 @@ msgstr "公司"
 #. module: mes_eam
 #: model:ir.model.fields,help:mes_eam.field_sn_wsd_device_reflow_record__company_id
 #: model:ir.model.fields,help:mes_eam.field_sn_wsd_device_wave_record__company_id
-msgid "Company of the matched equipment ledger. Records pushed by login-free devices without a matched equipment stay empty (False), i.e. shared across companies."
+msgid ""
+"Company of the matched equipment ledger. Records pushed by login-free "
+"devices without a matched equipment stay empty (False), i.e. shared across "
+"companies."
 msgstr "匹配设备台账所属的公司。免登录设备推送且未匹配到设备时公司留空（False），即各公司共享。"
 
 #. module: mes_eam
@@ -763,7 +780,9 @@ msgstr "计数单位"
 
 #. module: mes_eam
 #: model:ir.model.fields,help:mes_eam.field_maintenance_equipment__counter_per_pass
-msgid "Counter amount automatically added each time a unit passes the bound work center."
+msgid ""
+"Counter amount automatically added each time a unit passes the bound work "
+"center."
 msgstr "每次单品通过绑定工作中心时自动累加的计数值。"
 
 #. module: mes_eam
@@ -854,7 +873,8 @@ msgstr "累计计数"
 
 #. module: mes_eam
 #: model:ir.model.fields,help:mes_eam.field_maintenance_equipment__total_counter
-msgid "Cumulative operating counter (e.g. placement points, cycles, running hours)."
+msgid ""
+"Cumulative operating counter (e.g. placement points, cycles, running hours)."
 msgstr "累计运行计数器（例如贴片点数、模次、运行时长）。"
 
 #. module: mes_eam
@@ -938,7 +958,9 @@ msgstr "日常点检数"
 
 #. module: mes_eam
 #: code:addons/mes_eam/models/maintenance_equipment.py:0
-msgid "Daily check required: equipment %(name)s has not passed the %(shift)s shift daily check for %(date)s."
+msgid ""
+"Daily check required: equipment %(name)s has not passed the %(shift)s shift "
+"daily check for %(date)s."
 msgstr "需要日常点检：设备 %(name)s 尚未通过 %(date)s %(shift)s 班次的日常点检。"
 
 #. module: mes_eam
@@ -1282,7 +1304,9 @@ msgstr "设备"
 
 #. module: mes_eam
 #: code:addons/mes_eam/models/maintenance_equipment.py:0
-msgid "Equipment %(name)s is locked due to expired calibration (due %(due)s). Complete recalibration before operating."
+msgid ""
+"Equipment %(name)s is locked due to expired calibration (due %(due)s). "
+"Complete recalibration before operating."
 msgstr "设备 %(name)s 因计量校准过期（到期日 %(due)s）已被锁定，请先完成重新校准后再操作。"
 
 #. module: mes_eam
@@ -1452,12 +1476,16 @@ msgstr "每家公司的设备编码必须唯一。"
 
 #. module: mes_eam
 #: model:ir.model.fields,help:mes_eam.field_maintenance_equipment__is_southern_grid_bid
-msgid "Equipment proposed for a Southern Grid bid: the Southern Grid naming below is the identity printed on the bid documents."
+msgid ""
+"Equipment proposed for a Southern Grid bid: the Southern Grid naming below "
+"is the identity printed on the bid documents."
 msgstr "拟参与南网投标的设备：下方南网信息为投标文件上使用的名称与型号。"
 
 #. module: mes_eam
 #: model:ir.model.fields,help:mes_eam.field_maintenance_equipment__is_state_grid_bid
-msgid "Equipment proposed for a State Grid bid: the State Grid naming below is the identity printed on the bid documents."
+msgid ""
+"Equipment proposed for a State Grid bid: the State Grid naming below is the "
+"identity printed on the bid documents."
 msgstr "拟参与国网投标的设备：下方国网信息为投标文件上使用的名称与型号。"
 
 #. module: mes_eam
@@ -1603,7 +1631,8 @@ msgstr "关注者（合作伙伴）"
 
 #. module: mes_eam
 #: model:ir.model.fields,help:mes_eam.field_eam_plan_config__cal_trigger_time
-msgid "Format HH:MM. Once reached, the daily calibration task generation runs."
+msgid ""
+"Format HH:MM. Once reached, the daily calibration task generation runs."
 msgstr "格式 HH:MM。到达该时间后执行当天的校准任务生成。"
 
 #. module: mes_eam
@@ -1991,7 +2020,9 @@ msgstr "长度（cm）"
 
 #. module: mes_eam
 #: model:ir.model.fields,help:mes_eam.field_maintenance_equipment__asset_status
-msgid "Lifecycle state of the asset. The EAM status drives the station interlock; this one is the ledger view of the device."
+msgid ""
+"Lifecycle state of the asset. The EAM status drives the station interlock; "
+"this one is the ledger view of the device."
 msgstr "设备的台账生命周期状态。EAM 状态用于工位互锁，本状态用于台账管理。"
 
 #. module: mes_eam
@@ -2110,7 +2141,9 @@ msgstr "维护团队"
 
 #. module: mes_eam
 #: model:ir.model.fields,help:mes_eam.field_maintenance_equipment__manufacturer_id
-msgid "Maker of the equipment. A manufacturer that carries a default supplier pre-fills the vendor of the equipment."
+msgid ""
+"Maker of the equipment. A manufacturer that carries a default supplier pre-"
+"fills the vendor of the equipment."
 msgstr "设备制造商；制造商维护了默认供应商时，选择后自动带出设备的供应商。"
 
 #. module: mes_eam
@@ -2173,12 +2206,14 @@ msgstr "最大值"
 
 #. module: mes_eam
 #: model:ir.model.fields,help:mes_eam.field_maintenance_equipment__eam_mtbf_hours
-msgid "Mean Time Between Failures in hours based on corrective maintenance history."
+msgid ""
+"Mean Time Between Failures in hours based on corrective maintenance history."
 msgstr "基于故障维修历史计算的平均故障间隔时间（小时）。"
 
 #. module: mes_eam
 #: model:ir.model.fields,help:mes_eam.field_maintenance_equipment__eam_mttr_min
-msgid "Mean Time To Repair in minutes from closed corrective maintenance requests."
+msgid ""
+"Mean Time To Repair in minutes from closed corrective maintenance requests."
 msgstr "基于已关闭故障维修请求计算的平均修复时间（分钟）。"
 
 #. module: mes_eam
@@ -2239,7 +2274,9 @@ msgstr "计量器具"
 
 #. module: mes_eam
 #: code:addons/mes_eam/models/maintenance_equipment.py:0
-msgid "Metrology instrument %(name)s calibration expired on %(due)s and is now locked."
+msgid ""
+"Metrology instrument %(name)s calibration expired on %(due)s and is now "
+"locked."
 msgstr "计量器具 %(name)s 的校准已于 %(due)s 过期，现已锁定。"
 
 #. module: mes_eam
@@ -2489,7 +2526,9 @@ msgstr "只有待处理的任务可以登记。"
 
 #. module: mes_eam
 #: model:ir.model.constraint,message:mes_eam.constraint_eam_cal_plan_equipment_cert_uniq
-msgid "Only one certified and one non-certified calibration plan are allowed per equipment."
+msgid ""
+"Only one certified and one non-certified calibration plan are allowed per "
+"equipment."
 msgstr "每台设备只允许一条有证校准计划和一条无证校准计划。"
 
 #. module: mes_eam
@@ -2511,7 +2550,10 @@ msgstr "作业员"
 #: model:ir.model.fields,help:mes_eam.field_sn_wsd_device_aging_record__equipment_id
 #: model:ir.model.fields,help:mes_eam.field_sn_wsd_device_reflow_record__equipment_id
 #: model:ir.model.fields,help:mes_eam.field_sn_wsd_device_wave_record__equipment_id
-msgid "Optional EAM ledger entry matched from device_sn (equipment code). The device code itself is always stored, so packets are never rejected when no equipment has been created yet."
+msgid ""
+"Optional EAM ledger entry matched from device_sn (equipment code). The "
+"device code itself is always stored, so packets are never rejected when no "
+"equipment has been created yet."
 msgstr "根据设备 SN（设备编码）匹配的可选 EAM 台账记录。设备编码本身始终保存，因此尚未创建设备时数据包也不会被拒收。"
 
 #. module: mes_eam
@@ -2542,8 +2584,12 @@ msgstr "覆盖"
 
 #. module: mes_eam
 #: model:ir.model.fields,help:mes_eam.field_eam_doc_sync_wizard__sync_mode
-msgid "Overwrite: replace every document of the target equipment.\nSkip Existing: keep the target documents carrying the same name."
-msgstr "覆盖：先删除目标设备的全部文档再复制。\n跳过已存在：保留目标设备中同名文档，只复制缺少的。"
+msgid ""
+"Overwrite: replace every document of the target equipment.\n"
+"Skip Existing: keep the target documents carrying the same name."
+msgstr ""
+"覆盖：先删除目标设备的全部文档再复制。\n"
+"跳过已存在：保留目标设备中同名文档，只复制缺少的。"
 
 #. module: mes_eam
 #: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__is_due
@@ -2772,25 +2818,24 @@ msgid "Quarterly"
 msgstr "每季度"
 
 #. module: mes_eam
-#: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__rating_ids
-#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__rating_ids
-#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__rating_ids
-msgid "Ratings"
-msgstr "点评"
-
-#. module: mes_eam
 #: model_terms:ir.actions.act_window,help:mes_eam.action_aging_data
-msgid "Records appear automatically when aging-room devices push\n                temperature points to POST /api/device/aging."
+msgid ""
+"Records appear automatically when aging-room devices push\n"
+"                temperature points to POST /api/device/aging."
 msgstr "老化房设备向 POST /api/device/aging 推送温度点后，记录将自动生成。"
 
 #. module: mes_eam
 #: model_terms:ir.actions.act_window,help:mes_eam.action_reflow_data
-msgid "Records appear automatically when devices push data to\n                POST /api/device/reflow."
+msgid ""
+"Records appear automatically when devices push data to\n"
+"                POST /api/device/reflow."
 msgstr "设备向 POST /api/device/reflow 推送数据后，记录将自动生成。"
 
 #. module: mes_eam
 #: model_terms:ir.actions.act_window,help:mes_eam.action_wave_data
-msgid "Records appear automatically when devices push data to\n                POST /api/device/wave."
+msgid ""
+"Records appear automatically when devices push data to\n"
+"                POST /api/device/wave."
 msgstr "设备向 POST /api/device/wave 推送数据后，记录将自动生成。"
 
 #. module: mes_eam
@@ -3233,7 +3278,9 @@ msgstr "成功"
 
 #. module: mes_eam
 #: model:ir.model.fields,help:mes_eam.field_eam_oee_record__downtime_hours
-msgid "Sum of the downtime lines when at least one line exists, otherwise the value entered by hand."
+msgid ""
+"Sum of the downtime lines when at least one line exists, otherwise the value"
+" entered by hand."
 msgstr "存在停机明细时取明细合计，否则使用手工录入的数值。"
 
 #. module: mes_eam
@@ -3243,7 +3290,9 @@ msgstr "摘要"
 
 #. module: mes_eam
 #: model:ir.model.fields,help:mes_eam.field_eam_manufacturer__supplier_id
-msgid "Supplier pulled onto the equipment when this manufacturer is chosen. Leave empty when the equipment may be bought anywhere."
+msgid ""
+"Supplier pulled onto the equipment when this manufacturer is chosen. Leave "
+"empty when the equipment may be bought anywhere."
 msgstr "选择该制造商时自动带出到设备的供应商；设备可在任意供应商采购时留空。"
 
 #. module: mes_eam
@@ -3319,7 +3368,9 @@ msgstr "模板名称"
 
 #. module: mes_eam
 #: model:ir.model.fields,help:mes_eam.field_eam_check_plan__template_id
-msgid "Template copied onto the generated daily check. Defaults to the template of the same equipment category."
+msgid ""
+"Template copied onto the generated daily check. Defaults to the template of "
+"the same equipment category."
 msgstr "生成日常点检单时套用的模板；默认取同设备类别的模板。"
 
 #. module: mes_eam
@@ -3389,7 +3440,9 @@ msgstr "触发模式"
 
 #. module: mes_eam
 #: model:ir.model.fields,help:mes_eam.field_eam_pm_plan__counter_interval
-msgid "Trigger PM every N counter units (e.g. 1,000,000 placement points or 500 running hours)."
+msgid ""
+"Trigger PM every N counter units (e.g. 1,000,000 placement points or 500 "
+"running hours)."
 msgstr "每累计 N 个计数单位触发一次预防性维护（例如 1,000,000 贴片点数或 500 运行小时）。"
 
 #. module: mes_eam
@@ -3420,7 +3473,9 @@ msgstr "预防性维护中"
 
 #. module: mes_eam
 #: model:ir.model.fields,help:mes_eam.field_eam_spare_part_line__material_specification
-msgid "Unified material specification / 规格型号 (Kingdee FSpecification), shown beside the material code wherever a product is used."
+msgid ""
+"Unified material specification / 规格型号 (Kingdee FSpecification), shown beside"
+" the material code wherever a product is used."
 msgstr "统一物料规格 / 规格型号（对应金蝶 FSpecification），在所有引用产品处与物料编码一同显示。"
 
 #. module: mes_eam
@@ -3532,12 +3587,16 @@ msgstr "操作员看到的现象"
 
 #. module: mes_eam
 #: model:ir.model.fields,help:mes_eam.field_eam_pm_plan__lock_on_overdue
-msgid "When enabled, exceeding the PM threshold plus grace locks the bound work center."
+msgid ""
+"When enabled, exceeding the PM threshold plus grace locks the bound work "
+"center."
 msgstr "启用后，超出预防性维护阈值及宽限期将锁定绑定的工作中心。"
 
 #. module: mes_eam
 #: model:ir.model.fields,help:mes_eam.field_maintenance_equipment__require_daily_check
-msgid "When enabled, passing units on the bound work center is blocked until the current shift daily check passes."
+msgid ""
+"When enabled, passing units on the bound work center is blocked until the "
+"current shift daily check passes."
 msgstr "启用后，在当前班次日常点检通过前，绑定的工作中心禁止过站。"
 
 #. module: mes_eam
@@ -3628,21 +3687,13 @@ msgid "e.g. SMT Mounter 1M Points PM"
 msgstr "例如：SMT 贴片机百万点保养"
 
 #. module: mes_eam
-#: code:addons/mes_eam/models/eam_location.py:0
-msgid "eam_location_id"
-msgstr ""
-
-#. module: mes_eam
-#: code:addons/mes_eam/models/maintenance_request.py:0
-msgid "eam_request_id"
-msgstr "维保申请 ID"
-
-#. module: mes_eam
-#: code:addons/mes_eam/models/maintenance_equipment.py:0
-msgid "equipment_id"
-msgstr "设备 ID"
-
-#. module: mes_eam
 #: model_terms:ir.ui.view,arch_db:mes_eam.maintenance_equipment_view_form_inherit_mes_eam
 msgid "x"
-msgstr ""
+msgstr "x"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__rating_ids
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__rating_ids
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__rating_ids
+msgid "Ratings"
+msgstr "评分"

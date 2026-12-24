@@ -8,7 +8,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 from .kingdee_client import MATERIAL_FORM_ID, KingdeeAuthenticationError
-from .kingdee_sync_mixin import KINGDEE_PENDING_STATES
+from .kingdee_sync_mixin import KINGDEE_PENDING_STATES, KINGDEE_SYNCED_STATES
 from .product_category import KINGDEE_INVENTORY_CATEGORY_SELECTION
 
 _logger = logging.getLogger(__name__)
@@ -111,6 +111,8 @@ KINGDEE_MATERIAL_FIELDS = (
     "FBaseUnitId.FName",
     "FWorkShopId.FNumber",
     "FWorkShopId.FName",
+    "FGROSSWEIGHT",
+    "FNETWEIGHT",
 )
 
 # A material ``View`` answers the property names of the form while a query answers
@@ -136,6 +138,8 @@ KINGDEE_MATERIAL_VIEW_KEYS = {
     "FBaseUnitId.FName": "BaseUnitId.Name",
     "FWorkShopId.FNumber": "WorkShopId.Number",
     "FWorkShopId.FName": "WorkShopId.Name",
+    "FGROSSWEIGHT": "GROSSWEIGHT",
+    "FNETWEIGHT": "NETWEIGHT",
 }
 
 # Inbound field mapping (Kingdee field -> Odoo field). It holds the values the
@@ -252,6 +256,12 @@ class ProductTemplate(models.Model):
              "stores it in its database (FImage1, storage type A); the picture is only "
              "sent again when it changes.",
     )
+    kingdee_specification_pending = fields.Boolean(
+        string="Specification Waiting for Kingdee", copy=False, readonly=True,
+        help="Whether the material specification was changed in Odoo and has not been "
+             "sent to Kingdee yet. An inbound read keeps the local specification while "
+             "this flag is set.",
+    )
     kingdee_erp_cls_id = fields.Selection(
         KINGDEE_ERP_CLS_SELECTION,
         string="Kingdee Material Type", copy=False,
@@ -336,9 +346,27 @@ class ProductTemplate(models.Model):
     # Kingdee hooks
     # ------------------------------------------------------------------
     def _kingdee_number(self):
-        """Material number: the Kingdee number, else the internal reference."""
+        """Number the account currently holds for this material.
+
+        It is the link used by ``View``, Submit, Audit, Delete and the master id
+        read-back. The number a Save sends is ``_kingdee_save_target_number()``:
+        the internal reference of the material wins there, so editing that code
+        renames the material in the account instead of leaving the old number.
+        """
         self.ensure_one()
         return (self.kingdee_number or self.default_code or "").strip()
+
+    def _kingdee_save_target_number(self):
+        """Material number (``FNumber``) the next Save sends.
+
+        The internal reference maintained here is the source of the material
+        code, so a copy whose automatically allocated code was replaced by hand
+        sends the typed code with the account master id. An empty reference
+        falls back to the number the account already holds, never sending an
+        empty ``FNumber``.
+        """
+        self.ensure_one()
+        return (self.default_code or "").strip() or self._kingdee_number()
 
     def _kingdee_unit(self, client):
         """Kingdee unit number applied to the unit fields of the material.
@@ -405,7 +433,7 @@ class ProductTemplate(models.Model):
         the payload instead of being replaced by a default.
         """
         self.ensure_one()
-        number = self._kingdee_number()
+        number = self._kingdee_save_target_number()
         master_id = (self.kingdee_master_id or "").strip()
         existing = bool((self.kingdee_number or "").strip() or master_id)
         # Kingdee requires the unit fields on a new material: they are what links it
@@ -445,12 +473,13 @@ class ProductTemplate(models.Model):
             # platform tree counts 36). Sending it keeps the material in its group;
             # when nothing is known it is left out and Kingdee keeps its own.
             values["FMaterialGroup"] = {"FNumber": group}
-        # 规格型号: the header field the account shows beside the name. It is sent
-        # only when the material carries one, so a blank value never erases what the
-        # account already holds.
+        # 规格型号: the header field the account shows beside the name. A material
+        # the account already holds receives the Odoo value even when it is empty:
+        # a specification cleared in the MES has to clear the one kept there. A new
+        # material still omits an empty value, since there is nothing to erase.
         specification = (self.material_specification or "").strip() \
             if "material_specification" in self._fields else ""
-        if specification:
+        if specification or self._kingdee_has_account_copy():
             values["FSpecification"] = specification
         # 品牌: a reference to the brand master of the account, plus the free text
         # the account also keeps beside it. The brand master carries the name as its
@@ -577,11 +606,56 @@ class ProductTemplate(models.Model):
         catalogue was linked by number (the import never reads an id), so the id is
         read back the first time a material is pushed instead of asking a human to
         refresh thousands of records by hand.
+
+        A material whose internal reference was changed keeps its account identity
+        (``kingdee_number``, master id) and is sent with the new ``FNumber``, so the
+        account renames that material instead of creating another one. The new code
+        is checked against the local catalogue and the account before saving.
         """
         self.ensure_one()
-        if (self.kingdee_number or "").strip() and not (self.kingdee_master_id or "").strip():
+        old_number = (self.kingdee_number or "").strip()
+        target_number = self._kingdee_save_target_number()
+        if old_number and not (self.kingdee_master_id or "").strip():
             self._kingdee_read_master_id()
+        if old_number and target_number and target_number != old_number:
+            self._kingdee_check_material_rename(old_number, target_number)
         return super()._kingdee_prepare_save()
+
+    def _kingdee_check_material_rename(self, old_number, new_number):
+        """Refuse a material code change the account or the catalogue cannot take."""
+        self.ensure_one()
+        domain = [("default_code", "=", new_number), ("id", "!=", self.id)]
+        if self.company_id:
+            domain.append(("company_id", "=", self.company_id.id))
+        duplicate = self.with_context(active_test=False).search(domain, limit=1)
+        if duplicate:
+            raise UserError(_(
+                "The material code %(number)s is already used by %(product)s.",
+                number=new_number, product=duplicate.display_name))
+        client = self.env["sn.wsd.kingdee.client"]
+        rows = client.query_rows(
+            client.bill_query(
+                self._kingdee_active_form(), "FNumber,FDocumentStatus",
+                filter_string="FNumber in ('%s', '%s')" % (
+                    old_number.replace("'", "''"),
+                    new_number.replace("'", "''"),
+                ),
+                limit=2,
+            ),
+            "FNumber,FDocumentStatus",
+        )
+        for row in rows:
+            number = (row.get("FNumber") or "").strip()
+            status = (row.get("FDocumentStatus") or "").strip()
+            if number == new_number:
+                raise UserError(_(
+                    "The material code %(number)s already exists in Kingdee: "
+                    "enter another material code.", number=new_number))
+            if number == old_number and status in ("B", "C", "D"):
+                raise UserError(_(
+                    "The Kingdee material %(number)s is submitted or audited "
+                    "(status %(status)s): un-audit it before changing its code.",
+                    number=old_number, status=status))
 
     def _kingdee_read_master_id(self):
         """Store the internal id the account gives to this material, when it has one.
@@ -610,6 +684,25 @@ class ProductTemplate(models.Model):
         })
         return master_id
 
+    @api.model
+    def _kingdee_material_weight(self, data):
+        """Weight of an imported material (kg), net weight first.
+
+        Odoo keeps one weight per product, the account keeps the net weight
+        and the gross weight separately (both equal the Odoo weight when pushed
+        from here, see ``_kingdee_payload``). Zero or empty leaves the Odoo
+        weight untouched, so a material without a weight in the account never
+        erases the value maintained here.
+        """
+        for key in ("FNETWEIGHT", "FGROSSWEIGHT"):
+            try:
+                weight = float(data.get(key) or 0.0)
+            except (TypeError, ValueError):
+                continue
+            if weight > 0.0:
+                return weight
+        return 0.0
+
     def _kingdee_import_extra_values(self, data, form_id=None):
         """How an imported material is managed, and which category it belongs to.
 
@@ -623,6 +716,9 @@ class ProductTemplate(models.Model):
             # A material read from the account of a company belongs to that company:
             # two accounts hold two independent catalogues.
             values["company_id"] = self.env.company.id
+        weight = self._kingdee_material_weight(data)
+        if weight:
+            values["weight"] = weight
         number = (data.get("FNumber") or "").strip()
         parts = number.split(".")
         if len(parts) == 4 and parts[3][:1].isdigit():
@@ -891,6 +987,18 @@ class ProductTemplate(models.Model):
     # ------------------------------------------------------------------
     # Numbering
     # ------------------------------------------------------------------
+    def copy(self, default=None):
+        """Duplicate without pushing the automatically allocated code.
+
+        Odoo 19 does not copy the computed internal reference, so the create hook
+        allocates the next serial for the copy. The copy is usually adjusted by
+        hand (a code that does not follow the serial sequence), so the push waits
+        for the code the user saves instead of creating the material in the
+        account with a number that is immediately replaced.
+        """
+        return super(ProductTemplate, self.with_context(
+            sn_kingdee_skip_auto_push=True)).copy(default=default)
+
     @api.model_create_multi
     def create(self, vals_list):
         """Give a new material its Kingdee number when its group is known.
@@ -932,7 +1040,8 @@ class ProductTemplate(models.Model):
             number = (vals.get("default_code") or "").strip()
             if number and template.default_code != number:
                 template.default_code = number
-        if templates._kingdee_auto_push_enabled():
+        if (templates._kingdee_auto_push_enabled()
+                and not self.env.context.get("sn_kingdee_skip_auto_push")):
             templates._kingdee_defer_save()
         return templates
 
@@ -994,8 +1103,8 @@ class ProductTemplate(models.Model):
         category moves it to another group in the account. A material is one
         object, so ``form_id`` is not needed.
         """
-        return ("name", "uom_id", "categ_id", "kingdee_material_group",
-                "kingdee_unit_number", "kingdee_erp_cls_id",
+        return ("default_code", "name", "uom_id", "categ_id",
+                "kingdee_material_group", "kingdee_unit_number", "kingdee_erp_cls_id",
                 "kingdee_category_number", "material_specification", "brand_id",
                 "mnemonic_code", "image_1920", "weight", "mes_default_route_id")
 
@@ -1056,7 +1165,42 @@ class ProductTemplate(models.Model):
                 self.with_context(sn_kingdee_syncing=True).write({
                     "kingdee_image_hash": self._kingdee_image_hash(current),
                 })
+        if self.kingdee_specification_pending:
+            self.with_context(sn_kingdee_syncing=True).write({
+                "kingdee_specification_pending": False,
+            })
         return True
+
+    def _kingdee_has_account_copy(self):
+        """Whether the account already holds a material this record may update.
+
+        A synchronized state or a master id means a Save updates the material the
+        account knows; a record that merely carries a derived number and was never
+        synchronized is still a creation and keeps the "blank never erases" rule.
+        """
+        self.ensure_one()
+        return bool((self.kingdee_master_id or "").strip()
+                    or self.kingdee_sync_state in KINGDEE_SYNCED_STATES
+                    or self.kingdee_sync_state == "modified")
+
+    def _kingdee_base_values(self, data, form_id=None):
+        """Keep a specification changed here instead of the account's older one."""
+        values = super()._kingdee_base_values(data, form_id=form_id)
+        if self and self.kingdee_specification_pending:
+            values.pop("material_specification", None)
+        return values
+
+    def _kingdee_import_done(self, data, form_id=None):
+        """Keep a pending specification marked for its push after a read-back."""
+        result = super()._kingdee_import_done(data, form_id=form_id)
+        if self and self.kingdee_specification_pending:
+            self.with_context(sn_kingdee_syncing=True).write({
+                "kingdee_sync_state": "modified",
+                "kingdee_sync_message": _("Changed in Odoo: waiting to update Kingdee."),
+                "kingdee_auto_push_attempts": 0,
+                "kingdee_auto_push_retry_at": False,
+            })
+        return result
 
     @api.onchange("kingdee_erp_cls_id")
     def _onchange_kingdee_number_segment(self):
@@ -1071,10 +1215,95 @@ class ProductTemplate(models.Model):
         if self.kingdee_erp_cls_id == "1":
             self.kingdee_number_segment = "4"
 
+    def _kingdee_mark_specification_changed(self):
+        """Flag linked materials whose specification changed here for the next push."""
+        if self.env.context.get("sn_kingdee_syncing"):
+            return False
+        records = self.filtered(lambda record: record._kingdee_has_account_copy())
+        if not records:
+            return False
+        records.with_context(sn_kingdee_syncing=True).write({
+            "kingdee_specification_pending": True,
+            "kingdee_sync_state": "modified",
+            "kingdee_sync_message": _("Changed in Odoo: waiting to update Kingdee."),
+            "kingdee_auto_push_attempts": 0,
+            "kingdee_auto_push_retry_at": False,
+        })
+        return True
+
+    def _kingdee_defer_specification_push(self):
+        """Send a changed specification after the commit, material switch or not.
+
+        The specification is a value the account reads; a material the account
+        already holds is sent as soon as it changes here, so clearing or editing it
+        does not wait for a manual click on Materials. A configured account is
+        required, which ``require_auto_push=False`` checks.
+        """
+        if (self.env.context.get("sn_kingdee_syncing")
+                or self.env.context.get("sn_kingdee_no_auto_push")):
+            return False
+        records = self.filtered(lambda record: record.kingdee_specification_pending)
+        if not records:
+            return False
+        return records._kingdee_defer_save(force=False, require_auto_push=False)
+
+    def _kingdee_mark_material_code_changed(self):
+        """Flag linked materials whose internal reference differs from the account.
+
+        The internal reference is the material code the account receives (see
+        ``_kingdee_save_target_number``), so changing it has to send the renamed
+        material. A material without an account copy or without an existing
+        Kingdee number is left to its normal creation push.
+        """
+        if self.env.context.get("sn_kingdee_syncing"):
+            return False
+        records = self.filtered(
+            lambda record: record._kingdee_has_account_copy()
+            and (record.kingdee_number or "").strip()
+            and (record.default_code or "").strip()
+            and (record.default_code or "").strip()
+            != (record.kingdee_number or "").strip())
+        if not records:
+            return False
+        records.with_context(sn_kingdee_syncing=True).write({
+            "kingdee_sync_state": "modified",
+            "kingdee_sync_message": _("Material code changed in Odoo: waiting to update Kingdee."),
+            "kingdee_auto_push_attempts": 0,
+            "kingdee_auto_push_retry_at": False,
+        })
+        return True
+
+    def _kingdee_defer_code_push(self):
+        """Send a changed material code after the commit, material switch or not.
+
+        The material code is the identity value the account reads; when a linked
+        material's reference differs from its Kingdee number it is sent as soon
+        as it changes here, as long as an account is configured.
+        """
+        if (self.env.context.get("sn_kingdee_syncing")
+                or self.env.context.get("sn_kingdee_skip_auto_push")
+                or self.env.context.get("sn_kingdee_no_auto_push")):
+            return False
+        records = self.filtered(
+            lambda record: record._kingdee_has_account_copy()
+            and (record.kingdee_number or "").strip()
+            and (record.default_code or "").strip()
+            and (record.default_code or "").strip()
+            != (record.kingdee_number or "").strip())
+        if not records:
+            return False
+        return records._kingdee_defer_save(force=False, require_auto_push=False)
+
     def write(self, vals):
         """Send the material again when a field the account reads has changed."""
+        specification_changed = False
+        if "material_specification" in vals:
+            specification = (vals.get("material_specification") or "").strip()
+            specification_changed = any(
+                (record.material_specification or "").strip() != specification
+                for record in self)
         if (not self.env.context.get("sn_kingdee_template_writing")
-                and {"mes_default_route_id", "weight"} & set(vals)):
+                and {"default_code", "mes_default_route_id", "weight"} & set(vals)):
             result = super(ProductTemplate, self.with_context(
                 sn_kingdee_template_writing=True)).write(vals)
         else:
@@ -1085,7 +1314,17 @@ class ProductTemplate(models.Model):
             # The workshop the account states drives the operation type of the bills
             # of materials: the bill is what a manufacturing order is built on.
             self._sn_apply_bom_operation_type()
-        self._kingdee_auto_push_after_write(vals)
+        if specification_changed:
+            self._kingdee_mark_specification_changed()
+        if "default_code" in vals:
+            self._kingdee_mark_material_code_changed()
+        auto_pushed = False
+        if not self.env.context.get("sn_kingdee_skip_auto_push"):
+            auto_pushed = self._kingdee_auto_push_after_write(vals)
+        if specification_changed and not auto_pushed:
+            self._kingdee_defer_specification_push()
+        if "default_code" in vals and not auto_pushed:
+            self._kingdee_defer_code_push()
         if "active" in vals:
             # Archiving is not a field the account reads: it moves the disable state
             # (FForbidStatus), a business operation of its own.
@@ -1148,7 +1387,8 @@ class ProductTemplate(models.Model):
             _logger.info("Kingdee material refresh skipped: the integration is disabled.")
             return False
         products = self.search(
-            [("kingdee_number", "!=", False)],
+            [("kingdee_number", "!=", False),
+             ("kingdee_specification_pending", "=", False)],
             limit=CRON_BATCH_SIZE,
             order="kingdee_last_sync_at asc, id asc",
         )
@@ -1174,17 +1414,28 @@ class ProductProduct(models.Model):
 
     _inherit = "product.product"
 
+    def copy(self, default=None):
+        """Duplicate through the template without pushing the generated code."""
+        return super(ProductProduct, self.with_context(
+            sn_kingdee_skip_auto_push=True)).copy(default=default)
+
     def write(self, vals):
         """Push the template when a variant form changes a material field."""
         result = super().write(vals)
         if (self.env.context.get("sn_kingdee_template_writing")
                 or self.env.context.get("sn_kingdee_syncing")):
             return result
-        watched = {name: vals[name] for name in ("mes_default_route_id", "weight")
-                   if name in vals}
+        watched = {name: vals[name] for name in (
+            "default_code", "mes_default_route_id", "weight") if name in vals}
         if watched:
             for template in self.product_tmpl_id:
-                template._kingdee_auto_push_after_write(watched)
+                if "default_code" in watched:
+                    template._kingdee_mark_material_code_changed()
+                auto_pushed = False
+                if not self.env.context.get("sn_kingdee_skip_auto_push"):
+                    auto_pushed = template._kingdee_auto_push_after_write(watched)
+                if "default_code" in watched and not auto_pushed:
+                    template._kingdee_defer_code_push()
         return result
 
     def action_kingdee_save(self):

@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class MrpBom(models.Model):
@@ -17,3 +17,53 @@ class MrpBom(models.Model):
         string='Remark',
         help='Free-text remark of the bill of materials.',
     )
+    # Parent and child codes, the way the ERP bill of materials list reads:
+    # the parent is the product the bill builds, the child codes are the
+    # materials of its component lines in line order.
+    parent_code = fields.Char(
+        string='Parent Code',
+        related='product_tmpl_id.default_code',
+        store=True,
+        readonly=True,
+    )
+    child_code = fields.Char(
+        string='Child Code',
+        compute='_compute_child_code',
+        store=True,
+        readonly=True,
+        help='Material codes of the components of the bill, in line order.',
+    )
+
+    @api.depends('bom_line_ids', 'bom_line_ids.product_id.default_code',
+                 'bom_line_ids.sequence')
+    def _compute_child_code(self):
+        for bom in self:
+            lines = bom.bom_line_ids.sorted(
+                lambda line: (line.sequence, line.id))
+            bom.child_code = ', '.join(
+                line.product_id.default_code
+                for line in lines
+                if line.product_id.default_code
+            ) or False
+
+    def copy(self, default=None):
+        """Keep the waste by-product linked to the copied source component.
+
+        The source component field is not copied by itself: the copied
+        by-products start without a source, then take the matching line of the
+        new bill. The records of the copied one2many keep the order of the
+        originals, the same way the standard copy maps operations.
+        """
+        new_boms = super().copy(default)
+        for old_bom, new_bom in zip(self, new_boms):
+            line_mapping = {
+                old_line.id: new_line.id
+                for old_line, new_line in zip(
+                    old_bom.bom_line_ids, new_bom.bom_line_ids)
+            }
+            for old_byproduct, new_byproduct in zip(
+                    old_bom.byproduct_ids, new_bom.byproduct_ids):
+                source = old_byproduct.source_bom_line_id
+                new_byproduct.source_bom_line_id = (
+                    line_mapping.get(source.id) if source else False)
+        return new_boms

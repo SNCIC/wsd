@@ -682,7 +682,7 @@ class EipPassRecordOverview(models.Model):
                     problems.append('missing')
                     issues.append({
                         'kind': 'missing', 'field_name': field_name,
-                        'message': 'missing required: %s' % field_name,
+                        'message': _('Missing required value: %s', field_name),
                     })
             for field_name in VALUE_RULE_FIELDS.get(code, []):
                 rule = rule_map.get(code, {}).get(field_name)
@@ -702,7 +702,7 @@ class EipPassRecordOverview(models.Model):
                         'actual_value': actual,
                         'lower_limit': rule.lower_limit,
                         'upper_limit': rule.upper_limit,
-                        'message': 'limit fail: %s' % problem,
+                        'message': _('Out of limits: %s', problem),
                     })
             has_missing = 'missing' in problems
             has_limit = 'limit' in problems

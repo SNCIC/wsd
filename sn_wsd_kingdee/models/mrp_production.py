@@ -275,7 +275,9 @@ class MrpProduction(models.Model):
             rework = self.mes_order_type == "rework"
             header.update(
                 FBillType=self._kd_ref("SCDD09_SYS" if rework else "SCDD05_SYS"),
-                FPPBOMType="1" if self.bom_id else "2",
+                # A rework order is kept on the main product only in the account
+                # even when it names a bill of materials: it forces FPPBOMType 2.
+                FPPBOMType="2" if rework else ("1" if self.bom_id else "2"),
                 FIsRework=rework,
             )
             workshop = self._kingdee_workshop_number()
@@ -405,7 +407,7 @@ class MrpProduction(models.Model):
             data, entry_ids, statuses = self._kingdee_view_plan(client, plan_number)
             head_id = data.get("Id") or row.get("FID")
             doc_status = str(data.get("DocumentStatus") or "").strip()
-            if any(status not in ("1", "2", "3", "4") for status in statuses):
+            if any(status not in ("0", "1", "2", "3", "4") for status in statuses):
                 raise UserError(_(
                     "The Kingdee operation plan %(plan)s of %(number)s is finished "
                     "or closed: it cannot be reversed automatically.",
@@ -416,7 +418,7 @@ class MrpProduction(models.Model):
                     head_id=head_id, entry_ids=entry_ids)
                 data, entry_ids, statuses = self._kingdee_view_plan(client, plan_number)
                 doc_status = str(data.get("DocumentStatus") or "").strip()
-                if any(status not in ("1", "2", "3") for status in statuses):
+                if any(status not in ("0", "1", "2", "3") for status in statuses):
                     raise UserError(_(
                         "Kingdee refused to step the operation plan %(plan)s back "
                         "from started.",) % {"plan": plan_number})
@@ -428,7 +430,7 @@ class MrpProduction(models.Model):
                     client, PLAN_FORM, "UnDoToPlanConfirm",
                     head_id=head_id, entry_ids=entry_ids)
                 data, entry_ids, statuses = self._kingdee_view_plan(client, plan_number)
-            if any(status not in ("1", "2") for status in statuses):
+            if any(status not in ("0", "1", "2") for status in statuses):
                 raise UserError(_(
                     "Kingdee refused to step the operation plan %(plan)s back to "
                     "plan-confirmed.",) % {"plan": plan_number})
@@ -573,36 +575,53 @@ class MrpProduction(models.Model):
         expected_text = self._kd_mo_local_datetime(expected)
         return text == expected_text
 
-    def _kingdee_mo_matches(self, data, entry):
-        """Whether the Kingdee copy carries the values of this order."""
+    def _kingdee_mo_mismatch_reasons(self, data, entry):
+        """Fields on which the existing Kingdee order differs from this order."""
         self.ensure_one()
         workshop = self._kingdee_workshop_number()
         header = data.get("WorkShopID") if isinstance(data.get("WorkShopID"), dict) else {}
         item = entry.get("WorkShopID") if isinstance(entry.get("WorkShopID"), dict) else {}
         rework = self.mes_order_type == "rework"
         bom_number = (self.bom_id.kingdee_number or "") if self.bom_id else ""
-        return (
-            (data.get("BillType") or {}).get("Number")
-            == ("SCDD09_SYS" if rework else "SCDD05_SYS")
-            and bool(data.get("IsRework")) == rework
-            and data.get("CancelStatus") != "B"
-            and str(data.get("PPBOMType")) == ("1" if self.bom_id else "2")
-            and (data.get("PrdOrgId") or {}).get("Number") == self._kd_org("create")
-            and (header.get("Number") or "") == workshop
-            and (data.get("Date") or "")[:10] == self._kd_mo_date(self.date_start)
-            and self._kingdee_mo_same_datetime(
-                entry.get("PlanStartDate"), self.date_start)
-            and (entry.get("MaterialId") or {}).get("Number")
-            == self._kd_product_number(self.product_id)
-            and (not self.bom_id
-                 or ((entry.get("BomId") or {}).get("Number") or "") == bom_number)
-            and (entry.get("RoutingId") or {}).get("Number")
-            == self.mes_route_id._kingdee_number()
-            and (item.get("Number") or "") == workshop
-            and (entry.get("UnitId") or {}).get("Number")
-            == self._kd_uom_number(self.product_uom_id)
-            and not self.product_uom_id.compare(entry.get("Qty", 0), self.product_qty)
+        checks = (
+            ("bill type", (data.get("BillType") or {}).get("Number"),
+             "SCDD09_SYS" if rework else "SCDD05_SYS"),
+            ("rework flag", bool(data.get("IsRework")), rework),
+            ("cancelled", data.get("CancelStatus") == "B", False),
+            ("bom expansion", str(data.get("PPBOMType")),
+             "2" if rework else ("1" if self.bom_id else "2")),
+            ("organization", (data.get("PrdOrgId") or {}).get("Number"),
+             self._kd_org("create")),
+            ("workshop", header.get("Number") or "", workshop),
+            ("date", (data.get("Date") or "")[:10],
+             self._kd_mo_date(self.date_start)),
+            ("start", str(entry.get("PlanStartDate") or "").replace("T", " ")[:19],
+             self._kd_mo_local_datetime(self.date_start)),
+            ("material", (entry.get("MaterialId") or {}).get("Number"),
+             self._kd_product_number(self.product_id)),
+            ("routing", (entry.get("RoutingId") or {}).get("Number"),
+             self.mes_route_id._kingdee_number()),
+            ("line workshop", item.get("Number") or "", workshop),
+            ("unit", (entry.get("UnitId") or {}).get("Number"),
+             self._kd_uom_number(self.product_uom_id)),
         )
+        reasons = [
+            "%s (%s != %s)" % (label, read, expected)
+            for label, read, expected in checks if read != expected
+        ]
+        if self.bom_id and not reasons:
+            if ((entry.get("BomId") or {}).get("Number") or "") != bom_number:
+                reasons.append("bom (%s != %s)" % (
+                    (entry.get("BomId") or {}).get("Number") or "", bom_number))
+        if self.product_uom_id.compare(entry.get("Qty", 0), self.product_qty):
+            reasons.append("quantity (%s != %s)" % (
+                entry.get("Qty", 0), self.product_qty))
+        return reasons
+
+    def _kingdee_mo_matches(self, data, entry):
+        """Whether the Kingdee copy carries the values of this order."""
+        self.ensure_one()
+        return not self._kingdee_mo_mismatch_reasons(data, entry)
 
     def _kingdee_mo_update(self, client, mapping, data, entry, record_id):
         """Save the current values on the Kingdee copy of an existing order."""
@@ -857,7 +876,11 @@ class MrpProduction(models.Model):
             data, entry = self._kingdee_mo_update(
                 client, mapping, data, entry, record_id)
         if not self._kingdee_mo_matches(data, entry):
-            raise UserError(_("The existing Kingdee production order does not match this manufacturing order."))
+            reasons = self._kingdee_mo_mismatch_reasons(data, entry)
+            raise UserError(_(
+                "The existing Kingdee production order does not match this "
+                "manufacturing order: %s.",
+            ) % "; ".join(reasons))
         result = self._kingdee_finish_manufacturing(client, mapping, data, self.product_qty)
         self._kingdee_sync_material_list(client)
         _started, started_entry = self._kingdee_start_production(client)

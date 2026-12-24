@@ -3,13 +3,12 @@
 
     <t t-name="sn_wsd_bom.BomOverviewTable" t-inherit="mrp.BomOverviewTable" t-inherit-mode="extension">
         <!-- The product column now holds the name only: name the header
-             accordingly, the material code column follows. -->
+             accordingly, the material code column precedes it. -->
         <xpath expr="//th[@name='th_mrp_bom_h']" position="replace">
             <th name="th_mrp_bom_h">Product Name</th>
         </xpath>
 
         <xpath expr="//th[@name='th_mrp_bom_h']" position="after">
-            <th>Material Code</th>
             <th t-if="showSpecification">Specification</th>
         </xpath>
 
@@ -29,7 +28,6 @@
         </xpath>
 
         <xpath expr="//td[@name='td_mrp_bom_f']" position="after">
-            <td/>
             <td t-if="showSpecification"/>
             <td class="text-end"/>
             <td class="text-end"/>
@@ -37,7 +35,6 @@
         </xpath>
 
         <xpath expr="//td[@name='td_mrp_bom_b']" position="after">
-            <td/>
             <td t-if="showSpecification"/>
             <td class="text-end"/>
             <td class="text-end"/>
@@ -49,16 +46,19 @@
         <xpath expr="//th[@name='th_mrp_bom_h']" position="before">
             <th class="text-nowrap">Level</th>
             <th>Image</th>
+            <th>Material Code</th>
         </xpath>
 
         <xpath expr="//td[@name='td_mrp_bom_f']" position="before">
             <td name="td_mrp_bom_seq_f"/>
             <td name="td_mrp_bom_image_f"/>
+            <td name="td_mrp_bom_code_f"/>
         </xpath>
 
         <xpath expr="//td[@name='td_mrp_bom_b']" position="before">
             <td name="td_mrp_bom_seq_b"/>
             <td name="td_mrp_bom_image_b"/>
+            <td name="td_mrp_bom_code_b"/>
         </xpath>
     </t>
 

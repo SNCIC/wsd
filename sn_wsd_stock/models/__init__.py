@@ -15,9 +15,11 @@ from . import stock_picking
 from . import stock_picking_prn
 from . import other_operation
 from . import other_operation_reversal
+from . import production_return
 from . import stock_return_picking
 from . import stock_rule
 from . import sn_wsd_stock_other_operation_type
 from . import stock_warehouse
 from . import sn_mrp_workshop
 from . import line_side_stock
+from . import stock_move_image

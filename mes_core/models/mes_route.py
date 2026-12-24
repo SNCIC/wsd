@@ -21,6 +21,8 @@ class MesRoute(models.Model):
     _rec_names_search = ['name', 'code']
     _check_company_auto = True
 
+    _rec_names_search = ['code', 'name']
+
     _code_version_company_uniq = models.Constraint(
         'unique (code, version, company_id)',
         'Route code and version must be unique per company.',
@@ -835,6 +837,21 @@ class MesRouteNode(models.Model):
         string='Applicable Products',
         readonly=True,
     )
+    material_code = fields.Char(
+        string='Material Code',
+        compute='_compute_material_info',
+        search='_search_material_code',
+    )
+    material_name = fields.Char(
+        string='Material Name',
+        compute='_compute_material_info',
+        search='_search_material_name',
+    )
+    material_specification = fields.Char(
+        string='Material Specification',
+        compute='_compute_material_info',
+        search='_search_material_specification',
+    )
     route_is_mo_override = fields.Boolean(
         string='MO Specific Override',
         related='route_id.is_mo_override',
@@ -977,6 +994,37 @@ class MesRouteNode(models.Model):
         help='History of the piece unit price of this node, one version per '
              'effective period.',
     )
+
+    @api.depends(
+        'route_id.product_ids.default_code',
+        'route_id.product_ids.name',
+        'route_id.product_ids.material_specification',
+    )
+    def _compute_material_info(self):
+        for node in self:
+            products = node.route_id.product_ids
+            if len(products) == 1:
+                product = products[0]
+                node.material_code = product.default_code or ''
+                node.material_name = product.name or ''
+                node.material_specification = (
+                    getattr(product, 'material_specification', '') or '')
+            else:
+                node.material_code = False
+                node.material_name = False
+                node.material_specification = False
+
+    @api.model
+    def _search_material_code(self, operator, value):
+        return [('route_id.product_ids.default_code', operator, value)]
+
+    @api.model
+    def _search_material_name(self, operator, value):
+        return [('route_id.product_ids.name', operator, value)]
+
+    @api.model
+    def _search_material_specification(self, operator, value):
+        return [('route_id.product_ids.material_specification', operator, value)]
 
     @api.model
     def _get_executed_node_ids_by_mo(self, mo_ids):
@@ -1289,6 +1337,24 @@ class MesRouteNode(models.Model):
             'res_id': self.route_id.id,
             'view_mode': 'form',
         }
+
+    def action_new_route(self):
+        """Open a blank route form from the flat route list header."""
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('MES Route'),
+            'res_model': 'mes.route',
+            'view_mode': 'form',
+            'views': [(False, 'form')],
+            'target': 'current',
+        }
+
+    def action_open_route_list(self):
+        """Open the route header list from the flat route list header."""
+        action = self.env['ir.actions.actions']._for_xml_id(
+            'mes_core.mes_route_action')
+        action['target'] = 'current'
+        return action
 
 
 class MesRouteEdge(models.Model):

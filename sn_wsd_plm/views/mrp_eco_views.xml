@@ -748,7 +748,7 @@
     <menuitem
         id="menu_sn_wsd_plm_boms"
         name="Bill of Materials"
-        action="mrp_bom_action_kanban"
+        action="action_sn_plm_bom_list"
         parent="menu_sn_wsd_plm_master_data"
         sequence="10"/>
     <menuitem

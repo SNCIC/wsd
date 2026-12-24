@@ -61,6 +61,32 @@
         </field>
     </record>
 
+    <!-- Moves History (Inventory > Operations > Moves History): show the
+         material specification next to the product and let the user search
+         the history by it. -->
+    <record id="view_move_line_tree_material_specification" model="ir.ui.view">
+        <field name="name">stock.move.line.list.material.specification</field>
+        <field name="model">stock.move.line</field>
+        <field name="inherit_id" ref="stock.view_move_line_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_id']" position="after">
+                <field name="material_specification" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="stock_move_line_view_search_material_specification" model="ir.ui.view">
+        <field name="name">stock.move.line.search.material.specification</field>
+        <field name="model">stock.move.line</field>
+        <field name="inherit_id" ref="stock.stock_move_line_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_id']" position="after">
+                <field name="material_specification"
+                       filter_domain="[('material_specification', 'ilike', self)]"/>
+            </xpath>
+        </field>
+    </record>
+
     <record id="view_mrp_production_form_material_specification" model="ir.ui.view">
         <field name="name">mrp.production.form.material.specification</field>
         <field name="model">mrp.production</field>

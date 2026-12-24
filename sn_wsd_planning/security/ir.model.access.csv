@@ -19,3 +19,9 @@ access_sn_stock_build_order_planner,sn.stock.build.order planner,model_sn_stock_
 access_sn_stock_build_line_user,sn.stock.build.line user,model_sn_stock_build_line,stock.group_stock_user,1,0,0,0
 access_sn_stock_build_line_manager,sn.stock.build.line manager,model_sn_stock_build_line,stock.group_stock_manager,1,1,1,1
 access_sn_stock_build_line_planner,sn.stock.build.line planner,model_sn_stock_build_line,sn_wsd_planning.group_sn_planning_user,1,1,1,1
+access_sn_production_shortage_user,sn.production.shortage user,model_sn_production_shortage,stock.group_stock_user,1,0,0,0
+access_sn_production_shortage_mrp_user,sn.production.shortage mrp user,model_sn_production_shortage,mrp.group_mrp_user,1,0,0,0
+access_sn_production_shortage_planner,sn.production.shortage planner,model_sn_production_shortage,sn_wsd_planning.group_sn_planning_user,1,0,0,0
+access_sn_planning_location_scheme_user,sn.planning.location.scheme user,model_sn_planning_location_scheme,stock.group_stock_user,1,0,0,0
+access_sn_planning_location_scheme_manager,sn.planning.location.scheme manager,model_sn_planning_location_scheme,stock.group_stock_manager,1,1,1,1
+access_sn_planning_location_scheme_planner,sn.planning.location.scheme planner,model_sn_planning_location_scheme,sn_wsd_planning.group_sn_planning_user,1,1,1,1

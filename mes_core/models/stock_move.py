@@ -20,6 +20,11 @@ class StockMove(models.Model):
     """
     _inherit = 'stock.move'
 
+    # Native field without index: the supply lookup of the manufacturing order
+    # list (_mes_warehouse_supply_map) and mrp's picking count search the
+    # moves by production group, which scanned the whole move table.
+    production_group_id = fields.Many2one(index='btree_not_null')
+
     mes_supply_production_id = fields.Many2one(
         'mrp.production',
         string='Supply Manufacturing Order',
@@ -108,6 +113,26 @@ class StockMove(models.Model):
         return self._mes_warehouse_supply_map()[self.id]
 
     def _mes_warehouse_supply_map(self):
+        """See ``_mes_warehouse_supply_map_by_move``; the supply moves share one prefetch.
+
+        Each supply recordset is built with ``browse(ids)`` and would prefetch
+        only its own ids: reading their state and quantities then ran one
+        query per component line (thousands per page of the manufacturing
+        order list). All the supply moves of the batch are fetched at once
+        and every recordset prefetches the whole set.
+        """
+        result = self._mes_warehouse_supply_map_by_move()
+        supply_ids = tuple({sid for moves in result.values() for sid in moves.ids})
+        if not supply_ids:
+            return result
+        self.env['stock.move'].browse(supply_ids).fetch(
+            ['state', 'quantity', 'product_uom_qty', 'product_id'])
+        return {
+            move_id: moves.with_prefetch(supply_ids)
+            for move_id, moves in result.items()
+        }
+
+    def _mes_warehouse_supply_map_by_move(self):
         """Batch counterpart of ``_mes_warehouse_supply_moves``.
 
         Resolves the uncancelled upstream warehouse supply moves for every

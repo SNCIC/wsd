@@ -43,6 +43,8 @@
                         </group>
                     </group>
                     <field name="kingdee_sync_message" readonly="1"/>
+                    <field name="kingdee_split_message" readonly="1"
+                           invisible="not kingdee_split_message"/>
                     <field name="kingdee_surplus_message" readonly="1"
                            invisible="not kingdee_surplus_message"/>
                     <div class="mt-2">
@@ -272,6 +274,10 @@
                         <button name="action_kingdee_push" type="object"
                                 string="Push to Kingdee" class="btn-primary"
                                 invisible="state not in ['sale', 'done']"/>
+                        <field name="has_contract_attachment" invisible="1"/>
+                        <button name="action_kingdee_sync_attachments" type="object"
+                                string="Sync Attachments" class="btn-secondary"
+                                invisible="not kingdee_number or not has_contract_attachment"/>
                         <button name="action_kingdee_cancel" type="object"
                                 string="Cancel in Kingdee" class="btn-secondary"
                                 invisible="not kingdee_number or kingdee_sync_state not in ['saved', 'submitted', 'audited']"/>

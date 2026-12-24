@@ -64,14 +64,22 @@ class SnMrpRun(models.Model):
         string='Plan Orders',
         compute='_compute_plan_count',
     )
-    included_location_ids = fields.Many2many(
+    location_scheme_id = fields.Many2one(
+        comodel_name='sn.planning.location.scheme',
+        string='Location Scheme',
+        readonly=True,
+        ondelete='set null',
+        help='Location scheme the calculation ran with.',
+    )
+    excluded_location_ids = fields.Many2many(
         comodel_name='stock.location',
-        relation='sn_mrp_run_included_location_rel',
+        relation='sn_mrp_run_excluded_location_rel',
         column1='run_id',
         column2='location_id',
-        string='Included Locations',
+        string='Excluded Locations',
         readonly=True,
-        help='Locations whose stock participated in this calculation.',
+        help='Locations whose stock was left out of this calculation, as the '
+             'scheme listed them when it ran.',
     )
     note = fields.Text(string='Note')
 

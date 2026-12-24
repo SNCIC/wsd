@@ -7854,3 +7854,206 @@ msgstr "按数量"
 #: model:ir.model.fields.selection,name:mes_core.selection__mes_work_report_line__qty_calc_mode__weight
 msgid "Split by Weight"
 msgstr "按权重分"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_list
+msgid "Process No."
+msgstr "工序号"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_list
+msgid "Process Name"
+msgstr "工序名称"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_list
+msgid "New Route"
+msgstr "新建工艺路线"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_list
+#: model:ir.actions.act_window,name:mes_core.mes_route_action
+msgid "All Routes"
+msgstr "全部工艺路线"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_test_record_view_search
+msgid "Channel"
+msgstr "渠道"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search
+msgid "Confirmation Retest"
+msgstr "确认复测"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_node_rate__display_label
+msgid "Display Label"
+msgstr "显示标签"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_test_record_view_search
+msgid "Equipment"
+msgstr "设备"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_test_record_view_search
+msgid "Last 7 Days"
+msgstr "最近 7 天"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/wizard/mes_rework_release_wizard.py:0
+msgid "Node %(node)s does not belong to route %(route)s of order %(mo)s."
+msgstr "节点 %(node)s 不属于订单 %(mo)s 的工艺路线 %(route)s。"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search
+msgid "Not Reported"
+msgstr "未报工"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search
+msgid "Pass Day"
+msgstr "过站时间（日）"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search
+msgid "Pass Month"
+msgstr "过站时间（月）"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search
+msgid "Pass Week"
+msgstr "过站时间（周）"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mrp_production__mes_removed_bom_line_ids
+msgid "Removed BOM Components"
+msgstr "已移除的BOM组件"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_search
+msgid "Report Date"
+msgstr "单据日期"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search
+msgid "Rework Pass"
+msgstr "返工过站"
+
+#. module: mes_core
+#: model:ir.model,name:mes_core.model_mes_rework_release_line
+msgid "Rework Release Preview Line"
+msgstr "返工放行预览行"
+
+#. module: mes_core
+#: model:ir.model,name:mes_core.model_mes_rework_release_wizard
+msgid "Rework Release Wizard"
+msgstr "返工放行向导"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_test_record_view_search
+msgid "Start Day"
+msgstr "开始时间（日）"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_test_record_view_search
+msgid "Start Month"
+msgstr "开始时间（月）"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_test_record_view_search
+msgid "Start Week"
+msgstr "开始时间（周）"
+
+#. module: mes_core
+#: model:ir.model,name:mes_core.model_stock_move
+msgid "Stock Move"
+msgstr "库存移动"
+
+#. module: mes_core
+#: model:ir.model,name:mes_core.model_stock_forecasted_product_product
+msgid "Stock Replenishment Report"
+msgstr "库存补货报表"
+
+#. module: mes_core
+#: model:ir.model,name:mes_core.model_stock_rule
+msgid "Stock Rule"
+msgstr "库存规则"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_stock_move__mes_supply_production_id
+msgid "Supply Manufacturing Order"
+msgstr "备料对应制造订单"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_test_record_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_search
+msgid "This Week"
+msgstr "本周"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_pass_log_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_test_record_view_search
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_search
+msgid "Today"
+msgstr "今天"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_work_report_view_search
+msgid "Two Weeks"
+msgstr "近两周"
+
+#. module: mes_core
+#. odoo-python
+#: code:addons/mes_core/wizard/mes_rework_release_wizard.py:0
+msgid "any"
+msgstr "任意"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
+msgid "个，默认继承模板，按需覆盖；只影响各工作台默认选中，不拦过站）"
+msgstr "个，默认继承模板，按需覆盖；只影响各工作台默认选中，不拦过站）"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_route_view_form
+msgid "名称"
+msgstr "名称"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
+msgid "已锁定：已过站节点不可删除/改工序（配置项仍可改），或路线已锁定"
+msgstr "已锁定：已过站节点不可删除/改工序（配置项仍可改），或路线已锁定"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_route_view_form
+msgid "物料编码"
+msgstr "物料编码"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_route_view_form
+msgid "规格型号"
+msgstr "规格型号"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_route_view_form
+msgid "适用产品"
+msgstr "适用产品"
+
+#. module: mes_core
+#. odoo-javascript
+#: code:addons/mes_core/static/src/route_designer/route_designer.xml:0
+msgid "🚦 该节点已过站：不能删除、不能改工序（编码/名称/类型），其他配置项仍可修改。"
+msgstr "🚦 该节点已过站：不能删除、不能改工序（编码/名称/类型），其他配置项仍可修改。"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_route__rating_ids
+#: model:ir.model.fields,field_description:mes_core.field_mes_work_report__rating_ids
+#: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__rating_ids
+msgid "Ratings"
+msgstr "评分"

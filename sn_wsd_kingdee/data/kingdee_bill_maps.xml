@@ -170,6 +170,9 @@
             <field name="kind">sale_order</field>
             <field name="form_id">SAL_SaleOrder</field>
             <field name="bill_type_number">XSDD01_SYS</field>
+            <!-- Consignment orders are pushed as the account's consignment
+                 sales order type; standard and toll orders keep Bill Type. -->
+            <field name="order_type_bill_types" eval="{'consignment': 'XSDD02_SYS'}"/>
             <field name="note_field">FNote</field>
             <!-- The account controls the source of an order price and its
                  minimum price, and answers a Save violating either check with
@@ -220,6 +223,7 @@
             <field name="form_id">STK_MISCELLANEOUS</field>
             <field name="bill_type_number">QTRKD01_SYS</field>
             <field name="note_field">FNOTE</field>
+            <field name="active" eval="True"/>
         </record>
 
         <record id="bill_map_other_out" model="sn.wsd.kingdee.bill.map">
@@ -231,6 +235,7 @@
             <field name="form_id">STK_MisDelivery</field>
             <field name="bill_type_number">QTCKD01_SYS</field>
             <field name="note_field">FNote</field>
+            <field name="active" eval="True"/>
         </record>
 
         <record id="bill_map_internal_transfer" model="sn.wsd.kingdee.bill.map">
@@ -244,6 +249,7 @@
             <field name="transfer_biz_type">InnerOrgTransfer</field>
             <field name="transfer_direct">GENERAL</field>
             <field name="note_field">FNote</field>
+            <field name="auto_push" eval="True"/>
         </record>
 
         <record id="bill_map_production_order" model="sn.wsd.kingdee.bill.map">
@@ -309,6 +315,7 @@
             <field name="form_id">PRD_INSTOCK</field>
             <field name="bill_type_number">SCRKD02_SYS</field>
             <field name="note_field">FDescription</field>
+            <field name="active" eval="True"/>
         </record>
 
         <!-- Expense payable: a purchase expense payable (sn.purchase.expense.payable)

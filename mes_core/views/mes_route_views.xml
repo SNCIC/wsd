@@ -146,7 +146,7 @@
     </record>
 
     <record id="mes_route_action" model="ir.actions.act_window">
-        <field name="name">MES Routes</field>
+        <field name="name">All Routes</field>
         <field name="res_model">mes.route</field>
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="mes_route_view_search"/>

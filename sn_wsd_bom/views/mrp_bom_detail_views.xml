@@ -56,6 +56,144 @@
         </field>
     </record>
 
+    <!-- PLM Bill of Materials list: the BOM detail rows, with the child
+         material code editable, so a bill with several components reads as
+         several rows like the BOM details list. The header columns of the BOM
+         list stay on the merged parent cells and the New BOM / BOM Overview
+         buttons keep the create and kanban functions of the BOM list. -->
+    <record id="view_sn_plm_bom_list" model="ir.ui.view">
+        <field name="name">mrp.bom.line.sn.plm.bom.list</field>
+        <field name="model">mrp.bom.line</field>
+        <field name="inherit_id" ref="view_sn_bom_detail_list"/>
+        <field name="mode">primary</field>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="string">Bill of Materials</attribute>
+            </xpath>
+            <xpath expr="//list/header" position="inside">
+                <button name="action_new_bom" type="object" string="New BOM"
+                        icon="fa-plus" display="always"/>
+                <button name="action_open_bom_list" type="object"
+                        string="BOM Overview" icon="fa-th-large"
+                        display="always"/>
+            </xpath>
+            <xpath expr="//field[@name='bom_code']" position="replace">
+                <field name="bom_code" string="Reference" optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='bom_version']" position="replace">
+                <field name="bom_version" string="Version" optional="hide"/>
+            </xpath>
+            <xpath expr="//field[@name='parent_product_name']" position="attributes">
+                <attribute name="string">Material Name</attribute>
+            </xpath>
+            <xpath expr="//field[@name='parent_material_specification']" position="attributes">
+                <attribute name="string">Material Specification</attribute>
+            </xpath>
+            <xpath expr="//field[@name='parent_material_specification']" position="after">
+                <field name="bom_type" optional="show"/>
+                <field name="bom_picking_type_id" optional="show"/>
+                <field name="bom_remark" optional="show"/>
+                <field name="bom_product_qty" optional="hide"/>
+                <field name="bom_product_uom_id" groups="uom.group_uom"
+                       optional="hide" widget="many2one_uom"/>
+                <field name="bom_product_id"
+                       groups="product.group_product_variant"
+                       optional="hide"/>
+            </xpath>
+            <xpath expr="//field[@name='product_code']" position="replace">
+                <field name="material_code_id" string="Child Material Code"
+                       context="{'display_only_code': True}"/>
+            </xpath>
+            <xpath expr="//field[@name='product_id']" position="attributes">
+                <attribute name="string">Child Material Name</attribute>
+                <attribute name="force_save">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='material_specification']" position="attributes">
+                <attribute name="string">Child Specification</attribute>
+            </xpath>
+            <xpath expr="//field[@name='company_id']" position="replace">
+                <field name="company_id" groups="base.group_multi_company"
+                       optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_sn_bom_detail_search" model="ir.ui.view">
+        <field name="name">mrp.bom.line.sn.bom.detail.search</field>
+        <field name="model">mrp.bom.line</field>
+        <field name="arch" type="xml">
+            <search string="BOM Details">
+                <field name="bom_code"/>
+                <field name="parent_product_code"/>
+                <field name="parent_product_name"/>
+                <field name="product_code" string="Component Material Code"/>
+                <field name="product_id"/>
+                <field name="parent_material_specification"/>
+                <field name="material_specification" string="Component Specification"/>
+                <field name="categ_id"/>
+                <separator/>
+                <filter name="bom_active" string="Production Ready"
+                        domain="[('bom_active', '=', True)]"/>
+                <filter name="bom_archived" string="Archived BOMs"
+                        domain="[('bom_active', '=', False)]"/>
+                <filter name="advance_issue" string="Advance Issue"
+                        domain="[('x_advance_issue', '=', True)]"/>
+                <group>
+                    <filter name="group_bom" string="BOM"
+                            context="{'group_by': 'bom_id'}"/>
+                    <filter name="group_categ" string="BOM Group"
+                            context="{'group_by': 'categ_id'}"/>
+                    <filter name="group_workshop" string="Workshop"
+                            context="{'group_by': 'workshop_id'}"/>
+                    <filter name="group_active" string="Data Status"
+                            context="{'group_by': 'bom_active'}"/>
+                </group>
+                <searchpanel view_types="list">
+                    <field name="categ_id" string="BOM Group"
+                           icon="fa-th-list" enable_counters="1" limit="0"/>
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_sn_plm_bom_search" model="ir.ui.view">
+        <field name="name">mrp.bom.line.sn.plm.bom.search</field>
+        <field name="model">mrp.bom.line</field>
+        <field name="inherit_id" ref="view_sn_bom_detail_search"/>
+        <field name="mode">primary</field>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="attributes">
+                <attribute name="string">Bill of Materials</attribute>
+            </xpath>
+            <xpath expr="//field[@name='bom_code']" position="attributes">
+                <attribute name="filter_domain">['|', ('bom_code', 'ilike', self), ('parent_product_name', 'ilike', self)]</attribute>
+            </xpath>
+            <xpath expr="//field[@name='product_code']" position="attributes">
+                <attribute name="string">Material Code</attribute>
+            </xpath>
+            <xpath expr="//field[@name='product_id']" position="attributes">
+                <attribute name="string">Component</attribute>
+            </xpath>
+            <xpath expr="//field[@name='material_specification']" position="attributes">
+                <attribute name="string">Material Specification</attribute>
+            </xpath>
+            <xpath expr="//filter[@name='advance_issue']" position="after">
+                <filter name="bom_type_normal" string="Manufacturing"
+                        domain="[('bom_type', '=', 'normal')]"/>
+                <filter name="bom_type_phantom" string="Kit"
+                        domain="[('bom_type', '=', 'phantom')]"/>
+            </xpath>
+            <xpath expr="//group" position="inside">
+                <filter name="group_type" string="BoM Type"
+                        context="{'group_by': 'bom_type'}"/>
+                <filter name="group_uom" string="Unit"
+                        context="{'group_by': 'bom_product_uom_id'}"/>
+                <filter name="group_parent_code" string="Parent Product Code"
+                        context="{'group_by': 'parent_product_code'}"/>
+            </xpath>
+        </field>
+    </record>
+
     <record id="view_sn_bom_detail_form" model="ir.ui.view">
         <field name="name">mrp.bom.line.sn.bom.detail.form</field>
         <field name="model">mrp.bom.line</field>
@@ -102,44 +240,6 @@
         </field>
     </record>
 
-    <record id="view_sn_bom_detail_search" model="ir.ui.view">
-        <field name="name">mrp.bom.line.sn.bom.detail.search</field>
-        <field name="model">mrp.bom.line</field>
-        <field name="arch" type="xml">
-            <search string="BOM Details">
-                <field name="bom_code"/>
-                <field name="parent_product_code"/>
-                <field name="parent_product_name"/>
-                <field name="product_code" string="Component Material Code"/>
-                <field name="product_id"/>
-                <field name="parent_material_specification"/>
-                <field name="material_specification" string="Component Specification"/>
-                <field name="categ_id"/>
-                <separator/>
-                <filter name="bom_active" string="Production Ready"
-                        domain="[('bom_active', '=', True)]"/>
-                <filter name="bom_archived" string="Archived BOMs"
-                        domain="[('bom_active', '=', False)]"/>
-                <filter name="advance_issue" string="Advance Issue"
-                        domain="[('x_advance_issue', '=', True)]"/>
-                <group>
-                    <filter name="group_bom" string="BOM"
-                            context="{'group_by': 'bom_id'}"/>
-                    <filter name="group_categ" string="BOM Group"
-                            context="{'group_by': 'categ_id'}"/>
-                    <filter name="group_workshop" string="Workshop"
-                            context="{'group_by': 'workshop_id'}"/>
-                    <filter name="group_active" string="Data Status"
-                            context="{'group_by': 'bom_active'}"/>
-                </group>
-                <searchpanel view_types="list">
-                    <field name="categ_id" string="BOM Group"
-                           icon="fa-th-list" enable_counters="1" limit="0"/>
-                </searchpanel>
-            </search>
-        </field>
-    </record>
-
     <record id="action_sn_bom_detail" model="ir.actions.act_window">
         <field name="name">BOM Details</field>
         <field name="res_model">mrp.bom.line</field>
@@ -147,6 +247,20 @@
         <field name="view_id" ref="view_sn_bom_detail_list"/>
         <field name="search_view_id" ref="view_sn_bom_detail_search"/>
         <field name="context">{'search_default_bom_active': 1}</field>
+    </record>
+
+    <!-- The action lives in sn_wsd_plm so upgrading that module cannot point
+         the menu back at the mrp.bom header list; here it gets the component
+         list and search views (one row per child component). -->
+    <record id="sn_wsd_plm.action_sn_plm_bom_list" model="ir.actions.act_window">
+        <field name="view_id" ref="view_sn_plm_bom_list"/>
+        <field name="search_view_id" ref="view_sn_plm_bom_search"/>
+        <field name="context">{'search_default_bom_active': 1}</field>
+    </record>
+
+    <!-- PLM -> Master Data -> Bill of Materials opens the flat list above. -->
+    <record id="sn_wsd_plm.menu_sn_wsd_plm_boms" model="ir.ui.menu">
+        <field name="action" ref="sn_wsd_plm.action_sn_plm_bom_list"/>
     </record>
 
     <menuitem id="menu_sn_bom_detail"

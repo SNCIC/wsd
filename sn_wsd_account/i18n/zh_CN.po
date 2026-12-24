@@ -21,6 +21,123 @@ msgstr "费用发票"
 
 #. module: sn_wsd_account
 #. odoo-python
+#: model:ir.model.fields,field_description:sn_wsd_account.field_account_move_line__sn_prn_department_id
+#: code:addons/sn_wsd_account/report/vendor_bill_prn.py:0
+msgid "Used By"
+msgstr "使用部门"
+
+#. module: sn_wsd_account
+#. odoo-python
+#: model_terms:ir.ui.view,arch_db:sn_wsd_account.view_move_form_expense_invoice_prn
+msgid "Print Expense Invoice"
+msgstr "打印费用发票"
+
+#. module: sn_wsd_account
+#. odoo-python
+#: model:ir.actions.server,name:sn_wsd_account.action_print_expense_invoice_prn
+msgid "Print Expense Invoices (ESC/P)"
+msgstr "批量打印费用发票（ESC/P）"
+
+#. module: sn_wsd_account
+#. odoo-python
+#: model:ir.model.fields,field_description:sn_wsd_account.field_account_move__sn_prn_reviewer_id
+msgid "Sheet Approved By"
+msgstr "审核人"
+
+#. module: sn_wsd_account
+#. odoo-python
+#: model:ir.model.fields,help:sn_wsd_account.field_account_move__sn_prn_reviewer_id
+msgid "Name printed on the approval line of the dot-matrix sheet."
+msgstr "打印在点阵单据审核栏的人名。"
+
+#. module: sn_wsd_account
+#. odoo-python
+#: model:ir.model.fields,field_description:sn_wsd_account.field_account_move__sn_prn_note
+msgid "Print Remark"
+msgstr "打印备注"
+
+#. module: sn_wsd_account
+#. odoo-python
+#: model:ir.model.fields,help:sn_wsd_account.field_account_move__sn_prn_note
+msgid "Remark printed on the dot-matrix sheet of this document."
+msgstr "打印在本单据点阵表单上的备注。"
+
+#. module: sn_wsd_account
+#. odoo-python
+#: model:ir.model.fields,field_description:sn_wsd_account.field_account_move__sn_prn_print_count
+msgid "Print Count"
+msgstr "打印次数"
+
+#. module: sn_wsd_account
+#. odoo-python
+#: model:ir.model.fields,help:sn_wsd_account.field_account_move__sn_prn_print_count
+msgid ""
+"Number of times the dot-matrix sheet of this document has been printed."
+msgstr "本单据点阵表单已打印的次数。"
+
+#. module: sn_wsd_account
+#. odoo-python
+#: model:ir.model.fields,field_description:sn_wsd_account.field_account_move__sn_prn_keeper_id
+msgid "Warehouse Keeper"
+msgstr "仓管员"
+
+#. module: sn_wsd_account
+#. odoo-python
+#: model:ir.model.fields,help:sn_wsd_account.field_account_move__sn_prn_keeper_id
+msgid "Name printed on the keeper line of the dot-matrix sheet."
+msgstr "打印在点阵单据仓管员栏的人名。"
+
+#. module: sn_wsd_account
+#. odoo-python
+#: model:ir.model.fields,field_description:sn_wsd_account.field_account_move__sn_prn_inspector_id
+msgid "Inspected By"
+msgstr "检验人"
+
+#. module: sn_wsd_account
+#. odoo-python
+#: model:ir.model.fields,help:sn_wsd_account.field_account_move__sn_prn_inspector_id
+msgid ""
+"Name printed on the inspection line of the dot-matrix sheet. Kept on the "
+"document rather than read from the quality control, because a sheet is also "
+"printed for the transfers that no inspection covers."
+msgstr "打印在点阵单据检验栏的人名。保存在单据上而不是取自质检记录，因为无检验覆盖的调拨也要打印单据。"
+
+#. module: sn_wsd_account
+#: model:ir.model.fields,help:sn_wsd_account.field_account_move_line__sn_prn_department_id
+msgid ""
+"Department printed in the department column of the expense invoice sheet."
+msgstr "费用发票单部门列中打印的部门。"
+
+#. module: sn_wsd_account
+#: model:ir.model.fields,field_description:sn_wsd_account.field_account_move__display_name
+#: model:ir.model.fields,field_description:sn_wsd_account.field_account_move_line__display_name
+msgid "Display Name"
+msgstr "显示名称"
+
+#. module: sn_wsd_account
+#: model:ir.model.fields,field_description:sn_wsd_account.field_account_move__id
+#: model:ir.model.fields,field_description:sn_wsd_account.field_account_move_line__id
+msgid "ID"
+msgstr "ID"
+
+#. module: sn_wsd_account
+#: model:ir.model,name:sn_wsd_account.model_account_move
+msgid "Journal Entry"
+msgstr "日记账分录"
+
+#. module: sn_wsd_account
+#: model:ir.model,name:sn_wsd_account.model_account_move_line
+msgid "Journal Item"
+msgstr "日记账项目"
+
+#. module: sn_wsd_account
+#: model:ir.model.fields,help:sn_wsd_account.field_account_bank_statement_line__sn_prn_is_expense_invoice
+#: model:ir.model.fields,help:sn_wsd_account.field_account_move__sn_prn_is_expense_invoice
+msgid "The bill is a vendor invoice printed on the expense sheet."
+msgstr "该单据是打印在费用单上的供应商发票。"
+
+#. module: sn_wsd_account
+#. odoo-python
 #: code:addons/sn_wsd_account/report/vendor_bill_prn.py:0
 msgid "Expense Code"
 msgstr "费用项目编码"
@@ -69,13 +186,6 @@ msgstr "备注"
 
 #. module: sn_wsd_account
 #. odoo-python
-#: model:ir.model.fields,field_description:sn_wsd_account.field_account_move_line__sn_prn_department_id
-#: code:addons/sn_wsd_account/report/vendor_bill_prn.py:0
-msgid "Used By"
-msgstr "使用部门"
-
-#. module: sn_wsd_account
-#. odoo-python
 #: code:addons/sn_wsd_account/report/vendor_bill_prn.py:0
 msgid "Vendor:"
 msgstr "供应商："
@@ -97,79 +207,3 @@ msgstr "单号："
 #: code:addons/sn_wsd_account/report/vendor_bill_prn.py:0
 msgid "Printed:"
 msgstr "打印次数："
-
-#. module: sn_wsd_account
-#. odoo-python
-#: model_terms:ir.ui.view,arch_db:sn_wsd_account.view_move_form_expense_invoice_prn
-msgid "Print Expense Invoice"
-msgstr "打印费用发票"
-
-#. module: sn_wsd_account
-#. odoo-python
-#: model:ir.actions.server,name:sn_wsd_account.action_print_expense_invoice_prn
-msgid "Print Expense Invoices (ESC/P)"
-msgstr "批量打印费用发票（ESC/P）"
-
-#. module: sn_wsd_account
-#. odoo-python
-#: model:ir.model.fields,field_description:sn_wsd_account.field_account_move__sn_prn_reviewer_id
-msgid "Sheet Approved By"
-msgstr "审核人"
-
-#. module: sn_wsd_account
-#. odoo-python
-#: model:ir.model.fields,help:sn_wsd_account.field_account_move__sn_prn_reviewer_id
-msgid "Name printed on the approval line of the dot-matrix sheet."
-msgstr "打印在点阵单据审核栏的人名。"
-
-#. module: sn_wsd_account
-#. odoo-python
-#: model:ir.model.fields,field_description:sn_wsd_account.field_account_move__sn_prn_note
-msgid "Print Remark"
-msgstr "打印备注"
-
-#. module: sn_wsd_account
-#. odoo-python
-#: model:ir.model.fields,help:sn_wsd_account.field_account_move__sn_prn_note
-msgid "Remark printed on the dot-matrix sheet of this document."
-msgstr "打印在本单据点阵表单上的备注。"
-
-#. module: sn_wsd_account
-#. odoo-python
-#: model:ir.model.fields,field_description:sn_wsd_account.field_account_move__sn_prn_print_count
-msgid "Print Count"
-msgstr "打印次数"
-
-#. module: sn_wsd_account
-#. odoo-python
-#: model:ir.model.fields,help:sn_wsd_account.field_account_move__sn_prn_print_count
-msgid "Number of times the dot-matrix sheet of this document has been printed."
-msgstr "本单据点阵表单已打印的次数。"
-
-#. module: sn_wsd_account
-#. odoo-python
-#: model:ir.model.fields,field_description:sn_wsd_account.field_account_move__sn_prn_keeper_id
-msgid "Warehouse Keeper"
-msgstr "仓管员"
-
-#. module: sn_wsd_account
-#. odoo-python
-#: model:ir.model.fields,help:sn_wsd_account.field_account_move__sn_prn_keeper_id
-msgid "Name printed on the keeper line of the dot-matrix sheet."
-msgstr "打印在点阵单据仓管员栏的人名。"
-
-#. module: sn_wsd_account
-#. odoo-python
-#: model:ir.model.fields,field_description:sn_wsd_account.field_account_move__sn_prn_inspector_id
-msgid "Inspected By"
-msgstr "检验人"
-
-#. module: sn_wsd_account
-#. odoo-python
-#: model:ir.model.fields,help:sn_wsd_account.field_account_move__sn_prn_inspector_id
-msgid ""
-"Name printed on the inspection line of the dot-matrix sheet. Kept on the "
-"document rather than read from the quality control, because a sheet is also "
-"printed for the transfers that no inspection covers."
-msgstr ""
-"打印在点阵单据检验栏的人名。保存在单据上而不是取自质检记录，因为无检验覆盖的调拨也要打印单据。"

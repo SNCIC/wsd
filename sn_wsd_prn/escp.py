@@ -31,7 +31,7 @@ import io
 import logging
 import os
 
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps
 
 from odoo import fields
 
@@ -92,6 +92,12 @@ INK = 0                        # black of a grayscale canvas
 # strokes are antialiased, and their thin parts would fall out of a threshold
 # taken at the middle of the scale (128).
 INK_THRESHOLD = 100
+# A printed dot covers three by two drawn dots. A hairline of a serif glyph (the
+# thin stems of N, the bar of a plus-minus sign) is about one drawn dot wide:
+# averaged over the six it falls under INK_THRESHOLD and the stroke drops out,
+# depending on where it falls on the grid. A printed dot therefore also prints
+# when one of its drawn dots is mostly covered.
+STROKE_THRESHOLD = 200
 
 FONT_PATHS = (
     '/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc',
@@ -242,16 +248,31 @@ def dot_matrix(image, printable_mm, label='dot-matrix sheet'):
 
     The average of the three by two drawn dots of one printed dot is taken
     before the threshold, so that the antialiasing of the strokes is not thrown
-    away dot by dot.
+    away dot by dot. A printed dot one of whose drawn dots is mostly inked
+    prints as well, so that a hairline narrower than a printed dot is kept.
     """
     size = (int(round(image.width * HORIZONTAL_DPI / DRAW_DPI)),
             int(round(image.height * VERTICAL_DPI / DRAW_DPI)))
-    image = image.resize(size, Image.Resampling.BOX)
     # ESC * shifts out the set bits, so the ink has to carry them: the sheet is
     # inverted first, the black ink becoming the high values of the scale.
-    image = ImageOps.invert(image)
-    dots = image.point(
-        lambda value: 255 if value >= INK_THRESHOLD else 0, '1')
+    ink = ImageOps.invert(image)
+    average = ink.resize(size, Image.Resampling.BOX)
+    dots = average.point(lambda value: 255 if value >= INK_THRESHOLD else 0)
+    # Darkest drawn dot of each printed dot: a nearest resize samples one drawn
+    # dot per printed dot, shifting the sheet samples each of the six in turn.
+    step_x = DRAW_DPI // HORIZONTAL_DPI
+    step_y = DRAW_DPI // VERTICAL_DPI
+    darkest = None
+    for shift_y in range(-(step_y // 2), step_y - step_y // 2):
+        for shift_x in range(-(step_x // 2), step_x - step_x // 2):
+            sample = ink.crop((
+                shift_x, shift_y,
+                shift_x + size[0] * step_x, shift_y + size[1] * step_y,
+            )).resize(size, Image.Resampling.NEAREST)
+            darkest = sample if darkest is None else ImageChops.lighter(darkest, sample)
+    dots = ImageChops.lighter(dots, darkest.point(
+        lambda value: 255 if value >= STROKE_THRESHOLD else 0))
+    dots = dots.convert('1')
     height = dots.height
     # A layout that reaches into the last millimetres of the band loses that
     # part of the sheet on paper: the printer skips the bottom of the form.

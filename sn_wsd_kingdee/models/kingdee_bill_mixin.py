@@ -36,6 +36,7 @@ from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import UserError
 from psycopg2 import errors as psycopg_errors
 
+from .kingdee_attachment import ATTACHMENT_RETRY_DELAYS
 from .kingdee_client import MATERIAL_FORM_ID
 from .kingdee_sync_mixin import CLIENT_MODEL, KINGDEE_PENDING_STATES
 
@@ -58,7 +59,9 @@ BENIGN_ACTION_ERRORS = (
 # concurrent update of the source record); the push then adopts the existing copy
 # instead of reporting a duplicate number forever.
 DUPLICATE_NUMBER_ERRORS = (
-    "编码唯一", "已经被使用", "编码已存在", "already been used",
+    "编码唯一", "已经被使用", "编码已存在", "编码重复",
+    "编号已存在", "编号重复", "已经存在", "already been used",
+    "already exists", "duplicate",
 )
 
 # Quantity field of each document kind, read from the account metadata. They differ
@@ -217,6 +220,18 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             document_date=self._kingdee_number_document_date(),
             target_field="name")
 
+    def _kingdee_force_next_rule_number(self, map_row):
+        """Allocate a fresh rule number after the account reported a collision."""
+        self.ensure_one()
+        if (self.kingdee_master_id or (self.kingdee_number or "").strip()
+                or self.kingdee_sync_state not in KINGDEE_PENDING_STATES):
+            return False
+        return self.env["sn.wsd.kingdee.number.rule"].sudo(
+        )._sn_ensure_document_number(
+            self, map_row.form_id, map_row.bill_type_number,
+            document_date=self._kingdee_number_document_date(),
+            target_field="name", force_new=True, force_sync=True)
+
     def _kingdee_is_cancelled(self):
         """Whether the business document is cancelled.
 
@@ -331,14 +346,6 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             except (TypeError, ValueError):
                 continue
         return 0.0
-
-    def _kd_currency_number(self, currency=None):
-        currency = currency or self.company_id.currency_id or self.env.company.currency_id
-        number = (getattr(currency, "kingdee_number", False) or "").strip()
-        if number:
-            return number
-        account = self._kd_account()
-        return (account.default_currency_number if account else "") or "PRE001"
 
     def _kd_uom_number(self, uom):
         number = (getattr(uom, "kingdee_number", False) or "").strip()
@@ -638,6 +645,10 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         """Fields of the document, keyed by Kingdee name (implemented per model)."""
         raise NotImplementedError("_kingdee_bill_parts() must be implemented")
 
+    def _kingdee_enrich_bill_payload(self, client, payload):
+        """Complete a payload with values read from the account (hook)."""
+        return payload
+
     def _kingdee_payload(self, client):
         """``Save`` model of the document, for the shared save action."""
         return self._kingdee_bill_payload(client)
@@ -669,6 +680,7 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         map_row = self._kingdee_bill_map()
         account = self._kd_account()
         payload = dict(self._kingdee_bill_parts(kind, map_row, account) or {})
+        payload = self._kingdee_enrich_bill_payload(client, payload) or payload
         self._kd_put(payload, "FBillNo", self._kingdee_number())
         # Updating a document the account already holds requires its internal id:
         # Save with the number alone refuses a second bill ("编码唯一"). The id is
@@ -689,6 +701,10 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
     def _kingdee_bill_required_settings(self):
         """Values this document kind cannot be accepted without (hook)."""
         return []
+
+    def _kingdee_bill_attachment_ids(self):
+        """Attachments of the document mirrored on the Kingdee bill (hook)."""
+        return self.env["ir.attachment"]
 
     def _kingdee_bill_entry_materials(self):
         """``(label, number, code)`` of every entry, for the material checks.
@@ -808,6 +824,56 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             )
         return self._kingdee_push_notification(summary)
 
+    def action_kingdee_sync_attachments(self):
+        """Upload the document attachments without saving the document again."""
+        if not self:
+            return False
+        synced = 0
+        failed = 0
+        errors = []
+        for record in self:
+            summary = record._kingdee_sync_attachments()
+            synced += summary["synced"]
+            failed += summary["failed"]
+            errors.extend(summary["errors"])
+        if failed:
+            details = "\n".join(errors[:5])
+            return self._kingdee_notify(
+                _("Kingdee"),
+                _("%(done)s attachment(s) uploaded, %(failed)s failed.\n%(details)s")
+                % {"done": synced, "failed": failed, "details": details},
+                kind="danger", sticky=True,
+            )
+        if not synced:
+            return self._kingdee_notify(
+                _("Kingdee"), _("No attachments to synchronize."))
+        return self._kingdee_notify(
+            _("Kingdee"),
+            _("%(count)s attachment(s) uploaded to Kingdee.") % {"count": synced},
+        )
+
+    def _kingdee_can_take_number_as_name(self, number):
+        """Whether the account number can replace ``name`` without a collision.
+
+        Converted documents keep the number the account generated, but another
+        Odoo record of the same model and company may already hold that number
+        (for example a picking created before conversion numbering stopped
+        allocating numbers in the account's series). The unique name constraint
+        must not turn an already saved/audited Kingdee document into a push
+        error: keep the Odoo name in that case and record the account number in
+        its dedicated field instead.
+        """
+        self.ensure_one()
+        number = (number or "").strip()
+        if not number or "name" not in self._fields:
+            return False
+        if (self.name or "").strip() == number:
+            return True
+        domain = [("id", "!=", self.id), ("name", "=", number)]
+        if "company_id" in self._fields and self.company_id:
+            domain.append(("company_id", "=", self.company_id.id))
+        return not self.sudo().with_context(active_test=False).search_count(domain)
+
     def _kingdee_flag_push_failure(self, error):
         """Record a failed push on the document, with the identity it may carry.
 
@@ -823,7 +889,8 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         if number:
             number_vals["kingdee_number"] = number
             if (self._name != "sn.purchase.price.list"
-                    and "name" in self._fields):
+                    and "name" in self._fields
+                    and self._kingdee_can_take_number_as_name(number)):
                 number_vals["name"] = number
         if master_id and "kingdee_master_id" in self._fields:
             number_vals["kingdee_master_id"] = str(master_id)
@@ -904,6 +971,16 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
                 summary["success"] += 1
         return summary
 
+    def _kingdee_adopt_duplicate_number(self):
+        """Whether a duplicate document number is this record's earlier copy.
+
+        A document whose push transaction rolled back after the account saved
+        it can find the same number in the account on the next attempt. Kinds
+        that generate transient documents may adopt that copy instead of
+        asking for a fresh number and creating a duplicate.
+        """
+        return False
+
     def _kingdee_prepare_existing_document(self, client, map_row, number):
         """Make a copy the account already holds editable before ``Save`` (hook).
 
@@ -950,22 +1027,45 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
 
         answer = None
         existing = {}
-        try:
-            answer = client.save(map_row.form_id, model, res_record=self, **options)
-        except UserError as err:
-            if not self._kingdee_is_duplicate_number_error(err):
-                raise
-            existing = self._kingdee_find_existing_document(client, map_row, number)
-            if not existing:
-                raise
-            if linked_before:
-                # The copy was meant to be updated, not created: retry the same
-                # payload carrying the internal id the account just confirmed.
-                retry_model = dict(model)
-                retry_model["FID"] = int(existing["master_id"])
+        number_attempts = 0
+        while True:
+            try:
                 answer = client.save(
-                    map_row.form_id, retry_model, res_record=self, **options)
-                existing = {}
+                    map_row.form_id, model, res_record=self, **options)
+                break
+            except UserError as err:
+                if not self._kingdee_is_duplicate_number_error(err):
+                    raise
+                if linked_before:
+                    existing = self._kingdee_find_existing_document(
+                        client, map_row, number)
+                    if not existing:
+                        raise
+                    # The copy was meant to be updated, not created: retry the
+                    # same payload carrying the internal id the account confirmed.
+                    retry_model = dict(model)
+                    retry_model["FID"] = int(existing["master_id"])
+                    answer = client.save(
+                        map_row.form_id, retry_model, res_record=self, **options)
+                    existing = {}
+                    break
+                if number_attempts >= 5:
+                    raise
+                if self._kingdee_adopt_duplicate_number():
+                    existing = self._kingdee_find_existing_document(
+                        client, map_row, number)
+                    if existing:
+                        break
+                new_number = self._kingdee_force_next_rule_number(map_row)
+                if not new_number:
+                    existing = self._kingdee_find_existing_document(
+                        client, map_row, number)
+                    if not existing:
+                        raise
+                    break
+                number_attempts += 1
+                number = new_number
+                model = self._kingdee_bill_payload(client)
 
         if existing:
             # A previous call created and audited the document, but Odoo lost the
@@ -1018,6 +1118,10 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
                 return self._kingdee_finish_push(
                     client, map_row, kingdee_number, values, change_seq)
         except Exception as err:  # noqa: BLE001
+            if not getattr(err, "kingdee_notice_number", False):
+                err.kingdee_notice_number = kingdee_number
+            if master_id and not getattr(err, "kingdee_master_id", False):
+                err.kingdee_master_id = str(master_id)
             if not self._kingdee_is_serialization_error(err):
                 raise
             _logger.warning(
@@ -1030,7 +1134,7 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
                 if not getattr(write_error, "kingdee_notice_number", False):
                     write_error.kingdee_notice_number = kingdee_number
                 if master_id and not getattr(write_error, "kingdee_master_id", False):
-                    write_error.kingdee_master_id = master_id
+                    write_error.kingdee_master_id = str(master_id)
                 raise
 
     def _kingdee_find_existing_document(self, client, map_row, number):
@@ -1079,7 +1183,8 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         self.write(values)
         if (kingdee_number and self._name != "sn.purchase.price.list"
                 and "name" in self._fields
-                and (self.name or "").strip() != kingdee_number):
+                and (self.name or "").strip() != kingdee_number
+                and self._kingdee_can_take_number_as_name(kingdee_number)):
             # A document whose number the account generated (or renumbered) keeps
             # the same number here, so both systems show one document number.
             self._kingdee_prepare_document_number(kingdee_number)
@@ -1089,12 +1194,16 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         if map_row.verify_readback:
             self._kingdee_verify_readback(client, map_row, kingdee_number)
         self._kingdee_post_message(_("Pushed to Kingdee: %(number)s (%(state)s).") % {
-            "number": kingdee_number, "state": values.get("kingdee_sync_state")})
+            "number": kingdee_number,
+            "state": self._kingdee_state_label(values.get("kingdee_sync_state"))})
         self.invalidate_recordset(["kingdee_change_seq"])
         if (self.kingdee_change_seq or 0) != change_seq:
             self._kingdee_mark_modified(_(
                 "Changed in Odoo while it was being synchronized: it will be sent "
                 "again."))
+        self._kingdee_sync_attachments(
+            client=client, map_row=map_row, kingdee_number=kingdee_number,
+            master_id=values.get("kingdee_master_id"))
         return values
 
     def _kingdee_finish_push_detached(self, kingdee_number, values, change_seq):
@@ -1116,12 +1225,13 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             return record._kingdee_finish_push(
                 client, map_row, kingdee_number, values, change_seq)
 
-    def _kingdee_submit_audit(self, client, map_row, number):
+    def _kingdee_submit_audit(self, client, map_row, number, form_id=None):
         """Submit then audit the document, tolerating an already reached state."""
         state = "saved"
+        form = form_id or map_row.form_id
         for api_name, target in (("Submit", "submitted"), ("Audit", "audited")):
             try:
-                client.bill_action(api_name, map_row.form_id, numbers=[number],
+                client.bill_action(api_name, form, numbers=[number],
                                    res_record=self)
             except UserError as err:
                 if not self._kingdee_is_benign_action_error(err):
@@ -1224,7 +1334,8 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
                                       number=number, status=status),
         }
         if ("name" in self._fields
-                and (self.name or "").strip() != number):
+                and (self.name or "").strip() != number
+                and self._kingdee_can_take_number_as_name(number)):
             values["name"] = number
         self.with_context(sn_kingdee_skip_numbering=True).write(values)
         return values
@@ -1317,6 +1428,163 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
                               subtype_xmlid="mail.mt_note")
         except Exception:  # noqa: BLE001 - the trace must never fail the push
             _logger.debug("Unable to post the Kingdee message on %s", self.display_name)
+
+    def _kingdee_sync_attachments(self, client=None, map_row=None,
+                                  kingdee_number=None, master_id=None,
+                                  retry_only=False):
+        """Upload the document attachments to the Kingdee attachment panel.
+
+        The document push already succeeded: a file failure is recorded on
+        ``sn.wsd.kingdee.attachment`` and retried separately, it never rolls back
+        or un-audits the document. A file whose checksum is marked synced is
+        skipped because the account creates a second attachment under the same
+        name on every upload.
+        """
+        self.ensure_one()
+        summary = {"synced": 0, "failed": 0, "errors": []}
+        try:
+            if (self._kingdee_is_cancelled()
+                    or getattr(self, "kingdee_skip_push", False)):
+                return summary
+            master_id = str(
+                master_id or getattr(self, "kingdee_master_id", "") or "").strip()
+            number = str(kingdee_number or self._kingdee_number() or "").strip()
+            if not master_id or not number:
+                return summary
+            attachments = self._kingdee_bill_attachment_ids()
+            if not attachments:
+                return summary
+            map_row = map_row or self._kingdee_bill_map()
+            company = getattr(self, "company_id", False) or self.env.company
+            client = client or self.env[CLIENT_MODEL].with_company(company)
+            if not client.is_enabled():
+                return summary
+            ledger_model = self.env["sn.wsd.kingdee.attachment"].sudo()
+            now = fields.Datetime.now()
+            for attachment in attachments:
+                try:
+                    attachment.ensure_one()
+                    if attachment.type != "binary" or attachment.res_field:
+                        continue
+                    attachment = attachment.sudo()
+                    data = attachment.raw or b""
+                    if not data:
+                        continue
+                    checksum = attachment.checksum or ""
+                    ledger = ledger_model.search([
+                        ("res_model", "=", self._name),
+                        ("res_id", "=", self.id),
+                        ("attachment_id", "=", attachment.id),
+                        ("form_id", "=", map_row.form_id),
+                    ], limit=1)
+                    if (ledger and ledger.state == "synced"
+                            and ledger.checksum == checksum):
+                        continue
+                    if (retry_only and ledger and ledger.state == "error"
+                            and ledger.next_retry_at and ledger.next_retry_at > now):
+                        continue
+                    filename = (attachment.name or "").strip() or (
+                        "attachment-%s" % attachment.id)
+                    try:
+                        with self.env.cr.savepoint():
+                            file_id, attachment_id = client.upload_bill_attachment(
+                                map_row.form_id, master_id, number, filename, data,
+                                res_record=self)
+                            values = {
+                                "state": "synced",
+                                "checksum": checksum,
+                                "file_size": len(data),
+                                "kingdee_file_id": file_id or False,
+                                "kingdee_attachment_id": (
+                                    str(attachment_id) if attachment_id else False),
+                                "error_message": False,
+                                "attempts": 0,
+                                "next_retry_at": False,
+                                "synced_at": fields.Datetime.now(),
+                            }
+                            if ledger:
+                                ledger.write(values)
+                            else:
+                                values.update({
+                                    "res_model": self._name,
+                                    "res_id": self.id,
+                                    "attachment_id": attachment.id,
+                                    "form_id": map_row.form_id,
+                                    "company_id": company.id,
+                                })
+                                ledger = ledger_model.create(values)
+                    except Exception as err:  # noqa: BLE001
+                        _logger.warning(
+                            "Kingdee attachment upload failed for %s (%s): %s",
+                            self.display_name, filename, err)
+                        attempts = (ledger.attempts if ledger else 0) + 1
+                        delay = ATTACHMENT_RETRY_DELAYS[
+                            min(attempts, len(ATTACHMENT_RETRY_DELAYS)) - 1]
+                        values = {
+                            "state": "error",
+                            "checksum": checksum,
+                            "file_size": len(data),
+                            "error_message": str(err),
+                            "attempts": attempts,
+                            "next_retry_at": fields.Datetime.now() + timedelta(
+                                minutes=delay),
+                        }
+                        if ledger:
+                            ledger.write(values)
+                        else:
+                            values.update({
+                                "res_model": self._name,
+                                "res_id": self.id,
+                                "attachment_id": attachment.id,
+                                "form_id": map_row.form_id,
+                                "company_id": company.id,
+                            })
+                            ledger = ledger_model.create(values)
+                        summary["failed"] += 1
+                        summary["errors"].append("%s: %s" % (filename, err))
+                    else:
+                        summary["synced"] += 1
+                except Exception as err:  # noqa: BLE001
+                    _logger.exception(
+                        "Unable to read an attachment for Kingdee on %s",
+                        self.display_name)
+                    summary["failed"] += 1
+                    summary["errors"].append(str(err))
+        except Exception as err:  # noqa: BLE001 - never fail the document push
+            _logger.exception("Kingdee attachment sync failed for %s", self.display_name)
+            summary["failed"] += 1
+            summary["errors"].append(str(err))
+        if summary["failed"]:
+            self._kingdee_post_message(_(
+                "Kingdee attachment upload failed: %(details)s",
+            ) % {"details": "; ".join(summary["errors"][:5])}, error=True)
+        return summary
+
+    def _kingdee_defer_attachment_sync(self):
+        """Sync the document attachments once the business transaction commits."""
+        records = self.filtered(
+            lambda record: not record._kingdee_is_cancelled()
+            and not getattr(record, "kingdee_skip_push", False)
+            and str(getattr(record, "kingdee_master_id", "") or "").strip())
+        if not records:
+            return False
+        model_name = self._name
+        ids = records.ids
+        registry = self.env.registry
+
+        def _run():
+            try:
+                with registry.cursor() as cr:
+                    env = api.Environment(cr, SUPERUSER_ID, {})
+                    for record in env[model_name].browse(ids).exists():
+                        record._kingdee_sync_attachments()
+            except Exception:  # noqa: BLE001 - never break the caller
+                _logger.exception(
+                    "Deferred Kingdee attachment push failed for %s %s",
+                    model_name, ids)
+
+        self.env.cr.postcommit.add(_run)
+        return True
 
     def _kingdee_push_notification(self, summary):
         details = "\n".join(summary["details"])

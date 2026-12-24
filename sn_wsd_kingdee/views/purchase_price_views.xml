@@ -26,6 +26,11 @@
                     <field name="company_id" groups="base.group_multi_company"
                            optional="show"/>
                     <field name="kingdee_number" optional="show"/>
+                    <field name="sn_approval_state" widget="badge"
+                           decoration-success="sn_approval_state == 'approved'"
+                           decoration-warning="sn_approval_state in ('to_submit', 'submitted')"
+                           decoration-muted="sn_approval_state == 'empty'"
+                           optional="show"/>
                     <field name="kingdee_sync_state" widget="badge"
                            decoration-success="kingdee_sync_state == 'audited'"
                            decoration-warning="kingdee_sync_state in ('saved', 'submitted')"
@@ -41,6 +46,9 @@
             <field name="arch" type="xml">
                 <form string="Purchase Price List">
                     <header>
+                        <button name="action_sn_submit_approval" type="object"
+                                string="Submit for Approval" class="btn-primary"
+                                invisible="sn_all_entries_approved or sn_approval_requested or not line_ids"/>
                         <button name="action_sn_approve" type="object"
                                 string="Approve" class="btn-primary"
                                 groups="purchase.group_purchase_manager"
@@ -67,7 +75,10 @@
                     </header>
                     <sheet>
                         <field name="sn_all_entries_approved" invisible="1"/>
+                        <field name="sn_approval_requested" invisible="1"/>
                         <field name="line_count" invisible="1"/>
+                        <div class="alert alert-warning" role="alert" invisible="sn_all_entries_approved or sn_approval_requested or not line_ids">The entries of this price list are not approved yet. Submit the list for approval; a Purchase Manager must approve it before it is synchronized with Kingdee.</div>
+                        <div class="alert alert-info" role="alert" invisible="sn_all_entries_approved or not sn_approval_requested or not line_ids">This price list is submitted for approval. A Purchase Manager must approve it before it is synchronized with Kingdee.</div>
                         <div class="oe_title">
                             <h1>
                                 <field name="name" placeholder="e.g. Prices of the supplier"/>
@@ -89,6 +100,14 @@
                                 <field name="is_default_price_list"/>
                                 <field name="kingdee_number" readonly="1"
                                        invisible="not kingdee_number"/>
+                                <field name="sn_approval_state" widget="badge"
+                                       decoration-success="sn_approval_state == 'approved'"
+                                       decoration-warning="sn_approval_state in ('to_submit', 'submitted')"
+                                       decoration-muted="sn_approval_state == 'empty'"/>
+                                <field name="sn_approval_requested_by" readonly="1"
+                                       invisible="not sn_approval_requested"/>
+                                <field name="sn_approval_requested_at" readonly="1"
+                                       invisible="not sn_approval_requested"/>
                             </group>
                         </group>
                         <notebook>
@@ -147,6 +166,8 @@
                     <field name="name"/>
                     <field name="partner_id"/>
                     <field name="kingdee_number"/>
+                    <filter name="filter_waiting_approval" string="Waiting for Approval"
+                            domain="[('sn_approval_requested', '=', True), ('line_ids.sn_approved', '=', False)]"/>
                     <filter name="filter_not_synced" string="Not in Kingdee"
                             domain="[('kingdee_sync_state', 'in', ('not_synced', 'error'))]"/>
                     <separator/>
@@ -394,6 +415,9 @@
                            readonly="1"
                            decoration-success="sn_approved"
                            decoration-warning="not sn_approved"/>
+                    <button name="action_sn_submit_approval" type="object"
+                            string="Submit for Approval"
+                            invisible="sn_approved or not sn_price_list_id"/>
                     <button name="action_sn_approve" type="object" string="Approve"
                             groups="purchase.group_purchase_manager"
                             invisible="sn_approved"/>
@@ -409,6 +433,9 @@
             <field name="arch" type="xml">
                 <xpath expr="//sheet" position="before">
                     <header>
+                        <button name="action_sn_submit_approval" type="object"
+                                string="Submit for Approval" class="btn-primary"
+                                invisible="sn_approved or not sn_price_list_id"/>
                         <button name="action_sn_approve" type="object"
                                 string="Approve" class="btn-primary"
                                 groups="purchase.group_purchase_manager"

@@ -534,3 +534,76 @@ msgstr "按数量"
 #: model:ir.model.fields.selection,name:mes_batch_report.selection__mes_batch_work_report_wizard__qty_calc_mode__weight
 msgid "Split by Weight"
 msgstr "按权重分"
+
+#. module: mes_batch_report
+#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
+msgid "<span class=\"text-muted ms-2\">每行权重合计必须 = 100.000%</span>"
+msgstr "<span class=\"text-muted ms-2\">每行权重合计必须 = 100.000%</span>"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/views/fields/process_grouped/process_grouped.js:0
+msgid "Add a line"
+msgstr "添加行"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/models/mes_work_report.py:0
+msgid "Finished Goods Receipt Missing"
+msgstr "成品收货缺失"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/views/fields/process_grouped/process_grouped.js:0
+msgid "No order"
+msgstr "无订单"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/views/fields/process_grouped/process_grouped.js:0
+msgid "No process"
+msgstr "无工艺"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
+msgid "Quantities on %(mo)s / %(node)s cannot be negative."
+msgstr "%(mo)s / %(node)s 上的数量不能为负数。"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
+msgid "Route %s has no reportable operation to report."
+msgstr "工艺路线 %s 没有可报工的作业。"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
+msgid "The quantity of %(employee)s on %(mo)s / %(node)s cannot be negative."
+msgstr "%(employee)s 在 %(mo)s / %(node)s 上的数量不能为负数。"
+
+#. module: mes_batch_report
+#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
+msgid "制造订单"
+msgstr "制造订单"
+
+#. module: mes_batch_report
+#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
+msgid "工序"
+msgstr "工序"
+
+#. module: mes_batch_report
+#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
+msgid "已按路线带出全部非维修工序（含批量报工与过站工序）。过站工序自动带出未报过站数，可改小分批报工但不可超报；只有末道工序计入完工并生成入库单。"
+msgstr ""
+"已按路线带出全部非维修工序（含批量报工与过站工序）。过站工序自动带出未报过站数，可改小分批报工但不可超报；只有末道工序计入完工并生成入库单。"
+
+#. module: mes_batch_report
+#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
+msgid "序号"
+msgstr "序号"
+
+#. module: mes_batch_report
+#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
+msgid "数量"
+msgstr "数量"

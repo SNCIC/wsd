@@ -1,45 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Flat route detail list: every process node of a route is one read-only
-         line, with the route header information printed once per route. The
-         merged cells list of sn_wsd_list hides the repeated header cells; the
-         button of a line opens the route the node belongs to. -->
+    <!-- Flat route list: every process node of a route is one read-only line,
+         with the route header and material information printed once per route.
+         The merged cells list of sn_wsd_list hides the repeated header cells;
+         the button of a line opens the route the node belongs to. Each line
+         shows its own piece unit price, the price of that process. -->
     <record id="view_mes_route_detail_list" model="ir.ui.view">
         <field name="name">mes.route.node.route.detail.list</field>
         <field name="model">mes.route.node</field>
         <field name="arch" type="xml">
-            <list string="MES Route Details" create="false" delete="false"
+            <list string="MES Routes" create="false" delete="false"
                   js_class="sn_wsd_merged_cells_list"
                   default_order="route_code, route_version, route_id, sequence, id">
+                <header>
+                    <button name="action_new_route" type="object"
+                            string="New Route" icon="fa-plus"
+                            display="always"/>
+                    <button name="action_open_route_list" type="object"
+                            string="All Routes" icon="fa-th-large"
+                            display="always"/>
+                </header>
                 <field name="route_id" column_invisible="1"/>
                 <button name="action_open_route" type="object"
                         icon="fa-external-link" title="Open the Route"/>
                 <field name="route_code"/>
                 <field name="route_name"/>
-                <field name="route_version"/>
+                <field name="material_code"/>
+                <field name="material_name"/>
+                <field name="material_specification"/>
                 <field name="route_state" widget="badge"
                        decoration-info="route_state == 'draft'"
                        decoration-success="route_state == 'active'"
                        decoration-muted="route_state == 'obsolete'"/>
-                <field name="route_track_mode"/>
-                <field name="route_date_start"/>
-                <field name="route_date_end"/>
-                <field name="product_ids" widget="many2many_tags" optional="hide"/>
+                <field name="sequence" string="Process No."/>
+                <field name="name" string="Process Name"/>
+                <field name="workcenter_ids" widget="many2many_tags"
+                       string="Work Center"/>
+                <field name="piece_unit_price" string="Process Unit Price"/>
+                <field name="route_version" optional="hide"/>
+                <field name="route_track_mode" optional="hide"/>
+                <field name="route_date_start" optional="hide"/>
+                <field name="route_date_end" optional="hide"/>
+                <field name="product_ids" widget="many2many_tags"
+                       optional="hide"/>
                 <field name="route_mo_id" optional="hide"/>
-                <field name="sequence" string="No."/>
-                <field name="template_id"/>
-                <field name="code"/>
-                <field name="name"/>
-                <field name="node_type"/>
-                <field name="track_mode"/>
+                <field name="template_id" optional="hide"/>
+                <field name="code" optional="hide"/>
+                <field name="node_type" optional="hide"/>
+                <field name="track_mode" optional="hide"/>
                 <field name="report_mode" optional="hide"/>
                 <field name="gate_policy" optional="hide"/>
-                <field name="workcenter_ids" widget="many2many_tags"/>
-                <field name="is_panel_split" optional="show"/>
-                <field name="min_stay_minutes" optional="show"/>
+                <field name="is_panel_split" optional="hide"/>
+                <field name="min_stay_minutes" optional="hide"/>
                 <field name="max_rework_count" optional="hide"/>
                 <field name="inline_retest_limit" optional="hide"/>
-                <field name="piece_unit_price" optional="show"/>
                 <field name="is_locked" optional="hide"/>
                 <field name="company_id" groups="base.group_multi_company"
                        optional="hide"/>
@@ -51,10 +65,13 @@
         <field name="name">mes.route.node.route.detail.search</field>
         <field name="model">mes.route.node</field>
         <field name="arch" type="xml">
-            <search string="Search MES Route Details">
+            <search string="Search MES Routes">
                 <field name="route_id"/>
                 <field name="route_code"/>
                 <field name="route_name"/>
+                <field name="material_code"/>
+                <field name="material_name"/>
+                <field name="material_specification"/>
                 <field name="code"/>
                 <field name="name"/>
                 <field name="template_id"/>
@@ -89,7 +106,7 @@
     </record>
 
     <record id="action_mes_route_detail" model="ir.actions.act_window">
-        <field name="name">MES Route Details</field>
+        <field name="name">MES Routes</field>
         <field name="res_model">mes.route.node</field>
         <field name="view_mode">list</field>
         <field name="view_id" ref="view_mes_route_detail_list"/>
@@ -101,8 +118,10 @@
             'search_default_standard_routes': 1,
             'sn_merged_cells_key': 'route_id',
             'sn_merged_cells_fields': ['route_code', 'route_name',
-                'route_version', 'route_state', 'route_track_mode',
+                'route_version', 'material_code', 'material_name',
+                'material_specification', 'route_state', 'route_track_mode',
                 'route_date_start', 'route_date_end', 'product_ids',
-                'route_mo_id', 'company_id']}</field>
+                'route_mo_id', 'company_id', 'kingdee_sync_state',
+                'kingdee_dirty']}</field>
     </record>
 </odoo>

@@ -1,6 +1,8 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+from .stock_picking import NOTICE_VALIDATION_CONTEXT
+
 # Item rows of the consolidated sheet: a band of the 135 mm form carries six
 # materials, the count of the sales delivery sheet the notice consolidates.
 SN_NOTICE_PRN_ROWS = 6
@@ -207,7 +209,10 @@ class SnNoticeMixin(models.AbstractModel):
         # modules read the state of the transfer they validate, and a batch
         # would hand them every transfer of the notice at once.
         for picking in pickings:
-            picking.with_context(skip_backorder=True).button_validate()
+            picking.with_context(
+                skip_backorder=True,
+                **{NOTICE_VALIDATION_CONTEXT: True},
+            ).button_validate()
 
     # ------------------------------------------------------------------
     # Actions
