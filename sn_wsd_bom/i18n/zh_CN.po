@@ -1390,3 +1390,19 @@ msgstr ""
 #: model:ir.model.fields,help:sn_wsd_bom.field_mrp_bom_line__workshop_id
 msgid "Workshop executing this BOM."
 msgstr "执行该物料清单的车间。"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom__archive_status
+msgid "Archive Status"
+msgstr "归档状态"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields.selection,name:sn_wsd_bom.selection__mrp_bom__archive_status__active
+msgid "Not Archived"
+msgstr "未归档"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields.selection,name:sn_wsd_bom.selection__mrp_bom__archive_status__archived
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_form
+msgid "Archived"
+msgstr "已归档"

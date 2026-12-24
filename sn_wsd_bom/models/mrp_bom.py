@@ -33,6 +33,18 @@ class MrpBom(models.Model):
         readonly=True,
         help='Material codes of the components of the bill, in line order.',
     )
+    archive_status = fields.Selection(
+        [('active', 'Not Archived'), ('archived', 'Archived')],
+        string='Archive Status',
+        compute='_compute_archive_status',
+        store=True,
+        readonly=True,
+    )
+
+    @api.depends('active')
+    def _compute_archive_status(self):
+        for bom in self:
+            bom.archive_status = 'active' if bom.active else 'archived'
 
     @api.depends('bom_line_ids', 'bom_line_ids.product_id.default_code',
                  'bom_line_ids.sequence')
