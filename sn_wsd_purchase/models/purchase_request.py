@@ -125,8 +125,9 @@ class PurchaseRequestLine(models.Model):
     sn_required_date = fields.Date(
         string='Required Date',
         copy=False,
-        readonly=True,
-        help='Earliest date the demand needs the material.',
+        help='Earliest date the demand needs the material. Filled from the '
+             'sale or manufacturing demand behind the line; the requester can '
+             'set or change it by hand.',
     )
     sn_source_count = fields.Integer(
         string='Source Documents',
