@@ -146,3 +146,43 @@ class TestIssueReelQuantity(TransactionCase):
         self.assertEqual(line.quantity, 200.0)
         line.lot_id = self.reel_lot
         self.assertEqual(line.quantity, 5000.0)
+
+    def test_product_override_excludes_category_reel(self):
+        """A material of a reel category set to exclude keeps the demand."""
+        child_category = self.env['product.category'].create({
+            'name': 'Reels Child',
+            'parent_id': self.reel_category.id,
+        })
+        self.reel_product.product_tmpl_id.write({
+            'categ_id': child_category.id,
+            'x_reel_material_override': 'exclude',
+        })
+        self.assertFalse(self.reel_product._is_reel_material())
+        self.assertFalse(self.reel_product.product_tmpl_id.x_reel_material_effective)
+        picking = self._create_picking(self.issue_type)
+        move = self._create_move(picking, self.reel_product, 1000.0)
+        picking.action_confirm()
+        picking.action_assign()
+        self.assertEqual(move.move_line_ids.lot_id, self.reel_lot)
+        self.assertEqual(move.move_line_ids.quantity, 1000.0)
+
+    def test_product_override_forces_non_reel_category(self):
+        """A material outside reel categories set to force moves whole reel."""
+        self.normal_product.product_tmpl_id.x_reel_material_override = 'force'
+        self.assertTrue(self.normal_product._is_reel_material())
+        self.assertTrue(self.normal_product.product_tmpl_id.x_reel_material_effective)
+        picking = self._create_picking(self.issue_type)
+        move = self._create_move(picking, self.normal_product, 400.0)
+        picking.action_confirm()
+        picking.action_assign()
+        self.assertEqual(move.move_line_ids.lot_id, self.normal_lot)
+        self.assertEqual(move.move_line_ids.quantity, 1000.0)
+
+    def test_product_override_follow_restores_category(self):
+        """Switching back to follow restores the category behavior."""
+        template = self.reel_product.product_tmpl_id
+        template.x_reel_material_override = 'exclude'
+        self.assertFalse(self.reel_product._is_reel_material())
+        template.x_reel_material_override = 'follow'
+        self.assertTrue(self.reel_product._is_reel_material())
+        self.assertTrue(template.x_reel_material_effective)

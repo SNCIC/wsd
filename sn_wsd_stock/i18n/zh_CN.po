@@ -3127,3 +3127,44 @@ msgstr "出入库记录"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_line_side_stock_form
 msgid "Reserved By"
 msgstr "占用明细"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_product_template__x_reel_material_override
+msgid "Reel Material Mode"
+msgstr "电子料盘设置"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,help:sn_wsd_stock.field_product_template__x_reel_material_override
+msgid ""
+"Default follows the Reel Material flag of the product category (children "
+"included). Force Reel Material or Exclude from Reel Material overrides the "
+"category for this specific material."
+msgstr "默认跟随产品类别（含上级类别）的「料盘物料」设置；也可针对当前物料单独设为强制按料盘处理或不作为料盘物料。"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields.selection,name:sn_wsd_stock.selection__product_template__x_reel_material_override__follow
+msgid "Follow Category"
+msgstr "跟随类别"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields.selection,name:sn_wsd_stock.selection__product_template__x_reel_material_override__force
+msgid "Force Reel Material"
+msgstr "强制按料盘处理"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields.selection,name:sn_wsd_stock.selection__product_template__x_reel_material_override__exclude
+msgid "Exclude from Reel Material"
+msgstr "不作为料盘物料"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_product_template__x_reel_material_effective
+msgid "Effective Reel Material"
+msgstr "实际按料盘处理"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,help:sn_wsd_stock.field_product_template__x_reel_material_effective
+msgid ""
+"Computed result combining the category Reel Material flag and the material "
+"override. Whole-reel issue and return quantities apply only to lot-tracked "
+"products."
+msgstr "综合产品类别「料盘物料」和本物料电子料盘设置计算的实际结果。领料与退料按整盘数量出入仅对启用批次跟踪的物料生效。"

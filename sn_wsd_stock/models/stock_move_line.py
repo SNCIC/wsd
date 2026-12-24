@@ -58,7 +58,7 @@ class StockMoveLine(models.Model):
         source location of a return is the line side, where the reels came
         back from. Every other material moves the exact demand quantity.
         """
-        categories = None
+        candidates = []
         for line in self:
             picking = line.picking_id or line.move_id.picking_id
             if not picking or picking.state in ('done', 'cancel'):
@@ -67,10 +67,14 @@ class StockMoveLine(models.Model):
                 continue
             if line.product_id.tracking != 'lot' or not line.lot_id:
                 continue
-            if categories is None:
-                categories = self.env[
-                    'product.category']._reel_material_category_ids()
-            if line.product_id.categ_id.id not in categories:
+            candidates.append(line)
+        if not candidates:
+            return
+        products = self.env['product.product'].browse(
+            {line.product_id.id for line in candidates})
+        flags = products._reel_material_flags()
+        for line in candidates:
+            if not flags.get(line.product_id.id):
                 continue
             balance = line._sn_issue_reel_balance()
             if balance > 0 and abs(line.quantity - balance) > 0.0001:

@@ -8,8 +8,8 @@ class ProductCategory(models.Model):
     Electronic reel materials move whole reels on issues and returns; the
     other materials move the exact demand quantity. The category flag is
     read on the category tree (the descendants of a flagged category
-    included), keeping the warehouse documents free of per-product
-    switches.
+    included), and a product-level override can force or exclude a specific
+    material.
     """
 
     _inherit = 'product.category'
@@ -43,15 +43,32 @@ class ProductProduct(models.Model):
 
     _inherit = 'product.product'
 
-    def _is_reel_material(self):
-        """True for electronic reel materials: the product belongs to a
-        category (or one of its descendants) flagged as a reel material
-        category. Only these move whole reels on material issues and
-        returns; every other material moves the exact demand quantity."""
-        self.ensure_one()
+    def _reel_material_flags(self):
+        """Return ``{product_id: bool}`` for the records of the recordset.
+
+        The product override takes precedence over the category flag:
+        ``exclude`` never moves whole reels and ``force`` always does, while
+        ``follow`` falls back to the reel material category tree.
+        """
         reel_category_ids = self.env[
             'product.category']._reel_material_category_ids()
-        return bool(reel_category_ids) and self.categ_id.id in reel_category_ids
+        flags = {}
+        for product in self:
+            mode = product.product_tmpl_id.x_reel_material_override or 'follow'
+            if mode == 'exclude':
+                flags[product.id] = False
+            elif mode == 'force':
+                flags[product.id] = True
+            else:
+                flags[product.id] = bool(
+                    reel_category_ids and product.categ_id.id in reel_category_ids)
+        return flags
+
+    def _is_reel_material(self):
+        """True for electronic reel materials moving whole reels on issues
+        and returns; every other material moves the exact demand quantity."""
+        self.ensure_one()
+        return self._reel_material_flags()[self.id]
 
     def action_sn_open_hold(self):
         """Open a quality hold form prefilled with this variant."""

@@ -1,4 +1,4 @@
-from odoo import fields, models, _
+from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 
@@ -11,6 +11,28 @@ class ProductTemplate(models.Model):
     """
 
     _inherit = 'product.template'
+
+    x_reel_material_override = fields.Selection(
+        selection=[
+            ('follow', 'Follow Category'),
+            ('force', 'Force Reel Material'),
+            ('exclude', 'Exclude from Reel Material'),
+        ],
+        string='Reel Material Mode',
+        default='follow',
+        required=True,
+        tracking=True,
+        help='Default follows the Reel Material flag of the product category '
+             '(children included). Force Reel Material or Exclude from Reel '
+             'Material overrides the category for this specific material.',
+    )
+    x_reel_material_effective = fields.Boolean(
+        string='Effective Reel Material',
+        compute='_compute_x_reel_material_effective',
+        help='Computed result combining the category Reel Material flag and '
+             'the material override. Whole-reel issue and return quantities '
+             'apply only to lot-tracked products.',
+    )
 
     sn_hold_state = fields.Selection(
         selection=[
@@ -37,6 +59,20 @@ class ProductTemplate(models.Model):
     sn_hold_date = fields.Datetime(
         string='Hold Date', readonly=True, copy=False,
     )
+
+    @api.depends('x_reel_material_override', 'categ_id')
+    def _compute_x_reel_material_effective(self):
+        reel_category_ids = self.env[
+            'product.category']._reel_material_category_ids()
+        for template in self:
+            mode = template.x_reel_material_override or 'follow'
+            if mode == 'exclude':
+                template.x_reel_material_effective = False
+            elif mode == 'force':
+                template.x_reel_material_effective = True
+            else:
+                template.x_reel_material_effective = bool(
+                    reel_category_ids and template.categ_id.id in reel_category_ids)
 
     def _sn_check_usable(self):
         for template in self:
