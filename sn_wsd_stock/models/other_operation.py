@@ -169,12 +169,14 @@ class StockPicking(models.Model):
     def _check_other_operation_fields(self):
         for picking in self:
             issue_type = picking.sn_issue_type_id
-            if issue_type and issue_type.operation not in ('other_out', 'both'):
+            if (issue_type and not picking.return_id
+                    and issue_type.operation not in ('other_out', 'both')):
                 raise ValidationError(_(
                     'The type %s cannot be used on an other delivery.',
                     issue_type.display_name))
             receive_type = picking.sn_receive_type_id
-            if receive_type and receive_type.operation not in ('other_in', 'both'):
+            if (receive_type and not picking.return_id
+                    and receive_type.operation not in ('other_in', 'both')):
                 raise ValidationError(_(
                     'The type %s cannot be used on an other receipt.',
                     receive_type.display_name))

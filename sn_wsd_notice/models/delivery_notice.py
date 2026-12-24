@@ -111,14 +111,29 @@ class SnDeliveryNotice(models.Model):
     def _sn_check_before_confirm(self):
         super()._sn_check_before_confirm()
         lines = self.line_ids
-        done_lines = lines.filtered(
-            lambda line: line.move_id.state in ('done', 'cancel'))
-        if done_lines:
+        cancelled_lines = lines.filtered(
+            lambda line: line.move_id.state == 'cancel')
+        if cancelled_lines:
             raise UserError(_(
                 'The following deliveries are already done or cancelled: '
                 '%(lines)s',
-                lines=', '.join(done_lines.mapped('picking_name')),
+                lines=', '.join(cancelled_lines.mapped('picking_name')),
             ))
+        # A delivery already completed before the notice (shipped while the
+        # goods were available, for instance) stays on the notice as a
+        # delivered line: the notice records it without shipping it again.
+        for line in lines.filtered(lambda line: line.move_id.state == 'done'):
+            rounding = line.product_uom_id.rounding or 0.01
+            if line.quantity and float_compare(
+                    line.quantity, line.move_id.quantity,
+                    precision_rounding=rounding) > 0:
+                raise UserError(_(
+                    'Line %(product)s: the delivery is already done with '
+                    '%(delivered)s; the notice cannot carry %(quantity)s.',
+                    product=line.product_id.display_name,
+                    delivered=line.move_id.quantity,
+                    quantity=line.quantity,
+                ))
         if not lines.filtered(lambda line: line.quantity > 0):
             raise UserError(_(
                 'Set a quantity on at least one line of the notice %(name)s.',
@@ -128,14 +143,28 @@ class SnDeliveryNotice(models.Model):
     def _sn_check_validate(self):
         super()._sn_check_validate()
         for line in self.line_ids:
-            if not line.move_id or line.move_id.state in ('done', 'cancel'):
+            move = line.move_id
+            if not move or move.state == 'cancel':
                 raise UserError(_(
                     'The delivery of %(product)s is already done or '
                     'cancelled.',
                     product=line.product_id.display_name,
                 ))
-            demand = line.move_id.product_uom_qty
             rounding = line.product_uom_id.rounding or 0.01
+            if move.state == 'done':
+                delivered = move.quantity
+                if line.quantity and float_compare(
+                        line.quantity, delivered,
+                        precision_rounding=rounding) > 0:
+                    raise UserError(_(
+                        'Line %(product)s: the delivery is already done with '
+                        '%(delivered)s; the notice cannot carry %(quantity)s.',
+                        product=line.product_id.display_name,
+                        delivered=delivered,
+                        quantity=line.quantity,
+                    ))
+                continue
+            demand = move.product_uom_qty
             if line.quantity and float_compare(
                     line.quantity, demand, precision_rounding=rounding) > 0:
                 raise UserError(_(

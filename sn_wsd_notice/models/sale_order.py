@@ -15,6 +15,7 @@ class SaleOrder(models.Model):
     def action_sn_create_delivery_notice(self):
         """Open the delivery notice wizard on the pending order lines."""
         self.ensure_one()
+        self.order_line._sn_ensure_delivery_moves()
         sale_lines = self.order_line.filtered(
             lambda line: line.sn_notice_pending)
         if not sale_lines:

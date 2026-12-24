@@ -1,6 +1,6 @@
 {
     "name": "SN WSD Kingdee Cloud Galaxy Integration",
-    "version": "19.0.10.76",
+    "version": "19.0.10.85",
     "category": "Tools",
     "summary": "Synchronize Odoo with Kingdee Cloud Galaxy (K/3 Cloud) through the WebAPI Python SDK",
     "author": "SNCIC",
@@ -25,7 +25,7 @@
     "depends": ["base", "web", "product", "hr", "stock", "purchase", "purchase_request",
                 "sn_wsd_purchase", "sale", "mrp", "account", "mes_core",
                 "sn_wsd_base", "sn_wsd_partner", "sn_wsd_notice", "sn_wsd_stock",
-                "sn_wsd_iqc", "sn_wsd_bom"],
+                "sn_wsd_iqc", "sn_wsd_bom", "sn_wsd_contract", "sn_wsd_toll"],
     # The Kingdee WebAPI SDK is delivered as a local wheel (it is not published
     # on PyPI). It is imported lazily by models/kingdee_client.py so this module
     # remains installable and configurable before the wheel is deployed.

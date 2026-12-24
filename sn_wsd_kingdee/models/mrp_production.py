@@ -407,7 +407,7 @@ class MrpProduction(models.Model):
             data, entry_ids, statuses = self._kingdee_view_plan(client, plan_number)
             head_id = data.get("Id") or row.get("FID")
             doc_status = str(data.get("DocumentStatus") or "").strip()
-            if any(status not in ("1", "2", "3", "4") for status in statuses):
+            if any(status not in ("0", "1", "2", "3", "4") for status in statuses):
                 raise UserError(_(
                     "The Kingdee operation plan %(plan)s of %(number)s is finished "
                     "or closed: it cannot be reversed automatically.",
@@ -418,7 +418,7 @@ class MrpProduction(models.Model):
                     head_id=head_id, entry_ids=entry_ids)
                 data, entry_ids, statuses = self._kingdee_view_plan(client, plan_number)
                 doc_status = str(data.get("DocumentStatus") or "").strip()
-                if any(status not in ("1", "2", "3") for status in statuses):
+                if any(status not in ("0", "1", "2", "3") for status in statuses):
                     raise UserError(_(
                         "Kingdee refused to step the operation plan %(plan)s back "
                         "from started.",) % {"plan": plan_number})
@@ -430,7 +430,7 @@ class MrpProduction(models.Model):
                     client, PLAN_FORM, "UnDoToPlanConfirm",
                     head_id=head_id, entry_ids=entry_ids)
                 data, entry_ids, statuses = self._kingdee_view_plan(client, plan_number)
-            if any(status not in ("1", "2") for status in statuses):
+            if any(status not in ("0", "1", "2") for status in statuses):
                 raise UserError(_(
                     "Kingdee refused to step the operation plan %(plan)s back to "
                     "plan-confirmed.",) % {"plan": plan_number})

@@ -189,6 +189,25 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             if "kingdee_sync_state" in self._fields else {}
         return selection.get(state, state or "")
 
+    def _kd_currency_number(self, currency=None):
+        """Kingdee number (``BD_Currency.FNumber``) of a currency of this record.
+
+        A currency imported from the account keeps its number (``PRE001`` for the
+        company currency of this account). The company currency without one falls
+        back to the default currency of the account; a foreign currency without a
+        Kingdee number yields an empty string so the caller reports it instead of
+        silently pricing the document in the default currency.
+        """
+        company = getattr(self, "company_id", False) or self.env.company
+        currency = currency or company.currency_id or self.env.company.currency_id
+        number = (getattr(currency, "kingdee_number", False) or "").strip() if currency else ""
+        if number:
+            return number
+        if currency and currency != company.currency_id:
+            return ""
+        account = self.env["sn.wsd.kingdee.account"].sudo()._for_company(company)
+        return (account.default_currency_number if account else "") or "PRE001"
+
     @classmethod
     def _kingdee_form(cls, form_id=None):
         """Kingdee object a call applies to: the given one, else the model's own.

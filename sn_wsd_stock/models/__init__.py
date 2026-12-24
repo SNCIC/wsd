@@ -15,6 +15,7 @@ from . import stock_picking
 from . import stock_picking_prn
 from . import other_operation
 from . import other_operation_reversal
+from . import production_return
 from . import stock_return_picking
 from . import stock_rule
 from . import sn_wsd_stock_other_operation_type

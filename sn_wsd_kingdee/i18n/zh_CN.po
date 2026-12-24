@@ -10768,3 +10768,310 @@ msgstr "已按收料通知单拆分推送金蝶：\n%(details)s"
 #, python-format
 msgid "Pushed %(count)s stock-ins to Kingdee: %(details)s"
 msgstr "已向金蝶推入 %(count)s 张入库单：%(details)s"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "The manufacturing order %s is not synchronized to Kingdee yet: push it before its finished goods receipt."
+msgstr "制造订单 %s 尚未同步到金蝶：请先推送制造订单，再推送成品入库单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "The Kingdee production order %s is missing."
+msgstr "金蝶中缺少制造订单 %s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+#, python-format
+msgid "The Kingdee production order %(order)s has no entry for the product %(material)s."
+msgstr "金蝶制造订单 %(order)s 没有物料 %(material)s 对应的分录。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "Use separate transfers for manufacturing orders with different Kingdee receipt types."
+msgstr "金蝶入库单据类型不同的制造订单请使用单独的调拨单。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_attachment__attachment_id
+msgid "Attachment"
+msgstr "附件"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_attachment__attempts
+msgid "Attempts"
+msgstr "尝试次数"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_attachment__checksum
+msgid "Checksum"
+msgstr "校验和"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_attachment__file_size
+msgid "File Size"
+msgstr "文件大小"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_attachment__kingdee_attachment_id
+msgid "Kingdee Attachment ID"
+msgstr "金蝶附件 ID"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model,name:sn_wsd_kingdee.model_sn_wsd_kingdee_attachment
+msgid "Kingdee Document Attachment"
+msgstr "金蝶单据附件"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_attachment__kingdee_file_id
+msgid "Kingdee File ID"
+msgstr "金蝶文件 ID"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_attachment__res_id
+msgid "Related Record ID"
+msgstr "关联记录 ID"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_attachment__synced_at
+msgid "Synced At"
+msgstr "同步时间"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_map__order_type_bill_types
+msgid "Order Type Bill Types"
+msgstr "订单类型单据类型映射"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_map__order_type_bill_types
+msgid ""
+"Mapping of the Odoo order type (sale.order.sn_order_type) to the Kingdee "
+"bill type of this document, e.g. {\"consignment\": \"XSDD02_SYS\"}. An "
+"order type not listed uses Bill Type."
+msgstr ""
+"Odoo 订单类型（sale.order.sn_order_type）到该单据金蝶单据类型的映射，例如 "
+"{\"consignment\": \"XSDD02_SYS\"}。未列出的订单类型使用“单据类型”。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_attachment__state__synced
+msgid "Synced"
+msgstr "已同步"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sale_order_form_kingdee
+msgid "Sync Attachments"
+msgstr "同步附件"
+
+#. module: sn_wsd_kingdee
+#: model:ir.actions.server,name:sn_wsd_kingdee.action_server_kingdee_sale_order_sync_attachments
+msgid "Kingdee: Sync Sales Order Attachments"
+msgstr "金蝶：同步销售订单附件"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "No attachments to synchronize."
+msgstr "没有需要同步的附件。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+#, python-format
+msgid "%(count)s attachment(s) uploaded to Kingdee."
+msgstr "已上传 %(count)s 个附件到金蝶。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+#, python-format
+msgid ""
+"%(done)s attachment(s) uploaded, %(failed)s failed.\n"
+"%(details)s"
+msgstr ""
+"%(done)s 个附件上传成功，%(failed)s 个失败。\n"
+"%(details)s"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+#, python-format
+msgid "Kingdee attachment upload failed: %(details)s"
+msgstr "金蝶附件上传失败：%(details)s"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "receiving warehouse"
+msgstr "收料仓库"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "%(document)s has no material issue pushed to Kingdee: push the material issue of the manufacturing order before its production return."
+msgstr "%(document)s 没有已推送到金蝶的领料单：请先推送该制造订单的领料单，再做生产退料单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "The material issue of %(document)s is not in Kingdee: push it before the production return."
+msgstr "%(document)s 的领料单尚未进入金蝶：请先推送再做生产退料单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "The Kingdee material issue %(number)s has no line for the material %(material)s."
+msgstr "金蝶领料单 %(number)s 中没有物料 %(material)s 的明细行。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
+#, python-format
+msgid "%(user)s submitted %(count)s entry(ies) of this price list for approval."
+msgstr "%(user)s 已提交该价目表的 %(count)s 条明细等待采购经理审核。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
+msgid "Approve purchase price list"
+msgstr "审核采购价目表"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
+#, python-format
+msgid "%s has no entry to submit for approval."
+msgstr "%s 没有可提交审核的明细。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
+msgid "There is no pending entry to submit for approval."
+msgstr "没有待提交审核的明细。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
+#, python-format
+msgid "%(count)s price list(s) submitted for approval."
+msgstr "已提交 %(count)s 张价目表等待审核。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
+#, python-format
+msgid "%s approved the entries for Kingdee synchronization."
+msgstr "%s 已审核通过明细，可同步到金蝶。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__sn_approval_requested
+msgid "Approval Requested"
+msgstr "已提交审核"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__sn_approval_requested
+msgid "Whether the pending entries were submitted to a Purchase Manager for approval."
+msgstr "待审核的明细是否已提交采购经理审核。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__sn_approval_requested_by
+msgid "Approval Requested By"
+msgstr "提交审核人"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__sn_approval_requested_by
+msgid "User who submitted the pending entries for approval."
+msgstr "提交待审核明细的用户。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__sn_approval_requested_at
+msgid "Approval Requested At"
+msgstr "提交审核时间"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__sn_approval_requested_at
+msgid "When the pending entries were submitted for approval."
+msgstr "待审核明细的提交时间。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__sn_approval_state
+msgid "Approval Status"
+msgstr "审核状态"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__sn_approval_state
+msgid "Where the list stands before it can be synchronized with Kingdee."
+msgstr "价目表在同步金蝶前的审核进度。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_list__sn_approval_state__empty
+msgid "No Entries"
+msgstr "无明细"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_list__sn_approval_state__to_submit
+msgid "To Submit"
+msgstr "待提交审核"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_list__sn_approval_state__submitted
+msgid "Submitted for Approval"
+msgstr "已提交待审核"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_purchase_price_list__sn_approval_state__approved
+msgid "Approved for Kingdee"
+msgstr "已审核可同步"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_product_supplierinfo_tree_specification
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_product_supplierinfo_form_approval
+msgid "Submit for Approval"
+msgstr "提交审核"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_search
+msgid "Waiting for Approval"
+msgstr "待审核"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_form
+msgid "The entries of this price list are not approved yet. Submit the list for approval; a Purchase Manager must approve it before it is synchronized with Kingdee."
+msgstr "该价目表的明细尚未审核。请提交采购经理审核；审核通过后才会同步到金蝶。"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_form
+msgid "This price list is submitted for approval. A Purchase Manager must approve it before it is synchronized with Kingdee."
+msgstr "该价目表已提交审核，采购经理审核通过后才会同步到金蝶。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_request_line__sn_kingdee_generated_order_line_id
+msgid "Generated from Purchase Order Line"
+msgstr "由采购订单行生成"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_purchase_request_line__sn_kingdee_generated_order_line_id
+msgid "Purchase order line that caused this requisition line to be created automatically because the order had no usable requisition quantity in Kingdee."
+msgstr "因采购订单在金蝶没有可用的请购数量，系统自动生成该请购行所对应的采购订单行。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+msgid "Automatically created for the Kingdee conversion of purchase order %s."
+msgstr "由采购订单 %s 自动生成，用于金蝶请购单下推转换。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+msgid "%(document)s lines have no purchase request to convert in Kingdee: %(lines)s."
+msgstr "%(document)s 以下明细没有可在金蝶转换的请购单：%(lines)s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+msgid "The supplementary purchase request of %s has no line for %s."
+msgstr "%s 的补请购单中没有 %s 对应的明细行。"

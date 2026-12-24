@@ -142,7 +142,10 @@ class MesRoute(models.Model):
         search="_search_kingdee_material_spec")
 
     @api.depends("product_ids.default_code", "product_ids.name",
-                 "product_ids.material_specification")
+                 "product_ids.material_specification",
+                 "product_record_ids.product_code",
+                 "product_record_ids.product_name",
+                 "product_record_ids.material_specification")
     def _compute_kingdee_material(self):
         for route in self:
             products = route.product_ids
@@ -153,6 +156,19 @@ class MesRoute(models.Model):
                 route.kingdee_material_name = product.name or ""
                 route.kingdee_material_spec = getattr(
                     product, "material_specification", "") or ""
+            elif not products:
+                # The binding was removed from the product: fall back on the
+                # latest persisted drawing-number record so the material of
+                # the route stays visible after the unbind.
+                record = route.product_record_ids[:1]
+                if record:
+                    route.kingdee_material_code = record.product_code or ""
+                    route.kingdee_material_name = record.product_name or ""
+                    route.kingdee_material_spec = record.material_specification or ""
+                else:
+                    route.kingdee_material_code = False
+                    route.kingdee_material_name = False
+                    route.kingdee_material_spec = False
             else:
                 route.kingdee_material_code = False
                 route.kingdee_material_name = False
@@ -160,15 +176,21 @@ class MesRoute(models.Model):
 
     @api.model
     def _search_kingdee_material_code(self, operator, value):
-        return [("product_ids.default_code", operator, value)]
+        return ["|",
+                ("product_ids.default_code", operator, value),
+                ("product_record_ids.product_code", operator, value)]
 
     @api.model
     def _search_kingdee_material_name(self, operator, value):
-        return [("product_ids.name", operator, value)]
+        return ["|",
+                ("product_ids.name", operator, value),
+                ("product_record_ids.product_name", operator, value)]
 
     @api.model
     def _search_kingdee_material_spec(self, operator, value):
-        return [("product_ids.material_specification", operator, value)]
+        return ["|",
+                ("product_ids.material_specification", operator, value),
+                ("product_record_ids.material_specification", operator, value)]
 
     x_flow_text = fields.Char(
         string="Flow", compute="_compute_x_flow_text",
@@ -806,10 +828,11 @@ class MesRoute(models.Model):
 
         Three rules keep the push harmless for the route the account runs:
 
-        * a version whose operations, order and prices already match the account
-          is not sent at all: a new version is usually a copy of the live one, and
-          un-auditing an audited route for nothing would be a change to the
-          account made by a button that has nothing to say;
+        * a version whose header (name and effective window), operations, order
+          and prices already match the account is not sent at all: a new version
+          is usually a copy of the live one, and un-auditing an audited route
+          for nothing would be a change to the account made by a button that has
+          nothing to say;
         * only an audited bill (``C``) is un-audited before the save; ``D``
           (re-audited) and ``A`` are editable and the account refuses to un-audit
           them ("the data is not submitted or audited");
@@ -821,11 +844,12 @@ class MesRoute(models.Model):
         number = self._kingdee_save_number(client)
         header = self._kingdee_route_header(client, number) if number else {}
         entries = self._kingdee_route_entries(client, number) if header else []
-        if header and self._kingdee_route_matches(entries):
+        if header and self._kingdee_route_header_matches(header) \
+                and self._kingdee_route_matches(entries):
             self._kingdee_mark_done(
                 self._kingdee_sync_state(header),
-                _("Kingdee already holds these operations and prices: nothing was "
-                  "sent."),
+                _("Kingdee already holds the same route content: status "
+                  "refreshed without saving."),
                 number=number)
             return None
         audited = (header.get("FDocumentStatus") or "").strip() == "C"

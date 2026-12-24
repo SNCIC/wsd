@@ -3,6 +3,29 @@ from odoo import api, fields, models
 from .stock_move import LEGACY_MES_KINDS
 
 
+def _sn_name_key(name):
+    """Letters and digits of a name, lowercased, for workshop matching."""
+    return ''.join(
+        char for char in (name or '').casefold() if char.isalnum())
+
+
+def _sn_common_run_length(left, right):
+    """Length of the longest contiguous run shared by two name keys."""
+    if not left or not right:
+        return 0
+    longest = 0
+    previous = [0] * (len(right) + 1)
+    for char in left:
+        current = [0] * (len(right) + 1)
+        for index, other in enumerate(right, 1):
+            if char == other:
+                current[index] = previous[index - 1] + 1
+                if current[index] > longest:
+                    longest = current[index]
+        previous = current
+    return longest
+
+
 class StockPicking(models.Model):
     """Keep the delivery address editable, and say so when it changes late.
 
@@ -46,9 +69,17 @@ class StockPicking(models.Model):
         'move_ids.created_production_id.bom_id.x_workshop_id',
         'move_ids.mes_supply_production_id.bom_id.x_workshop_id',
         'move_ids.production_group_id.production_ids.bom_id.x_workshop_id',
+        'move_ids.production_id.picking_type_id.name',
+        'move_ids.raw_material_production_id.picking_type_id.name',
+        'move_ids.created_production_id.picking_type_id.name',
+        'move_ids.mes_supply_production_id.picking_type_id.name',
+        'move_ids.production_group_id.production_ids.picking_type_id.name',
         'move_ids.move_orig_ids.production_id.bom_id.x_workshop_id',
         'move_ids.move_orig_ids.raw_material_production_id.bom_id.x_workshop_id',
         'move_ids.move_orig_ids.created_production_id.bom_id.x_workshop_id',
+        'sn_return_production_id',
+        'sn_return_production_id.bom_id.x_workshop_id',
+        'sn_return_production_id.picking_type_id.name',
     )
     def _compute_sn_workshop_id(self):
         """Workshop of the manufacturing orders behind the transfers.
@@ -103,6 +134,10 @@ class StockPicking(models.Model):
             if move.production_group_id:
                 group_ids[move.picking_id.id].add(
                     move.production_group_id.id)
+        for picking in self:
+            if picking.sn_return_production_id:
+                production_ids[picking.id].add(
+                    picking.sn_return_production_id.id)
         group_productions = {}
         if any(group_ids.values()):
             all_groups = set()
@@ -149,7 +184,7 @@ class StockPicking(models.Model):
         return result
 
     def _sn_workshop_for_productions(self, productions, company):
-        """Workshops of the orders, from their bill of materials first."""
+        """Workshops of the orders, from bill, product and operation type."""
         if not productions:
             return self.env['sn.mrp.workshop']
         workshops = productions.sudo().bom_id.x_workshop_id
@@ -161,22 +196,67 @@ class StockPicking(models.Model):
         if workshops:
             return workshops
         templates = productions.sudo().product_id.product_tmpl_id
-        if 'kingdee_workshop_name' not in templates._fields:
+        if 'kingdee_workshop_name' in templates._fields:
+            names = {
+                name.strip()
+                for name in templates.mapped('kingdee_workshop_name')
+                if name and name.strip()
+            }
+            if names:
+                domain = [('name', 'in', sorted(names))]
+                if company:
+                    domain += [
+                        '|', ('company_id', '=', company.id),
+                        ('company_id', '=', False),
+                    ]
+                workshops = self.env['sn.mrp.workshop'].sudo().search(domain)
+                if workshops:
+                    return workshops
+        picking_types = (
+            productions.sudo().picking_type_id
+            or productions.sudo().bom_id.picking_type_id)
+        return self._sn_workshop_for_operation_types(picking_types, company)
+
+    def _sn_workshop_for_operation_types(self, picking_types, company):
+        """Workshop named by the operation types of the orders.
+
+        A bill created without its workshop still carries the operation type
+        of its workshop, and the order runs on it: the operation type name
+        is the workshop name, sometimes shortened. Match the company
+        workshops whose name holds the whole operation type name, or a run
+        of at least three characters with it, and keep the match only when
+        it is unique. A generic type (e.g. Manufacturing) matches no
+        workshop and leaves the workshop empty.
+        """
+        if not picking_types:
+            return self.env['sn.mrp.workshop']
+        domain = [('company_id', '=', company.id)] if company else []
+        workshops = self.env['sn.mrp.workshop'].sudo().search(domain)
+        if not workshops:
             return workshops
-        names = {
-            name.strip()
-            for name in templates.mapped('kingdee_workshop_name')
-            if name and name.strip()
-        }
-        if not names:
-            return workshops
-        domain = [('name', 'in', sorted(names))]
-        if company:
-            domain += [
-                '|', ('company_id', '=', company.id),
-                ('company_id', '=', False),
-            ]
-        return self.env['sn.mrp.workshop'].sudo().search(domain)
+        lang = company.partner_id.lang if company else False
+        result = self.env['sn.mrp.workshop']
+        for picking_type in picking_types.sudo():
+            if (company and picking_type.company_id
+                    and picking_type.company_id != company):
+                continue
+            type_name = (
+                picking_type.with_context(lang=lang).name
+                if lang else picking_type.name)
+            type_key = _sn_name_key(type_name)
+            if len(type_key) < 2:
+                continue
+            matches = self.env['sn.mrp.workshop']
+            for workshop in workshops:
+                workshop_key = _sn_name_key(workshop.name)
+                if not workshop_key:
+                    continue
+                if (type_key in workshop_key
+                        or _sn_common_run_length(type_key, workshop_key) >= 3):
+                    matches |= workshop
+            if len(matches) == 1:
+                result |= matches
+        return result
 
     def _get_unstored_return_picking_type(self):
         """Return operation used to send received goods back to the vendor.
@@ -307,7 +387,8 @@ class StockPicking(models.Model):
             return res
         other_operation = self.env.context.get('sn_other_operation_default')
         consignment = self.env.context.get('sn_consignment_in_default')
-        if not other_operation and not consignment:
+        production_return = self.env.context.get('sn_production_return_default')
+        if not other_operation and not consignment and not production_return:
             return res
         warehouse = self.env['stock.warehouse'].search(
             [('company_id', '=', self.env.company.id)], limit=1)
@@ -315,6 +396,8 @@ class StockPicking(models.Model):
             return res
         if consignment:
             picking_type = warehouse._ensure_consignment_in_type()
+        elif production_return:
+            picking_type = warehouse._ensure_production_return_type()
         elif other_operation == 'other_in':
             picking_type = warehouse.other_in_type_id
         else:

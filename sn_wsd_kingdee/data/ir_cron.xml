@@ -29,6 +29,17 @@
             <field name="active">False</field>
         </record>
 
+        <record id="ir_cron_kingdee_push_attachments" model="ir.cron">
+            <field name="name">Kingdee: retry document attachments</field>
+            <field name="model_id" ref="model_sn_wsd_kingdee_attachment"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_push_pending_attachments()</field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="interval_number">10</field>
+            <field name="interval_type">minutes</field>
+            <field name="active">False</field>
+        </record>
+
         <!--
             Retry of the master data whose automatic push failed (materials, customers).
             Same back-off as the documents (see AUTO_RETRY_DELAYS in

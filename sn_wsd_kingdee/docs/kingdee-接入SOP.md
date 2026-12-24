@@ -183,9 +183,29 @@ PY
 | `stock.picking`（委外上架单） | `subcontract_receipt` | `STK_InStock` | `RKD03_SYS` | `FRealQty` |
 | `stock.picking`（`picking_type_issue_id`） | `mes_issue` | `PRD_PickMtrl` | `SCLLD01_SYS` | `FActualQty` |
 | `stock.picking`（`picking_type_over_pick_id`） | `mes_over_pick` | `PRD_PickMtrl` | `SCLLD01_SYS` | `FActualQty` |
-| `stock.picking`（`picking_type_return_id`） | `mes_return` | `PRD_ReturnMtrl` | `SCTLD01_SYS` | `FQty` |
-| `stock.picking`（`picking_type_receipt_id`） | `mes_fg_receipt` | `PRD_INSTOCK` | `SCRKD02_SYS` | `FRealQty` |
+| `stock.picking`（`sn_production_return_type_id` 生产退料单） | `mes_return` | `PRD_ReturnMtrl` | `SCTLD01_SYS` | `FQty` |
+| `stock.picking`（`picking_type_receipt_id`） | `mes_fg_receipt` | `PRD_INSTOCK` | `SCRKD02_SYS`（直接入库订单；汇报入库订单按源单用 `SCRKD01_SYS`） | `FRealQty` |
 | `sn.purchase.expense.payable`（采购 → 订单 → Expense Payables） | `expense_payable` | `AP_Payable` | `YFD02_SYS` | 无单一数量字段：按明细行金额/单价/税率核对 |
+
+**生产退料单（`PRD_ReturnMtrl`）**：Odoo 侧是独立单据——仓库新增作业类型
+`sn_production_return_type_id`（序列码 `PRT`，内部调拨，默认源库位为预生产/线边库位、目标为库存库位），
+菜单「库存 → 作业 → 生产退料单」，字段 `sn_return_production_id`（制造订单）、`sn_return_type`
+（`1` 良品退料 / `2` 来料不良退料）、`sn_return_employee_id`（退料人）。可从领料单（拣取组件 `pbm_type_id`）
+的退货向导创建：向导把作业类型切到生产退料单，并带入订单与收发库位；也可在菜单新建后加载订单组件。
+金蝶侧必录：表头 `FPrdOrgId`、`FStockOrgId`、`FDate`、`FBillType`、`FSTOCKERID`（仓管员）、`FReturnerId`
+（退料人）；明细 `FMaterialId`、`FUnitID`、`FReturnType`、`FStockId`、`FStockStatusId`、`FOwnerTypeId`/
+`FOwnerId`、`FKeeperTypeId`/`FKeeperId`、`FParentOwnerTypeId`/`FParentOwnerId`、`FSrcBillType`。
+推送时明细写 `FSrcBillType=PRD_PickMtrl`、`FSrcBillNo` 取领料单金蝶号，并回填
+`FEntrySrcInterId` / `FEntrySrcEnteryId` / `FEntrySrcEntrySeq` / `FPPBOMEntryId`（按物料与批号匹配领料单明细），
+`FMoBillNo`/`FMoId`/`FMoEntryId`/`FMoEntrySeq` 指向生产订单，批号/仓位由库存查询解析。领料单必须先推送到
+金蝶，否则推送报错并停止。编号规则单据类型为 `SCTLD01_SYS`（升级 `19.0.10.82` 把旧规则里的
+`SCTL01_SYS` 改正）。
+
+**其他出入库（`STK_MISCELLANEOUS` / `STK_MisDelivery`）**：作业类型字段 `sn_issue_type_id` /
+`sn_receive_type_id` 决定业务类型（`F_QNBG_Combo` / `FBizType`）与虚拟库位；其他出库单的 Odoo 退货单
+自动转成其他入库单（其他入库单退货转为其他出库单）并沿用原作业类型，来源方向与单号按新单据推送。
+明细批号与仓位由 `STK_Inventory` 解析为金蝶批号/仓位（`FLot` / `FStockLocId`，非批号管理物料不写批号），
+表头补 `FOwnerIdHead`，明细补 `FBaseUnitId`。
 
 采购收货链路使用金蝶下推（`Push`）保留源单关联与数量回写：
 
@@ -403,7 +423,7 @@ Odoo 的取消随事务回滚 —— 宁可取消不了，也不要一边取消�
 
 | 场景 | 行为 |
 | :--- | :--- |
-| 金蝶已有该单，工序序列/描述/单价与本地一致 | **一个请求都不发**（不反审核、不 Save），只按 `FDocumentStatus` 刷新状态。"创建新版本"只是换了版本号时，点保存不会动金蝶 |
+| 金蝶已有该单，表头（名称、生效日期、失效日期）与工序序列/描述/单价均与本地一致 | **一个请求都不发**（不反审核、不 Save），只按 `FDocumentStatus` 刷新状态。"创建新版本"只是换了版本号时，点保存不会动金蝶；只改生效/失效日期时不再被跳过，会正常 UnAudit + Save |
 | 节点作业在金蝶不存在 | 推送前先在本公司账套创建作业（`ENG_Process`）并回查确认；作业模板属于**别的公司**（不同 `AcctID` 是不同账套）或金蝶拒绝创建时，**整条路线不推送**并报出原因——否则金蝶会把它存成"没有作业的工序行"，既不能排产也看不出来 |
 | 金蝶 `C`（已审核）且内容有差异 | `UnAudit` → `Save`（不再 `Submit`，见下一行）；审核本身仍留在金蝶 |
 | 金蝶 `D`（重新审核）/ `A`（创建） | 直接 `Save`。**`D` 不是已审核**：金蝶对 `D` 拒绝 `UnAudit`（报"数据未提交或未审核，不允许反审核"），2026-12-07 RT000176 就是卡在这里 |
@@ -438,7 +458,7 @@ Odoo 的取消随事务回滚 —— 宁可取消不了，也不要一边取消�
 
 | 项 | 取值 / 来源 |
 | :--- | :--- |
-| 单据类型 | `XSDD01_SYS`（映射行 `sn.wsd.kingdee.bill.map` 的 kind=`sale_order`） |
+| 单据类型 | 基础值 `XSDD01_SYS`（映射行 `sn.wsd.kingdee.bill.map` 的 kind=`sale_order`）；订单类型映射字段 `order_type_bill_types` 覆盖：MES 订单类型 `consignment`（寄售销售订单）→ `XSDD02_SYS`（金蝶寄售销售订单），其余类型沿用基础值 |
 | 组织 | 表头 `FSaleOrgId`、分录 `FSettleOrgIds` 取账套 `Create Organization`（本账套 100） |
 | 客户 | `FCustId` = 客户 `kingdee_number`；必填检查要求非空，不再回退 ref / 名称 |
 | 销售员 | `FSalerId` = 客户 `kingdee_salesman_number`（**BD_Saler**，如 `XS1005_GW000002_1`）；用户级覆盖、账套默认依次兜底。**不能用员工 `kingdee_number`（BD_Empinfo，如 `XS1005`）**，两套目录对同一个人编号不同，金蝶会把员工号当成不存在的销售员 |
@@ -460,6 +480,10 @@ Odoo 的取消随事务回滚 —— 宁可取消不了，也不要一边取消�
 即忽略交互并放行这两项检查；价格以 Odoo 计算为准。S00243 的三行单价 15 低于当时生效价目表（如 `XSJMB0103`）的最低限价 16，触发了最低限价交互。映射行属于 `noupdate="1"` 数据，已有数据库需依赖 `migrations/19.0.10.34/post-migrate.py` 合并 `save_options`（或在界面修改映射行）。若账套还启用负库存（`STK_InvCheckResult`）交互，按同样方式把标识加到 `InterationFlags`（分号分隔）。
 
 **历史单不补推**：启用同步前已存在的单据勾选“不推送金蝶”（`kingdee_skip_push`），自动推送、控制台 `Push Pending` 与定时重试都会跳过，控制台的待推计数也不再包含它们；确需推送某一张时，在单据“金蝶”页签取消勾选即可。ZONE0 于 2026-12-10 启用，启用前已有的销售订单全部按此处理（金蝶已由销售员手工录入同内容的单，重复推送会产生双份）。
+
+**订单类型映射**：销售订单推送的 `FBillTypeID` 先读映射行 `order_type_bill_types`（JSON，键为 `sale.order.sn_order_type` 的取值），未命中时回退 `bill_type_number`。当前账套配置 `{"consignment": "XSDD02_SYS"}`：寄售销售订单推成金蝶寄售销售订单，标准与受托加工类型仍推标准销售订单 `XSDD01_SYS`。映射行属 `noupdate="1"` 数据，已有数据库由 `migrations/19.0.10.78/post-migrate.py` 补写该字段；可在 `Kingdee → Documents` 的 Sales Order 行调整。
+
+**合同附件推送**：销售订单“合同”页签的 `contract_attachment_ids`（合同 PDF，包括上传与生成的文件）在订单推送成功后调用金蝶 WebAPI `DynamicFormService.AttachmentUpload`，以单据头附件绑定到 `SAL_SaleOrder`（`FormId=SAL_SaleOrder`，`InterId=kingdee_master_id`，`BillNO=kingdee_number`；表头附件不带 `Entrykey`/`EntryinterId`）。大文件按 1 MiB 分块（首块不传 `FileId`，后续块携带首块返回的 `FileId`，最后一块 `IsLast=true`）。每个附件在 `sn.wsd.kingdee.attachment` 记录 `checksum`、`FileId` 与金蝶附件内码，已同步且内容未变化的文件不重复上传（该接口重复上传同名文件会生成多个附件）；上传失败只记台账并留言，不回滚订单推送，也不重新反审核订单。订单已推送后再上传/生成合同附件，由 `sale.order.write` 在事务提交后自动补推；也可在订单“金蝶”页签点击 `Sync Attachments`，或使用列表服务器动作 `Kingdee: Sync Sales Order Attachments`。定时重试任务 `Kingdee: retry document attachments` 默认关闭，按需在计划任务中启用。附件上传前需确认账套附件存储为文件服务器/云存储（该接口不支持数据库存储的附件），且测试确认已审核单据可上传附件。`XSDD26120157` 等历史已推送订单升级后点一次 `Sync Attachments` 即可补推已有合同附件。
 
 ### 6.5.1 发货通知单 + 销售出库单（一对）
 
@@ -502,8 +526,8 @@ Odoo 的取消随事务回滚 —— 宁可取消不了，也不要一边取消�
 | `STK_TransferDirect` / `ZJDB01_SYS` | `ZJDB` + `YYMM` + 4 位，按月 |
 | `PRD_MO` / `SCDD03_SYS` | `MO` + `YYMM` + 4 位，按月 |
 | `PRD_PickMtrl` / `SCLLD01_SYS` | `SOUT` + `YYMM` + 4 位，按月；领料与超领共用同一规则与计数器 |
-| `PRD_ReturnMtrl` / `SCTL01_SYS` | `SCTL` + `YYMM` + 4 位，按月 |
-| `PRD_INSTOCK` / `SCRKD02_SYS` | `SCRK` + `YYMM` + 4 位，按月 |
+| `PRD_ReturnMtrl` / `SCTLD01_SYS` | `SCTL` + `YYMM` + 4 位，按月 |
+| `PRD_INSTOCK` / `SCRKD01_SYS`、`SCRKD02_SYS` | `SCRK` + `YYMM` + 4 位，按月 |
 | `SFC_OperationReport` / `GXHB01_SYS` | `GXHB` + 创建日期 `YYMM` + 5 位，不重置 |
 | `AP_Payable` / `YFD02_SYS` | `AP` + 单据日期 `YYMM` + 5 位，不重置 |
 | `PUR_PriceCategory`（`FNumber`） | `CGJM` + 6 位，不重置 |
@@ -516,4 +540,12 @@ Odoo 的取消随事务回滚 —— 宁可取消不了，也不要一边取消�
 * 历史已同步到金蝶的单据不回改单号；尚未推送（或推送失败）的旧单在首次成功 Save 前会自动按新规则重新编号；旧 MES 领料/成品入库/超领/退料的 `sn.code.rule` 规则在升级 `19.0.10.44` 时归档，不再参与取号。
 * 修改规则前缀、位数或重置周期后，建议在规则表单点一次 **Sync Counters from Kingdee** 对齐现有金蝶最大号。
 
+## 采购订单补齐请购单与下推转换（19.0.10.85）
 
+采购订单推送金蝶前会在 `purchase_order.py` 的 `_kingdee_prepare_generated_requisitions()` 校验每个产品行的可转换数量：
+
+- 已同步来源请购单：读取金蝶 `PUR_Requisition` 的 `ReqEntry`，以 `RemainQty`（缺失时按 `ApproveQty - OrderQty`）判断该分录剩余可下推数量。
+- `kingdee_skip_push=True` 的历史请购单：只要已有金蝶单号/内码、已审核且对应分录剩余数量足够，仍可作为下推来源；不再一律拦截。
+- 无请购分配、来源请购分录剩余不足、或来源被排除且金蝶无可下推数量时：创建补请购单（状态 `in_progress`，`origin` 为采购订单号，请购行标记 `sn_kingdee_generated_order_line_id`），把它通过正常 `PUR_Requisition` 流程推送到金蝶，再把采购行的 `purchase_request_lines` 与 `purchase.request.allocation` 迁到补请购行，最后和原有可用请购分录一起下推生成采购订单。
+- 自动生成的请购单跳过“同日同物料已有请购单”的重复拦截；补请购单保存后若采购订单推送事务回滚，下次重试会重新生成补请购单，并通过 `FNote` 中的 `SNKG-*` 标记（或编号唯一兜底）认领金蝶已存在的补请购单，避免金蝶重复建单。
+- 已被金蝶请购单或采购订单占用的旧请购行保留历史，不修改旧请购单；采购行迁移后其 `purchased_qty` 自动按新的分配重新计算。
