@@ -1,5 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="view_sale_order_line_planning_select_list" model="ir.ui.view">
+        <field name="name">sale.order.line.planning.select.list</field>
+        <field name="model">sale.order.line</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <list string="Sales Order Lines" create="false">
+                <field name="order_id"/>
+                <field name="order_partner_id"/>
+                <field name="product_id"/>
+                <field name="material_specification" optional="show"/>
+                <field name="product_uom_qty" sum="Total"/>
+                <field name="qty_delivered" optional="show"/>
+                <field name="product_uom_id" groups="uom.group_uom"/>
+                <field name="state" column_invisible="1"/>
+                <field name="company_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
     <record id="view_sn_mrp_compute_wizard_form" model="ir.ui.view">
         <field name="name">sn.mrp.compute.wizard.form</field>
         <field name="model">sn.mrp.compute.wizard</field>
@@ -9,10 +27,23 @@
                     <field name="company_id" groups="base.group_multi_company"
                            domain="[('id', 'in', allowed_company_ids)]"/>
                     <field name="scope" widget="radio"/>
-                    <field name="sale_order_ids" widget="many2many_tags"
-                           invisible="scope != 'sale'"
-                           required="scope == 'sale'"
-                           placeholder="Select the sales orders"/>
+                </group>
+                <field name="sale_line_ids" nolabel="1"
+                       invisible="scope != 'sale'"
+                       required="scope == 'sale'"
+                       options="{'no_create': True}"
+                       context="{'list_view_ref': 'sn_wsd_planning.view_sale_order_line_planning_select_list'}">
+                    <list>
+                        <field name="order_id"/>
+                        <field name="order_partner_id"/>
+                        <field name="product_id"/>
+                        <field name="material_specification"/>
+                        <field name="product_uom_qty"/>
+                        <field name="qty_delivered"/>
+                        <field name="product_uom_id" groups="uom.group_uom"/>
+                    </list>
+                </field>
+                <group>
                     <field name="stock_build_ids" widget="many2many_tags"
                            invisible="scope != 'stock_build'"
                            required="scope == 'stock_build'"
