@@ -13,20 +13,8 @@
                     <group>
                         <field name="mes_default_route_id" invisible="product_variant_count &gt; 1"/>
                     </group>
-                    <separator string="Applicable MES Routes" invisible="product_variant_count &gt; 1"/>
-                    <field name="mes_route_ids" nolabel="1" invisible="product_variant_count &gt; 1" options="{'no_create': True}">
-                        <list>
-                            <field name="code"/>
-                            <field name="name"/>
-                            <field name="version"/>
-                            <field name="state" widget="badge"
-                                   decoration-success="state == 'active'"
-                                   decoration-muted="state == 'obsolete'"/>
-                            <field name="company_id" groups="base.group_multi_company" optional="hide"/>
-                        </list>
-                    </field>
                     <div class="alert alert-info" role="alert" invisible="product_variant_count &lt;= 1">
-                        This product has multiple variants. Configure Default MES Route and Applicable Routes on each product variant.
+                        This product has multiple variants. Configure the Default MES Route on each product variant.
                     </div>
                 </page>
             </xpath>
@@ -46,18 +34,6 @@
                     <group>
                         <field name="mes_default_route_id"/>
                     </group>
-                    <separator string="Applicable MES Routes"/>
-                    <field name="mes_route_ids" nolabel="1" options="{'no_create': True}">
-                        <list>
-                            <field name="code"/>
-                            <field name="name"/>
-                            <field name="version"/>
-                            <field name="state" widget="badge"
-                                   decoration-success="state == 'active'"
-                                   decoration-muted="state == 'obsolete'"/>
-                            <field name="company_id" groups="base.group_multi_company" optional="hide"/>
-                        </list>
-                    </field>
                 </page>
             </xpath>
         </field>
