@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mrp_workcenter_view_sn_return_location" model="ir.ui.view">
+        <field name="name">mrp.workcenter.form.inherit.sn.wsd.stock.return</field>
+        <field name="model">mrp.workcenter</field>
+        <field name="inherit_id" ref="mes_core.mrp_workcenter_view"/>
+        <field name="arch" type="xml">
+            <field name="parent_id" position="after">
+                <field name="return_location_id"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="mrp_workcenter_tree_view_sn_return_location" model="ir.ui.view">
+        <field name="name">mrp.workcenter.list.inherit.sn.wsd.stock.return</field>
+        <field name="model">mrp.workcenter</field>
+        <field name="inherit_id" ref="mes_core.mrp_workcenter_tree_view"/>
+        <field name="arch" type="xml">
+            <field name="parent_id" position="after">
+                <field name="return_location_id" optional="show"/>
+            </field>
+        </field>
+    </record>
+</odoo>

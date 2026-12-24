@@ -22,10 +22,21 @@ class MesWorkReport(models.Model):
             return self.env['stock.picking']
         return reports.mapped('mo_id')._mes_post_receipts_for_mos(reports=reports)
 
+    def _mes_auto_create_leftover_returns(self):
+        """Create draft/ready production returns for completed orders with leftover material."""
+        reports = self.filtered(lambda report: report._mes_is_receipt_eligible())
+        if not reports:
+            return self.env['stock.picking']
+        return reports.mapped('mo_id')._mes_create_leftover_return_pickings(reports=reports)
+
     def _mes_open_pickings_action(self, pickings):
         if len(pickings) == 1:
+            is_return = (
+                'sn_production_return' in pickings._fields
+                and pickings.sn_production_return
+            )
             return {
-                'name': _('Finished Goods Receipt'),
+                'name': _('Production Return') if is_return else _('Finished Goods Receipt'),
                 'type': 'ir.actions.act_window',
                 'res_model': 'stock.picking',
                 'res_id': pickings.id,
@@ -33,8 +44,22 @@ class MesWorkReport(models.Model):
                 'target': 'current',
             }
         if len(pickings) > 1:
+            has_return = (
+                'sn_production_return' in pickings._fields
+                and any(pickings.mapped('sn_production_return'))
+            )
+            has_receipt = (
+                'sn_production_return' not in pickings._fields
+                or any(not p.sn_production_return for p in pickings)
+            )
+            if has_return and has_receipt:
+                title = _('Finished Goods Receipts & Returns')
+            elif has_return:
+                title = _('Production Returns')
+            else:
+                title = _('Finished Goods Receipts')
             return {
-                'name': _('Finished Goods Receipts'),
+                'name': title,
                 'type': 'ir.actions.act_window',
                 'res_model': 'stock.picking',
                 'domain': [('id', 'in', pickings.ids)],
@@ -49,8 +74,10 @@ class MesWorkReport(models.Model):
         if not self.env.context.get('mes_auto_receipt'):
             return res
         pickings = reports._mes_auto_post_receipts()
+        return_pickings = reports._mes_auto_create_leftover_returns()
+        all_pickings = pickings | return_pickings
         if pickings:
-            return self._mes_open_pickings_action(pickings)
+            return self._mes_open_pickings_action(all_pickings)
         # A terminal report with produced goods should always open a
         # receipt; falling back silently to the work report list is how a
         # missing receipt went unnoticed (goods left in the post-production

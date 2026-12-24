@@ -84,8 +84,18 @@ class StockPicking(models.Model):
             location = warehouse.pbm_loc_id or warehouse.lot_stock_id
         if location:
             self.location_id = location
-        if warehouse and warehouse.lot_stock_id:
-            self.location_dest_id = warehouse.lot_stock_id
+        workcenter = production.workorder_ids.mapped('workcenter_id')[:1]
+        if not workcenter and 'mes.work.report' in self.env:
+            last_report = self.env['mes.work.report'].search([
+                ('mo_id', '=', production.id),
+                ('workcenter_id', '!=', False),
+            ], order='id desc', limit=1)
+            workcenter = last_report.workcenter_id
+        dest_location = production._sn_default_return_dest_location(
+            workcenter=workcenter,
+        )
+        if dest_location:
+            self.location_dest_id = dest_location
 
     @api.constrains('sn_production_return', 'sn_return_production_id')
     def _check_sn_return_production_company(self):
@@ -253,3 +263,276 @@ class MrpProduction(models.Model):
         if workshop and workshop.component_location_id:
             return workshop.component_location_id
         return self.env['stock.location']
+
+    def _sn_default_return_dest_location(self, workcenter=None, issue_src_location=None):
+        """Resolve the default destination location for leftover production returns.
+
+        Priority:
+        1. Return line-side location configured on the work center hierarchy
+           (``workcenter._sn_get_return_location()``).
+        2. Original source sub-location of the component issue when it sits
+           under the warehouse stock location (e.g. ``WH/Stock/SMT-LINE``).
+        3. The warehouse stock location (``lot_stock_id``).
+        """
+        self.ensure_one()
+        if workcenter:
+            wc_location = workcenter._sn_get_return_location()
+            if wc_location and not wc_location.sn_line_side_store_id:
+                return wc_location
+        warehouse = self.picking_type_id.warehouse_id or self.warehouse_id
+        lot_stock = warehouse.lot_stock_id if warehouse else self.env['stock.location']
+        if issue_src_location and lot_stock and issue_src_location.parent_path and lot_stock.parent_path:
+            if (
+                issue_src_location.parent_path.startswith(lot_stock.parent_path)
+                and issue_src_location != lot_stock
+                and not issue_src_location.sn_line_side_store_id
+            ):
+                return issue_src_location
+        return lot_stock
+
+    def _sn_remaining_issued_by_lot(self):
+        """Compute unused issued components per (product, lot) for this MO.
+
+        Compares done pick-components (``pbm_type_id``) move lines against:
+        - done MO raw consumption (exact lot match first, then product FIFO);
+        - done and already-open production returns (``sn_production_return``),
+          so repeated calls never generate duplicate return pickings.
+        Quantities are normalized in each product's base UoM.
+        """
+        self.ensure_one()
+        warehouse = self.picking_type_id.warehouse_id or self.warehouse_id
+        if not warehouse or not warehouse.pbm_type_id:
+            return []
+        issue_pickings = self.picking_ids.filtered(
+            lambda p: p.picking_type_id == warehouse.pbm_type_id
+            and p.state == 'done'
+        ).sorted('id')
+        if not issue_pickings:
+            return []
+
+        buckets = []
+        for picking in issue_pickings:
+            issue_employee = (
+                picking.sn_issue_employee_id
+                if 'sn_issue_employee_id' in picking._fields
+                else self.env['hr.employee']
+            )
+            for line in picking.move_line_ids.filtered(
+                lambda ml: ml.state == 'done' and ml.quantity > 0 and ml.product_id
+            ):
+                product = line.product_id
+                uom = line.product_uom_id or product.uom_id
+                qty = uom._compute_quantity(line.quantity, product.uom_id)
+                if product.uom_id.compare(qty, 0.0) <= 0:
+                    continue
+                buckets.append({
+                    'product': product,
+                    'lot': line.lot_id,
+                    'qty': qty,
+                    'orig_move': line.move_id,
+                    'src_location': line.location_dest_id or picking.location_dest_id,
+                    'issue_src_location': line.location_id or picking.location_id,
+                    'issue_employee': issue_employee,
+                })
+        if not buckets:
+            return []
+
+        def _deduct(product, lot, qty):
+            remaining = qty
+            # 1) Exact (product, lot) match first
+            if lot:
+                for bucket in buckets:
+                    if remaining <= 0:
+                        break
+                    if bucket['qty'] <= 0:
+                        continue
+                    if bucket['product'] == product and bucket['lot'] == lot:
+                        taken = min(bucket['qty'], remaining)
+                        bucket['qty'] -= taken
+                        remaining -= taken
+            # 2) Product-level FIFO fallback (untracked or mismatched consumption lot)
+            if product.uom_id.compare(remaining, 0.0) > 0:
+                for bucket in buckets:
+                    if remaining <= 0:
+                        break
+                    if bucket['qty'] <= 0:
+                        continue
+                    if bucket['product'] == product:
+                        taken = min(bucket['qty'], remaining)
+                        bucket['qty'] -= taken
+                        remaining -= taken
+
+        # Deduct done raw material consumption on the MO.
+        for move in self.move_raw_ids.filtered(lambda m: m.state == 'done'):
+            product = move.product_id
+            if move.move_line_ids:
+                for ml in move.move_line_ids.filtered(lambda l: l.state == 'done' and l.quantity > 0):
+                    uom = ml.product_uom_id or product.uom_id
+                    _deduct(product, ml.lot_id, uom._compute_quantity(ml.quantity, product.uom_id))
+            elif move.quantity > 0:
+                uom = move.product_uom or product.uom_id
+                _deduct(product, self.env['stock.lot'], uom._compute_quantity(move.quantity, product.uom_id))
+
+        # Deduct done and open production returns for idempotency.
+        existing_returns = self.env['stock.picking'].search([
+            ('sn_production_return', '=', True),
+            ('sn_return_production_id', '=', self.id),
+            ('state', '!=', 'cancel'),
+        ])
+        for ret in existing_returns:
+            for move in ret.move_ids.filtered(lambda m: m.state != 'cancel'):
+                product = move.product_id
+                if move.state == 'done' and move.move_line_ids:
+                    for ml in move.move_line_ids.filtered(lambda l: l.state == 'done' and l.quantity > 0):
+                        uom = ml.product_uom_id or product.uom_id
+                        _deduct(product, ml.lot_id, uom._compute_quantity(ml.quantity, product.uom_id))
+                elif move.move_line_ids:
+                    for ml in move.move_line_ids.filtered(lambda l: l.quantity > 0):
+                        uom = ml.product_uom_id or product.uom_id
+                        _deduct(product, ml.lot_id, uom._compute_quantity(ml.quantity, product.uom_id))
+                elif move.product_uom_qty > 0:
+                    uom = move.product_uom or product.uom_id
+                    _deduct(product, self.env['stock.lot'], uom._compute_quantity(move.product_uom_qty, product.uom_id))
+
+        # Merge remaining positive buckets sharing (product, lot, src, issue_src, orig_move).
+        merged = {}
+        for bucket in buckets:
+            product = bucket['product']
+            qty = product.uom_id.round(bucket['qty'])
+            if product.uom_id.compare(qty, 0.0) <= 0:
+                continue
+            key = (
+                product.id,
+                bucket['lot'].id or False,
+                bucket['src_location'].id,
+                bucket['issue_src_location'].id,
+                bucket['orig_move'].id,
+            )
+            if key not in merged:
+                merged[key] = {
+                    'product': product,
+                    'lot': bucket['lot'],
+                    'uom': product.uom_id,
+                    'quantity': qty,
+                    'orig_move': bucket['orig_move'],
+                    'src_location': bucket['src_location'],
+                    'issue_src_location': bucket['issue_src_location'],
+                    'issue_employee': bucket['issue_employee'],
+                }
+            else:
+                merged[key]['quantity'] = product.uom_id.round(merged[key]['quantity'] + qty)
+        return list(merged.values())
+
+    def _mes_create_leftover_return_pickings(self, reports=None):
+        """Create draft/ready production returns for completed orders with leftover material.
+
+        Each leftover lot keeps its original ``stock.lot`` (never split into a
+        second code) and points ``origin_returned_move_id`` back to the source
+        pick-components move so Kingdee ``PRD_ReturnMtrl`` traceability works.
+        """
+        created = self.env['stock.picking']
+        reports = reports or self.env['mes.work.report']
+        for mo in self:
+            if mo.state != 'done':
+                continue
+            warehouse = mo.picking_type_id.warehouse_id or mo.warehouse_id
+            if not warehouse or not warehouse.pbm_type_id:
+                continue
+            leftovers = mo._sn_remaining_issued_by_lot()
+            if not leftovers:
+                continue
+            return_type = (
+                warehouse.sn_production_return_type_id
+                or warehouse._ensure_production_return_type()
+            )
+            if not return_type:
+                continue
+            mo_reports = reports.filtered(lambda r: r.mo_id == mo and r.workcenter_id)
+            if mo_reports:
+                workcenter = mo_reports.sorted('id', reverse=True)[:1].workcenter_id
+            else:
+                workcenter = mo.workorder_ids.mapped('workcenter_id')[:1]
+                if not workcenter and 'mes.work.report' in self.env:
+                    last_report = self.env['mes.work.report'].search([
+                        ('mo_id', '=', mo.id),
+                        ('workcenter_id', '!=', False),
+                    ], order='id desc', limit=1)
+                    workcenter = last_report.workcenter_id
+            current_employee = self.env['hr.employee'].search([
+                ('user_id', '=', self.env.user.id),
+                ('company_id', '=', mo.company_id.id),
+            ], limit=1)
+
+            groups = defaultdict(list)
+            for row in leftovers:
+                dest_loc = mo._sn_default_return_dest_location(
+                    workcenter=workcenter,
+                    issue_src_location=row['issue_src_location'],
+                )
+                src_loc = row['src_location'] or mo._sn_return_source_location() or warehouse.pbm_loc_id
+                if not src_loc or not dest_loc or src_loc == dest_loc:
+                    continue
+                groups[(src_loc.id, dest_loc.id)].append(row)
+
+            StockQuant = self.env['stock.quant']
+            for (src_id, dest_id), rows in groups.items():
+                issue_emp = next((r['issue_employee'] for r in rows if r['issue_employee']), self.env['hr.employee'])
+                returner = current_employee or issue_emp
+                picking = self.env['stock.picking'].create({
+                    'picking_type_id': return_type.id,
+                    'location_id': src_id,
+                    'location_dest_id': dest_id,
+                    'origin': mo.name,
+                    'company_id': mo.company_id.id,
+                    'sn_return_production_id': mo.id,
+                    'sn_return_type': '1',
+                    'sn_return_employee_id': returner.id if returner else False,
+                })
+                moves = self.env['stock.move']
+                for row in rows:
+                    move = self.env['stock.move'].create({
+                        'product_id': row['product'].id,
+                        'product_uom': row['uom'].id,
+                        'product_uom_qty': row['quantity'],
+                        'location_id': src_id,
+                        'location_dest_id': dest_id,
+                        'origin': mo.name,
+                        'origin_returned_move_id': row['orig_move'].id if row['orig_move'] else False,
+                        'company_id': mo.company_id.id,
+                        'picking_id': picking.id,
+                    })
+                    moves |= move
+                picking.action_confirm()
+                # Reserve the exact leftover lot when present in the source location
+                # so the return never picks a different reel/lot.
+                untracked_moves = self.env['stock.move']
+                for move, row in zip(moves, rows):
+                    lot = row['lot']
+                    if not lot:
+                        untracked_moves |= move
+                        continue
+                    if move.move_line_ids:
+                        move._do_unreserve()
+                    quants = StockQuant._gather(
+                        row['product'],
+                        picking.location_id,
+                        lot_id=lot,
+                        strict=False,
+                    )
+                    available = sum(max(0.0, q.quantity - q.reserved_quantity) for q in quants)
+                    reserve_qty = min(row['quantity'], available)
+                    if row['uom'].compare(reserve_qty, 0.0) > 0:
+                        taken = move._update_reserved_quantity(
+                            reserve_qty,
+                            picking.location_id,
+                            lot_id=lot,
+                            strict=False,
+                        )
+                        if row['uom'].compare(taken, row['quantity']) >= 0:
+                            move.state = 'assigned'
+                        elif row['uom'].compare(taken, 0.0) > 0:
+                            move.state = 'partially_available'
+                if untracked_moves:
+                    untracked_moves._action_assign()
+                created |= picking
+        return created
