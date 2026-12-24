@@ -255,6 +255,8 @@ class MesRoute(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
+            if vals.get('is_mo_override'):
+                vals['product_ids'] = [fields.Command.clear()]
             if not (vals.get('code') or '').strip():
                 company = (
                     self.env['res.company'].browse(vals['company_id'])
@@ -265,8 +267,27 @@ class MesRoute(models.Model):
         routes._sync_product_records()
         return routes
 
+    @api.model
+    def _is_binding_removal_only(self, commands):
+        """Whether many2many commands only remove existing links."""
+        if not isinstance(commands, (list, tuple)):
+            return True
+        for command in commands:
+            if not isinstance(command, (list, tuple)) or not command:
+                continue
+            if command[0] in (fields.Command.LINK, fields.Command.CREATE):
+                return False
+            if command[0] == fields.Command.SET and command[2]:
+                return False
+        return True
+
     def _clone_route_structure(self, route_vals=None):
-        """Deep-clone this route, all its nodes (with source_node_id), and remapped DAG edges."""
+        """Deep-clone this route, all its nodes (with source_node_id), and remapped DAG edges.
+
+        Product-level bindings (``product_ids``) are never cloned: an MO
+        override or a new version lives by its own lifecycle, and copying the
+        source bindings would pollute every product's applicable route list.
+        """
         self.ensure_one()
         vals = {
             'name': self.name,
@@ -274,7 +295,6 @@ class MesRoute(models.Model):
             'version': self.version,
             'state': 'draft',
             'default_track_mode': self.default_track_mode,
-            'product_ids': [fields.Command.set(self.product_ids.ids)],
             'company_id': self.company_id.id,
             'is_mo_override': False,
             'mo_id': False,
@@ -283,6 +303,7 @@ class MesRoute(models.Model):
         }
         if route_vals:
             vals.update(route_vals)
+        vals['product_ids'] = [fields.Command.clear()]
         new_route = self.with_context(mes_skip_route_lock=True, mes_skip_wip_sync=True).create(vals)
         node_map = {}
         for node in self.node_ids.sorted(lambda n: (n.sequence, n.id)):
@@ -340,6 +361,22 @@ class MesRoute(models.Model):
             'target': 'current',
         }
 
+    def action_duplicate_route(self):
+        """Duplicate this route with an auto-incremented code and open the copy."""
+        self.ensure_one()
+        if self.is_mo_override:
+            raise UserError(_('Cannot duplicate an MO-specific override route.'))
+        new_route = self.copy()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('MES Route'),
+            'res_model': 'mes.route',
+            'res_id': new_route.id,
+            'view_mode': 'form',
+            'views': [(False, 'form')],
+            'target': 'current',
+        }
+
     def _sync_mo_wip_routing(self):
         """Automatically recompute allowed_next_node_ids for new/in_progress units on MO override routes."""
         if self.env.context.get('mes_skip_wip_sync'):
@@ -360,6 +397,10 @@ class MesRoute(models.Model):
                 unit.write({'allowed_next_node_ids': [fields.Command.set(target_nodes.ids)]})
 
     def write(self, vals):
+        if 'product_ids' in vals and any(route.is_mo_override for route in self):
+            if not self._is_binding_removal_only(vals['product_ids']):
+                raise UserError(_(
+                    'MO-specific override routes cannot be bound to products.'))
         removed_by_route = {}
         if 'product_ids' in vals:
             for route in self:
@@ -450,15 +491,27 @@ class MesRoute(models.Model):
             if route.source_route_id and not route.source_route_id.is_mo_override:
                 candidate_old_routes |= route.source_route_id
             if candidate_old_routes:
-                products_to_migrate = self.env['product.product'].search([
+                default_products = self.env['product.product'].search([
                     ('mes_default_route_id', 'in', candidate_old_routes.ids),
                 ])
-                if products_to_migrate:
-                    products_to_migrate.write({'mes_default_route_id': route.id})
-                    missing_products = products_to_migrate - route.product_ids
-                    if missing_products:
-                        route.with_context(mes_skip_route_lock=True).write({
-                            'product_ids': [fields.Command.link(pid) for pid in missing_products.ids],
+                # Carry the applicable-product bindings of the old version to
+                # the new active version, then release the old version so the
+                # product only lists the live version (records keep history).
+                products_to_migrate = default_products | candidate_old_routes.mapped('product_ids')
+                if default_products:
+                    default_products.write({'mes_default_route_id': route.id})
+                missing_products = products_to_migrate - route.product_ids
+                if missing_products:
+                    route.with_context(mes_skip_route_lock=True).write({
+                        'product_ids': [fields.Command.link(pid) for pid in missing_products.ids],
+                    })
+                for old_route in candidate_old_routes:
+                    shared_products = old_route.product_ids & products_to_migrate
+                    if shared_products:
+                        old_route.with_context(mes_skip_route_lock=True).write({
+                            'product_ids': [
+                                fields.Command.unlink(pid) for pid in shared_products.ids
+                            ],
                         })
 
     def action_set_obsolete(self):
@@ -1337,6 +1390,11 @@ class MesRouteNode(models.Model):
             'res_id': self.route_id.id,
             'view_mode': 'form',
         }
+
+    def action_duplicate_route(self):
+        """Duplicate the route this node belongs to, for the route detail list."""
+        self.ensure_one()
+        return self.route_id.action_duplicate_route()
 
     def action_new_route(self):
         """Open a blank route form from the flat route list header."""

@@ -1,5 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from odoo import fields
+from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
 
@@ -172,11 +174,92 @@ class TestProductRoute(TransactionCase):
         self.assertEqual(len(self.route_v1.product_record_ids), 1)
         self.assertTrue(self.route_v1.product_record_ids.unbound_on)
 
-    def test_07_new_version_carries_records(self):
+    def test_07_new_version_starts_without_product_bindings(self):
         self.product_a.write({'mes_default_route_id': self.route_v1.id})
         action = self.route_v1.action_create_new_version()
         route_v2 = self.env['mes.route'].browse(action['res_id'])
+        # The draft version starts empty: it must not duplicate the old bindings.
+        self.assertFalse(route_v2.product_ids)
+        self.assertFalse(route_v2.product_record_ids)
+        # Activation moves the product over and releases the obsolete version,
+        # while the drawing-number record keeps the binding history.
+        route_v2.action_activate()
+        self.assertEqual(self.product_a.mes_default_route_id, route_v2)
         self.assertIn(self.product_a, route_v2.product_ids)
+        self.assertNotIn(self.product_a, self.route_v1.product_ids)
+        self.assertEqual(self.route_v1.state, 'obsolete')
+        self.assertTrue(self.route_v1.product_record_ids)
+        self.assertTrue(self.route_v1.product_record_ids.unbound_on)
         self.assertEqual(len(route_v2.product_record_ids), 1)
         self.assertEqual(route_v2.product_record_ids.product_id, self.product_a)
         self.assertFalse(route_v2.product_record_ids.unbound_on)
+
+    def test_08_copy_does_not_copy_product_bindings(self):
+        self.product_a.write({'mes_default_route_id': self.route_v1.id})
+        copied = self.route_v1.copy()
+        self.assertFalse(copied.product_ids)
+        self.assertFalse(copied.product_record_ids)
+        self.assertEqual(copied.source_route_id, self.route_v1)
+
+    def test_09_mo_override_is_not_bound_to_products(self):
+        self.product_a.write({'mes_default_route_id': self.route_v1.id})
+        mo = self.env['mrp.production'].create({
+            'product_id': self.product_a.id,
+            'product_qty': 2.0,
+            'bom_id': self.bom_a.id,
+        })
+        mo.action_customize_mes_route()
+        override = mo.mes_route_id
+        self.assertTrue(override.is_mo_override)
+        self.assertFalse(override.product_ids)
+        self.assertFalse(override.product_record_ids)
+        self.assertNotIn(override, self.product_a.mes_route_ids)
+        with self.assertRaises(UserError):
+            override.write({'product_ids': [fields.Command.link(self.product_a.id)]})
+
+        # A second MO pointing at another MO's override forks the standard
+        # route, never the override route.
+        mo2 = self.env['mrp.production'].create({
+            'product_id': self.product_a.id,
+            'product_qty': 1.0,
+            'bom_id': self.bom_a.id,
+            'mes_route_id': override.id,
+        })
+        mo2.action_customize_mes_route()
+        second_override = mo2.mes_route_id
+        self.assertEqual(second_override.source_route_id, self.route_v1)
+        self.assertEqual(second_override.code.count('-MO-'), 1)
+        self.assertFalse(second_override.product_ids)
+        self.assertFalse(second_override.product_record_ids)
+
+    def test_10_product_level_filter_hides_override_and_draft(self):
+        override = self.env['mes.route'].create({
+            'name': 'Hidden Override',
+            'code': 'RT-HIDDEN-OV',
+            'is_mo_override': True,
+            'state': 'active',
+        })
+        draft = self.env['mes.route'].create({
+            'name': 'Hidden Draft',
+            'code': 'RT-HIDDEN-DRAFT',
+            'state': 'draft',
+        })
+        for route in (override, draft):
+            self.env.cr.execute(
+                "INSERT INTO mes_route_product_rel (route_id, product_id) "
+                "VALUES (%s, %s) ON CONFLICT DO NOTHING",
+                (route.id, self.product_a.id),
+            )
+        self.product_a.invalidate_recordset(['mes_route_ids'])
+        self.assertNotIn(override, self.product_a.mes_route_ids)
+        self.assertNotIn(draft, self.product_a.mes_route_ids)
+
+        # Product-side writes never link draft or override routes either.
+        self.product_a.write({'mes_route_ids': [fields.Command.link(draft.id)]})
+        self.product_a.write({'mes_route_ids': [fields.Command.link(override.id)]})
+        self.env.cr.execute(
+            "SELECT count(*) FROM mes_route_product_rel "
+            "WHERE product_id = %s AND route_id IN (%s, %s)",
+            (self.product_a.id, draft.id, override.id),
+        )
+        self.assertEqual(self.env.cr.fetchone()[0], 2)  # only the raw seeded rows

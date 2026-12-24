@@ -15,7 +15,6 @@
         'web.assets_backend': [
             'sn_wsd_base/static/src/js/quantity_field_defaults.js',
             'sn_wsd_base/static/src/js/date_year_always.js',
-            'sn_wsd_base/static/src/js/res_partner_many2one_alias.js',
             'sn_wsd_base/static/src/js/image_field_remove_confirm.js',
             'sn_wsd_base/static/src/js/image_viewer/image_viewer_field.xml',
             'sn_wsd_base/static/src/js/image_viewer/image_viewer_dialog.xml',

@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 
 class ProductProduct(models.Model):
@@ -22,17 +23,62 @@ class ProductProduct(models.Model):
         'product_id',
         'route_id',
         string='Applicable MES Routes',
-        domain="[('is_mo_override', '=', False)]",
+        domain=[('is_mo_override', '=', False), ('state', '!=', 'draft')],
         check_company=True,
         help='Standard MES routes applicable to this product.',
     )
     mes_default_route_id = fields.Many2one(
         'mes.route',
         string='Default MES Route',
-        domain="[('state', '=', 'active'), ('is_mo_override', '=', False)]",
+        domain=[('state', '=', 'active'), ('is_mo_override', '=', False)],
         check_company=True,
         help='Default active MES route automatically applied when creating Manufacturing Orders for this product.',
     )
+
+    @api.model
+    def _filter_applicable_route_commands(self, commands):
+        """Drop product-level route links to MO overrides and draft routes."""
+        Route = self.env['mes.route'].with_context(active_test=False)
+        valid_domain = [
+            ('is_mo_override', '=', False),
+            ('state', '!=', 'draft'),
+        ]
+        if isinstance(commands, models.BaseModel) and commands._name == 'mes.route':
+            return commands.filtered(lambda r: not r.is_mo_override and r.state != 'draft')
+        if not isinstance(commands, (list, tuple)):
+            return commands
+        if commands and all(isinstance(item, int) for item in commands):
+            valid_ids = set(Route.search([('id', 'in', list(commands))] + valid_domain).ids)
+            return [rid for rid in commands if rid in valid_ids]
+        linked_ids = set()
+        for command in commands:
+            if not isinstance(command, (list, tuple)) or not command:
+                continue
+            if command[0] == fields.Command.LINK and isinstance(command[1], int):
+                linked_ids.add(command[1])
+            elif command[0] == fields.Command.SET:
+                linked_ids.update(command[2] or [])
+        if not linked_ids:
+            return commands
+        valid_ids = set(Route.search([('id', 'in', list(linked_ids))] + valid_domain).ids)
+        if linked_ids <= valid_ids:
+            return commands
+        filtered = []
+        for command in commands:
+            if not isinstance(command, (list, tuple)) or not command:
+                filtered.append(command)
+                continue
+            if command[0] == fields.Command.LINK and isinstance(command[1], int):
+                if command[1] in valid_ids:
+                    filtered.append(command)
+            elif command[0] == fields.Command.SET:
+                ids = [rid for rid in (command[2] or []) if rid in valid_ids]
+                if command[2] and not ids:
+                    continue
+                filtered.append((fields.Command.SET, 0, ids))
+            else:
+                filtered.append(command)
+        return filtered
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -42,6 +88,20 @@ class ProductProduct(models.Model):
         return records
 
     def write(self, vals):
+        if 'mes_route_ids' in vals:
+            vals = dict(
+                vals,
+                mes_route_ids=self._filter_applicable_route_commands(vals['mes_route_ids']),
+            )
+        if vals.get('mes_default_route_id'):
+            raw_default = vals['mes_default_route_id']
+            default_route = (
+                raw_default if isinstance(raw_default, models.BaseModel)
+                else self.env['mes.route'].browse(raw_default)
+            )
+            if default_route.is_mo_override:
+                raise UserError(_(
+                    'An MO-specific override route cannot be set as a product default route.'))
         old_routes = {}
         if 'mes_route_ids' in vals:
             for prod in self:
@@ -64,6 +124,8 @@ class ProductProduct(models.Model):
         """Ensure a product's default route always includes this product in route.product_ids."""
         for prod in self.filtered('mes_default_route_id'):
             route = prod.mes_default_route_id
+            if route.is_mo_override or route.state == 'draft':
+                continue
             if prod not in route.product_ids:
                 route.with_context(mes_skip_route_lock=True).write({
                     'product_ids': [fields.Command.link(prod.id)],
@@ -85,7 +147,7 @@ class ProductTemplate(models.Model):
         string='Default MES Route',
         compute='_compute_mes_route_fields',
         inverse='_inverse_mes_default_route_id',
-        domain="[('state', '=', 'active'), ('is_mo_override', '=', False)]",
+        domain=[('state', '=', 'active'), ('is_mo_override', '=', False)],
         check_company=True,
     )
     mes_route_ids = fields.Many2many(
@@ -93,7 +155,7 @@ class ProductTemplate(models.Model):
         string='Applicable MES Routes',
         compute='_compute_mes_route_fields',
         inverse='_inverse_mes_route_ids',
-        domain="[('is_mo_override', '=', False)]",
+        domain=[('is_mo_override', '=', False), ('state', '!=', 'draft')],
     )
 
     @api.depends('product_variant_ids.mes_default_route_id', 'product_variant_ids.mes_route_ids')
