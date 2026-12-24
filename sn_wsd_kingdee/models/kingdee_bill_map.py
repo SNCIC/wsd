@@ -158,7 +158,7 @@ BILL_KIND_DEFAULTS = {
     },
     "subcontract_purchase_order": {
         "model_name": "purchase.order", "form_id": "PUR_PurchaseOrder",
-        "bill_type_number": "CGDD02_SYS", "business_type": "CG",
+        "bill_type_number": "CGDD02_SYS", "business_type": "WW",
         "auto_audit": True,
     },
     "subcontract_issue": {

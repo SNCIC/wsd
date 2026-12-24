@@ -62,7 +62,7 @@
             <field name="kind">subcontract_purchase_order</field>
             <field name="form_id">PUR_PurchaseOrder</field>
             <field name="bill_type_number">CGDD02_SYS</field>
-            <field name="business_type">CG</field>
+            <field name="business_type">WW</field>
             <field name="note_field"></field>
         </record>
 
