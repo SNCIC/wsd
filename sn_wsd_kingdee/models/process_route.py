@@ -1658,7 +1658,7 @@ class MesRoute(models.Model):
             company_id=company.id,
             version="1.0",
             state="draft",
-            product_ids=[fields.Command.link(product.id)] if product else [],
+            product_ids=[fields.Command.link(product.id)] if product and audited else [],
         ))
         self._kingdee_route_apply_nodes(route, lines, operations)
         if audited and route.node_ids:
@@ -1832,11 +1832,12 @@ class MesRoute(models.Model):
 
         The binding is the pair the MES core keeps: the product among the
         ``product_ids`` of the route, and the route as the default route of the
-        product. A product already defaulted to another route keeps it: two
-        routes of the account can serve one material, and overwriting the choice
-        made here is not the import's call.
+        product. Only a live route is bound at the product level: a draft
+        mirror waits until the account audits it. A product already defaulted
+        to another route keeps it: two routes of the account can serve one
+        material, and overwriting the choice made here is not the import's call.
         """
-        if not product:
+        if not product or route.state != "active":
             return
         if product not in route.product_ids:
             route.with_context(
@@ -1844,8 +1845,6 @@ class MesRoute(models.Model):
                 mes_skip_route_lock=True).write({
                     "product_ids": [fields.Command.link(product.id)]})
             summary["bindings"] += 1
-        if route.state != "active":
-            return
         current = product.mes_default_route_id
         if current and current != route:
             summary["errors"].append("%s: %s" % (number, _(

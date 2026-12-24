@@ -8057,3 +8057,14 @@ msgstr "🚦 该节点已过站：不能删除、不能改工序（编码/名称
 #: model:ir.model.fields,field_description:mes_core.field_mes_repair_order__rating_ids
 msgid "Ratings"
 msgstr "评分"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_route_view_form
+#: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_list
+msgid "Duplicate"
+msgstr "复制"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_list
+msgid "Duplicate Route"
+msgstr "复制路线"

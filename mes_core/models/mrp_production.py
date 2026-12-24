@@ -859,6 +859,21 @@ class MrpProduction(models.Model):
             return self.mes_route_id.action_open_dag_designer()
 
         src_route = self.mes_route_id
+        if src_route.is_mo_override:
+            standard = self.product_id.mes_default_route_id
+            if not (
+                standard
+                and not standard.is_mo_override
+                and standard.state == 'active'
+                and (not standard.company_id or standard.company_id == self.company_id)
+            ):
+                standard = src_route
+                while standard.is_mo_override and standard.source_route_id:
+                    standard = standard.source_route_id
+            if not standard or standard.is_mo_override:
+                raise UserError(_(
+                    'Cannot derive an MO-specific route from another MO-specific override route.'))
+            src_route = standard
         base_code = f'{src_route.code}-MO-{self.id}'
         code = base_code
         suffix = 2

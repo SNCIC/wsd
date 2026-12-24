@@ -23,6 +23,10 @@
                 <field name="route_id" column_invisible="1"/>
                 <button name="action_open_route" type="object"
                         icon="fa-external-link" title="Open the Route"/>
+                <button name="action_duplicate_route" type="object"
+                        icon="fa-clone" string="Duplicate" title="Duplicate Route"
+                        invisible="route_is_mo_override"/>
+                <field name="route_is_mo_override" column_invisible="1"/>
                 <field name="route_code"/>
                 <field name="route_name"/>
                 <field name="material_code"/>

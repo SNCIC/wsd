@@ -47,6 +47,7 @@
                 <header>
                     <button name="action_open_dag_designer" string="Visual DAG Designer" type="object" class="btn-primary"/>
                     <button name="action_create_new_version" string="New Version" type="object" class="btn-secondary" invisible="is_mo_override"/>
+                    <button name="action_duplicate_route" string="Duplicate" type="object" class="btn-secondary" invisible="is_mo_override"/>
                     <button name="action_activate" string="Activate" type="object" class="btn-secondary" invisible="state != 'draft' or is_mo_override"/>
                     <button name="action_set_obsolete" string="Obsolete" type="object" invisible="state != 'active' or is_mo_override"/>
                     <button name="action_set_draft" string="Reset to Draft" type="object" invisible="state == 'draft' or is_mo_override"/>
