@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo.exceptions import UserError
+from odoo import fields
 from odoo.tests import TransactionCase, tagged
 
 
@@ -44,6 +45,8 @@ class TestMesQualityHold(TransactionCase):
             'product_id': cls.product.id,
             'product_qty': 5.0,
             'mes_route_id': cls.route.id,
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
         })
 
     def test_01_batch_hold_blocks_pass_and_packing_and_release_restores(self):

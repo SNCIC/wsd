@@ -80,6 +80,8 @@ class TestMesWorkReportQtyBudget(TransactionCase):
             'product_qty': qty,
             'bom_id': self.bom.id,
             'mes_route_id': self.route.id,
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
         })
         mo.action_confirm()
         return mo

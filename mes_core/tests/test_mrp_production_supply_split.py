@@ -71,6 +71,7 @@ class TestMrpProductionSupplySplit(TransactionCase):
             'product_id': finished.id,
             'bom_id': bom.id,
             'product_qty': demand,
+        'date_start': fields.Datetime.now(),
         })
         return mo, component
 

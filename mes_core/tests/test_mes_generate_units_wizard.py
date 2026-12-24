@@ -62,6 +62,8 @@ class TestMesGenerateUnitsWizard(TransactionCase):
             'product_id': self.product.id,
             'product_qty': qty,
             'mes_route_id': (route or self.route).id,
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
         })
         mo.action_confirm()
         return mo

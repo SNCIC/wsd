@@ -66,6 +66,14 @@ class MesWorkReport(models.Model):
         index=True,
         check_company=True,
     )
+    piece_unit_price = fields.Float(
+        string='Process Unit Price',
+        digits='Product Price',
+        compute='_compute_piece_unit_price',
+        help='Piece-rate unit price of the reported process node: the rate '
+             'version in force on the report date, or the node price when no '
+             'version exists. Operator lines are priced from the same source.',
+    )
     allocation_mode = fields.Selection(
         [
             ('equal', 'Equal Split by Headcount'),
@@ -331,6 +339,16 @@ class MesWorkReport(models.Model):
         return self.env['mes.node.rate'].sudo()._rate_for(
             self.node_id, self._piece_rate_date())
 
+    @api.depends('node_id', 'start_time')
+    def _compute_piece_unit_price(self):
+        """Header display of the process unit price: the same source the
+        operator lines default from (rate version in force on the report
+        date, falling back to the node price)."""
+        for rep in self:
+            rate = rep._piece_rate()
+            rep.piece_unit_price = rate.price if rate else (
+                rep.node_id.piece_unit_price or 0.0)
+
     @api.onchange('node_id')
     def _onchange_node_id(self):
         """Default the work center to the node's first preferred station;
@@ -592,6 +610,12 @@ class MesWorkReport(models.Model):
         return created
 
 
+QTY_CALC_MODES = [
+    ('qty', 'By Quantity'),
+    ('weight', 'Split by Weight'),
+]
+
+
 class MesWorkReportLine(models.Model):
     _name = 'mes.work.report.line'
     _description = 'MES Work Report Operator Allocation'
@@ -614,6 +638,15 @@ class MesWorkReportLine(models.Model):
         default='piece',
         required=True,
         help='Wage category of the operator line: piece rate or hourly.',
+    )
+    qty_calc_mode = fields.Selection(
+        QTY_CALC_MODES,
+        string='Qty Calc Mode',
+        default='qty',
+        required=True,
+        help='How the operator line piece amount is computed from the reported '
+             'quantity: by quantity (amount = qty x unit price) or split by '
+             'weight (amount = qty x unit price x weight%).',
     )
     weight = fields.Float(
         string='Weight (%)',
@@ -659,7 +692,8 @@ class MesWorkReportLine(models.Model):
         digits='Product Price',
         compute='_compute_piece_amount',
         store=True,
-        help='Piece amount = operator qty x unit price x rate factor.',
+        help='Piece amount = operator qty x unit price x rate factor, x the '
+             'operator weight as well for lines split by weight.',
     )
     piece_rate_factor = fields.Float(
         string='Piece Rate Factor',
@@ -670,11 +704,13 @@ class MesWorkReportLine(models.Model):
              'kept with 3 decimals so a rate such as 1.125 stays exact.',
     )
 
-    @api.depends('piece_qty', 'piece_unit_price', 'piece_rate_factor')
+    @api.depends('piece_qty', 'piece_unit_price', 'piece_rate_factor',
+                 'weight', 'qty_calc_mode')
     def _compute_piece_amount(self):
         for line in self:
+            factor = line.weight / 100.0 if line.qty_calc_mode == 'weight' else 1.0
             line.piece_amount = round(
-                line.piece_qty * line.piece_unit_price * line.piece_rate_factor,
+                line.piece_qty * line.piece_unit_price * line.piece_rate_factor * factor,
                 2,
             )
 

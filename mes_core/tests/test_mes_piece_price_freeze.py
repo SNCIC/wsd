@@ -111,6 +111,8 @@ class TestMesUnitFreeze(TransactionCase):
             'product_id': cls.product.id,
             'product_qty': 2.0,
             'mes_route_id': cls.route.id,
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
         })
         cls.mo.action_confirm()
 

@@ -10,10 +10,12 @@ ZERO_TOLERANCE = 0.005
 class MesWageAdjustment(models.Model):
     """Standalone person-level wage adjustment (red-flush and redistribute).
 
-    No report, no MO: pick people and signed amounts. The sum of the lines
-    must be zero (what is taken from one person is given to the others),
-    and the adjustment only applies to the current month — once a month
-    rolls over its wages are closed and can no longer be adjusted."""
+    No report, no MO: pick people and signed amounts. Two modes:
+    'redistribute' is zero-sum (what is taken from one person is given to
+    the others, the lines must add up to zero), 'increase' grants extra pay
+    (lines cannot be negative and the total must be positive). The
+    adjustment only applies to the current month — once a month rolls over
+    its wages are closed and can no longer be adjusted."""
 
     _name = 'mes.wage.adjustment'
     _description = 'MES Wage Adjustment'
@@ -38,13 +40,22 @@ class MesWageAdjustment(models.Model):
         string='Status', default='draft', required=True, index=True,
         tracking=True)
     note = fields.Text(string='Reason')
+    # redistribute = zero-sum claw back and re-split; increase = net extra pay
+    adjustment_type = fields.Selection(
+        [
+            ('redistribute', 'Redistribute'),
+            ('increase', 'Increase'),
+        ],
+        string='Adjustment Type', default='redistribute', required=True,
+        index=True, tracking=True)
     line_ids = fields.One2many(
         'mes.wage.adjustment.line', 'adjustment_id', string='Adjustment Lines')
     total_amount = fields.Float(
         string='Total', compute='_compute_total_amount', store=True,
         digits='Product Price',
-        help='Sum of the line amounts; must be zero before confirmation.')
-    # quick fill: overpaid person + amount + people to redistribute to
+        help='Sum of the line amounts; must be zero for a redistribution, '
+             'and positive with no negative line for an increase.')
+    # quick fill (redistribute): overpaid person + amount + people to redistribute to
     quick_employee_id = fields.Many2one(
         'hr.employee', string='Overpaid Employee',
         help='Person whose excess wage is clawed back.')
@@ -55,6 +66,14 @@ class MesWageAdjustment(models.Model):
         'hr.employee', 'mes_wage_adjustment_quick_rel', 'adjustment_id', 'employee_id',
         string='Redistribute To',
         help='People sharing the clawed-back amount equally.')
+    # quick fill (increase): people + amount per person
+    quick_add_target_ids = fields.Many2many(
+        'hr.employee', 'mes_wage_adjustment_quick_add_rel', 'adjustment_id', 'employee_id',
+        string='Add To',
+        help='People receiving the extra pay.')
+    quick_add_amount = fields.Float(
+        string='Amount per Person', digits='Product Price',
+        help='Extra amount paid to each selected person.')
     company_id = fields.Many2one(
         'res.company', string='Company', required=True,
         default=lambda self: self.env.company)
@@ -89,19 +108,65 @@ class MesWageAdjustment(models.Model):
                 raise ValidationError(_(
                     'Adjustment %s has no lines: add at least one employee amount.',
                     adj.display_name))
-            if abs(adj.total_amount) > ZERO_TOLERANCE:
+            if adj.adjustment_type == 'increase':
+                for line in adj.line_ids:
+                    if line.amount < -ZERO_TOLERANCE:
+                        raise ValidationError(_(
+                            'Increase adjustments cannot contain negative amounts: '
+                            'line %s for %s is %s.',
+                            line.display_name, line.employee_id.display_name,
+                            f'{line.amount:,.2f}'))
+                if adj.total_amount <= ZERO_TOLERANCE:
+                    raise ValidationError(_(
+                        'Increase adjustment %s must have a positive total '
+                        '(current total: %s).',
+                        adj.display_name, f'{adj.total_amount:,.2f}'))
+            elif abs(adj.total_amount) > ZERO_TOLERANCE:
                 raise ValidationError(_(
                     'The line amounts of adjustment %s must add up to zero '
                     '(current total: %s): what is taken from one person must '
                     'be given to the others.',
                     adj.display_name, f'{adj.total_amount:,.2f}'))
 
+    @api.onchange('adjustment_type')
+    def _onchange_adjustment_type(self):
+        """Clear the other mode's quick fill fields so a stale value cannot
+        generate lines of the wrong kind after switching."""
+        if self.adjustment_type == 'increase':
+            self.update({
+                'quick_employee_id': False,
+                'quick_amount': 0.0,
+                'quick_target_ids': [fields.Command.clear()],
+            })
+        else:
+            self.update({
+                'quick_add_target_ids': [fields.Command.clear()],
+                'quick_add_amount': 0.0,
+            })
+
     def action_quick_fill(self):
-        """Generate the claw-back line and equal-split lines from the quick
-        fill fields; the generated amounts stay editable afterwards."""
+        """Generate the lines from the quick fill fields (claw-back plus
+        equal-split lines when redistributing, one extra-pay line per person
+        when increasing); the generated amounts stay editable afterwards."""
         for adj in self:
             if adj.state != 'draft':
                 raise UserError(_('Only draft adjustments can be quick-filled.'))
+            if adj.adjustment_type == 'increase':
+                if adj.quick_add_amount <= 0:
+                    raise UserError(_('Set a positive amount per person first.'))
+                targets = adj.quick_add_target_ids
+                if not targets:
+                    raise UserError(_(
+                        'Pick at least one employee to receive the extra pay.'))
+                lines = [fields.Command.clear()]
+                for emp in targets:
+                    lines.append(fields.Command.create({
+                        'employee_id': emp.id,
+                        'amount': adj.quick_add_amount,
+                        'note': _('Extra pay'),
+                    }))
+                adj.line_ids = lines
+                continue
             if not adj.quick_employee_id or adj.quick_amount <= 0:
                 raise UserError(_(
                     'Set the overpaid employee and a positive excess amount first.'))

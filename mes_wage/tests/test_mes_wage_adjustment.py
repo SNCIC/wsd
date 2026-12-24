@@ -20,11 +20,14 @@ class TestMesWageAdjustment(TransactionCase):
         cls.emp_c = cls.env['hr.employee'].create({'name': 'Adjust Receiver C'})
         cls.emp_d = cls.env['hr.employee'].create({'name': 'Adjust Receiver D'})
 
-    def _adjustment(self, lines, date_value=None):
-        return self.env['mes.wage.adjustment'].create({
+    def _adjustment(self, lines, date_value=None, adjustment_type=None):
+        values = {
             'date': date_value or date.today(),
             'line_ids': [Command.create(vals) for vals in lines],
-        })
+        }
+        if adjustment_type:
+            values['adjustment_type'] = adjustment_type
+        return self.env['mes.wage.adjustment'].create(values)
 
     def _flush(self):
         self.env['mes.wage.adjustment'].flush_model()
@@ -116,3 +119,58 @@ class TestMesWageAdjustment(TransactionCase):
         self._flush()
         self.assertEqual(self.env['mes.wage.report'].search_count([
             ('report_name', '=', adj.name)]), 0)
+
+    def test_06_quick_fill_increase(self):
+        """Increase quick fill adds one positive line per selected person."""
+        adj = self.env['mes.wage.adjustment'].create({})
+        adj.write({
+            'adjustment_type': 'increase',
+            'quick_add_amount': 200.0,
+            'quick_add_target_ids': [Command.set([self.emp_a.id, self.emp_b.id, self.emp_c.id])],
+        })
+        adj.action_quick_fill()
+        lines = adj.line_ids
+        self.assertEqual(len(lines), 3)
+        self.assertEqual(
+            set(lines.mapped('employee_id')), {self.emp_a, self.emp_b, self.emp_c})
+        for line in lines:
+            self.assertAlmostEqual(line.amount, 200.0, places=4)
+            self.assertEqual(line.note, 'Extra pay')
+        self.assertAlmostEqual(adj.total_amount, 600.0, places=4)
+        adj.action_confirm()
+        self.assertEqual(adj.state, 'confirmed')
+
+    def test_07_increase_adjustment_feeds_wage_report(self):
+        """Confirmed increase lines appear in the wage report as positive
+        piece amounts."""
+        adj = self.env['mes.wage.adjustment'].create({
+            'adjustment_type': 'increase',
+            'line_ids': [Command.create({
+                'employee_id': self.emp_b.id, 'amount': 200.0})],
+        })
+        adj.action_confirm()
+        self._flush()
+        rows = self.env['mes.wage.report'].search([
+            ('report_name', '=', adj.name)])
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows.report_type, 'adjustment')
+        self.assertEqual(rows.employee_id, self.emp_b)
+        self.assertAlmostEqual(rows.piece_amount, 200.0, places=4)
+
+    def test_08_increase_rejects_negative_lines_and_nonpositive_total(self):
+        adj = self._adjustment(
+            [
+                {'employee_id': self.emp_a.id, 'amount': 100.0},
+                {'employee_id': self.emp_b.id, 'amount': -30.0},
+            ],
+            adjustment_type='increase')
+        with self.assertRaisesRegex(ValidationError, 'cannot contain negative amounts'):
+            adj.action_confirm()
+        self.assertEqual(adj.state, 'draft')
+        # all lines non-negative but the total is not positive -> still refused
+        adj2 = self._adjustment(
+            [{'employee_id': self.emp_a.id, 'amount': 0.0}],
+            adjustment_type='increase')
+        with self.assertRaisesRegex(ValidationError, 'positive total'):
+            adj2.action_confirm()
+        self.assertEqual(adj2.state, 'draft')

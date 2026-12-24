@@ -17,6 +17,11 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #. module: mes_batch_report
+#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
+msgid "<span class=\"text-muted ms-2\">每行权重合计必须 = 100.00%</span>"
+msgstr "<span class=\"text-muted ms-2\">每行权重合计必须 = 100.00%</span>"
+
+#. module: mes_batch_report
 #: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__allocation_mode
 #: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_wizard__allocation_mode
 msgid "Allocation Mode"
@@ -287,6 +292,19 @@ msgid "Process Node"
 msgstr "工序节点"
 
 #. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__piece_unit_price
+msgid "Process Unit Price"
+msgstr "工序单价"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,help:mes_batch_report.field_mes_batch_work_report_line__piece_unit_price
+msgid ""
+"Piece-rate unit price of the process node: the rate version in force on the "
+"wizard report date, or the node price when no version exists. The created "
+"work reports price their operator lines from the same source."
+msgstr "工序节点的计件单价：取向导报工日期生效的单价版本，无版本时取节点单价。生成的报工单作业员行定价来源与此一致。"
+
+#. module: mes_batch_report
 #: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__product_id
 msgid "Product"
 msgstr "产品"
@@ -322,6 +340,12 @@ msgstr "已报数量"
 #: model:ir.model.fields.selection,name:mes_batch_report.selection__mes_batch_work_report_wizard__report_type__rework
 msgid "Rework / Secondary Report"
 msgstr "返工 / 二次报工"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
+msgid "Route %s has no batch report operation to report."
+msgstr "路线 %s 没有可批量报工的工序。"
 
 #. module: mes_batch_report
 #: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__qty_scrap
@@ -414,6 +438,13 @@ msgid "Work Reports"
 msgstr "报工单"
 
 #. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/models/mes_work_report.py:0
+#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
+msgid "id"
+msgstr "id"
+
+#. module: mes_batch_report
 #: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
 msgid "取消"
 msgstr "取消"
@@ -422,6 +453,11 @@ msgstr "取消"
 #: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
 msgid "员工分配"
 msgstr "员工分配"
+
+#. module: mes_batch_report
+#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
+msgid "已按路线带出全部批量报工工序；只有末道工序计入完工并生成入库单。"
+msgstr "已按路线带出全部批量报工工序；只有末道工序计入完工并生成入库单。"
 
 #. module: mes_batch_report
 #: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
@@ -481,12 +517,23 @@ msgstr ""
 "300）。"
 
 #. module: mes_batch_report
-#. odoo-python
-#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
-msgid ""
-"%(mo)s / %(node)s: no upstream good output to work on (%(upstream)s). Report"
-" the upstream operations first."
-msgstr "%(mo)s / %(node)s：无上游合格产出可作业（%(upstream)s）。请先报工上游作业。"
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_employee__qty_calc_mode
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__qty_calc_mode
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_wizard__qty_calc_mode
+msgid "Qty Calc Mode"
+msgstr "计算方式"
+
+#. module: mes_batch_report
+#: model:ir.model.fields.selection,name:mes_batch_report.selection__mes_batch_work_report_line__qty_calc_mode__qty
+#: model:ir.model.fields.selection,name:mes_batch_report.selection__mes_batch_work_report_wizard__qty_calc_mode__qty
+msgid "By Quantity"
+msgstr "按数量"
+
+#. module: mes_batch_report
+#: model:ir.model.fields.selection,name:mes_batch_report.selection__mes_batch_work_report_line__qty_calc_mode__weight
+#: model:ir.model.fields.selection,name:mes_batch_report.selection__mes_batch_work_report_wizard__qty_calc_mode__weight
+msgid "Split by Weight"
+msgstr "按权重分"
 
 #. module: mes_batch_report
 #: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
@@ -498,17 +545,6 @@ msgstr "<span class=\"text-muted ms-2\">每行权重合计必须 = 100.000%</spa
 #: code:addons/mes_batch_report/static/src/views/fields/process_grouped/process_grouped.js:0
 msgid "Add a line"
 msgstr "添加行"
-
-#. module: mes_batch_report
-#. odoo-python
-#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
-msgid ""
-"Cannot match unreported pass logs for %(mo)s / %(node)s without splitting a "
-"single lot pass log (remaining unmatched: good %(g)g / NG %(n)g / scrap "
-"%(s)g). Please report quantities that align with complete pass log records."
-msgstr ""
-"无法在不拆分单个批次过站记录的情况下匹配 %(mo)s / %(node)s 的未报工过站记录（剩余未匹配：良品 %(g)g / 不良品 %(n)g /"
-" 报废 %(s)g）。请报告与完整过站记录一致的数量。"
 
 #. module: mes_batch_report
 #. odoo-python
@@ -531,38 +567,8 @@ msgstr "无工艺"
 #. module: mes_batch_report
 #. odoo-python
 #: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
-msgid ""
-"Operations cannot be skipped in the process chain:\n"
-"%s"
-msgstr ""
-"工艺路线中的作业不可跳过：\n"
-"%s"
-
-#. module: mes_batch_report
-#. odoo-python
-#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
-msgid ""
-"Over-report prevented on pass operation %(mo)s / %(node)s: entered (good "
-"%(g)g / NG %(n)g / scrap %(s)g) exceeds unreported pass logs (good %(mg)g / "
-"NG %(mn)g / scrap %(ms)g)."
-msgstr ""
-"过站作业 %(mo)s / %(node)s 防止超报：录入数量（合格 %(g)g / NG %(n)g / 报废 %(s)g）超过未报工过站记录（合格"
-" %(mg)g / NG %(mn)g / 报废 %(ms)g）。"
-
-#. module: mes_batch_report
-#. odoo-python
-#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
 msgid "Quantities on %(mo)s / %(node)s cannot be negative."
 msgstr "%(mo)s / %(node)s 上的数量不能为负数。"
-
-#. module: mes_batch_report
-#. odoo-python
-#: code:addons/mes_batch_report/models/mes_work_report.py:0
-msgid ""
-"Report %s confirmed, but no finished goods receipt was created for its "
-"order: the goods are in the post-production location without a transfer. "
-"Check the order's finished move links before receiving again."
-msgstr "报工单 %s 已确认，但未为其订单创建成品收货单：货物位于生产后库位且无调拨记录。请再次收货前检查订单的成品调拨链接。"
 
 #. module: mes_batch_report
 #. odoo-python
@@ -575,14 +581,6 @@ msgstr "工艺路线 %s 没有可报工的作业。"
 #: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
 msgid "The quantity of %(employee)s on %(mo)s / %(node)s cannot be negative."
 msgstr "%(employee)s 在 %(mo)s / %(node)s 上的数量不能为负数。"
-
-#. module: mes_batch_report
-#. odoo-python
-#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
-msgid ""
-"The quantity of %(employee)s on %(mo)s / %(node)s cannot exceed the good "
-"quantity reported this time (%(good)s)."
-msgstr "%(employee)s 在 %(mo)s / %(node)s 上的数量不能超过本次报工合格数量 (%(good)s)。"
 
 #. module: mes_batch_report
 #: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form

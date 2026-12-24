@@ -75,6 +75,7 @@ class TestMrpProductionPickDefer(TransactionCase):
             'product_id': finished.id,
             'bom_id': bom.id,
             'product_qty': demand,
+        'date_start': fields.Datetime.now(),
         })
         if confirm:
             mo.action_confirm()
@@ -181,6 +182,9 @@ class TestMrpProductionPickDefer(TransactionCase):
         """
         mo = self._make_mo(confirm=False)
         productions = mo._split_productions({mo: [4.0, 6.0]})
+        # split children do not inherit the planned start (date_start is
+        # copy=False in core): fill it in before confirming them
+        (productions - mo).write({'date_start': fields.Datetime.now()})
         backorder = (productions - mo)[0]
         self.assertEqual(mo.state, 'draft')
         self.assertEqual(backorder.state, 'draft')
@@ -201,6 +205,9 @@ class TestMrpProductionPickDefer(TransactionCase):
         """
         mo = self._make_mo(confirm=False)
         productions = mo._split_productions({mo: [4.0, 6.0]})
+        # split children do not inherit the planned start (date_start is
+        # copy=False in core): fill it in before confirming them
+        (productions - mo).write({'date_start': fields.Datetime.now()})
         backorder = (productions - mo)[0]
         mo.action_confirm()
         backorder.action_confirm()

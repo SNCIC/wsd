@@ -203,6 +203,10 @@ class MesWorkReportWageFixWizardLine(models.TransientModel):
         string='Rate Factor',
         readonly=True,
     )
+    qty_calc_mode = fields.Selection(
+        related='line_id.qty_calc_mode',
+        string='Qty Calc Mode',
+    )
     # before (snapshot) / after (editable) pairs
     weight_old = fields.Float(related='line_id.weight', string='Old Weight')
     weight = fields.Float(string='New Weight (%)', digits=(16, 3))
@@ -219,16 +223,20 @@ class MesWorkReportWageFixWizardLine(models.TransientModel):
         compute='_compute_piece_amount_new',
     )
 
-    @api.depends('piece_qty', 'piece_unit_price', 'piece_rate_factor')
+    @api.depends('piece_qty', 'piece_unit_price', 'piece_rate_factor', 'weight',
+                 'qty_calc_mode')
     def _compute_piece_amount_new(self):
-        """Same formula as the stored amount: quantity x unit price x factor.
+        """Same formula as the stored amount: quantity x unit price x factor,
+        x the operator weight as well for lines split by weight.
 
-        The weight is the crew allocation reference and no longer enters the
-        piece amount, so the preview must not follow it either.
+        By-quantity lines ignore the weight (it stays the crew allocation
+        reference); split-by-weight lines follow it, so the manager can fix a
+        wrong share by editing the weight directly.
         """
         for line in self:
+            factor = line.weight / 100.0 if line.qty_calc_mode == 'weight' else 1.0
             line.piece_amount_new = round(
-                line.piece_qty * line.piece_unit_price * line.piece_rate_factor, 2)
+                line.piece_qty * line.piece_unit_price * line.piece_rate_factor * factor, 2)
 
     @api.onchange('line_id')
     def _onchange_line_id(self):

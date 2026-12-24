@@ -262,6 +262,8 @@ class TestMesWorkReportWeightSplit(TransactionCase):
             'product_id': cls.product.id,
             'product_qty': 100.0,
             'mes_route_id': cls.route.id,
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
         })
         cls.mo.action_confirm()
 
@@ -441,6 +443,8 @@ class TestMesTeamOnDutyAndAllocation(TransactionCase):
             'product_id': self.product.id,
             'product_qty': qty,
             'mes_route_id': self.route.id,
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
         })
         mo.action_confirm()
         return mo
@@ -607,6 +611,8 @@ class TestMesWorkReportPieceAmount(TransactionCase):
             'product_id': cls.product.id,
             'product_qty': 100.0,
             'mes_route_id': cls.route.id,
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
         })
         cls.mo.action_confirm()
         cls.team = cls.env['mes.team'].create({
