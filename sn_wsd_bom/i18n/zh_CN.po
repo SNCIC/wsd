@@ -1114,7 +1114,6 @@ msgid "Child Specification"
 msgstr "子项规格型号"
 
 #. module: sn_wsd_bom
-#: model:ir.actions.act_window,name:sn_wsd_bom.action_sn_plm_bom_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_search
 #: code:addons/sn_wsd_bom/models/mrp_bom_line.py:0
@@ -1227,6 +1226,7 @@ msgstr "来源组件必须属于同一物料清单。"
 #. module: sn_wsd_bom
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_mrp_workshop__active
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_mrp_workshop_search
+#: model:ir.model.fields.selection,name:sn_wsd_bom.selection__mrp_bom__archive_state__active
 msgid "Active"
 msgstr "有效"
 
@@ -1390,3 +1390,20 @@ msgstr ""
 #: model:ir.model.fields,help:sn_wsd_bom.field_mrp_bom_line__workshop_id
 msgid "Workshop executing this BOM."
 msgstr "执行该物料清单的车间。"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom__archive_state
+msgid "Archive Status"
+msgstr "归档状态"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields.selection,name:sn_wsd_bom.selection__mrp_bom__archive_state__archived
+msgid "Archived"
+msgstr "已归档"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,help:sn_wsd_bom.field_mrp_bom__archive_state
+msgid ""
+"Whether the bill of materials is archived, shown as a column of the list so "
+"an archived bill can be told apart."
+msgstr "物料清单是否已归档，在列表中显示为一列，便于区分已归档的物料清单。"
