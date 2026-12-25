@@ -1101,8 +1101,11 @@ class PurchaseOrderLine(models.Model):
         shifting the default price of the next order.
         """
         self.ensure_one()
-        line_taxes = self.tax_ids
-        seller_taxes = self.product_id.supplier_taxes_id.filtered(
+        # The product supplier taxes may still carry taxes of another company:
+        # read them as sudo so filtering by company does not hit the
+        # multi-company record rule of account.tax.
+        line_taxes = self.tax_ids.sudo()
+        seller_taxes = self.product_id.supplier_taxes_id.sudo().filtered(
             lambda tax: tax.company_id == self.company_id
         )
         differing_taxes = (seller_taxes - line_taxes) | (line_taxes - seller_taxes)
