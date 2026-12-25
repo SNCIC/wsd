@@ -76,12 +76,12 @@
         <t t-set="company" t-value="o.company_id"/>
         <div class="article" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id">
             <div class="page qms-inspection-record"
-                 style="font-family: SimSun, serif; color: #111; font-size: 11px;">
+                 lang="zh-CN" style="font-family: SimSun, 'Noto Sans CJK SC', 'Source Han Sans SC', 'WenQuanYi Zen Hei', sans-serif; color: #111; font-size: 11px;">
                 <style>
                     .qms-inspection-record, .qms-inspection-record table,
                     .qms-inspection-record td, .qms-inspection-record th,
                     .qms-inspection-record span, .qms-inspection-record b {
-                        font-family: SimSun, serif;
+                        font-family: SimSun, 'Noto Sans CJK SC', 'Source Han Sans SC', 'WenQuanYi Zen Hei', sans-serif;
                     }
                     .qms-inspection-record table {
                         width: 100%;
@@ -424,12 +424,12 @@
         <t t-set="waived" t-value="o._qms_is_inspection_request_waived(lines)"/>
         <div class="article" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id">
             <div class="page qms-inspection-request"
-                 style="font-family: SimSun, serif; color: #111; font-size: 12px;">
+                 lang="zh-CN" style="font-family: SimSun, 'Noto Sans CJK SC', 'Source Han Sans SC', 'WenQuanYi Zen Hei', sans-serif; color: #111; font-size: 12px;">
                 <style>
                     .qms-inspection-request, .qms-inspection-request table,
                     .qms-inspection-request td, .qms-inspection-request th,
                     .qms-inspection-request span, .qms-inspection-request b {
-                        font-family: SimSun, serif;
+                        font-family: SimSun, 'Noto Sans CJK SC', 'Source Han Sans SC', 'WenQuanYi Zen Hei', sans-serif;
                     }
                     .qms-inspection-request table {
                         width: 100%;

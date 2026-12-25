@@ -32,8 +32,10 @@ Studied on the account (2026-12-18):
   date is the header due date (``FENDDATE_H``). When
   ``FIsGeneratePlanByCostItem`` is checked the plan is split by expense item and
   cost department.
-* Lifecycle: ``Save`` → ``Submit`` → ``Audit``; an audited or closed copy is
-  un-closed / un-audited before an update. Cancelling the Odoo document voids,
+* Lifecycle: ``Save`` → ``Submit``; finance audits the bill in Kingdee
+  (``submit_only`` on the mapping row, 2026-12-25), so the copy waits in
+  审核中. A submitted, audited or closed copy is un-closed / withdrawn /
+  un-audited before an update. Cancelling the Odoo document voids,
   closes or deletes the copy as the bill mapping row configures.
 """
 
@@ -832,9 +834,7 @@ class SnPurchaseExpensePayable(models.Model):
             client.bill_action(
                 "BillUnClose", map_row.form_id, numbers=[number], res_record=self)
         try:
-            if status in ("B", "C"):
-                client.bill_action(
-                    "UnAudit", map_row.form_id, numbers=[number], res_record=self)
+            self._kingdee_revert_to_created(client, map_row.form_id, number, status)
         except UserError:
             if closed:
                 try:

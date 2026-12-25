@@ -412,6 +412,19 @@ class SnMrpPlan(models.Model):
         inverse_name='plan_id',
         string='Components',
     )
+    source_ids = fields.One2many(
+        comodel_name='sn.mrp.plan.source',
+        inverse_name='plan_id',
+        string='Merged Demand Documents',
+        readonly=True,
+        help='Demand documents of a plan order merged from several documents.',
+    )
+    source_names = fields.Char(
+        string='Source Documents',
+        compute='_compute_source_names',
+        help='Sales orders, production orders and stock build orders the plan '
+             'order supplies.',
+    )
     purchase_request_count = fields.Integer(compute='_compute_document_counts')
     intercompany_order_ids = fields.Many2many(
         comodel_name='sale.order',
@@ -484,6 +497,42 @@ class SnMrpPlan(models.Model):
         action['views'] = [(False, 'form')]
         action['target'] = 'current'
         return action
+
+    @api.depends('source_ids', 'sale_order_id', 'production_id', 'stock_build_id')
+    def _compute_source_names(self):
+        for plan in self:
+            if plan.source_ids:
+                documents = (plan.source_ids.sale_order_id.mapped('name')
+                             + plan.source_ids.production_id.mapped('name')
+                             + plan.source_ids.stock_build_id.mapped('name'))
+            else:
+                documents = plan.sale_order_id.mapped('name') \
+                    + plan.production_id.mapped('name') \
+                    + plan.stock_build_id.mapped('name')
+            plan.source_names = ', '.join(dict.fromkeys(documents))
+
+    def _sn_document_share(self, sale_id=False, production_id=False):
+        """Remaining quantity of the plan order planned for one document.
+
+        A plan order of one document holds its whole remaining quantity for
+        it. A merged plan order shares its remaining quantity among its
+        sources, in proportion to the quantity each source asked.
+        """
+        self.ensure_one()
+        if not self.source_ids:
+            if sale_id and self.sale_order_id.id == sale_id:
+                return self.remaining_qty
+            if production_id and self.production_id.id == production_id:
+                return self.remaining_qty
+            return 0.0
+        total = sum(self.source_ids.mapped('qty'))
+        if total <= 0:
+            return 0.0
+        matched = sum(
+            source.qty for source in self.source_ids
+            if (sale_id and source.sale_order_id.id == sale_id)
+            or (production_id and source.production_id.id == production_id))
+        return self.remaining_qty * matched / total
 
     def _origin_names(self):
         """Document names of the released order: the plans and their builds."""
@@ -973,3 +1022,91 @@ class SnMrpPlanLine(models.Model):
         default='purchase',
     )
     offset_days = fields.Integer(string='Offset (Days)')
+
+
+class SnMrpPlanSource(models.Model):
+    """One demand document behind a plan order merged from several documents.
+
+    A merged plan order supplies the same material for several sales orders,
+    production orders or stock build orders. Each source keeps the document and
+    the quantity it asked, so the shortage of a document still sees the part of
+    the plan order planned for it and a new calculation does not plan it again.
+    """
+
+    _name = 'sn.mrp.plan.source'
+    _description = 'Plan Order Demand Source'
+    _order = 'plan_id, demand_date, id'
+    _check_company_auto = True
+
+    plan_id = fields.Many2one(
+        comodel_name='sn.mrp.plan',
+        string='Plan Order',
+        required=True,
+        ondelete='cascade',
+        index=True,
+    )
+    company_id = fields.Many2one(
+        related='plan_id.company_id',
+        store=True,
+        index=True,
+    )
+    demand_type = fields.Selection(
+        selection=[
+            ('sale', 'Sales Order'),
+            ('forecast', 'Forecast'),
+            ('production', 'Production Order'),
+            ('subcontract', 'Subcontract Order'),
+            ('stock_build', 'Stock Build Order'),
+            ('safety_stock', 'Safety Stock'),
+            ('intercompany', 'Intercompany Demand'),
+            ('plan', 'Plan Order'),
+        ],
+        string='Demand Source',
+    )
+    sale_order_id = fields.Many2one(
+        comodel_name='sale.order',
+        string='Sales Order',
+        ondelete='set null',
+        index=True,
+        check_company=True,
+    )
+    sale_line_id = fields.Many2one(
+        comodel_name='sale.order.line',
+        string='Sales Order Line',
+        ondelete='set null',
+        check_company=True,
+    )
+    customer_id = fields.Many2one(
+        related='sale_order_id.partner_id',
+        string='Customer',
+    )
+    production_id = fields.Many2one(
+        comodel_name='mrp.production',
+        string='Production Order',
+        ondelete='set null',
+        index=True,
+        check_company=True,
+    )
+    stock_build_id = fields.Many2one(
+        comodel_name='sn.stock.build.order',
+        string='Stock Build Order',
+        ondelete='set null',
+        check_company=True,
+    )
+    parent_id = fields.Many2one(
+        comodel_name='sn.mrp.plan',
+        string='Parent Plan Order',
+        ondelete='set null',
+        check_company=True,
+    )
+    demand_qty = fields.Float(
+        string='Net Demand',
+        digits='Product Unit',
+    )
+    qty = fields.Float(
+        string='Suggested Quantity',
+        digits='Product Unit',
+        help='Part of the suggested quantity of the plan order planned for '
+             'this document.',
+    )
+    demand_date = fields.Date(string='Demand Date')

@@ -1229,7 +1229,8 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             state = {"C": "audited", "B": "submitted"}.get(doc_status, "saved")
             message = (_("Pushed to Kingdee and audited.") if state == "audited"
                        else _("Saved to Kingdee."))
-            if map_row.auto_audit and doc_status != "C":
+            reached = ("B", "C") if map_row.submit_only else ("C",)
+            if map_row.auto_audit and doc_status not in reached:
                 state, message = self._kingdee_submit_audit(
                     client, map_row, kingdee_number)
         else:
@@ -1378,10 +1379,17 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
                 client, map_row, kingdee_number, values, change_seq)
 
     def _kingdee_submit_audit(self, client, map_row, number, form_id=None):
-        """Submit then audit the document, tolerating an already reached state."""
+        """Submit then audit the document, tolerating an already reached state.
+
+        A mapping row whose documents are audited in Kingdee (``submit_only``)
+        stops after Submit: the document waits in the 'In Audit' state.
+        """
         state = "saved"
         form = form_id or map_row.form_id
-        for api_name, target in (("Submit", "submitted"), ("Audit", "audited")):
+        steps = [("Submit", "submitted"), ("Audit", "audited")]
+        if map_row.submit_only:
+            steps = steps[:1]
+        for api_name, target in steps:
             try:
                 client.bill_action(api_name, form, numbers=[number],
                                    res_record=self)
@@ -1390,6 +1398,8 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
                     raise
                 _logger.info("Kingdee %s of %s: %s", api_name, number, err)
             state = target
+        if state == "submitted":
+            return state, _("Submitted to Kingdee: it waits there for its audit.")
         return state, _("Pushed to Kingdee and audited.")
 
     def _kingdee_linked_mode(self):
@@ -1843,8 +1853,24 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
 
     def _kingdee_unsubmit(self, client, map_row, number, status):
         """Un-audit a submitted or an audited document (what Delete requires)."""
-        if status in ("B", "C"):
-            client.bill_action("UnAudit", map_row.form_id, numbers=[number], res_record=self)
+        self._kingdee_revert_to_created(client, map_row.form_id, number, status)
+
+    def _kingdee_revert_to_created(self, client, form_id, number, status):
+        """Bring a submitted or an audited copy back to the created state.
+
+        An audited document (C) is un-audited. A submitted one (B, 'In Audit')
+        is withdrawn (撤销, ``CancelAssign``); an account that refuses the
+        withdrawal still gets the un-audit, which some forms accept on B.
+        """
+        if status == "C":
+            client.bill_action("UnAudit", form_id, numbers=[number], res_record=self)
+        elif status == "B":
+            try:
+                client.bill_action("CancelAssign", form_id, numbers=[number],
+                                   res_record=self)
+            except UserError:
+                client.bill_action("UnAudit", form_id, numbers=[number],
+                                   res_record=self)
 
     def _kingdee_void_bill(self, client, map_row, number, status):
         """Void a document, un-auditing it first when the account asks.
@@ -1858,7 +1884,7 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         except UserError:
             if status not in ("B", "C"):
                 raise
-            client.bill_action("UnAudit", map_row.form_id, numbers=[number], res_record=self)
+            self._kingdee_revert_to_created(client, map_row.form_id, number, status)
             client.bill_action("Cancel", map_row.form_id, numbers=[number], res_record=self)
 
     def _kingdee_mark_cancelled(self, number, message):

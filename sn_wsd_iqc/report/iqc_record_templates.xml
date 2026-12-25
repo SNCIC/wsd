@@ -18,11 +18,11 @@
         <t t-set="result_labels" t-value="o._sn_iqc_get_result_labels()"/>
         <div class="article" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id">
             <div class="page o_sn_iqc_record"
-                 style="font-family: SimSun, serif; color: #111; font-size: 11px;">
+                 lang="zh-CN" style="font-family: SimSun, 'Noto Sans CJK SC', 'Source Han Sans SC', 'WenQuanYi Zen Hei', sans-serif; color: #111; font-size: 11px;">
                 <style>
                     .o_sn_iqc_record, .o_sn_iqc_record table, .o_sn_iqc_record td,
                     .o_sn_iqc_record th, .o_sn_iqc_record span, .o_sn_iqc_record b {
-                        font-family: SimSun, serif;
+                        font-family: SimSun, 'Noto Sans CJK SC', 'Source Han Sans SC', 'WenQuanYi Zen Hei', sans-serif;
                     }
                     .o_sn_iqc_record table { width: 100%; border-collapse: collapse; }
                     .o_sn_iqc_record { page-break-inside: avoid; }
@@ -276,12 +276,12 @@
         <t t-set="lines" t-value="o._qms_get_inspection_request_lines()"/>
         <div class="article" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id">
             <div class="page o_sn_iqc_request"
-                 style="font-family: SimSun, serif; color: #111; font-size: 11px;">
+                 lang="zh-CN" style="font-family: SimSun, 'Noto Sans CJK SC', 'Source Han Sans SC', 'WenQuanYi Zen Hei', sans-serif; color: #111; font-size: 11px;">
                 <style>
                     .o_sn_iqc_request, .o_sn_iqc_request table,
                     .o_sn_iqc_request td, .o_sn_iqc_request th,
                     .o_sn_iqc_request span, .o_sn_iqc_request b {
-                        font-family: SimSun, serif;
+                        font-family: SimSun, 'Noto Sans CJK SC', 'Source Han Sans SC', 'WenQuanYi Zen Hei', sans-serif;
                     }
                     .o_sn_iqc_request table { width: 100%; border-collapse: collapse; }
                     .o_sn_iqc_request table.items th,

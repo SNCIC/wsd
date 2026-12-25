@@ -11246,3 +11246,182 @@ msgstr "金蝶账套 %(account)s：已映射 %(filled)s 个用户，%(ambiguous)
 #: code:addons/sn_wsd_kingdee/models/res_users.py:0
 msgid "No active Kingdee account is configured: configure one before mapping users."
 msgstr "未配置启用的金蝶账套：请先配置账套再映射用户。"
+
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__sn_prn_inspector_id
+msgid "Inspected By"
+msgstr "检验员"
+
+#. module: sn_wsd_kingdee
+#: model:ir.actions.server,name:sn_wsd_kingdee.ir_cron_kingdee_push_attachments_ir_actions_server
+msgid "Kingdee: retry document attachments"
+msgstr "金蝶：重试单据附件"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__sn_prn_reviewer_id
+msgid "Name printed on the approval line of the dot-matrix sheet."
+msgstr "针打单据审核栏打印的姓名。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__sn_prn_inspector_id
+msgid ""
+"Name printed on the inspection line of the dot-matrix sheet. Kept on the "
+"document rather than read from the quality control, because a sheet is also "
+"printed for the transfers that no inspection covers."
+msgstr "针打单据检验栏打印的姓名。保存在单据上而不从质检单读取，因为没有检验的调拨单也要打印。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__sn_prn_keeper_id
+msgid "Name printed on the keeper line of the dot-matrix sheet."
+msgstr "针打单据库管栏打印的姓名。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__sn_prn_print_count
+msgid ""
+"Number of times the dot-matrix sheet of this document has been printed."
+msgstr "本单据针打单据已打印的次数。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__sn_prn_print_count
+msgid "Print Count"
+msgstr "打印次数"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_form
+msgid "Print Expense Sheet"
+msgstr "打印费用单"
+
+#. module: sn_wsd_kingdee
+#: model:ir.actions.server,name:sn_wsd_kingdee.action_print_expense_payable_prn
+msgid "Print Expense Sheets (ESC/P)"
+msgstr "打印费用单（针打）"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__sn_prn_note
+msgid "Print Remark"
+msgstr "打印备注"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__sn_prn_note
+msgid "Remark printed on the dot-matrix sheet of this document."
+msgstr "本单据针打单据上打印的备注。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__sn_prn_reviewer_id
+msgid "Sheet Approved By"
+msgstr "审核人"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_map__submit_only
+msgid ""
+"Stop after Submit: the document waits in Kingdee in the 'In Audit' state for"
+" the audit of the account itself, such as the finance audit of an expense "
+"payable. Off: Odoo audits the document too."
+msgstr "只提交不审核：单据在金蝶停在“审核中”，由金蝶侧审核，例如费用应付单由财务审核。不勾选时由系统一并审核。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "Submitted to Kingdee: it waits there for its audit."
+msgstr "已提交金蝶，等待金蝶审核。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.constraint,message:sn_wsd_kingdee.constraint_sn_wsd_kingdee_attachment_sn_wsd_kingdee_attachment_uniq
+msgid "This attachment is already tracked for the document in Kingdee."
+msgstr "该附件已在金蝶单据中登记。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__sn_prn_keeper_id
+msgid "Warehouse Keeper"
+msgstr "库管员"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/report/expense_payable_prn.py:0
+msgid "Expense Invoice"
+msgstr "费用发票"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/report/expense_payable_prn.py:0
+msgid "Printed:"
+msgstr "打印次数："
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/report/expense_payable_prn.py:0
+msgid "Vendor:"
+msgstr "供应商："
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/report/expense_payable_prn.py:0
+msgid "Bill Date:"
+msgstr "开单日期："
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/report/expense_payable_prn.py:0
+msgid "Bill No.:"
+msgstr "单号："
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/report/expense_payable_prn.py:0
+msgid "Expense Code"
+msgstr "费用项目编码"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/report/expense_payable_prn.py:0
+msgid "Expense Name"
+msgstr "费用发票名称"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/report/expense_payable_prn.py:0
+msgid "Unit"
+msgstr "单位"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/report/expense_payable_prn.py:0
+msgid "Tax %"
+msgstr "税率(%)"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/report/expense_payable_prn.py:0
+msgid "Amount"
+msgstr "金额"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/report/expense_payable_prn.py:0
+msgid "Used By"
+msgstr "使用部门"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/report/expense_payable_prn.py:0
+msgid "Total:"
+msgstr "合计："
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/report/expense_payable_prn.py:0
+msgid "Keeper Signature:"
+msgstr "库管签字："
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/report/expense_payable_prn.py:0
+msgid "Prepared by:"
+msgstr "制单："
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/report/expense_payable_prn.py:0
+msgid "Approved by:"
+msgstr "审核："

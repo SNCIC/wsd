@@ -894,10 +894,10 @@ class StockWarehouseOrderpoint(models.Model):
         for plan in plans:
             if plan.state not in ('draft', 'confirmed', 'partial'):
                 continue
-            if document and plan.sale_order_id.id == document:
-                total += plan.remaining_qty
-            elif production and plan.production_id.id == production:
-                total += plan.remaining_qty
+            share = plan._sn_document_share(sale_id=document) if document else 0.0
+            if not share and production:
+                share = plan._sn_document_share(production_id=production)
+            total += share
         plans_by_name = {plan.name: plan for plan in plans}
         productions = self.env['mrp.production'].search([
             ('product_id', '=', self.product_id.id),

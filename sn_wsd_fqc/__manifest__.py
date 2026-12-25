@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'WSD FQC Verification Record Import',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'category': 'Manufacturing/Quality',
     'summary': "Upload the meter verification record Excel onto an FQC inspection",
     'depends': ['mes_qms'],

@@ -46,3 +46,4 @@ from . import mrp_workcenter
 from . import mes_operation_template
 from . import process_route
 from . import res_config_settings
+from . import expense_payable_prn
