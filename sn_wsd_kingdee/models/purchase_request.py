@@ -375,6 +375,16 @@ class PurchaseRequest(models.Model):
             ) % {"document": self.display_name, "number": number})
         status = state.get("status") or ""
         closed = bool(state.get("closed"))
+        if (status in ("B", "C")
+                and self._kingdee_requisition_has_downstream(client, number)):
+            # Kingdee refuses UnAudit once a downstream document exists: report
+            # the real cause instead of the generic workflow refusal.
+            raise UserError(_(
+                "Kingdee requisition %(number)s already has downstream "
+                "documents: it can no longer be un-audited and updated in "
+                "Kingdee. Cancel those documents, or convert the remaining "
+                "entries from the current Kingdee requisition.",
+            ) % {"number": number})
         if closed:
             client.bill_action(
                 "BillUnClose", map_row.form_id, numbers=[number], res_record=self)

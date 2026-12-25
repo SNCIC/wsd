@@ -9363,6 +9363,25 @@ msgstr "请购单 %(request)s 无法同步到金蝶：%(error)s"
 #. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+msgid ""
+"Kept audited in Kingdee: downstream documents already exist, so it cannot be "
+"un-audited."
+msgstr "金蝶中已存在下游单据，无法反审核，请购单保持已审核状态。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_request.py:0
+#, python-format
+msgid ""
+"Kingdee requisition %(number)s already has downstream documents: it can no "
+"longer be un-audited and updated in Kingdee. Cancel those documents, or "
+"convert the remaining entries from the current Kingdee requisition."
+msgstr ""
+"金蝶请购单 %(number)s 已存在下游单据，无法反审核更新。请先取消下游单据，或直接按当前金蝶请购单继续下推剩余分录。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
 #, python-format
 msgid ""
 "Purchase request %s is not synchronized to Kingdee yet: push it before its "
