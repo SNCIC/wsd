@@ -9361,6 +9361,18 @@ msgstr "请购单 %(request)s 无法同步到金蝶：%(error)s"
 #. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+#, python-format
+msgid ""
+"%(document)s line %(line)s references purchase request(s) %(requests)s that "
+"cannot supply the ordered quantity in Kingdee (%(missing)s missing). Adjust "
+"the purchase order or the purchase request; no supplementary purchase request "
+"is created for an existing request."
+msgstr ""
+"%(document)s 第 %(line)s 行引用的请购单 %(requests)s 在金蝶的剩余可下推数量不足（尚缺 %(missing)s）。请调整采购订单或请购单；已有请购单不会自动生成补请购单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
 msgid ""
 "Kept audited in Kingdee: downstream documents already exist, so it cannot be "
 "un-audited."

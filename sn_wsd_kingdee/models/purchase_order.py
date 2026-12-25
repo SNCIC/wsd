@@ -788,15 +788,15 @@ class PurchaseOrder(models.Model):
         request.sudo()._kingdee_push_one()
 
     def _kingdee_prepare_generated_requisitions(self, client):
-        """Replace unusable requisition quantities with supplementary requests.
+        """Replace missing requisition quantities with supplementary requests.
 
-        A purchase order may have no purchase request at all (a manual RFQ or a
-        replenishment order), may reference a request excluded from the push
-        whose Kingdee requisition has no open quantity left, or may reference an
-        entry that no longer has enough open quantity for this order. Those
-        quantities get a generated approved request line, pushed to Kingdee and
-        attached to the order line through an allocation, so the conversion
-        still produces the purchase order from a real requisition.
+        A purchase order without any purchase request (a manual RFQ or a
+        replenishment order) gets a generated approved request line for the
+        quantity it buys, pushed to Kingdee and attached to the order line so
+        the conversion still produces the purchase order from a requisition. An
+        order line that already references a purchase request never generates a
+        second requisition: it is refused instead when that request cannot
+        supply the quantity.
         """
         self.ensure_one()
         if self._kingdee_has_converted_target():
@@ -828,6 +828,24 @@ class PurchaseOrder(models.Model):
             stale_allocations = allocations - keep_allocations
             if missing <= 0.0 and not stale_allocations:
                 continue
+            if shares:
+                # An order linked to an existing purchase request keeps that
+                # request: never replace its lines with a supplementary one.
+                request_names = ", ".join(dict.fromkeys(
+                    request_line.request_id.display_name
+                    for request_line, _qty in shares))
+                raise UserError(_(
+                    "%(document)s line %(line)s references purchase request(s) "
+                    "%(requests)s that cannot supply the ordered quantity in "
+                    "Kingdee (%(missing)s missing). Adjust the purchase order or "
+                    "the purchase request; no supplementary purchase request is "
+                    "created for an existing request.",
+                ) % {
+                    "document": self.display_name,
+                    "line": line.display_name,
+                    "requests": request_names,
+                    "missing": missing,
+                })
             plans.append({
                 "line": line,
                 "qty": max(missing, 0.0),
