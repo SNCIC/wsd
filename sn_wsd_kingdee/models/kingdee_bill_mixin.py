@@ -117,6 +117,13 @@ WORKFLOW_ERRORS = ("工作流", "workflow instance")
 # workflow refusal cannot fall back to closing the document there.
 NO_BILL_CLOSE_FORMS = ("PUR_ReceiveBill", "QM_InspectBill", "STK_InStock")
 
+# Unit prices are derived from the rounded amounts of a line while Kingdee derives
+# its own price from the tax included price: rounding an amount to cents moves the
+# derived price by up to half a cent per unit (23 / 1.13 = 20.353982 where
+# 122.12 / 6 = 20.353333). The read-back compares unit prices with that rounding
+# headroom; amounts keep their cent tolerance.
+PRICE_READBACK_TOLERANCE = 0.011
+
 
 class SnWsdKingdeeBillMixin(models.AbstractModel):
     """A document pushed to Kingdee: identity, lifecycle, verification, retry."""
@@ -565,8 +572,8 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             return ""
         for index, ((sent_price, sent_tax), (read_price, read_tax)) in enumerate(
                 zip(expected, read), start=1):
-            if (abs(read_price - sent_price) > 0.0005
-                    or abs(read_tax - sent_tax) > 0.0005):
+            if (abs(read_price - sent_price) > PRICE_READBACK_TOLERANCE
+                    or abs(read_tax - sent_tax) > PRICE_READBACK_TOLERANCE):
                 return _(
                     "The unit price of line %(line)s differs from what was sent: "
                     "sent %(sent)s + tax = %(sent_tax)s, Kingdee holds %(read)s + "

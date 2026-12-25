@@ -40,6 +40,21 @@ from .kingdee_sync_mixin import CLIENT_MODEL
 _logger = logging.getLogger(__name__)
 
 
+def _kingdee_watched_snapshot(record, fields):
+    """Values of watched fields, for a before/after comparison.
+
+    A relational value is compared by its ids, a scalar (date, float, text) by
+    its own value: writing the same value again must not queue a push.
+    """
+    values = []
+    for field in fields:
+        value = record[field]
+        if isinstance(value, models.BaseModel):
+            value = tuple(sorted(value.ids))
+        values.append(value)
+    return tuple(values)
+
+
 class SaleOrder(models.Model):
     """A sales order of the MES, pushed as ``SAL_SaleOrder``."""
 
@@ -47,6 +62,13 @@ class SaleOrder(models.Model):
     _inherit = ["sale.order", "sn.wsd.kingdee.bill.mixin"]
 
     _kingdee_bill_kind_default = "sale_order"
+
+    # Header fields the Kingdee payload reads: a write of one of them on an
+    # order the account already holds means its copy is out of date.
+    _kingdee_change_watched_fields = (
+        "partner_id", "currency_id", "date_order", "commitment_date",
+        "user_id", "sn_order_type", "sn_summary", "company_id",
+    )
 
     kingdee_id = fields.Integer(
         string="Kingdee Id", readonly=True, copy=False,
@@ -144,6 +166,42 @@ class SaleOrder(models.Model):
             sum(entry.get("AllAmount") or 0.0 for entry in entries),
         )
 
+    def _kingdee_readback_ordered_entries(self, data):
+        """Read-back entries in the order their ``Seq`` gives them."""
+        entries = data.get("SaleOrderEntry") or data.get("FSaleOrderEntry") or []
+        entries = [entry for entry in entries if isinstance(entry, dict)]
+        return sorted(entries, key=lambda entry: entry.get("Seq") or 0)
+
+    def _kingdee_bill_entry_count(self):
+        """Number of lines the order is sent with."""
+        self.ensure_one()
+        return len(self.order_line.filtered(
+            lambda line: line.product_uom_qty and not line.display_type))
+
+    def _kingdee_readback_entry_count(self, data):
+        """Number of lines the account holds on the order."""
+        return len(self._kingdee_readback_ordered_entries(data))
+
+    def _kingdee_bill_tax_rates(self):
+        """Tax rates of the lines that are sent, in the order they are sent."""
+        self.ensure_one()
+        return [
+            self._kingdee_tax_rate(line)
+            for line in self.order_line
+            if line.product_uom_qty and not line.display_type
+        ]
+
+    def _kingdee_readback_tax_rates(self, data):
+        """Tax rates the account holds on the lines of the order."""
+        entries = self._kingdee_readback_ordered_entries(data)
+        if not entries:
+            return None
+        return [
+            self._kd_readback_float(
+                entry, "FEntryTaxRate", "EntryTaxRate", "TaxRate")
+            for entry in entries
+        ]
+
     def _kingdee_bill_unit_prices(self):
         """Prices of the order lines in the order they are sent."""
         self.ensure_one()
@@ -155,16 +213,15 @@ class SaleOrder(models.Model):
 
     def _kingdee_readback_unit_prices(self, data):
         """Prices the account holds on the lines of the order."""
-        entries = data.get("SaleOrderEntry") or data.get("FSaleOrderEntry") or []
+        entries = self._kingdee_readback_ordered_entries(data)
         if not entries:
             return None
-        ordered = sorted(entries, key=lambda entry: entry.get("Seq") or 0)
         return [
             (
                 self._kd_readback_float(entry, "Price", "FPrice"),
                 self._kd_readback_float(entry, "TaxPrice", "FTaxPrice"),
             )
-            for entry in ordered
+            for entry in entries
         ]
 
     def _kingdee_store_readback(self, data):
@@ -291,10 +348,25 @@ class SaleOrder(models.Model):
         ]
 
     def write(self, vals):
+        watched = [
+            field for field in self._kingdee_change_watched_fields
+            if field in vals
+        ]
+        syncing = self.env.context.get("sn_kingdee_syncing")
+        before = {}
+        if watched and not syncing:
+            for order in self:
+                before[order.id] = _kingdee_watched_snapshot(order, watched)
         result = super().write(vals)
-        if ("contract_attachment_ids" in vals
-                and not self.env.context.get("sn_kingdee_syncing")):
+        if "contract_attachment_ids" in vals and not syncing:
             self._kingdee_defer_attachment_sync()
+        if before:
+            changed = self.filtered(
+                lambda order: order.state == "sale"
+                and _kingdee_watched_snapshot(order, watched)
+                != before.get(order.id))
+            if changed:
+                changed._kingdee_mark_modified()
         return result
 
     def _kingdee_is_existing_document(self):
@@ -394,9 +466,59 @@ class SaleOrderLine(models.Model):
     _name = "sale.order.line"
     _inherit = ["sale.order.line"]
 
+    # Line fields the Kingdee payload reads: a write of one of them on a
+    # confirmed order the account already holds means its copy is out of date.
+    _kingdee_change_watched_fields = (
+        "product_id", "product_uom_qty", "product_uom_id", "price_unit",
+        "discount", "tax_ids", "sn_delivery_date", "sequence", "display_type",
+    )
+
     kingdee_entry_id = fields.Integer(
         string="Kingdee Entry Id", readonly=True, copy=False,
         help="Internal id of this line in the Kingdee sales order. A delivery "
              "notice names it as its source (FSOEntryId), which is what makes the "
              "order show the notice.",
     )
+
+    def _kingdee_mark_orders_modified(self):
+        """Queue the confirmed orders whose copy in Kingdee is now outdated."""
+        orders = self.mapped("order_id").filtered(
+            lambda order: order.state == "sale")
+        if orders:
+            orders._kingdee_mark_modified()
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        lines = super().create(vals_list)
+        if not self.env.context.get("sn_kingdee_syncing"):
+            changed = lines.filtered(
+                lambda line: not line.display_type
+                and (line.product_id or line.product_uom_qty))
+            changed._kingdee_mark_orders_modified()
+        return lines
+
+    def write(self, vals):
+        watched = [
+            field for field in self._kingdee_change_watched_fields
+            if field in vals
+        ]
+        before = {}
+        if watched and not self.env.context.get("sn_kingdee_syncing"):
+            for line in self:
+                before[line.id] = _kingdee_watched_snapshot(line, watched)
+        result = super().write(vals)
+        if before:
+            changed = self.filtered(
+                lambda line: _kingdee_watched_snapshot(line, watched)
+                != before.get(line.id))
+            if changed:
+                changed._kingdee_mark_orders_modified()
+        return result
+
+    def unlink(self):
+        orders = self.mapped("order_id").filtered(
+            lambda order: order.state == "sale")
+        result = super().unlink()
+        if orders and not self.env.context.get("sn_kingdee_syncing"):
+            orders.exists()._kingdee_mark_modified()
+        return result

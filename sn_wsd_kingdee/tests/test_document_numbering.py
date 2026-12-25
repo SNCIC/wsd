@@ -295,6 +295,113 @@ class TestKingdeeDocumentNumbering(TransactionCase):
                 FakeClient(), map_row, order.kingdee_number)
             self.assertEqual(calls, [("UnAudit", [order.kingdee_number])])
 
+    def _create_synced_sale_order(self):
+        """A confirmed order the account already holds, with one line."""
+        product = self.env["product.product"].create({
+            "name": "ZZ Order Product",
+            "type": "consu",
+        })
+        order = self.env["sale.order"].create({
+            "partner_id": self.customer.id,
+            "date_order": "2026-12-19 08:00:00",
+            "order_line": [(0, 0, {
+                "product_id": product.id,
+                "product_uom_qty": 6.0,
+                "price_unit": 23.0,
+            })],
+        })
+        order.with_context(sn_kingdee_syncing=True).write({
+            "state": "sale",
+            "kingdee_number": order.name,
+            "kingdee_master_id": "109970",
+            "kingdee_sync_state": "audited",
+        })
+        return order
+
+    def test_sale_order_change_marks_modified_and_schedules_update(self):
+        """Editing a confirmed pushed order queues its update in Kingdee."""
+        order = self._create_synced_sale_order()
+        line = order.order_line[:1]
+        sale_class = type(self.env["sale.order"])
+        with patch.object(sale_class, "_kingdee_defer_push",
+                          return_value=True) as defer:
+            line.write({"product_uom_qty": 3.0})
+        self.assertEqual(order.kingdee_sync_state, "modified")
+        self.assertEqual(order.kingdee_change_seq, 1)
+        self.assertIn("waiting to update Kingdee", order.kingdee_sync_message)
+        self.assertEqual(defer.call_count, 1)
+        with patch.object(sale_class, "_kingdee_defer_push",
+                          return_value=True) as defer:
+            line.write({"price_unit": 25.0})
+        self.assertEqual(order.kingdee_change_seq, 2)
+        self.assertEqual(defer.call_count, 1)
+        with patch.object(sale_class, "_kingdee_defer_push",
+                          return_value=True) as defer:
+            order.write({"date_order": "2026-12-20 08:00:00"})
+        self.assertEqual(order.kingdee_change_seq, 3)
+        self.assertEqual(defer.call_count, 1)
+
+    def test_sale_order_unchanged_or_syncing_write_is_ignored(self):
+        """Writing the same value or writing while synchronizing sends nothing."""
+        order = self._create_synced_sale_order()
+        line = order.order_line[:1]
+        sale_class = type(self.env["sale.order"])
+        with patch.object(sale_class, "_kingdee_defer_push",
+                          return_value=True) as defer:
+            line.write({"product_uom_qty": 6.0})
+            line.write({"sequence": line.sequence})
+            line.with_context(sn_kingdee_syncing=True).write({
+                "product_uom_qty": 3.0})
+            order.write({"name": order.name})
+        self.assertEqual(order.kingdee_sync_state, "audited")
+        self.assertEqual(order.kingdee_change_seq, 0)
+        defer.assert_not_called()
+
+    def test_sale_order_line_create_and_unlink_mark_modified(self):
+        """Adding or removing a line of a pushed order updates the account copy."""
+        order = self._create_synced_sale_order()
+        product = order.order_line[:1].product_id
+        sale_class = type(self.env["sale.order"])
+        with patch.object(sale_class, "_kingdee_defer_push",
+                          return_value=True) as defer:
+            extra = self.env["sale.order.line"].create({
+                "order_id": order.id,
+                "product_id": product.id,
+                "product_uom_qty": 1.0,
+                "price_unit": 10.0,
+            })
+        self.assertEqual(order.kingdee_sync_state, "modified")
+        self.assertEqual(order.kingdee_change_seq, 1)
+        self.assertEqual(defer.call_count, 1)
+        with patch.object(sale_class, "_kingdee_defer_push",
+                          return_value=True) as defer:
+            extra.unlink()
+        self.assertEqual(order.kingdee_change_seq, 2)
+        self.assertEqual(defer.call_count, 1)
+
+    def test_sale_order_readback_compares_lines_taxes_and_prices(self):
+        """The read-back checks line count, tax rates and rounded prices."""
+        order = self._create_synced_sale_order()
+        line = order.order_line[:1]
+        self.assertEqual(order._kingdee_bill_entry_count(), 1)
+        rate = order._kingdee_tax_rate(line)
+        self.assertEqual(order._kingdee_bill_tax_rates(), [rate])
+        data = {
+            "SaleOrderEntry": [{
+                "Seq": 1,
+                "Price": 20.353982,
+                "TaxPrice": 23.0,
+                "EntryTaxRate": rate,
+            }],
+        }
+        self.assertEqual(order._kingdee_readback_entry_count(data), 1)
+        self.assertEqual(order._kingdee_readback_tax_rates(data), [rate])
+        with patch.object(type(order), "_kingdee_bill_unit_prices",
+                          return_value=[(20.353333, 23.0)]):
+            self.assertEqual(order._kingdee_price_difference(data), "")
+            data["SaleOrderEntry"][0]["Price"] = 20.5
+            self.assertTrue(order._kingdee_price_difference(data))
+
     def test_company_without_account_keeps_native_numbering(self):
         """A company without a Kingdee account is left to the Odoo sequence."""
         other_company = self.env["res.company"].create({
