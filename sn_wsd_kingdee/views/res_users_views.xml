@@ -12,8 +12,15 @@
                 <page string="Kingdee" name="kingdee" groups="base.group_system">
                     <group>
                         <group>
-                            <field name="kingdee_user_id"/>
-                            <field name="kingdee_user_account"/>
+                            <field name="kingdee_user_map_ids">
+                                <list editable="bottom">
+                                    <field name="account_id"/>
+                                    <field name="kingdee_user_id"/>
+                                    <field name="kingdee_user_account"/>
+                                    <field name="kingdee_user_name"/>
+                                    <field name="is_role_account"/>
+                                </list>
+                            </field>
                         </group>
                     </group>
                 </page>

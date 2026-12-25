@@ -578,6 +578,7 @@ class SnPurchaseExpensePayable(models.Model):
                 "quantity: %(lines)s.",
             ) % {"document": self.display_name, "lines": ", ".join(zero_qty)})
         self._kingdee_bill_check_materials()
+        self._kingdee_bill_check_creator()
         return True
 
     def _kingdee_bill_parts(self, kind, map_row, account):

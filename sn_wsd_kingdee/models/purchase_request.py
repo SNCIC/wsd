@@ -80,6 +80,10 @@ class PurchaseRequest(models.Model):
             ) % self.display_name)
         return super()._kingdee_bill_kind()
 
+    def _kd_creator_candidates(self):
+        self.ensure_one()
+        return [self.requested_by, self.create_uid]
+
     @api.model_create_multi
     def create(self, vals_list):
         """Number a new request the way the Kingdee account does."""

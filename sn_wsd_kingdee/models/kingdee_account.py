@@ -73,6 +73,20 @@ class SnWsdKingdeeAccount(models.Model):
     note = fields.Text(string="Notes")
 
     # ------------------------------------------------------------------
+    # Creator of the documents
+    # ------------------------------------------------------------------
+    role_creator_kingdee_id = fields.Char(
+        string="Role Creator Kingdee User ID",
+        help="FUserId of the shared role account used as creator of a "
+             "document when its Odoo operator has no Kingdee user mapping on this "
+             "account. The mapping of the user wins over this default.",
+    )
+    role_creator_name = fields.Char(
+        string="Role Creator Name",
+        help="Display name of the role account above, kept for reference.",
+    )
+
+    # ------------------------------------------------------------------
     # Credentials (same five values the WebAPI login needs)
     # ------------------------------------------------------------------
     server_url = fields.Char(

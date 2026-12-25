@@ -251,6 +251,16 @@ systemctl start odoo19
 
 批量操作：在客户列表勾选多行 → `动作` 菜单 → `Kingdee: Save / Audit / Refresh Customers`。
 
+### 金蝶用户映射与单据创建人
+
+菜单 `Kingdee → User Mapping`（或在用户表单的 **Kingdee** 页签）按金蝶账套维护 Odoo 用户与金蝶用户的对应关系：
+
+1. `Kingdee User ID` 填金蝶 `BOS_User` 的 `FUserID` 内码；同一 Odoo 用户在中南、南锦两个账套的 `FUserID` 可能不同，需分别维护
+2. 在用户列表勾选后执行 `动作 → Kingdee: Map Users`，会按各账套的登录名（其次姓名）自动预填尚未映射的用户
+3. 没有金蝶登录账号的 Odoo 用户，映射到金蝶岗位账号并勾选 `Role Account`（例如计划员映射到「生产计划员」、物控人员映射到「物料信息员」）；账套上 `Role Creator Kingdee User ID` 配置默认岗位账号，用户未单独映射时使用
+4. 推送前会校验操作人能否解析出金蝶用户，缺失直接报错，不再静默落成集成账号
+5. 修改人/审核人仍由金蝶 WebAPI 会话用户写入（BOS 插件或本人登录会话才能改变），创建人按实际操作人写入并对 Push 转换出的单据补写后回读校验
+
 ### 3）同步控制台
 
 所有同步都从这一个入口出发：菜单 `Kingdee → Synchronization` 下按方向分两个子菜单。

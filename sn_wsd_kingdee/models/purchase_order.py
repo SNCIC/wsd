@@ -105,6 +105,20 @@ class PurchaseOrder(models.Model):
     # ------------------------------------------------------------------
     # Values of the document
     # ------------------------------------------------------------------
+    def _kd_creator_candidates(self):
+        self.ensure_one()
+        request_lines = self.env["purchase.request.line"]
+        for line in self.order_line:
+            request_lines |= line.purchase_request_lines
+            request_lines |= (
+                line.purchase_request_allocation_ids.purchase_request_line_id)
+        candidates = [self.create_uid, self.user_id]
+        reviewer = getattr(self, "sn_reviewer_id", False)
+        if reviewer:
+            candidates.append(reviewer)
+        candidates.extend(request_lines.request_id.requested_by)
+        return candidates
+
     def _kingdee_has_purchase_requests(self):
         """Whether this order buys purchase request lines."""
         self.ensure_one()

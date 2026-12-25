@@ -18,6 +18,7 @@ from . import account_payment_term
 from . import res_partner
 from . import res_currency
 from . import res_users
+from . import kingdee_user_map
 from . import hr_department
 from . import uom_uom
 from . import stock_location

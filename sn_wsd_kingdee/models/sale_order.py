@@ -72,6 +72,10 @@ class SaleOrder(models.Model):
                 vals["name"] = number
         return super().create(vals_list)
 
+    def _kd_creator_candidates(self):
+        self.ensure_one()
+        return [self.create_uid, self.user_id]
+
     def _kingdee_bill_qty_amount(self):
         self.ensure_one()
         quantity = sum(self.order_line.mapped("product_uom_qty"))

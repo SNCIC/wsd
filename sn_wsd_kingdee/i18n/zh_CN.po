@@ -11121,3 +11121,128 @@ msgstr "免检+汇报+返修"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_account_form
 msgid "OCC000003"
 msgstr "OCC000003"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model,name:sn_wsd_kingdee.model_sn_wsd_kingdee_user_map
+msgid "Kingdee User Mapping"
+msgstr "金蝶用户映射"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_user_map__user_id
+msgid "Odoo User"
+msgstr "Odoo 用户"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_user_map__kingdee_user_name
+msgid "Kingdee User Name"
+msgstr "金蝶用户名称"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_user_map__is_role_account
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_wsd_kingdee_user_map_search
+msgid "Role Account"
+msgstr "岗位账号"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_users__kingdee_user_map_ids
+msgid "Kingdee Identities"
+msgstr "金蝶身份"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__role_creator_kingdee_id
+msgid "Role Creator Kingdee User ID"
+msgstr "默认岗位账号内码"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__role_creator_name
+msgid "Role Creator Name"
+msgstr "默认岗位账号名称"
+
+#. module: sn_wsd_kingdee
+#: model:ir.actions.act_window,name:sn_wsd_kingdee.action_kingdee_user_map
+#: model:ir.ui.menu,name:sn_wsd_kingdee.menu_sn_wsd_kingdee_user_map
+msgid "User Mapping"
+msgstr "用户映射"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_user_map__kingdee_user_id
+msgid "Internal id (FUserID) of the Kingdee user, the value sent as the creator (FCreatorId) of a document."
+msgstr "金蝶用户的内部 ID（FUserID），作为单据创建人（FCreatorId）发送。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_user_map__kingdee_user_account
+msgid "Login account (FUserAccount) of the Kingdee user, kept for reference."
+msgstr "金蝶用户的登录账号（FUserAccount），仅作参考。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_user_map__kingdee_user_name
+msgid "Display name of the Kingdee user, kept for reference."
+msgstr "金蝶用户的显示名称，仅作参考。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_user_map__is_role_account
+msgid "The mapped Kingdee user is a shared position account, used because the Odoo user has no Kingdee login account of its own."
+msgstr "映射的金蝶用户为共享岗位账号，用于 Odoo 用户没有自己的金蝶登录账号的情况。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__role_creator_kingdee_id
+msgid "FUserId of the shared role account used as creator of a document when its Odoo operator has no Kingdee user mapping on this account. The mapping of the user wins over this default."
+msgstr "共享岗位账号的 FUserId；当单据的实际操作人在本账套没有金蝶用户映射时，用它作为单据创建人。用户自身的映射优先于该默认值。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__role_creator_name
+msgid "Display name of the role account above, kept for reference."
+msgstr "上述岗位账号的显示名称，仅作参考。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.constraint,message:sn_wsd_kingdee.constraint_sn_wsd_kingdee_user_map_check_account_user_unique
+msgid "An Odoo user can have only one Kingdee identity per Kingdee account."
+msgstr "同一 Odoo 用户在同一金蝶账套只能有一个金蝶身份。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "%s has no Odoo operator to name as its Kingdee creator."
+msgstr "%s 没有可确定的操作人，无法写入金蝶创建人。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "%(document)s cannot be pushed to Kingdee: its operator %(user)s has no Kingdee user mapping on account %(account)s and the account has no role account either. Map the user or configure the role account of the Kingdee account before pushing."
+msgstr "%(document)s 无法推送到金蝶：其操作人 %(user)s 在金蝶账套 %(account)s 没有用户映射，账套也没有配置默认岗位账号。请先为该用户维护映射，或配置金蝶账套的默认岗位账号后再推送。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "%(document)s: Kingdee did not keep the creator %(creator)s on %(number)s (Kingdee holds %(current)s)."
+msgstr "%(document)s：金蝶未在 %(number)s 上保留创建人 %(creator)s（金蝶当前为 %(current)s）。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "empty"
+msgstr "空"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "Kingdee returned no document %(number)s to set its creator."
+msgstr "金蝶未返回单据 %(number)s，无法写入创建人。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/res_users.py:0
+msgid "Kingdee account %(account)s: could not read the users (%(error)s)."
+msgstr "金蝶账套 %(account)s：读取用户失败（%(error)s）。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/res_users.py:0
+msgid "Kingdee account %(account)s: %(filled)s user(s) mapped, %(ambiguous)s left undecided, %(unknown)s without a match."
+msgstr "金蝶账套 %(account)s：已映射 %(filled)s 个用户，%(ambiguous)s 个因重名未处理，%(unknown)s 个未匹配到金蝶用户。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/res_users.py:0
+msgid "No active Kingdee account is configured: configure one before mapping users."
+msgstr "未配置启用的金蝶账套：请先配置账套再映射用户。"
