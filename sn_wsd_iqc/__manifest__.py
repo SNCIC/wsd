@@ -2,7 +2,7 @@
 
 {
     'name': 'SN WSD Incoming Quality Control (IQC)',
-    'version': '19.0.1.0.5',
+    'version': '19.0.1.0.6',
     'category': 'Quality/Quality',
     'summary': 'Incoming inspection on receipts: auto creation, sampling, '
                'sample ledger, incoming inspection record and request',

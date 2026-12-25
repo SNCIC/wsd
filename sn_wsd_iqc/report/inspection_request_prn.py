@@ -22,8 +22,8 @@ COLUMNS = (
     (0.09, 'Batch'),
     (0.05, 'Unit'),
     (0.09, 'Qty Received'),
-    (0.09, 'Warehouse'),
-    (0.11, 'Source Document'),
+    (0.09, 'Receiving Warehouse'),
+    (0.11, 'Purchase Order No.'),
 )
 TITLE_MM = 1
 PAGE_MM = 2.5
@@ -47,7 +47,7 @@ def _sheet(picking, lines, page, page_count):
                env._('Supplier: %s', picking.partner_id.name or ''))
     validated = escp.date_text(picking,
                                picking.date_done or picking.scheduled_date)
-    sheet.text(105, META_MM, env._('Date: %s', validated))
+    sheet.text(105, META_MM, env._('Business Date: %s', validated))
     sheet.text(150, META_MM, env._('Document No.: %s', picking.name or ''))
     header = [
         (share, env._(label)) for share, label in COLUMNS

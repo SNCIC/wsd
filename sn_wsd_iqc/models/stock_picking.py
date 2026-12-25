@@ -408,16 +408,31 @@ class StockPicking(models.Model):
                 'product_code': product.default_code or '',
                 'product_name': product.name or '',
                 'product_spec': product.material_specification or '',
-                'weight': self._sn_iqc_format_number(product.weight),
+                'weight': (self._sn_iqc_format_number(product.weight)
+                           if product.weight else ''),
                 'quantity': self._sn_iqc_format_number(
                     move.quantity or move.product_uom_qty),
                 'uom': move.product_uom.name or '',
                 'lot_name': self._sn_iqc_format_batches(lot_names),
                 'warehouse': move._sn_print_warehouse_name(),
-                'origin': self.origin or '',
+                'origin': self._sn_iqc_purchase_numbers(move) or self.origin or '',
                 'waived': self._qms_is_move_inspection_waived(move),
             })
         return rows
+
+    @api.model
+    def _sn_iqc_purchase_numbers(self, move):
+        """Number of the purchase order of a move, as Kingdee knows it.
+
+        The paper sheet names the order by the number the two systems share:
+        the Kingdee number once the order is pushed, else its own name.
+        """
+        orders = move.purchase_line_id.order_id
+        if not orders and move.move_orig_ids:
+            orders = move.move_orig_ids.purchase_line_id.order_id
+        return ', '.join(
+            (getattr(order, 'kingdee_number', False) or order.name or '').strip()
+            for order in orders)
 
     @api.model
     def _sn_iqc_get_stamp_data_uri(self):

@@ -76,7 +76,7 @@ class StockPicking(models.Model):
             quantity = move.quantity or move.product_uom_qty
             price_incl, tax_rate = self._sn_get_goods_receipt_price(
                 move.purchase_line_id)
-            note = move.description_picking or ''
+            note = self._sn_prn_move_note(move)
             if index == 1 and self.sn_prn_note:
                 note = self.sn_prn_note
             rows.append({
@@ -94,6 +94,29 @@ class StockPicking(models.Model):
                 'note': note,
             })
         return rows
+
+    @api.model
+    def _sn_prn_move_note(self, move):
+        """Remark of a line: the description of the move when someone wrote
+        one. The default description repeats the product, which the code and
+        name columns already print, so it is left out."""
+        note = (move.description_picking or '').strip()
+        product = move.product_id
+        if not note or note in (product.display_name, product.name,
+                                product.description_pickingin,
+                                product.description_picking):
+            return ''
+        return note
+
+    def _sn_get_goods_receipt_prn_number(self):
+        """Number of the sheet: the purchase receipt (storage step) number as
+        Kingdee knows it, not the number of the receiving step."""
+        self.ensure_one()
+        storage = self._sn_get_goods_receipt_prn_storage_pickings()
+        numbers = [(getattr(picking, 'kingdee_number', False)
+                    or picking.name or '').strip() for picking in storage]
+        return ', '.join(number for number in numbers if number) or (
+            getattr(self, 'kingdee_number', False) or self.name or '')
 
     def _sn_prn_move_warehouse(self, move):
         """Warehouse printed on the line of a move: its owning warehouse when
