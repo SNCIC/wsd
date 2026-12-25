@@ -9,11 +9,13 @@ procurements. The ``action_pick_components`` button re-runs the native
 procurement on demand:
 
 * confirmation alone                  -> no transfer, flag set;
-* button on lineside gap              -> transfer for the uncovered qty;
-* button when fully lineside covered  -> notification, nothing created;
+* button                              -> transfer for the full demand (the
+  ``Pre-Production -> Production`` rule is ``make_to_order``: lineside
+  stock is never deducted, the warehouse picks everything);
 * quantity edits before the button    -> no transfer (still deferred);
 * quantity edits after the button     -> native propagation resumes;
-* button with a pending transfer      -> opens it, no duplicate demand;
+* button with a pending transfer      -> plain notification, no duplicate
+  demand and no redirection;
 * transfer cancelled                   -> button re-creates it;
 * confirm after a partial split       -> deferred too (draft unflagged
   siblings of the production group must not break the deferral).
@@ -34,13 +36,13 @@ class TestMrpProductionPickDefer(TransactionCase):
         cls.env.user.group_ids += cls.env.ref('stock.group_adv_location')
         cls.warehouse = cls.env['stock.warehouse'].search([], limit=1)
         cls.warehouse.manufacture_steps = 'pbm_sam'
-        # "WH: Pre-Production -> Production": take from lineside stock first,
-        # trigger the warehouse picking (Pick Components) for the gap.
-        cls.mtso_rule = cls.env['stock.rule'].search([
+        # "WH: Pre-Production -> Production" is make_to_order: the warehouse
+        # picking (Pick Components) covers the full component demand.
+        cls.supply_rule = cls.env['stock.rule'].search([
             ('picking_type_id', '=', cls.warehouse.manu_type_id.id),
             ('location_src_id', '=', cls.warehouse.pbm_loc_id.id),
         ], limit=1)
-        cls.mtso_rule.procure_method = 'mts_else_mto'
+        cls.supply_rule.procure_method = 'make_to_order'
 
     def _make_mo(self, lineside_qty=0.0, demand=10.0, confirm=True):
         """One-component MO (1 pc per unit) with the given lineside stock."""
@@ -94,31 +96,24 @@ class TestMrpProductionPickDefer(TransactionCase):
         self.assertFalse(mo.picking_ids, 'no transfer at confirmation')
         self.assertEqual(mo.state, 'confirmed')
 
-    def test_button_creates_transfer_for_the_gap(self):
-        """Button creates the transfer for the uncovered demand only."""
+    def test_button_creates_full_transfer(self):
+        """Button creates the transfer for the full demand.
+
+        The supply rule is make_to_order: lineside stock sitting in
+        Pre-Production is never deducted, the warehouse picks everything.
+        """
         mo = self._make_mo(lineside_qty=4.0)
         result = mo.action_pick_components()
         self.assertEqual(mo.mes_pick_components_deferred, False)
         picking = self._component_picking(mo)
         self.assertTrue(picking, 'the button must create the transfer')
         self.assertEqual(picking.picking_type_id, self.warehouse.pbm_type_id)
-        self.assertEqual(picking.move_ids.product_uom_qty, 6.0,
-                         'only the gap beyond lineside stock is picked')
-        move = mo.move_raw_ids
-        self.assertEqual(move.mes_warehouse_supply_qty, 6.0)
-        self.assertEqual(move.mes_lineside_qty, 4.0)
-        self.assertEqual(move.mes_shortage_qty, 0.0)
-        self.assertEqual(result['res_model'], 'stock.picking')
-        self.assertEqual(result['res_id'], picking.id)
-
-    def test_button_notifies_when_lineside_covers_everything(self):
-        """Fully covered demand: informative notification, no transfer."""
-        mo = self._make_mo(lineside_qty=15.0)
-        result = mo.action_pick_components()
+        self.assertEqual(picking.move_ids.product_uom_qty, 10.0,
+                         'make_to_order picks the full demand')
         self.assertEqual(result['tag'], 'display_notification')
         self.assertEqual(result['params']['type'], 'info')
-        self.assertFalse(mo.picking_ids)
-        self.assertEqual(mo.mes_pick_components_deferred, False)
+        self.assertIn(picking.name, result['params']['message'],
+                      'the notification names the created transfer')
 
     def test_quantity_edit_before_button_stays_deferred(self):
         """Editing components while deferred creates no transfer."""
@@ -141,14 +136,14 @@ class TestMrpProductionPickDefer(TransactionCase):
         self.assertEqual(picking.move_ids.product_uom_qty, 12.0,
                          'native propagation grows the transfer line')
 
-    def test_button_with_pending_transfer_opens_it(self):
-        """Clicking again while a transfer is pending opens it, no duplicate."""
+    def test_button_with_pending_transfer_notifies(self):
+        """Clicking again while a transfer is pending notifies, no duplicate."""
         mo = self._make_mo()
         mo.action_pick_components()
         picking = self._component_picking(mo)
         result = mo.action_pick_components()
-        self.assertEqual(result['res_model'], 'stock.picking')
-        self.assertEqual(result['res_id'], picking.id)
+        self.assertEqual(result['tag'], 'display_notification')
+        self.assertEqual(result['params']['type'], 'info')
         self.assertEqual(picking.move_ids.product_uom_qty, 10.0,
                          'no extra demand must be triggered')
         self.assertEqual(len(mo.picking_ids), 1)
@@ -229,7 +224,7 @@ class TestMrpProductionPickDefer(TransactionCase):
         self.assertEqual(picking_child.move_ids.product_uom_qty, 6.0)
         self.assertEqual(picking_child.move_ids.mes_supply_production_id,
                          backorder)
-        self.assertEqual(result['res_id'], picking_child.id)
+        self.assertEqual(result['tag'], 'display_notification')
 
         # Both transfers coexist, one per order, and each order only sees
         # its own behind the smart button (per-order attribution).

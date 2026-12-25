@@ -16,11 +16,6 @@
                         class="btn-secondary"
                         groups="mrp.group_mrp_user"
                         invisible="not id"/>
-                <button name="action_task_order_prn_preview"
-                        type="object" string="Preview Task Order"
-                        class="btn-secondary"
-                        groups="mrp.group_mrp_user"
-                        invisible="not id"/>
             </xpath>
             <xpath expr="//page[@name='miscellaneous']//field[@name='origin']" position="after">
                 <field name="sn_prn_note"/>
