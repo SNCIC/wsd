@@ -16,4 +16,3 @@ from . import mes_test
 from . import mes_package
 from . import mes_work_report
 from . import mes_repair
-from . import mrp_lineside_issue_export

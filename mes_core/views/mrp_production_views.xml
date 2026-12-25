@@ -17,17 +17,6 @@
                         type="object"
                         class="btn-secondary"
                         invisible="state not in ('confirmed', 'progress') or mes_has_pending_supply_pickings"/>
-                <button name="action_sync_pick_components"
-                        string="Sync Pick Components"
-                        type="object"
-                        class="btn-secondary ms-2"
-                        confirm="Reconcile the unfinished Pick Components pickings with the current components of this order? Obsolete lines are cancelled, oversized lines are shrunk."
-                        invisible="state not in ('confirmed', 'progress') or not mes_has_pending_supply_pickings"/>
-                <button name="action_export_lineside_issue"
-                        string="Export Lineside Issue"
-                        type="object"
-                        class="btn-secondary ms-2"
-                        invisible="state not in ('confirmed', 'progress', 'done')"/>
             </xpath>
             <!-- "Scheduled Date" (安排的日期) → planned start; date_finished is the
                  computed planned finish (start + BOM produce_delay), actual after done. -->
@@ -82,22 +71,6 @@
             <xpath expr="//field[@name='move_raw_ids']//field[@name='forecast_availability']" position="after">
                 <field name="mes_free_qty" optional="show"/>
             </xpath>
-            <!-- Components tab: three-segment supply split for the mts_else_mto
-                 lineside rule (warehouse picking / lineside own stock / shortage).
-                 The native location_id ("From") column is already optional="hide"
-                 upstream, keeping the lineside location out of the operator's way. -->
-            <xpath expr="//field[@name='move_raw_ids']//field[@name='product_uom_qty'][2]" position="after">
-                <field name="mes_supply_status" widget="badge"
-                       optional="show"
-                       decoration-danger="mes_supply_status == 'shortage'"
-                       decoration-warning="mes_supply_status == 'mixed'"
-                       decoration-success="mes_supply_status == 'lineside'"
-                       decoration-info="mes_supply_status == 'warehouse'"/>
-                <field name="mes_lineside_qty" optional="hide"/>
-                <field name="mes_warehouse_supply_qty" optional="hide"/>
-                <field name="mes_shortage_qty" optional="hide"
-                       decoration-danger="mes_shortage_qty > 0"/>
-            </xpath>
             <xpath expr="//div[@name='bom_div']" position="after">
                 <field name="mes_applicable_route_ids" invisible="1"/>
                 <field name="mes_route_is_override" invisible="1"/>
@@ -118,7 +91,6 @@
                     <group>
                         <group>
                             <field name="mes_unit_count"/>
-                            <field name="mes_issued_sets_qty"/>
                             <field name="mes_output_qty"/>
                             <field name="mes_done_unit_count"/>
                             <field name="mes_scrapped_unit_count"/>
@@ -174,7 +146,6 @@
                 <attribute name="string">Planned Quantity</attribute>
             </field>
             <field name="product_qty" position="after">
-                <field name="mes_issued_sets_qty" optional="show"/>
                 <field name="mes_output_qty" optional="show"/>
             </field>
             <!-- Planned start (renamed) + manually maintained planned finish next to it.

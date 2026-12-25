@@ -107,25 +107,12 @@ class MrpProduction(models.Model):
              'date_start by the BOM manufacturing lead time (quantity-blind) and becomes the '
              'actual finish once the MO is done, so it cannot serve as the planned finish.',
     )
-    mes_issued_sets_qty = fields.Float(
-        string='Issued Material Sets',
-        compute='_compute_mes_issued_sets_qty',
-        digits='Product Unit',
-        help='Product sets the raw materials actually issued to the shop floor can '
-             'build: per component, the quantity already positioned for it (done '
-             'supply picking moves plus the share locked from the lineside '
-             "location's own stock under an mts_else_mto split rule) divided by "
-             'the per-unit demand; the smallest component wins. Stays 0 until the '
-             'warehouse validates a component picking or the component is '
-             'reserved from lineside stock (two/three-step manufacturing). '
-             'Pure quantity ratio, no unit conversion.',
-    )
     mes_has_pending_supply_pickings = fields.Boolean(
         string='Has Pending Supply Pickings',
         compute='_compute_mes_has_pending_supply_pickings',
         help='True when at least one unfinished Pick Components transfer is '
-             'attached to this order (two/three-step manufacturing). Drives '
-             'the visibility of the Sync Pick Components button.',
+             'attached to this order (two/three-step manufacturing). Hides '
+             'the Pick Components button while a transfer is pending.',
     )
     mes_pick_components_deferred = fields.Boolean(
         string='Pick Components Deferred',
@@ -283,77 +270,6 @@ class MrpProduction(models.Model):
                 ', '.join(missing.mapped('display_name')),
             ))
 
-    @api.depends(
-        'product_qty',
-        'move_raw_ids.product_uom_qty',
-        'move_raw_ids.quantity',
-        'move_raw_ids.mes_lineside_qty',
-        'move_raw_ids.move_orig_ids.state',
-        'move_raw_ids.move_orig_ids.quantity',
-    )
-    def _compute_mes_issued_sets_qty(self):
-        """Sets of finished products the issued components can build (short-board).
-
-        Per component (demand and supply aggregated over all its moves, so a
-        component carried by several moves is counted once): the quantity
-        positioned for the shop floor divided by the per-unit demand gives the
-        sets that component supports; the smallest value over all components
-        wins. Positioned quantity = done supply picking moves (``move_orig_ids``
-        in standard two/three-step, resolved through the production group when
-        the split rule ``mts_else_mto`` leaves them unlinked) plus the lineside
-        share locked from the location's own stock (``mes_lineside_qty``). A
-        component with neither counts as 0 issued.
-        Pure quantity ratio: demand and supply moves are assumed to share the
-        product's unit (the account works in pieces), no UoM conversion.
-
-        Batch implementation: the upstream supply moves of *all* raw moves of
-        *all* orders in ``self`` are resolved with one
-        ``stock.move._mes_warehouse_supply_map()`` call (one group-level
-        search instead of one search per component line), then aggregated in
-        memory per (order, product). This keeps MO list views fast even with
-        thousands of component lines in the page.
-        """
-        all_moves = self.move_raw_ids
-        supply_map = all_moves._mes_warehouse_supply_map()
-        mo_of_move = {move.id: move.raw_material_production_id.id for move in all_moves}
-        # done supply moves, deduplicated per (mo, supply) exactly like the
-        # per-MO recordset union of the previous implementation did
-        pairs = {(mo_of_move[move.id], supply.id)
-                 for move in all_moves for supply in supply_map[move.id]}
-        done_qty_by_supply = {}
-        if pairs:
-            for d in self.env['stock.move'].browse(
-                    {sid for _, sid in pairs}).read(
-                    ['state', 'quantity', 'product_id'], load=False):
-                done_qty_by_supply[d['id']] = d
-        done_by_mo_product = {}
-        for mo_id, sid in pairs:
-            d = done_qty_by_supply.get(sid)
-            if not d or d['state'] != 'done':
-                continue
-            key = (mo_id, d['product_id'])
-            done_by_mo_product[key] = done_by_mo_product.get(key, 0.0) + (d['quantity'] or 0.0)
-        for mo in self:
-            demand_by_product = {}
-            lineside_by_product = {}
-            for move in mo.move_raw_ids:
-                demand = move.product_uom_qty or 0.0
-                if demand <= 0.0:
-                    continue
-                product_id = move.product_id.id
-                demand_by_product[product_id] = demand_by_product.get(product_id, 0.0) + demand
-                lineside_by_product[product_id] = (
-                    lineside_by_product.get(product_id, 0.0) + move.mes_lineside_qty
-                )
-            sets = None
-            for product_id, demand in demand_by_product.items():
-                issued = lineside_by_product[product_id] + done_by_mo_product.get(
-                    (mo.id, product_id), 0.0)
-                # epsilon floors float noise (e.g. 499.9999999 -> 500), never a real set
-                component_sets = math.floor(issued / demand * (mo.product_qty or 0.0) + 1e-6)
-                sets = component_sets if sets is None else min(sets, component_sets)
-            mo.mes_issued_sets_qty = sets if sets is not None else 0.0
-
     def _get_mes_issued_lot_qty_map(self, product):
         """Per-ERP-lot quantity of ``product`` issued to this order: ``{lot_id: qty}``.
 
@@ -361,8 +277,7 @@ class MrpProduction(models.Model):
         batches. For every raw-material move matching ``product`` the done move
         lines of its upstream supply moves (the two/three-step Pick Components
         picking) are summed per lot; a move without upstream supply falls back
-        to its own move lines (one-step manufacturing). Mirrors the supply
-        resolution of ``_compute_mes_issued_sets_qty``.
+        to its own move lines (one-step manufacturing).
         """
         self.ensure_one()
         lot_qty = {}
@@ -1171,18 +1086,15 @@ class MrpProduction(models.Model):
     def action_pick_components(self):
         """Create the Pick Components transfer of this order on demand.
 
-        Counterpart of the deferred confirmation: runs the native component
-        procurement (``stock.move._run_procurement`` from mrp) on every
-        active component move. That procurement (re)assigns the moves,
-        reserving what the lineside location still owns, then triggers the
-        warehouse supply rule for the uncovered gap, which creates (or
-        grows) the Pick Components transfer. Quantities already reserved
-        at confirmation time are passed as the old demand so the transfer
-        only covers the true shortage, preserving the native
-        ``mts_else_mto`` split semantics.
+        Counterpart of the deferred confirmation: clears the deferred
+        flag and runs the native component procurement
+        (``stock.move._run_procurement`` from mrp, no custom quantity
+        overrides) on every active component move, exactly as the native
+        confirmation would have done. The result is reported with a
+        plain top-right notification, without any redirection.
 
         When an unfinished transfer already exists, no new demand is
-        triggered: the existing one is opened instead.
+        triggered: a notification says so instead.
         """
         self.ensure_one()
         if self.state not in ('confirmed', 'progress'):
@@ -1191,69 +1103,47 @@ class MrpProduction(models.Model):
                 'progress manufacturing order.'))
         pending = self._mes_pending_supply_pickings()
         if pending:
-            return self._mes_open_supply_pickings(pending)
+            return self._mes_pick_components_notification(_(
+                'An unfinished Pick Components transfer already exists, '
+                'no new transfer created.'))
         self.mes_pick_components_deferred = False
         moves = self.move_raw_ids.filtered(lambda m: m.state not in ('done', 'cancel'))
+        # Mirror of the procurement block stock.move._action_confirm runs at
+        # confirmation (the one the deferred flag dropped in stock.rule.run):
+        # same moves, same quantities (_prepare_procurement_qty), same
+        # Procurement payloads. No custom quantity overrides.
         moves._adjust_procure_method()
-        # Reserved quantities count as already covered from lineside stock under
-        # mts_else_mto: pass them as the old demand so only the uncovered gap is
-        # replenished. Clamp at the demand to avoid negative procurement qty.
-        # Under pure MTO (make_to_order), NEVER deduct or consume leftover stock
-        # sitting in Pre-Production: release any stray reservation on unlinked
-        # MTO moves and pass 0.0 so the full demand triggers a warehouse picking.
-        reserved_qties = {}
-        for move in moves:
-            is_mto = (
-                move.rule_id.procure_method == 'make_to_order'
-                or move.procure_method == 'make_to_order'
-            )
-            if is_mto:
-                if move.quantity > 0 and not move.move_orig_ids.filtered(
-                    lambda m: m.state != 'cancel'
-                ):
-                    move._do_unreserve()
-                reserved_qties[move.id] = 0.0
-            else:
-                reserved_qties[move.id] = min(move.quantity, move.product_uom_qty)
-        moves._run_procurement(reserved_qties)
+        proc_moves = moves.filtered(lambda m: (
+            m.procure_method == 'make_to_order'
+            or (m.rule_id and m.rule_id.procure_method == 'mts_else_mto')
+        ))
+        procurement_requests = []
+        quantities = proc_moves._prepare_procurement_qty()
+        for move, quantity in zip(proc_moves, quantities):
+            procurement_requests.append(self.env['stock.rule'].Procurement(
+                move.product_id, quantity, move.product_uom,
+                move.location_id, move.rule_id and move.rule_id.name or "/",
+                move._prepare_procurement_origin(), move.company_id,
+                move._prepare_procurement_values()))
+        self.env['stock.rule'].run(procurement_requests)
         self.invalidate_recordset()
         created = self._mes_pending_supply_pickings()
-        if not created:
-            return {
-                'type': 'ir.actions.client',
-                'tag': 'display_notification',
-                'params': {
-                    'title': _('Pick Components'),
-                    'message': _(
-                        'Component demand is fully covered by lineside '
-                        'stock, no transfer to create.'),
-                    'type': 'info',
-                },
-            }
-        return self._mes_open_supply_pickings(created)
+        names = ', '.join(created.mapped('name'))
+        return self._mes_pick_components_notification(_(
+            'Pick Components transfer created: %s', names))
 
-    def _mes_open_supply_pickings(self, pickings):
-        """Action opening the given Pick Components transfers."""
-        action = {
-            'type': 'ir.actions.act_window',
-            'res_model': 'stock.picking',
-            'name': _('Pick Components'),
+    def _mes_pick_components_notification(self, message):
+        """Plain top-right notification, no redirection."""
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'title': _('Pick Components'),
+                'message': message,
+                'type': 'info',
+            },
         }
-        if len(pickings) > 1:
-            action.update({
-                'view_mode': 'list,form',
-                'domain': [('id', 'in', pickings.ids)],
-            })
-        else:
-            action.update({
-                'view_mode': 'form',
-                'res_id': pickings.id,
-            })
-        return action
 
-    # ------------------------------------------------------------------
-    # Sync Pick Components (reconcile pickings with current components)
-    # ------------------------------------------------------------------
 
     def _compute_mes_has_pending_supply_pickings(self):
         for mo in self:
@@ -1288,186 +1178,6 @@ class MrpProduction(models.Model):
             ])
             return grouped | own
         return pickings
-
-    def action_sync_pick_components(self):
-        """Reconcile unfinished Pick Components pickings with current components.
-
-        Editing a component quantity on a confirmed order already
-        propagates natively (``mrp``'s ``stock.move.write`` reruns
-        procurement on the demand delta, trimming or growing the picking
-        moves, ``mts_else_mto`` included). DELETING a component bypasses
-        that path entirely (the unlink runs no procurement), so the picking
-        lines of a removed component stay alive and the warehouse keeps
-        preparing goods nobody needs. This manual action realigns every
-        unfinished line of the order's Pick Components pickings with the
-        still-valid component demand:
-
-        * no valid downstream demand  -> unreserve + cancel the line
-          (whole pickings flip to cancelled once all their lines are);
-        * demand below the line demand -> unreserve + shrink + re-assign
-          (safety net for drifted states the native propagation never
-          sees, e.g. quantities edited under ``no_procurement``);
-        * demand at or above the line demand -> left untouched.
-
-        A line already picked (barcode flag) is never cancelled nor
-        shrunk below its picked quantity: the warehouse must zero it out
-        or return the goods first. A line that merely holds a reservation
-        never blocks: a reservation is a system-side lock, so the line is
-        simply unreserved (the goods go back to available) before being
-        cancelled or shrunk.
-        """
-        self.ensure_one()
-        if self.state not in ('confirmed', 'progress'):
-            raise UserError(_(
-                'Sync Pick Components is only possible on a confirmed or '
-                'in progress manufacturing order.'))
-        cancelled_lines = []  # [(picking, move)]
-        reduced_lines = []   # [(picking, move, old_qty, new_qty)]
-        for picking in self._mes_pending_supply_pickings():
-            for pick_move in picking.move_ids.filtered(lambda m: m.state not in ('done', 'cancel')):
-                demand_moves = pick_move._mes_supply_demand_moves()
-                new_qty = sum(
-                    move.product_uom._compute_quantity(move.product_uom_qty, pick_move.product_uom)
-                    for move in demand_moves
-                )
-                rounding = pick_move.product_uom.rounding
-                if float_compare(new_qty, pick_move.product_uom_qty, precision_rounding=rounding) >= 0:
-                    continue
-                self._mes_check_pick_move_picked(picking, pick_move, new_qty)
-                pick_move._do_unreserve()
-                if float_compare(new_qty, 0.0, precision_rounding=rounding) <= 0:
-                    pick_move._action_cancel()
-                    cancelled_lines.append((picking, pick_move))
-                else:
-                    reduced_lines.append((picking, pick_move, pick_move.product_uom_qty, new_qty))
-                    pick_move.product_uom_qty = new_qty
-                    pick_move._action_assign()
-        if cancelled_lines or reduced_lines:
-            self._mes_log_pick_sync(cancelled_lines, reduced_lines)
-        return self._mes_pick_sync_notification(cancelled_lines, reduced_lines)
-
-    def _mes_check_pick_move_picked(self, picking, pick_move, target_qty):
-        """Block cancelling or shrinking a line the warehouse already picked.
-
-        ``picked`` is the barcode flag: real goods are staged against the
-        line, cancelling it or shrinking it below the picked quantity
-        would break stock versus reality, so the warehouse must first
-        zero the line or post a return. A plain reservation (``quantity``
-        on an unpicked line) never blocks: the caller unreserves it,
-        releasing the reserved goods back to available stock.
-        """
-        if not pick_move.picked:
-            return
-        rounding = pick_move.product_uom.rounding
-        picked_qty = pick_move.quantity or 0.0
-        cancels = float_compare(target_qty, 0.0, precision_rounding=rounding) <= 0
-        below_picked = float_compare(
-            target_qty, picked_qty, precision_rounding=rounding) < 0
-        if cancels or below_picked:
-            raise UserError(_(
-                'Component %(product)s on picking %(picking)s is already '
-                'picked (%(quantity)s %(uom)s committed). Ask the warehouse '
-                'to clear or return it before synchronizing.',
-                product=pick_move.product_id.display_name,
-                picking=picking.name,
-                quantity=picked_qty,
-                uom=pick_move.product_uom.name,
-            ))
-
-    def _mes_log_pick_sync(self, cancelled_lines, reduced_lines):
-        """Post chatter notes on this order and every changed picking."""
-        user_name = self.env.user.name
-        details_by_picking = {}
-        for picking, move in cancelled_lines:
-            details_by_picking.setdefault(picking, []).append(_(
-                'cancelled %(product)s (no longer required)',
-                product=move.product_id.display_name))
-        for picking, move, old_qty, new_qty in reduced_lines:
-            details_by_picking.setdefault(picking, []).append(_(
-                'reduced %(product)s: %(old)s %(uom)s -> %(new)s %(uom)s',
-                product=move.product_id.display_name,
-                old=old_qty,
-                new=new_qty,
-                uom=move.product_uom.name))
-        mo_items = []
-        for picking, details in details_by_picking.items():
-            body = _(
-                'Sync Pick Components by %(user)s on manufacturing order '
-                '%(mo)s: %(details)s.',
-                user=user_name, mo=self.name, details='; '.join(details))
-            picking.message_post(body=body, subtype_xmlid='mail.mt_note')
-            mo_items.append(f'<b>{picking.name}</b>: {"; ".join(details)}')
-        self.message_post(body=_(
-            'Sync Pick Components by %(user)s:<br/>%(items)s',
-            user=user_name, items='<br/>'.join(mo_items)),
-            subtype_xmlid='mail.mt_note')
-
-    def _mes_pick_sync_notification(self, cancelled_lines, reduced_lines):
-        title = _('Sync Pick Components')
-        if not cancelled_lines and not reduced_lines:
-            return {
-                'type': 'ir.actions.client',
-                'tag': 'display_notification',
-                'params': {
-                    'title': title,
-                    'message': _(
-                        "The order's pickings already match its components, "
-                        'nothing to synchronize.'),
-                    'type': 'warning',
-                },
-            }
-        changed_pickings = {picking.id for picking, _move in cancelled_lines}
-        changed_pickings |= {picking.id for picking, _m, _o, _n in reduced_lines}
-        parts = []
-        if cancelled_lines:
-            parts.append(_('%(count)s line(s) cancelled', count=len(cancelled_lines)))
-        if reduced_lines:
-            parts.append(_('%(count)s line(s) reduced', count=len(reduced_lines)))
-        return {
-            'type': 'ir.actions.client',
-            'tag': 'display_notification',
-            'params': {
-                'title': title,
-                'message': _(
-                    'Synchronized %(picking_count)s picking(s): %(details)s.',
-                    picking_count=len(changed_pickings),
-                    details='; '.join(parts)),
-                'type': 'success',
-            },
-        }
-
-    # ------------------------------------------------------------------
-    # Lineside issue export (Excel)
-    # ------------------------------------------------------------------
-
-    def _mes_lineside_issue_moves(self):
-        """Component moves the lineside location contributes to.
-
-        A component line is in when its lineside share
-        (``mes_lineside_qty``) is positive: the quantity the
-        ``Pre-Production -> Production`` mts_else_mto rule covered from the
-        lineside location's own stock, without any warehouse picking line.
-        Mixed supplies are included: the warehouse share keeps travelling
-        on the Pick Components transfer, the lineside share is exactly what
-        this export is meant to keep a record of.
-        """
-        self.ensure_one()
-        return self.move_raw_ids.filtered(
-            lambda m: m.state not in ('draft', 'cancel')
-            and m.mes_lineside_qty > 0.0)
-
-    def action_export_lineside_issue(self):
-        """Download the lineside issue lines of this order as an Excel file."""
-        self.ensure_one()
-        if not self._mes_lineside_issue_moves():
-            raise UserError(_(
-                'No component is issued from the lineside location on this '
-                'order: nothing to export.'))
-        return {
-            'type': 'ir.actions.act_url',
-            'url': '/mes_core/lineside_issue/%s/lineside_issue.xlsx' % self.id,
-            'target': 'self',
-        }
 
     # ------------------------------------------------------------------
     # Leftover component return hook (extended by sn_wsd_stock)
