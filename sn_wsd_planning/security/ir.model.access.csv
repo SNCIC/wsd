@@ -25,3 +25,6 @@ access_sn_production_shortage_planner,sn.production.shortage planner,model_sn_pr
 access_sn_planning_location_scheme_user,sn.planning.location.scheme user,model_sn_planning_location_scheme,stock.group_stock_user,1,0,0,0
 access_sn_planning_location_scheme_manager,sn.planning.location.scheme manager,model_sn_planning_location_scheme,stock.group_stock_manager,1,1,1,1
 access_sn_planning_location_scheme_planner,sn.planning.location.scheme planner,model_sn_planning_location_scheme,sn_wsd_planning.group_sn_planning_user,1,1,1,1
+access_sn_mrp_plan_source_user,sn.mrp.plan.source user,model_sn_mrp_plan_source,stock.group_stock_user,1,0,0,0
+access_sn_mrp_plan_source_manager,sn.mrp.plan.source manager,model_sn_mrp_plan_source,stock.group_stock_manager,1,1,1,1
+access_sn_mrp_plan_source_planner,sn.mrp.plan.source planner,model_sn_mrp_plan_source,sn_wsd_planning.group_sn_planning_user,1,1,1,1

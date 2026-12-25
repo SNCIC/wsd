@@ -67,6 +67,15 @@ class SnMrpComputeWizard(models.TransientModel):
         string='Stock Build Orders',
         domain="[('state', '=', 'confirmed'), ('company_id', '=', company_id)]",
     )
+    merge_same_material = fields.Boolean(
+        string='Merge Same Material',
+        default=True,
+        help='After the calculation, the purchased plan orders of the same '
+             'material, location, release type and supplier become one plan '
+             'order. The documents it supplies stay listed on it as demand '
+             'sources. Manufactured and subcontracted plan orders stay one '
+             'per demand document.',
+    )
 
     @api.model
     def _default_location_scheme_id(self):
@@ -149,12 +158,103 @@ class SnMrpComputeWizard(models.TransientModel):
                 'already planned, released or supplied.'))
         plans = env['sn.mrp.plan'].create(plan_vals)
         wizard._explode_children(run, plans)
+        if self.merge_same_material:
+            wizard._merge_same_material(run)
         wizard._restore_planning_stored_fields(company, scheme)
         action = env['ir.actions.actions']._for_xml_id(
             'sn_wsd_planning.action_sn_mrp_plan')
         action['domain'] = [('run_id', '=', run.id)]
         action['context'] = dict(self.env.context, create=False)
         return action
+
+    # ------------------------------------------------------------------
+    # Merge of the plan orders of the same material
+    # ------------------------------------------------------------------
+    _MERGE_SUPPLY_TYPES = ('purchase',)
+
+    def _merge_key(self, plan):
+        return (plan.product_id.id, plan.location_id.id, plan.release_type,
+                plan.supplier_id.id, plan.subcontractor_id.id)
+
+    @staticmethod
+    def _single(records):
+        return records if len(records) == 1 else records[:0]
+
+    def _merge_same_material(self, run):
+        """Merge the purchased plan orders of one material into one plan order.
+
+        The netting is already done: each plan order holds the quantity its
+        document still lacks. The plan orders of the same material, location,
+        release type and supplier are summed into the first one, which lists
+        every document as a demand source and replaces the others on the
+        component lines of their parents. Manufactured and subcontracted plan
+        orders carry the explosion of their own bill of materials and stay
+        one per demand document. The plan orders of the run are numbered
+        again so the numbers stay consecutive.
+        """
+        Plan = self.env['sn.mrp.plan']
+        Source = self.env['sn.mrp.plan.source']
+        plans = run.plan_ids.filtered(
+            lambda plan: plan.supply_type in self._MERGE_SUPPLY_TYPES
+            and plan.state == 'draft')
+        groups = defaultdict(lambda: Plan)
+        for plan in plans.sorted('id'):
+            groups[self._merge_key(plan)] |= plan
+        source_vals = []
+        removed = Plan
+        for group in groups.values():
+            if len(group) < 2:
+                continue
+            keeper = group[0]
+            for plan in group:
+                source_vals.append({
+                    'plan_id': keeper.id,
+                    'demand_type': plan.demand_type,
+                    'sale_order_id': plan.sale_order_id.id,
+                    'sale_line_id': plan.sale_line_id.id,
+                    'production_id': plan.production_id.id,
+                    'stock_build_id': plan.stock_build_id.id,
+                    'parent_id': plan.parent_id.id,
+                    'demand_qty': plan.demand_qty,
+                    'qty': plan.order_qty,
+                    'demand_date': plan.demand_date,
+                })
+            dates = [date for date in group.mapped('demand_date') if date]
+            starts = [date for date in group.mapped('plan_start_date') if date]
+            finishes = [date for date in group.mapped('plan_finish_date') if date]
+            types = set(group.mapped('demand_type'))
+            keeper.write({
+                'demand_qty': sum(group.mapped('demand_qty')),
+                'order_qty': sum(group.mapped('order_qty')),
+                'confirm_qty': sum(group.mapped('confirm_qty')),
+                'demand_date': min(dates) if dates else False,
+                'plan_start_date': min(starts) if starts else False,
+                'plan_finish_date': min(finishes) if finishes else False,
+                'level': min(group.mapped('level')),
+                'demand_type': types.pop() if len(types) == 1 else 'plan',
+                'sale_order_id': self._single(group.sale_order_id).id,
+                'sale_line_id': self._single(group.sale_line_id).id,
+                'production_id': self._single(group.production_id).id,
+                'stock_build_id': self._single(group.stock_build_id).id,
+                'stock_build_line_id': self._single(group.stock_build_line_id).id,
+                'parent_id': self._single(group.parent_id).id,
+                'parent_line_id': self._single(group.parent_line_id).id,
+                'data_source': 'merge',
+            })
+            others = group - keeper
+            parent_lines = self.env['sn.mrp.plan.line'].search([
+                ('child_plan_id', 'in', others.ids)])
+            if parent_lines:
+                parent_lines.write({'child_plan_id': keeper.id})
+            removed |= others
+        if source_vals:
+            Source.create(source_vals)
+        if removed:
+            removed.unlink()
+            for index, plan in enumerate(run.plan_ids.sorted('id'), start=1):
+                name = '%s-%02d' % (run.name, index)
+                if plan.name != name:
+                    plan.name = name
 
     def _restore_planning_stored_fields(self, company, scheme):
         """Restore stored planning values when a run uses another scheme than
