@@ -78,6 +78,7 @@ KINGDEE_ROUTE_ENTRY_FIELDS = (
     "FOperDescription",
     "F_GYGX_Price",
     "FWorkCenterId.FNumber",
+    "FOptCtrlCodeId.FNumber",
 )
 
 # Main sequence (FSeqType): alternate and parallel sequences are not part of the
@@ -376,6 +377,9 @@ class MesRoute(models.Model):
             line["code"]: line["workcenter"]
             for line in entries if line.get("workcenter")}
         prices = {line["code"]: line["price"] for line in entries}
+        control_codes = {
+            line["code"]: line.get("control_code", "")
+            for line in entries if line.get("control_code")}
         period_start, period_end = self._kingdee_effective_period(header)
         values = {
             "FCreateOrgId": {"FNumber": client.get_default_org("create")},
@@ -394,7 +398,8 @@ class MesRoute(models.Model):
                 "FSeqName": "Main",
                 "FSeqType": "M",
                 "FSubEntity": self._kingdee_save_lines(
-                    client, unit, material, workcenters, prices),
+                    client, unit, material, workcenters, prices,
+                    control_codes),
             }],
         }
         if material:
@@ -420,7 +425,8 @@ class MesRoute(models.Model):
         rows = list(client.iter_bill_query(
             ROUTE_FORM_ID,
             "FNumber,FSeqType,FProcessId.FNumber,FProcessId.FName,FOperNumber,"
-            "FOperDescription,F_GYGX_Price,FWorkCenterId.FNumber",
+            "FOperDescription,F_GYGX_Price,FWorkCenterId.FNumber,"
+            "FOptCtrlCodeId.FNumber",
             filter_string="FNumber = '%s'" % number.replace("'", "''"),
             page_size=200))
         lines = self._kingdee_route_lines(rows)
@@ -540,13 +546,30 @@ class MesRoute(models.Model):
             "operation.") % {
                 "route": self.display_name, "lines": "\n".join(missing)})
 
-    def _kingdee_save_lines(self, client, unit, material, workcenters=None, prices=None):
+    def _kingdee_expected_control_code(self, client, existing_code=""):
+        """Control code to write on a pushed route line.
+
+        An explicitly configured account/Settings value overrides every line.
+        While no explicit value is configured, an existing Kingdee line keeps
+        the code it already holds and a new line takes the integration default
+        (OCC000003, Inspection Exempt + Report + Rework).
+        """
+        explicit = client.get_configured_setting("route_opt_ctrl_code")
+        if explicit:
+            return explicit
+        if existing_code:
+            return existing_code
+        return client.get_setting("route_opt_ctrl_code") or "OCC000003"
+
+    def _kingdee_save_lines(self, client, unit, material, workcenters=None,
+                            prices=None, control_codes=None):
         """The operation lines of the route, in flow order, with their price.
 
         The price of a line is the piece unit price of its node: the value the
         account holds on the operation line is the one the MES core pays on the
         node (``mes.route.node.piece_unit_price``). A node without a price keeps
-        the one the account holds (see ``_kingdee_line_price``).
+        the one the account holds (see ``_kingdee_line_price``). The control code
+        follows ``_kingdee_expected_control_code``.
         """
         self._kingdee_check_workcenters(workcenters)
         org = client.get_default_org("create")
@@ -560,12 +583,13 @@ class MesRoute(models.Model):
                     "An operation of %s has no Kingdee code (node code).",
                     self.display_name))
             workcenter = self._kingdee_node_workcenter(node, workcenters)[0]
+            control_code = self._kingdee_expected_control_code(
+                client, (control_codes or {}).get(code, ""))
             lines.append({
                 "FProcessId": {"FNumber": code},
                 "FWorkCenterId": {"FNumber": workcenter},
                 "FOperDescription": (node.name or operation.name or code)[:50],
-                "FOptCtrlCodeId": {"FNumber": client.get_setting(
-                    "route_opt_ctrl_code") or "OCC000002"},
+                "FOptCtrlCodeId": {"FNumber": control_code},
                 "FOperUnitID": {"FNumber": unit},
                 "FKeyOper": "S",
                 "FSplitMinWorkTimeUnit": "20",
@@ -742,14 +766,16 @@ class MesRoute(models.Model):
                 "codes": ", ".join(sorted(missing)),
                 "reasons": "; ".join(reported) or ""})
 
-    def _kingdee_route_matches(self, entries):
+    def _kingdee_route_matches(self, entries, client=None):
         """Whether the account already holds the operations and prices of this route.
 
         A version created here is usually a copy of the one the account runs: the
-        operations, their order and their prices are the same. Sending it would
-        un-audit an audited route for no change at all, so a version that matches
-        the account is not sent.
+        operations, their order, their prices and their control codes are the
+        same. Sending it would un-audit an audited route for no change at all, so
+        a version that matches the account is not sent.
         """
+        client = client or self.env["sn.wsd.kingdee.client"].with_company(
+            self.company_id)
         nodes = self.node_ids.sorted(key=lambda node: (node.sequence, node.id))
         if len(nodes) != len(entries):
             return False
@@ -761,6 +787,11 @@ class MesRoute(models.Model):
                 return False
             if round(self._kingdee_line_price(node, entry["price"])
                      - float(entry["price"] or 0.0), 5) != 0.0:
+                return False
+            existing_code = (entry.get("control_code") or "").strip()
+            expected_code = self._kingdee_expected_control_code(
+                client, existing_code)
+            if expected_code != existing_code:
                 return False
             expected_workcenter, _reason = self._kingdee_node_workcenter(node)
             account_workcenter = (entry.get("workcenter") or "").strip()
@@ -786,7 +817,7 @@ class MesRoute(models.Model):
         """Compare all route content that the outbound payload can change."""
         return (self._kingdee_route_header_matches(header)
                 and self._kingdee_route_matches(
-                    self._kingdee_route_entries(client, number)))
+                    self._kingdee_route_entries(client, number), client))
 
     def _kingdee_save_number(self, client):
         """Number the route in the account, allocating one when it carries none.
@@ -845,7 +876,7 @@ class MesRoute(models.Model):
         header = self._kingdee_route_header(client, number) if number else {}
         entries = self._kingdee_route_entries(client, number) if header else []
         if header and self._kingdee_route_header_matches(header) \
-                and self._kingdee_route_matches(entries):
+                and self._kingdee_route_matches(entries, client):
             self._kingdee_mark_done(
                 self._kingdee_sync_state(header),
                 _("Kingdee already holds the same route content: status "
@@ -1571,6 +1602,8 @@ class MesRoute(models.Model):
                 "position": position,
                 "price": price,
                 "workcenter": (row.get("FWorkCenterId.FNumber") or "").strip(),
+                "control_code": (
+                    row.get("FOptCtrlCodeId.FNumber") or "").strip(),
             })
         lines.sort(key=lambda line: line["position"])
         return lines

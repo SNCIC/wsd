@@ -99,6 +99,10 @@
                                     <field name="default_supplier_group_id"
                                            options="{'no_create': True}"/>
                                 </group>
+                                <group string="Process Routes">
+                                    <field name="default_route_opt_ctrl_code"
+                                           placeholder="OCC000003"/>
+                                </group>
                                 <group string="Defaults">
                                     <field name="default_currency_number"/>
                                     <field name="default_department_number"/>

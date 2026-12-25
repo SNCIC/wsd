@@ -120,6 +120,11 @@
                                      help="Kingdee unit number applied to the unit fields of a material, e.g. 001 (只) or GE (个).">
                                 <field name="kingdee_unit_number" placeholder="001"/>
                             </setting>
+                            <setting id="sn_wsd_kingdee_route_opt_ctrl_code_setting"
+                                     string="Process Route Control Code"
+                                     help="Control code (FOptCtrlCodeId) written on the operation lines of a process route pushed to Kingdee. Empty uses OCC000003 (Inspection Exempt + Report + Rework); an existing Kingdee line keeps its current code while no explicit value is configured.">
+                                <field name="kingdee_route_opt_ctrl_code" placeholder="OCC000003"/>
+                            </setting>
                             <setting id="sn_wsd_kingdee_customer_currency_setting"
                                      string="Customer Currency"
                                      help="Kingdee currency sent as the settlement currency of a customer, e.g. PRE001 (人民币).">

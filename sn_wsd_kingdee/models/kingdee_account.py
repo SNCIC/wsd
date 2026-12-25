@@ -22,6 +22,8 @@ working after the upgrade.
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
+from .kingdee_client import ROUTE_OPT_CTRL_CODE_SELECTION
+
 # Owner and keeper type of a stock document whose goods belong to the organization
 # itself. The other options of the account are a supplier and a customer, which this
 # integration never books (MES goods belong to the company until they are shipped).
@@ -231,6 +233,16 @@ class SnWsdKingdeeAccount(models.Model):
         help="Submit and audit a customer or a vendor right after saving it, so the "
              "account can use it in its documents (a draft master record cannot be "
              "picked on an order). A record already audited keeps its state.",
+    )
+    default_route_opt_ctrl_code = fields.Selection(
+        ROUTE_OPT_CTRL_CODE_SELECTION,
+        string="Process Route Control Code",
+        default="OCC000003",
+        help="Control code (FOptCtrlCodeId, ENG_OptCtrlCode) written on the "
+             "operation lines of a process route pushed to Kingdee. When set it "
+             "overrides every pushed line; when empty an existing Kingdee line "
+             "keeps its current code and a new line takes OCC000003 "
+             "(Inspection Exempt + Report + Rework).",
     )
     route_submit_after_save = fields.Boolean(
         string="Submit Routes after Save",

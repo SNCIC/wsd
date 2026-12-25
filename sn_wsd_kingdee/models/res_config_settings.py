@@ -4,7 +4,7 @@ import logging
 
 from odoo import _, fields, models
 
-from .kingdee_client import CREDENTIAL_CHECK_FORM_ID
+from .kingdee_client import CREDENTIAL_CHECK_FORM_ID, ROUTE_OPT_CTRL_CODE_SELECTION
 
 _logger = logging.getLogger(__name__)
 
@@ -100,6 +100,16 @@ class ResConfigSettings(models.TransientModel):
              "each product. Defaults to 001 when empty.",
     )
 
+    kingdee_route_opt_ctrl_code = fields.Selection(
+        ROUTE_OPT_CTRL_CODE_SELECTION,
+        string="Process Route Control Code",
+        default="OCC000003",
+        config_parameter="sn_wsd_kingdee.route_opt_ctrl_code",
+        help="Control code (FOptCtrlCodeId) written on the operation lines of a "
+             "process route pushed to Kingdee. When set it overrides every pushed "
+             "line; when empty an existing Kingdee line keeps its current code and "
+             "a new line takes OCC000003 (Inspection Exempt + Report + Rework).",
+    )
     kingdee_customer_currency_number = fields.Char(
         string="Customer Currency",
         config_parameter="sn_wsd_kingdee.customer_currency_number",
