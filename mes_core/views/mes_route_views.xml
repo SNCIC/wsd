@@ -49,8 +49,10 @@
                     <button name="action_create_new_version" string="New Version" type="object" class="btn-secondary" invisible="is_mo_override"/>
                     <button name="action_duplicate_route" string="Duplicate" type="object" class="btn-secondary" invisible="is_mo_override"/>
                     <button name="action_activate" string="Activate" type="object" class="btn-secondary" invisible="state != 'draft' or is_mo_override"/>
-                    <button name="action_set_obsolete" string="Obsolete" type="object" invisible="state != 'active' or is_mo_override"/>
-                    <button name="action_set_draft" string="Reset to Draft" type="object" invisible="state == 'draft' or is_mo_override"/>
+                    <button name="action_set_obsolete" string="Set Obsolete" type="object" invisible="state != 'active' or is_mo_override"
+                            confirm="Mark this route obsolete? It can no longer be used by new manufacturing orders."/>
+                    <button name="action_restore_active" string="Restore to Active" type="object" invisible="state != 'obsolete' or is_mo_override"/>
+                    <button name="action_set_draft" string="Reset to Draft" type="object" invisible="state != 'active' or is_mo_override"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,active,obsolete"/>
                 </header>
                 <sheet>
@@ -152,5 +154,23 @@
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="mes_route_view_search"/>
         <field name="context">{'search_default_standard_routes': 1}</field>
+    </record>
+    <!-- Retire the routes ticked in the list in one go. -->
+    <record id="action_server_mes_route_set_obsolete" model="ir.actions.server">
+        <field name="name">Set Obsolete</field>
+        <field name="model_id" ref="mes_core.model_mes_route"/>
+        <field name="binding_model_id" ref="mes_core.model_mes_route"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">records.action_set_obsolete()</field>
+    </record>
+
+    <record id="action_server_mes_route_restore_active" model="ir.actions.server">
+        <field name="name">Restore to Active</field>
+        <field name="model_id" ref="mes_core.model_mes_route"/>
+        <field name="binding_model_id" ref="mes_core.model_mes_route"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">records.action_restore_active()</field>
     </record>
 </odoo>

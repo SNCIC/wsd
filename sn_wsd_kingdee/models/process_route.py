@@ -37,7 +37,7 @@ import re
 
 from datetime import date
 
-from odoo import _, api, fields, models
+from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import UserError
 
 from .kingdee_sync_mixin import CLIENT_MODEL, KINGDEE_PENDING_STATES
@@ -210,6 +210,14 @@ class MesRoute(models.Model):
         readonly=True,
         help="The route changed here since its last successful push. The console "
              "sends the dirty routes and the ones whose push failed.",
+    )
+    kingdee_forbidden_by_archive = fields.Boolean(
+        string="Disabled as Obsolete",
+        copy=False,
+        readonly=True,
+        help="The route was disabled in Kingdee because it was marked obsolete "
+             "here. Only such a route is enabled again when it is restored: a "
+             "route the team disabled by hand stays disabled.",
     )
 
     # ------------------------------------------------------------------
@@ -1017,7 +1025,111 @@ class MesRoute(models.Model):
             if self._kingdee_route_watched(vals):
                 self.with_context(sn_kingdee_syncing=True).write(
                     {"kingdee_dirty": True})
+            if "state" in vals:
+                # Obsolete here is disabled in the account, and a restored route
+                # is enabled there again (FForbidStatus), once the write commits.
+                self._kingdee_defer_route_visibility()
         return result
+
+    # ------------------------------------------------------------------
+    # Obsolete routes: the disable state of the account
+    # ------------------------------------------------------------------
+    def _kingdee_visibility_target(self):
+        """Operation matching the state of the route in the account.
+
+        The versions of a route share its code, which is the account number: an
+        old version obsoleted by the activation of the next one must not disable
+        the number the new version lives on. The account route is disabled only
+        when no version of the code is still active or in preparation, and
+        enabled again when a route this module disabled comes back.
+        """
+        self.ensure_one()
+        if self.is_mo_override or not (self.code or "").strip():
+            return None
+        alive = self.search_count([
+            ("code", "=", self.code),
+            ("company_id", "=", self.company_id.id),
+            ("is_mo_override", "=", False),
+            ("state", "in", ("active", "draft")),
+        ])
+        if not alive:
+            return "Forbid"
+        return "Enable" if self.kingdee_forbidden_by_archive else None
+
+    def _kingdee_apply_visibility(self, api_name, by_archive=False):
+        """Disable or enable the route in the account, by its code.
+
+        A route is identified in the account by its code (``kingdee_number``
+        stays empty, see ``_kingdee_number_field``), so the generic operation is
+        run on the code.
+        """
+        self.ensure_one()
+        number = (self.code or "").strip()
+        if not number:
+            raise UserError(_(
+                "The record has no Kingdee number: it does not exist in the account yet."))
+        current = self._kingdee_read_forbidden(number)
+        if current is None:
+            raise UserError(_(
+                "Kingdee does not hold %(number)s: there is nothing to %(action)s.") % {
+                    "number": number,
+                    "action": _("disable") if api_name == "Forbid" else _("enable"),
+                })
+        forbidden = api_name == "Forbid"
+        if current != forbidden:
+            self.env[CLIENT_MODEL].bill_action(
+                api_name, ROUTE_FORM_ID, numbers=[number], res_record=self)
+        self._kingdee_mark_visibility(forbidden, by_archive=by_archive)
+        # The other versions of the code are the same account route.
+        siblings = self.search([
+            ("id", "!=", self.id),
+            ("code", "=", self.code),
+            ("company_id", "=", self.company_id.id),
+            ("is_mo_override", "=", False),
+        ])
+        if siblings:
+            siblings.with_context(sn_kingdee_syncing=True).write({
+                "kingdee_forbidden": forbidden,
+                "kingdee_forbidden_by_archive": bool(by_archive) and forbidden,
+            })
+        return current != forbidden
+
+    def _kingdee_defer_route_visibility(self):
+        """Align the disable state of the account once the transaction commits."""
+        routes = self.filtered(
+            lambda route: not route.is_mo_override and (route.code or "").strip()
+            and route.code.startswith("RT"))
+        if not routes:
+            return False
+        ids = routes.ids
+        registry = self.env.registry
+
+        def _run():
+            try:
+                with registry.cursor() as cr:
+                    env = api.Environment(cr, SUPERUSER_ID, {})
+                    for route in env["mes.route"].browse(ids).exists():
+                        route = route.with_company(route.company_id)
+                        if not route.env[CLIENT_MODEL].is_enabled():
+                            continue
+                        target = route._kingdee_visibility_target()
+                        if not target:
+                            continue
+                        route = route.with_context(sn_kingdee_syncing=True)
+                        try:
+                            with cr.savepoint():
+                                route._kingdee_apply_visibility(
+                                    target, by_archive=target == "Forbid")
+                        except Exception as error:  # noqa: BLE001 - one route must not stop the batch
+                            _logger.warning("Kingdee %s failed for %s: %s",
+                                            target, route.display_name, error)
+                            with cr.savepoint():
+                                route._kingdee_mark_failed(str(error))
+            except Exception:  # noqa: BLE001 - never break the caller
+                _logger.exception("Deferred Kingdee route disable failed for %s", ids)
+
+        self.env.cr.postcommit.add(_run)
+        return True
 
     # ------------------------------------------------------------------
     # Push

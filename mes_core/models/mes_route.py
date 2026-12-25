@@ -515,10 +515,48 @@ class MesRoute(models.Model):
                         })
 
     def action_set_obsolete(self):
+        """Retire the routes, one form or a whole selection of the list.
+
+        A route already obsolete is left as it is, so a selection that mixes
+        states can be retired in one go.
+        """
         for route in self:
             if route.is_mo_override:
                 raise UserError(_('MO-specific override route %s cannot be marked obsolete.', route.display_name))
-        self.write({'state': 'obsolete'})
+        routes = self.filtered(lambda route: route.state != 'obsolete')
+        if routes:
+            routes.write({'state': 'obsolete'})
+
+    def action_restore_active(self):
+        """Bring an obsolete route back into use, straight to active.
+
+        A route retired by mistake goes back to the state it had: it does not
+        pass through draft, which would unlock its structure. Only one version
+        of a code is active at a time, so a route whose code already has another
+        active version is refused: that version has to be retired first.
+        """
+        for route in self:
+            if route.is_mo_override:
+                raise UserError(_('MO-specific override route %s cannot be restored.', route.display_name))
+            if route.state != 'obsolete':
+                raise UserError(_('Route %s is not obsolete.', route.display_name))
+            other = self.search([
+                ('id', 'not in', self.ids),
+                ('code', '=', route.code),
+                ('company_id', '=', route.company_id.id),
+                ('is_mo_override', '=', False),
+                ('state', '=', 'active'),
+            ], limit=1)
+            if other:
+                raise UserError(_(
+                    'Route %(route)s cannot be restored: version %(version)s of the '
+                    'same code is active. Mark it obsolete first.',
+                    route=route.display_name, version=other.version,
+                ))
+        codes = self.mapped(lambda route: (route.code, route.company_id.id))
+        if len(codes) != len(set(codes)):
+            raise UserError(_('Select one version per route code to restore.'))
+        return self.action_activate()
 
     def action_set_draft(self):
         referenced_ids = self._get_referenced_route_ids()
