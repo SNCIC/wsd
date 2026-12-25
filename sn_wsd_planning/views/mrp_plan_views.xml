@@ -35,6 +35,7 @@
                 <field name="remaining_qty" optional="show" readonly="1"/>
                 <field name="demand_date" readonly="1"/>
                 <field name="sale_order_id" readonly="1"/>
+                <field name="source_names" optional="show"/>
                 <field name="stock_build_id" optional="show" readonly="1"/>
                 <field name="customer_id" optional="show" readonly="1"/>
                 <field name="production_id" optional="hide" readonly="1"/>
@@ -229,6 +230,23 @@
                                            decoration-warning="state == 'partial'"
                                            decoration-muted="state == 'closed'"/>
                                     <field name="demand_date"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Merged Demand Documents" name="sources" invisible="not source_ids">
+                            <field name="source_ids">
+                                <list>
+                                    <field name="demand_type"/>
+                                    <field name="sale_order_id"/>
+                                    <field name="customer_id" optional="show"/>
+                                    <field name="sale_line_id" optional="hide"/>
+                                    <field name="production_id" optional="show"/>
+                                    <field name="stock_build_id" optional="hide"/>
+                                    <field name="parent_id" optional="show"/>
+                                    <field name="demand_qty" sum="Total"/>
+                                    <field name="qty" sum="Total"/>
+                                    <field name="demand_date"/>
+                                    <field name="company_id" column_invisible="1"/>
                                 </list>
                             </field>
                         </page>

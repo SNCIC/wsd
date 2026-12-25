@@ -18,6 +18,7 @@ from . import account_payment_term
 from . import res_partner
 from . import res_currency
 from . import res_users
+from . import kingdee_user_map
 from . import hr_department
 from . import uom_uom
 from . import stock_location
@@ -45,3 +46,4 @@ from . import mrp_workcenter
 from . import mes_operation_template
 from . import process_route
 from . import res_config_settings
+from . import expense_payable_prn

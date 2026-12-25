@@ -95,6 +95,13 @@ class SnDeliveryNotice(models.Model):
         self.ensure_one()
         return self.line_ids.sale_line_id.order_id
 
+    def _kd_creator_candidates(self):
+        self.ensure_one()
+        candidates = [self.create_uid]
+        for order in self._kingdee_sale_orders():
+            candidates.extend(order._kd_creator_candidates())
+        return candidates
+
     def _kingdee_fill_sale_entry_ids(self, client=None):
         """Keep the current Kingdee entry id of the lines of the notice's orders.
 
@@ -408,6 +415,10 @@ class SnDeliveryNotice(models.Model):
             save_entries.append(row)
         header_date = str(data.get("Date") or data.get("FDate") or "")[:10]
         header_dated = bool(notice_date) and header_date != notice_date
+        creator_ref = self._kd_creator_ref()
+        creator_mismatch = bool(creator_ref) and (
+            self._kingdee_document_creator_id(data)
+            != str(creator_ref.get("FUserId") or "").strip())
         needs_save = (
             len(entries) != len(targets)
             or any(
@@ -416,11 +427,14 @@ class SnDeliveryNotice(models.Model):
                 for source in targets)
             or header_dated
             or entries_dated
+            or creator_mismatch
         )
         if needs_save:
             model = {"FID": data.get("Id"), "FEntity": save_entries}
             if notice_date:
                 model["FDate"] = notice_date
+            if creator_mismatch:
+                model["FCreatorId"] = creator_ref
             status = str(data.get("DocumentStatus") or "").strip()
             if status in ("B", "C"):
                 client.bill_action(
@@ -437,6 +451,7 @@ class SnDeliveryNotice(models.Model):
                     "Kingdee returned no delivery notice %s after saving it.",
                 ) % number)
             entries = self._kingdee_readback_entries(data)
+            self._kingdee_check_creator_applied(data, creator_ref, number)
         self._kingdee_check_notice_matches(entries, targets, number, data)
         return True
 

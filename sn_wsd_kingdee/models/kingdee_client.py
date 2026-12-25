@@ -28,7 +28,17 @@ ACCOUNT_SETTINGS = {
     "customer_salesman_number": "default_salesman_number",
     "customer_sales_dept_number": "default_sales_dept_number",
     "customer_prefix": "default_customer_prefix",
+    "route_opt_ctrl_code": "default_route_opt_ctrl_code",
 }
+
+# Process route line control codes of ENG_OptCtrlCode in the account
+# (FOptCtrlCodeId). Kept here because the account, the settings screen and the
+# route push all read the same list.
+ROUTE_OPT_CTRL_CODE_SELECTION = [
+    ("OCC000001", "Quality + Report + Rework"),
+    ("OCC000002", "Inspection Exempt + Report"),
+    ("OCC000003", "Inspection Exempt + Report + Rework"),
+]
 
 
 class KingdeeAuthenticationError(UserError):
@@ -75,6 +85,12 @@ DEFAULTS = {
     "erp_cls_id": "2",                # FErpClsID, 2 = 自制（账套现有物料实测）
     "category_number": "CHLB05_SYS",  # FCategoryID, 物料类别 产成品
     "material_group": "",             # FMaterialGroup, empty = Kingdee default
+    # Process route lines pushed to Kingdee (FOptCtrlCodeId, ENG_OptCtrlCode):
+    # OCC000003 = Inspection Exempt + Report + Rework. An explicitly configured
+    # account/Settings value overrides the code of every pushed line; while empty,
+    # an existing Kingdee line keeps its current code and a new line takes this
+    # default.
+    "route_opt_ctrl_code": "OCC000003",
     # Customer defaults (BD_Customer)
     "customer_currency_number": "PRE001",  # FTRADINGCURRID, 结算币别 人民币
     # Prefix of a customer number, e.g. 09 (a customer counted on its own) or
@@ -303,6 +319,23 @@ class SnWsdKingdeeClient(models.AbstractModel):
         if default is not None:
             return default
         return DEFAULTS.get(key, "")
+
+    def get_configured_setting(self, key):
+        """Return only the value explicitly configured for a setting.
+
+        The account of the current company wins over Settings; an empty account
+        field falls back to the system parameter. Nothing is returned when neither
+        is set, which lets a caller distinguish an explicit choice from the
+        built-in default of ``DEFAULTS``.
+        """
+        account = self._get_account()
+        if account:
+            field_name = ACCOUNT_SETTINGS.get(key)
+            if field_name:
+                value = (account[field_name] or "").strip()
+                if value:
+                    return value
+        return (self._get_param(key) or "").strip()
 
     def _get_config(self, override=None):
         # The account of the company, never the one of another company: every call
@@ -778,10 +811,13 @@ class SnWsdKingdeeClient(models.AbstractModel):
         document, not workflow steps either, and the SDK has no named method for
         them: they run through ``ExcuteOperation`` like ``Forbid``. The account
         publishes all four in the operations of ``PUR_PurchaseOrder``.
+
+        ``CancelAssign`` (撤销) withdraws a submitted document that waits for its
+        audit; it is a named method of the SDK like ``UnAudit``.
         """
         if api_name not in ("Submit", "Audit", "UnAudit", "Delete", "Forbid", "Enable",
                             "Effectitve", "Cancel", "Uncancel", "BillClose",
-                            "BillUnClose"):
+                            "BillUnClose", "CancelAssign"):
             raise ValueError("Unsupported bill action: %s" % api_name)
         payload = {
             "CreateOrgId": 0,

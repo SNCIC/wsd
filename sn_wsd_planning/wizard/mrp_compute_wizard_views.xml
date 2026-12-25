@@ -51,6 +51,7 @@
                     <field name="location_scheme_id"
                            placeholder="Every planning location"
                            options="{'no_create': True}"/>
+                    <field name="merge_same_material"/>
                 </group>
                 <footer>
                     <button name="action_compute" type="object" string="Run Calculation"

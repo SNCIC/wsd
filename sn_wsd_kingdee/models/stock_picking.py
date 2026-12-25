@@ -326,6 +326,23 @@ class StockPicking(models.Model):
     def _kingdee_bill_kind(self):
         return self._kingdee_picking_kind()
 
+    def _kd_creator_candidates(self):
+        self.ensure_one()
+        candidates = [self.create_uid]
+        for field_name in (
+                "sn_receive_employee_id", "sn_issue_employee_id",
+                "sn_return_employee_id"):
+            employee = getattr(self, field_name, False)
+            if employee:
+                candidates.append(employee.sudo().user_id)
+        order = getattr(self, "purchase_id", False)
+        if order:
+            candidates.extend(order._kd_creator_candidates())
+        sale = getattr(self, "sale_id", False)
+        if sale:
+            candidates.extend(sale._kd_creator_candidates())
+        return candidates
+
     def _kingdee_number_from_conversion(self):
         """Whether the account assigns the number when this transfer is converted.
 
@@ -1153,8 +1170,15 @@ class StockPicking(models.Model):
                 row["FStockStatusId"] = self._kd_ref(stock_status)
             save_entries.append(row)
         # Only the lines and the document id: sending the header fields again
-        # makes the account recompute and clear the changed line quantities.
+        # makes the account recompute and clear the changed line quantities. The
+        # creator is the exception: a receive notice converted from a purchase
+        # order is created by the WebAPI session user, so the actual operator is
+        # written by the same update when the first push did not set it yet.
         header = {"FID": data.get("Id"), "FDetailEntity": save_entries}
+        creator_ref = self._kd_creator_ref()
+        creator_mismatch = bool(creator_ref) and (
+            self._kingdee_document_creator_id(data)
+            != str(creator_ref.get("FUserId") or "").strip())
         if not needs_save:
             for source_id, quantity in targets.items():
                 entry = matched[source_id]
@@ -1171,6 +1195,9 @@ class StockPicking(models.Model):
                         entry.get("StockStatusId")) != stock_status:
                     needs_save = True
                     break
+        if creator_mismatch:
+            header["FCreatorId"] = creator_ref
+            needs_save = True
         if needs_save:
             # First update the kept lines without deleting the converted ones:
             # the account validates a line whose quantity changes only on an
@@ -1185,6 +1212,7 @@ class StockPicking(models.Model):
             if not isinstance(entries, list):
                 entries = []
         self._kingdee_verify_receive_entries(entries, targets, matched, number)
+        self._kingdee_check_creator_applied(data, creator_ref, number)
         return data
 
     def _kingdee_push_receive_bill(self):
@@ -1959,12 +1987,20 @@ class StockPicking(models.Model):
                         receive_number)
                     needs_save = True
                 save_entries.append(values)
+        creator_ref = self._kd_creator_ref()
+        creator_mismatch = bool(creator_ref) and (
+            self._kingdee_document_creator_id(data)
+            != str(creator_ref.get("FUserId") or "").strip())
+        if creator_mismatch:
+            needs_save = True
         if needs_save:
             status = str(data.get("DocumentStatus") or "").strip()
             if status in ("B", "C"):
                 client.bill_action(
                     "UnAudit", map_row.form_id, numbers=[number], res_record=self)
             header = {"FID": data.get("Id"), "FInStockEntry": save_entries}
+            if creator_mismatch:
+                header["FCreatorId"] = creator_ref
             client.save(
                 map_row.form_id, header, res_record=self, IsDeleteEntry="False")
             if len(entries) != len(targets):
@@ -1973,6 +2009,7 @@ class StockPicking(models.Model):
             data = self._kingdee_view_stock_in(client, master_id, number)
             entries = self._kingdee_stock_in_entries(data)
         self._kingdee_verify_stock_in_entries(entries, targets, number)
+        self._kingdee_check_creator_applied(data, creator_ref, number)
         return data
 
     def _kingdee_receive_notice_data(self, client, receipt):

@@ -86,6 +86,62 @@ class TestKingdeeMesCore(TransactionCase):
                             "%s exposes %s" % (model_name, method))
 
     # ------------------------------------------------------------------
+    # Route control code (FOptCtrlCodeId) configuration
+    # ------------------------------------------------------------------
+    def test_route_control_code_setting(self):
+        """The pushed route line control code is configurable and defaults to
+        OCC000003 (Inspection Exempt + Report + Rework)."""
+        from odoo.addons.sn_wsd_kingdee.models.kingdee_client import (
+            ACCOUNT_SETTINGS, DEFAULTS, ROUTE_OPT_CTRL_CODE_SELECTION)
+        self.assertEqual(DEFAULTS["route_opt_ctrl_code"], "OCC000003")
+        self.assertEqual(ACCOUNT_SETTINGS["route_opt_ctrl_code"],
+                         "default_route_opt_ctrl_code")
+        self.assertEqual(
+            [code for code, _label in ROUTE_OPT_CTRL_CODE_SELECTION],
+            ["OCC000001", "OCC000002", "OCC000003"])
+        account_fields = self.env["sn.wsd.kingdee.account"]._fields
+        self.assertIn("default_route_opt_ctrl_code", account_fields)
+        self.assertIn("kingdee_route_opt_ctrl_code",
+                      self.env["res.config.settings"]._fields)
+
+        class FakeClient:
+            def __init__(self, explicit, default):
+                self.explicit = explicit
+                self.default = default
+
+            def get_configured_setting(self, key):
+                return self.explicit
+
+            def get_setting(self, key):
+                return self.default
+
+        Route = self.env["mes.route"]
+        # New line: OCC000003 when neither the account nor Settings overrides it.
+        self.assertEqual(
+            Route._kingdee_expected_control_code(
+                FakeClient("", "OCC000003"), ""),
+            "OCC000003")
+        # Existing Kingdee line: its code is kept while no explicit value is set.
+        self.assertEqual(
+            Route._kingdee_expected_control_code(
+                FakeClient("", "OCC000003"), "OCC000001"),
+            "OCC000001")
+        # Explicit account/Settings value overrides existing lines too.
+        self.assertEqual(
+            Route._kingdee_expected_control_code(
+                FakeClient("OCC000003", "OCC000002"), "OCC000001"),
+            "OCC000003")
+        # The inbound route line parser reads the control code of the account.
+        lines = Route._kingdee_route_lines(self._rows(
+            {"FOptCtrlCodeId.FNumber": "OCC000003"},
+            {"FOperNumber": "20", "FProcessId.FNumber": "PRC000002",
+             "FProcessId.FName": "Reflow", "F_GYGX_Price": "0.08",
+             "FOptCtrlCodeId.FNumber": "OCC000001"},
+        ))
+        self.assertEqual([line["control_code"] for line in lines],
+                         ["OCC000003", "OCC000001"])
+
+    # ------------------------------------------------------------------
     # ENG_Route -> mes.route mapping
     # ------------------------------------------------------------------
     def _header(self, **overrides):

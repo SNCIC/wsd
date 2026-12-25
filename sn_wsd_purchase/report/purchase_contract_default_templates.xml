@@ -19,7 +19,7 @@
         <div class="article sn-purchase-contract-article"
              t-att-data-oe-model="o._name" t-att-data-oe-id="o.id">
             <div class="page sn-purchase-contract"
-                 style="font-family: SimSun, serif; color: #111; font-size: 10.5pt;">
+                 lang="zh-CN" style="font-family: SimSun, 'Noto Sans CJK SC', 'Source Han Sans SC', 'WenQuanYi Zen Hei', sans-serif; color: #111; font-size: 10.5pt;">
                 <style>
                     .sn-purchase-contract-article,
                     .sn-purchase-contract {
@@ -29,7 +29,7 @@
                     .sn-purchase-contract h1 { margin: 0; padding: 0; text-align: center; font-size: 27px; letter-spacing: 10px; line-height: 1.1; }
                     .sn-purchase-contract, .sn-purchase-contract table, .sn-purchase-contract td,
                     .sn-purchase-contract th, .sn-purchase-contract span, .sn-purchase-contract b {
-                        font-family: SimSun, serif;
+                        font-family: SimSun, 'Noto Sans CJK SC', 'Source Han Sans SC', 'WenQuanYi Zen Hei', sans-serif;
                     }
                     .sn-purchase-contract table { width: 100%; border-collapse: collapse; border-spacing: 0; }
                     .sn-purchase-contract td, .sn-purchase-contract th { padding: 4px 5px; vertical-align: middle; }

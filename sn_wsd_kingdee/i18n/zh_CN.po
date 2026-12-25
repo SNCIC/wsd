@@ -11075,3 +11075,353 @@ msgstr "%(document)s 以下明细没有可在金蝶转换的请购单：%(lines)
 #: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
 msgid "The supplementary purchase request of %s has no line for %s."
 msgstr "%s 的补请购单中没有 %s 对应的明细行。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_config_settings__kingdee_route_opt_ctrl_code
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__default_route_opt_ctrl_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.res_config_settings_view_form_kingdee
+msgid "Process Route Control Code"
+msgstr "工艺路线工序控制码"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__default_route_opt_ctrl_code
+msgid "Control code (FOptCtrlCodeId, ENG_OptCtrlCode) written on the operation lines of a process route pushed to Kingdee. When set it overrides every pushed line; when empty an existing Kingdee line keeps its current code and a new line takes OCC000003 (Inspection Exempt + Report + Rework)."
+msgstr "写入推送到金蝶的工艺路线工序行的控制码（FOptCtrlCodeId，ENG_OptCtrlCode）。设置后会覆盖所有推送行；留空时已有金蝶工序行保留当前控制码，新行使用 OCC000003（免检+汇报+返修）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_res_config_settings__kingdee_route_opt_ctrl_code
+msgid "Control code (FOptCtrlCodeId) written on the operation lines of a process route pushed to Kingdee. When set it overrides every pushed line; when empty an existing Kingdee line keeps its current code and a new line takes OCC000003 (Inspection Exempt + Report + Rework)."
+msgstr "写入推送到金蝶的工艺路线工序行的控制码（FOptCtrlCodeId）。设置后会覆盖所有推送行；留空时已有金蝶工序行保留当前控制码，新行使用 OCC000003（免检+汇报+返修）。"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.res_config_settings_view_form_kingdee
+msgid "Control code (FOptCtrlCodeId) written on the operation lines of a process route pushed to Kingdee. Empty uses OCC000003 (Inspection Exempt + Report + Rework); an existing Kingdee line keeps its current code while no explicit value is configured."
+msgstr "写入推送到金蝶的工艺路线工序行的控制码（FOptCtrlCodeId）。留空时使用 OCC000003（免检+汇报+返修）；未显式配置时，已有金蝶工序行保留当前控制码。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_config_settings__kingdee_route_opt_ctrl_code__occ000001
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_account__default_route_opt_ctrl_code__occ000001
+msgid "Quality + Report + Rework"
+msgstr "质量+汇报+返修"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_config_settings__kingdee_route_opt_ctrl_code__occ000002
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_account__default_route_opt_ctrl_code__occ000002
+msgid "Inspection Exempt + Report"
+msgstr "免检+汇报"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_config_settings__kingdee_route_opt_ctrl_code__occ000003
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_account__default_route_opt_ctrl_code__occ000003
+msgid "Inspection Exempt + Report + Rework"
+msgstr "免检+汇报+返修"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.res_config_settings_view_form_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_account_form
+msgid "OCC000003"
+msgstr "OCC000003"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model,name:sn_wsd_kingdee.model_sn_wsd_kingdee_user_map
+msgid "Kingdee User Mapping"
+msgstr "金蝶用户映射"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_user_map__user_id
+msgid "Odoo User"
+msgstr "Odoo 用户"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_user_map__kingdee_user_name
+msgid "Kingdee User Name"
+msgstr "金蝶用户名称"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_user_map__is_role_account
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_wsd_kingdee_user_map_search
+msgid "Role Account"
+msgstr "岗位账号"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_users__kingdee_user_map_ids
+msgid "Kingdee Identities"
+msgstr "金蝶身份"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__role_creator_kingdee_id
+msgid "Role Creator Kingdee User ID"
+msgstr "默认岗位账号内码"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__role_creator_name
+msgid "Role Creator Name"
+msgstr "默认岗位账号名称"
+
+#. module: sn_wsd_kingdee
+#: model:ir.actions.act_window,name:sn_wsd_kingdee.action_kingdee_user_map
+#: model:ir.ui.menu,name:sn_wsd_kingdee.menu_sn_wsd_kingdee_user_map
+msgid "User Mapping"
+msgstr "用户映射"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_user_map__kingdee_user_id
+msgid "Internal id (FUserID) of the Kingdee user, the value sent as the creator (FCreatorId) of a document."
+msgstr "金蝶用户的内部 ID（FUserID），作为单据创建人（FCreatorId）发送。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_user_map__kingdee_user_account
+msgid "Login account (FUserAccount) of the Kingdee user, kept for reference."
+msgstr "金蝶用户的登录账号（FUserAccount），仅作参考。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_user_map__kingdee_user_name
+msgid "Display name of the Kingdee user, kept for reference."
+msgstr "金蝶用户的显示名称，仅作参考。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_user_map__is_role_account
+msgid "The mapped Kingdee user is a shared position account, used because the Odoo user has no Kingdee login account of its own."
+msgstr "映射的金蝶用户为共享岗位账号，用于 Odoo 用户没有自己的金蝶登录账号的情况。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__role_creator_kingdee_id
+msgid "FUserId of the shared role account used as creator of a document when its Odoo operator has no Kingdee user mapping on this account. The mapping of the user wins over this default."
+msgstr "共享岗位账号的 FUserId；当单据的实际操作人在本账套没有金蝶用户映射时，用它作为单据创建人。用户自身的映射优先于该默认值。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__role_creator_name
+msgid "Display name of the role account above, kept for reference."
+msgstr "上述岗位账号的显示名称，仅作参考。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.constraint,message:sn_wsd_kingdee.constraint_sn_wsd_kingdee_user_map_check_account_user_unique
+msgid "An Odoo user can have only one Kingdee identity per Kingdee account."
+msgstr "同一 Odoo 用户在同一金蝶账套只能有一个金蝶身份。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "%s has no Odoo operator to name as its Kingdee creator."
+msgstr "%s 没有可确定的操作人，无法写入金蝶创建人。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "%(document)s cannot be pushed to Kingdee: its operator %(user)s has no Kingdee user mapping on account %(account)s and the account has no role account either. Map the user or configure the role account of the Kingdee account before pushing."
+msgstr "%(document)s 无法推送到金蝶：其操作人 %(user)s 在金蝶账套 %(account)s 没有用户映射，账套也没有配置默认岗位账号。请先为该用户维护映射，或配置金蝶账套的默认岗位账号后再推送。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "%(document)s: Kingdee did not keep the creator %(creator)s on %(number)s (Kingdee holds %(current)s)."
+msgstr "%(document)s：金蝶未在 %(number)s 上保留创建人 %(creator)s（金蝶当前为 %(current)s）。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "empty"
+msgstr "空"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "Kingdee returned no document %(number)s to set its creator."
+msgstr "金蝶未返回单据 %(number)s，无法写入创建人。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/res_users.py:0
+msgid "Kingdee account %(account)s: could not read the users (%(error)s)."
+msgstr "金蝶账套 %(account)s：读取用户失败（%(error)s）。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/res_users.py:0
+msgid "Kingdee account %(account)s: %(filled)s user(s) mapped, %(ambiguous)s left undecided, %(unknown)s without a match."
+msgstr "金蝶账套 %(account)s：已映射 %(filled)s 个用户，%(ambiguous)s 个因重名未处理，%(unknown)s 个未匹配到金蝶用户。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/res_users.py:0
+msgid "No active Kingdee account is configured: configure one before mapping users."
+msgstr "未配置启用的金蝶账套：请先配置账套再映射用户。"
+
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__sn_prn_inspector_id
+msgid "Inspected By"
+msgstr "检验员"
+
+#. module: sn_wsd_kingdee
+#: model:ir.actions.server,name:sn_wsd_kingdee.ir_cron_kingdee_push_attachments_ir_actions_server
+msgid "Kingdee: retry document attachments"
+msgstr "金蝶：重试单据附件"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__sn_prn_reviewer_id
+msgid "Name printed on the approval line of the dot-matrix sheet."
+msgstr "针打单据审核栏打印的姓名。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__sn_prn_inspector_id
+msgid ""
+"Name printed on the inspection line of the dot-matrix sheet. Kept on the "
+"document rather than read from the quality control, because a sheet is also "
+"printed for the transfers that no inspection covers."
+msgstr "针打单据检验栏打印的姓名。保存在单据上而不从质检单读取，因为没有检验的调拨单也要打印。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__sn_prn_keeper_id
+msgid "Name printed on the keeper line of the dot-matrix sheet."
+msgstr "针打单据库管栏打印的姓名。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__sn_prn_print_count
+msgid ""
+"Number of times the dot-matrix sheet of this document has been printed."
+msgstr "本单据针打单据已打印的次数。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__sn_prn_print_count
+msgid "Print Count"
+msgstr "打印次数"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_form
+msgid "Print Expense Sheet"
+msgstr "打印费用单"
+
+#. module: sn_wsd_kingdee
+#: model:ir.actions.server,name:sn_wsd_kingdee.action_print_expense_payable_prn
+msgid "Print Expense Sheets (ESC/P)"
+msgstr "打印费用单（针打）"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__sn_prn_note
+msgid "Print Remark"
+msgstr "打印备注"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__sn_prn_note
+msgid "Remark printed on the dot-matrix sheet of this document."
+msgstr "本单据针打单据上打印的备注。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__sn_prn_reviewer_id
+msgid "Sheet Approved By"
+msgstr "审核人"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_map__submit_only
+msgid ""
+"Stop after Submit: the document waits in Kingdee in the 'In Audit' state for"
+" the audit of the account itself, such as the finance audit of an expense "
+"payable. Off: Odoo audits the document too."
+msgstr "只提交不审核：单据在金蝶停在“审核中”，由金蝶侧审核，例如费用应付单由财务审核。不勾选时由系统一并审核。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "Submitted to Kingdee: it waits there for its audit."
+msgstr "已提交金蝶，等待金蝶审核。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.constraint,message:sn_wsd_kingdee.constraint_sn_wsd_kingdee_attachment_sn_wsd_kingdee_attachment_uniq
+msgid "This attachment is already tracked for the document in Kingdee."
+msgstr "该附件已在金蝶单据中登记。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__sn_prn_keeper_id
+msgid "Warehouse Keeper"
+msgstr "库管员"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/report/expense_payable_prn.py:0
+msgid "Expense Invoice"
+msgstr "费用发票"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/report/expense_payable_prn.py:0
+msgid "Printed:"
+msgstr "打印次数："
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/report/expense_payable_prn.py:0
+msgid "Vendor:"
+msgstr "供应商："
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/report/expense_payable_prn.py:0
+msgid "Bill Date:"
+msgstr "开单日期："
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/report/expense_payable_prn.py:0
+msgid "Bill No.:"
+msgstr "单号："
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/report/expense_payable_prn.py:0
+msgid "Expense Code"
+msgstr "费用项目编码"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/report/expense_payable_prn.py:0
+msgid "Expense Name"
+msgstr "费用发票名称"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/report/expense_payable_prn.py:0
+msgid "Unit"
+msgstr "单位"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/report/expense_payable_prn.py:0
+msgid "Tax %"
+msgstr "税率(%)"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/report/expense_payable_prn.py:0
+msgid "Amount"
+msgstr "金额"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/report/expense_payable_prn.py:0
+msgid "Used By"
+msgstr "使用部门"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/report/expense_payable_prn.py:0
+msgid "Total:"
+msgstr "合计："
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/report/expense_payable_prn.py:0
+msgid "Keeper Signature:"
+msgstr "库管签字："
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/report/expense_payable_prn.py:0
+msgid "Prepared by:"
+msgstr "制单："
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/report/expense_payable_prn.py:0
+msgid "Approved by:"
+msgstr "审核："

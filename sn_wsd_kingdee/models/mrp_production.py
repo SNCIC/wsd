@@ -180,6 +180,10 @@ class MrpProduction(models.Model):
             return "subcontract_order"
         return super()._kingdee_bill_kind()
 
+    def _kd_creator_candidates(self):
+        self.ensure_one()
+        return [self.create_uid, self.user_id]
+
     def _kingdee_subcontract_stock_number(self):
         """Kingdee warehouse receiving the finished product of the subcontract order."""
         self.ensure_one()

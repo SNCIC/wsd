@@ -79,6 +79,13 @@
                   sequence="15"
                   groups="base.group_system"/>
 
+        <menuitem id="menu_sn_wsd_kingdee_user_map"
+                  name="User Mapping"
+                  parent="menu_sn_wsd_kingdee_root"
+                  action="action_kingdee_user_map"
+                  sequence="16"
+                  groups="base.group_system"/>
+
         <menuitem id="menu_sn_wsd_kingdee_settings"
                   name="Configuration"
                   parent="menu_sn_wsd_kingdee_root"

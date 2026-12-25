@@ -4,6 +4,7 @@ access_sn_wsd_kingdee_attachment_system,sn.wsd.kingdee.attachment.system,model_s
 access_sn_wsd_kingdee_attachment_user,sn.wsd.kingdee.attachment.user,model_sn_wsd_kingdee_attachment,base.group_user,1,0,0,0
 access_sn_wsd_kingdee_sync_target,sn.wsd.kingdee.sync.target,model_sn_wsd_kingdee_sync_target,base.group_system,1,1,1,1
 access_sn_wsd_kingdee_account_system,sn.wsd.kingdee.account.system,model_sn_wsd_kingdee_account,base.group_system,1,1,1,1
+access_sn_wsd_kingdee_user_map_system,sn.wsd.kingdee.user.map.system,model_sn_wsd_kingdee_user_map,base.group_system,1,1,1,1
 access_sn_wsd_kingdee_bill_map_system,sn.wsd.kingdee.bill.map.system,model_sn_wsd_kingdee_bill_map,base.group_system,1,1,1,1
 access_sn_wsd_kingdee_number_rule_system,sn.wsd.kingdee.number.rule.system,model_sn_wsd_kingdee_number_rule,base.group_system,1,1,1,1
 access_sn_wsd_kingdee_number_counter_system,sn.wsd.kingdee.number.counter.system,model_sn_wsd_kingdee_number_counter,base.group_system,1,1,1,1

@@ -57,6 +57,10 @@ class QmsInspection(models.Model):
             ))
         return "inspection"
 
+    def _kd_creator_candidates(self):
+        self.ensure_one()
+        return [self.inspector_id, self.create_uid]
+
     def _kingdee_number(self):
         self.ensure_one()
         return (self.kingdee_number or self.code or "").strip()
@@ -378,13 +382,18 @@ class QmsInspection(models.Model):
             "FDescription": self._kd_note_text(),
             "FEntity": [entity_values],
         }
+        creator_ref = self._kd_creator_ref()
+        if creator_ref:
+            model["FCreatorId"] = creator_ref
         status = str(data.get("DocumentStatus") or "").strip()
         if status in ("B", "C"):
             client.bill_action(
                 "UnAudit", map_row.form_id, numbers=[number], res_record=self)
         client.save(
             map_row.form_id, model, res_record=self, IsDeleteEntry="False")
-        return self._kingdee_view_inspection(client, master_id, number)
+        data = self._kingdee_view_inspection(client, master_id, number)
+        self._kingdee_check_creator_applied(data, creator_ref, number)
+        return data
 
     def _kingdee_push_one(self):
         """Convert the receive notice entry, write the verdict and audit."""

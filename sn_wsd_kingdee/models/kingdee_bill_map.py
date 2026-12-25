@@ -208,6 +208,9 @@ BILL_KIND_DEFAULTS = {
         "model_name": "sn.purchase.expense.payable", "form_id": "AP_Payable",
         "bill_type_number": "YFD02_SYS", "business_type": "FY",
         "note_field": "FAP_Remark", "auto_audit": True,
+        # Finance audits the expense payable in Kingdee: the push stops at
+        # Submit and leaves the bill in 审核中.
+        "submit_only": True,
     },
 }
 
@@ -323,6 +326,12 @@ class SnWsdKingdeeBillMap(models.Model):
         string="Submit and Audit", default=True,
         help="Run Submit then Audit after Save: an audited document is what moves the "
              "stock and the cost of the account.",
+    )
+    submit_only = fields.Boolean(
+        string="Audit in Kingdee", default=False,
+        help="Stop after Submit: the document waits in Kingdee in the 'In Audit' "
+             "state for the audit of the account itself, such as the finance "
+             "audit of an expense payable. Off: Odoo audits the document too.",
     )
     auto_cancel = fields.Boolean(
         string="Settle When Cancelled", default=True,

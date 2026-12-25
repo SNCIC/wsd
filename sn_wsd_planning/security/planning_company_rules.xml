@@ -13,6 +13,12 @@
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
         </record>
 
+        <record id="rule_sn_mrp_plan_source_company" model="ir.rule">
+            <field name="name">Plan Order Demand Source Multi-company</field>
+            <field name="model_id" ref="model_sn_mrp_plan_source"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
         <record id="rule_sn_mrp_plan_line_company" model="ir.rule">
             <field name="name">Plan Order Component Multi-company</field>
             <field name="model_id" ref="model_sn_mrp_plan_line"/>
