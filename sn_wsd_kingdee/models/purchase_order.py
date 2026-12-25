@@ -602,44 +602,6 @@ class PurchaseOrder(models.Model):
                 open_map[key] = 0.0
         return open_map
 
-    def _kingdee_requisition_conversion_locked(self, client, request, cache):
-        """Whether the account already converted a downstream document."""
-        self.ensure_one()
-        key = ("downstream", request.id)
-        if key not in cache:
-            number = (request.kingdee_number or "").strip()
-            cache[key] = bool(
-                number and request._kingdee_requisition_has_downstream(
-                    client, number))
-        return cache[key]
-
-    def _kingdee_entry_ready_without_alignment(self, entry):
-        """Whether a source entry passes the conversion checks as it stands.
-
-        Once the requisition has a downstream document it cannot be un-audited
-        to align supplier and arrival dates, so the conversion uses the entry
-        values the account holds now. An entry whose supplier is empty or whose
-        arrival date is before the purchase date is refused; it needs a
-        supplementary requisition instead.
-        """
-        self.ensure_one()
-        if not isinstance(entry, dict) or not entry:
-            return False
-        if not entry.get("SuggestSupplierId"):
-            return False
-        arrival = str(entry.get("ArrivalDate") or "")[:10]
-        if not arrival:
-            return False
-        purchase = fields.Date.to_date(self._kd_purchase_date(
-            self.date_approve or self.date_order or fields.Datetime.now()))
-        floor = max(
-            day for day in (fields.Date.context_today(self), purchase) if day)
-        try:
-            arrival_date = fields.Date.to_date(arrival)
-        except ValueError:
-            return False
-        return arrival_date >= floor
-
     def _kingdee_request_line_open_qty(self, client, request, request_line,
                                        open_map):
         """Open Kingdee quantity of a request line, refreshing a stale entry id.
@@ -674,8 +636,6 @@ class PurchaseOrder(models.Model):
             if po_uom and base_uom and po_uom != base_uom else qty_po)
         precision = (base_uom.rounding if base_uom else 0.0) or 0.000001
         entry_id = getattr(request_line, "kingdee_entry_id", 0) or 0
-        locked = self._kingdee_requisition_conversion_locked(
-            client, request, cache)
         if request.kingdee_skip_push:
             if request.kingdee_sync_state != "audited":
                 return False
@@ -690,19 +650,10 @@ class PurchaseOrder(models.Model):
                 return False
             remaining = self._kingdee_request_line_open_qty(
                 client, request, request_line, open_map)
-            if remaining is None or remaining + precision < needed_base:
-                return False
-            if locked:
-                live = self._kingdee_requisition_live_entries(
-                    client, request, cache) or {}
-                fresh_id = getattr(request_line, "kingdee_entry_id", 0) or 0
-                if not self._kingdee_entry_ready_without_alignment(
-                        live.get(str(fresh_id))):
-                    return False
-            return True
-        if not locked and (request.kingdee_sync_state != "audited"
-                           or not (request.kingdee_number or "").strip()
-                           or request.kingdee_sync_state == "modified"):
+            return remaining is not None and remaining + precision >= needed_base
+        if (request.kingdee_sync_state != "audited"
+                or not (request.kingdee_number or "").strip()
+                or request.kingdee_sync_state == "modified"):
             # The regular synchronization step pushes or updates this request
             # before the conversion, so its current open quantity is not final.
             return True
@@ -714,16 +665,9 @@ class PurchaseOrder(models.Model):
             return True
         remaining = self._kingdee_request_line_open_qty(
             client, request, request_line, open_map)
-        if remaining is None or remaining + precision < needed_base:
+        if remaining is None:
             return False
-        if locked:
-            live = self._kingdee_requisition_live_entries(
-                client, request, cache) or {}
-            fresh_id = getattr(request_line, "kingdee_entry_id", 0) or 0
-            if not self._kingdee_entry_ready_without_alignment(
-                    live.get(str(fresh_id))):
-                return False
-        return True
+        return remaining + precision >= needed_base
 
     def _kingdee_generated_marker(self, line_quantities):
         """Stable marker of the generated requisition of this order."""
@@ -1285,7 +1229,11 @@ class PurchaseOrder(models.Model):
             "TargetOrgId": 0,
             "TargetFormId": "",
             "IsEnableDefaultRule": "false",
-            "IsDraftWhenSaveFail": "false",
+            # When a validation fails (for one, a source requisition entry
+            # whose arrival date precedes the conversion date), keep the
+            # generated target as a draft so the following Save on its FID can
+            # write the Odoo dates and audit it. No second requisition is made.
+            "IsDraftWhenSaveFail": "true",
             "CustomParams": {},
         }
         answer = client._call(
@@ -1313,7 +1261,8 @@ class PurchaseOrder(models.Model):
                 continue
             entity_id = str(entity.get("Id") or "").strip()
             entity_number = str(entity.get("Number") or "").strip()
-            if entity_id and entity_number:
+            if entity_id:
+                # A draft saved after a failed validation carries no number yet.
                 targets.append((entity_id, entity_number))
         if not targets:
             raise UserError(_(
@@ -1327,7 +1276,7 @@ class PurchaseOrder(models.Model):
         others = []
         for entity_id, entity_number in targets:
             data = self._kingdee_target_order_data(
-                client, number=entity_number, record_id=entity_id)
+                client, number=entity_number or None, record_id=entity_id)
             if (not data.get("Id")
                     or str(data.get("CancelStatus") or data.get("FCancelStatus")
                            or "").strip() == "B"):
@@ -1356,17 +1305,23 @@ class PurchaseOrder(models.Model):
         for entity_id, entity_number in others:
             try:
                 client.bill_action(
-                    "Delete", "PUR_PurchaseOrder", numbers=[entity_number],
+                    "Delete", "PUR_PurchaseOrder", ids=entity_id,
                     res_record=self)
             except Exception as error:  # noqa: BLE001 - keep the chosen order
                 _logger.warning(
                     "Kingdee could not remove the extra converted order %s of "
-                    "%s: %s", entity_number, self.display_name, error)
+                    "%s: %s", entity_number or entity_id, self.display_name, error)
         target_id = chosen["id"]
         number = chosen["number"]
+        if not number:
+            # The conversion stopped at a draft because a field validation
+            # failed (e.g. delivery date before purchase date). Number the order
+            # from the numbering rule and let the Save on its FID finish it.
+            allocated = self._kingdee_ensure_rule_number(self._kingdee_bill_map())
+            number = allocated or self._kingdee_number()
         self.with_context(sn_kingdee_syncing=True).write({
             "kingdee_master_id": target_id,
-            "kingdee_number": number,
+            "kingdee_number": number or False,
             "kingdee_push_down": True,
         })
         return chosen["data"]
@@ -1382,7 +1337,7 @@ class PurchaseOrder(models.Model):
         target_id = str(record_id or self.kingdee_master_id or "").strip()
         data = client.get_response_data(client.view(
             "PUR_PurchaseOrder",
-            number=self.kingdee_number or None,
+            number=None if target_id else (self.kingdee_number or None),
             record_id=target_id or None,
             res_record=self))
         if (not isinstance(data, dict) or not data.get("Id")
@@ -1752,7 +1707,9 @@ class PurchaseOrder(models.Model):
         self.ensure_one()
         if not self._kingdee_is_existing_document():
             return False
-        state = client.bill_state(map_row.form_id, number)
+        state = client.bill_state(
+            map_row.form_id, number,
+            record_id=(self.kingdee_master_id or "").strip() or None)
         if not state:
             if (self.kingdee_master_id or "").strip():
                 self.with_context(sn_kingdee_syncing=True).write({
