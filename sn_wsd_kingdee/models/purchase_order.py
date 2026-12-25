@@ -548,12 +548,13 @@ class PurchaseOrder(models.Model):
     # ------------------------------------------------------------------
     # Requisition down-push
     # ------------------------------------------------------------------
-    def _kingdee_requisition_entry_remaining(self, client, request, cache):
-        """Open quantity of every entry of a Kingdee requisition, by entry id."""
+    def _kingdee_requisition_live_entries(self, client, request, cache):
+        """Live entries of a Kingdee requisition, by entry id, or None."""
         self.ensure_one()
-        if request.id in cache:
-            return cache[request.id]
-        open_map = None
+        key = ("live", request.id)
+        if key in cache:
+            return cache[key]
+        entries_map = None
         if ((request.kingdee_master_id or "").strip()
                 or (request.kingdee_number or "").strip()):
             data = client.get_response_data(client.view(
@@ -563,32 +564,81 @@ class PurchaseOrder(models.Model):
                 res_record=request))
             if isinstance(data, dict) and data:
                 entries = data.get("ReqEntry") or data.get("FEntity") or []
-                open_map = {}
+                entries_map = {}
                 if isinstance(entries, list):
                     for entry in entries:
                         if not isinstance(entry, dict):
                             continue
                         entry_id = entry.get("Id")
-                        if not entry_id:
-                            continue
-                        remain = entry.get("RemainQty")
-                        if remain is None:
-                            approve = entry.get("ApproveQty")
-                            if approve is None:
-                                approve = entry.get("ReqQty")
-                            ordered = entry.get("OrderQty") or 0.0
-                            try:
-                                remain = max(
-                                    float(approve or 0.0) - float(ordered or 0.0),
-                                    0.0)
-                            except (TypeError, ValueError):
-                                remain = 0.0
-                        try:
-                            open_map[str(entry_id)] = float(remain or 0.0)
-                        except (TypeError, ValueError):
-                            open_map[str(entry_id)] = 0.0
-        cache[request.id] = open_map
+                        if entry_id:
+                            entries_map[str(entry_id)] = entry
+        cache[key] = entries_map
+        return entries_map
+
+    def _kingdee_requisition_entry_remaining(self, client, request, cache):
+        """Open quantity of every entry of a Kingdee requisition, by entry id."""
+        self.ensure_one()
+        entries_map = self._kingdee_requisition_live_entries(
+            client, request, cache)
+        if entries_map is None:
+            return None
+        open_map = {}
+        for key, entry in entries_map.items():
+            remain = entry.get("RemainQty")
+            if remain is None:
+                approve = entry.get("ApproveQty")
+                if approve is None:
+                    approve = entry.get("ReqQty")
+                ordered = entry.get("OrderQty") or 0.0
+                try:
+                    remain = max(
+                        float(approve or 0.0) - float(ordered or 0.0),
+                        0.0)
+                except (TypeError, ValueError):
+                    remain = 0.0
+            try:
+                open_map[key] = float(remain or 0.0)
+            except (TypeError, ValueError):
+                open_map[key] = 0.0
         return open_map
+
+    def _kingdee_requisition_conversion_locked(self, client, request, cache):
+        """Whether the account already converted a downstream document."""
+        self.ensure_one()
+        key = ("downstream", request.id)
+        if key not in cache:
+            number = (request.kingdee_number or "").strip()
+            cache[key] = bool(
+                number and request._kingdee_requisition_has_downstream(
+                    client, number))
+        return cache[key]
+
+    def _kingdee_entry_ready_without_alignment(self, entry):
+        """Whether a source entry passes the conversion checks as it stands.
+
+        Once the requisition has a downstream document it cannot be un-audited
+        to align supplier and arrival dates, so the conversion uses the entry
+        values the account holds now. An entry whose supplier is empty or whose
+        arrival date is before the purchase date is refused; it needs a
+        supplementary requisition instead.
+        """
+        self.ensure_one()
+        if not isinstance(entry, dict) or not entry:
+            return False
+        if not entry.get("SuggestSupplierId"):
+            return False
+        arrival = str(entry.get("ArrivalDate") or "")[:10]
+        if not arrival:
+            return False
+        purchase = fields.Date.to_date(self._kd_purchase_date(
+            self.date_approve or self.date_order or fields.Datetime.now()))
+        floor = max(
+            day for day in (fields.Date.context_today(self), purchase) if day)
+        try:
+            arrival_date = fields.Date.to_date(arrival)
+        except ValueError:
+            return False
+        return arrival_date >= floor
 
     def _kingdee_request_line_open_qty(self, client, request, request_line,
                                        open_map):
@@ -624,6 +674,8 @@ class PurchaseOrder(models.Model):
             if po_uom and base_uom and po_uom != base_uom else qty_po)
         precision = (base_uom.rounding if base_uom else 0.0) or 0.000001
         entry_id = getattr(request_line, "kingdee_entry_id", 0) or 0
+        locked = self._kingdee_requisition_conversion_locked(
+            client, request, cache)
         if request.kingdee_skip_push:
             if request.kingdee_sync_state != "audited":
                 return False
@@ -638,10 +690,19 @@ class PurchaseOrder(models.Model):
                 return False
             remaining = self._kingdee_request_line_open_qty(
                 client, request, request_line, open_map)
-            return remaining is not None and remaining + precision >= needed_base
-        if (request.kingdee_sync_state != "audited"
-                or not (request.kingdee_number or "").strip()
-                or request.kingdee_sync_state == "modified"):
+            if remaining is None or remaining + precision < needed_base:
+                return False
+            if locked:
+                live = self._kingdee_requisition_live_entries(
+                    client, request, cache) or {}
+                fresh_id = getattr(request_line, "kingdee_entry_id", 0) or 0
+                if not self._kingdee_entry_ready_without_alignment(
+                        live.get(str(fresh_id))):
+                    return False
+            return True
+        if not locked and (request.kingdee_sync_state != "audited"
+                           or not (request.kingdee_number or "").strip()
+                           or request.kingdee_sync_state == "modified"):
             # The regular synchronization step pushes or updates this request
             # before the conversion, so its current open quantity is not final.
             return True
@@ -653,9 +714,16 @@ class PurchaseOrder(models.Model):
             return True
         remaining = self._kingdee_request_line_open_qty(
             client, request, request_line, open_map)
-        if remaining is None:
+        if remaining is None or remaining + precision < needed_base:
             return False
-        return remaining + precision >= needed_base
+        if locked:
+            live = self._kingdee_requisition_live_entries(
+                client, request, cache) or {}
+            fresh_id = getattr(request_line, "kingdee_entry_id", 0) or 0
+            if not self._kingdee_entry_ready_without_alignment(
+                    live.get(str(fresh_id))):
+                return False
+        return True
 
     def _kingdee_generated_marker(self, line_quantities):
         """Stable marker of the generated requisition of this order."""
