@@ -11075,3 +11075,49 @@ msgstr "%(document)s 以下明细没有可在金蝶转换的请购单：%(lines)
 #: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
 msgid "The supplementary purchase request of %s has no line for %s."
 msgstr "%s 的补请购单中没有 %s 对应的明细行。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_config_settings__kingdee_route_opt_ctrl_code
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__default_route_opt_ctrl_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.res_config_settings_view_form_kingdee
+msgid "Process Route Control Code"
+msgstr "工艺路线工序控制码"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__default_route_opt_ctrl_code
+msgid "Control code (FOptCtrlCodeId, ENG_OptCtrlCode) written on the operation lines of a process route pushed to Kingdee. When set it overrides every pushed line; when empty an existing Kingdee line keeps its current code and a new line takes OCC000003 (Inspection Exempt + Report + Rework)."
+msgstr "写入推送到金蝶的工艺路线工序行的控制码（FOptCtrlCodeId，ENG_OptCtrlCode）。设置后会覆盖所有推送行；留空时已有金蝶工序行保留当前控制码，新行使用 OCC000003（免检+汇报+返修）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_res_config_settings__kingdee_route_opt_ctrl_code
+msgid "Control code (FOptCtrlCodeId) written on the operation lines of a process route pushed to Kingdee. When set it overrides every pushed line; when empty an existing Kingdee line keeps its current code and a new line takes OCC000003 (Inspection Exempt + Report + Rework)."
+msgstr "写入推送到金蝶的工艺路线工序行的控制码（FOptCtrlCodeId）。设置后会覆盖所有推送行；留空时已有金蝶工序行保留当前控制码，新行使用 OCC000003（免检+汇报+返修）。"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.res_config_settings_view_form_kingdee
+msgid "Control code (FOptCtrlCodeId) written on the operation lines of a process route pushed to Kingdee. Empty uses OCC000003 (Inspection Exempt + Report + Rework); an existing Kingdee line keeps its current code while no explicit value is configured."
+msgstr "写入推送到金蝶的工艺路线工序行的控制码（FOptCtrlCodeId）。留空时使用 OCC000003（免检+汇报+返修）；未显式配置时，已有金蝶工序行保留当前控制码。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_config_settings__kingdee_route_opt_ctrl_code__occ000001
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_account__default_route_opt_ctrl_code__occ000001
+msgid "Quality + Report + Rework"
+msgstr "质量+汇报+返修"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_config_settings__kingdee_route_opt_ctrl_code__occ000002
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_account__default_route_opt_ctrl_code__occ000002
+msgid "Inspection Exempt + Report"
+msgstr "免检+汇报"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_config_settings__kingdee_route_opt_ctrl_code__occ000003
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_account__default_route_opt_ctrl_code__occ000003
+msgid "Inspection Exempt + Report + Rework"
+msgstr "免检+汇报+返修"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.res_config_settings_view_form_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_account_form
+msgid "OCC000003"
+msgstr "OCC000003"
