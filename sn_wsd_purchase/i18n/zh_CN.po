@@ -2543,3 +2543,21 @@ msgid ""
 "manufacturing demand behind the line; the requester can set or change it by "
 "hand."
 msgstr "需求最早需要该物料的日期。从请购行背后的销售或生产需求带出，请购人可手工填写或修改。"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/goods_receipt_prn.py:0
+msgid "Standard Purchase Receipt"
+msgstr "标准采购入库"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/vendor_return_prn.py:0
+msgid "Standard Return"
+msgstr "标准退料单"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/report/vendor_return_prn.py:0
+msgid "Reviewer:"
+msgstr "审核人："

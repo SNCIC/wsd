@@ -19,7 +19,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
 msgid "%(company)s Incoming Inspection Request"
-msgstr "%(company)s 来料检验申请单"
+msgstr "%(company)s 送检单"
 
 #. module: sn_wsd_iqc
 #. odoo-javascript
@@ -147,7 +147,7 @@ msgstr "来料检验"
 #: model:ir.actions.report,name:sn_wsd_iqc.action_report_sn_iqc_inspection_request
 #: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
 msgid "Incoming Inspection Request"
-msgstr "来料检验申请单"
+msgstr "送检单"
 
 #. module: sn_wsd_iqc
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.qms_spec_view_form_sn_iqc
@@ -329,7 +329,7 @@ msgstr "预览检验记录"
 #. module: sn_wsd_iqc
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.view_stock_picking_form_sn_iqc
 msgid "Print Inspection Request"
-msgstr "打印来料检验申请单"
+msgstr "打印送检单"
 
 #. module: sn_wsd_iqc
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
@@ -580,12 +580,6 @@ msgstr "生效"
 #: model:ir.model.fields.selection,name:sn_wsd_iqc.selection__qms_spec__sn_iqc_state__obsolete
 msgid "Obsolete"
 msgstr "作废"
-
-#. module: sn_wsd_iqc
-#. odoo-python
-#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
-msgid "Date: %s"
-msgstr "日期：%s"
 
 #. module: sn_wsd_iqc
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
@@ -1954,11 +1948,6 @@ msgid "✓ Waived"
 msgstr "✓ 已免检"
 
 #. module: sn_wsd_iqc
-#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sampling_standard__rating_ids
-msgid "Ratings"
-msgstr "评分"
-
-#. module: sn_wsd_iqc
 #. odoo-python
 #: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
 msgid "Qty Received"
@@ -1967,5 +1956,17 @@ msgstr "收货数量"
 #. module: sn_wsd_iqc
 #. odoo-python
 #: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
-msgid "Source Document"
-msgstr "来源单据"
+msgid "Business Date: %s"
+msgstr "业务日期：%s"
+
+#. module: sn_wsd_iqc
+#. odoo-python
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
+msgid "Receiving Warehouse"
+msgstr "收货仓库"
+
+#. module: sn_wsd_iqc
+#. odoo-python
+#: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
+msgid "Purchase Order No."
+msgstr "采购订单号"

@@ -62,7 +62,8 @@ def _draw_band(picking, rows, is_last, page, page_count, print_count,
     company = picking.company_id
     sheet.title('%s  %s' % (company.name or '',
                             translate('Purchase Receipt')))
-    sheet.text(META_COUNT_MM, NUMBER_MM, 'NO. %s' % (picking.name or ''),
+    sheet.text(META_COUNT_MM, NUMBER_MM,
+               'NO. %s' % picking._sn_get_goods_receipt_prn_number(),
                anchor='ra')
     sheet.draw.text(
         (sheet.right, mm(PAGE_MM)),
@@ -77,7 +78,7 @@ def _draw_band(picking, rows, is_last, page, page_count, print_count,
                '%s%s' % (translate('Date:'), business_date))
     sheet.text(META_TYPE_MM, META_MM,
                '%s%s' % (translate('Document Type:'),
-                         picking.picking_type_id.name or ''))
+                         translate('Standard Purchase Receipt')))
     sheet.text(META_COUNT_MM, META_MM,
                '%s%s' % (translate('Printed:'), print_count), anchor='ra')
 
@@ -102,15 +103,15 @@ def _draw_band(picking, rows, is_last, page, page_count, print_count,
     columns = tuple((share, translate(label)) for share, label in COLUMNS)
     geometry = sheet.table(
         TABLE_TOP_MM, HEAD_HEIGHT_MM, ITEM_HEIGHT_MM, columns, values,
-        extra_height_mm=TOTAL_HEIGHT_MM if is_last else 0.0)
+        extra_height_mm=TOTAL_HEIGHT_MM if is_last else 0.0, rule_extra=True)
 
     if is_last:
         totals = picking._sn_get_goods_receipt_prn_totals()
         bounds = geometry['bounds']
         total_y = (geometry['body_bottom'] + geometry['table_bottom']) // 2
-        sheet.draw.text((sheet.left + mm(CELL_PADDING_MM), total_y),
+        sheet.draw.text(((bounds[1] + bounds[2]) // 2, total_y),
                         translate('Grand Total'), font=sheet.body_font,
-                        fill=INK, anchor='lm')
+                        fill=INK, anchor='mm')
         for column, value in ((TOTAL_QUANTITY_COLUMN, totals['quantity']),
                               (TOTAL_AMOUNT_COLUMN, totals['amount'])):
             sheet.draw.text(

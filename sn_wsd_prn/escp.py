@@ -415,13 +415,15 @@ class Sheet:
         return column_bounds(self.left, self.right, columns)
 
     def table(self, top_mm, head_height_mm, row_height_mm, columns, rows,
-              extra_height_mm=0.0, is_last=True):
+              extra_height_mm=0.0, is_last=True, rule_extra=False):
         """Draw the item table with its head row, and return its geometry.
 
         `rows` are lists of cell values, in the order of `columns`; a row
         shorter than the columns is padded with empty cells. `extra_height_mm`
         is the height of the extra bands under the item rows (the total row of
-        a sheet), ruled with the same vertical lines.
+        a sheet), ruled with the same vertical lines. With `rule_extra` the
+        inner rules also run through those bands, as the Kingdee forms draw
+        their total row.
         """
         bounds = self.table_bounds(columns)
         table_top = mm(top_mm)
@@ -436,7 +438,7 @@ class Sheet:
             # the item rows, so the total rows under them read across the
             # columns as they do on the paper form.
             border = index in (0, len(bounds) - 1)
-            bottom = table_bottom if border else body_bottom
+            bottom = table_bottom if (border or rule_extra) else body_bottom
             self.draw.line([(x, table_top), (x, bottom)],
                            fill=INK, width=rule(HORIZONTAL_DPI))
         for index in range(len(rows) + 1):
