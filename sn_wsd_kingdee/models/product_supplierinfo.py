@@ -167,10 +167,7 @@ class ProductSupplierinfo(models.Model):
         if not self.product_tmpl_id:
             return 0.0
         company = self.company_id or self.env.company
-        # Product supplier taxes may carry taxes of another company: read them
-        # as sudo so filtering by company does not hit the multi-company record
-        # rule of account.tax.
-        taxes = self.product_tmpl_id.with_company(company).supplier_taxes_id.sudo().filtered(
+        taxes = self.product_tmpl_id.with_company(company).supplier_taxes_id.filtered(
             lambda tax: not tax.company_id or tax.company_id == company)
         return _sn_percent_tax_rate(taxes)
 
