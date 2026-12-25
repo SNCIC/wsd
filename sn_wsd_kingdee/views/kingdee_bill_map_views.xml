@@ -13,6 +13,7 @@
                 <field name="bill_type_number"/>
                 <field name="auto_push"/>
                 <field name="auto_audit"/>
+                <field name="submit_only" optional="show"/>
                 <field name="pending_count"/>
                 <field name="failed_count"/>
                 <button name="action_push_pending" type="object" string="Push Pending"
@@ -73,6 +74,7 @@
                         <group string="Behaviour">
                             <field name="auto_push"/>
                             <field name="auto_audit"/>
+                            <field name="submit_only" invisible="not auto_audit"/>
                             <field name="auto_cancel"/>
                             <field name="cancel_action" invisible="not auto_cancel"/>
                             <field name="verify_readback"/>

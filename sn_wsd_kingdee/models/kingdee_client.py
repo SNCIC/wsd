@@ -778,10 +778,13 @@ class SnWsdKingdeeClient(models.AbstractModel):
         document, not workflow steps either, and the SDK has no named method for
         them: they run through ``ExcuteOperation`` like ``Forbid``. The account
         publishes all four in the operations of ``PUR_PurchaseOrder``.
+
+        ``CancelAssign`` (撤销) withdraws a submitted document that waits for its
+        audit; it is a named method of the SDK like ``UnAudit``.
         """
         if api_name not in ("Submit", "Audit", "UnAudit", "Delete", "Forbid", "Enable",
                             "Effectitve", "Cancel", "Uncancel", "BillClose",
-                            "BillUnClose"):
+                            "BillUnClose", "CancelAssign"):
             raise ValueError("Unsupported bill action: %s" % api_name)
         payload = {
             "CreateOrgId": 0,
