@@ -124,16 +124,6 @@ msgstr "%(entity)s 已在同步控制台登记为 %(object)s，但它的「%(dir
 
 #. module: sn_wsd_kingdee
 #. odoo-python
-#: code:addons/sn_wsd_kingdee/models/res_users.py:0
-msgid ""
-"%(filled)s user(s) mapped with a Kingdee user id. %(ambiguous)s left "
-"undecided because the account holds the name several times, %(unknown)s "
-"without a match in the account."
-msgstr ""
-"%(filled)s 个用户已匹配金蝶用户内码。%(ambiguous)s 个因金蝶存在同名用户而未处理，%(unknown)s 个在金蝶没有匹配。"
-
-#. module: sn_wsd_kingdee
-#. odoo-python
 #: code:addons/sn_wsd_kingdee/models/kingdee_bill_map.py:0
 msgid "%(kind)s is sent to %(expected)s, not to %(form)s."
 msgstr "%(kind)s 应推送至 %(expected)s，而不是 %(form)s。"
@@ -642,6 +632,7 @@ msgstr "保存后审核联系人"
 
 #. module: sn_wsd_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_form
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_map__submit_only
 msgid "Audit in Kingdee"
 msgstr "在金蝶审核"
 
@@ -1043,6 +1034,7 @@ msgstr "调用走该账套的公司。必填：每家公司的物料目录是独
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_plan__company_id
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_counter__company_id
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__company_id
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_attachment__company_id
 msgid "Company"
 msgstr "公司"
 
@@ -1160,6 +1152,8 @@ msgstr "创建组织"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_plan__create_uid
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_counter__create_uid
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_attachment__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_user_map__create_uid
 msgid "Created by"
 msgstr "创建人"
 
@@ -1183,6 +1177,8 @@ msgstr "创建人"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_plan__create_date
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_counter__create_date
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__create_date
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_attachment__create_date
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_user_map__create_date
 msgid "Created on"
 msgstr "创建时间"
 
@@ -1654,6 +1650,8 @@ msgstr "已在金蝶中禁用。"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_counter__display_name
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__display_name
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_move__display_name
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_attachment__display_name
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_user_map__display_name
 msgid "Display Name"
 msgstr "显示名称"
 
@@ -1819,6 +1817,8 @@ msgstr "明细备注"
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__purchase_request__kingdee_sync_state__error
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__qms_inspection__kingdee_sync_state__error
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__stock_picking__kingdee_surplus_state__error
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_attachment__error_message
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_attachment__state__error
 msgid "Error"
 msgstr "错误"
 
@@ -2157,6 +2157,8 @@ msgstr "历史记录"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_counter__id
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__id
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_move__id
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_attachment__id
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_user_map__id
 msgid "ID"
 msgstr "ID"
 
@@ -2441,6 +2443,8 @@ msgstr "金蝶 %s"
 #: model:ir.model,name:sn_wsd_kingdee.model_sn_wsd_kingdee_account
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_log__account_id
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_sync_log_search
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_user_map__account_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_wsd_kingdee_user_map_search
 msgid "Kingdee Account"
 msgstr "金蝶账套"
 
@@ -2774,6 +2778,7 @@ msgstr "金蝶编码"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__form_id
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_wsd_kingdee_number_rule_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_wsd_kingdee_number_rule_search
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_attachment__form_id
 msgid "Kingdee Object"
 msgstr "金蝶业务对象"
 
@@ -2995,11 +3000,13 @@ msgstr "金蝶单位名称"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_users__kingdee_user_account
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_user_map__kingdee_user_account
 msgid "Kingdee User Account"
 msgstr "金蝶用户账号"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_users__kingdee_user_id
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_user_map__kingdee_user_id
 msgid "Kingdee User ID"
 msgstr "金蝶用户内码"
 
@@ -3034,12 +3041,6 @@ msgid ""
 "Kingdee accepted the request of %(document)s without identifying the saved "
 "document (%(answer)s)."
 msgstr "金蝶接受了 %(document)s 的请求，但没有返回已保存单据的标识（%(answer)s）。"
-
-#. module: sn_wsd_kingdee
-#. odoo-python
-#: code:addons/sn_wsd_kingdee/models/process_route.py:0
-msgid "Kingdee already holds these operations and prices: nothing was sent."
-msgstr "金蝶已持有相同的工序与单价：本次没有发送任何内容。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_log__form_id
@@ -3104,6 +3105,7 @@ msgstr "金蝶未返回为 %s 创建的联系人编码。"
 #. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
 msgid "Kingdee does not hold %(number)s: there is nothing to %(action)s."
 msgstr "金蝶账套中不存在 %(number)s：没有可%(action)s的对象。"
 
@@ -3365,6 +3367,8 @@ msgstr "最近调用"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_plan__write_uid
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_counter__write_uid
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_attachment__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_user_map__write_uid
 msgid "Last Updated by"
 msgstr "最后更新人"
 
@@ -3388,6 +3392,8 @@ msgstr "最后更新人"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable_plan__write_date
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_counter__write_date
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_number_rule__write_date
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_attachment__write_date
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_user_map__write_date
 msgid "Last Updated on"
 msgstr "最后更新时间"
 
@@ -3893,6 +3899,7 @@ msgstr "下一活动类型"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__kingdee_next_retry_at
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_request__kingdee_next_retry_at
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_qms_inspection__kingdee_next_retry_at
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_attachment__next_retry_at
 msgid "Next Retry"
 msgstr "下次重试"
 
@@ -4447,6 +4454,7 @@ msgstr "付款条款"
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_map__pending_count
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_target__pending_count
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_attachment__state__pending
 msgid "Pending"
 msgstr "待推送"
 
@@ -4670,6 +4678,7 @@ msgstr "计价单位"
 #. module: sn_wsd_kingdee
 #: model:sn.wsd.kingdee.sync.target,name:sn_wsd_kingdee.sync_target_route_in
 #: model:sn.wsd.kingdee.sync.target,name:sn_wsd_kingdee.sync_target_route_out
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_account_form
 msgid "Process Routes"
 msgstr "工艺路线"
 
@@ -4779,6 +4788,7 @@ msgstr "采购调价表"
 #. module: sn_wsd_kingdee
 #: model:ir.model,name:sn_wsd_kingdee.model_sn_purchase_price_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_form
+#: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
 msgid "Purchase Price List"
 msgstr "采购价目表"
 
@@ -5042,13 +5052,6 @@ msgid "RDP, SCS... Narrows the mapping to one other operation type."
 msgstr "RDP、SCS 等，将该映射限定到一种其他出入库类型。"
 
 #. module: sn_wsd_kingdee
-#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__rating_ids
-#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_adjust__rating_ids
-#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_price_list__rating_ids
-msgid "Ratings"
-msgstr "评价"
-
-#. module: sn_wsd_kingdee
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_category__kingdee_category_number__chlb01_sys
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_category_number__chlb01_sys
 msgid "Raw Material"
@@ -5177,6 +5180,7 @@ msgstr "定期询价"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_log__res_model
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_attachment__res_model
 msgid "Related Model"
 msgstr "关联模型"
 
@@ -5546,6 +5550,7 @@ msgstr "状态"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_adjust_search
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__state
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_expense_payable_search
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_attachment__state
 msgid "Status"
 msgstr "状态"
 
@@ -5910,6 +5915,7 @@ msgstr "未为 %s 配置金蝶对接。"
 #. module: sn_wsd_kingdee
 #: model:ir.model.constraint,message:sn_wsd_kingdee.constraint_product_template_kingdee_number_unique
 #: model:ir.model.constraint,message:sn_wsd_kingdee.constraint_res_partner_kingdee_number_unique
+#: model:ir.model.constraint,message:sn_wsd_kingdee.constraint_sn_purchase_price_list_kingdee_number_unique
 msgid "The Kingdee number must be unique per company."
 msgstr "金蝶编号在同一公司内必须唯一。"
 
@@ -5926,7 +5932,6 @@ msgstr "金蝶编号在同一公司内必须唯一。"
 #: model:ir.model.constraint,message:sn_wsd_kingdee.constraint_res_currency_kingdee_number_unique
 #: model:ir.model.constraint,message:sn_wsd_kingdee.constraint_sale_order_kingdee_number_unique
 #: model:ir.model.constraint,message:sn_wsd_kingdee.constraint_sn_purchase_price_adjust_kingdee_number_unique
-#: model:ir.model.constraint,message:sn_wsd_kingdee.constraint_sn_purchase_price_list_kingdee_number_unique
 #: model:ir.model.constraint,message:sn_wsd_kingdee.constraint_sn_wsd_kingdee_bill_mixin_kingdee_number_unique
 #: model:ir.model.constraint,message:sn_wsd_kingdee.constraint_sn_wsd_kingdee_pay_condition_kingdee_number_unique
 #: model:ir.model.constraint,message:sn_wsd_kingdee.constraint_sn_wsd_kingdee_settle_type_kingdee_number_unique
@@ -6141,6 +6146,7 @@ msgstr "该记录没有金蝶编码，无法在金蝶中识别。"
 #. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
 msgid ""
 "The record has no Kingdee number: it does not exist in the account yet."
 msgstr "该记录没有金蝶编码：它尚未存在于金蝶账套中。"
@@ -6649,6 +6655,7 @@ msgstr "部门"
 #. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
 msgid "disable"
 msgstr "禁用"
 
@@ -6690,6 +6697,7 @@ msgstr "例如 ZNDB 生产账套"
 #. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
 msgid "enable"
 msgstr "反禁用"
 
@@ -9327,16 +9335,6 @@ msgstr "%s 没有可推送的请购数量。"
 #: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
 #, python-format
 msgid ""
-"%s cannot be pushed to Kingdee: every purchase order of the account is "
-"created by converting a synchronized purchase requisition. Create the order "
-"from a purchase request."
-msgstr "%s 无法推送到金蝶：账套中的所有采购订单都必须由已同步的请购单转换生成。请从请购单创建此订单。"
-
-#. module: sn_wsd_kingdee
-#. odoo-python
-#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
-#, python-format
-msgid ""
 "%(document)s line %(line)s has no Kingdee requisition entry: synchronize the"
 " purchase request %(request)s first."
 msgstr "%(document)s 第 %(line)s 行没有金蝶请购分录：请先同步请购单 %(request)s。"
@@ -9359,15 +9357,6 @@ msgstr ""
 msgid ""
 "Purchase request %(request)s could not be synchronized to Kingdee: %(error)s"
 msgstr "请购单 %(request)s 无法同步到金蝶：%(error)s"
-
-#. module: sn_wsd_kingdee
-#. odoo-python
-#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
-#, python-format
-msgid ""
-"Purchase request %s is not synchronized to Kingdee yet: push it before its "
-"purchase order."
-msgstr "请购单 %s 尚未同步到金蝶：请先推送该请购单，再推送其采购订单。"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
@@ -9647,13 +9636,6 @@ msgstr "金蝶收料通知单 %(number)s 有 %(read)s 行分录，应为 %(expec
 #, python-format
 msgid "%s is cancelled: a cancelled receipt is not pushed to Kingdee."
 msgstr "%s 已取消：已取消的收货单不推送金蝶。"
-
-#. module: sn_wsd_kingdee
-#. odoo-python
-#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
-#, python-format
-msgid "%s links several receipts: use one storage transfer per receipt."
-msgstr "%s 关联了多张收货单：请按收货单拆分上架单。"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
@@ -10742,8 +10724,8 @@ msgstr "%(document)s 存放的上游收料单均不包含的物料：%(materials
 #: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
 #, python-format
 msgid ""
-"%(document)s stores %(qty)s %(material)s but its upstream receipts hold "
-"only %(received)s."
+"%(document)s stores %(qty)s %(material)s but its upstream receipts hold only"
+" %(received)s."
 msgstr "%(document)s 存放数量为 %(qty)s %(material)s，但上游收料单只有 %(received)s。"
 
 #. module: sn_wsd_kingdee
@@ -10759,8 +10741,12 @@ msgstr "%(document)s 需要 %(qty)s %(product)s，但金蝶收料通知单没有
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
 #, python-format
-msgid "Split pushed to Kingdee by receive notice:\n%(details)s"
-msgstr "已按收料通知单拆分推送金蝶：\n%(details)s"
+msgid ""
+"Split pushed to Kingdee by receive notice:\n"
+"%(details)s"
+msgstr ""
+"已按收料通知单拆分推送金蝶：\n"
+"%(details)s"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
@@ -10773,7 +10759,9 @@ msgstr "已向金蝶推入 %(count)s 张入库单：%(details)s"
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
 #, python-format
-msgid "The manufacturing order %s is not synchronized to Kingdee yet: push it before its finished goods receipt."
+msgid ""
+"The manufacturing order %s is not synchronized to Kingdee yet: push it "
+"before its finished goods receipt."
 msgstr "制造订单 %s 尚未同步到金蝶：请先推送制造订单，再推送成品入库单。"
 
 #. module: sn_wsd_kingdee
@@ -10787,13 +10775,17 @@ msgstr "金蝶中缺少制造订单 %s。"
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
 #, python-format
-msgid "The Kingdee production order %(order)s has no entry for the product %(material)s."
+msgid ""
+"The Kingdee production order %(order)s has no entry for the product "
+"%(material)s."
 msgstr "金蝶制造订单 %(order)s 没有物料 %(material)s 对应的分录。"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
-msgid "Use separate transfers for manufacturing orders with different Kingdee receipt types."
+msgid ""
+"Use separate transfers for manufacturing orders with different Kingdee "
+"receipt types."
 msgstr "金蝶入库单据类型不同的制造订单请使用单独的调拨单。"
 
 #. module: sn_wsd_kingdee
@@ -10850,11 +10842,11 @@ msgstr "订单类型单据类型映射"
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_map__order_type_bill_types
 msgid ""
 "Mapping of the Odoo order type (sale.order.sn_order_type) to the Kingdee "
-"bill type of this document, e.g. {\"consignment\": \"XSDD02_SYS\"}. An "
-"order type not listed uses Bill Type."
+"bill type of this document, e.g. {\"consignment\": \"XSDD02_SYS\"}. An order"
+" type not listed uses Bill Type."
 msgstr ""
-"Odoo 订单类型（sale.order.sn_order_type）到该单据金蝶单据类型的映射，例如 "
-"{\"consignment\": \"XSDD02_SYS\"}。未列出的订单类型使用“单据类型”。"
+"Odoo 订单类型（sale.order.sn_order_type）到该单据金蝶单据类型的映射，例如 {\"consignment\": "
+"\"XSDD02_SYS\"}。未列出的订单类型使用“单据类型”。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_attachment__state__synced
@@ -10911,26 +10903,33 @@ msgstr "收料仓库"
 #. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
-msgid "%(document)s has no material issue pushed to Kingdee: push the material issue of the manufacturing order before its production return."
+msgid ""
+"%(document)s has no material issue pushed to Kingdee: push the material "
+"issue of the manufacturing order before its production return."
 msgstr "%(document)s 没有已推送到金蝶的领料单：请先推送该制造订单的领料单，再做生产退料单。"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
-msgid "The material issue of %(document)s is not in Kingdee: push it before the production return."
+msgid ""
+"The material issue of %(document)s is not in Kingdee: push it before the "
+"production return."
 msgstr "%(document)s 的领料单尚未进入金蝶：请先推送再做生产退料单。"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
-msgid "The Kingdee material issue %(number)s has no line for the material %(material)s."
+msgid ""
+"The Kingdee material issue %(number)s has no line for the material "
+"%(material)s."
 msgstr "金蝶领料单 %(number)s 中没有物料 %(material)s 的明细行。"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
 #, python-format
-msgid "%(user)s submitted %(count)s entry(ies) of this price list for approval."
+msgid ""
+"%(user)s submitted %(count)s entry(ies) of this price list for approval."
 msgstr "%(user)s 已提交该价目表的 %(count)s 条明细等待采购经理审核。"
 
 #. module: sn_wsd_kingdee
@@ -10973,7 +10972,9 @@ msgstr "已提交审核"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_list__sn_approval_requested
-msgid "Whether the pending entries were submitted to a Purchase Manager for approval."
+msgid ""
+"Whether the pending entries were submitted to a Purchase Manager for "
+"approval."
 msgstr "待审核的明细是否已提交采购经理审核。"
 
 #. module: sn_wsd_kingdee
@@ -11040,12 +11041,17 @@ msgstr "待审核"
 
 #. module: sn_wsd_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_form
-msgid "The entries of this price list are not approved yet. Submit the list for approval; a Purchase Manager must approve it before it is synchronized with Kingdee."
+msgid ""
+"The entries of this price list are not approved yet. Submit the list for "
+"approval; a Purchase Manager must approve it before it is synchronized with "
+"Kingdee."
 msgstr "该价目表的明细尚未审核。请提交采购经理审核；审核通过后才会同步到金蝶。"
 
 #. module: sn_wsd_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_price_list_form
-msgid "This price list is submitted for approval. A Purchase Manager must approve it before it is synchronized with Kingdee."
+msgid ""
+"This price list is submitted for approval. A Purchase Manager must approve "
+"it before it is synchronized with Kingdee."
 msgstr "该价目表已提交审核，采购经理审核通过后才会同步到金蝶。"
 
 #. module: sn_wsd_kingdee
@@ -11055,7 +11061,10 @@ msgstr "由采购订单行生成"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_purchase_request_line__sn_kingdee_generated_order_line_id
-msgid "Purchase order line that caused this requisition line to be created automatically because the order had no usable requisition quantity in Kingdee."
+msgid ""
+"Purchase order line that caused this requisition line to be created "
+"automatically because the order had no usable requisition quantity in "
+"Kingdee."
 msgstr "因采购订单在金蝶没有可用的请购数量，系统自动生成该请购行所对应的采购订单行。"
 
 #. module: sn_wsd_kingdee
@@ -11067,7 +11076,9 @@ msgstr "由采购订单 %s 自动生成，用于金蝶请购单下推转换。"
 #. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
-msgid "%(document)s lines have no purchase request to convert in Kingdee: %(lines)s."
+msgid ""
+"%(document)s lines have no purchase request to convert in Kingdee: "
+"%(lines)s."
 msgstr "%(document)s 以下明细没有可在金蝶转换的请购单：%(lines)s。"
 
 #. module: sn_wsd_kingdee
@@ -11085,18 +11096,36 @@ msgstr "工艺路线工序控制码"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__default_route_opt_ctrl_code
-msgid "Control code (FOptCtrlCodeId, ENG_OptCtrlCode) written on the operation lines of a process route pushed to Kingdee. When set it overrides every pushed line; when empty an existing Kingdee line keeps its current code and a new line takes OCC000003 (Inspection Exempt + Report + Rework)."
-msgstr "写入推送到金蝶的工艺路线工序行的控制码（FOptCtrlCodeId，ENG_OptCtrlCode）。设置后会覆盖所有推送行；留空时已有金蝶工序行保留当前控制码，新行使用 OCC000003（免检+汇报+返修）。"
+msgid ""
+"Control code (FOptCtrlCodeId, ENG_OptCtrlCode) written on the operation "
+"lines of a process route pushed to Kingdee. When set it overrides every "
+"pushed line; when empty an existing Kingdee line keeps its current code and "
+"a new line takes OCC000003 (Inspection Exempt + Report + Rework)."
+msgstr ""
+"写入推送到金蝶的工艺路线工序行的控制码（FOptCtrlCodeId，ENG_OptCtrlCode）。设置后会覆盖所有推送行；留空时已有金蝶工序行保留当前控制码，新行使用"
+" OCC000003（免检+汇报+返修）。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_res_config_settings__kingdee_route_opt_ctrl_code
-msgid "Control code (FOptCtrlCodeId) written on the operation lines of a process route pushed to Kingdee. When set it overrides every pushed line; when empty an existing Kingdee line keeps its current code and a new line takes OCC000003 (Inspection Exempt + Report + Rework)."
-msgstr "写入推送到金蝶的工艺路线工序行的控制码（FOptCtrlCodeId）。设置后会覆盖所有推送行；留空时已有金蝶工序行保留当前控制码，新行使用 OCC000003（免检+汇报+返修）。"
+msgid ""
+"Control code (FOptCtrlCodeId) written on the operation lines of a process "
+"route pushed to Kingdee. When set it overrides every pushed line; when empty"
+" an existing Kingdee line keeps its current code and a new line takes "
+"OCC000003 (Inspection Exempt + Report + Rework)."
+msgstr ""
+"写入推送到金蝶的工艺路线工序行的控制码（FOptCtrlCodeId）。设置后会覆盖所有推送行；留空时已有金蝶工序行保留当前控制码，新行使用 "
+"OCC000003（免检+汇报+返修）。"
 
 #. module: sn_wsd_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.res_config_settings_view_form_kingdee
-msgid "Control code (FOptCtrlCodeId) written on the operation lines of a process route pushed to Kingdee. Empty uses OCC000003 (Inspection Exempt + Report + Rework); an existing Kingdee line keeps its current code while no explicit value is configured."
-msgstr "写入推送到金蝶的工艺路线工序行的控制码（FOptCtrlCodeId）。留空时使用 OCC000003（免检+汇报+返修）；未显式配置时，已有金蝶工序行保留当前控制码。"
+msgid ""
+"Control code (FOptCtrlCodeId) written on the operation lines of a process "
+"route pushed to Kingdee. Empty uses OCC000003 (Inspection Exempt + Report + "
+"Rework); an existing Kingdee line keeps its current code while no explicit "
+"value is configured."
+msgstr ""
+"写入推送到金蝶的工艺路线工序行的控制码（FOptCtrlCodeId）。留空时使用 "
+"OCC000003（免检+汇报+返修）；未显式配置时，已有金蝶工序行保留当前控制码。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__res_config_settings__kingdee_route_opt_ctrl_code__occ000001
@@ -11166,7 +11195,9 @@ msgstr "用户映射"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_user_map__kingdee_user_id
-msgid "Internal id (FUserID) of the Kingdee user, the value sent as the creator (FCreatorId) of a document."
+msgid ""
+"Internal id (FUserID) of the Kingdee user, the value sent as the creator "
+"(FCreatorId) of a document."
 msgstr "金蝶用户的内部 ID（FUserID），作为单据创建人（FCreatorId）发送。"
 
 #. module: sn_wsd_kingdee
@@ -11181,12 +11212,17 @@ msgstr "金蝶用户的显示名称，仅作参考。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_user_map__is_role_account
-msgid "The mapped Kingdee user is a shared position account, used because the Odoo user has no Kingdee login account of its own."
+msgid ""
+"The mapped Kingdee user is a shared position account, used because the Odoo "
+"user has no Kingdee login account of its own."
 msgstr "映射的金蝶用户为共享岗位账号，用于 Odoo 用户没有自己的金蝶登录账号的情况。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__role_creator_kingdee_id
-msgid "FUserId of the shared role account used as creator of a document when its Odoo operator has no Kingdee user mapping on this account. The mapping of the user wins over this default."
+msgid ""
+"FUserId of the shared role account used as creator of a document when its "
+"Odoo operator has no Kingdee user mapping on this account. The mapping of "
+"the user wins over this default."
 msgstr "共享岗位账号的 FUserId；当单据的实际操作人在本账套没有金蝶用户映射时，用它作为单据创建人。用户自身的映射优先于该默认值。"
 
 #. module: sn_wsd_kingdee
@@ -11208,13 +11244,21 @@ msgstr "%s 没有可确定的操作人，无法写入金蝶创建人。"
 #. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
-msgid "%(document)s cannot be pushed to Kingdee: its operator %(user)s has no Kingdee user mapping on account %(account)s and the account has no role account either. Map the user or configure the role account of the Kingdee account before pushing."
-msgstr "%(document)s 无法推送到金蝶：其操作人 %(user)s 在金蝶账套 %(account)s 没有用户映射，账套也没有配置默认岗位账号。请先为该用户维护映射，或配置金蝶账套的默认岗位账号后再推送。"
+msgid ""
+"%(document)s cannot be pushed to Kingdee: its operator %(user)s has no "
+"Kingdee user mapping on account %(account)s and the account has no role "
+"account either. Map the user or configure the role account of the Kingdee "
+"account before pushing."
+msgstr ""
+"%(document)s 无法推送到金蝶：其操作人 %(user)s 在金蝶账套 %(account)s "
+"没有用户映射，账套也没有配置默认岗位账号。请先为该用户维护映射，或配置金蝶账套的默认岗位账号后再推送。"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
-msgid "%(document)s: Kingdee did not keep the creator %(creator)s on %(number)s (Kingdee holds %(current)s)."
+msgid ""
+"%(document)s: Kingdee did not keep the creator %(creator)s on %(number)s "
+"(Kingdee holds %(current)s)."
 msgstr "%(document)s：金蝶未在 %(number)s 上保留创建人 %(creator)s（金蝶当前为 %(current)s）。"
 
 #. module: sn_wsd_kingdee
@@ -11238,15 +11282,19 @@ msgstr "金蝶账套 %(account)s：读取用户失败（%(error)s）。"
 #. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/res_users.py:0
-msgid "Kingdee account %(account)s: %(filled)s user(s) mapped, %(ambiguous)s left undecided, %(unknown)s without a match."
-msgstr "金蝶账套 %(account)s：已映射 %(filled)s 个用户，%(ambiguous)s 个因重名未处理，%(unknown)s 个未匹配到金蝶用户。"
+msgid ""
+"Kingdee account %(account)s: %(filled)s user(s) mapped, %(ambiguous)s left "
+"undecided, %(unknown)s without a match."
+msgstr ""
+"金蝶账套 %(account)s：已映射 %(filled)s 个用户，%(ambiguous)s 个因重名未处理，%(unknown)s "
+"个未匹配到金蝶用户。"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/res_users.py:0
-msgid "No active Kingdee account is configured: configure one before mapping users."
+msgid ""
+"No active Kingdee account is configured: configure one before mapping users."
 msgstr "未配置启用的金蝶账套：请先配置账套再映射用户。"
-
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_expense_payable__sn_prn_inspector_id
@@ -11425,3 +11473,16 @@ msgstr "制单："
 #: code:addons/sn_wsd_kingdee/report/expense_payable_prn.py:0
 msgid "Approved by:"
 msgstr "审核："
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__kingdee_forbidden_by_archive
+msgid "Disabled as Obsolete"
+msgstr "因作废已禁用"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_mes_route__kingdee_forbidden_by_archive
+msgid ""
+"The route was disabled in Kingdee because it was marked obsolete here. Only "
+"such a route is enabled again when it is restored: a route the team disabled"
+" by hand stays disabled."
+msgstr "该工艺路线因在本系统作废而在金蝶禁用。只有这类路线恢复启用时才会在金蝶反禁用；在金蝶手工禁用的路线保持禁用。"
