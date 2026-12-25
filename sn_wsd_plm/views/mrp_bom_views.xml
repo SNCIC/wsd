@@ -80,4 +80,14 @@
         <field name="view_mode">list,form</field>
     </record>
 
+    <!-- Manufacturing -> Products -> Bill of Materials opens the same
+         component-row list as PLM -> Master Data -> Bill of Materials (one
+         row per child material); the component list and search views are
+         attached to the action by sn_wsd_bom. The official
+         mrp.mrp_bom_form_action stays untouched for the smart buttons and the
+         manufacturing order BOM generation. -->
+    <record id="mrp.menu_mrp_bom_form_action" model="ir.ui.menu">
+        <field name="action" ref="action_sn_plm_bom_list"/>
+    </record>
+
 </odoo>
