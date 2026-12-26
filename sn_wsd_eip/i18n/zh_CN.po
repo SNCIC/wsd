@@ -1365,6 +1365,7 @@ msgid "Detail Line"
 msgstr "明细行"
 
 #. module: sn_wsd_eip
+#. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_eip.field_sn_wsd_eip_pass_record__lines_count
 #: code:addons/sn_wsd_eip/models/eip_gap_backfill.py:0
 #: model_terms:ir.ui.view,arch_db:sn_wsd_eip.view_eip_pass_record_detail_form

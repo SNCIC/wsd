@@ -39,6 +39,7 @@ msgstr "清除过站审计日志"
 
 #. module: mes_clear_log
 #. odoo-javascript
+#. odoo-python
 #: model:ir.actions.act_window,name:mes_clear_log.action_mes_unit_clear_pass_records
 #: model:ir.actions.act_window,name:mes_clear_log.action_mes_clear_pass_wizard
 #: model:ir.ui.menu,name:mes_clear_log.mes_clear_pass_menu
@@ -201,6 +202,7 @@ msgstr "时间"
 
 #. module: mes_clear_log
 #. odoo-javascript
+#. odoo-python
 #: code:addons/mes_clear_log/static/src/pda_workbench/pda_clear_pass_app.xml:0
 #: code:addons/mes_clear_log/wizard/mes_clear_pass_wizard.py:0
 msgid "SN"
@@ -333,31 +335,37 @@ msgid "Total Repair Orders"
 msgstr "维修单合计"
 
 #. module: mes_clear_log
+#. odoo-python
 #: code:addons/mes_clear_log/models/mes_unit.py:0
 msgid "No active manufacturing order (missing or done/cancelled)."
 msgstr "无在制制造订单（缺失或已完成/已取消）。"
 
 #. module: mes_clear_log
+#. odoo-python
 #: code:addons/mes_clear_log/models/mes_unit.py:0
 msgid "Already synced to ERP."
 msgstr "已同步 ERP。"
 
 #. module: mes_clear_log
+#. odoo-python
 #: code:addons/mes_clear_log/models/mes_unit.py:0
 msgid "Already reported on a work report."
 msgstr "已报工，不可清除。"
 
 #. module: mes_clear_log
+#. odoo-python
 #: code:addons/mes_clear_log/models/mes_unit.py:0
 msgid "Frozen or on quality hold; unfreeze / release it first."
 msgstr "已冻结或质量暂停中，请先解冻/释放。"
 
 #. module: mes_clear_log
+#. odoo-python
 #: code:addons/mes_clear_log/models/mes_unit.py:0
 msgid "Only MES Managers / Engineers are allowed to clear pass records."
 msgstr "仅 MES 管理员/工程师可以清除过站记录。"
 
 #. module: mes_clear_log
+#. odoo-python
 #: code:addons/mes_clear_log/models/mes_unit.py:0
 msgid ""
 "No serial number can be cleared:\n"
@@ -367,71 +375,85 @@ msgstr ""
 "%(details)s"
 
 #. module: mes_clear_log
+#. odoo-python
 #: code:addons/mes_clear_log/models/mes_unit.py:0
 msgid "Serial number %s does not exist."
 msgstr "序列号 %s 不存在。"
 
 #. module: mes_clear_log
+#. odoo-python
 #: code:addons/mes_clear_log/wizard/mes_clear_pass_wizard.py:0
 msgid "Enter at least one serial number or select units to clear."
 msgstr "请至少输入一个序列号或选择要清除的单元。"
 
 #. module: mes_clear_log
+#. odoo-python
 #: code:addons/mes_clear_log/wizard/mes_clear_pass_wizard.py:0
 msgid "No serial number in the preview can be cleared."
 msgstr "预览中没有可清除的序列号。"
 
 #. module: mes_clear_log
+#. odoo-python
 #: code:addons/mes_clear_log/wizard/mes_clear_pass_wizard.py:0
 msgid "Cleared %(count)s SN: %(sns)s."
 msgstr "已清除 %(count)s 个 SN：%(sns)s。"
 
 #. module: mes_clear_log
+#. odoo-python
 #: code:addons/mes_clear_log/wizard/mes_clear_pass_wizard.py:0
 msgid "Skipped %(count)s: %(detail)s"
 msgstr "跳过 %(count)s 个：%(detail)s"
 
 #. module: mes_clear_log
+#. odoo-python
 #: code:addons/mes_clear_log/wizard/mes_clear_pass_wizard.py:0
 msgid "Pass Records Cleared"
 msgstr "过站记录已清除"
 
 #. module: mes_clear_log
+#. odoo-python
 #: code:addons/mes_clear_log/wizard/mes_clear_pass_wizard.py:0
 msgid "State"
 msgstr "状态"
 
 #. module: mes_clear_log
+#. odoo-python
 #: code:addons/mes_clear_log/wizard/mes_clear_pass_wizard.py:0
 msgid "MO"
 msgstr "制造订单"
 
 #. module: mes_clear_log
+#. odoo-python
 #: code:addons/mes_clear_log/wizard/mes_clear_pass_wizard.py:0
 msgid "Repair"
 msgstr "维修单"
 
 #. module: mes_clear_log
+#. odoo-python
 #: code:addons/mes_clear_log/wizard/mes_clear_pass_wizard.py:0
 msgid "Test"
 msgstr "测试"
 
 #. module: mes_clear_log
+#. odoo-python
 #: code:addons/mes_clear_log/wizard/mes_clear_pass_wizard.py:0
 msgid "Pass Logs"
 msgstr "过站日志"
 
 #. module: mes_clear_log
+#. odoo-python
 #: code:addons/mes_clear_log/wizard/mes_clear_pass_wizard.py:0
 msgid "Result"
 msgstr "结果"
 
 #. module: mes_clear_log
+#. odoo-python
 #: code:addons/mes_clear_log/wizard/mes_clear_pass_wizard.py:0
 msgid "Not found"
 msgstr "未找到"
 
 #. module: mes_clear_log
+#. odoo-python
 #: code:addons/mes_clear_log/wizard/mes_clear_pass_wizard.py:0
 msgid "Ready to clear"
 msgstr "可清除"
