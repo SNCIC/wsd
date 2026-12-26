@@ -11228,6 +11228,16 @@ msgid "Role Creator Name"
 msgstr "默认岗位账号名称"
 
 #. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__role_approver_kingdee_id
+msgid "Role Approver Kingdee User ID"
+msgstr "审核岗位账号内码"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__role_approver_name
+msgid "Role Approver Name"
+msgstr "审核岗位账号名称"
+
+#. module: sn_wsd_kingdee
 #: model:ir.actions.act_window,name:sn_wsd_kingdee.action_kingdee_user_map
 #: model:ir.ui.menu,name:sn_wsd_kingdee.menu_sn_wsd_kingdee_user_map
 msgid "User Mapping"
@@ -11269,6 +11279,20 @@ msgstr "共享岗位账号的 FUserId；当单据的实际操作人在本账套�
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__role_creator_name
 msgid "Display name of the role account above, kept for reference."
 msgstr "上述岗位账号的显示名称，仅作参考。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__role_approver_kingdee_id
+msgid ""
+"FUserId of the shared warehouse keeper account used as approver of a material "
+"issue when its Odoo validator has no Kingdee user mapping of its own on this "
+"account, or is mapped to a shared role account. The material issue approver is "
+"its warehouse keeper, not its creator."
+msgstr "共享仓管员账号的 FUserId；当领料单的 Odoo 验证人在本账套没有自己的金蝶用户映射，或仅映射到共享岗位账号时，用它作为领料单审核人。领料单审核人是仓管员，不是创建人。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__role_approver_name
+msgid "Display name of the warehouse keeper account above, kept for reference."
+msgstr "上述仓管员账号的显示名称，仅作参考。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.constraint,message:sn_wsd_kingdee.constraint_sn_wsd_kingdee_user_map_check_account_user_unique

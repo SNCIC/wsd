@@ -365,6 +365,7 @@ class StockPicking(models.Model):
         return self._kingdee_picking_kind() in (
             "receive_bill", "subcontract_receive_bill",
             "receipt", "subcontract_receipt",
+            "mes_issue", "mes_over_pick",
         )
 
     def _kd_approver_candidates(self):
@@ -379,7 +380,35 @@ class StockPicking(models.Model):
                     if user not in candidates:
                         candidates.append(user)
             return candidates
+        if kind in ("mes_issue", "mes_over_pick"):
+            # A material issue is audited by the warehouse keeper who validated
+            # it in Odoo, not by its creator. When the account names a shared
+            # keeper role account, a validator mapped to a role account or to no
+            # Kingdee user at all leaves the approver to that role account.
+            validators = self._kd_validated_by_candidates()
+            account = self._kd_account()
+            role_id = (getattr(account, "role_approver_kingdee_id", "")
+                       or "").strip()
+            if not role_id:
+                return validators
+            mapping_model = self.env["sn.wsd.kingdee.user.map"].sudo()
+            qualified = []
+            for user in validators:
+                mapping = mapping_model._kingdee_mapping_for(
+                    account, user.sudo())
+                if mapping and not mapping.is_role_account:
+                    qualified.append(user)
+            return qualified
         return []
+
+    def _kd_approver_role_ref(self, account=None):
+        self.ensure_one()
+        if self._kingdee_picking_kind() not in ("mes_issue", "mes_over_pick"):
+            return super()._kd_approver_role_ref(account)
+        account = account or self._kd_account()
+        role_id = (getattr(account, "role_approver_kingdee_id", "")
+                   or "").strip()
+        return {"FUserId": role_id} if role_id else False
 
     def _kingdee_number_from_conversion(self):
         """Whether the account assigns the number when this transfer is converted.

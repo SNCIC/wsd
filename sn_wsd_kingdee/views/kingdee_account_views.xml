@@ -46,6 +46,8 @@
                             <field name="send_create_org_id"/>
                             <field name="role_creator_kingdee_id"/>
                             <field name="role_creator_name"/>
+                            <field name="role_approver_kingdee_id"/>
+                            <field name="role_approver_name"/>
                         </group>
                     </group>
                     <notebook>

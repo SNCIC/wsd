@@ -724,14 +724,19 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             return False
         return self._kd_user_ref(account, user)
 
+    def _kd_approver_role_ref(self, account=None):
+        """``{"FUserId": ...}`` of a role account used as approver fallback."""
+        return False
+
     def _kd_approver_ref(self, account=None):
         """``FApproverId`` of the document: the Kingdee user of its approver."""
         self.ensure_one()
         account = account or self._kd_account()
         user = self._kd_approver_user(account)
-        if not user:
-            return False
-        return self._kd_user_ref(account, user)
+        ref = self._kd_user_ref(account, user) if user else False
+        if ref:
+            return ref
+        return self._kd_approver_role_ref(account)
 
     def _kd_user_ref(self, account, user):
         """``{"FUserId": ...}`` of an Odoo user on the Kingdee account."""
@@ -1075,13 +1080,13 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         if not self._kd_approver_is_required():
             return True
         account = self._kd_account()
+        if self._kd_approver_ref(account):
+            return True
         user = self._kd_approver_user(account)
         if not user:
             raise UserError(_(
                 "%s has no Odoo validator to name as its Kingdee approver.",
             ) % self.display_name)
-        if self._kd_approver_ref(account):
-            return True
         raise UserError(_(
             "%(document)s cannot be pushed to Kingdee: its approver %(user)s has no "
             "Kingdee user mapping on account %(account)s and the account has no "
