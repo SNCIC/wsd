@@ -105,6 +105,15 @@ class MesWorkReport(models.Model):
              'version in force on the report date, or the node price when no '
              'version exists. Operator lines are priced from the same source.',
     )
+    crewless_unit_price = fields.Float(
+        string='Unassigned Unit Price',
+        digits='Product Price',
+        default=0.0,
+        help='Unit price frozen at submit time for reports submitted '
+             'without operator lines (no crew to price). Wage detail views '
+             'must read THIS stored price instead of the live node price, '
+             'so historical amounts survive later rate changes.',
+    )
     allocation_mode = fields.Selection(
         [
             ('equal', 'Equal Split by Headcount'),

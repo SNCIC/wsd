@@ -17,11 +17,6 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #. module: mes_batch_report
-#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
-msgid "<span class=\"text-muted ms-2\">每行权重合计必须 = 100.00%</span>"
-msgstr "<span class=\"text-muted ms-2\">每行权重合计必须 = 100.00%</span>"
-
-#. module: mes_batch_report
 #: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__allocation_mode
 #: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_wizard__allocation_mode
 msgid "Allocation Mode"
@@ -101,6 +96,7 @@ msgstr "员工"
 
 #. module: mes_batch_report
 #: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__employee_line_ids
+#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
 msgid "Employee Allocation"
 msgstr "员工分配"
 
@@ -206,6 +202,7 @@ msgstr "MES 车间报工单（正常 / 返工）"
 #: model:ir.model,name:mes_batch_report.model_mrp_production
 #: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_employee__mo_id
 #: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__mo_id
+#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
 msgid "Manufacturing Order"
 msgstr "制造订单"
 
@@ -288,6 +285,7 @@ msgstr "请为每条报工行设置工序节点和工作中心：%s"
 #. module: mes_batch_report
 #: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_employee__node_id
 #: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__node_id
+#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
 msgid "Process Node"
 msgstr "工序节点"
 
@@ -369,6 +367,7 @@ msgstr "所选制造订单必须使用同一 MES 工艺路线。"
 #. module: mes_batch_report
 #: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__shift
 #: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_wizard__shift
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
 msgid "Shift"
 msgstr "班次"
 
@@ -379,6 +378,7 @@ msgstr "开始时间"
 
 #. module: mes_batch_report
 #: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__team_id
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
 msgid "Team"
 msgstr "班组"
 
@@ -391,6 +391,7 @@ msgid ""
 msgstr "%(mo)s / %(node)s 的员工权重合计必须为 100%%（当前：%(total)s）。"
 
 #. module: mes_batch_report
+#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
 msgid "Total"
 msgstr "合计"
@@ -445,26 +446,6 @@ msgid "id"
 msgstr "id"
 
 #. module: mes_batch_report
-#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
-msgid "取消"
-msgstr "取消"
-
-#. module: mes_batch_report
-#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
-msgid "员工分配"
-msgstr "员工分配"
-
-#. module: mes_batch_report
-#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
-msgid "已按路线带出全部批量报工工序；只有末道工序计入完工并生成入库单。"
-msgstr "已按路线带出全部批量报工工序；只有末道工序计入完工并生成入库单。"
-
-#. module: mes_batch_report
-#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
-msgid "平均分配"
-msgstr "平均分配"
-
-#. module: mes_batch_report
 #. odoo-python
 #: code:addons/mes_batch_report/models/mrp_production.py:0
 #: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
@@ -476,32 +457,13 @@ msgid "批量报工"
 msgstr "批量报工"
 
 #. module: mes_batch_report
-#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
-msgid "按班组重置"
-msgstr "按班组重置"
-
-#. module: mes_batch_report
-#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
-msgid "提交"
-msgstr "提交"
-
-#. module: mes_batch_report
-#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
-msgid "订单 / 工序"
-msgstr "订单 / 工序"
-
-#. module: mes_batch_report
-#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
-msgid "订单工序"
-msgstr "订单工序"
-
-#. module: mes_batch_report
 #: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__track_mode
 msgid "Track Mode"
 msgstr "跟踪模式"
 
 #. module: mes_batch_report
 #: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_employee__qty
+#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
 msgid "Quantity"
 msgstr "数量"
 
@@ -509,9 +471,9 @@ msgstr "数量"
 #: model:ir.model.fields,help:mes_batch_report.field_mes_batch_work_report_employee__qty
 msgid ""
 "Quantity this operator actually did. It may go up to the good quantity its "
-"line reports this time, so the operator quantities of one process may add up"
-" to more than that quantity (e.g. 500 reported, 500 done by one operator and"
-" 300 by another)."
+"line reports this time, so the operator quantities of one process may add up "
+"to more than that quantity (e.g. 500 reported, 500 done by one operator and "
+"300 by another)."
 msgstr ""
 "该操作员实际完成的数量。可以超过本行本次报工的良品数量，因此同一工序各操作员数量之和可能大于报工数量（例如报工 500，一人完成 500、另一人完成 "
 "300）。"
@@ -534,11 +496,6 @@ msgstr "按数量"
 #: model:ir.model.fields.selection,name:mes_batch_report.selection__mes_batch_work_report_wizard__qty_calc_mode__weight
 msgid "Split by Weight"
 msgstr "按权重分"
-
-#. module: mes_batch_report
-#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
-msgid "<span class=\"text-muted ms-2\">每行权重合计必须 = 100.000%</span>"
-msgstr "<span class=\"text-muted ms-2\">每行权重合计必须 = 100.000%</span>"
 
 #. module: mes_batch_report
 #. odoo-javascript
@@ -583,27 +540,638 @@ msgid "The quantity of %(employee)s on %(mo)s / %(node)s cannot be negative."
 msgstr "%(employee)s 在 %(mo)s / %(node)s 上的数量不能为负数。"
 
 #. module: mes_batch_report
-#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
-msgid "制造订单"
-msgstr "制造订单"
+#. odoo-python
+#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
+msgid ""
+"%(diff)s still pending allocation (the operators must share the whole good "
+"quantity reported this time)."
+msgstr "仍有 %(diff)s 待分配（员工必须恰好分完本次报工良品量）。"
 
 #. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
+msgid "%(mo)s / %(node)s: %(message)s"
+msgstr "%(mo)s / %(node)s：%(message)s"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
+msgid ""
+"%(mo)s / %(node)s: exceeds the reportable quantity by %(excess)s (upstream "
+"%(upstream)s produced %(cap)s; the same batch counts once confirmed)."
+msgstr ""
+"%(mo)s / %(node)s：超出可报数量 %(excess)s（前道 %(upstream)s 产出 %(cap)s；本批确认后即计入）。"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
+msgid ""
+"%(mo)s / %(node)s: no upstream good output to work on (%(upstream)s). Report "
+"the upstream operations first."
+msgstr "%(mo)s / %(node)s：前道无可用良品产出（%(upstream)s）。请先报前道工序。"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
+msgid ""
+"%(mo)s: expected a finished-goods receipt of %(expected)s, only %(gained)s "
+"was posted."
+msgstr "%(mo)s：应入库 %(expected)s，实际仅入库 %(gained)s。"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid ""
+"A hand-edited ratio is auto-fixed; the other operators share the remainder. "
+"Removing a fixed operator returns their share to the pool."
+msgstr "手工改过的比例自动锁定；其余员工按余量重新均分。删除已锁定员工后其份额回到待分配余额。"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "All checks passed"
+msgstr "全部校验通过"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Amount / ¥"
+msgstr "金额 / ¥"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#. odoo-python
+#: code:addons/mes_batch_report/models/mrp_production.py:0
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
+#: model:ir.ui.menu,name:mes_batch_report.mes_batch_report_menu
+#: model_terms:ir.ui.view,arch_db:mes_batch_report.mrp_production_view_list_batch_work_report
 #: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
-msgid "工序"
+msgid "Batch Work Report"
+msgstr "批量报工"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Batch mode"
+msgstr "整批方式"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
+msgid ""
+"Batch rolled back, nothing was reported: the finished-goods receipt of an order is missing or short.\n"
+"%s"
+msgstr ""
+"整批回滚，未生成任何报工：有订单完工入库缺失或短缺。\n"
+"%s"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.js:0
+msgid "Batch work report submitted successfully."
+msgstr "批量报工提交成功。"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "By quantity"
+msgstr "按数量"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "By ratio"
+msgstr "按比例"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
+msgid "Cancel"
+msgstr "取消"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
+msgid ""
+"Cannot match unreported pass logs for %(mo)s / %(node)s without splitting a "
+"single lot pass log (remaining unmatched: good %(g)g / NG %(n)g / scrap "
+"%(s)g). Please report quantities that align with complete pass log records."
+msgstr ""
+"无法在不拆分单条过站日志的情况下匹配 %(mo)s / %(node)s 的未报过站数（剩余未匹配：良品 %(g)g / 不良 %(n)g / 报废 "
+"%(s)g）。请按完整过站日志数量报工。"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,help:mes_batch_report.field_mes_batch_work_report_employee__qty_calc_mode
+#: model:ir.model.fields,help:mes_batch_report.field_mes_batch_work_report_line__qty_calc_mode
+msgid ""
+"Carried from the wizard calc mode; the employee rows of this line price their"
+" piece amount from it."
+msgstr "随向导计算方式带出；本工序员工行按此计算计件金额。"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Checked"
+msgstr "已勾选"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Click a process on the left to see the crew allocation."
+msgstr "点击左侧工序查看人员分配。"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Crew"
+msgstr "人数"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Current process · Crew allocation"
+msgstr "当前工序 · 人员分配"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,help:mes_batch_report.field_mes_batch_work_report_line__mo_route_id
+msgid "DAG manufacturing route driving shopfloor execution for this MO."
+msgstr "驱动该制造订单现场执行的 DAG 工艺路线。"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Day"
+msgstr "白班"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Defect"
+msgstr "不良"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
+msgid ""
+"Exceeds the remaining plan quantity by %(excess)s (plan %(plan)s, already "
+"confirmed %(reported)s)."
+msgstr "超出计划剩余量 %(excess)s（计划 %(plan)s，已确认 %(reported)s）。"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
+msgid "Exceeds the reportable quantity by %(excess)s."
+msgstr "超出可报数量 %(excess)s。"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Expected receipt"
+msgstr "预计入库"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/models/mes_work_report.py:0
+msgid "Finished Goods Receipts & Returns"
+msgstr "成品入库与退库"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Fixed"
+msgstr "锁定"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Fully allocated"
+msgstr "已分配完"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Good"
+msgstr "良品"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Good now"
+msgstr "本次良品"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_employee__qty_hand_fixed
+msgid "Hand Adjusted Qty"
+msgstr "手工调整数量"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid ""
+"Hand-adjusted quantities are kept; the remainder must be fully allocated "
+"before submit."
+msgstr "手工调整的数量保持不变；提交前剩余量必须分配完。"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,help:mes_batch_report.field_mes_batch_work_report_wizard__qty_calc_mode
+msgid ""
+"How the operator piece amount is derived from the reported good quantity, for"
+" every order of this batch: by quantity (amount = qty x unit price) or split "
+"by weight (amount = qty x unit price x operator weight%). One mode per "
+"wizard: report orders needing the other mode in a separate wizard."
+msgstr ""
+"本批所有订单的员工计件金额计算方式：按数量（金额 = 数量 × 单价）或按比例分摊（金额 = 数量 × 单价 × "
+"员工权重%）。每个向导只能一种方式：需其他方式的订单请另开一批报工。"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.js:0
+msgid "Keep current"
+msgstr "保持现状"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Loading"
+msgstr "加载中"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_line__mo_route_id
+msgid "MO Route"
+msgstr "订单工艺路线"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Mid"
+msgstr "中班"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Night"
+msgstr "夜班"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "No operator allocated (submit directly, or add from below)"
+msgstr "未分配员工（可直接提交，或从下方添加）"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid ""
+"No reportable process on the selected orders: confirm the orders and set a "
+"MES route."
+msgstr "所选订单没有可报工序：请先确认订单并设置工艺路线。"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Normal"
+msgstr "正常"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
+msgid ""
+"Operations cannot be skipped in the process chain:\n"
+"%s"
+msgstr ""
+"工序链不允许跳道报工：\n"
+"%s"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Operator"
+msgstr "员工"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
+msgid ""
+"Over-report prevented in the process chain:\n"
+"%s"
+msgstr ""
+"工序链禁止超报：\n"
+"%s"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
+msgid ""
+"Over-report prevented on pass operation %(mo)s / %(node)s: entered (good "
+"%(g)g / NG %(n)g / scrap %(s)g) exceeds unreported pass logs (good %(mg)g / "
+"NG %(mn)g / scrap %(ms)g)."
+msgstr ""
+"过站工序禁止超报 %(mo)s / %(node)s：录入（良品 %(g)g / 不良 %(n)g / 报废 %(s)g）超过未报过站数（良品 "
+"%(mg)g / 不良 %(mn)g / 报废 %(ms)g）。"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Pay / ¥"
+msgstr "计件 / ¥"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Pay ratio"
+msgstr "计薪比例"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Personal qty"
+msgstr "个人数量"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Process"
 msgstr "工序"
 
 #. module: mes_batch_report
-#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
-msgid "已按路线带出全部非维修工序（含批量报工与过站工序）。过站工序自动带出未报过站数，可改小分批报工但不可超报；只有末道工序计入完工并生成入库单。"
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Process pay"
+msgstr "工序计件"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/models/mes_work_report.py:0
+msgid "Production Return"
+msgstr "生产退库"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/models/mes_work_report.py:0
+msgid "Production Returns"
+msgstr "生产退库"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,help:mes_batch_report.field_mes_batch_work_report_employee__qty
+msgid ""
+"Quantity this operator did of the good quantity its line reports this time. "
+"The operators of one line share that quantity: the team rebuild splits it by "
+"the operator weights (By Quantity mode) or leaves every row the whole "
+"quantity and lets the weights split the amount (Split by Weight mode), and a "
+"row added by hand defaults to what its line still has left to share."
 msgstr ""
-"已按路线带出全部非维修工序（含批量报工与过站工序）。过站工序自动带出未报过站数，可改小分批报工但不可超报；只有末道工序计入完工并生成入库单。"
+"该员工完成的本次工序报工良品量中的数量。同一工序的员工共享该数量：按数量模式重建班组时按员工权重分摊数量，按比例分摊模式每行持有全部数量、金额按权重分摊；手工添加的员工行默认取本工序尚可分配的数量。"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Ratio %"
+msgstr "比例 %"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.js:0
+msgid "Re-share"
+msgstr "重新均分"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Re-split this line"
+msgstr "本工序重新均分"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Receipt"
+msgstr "入库"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Remove"
+msgstr "移除"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/models/mes_work_report.py:0
+msgid ""
+"Report %s confirmed, but no finished goods receipt was created for its order:"
+" the goods are in the post-production location without a transfer. Check the "
+"order's finished move links before receiving again."
+msgstr "报工单 %s 已确认，但未生成订单成品入库单：货物已在完工库位但没有调拨单。请先检查订单的完工移动关联再重新入库。"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Report time"
+msgstr "报工时间"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Reportable"
+msgstr "可报量"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Reported"
+msgstr "已报量"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Review & Submit"
+msgstr "预览并提交"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Rework"
+msgstr "返工"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Submitting…"
+msgstr "提交中…"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.js:0
+msgid "Switch calc mode"
+msgstr "切换报工方式"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.js:0
+msgid ""
+"Switching re-shares %(count)s process lines evenly: the hand-adjusted "
+"quantities and the fixed ratios are reset (the crew lists and the line "
+"quantities are kept). Continue?"
+msgstr "切换后将把 %(count)s 条工序行重新均分：手工调整的数量与锁定的比例将被重置（人员名单与工序数量保留）。是否继续？"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
+msgid ""
+"The operator quantities exceed the good quantity reported this time by "
+"%(diff)s."
+msgstr "员工个人数量合计超出本次报工良品量 %(diff)s。"
+
+#. module: mes_batch_report
+#: model:ir.model.fields,help:mes_batch_report.field_mes_batch_work_report_employee__qty_hand_fixed
+msgid ""
+"The operator typed this quantity by hand: the row keeps it when the line "
+"quantity or the crew changes, and the rows never hand-adjusted re-share what "
+"is left."
+msgstr "该数量为员工手工录入：工序数量或人员变动时该行保持不变，未手工调整的行重新均分剩余数量。"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
+msgid "The operator weights add up to %(total)s%%, not 100%%."
+msgstr "员工权重合计为 %(total)s%%，不等于 100%%。"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
+msgid ""
+"The pay ratio of process %(node)s is not maintained on the piece rate version"
+" in force on %(date)s: ratio reporting is blocked. Maintain the pay ratio on "
+"the version (or report this batch by quantity)."
+msgstr ""
+"工序 %(node)s 在 %(date)s 生效的计件单价版本上未维护工序计薪比例：按比例报工被阻断。请在该版本上维护计薪比例（或本批按数量报工）。"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
+msgid "The quantity of %(employee)s cannot be negative."
+msgstr "%(employee)s 的数量不能为负。"
+
+#. module: mes_batch_report
+#. odoo-python
+#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
+msgid ""
+"The quantity of %(employee)s cannot exceed the good quantity reported this "
+"time (%(good)s)."
+msgstr "%(employee)s 的数量不能超过本次报工良品量（%(good)s）。"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Total pay"
+msgstr "计件合计"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "Type"
+msgstr "类型"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.js:0
+msgid "Unexpected error."
+msgstr "意外错误。"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "lines · batch crew adjust"
+msgstr "条工序 · 整批人员调整"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "units"
+msgstr "件"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid ""
+"units\n"
+"                            · Price ¥"
+msgstr ""
+"件\n"
+"                            · 单价 ¥"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "· Pass"
+msgstr "· 过站"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "＋ Add operator…"
+msgstr "＋ 添加员工…"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "＋ Batch add operator…"
+msgstr "＋ 整批添加员工…"
+
+#. module: mes_batch_report
+#. odoo-javascript
+#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
+msgid "－ Batch remove operator…"
+msgstr "－ 整批移除员工…"
 
 #. module: mes_batch_report
 #: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
-msgid "序号"
+msgid "Submit"
+msgstr "提交"
+
+#. module: mes_batch_report
+#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
+msgid ""
+"All non-rework operations of the route are pre-filled (both batch report and "
+"pass operations). Pass operations pre-fill the unreported pass quantities: "
+"they can be reported in smaller batches but never over-reported. Only the "
+"last operation counts as finished goods and generates the receipt."
+msgstr ""
+"已按工艺路线带出全部非维修工序（含批量报工与过站工序）。过站工序自动带出未报过站数，可改小分批报工但不可超报；只有末道工序计入完工并生成入库单。"
+
+#. module: mes_batch_report
+#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
+msgid "Order Operations"
+msgstr "订单工序"
+
+#. module: mes_batch_report
+#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
+msgid "Reset by Team"
+msgstr "按班组重置"
+
+#. module: mes_batch_report
+#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
+msgid "Equal Split"
+msgstr "平均分配"
+
+#. module: mes_batch_report
+#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
+msgid ""
+"<span class=\"text-muted ms-2\">The weights of each row must total 100.000%; "
+"when splitting by quantity every operator must exactly share the whole good "
+"qty of the process (under- or over-allocation blocks submit); when splitting "
+"by ratio the amount = qty × unit price × pay ratio × weight%</span>"
+msgstr ""
+"<span class=\"text-muted ms-2\">每行权重合计必须 = "
+"100.000%；按数量分时各员工必须恰好分完本工序良品量（不足或超出都不能提交）；按比例分时金额 = 数量 × 单价 × 工序计薪比例 × "
+"权重%</span>"
+
+#. module: mes_batch_report
+#: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
+msgid "Row No."
 msgstr "序号"
 
 #. module: mes_batch_report
 #: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
-msgid "数量"
-msgstr "数量"
+msgid "MO / Operation"
+msgstr "订单 / 工序"

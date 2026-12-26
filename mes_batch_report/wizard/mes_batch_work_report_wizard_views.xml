@@ -4,14 +4,14 @@
         <field name="name">mes.batch.work.report.wizard.form</field>
         <field name="model">mes.batch.work.report.wizard</field>
         <field name="arch" type="xml">
-            <form string="批量报工">
+            <form string="Batch Work Report">
                 <header>
-                    <button name="action_submit" string="提交" type="object" class="btn-primary"/>
-                    <button name="action_cancel" string="取消" type="object"/>
+                    <button name="action_submit" string="Submit" type="object" class="btn-primary"/>
+                    <button name="action_cancel" string="Cancel" type="object"/>
                 </header>
                 <sheet>
                     <div class="alert alert-info" role="alert">
-                        已按路线带出全部非维修工序（含批量报工与过站工序）。过站工序自动带出未报过站数，可改小分批报工但不可超报；只有末道工序计入完工并生成入库单。
+                        All non-rework operations of the route are pre-filled (both batch report and pass operations). Pass operations pre-fill the unreported pass quantities: they can be reported in smaller batches but never over-reported. Only the last operation counts as finished goods and generates the receipt.
                     </div>
                     <group>
                         <group>
@@ -29,7 +29,7 @@
                         </group>
                     </group>
                     <notebook>
-                        <page string="订单工序" name="orders">
+                        <page string="Order Operations" name="orders">
                             <field name="line_ids">
                                 <list editable="bottom" create="0" decoration-muted="not is_terminal">
                                     <field name="mo_id" readonly="1" force_save="1"/>
@@ -64,23 +64,23 @@
                                 </list>
                             </field>
                         </page>
-                        <page string="员工分配" name="employees">
+                        <page string="Employee Allocation" name="employees">
                             <div class="mb-2">
                                 <button name="action_reset_employees" type="object"
-                                        string="按班组重置" class="btn-secondary"/>
+                                        string="Reset by Team" class="btn-secondary"/>
                                 <button name="action_equal_split_employees" type="object"
-                                        string="平均分配" class="btn-secondary"/>
-                                <span class="text-muted ms-2">每行权重合计必须 = 100.000%；按数量分时各员工必须恰好分完本工序良品量（不足或超出都不能提交）；按比例分时金额 = 数量 × 单价 × 计薪比例 × 权重%</span>
+                                        string="Equal Split" class="btn-secondary"/>
+                                <span class="text-muted ms-2">The weights of each row must total 100.000%; when splitting by quantity every operator must exactly share the whole good qty of the process (under- or over-allocation blocks submit); when splitting by ratio the amount = qty × unit price × pay ratio × weight%</span>
                             </div>
                             <field name="employee_line_ids" widget="process_grouped">
                                 <list editable="bottom">
-                                    <field name="row_number" string="序号" readonly="1" nolabel="1"/>
-                                    <field name="node_id" string="工序" optional="hide"/>
-                                    <field name="line_id" string="订单 / 工序" optional="hide"
+                                    <field name="row_number" string="Row No." readonly="1" nolabel="1"/>
+                                    <field name="node_id" string="Process Node" optional="hide"/>
+                                    <field name="line_id" string="MO / Operation" optional="hide"
                                            domain="[('wizard_id', '=', parent.id)]"/>
-                                    <field name="mo_id" string="制造订单" optional="hide"/>
+                                    <field name="mo_id" string="Manufacturing Order" optional="hide"/>
                                     <field name="employee_id"/>
-                                    <field name="qty" string="数量" sum="Total"/>
+                                    <field name="qty" string="Quantity" sum="Total"/>
                                     <field name="qty_hand_fixed" column_invisible="1"/>
                                     <field name="weight"/>
                                     <field name="weight_fixed" widget="weight_fixed_autosplit"/>
@@ -99,7 +99,7 @@
     </record>
 
     <record id="mes_batch_work_report_wizard_server_action" model="ir.actions.server">
-        <field name="name">批量报工</field>
+        <field name="name">Batch Work Report</field>
         <field name="model_id" ref="model_mes_batch_work_report_wizard"/>
         <field name="state">code</field>
         <field name="code">action = env['mes.batch.work.report.wizard']._mes_open_wizard_action()</field>
