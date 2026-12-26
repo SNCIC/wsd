@@ -209,3 +209,41 @@ class TestEipExtract(eip_test_common.EipCaptureCase):
         row._apply_value_extraction()
         self.assertEqual(len(row.line_ids), 1)
         self.assertEqual(row.agingroom_temperature, 70.0)
+
+    # ------------------------------------------------------------------
+    # unit-archive identity fill (1008 / 2004 plant & nameplate codes)
+    # ------------------------------------------------------------------
+    def test_30_unit_identity_fill(self):
+        order, wcs = self._setup_order_wcs()
+        # rewire node A to parameter setting (1008)
+        self.env['sn.wsd.eip.operation.mapping'].search(
+            [('info_code', '=', '1009')]).unlink()
+        self.env['sn.wsd.eip.operation.mapping'].create(
+            {'node_id': self.node_a.id, 'info_code': '1008'})
+        with freeze_time(datetime(2026, 11, 2, 12, 0)):
+            self._pass(order, 'a', '126100000010', 'ok')
+        row = self._rows('126100000010')
+        self.assertEqual(row.info_type_code, '1008')
+        # the plant code is the unit's own SN: filled at pass time already
+        self.assertEqual(row.plant_code, '126100000010')
+        self.assertFalse(row.nameplate_code)
+        row.unit_id.action_bind_external_sn('NP-000010')
+        row._apply_value_extraction()
+        self.assertEqual(row.nameplate_code, 'NP-000010')
+
+    def test_31_unit_identity_fill_empty_only(self):
+        order, wcs = self._setup_order_wcs()
+        self.env['sn.wsd.eip.operation.mapping'].search(
+            [('info_code', '=', '1009')]).unlink()
+        self.env['sn.wsd.eip.operation.mapping'].create(
+            {'node_id': self.node_a.id, 'info_code': '1008'})
+        with freeze_time(datetime(2026, 11, 2, 12, 0)):
+            self._pass(order, 'a', '126100000011', 'ok')
+        row = self._rows('126100000011')
+        row.write({'plant_code': 'MANUAL-PLANT',
+                   'nameplate_code': 'MANUAL-NP'})
+        row.unit_id.action_bind_external_sn('NP-000011')
+        row._apply_value_extraction()
+        # existing values are never overwritten (fill-empty semantics)
+        self.assertEqual(row.plant_code, 'MANUAL-PLANT')
+        self.assertEqual(row.nameplate_code, 'MANUAL-NP')
