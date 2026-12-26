@@ -374,7 +374,7 @@ class TestWorkReportFlow(TransactionCase):
         """The OWL console loader (报工向导) must return the line with its
         team, employees and node unit price, exactly like the native form."""
         mo = self._mo(10.0)
-        data = self.env['mes.batch.work.report.wizard']._mes_wizard_load(
+        data = self.env['mes.batch.work.report.wizard'].mes_wizard_load(
             mo.ids, team_id=self.team.id, qty_calc_mode='weight')
         self.assertEqual(len(data['lines']), 1)
         line = data['lines'][0]

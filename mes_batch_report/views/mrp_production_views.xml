@@ -9,7 +9,7 @@
                 <header>
                     <button name="action_open_batch_work_report_wizard"
                             type="object"
-                            string="批量报工"
+                            string="Batch Work Report"
                             class="btn-primary"/>
                 </header>
             </xpath>

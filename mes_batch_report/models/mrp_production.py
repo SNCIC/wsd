@@ -28,7 +28,7 @@ class MrpProduction(models.Model):
         if len(self.company_id) > 1:
             raise UserError(_('Selected manufacturing orders must belong to the same company.'))
         return {
-            'name': _('批量报工'),
+            'name': _('Batch Work Report'),
             'type': 'ir.actions.client',
             'tag': 'mes_batch_report.workbench',
             'target': 'current',

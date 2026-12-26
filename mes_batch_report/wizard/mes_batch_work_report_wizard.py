@@ -180,7 +180,7 @@ class MesBatchWorkReportWizard(models.TransientModel):
         """Menu entry: create an empty wizard and open it as a full page."""
         wizard = self.create({})
         return {
-            'name': _('批量报工'),
+            'name': _('Batch Work Report'),
             'type': 'ir.actions.act_window',
             'res_model': self._name,
             'res_id': wizard.id,
@@ -937,13 +937,16 @@ class MesBatchWorkReportWizard(models.TransientModel):
         return rows
 
     @api.model
-    def _mes_wizard_load(self, mo_ids, team_id=False, qty_calc_mode='qty',
-                         shift='day', report_type='normal', start_time=False,
-                         current_lines=None):
-        """Order lines (with their employee allocation) for the OWL batch
-        report console: what the native wizard onchange builds, as plain
-        dicts. Read-only: everything happens on virtual records, nothing is
+    def mes_wizard_load(self, mo_ids, team_id=False, qty_calc_mode='qty',
+                        shift='day', report_type='normal', start_time=False,
+                        current_lines=None):
+        """Public RPC entry of the OWL console: order lines (with their
+        employee allocation) as plain dicts, what the native wizard onchange
+        builds. Read-only: everything happens on virtual records, nothing is
         stored.
+
+        RPC-callable by design (no leading underscore) and it checks the
+        caller's access to the selected orders before reading anything.
 
         Without ``current_lines`` the quantities are the native defaults
         (the ``mo_ids`` onchange). With ``current_lines`` the typed
@@ -955,8 +958,10 @@ class MesBatchWorkReportWizard(models.TransientModel):
         route, the lines are built per (order, route, node) and every cap
         stays per (order, node)."""
         mos = self.env['mrp.production'].browse(mo_ids or []).exists()
+        mos.check_access('read')
         routes = self._mes_validate_mos(mos)
-        start_time = start_time or fields.Datetime.now()
+        start_time = (
+            self._mes_wizard_parse_time(start_time) or fields.Datetime.now())
         rate_date = fields.Date.context_today(self, start_time)
         team = self.env['mes.team'].browse(team_id or []).exists()
         current_map = {
@@ -1113,7 +1118,6 @@ class MesBatchWorkReportWizard(models.TransientModel):
     # OWL workbench: server-authoritative preview & submit
     # ------------------------------------------------------------------
     @api.model
-    @api.model
     def _mes_wizard_state_line_vals(self, line_state, wizard_vals):
         """One order line vals and its plain employee row vals from the
         console state, as ``(line_vals, employee_vals)``. The crew pay
@@ -1170,12 +1174,37 @@ class MesBatchWorkReportWizard(models.TransientModel):
             'qty_calc_mode': state.get('qty_calc_mode') or 'qty',
             'shift': state.get('shift') or 'day',
             'report_type': state.get('report_type') or 'normal',
-            'start_time': state.get('start_time') or fields.Datetime.now(),
-            'end_time': state.get('end_time') or fields.Datetime.now(),
+            'start_time': (
+                self._mes_wizard_parse_time(state.get('start_time'))
+                or fields.Datetime.now()),
+            'end_time': (
+                self._mes_wizard_parse_time(state.get('end_time'))
+                or fields.Datetime.now()),
         }
         if team_id:
             wizard_vals['team_id'] = int(team_id)
         return wizard_vals
+
+    @api.model
+    def _mes_wizard_parse_time(self, value):
+        """The console sends datetime-local strings (``YYYY-MM-DDTHH:MM``):
+        coerce them to naive datetimes (and keep real datetimes untouched)."""
+        if isinstance(value, str) and value:
+            try:
+                return fields.Datetime.to_datetime(value.replace('T', ' '))
+            except ValueError:
+                return False
+        return value or False
+
+    @api.model
+    def _mes_wizard_check_state_mos(self, state):
+        """Orders of a console state, checked before anything is read or
+        written: they must exist and the caller must have the read access
+        (preview) or the write access (submit) on every one of them."""
+        mos = self.env['mrp.production'].browse(
+            [int(i) for i in (state.get('mo_ids') or [])]).exists()
+        mos.check_access('read')
+        return mos
 
     @api.model
     def _mes_wizard_virtual_from_state(self, state):
@@ -1200,11 +1229,12 @@ class MesBatchWorkReportWizard(models.TransientModel):
         return wizard
 
     @api.model
-    def _mes_wizard_preview(self, state):
-        """Server-authoritative preview of the console state: the latest
-        upstream caps, per-line crew amounts, pending quantities and errors.
-        The console only uses the last response (stale ones are dropped
-        client-side by request id)."""
+    def mes_wizard_preview(self, state):
+        """Public RPC entry: server-authoritative preview of the console
+        state — the latest upstream caps, per-line crew amounts, pending
+        quantities and errors. The console only uses the last response
+        (stale ones are dropped client-side by request id)."""
+        self._mes_wizard_check_state_mos(state)
         wizard = self._mes_wizard_virtual_from_state(state)
         lines = []
         for line in wizard.line_ids:
@@ -1266,16 +1296,16 @@ class MesBatchWorkReportWizard(models.TransientModel):
         return {'lines': lines}
 
     @api.model
-    def _mes_wizard_submit(self, state):
-        """Strict batch submit of the console state: the whole state lands on
+    def mes_wizard_submit(self, state):
+        """Public RPC entry: strict batch submit of the console state: the whole state lands on
         a real transient wizard (inside a savepoint) and runs the exact
         native validations — pending quantities, ratio totals, pay ratios,
         chain caps, per-order receipt verification. Any error rolls the
         whole batch back and leaves the console state untouched so the
         flagged order / process can be fixed and resubmitted."""
+        mos = self._mes_wizard_check_state_mos(state)
+        mos.check_access('write')  # reporting mutates the orders
         wizard_vals = self._mes_wizard_state_vals(state)
-        mos = self.env['mrp.production'].browse(
-            [int(i) for i in (state.get('mo_ids') or [])]).exists()
         wizard_vals['mo_ids'] = [Command.set(mos.ids)]
         with self.env.cr.savepoint():
             wizard = self.create(wizard_vals)

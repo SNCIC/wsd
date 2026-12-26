@@ -3,7 +3,7 @@
 report console (client action).
 
 The console drives the same server logic as the native wizard form: the
-lines and the employee allocations come from ``_mes_wizard_load`` /
+lines and the employee allocations come from ``mes_wizard_load`` /
 ``_mes_wizard_line_employees`` / ``_mes_wizard_qty_clamp`` (read-only,
 virtual records), and the submit saves the wizard with nested one2many
 commands (line creates carrying ``employee_line_ids`` creates) before
@@ -113,7 +113,7 @@ class TestMesWizardOwlConsole(TransactionCase):
         Wizard = self.env['mes.batch.work.report.wizard']
 
         stored_before = len(self.env['mes.batch.work.report.line'].search([]))
-        data = Wizard._mes_wizard_load(mo.ids)
+        data = Wizard.mes_wizard_load(mo.ids)
         self.assertEqual(data['route_id'], route.id)
         self.assertEqual(data['route_name'], route.display_name)
         self.assertEqual(data['team_id'], team.id)
@@ -162,7 +162,7 @@ class TestMesWizardOwlConsole(TransactionCase):
         mo_alt, route_alt = self._setup_second_route()
         Wizard = self.env['mes.batch.work.report.wizard']
 
-        data = Wizard._mes_wizard_load((mo + mo_alt).ids)
+        data = Wizard.mes_wizard_load((mo + mo_alt).ids)
         self.assertEqual(len(data['lines']), 3)
         self.assertFalse(data['route_id'])
         self.assertIn(route.display_name, data['route_name'])
@@ -197,7 +197,7 @@ class TestMesWizardOwlConsole(TransactionCase):
         mo, route, node_10, node_20, wc, employees, team = self._setup_base_data()
         Wizard = self.env['mes.batch.work.report.wizard']
 
-        data = Wizard._mes_wizard_load(
+        data = Wizard.mes_wizard_load(
             mo.ids,
             current_lines=[{
                 'mo_id': mo.id, 'node_id': node_10.id,
@@ -465,7 +465,7 @@ class TestMesWizardOwlConsole(TransactionCase):
         self.assertEqual(action['tag'], 'mes_batch_report.workbench')
         self.assertEqual(sorted(action['params']['mo_ids']),
                          sorted((mo + mo_alt).ids))
-        data = self.env['mes.batch.work.report.wizard']._mes_wizard_load(
+        data = self.env['mes.batch.work.report.wizard'].mes_wizard_load(
             action['params']['mo_ids'])
         self.assertEqual(len(data['lines']), 3)
         self.assertEqual(
@@ -519,7 +519,7 @@ class TestMesWizardOwlConsole(TransactionCase):
 
         stored_before = len(Wizard.search([]))
         state = self._workbench_state(mo, route, node_10, node_20, wc, team, employees)
-        result = Wizard._mes_wizard_preview(state)
+        result = Wizard.mes_wizard_preview(state)
         self.assertEqual(len(result['lines']), 2)
         line_10 = result['lines'][0]
         self.assertEqual(line_10['error'], '')
@@ -537,14 +537,14 @@ class TestMesWizardOwlConsole(TransactionCase):
 
         # pending quantity flagged (5 + 4 = 9 of 10)
         state['lines'][0]['employees'][0]['qty'] = 5.0
-        result = Wizard._mes_wizard_preview(state)
+        result = Wizard.mes_wizard_preview(state)
         self.assertIn('pending allocation', result['lines'][0]['error'])
 
         # chain over-report flagged (assembly 20 of 10: beyond the plan)
         state['lines'][0]['qty_good'] = 20.0
         state['lines'][0]['employees'][0]['qty'] = 12.0
         state['lines'][0]['employees'][1]['qty'] = 8.0
-        result = Wizard._mes_wizard_preview(state)
+        result = Wizard.mes_wizard_preview(state)
         self.assertIn('Exceeds the remaining plan quantity', result['lines'][0]['error'])
 
     def test_workbench_submit_runs_the_native_checks(self):
@@ -558,11 +558,11 @@ class TestMesWizardOwlConsole(TransactionCase):
         state = self._workbench_state(mo, route, node_10, node_20, wc, team, employees)
         state['lines'][0]['employees'][1]['qty'] = 3.0  # 6 + 3 = 9 of 10
         with self.assertRaisesRegex(UserError, 'pending allocation'):
-            Wizard._mes_wizard_submit(state)
+            Wizard.mes_wizard_submit(state)
         self.assertFalse(self.env['mes.work.report'].search([('mo_id', '=', mo.id)]))
 
         state['lines'][0]['employees'][1]['qty'] = 4.0
-        action = Wizard._mes_wizard_submit(state)
+        action = Wizard.mes_wizard_submit(state)
         report = self.env['mes.work.report'].search(
             [('mo_id', '=', mo.id), ('node_id', '=', node_10.id)])
         self.assertEqual(report.state, 'confirmed')
@@ -600,7 +600,7 @@ class TestMesWizardOwlConsole(TransactionCase):
             {'employee_id': crew.id, 'qty': 10.0,
              'qty_hand_fixed': False, 'weight': 33.334, 'weight_fixed': False},
         ]
-        Wizard._mes_wizard_submit(state)
+        Wizard.mes_wizard_submit(state)
         report = self.env['mes.work.report'].search(
             [('mo_id', '=', mo.id), ('node_id', '=', node_10.id)])
         self.assertEqual(

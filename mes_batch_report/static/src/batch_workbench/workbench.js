@@ -173,6 +173,12 @@ export class MesBatchReportWorkbench extends Component {
         return this.previewOf(line).error || "";
     }
 
+    lineAmount(line) {
+        // server-computed crew pay of the line (undefined before the first
+        // preview response lands)
+        return this.previewOf(line).total_amount;
+    }
+
     lineEmployees(line) {
         const preview = this.previewOf(line);
         const amounts = new Map(
@@ -249,7 +255,7 @@ export class MesBatchReportWorkbench extends Component {
         this.state.loading = true;
         try {
             const data = await this.orm.call(
-                "mes.batch.work.report.wizard", "_mes_wizard_load",
+                "mes.batch.work.report.wizard", "mes_wizard_load",
                 [this.state.moIds],
                 {
                     team_id: this.state.teamId || false,
@@ -279,7 +285,7 @@ export class MesBatchReportWorkbench extends Component {
         await this.previewMutex.exec(async () => {
             try {
                 const result = await this.orm.call(
-                    "mes.batch.work.report.wizard", "_mes_wizard_preview",
+                    "mes.batch.work.report.wizard", "mes_wizard_preview",
                     [this._serverState()]);
                 if (requestId !== this.previewRequest) return; // stale, dropped
                 const map = {};
@@ -548,7 +554,7 @@ export class MesBatchReportWorkbench extends Component {
                 await this.requestPreview();
                 const action = await this.orm.call(
                     "mes.batch.work.report.wizard",
-                    "_mes_wizard_submit", [this._serverState()]);
+                    "mes_wizard_submit", [this._serverState()]);
                 this.notification.add(
                     _t("Batch work report submitted successfully."),
                     { type: "success" });
