@@ -35,6 +35,13 @@ class MesNodeRateChangeWizard(models.TransientModel):
              'version is closed the day before, so the periods already paid '
              'keep their price.',
     )
+    piece_rate_factor = fields.Float(
+        string='Pay Ratio',
+        digits=(16, 5),
+        help='Share of the process amount paid in ratio (split by weight) '
+             'batch reporting: process amount = good qty x price x ratio. '
+             'Leave 0 to keep the current version ratio.',
+    )
     date_start = fields.Date(
         string='Effective From',
         required=True,
@@ -47,6 +54,7 @@ class MesNodeRateChangeWizard(models.TransientModel):
     def _onchange_rate_id(self):
         if self.rate_id:
             self.price = self.rate_id.price
+            self.piece_rate_factor = self.rate_id.piece_rate_factor
             end = self.rate_id.date_end
             self.date_start = (
                 end + timedelta(days=1)) if end else fields.Date.context_today(self)
@@ -59,5 +67,10 @@ class MesNodeRateChangeWizard(models.TransientModel):
         if not self.date_start:
             raise ValidationError(_(
                 'Select the date the new price starts on.'))
-        self.rate_id._apply_price_change(self.price, self.date_start)
+        self.rate_id._apply_price_change(
+            self.price, self.date_start,
+            piece_rate_factor=(
+                None if not self.piece_rate_factor
+                else self.piece_rate_factor),
+        )
         return {'type': 'ir.actions.act_window_close'}

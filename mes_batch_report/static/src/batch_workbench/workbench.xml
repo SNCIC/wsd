@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mes_batch_report.WorkbenchConfirmDialog">
+        <Dialog size="'md'" title="props.title" modalRef="modalRef">
+            <p class="text-prewrap" t-out="props.body"/>
+            <t t-set-slot="footer">
+                <button class="btn btn-secondary" t-on-click="cancel" t-esc="props.cancelLabel" data-hotkey="x"/>
+                <button class="btn btn-primary" t-on-click="confirm" t-esc="props.confirmLabel" data-hotkey="q"/>
+            </t>
+        </Dialog>
+    </t>
+
+    <t t-name="mes_batch_report.Workbench">
+        <div class="o_mes_batch_workbench d-flex flex-column h-100">
+            <!-- top bar -->
+            <div class="o_workbench_top border-bottom bg-view">
+                <div class="d-flex align-items-center flex-wrap gap-2 py-2 px-3">
+                    <strong class="fs-5 me-2">Batch Work Report</strong>
+                    <span class="text-muted" t-out="state.lines.length + ' processes / ' + groupedLines.length + ' orders'"/>
+                    <span class="text-muted" t-if="state.teamName" t-out="'· ' + state.teamName"/>
+                    <div class="ms-auto d-flex align-items-center flex-wrap gap-2">
+                        <label class="d-flex align-items-center gap-1">
+                            <span>Batch mode</span>
+                            <select class="form-select form-select-sm" t-att-value="state.mode" t-on-change="onModeChange">
+                                <option value="qty">By quantity</option>
+                                <option value="weight">By ratio</option>
+                            </select>
+                        </label>
+                        <label class="d-flex align-items-center gap-1">
+                            <span>Team</span>
+                            <select class="form-select form-select-sm" t-att-value="state.teamId" t-on-change="onTeamChange">
+                                <option value="0">—</option>
+                                <t t-foreach="state.teams" t-as="team" t-key="team.id">
+                                    <option t-att-value="team.id" t-out="team.display_name"/>
+                                </t>
+                            </select>
+                        </label>
+                        <label class="d-flex align-items-center gap-1">
+                            <span>Shift</span>
+                            <select class="form-select form-select-sm" t-att-value="state.shift" t-on-change="onShiftChange">
+                                <option value="day">Day</option>
+                                <option value="night">Night</option>
+                                <option value="mid">Mid</option>
+                            </select>
+                        </label>
+                        <label class="d-flex align-items-center gap-1">
+                            <span>Type</span>
+                            <select class="form-select form-select-sm" t-att-value="state.reportType" t-on-change="onReportTypeChange">
+                                <option value="normal">Normal</option>
+                                <option value="rework">Rework</option>
+                            </select>
+                        </label>
+                        <label class="d-flex align-items-center gap-1">
+                            <span>Report time</span>
+                            <input type="datetime-local" class="form-control form-control-sm"
+                                   t-att-value="state.startTime" t-on-change="onStartTimeChange"/>
+                        </label>
+                    </div>
+                </div>
+                <div class="px-3 pb-2 d-flex flex-wrap gap-2" t-if="checkedLines.length">
+                    <span class="badge text-bg-info">Checked <t t-out="checkedLines.length"/> lines · batch crew adjust</span>
+                    <select class="form-select form-select-sm w-auto" t-on-change="batchAdd">
+                        <option value="0">＋ Batch add operator…</option>
+                        <t t-foreach="state.teamMembers" t-as="member" t-key="member.employee_id">
+                            <option t-att-value="member.employee_id" t-out="member.employee_name"/>
+                        </t>
+                    </select>
+                    <select class="form-select form-select-sm w-auto" t-on-change="batchRemove">
+                        <option value="0">－ Batch remove operator…</option>
+                        <t t-foreach="state.teamMembers" t-as="member" t-key="member.employee_id">
+                            <option t-att-value="member.employee_id" t-out="member.employee_name"/>
+                        </t>
+                    </select>
+                </div>
+            </div>
+
+            <!-- columns -->
+            <div class="o_workbench_columns flex-grow-1 overflow-hidden">
+                <!-- left: orders & processes -->
+                <div class="o_workbench_left overflow-auto p-3">
+                    <div t-if="state.loading" class="text-center py-5">
+                        <i class="fa fa-circle-o-notch fa-spin fa-2x text-muted" role="img" aria-label="Loading"/>
+                    </div>
+                    <div t-else="">
+                        <div t-if="!state.lines.length" class="alert alert-warning">
+                            No reportable process on the selected orders: confirm the orders and set a MES route.
+                        </div>
+                        <t t-foreach="groupedLines" t-as="group" t-key="group.mo_id">
+                            <div class="o_workbench_group">
+                                <label class="d-flex align-items-center gap-2 py-1 fw-semibold border-bottom">
+                                    <input type="checkbox"
+                                           t-att-checked="group.lines.every((l) => l.checked)"
+                                           t-on-change="(ev) => this.toggleGroup(group, ev.target.checked)"/>
+                                    <t t-out="group.mo_name"/>
+                                    <small class="text-muted fw-normal" t-out="group.product_name + ' · Plan ' + group.plan_qty + ' units'"/>
+                                </label>
+                                <table class="table table-sm table-hover align-middle mb-2">
+                                    <thead>
+                                        <tr>
+                                            <th class="o_wb_check"></th>
+                                            <th class="text-start">Process</th>
+                                            <th>Reported</th>
+                                            <th>Reportable</th>
+                                            <th>Good now</th>
+                                            <th>Defect</th>
+                                            <th>Crew</th>
+                                            <th>Pay / ¥</th>
+                                            <th>Receipt</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="group.lines" t-as="line" t-key="line.node_id">
+                                            <tr t-att-class="{
+                                                    o_wb_active: lineKey(line) === state.currentKey,
+                                                    'table-danger': lineError(line),
+                                                }" t-on-click="() => this.selectLine(line)">
+                                                <td class="o_wb_check" t-on-click="(ev) => { ev.stopPropagation(); this.toggleCheck(line, ev.target.checked); }">
+                                                    <input type="checkbox" t-att-checked="line.checked"/>
+                                                </td>
+                                                <td class="text-start">
+                                                    <t t-out="line.node_name"/>
+                                                    <span class="text-muted ms-1" t-if="line.track_mode and line.track_mode.indexOf('pass') >= 0">· Pass</span>
+                                                    <span class="badge text-bg-secondary ms-1" t-if="previewOf(line).max_good !== undefined and previewOf(line).max_good !== null" t-out="'Cap ' + previewOf(line).max_good"/>
+                                                </td>
+                                                <td class="text-end" t-out="line.reported_qty"/>
+                                                <td class="text-end" t-out="line.remaining_qty"/>
+                                                <td class="o_wb_qty">
+                                                    <input type="number" min="0" class="form-control form-control-sm text-end"
+                                                           t-att-value="line.qty_good"
+                                                           t-on-change="(ev) => this.onLineQty(line, ev)"/>
+                                                </td>
+                                                <td class="o_wb_qty">
+                                                    <input type="number" min="0" class="form-control form-control-sm text-end"
+                                                           t-att-value="line.qty_ng"
+                                                           t-on-change="(ev) => this.onLineNg(line, ev)"/>
+                                                </td>
+                                                <td class="text-end" t-out="line.employees.length"/>
+                                                <td class="text-end" t-out="lineAmount(line) !== undefined ? lineAmount(line).toFixed(2) : '—'"/>
+                                                <td class="text-end" t-out="previewOf(line).expected_receipt_qty ? previewOf(line).expected_receipt_qty : '—'"/>
+                                            </tr>
+                                            <tr t-if="lineError(line)" class="o_wb_error_row" t-on-click="() => this.selectLine(line)">
+                                                <td colspan="9" class="text-danger small ps-4">
+                                                    <i class="fa fa-exclamation-triangle me-1" role="img" aria-hidden="true"/>
+                                                    <t t-out="line.mo_name + ' · ' + line.node_name + ': ' + lineError(line)"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+
+                <!-- right: crew of the current line -->
+                <aside class="o_workbench_right border-start overflow-auto p-3">
+                    <t t-if="currentLine">
+                        <div class="d-flex align-items-baseline gap-2">
+                            <span class="text-primary fw-semibold">Current process · Crew allocation</span>
+                        </div>
+                        <h6 class="mt-1 mb-2">
+                            <t t-out="currentLine.mo_name + ' / ' + currentLine.node_name"/>
+                        </h6>
+                        <small class="text-muted d-block mb-2">
+                            Good <t t-out="currentLine.qty_good"/> units
+                            · Price ¥<t t-out="currentLine.piece_unit_price"/>
+                            · <t t-if="isWeightMode()">Pay ratio <t t-out="(currentLine.pay_ratio * 100) + '%'"
+                                t-if="currentLine.pay_ratio !== undefined"/></t>
+                            <t t-else="">By quantity</t>
+                        </small>
+                        <div class="alert py-2 px-3" t-att-class="lineError(currentLine) ? 'alert-danger' : 'alert-info'">
+                            Process pay <strong t-out="'¥' + (lineAmount(currentLine) !== undefined ? lineAmount(currentLine).toFixed(2) : '0.00')"/>
+                            <span class="ms-2" t-att-class="lineError(currentLine) ? 'text-danger' : 'text-success'">
+                                <t t-if="lineError(currentLine)" t-out="lineError(currentLine)"/>
+                                <t t-else="">Fully allocated</t>
+                            </span>
+                        </div>
+                        <table class="table table-sm align-middle">
+                            <thead>
+                                <tr>
+                                    <th class="text-start">Operator</th>
+                                    <th t-if="!isWeightMode()">Personal qty</th>
+                                    <th t-if="isWeightMode()">Ratio %</th>
+                                    <th t-if="isWeightMode()" class="text-center">Fixed</th>
+                                    <th>Amount / ¥</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="lineEmployees(currentLine)" t-as="row" t-key="row.employee_id">
+                                    <tr>
+                                        <td t-out="row.employee_name"/>
+                                        <td t-if="!isWeightMode()" class="o_wb_qty">
+                                            <input type="number" min="0" step="0.001" class="form-control form-control-sm text-end"
+                                                   t-att-value="row.qty"
+                                                   t-on-change="(ev) => this.onRowQty(currentLine, row, ev)"/>
+                                        </td>
+                                        <td t-if="isWeightMode()" class="o_wb_qty">
+                                            <input type="number" min="0" step="0.001" class="form-control form-control-sm text-end"
+                                                   t-att-value="row.weight"
+                                                   t-on-change="(ev) => this.onRowWeight(currentLine, row, ev)"/>
+                                        </td>
+                                        <td t-if="isWeightMode()" class="text-center">
+                                            <input type="checkbox" t-att-checked="row.weight_fixed"
+                                                   t-on-change="(ev) => this.onRowFixed(currentLine, row, ev)"/>
+                                        </td>
+                                        <td class="text-end" t-out="row.amount.toFixed(2)"/>
+                                        <td>
+                                            <button class="btn btn-link btn-sm text-danger p-0" t-on-click="() => this.removeEmployee(currentLine, row.employee_id)">Remove</button>
+                                        </td>
+                                    </tr>
+                                </t>
+                                <tr t-if="!currentLine.employees.length">
+                                    <td colspan="5" class="text-muted">No operator allocated (submit directly, or add from below)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="d-flex flex-wrap gap-2">
+                            <select class="form-select form-select-sm w-auto" t-on-change="(ev) => this.addEmployee(currentLine, ev)"
+                                    t-if="availableEmployees(currentLine).length">
+                                <option value="0">＋ Add operator…</option>
+                                <t t-foreach="availableEmployees(currentLine)" t-as="member" t-key="member.employee_id">
+                                    <option t-att-value="member.employee_id" t-out="member.employee_name"/>
+                                </t>
+                            </select>
+                            <button class="btn btn-outline-secondary btn-sm" t-on-click="resplitCurrent">Re-split this line</button>
+                        </div>
+                        <small class="text-muted d-block mt-2" t-if="!isWeightMode()">
+                            Hand-adjusted quantities are kept; the remainder must be fully allocated before submit.
+                        </small>
+                        <small class="text-muted d-block mt-2" t-else="">
+                            A hand-edited ratio is auto-fixed; the other operators share the remainder. Removing a fixed operator returns their share to the pool.
+                        </small>
+                    </t>
+                    <div t-else="" class="text-muted">Click a process on the left to see the crew allocation.</div>
+                </aside>
+            </div>
+
+            <!-- footer -->
+            <footer class="o_workbench_footer border-top bg-view d-flex align-items-center gap-3 px-3 py-2">
+                <span>Expected receipt <strong t-out="totalReceipt"/> units</span>
+                <span>Total pay <strong class="text-primary" t-out="'¥' + totalAmount.toFixed(2)"/></span>
+                <span t-att-class="errorCount ? 'text-danger' : 'text-success'">
+                    <t t-if="errorCount" t-out="errorCount + ' line(s) in error'"/>
+                    <t t-else="">All checks passed</t>
+                </span>
+                <span class="ms-auto d-flex gap-2">
+                    <button class="btn btn-secondary" t-on-click="cancel">Cancel</button>
+                    <button class="btn btn-primary" t-att-disabled="!canSubmit" t-on-click="submitReport">
+                        <t t-if="state.busy">Submitting…</t>
+                        <t t-else="">Review &amp; Submit</t>
+                    </button>
+                </span>
+            </footer>
+        </div>
+    </t>
+</templates>

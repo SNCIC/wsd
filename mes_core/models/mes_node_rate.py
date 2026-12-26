@@ -57,6 +57,18 @@ class MesNodeRate(models.Model):
              'instead of rewriting history, and work report lines store a '
              'price snapshot.',
     )
+    piece_rate_factor = fields.Float(
+        string='Pay Ratio',
+        digits=RATE_DIGITS,
+        default=0.0,
+        help='Share of the process amount paid to the crew when the batch '
+             'work report runs in ratio (split by weight) mode: the process '
+             'amount is good qty x unit price x this ratio, shared across '
+             'the operators by their weights. 0 = not maintained, and '
+             'ratio-based reporting stays blocked until a version with a '
+             'ratio covers the report date (quantity mode ignores it). '
+             'Frozen with the price once the version paid reports.',
+    )
     date_start = fields.Date(
         string='Effective From',
         required=True,
@@ -103,6 +115,10 @@ class MesNodeRate(models.Model):
     _price_positive = models.Constraint(
         'CHECK(price > 0)',
         'The piece rate price must be greater than zero.',
+    )
+    _factor_non_negative = models.Constraint(
+        'CHECK(piece_rate_factor >= 0)',
+        'The pay ratio cannot be negative (0 = not maintained).',
     )
     _period_valid = models.Constraint(
         'CHECK(date_end IS NULL OR date_end >= date_start)',
@@ -197,14 +213,16 @@ class MesNodeRate(models.Model):
     # price protection: a version that paid keeps its price
     # ------------------------------------------------------------------
     def write(self, vals):
-        if 'price' in vals and not self.env.context.get(
+        # the price and the pay ratio of a version that already paid are
+        # frozen together: history keeps the exact figures it settled with
+        if {'price', 'piece_rate_factor'} & vals.keys() and not self.env.context.get(
                 'mes_node_rate_force_price'):
             used = self.filtered('is_used')
             if used:
                 raise UserError(_(
                     'Piece rate %(rate)s already priced work reports: its '
-                    'price is frozen. Use "Change Price" to open a new '
-                    'version from a later date.',
+                    'price and pay ratio are frozen. Use "Change Price" to '
+                    'open a new version from a later date.',
                     rate=used[0].display_label,
                 ))
         return super().write(vals)
@@ -256,7 +274,7 @@ class MesNodeRate(models.Model):
     # versioning (manual change, account import, node edit)
     # ------------------------------------------------------------------
     @api.model
-    def _ensure_version(self, node, price, date=None):
+    def _ensure_version(self, node, price, date=None, piece_rate_factor=None):
         """Get or create the version of ``node`` starting on ``date``.
 
         Returns ``(rate, action)`` with action in ``unchanged``, ``updated``,
@@ -271,14 +289,20 @@ class MesNodeRate(models.Model):
         price = float(price or 0.0)
         if price <= 0.0:
             return Rate.browse(), 'skipped'
+        if piece_rate_factor is not None:
+            piece_rate_factor = max(0.0, float(piece_rate_factor or 0.0))
         date = date or fields.Date.context_today(self)
         base_domain = [('node_id', '=', node.id)]
         exact = Rate.search(base_domain + [('date_start', '=', date)], limit=1)
         if exact:
-            if self._price_differs(exact.price, price):
-                exact.with_context(mes_node_rate_force_price=True).write({
-                    'price': price,
-                })
+            if self._price_differs(exact.price, price) or (
+                piece_rate_factor is not None
+                and self._price_differs(exact.piece_rate_factor, piece_rate_factor)
+            ):
+                vals = {'price': price}
+                if piece_rate_factor is not None:
+                    vals['piece_rate_factor'] = piece_rate_factor
+                exact.with_context(mes_node_rate_force_price=True).write(vals)
                 return exact, 'updated'
             return exact, 'unchanged'
         covering = self._rate_for(node, date)
@@ -295,6 +319,7 @@ class MesNodeRate(models.Model):
         rate = Rate.create({
             'node_id': node.id,
             'price': price,
+            'piece_rate_factor': piece_rate_factor or 0.0,
             'date_start': date,
             'date_end': end,
         })
@@ -327,7 +352,7 @@ class MesNodeRate(models.Model):
             'domain': [('node_id', '=', self.node_id.id)],
         }
 
-    def _apply_price_change(self, price, date_start):
+    def _apply_price_change(self, price, date_start, piece_rate_factor=None):
         """Open a new version of this rate from ``date_start``."""
         self.ensure_one()
         if price <= 0.0:
@@ -343,7 +368,11 @@ class MesNodeRate(models.Model):
                 start=self.date_start,
             ))
         rate, _action = self.env['mes.node.rate']._ensure_version(
-            self.node_id, price, date=date_start)
+            self.node_id, price, date=date_start,
+            piece_rate_factor=(
+                self.piece_rate_factor if piece_rate_factor is None
+                else piece_rate_factor),
+        )
         self._sync_node_price(date_start)
         return rate
 

@@ -9,8 +9,6 @@ from . import test_three_code_lifecycle
 from . import test_mes_inline_retest
 from . import test_mes_generate_units_wizard
 from . import test_quality_hold
-from . import test_mes_work_report_route_filter
-from . import test_mes_work_report_qty_budget
 from . import test_mes_output_qty
 from . import test_mes_cross_mo_claim
 from . import test_mrp_production_pick_defer

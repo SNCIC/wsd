@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <menuitem id="mes_batch_report_menu"
-              name="批量报工"
+              name="Batch Work Report"
               parent="mes_core.mes_core_menu_operations"
               action="mes_batch_work_report_wizard_server_action"
               sequence="15"/>

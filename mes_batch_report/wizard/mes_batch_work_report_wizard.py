@@ -1,9 +1,11 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import math
+
 from odoo import Command, _, api, fields, models
 from odoo.exceptions import UserError
 
-from odoo.addons.mes_core.models.mes_work_report import QTY_CALC_MODES
+from odoo.addons.mes_core.models.mes_work_report import QTY_CALC_MODES, distribute_cents
 from odoo.addons.mes_team.models.mes_team import (
     WEIGHT_TOLERANCE,
     WEIGHT_TOTAL,
@@ -15,6 +17,22 @@ SHIFTS = [
     ('night', 'Night Shift'),
     ('mid', 'Mid Shift'),
 ]
+
+
+def equal_split_quantities(total, count, rounding=1.0):
+    """Share ``total`` evenly across ``count`` rows in whole ``rounding``
+    steps: the last row absorbs the residual so the shares always add up to
+    ``total`` (1000 over 3 -> 333 / 333 / 334; 6.6 over 4 with a 0.01 step
+    -> 1.65 each)."""
+    if count <= 0:
+        return []
+    step = float(rounding) or 1.0
+    total = float(total or 0.0)
+    base = round(math.floor((total + 1e-9) / (step * count)) * step, 6)
+    base = max(base, 0.0)
+    shares = [base] * (count - 1)
+    shares.append(round(total - base * (count - 1), 6))
+    return shares
 
 
 def _trim_line_qty(line, cap):
@@ -40,6 +58,55 @@ def _trim_line_qty(line, cap):
             line[fname] = 0.0
             excess -= current
     return True
+
+
+def _weight_split_qty(good, weights):
+    """Quantities sharing ``good`` the way the weights share 100%: each
+    share is proportional to its weight and the last one absorbs the float
+    residual, so the shares add up to ``good`` exactly."""
+    count = len(weights)
+    if count <= 0:
+        return []
+    good = good or 0.0
+    total = sum(weights)
+    if total <= 0.0:
+        # no weight to share by: an even split keeps the rows usable
+        return equal_split_weights(good, count)
+    shares = [good * weight / total for weight in weights[:-1]]
+    shares.append(good - sum(shares))
+    return shares
+
+
+def _employee_qty_shares(line, members):
+    """Quantity carried by each team member row of ``line`` (same order as
+    ``members``). Split-by-weight lines pay qty x unit price x weight%: every
+    row carries the whole line good quantity, the weights share the amount
+    (so the crew amounts add up to good qty x price when they total 100%).
+    By-quantity lines pay qty x unit price: the good quantity is shared
+    across the operators by their weights, so the row quantities add up to
+    it, and so does the crew amount."""
+    good = line.qty_good or 0.0
+    if line.qty_calc_mode == 'weight':
+        return [good] * len(members)
+    return _weight_split_qty(good, members.mapped('weight'))
+
+
+def _mes_line_origin(line):
+    """Database record behind a wizard line (real or in-memory)."""
+    return line._origin if not isinstance(line.id, int) else line
+
+
+def _mes_line_crew_rows(wizard, line):
+    """Employee rows of one wizard line (works on saved and on in-memory
+    wizard lines: the rows of a virtual line are matched through its
+    origin). On in-memory records a row created through the line's own
+    field only lives there (the parent field cache does not see it), so
+    both sides are unioned."""
+    origin = _mes_line_origin(line)
+    rows = line.employee_line_ids
+    if wizard:
+        rows |= wizard.employee_line_ids
+    return rows.filtered(lambda row: _mes_line_origin(row.line_id) == origin)
 
 
 class MesBatchWorkReportWizard(models.TransientModel):
@@ -113,7 +180,7 @@ class MesBatchWorkReportWizard(models.TransientModel):
         """Menu entry: create an empty wizard and open it as a full page."""
         wizard = self.create({})
         return {
-            'name': _('批量报工'),
+            'name': _('Batch Work Report'),
             'type': 'ir.actions.act_window',
             'res_model': self._name,
             'res_id': wizard.id,
@@ -260,18 +327,21 @@ class MesBatchWorkReportWizard(models.TransientModel):
             ))
         if len(mos.company_id) > 1:
             raise UserError(_('Selected manufacturing orders must belong to the same company.'))
-        routes = mos.mapped('mes_route_id')
-        if len(routes) > 1:
-            raise UserError(_('Selected manufacturing orders must use the same MES route.'))
-        return routes
+        # Same-route restriction lifted: every order carries its own route,
+        # each (order, node) line is built and validated per order route.
+        return mos.mapped('mes_route_id')
 
     def _mes_chain_upstream_cap(self, mo, node, extra_lines=()):
-        """Good-output cap a line of ``node`` may carry, or None.
+        """Good-output budget a line of ``node`` may carry this run, or None.
 
-        The cap is the smallest cumulative good output of the reported
+        The budget is the smallest cumulative good output of the reported
         ancestors of ``node`` for the MO (confirmed reports + the wizard
-        lines). An ancestor without any report for the MO is opaque: it
-        does not cap (multi-MO wizards report one MO per node anyway).
+        lines), MINUS the good quantity the node itself already confirmed
+        (that output was consumed by the node's history: the budget left is
+        the difference, never below zero). An ancestor without any report
+        for the MO is opaque: it does not cap. Pass nodes are log-driven:
+        their history is not subtracted (the unreported pass logs already
+        exclude what was reported).
         """
         ancestors = self._mes_node_ancestors(node)
         if not ancestors:
@@ -297,7 +367,21 @@ class MesBatchWorkReportWizard(models.TransientModel):
                     ancestor_total += line.qty_good
             if has_data:
                 caps.append(ancestor_total)
-        return min(caps) if caps else None
+        cap = min(caps) if caps else None
+        if cap is not None and mo and not self._mes_is_pass_node(node):
+            consumed = self._mes_node_confirmed_good(mo, node)
+            cap = max(cap - consumed, 0.0)
+        return cap
+
+    @api.model
+    def _mes_node_confirmed_good(self, mo, node):
+        """Confirmed good quantity already reported on this MO / node."""
+        reports = self.env['mes.work.report'].search([
+            ('mo_id', '=', mo.id),
+            ('node_id', '=', node.id),
+            ('state', '=', 'confirmed'),
+        ])
+        return sum(reports.mapped('qty_good'))
 
     def _mes_node_ancestors(self, node):
         """All upstream nodes of ``node`` on 'pass' edges (any node type)."""
@@ -386,6 +470,11 @@ class MesBatchWorkReportWizard(models.TransientModel):
         A line without team (or whose team has no on-duty member) simply gets
         no employee row: the report is then created without operator lines.
 
+        The rows share the good quantity of their line the way its calc mode
+        splits the pay: split-by-weight lines carry the whole quantity on
+        every row (the weights share the amount), by-quantity lines split it
+        across the operators by their weights.
+
         During onchange the wizard (and its lines) are virtual records: the
         rows are then rebuilt in memory via one2many commands instead of
         hitting the database with ``wizard_id``/``line_id`` set to NewIds
@@ -400,12 +489,12 @@ class MesBatchWorkReportWizard(models.TransientModel):
             if not members:
                 continue
             rate, price, factor = line._mes_rate_and_price()
-            for member in members:
+            for member, qty in zip(members, _employee_qty_shares(line, members)):
                 vals_list.append({
                     'wizard_id': self.id,
                     'line_id': line.id,
                     'employee_id': member.employee_id.id,
-                    'qty': line.qty_good or 0.0,
+                    'qty': qty,
                     'weight': member.weight,
                     'weight_fixed': member.weight_fixed,
                     'work_hours': 0.0,
@@ -466,53 +555,145 @@ class MesBatchWorkReportWizard(models.TransientModel):
                 ))
 
     def _mes_check_employee_qty(self, lines):
-        """Each operator quantity is capped by the good quantity its line
-        reports this time. Operators of one line may each go up to that
-        quantity, so their quantities may add up to more than it (500
-        reported, one operator 500 and another 300)."""
+        """The operator rows of a line share the good quantity it reports
+        this time. By-quantity lines pay qty x unit price per row, so the
+        rows must share that quantity EXACTLY: a pending or an exceeded
+        quantity blocks the submit (the operator allocates by hand, the
+        server never shrinks the typed rows). Split-by-weight lines leave
+        every operator the whole quantity (the weights share the amount), so
+        each row is capped by it on its own."""
         for line in lines:
-            good = line.qty_good or 0.0
             rows = self.employee_line_ids.filtered(lambda row: row.line_id == line)
+            message = self._mes_line_employee_error(line, rows)
+            if message:
+                raise UserError(_(
+                    '%(mo)s / %(node)s: %(message)s',
+                    mo=line.mo_id.display_name,
+                    node=line.node_id.display_name,
+                    message=message,
+                ))
+
+    def _mes_resplit_line_employees(self, lines):
+        """Re-share the quantities of ``lines`` across their crew rows after
+        the line good quantity moved (chain cap, typed quantity).
+
+        Only the rows the operator never hand-adjusted move: hand-adjusted
+        rows keep their quantity, the auto rows share whatever is left of
+        the line quantity (equal split in whole unit steps). A hand total
+        above the line quantity simply leaves nothing to share: the pending
+        quantity check blocks the submit until the operator fixes it."""
+        for line in lines:
+            rows = _mes_line_crew_rows(self, line)
+            if not rows:
+                continue
+            auto = rows.filtered(lambda row: not row.qty_hand_fixed)
+            if not auto:
+                continue
+            if line.qty_calc_mode == 'weight':
+                # ratio mode: every row carries the whole good quantity
+                for row in auto:
+                    row.qty = line.qty_good or 0.0
+                continue
+            hand_total = sum((rows - auto).mapped('qty'))
+            left = (line.qty_good or 0.0) - hand_total
+            rounding = line.mo_id.product_uom_id.rounding or 1.0
+            for row, qty in zip(auto, equal_split_quantities(
+                    max(left, 0.0), len(auto), rounding)):
+                row.qty = qty
+
+    def _mes_reapply_mode_split(self, lines):
+        """Re-share every line of ``lines`` after a batch calc mode switch
+        (or an explicit re-split): the crew list is kept, the hand-adjusted
+        and fixed weight flags are cleared, and the rows are shared evenly
+        again. By quantity the line good qty is shared in whole unit steps;
+        by ratio every row carries the whole quantity and the 100% is shared
+        evenly (3-decimal weights). Switching back and forth never restores
+        the previous split."""
+        for line in lines:
+            rows = _mes_line_crew_rows(self, line)
+            if not rows:
+                continue
+            rate, price, factor = line._mes_rate_and_price()
+            weights = equal_split_weights(WEIGHT_TOTAL, len(rows))
+            if line.qty_calc_mode == 'weight':
+                quantities = [line.qty_good or 0.0] * len(rows)
+            else:
+                rounding = line.mo_id.product_uom_id.rounding or 1.0
+                quantities = equal_split_quantities(
+                    line.qty_good or 0.0, len(rows), rounding)
+            for row, qty, weight in zip(rows, quantities, weights):
+                row.qty = qty
+                row.qty_hand_fixed = False
+                row.weight = weight
+                row.weight_fixed = False
+                row.piece_unit_price = price
+                row.piece_rate_factor = factor
+                row.node_rate_id = rate
+
+    def _mes_line_employee_error(self, line, rows):
+        """Allocation problem of one line as a plain message (empty when the
+        crew allocation of the line is consistent). Shared by the OWL
+        preview and the strict submit check."""
+        good = line.qty_good or 0.0
+        if not rows:
+            return ''
+        for row in rows:
+            if row.qty < 0:
+                return _(
+                    'The quantity of %(employee)s cannot be negative.',
+                    employee=row.employee_id.display_name)
+        if line.qty_calc_mode == 'weight':
+            total_weight = sum(rows.mapped('weight'))
+            if abs(total_weight - WEIGHT_TOTAL) > WEIGHT_TOLERANCE:
+                return _(
+                    'The operator weights add up to %(total)s%%, not 100%%.',
+                    total=f'{total_weight:.3f}')
             for row in rows:
-                if row.qty < 0:
-                    raise UserError(_(
-                        'The quantity of %(employee)s on %(mo)s / %(node)s '
-                        'cannot be negative.',
-                        employee=row.employee_id.display_name,
-                        mo=line.mo_id.display_name,
-                        node=line.node_id.display_name,
-                    ))
                 if row.qty - good > 1e-6:
-                    raise UserError(_(
-                        'The quantity of %(employee)s on %(mo)s / %(node)s '
-                        'cannot exceed the good quantity reported this time '
-                        '(%(good)s).',
+                    return _(
+                        'The quantity of %(employee)s cannot exceed the good '
+                        'quantity reported this time (%(good)s).',
                         employee=row.employee_id.display_name,
-                        mo=line.mo_id.display_name,
-                        node=line.node_id.display_name,
-                        good=f'{good:.2f}',
-                    ))
+                        good=f'{good:.2f}')
+            return ''
+        total = sum(rows.mapped('qty'))
+        diff = total - good
+        if diff > 1e-6:
+            return _(
+                'The operator quantities exceed the good quantity reported '
+                'this time by %(diff)s.',
+                diff=f'{diff:g}')
+        if diff < -1e-6:
+            return _(
+                '%(diff)s still pending allocation (the operators must share '
+                'the whole good quantity reported this time).',
+                diff=f'{-diff:g}')
+        return ''
 
     def write(self, vals):
         res = super().write(vals)
         # Saving edited rows (web client or API) writes the line values
         # as-is; clamp them against the chain cap right away so a
         # downstream row can never store more than its upstream produced.
-        # Trimming only: the skip check runs on submit.
-        if 'line_ids' in vals and self.report_type != 'rework':
+        # Trimming only: the submit check never trims (the console state is
+        # validated strictly instead of silently shortened).
+        if ('line_ids' in vals and self.report_type != 'rework'
+                and not self.env.context.get('mes_skip_chain_trim')):
             self._mes_chain_trim_lines()
         return res
 
     def _mes_chain_trim_lines(self):
-        """Clamp every wizard line against its upstream good output."""
+        """Clamp every wizard line against its upstream good output, and
+        re-share the auto rows of a trimmed line (the auto rows follow the
+        quantity, hand-adjusted rows keep theirs)."""
         if self.report_type == 'rework' or not self.line_ids:
             return
         for line in self.line_ids:
             cap = self._mes_chain_upstream_cap(
                 line.mo_id._origin, line.node_id,
                 extra_lines=tuple(self.line_ids))
-            if cap is not None:
-                _trim_line_qty(line, cap)
+            if cap is not None and _trim_line_qty(line, cap):
+                self._mes_resplit_line_employees(line)
 
     def _mes_apply_chain_caps(self, lines):
         """Chain propagation on submit: clamp the lines, then reject a
@@ -549,7 +730,36 @@ class MesBatchWorkReportWizard(models.TransientModel):
                 'Operations cannot be skipped in the process chain:\n%s',
                 '\n'.join(details),
             ))
-        self._mes_chain_trim_lines()
+        over = []
+        for line in self.line_ids:
+            total = line.qty_good + line.qty_ng + line.qty_scrap
+            if total <= 0:
+                continue
+            cap = self._mes_chain_upstream_cap(
+                line.mo_id._origin, line.node_id,
+                extra_lines=tuple(self.line_ids))
+            if cap is not None and total - cap > 1e-6:
+                over.append((line, total - cap))
+        if over:
+            details = []
+            for line, excess in over[:5]:
+                ancestors = self._mes_node_ancestors(line.node_id)
+                upstream_names = ', '.join(
+                    ancestors.mapped('display_name')) or '-'
+                details.append(_(
+                    '%(mo)s / %(node)s: exceeds the reportable quantity by '
+                    '%(excess)s (upstream %(upstream)s produced %(cap)s; '
+                    'the same batch counts once confirmed).',
+                    mo=line.mo_id.display_name,
+                    node=line.node_id.display_name,
+                    excess=f'{excess:g}',
+                    upstream=upstream_names,
+                    cap=f'{max(cap, 0.0):g}',
+                ))
+            raise UserError(_(
+                'Over-report prevented in the process chain:\n%s',
+                '\n'.join(details),
+            ))
 
     # ------------------------------------------------------------------
     # Onchanges
@@ -562,24 +772,30 @@ class MesBatchWorkReportWizard(models.TransientModel):
         if not self.mo_ids:
             return
         mos = self._mes_origin_mos()
-        route = self._mes_validate_mos(mos)
-        nodes = self._mes_batch_nodes(route)
-        if not nodes:
-            raise UserError(_(
-                'Route %s has no reportable operation to report.', route.display_name
-            ))
-        self.route_id = route
-        if not self.team_id:
-            first_wc = nodes[:1].workcenter_ids[:1]
-            if first_wc:
-                self.team_id = first_wc.current_team_id
+        routes = self._mes_validate_mos(mos)
+        line_vals = []
+        for mo in mos:
+            # each order carries its own route: cross-route batches are fine,
+            # the lines and every cap are computed per (order, node)
+            nodes = self._mes_batch_nodes(mo.mes_route_id)
+            if not nodes:
+                raise UserError(_(
+                    'Route %s has no reportable operation to report.',
+                    mo.mes_route_id.display_name,
+                ))
+            if not self.team_id and not line_vals:
+                first_wc = nodes[:1].workcenter_ids[:1]
+                if first_wc:
+                    self.team_id = first_wc.current_team_id
+            line_vals += [
+                self._mes_line_vals(mo, node) for node in nodes
+            ]
+        # the single-valued route field only carries a value when the batch
+        # runs on one route (display purposes; validation is per order)
+        self.route_id = routes if len(routes) == 1 else False
         if self.team_id:
             self.shift = self.team_id.shift
-        self.line_ids = [
-            Command.create(self._mes_line_vals(mo, node))
-            for mo in mos
-            for node in nodes
-        ]
+        self.line_ids = [Command.create(vals) for vals in line_vals]
         if self.report_type != 'rework':
             self._mes_chain_trim_lines()
         self._mes_rebuild_employees()
@@ -606,25 +822,510 @@ class MesBatchWorkReportWizard(models.TransientModel):
 
     @api.onchange('qty_calc_mode')
     def _onchange_qty_calc_mode(self):
-        """One calc mode per wizard: push it to every order line. The employee
-        rows follow through their related field and their piece amount simply
-        recomputes (it depends on the line mode), so no row sync is needed."""
+        """One calc mode per wizard: push it to every order line and re-share
+        the whole batch evenly. The crew lists and the line quantities are
+        kept; the hand-adjusted flags and the fixed weights are cleared
+        (switching the mode, even back to the original one, never restores
+        the previous split). The client asks for confirmation first when
+        hand allocations would be reset."""
+        if not self.line_ids:
+            return
         for line in self.line_ids:
             line.qty_calc_mode = self.qty_calc_mode
+        self._mes_reapply_mode_split(self.line_ids)
 
     @api.onchange('line_ids.qty_good')
     def _onchange_line_qty_good(self):
-        """Keep the employee quantities in step with their line: a row never
-        carries more good pieces than its line reports this time. Rows below
-        the line quantity are left alone (they may have been split or lowered
-        by hand)."""
-        for row in self.employee_line_ids:
-            line = row.line_id
-            if not line:
+        """Keep the employee quantities in step with their line: the rows
+        the operator never hand-adjusted re-share what is left of the line
+        quantity (equal split in whole unit steps), hand-adjusted rows keep
+        their quantity. A hand total above the line quantity simply leaves
+        nothing to share: the pending check blocks the submit until fixed."""
+        self._mes_resplit_line_employees(self.line_ids)
+
+    # ------------------------------------------------------------------
+    # OWL console support (read-only helpers for the batch report console)
+    # ------------------------------------------------------------------
+    @api.model
+    def _mes_wizard_line_dict(self, line):
+        """Plain line values for the OWL batch report console."""
+        rate, price, factor = line._mes_rate_and_price()
+        return {
+            'mo_id': line.mo_id.id,
+            'mo_name': line.mo_id.display_name,
+            'route_id': line.mo_route_id.id,
+            'route_name': line.mo_route_id.display_name,
+            'node_id': line.node_id.id,
+            'node_name': line.node_id.display_name,
+            'workcenter_id': line.workcenter_id.id,
+            'workcenter_name': line.workcenter_id.display_name,
+            'piece_unit_price': line.piece_unit_price,
+            'pay_ratio': factor,
+            'rate_id': rate.id if rate else False,
+            'track_mode': line.track_mode,
+            'product_id': line.product_id.id,
+            'product_name': line.product_id.display_name,
+            'plan_qty': line.plan_qty,
+            'reported_qty': line.reported_qty,
+            'remaining_qty': line.remaining_qty,
+            'uom_rounding': line.mo_id.product_uom_id.rounding or 1.0,
+            'qty_good': line.qty_good,
+            'qty_ng': line.qty_ng,
+            'qty_scrap': line.qty_scrap,
+            'team_id': line.team_id.id,
+            'team_name': line.team_id.display_name,
+            'qty_calc_mode': line.qty_calc_mode,
+            'shift': line.shift,
+            'is_terminal': line.is_terminal,
+        }
+
+    @api.model
+    def _mes_wizard_row_dict(self, row):
+        """Plain employee allocation values for the OWL batch report console."""
+        return {
+            'employee_id': row.employee_id.id,
+            'employee_name': row.employee_id.name,
+            'qty': row.qty,
+            'qty_hand_fixed': row.qty_hand_fixed,
+            'weight': row.weight,
+            'weight_fixed': row.weight_fixed,
+            'work_hours': row.work_hours,
+            'wage_type': row.wage_type,
+            'piece_unit_price': row.piece_unit_price,
+            'piece_rate_factor': row.piece_rate_factor,
+            'piece_amount': row.piece_amount,
+        }
+
+    @api.model
+    def _mes_wizard_rows_for(self, line, rate_date):
+        """Employee allocation rows of ``line`` rebuilt from its team, on a
+        virtual line (read-only): one row per active member — the rows share
+        the line good quantity the way their calc mode splits the pay
+        (split-by-weight: the whole quantity, by-quantity: split by the team
+        weights) — weights carried from the team, priced by the rate
+        version in force on ``rate_date`` (the same source the native
+        rebuild defaults from)."""
+        members = line.team_id.member_ids.filtered('active') if line.team_id \
+            else self.env['mes.team.member']
+        Employee = self.env['mes.batch.work.report.employee']
+        if not members:
+            return Employee
+        rate = (
+            self.env['mes.node.rate'].sudo()._rate_for(line.node_id, rate_date)
+            if line.node_id else self.env['mes.node.rate']
+        )
+        price = rate.price if rate else (line.node_id.piece_unit_price or 0.0)
+        if line.qty_calc_mode == 'weight':
+            factor = rate.piece_rate_factor if rate else 0.0
+        else:
+            factor = 1.0
+        rows = Employee
+        for member, qty in zip(members, _employee_qty_shares(line, members)):
+            rows |= Employee.new({
+                'line_id': line.id,
+                'employee_id': member.employee_id.id,
+                'qty': qty,
+                'qty_hand_fixed': False,
+                'weight': member.weight,
+                'weight_fixed': member.weight_fixed,
+                'work_hours': 0.0,
+                'wage_type': 'piece',
+                'piece_unit_price': price,
+                'piece_rate_factor': factor,
+                'node_rate_id': rate.id if rate else False,
+            })
+        return rows
+
+    @api.model
+    def mes_wizard_load(self, mo_ids, team_id=False, qty_calc_mode='qty',
+                        shift='day', report_type='normal', start_time=False,
+                        current_lines=None):
+        """Public RPC entry of the OWL console: order lines (with their
+        employee allocation) as plain dicts, what the native wizard onchange
+        builds. Read-only: everything happens on virtual records, nothing is
+        stored.
+
+        RPC-callable by design (no leading underscore) and it checks the
+        caller's access to the selected orders before reading anything.
+
+        Without ``current_lines`` the quantities are the native defaults
+        (the ``mo_ids`` onchange). With ``current_lines`` the typed
+        quantities and work centers are preserved and the wizard team /
+        calc mode / shift are applied to every line (the native ``team_id``
+        onchange).
+
+        Cross-route batches are supported: every order carries its own
+        route, the lines are built per (order, route, node) and every cap
+        stays per (order, node)."""
+        mos = self.env['mrp.production'].browse(mo_ids or []).exists()
+        mos.check_access('read')
+        routes = self._mes_validate_mos(mos)
+        start_time = (
+            self._mes_wizard_parse_time(start_time) or fields.Datetime.now())
+        rate_date = fields.Date.context_today(self, start_time)
+        team = self.env['mes.team'].browse(team_id or []).exists()
+        current_map = {
+            (l.get('mo_id'), l.get('node_id')): l
+            for l in (current_lines or [])
+        }
+        if not team:
+            # default team of the first station, like the native onchange
+            first_nodes = self._mes_batch_nodes(mos[:1].mes_route_id)
+            first_wc = first_nodes[:1].workcenter_ids[:1]
+            team = first_wc.current_team_id
+        if team:
+            shift = team.shift
+        wizard = self.new({
+            'qty_calc_mode': qty_calc_mode or 'qty',
+            'shift': shift or 'day',
+            'report_type': report_type or 'normal',
+            'start_time': start_time,
+        })
+        # the single-valued route field only carries a value when the batch
+        # runs on one route (display purposes; validation is per order)
+        wizard.route_id = routes if len(routes) == 1 else False
+        wizard.team_id = team
+        # per (order, route, node) lines, in process order: every order
+        # carries its own route (cross-route batches)
+        line_vals = []
+        for mo in mos:
+            nodes = self._mes_batch_nodes(mo.mes_route_id)
+            if not nodes:
+                raise UserError(_(
+                    'Route %s has no reportable operation to report.',
+                    mo.mes_route_id.display_name,
+                ))
+            for node in nodes:
+                current = current_map.get((mo.id, node.id))
+                if current:
+                    # team change: keep the typed quantities and work center,
+                    # apply the wizard team / calc mode / shift
+                    line_vals.append({
+                        'mo_id': mo.id,
+                        'node_id': node.id,
+                        'workcenter_id': current.get('workcenter_id'),
+                        'qty_good': current.get('qty_good', 0.0) or 0.0,
+                        'qty_ng': current.get('qty_ng', 0.0) or 0.0,
+                        'qty_scrap': current.get('qty_scrap', 0.0) or 0.0,
+                        'team_id': team.id,
+                        'qty_calc_mode': qty_calc_mode or 'qty',
+                        'shift': shift or 'day',
+                    })
+                else:
+                    # note: _mes_line_vals reads the team / mode / shift of
+                    # the wizard, so it must run on the virtual wizard record
+                    # (self is the empty model recordset here)
+                    line_vals.append(wizard._mes_line_vals(mo, node))
+        wizard.line_ids = [Command.create(vals) for vals in line_vals]
+        if report_type != 'rework':
+            wizard._mes_chain_trim_lines()
+        lines = []
+        for line in wizard.line_ids:
+            lines.append(self._mes_wizard_line_dict(line))
+            # status light of the tree: a line whose upstream ancestors have
+            # produced nothing cannot be reported (the skip check of the
+            # native submit)
+            cap = wizard._mes_chain_upstream_cap(
+                line.mo_id._origin, line.node_id,
+                extra_lines=tuple(wizard.line_ids))
+            lines[-1]['upstream_ready'] = cap is None or cap > 0.0
+            rows = self._mes_wizard_rows_for(line, rate_date)
+            lines[-1]['employees'] = [
+                self._mes_wizard_row_dict(row) for row in rows
+            ]
+        return {
+            'route_id': routes[0].id if len(routes) == 1 else False,
+            'route_name': ' / '.join(routes.mapped('display_name')),
+            'team_id': team.id,
+            'team_name': team.display_name,
+            'shift': wizard.shift,
+            'company_id': self.env.company.id,
+            # the roster the console offers for "add operator" (same source
+            # the rebuild uses)
+            'team_members': [
+                {
+                    'employee_id': member.employee_id.id,
+                    'employee_name': member.employee_id.name,
+                    'weight': member.weight,
+                    'weight_fixed': member.weight_fixed,
+                }
+                for member in team.member_ids.filtered('active')
+            ],
+            'lines': lines,
+        }
+
+    @api.model
+    def _mes_wizard_line_employees(self, line_vals):
+        """Employee allocation rows of a single line whose team just changed
+        (the native line onchange rebuilds them from the team members)."""
+        start_time = line_vals.get('start_time') or fields.Datetime.now()
+        rate_date = fields.Date.context_today(self, start_time)
+        line = self.env['mes.batch.work.report.line'].new({
+            'mo_id': line_vals.get('mo_id'),
+            'node_id': line_vals.get('node_id'),
+            'workcenter_id': line_vals.get('workcenter_id'),
+            'qty_good': line_vals.get('qty_good', 0.0) or 0.0,
+            'qty_ng': line_vals.get('qty_ng', 0.0) or 0.0,
+            'qty_scrap': line_vals.get('qty_scrap', 0.0) or 0.0,
+            'team_id': line_vals.get('team_id'),
+            'qty_calc_mode': line_vals.get('qty_calc_mode', 'qty'),
+            'shift': line_vals.get('shift', 'day'),
+        })
+        rows = self._mes_wizard_rows_for(line, rate_date)
+        return [self._mes_wizard_row_dict(row) for row in rows]
+
+    @api.model
+    def _mes_wizard_qty_clamp(self, lines, report_type='normal'):
+        """Instant quantity clamping of the OWL console, the native line
+        onchange: pass nodes are capped by their unreported pass logs, and
+        non-rework lines are trimmed to the good output of their reported
+        ancestors. Read-only (virtual records)."""
+        wizard = self.new({'report_type': report_type or 'normal'})
+        wizard.line_ids = [
+            Command.create({
+                'mo_id': line.get('mo_id'),
+                'node_id': line.get('node_id'),
+                'qty_good': line.get('qty_good', 0.0) or 0.0,
+                'qty_ng': line.get('qty_ng', 0.0) or 0.0,
+                'qty_scrap': line.get('qty_scrap', 0.0) or 0.0,
+            })
+            for line in (lines or [])
+        ]
+        for line in wizard.line_ids:
+            if not line.mo_id or not line.node_id:
                 continue
-            good = line.qty_good or 0.0
-            if row.qty - good > 1e-6:
-                row.qty = good
+            mo = line.mo_id._origin
+            if wizard._mes_is_pass_node(line.node_id):
+                max_good, max_ng, max_scrap = wizard._mes_unreported_pass_qty(
+                    mo, line.node_id)
+                line.qty_good = min(max(line.qty_good, 0.0), max_good)
+                line.qty_ng = min(max(line.qty_ng, 0.0), max_ng)
+                line.qty_scrap = min(max(line.qty_scrap, 0.0), max_scrap)
+        if wizard.report_type != 'rework':
+            wizard._mes_chain_trim_lines()
+        return [
+            {
+                'mo_id': line.mo_id.id,
+                'node_id': line.node_id.id,
+                'qty_good': line.qty_good,
+                'qty_ng': line.qty_ng,
+                'qty_scrap': line.qty_scrap,
+            }
+            for line in wizard.line_ids
+        ]
+
+    # ------------------------------------------------------------------
+    # OWL workbench: server-authoritative preview & submit
+    # ------------------------------------------------------------------
+    @api.model
+    def _mes_wizard_state_line_vals(self, line_state, wizard_vals):
+        """One order line vals and its plain employee row vals from the
+        console state, as ``(line_vals, employee_vals)``. The crew pay
+        (unit price, pay ratio, rate version) is resolved SERVER SIDE from
+        the rate version in force on the report date: the client never
+        prices a row."""
+        mode = wizard_vals.get('qty_calc_mode') or 'qty'
+        shift = wizard_vals.get('shift') or 'day'
+        team_id = wizard_vals.get('team_id')
+        line_vals = {
+            'mo_id': int(line_state['mo_id']),
+            'node_id': int(line_state['node_id']),
+            'workcenter_id': int(line_state.get('workcenter_id') or 0),
+            'qty_good': float(line_state.get('qty_good') or 0.0),
+            'qty_ng': float(line_state.get('qty_ng') or 0.0),
+            'qty_scrap': float(line_state.get('qty_scrap') or 0.0),
+            'team_id': team_id or False,
+            'qty_calc_mode': mode,
+            'shift': shift,
+        }
+        node = self.env['mes.route.node'].browse(line_vals['node_id'])
+        rate_date = fields.Date.context_today(
+            self, wizard_vals.get('start_time') or fields.Datetime.now())
+        rate = (
+            self.env['mes.node.rate'].sudo()._rate_for(node, rate_date)
+            if node else self.env['mes.node.rate']
+        )
+        price = rate.price if rate else (node.piece_unit_price or 0.0)
+        factor = (
+            (rate.piece_rate_factor if rate else 0.0)
+            if mode == 'weight' else 1.0
+        )
+        employee_vals = []
+        for emp in line_state.get('employees') or []:
+            employee_vals.append({
+                'employee_id': int(emp['employee_id']),
+                'qty': float(emp.get('qty') or 0.0),
+                'qty_hand_fixed': bool(emp.get('qty_hand_fixed')),
+                'weight': float(emp.get('weight') or 0.0),
+                'weight_fixed': bool(emp.get('weight_fixed')),
+                'work_hours': 0.0,
+                'wage_type': 'piece',
+                'piece_unit_price': price,
+                'piece_rate_factor': factor,
+                'node_rate_id': rate.id if rate else False,
+            })
+        return line_vals, employee_vals
+
+    @api.model
+    def _mes_wizard_state_vals(self, state):
+        """Wizard-level vals from the console state."""
+        team_id = state.get('team_id')
+        wizard_vals = {
+            'qty_calc_mode': state.get('qty_calc_mode') or 'qty',
+            'shift': state.get('shift') or 'day',
+            'report_type': state.get('report_type') or 'normal',
+            'start_time': (
+                self._mes_wizard_parse_time(state.get('start_time'))
+                or fields.Datetime.now()),
+            'end_time': (
+                self._mes_wizard_parse_time(state.get('end_time'))
+                or fields.Datetime.now()),
+        }
+        if team_id:
+            wizard_vals['team_id'] = int(team_id)
+        return wizard_vals
+
+    @api.model
+    def _mes_wizard_parse_time(self, value):
+        """The console sends datetime-local strings (``YYYY-MM-DDTHH:MM``):
+        coerce them to naive datetimes (and keep real datetimes untouched)."""
+        if isinstance(value, str) and value:
+            try:
+                return fields.Datetime.to_datetime(value.replace('T', ' '))
+            except ValueError:
+                return False
+        return value or False
+
+    @api.model
+    def _mes_wizard_check_state_mos(self, state):
+        """Orders of a console state, checked before anything is read or
+        written: they must exist and the caller must have the read access
+        (preview) or the write access (submit) on every one of them."""
+        mos = self.env['mrp.production'].browse(
+            [int(i) for i in (state.get('mo_ids') or [])]).exists()
+        mos.check_access('read')
+        return mos
+
+    @api.model
+    def _mes_wizard_virtual_from_state(self, state):
+        """In-memory wizard holding the console state (read-only preview:
+        nothing is stored)."""
+        wizard_vals = self._mes_wizard_state_vals(state)
+        mos = self.env['mrp.production'].browse(
+            [int(i) for i in (state.get('mo_ids') or [])]).exists()
+        wizard_vals['mo_ids'] = [Command.set(mos.ids)]
+        wizard = self.new(wizard_vals)
+        # assigned after new(): the x2many commands only materialize into
+        # records through the field setter (one level at a time, so the
+        # employee rows are assigned on their line afterwards)
+        state_lines = state.get('lines') or []
+        built = [self._mes_wizard_state_line_vals(line, wizard_vals)
+                 for line in state_lines]
+        wizard.line_ids = [Command.create(line_vals) for line_vals, _e in built]
+        for line, (_line_vals, employee_vals) in zip(wizard.line_ids, built):
+            if employee_vals:
+                line.employee_line_ids = [
+                    Command.create(employee_vals) for employee_vals in employee_vals]
+        return wizard
+
+    @api.model
+    def mes_wizard_preview(self, state):
+        """Public RPC entry: server-authoritative preview of the console
+        state — the latest upstream caps, per-line crew amounts, pending
+        quantities and errors. The console only uses the last response
+        (stale ones are dropped client-side by request id)."""
+        self._mes_wizard_check_state_mos(state)
+        wizard = self._mes_wizard_virtual_from_state(state)
+        lines = []
+        for line in wizard.line_ids:
+            if not line.mo_id or not line.node_id:
+                continue
+            rows = _mes_line_crew_rows(wizard, line)
+            cap = wizard._mes_chain_upstream_cap(
+                line.mo_id._origin, line.node_id,
+                extra_lines=tuple(wizard.line_ids))
+            total = line.qty_good + line.qty_ng + line.qty_scrap
+            error = ''
+            if total > 0 and cap is not None and total - cap > 1e-6:
+                error = _(
+                    'Exceeds the reportable quantity by %(excess)s.',
+                    excess=f'{total - cap:g}')
+            elif total > 0 and line.remaining_qty < total - 1e-6:
+                error = _(
+                    'Exceeds the remaining plan quantity by %(excess)s '
+                    '(plan %(plan)s, already confirmed %(reported)s).',
+                    excess=f'{total - max(line.remaining_qty, 0.0):g}',
+                    plan=f'{line.mo_id.product_qty:g}',
+                    reported=f'{line.mo_id.product_qty - max(line.remaining_qty, 0.0):g}')
+            elif rows:
+                message = wizard._mes_line_employee_error(line, rows)
+                if message and total > 0:
+                    error = message
+            shares = [
+                row.qty * row.piece_unit_price * row.piece_rate_factor * (
+                    row.weight / 100.0 if row.qty_calc_mode == 'weight' else 1.0)
+                for row in rows
+            ]
+            total = sum(shares)
+            if rows and rows[0].qty_calc_mode == 'weight':
+                weight_total = sum(rows.mapped('weight')) / 100.0
+                if weight_total > 0.0:
+                    total = total / weight_total
+            amounts = distribute_cents(total, shares)
+            pending = 0.0
+            if rows and line.qty_calc_mode != 'weight':
+                pending = (line.qty_good or 0.0) - sum(rows.mapped('qty'))
+            lines.append({
+                'mo_id': line.mo_id.id,
+                'node_id': line.node_id.id,
+                'qty_good': line.qty_good,
+                'qty_ng': line.qty_ng,
+                'qty_scrap': line.qty_scrap,
+                'max_good': cap,
+                'pending_qty': pending,
+                'total_amount': round(sum(amounts), 2),
+                'expected_receipt_qty': (
+                    line.qty_good
+                    if line.is_terminal and line.qty_good > 0 else 0.0),
+                'error': error,
+                'employees': [
+                    dict(self._mes_wizard_row_dict(row), amount=amount)
+                    for row, amount in zip(rows, amounts)
+                ],
+            })
+        return {'lines': lines}
+
+    @api.model
+    def mes_wizard_submit(self, state):
+        """Public RPC entry: strict batch submit of the console state: the whole state lands on
+        a real transient wizard (inside a savepoint) and runs the exact
+        native validations — pending quantities, ratio totals, pay ratios,
+        chain caps, per-order receipt verification. Any error rolls the
+        whole batch back and leaves the console state untouched so the
+        flagged order / process can be fixed and resubmitted."""
+        mos = self._mes_wizard_check_state_mos(state)
+        mos.check_access('write')  # reporting mutates the orders
+        wizard_vals = self._mes_wizard_state_vals(state)
+        wizard_vals['mo_ids'] = [Command.set(mos.ids)]
+        with self.env.cr.savepoint():
+            wizard = self.create(wizard_vals)
+            line_commands = []
+            for line_state in (state.get('lines') or []):
+                line_vals, employee_vals = self._mes_wizard_state_line_vals(
+                    line_state, wizard_vals)
+                # the rows hang off the wizard too: stamp the parent id on
+                # the nested employee creates (required parent column)
+                if employee_vals:
+                    line_vals['employee_line_ids'] = [
+                        Command.create(dict(emp_vals, wizard_id=wizard.id))
+                        for emp_vals in employee_vals
+                    ]
+                line_commands.append(Command.create(line_vals))
+            wizard.with_context(mes_skip_chain_trim=True).write({
+                'line_ids': line_commands,
+            })
+            action = wizard.action_submit()
+        return action
 
     # ------------------------------------------------------------------
     # Employee allocation buttons
@@ -658,9 +1359,11 @@ class MesBatchWorkReportWizard(models.TransientModel):
     # ------------------------------------------------------------------
     def action_submit(self):
         self.ensure_one()
-        route = self._mes_validate_mos(self._mes_origin_mos())
-        if not self.route_id:
-            self.route_id = route
+        routes = self._mes_validate_mos(self._mes_origin_mos())
+        # the wizard route field only tracks single-route batches (display
+        # purposes); cross-route batches leave it empty
+        if not self.route_id and len(routes) == 1:
+            self.route_id = routes
         lines = self.line_ids.filtered(
             lambda line: line.qty_good + line.qty_ng + line.qty_scrap > 0
         )
@@ -677,20 +1380,21 @@ class MesBatchWorkReportWizard(models.TransientModel):
             ))
         self._mes_check_pass_node_caps(lines)
         self._mes_check_employee_weights(lines)
+        self._mes_check_rate_factors(lines)
+        # The crew rows must share their line good quantity EXACTLY: a
+        # pending or exceeded quantity blocks the submit instead of being
+        # silently rescaled (the input is kept, the operator allocates).
         self._mes_check_employee_qty(lines)
+        # Chain checks raise on a skipped or over-reported line: the input
+        # stays untouched so the flagged order / process can be fixed and
+        # the whole batch resubmitted.
         self._mes_apply_chain_caps(lines)
-        # The caps may have trimmed a line below its operator quantities:
-        # clamp the rows to the final line quantity so the report is born
-        # consistent with the constraint above.
-        for row in self.employee_line_ids:
-            line = row.line_id
-            good = (line.qty_good or 0.0) if line else 0.0
-            if row.qty - good > 1e-6:
-                row.qty = good
-        # Recompute after the caps may have zeroed some lines.
-        lines = self.line_ids.filtered(
-            lambda line: line.qty_good + line.qty_ng + line.qty_scrap > 0
-        )
+        # Receipt bookkeeping of the batch: every order that reports good
+        # quantity on its terminal process must end up with its receipt
+        # posted (checked per order after the confirm below).
+        produced_before = {
+            mo.id: mo.qty_produced for mo in lines.mapped('mo_id')
+        }
         reports = self.env['mes.work.report']
         with self.env.cr.savepoint():
             for line in lines:
@@ -746,6 +1450,11 @@ class MesBatchWorkReportWizard(models.TransientModel):
                     } for row in rows])
                 reports |= report
             action = reports.with_context(mes_auto_receipt=True).action_confirm()
+            # Per-order receipt verification inside the same savepoint: one
+            # order without its expected finished-goods receipt rolls the
+            # WHOLE batch back (reports, wages, pass log consumption and the
+            # receipts of the other orders included).
+            self._mes_verify_batch_receipts(reports, produced_before)
         if action:
             return action
         return {
@@ -756,6 +1465,65 @@ class MesBatchWorkReportWizard(models.TransientModel):
             'view_mode': 'list,form',
             'target': 'current',
         }
+
+    def _mes_check_rate_factors(self, lines):
+        """Ratio (split by weight) reporting pays good qty x unit price x the
+        pay ratio of the rate version in force on the report date. A version
+        without a maintained ratio must never silently settle at 100%: the
+        submit names the process and the date instead. Quantity mode ignores
+        the ratio (it pays qty x price with a factor of 1.0)."""
+        for line in lines:
+            rows = self.employee_line_ids.filtered(lambda row: row.line_id == line)
+            if not rows or line.qty_calc_mode != 'weight':
+                continue
+            _rate, _price, factor = line._mes_rate_and_price()
+            if factor <= 0.0:
+                date = fields.Date.context_today(self, self.start_time)
+                raise UserError(_(
+                    'The pay ratio of process %(node)s is not maintained on '
+                    'the piece rate version in force on %(date)s: ratio '
+                    'reporting is blocked. Maintain the pay ratio on the '
+                    'version (or report this batch by quantity).',
+                    node=line.node_id.display_name,
+                    date=date,
+                ))
+
+    def _mes_verify_batch_receipts(self, reports, produced_before):
+        """Per-order receipt check of the batch: every order reporting good
+        quantity on a terminal process must have moved its produced quantity
+        up accordingly. Serial-tracked orders are skipped (their receipts
+        consume SN units and are covered by the picking notification path).
+        Any short order fails the whole batch: the caller's savepoint rolls
+        every order back."""
+        errors = []
+        for mo in reports.mapped('mo_id'):
+            eligible = reports.filtered(
+                lambda rep: rep.mo_id == mo
+                and rep._mes_is_receipt_eligible()
+                and rep.qty_good > 0)
+            if not eligible or mo.product_id.tracking == 'serial':
+                continue
+            # this batch can only receipt what the plan still accepts on
+            # top of what was produced before the batch (the report of a
+            # round often covers the remaining plan quantity as a whole)
+            expected = min(
+                sum(eligible.mapped('qty_good')),
+                max(mo.product_qty - produced_before.get(mo.id, 0.0), 0.0))
+            gained = mo.qty_produced - produced_before.get(mo.id, 0.0)
+            if gained < expected - 1e-3:
+                errors.append(_(
+                    '%(mo)s: expected a finished-goods receipt of %(expected)s, '
+                    'only %(gained)s was posted.',
+                    mo=mo.display_name,
+                    expected=f'{expected:g}',
+                    gained=f'{max(gained, 0.0):g}',
+                ))
+        if errors:
+            raise UserError(_(
+                'Batch rolled back, nothing was reported: the finished-goods '
+                'receipt of an order is missing or short.\n%s',
+                '\n'.join(errors),
+            ))
 
 
 class MesBatchWorkReportLine(models.TransientModel):
@@ -770,11 +1538,19 @@ class MesBatchWorkReportLine(models.TransientModel):
         index=True,
     )
     mo_id = fields.Many2one('mrp.production', string='Manufacturing Order', required=True)
+    mo_route_id = fields.Many2one(
+        'mes.route',
+        related='mo_id.mes_route_id',
+        string='MO Route',
+        readonly=True,
+    )
     node_id = fields.Many2one(
         'mes.route.node',
         string='Process Node',
         required=True,
-        domain="[('route_id', '=', wizard_id.route_id)]",
+        # the node dropdown follows the route of the order of the line
+        # (cross-route batches: each order carries its own route)
+        domain="[('route_id', '=', mo_route_id)]",
     )
     piece_unit_price = fields.Float(
         string='Process Unit Price',
@@ -916,6 +1692,7 @@ class MesBatchWorkReportLine(models.TransientModel):
             mo, self.node_id, extra_lines=tuple(siblings))
         if cap is not None:
             _trim_line_qty(self, cap)
+        wizard._mes_resplit_line_employees(self)
 
     @api.onchange('team_id')
     def _onchange_team_id(self):
@@ -934,10 +1711,12 @@ class MesBatchWorkReportLine(models.TransientModel):
         """Current piece rate, unit price and factor of this line.
 
         Shared by the team rebuild and by the defaults of a row added by hand,
-        so both carry the same pay: the node rate in force on the report date,
-        or the node price when no rate covers it, and a factor of 1.0 (rework
-        reports pay the normal node price).
-        """
+        so both carry the same pay. By quantity pays qty x unit price with a
+        factor of 1.0 (rework reports pay the normal node price too); ratio
+        (split by weight) pays qty x unit price x the pay ratio of the rate
+        version in force on the report date — a version without a maintained
+        ratio returns 0.0 so the submit blocks instead of silently paying
+        the full amount."""
         wizard = self.wizard_id._origin if self.wizard_id else self.wizard_id
         today = fields.Date.context_today(self, wizard.start_time if wizard else False)
         rate = (
@@ -945,10 +1724,18 @@ class MesBatchWorkReportLine(models.TransientModel):
             if self.node_id else self.env['mes.node.rate']
         )
         price = rate.price if rate else (self.node_id.piece_unit_price or 0.0)
-        return rate, price, 1.0
+        factor = 1.0
+        if self.qty_calc_mode == 'weight':
+            factor = rate.piece_rate_factor if rate else 0.0
+        return rate, price, factor
 
     def _mes_rebuild_line_employees(self):
         """Rebuild this line's employee rows from its team (virtual-safe).
+
+        The rows share the good quantity of this line the way its calc mode
+        splits the pay: split-by-weight lines carry the whole quantity on
+        every row (the weights share the amount), by-quantity lines split it
+        across the operators by their weights.
 
         The rows are matched through the parent ``wizard_id`` only to find
         the wizard-level context (report type, start date); the commands
@@ -967,7 +1754,7 @@ class MesBatchWorkReportLine(models.TransientModel):
             # the parent wizard_id the new row fails the required check.
             'wizard_id': wizard.id if wizard else False,
             'employee_id': member.employee_id.id,
-            'qty': self.qty_good or 0.0,
+            'qty': qty,
             'weight': member.weight,
             'weight_fixed': member.weight_fixed,
             'work_hours': 0.0,
@@ -975,7 +1762,25 @@ class MesBatchWorkReportLine(models.TransientModel):
             'piece_unit_price': price,
             'piece_rate_factor': factor,
             'node_rate_id': rate.id if rate else False,
-        }) for member in members]
+        }) for member, qty in zip(members, _employee_qty_shares(self, members))]
+
+    def _mes_redistribute_weights(self):
+        """Share the ratio left over by the fixed rows evenly between the
+        unfixed rows of each line (ratio mode only). The freed share of a
+        removed row lands in the pool of its line; fixed rows keep their
+        exact share."""
+        for line in self:
+            if line.qty_calc_mode != 'weight' or not line.employee_line_ids:
+                continue
+            rows = line.employee_line_ids
+            fixed = rows.filtered('weight_fixed')
+            unfixed = rows - fixed
+            if not unfixed:
+                continue
+            remaining = round(WEIGHT_TOTAL - sum(fixed.mapped('weight')), 3)
+            for row, share in zip(
+                    unfixed, equal_split_weights(remaining, len(unfixed))):
+                row.weight = share
 
 
 class MesBatchWorkReportEmployee(models.TransientModel):
@@ -1001,10 +1806,20 @@ class MesBatchWorkReportEmployee(models.TransientModel):
     qty = fields.Float(
         string='Quantity',
         default=lambda self: self._mes_default_qty(),
-        help='Quantity this operator actually did. It may go up to the good '
-             'quantity its line reports this time, so the operator quantities '
-             'of one process may add up to more than that quantity (e.g. 500 '
-             'reported, 500 done by one operator and 300 by another).',
+        help='Quantity this operator did of the good quantity its line '
+             'reports this time. The operators of one line share that '
+             'quantity: the team rebuild splits it by the operator weights '
+             '(By Quantity mode) or leaves every row the whole quantity and '
+             'lets the weights split the amount (Split by Weight mode), and '
+             'a row added by hand defaults to what its line still has left '
+             'to share.',
+    )
+    qty_hand_fixed = fields.Boolean(
+        string='Hand Adjusted Qty',
+        default=False,
+        help='The operator typed this quantity by hand: the row keeps it when '
+             'the line quantity or the crew changes, and the rows never '
+             'hand-adjusted re-share what is left.',
     )
     weight = fields.Float(
         string='Weight (%)',
@@ -1063,12 +1878,15 @@ class MesBatchWorkReportEmployee(models.TransientModel):
     @api.model
     def _mes_default_qty(self):
         """Default quantity of a new allocation row: the good quantity its
-        line reports this time (the operator starts from the whole line
-        quantity and lowers it to what they actually did)."""
+        line still has left to share (the line good quantity minus what its
+        other operator rows already carry), so a row added by hand never
+        starts from more than what is left of it."""
         line_id = self.env.context.get('default_line_id')
         if not isinstance(line_id, int):
             return 0.0
-        return self.env['mes.batch.work.report.line'].browse(line_id).qty_good or 0.0
+        line = self.env['mes.batch.work.report.line'].browse(line_id)
+        used = sum(line.employee_line_ids.mapped('qty'))
+        return max(0.0, (line.qty_good or 0.0) - used)
 
     @api.model
     def _mes_default_weight(self):
@@ -1107,14 +1925,47 @@ class MesBatchWorkReportEmployee(models.TransientModel):
         return super().create(vals_list)
 
     @api.depends('qty', 'piece_unit_price', 'piece_rate_factor', 'weight',
-                 'line_id.qty_calc_mode')
+                 'line_id.qty_calc_mode',
+                 'line_id.employee_line_ids.qty',
+                 'line_id.employee_line_ids.piece_unit_price',
+                 'line_id.employee_line_ids.piece_rate_factor',
+                 'line_id.employee_line_ids.weight',
+                 'line_id.employee_line_ids.qty_calc_mode')
     def _compute_piece_amount(self):
+        """Crew amounts of one line are settled as a whole: the process
+        amount (rounded to cents) is shared across the rows by their shares,
+        so the amounts add up to the process amount and no cent is lost
+        between the rows (largest-remainder split, ties from the last row
+        to the first — the same rule the created work report lines settle
+        with). By ratio the process amount is good qty x unit price x the
+        pay ratio, shared proportionally by the weights."""
+        groups = {}
         for row in self:
-            factor = row.weight / 100.0 if row.qty_calc_mode == 'weight' else 1.0
-            row.piece_amount = round(
-                row.qty * row.piece_unit_price * row.piece_rate_factor * factor,
-                2,
-            )
+            key = row.line_id
+            groups.setdefault(key, self.env['mes.batch.work.report.employee'])
+            groups[key] |= row
+        for rows in groups.values():
+            shares = [
+                row.qty * row.piece_unit_price * row.piece_rate_factor * (
+                    row.weight / 100.0 if row.qty_calc_mode == 'weight' else 1.0)
+                for row in rows
+            ]
+            total = sum(shares)
+            if rows[0].qty_calc_mode == 'weight':
+                weight_total = sum(rows.mapped('weight')) / 100.0
+                if weight_total > 0.0:
+                    total = total / weight_total
+            amounts = distribute_cents(total, shares)
+            for row, amount in zip(rows, amounts):
+                row.piece_amount = amount
+
+    @api.onchange('qty')
+    def _onchange_qty(self):
+        """A typed quantity is a hand adjustment: the row keeps its exact
+        quantity when the line quantity or the crew changes (the auto rows
+        re-share the rest; the pending quantity check blocks the submit
+        until the whole line quantity is allocated)."""
+        self.qty_hand_fixed = True
 
     @api.onchange('weight')
     def _onchange_weight(self):
@@ -1130,6 +1981,16 @@ class MesBatchWorkReportEmployee(models.TransientModel):
         remaining = round(WEIGHT_TOTAL - sum(fixed.mapped('weight')), 3)
         for row, share in zip(unfixed, equal_split_weights(remaining, len(unfixed))):
             row.weight = share
+
+    def unlink(self):
+        lines = self.line_id
+        res = super().unlink()
+        # Ratio mode: the freed share of a removed row returns to the
+        # allocation pool of its line — fixed rows keep their exact share,
+        # the unfixed rows share the remainder evenly (3-decimal). Quantity
+        # mode just releases the quantity (the pending quantity shows it).
+        lines._mes_redistribute_weights()
+        return res
 
     def write(self, vals):
         # The rows hang off *two* required parents (wizard_id, line_id) and
