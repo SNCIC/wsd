@@ -764,16 +764,21 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
     def _kingdee_document_user_id(data, keys, suffix_keys):
         """FUserID of a referenced user read from a ``View`` or query result."""
         data = data or {}
+        lower_keys = {str(key).lower(): key for key in data}
+        def actual(key):
+            found = lower_keys.get(str(key).lower())
+            return data.get(found) if found else None
         for key in keys:
-            value = data.get(key)
+            value = actual(key)
             if isinstance(value, dict):
-                for id_key in ("Id", "FUserId", "Id_Id"):
-                    if value.get(id_key) not in (None, "", False, 0):
-                        return str(value.get(id_key)).strip()
+                value_lower = {str(k).lower(): v for k, v in value.items()}
+                for id_key in ("id", "fuserid", "id_id"):
+                    if value_lower.get(id_key) not in (None, "", False, 0):
+                        return str(value_lower.get(id_key)).strip()
             elif value not in (None, "", False, 0):
                 return str(value).strip()
         for key in suffix_keys:
-            value = data.get(key)
+            value = actual(key)
             if value not in (None, "", False, 0):
                 return str(value).strip()
         return ""
