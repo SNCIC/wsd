@@ -250,8 +250,8 @@ Expense Payables。明细嵌套实体为 `FEntityDetail`（View 回读为 `AP_PA
 库存类单据按 Odoo 验证人取人：**收货单（收料通知单/送检单）**的创建人、审核人都是 Odoo 收货单验证人
 （`sn_iqc_validated_by_id`，回退 `sn_prn_validated_by_id`）；**来料检验单**的创建人、审核人取收货后质检环节
 质检单（Odoo Quality Control 调拨）的验证人（缺失时才回退上游收货单验证人）；**采购入库单**创建人取 Odoo 入库单
-验证人，审核人取上游收货单验证人。销售订单、发货通知单、生产订单的审核人与创建人一致（都按各自操作人规则
-取人）。其他单据的操作人优先取业务字段
+验证人，审核人取上游收货单验证人。采购申请、采购订单（含委外采购订单）、销售订单、发货通知单、生产订单的
+审核人与创建人一致（都按各自操作人规则取人）。其他单据的操作人优先取业务字段
 （采购申请 `requested_by`、采购订单 `user_id`/审核人/来源申请、生产订单 `user_id`、库存单据经办员工/来源单据、
 发货通知来源销售订单），再回退 `create_uid`，跳过 OdooBot。映射在 `sn.wsd.kingdee.user.map`（用户表单 Kingdee 页签
 或 `Kingdee → User Mapping`，`Kingdee: Map Users` 按账套预填）；无金蝶账号的 Odoo 用户映射到岗位账号

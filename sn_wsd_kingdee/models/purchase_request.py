@@ -84,6 +84,13 @@ class PurchaseRequest(models.Model):
         self.ensure_one()
         return [self.requested_by, self.create_uid]
 
+    def _kd_approver_is_required(self):
+        return True
+
+    def _kd_approver_candidates(self):
+        self.ensure_one()
+        return self._kd_creator_candidates()
+
     @api.model_create_multi
     def create(self, vals_list):
         """Number a new request the way the Kingdee account does."""

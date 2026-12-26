@@ -119,6 +119,13 @@ class PurchaseOrder(models.Model):
         candidates.extend(request_lines.request_id.requested_by)
         return candidates
 
+    def _kd_approver_is_required(self):
+        return True
+
+    def _kd_approver_candidates(self):
+        self.ensure_one()
+        return self._kd_creator_candidates()
+
     def _kingdee_has_purchase_requests(self):
         """Whether this order buys purchase request lines."""
         self.ensure_one()
