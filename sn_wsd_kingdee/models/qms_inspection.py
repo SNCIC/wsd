@@ -57,12 +57,25 @@ class QmsInspection(models.Model):
             ))
         return "inspection"
 
+    def _kd_quality_validator_candidates(self):
+        """Validators of the quality control transfer the inspection belongs to."""
+        self.ensure_one()
+        picking = self.picking_id
+        validator_candidates = (
+            picking._kd_validated_by_candidates()
+            if picking and hasattr(picking, "_kd_validated_by_candidates")
+            else []
+        )
+        if not validator_candidates:
+            receipt = self._sn_iqc_get_receipt_picking()
+            if receipt and receipt != picking \
+                    and hasattr(receipt, "_kd_validated_by_candidates"):
+                validator_candidates = receipt._kd_validated_by_candidates()
+        return validator_candidates
+
     def _kd_creator_candidates(self):
         self.ensure_one()
-        receipt = self._sn_iqc_get_receipt_picking()
-        candidates = []
-        if receipt:
-            candidates.extend(receipt._kd_validated_by_candidates())
+        candidates = list(self._kd_quality_validator_candidates())
         candidates.extend([self.inspector_id, self.create_uid])
         return candidates
 
@@ -71,8 +84,7 @@ class QmsInspection(models.Model):
 
     def _kd_approver_candidates(self):
         self.ensure_one()
-        receipt = self._sn_iqc_get_receipt_picking()
-        return receipt._kd_validated_by_candidates() if receipt else []
+        return self._kd_quality_validator_candidates()
 
     def _kingdee_number(self):
         self.ensure_one()
