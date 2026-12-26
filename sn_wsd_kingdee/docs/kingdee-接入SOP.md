@@ -281,7 +281,7 @@ Expense Payables。明细嵌套实体为 `FEntityDetail`（View 回读为 `AP_PA
 
 | 层 | 行为 |
 | :--- | :--- |
-| `purchase.order` / `purchase.order.line` 的 `write` | 关注金蝶报文实际读取的字段（订单行：`product_id`、`product_qty`、`product_uom_id`、`price_unit`、`tax_ids`、`discount`、`date_planned` 等；订单头：供应商、币别、日期、公司、采购员等）；命中且订单已推送时调 `_kingdee_mark_modified()`；`qty_received`/`qty_invoiced` 等收发货字段不触发 |
+| `purchase.order` / `purchase.order.line` 的 `write` | 关注金蝶报文实际读取的字段（订单行：`product_id`、`product_qty`、`product_uom_id`、`price_unit`、`tax_ids`、`discount`、`date_planned` 等；订单头：订单编号 `name`、合同号 `contract_number`、供应商、币别、日期、公司、采购员等）；命中且订单已推送时调 `_kingdee_mark_modified()`；`qty_received`/`qty_invoiced` 等收发货字段不触发 |
 | `kingdee_sync_state = modified` | 新增的待同步状态（`Modified in Odoo`），已加入 `KINGDEE_PENDING_STATES` 与 `PUSHED_STATES`；`_kingdee_mark_modified()` 递增 `kingdee_change_seq` 并当前提交后按 `auto_push` 延迟重推；映射行/账套关闭自动推送时留在 `modified`，由人工点 **Push to Kingdee** 或控制台 **Push Pending** 发送 |
 | `_kingdee_prepare_existing_document()` | 采购单推送前读金蝶 `bill_state`：存在则先按状态处理——`FCloseStatus=B` 先 `BillUnClose`，`FDocumentStatus` 为 `B/C` 先 `UnAudit`（`D/A/Z` 不能反审核，直接 Save）；反审核失败时把已反关闭的单据重新 `BillClose` 再抛错。`CancelStatus=B`（已作废）明确报错 |
 | 回读与并发 | Save 仍带 `FID` 更新原单并重新 `Submit → Audit`；回读除行数/未税与含税金额/单价外还比对逐行 `FEntryTaxRate`；推送结束时若 `kingdee_change_seq` 已变化（推送期间又改了单据），保持 `modified` 并再排一次推送，避免把新修改误标成 `audited` |
@@ -552,6 +552,8 @@ Odoo 的取消随事务回滚 —— 宁可取消不了，也不要一边取消�
 补充约定：
 
 * 发货通知单仍由金蝶下推转换生成 `FHTZD...`；转换成功后同步写回 Odoo 的 `kingdee_number` 和 `name`。
+* **采购订单编号（2026-12-26）**：`purchase.order` 创建即按 `PUR_PurchaseOrder / CGDD01_SYS` 规则取号（`CGDD` + `YYMM` + 4 位，编号日期取 `date_order`，确认/审核日期跨月不再改号），请购转采购不再跳过取号。下推转换生成的 `PUR_PurchaseOrder` 若自身编号与 Odoo 编号不同，转换后在未审核/未关闭状态带 `FID` 执行 `Save(FBillNo=Odoo 编号)` 并回读校验，两边保持同一单号；金蝶单据类型须允许手工修改单据编号，否则推送明确报错并保留转换单号，订单编号不在推送后变更。
+* **采购订单改号与合同号同步（2026-12-26）**：采购用户（`purchase.group_purchase_user`）及采购管理员可修改已确认订单编号（**Change Number** 向导或直接修改 `name`）；已推送订单改号时同步更新 `kingdee_number`、标记 `modified`，按已推送单据更新流程先反审核/反关闭再 `Save(FID + 新 FBillNo)` 写回金蝶；`contract_number` 通过分录 `FContractNo`（合同单号）发送，修改同样触发重新推送。
 * 只对已绑定启用金蝶账套的公司生效；未配置金蝶账套的公司保留原 Odoo 序列。
 * 历史已同步到金蝶的单据不回改单号；尚未推送（或推送失败）的旧单在首次成功 Save 前会自动按新规则重新编号；旧 MES 领料/成品入库/超领/退料的 `sn.code.rule` 规则在升级 `19.0.10.44` 时归档，不再参与取号。
 * 修改规则前缀、位数或重置周期后，建议在规则表单点一次 **Sync Counters from Kingdee** 对齐现有金蝶最大号。

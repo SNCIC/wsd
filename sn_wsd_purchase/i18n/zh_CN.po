@@ -2561,3 +2561,15 @@ msgstr "标准退料单"
 #: code:addons/sn_wsd_purchase/report/vendor_return_prn.py:0
 msgid "Reviewer:"
 msgstr "审核人："
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/models/purchase_order.py:0
+msgid "Only purchase users can change the number of a confirmed order."
+msgstr "只有采购用户才能修改已确认订单的编号。"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/wizard/sn_purchase_order_rename.py:0
+msgid "Only purchase users can change an order number."
+msgstr "只有采购用户才能修改订单编号。"

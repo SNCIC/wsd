@@ -11580,3 +11580,33 @@ msgstr "%(document)s：金蝶仓位 %(location)s 未配置仓位维度。"
 #: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
 msgid "%(document)s: the Kingdee stock location %(location)s of the purchase receipt %(number)s has no bin dimensions."
 msgstr "%(document)s：金蝶采购入库单 %(number)s 的仓位 %(location)s 没有仓位维度值。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+msgid "%s has no Kingdee internal id to align its purchase order number."
+msgstr "%s 没有可用于对齐采购订单编号的金蝶内码。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+msgid "Kingdee purchase order %(actual)s of %(document)s cannot be renumbered to %(number)s: %(error)s"
+msgstr "金蝶采购订单 %(actual)s（%(document)s）无法改成编号 %(number)s：%(error)s"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+msgid "Kingdee refused changing the purchase order number of %(document)s from %(actual)s to %(number)s: %(error)s. Allow the Kingdee bill type %(bill_type)s to change the document number manually before pushing the order again."
+msgstr "金蝶拒绝将 %(document)s 的采购订单编号从 %(actual)s 改为 %(number)s：%(error)s。请先在金蝶允许单据类型 %(bill_type)s 手工修改单据编号，再重新推送订单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+msgid "Kingdee did not keep purchase order number %(number)s for %(document)s: the order %(actual)s still carries %(stored)s."
+msgstr "金蝶未保留 %(document)s 的采购订单编号 %(number)s：订单 %(actual)s 仍为 %(stored)s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order.py:0
+msgid "another number"
+msgstr "其他编号"
