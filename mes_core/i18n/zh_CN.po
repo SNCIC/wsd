@@ -1750,6 +1750,7 @@ msgid "MES Repair Order (Single SN / Batch Dual Mode)"
 msgstr "MES 维修单（单件 SN / 批次双模式）"
 
 #. module: mes_core
+#. odoo-python
 #: model:ir.model.fields,field_description:mes_core.field_mes_rework_release_wizard__route_id
 #: model:ir.model.fields,field_description:mes_core.field_mes_unit__route_id
 #: model:ir.model.fields,field_description:mes_core.field_mrp_production__mes_route_id
@@ -1854,6 +1855,7 @@ msgid "MES Unit Count"
 msgstr "MES 单品数量"
 
 #. module: mes_core
+#. odoo-python
 #: code:addons/mes_core/models/mrp_production.py:0
 #: model:ir.model.fields,field_description:mes_core.field_mrp_production__mes_unit_ids
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_unit_view_list
@@ -5120,6 +5122,7 @@ msgid "Piece Rate Version"
 msgstr "计件单价版本"
 
 #. module: mes_core
+#. odoo-python
 #: model:ir.model.fields,field_description:mes_core.field_mes_route_node__node_rate_ids
 #: model:ir.ui.menu,name:mes_core.mes_core_menu_node_rate
 #: model:ir.actions.act_window,name:mes_core.mes_node_rate_action
@@ -5214,6 +5217,7 @@ msgid "First business day the new price applies to."
 msgstr "新单价开始适用的第一个业务日。"
 
 #. module: mes_core
+#. odoo-python
 #: code:addons/mes_core/models/mes_node_rate.py:100
 #: model:ir.model.constraint,message:mes_core.constraint_mes_node_rate_node_rate_start_uniq
 msgid ""
@@ -5221,6 +5225,7 @@ msgid ""
 msgstr "该工序节点在此日期已存在计件单价版本。"
 
 #. module: mes_core
+#. odoo-python
 #: code:addons/mes_core/models/mes_node_rate.py:105
 #: code:addons/mes_core/models/mes_node_rate.py:0
 #: code:addons/mes_core/wizard/mes_node_rate_change_wizard.py:0
@@ -5229,12 +5234,14 @@ msgid "The piece rate price must be greater than zero."
 msgstr "计件单价必须大于零。"
 
 #. module: mes_core
+#. odoo-python
 #: code:addons/mes_core/models/mes_node_rate.py:109
 #: model:ir.model.constraint,message:mes_core.constraint_mes_node_rate_period_valid
 msgid "The end date of the piece rate cannot be before its start date."
 msgstr "计件单价的失效日期不能早于生效日期。"
 
 #. module: mes_core
+#. odoo-python
 #: code:addons/mes_core/models/mes_node_rate.py:125
 #: code:addons/mes_core/models/mes_node_rate.py:0
 #, python-format
@@ -5246,12 +5253,14 @@ msgstr ""
 "%(other_end)s）重叠。"
 
 #. module: mes_core
+#. odoo-python
 #: code:addons/mes_core/models/mes_node_rate.py:129
 #: code:addons/mes_core/models/mes_node_rate.py:0
 msgid "open"
 msgstr "未结束"
 
 #. module: mes_core
+#. odoo-python
 #: code:addons/mes_core/models/mes_node_rate.py:205
 #: code:addons/mes_core/models/mes_node_rate.py:0
 #, python-format
@@ -5261,6 +5270,7 @@ msgid ""
 msgstr "计件单价 %(rate)s 已用于报工计价，单价已冻结。请使用“调价”从更晚的日期新增版本。"
 
 #. module: mes_core
+#. odoo-python
 #: code:addons/mes_core/models/mes_node_rate.py:338
 #: code:addons/mes_core/wizard/mes_node_rate_change_wizard.py:61
 #: code:addons/mes_core/models/mes_node_rate.py:0
@@ -5269,6 +5279,7 @@ msgid "Select the date the new price starts on."
 msgstr "请选择新单价的生效日期。"
 
 #. module: mes_core
+#. odoo-python
 #: code:addons/mes_core/models/mes_node_rate.py:341
 #: code:addons/mes_core/models/mes_node_rate.py:0
 #, python-format
@@ -5277,6 +5288,7 @@ msgid ""
 msgstr "新单价必须晚于当前版本的生效日期 %(start)s。"
 
 #. module: mes_core
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_node_rate_view_list
 #: code:addons/mes_core/models/mes_node_rate.py:0
 #: model_terms:ir.ui.view,arch_db:mes_core.mes_node_rate_view_form
@@ -6036,6 +6048,7 @@ msgstr "单位"
 
 #. module: mes_core
 #. odoo-python
+#. odoo-javascript
 #: code:addons/mes_core/models/mrp_lineside_issue_export.py:0
 #: code:addons/mes_core/static/src/batch_report_workbench/batch_report_workbench.xml:0
 #: model:ir.model,name:mes_core.model_mrp_production

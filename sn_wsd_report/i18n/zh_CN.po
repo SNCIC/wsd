@@ -148,6 +148,7 @@ msgstr "工序能耗指标"
 
 #. module: sn_wsd_report
 #. odoo-javascript
+#. odoo-python
 #: code:addons/sn_wsd_report/static/src/xml/mes_big_screen_action.xml:0
 #: code:addons/sn_wsd_report/models/warehouse_3d_screen.py:0
 msgid "已完成"
@@ -293,6 +294,7 @@ msgid "Inventory"
 msgstr "盘点"
 
 #. module: sn_wsd_report
+#. odoo-python
 #: model:ir.ui.menu,name:sn_wsd_report.menu_sn_wsd_warehouse_screen_mrp
 #: code:addons/sn_wsd_report/models/warehouse_dashboard.py:0
 #: model:ir.actions.client,name:sn_wsd_report.action_sn_wsd_warehouse_screen_client
@@ -308,6 +310,7 @@ msgstr "中南多维度看板服务"
 
 #. module: sn_wsd_report
 #. module: sn_wsd_report
+#. odoo-python
 #: model:ir.actions.client,name:sn_wsd_report.action_sn_wsd_ai_screen_client
 #: model:ir.actions.server,name:sn_wsd_report.action_sn_wsd_ai_screen_server
 #: model:ir.ui.menu,name:sn_wsd_report.menu_sn_wsd_ai_screen
@@ -330,6 +333,7 @@ msgid "Order Full-Flow Dashboard Service"
 msgstr "订单全流程看板服务"
 
 #. module: sn_wsd_report
+#. odoo-python
 #: model:ir.actions.client,name:sn_wsd_report.action_sn_wsd_workshop_screen_client
 #: model:ir.actions.server,name:sn_wsd_report.action_sn_wsd_workshop_screen_server
 #: model:ir.ui.menu,name:sn_wsd_report.menu_sn_wsd_workshop_screen

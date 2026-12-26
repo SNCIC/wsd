@@ -337,6 +337,7 @@ msgid "Company"
 msgstr "公司"
 
 #. module: mes_barcode_label
+#. odoo-javascript
 #: model:ir.model.fields,field_description:mes_barcode_label.field_mes_label_print_log__copies
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_fg_receipt_label_app.xml:0
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_raw_material_reprint_app.xml:0
@@ -1112,6 +1113,7 @@ msgid "Print Sequence"
 msgstr "打印序号"
 
 #. module: mes_barcode_label
+#. odoo-javascript
 #: model:ir.model.fields.selection,name:mes_barcode_label.selection__mes_label_print_log__state__printed
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_fg_receipt_label_app.xml:0
 msgid "Printed"
@@ -1413,6 +1415,7 @@ msgid "Template Name"
 msgstr "模板名称"
 
 #. module: mes_barcode_label
+#. odoo-python
 #: code:addons/mes_barcode_label/models/mes_label_template.py:0
 #: code:addons/mes_barcode_label/models/mes_label_print_log.py:0
 msgid "The number of label copies must be a positive integer."
@@ -1743,11 +1746,13 @@ msgid "All Materials"
 msgstr "全部物料"
 
 #. module: mes_barcode_label
+#. odoo-javascript
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_raw_material_reprint_app.js:0
 msgid "Ready to Reprint"
 msgstr "准备重新打标"
 
 #. module: mes_barcode_label
+#. odoo-javascript
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_raw_material_reprint_app.js:0
 msgid ""
 "Select a raw material issue or lot, adjust label quantity if needed, and tap"
@@ -1755,38 +1760,45 @@ msgid ""
 msgstr "选择原材料发料或批次，按需调整标签数量，然后点重新打标。库存不会变动。"
 
 #. module: mes_barcode_label
+#. odoo-javascript
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_raw_material_reprint_app.js:0
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_fg_receipt_label_app.js:0
 msgid "Load Failed"
 msgstr "加载失败"
 
 #. module: mes_barcode_label
+#. odoo-javascript
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_raw_material_reprint_app.js:0
 msgid "Unable to load raw material data."
 msgstr "无法加载原材料数据。"
 
 #. module: mes_barcode_label
+#. odoo-javascript
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_raw_material_reprint_app.js:0
 msgid "Invalid Quantity"
 msgstr "数量无效"
 
 #. module: mes_barcode_label
+#. odoo-javascript
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_raw_material_reprint_app.js:0
 msgid "Please enter a label quantity greater than zero."
 msgstr "请输入大于零的标签数量。"
 
 #. module: mes_barcode_label
+#. odoo-javascript
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_raw_material_reprint_app.js:0
 msgid "Reprinted: %s (Qty %s, %s copies)"
 msgstr "已重新打标：%s（数量 %s，共 %s 份）"
 
 #. module: mes_barcode_label
+#. odoo-javascript
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_raw_material_reprint_app.js:0
 msgid ""
 "Sent to Bluetooth printer (%s). Log #%s. Original issue and stock unchanged."
 msgstr "已发送至蓝牙打印机（%s）。日志 #%s。原发料与库存不变。"
 
 #. module: mes_barcode_label
+#. odoo-javascript
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_raw_material_reprint_app.js:0
 msgid ""
 "Label command (%s) generated and logged (#%s). Original issue and stock "
@@ -1794,69 +1806,82 @@ msgid ""
 msgstr "标签指令（%s）已生成并记录（#%s）。原发料与库存不变。"
 
 #. module: mes_barcode_label
+#. odoo-javascript
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_raw_material_reprint_app.js:0
 msgid "Reprint Failed"
 msgstr "重新打标失败"
 
 #. module: mes_barcode_label
+#. odoo-javascript
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_raw_material_reprint_app.js:0
 msgid "Raw material label reprint failed."
 msgstr "原材料标签重新打标失败。"
 
 #. module: mes_barcode_label
+#. odoo-javascript
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_raw_material_reprint_app.xml:0
 msgid "Selected Material for Reprint"
 msgstr "待重打标物料"
 
 #. module: mes_barcode_label
+#. odoo-javascript
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_raw_material_reprint_app.xml:0
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_fg_receipt_label_app.xml:0
 msgid "Product:"
 msgstr "产品："
 
 #. module: mes_barcode_label
+#. odoo-javascript
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_raw_material_reprint_app.xml:0
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_fg_receipt_label_app.xml:0
 msgid "Lot:"
 msgstr "批次："
 
 #. module: mes_barcode_label
+#. odoo-javascript
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_raw_material_reprint_app.xml:0
 msgid "Original Issued Qty:"
 msgstr "原发料数量："
 
 #. module: mes_barcode_label
+#. odoo-javascript
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_raw_material_reprint_app.xml:0
 msgid "Issued Qty:"
 msgstr "发料数量："
 
 #. module: mes_barcode_label
+#. odoo-javascript
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_raw_material_reprint_app.xml:0
 msgid "Destination:"
 msgstr "目标库位："
 
 #. module: mes_barcode_label
+#. odoo-javascript
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_raw_material_reprint_app.xml:0
 msgid "Workshop Qty:"
 msgstr "车间库存数量："
 
 #. module: mes_barcode_label
+#. odoo-javascript
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_raw_material_reprint_app.xml:0
 msgid "Last Issue Order:"
 msgstr "最近发料单："
 
 #. module: mes_barcode_label
+#. odoo-javascript
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_raw_material_reprint_app.xml:0
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_fg_receipt_label_app.xml:0
 msgid "Printing..."
 msgstr "打印中…"
 
 #. module: mes_barcode_label
+#. odoo-javascript
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_fg_receipt_label_app.js:0
 msgid "Ready to Print"
 msgstr "准备打标"
 
 #. module: mes_barcode_label
+#. odoo-javascript
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_fg_receipt_label_app.js:0
 msgid ""
 "Select a finished goods receipt record and tap Print Label. Inventory is not"
@@ -1864,26 +1889,31 @@ msgid ""
 msgstr "选择一条成品入库记录并点打印标签。库存不会变动。"
 
 #. module: mes_barcode_label
+#. odoo-javascript
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_fg_receipt_label_app.js:0
 msgid "Unable to load receipt lines."
 msgstr "无法加载入库明细。"
 
 #. module: mes_barcode_label
+#. odoo-javascript
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_fg_receipt_label_app.js:0
 msgid "Print Failed"
 msgstr "打印失败"
 
 #. module: mes_barcode_label
+#. odoo-javascript
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_fg_receipt_label_app.js:0
 msgid "Label print failed."
 msgstr "标签打印失败。"
 
 #. module: mes_barcode_label
+#. odoo-javascript
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_fg_receipt_label_app.xml:0
 msgid "Qty:"
 msgstr "数量："
 
 #. module: mes_barcode_label
+#. odoo-javascript
 #: code:addons/mes_barcode_label/static/src/pda_label/pda_fg_receipt_label_app.xml:0
 msgid "Barcode:"
 msgstr "条码："

@@ -1,8 +1,8 @@
 from odoo import fields, models
 
-# Item rows of the expense sheet: a band of the 135 mm form carries six expense
-# lines, a longer bill continues on the next band.
-SN_EXPENSE_PAYABLE_ROWS = 6
+# Item rows of the expense sheet on the large 135 mm form; the small 93 mm form
+# carries three (see report/expense_payable_prn.py).
+SN_EXPENSE_PAYABLE_ROWS = 8
 
 
 class SnPurchaseExpensePayable(models.Model):
@@ -36,12 +36,12 @@ class SnPurchaseExpensePayable(models.Model):
             })
         return rows
 
-    def _sn_get_expense_payable_prn_pages(self):
+    def _sn_get_expense_payable_prn_pages(self, rows_per_page=SN_EXPENSE_PAYABLE_ROWS):
         """Split the expense lines into the bands of the continuous form."""
         self.ensure_one()
         rows = self._sn_get_expense_payable_prn_lines()
-        start = range(0, max(len(rows), 1), SN_EXPENSE_PAYABLE_ROWS)
-        return [rows[index:index + SN_EXPENSE_PAYABLE_ROWS] for index in start]
+        start = range(0, max(len(rows), 1), rows_per_page)
+        return [rows[index:index + rows_per_page] for index in start]
 
     def _sn_get_expense_payable_prn_totals(self):
         """Quantity and amount of the total row."""
@@ -52,5 +52,14 @@ class SnPurchaseExpensePayable(models.Model):
         }
 
     def action_print_expense_payable_prn(self):
-        """Download the ESC/P stream of the expense sheet."""
-        return self._sn_prn_action('/sn_wsd_kingdee/expense_payable/prn')
+        """Download the ESC/P stream of the expense sheet, large form."""
+        return self._sn_expense_payable_prn_action('large')
+
+    def action_print_expense_payable_prn_small(self):
+        """Download the ESC/P stream of the expense sheet, small form."""
+        return self._sn_expense_payable_prn_action('small')
+
+    def _sn_expense_payable_prn_action(self, paper):
+        action = self._sn_prn_action('/sn_wsd_kingdee/expense_payable/prn')
+        action['url'] += '&paper=%s' % paper
+        return action

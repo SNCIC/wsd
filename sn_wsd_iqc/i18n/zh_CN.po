@@ -23,6 +23,7 @@ msgstr "%(company)s 送检单"
 
 #. module: sn_wsd_iqc
 #. odoo-javascript
+#. odoo-python
 #: model:ir.actions.server,name:sn_wsd_iqc.action_sn_iqc_sampling_matrix
 #: model:ir.ui.menu,name:sn_wsd_iqc.menu_sn_iqc_sampling_matrix
 #: code:addons/sn_wsd_iqc/static/src/sampling_matrix/sampling_matrix.js:0
@@ -101,6 +102,7 @@ msgid "Generate Test Data"
 msgstr "生成检验数据"
 
 #. module: sn_wsd_iqc
+#. odoo-python
 #: model:ir.actions.act_window,name:sn_wsd_iqc.action_sn_iqc_inspection
 #: model:ir.ui.menu,name:sn_wsd_iqc.menu_sn_iqc_inspection
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.view_stock_picking_form_sn_iqc
@@ -453,6 +455,7 @@ msgid "Sampling Plans"
 msgstr "抽样方案"
 
 #. module: sn_wsd_iqc
+#. odoo-javascript
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sampling_lot_range__standard_id
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sampling_plan__standard_id
 #: code:addons/sn_wsd_iqc/static/src/sampling_matrix/sampling_matrix.xml:0
@@ -478,6 +481,7 @@ msgid "Supplier: %s"
 msgstr "供应商：%s"
 
 #. module: sn_wsd_iqc
+#. odoo-javascript
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sampling_plan__switching_mode
 #: code:addons/sn_wsd_iqc/static/src/sampling_matrix/sampling_matrix.xml:0
 msgid "Switching Mode"
@@ -592,11 +596,13 @@ msgid "No.:"
 msgstr "编号："
 
 #. module: sn_wsd_iqc
+#. odoo-python
 #: code:addons/sn_wsd_iqc/models/qms_inspection.py:0
 msgid "Lot sample"
 msgstr "整批样本"
 
 #. module: sn_wsd_iqc
+#. odoo-python
 #: code:addons/sn_wsd_iqc/models/qms_inspection.py:0
 msgid "Sample %(number)s"
 msgstr "样本 %(number)s"
@@ -1010,6 +1016,7 @@ msgstr "字码"
 
 #. module: sn_wsd_iqc
 #. odoo-javascript
+#. odoo-python
 #: code:addons/sn_wsd_iqc/static/src/sampling_matrix/sampling_matrix.js:0
 #: code:addons/sn_wsd_iqc/models/iqc_sampling.py:0
 msgid "Select a sampling standard before saving."

@@ -239,6 +239,7 @@ msgid "Product"
 msgstr "产品"
 
 #. module: mes_esop
+#. odoo-javascript
 #: code:addons/mes_esop/static/src/esop_board/esop_board.js:0
 #: code:addons/mes_esop/static/src/scan_workbench/scan_workbench_esop_panel.js:0
 #: model_terms:ir.ui.view,arch_db:mes_esop.mes_esop_view_form
@@ -246,6 +247,7 @@ msgid "Product ESOP"
 msgstr "产品 ESOP"
 
 #. module: mes_esop
+#. odoo-python
 #: model:ir.actions.act_window,name:mes_esop.mes_esop_action
 #: model:ir.ui.menu,name:mes_esop.mes_esop_menu
 #: code:addons/mes_esop/models/product_product.py:0
