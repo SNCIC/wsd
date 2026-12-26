@@ -98,6 +98,13 @@ class SaleOrder(models.Model):
         self.ensure_one()
         return [self.create_uid, self.user_id]
 
+    def _kd_approver_is_required(self):
+        return True
+
+    def _kd_approver_candidates(self):
+        self.ensure_one()
+        return self._kd_creator_candidates()
+
     def _kingdee_bill_qty_amount(self):
         self.ensure_one()
         quantity = sum(self.order_line.mapped("product_uom_qty"))

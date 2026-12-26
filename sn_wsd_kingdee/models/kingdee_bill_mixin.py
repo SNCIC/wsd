@@ -841,9 +841,18 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         """
         self.ensure_one()
         approver_ref = approver_ref or self._kd_approver_ref()
-        if not approver_ref or not master_id:
+        if not approver_ref:
             return False
-        master_id = str(master_id).strip()
+        master_id = str(master_id or "").strip()
+        if not master_id:
+            if not number:
+                return False
+            located = client.get_response_data(client.view(
+                form_id, number=number, res_record=self))
+            master_id = str(
+                located.get("Id") or located.get("FID") or "").strip()
+            if not master_id:
+                return False
         data = client.get_response_data(client.view(
             form_id, record_id=master_id, res_record=self))
         expected = str(approver_ref.get("FUserId") or "").strip()
@@ -1620,6 +1629,13 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             status = data.get("DocumentStatus")
             if status != "C" or data.get("CancelStatus") == "B":
                 raise UserError(_("Kingdee did not confirm the document audit."))
+        if self._kd_approver_is_required():
+            self._kingdee_ensure_approver(
+                client, mapping.form_id, data.get("Id") or data.get("FID"), number)
+            data = client.get_response_data(client.view(
+                mapping.form_id, record_id=str(data.get("Id") or data.get("FID")),
+                res_record=self))
+            status = data.get("DocumentStatus")
         now = fields.Datetime.now()
         values = {
             "kingdee_number": number, "kingdee_master_id": str(data["Id"]),

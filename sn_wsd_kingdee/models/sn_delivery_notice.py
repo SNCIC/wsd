@@ -102,6 +102,13 @@ class SnDeliveryNotice(models.Model):
             candidates.extend(order._kd_creator_candidates())
         return candidates
 
+    def _kd_approver_is_required(self):
+        return True
+
+    def _kd_approver_candidates(self):
+        self.ensure_one()
+        return self._kd_creator_candidates()
+
     def _kingdee_fill_sale_entry_ids(self, client=None):
         """Keep the current Kingdee entry id of the lines of the notice's orders.
 
@@ -223,6 +230,7 @@ class SnDeliveryNotice(models.Model):
                     "kingdee_sync_message": _("Submitted to Kingdee.")
                     if target == "submitted" else _("Pushed to Kingdee and audited."),
                 })
+            self._kingdee_ensure_approver(client, map_row.form_id, None, number)
             self._kingdee_verify_readback(client, map_row, number)
         except Exception as err:
             if converted and number:
@@ -419,6 +427,10 @@ class SnDeliveryNotice(models.Model):
         creator_mismatch = bool(creator_ref) and (
             self._kingdee_document_creator_id(data)
             != str(creator_ref.get("FUserId") or "").strip())
+        approver_ref = self._kd_approver_ref()
+        approver_mismatch = bool(approver_ref) and (
+            self._kingdee_document_approver_id(data)
+            != str(approver_ref.get("FUserId") or "").strip())
         needs_save = (
             len(entries) != len(targets)
             or any(
@@ -428,6 +440,7 @@ class SnDeliveryNotice(models.Model):
             or header_dated
             or entries_dated
             or creator_mismatch
+            or approver_mismatch
         )
         if needs_save:
             model = {"FID": data.get("Id"), "FEntity": save_entries}
@@ -435,6 +448,8 @@ class SnDeliveryNotice(models.Model):
                 model["FDate"] = notice_date
             if creator_mismatch:
                 model["FCreatorId"] = creator_ref
+            if approver_mismatch:
+                model["FApproverId"] = approver_ref
             status = str(data.get("DocumentStatus") or "").strip()
             if status in ("B", "C"):
                 client.bill_action(
@@ -452,6 +467,7 @@ class SnDeliveryNotice(models.Model):
                 ) % number)
             entries = self._kingdee_readback_entries(data)
             self._kingdee_check_creator_applied(data, creator_ref, number)
+            self._kingdee_check_approver_applied(data, approver_ref, number)
         self._kingdee_check_notice_matches(entries, targets, number, data)
         return True
 

@@ -184,6 +184,13 @@ class MrpProduction(models.Model):
         self.ensure_one()
         return [self.create_uid, self.user_id]
 
+    def _kd_approver_is_required(self):
+        return True
+
+    def _kd_approver_candidates(self):
+        self.ensure_one()
+        return self._kd_creator_candidates()
+
     def _kingdee_subcontract_stock_number(self):
         """Kingdee warehouse receiving the finished product of the subcontract order."""
         self.ensure_one()
